@@ -1426,7 +1426,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     /** T-3816: the nearest `n` drawn now (where, how far, the weights), for the harness. */
     sample(n = 5) {
       return order.slice(0, n).map((p) => ({ key: p.key, e: +p.e.toFixed(1), n: +p.n.toFixed(1), y: p.y == null ? null : +p.y.toFixed(2), d: +(p.d ?? -1).toFixed(1),
-        wm: +(p.wm ?? 0).toFixed(2), wf: +(p.wf ?? 0).toFixed(2), body: p.body?.status ?? null, baked: !!p.body?.baked, fade: p.loopFade ?? null }));
+        wm: +(p.wm ?? 0).toFixed(2), wf: +(p.wf ?? 0).toFixed(2), body: p.body?.status ?? null, baked: !!p.body?.baked, fade: p.loopFade ?? null,
+        built: !!p.built, actor: p.actor?.id ?? null, handing: p.handing?.id ?? null, refused: p.refused ?? null, going: !!p.going, gone: !!p.gone }));
     },
     /** T-3865: the people this layer draws within `radius` m of the eye, each counted 1 - d/radius
      *  (`people`), and of those the ones running (`runners`), for the crowd's sound (city-audio.js). */

@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Upholsterer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "An office on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1832 in Prussia and came to Chicago about 1858. He works as a upholsterer, and the household lives on the West Side by the river, near Canal Street. The family's church is St. Michael's."
+     "He was born about 1832 in Prussia and came to Chicago about 1858. He works as a upholsterer, and the household lives on the West Side by the river, near Canal Street. On a working day he goes down town to an office on State Street. The family's church is St. Michael's."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Newsboy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hat and cap store on LaSalle Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1856 in Prussia and came to Chicago about 1858. He lives at home and works as a newsboy."
+     "He was born about 1856 in Prussia and came to Chicago about 1858. He lives at home and works as a newsboy. On a working day he goes down town to a hat and cap store on LaSalle Street."
     ]
    }
   },

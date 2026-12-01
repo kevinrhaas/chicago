@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Printer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A bank on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1828 in County Roscommon, Ireland and came to Chicago about 1856. He works as a printer, and the household lives on the South Side near Wabash and Michigan avenues. The family's church is Holy Family."
+     "He was born about 1828 in County Roscommon, Ireland and came to Chicago about 1856. He works as a printer, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he goes down town to a bank on Madison Street. The family's church is Holy Family."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hat and cap store on Wabash Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in County Roscommon, Ireland and came to Chicago about 1856. He lives at home and works as a clerk."
+     "He was born about 1854 in County Roscommon, Ireland and came to Chicago about 1856. He lives at home and works as a clerk. On a working day he goes down town to a hat and cap store on Wabash Avenue."
     ]
    }
   }

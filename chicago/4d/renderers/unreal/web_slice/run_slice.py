@@ -41,8 +41,41 @@ r.DefaultFeature.AutoExposure.ExtendDefaultLuminanceRange=True
 
 [/Script/Engine.Engine]
 NearClipPlane=5.0
+
+[SystemSettings]
+; ground and walks are seen at grazing angles: full anisotropic filtering
+r.MaxAnisotropy=16
+r.Streaming.FullyLoadUsedTextures=1
 """
 
+
+# The ground surfaces Unreal lays on (assets/textures/cc0_ambientcg, CC0 photo-scanned,
+# owner-approved 2026-11-30; README there): grass where the web's ground is green, the
+# year's bare earth where it is not, and a mown lawn for lawns and parkways.
+GROUND_PBR = {
+    'grass': 'Grass004',
+    'lawn': 'Grass005',
+    'earth_early': 'Ground080',   # sandy town ground before 1850
+    'earth_late': 'Ground102',    # packed dirt from 1850
+}
+
+
+def write_ground_pbr(slice_dir, year):
+    from PIL import Image
+    tex = HERE.parents[2] / 'assets' / 'textures' / 'cc0_ambientcg'
+    out = {}
+    for role, key in (('grass', 'grass'), ('lawn', 'lawn'),
+                      ('earth', 'earth_early' if int(year) < 1850 else 'earth_late')):
+        name = GROUND_PBR[key]
+        d = tex / name
+        meta = json.loads((d / 'material.json').read_text())
+        img = Image.open(d / f'{name}_basecolor.jpg').convert('RGB').resize((64, 64))
+        lin = [((c / 255) / 12.92 if c / 255 <= 0.04045 else (((c / 255) + 0.055) / 1.055) ** 2.4) for px in img.getdata() for c in px]
+        mean = [sum(lin[i::3]) / (len(lin) / 3) for i in range(3)]
+        out[role] = {'id': name, 'span_m': meta['span_m'], 'mean_linear': mean,
+                     'basecolor': str(d / f'{name}_basecolor.jpg'), 'normal': str(d / f'{name}_normal_dx.jpg'),
+                     'orm': str(d / f'{name}_orm.jpg')}
+    (slice_dir / 'ground_pbr.json').write_text(json.dumps(out, indent=2))
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
@@ -64,7 +97,9 @@ def main():
         (project / 'Config').mkdir(parents=True, exist_ok=True)
         (project / 'Content').mkdir(exist_ok=True)
         uproject.write_text(json.dumps(UPROJECT, indent=2) + '\n')
-        (project / 'Config/DefaultEngine.ini').write_text(ENGINE_INI)
+        pass
+    (project / 'Config').mkdir(parents=True, exist_ok=True)
+    (project / 'Config/DefaultEngine.ini').write_text(ENGINE_INI)
     scripts = project / 'Scripts'
     scripts.mkdir(exist_ok=True)
     for f in ('import_web_slice.py', 'import_masters.py', 'materials.py', 'make_shot.py'):
@@ -82,6 +117,7 @@ def main():
         print(f'{label}: exit {r.returncode}', flush=True)
         return r.returncode
 
+    write_ground_pbr(slice_dir, year)
     if not a.render_only:
         # The level is regenerated from the slice; a stale map would block new_level().
         umap = project / 'Content' / (level[len('/Game/'):] + '.umap')

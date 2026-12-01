@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Merchant",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hat and cap store on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1834 in Massachusetts and came to Chicago about 1852. He works as a merchant, and the household lives near Lake Street and the river. The family's church is Second Presbyterian."
+     "He was born about 1834 in Massachusetts and came to Chicago about 1852. He works as a merchant, and the household lives near Lake Street and the river. On a working day he goes down town to a hat and cap store on State Street. The family's church is Second Presbyterian."
     ]
    }
   }

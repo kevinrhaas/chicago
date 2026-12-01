@@ -36,6 +36,19 @@ for (const kind of ['sweep', 'hoe', 'rake']) {
   if (lowest > 0.005) fail.push(`${kind}: the head never meets the ground`);
   if (!new RegExp(`\\b${T.TASKS[kind].tool.r}: Object\\.freeze\\(\\{ contact`).test(props)) fail.push(`${kind}: no LONG_TOOLS entry for ${T.TASKS[kind].tool.r}`);
 }
+// The owner, 2026-11-30: a boy and a girl at play on the plank walk were "not sitting on anything": a
+// grown man's crouch on a child's short legs left the knees at a chair's right angle with no chair. A
+// crouch folds the knee well past that on every body, and a child's game has something on the ground.
+for (const [who, dims] of [['grown', { hipY: 0.94, thigh: 0.45, shin: 0.41 }], ['child', { hipY: 0.62, thigh: 0.27, shin: 0.25 }]]) {
+  for (const kind of ['play', 'cook']) {
+    const b = T.taskPose(kind, 0, T.taskOwn('crouch'), dims).body;
+    const reach = Math.hypot(b.a.ankle[0] - b.hip[0], b.a.ankle[1] - b.hip[1]);
+    const knee = Math.acos((dims.thigh ** 2 + dims.shin ** 2 - reach ** 2) / (2 * dims.thigh * dims.shin)) * 180 / Math.PI;
+    if (!(knee < 75)) fail.push(`${kind} (${who}): the knee is open ${knee.toFixed(0)}°, a seat with nothing under it`);
+  }
+}
+if (!(T.TASKS.play.props ?? []).length) fail.push('play: nothing on the ground to play with');
+if (T.taskFor('a walk with the children', { month: 7 })) fail.push('a walk with the children sits down to work');
 // Every tool carried on the walk has a hold: a long one, the axe, the pail.
 for (const tool of ['broom', 'hoe', 'rake', 'axe', 'pail']) if (!T.CARRY_HOLDS[tool]) fail.push(`no carry hold for the ${tool}`);
 for (const kind of ['sweep', 'hoe', 'rake', 'split', 'water']) if (!T.walkHands(kind)?.r) fail.push(`${kind}: nothing to carry its tool by on the walk`);

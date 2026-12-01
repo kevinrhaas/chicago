@@ -25,9 +25,9 @@
     },
     {
       "id": "armour_house_2115_prairie_coach_house",
-      "name": "2115 S. Prairie Avenue — the alley building of the house at 2115 (district draft; refined by T-1938)",
+      "name": "2115 Prairie Avenue: the brick stable on the alley, K12",
       "sidecar": "sidecars/1904/armour_house_2115_prairie_coach_house.json",
-      "asset": "gltf/armour_house_2115_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/armour_house_2115_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "buckingham_house_2036_prairie",
@@ -1465,9 +1465,9 @@
     },
     {
       "id": "murdoch_house_2130_prairie_coach_house",
-      "name": "2130 S. Prairie Avenue — the alley building of the house at 2130 (district draft; refined by T-1937)",
+      "name": "2130 Prairie Avenue: the brick stable with a stone front toward the house, K12",
       "sidecar": "sidecars/1904/murdoch_house_2130_prairie_coach_house.json",
-      "asset": "gltf/murdoch_house_2130_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/murdoch_house_2130_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "otis_house_2033_prairie",

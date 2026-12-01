@@ -190,7 +190,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1837 in New York and came to Chicago about 1855. She keeps house for her husband George and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1837 in New York and came to Chicago about 1855. She keeps house for her husband George and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a hat and cap store on Wabash Avenue and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -339,6 +339,11 @@
      "label": "Work",
      "value": "Errand boy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A store on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -348,7 +353,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1857 in Illinois and born in Chicago. He lives at home and works as an errand boy."
+     "He was born about 1857 in Illinois and born in Chicago. He lives at home and works as an errand boy. On a working day he goes down town to a store on Madison Street."
     ]
    }
   }

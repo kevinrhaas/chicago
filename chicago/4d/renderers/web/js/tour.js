@@ -30,14 +30,20 @@
  * was tried and dropped for that, and because "1871 ... is kind of early in development,
  * 1904 is much more refined": the tour names no other year.
  *
+ * T-3897 (the owner, 2026-11-30: "this does not follow on the tour"): the simple Navigator,
+ * the default, has no Move tile on Home, Settings has no name cards or bug-key switch outside
+ * Expert mode, and a building's card opens on Overview, People, Photos, Sources. Step 08 is
+ * Home's Go to (a house, a person, a shop) in Move's place, and every bubble says only what
+ * the simple Navigator shows.
+ *
  * Bubbles are 14 words or fewer (section 11). The last step's Finish ends the tour and calls
  * `onFinish`, which awards the Navigator License keepsake (T-2665, js/license.js); Skip
  * ends it without.
  *
- * `probe()` returns { yawDeg, e, n, opens, acts, selected, card, apps, app, touch, level, scene, front }:
+ * `probe()` returns { yawDeg, e, n, opens, acts, gotos, selected, card, apps, app, touch, level, scene, front }:
  * the camera's bearing, where the visitor stands, how many times Inspect or a building
  * card has opened on a structure, how many times the visitor has used the Interact key
- * (T-3642), whether one is open now (and whether it is the floating
+ * (T-3642), how many times Go to has been opened (T-3897), whether one is open now (and whether it is the floating
  * card, T-3022), how many times each Navigator
  * app has been opened, whether the visitor is on touch, how far the Navigator is open
  * (0 docked), the scene id, the name of the building in front of the visitor (or
@@ -88,8 +94,8 @@ export const STEPS = [
     target: null, done: (p, base) => Math.hypot(p.e - base.e, p.n - base.n) >= WALK_M },
   { task: 'Select a building',
     // Section 11: in 1904 the Glessner House; in 1835 and 1812 the building in front of you.
-    // T-3445: the card's tabs as they are now (T-3435).
-    bubble: (p) => `${press(p)} the ${String(p.scene) === '1904' ? 'Glessner House' : (p.front || 'building in front of you')}. Its card opens: Design, Timeline, Photos, Sources.`,
+    // T-3445: the card's tabs as they are now (T-3435); T-3897: the simple card's four.
+    bubble: (p) => `${press(p)} the ${String(p.scene) === '1904' ? 'Glessner House' : (p.front || 'building in front of you')}. Its card opens: Overview, People, Photos, Sources.`,
     target: null, done: (p, base) => (p.opens ?? 0) > base.opens },
   // T-3022: a building opened by hand opens in Inspect, let go by its Back key; the floating
   // card (`p.card`), where one is open, by its Close.
@@ -110,19 +116,23 @@ export const STEPS = [
   // T-3742: and the case jaunts (Make your case) and play-a-part jaunts (T-3663, T-3679).
   { task: 'Jaunts', bubble: menuOpen('Jaunts', 'stories read aloud, mysteries to solve, parts to play'),
     target: railKey('jaunts'), done: opened('jaunts') },
-  // T-3629: Move left the rail; it is Home's Move tile. The ring goes dock, Home key, tile.
-  { task: 'Move',
-    bubble: (p) => (p.touch && !(p.level > 0) ? 'Open the Navigator, then Move on Home: walk, run, ride or fly.'
-      : 'Open Move on Home: walk, run, ride or fly.'),
-    target: (p) => (p.touch && !(p.level > 0) ? '#navigator' : p.app === 'home' ? '#nav-tile-move' : railKey('home')(p)),
-    done: opened('move') },
+  // T-3629: Move left the rail for a tile on Home; T-3897 took the tile off the simple
+  // Navigator. Step 08 is Home's Go to, which opens the Jaunts app on its Go to segment (the
+  // segment's own tab there counts too). The ring goes dock, Home key, Go to.
+  { task: 'Go to',
+    bubble: (p) => (p.touch && !(p.level > 0) ? 'Open the Navigator, then Go to on Home: a house, a person, a shop.'
+      : 'Open Go to on Home: a house, a person, a shop.'),
+    target: (p) => (p.touch && !(p.level > 0) ? '#navigator' : p.app === 'home' ? '#nav-home [data-segment="goto"]' : railKey('home')(p)),
+    done: (p, base) => (p.gotos ?? 0) > (base.gotos ?? 0) },
   // T-3742: Display's Language and Reading age (T-3680, T-3645), the Graphics tab (T-3736).
-  { task: 'Settings', bubble: menuOpen('Settings', 'language, reading age, graphics, name cards, sound'),
+  // T-3897: name cards live in Show, an Expert mode tab, so the simple list leaves them out.
+  { task: 'Settings', bubble: menuOpen('Settings', 'language, reading age, graphics, sound'),
     target: railKey('settings'), done: opened('settings') },
   // T-3743 (the owner, 2026-11-24: "And add that to the tour"): the Report a bug key at the
-  // upper right. Passed over where Settings has hidden it.
+  // upper right. Passed over where Settings has hidden it (T-3897: its switch is in Show, an
+  // Expert mode tab, so the bubble no longer points there).
   { task: 'Report a bug',
-    bubble: (p) => `Something wrong? ${press(p)} the bug key to tell us. Settings can hide it.`,
+    bubble: (p) => `Something wrong? ${press(p)} the bug key to tell us.`,
     target: '#bug-key', action: 'next', when: (p) => p.bugKey !== false },
   // T-3742 (the owner, 2026-11-23): Ready sends the visitor on, in the year they are in: the
   // Jaunts key, or Home's Go to and Free roam (T-3629).
@@ -161,7 +171,7 @@ export function createTour({ probe = () => ({}), render = () => {}, onFinish = (
     step = i;
     if (!resumed) countField('tourStep'); // T-2660: a step reached, not one a reload resumes
     const p = sample();
-    base = { e: p.e ?? 0, n: p.n ?? 0, opens: p.opens ?? 0, acts: p.acts ?? 0, apps: { ...(p.apps ?? {}) }, turned: 0 };
+    base = { e: p.e ?? 0, n: p.n ?? 0, opens: p.opens ?? 0, acts: p.acts ?? 0, gotos: p.gotos ?? 0, apps: { ...(p.apps ?? {}) }, turned: 0 };
     lastYaw = p.yawDeg ?? null;
     write({ active: true, step, done: !!read()?.done });
     paint(view());

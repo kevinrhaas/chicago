@@ -190,7 +190,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1832 in County Donegal, Ireland and came to Chicago about 1846. She keeps house for her husband Martin and their family on the West Side near Halsted and Madison streets. The family's church is Holy Family."
+     "She was born about 1832 in County Donegal, Ireland and came to Chicago about 1846. She keeps house for her husband Martin and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a hardware store on Wabash Avenue and along the street. The family's church is Holy Family."
     ]
    }
   },
@@ -260,6 +260,11 @@
      "label": "Work",
      "value": "Laborer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A drug store on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +274,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as a laborer."
+     "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as a laborer. On a working day he goes down town to a drug store on State Street."
     ]
    }
   },

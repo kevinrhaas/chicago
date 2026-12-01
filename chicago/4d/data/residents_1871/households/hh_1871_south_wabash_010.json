@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Lawyer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A bank on LaSalle Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1825 in Westphalia and came to Chicago about 1862. He works as a lawyer, and the household lives on the South Side near Wabash and Michigan avenues. The family's church is St. Michael's."
+     "He was born about 1825 in Westphalia and came to Chicago about 1862. He works as a lawyer, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he goes down town to a bank on LaSalle Street. The family's church is St. Michael's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1825 in Westphalia and came to Chicago about 1862. She keeps house for her husband Nicholas and their family on the South Side near Wabash and Michigan avenues. The family's church is St. Michael's."
+     "She was born about 1825 in Westphalia and came to Chicago about 1862. She keeps house for her husband Nicholas and their family on the South Side near Wabash and Michigan avenues. On a weekday afternoon she goes down town to the stores, to a dry goods store on Adams Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Newsboy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A dry goods store on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Westphalia and came to Chicago about 1862. He lives at home and works as a newsboy."
+     "He was born about 1854 in Westphalia and came to Chicago about 1862. He lives at home and works as a newsboy. On a working day he goes down town to a dry goods store on State Street."
     ]
    }
   },

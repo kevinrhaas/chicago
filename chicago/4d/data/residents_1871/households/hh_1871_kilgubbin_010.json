@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Hod carrier",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A warehouse on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1821 in County Limerick, Ireland and came to Chicago about 1863. He works as a hod carrier, and the household lives by the North Branch near Kinzie Street. The family's church is Holy Family."
+     "He was born about 1821 in County Limerick, Ireland and came to Chicago about 1863. He works as a hod carrier, and the household lives by the North Branch near Kinzie Street. On a working day he goes down town to a warehouse on Lake Street. The family's church is Holy Family."
     ]
    }
   },
@@ -338,7 +343,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1855 in County Limerick, Ireland and came to Chicago about 1863."
+     "She was born about 1855 in County Limerick, Ireland and came to Chicago about 1863. On a weekday afternoon she goes down town to the stores, to a shop on Lake Street and along the street."
     ]
    }
   },
@@ -482,6 +487,11 @@
      "label": "Work",
      "value": "Planing mill hand",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale house on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -491,7 +501,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1841 in County Mayo, Ireland. He boards with the McCarthy household and works as a planing mill hand."
+     "He was born about 1841 in County Mayo, Ireland. He boards with the McCarthy household and works as a planing mill hand. On a working day he goes down town to a wholesale house on Lake Street."
     ]
    }
   }

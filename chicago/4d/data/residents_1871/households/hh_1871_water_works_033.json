@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Porter",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale house on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1813 in Connecticut and came to Chicago about 1850. He works as a porter, and the household lives on the North Side near the Water Works. The family's church is Second Presbyterian."
+     "He was born about 1813 in Connecticut and came to Chicago about 1850. He works as a porter, and the household lives on the North Side near the Water Works. On a working day he goes down town to a wholesale house on Lake Street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1821 in Connecticut and came to Chicago about 1850. She keeps house for her husband William and their family on the North Side near the Water Works. The family's church is Second Presbyterian."
+     "She was born about 1821 in Connecticut and came to Chicago about 1850. She keeps house for her husband William and their family on the North Side near the Water Works. On a weekday afternoon she goes down town to the stores, to a dry goods store on Clark Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A fancy goods store on Randolph Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as a clerk."
+     "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as a clerk. On a working day he goes down town to a fancy goods store on Randolph Street."
     ]
    }
   },
@@ -339,6 +349,11 @@
      "label": "Work",
      "value": "Newsboy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A fancy goods store on Fifth Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -348,7 +363,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1856 in Illinois and born in Chicago. He lives at home and works as a newsboy."
+     "He was born about 1856 in Illinois and born in Chicago. He lives at home and works as a newsboy. On a working day he goes down town to a fancy goods store on Fifth Avenue."
     ]
    }
   }

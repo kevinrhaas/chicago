@@ -1142,6 +1142,8 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       sky.material.uniforms.uK.value = clamp(Math.sqrt(heatSum) / 70, 0, 1) * lerp(0.04, 0.35, night);
       // T-3816: the same glow's light on the people in the streets (crowd.js setGlow).
       glowNear = clamp(Math.sqrt(heatSum) / 70, 0, 1) * lerp(0.1, 1, night) * lerp(0.35, 1, smooth(1 - dist / 1800));
+      // T-3921: the same fire seen from under the clouds: where it stands and how strong.
+      skyFire.x = fxp; skyFire.z = fzp; skyFire.k = clamp(Math.sqrt(heatSum) / 70, 0, 1) * lerp(0.15, 1, night);
       if (glowLight) {
         // From the fire's side and a little above it; strongest at night, close to it.
         const L = Math.max(dist, 1);
@@ -1154,9 +1156,10 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       sky.scale.setScalar(Math.min(far * 0.85, 30000));
       sky.position.copy(cam);
       sky.visible = true;
-    } else { sky.visible = false; glowNear = 0; if (glowLight) glowLight.intensity = 0; }
+    } else { sky.visible = false; glowNear = 0; skyFire.k = 0; if (glowLight) glowLight.intensity = 0; }
   }
   let glowNear = 0;
+  const skyFire = { x: 0, z: 0, k: 0 };
   let chimneyAt = new THREE.Vector3(Infinity, 0, 0), chimneyClock = -1;
   function placeChimneys(camera) {
     camera.getWorldPosition(v3);
@@ -1181,6 +1184,9 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
   const api = {
     /** T-3816: the burning district's light near the eye, 0..1 (strongest by night, near it). */
     get glow() { return minute === null ? 0 : glowNear; },
+    /** T-3921: the burning district under the clouds: its heat's centre (x, z) and its
+     *  strength k, 0..1, or null while nothing burns. sky-clouds.js setFire. */
+    get skyFire() { return minute === null || !(skyFire.k > 0) ? null : skyFire; },
     map, group,
     get minute() { return minute; },
     get iso() { return minute === null ? null : isoOf(minute); },

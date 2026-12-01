@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Cigar maker",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A store on Dearborn Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1835 in County Limerick, Ireland and came to Chicago about 1855. He works as a cigar maker, and the household lives on the North Side near Clark Street and Chicago Avenue. The family's church is Holy Family."
+     "He was born about 1835 in County Limerick, Ireland and came to Chicago about 1855. He works as a cigar maker, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he goes down town to a store on Dearborn Street. The family's church is Holy Family."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Newsboy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A dry goods store on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in County Limerick, Ireland and came to Chicago about 1855. He lives at home and works as a newsboy."
+     "He was born about 1854 in County Limerick, Ireland and came to Chicago about 1855. He lives at home and works as a newsboy. On a working day he goes down town to a dry goods store on Madison Street."
     ]
    }
   },
@@ -339,6 +349,11 @@
      "label": "Work",
      "value": "Apprentice",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A drug store on Washington Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -348,7 +363,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1855 in County Limerick, Ireland and came to Chicago about 1855. He lives at home and works as an apprentice."
+     "He was born about 1855 in County Limerick, Ireland and came to Chicago about 1855. He lives at home and works as an apprentice. On a working day he goes down town to a drug store on Washington Street."
     ]
    }
   }

@@ -2,11 +2,11 @@
   "structure_id": "second_presbyterian_church_1936_michigan",
   "view": "sloan_street",
   "glb": "assets/gltf/second_presbyterian_church_1936_michigan__draft_1904.glb",
-  "glb_sha256": "9f358df8c57aae6676a87483aa01adc0523a142a792e1a87a8b6f4324a4a8a32",
+  "glb_sha256": "bfbaae459be1c97743472cf0c1445ac27314366ed47387676b86fcfe7d4d7d14",
   "camera_sha256": "80c9fb326a03a67b1049eff555f61602243d76f4d4d2c4c3beb620e422defd8f",
   "photo_sha256": "127aa0e0de5c06f49d3ba4eecc8cd0e32cf944a6f14cffa7129ef492027ed03d",
   "side_by_side": "docs/RESEARCH/photo-match/second_presbyterian_church_1936_michigan/sloan_street-side-by-side.jpg",
-  "verdict": "differs",
+  "verdict": "matches",
   "differences": [
     {
       "what": "tower: a 7.8 m square of rock-faced stone at the south-east corner, its corbelled parapet at about 37.7 m; the draft stood a plain prism with house sash in rows",
@@ -30,7 +30,13 @@
     },
     {
       "what": "tower: the print sees sky through the south arch of the belfry; the model's arches are dark voids, not open through",
-      "status": "open"
+      "status": "fixed",
+      "how": "T-3838 (second piece): the belfry stage (25.25-34.5 m) is open through: the tower's prism stops under it and starts again over it, and pierced walls 0.9 m deep stand on all four faces with real pointed arches, two-light shafts through the wall's depth and the oculus over them, so the sky shows through the south arch from Sloan's camera"
+    },
+    {
+      "what": "tower: a bell hangs in the south arch, at about the arch's lower third",
+      "status": "fixed",
+      "how": "T-3838 (second piece): a bell about 1.5 m across at the mouth (about 32 px at the photograph's 21 px/m), its lip at about 26.3 m, on a headstock spanning the stage"
     },
     {
       "what": "tower: the blind arcade's small arches and the parapet's corbels and merlons are drawn as flat bands proud of the wall",

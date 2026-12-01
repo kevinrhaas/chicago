@@ -18,7 +18,7 @@
  *
  * Pure: no DOM, no storage. tools/test_teacher_route.mjs reads it against the real scenes.
  */
-export const ROUTE_YEARS = Object.freeze(['1812', '1835', '1904']);
+export const ROUTE_YEARS = Object.freeze(['1812', '1835', '1871', '1904']);
 export const ROUTE_VERSION = 1;
 export const ROUTE_FORMAT = '4d-chicago-route';
 export const ROUTE_LIMITS = Object.freeze({ stops: 20, title: 80, note: 280, question: 280, url: 6000, file: 65536, answer: 2000 });
@@ -249,20 +249,22 @@ export function routeSession(parsed, { year, catalog, href = globalThis.location
   const route = parsed.route;
   if (route.year !== String(year)) {
     const link = routeLink(route, href, { year: route.year });
-    return { session: { state: 'wrong-year', route, year: route.year, link }, message: { key: 'route.otherYear', params: { year: route.year } } };
+    return { session: { state: 'wrong-year', route, year: route.year, link, assigned: parsed.assigned ?? null }, message: { key: 'route.otherYear', params: { year: route.year } } };
   }
   const stops = [];
   let skipped = 0;
-  route.stops.forEach((s) => {
+  route.stops.forEach((s, i) => {
     const row = catalog?.get(s.kind, s.id);
     if (!row) { skipped++; return; }
-    stops.push({ ...s, n: stops.length + 1, label: row.label, sub: row.sub ?? '', home: row.home ?? null });
+    stops.push({ ...s, n: stops.length + 1, routeN: i + 1, label: row.label, sub: row.sub ?? '', home: row.home ?? null });
   });
   const known = route.jaunt ? catalog?.jaunt(route.jaunt) : null;
   const jauntMissing = !!route.jaunt && !known;
   if (!stops.length && !known) return { session: null, message: { key: 'route.nothing', params: { n: skipped } } };
   const session = { state: 'ready', route, year: route.year, title: route.title, link: routeLink(route, href),
-    stops, skipped, jaunt: known ? { id: known.id, title: known.title } : null, jauntMissing };
+    stops, skipped, jaunt: known ? { id: known.id, title: known.title } : null, jauntMissing,
+    // T-3779: a route the teacher assigned to the student's class: { classId, id, teacherName }.
+    assigned: parsed.assigned ?? null };
   const key = skipped ? (skipped === 1 ? 'route.arrivedSkippedOne' : 'route.arrivedSkipped') : 'route.arrived';
   return { session, message: { key, params: { n: skipped } } };
 }
@@ -279,7 +281,10 @@ export function answerEntry(session, stop, answer) {
   const text = cleanText(String(answer ?? ''), ROUTE_LIMITS.answer);
   if (!text) return null;
   return { kind: 'note', topic: 'route', title: answerTitle(session, stop), year: session.year, place: stop.label,
-    text: `${stop.question ? `Teacher’s question: ${stop.question}\n\n` : ''}${ANSWER_LEAD}${text}` };
+    text: `${stop.question ? `Teacher’s question: ${stop.question}\n\n` : ''}${ANSWER_LEAD}${text}`,
+    // T-3779: a route the teacher assigned to the class names itself and the stop, so the
+    // answer, handed in, sits under that stop on the teacher's page.
+    ...(session.assigned?.id ? { routeRef: { id: session.assigned.id, stop: stop.routeN ?? stop.n } } : {}) };
 }
 /** The answer already in the notebook for this stop, if any: `{ id, answer }`. */
 export function savedAnswer(entries, session, stop) {

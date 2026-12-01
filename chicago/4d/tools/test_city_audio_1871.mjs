@@ -70,7 +70,12 @@ test('the crowd talks where people are, shouts near the front on the fire night,
   const talk = placements['crowd-talk'], panic = placements['fire-crowd'];
   const day = (people) => crowdLevels(talk, panic, { people, runners: 0, frontM: Infinity, minute: null });
   assert.deepEqual(day(0), { talk: 0, panic: 0 }, 'an empty street is silent');
-  assert(day(10).talk > day(2).talk && day(2).talk > 0, 'more people, more talk');
+  assert(day(10).talk > day(6).talk && day(6).talk > 0, 'more people, more talk');
+  // T-3553 (the owner, 2026-11-30: "i walk up to just a couple people i hear crowd noises not a
+  // discussion"): a pair or a knot is heard as itself (street-talk.js), never as a crowd.
+  assert.equal(day(2).talk, 0, 'two people talking are not a crowd');
+  assert.equal(day(talk.people_few).talk, 0, 'nor is a knot of a few');
+  assert(Math.abs(day(talk.people_full).talk - talk.gain) < 1e-9, 'a busy street is the crowd at its full level');
   assert.equal(day(10).panic, 0, 'nobody screams before the fire');
   assert(day(100).talk <= talk.gain + 1e-9);
   const night = (frontM, people = 10, runners = 0) => crowdLevels(talk, panic, { people, runners, frontM, minute: 1530 });

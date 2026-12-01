@@ -190,7 +190,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1838 in Norway and came to Chicago about 1864. She keeps house for her husband Gustaf and their family on the West Side near Halsted and Madison streets. The family's church is Our Saviour's."
+     "She was born about 1838 in Norway and came to Chicago about 1864. She keeps house for her husband Gustaf and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a jeweller's on Adams Street and along the street. The family's church is Our Saviour's."
     ]
    }
   },
@@ -260,6 +260,11 @@
      "label": "Work",
      "value": "Laborer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hardware store on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +274,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1857 in Norway and came to Chicago about 1864. He lives at home and works as a laborer."
+     "He was born about 1857 in Norway and came to Chicago about 1864. He lives at home and works as a laborer. On a working day he goes down town to a hardware store on State Street."
     ]
    }
   },

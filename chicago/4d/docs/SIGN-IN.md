@@ -24,7 +24,7 @@ with some usage numbers.
   `localStorage` (`chicago4d.signin.email`) beside it.
 - **The list.** Each entry into a year writes, over Firestore REST
   (`js/visitor-store.js`), `visitors/<uid>` (email, name, method, first and last seen,
-  years entered, a count) and one `visits/<id>` row (who, year, device, time). The
+  years entered, a count) and one `visits/<id>` row (who, year, device, site, time). The
   owner reads them at **`/4d/walk/visitors.html`** (sign in with his Google account),
   which also counts entries by year, device and day, and downloads a CSV.
 - **The console (2026-11-30).** `visitors.html` is the management console, phase 1: one
@@ -321,8 +321,9 @@ service cloud.firestore {
       allow read: if isStaff();
       allow create: if request.auth != null
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid', 'email', 'method', 'year', 'device', 'at'])
-        && request.resource.data.email is string && request.resource.data.email.size() <= 254;
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'method', 'year', 'device', 'site', 'at'])
+        && request.resource.data.email is string && request.resource.data.email.size() <= 254
+        && (!('site' in request.resource.data) || request.resource.data.site in ['live', 'dev', 'local']);
     }
     // T-3741: the public site's contact page (site/js/contact.js). Anyone may leave a
     // message, signed in or not; only the owner reads or deletes them (visitors.html).
@@ -356,9 +357,10 @@ service cloud.firestore {
     // places found, and Settings, under the account's own uid and nobody else's, never from
     // a sign-in with the email alone. `at` is the server's own time.
     // T-3778 adds `classes`: the student's own note of the class they are in.
+    // T-3779 adds `routes`: the routes a teacher keeps on their account.
     match /users/{uid}/{part}/{id} {
-      allow read, delete: if isSelf(uid) && part in ['notebook', 'metfound', 'settings', 'classes'];
-      allow create, update: if isSelf(uid) && part in ['notebook', 'metfound', 'settings', 'classes']
+      allow read, delete: if isSelf(uid) && part in ['notebook', 'metfound', 'settings', 'classes', 'routes'];
+      allow create, update: if isSelf(uid) && part in ['notebook', 'metfound', 'settings', 'classes', 'routes']
         && request.auth.token.firebase.sign_in_provider != 'anonymous'
         && request.resource.data.keys().hasOnly(['v', 'deleted', 'at'])
         && request.resource.data.v is string && request.resource.data.v.size() <= 800000
@@ -421,6 +423,17 @@ service cloud.firestore {
         allow update: if isSelf(uid) && realSignIn() && memberFields(request.resource.data)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastIn', 'name']);
         allow delete: if isSelf(uid) || teaches(classId);
+      }
+      // T-3779: a route the teacher assigned to the class. The teacher writes it; the class's
+      // members read it (Jaunts › From your teacher). The packed route is the link's own object.
+      match /routes/{id} {
+        allow get, list: if teaches(classId) || inClass(classId);
+        allow create, update: if realSignIn() && teaches(classId)
+          && request.resource.data.keys().hasOnly(['title', 'year', 'v', 'teacherName', 'at'])
+          && words(request.resource.data.title, 80) && request.resource.data.year in ['1812', '1835', '1871', '1904']
+          && words(request.resource.data.v, 8000) && words(request.resource.data.teacherName, 80)
+          && request.resource.data.at == request.time;
+        allow delete: if request.auth != null && teaches(classId);
       }
       match /handins/{id} {
         function handinFields(d) {

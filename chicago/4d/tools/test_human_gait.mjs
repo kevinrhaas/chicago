@@ -67,7 +67,7 @@ async function load(asset, lod = 0) {
 }
 
 /** Walk `asset` for `seconds` along a path (a straight line, or an arc of `turn` deg/s), then stop. */
-async function walk(asset, { profile, seconds = 6, turn = 0, lod = 0, swapAt = null, scale = 1, speed = null, accel = 0 } = {}) {
+async function walk(asset, { profile, seconds = 6, turn = 0, lod = 0, swapAt = null, scale = 1, speed = null, accel = 0, contactGeometry = false } = {}) {
   let gltf = await load(asset, lod);
   const root = new THREE.Group(); root.position.set(3, 0.2, -2); root.rotation.y = 0.4; root.add(gltf.scene);
   gltf.scene.scale.setScalar(scale);
@@ -78,9 +78,10 @@ async function walk(asset, { profile, seconds = 6, turn = 0, lod = 0, swapAt = n
   const bones = () => { const B = {}; gltf.scene.traverse(o => { if (o.isBone) B[o.name] = o; }); return B; };
   let B = bones();
   // Sole vertices: the body's skin weighted to the feet.
-  let soles = [];
+  let soles = [], skinPlants = { l: null, r: null }, skinSlide = 0, skinContacts = 0;
   const pickSoles = () => {
     soles = [];
+    skinPlants = { l: null, r: null };
     gltf.scene.traverse(o => {
       if (!o.isSkinnedMesh) return;
       const sk = o.skeleton, si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight, pos = o.geometry.attributes.position;
@@ -127,12 +128,30 @@ async function walk(asset, { profile, seconds = 6, turn = 0, lod = 0, swapAt = n
     const knee = s => 180 - W('thigh_' + s).sub(W('calf_' + s)).angleTo(W('foot_' + s).sub(W('calf_' + s))) * 180 / Math.PI;
     let low = { l: Infinity, r: Infinity };
     if (f % 2 === 0) for (const p of soles) { p.mesh.getVertexPosition(p.i, v); p.mesh.localToWorld(v); low[p.s] = Math.min(low[p.s], v.y - root.position.y); }
+    // T-3904: judge actual skinned sole points as well as the ankle. A planted ankle can
+    // stay put while the shoe turns around it, scraping its sole across the ground.
+    if (contactGeometry && f % 2 === 0) for (const s of ['l', 'r']) {
+      const c = ((gait.phase - (s === 'l' ? 0 : 0.5)) % 1 + 1) % 1;
+      if (gait.mode === 'walk' && t > 1.6 && gait.weight === 1 && c > 0.14 && c < 0.30) {
+        if (!skinPlants[s]) {
+          skinPlants[s] = soles.filter(p => p.s === s).flatMap(p => {
+            p.mesh.getVertexPosition(p.i, v); p.mesh.localToWorld(v);
+            return v.y - root.position.y < low[s] + 0.008 ? [{ ...p, at: v.clone() }] : [];
+          });
+          skinContacts += skinPlants[s].length;
+        }
+        for (const p of skinPlants[s]) {
+          p.mesh.getVertexPosition(p.i, v); p.mesh.localToWorld(v);
+          skinSlide = Math.max(skinSlide, Math.hypot(v.x - p.at.x, v.z - p.at.z));
+        }
+      } else skinPlants[s] = null;
+    }
     log.push({ t, state, snap: gait.snapshot(), phase: gait.phase, weight: gait.weight, mode: gait.mode,
       foot: { l: W('foot_l'), r: W('foot_r') }, ball: { l: W('ball_l'), r: W('ball_r') }, pelvis: W('pelvis').y - root.position.y,
       knee: { l: knee('l'), r: knee('r') }, low, root: root.position.clone(), rootYaw: root.rotation.y,
       thigh: { l: W('calf_l').sub(W('thigh_l')), r: W('calf_r').sub(W('thigh_r')) } });
   }
-  return { gait, log, walked };
+  return { gait, log, walked, skinSlide, skinContacts };
 }
 
 const OFF = { l: 0, r: 0.5 };
@@ -208,19 +227,42 @@ judge('Otis, 1.08 tall, across a LOD swap', await walk('bardwell_otis_1835', { p
   }
 }
 
-// A turn: the planted foot stays put while the body turns over it.
-{
-  const { log } = await walk('glessner_john_j_1904', { profile: { sex: 'male', age: 61 }, turn: 30 });
-  let slide = 0;
+// T-3904: a turn plants the whole shoe, including its heading, until toe-off. The ankle
+// alone missed the shoe turning with the body and scraping 13-18 mm across the ground.
+for (const [asset, age, turn, swapAt] of [['glessner_john_j_1904', 61, 30, 3], ['bardwell_otis_1835', 30, -30, null]]) {
+  const { log, skinSlide, skinContacts } = await walk(asset, { profile: { sex: 'male', age }, turn, swapAt, contactGeometry: true });
+  let slide = 0, ballSlide = 0, pushSlide = 0, heading = 0, newHeading = Infinity;
   for (const s of ['l', 'r']) {
-    let f0 = null;
+    let f0 = null, b0 = null, yaw0 = null, push0 = null, lastPlant = null, nextTurn = 0;
     for (const r of log.filter(r => r.mode === 'walk' && r.t > 1.6 && r.weight === 1)) {
       const c = ((r.phase - OFF[s]) % 1 + 1) % 1;
-      if (c > 0.12 && c < 0.31) { f0 ??= r.foot[s]; slide = Math.max(slide, Math.hypot(r.foot[s].x - f0.x, r.foot[s].z - f0.z)); } else f0 = null;
+      const yaw = Math.atan2(r.ball[s].x - r.foot[s].x, r.ball[s].z - r.foot[s].z);
+      const delta = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+      if (c > 0.14 && c < 0.30) {
+        if (yaw0 === null) {
+          if (lastPlant !== null) nextTurn = Math.max(nextTurn, delta(yaw, lastPlant) * Math.sign(turn));
+          lastPlant = yaw;
+        }
+        f0 ??= r.foot[s]; b0 ??= r.ball[s]; yaw0 ??= yaw;
+        slide = Math.max(slide, Math.hypot(r.foot[s].x - f0.x, r.foot[s].z - f0.z));
+        ballSlide = Math.max(ballSlide, Math.hypot(r.ball[s].x - b0.x, r.ball[s].z - b0.z));
+        heading = Math.max(heading, Math.abs(delta(yaw, yaw0)));
+      } else { f0 = b0 = yaw0 = null; }
+      if (c > 0.40 && c < 0.58) {
+        push0 ??= r.ball[s];
+        pushSlide = Math.max(pushSlide, Math.hypot(r.ball[s].x - push0.x, r.ball[s].z - push0.z));
+      } else push0 = null;
     }
+    newHeading = Math.min(newHeading, nextTurn);
   }
-  assert.ok(slide < 0.006, `turning: flat foot slides ${(slide * 1000).toFixed(1)} mm`);
-  console.log(`turning 30 deg/s: the flat foot slides ${(slide * 1000).toFixed(1)} mm: PASS`);
+  assert.ok(slide < 0.006, `${asset} turning: flat ankle slides ${(slide * 1000).toFixed(1)} mm`);
+  assert.ok(ballSlide < 0.004, `${asset} turning: flat ball slides ${(ballSlide * 1000).toFixed(1)} mm`);
+  assert.ok(heading < 0.2 * Math.PI / 180, `${asset} turning: planted shoe turns ${(heading * 180 / Math.PI).toFixed(1)} deg`);
+  assert.ok(pushSlide < 0.012, `${asset} turning: push-off ball slides ${(pushSlide * 1000).toFixed(1)} mm`);
+  assert.ok(skinContacts > 20 && skinSlide < 0.004, `${asset} turning: ${skinContacts} actual sole contacts slide ${(skinSlide * 1000).toFixed(1)} mm`);
+  assert.ok(newHeading > 15 * Math.PI / 180, `${asset} turning: lifted shoe takes the next heading (${(newHeading * 180 / Math.PI).toFixed(1)} deg)`);
+  assert.equal(log.at(-1).mode, 'idle', `${asset} turning: takes the closing steps and hands back to the clip`);
+  console.log(`${asset} turning ${turn} deg/s${swapAt ? ', through a LOD swap' : ''}: flat ankle / ball ${(slide * 1000).toFixed(1)} / ${(ballSlide * 1000).toFixed(1)} mm, planted heading ${(heading * 180 / Math.PI).toFixed(2)} deg, push-off ${(pushSlide * 1000).toFixed(1)} mm, skinned sole ${(skinSlide * 1000).toFixed(1)} mm, next heading ${(newHeading * 180 / Math.PI).toFixed(0)} deg: PASS`);
 }
 
 // T-3520: a nudge. People kept apart and out of the lodge walls are moved aside by the

@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Grain dealer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A commission house on Fifth Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1833 in County Kerry, Ireland and came to Chicago about 1846. He works as a grain dealer, and the household lives in the city's outer streets. The family's church is Holy Family."
+     "He was born about 1833 in County Kerry, Ireland and came to Chicago about 1846. He works as a grain dealer, and the household lives in the city's outer streets. On a working day he goes down town to a commission house on Fifth Avenue. The family's church is Holy Family."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1834 in County Kerry, Ireland and came to Chicago about 1846. She keeps house for her husband Martin and their family in the city's outer streets. The family's church is Holy Family."
+     "She was born about 1834 in County Kerry, Ireland and came to Chicago about 1846. She keeps house for her husband Martin and their family in the city's outer streets. On a weekday afternoon she goes down town to the stores, to a hat and cap store on Washington Street and along the street. The family's church is Holy Family."
     ]
    }
   },

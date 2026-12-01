@@ -19,6 +19,7 @@ import {
   CLASS_LIMITS, YEAR_GROUPS, REFLECTION_TOPICS, classesFor, typedCode, codeOk, shownCode,
   makeClass, myClasses, classRoster, newCode, closeClass, removeStudent,
   lookUpCode, joinClass, myClass, leaveClass, handIn, takeBack, rosterRows, classCSV, classSheetHTML,
+  classRoutes, unassignRoute, routeAnswers,
 } from './classes.js';
 import { cloudFeaturesOn } from './student-data.js';
 
@@ -81,6 +82,8 @@ function confirmRow(n, ask, yesText, onYes, trigger) {
 const session = {
   account: null, projectId: '', config: null, fetchFn: undefined,
   on: false, loaded: false, mine: null, gone: null, handed: new Map(), why: '',
+  // T-3779: the routes the student's teacher assigned to their class.
+  routes: [],
 };
 const listeners = new Set();
 const notify = () => { for (const fn of listeners) { try { fn(session); } catch { /* a view cannot stop another */ } } };
@@ -89,6 +92,8 @@ export const classSession = {
   subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
 };
 const net = () => ({ projectId: session.projectId, account: session.account, fetchFn: session.fetchFn ?? globalThis.fetch?.bind(globalThis) });
+/** The signed-in account's way to Firestore, for the route builder's saved routes (T-3779). */
+export const classNet = net;
 
 /** Read the student's class (and move their "last in"). Returns the session. */
 export async function refreshMine({ touch = true } = {}) {
@@ -97,14 +102,33 @@ export async function refreshMine({ touch = true } = {}) {
   session.loaded = true;
   if (r.ok) { session.mine = r.mine; session.handed = r.handed; session.gone = r.gone ?? null; session.why = ''; }
   else session.why = r.why;
+  session.routes = [];
+  if (r.ok && r.mine && !r.mine.closed) {
+    const routes = await classRoutes({ ...net(), classId: r.mine.classId });
+    if (routes.ok) session.routes = routes.routes.map((x) => ({ ...x, classId: r.mine.classId }));
+  }
   notify();
   return session;
+}
+
+/**
+ * T-3779: hand in one answer to a route the teacher assigned, without a download. Only when
+ * the student is still in that class and it is open; the answer is the notebook entry, with
+ * the route and stop it answers. Returns { ok, why? } or null when there is no class to hand to.
+ */
+export async function handInRouteAnswer(entry, assigned, stopN) {
+  const { mine, on } = session;
+  if (!on || !mine || mine.closed || !assigned || mine.classId !== assigned.classId) return null;
+  const sent = { ...entry, topic: 'route', routeRef: { id: assigned.id, stop: stopN } };
+  const r = await handIn({ ...net(), mine, entry: sent });
+  if (r.ok) { session.handed = new Map(session.handed).set(entry.id, { at: new Date().toISOString(), h: r.h }); notify(); }
+  return r;
 }
 
 /** main.js, once per visit, after the sign-in gate. */
 export function startClasses({ account, config, projectId, fetchFn, doc = globalThis.document } = {}) {
   Object.assign(session, { account: account ?? null, config, projectId: projectId ?? '', fetchFn, on: classesFor(account, config),
-    loaded: false, mine: null, gone: null, handed: new Map(), why: '' });
+    loaded: false, mine: null, gone: null, handed: new Map(), why: '', routes: [] });
   mountStudentClass(doc);
   return session.on ? refreshMine() : Promise.resolve(session);
 }
@@ -293,7 +317,7 @@ export function printClass(cls, members, handins, doc = globalThis.document) {
   return frame;
 }
 
-export function mountTeacherClasses(container) {
+export function mountTeacherClasses(container, ctx = null) {
   const doc = container.ownerDocument;
   useStyle(doc);
   const n = maker(doc);
@@ -310,6 +334,7 @@ export function mountTeacherClasses(container) {
   container.append(root);
 
   let classes = [];
+  let stopNames = null;   // this year's route catalog (teacher-route.js routeCatalog), read once
   const rosters = new Map(); // class id → { members, handins } | { why }
   const openCards = new Set();
 
@@ -335,7 +360,12 @@ export function mountTeacherClasses(container) {
     rosters.set(cls.id, { loading: true });
     paintCard(cls);
     const r = await classRoster({ ...net(), cls });
-    rosters.set(cls.id, r.ok ? { members: r.members, handins: r.handins } : { why: r });
+    const routes = r.ok ? await classRoutes({ ...net(), classId: cls.id }) : null;
+    rosters.set(cls.id, r.ok ? { members: r.members, handins: r.handins, routes: routes?.ok ? routes.routes : [] } : { why: r });
+    // The names of this year's places and people, for the stops nobody has answered yet.
+    if (routes?.ok && routes.routes.length && !stopNames) {
+      try { stopNames = (await ctx?.actions?.routeCatalog?.()) ?? null; } catch { stopNames = null; }
+    }
     paintCard(cls);
   }
 
@@ -361,7 +391,7 @@ export function mountTeacherClasses(container) {
     makeButton.disabled = false;
     if (!r.ok) { say(tr('make.failed')); return; }
     classes = [r.cls, ...classes];
-    rosters.set(r.cls.id, { members: [], handins: [] });
+    rosters.set(r.cls.id, { members: [], handins: [], routes: [] });
     openCards.add(r.cls.id);
     name.value = '';
     paint();
@@ -430,6 +460,7 @@ export function mountTeacherClasses(container) {
     // The roster.
     if (!roster || roster.loading) { body.append(n('p', 'nav-sub', tr('loading'))); return; }
     if (roster.why) { body.append(n('p', 'nav-sub', why(roster.why))); return; }
+    body.append(routesBlock(cls, roster));
     if (!roster.members.length) { body.append(n('p', 'nav-sub', tr('roster.empty'))); return; }
     const rows = rosterRows(roster.members, roster.handins);
     const scroll = n('div', 'class-roster-scroll');
@@ -490,6 +521,57 @@ export function mountTeacherClasses(container) {
     body.append(work);
   }
 
+  /** T-3779: the routes assigned to this class, each with Take back, and the answers per stop. */
+  /** A stop's name: this year's catalog's, else the one its answers were handed in with. */
+  const sceneYear = () => String((typeof ctx?.scene === 'object' ? (ctx.scene?.id ?? ctx.scene?.target_date) : ctx?.scene) ?? '').slice(0, 4);
+  const stopName = (year, st) => (String(year) === sceneYear() ? stopNames?.get?.(st.kind, st.id)?.label : null) || st.label || '';
+  function routesBlock(cls, roster) {
+    const box = n('div', 'class-routes');
+    box.dataset.classRoutes = cls.id;
+    box.append(n('h4', null, tr('routes.title')));
+    const routes = roster.routes ?? [];
+    if (!routes.length) box.append(n('p', 'nav-sub', tr('routes.none')));
+    const rows = routeAnswers(routes, roster.members ?? [], roster.handins ?? []);
+    for (const row of rows) {
+      const fold = n('details', 'class-route');
+      fold.dataset.routeId = row.id;
+      const answered = new Set(row.stops.flatMap((st) => st.answers.map((a) => a.uid))).size;
+      fold.append(n('summary', null, [row.title || tr('routes.untitled'), row.year, row.gone ? tr('routes.gone') : '',
+        answered === 1 ? tr('routes.studentsOne') : tr('routes.students', { n: answered })].filter(Boolean).join(' · ')));
+      const assigned = routes.find((x) => x.id === row.id);
+      if (assigned) {
+        const back = btn(n, tr('routes.back'), () => confirmRow(n, tr('routes.backAsk', { title: row.title }), tr('routes.backYes'), async () => {
+          const res = await unassignRoute({ ...net(), cls, id: row.id });
+          if (!res.ok) { say(why(res)); return; }
+          say(tr('routes.backDone', { title: row.title }));
+          await loadRoster(cls);
+        }, back));
+        back.setAttribute('aria-label', `${tr('routes.back')}: ${row.title}`);
+        const line = n('div', 'field row'); line.append(n('span', 'nav-sub', tr('routes.on', { date: when(assigned.at) })), back);
+        fold.append(line);
+      }
+      const stops = n('ol', 'class-route-stops');
+      for (const st of row.stops) {
+        const li = n('li', 'class-route-stop');
+        li.value = st.n;
+        const place = stopName(row.year, st);
+        if (place) li.append(n('p', 'class-route-place', place));
+        li.append(n('p', 'class-route-q', st.question ? tr('routes.question', { q: st.question }) : tr('routes.noQuestion')));
+        if (!st.answers.length) li.append(n('p', 'nav-sub', st.question ? tr('routes.noAnswers') : ''));
+        for (const a of st.answers) {
+          const p = n('p', 'class-route-answer');
+          p.append(n('strong', null, a.name), ' ', n('span', 'class-work-text', a.answer));
+          p.title = when(a.at);
+          li.append(p);
+        }
+        stops.append(li);
+      }
+      fold.append(stops);
+      box.append(fold);
+    }
+    return box;
+  }
+
   function paint() {
     list.replaceChildren();
     cards.clear();
@@ -517,7 +599,7 @@ export function mountTeacherClasses(container) {
   });
   const off = classSession.subscribe(() => { paintGate(); });
   paintGate();
-  return { destroy() { off(); root.remove(); }, reload: load };
+  return { destroy() { off(); root.remove(); }, reload: load, get classes() { return classes; } };
 }
 
 /** Is this hand-in a reflection (a jaunt's check or a Make your case answer)? */
