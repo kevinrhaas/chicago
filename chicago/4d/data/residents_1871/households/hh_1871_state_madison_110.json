@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Insurance agent",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "An office on Clark Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1826 in Holstein and came to Chicago about 1852. He works as a insurance agent, and the household lives in the blocks about State and Madison streets. The family's church is St. Michael's."
+     "He was born about 1826 in Holstein and came to Chicago about 1852. He works as a insurance agent, and the household lives in the blocks about State and Madison streets. On a working day he goes down town to an office on Clark Street. The family's church is St. Michael's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1834 in Holstein and came to Chicago about 1852. She keeps house for her husband Franz and their family in the blocks about State and Madison streets. The family's church is St. Michael's."
+     "She was born about 1834 in Holstein and came to Chicago about 1852. She keeps house for her husband Franz and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a shop on Washington Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
@@ -329,6 +334,11 @@
      "label": "Work",
      "value": "Newsboy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A jeweller's on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -338,7 +348,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1857 in Illinois and born in Chicago. He lives at home and works as a newsboy."
+     "He was born about 1857 in Illinois and born in Chicago. He lives at home and works as a newsboy. On a working day he goes down town to a jeweller's on State Street."
     ]
    }
   }

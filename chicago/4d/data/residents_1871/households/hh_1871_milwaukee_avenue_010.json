@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Hod carrier",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A produce house on Franklin Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1823 in Norway and came to Chicago about 1862. He works as a hod carrier, and the household lives on the West Side near Milwaukee Avenue. The family's church is Our Saviour's."
+     "He was born about 1823 in Norway and came to Chicago about 1862. He works as a hod carrier, and the household lives on the West Side near Milwaukee Avenue. On a working day he goes down town to a produce house on Franklin Street. The family's church is Our Saviour's."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Newsboy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A store on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Norway and came to Chicago about 1862. He lives at home and works as a newsboy."
+     "He was born about 1854 in Norway and came to Chicago about 1862. He lives at home and works as a newsboy. On a working day he goes down town to a store on Lake Street."
     ]
    }
   },

@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Tailor",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A jeweller's on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1827 in Baden and came to Chicago about 1853. He works as a tailor, and the household lives on the South Side near Clark Street. The family's church is St. Michael's."
+     "He was born about 1827 in Baden and came to Chicago about 1853. He works as a tailor, and the household lives on the South Side near Clark Street. On a working day he goes down town to a jeweller's on State Street. The family's church is St. Michael's."
     ]
    }
   },
@@ -339,6 +344,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A dry goods store on Randolph Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -348,7 +358,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1856 in Illinois and born in Chicago. He lives at home and works as a clerk."
+     "He was born about 1856 in Illinois and born in Chicago. He lives at home and works as a clerk. On a working day he goes down town to a dry goods store on Randolph Street."
     ]
    }
   }

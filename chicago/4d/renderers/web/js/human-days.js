@@ -2117,7 +2117,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       // plain stop the town's people about its stand, T-3553): those are built as anywhere.
       if (!allows(person, at)) return null;
       const entry = insideOnly.find((x) => x.person === person);
-      if (!entry?.asset_id || entry.care_only || spawned.some((p) => p.entry === entry)) return null;
+      if (!entry?.asset_id || entry.care_only || spawned.some((p) => p.entry === entry) || humans.transferred?.(person)) return null;
       const today = date();
       if (!onDate(today, entry.presence)) return null;
       const span = spanAt(dayOn(entry, today, entry.person), hour());
@@ -2190,6 +2190,9 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       const routines = inside?.routines ?? null;
       for (const entry of insideOnly) {
         if (!entry.asset_id || entry.care_only || built.has(entry.person)) continue;
+        // T-3553 (owner, 2026-11-30, 1729 Prairie): a coachman driving (handed to his vehicle) is
+        // drawn on its box, not also at his day's place, where he could never be built.
+        if (humans.transferred?.(entry.person)) continue;
         if (entry.points) {
           let close = false;
           for (const q of Object.values(entry.points)) if (Math.abs(q[0] - v.e) < within + 40 && Math.abs(q[1] - v.n) < within + 40) { close = true; break; }

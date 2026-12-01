@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Merchant",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A commission house on Fifth Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1835 in New York and came to Chicago about 1846. He works as a merchant, and the household lives on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "He was born about 1835 in New York and came to Chicago about 1846. He works as a merchant, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he goes down town to a commission house on Fifth Avenue. The family's church is Second Presbyterian."
     ]
    }
   }

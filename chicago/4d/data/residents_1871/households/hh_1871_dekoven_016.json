@@ -339,6 +339,11 @@
      "label": "Work",
      "value": "Apprentice",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A boot and shoe store on Clark Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -348,7 +353,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1856 in Bohemia and came to Chicago about 1862. He lives at home and works as an apprentice."
+     "He was born about 1856 in Bohemia and came to Chicago about 1862. He lives at home and works as an apprentice. On a working day he goes down town to a boot and shoe store on Clark Street."
     ]
    }
   },

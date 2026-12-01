@@ -951,6 +951,12 @@
                       "fallen"
                     ]
                   },
+                  "up": {
+                    "description": "T-3817: this castmate stands this many metres over the ground at their mark: on a roof (the Water Works' engine house, its flat roof 12.8 m up). They stand, turn and work there and may leave out of sight (`hide`), but take no walk and no `place` (compile_jaunts.py).",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 40
+                  },
                   "arm": {
                     "enum": [
                       "none",
@@ -1163,7 +1169,8 @@
                                 "trunk",
                                 "keg",
                                 "muskets",
-                                "blanket_bale"
+                                "blanket_bale",
+                                "bucket"
                               ]
                             },
                             {
@@ -1242,9 +1249,10 @@
                       "trunk",
                       "keg",
                       "muskets",
-                      "blanket_bale"
+                      "blanket_bale",
+                      "bucket"
                     ],
-                    "description": "T-3814: what the castmate carries from the start (renderers/web/js/stage-props.js GOODS): a bundle or a bolt of cloth on the shoulder, a shawl bundle, a bird cage, a basket or tied papers in the hand, a feather bed on the back, a trunk dragged on a cord. Reconstructed make, from the accounts' lists (L-1871-fire-night-3814); and for 1812 (T-3553) a keg, an armful of muskets or a bale of trade blankets on the shoulder (L-1812-staged-jaunts-3553)."
+                    "description": "T-3814: what the castmate carries from the start (renderers/web/js/stage-props.js GOODS): a bundle or a bolt of cloth on the shoulder, a shawl bundle, a bird cage, a basket or tied papers in the hand, a feather bed on the back, a trunk dragged on a cord. Reconstructed make, from the accounts' lists (L-1871-fire-night-3814); and for 1812 (T-3553) a keg, an armful of muskets or a bale of trade blankets on the shoulder (L-1812-staged-jaunts-3553). T-3817: a bucket of water, in the hand."
                   },
                   "bier": {
                     "enum": [
@@ -1410,6 +1418,12 @@
                     "minimum": 0,
                     "maximum": 900,
                     "description": "T-3815: a runaway: from this stage second the team has got away from its teamster on foot, who is left standing where it went and holds no lead to it (\"a runaway truck\", Frear, Andreas II p. 736)."
+                  },
+                  "unload": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 900,
+                    "description": "T-3817: from this stage second the team's `load` is gone off its bed: emptied (\"the ex-prisoners swarmed upon it, emptied it of its contents\", Andreas II p. 725)."
                   }
                 },
                 "required": [

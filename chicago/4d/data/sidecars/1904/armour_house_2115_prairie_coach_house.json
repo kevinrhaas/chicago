@@ -1,12 +1,14 @@
 {
   "id": "armour_house_2115_prairie_coach_house",
-  "phase": "draft_1904",
-  "name": "2115 S. Prairie Avenue — the alley building of the house at 2115 (district draft; refined by T-1938)",
+  "phase": "as_standing_1904",
+  "name": "2115 Prairie Avenue: the brick stable on the alley, K12",
   "aka": [
-    "2115 S. Prairie Avenue"
+    "2115 S. Prairie Avenue",
+    "2115 S. Prairie Avenue, alley building",
+    "the stable behind the Kelley/Armour house, 2115 Prairie"
   ],
-  "archetype": "prairie_draft",
-  "asset": "gltf/armour_house_2115_prairie_coach_house__draft_1904.glb",
+  "archetype": "k12_coach_house",
+  "asset": "gltf/armour_house_2115_prairie_coach_house__as_standing_1904.glb",
   "scene": "1904",
   "target_date": "1904-07-01",
   "grade": {
@@ -21,20 +23,20 @@
     "sources": [
       "sanborn_1911_chicago_v3_sheet_35"
     ],
-    "note": "The draft claims the 1904 target and no more: the 1911 sheet draws the building and the T-1842 census rules it present in 1904 (present_as_mapped). Its building and loss dates are the per-building ticket's to read.",
+    "note": "The draft's claim, kept: the 1911 sheet draws the building and the T-1842 census rules it present in 1904 (present_as_mapped). Nothing else read dates it, so the range claims the 1904 target and no more. TO is the last day of the year the sheet was published, the latest date anything here shows it standing; it is not a demolition date.",
     "to_is": "seen"
   },
   "change_note": "",
   "placement": {
-    "local_e": 1471.191,
-    "local_n": -3655.108,
-    "rotation_deg": 179.318,
+    "local_e": 1471.166,
+    "local_n": -3663.724,
+    "rotation_deg": -0.682,
     "position_confidence": "inferred",
     "position_sources": [
       "sanborn_1911_chicago_v3_sheet_35"
     ],
-    "position_note": "The rear corner of the main body's rectangle (lot frame u -0.250, v -8.750 m from the middle of the rear lot line), through the T-1250 fit of the sheet: the sheet's georeference carries no independent check: its own fit residual is 0.05 m RMS on its control crossings, a similarity on two degrees of freedom that says little away from them, plus about a pixel (0.19 m) of trace on this coarser copy. Rotation 179.318 degrees turns the plan's u axis onto the lot's own rear-to-street line.",
-    "symbolic_location": "2115 S. Prairie Avenue, parcel prairie_2115 (data/street_grid/1904.json), east side of Prairie Avenue, Prairie Avenue, 20th to 22nd Street (Sanborn 1911 vol. 3 sheet 35).",
+    "position_note": "The middle of the building's alley (east) wall at grade, read off the committed sheet 35 raster (chicago/reference/prairie-avenue/sanborn-1911-and-robinson-1886/sanborn_1911_vol3_sheet_35.jpg) at pixel (1172.91, 1249.86): the alley line by a median darkness profile over rows 1205-1295 (peak at column 1172.91; the building's alley wall is drawn on it), halfway between the north wall line (row 1200.74, a profile over columns 1110-1165, where 2109's stable stands against it; the wall west of 2109's reads row 1201.17 on the same rule, inside half a pixel, so one line, on the 2109/2115 lot line) and the south wall line (row 1298.98, the same columns; the 2115/2123 lot line west of the buildings reads 1299.99, so that wall stands 0.19 m inside it, 0.43 m short of 2123's stable), each peak refined by a parabola through the three highest samples. Carried to the local frame by the sheet's fitted similarity (data/traces/gcp/sanborn_1911_v3_sheet_35_gcps.json): local E 1471.166, N -3663.724. The bearing is the parcel's, the draft's 179.318 less the half turn its plan frame took. The fit's own residual, 0.05 m RMS on its control crossings, plus about a pixel (0.19 m) of reading on this coarse copy, is all that is claimed.",
+    "symbolic_location": "2115 S. Prairie Avenue, rear: east side of Prairie Avenue between 21st and 22nd Streets, parcel prairie_2115 (data/street_grid/1904.json); on the rear lot line, its alley wall on the alley's west line, its north wall on the lot line with 2109's, its south end in its own yard (Sanborn 1911 vol. 3 sheet 35).",
     "uncertainty_m": 20,
     "placement_provisional": false,
     "vertical_anchor": "terrain",
@@ -43,27 +45,27 @@
   "footprint": {
     "polygon": [
       [
-        0.0,
-        0.0
-      ],
-      [
-        15.25,
-        0.0
-      ],
-      [
-        15.25,
-        16.75
+        -15.391,
+        -9.129
       ],
       [
         0.0,
-        16.75
+        -9.129
+      ],
+      [
+        0.0,
+        9.129
+      ],
+      [
+        -15.391,
+        9.129
       ]
     ],
     "confidence": "inferred",
     "sources": [
       "sanborn_1911_chicago_v3_sheet_35"
     ],
-    "note": "The main body: the largest rectangle that fits inside the traced main part (u toward the street, v along the front). The building's other rectangles are in draft_plan."
+    "note": "About the middle of the alley wall, u east (toward the alley, so the building lies at negative u) and v north. The sheet draws the building from the alley line (pixel column 1172.91) back to its west wall line (column 1090.10, a profile over rows 1210-1290): 82.81 pixels at the sheet's 0.185854 m a pixel, 15.391 m; and from its north wall line (row 1200.74) to its south wall line (row 1298.98, both profiles over columns 1110-1165): 98.24 pixels, 18.258 m along the alley. A plain rectangle: the sheet draws no step, wing or porch on it. North of it, on the same line, stands 2109's two-storey stable, 10.37 m deep, so the last 5.02 m of this building's north wall stand clear of it over 2109's yard; south of it, 0.43 m away, 2123's two-storey stable."
   },
   "attributes": {
     "stories": {
@@ -72,102 +74,273 @@
       "sources": [
         "sanborn_1911_chicago_v3_sheet_35"
       ],
-      "note": "The census reading 'A large 2-storey brick building on the alley lettered GARAGE': 2 storeys."
+      "geometry": "simplified",
+      "note": "'2' lettered in the building's north-east corner, under its north wall line. Built as the kit's carriage room (3.6 m) under a loft whose walls rise 2.7 m more to the eave, under a 30-degree roof dying into the north party wall; those heights are RECONSTRUCTED. No dormer: the sheet draws none and the kit builds none."
     },
     "construction": {
       "value": "brick",
-      "confidence": "inferred",
+      "confidence": "attested",
       "sources": [
         "sanborn_1911_chicago_v3_sheet_35"
       ],
-      "note": "The trace's fabric colour on the main part: brick."
+      "geometry": "simplified",
+      "note": "Drawn pink, the sheet's colour for brick. The small figures written inside its north and south wall lines are too coarse on this copy to read as wall thicknesses; the kit builds its own 13-inch walls."
     },
-    "draft_plan": {
+    "coach_house": {
       "value": {
-        "parts": [
-          {
-            "id": "r1",
-            "role": "main",
-            "storeys": 2,
-            "roof": "gable",
-            "rect": [
-              0.0,
-              0.0,
-              15.25,
-              16.75
-            ],
-            "from": "s35fp-2115-b2 outline (main, brick), rectangle 1 of that part; the part's rectangles cover 90% of its fill"
-          }
-        ],
-        "lot_v": [
-          -0.45,
-          17.95
-        ],
-        "street_u": 54.868
-      },
-      "confidence": "inferred",
-      "sources": [
-        "sanborn_1911_chicago_v3_sheet_35"
-      ],
-      "note": "Rectangles fitted inside the traced parts by the rules' fit (cell 0.25 m, at most 3 a part, to 90% cover): s35fp-2115-b2 outline (main, brick), rectangle 1 of that part; the part's rectangles cover 90% of its fill. Roles: the main part's largest rectangle is the main body; a shallow rectangle at the front is a bay; the sheet's ranges, porches and stone fronts keep their roles. Storeys per piece and roof per piece are the draft rules' (reconstructed)."
-    },
-    "draft_elevation": {
-      "value": {
-        "kind": "service",
-        "seed": 4139035734,
-        "principal_floor_m": 0.0,
-        "storey_heights_m": [
-          3.4,
-          2.8,
-          2.6
-        ],
-        "roof_pitch_deg": 40,
-        "mansard_lower_m": 3.0,
-        "front_bays": 6,
-        "entrance": "centre",
-        "side_spacing_m": 2.6,
-        "chimneys": 0,
-        "brackets": false,
-        "attic_dormers": false,
-        "stone": "stone",
-        "features": [],
-        "draft_label": {
-          "pass": "T-2352",
-          "refined_by": [
-            "T-1938"
-          ]
+        "id": "k12.coach_house.prairie_2115",
+        "kind": "coach_house",
+        "class": "coach_house",
+        "alley_side": "east",
+        "mirror": true,
+        "width_m": 18.258,
+        "depth_m": 15.391,
+        "east_end": "gable",
+        "pitch_deg": 30,
+        "ventilator": false,
+        "ramp": null,
+        "stair": null,
+        "lean_to": null,
+        "wing": null,
+        "workyard": {
+          "apron_m": 2.4,
+          "to_house_m": 7.655,
+          "walk_x": -3.702
         },
-        "v_toward": "south"
+        "confidence": "reconstructed",
+        "note": "Everything but the plan, the two storeys, the brick and the window marks' places is RECONSTRUCTED from the K12 kit (L-k12-coach-house-kit-2320), recorded as L-k12-2115-stable-1938. The sheet gives the outline, '2' storeys, the brick, the label GARAGE, the alley wall on the alley line, the north wall on the 2109/2115 lot line (row 1201.17 west of 2109's stable) with 2109's two-storey stable standing against its first 10.37 m on the same line, the south wall free (row 1298.98), 0.19 m inside the 2115/2123 lot line and 0.43 m short of 2123's stable, whose party wall the key's fire-wall ticks on the alley line mark, one of the key's window marks on the alley wall (a cross, its strokes over rows 1251-1260) 10.18 m from the north wall, a second on the north wall where it stands clear of 2109's stable (its strokes over columns 1097-1106, 2.12 m from the yard wall), a third on the line between this building and 2123's (its strokes about column 1127.6, 8.42 m back from the alley line), a small open circle inside each of the north-east and south-east corners, and small figures inside the north and south wall lines (not read). The alley is on the EAST, so the kit is turned to face it (alley_side east) and built in mirror image (mirror), as 2123's stable is (L-k12-2123-stable-1938), so that its party wall stands on the north lot line against 2109's and the open gable is the south end, which the sheet leaves free. The north wall's window mark is NOT built: the kit's party wall takes no opening, as 2109's north mark is not built (L-k12-2109-stable-1938). The third mark is read as this building's, in its south gable, since 2123's record reads its own marks and not this one; it looks into the 0.43 m gap at 2123's party wall. The open circles and the figures are not read and build nothing. On the alley wall, counted from the north party wall's inner face, laid out for its 18.3 m: a man door, a carriage bay 3.0 m clear under the loft hatch and hoist, a stable sash, the mark as a stable sash, a second carriage bay and a stable sash toward the south gable, each but the first carriage bay with a loft sash over it. On the south gable, counted back from the alley face, its mark as a stable sash with a loft sash over it. On the yard wall, counted from the gable end: three stable sash, a door and a stable sash, each with a loft sash over it, the door where the walk to the house meets the yard wall. The workyard is the kit's: a brick apron 2.4 m wide along the yard wall and a walk to the house's rear range (its rear wall at column 1048.91, rows 1205-1255) 7.66 m west across the back yard. The roof is the kit's gable with the ridge along the alley at 30 degrees, as the 14.7 m deep stables 2031 and 2033 take, dying into the north party wall, its ridge about level with 2109's; no dormer and no ventilator, as the sheet draws none. No ramp, stair, lean-to, wing or range: the sheet draws none.",
+        "openings": [
+          {
+            "id": "man_door",
+            "wall": "alley",
+            "kind": "door",
+            "s0": 0.6,
+            "s1": 1.55,
+            "sill": 0.0,
+            "head": 2.3
+          },
+          {
+            "id": "loft_sash_1",
+            "wall": "alley",
+            "kind": "sash",
+            "s0": 0.625,
+            "s1": 1.525,
+            "sill": 4.3,
+            "head": 5.6
+          },
+          {
+            "id": "carriage",
+            "wall": "alley",
+            "kind": "carriage",
+            "s0": 2.4,
+            "s1": 5.4,
+            "sill": 0.0,
+            "head": 3.0
+          },
+          {
+            "id": "loft_hatch",
+            "wall": "alley",
+            "kind": "hatch",
+            "s0": 3.3,
+            "s1": 4.5,
+            "sill": 3.9,
+            "head": 5.3
+          },
+          {
+            "id": "stable_sash_1",
+            "wall": "alley",
+            "kind": "sash",
+            "s0": 6.4,
+            "s1": 7.4,
+            "sill": 1.3,
+            "head": 2.5
+          },
+          {
+            "id": "loft_sash_2",
+            "wall": "alley",
+            "kind": "sash",
+            "s0": 6.45,
+            "s1": 7.35,
+            "sill": 4.3,
+            "head": 5.6
+          },
+          {
+            "id": "stable_sash_2",
+            "wall": "alley",
+            "kind": "sash",
+            "s0": 9.355,
+            "s1": 10.355,
+            "sill": 1.3,
+            "head": 2.5
+          },
+          {
+            "id": "loft_sash_3",
+            "wall": "alley",
+            "kind": "sash",
+            "s0": 9.405,
+            "s1": 10.305,
+            "sill": 4.3,
+            "head": 5.6
+          },
+          {
+            "id": "carriage_2",
+            "wall": "alley",
+            "kind": "carriage",
+            "s0": 11.4,
+            "s1": 14.4,
+            "sill": 0.0,
+            "head": 3.0
+          },
+          {
+            "id": "loft_sash_4",
+            "wall": "alley",
+            "kind": "sash",
+            "s0": 12.45,
+            "s1": 13.35,
+            "sill": 4.3,
+            "head": 5.6
+          },
+          {
+            "id": "stable_sash_3",
+            "wall": "alley",
+            "kind": "sash",
+            "s0": 15.5,
+            "s1": 16.5,
+            "sill": 1.3,
+            "head": 2.5
+          },
+          {
+            "id": "loft_sash_5",
+            "wall": "alley",
+            "kind": "sash",
+            "s0": 15.55,
+            "s1": 16.45,
+            "sill": 4.3,
+            "head": 5.6
+          },
+          {
+            "id": "gable_sash_1",
+            "wall": "gable",
+            "kind": "sash",
+            "s0": 7.92,
+            "s1": 8.92,
+            "sill": 1.3,
+            "head": 2.5
+          },
+          {
+            "id": "gable_loft_sash_1",
+            "wall": "gable",
+            "kind": "sash",
+            "s0": 7.97,
+            "s1": 8.87,
+            "sill": 4.3,
+            "head": 5.6
+          },
+          {
+            "id": "yard_sash_1",
+            "wall": "yard",
+            "kind": "sash",
+            "s0": 1.6,
+            "s1": 2.6,
+            "sill": 1.3,
+            "head": 2.5
+          },
+          {
+            "id": "yard_loft_sash_1",
+            "wall": "yard",
+            "kind": "sash",
+            "s0": 1.65,
+            "s1": 2.55,
+            "sill": 4.3,
+            "head": 5.6
+          },
+          {
+            "id": "yard_sash_2",
+            "wall": "yard",
+            "kind": "sash",
+            "s0": 4.6,
+            "s1": 5.6,
+            "sill": 1.3,
+            "head": 2.5
+          },
+          {
+            "id": "yard_loft_sash_2",
+            "wall": "yard",
+            "kind": "sash",
+            "s0": 4.65,
+            "s1": 5.55,
+            "sill": 4.3,
+            "head": 5.6
+          },
+          {
+            "id": "yard_sash_3",
+            "wall": "yard",
+            "kind": "sash",
+            "s0": 8.1,
+            "s1": 9.1,
+            "sill": 1.3,
+            "head": 2.5
+          },
+          {
+            "id": "yard_loft_sash_3",
+            "wall": "yard",
+            "kind": "sash",
+            "s0": 8.15,
+            "s1": 9.05,
+            "sill": 4.3,
+            "head": 5.6
+          },
+          {
+            "id": "yard_door",
+            "wall": "yard",
+            "kind": "door",
+            "s0": 12.356,
+            "s1": 13.306,
+            "sill": 0.05,
+            "head": 2.3
+          },
+          {
+            "id": "yard_loft_sash_4",
+            "wall": "yard",
+            "kind": "sash",
+            "s0": 12.381,
+            "s1": 13.281,
+            "sill": 4.3,
+            "head": 5.6
+          },
+          {
+            "id": "yard_sash_4",
+            "wall": "yard",
+            "kind": "sash",
+            "s0": 15.6,
+            "s1": 16.6,
+            "sill": 1.3,
+            "head": 2.5
+          },
+          {
+            "id": "yard_loft_sash_5",
+            "wall": "yard",
+            "kind": "sash",
+            "s0": 15.65,
+            "s1": 16.55,
+            "sill": 4.3,
+            "head": 5.6
+          }
+        ]
       },
       "confidence": "reconstructed",
-      "note": "RECONSTRUCTED by the draft rules, family row 'service' overlaid with the frontage row: The David Kelley house of 1871, Mrs. Philip D. Armour's in 1904: the register's Second Empire 'patterned slate mansard and cresting' as the family's mansard with dormers over three storeys and a stone street face, the 'central arched doorway and pediment' as a central entrance. Its quoins, paired arches and stepped stair are T-1925's. Heights are the rules' starting values inside RECONSTRUCTION-RULES.md's ranges; bays, entrance side, chimneys and dormers are counts the family rules choose, and the seed 4139035734 only tints the fabric inside +-6 %. Liberty L-draft-prairie-20-22-east-2352."
-    },
-    "draft": {
-      "value": {
-        "pass": "T-2352",
-        "liberty": "L-draft-prairie-20-22-east-2352",
-        "register_row": "frontage-35-086",
-        "census_ids": [
-          "s35-2115-rear"
-        ],
-        "trace_building": "s35fp-2115-b2",
-        "seed": 4139035734,
-        "replaceable_by": [
-          "T-1938"
-        ],
-        "card": "District draft — refined by T-1938."
-      },
-      "confidence": "reconstructed",
-      "note": "The draft's own provenance: the pass that wrote it, the rows it read and the tickets that replace it attribute by attribute under this id.",
-      "geometry": "record_only"
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "note": "The building's dimensions are the footprint's (inferred, above); its openings, roof and loft are the kit's, laid out for this lot, and RECONSTRUCTED. See the value's own note for each choice and what bounds it."
     },
     "function": {
-      "value": "barn_or_carriage_shed",
-      "confidence": "inferred",
+      "value": "stable",
+      "confidence": "reconstructed",
       "sources": [
         "sanborn_1911_chicago_v3_sheet_35"
       ],
-      "note": "The 1911 sheet reads 'A large 2-storey brick building on the alley lettered GARAGE'. 1911 labels it a garage or barn; for 1904 the envelope is backcast and its use reconstructed as a stable/coach house."
+      "note": "Sheet 35 of the 1911 Sanborn draws a large two-storey brick building on the alley behind 2115, uncrossed, and letters it GARAGE. GARAGE is the 1911 sheet's word and is not read as the 1904 use (the K12 kit's restriction no_1911_use_labels; T-1837 study ruling 11; the T-1842 census row s35-2115-rear backcasts the envelope and reconstructs the use as a stable/coach house). This record builds it as the house's stable and coach house: two carriage bays, a loft with its hatch and hoist, stable sash, and no motor-garage part. The use is RECONSTRUCTED; no source read names a horse, a carriage or a motor car on this lot."
     }
   },
   "residents": [],
@@ -192,8 +365,8 @@
       ]
     }
   ],
-  "research_note": "A DISTRICT DRAFT (T-2352, the owner's district pass of 2026-10-08): a serviceable first model, complete from the street, the walks, the alley and the air, that T-1938 refines in place under this same id. Written by tools/draft_prairie_1904.py from the sheet 35 trace (s35fp-2115-b2), the T-1842 census (s35-2115-rear) and the T-1837 register row frontage-35-086; every height, roof, opening and feature is the draft rules' reconstruction (data/components/prairie_1904/draft_prairie_1904.json; liberty L-draft-prairie-20-22-east-2352).",
+  "research_note": "T-1938 refines the district draft (T-2352) in place under the same id onto the K12 coach-house kit, the thirteenth of the package's alley buildings on the east side of Prairie Avenue, 20th to 22nd Street, to leave the draft. The sheet census (census row s35-2115-rear, trace s35fp-2115-b2) carries the building into 1904; the draft rules now skip that row. Read afresh off the committed sheet 35 raster by median darkness profiles rather than taken from the draft's fitted rectangle (15.25 x 16.75 m): the sheet draws a building 15.39 m deep from the alley line and 18.26 m along it, the largest on this alley, its north wall on the 2109/2115 lot line with 2109's stable against it, its south wall free 0.43 m short of 2123's stable, and window marks on its alley, north and south walls. This copy of the sheet is coarse (0.186 m a pixel), so every reading here carries about a pixel. Nothing read dates the building before the 1911 sheet; that it stood by 1904 is the census's carry-back, which the district draft already made. No picture of the alley behind the 2100 block is known to this project; the Armour photograph (the house's image gate, T-3713) shows the street front only.",
   "research_doc": "",
   "review_required": false,
-  "called": "2115 S. Prairie Avenue — the alley building of the house at 2115"
+  "called": "2115 Prairie Avenue: the brick stable on the alley"
 }

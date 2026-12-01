@@ -190,7 +190,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1830 in Prussia and came to Chicago about 1853. She keeps house for her husband Nicholas and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "She was born about 1830 in Prussia and came to Chicago about 1853. She keeps house for her husband Nicholas and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a dry goods store on State Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
@@ -260,6 +260,11 @@
      "label": "Work",
      "value": "Apprentice",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hat and cap store on Randolph Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +274,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as an apprentice."
+     "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as an apprentice. On a working day he goes down town to a hat and cap store on Randolph Street."
     ]
    }
   },
@@ -339,6 +344,11 @@
      "label": "Work",
      "value": "Apprentice",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A clothing store on Washington Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -348,7 +358,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1857 in Illinois and born in Chicago. He lives at home and works as an apprentice."
+     "He was born about 1857 in Illinois and born in Chicago. He lives at home and works as an apprentice. On a working day he goes down town to a clothing store on Washington Street."
     ]
    }
   },

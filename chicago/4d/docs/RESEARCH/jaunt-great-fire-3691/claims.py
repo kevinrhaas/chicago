@@ -206,6 +206,11 @@ CLAIMS = {
         'Andreas: "The people of that section, for the most part, were awakened to a consciousness of peril only by finding '
         'themselves surrounded by fire." (The OCR reads "conif peril".)'),
     # ── 8 the Water Works ────────────────────────────────────────────────────────────────────
+    # T-3817: the men on the engine house roof (the Water Works stop's staging).
+    'roof-buckets': att(A, f'p. 742, {AV}: the report of the Board of Public Works for 1871, as Andreas prints it',
+        '"With this view, a line of hose was laid from the hydrant, and men with buckets of water were stationed upon the roof '
+        'and between that and the ceiling. Notwithstanding these precautions, the north end of the roof caught fire in several '
+        'places, but the flames were promptly subdued."'),
     'waterworks': att(A, f'pp. 741-742, {AV}: the burning of the Water Works',
         'Frank Trautman, the engineer, had his engines "running at the rate of thirty million gallons a day. The reservoir was '
         'full". "Soon after three o\'clock, D. W. Fuller, who was standing just north of the main building, noticed a fire-brand, '

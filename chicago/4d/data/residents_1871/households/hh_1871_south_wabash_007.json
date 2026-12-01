@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Manufacturer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A newspaper office on Dearborn Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1830 in County Cork, Ireland and came to Chicago about 1868. He works as a manufacturer, and the household lives on the South Side near Wabash and Michigan avenues. The family's church is Holy Family."
+     "He was born about 1830 in County Cork, Ireland and came to Chicago about 1868. He works as a manufacturer, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he goes down town to a newspaper office on Dearborn Street. The family's church is Holy Family."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A boot and shoe store on Clark Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1856 in County Cork, Ireland and came to Chicago about 1868. He lives at home and works as a clerk."
+     "He was born about 1856 in County Cork, Ireland and came to Chicago about 1868. He lives at home and works as a clerk. On a working day he goes down town to a boot and shoe store on Clark Street."
     ]
    }
   },

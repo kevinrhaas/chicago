@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Upholsterer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A jeweller's on Randolph Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1813 in Norway and came to Chicago about 1859. He works as a upholsterer, and the household lives on the West Side near Halsted and Madison streets. The family's church is Our Saviour's."
+     "He was born about 1813 in Norway and came to Chicago about 1859. He works as a upholsterer, and the household lives on the West Side near Halsted and Madison streets. On a working day he goes down town to a jeweller's on Randolph Street. The family's church is Our Saviour's."
     ]
    }
   },

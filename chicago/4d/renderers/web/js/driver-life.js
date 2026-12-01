@@ -32,6 +32,14 @@ import * as THREE from 'three';
 
 const DEG = Math.PI / 180;
 const BLINK = ['eyeBlinkLeft', 'eyeBlinkRight'];
+// T-3903: the contract fingers flex about their own X, not the driver's right (the
+// seated clip rolls that axis 26–27 degrees away). Use the walking hand's 60/54/27
+// degree distribution at 0.9 strength: the old 198–236 degree closure drove the
+// fingertips through the palm; this clears the bare skin and coachman's gloves at
+// all four levels. The small cascade keeps the little fingers more closed.
+const FINGER_X = new THREE.Vector3(1, 0, 0);
+const REIN_CASCADE = Object.freeze([['index', 0.93], ['middle', 1], ['ring', 1.04], ['pinky', 1.08]]);
+const REIN_FLEX = Object.freeze([['01', 54], ['02', 48.6], ['03', 24.3]]);
 
 /** A small seeded PRNG (mulberry32) from a string id. */
 export function seededRandom(id) {
@@ -251,12 +259,10 @@ export function createDriverLife({ root, scene, id = 'driver', faces = [], gaitC
         turn(`upperarm_${side}`, 0, (-10 + play * 1.3 + take * 7) * DEG, sgn * 9 * DEG);
         turn(`lowerarm_${side}`, sgn * 4 * DEG, (-8 - play * 1.6 - take * 9) * DEG, 0);
         turn(`hand_${side}`, 0, (6 + play * 2) * DEG, sgn * 22 * DEG);
-        // A closed hand on the rein (T-3422: the photographed coachmen hold theirs in a fist).
-        for (const f of ['index', 'middle', 'ring', 'pinky']) {
-          const curl = (f === 'index' ? 72 : f === 'middle' ? 78 : f === 'ring' ? 82 : 86) * DEG;
-          turn(`${f}_01_${side}`, 0, -curl * 0.9, 0);
-          turn(`${f}_02_${side}`, 0, -curl * 1.15, 0);
-          turn(`${f}_03_${side}`, 0, -curl * 0.7, 0);
+        // A closed hand on the rein (T-3422), each finger in its own flexion plane.
+        for (const [f, cascade] of REIN_CASCADE) for (const [seg, angle] of REIN_FLEX) {
+          const b = bones[`${f}_${seg}_${side}`];
+          if (b) b.quaternion.multiply(qa.setFromAxisAngle(FINGER_X, -angle * cascade * DEG));
         }
         turn(`thumb_01_${side}`, 0, 0, sgn * 18 * DEG);
         turn(`thumb_02_${side}`, 0, -35 * DEG, 0);

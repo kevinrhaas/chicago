@@ -92,6 +92,15 @@ stop's first host, else the narrator) and each ending (the narrator). The app an
 both use that one function on the compiled jaunt the app loads, so what is voiced is exactly
 what the panel shows. Each script is keyed by the SHA-256 of its words.
 
+**Trims (T-3923).** The owner, 2026-11-30, had the Battle of Fort Dearborn's closing end before
+its last sentence (Wau-Bun and Quaife's "grave injustice") in every telling. New words would be
+voiced again, so `data/narration/trims.json` names, for each voiced telling, the clip of its old
+words and a time inside the pause before the cut sentence; `narrate_jaunts.mjs` makes the new
+words' clip by cutting that recording on a whole MP3 frame (`cutMp3`: no re-encoding; the ID3
+tag and the encoder's Info frame, whose counts would be stale, are dropped) and indexes it under
+the new words, at no ElevenLabs cost. A listed script is never sent to ElevenLabs: with no
+source clip in the index, the run skips it and says why.
+
 **Closing lines (T-3755).** The owner, 2026-11-26: "End each scene's narration with an invitation
 to proceed to the next stop or explore the current location. Vary the language ... do what you can
 to minimize [re-recording] so we save eleven labs tokens". Every stop also has an `onward` script:
@@ -359,6 +368,24 @@ nothing it makes is played by the app.
   build_jaunt_music.py lists what a scene may borrow from another era: now only Remembrance
   for 1871. A rebuild keeps every unchanged cue's row and bytes, so hosted deliveries stand;
   new deliveries are hosted by the music workflow's `host` list.
+- **Openings and closings that bookend a jaunt (T-3923, 2026-11-30).** The owner: "opening and
+  closing music that is more engaging and cross fades into background jaunt music", music
+  "coming in and then fading out towards the end of the jaunt" so it feels complete. Both come
+  from score set v1's four era overtures (`10-overture-<era>.mp3`, selected 2026-11-20, never in
+  the app before): each starts with the fixed Portage fanfare cut from the owner's recording
+  (0-17.0 s, the same in all four) and goes on into its era's own development to a full close.
+  Every jaunt, the battle and the Great Fire included, OPENS on `overture-<era>` (the first
+  23 s, its last 6 s faded) and CLOSES on `finale-<era>` (17.0 s to the end, about 40 s); the
+  battle, the fire and the 1871 jaunts that end at the fire keep Remembrance as their close.
+  These cues are `score_statement`s (build_jaunt_music.py STATEMENTS; prepare_audio.py `cut`,
+  loudness matched on the kept span, -19 LUFS against the beds' -23). The player decodes a
+  statement and plays it from a buffer on the music bus beside the streamed element, so the two
+  truly overlap (`recorded-audio.js § STATEMENT`): the element fades out under a statement over
+  6 s, the bed rises under an opening's last 6 s, and a closing statement waits under the bed
+  while the closing scene's last words are spoken, then swells in over 3 s on Outing complete
+  and plays to its final chord, never cut (closing the card keeps it; the playlist waits). An
+  opening still sounding ends with its outing. A statement over 24 MiB decoded, or one that
+  cannot be decoded, streams on the element as cues always have. Nothing new was generated.
 
 ## Implemented foundation
 

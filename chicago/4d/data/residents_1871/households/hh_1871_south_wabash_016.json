@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Banker",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A dry goods store on Clark Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1843 in New York and came to Chicago about 1869. He works as a banker, and the household lives on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "He was born about 1843 in New York and came to Chicago about 1869. He works as a banker, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he goes down town to a dry goods store on Clark Street. The family's church is Second Presbyterian."
     ]
    }
   },

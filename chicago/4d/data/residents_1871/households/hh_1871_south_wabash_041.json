@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Manufacturer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A dry goods store on LaSalle Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1830 in Indiana and came to Chicago about 1855. He works as a manufacturer, and the household lives on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "He was born about 1830 in Indiana and came to Chicago about 1855. He works as a manufacturer, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he goes down town to a dry goods store on LaSalle Street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1833 in Indiana and came to Chicago about 1855. She keeps house for her husband Frederick and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "She was born about 1833 in Indiana and came to Chicago about 1855. She keeps house for her husband Frederick and their family on the South Side near Wabash and Michigan avenues. On a weekday afternoon she goes down town to the stores, to a drug store on State Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },

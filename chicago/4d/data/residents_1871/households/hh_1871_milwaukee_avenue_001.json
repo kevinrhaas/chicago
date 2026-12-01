@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Lumber shover",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A commission house on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1831 in Sweden and came to Chicago about 1869. He works as a lumber shover, and the household lives on the West Side near Milwaukee Avenue. The family's church is Our Saviour's."
+     "He was born about 1831 in Sweden and came to Chicago about 1869. He works as a lumber shover, and the household lives on the West Side near Milwaukee Avenue. On a working day he goes down town to a commission house on Lake Street. The family's church is Our Saviour's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1832 in Sweden and came to Chicago about 1869. She keeps house for her husband Jens and their family on the West Side near Milwaukee Avenue. The family's church is Our Saviour's."
+     "She was born about 1832 in Sweden and came to Chicago about 1869. She keeps house for her husband Jens and their family on the West Side near Milwaukee Avenue. On a weekday afternoon she goes down town to the stores, to a dry goods store on State Street and along the street. The family's church is Our Saviour's."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A dry goods store on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Sweden and came to Chicago about 1869. He lives at home and works as a clerk."
+     "He was born about 1854 in Sweden and came to Chicago about 1869. He lives at home and works as a clerk. On a working day he goes down town to a dry goods store on Madison Street."
     ]
    }
   },
@@ -339,6 +349,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A drug store on Clark Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -348,7 +363,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1857 in Sweden and came to Chicago about 1869. He lives at home and works as a clerk."
+     "He was born about 1857 in Sweden and came to Chicago about 1869. He lives at home and works as a clerk. On a working day he goes down town to a drug store on Clark Street."
     ]
    }
   },
@@ -418,6 +433,11 @@
      "label": "Work",
      "value": "Freight handler",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale grocer's on South Water Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -427,7 +447,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1842 in Denmark. He boards with the Swenson household and works as a freight handler."
+     "He was born about 1842 in Denmark. He boards with the Swenson household and works as a freight handler. On a working day he goes down town to a wholesale grocer's on South Water Street."
     ]
    }
   }

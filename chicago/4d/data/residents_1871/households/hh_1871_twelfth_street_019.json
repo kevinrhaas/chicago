@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Barber",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A drug store on Fifth Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1824 in Ohio and came to Chicago about 1869. He works as a barber, and the household lives on the South Side near Twelfth and State streets. The family's church is Quinn Chapel."
+     "He was born about 1824 in Ohio and came to Chicago about 1869. He works as a barber, and the household lives on the South Side near Twelfth and State streets. On a working day he goes down town to a drug store on Fifth Avenue. The family's church is Quinn Chapel."
     ]
    }
   },
@@ -328,7 +333,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1855 in Ohio and came to Chicago about 1869."
+     "She was born about 1855 in Ohio and came to Chicago about 1869. On a weekday afternoon she goes down town to the stores, to a hardware store on State Street and along the street."
     ]
    }
   },
@@ -398,6 +403,11 @@
      "label": "Work",
      "value": "Apprentice",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hat and cap store on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -407,7 +417,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1856 in Ohio and came to Chicago about 1869. He lives at home and works as an apprentice."
+     "He was born about 1856 in Ohio and came to Chicago about 1869. He lives at home and works as an apprentice. On a working day he goes down town to a hat and cap store on State Street."
     ]
    }
   },

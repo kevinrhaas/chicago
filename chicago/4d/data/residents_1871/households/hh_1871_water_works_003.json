@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Architect",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A newspaper office on Clark Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1819 in Scotland and came to Chicago about 1856. He works as a architect, and the household lives on the North Side near the Water Works. The family's church is St. James's."
+     "He was born about 1819 in Scotland and came to Chicago about 1856. He works as a architect, and the household lives on the North Side near the Water Works. On a working day he goes down town to a newspaper office on Clark Street. The family's church is St. James's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1827 in Scotland and came to Chicago about 1856. She keeps house for her husband Henry and their family on the North Side near the Water Works. The family's church is St. James's."
+     "She was born about 1827 in Scotland and came to Chicago about 1856. She keeps house for her husband Henry and their family on the North Side near the Water Works. On a weekday afternoon she goes down town to the stores, to a clothing store on Wabash Avenue and along the street. The family's church is St. James's."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Laborer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A produce house on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Scotland and came to Chicago about 1856. He lives at home and works as a laborer."
+     "He was born about 1854 in Scotland and came to Chicago about 1856. He lives at home and works as a laborer. On a working day he goes down town to a produce house on Lake Street."
     ]
    }
   },
@@ -339,6 +349,11 @@
      "label": "Work",
      "value": "Newsboy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A drug store on Washington Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -348,7 +363,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1855 in Scotland and came to Chicago about 1856. He lives at home and works as a newsboy."
+     "He was born about 1855 in Scotland and came to Chicago about 1856. He lives at home and works as a newsboy. On a working day he goes down town to a drug store on Washington Street."
     ]
    }
   },

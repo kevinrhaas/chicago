@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Freight handler",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A commission house on Fifth Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1825 in Hesse-Darmstadt and came to Chicago about 1861. He works as a freight handler, and the household lives on the South Side near Twelfth and State streets. The family's church is St. Michael's."
+     "He was born about 1825 in Hesse-Darmstadt and came to Chicago about 1861. He works as a freight handler, and the household lives on the South Side near Twelfth and State streets. On a working day he goes down town to a commission house on Fifth Avenue. The family's church is St. Michael's."
     ]
    }
   },
@@ -339,6 +344,11 @@
      "label": "Work",
      "value": "Coal heaver",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale house on South Water Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -348,7 +358,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1851 in Holstein. He boards with the Schröder household and works as a coal heaver."
+     "He was born about 1851 in Holstein. He boards with the Schröder household and works as a coal heaver. On a working day he goes down town to a wholesale house on South Water Street."
     ]
    }
   }

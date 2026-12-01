@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Hardware merchant",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A real estate office on Clark Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1820 in Mecklenburg and came to Chicago about 1850. He works as a hardware merchant, and the household lives in the blocks about State and Madison streets. The family's church is St. Michael's."
+     "He was born about 1820 in Mecklenburg and came to Chicago about 1850. He works as a hardware merchant, and the household lives in the blocks about State and Madison streets. On a working day he goes down town to a real estate office on Clark Street. The family's church is St. Michael's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1826 in Mecklenburg and came to Chicago about 1850. She keeps house for her husband Friedrich and their family in the blocks about State and Madison streets. The family's church is St. Michael's."
+     "She was born about 1826 in Mecklenburg and came to Chicago about 1850. She keeps house for her husband Friedrich and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a shop on Lake Street and along the street. The family's church is St. Michael's."
     ]
    }
   },

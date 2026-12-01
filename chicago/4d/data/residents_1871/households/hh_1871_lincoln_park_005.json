@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Lawyer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A bank on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1824 in New Hampshire and came to Chicago about 1861. He works as a lawyer, and the household lives on the North Side near Lincoln Park. The family's church is Second Presbyterian."
+     "He was born about 1824 in New Hampshire and came to Chicago about 1861. He works as a lawyer, and the household lives on the North Side near Lincoln Park. On a working day he goes down town to a bank on Madison Street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1832 in New Hampshire and came to Chicago about 1861. She keeps house for her husband Joseph and their family on the North Side near Lincoln Park. The family's church is Second Presbyterian."
+     "She was born about 1832 in New Hampshire and came to Chicago about 1861. She keeps house for her husband Joseph and their family on the North Side near Lincoln Park. On a weekday afternoon she goes down town to the stores, to a hardware store on State Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },

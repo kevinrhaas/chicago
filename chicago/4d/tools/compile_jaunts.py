@@ -401,6 +401,12 @@ class Compiler:
                             far = math.hypot(m[0] - a['local_e'], m[1] - a['local_n'])
                             require(far <= STAGE_REACH_M, f'{stop["id"]}: {t["team"]} goes {far:.0f} m from the stand; a stage reaches {STAGE_REACH_M} m')
                     require(row.get('person_id') not in [c.get('person') for c in cast], f'{stop["id"]}: {row.get("person_id")} drives {t["team"]}; he is not cast as well')
+                # T-3817: one standing `up` on a roof stays there: no walk, no place, no ride, no horse.
+                for c in cast:
+                    if 'up' in c:
+                        who = c.get('person') or c.get('extra')
+                        require(not any('walk' in b or 'place' in b for b in c.get('beats', [])) and 'ride' not in c and 'mount' not in c,
+                                f'{stop["id"]}: {who} stands {c["up"]} m up, on a roof; they do not walk, ride or get placed there')
                 for c in cast:
                     if 'ride' in c:
                         require(c['ride']['team'] in [t['team'] for t in taken], f'{stop["id"]}: {c.get("person") or c.get("extra")} rides {c["ride"]["team"]}, which the stage does not take')

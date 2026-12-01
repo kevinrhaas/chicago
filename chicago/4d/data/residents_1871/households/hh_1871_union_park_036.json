@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Banker",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "An insurance office on LaSalle Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1827 in New Hampshire and came to Chicago about 1864. He works as a banker, and the household lives on the West Side near Union Park. The family's church is Second Presbyterian."
+     "He was born about 1827 in New Hampshire and came to Chicago about 1864. He works as a banker, and the household lives on the West Side near Union Park. On a working day he goes down town to an insurance office on LaSalle Street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1829 in New Hampshire and came to Chicago about 1864. She keeps house for her husband George and their family on the West Side near Union Park. The family's church is Second Presbyterian."
+     "She was born about 1829 in New Hampshire and came to Chicago about 1864. She keeps house for her husband George and their family on the West Side near Union Park. On a weekday afternoon she goes down town to the stores, to a fancy goods store on State Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Newsboy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hardware store on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in New Hampshire and came to Chicago about 1864. He lives at home and works as a newsboy."
+     "He was born about 1854 in New Hampshire and came to Chicago about 1864. He lives at home and works as a newsboy. On a working day he goes down town to a hardware store on Madison Street."
     ]
    }
   },

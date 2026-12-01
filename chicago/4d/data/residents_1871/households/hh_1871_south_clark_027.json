@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Teamster",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A clothing store on Fifth Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1822 in Tennessee and came to Chicago about 1865. He works as a teamster, and the household lives on the South Side near Clark Street. The family's church is Quinn Chapel."
+     "He was born about 1822 in Tennessee and came to Chicago about 1865. He works as a teamster, and the household lives on the South Side near Clark Street. On a working day he goes down town to a clothing store on Fifth Avenue. The family's church is Quinn Chapel."
     ]
    }
   },
@@ -329,6 +334,11 @@
      "label": "Work",
      "value": "Laborer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "An insurance office on LaSalle Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -338,7 +348,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1856 in Tennessee and came to Chicago about 1865. He lives at home and works as a laborer."
+     "He was born about 1856 in Tennessee and came to Chicago about 1865. He lives at home and works as a laborer. On a working day he goes down town to an insurance office on LaSalle Street."
     ]
    }
   },

@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Watchmaker",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A store on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1838 in Canada West and came to Chicago about 1865. He works as a watchmaker, and the household lives on the South Side near Clark Street. The family's church is St. James's."
+     "He was born about 1838 in Canada West and came to Chicago about 1865. He works as a watchmaker, and the household lives on the South Side near Clark Street. On a working day he goes down town to a store on State Street. The family's church is St. James's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1843 in Canada West and came to Chicago about 1865. She keeps house for her husband Alexander and their family on the South Side near Clark Street. The family's church is St. James's."
+     "She was born about 1843 in Canada West and came to Chicago about 1865. She keeps house for her husband Alexander and their family on the South Side near Clark Street. On a weekday afternoon she goes down town to the stores, to a wholesale grocer's on Lake Street and along the street. The family's church is St. James's."
     ]
    }
   }

@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Merchant",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A warehouse on South Water Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1845 in County Roscommon, Ireland and came to Chicago about 1860. He works as a merchant, and the household lives in the blocks about State and Madison streets. The family's church is Holy Family."
+     "He was born about 1845 in County Roscommon, Ireland and came to Chicago about 1860. He works as a merchant, and the household lives in the blocks about State and Madison streets. On a working day he goes down town to a warehouse on South Water Street. The family's church is Holy Family."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1845 in County Roscommon, Ireland and came to Chicago about 1860. She keeps house for her husband Bernard and their family in the blocks about State and Madison streets. The family's church is Holy Family."
+     "She was born about 1845 in County Roscommon, Ireland and came to Chicago about 1860. She keeps house for her husband Bernard and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a hardware store on Lake Street and along the street. The family's church is Holy Family."
     ]
    }
   },

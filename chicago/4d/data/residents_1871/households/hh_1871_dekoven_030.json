@@ -259,7 +259,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1854 in Bohemia and came to Chicago about 1862."
+     "She was born about 1854 in Bohemia and came to Chicago about 1862. On a weekday afternoon she goes down town to the stores, to a clothing store on Washington Street and along the street."
     ]
    }
   },
@@ -398,6 +398,11 @@
      "label": "Work",
      "value": "Newsboy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A jeweller's on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -407,7 +412,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1856 in Bohemia and came to Chicago about 1862. He lives at home and works as a newsboy."
+     "He was born about 1856 in Bohemia and came to Chicago about 1862. He lives at home and works as a newsboy. On a working day he goes down town to a jeweller's on State Street."
     ]
    }
   },
@@ -477,6 +482,11 @@
      "label": "Work",
      "value": "Packing house hand",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hardware store on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -486,7 +496,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1851 in Bohemia. He boards with the Dvořák household and works as a packing house hand."
+     "He was born about 1851 in Bohemia. He boards with the Dvořák household and works as a packing house hand. On a working day he goes down town to a hardware store on State Street."
     ]
    }
   }

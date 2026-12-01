@@ -260,6 +260,11 @@
      "label": "Work",
      "value": "Newsboy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hat and cap store on Adams Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +274,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as a newsboy."
+     "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as a newsboy. On a working day he goes down town to a hat and cap store on Adams Street."
     ]
    }
   },
@@ -339,6 +344,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A clothing store on Washington Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -348,7 +358,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1857 in Illinois and born in Chicago. He lives at home and works as a clerk."
+     "He was born about 1857 in Illinois and born in Chicago. He lives at home and works as a clerk. On a working day he goes down town to a clothing store on Washington Street."
     ]
    }
   },
