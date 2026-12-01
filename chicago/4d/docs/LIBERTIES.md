@@ -48721,3 +48721,15 @@ a conical hood.
 **Ticket:** T-3898.
 **Review:** `python3 tools/lay_horse_railways_1871.py --check`, `node tools/test_horse_railway_1871.mjs`.
 **Recorded:** 2026-12-01 (T-3898).
+
+### L-photo-template-3931 — Supplied photo templates as personal and local preview appearances
+
+**Decision:** the owner, 30 November 2026, asked for a reusable process from supplied or historical photos through a reference template, fitting and mapping, with a future visitor able to use their own template on themselves or an unnamed person. This first path prepares an adult fitted file offline and reviews/applies it in the app, on the visitor or a deliberate local anonymous preview.
+**What it stands on:** the operator supplies the photographs, their source/rights statement, exact source hashes, view crops, reference age and photographed/reconstructed view declarations. Reviewed exports retain the existing source identity and stand-in basis. No private file establishes who a historical sitter was. The shared head axes, landmark correspondence and likeness baker are the existing reconstructed human model.
+**What is reconstructed:** automatic landmark estimates and the fitted frontal head; depth not constrained by frontal observations; unseen generated views and colour inferred from monochrome; projected hair volume on the shared skeleton; downsampling into Full/Balanced/Light derivatives. A bounded retry can detect a tighter crop of the same side photograph and inverse-map its landmarks; it does not copy the opposite side. Reviewed head mass/neck priors can accompany the face in five bounded existing build axes. Imported files omit fine subdivision.
+**Application:** original photographs remain with the operator; fitted images stay in the local vault and the account stores only an ID. A local extra has an explicit anonymous adult profile and uses the visitor catalog's approved period outfit; L418 remains its canonical anonymous-role liberty, with this entry stated in its basis. Existing historical residents, identities and ownership records are not rewritten. The 1871 visitor choices reuse the town's already reconstructed working clothes and basque/bustle day dress, with their full seasonal/hat/hide/finery records (L-wardrobe-1871).
+**How to resolve:** independently photographed neutral front and side originals, reviewed profile traces and comparison in the actual town can improve or reject a fit. A successful import is not proof of perfect likeness, true unseen anatomy or physical-GPU frame time. Shared cross-device claims require separate ownership rules; this device/visit preview does not create one.
+**Ticket:** T-3931, T-3932, T-3933.
+**Review:** tools/photo_template.py, tools/photo_template_server.py, tools/photo_template.html, renderers/web/js/photo-template.js, visitor-person.js, person-creator.js and photo-town-preview.js; docs/PHOTO-TEMPLATES.md.
+**Recorded:** 2026-11-30 (Chicago time).
+
