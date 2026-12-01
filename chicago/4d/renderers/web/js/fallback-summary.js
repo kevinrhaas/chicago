@@ -59,6 +59,68 @@ export function visitorTextProblems(text) {
   return out;
 }
 
+/**
+ * The builders' own talk, which a card's opening must never print (the owner, 2026-12-01,
+ * of the 1871 ball grounds' Overview: "dont put technical dates and my name and talk about
+ * rulings"). These are the words of the work log that a record's `change_note` carried
+ * before `build_note` held them: when a piece was built and under what ticket, whose ask
+ * it answered, what it replaced in the model. The reader overlay says a ticket as "other
+ * work", so that and its kin are caught here too, in the places the log put them.
+ * A history is about the building's own time; any of these is about ours.
+ */
+const BUILD_TALK = [
+  [/\b20[0-9]{2}-[01][0-9]-[0-3][0-9]\b/, 'a work date'],
+  [/\bKevin\b/, "the owner's name"],
+  [/\bthe owner(?:'s|’s)?\s*(?:,|ruling|report|ask|request|note|said)|\bowner ruling\b/i, 'the owner'],
+  [/\bruling\b(?!\s+(?:class|classes|family|families|house|party|elite|chiefs?|passion))|\bruled\s+(?:that|on|it)\b/i, 'a ruling'],
+  [/\b(?:built|raised|rebuilt|added|refined|prepared|drawn|moved)\s+(?:by\s+)?(?:other|this|earlier|later) work\b/i, 'the work that built it'],
+  [/(?:^|[.;:]\s+)(?:Other|This|Earlier|Later) work\b/, 'the work that built it'],
+  [/\b(?:other|this|earlier|later) work(?:'s|’s)\b|\bpiece \d+ of\b/i, 'the work that built it'],
+  [/\bflagged for review\b|\bnew record\b|\bnothing moved\b/i, 'a note on the record'],
+  [/\b(?:archetype|massing|sidecar|generator|programme|count-unit|context fill|context city)\b/i, 'the model'],
+  [/\bthis dataset\b|\bthe (?:1812|1835|1871|1904) scene\b|\bscene date\b|\bin the scene\b/i, 'the model'],
+];
+
+/**
+ * What in a building's opening is the work log rather than the building's history.
+ * @param {string} text
+ * @returns {string[]} one entry per problem, empty when the text reads as history
+ */
+export function buildTalkProblems(text) {
+  const t = String(text ?? '');
+  const out = [];
+  for (const [re, what] of BUILD_TALK) {
+    const m = t.match(re);
+    if (m) out.push(`${what} "${m[0].trim()}"`);
+  }
+  return out;
+}
+
+/** Abbreviations whose stop ends no sentence: titles, "Jr.", "Co.", "St." and an initial. */
+const NOT_AN_END = /(?:\b(?:Mrs|Mr|Messrs|Dr|Rev|Capt|Col|Gen|Lt|Maj|Sgt|Jr|Sr|Co|Bros|St|Ft|Mt|No|vs)|\b[A-Z])$/;
+
+/**
+ * How many sentences a history runs to, for the Overview's three-sentence front page. A stop
+ * after "Mrs", "Jr", "Co" or an initial ("H. O. Stone", "J. C. Cochrane") ends no sentence.
+ * @param {string} text
+ * @returns {number}
+ */
+export function sentenceCount(text) {
+  const t = String(text ?? '');
+  let n = 0;
+  for (const m of t.matchAll(/[.!?](?=['’"”)]*(?:\s|$))/g)) {
+    if (m[0] === '.' && NOT_AN_END.test(t.slice(0, m.index))) continue;
+    n += 1;
+  }
+  return n;
+}
+
+/** The phrase if it may be shown as a building's history, else ''. */
+export function history(text) {
+  const t = clean(text);
+  return t && !buildTalkProblems(t).length ? t : '';
+}
+
 /** The phrase if it may be shown, else ''. */
 export function clean(text) {
   const t = String(text ?? '').trim();

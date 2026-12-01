@@ -191,6 +191,9 @@ const COVERAGE = [
   ['renderers/web/js/console-audit.js', NONE, 'the admin console\'s audit log: test_console_control.mjs'],
   ['renderers/web/js/control-store.js', NONE, 'the admin console\'s blocks, erasures and audit rows: test_console_control.mjs'],
   ['renderers/web/js/visitors.js', NONE, 'the admin console\'s data helpers: test_console.mjs'],
+  // T-3956: the Mac and PC preview's Downloads page and data (the console and the launch page only).
+  ['renderers/web/js/console-downloads.js', NONE, 'the admin console\'s Downloads page: test_preview.mjs'],
+  ['renderers/web/js/preview-data.js', NONE, 'the Mac and PC preview\'s data (launch page and console): test_preview.mjs'],
   ['renderers/web/css/console.css', NONE, 'the admin console page: test_console.mjs'],
   ['renderers/web/vendor/MANIFEST', NONE, 'the vendored-code register: prose, never fetched'],
   ['renderers/web/vendor/MANIFEST.sha256', NONE, 'the vendored files\' hashes for sha256sum -c, never fetched'],
@@ -797,6 +800,8 @@ const COVERAGE = [
   ['tools/tunnel_shots_1871.mjs', NONE, 'a render diagnostic of the 1871 tunnels (T-3887)'],
   // The fort's burning (T-3553) and the city's share these flames; a jaunt stage loads them.
   ['renderers/web/js/fort-fire.js', [15], 'the flames, smoke and sparks a jaunt stage burns with'],
+  // T-3553 (2026-11-30): the blockhouse guns a jaunt stage runs out; only a stage with `guns` loads them.
+  ['renderers/web/js/fort-guns.js', [15], 'the blockhouse guns a jaunt stage runs out and lays (T-3553): test_jaunt_stage.mjs'],
 ];
 
 /** T-1519 — WHERE A MODULE'S CHECKS ACTUALLY ARE, read off the gate rather than

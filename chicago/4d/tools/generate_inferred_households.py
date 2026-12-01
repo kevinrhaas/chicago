@@ -89,6 +89,33 @@ CORRIDOR_LINE_WHY = (
 )
 
 
+# The Overview's opening for each documented building (the owner, 2026-12-01: a building we
+# know of has at least some history). Each sentence is said from the record's own sources, as
+# its research note and occupants quote them: Andreas vol. 1 and the Chicago Democrat.
+DOCUMENTED_HISTORY = {
+    "harmon_log_cabin": ("Dr Elijah Harmon, the town's first physician, lived in a cabin of hewn "
+                         "logs, Andreas says, with his rusty instruments, a hundred books and a "
+                         "larder of flour, bacon and coffee."),
+    "heacock_house_monroe": ("Russel Heacock built this house in the spring of 1835 on what he took "
+                             "for his lot, found it stood in Monroe Street, and moved it on rollers. "
+                             "He had cast the one vote against making Chicago a town."),
+    "mason_blacksmith_shop": ("Matthias Mason & Co. advertised as blacksmiths in the Chicago Democrat "
+                              "from November 1833, on Main Street nearly opposite Graves' Tavern. "
+                              "The '& Co.' says more than one man worked the forge."),
+    "temple_lake_st_building": ("Dr John Temple's building on Lake Street. John Dean Caton opened "
+                                "the town's first law office here in 1833 and slept in its attic."),
+    "wright_building_to_let_a": ("One of two buildings John Wright advertised to let in the Chicago "
+                                 "Democrat in November 1833, rental rooms in a crowded town. "
+                                 "The tenant is not named."),
+    "wright_building_to_let_b": ("One of two buildings John Wright advertised to let in the Chicago "
+                                 "Democrat in November 1833, rental rooms in a crowded town. "
+                                 "The tenant is not named."),
+    "brown_boarding_house": ("Mrs Rufus Brown kept this log house as a first-class boarding house, "
+                             "just behind Peck's store. Andreas says the town's boarding houses were "
+                             "always full: three in a bed sometimes, with the floor covered besides."),
+}
+
+
 def load(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -914,9 +941,11 @@ def structure_record(b: dict, datum: dict, prose: dict, hh_by_building: dict) ->
         research = p["research"]
         form_over = p.get("form") or {}
         phase_id = "documented_1835"
-        change = ("The building as this dataset can state it on the scene date. Where the "
-                  "sources give a size, a plan or a fabric, the record carries it; where they do "
-                  "not, the note says so attribute by attribute.")
+        build = ("The building as this dataset can state it on the scene date. Where the "
+                 "sources give a size, a plan or a fabric, the record carries it; where they do "
+                 "not, the note says so attribute by attribute.")
+        change = None
+        history = DOCUMENTED_HISTORY[bid]
     else:
         role = b["role"]
         role_lc = role[0].lower() + role[1:]
@@ -986,8 +1015,11 @@ def structure_record(b: dict, datum: dict, prose: dict, hh_by_building: dict) ->
                          else DRAWN_CLEARANCE_NOTE).format(**moved)
         form_over = {}
         phase_id = "inferred_1835"
-        change = ("Raised by the inferred-household programme. A better-evidenced named building "
-                  "substitutes for this roof rather than standing beside it.")
+        build = ("Raised by the inferred-household programme. A better-evidenced named building "
+                 "substitutes for this roof rather than standing beside it.")
+        change = ("A tradesman's building of July 1835, of a kind the town's households needed. "
+                  "No source records the building itself.")
+        history = None
 
     spec_note = (f"Type-level choice within the {b['family']} band in the reconstruction "
                  f"specification; it is not evidence for this building.")
@@ -1042,7 +1074,9 @@ def structure_record(b: dict, datum: dict, prose: dict, hh_by_building: dict) ->
             "note": foot_note,
         },
         "form": form,
-        "change_note": change,
+        **({"change_note": change} if change else {}),
+        **({"history": history} if history else {}),
+        "build_note": build,
     }
     if p.get("ground_contact"):
         state, note = p["ground_contact"]

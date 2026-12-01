@@ -40,6 +40,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { patchSeason } from './season.js';
+import { packGardenWind, patchGardenWind } from './garden-wind.js';
 
 const CELL_M = 100;
 const REDEAL_M = 12;
@@ -504,6 +505,26 @@ function crossGeometry(w, h, n = 3) {
 }
 
 // ------------------------------------------------------------------------------------------
+// The plants' wind (T-3930): crop rows, flower rows and bushes bend from the soil on the
+// town's shared gust (garden-wind.js), like the 1835/1904 kitchen gardens. The foot of every
+// card is fixed (the bend grows with height squared); the tip's freedom rises with height.
+// Bushes are woody, so their tips move less than a crop's leaves. Light keeps the bend and
+// drops the tip flutter. Soil, fences, sheds and rigs never move.
+
+export const PLANT_TIP = Object.freeze({ crops: 1, flowers: 1, shrub: .55 });
+
+/** Adds the per-vertex `aGardenWind` byte to a plant card: bend everywhere, tip by height. */
+export function windPlantGeometry(geometry, tip = 1) {
+  const pos = geometry.attributes.position;
+  let top = 0;
+  for (let i = 0; i < pos.count; i++) top = Math.max(top, pos.getY(i));
+  const a = new Float32Array(pos.count);
+  for (let i = 0; i < pos.count; i++) a[i] = packGardenWind(true, top > 0 ? tip * Math.max(0, pos.getY(i)) / top : 0);
+  geometry.setAttribute('aGardenWind', new THREE.BufferAttribute(a, 1));
+  return geometry;
+}
+
+// ------------------------------------------------------------------------------------------
 // The instanced material: a map repeated per instance (aRep), or not.
 
 function repeatedMaterial(params, name) {
@@ -673,9 +694,11 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
   // Plants: garden rows, flower rows, bushes; their pictures follow the Season.
   const plantMat = {};
   const plantMesh = {};
+  const plantFlutter = { value: detail === 'light' ? 0 : 1 };
   for (const kind of ['crops', 'flowers', 'shrub']) {
     plantMat[kind] = keep(repeatedMaterial({ map: plantPicture(kind, 'fall'), alphaTest: .45, side: THREE.DoubleSide }, `plant-${kind}`), .5);
-    const geo = kind === 'shrub' ? crossGeometry(1.5, 1.7) : quad.clone();
+    patchGardenWind(plantMat[kind], { leaves: true, flutter: plantFlutter });
+    const geo = windPlantGeometry(kind === 'shrub' ? crossGeometry(1.5, 1.7) : quad.clone(), PLANT_TIP[kind]);
     plantMesh[kind] = add(instanced(geo, plantMat[kind], 2048, { rep: true }));
     plantMesh[kind].name = `lots-plant-${kind}`;
   }
@@ -748,7 +771,7 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
       const k = fs ? CHAR : 1;
       const L = Math.hypot(bx - ax, bn - an), rot = Math.atan2(bn - an, bx - ax);
       if (d.pat === 'hedge') {
-        if (season === 'winter') { W(hedge).push((ax + bx) / 2, y, -(an + bn) / 2, rot, L, .9, .7, .62, .52, .46, L / 2.5, .4); continue; }
+        if (season === 'winter') { W(hedge).push((ax + bx) / 2, y, -(an + bn) / 2, rot, L, .9, .7, .62 * k, .52 * k, .46 * k, L / 2.5, .4); continue; }
         const hh = .85 + .5 * (((Math.sin(ax * 3.1 + an * 1.7) * 43758.5453) % 1 + 1) % 1);
         W(hedge).push((ax + bx) / 2, y, -(an + bn) / 2, rot, L, hh, .75, d.rgb[0] * k, d.rgb[1] * k, d.rgb[2] * k, L / 2.5, hh / 2.5);
         continue;
@@ -855,6 +878,7 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
     setDetail(next) {
       if (!REACH[next] || next === level) return;
       level = next;
+      plantFlutter.value = level === 'light' ? 0 : 1;
       for (const k of Object.keys(itemMesh)) itemMesh[k].castShadow = level === 'full';
       dirty = true;
     },

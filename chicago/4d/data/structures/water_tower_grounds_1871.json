@@ -1260,7 +1260,7 @@
      "geometry": "simplified"
     }
    },
-   "change_note": "Built T-3689 (2026-11-21): the Water Tower's grounds, open ground that clears the context city's houses off the tower's block (the owner, 2026-11-20: remove the ordinary houses standing in front of the tower)."
+   "build_note": "Built T-3689 (2026-11-21): the Water Tower's grounds, open ground that clears the context city's houses off the tower's block (the owner, 2026-11-20: remove the ordinary houses standing in front of the tower)."
   }
  ]
 }

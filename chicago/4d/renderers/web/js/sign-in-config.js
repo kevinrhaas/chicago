@@ -40,6 +40,10 @@ export const SIGN_IN = {
   // contact page and bug reports back through FormSubmit, and hide the Admin sheet's invitation. site/js/contact.js carries the same switch
   // (MAIL_FUNCTION), held equal to this one by tools/test_mail.mjs.
   mail: { function: true },
+  // T-3956: the Mac and PC preview's download function (firebase/functions/preview.js), which
+  // hands someone with the preview an hour-long link to a build in the private bucket. Empty:
+  // the launch page's Download says downloads are not switched on.
+  preview: { function: 'https://us-central1-chicago-61643.cloudfunctions.net/chicagoDownload' },
   firebase: {
     apiKey: 'AIzaSyBxCJiD-E2s72C5WV8J101WtjCqDxGztDw',
     authDomain: 'chicago-61643.firebaseapp.com',

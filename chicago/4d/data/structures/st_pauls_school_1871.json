@@ -297,7 +297,8 @@
      "geometry": "simplified"
     }
    },
-   "change_note": "Built T-3831 (2026-11-28): drawn in the 1871 scene on the landmark_1871 archetype, in place of the generic context fill that stood on its lot."
+   "history": "St. Paul's parish school, built for $5,000 and kept by the Sisters of Loretto from 1868. It was lost with the church on the night of 8 October 1871.",
+   "build_note": "Built T-3831 (2026-11-28): drawn in the 1871 scene on the landmark_1871 archetype, in place of the generic context fill that stood on its lot."
   }
  ]
 }

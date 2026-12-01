@@ -53,8 +53,8 @@ export const ERASE = Object.freeze({
   uidRows: Object.freeze(['visits', 'bugs']),                          // rows whose uid is theirs
   trees: Object.freeze(['users']),                                     // users/<uid>/** (cloud save, class notes)
   classes: Object.freeze(['classes', 'codes']),                        // classes they teach, their codes, their member rows and hand-ins
-  emailDocs: Object.freeze(['access', 'waitlist']),                    // <collection>/<email>
-  emailRows: Object.freeze(['invites', 'messages', 'visits', 'bugs']), // rows whose email is theirs
+  emailDocs: Object.freeze(['access', 'waitlist', 'previewlist']),     // <collection>/<email>
+  emailRows: Object.freeze(['invites', 'messages', 'visits', 'bugs', 'downloads']), // rows whose email is theirs
   kept: Object.freeze(['blocks', 'audit', 'erasures']),
 });
 

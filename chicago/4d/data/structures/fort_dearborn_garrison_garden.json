@@ -102,7 +102,8 @@
           "geometry": "record_only",
           "note": "PLANTED BY THE FLORA LAYER, NOT THIS FENCE MESH (T-2388 correction). Juliette Kinzie1831: Beyond the parade-ground, which extended south of the pickets, were the company gardens, well filled with currant-bushes and young fruit-trees. The prior note saying no planting was built is stale: tools/generate_fruit_plantings_1835.py generates data/flora/plantings/fort_company_garden_1835.json, and data/flora/index.json enrolls its young fruit trees and currant bushes for the actual1835 app. This structure generates the worm fence only, so this descriptive attribute is record_only rather than a second set of vegetation in its GLB. Occurrence is the text\u2019s; species choices, counts, rows and offsets remain the planting record\u2019s reconstructed liberties (L-fruit-trees-1835-2809). The analytical picture renderer omits flora unless explicitly enrolled; its empty review ground is not missing app planting. The separate pre1812 garden description is not used as evidence for this second-fort garden."
         }
-      }
+      },
+      "history": "The garrison's fenced garden, an acre and a half, with a barn beyond it. Part of the second Fort Dearborn, built in 1816 where the first had been burned in 1812."
     }
   ],
   "function": {

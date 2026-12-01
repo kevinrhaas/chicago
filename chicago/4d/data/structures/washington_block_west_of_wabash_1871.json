@@ -285,7 +285,8 @@
           "geometry": "simplified"
         }
       },
-      "change_note": "Built T-3926 (2026-11-30): the brick block west of Wabash Avenue on Washington Street stands in the 1871 scene on the landmark_1871 archetype, its east end built to the Clark album's photograph of the Second Presbyterian Church."
+      "history": "A three-storey brick block on Washington Street, with shop fronts under an awning and a dentist's board at the first floor, at the edge of a photograph of the Second Presbyterian Church.",
+      "build_note": "Built T-3926 (2026-11-30): the brick block west of Wabash Avenue on Washington Street stands in the 1871 scene on the landmark_1871 archetype, its east end built to the Clark album's photograph of the Second Presbyterian Church."
     }
   ],
   "land_owner": {

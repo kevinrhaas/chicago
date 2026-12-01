@@ -86,6 +86,7 @@ body.ps-shell{background:var(--bg)}
 .chip.st-ok{color:var(--success)} .chip.st-slow{color:var(--warning)} .chip.st-bad{color:var(--danger)}
 .chip.r-cloud{background:color-mix(in srgb,var(--info) 18%,var(--surface-2));color:var(--info)}
 .chip.r-admin{background:color-mix(in srgb,var(--brand) 22%,var(--surface-2));color:var(--brand-2)}
+.chip.r-preview{background:color-mix(in srgb,var(--success) 18%,var(--surface-2));color:var(--success)}
 .chip.r-wait{background:color-mix(in srgb,var(--warning) 18%,var(--surface-2));color:var(--warning)}
 .chip.r-new{background:transparent;border:1px dashed var(--border);color:var(--text-2)}
 .chip.k-message{color:var(--info)} .chip.k-bug{color:var(--brand-2)} .chip.k-crash,.chip.k-machine,.chip.k-error{color:var(--danger)} .chip.k-context{color:var(--warning)}
@@ -339,3 +340,11 @@ body.ps-shell{background:var(--bg)}
 .site-switch button.ss-dev[aria-pressed="true"]{background:rgba(120,170,255,.18);color:#8fb4ff}
 .site-switch button:focus-visible{outline:2px solid var(--brand, #d8a24a);outline-offset:1px}
 @media (max-width:720px){ .tb-who{display:none} .site-switch button{padding:4px 8px;font-size:12px} }
+/* T-3956: Downloads (js/console-downloads.js) */
+.grid-table .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.grid-table td.acts{white-space:nowrap;text-align:right}
+.grid-table td.acts .btn+.btn{margin-left:6px}
+.grid-table td .chip{margin-left:6px}
+ul.plain{list-style:none;margin:0;padding:0}
+ul.plain li{padding:6px 0;border-bottom:1px solid var(--border)}
+ul.plain li:last-child{border-bottom:0}

@@ -162,12 +162,19 @@ def write(check=False):
                     stop['stage']['props'] = stage['props']
                 if stage.get('open_gates'):
                     stop['stage']['open_gates'] = stage['open_gates']
+                if stage.get('guns'):
+                    stop['stage']['guns'] = stage['guns']
                 if stage.get('fire'):
                     stop['stage']['fire'] = stage['fire']
                     if stage['fire']['liberty'] not in doc['liberties']:
                         doc['liberties'].append(stage['fire']['liberty'])
         if LIBERTY not in doc['liberties']:
             doc['liberties'].append(LIBERTY)
+        # T-3553 (2026-11-30): the fort's guns at the council, and the faces blackened.
+        for lib, used in (('L-1812-fort-guns', any(st.get('guns') for st in built.values())),
+                          ('L-1812-face-paint', any(c.get('paint') for st in built.values() for c in st['cast']))):
+            if used and lib not in doc['liberties']:
+                doc['liberties'].append(lib)
         if any(c.get('about') for st in built.values() for c in st['cast']) and names_1812.LIBERTY not in doc['liberties']:
             doc['liberties'].append(names_1812.LIBERTY)   # the unnamed figures' names (T-3553)
         doc['content_version'] = dev_version(path) + 1

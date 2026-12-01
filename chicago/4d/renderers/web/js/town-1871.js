@@ -145,8 +145,46 @@ function pointsAt(h, key) {
   return { front, front_end: frontEnd, stroll, stroll_end: strollEnd };
 }
 
-export function placeTown1871(inside, city) {
-  const census = { households: 0, placed: 0, dropped: 0, faces: 0, workplaces: 0, unplaced_work: 0 };
+/**
+ * T-3553 (Kevin, 2026-12-01, on the river front: "almost no people along the riverfront, not on
+ * boats or tending boats"): a bridge tender's places on one of the city's swing bridges
+ * (data/context/1871.json `bridges`, the deck's line from its `walk_decks` row): on the footway
+ * beside the pivot's tower (`post`, looking along the river), a stretch of the footway toward a
+ * bank (`post_end`), and the door of his house in the tower. Or null.
+ */
+export function bridgePlaces(city, id) {
+  const row = (city?.doc?.bridges ?? []).find((b) => b.id === id);
+  const deck = (city?.doc?.walk_decks ?? []).find((d) => d.id === id && Array.isArray(d.axis_endpoints));
+  if (!row || !deck || !Array.isArray(row.center)) return null;
+  const [a, b] = deck.axis_endpoints;
+  const de = b[0] - a[0], dn = b[1] - a[1], len = Math.hypot(de, dn);
+  if (!(len > 4)) return null;
+  const ue = de / len, un = dn / len, pe = -un, pn = ue;   // along the deck, and across it (its left)
+  const road = Number(row.roadway_m) || 12, width = Number(row.width_m) || road + 4;
+  const foot = road / 2 + Math.max(.8, (width - road) / 4);
+  const side = hashUnit(`${id}:side`) < .5 ? 1 : -1;
+  const [ce, cn] = row.center;
+  const at = (along, across) => [r2(ce + ue * along + pe * across * side), r2(cn + un * along + pn * across * side)];
+  const look = r2(bearing(pe * side, pn * side));
+  const dir = hashUnit(`${id}:dir`) < .5 ? 1 : -1;
+  const leaf = at(0, road / 2 + .15), step = at(0, road / 2 + .85);
+  return {
+    post: [...at(1.6 * dir, foot), look], post_end: [...at(16 * dir, foot), r2(bearing(ue * dir, un * dir))],
+    post_far: [...at(-14 * dir, foot), look],
+    door: { id: `${id}:tender`, leaf: { local_e: leaf[0], local_n: leaf[1] }, step: { local_e: step[0], local_n: step[1] },
+      outward_deg: look, width_m: .9 },
+  };
+}
+
+/** A small seeded shift of a place (along its own heading's left), so a crew does not stand in one spot. */
+function jitter(q, key, spread) {
+  if (!q) return q;
+  const u = hashUnit(key) - .5, b = (q[2] ?? 0) * Math.PI / 180;
+  return [r2(q[0] + Math.cos(b) * u * spread), r2(q[1] - Math.sin(b) * u * spread), q[2]];
+}
+
+export function placeTown1871(inside, city, river = null) {
+  const census = { households: 0, placed: 0, dropped: 0, faces: 0, workplaces: 0, unplaced_work: 0, river: 0, river_unplaced: 0 };
   const index = walkIndex(city?.doc?.walk_surfaces ?? []);
   const structures = [];
   const homes = new Map();
@@ -171,6 +209,16 @@ export function placeTown1871(inside, city) {
     const wid = entry?.work;
     if (!wid || works.has(wid) || dropped.has(entry.home)) continue;
     const row = inside?.workplaces?.[wid];
+    // T-3553: a hull at her quay or a swing bridge: her places aboard and on the quay, or the
+    // bridge's, found on the fleet and the city as they stand (fleet-decks.js, bridgePlaces).
+    if (row?.vessel || row?.bridge) {
+      const places = row.vessel ? river?.vesselPlaces?.(row.vessel) ?? null : bridgePlaces(city, row.bridge);
+      works.set(wid, places ? { river: places, id: places.door.id } : null);
+      if (!places) { census.river_unplaced += 1; continue; }
+      structures.push({ structure: wid, name: row.name ?? null, doors: [places.door] });
+      census.workplaces += 1;
+      continue;
+    }
     const h = row ? doorNear(city, index, row.near, `${wid}:front`) : null;
     works.set(wid, h);
     if (!h) continue;
@@ -184,7 +232,28 @@ export function placeTown1871(inside, city) {
     entry.door = h.id;
     if (!entry.work) continue;
     const w = works.get(entry.work);
-    if (!w) { delete entry.work; census.unplaced_work += 1; continue; }
+    if (!w) {
+      // T-3553: a river hand whose hull or bridge is not here keeps the plain working week at home.
+      if (entry.river_routine) entry.routine = entry.river_routine;
+      delete entry.work; census.unplaced_work += 1; continue;
+    }
+    if (w.river) {
+      // Aboard, at the gangway, on the quay: every place the river's routines name, each a
+      // little apart for each hand; a place the hull lacks (no gangway) is one aboard.
+      const pl = w.river, key = entry.person;
+      const name = (k) => pl[k] ?? pl.deck ?? pl.post;
+      const spread = { deck: 2.4, deck_end: 2.4, bow: .8, rail: 2.2, roof: 2, roof_end: 2, gang: .5, quay: 2.2, pile: 2.6, yard: 3,
+        post: .8, post_end: 2, post_far: 2 };
+      for (const k of Object.keys(spread)) {
+        const q = name(k);
+        if (q) entry.points[k] = jitter(q, `${key}:${k}`, spread[k]);
+      }
+      entry.points.work = entry.points.deck ?? entry.points.post;
+      entry.points.work_end = entry.points.deck_end ?? entry.points.post_end;
+      entry.work_door = w.id;
+      census.river += 1;
+      continue;
+    }
     // Before the place of business, and the stretch of its street walked on errands.
     const p = pointsAt(w, `${entry.person}:work`);
     entry.points.work = p.front;

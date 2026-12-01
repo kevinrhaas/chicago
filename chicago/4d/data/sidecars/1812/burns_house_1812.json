@@ -26,7 +26,8 @@
     ],
     "note": "THE RANGE IS BOUNDED BY TWO DATED MENTIONS AND ONE LATER BUILDING, NOT BY A DATE FOR THIS HOUSE. It opens on 7 April 1812, the afternoon the alarm from Lee's Place was called across the river to Burns's and Ensign Ronan's party brought the mother and her day-old infant down to the fort by boat (Wau-Bun ch. XVIII; Moses and Kirkland p. 58, data/research/books/text/moses_kirkland_history_of_chicago_v1.txt lines 8558-8562). That is the first day a source puts the house on the bank; it may be older, and nothing dates its building. It was still standing on 18 August 1812, when Currey lists it among the four houses left after the fort and the agency house burned (ch. III). Moses and Kirkland have it 'occupied in 1817 by Charles Jouett, the first United States Indian Agent' (lines 9797-9806), and the agency house afterwards called Cobweb Castle, 'commenced during Judge Jouett's incumbency' and completed by Wolcott about 1820, was put up 'near the spot' (Wau-Bun ch. XVIII n. 30; data/structures/cobweb_castle.json). So it closes at the end of 1819, the day before cobweb_castle opens: no source says whether the agency house was raised beside it, over it or out of it, and closing it then keeps the two from ever standing in one scene and keeps it out of 1835. data/exclusions.json carries no entry for it because no 1835 source was found that names it."
   },
-  "change_note": "Built T-2487 (2026-10-15). The house of a discharged soldier and his family, standing on the north bank in the 1812 scene.",
+  "change_note": "",
+  "history": "The one house up the north bank beyond the Kinzies'. In April 1812 soldiers carried Mrs. Burns and her newborn child, bed and all, down to the fort when word came of killing up the South Branch. Burns died with the militia on 15 August.",
   "placement": {
     "local_e": 793.5,
     "local_n": 107.2,

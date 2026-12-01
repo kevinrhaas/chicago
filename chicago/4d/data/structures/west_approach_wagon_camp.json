@@ -98,7 +98,8 @@
           "note": "Patched: wagon covers and tents that had come hundreds of miles overland."
         }
       },
-      "change_note": "A wagon party's camp at the west edge of town. T-1804."
+      "change_note": "A wagon party's camp at the west edge of town, where the overland road came in. No source says where such parties stopped.",
+      "build_note": "A wagon party's camp at the west edge of town. T-1804."
     }
   ],
   "function": {

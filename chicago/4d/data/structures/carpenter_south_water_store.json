@@ -107,7 +107,8 @@
           "note": "INVENTED WITHIN A STOCK SET, NOT DERIVED. No source states the exposed face of any Chicago building's siding. The value is one of four period mill sidings — 4.5, 5, 5.5 or 6 in to the weather; this record wears 6 in — dealt by tools/deal_siding_stock.py: keyed to the phase's construction season, because buildings sided from the same season's shipments of St Joseph sawn lumber tend toward one stock, then advanced so no frame building within 60 m shares this one's. The separation is the surface variety T-0049 reconstructs, not a claim about 1835. docs/LIBERTIES.md L148 owns the invention."
         }
       },
-      "change_note": "The small store Philo Carpenter erected in the summer of 1833 on a lot he had bought on South Water Street between LaSalle and Wells — the second premises of Chicago's first druggist, and the one that makes the survival of his 1832 log shop on Lake Street doubtful. On the scene date it is two years old."
+      "change_note": "The small store Philo Carpenter put up in the summer of 1833 on South Water Street between LaSalle and Wells: the second premises of Chicago's first druggist.",
+      "build_note": "The small store Philo Carpenter erected in the summer of 1833 on a lot he had bought on South Water Street between LaSalle and Wells — the second premises of Chicago's first druggist, and the one that makes the survival of his 1832 log shop on Lake Street doubtful. On the scene date it is two years old."
     }
   ],
   "function": {
