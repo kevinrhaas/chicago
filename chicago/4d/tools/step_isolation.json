@@ -7170,6 +7170,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_photo_appearance.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_photo_face_deployment.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7195,6 +7199,18 @@
       "wrote_ignored": []
     },
     "tools/test_photo_people.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_photo_template.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_photo_template.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_photo_town_preview.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

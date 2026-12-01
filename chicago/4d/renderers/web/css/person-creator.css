@@ -161,7 +161,10 @@ html.pc-open { overflow: hidden; }
   .pc-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(200px, 42%) minmax(0, 1fr); grid-template-areas: "head" "stage" "side"; }
   .pc-head { padding: calc(6px + var(--safe-t, 0px)) 12px 6px; }
   .pc-side { border-left: 0; }
-  .pc-view { height: 94%; }
+  /* The canvas's intrinsic aspect must not enlarge the stage's implicit grid row.
+     Keep its whole image above the turn/zoom controls, including face close-ups. */
+  .pc-stage { grid-template-rows: minmax(0, 1fr); padding-bottom: 54px; }
+  .pc-view { height: 94%; min-height: 0; max-height: 100%; }
   .pc-turn { width: 40px; height: 40px; }
   .pc-turn-left { left: 8px; }
   .pc-turn-right { right: 8px; }
