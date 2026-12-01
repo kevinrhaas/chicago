@@ -1079,6 +1079,7 @@
     "s35w-2101-front": "2101-2105 Indiana: the 1911 sheet draws a two-storey motor garage with concrete floors here, and T-3013 read other uses on the lots in 1904 (an agent's office at 2105 from January 1904, rooms let at 2101 in 1905-1907, the Stanley Motor Carriage Co. only by 1909), so the census rules it replaced_after_1904: the garage is not the 1904 building and no outline of what stood is in hand, so the draft stands nothing.",
     "s35w-215-front": "215-217 E. 21st Street: the 1911 sheet draws a two-storey auto repair and blacksmith shop here, and T-3013 read a dwelling letting a room at 215 in July 1904, so the census rules it replaced_after_1904: the shop is not the 1904 building and no outline of the dwelling is in hand, so the draft stands nothing.",
     "s35w-2029-front": "2029-2035 Indiana is the First Presbyterian Church, which stands as the site record first_presbyterian_church_2029_indiana (drafted by T-3009 from this outline's measures, refined by T-3014); the draft stands no second building on the trace.",
+    "s20w-1623-front": "1623 Indiana now stands as the K01 brick house `house_1623_indiana` on its cross plan (T-3935, piece 1 of T-3841), which refines this draft in place under the draft's own id: the three-storey main body under a hip on K01, the cross's two arms on K08's flank step and its one-storey north-west piece on K08's lower range, and the canted front bay on K08, read off the sheet and Robinson's 1886 plate; the draft stands no second building beside it.",
     "s20w-1601-front": "1601-1603 Indiana: the 1911 sheet draws the ice-cream works' five-storey office and tin shop at the 16th Street corner, which T-3068 dates after 1904 (the corner was not in the works' 1903 purchase); the 1904 building is the plate's corner of the 1886 brick row (r1886-1601-f), so the 1911 outline is not drafted.",
     "s20w-1727-front": "1727-1737 Indiana: the 1911 sheet draws the Eastman Kodak and Taprell, Loomis & Co. factory, permitted in August 1905 (T-3068), so the 1911 outline is not drafted; the 1904 houses are the plate's (r1886-1727-f, r1886-1735-f).",
     "s27w-1925-front": "1925-1929 Indiana: the 1911 sheet draws a one-storey brick post-office sub-station filling the lots to the street line, and T-3154 read a house on them in 1904 (households at 1927 in the 1902 Lakeside directory, and homes and furnished rooms there still in the 1911 one), so the census rules the frontage replaced_after_1904: the sub-station is not the 1904 building and no outline of the house is in hand, so the draft stands nothing rather than invent it.",
@@ -2700,7 +2701,9 @@
         "front_tickets": "T-1946"
       },
       "rear_ticket": "T-1946",
-      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 3B on a cross plan, the plan Robinson 1886 draws on the same lot: the main body under the hip, the cross's arms as the fitted plan's wings; the sheet's dashed inner line is not read as a material, and the small frame porch is the refining ticket's."
+      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 3B on a cross plan, the plan Robinson 1886 draws on the same lot: the main body under the hip, the cross's arms as the fitted plan's wings; the sheet's dashed inner line is not read as a material, and the small frame porch is the refining ticket's.",
+      "house_id": "house_1623_indiana",
+      "house_address": "1623"
     },
     "frontage-20w-1637": {
       "slug": "house",

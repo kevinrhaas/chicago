@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1348,
+  "count": 1349,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -695,7 +695,7 @@
     },
     {
       "id": "house_1623_indiana",
-      "name": "1623 Indiana Avenue — Brick dwelling"
+      "name": "1623 Indiana Avenue — three-storey brick house on a cross plan"
     },
     {
       "id": "house_1623_indiana_coach_house",
@@ -54390,18 +54390,6 @@
         },
         {
           "domain": "structure",
-          "structure": "house_1623_indiana",
-          "phase": "draft_1904",
-          "aspect": "form.draft"
-        },
-        {
-          "domain": "structure",
-          "structure": "house_1623_indiana",
-          "phase": "draft_1904",
-          "aspect": "form.draft_elevation"
-        },
-        {
-          "domain": "structure",
           "structure": "house_1623_indiana_coach_house",
           "phase": "draft_1904",
           "aspect": "form.draft"
@@ -54502,7 +54490,7 @@
       "fields": [
         {
           "label": "Covers",
-          "text": "`house_1615_indiana.draft_1904.form.draft_elevation`, `house_1615_indiana.draft_1904.form.draft`, `house_1615_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1615_indiana_coach_house.draft_1904.form.draft`, `house_1623_indiana.draft_1904.form.draft_elevation`, `house_1623_indiana.draft_1904.form.draft`, `house_1623_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1623_indiana_coach_house.draft_1904.form.draft`, `house_1637_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1637_indiana_coach_house.draft_1904.form.draft`, `house_1641_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1641_indiana_coach_house.draft_1904.form.draft`, `house_1703_indiana.draft_1904.form.draft_elevation`, `house_1703_indiana.draft_1904.form.draft`, `house_1703_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1703_indiana_coach_house.draft_1904.form.draft`, `house_1713_indiana.draft_1904.form.draft_elevation`, `house_1713_indiana.draft_1904.form.draft`, `house_1713_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1713_indiana_coach_house.draft_1904.form.draft`, `house_209_e16th.draft_1904.form.draft_elevation`, `house_209_e16th.draft_1904.form.draft`"
+          "text": "`house_1615_indiana.draft_1904.form.draft_elevation`, `house_1615_indiana.draft_1904.form.draft`, `house_1615_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1615_indiana_coach_house.draft_1904.form.draft`, `house_1623_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1623_indiana_coach_house.draft_1904.form.draft`, `house_1637_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1637_indiana_coach_house.draft_1904.form.draft`, `house_1641_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1641_indiana_coach_house.draft_1904.form.draft`, `house_1703_indiana.draft_1904.form.draft_elevation`, `house_1703_indiana.draft_1904.form.draft`, `house_1703_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1703_indiana_coach_house.draft_1904.form.draft`, `house_1713_indiana.draft_1904.form.draft_elevation`, `house_1713_indiana.draft_1904.form.draft`, `house_1713_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1713_indiana_coach_house.draft_1904.form.draft`, `house_209_e16th.draft_1904.form.draft_elevation`, `house_209_e16th.draft_1904.form.draft`"
         },
         {
           "label": "Decision",
@@ -54511,6 +54499,10 @@
         {
           "label": "How to resolve",
           "text": "Earlier work (the side-street and rail-side background) refines each record in place under the same id; later work reads the seven open lots."
+        },
+        {
+          "label": "Retired in part",
+          "text": "1623, the brick house on the cross plan, by later work, which refined it in place on the K01 frontage kit under `“1623 Indiana refined from the district draft to a three-storey K01 brick house on its cross plan, under a hip, its two arms, north-west piece and canted front bay on K08, everything but the plan the kits'”`, under the same id; its draft attributes are gone (its alley stable is still the draft's, 's)."
         },
         {
           "label": "Review",
@@ -54528,7 +54520,9 @@
         "T-3068",
         "T-2327",
         "T-1946",
-        "T-3011"
+        "T-3011",
+        "T-3841",
+        "T-3935"
       ]
     },
     {
@@ -86528,6 +86522,216 @@
       "work_refs": [
         "T-3871",
         "T-3915"
+      ]
+    },
+    {
+      "id": "L-k01-1623-indiana-3935",
+      "title": "1623 Indiana refined from the district draft to a three-storey K01 brick house on its cross plan, under a hip, its two arms, north-west piece and canted front bay on K08, everything but the plan the kits'",
+      "section": "per_subject",
+      "subjects": [
+        "house_1623_indiana"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.basement_lights"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.boundary"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.chimneys"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.eave_overhang_m"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.entrance_bay"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.entrance_kit"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.face_brick"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.front_bays"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.north_bays"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.principal_floor_m"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.rainwater"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.rear_bays"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.roof_covering"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.roof_form"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.roof_pitch_deg"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.sash_by_storey"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.service_wall_brick"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.side_bays"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.stair_landing_depth_m"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.stair_tread_m"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.stoop_width_m"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.storey_heights_m"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.street_front_trim"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.wall_head"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.wall_thickness_front_m"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.wall_thickness_side_m"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.window_kit"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.yard"
+        }
+      ],
+      "recorded": "2026-12-01",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the house at 1623 Indiana Avenue is no longer a district draft. It stands, under the draft's own id (1623 Indiana Avenue — three-storey brick house on a cross plan), as a k01 frontage record built by the k01 emit generator on 1626 Prairie's pattern, the programme's three-storey brick hip: K03 brick on every wall (a pressed red front, common salmon flanks), K06 two-over-two sash under K09 cornice-hood lintels on the front's two lower storeys, the door at the head of a K07 stoop at the front's north end, K10's bracketed timber cornice and a K04/K05 hip in painted tin. The cross's two arms stand on K08's flank step and its one-storey north-west piece on K08's lower range, flat-topped under the main cornice; the canted bay on the front is K08's canted bay, carried the three storeys. **What is read, not invented.** From sheet 20 of the 1911 Sanborn, through the committed trace (s20wfp-indiana 1623-b1, about 0.05 m a pixel) and the census (s20w-1623-front): three storeys over a basement ('3B'); brick; a dwelling; the main body 25.6 m deep and 9.1 m along the front; the north arm u 2.7-18.0 and 2.67 m out; the north-west piece u 18.0-21.1 as far out, lettered '1' with the key's small circle for a slate or tin roof; the south arm u 11.5-18.0 and 2.4 m out; the front's solid line canting out across v 2.9-6.8 about 0.7 m; a small circle in the main body (slate or tin roof). From Robinson's 1886 plate 10: the same brick cross plan on lots 23 and 24, so the house stood by 1886 in its 1911 shape. From the 1904 Blue Book: Mr. and Mrs. Murry Nelson at 1623 (a household only). **What is invented.** Every height (a 1.4 m principal floor; 3.9, 3.5 and 3.3 m storeys, the draft rules' own), the hip and its 30 degree pitch, the tin, the cornice, every window and its place, the door's end of the front and its stoop, the face brick's colours, the chimneys, the gutters and pipes, and the open front yard with its flagged walk. The north arm stands 2.5 m out, the flank step's most, 0.17 m short of the sheet; the canted bay is the kit's 3.7 m by 1.1 m, about 0.4 m further out than the sheet's. The arms are flat-topped under the main cornice; a cross plan of the period may have carried gables over its arms, which K01 cannot raise off a K08 projection. **What is not built.** The small one-storey frame porch the sheet draws on the south arm's face: K08 hosts no projection on a projection. The figures printed against the arms' walls (the key's wall thicknesses) are not legible enough on this copy to read as a size. The 2½-storey brick stable on the alley is still the district draft's."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph, plate or description of 1623 Indiana Avenue (Murry Nelson's house in 1904), ingested as a source, replaces the kits' choices attribute by attribute; a K01 that can raise gables over side projections may re-roof the arms."
+        },
+        {
+          "label": "Covers",
+          "text": "`house_1623_indiana.as_mapped_1904.form.principal_floor_m`, `house_1623_indiana.as_mapped_1904.form.storey_heights_m`, `house_1623_indiana.as_mapped_1904.form.wall_thickness_front_m`, `house_1623_indiana.as_mapped_1904.form.wall_thickness_side_m`, `house_1623_indiana.as_mapped_1904.form.service_wall_brick`, `house_1623_indiana.as_mapped_1904.form.face_brick`, `house_1623_indiana.as_mapped_1904.form.street_front_trim`, `house_1623_indiana.as_mapped_1904.form.wall_head`, `house_1623_indiana.as_mapped_1904.form.roof_form`, `house_1623_indiana.as_mapped_1904.form.roof_pitch_deg`, `house_1623_indiana.as_mapped_1904.form.eave_overhang_m`, `house_1623_indiana.as_mapped_1904.form.stair_tread_m`, `house_1623_indiana.as_mapped_1904.form.stair_landing_depth_m`, `house_1623_indiana.as_mapped_1904.form.stoop_width_m`, `house_1623_indiana.as_mapped_1904.form.entrance_bay`, `house_1623_indiana.as_mapped_1904.form.front_bays`, `house_1623_indiana.as_mapped_1904.form.side_bays`, `house_1623_indiana.as_mapped_1904.form.north_bays`, `house_1623_indiana.as_mapped_1904.form.rear_bays`, `house_1623_indiana.as_mapped_1904.form.sash_by_storey`, `house_1623_indiana.as_mapped_1904.form.basement_lights`, `house_1623_indiana.as_mapped_1904.form.roof_covering`, `house_1623_indiana.as_mapped_1904.form.window_kit`, `house_1623_indiana.as_mapped_1904.form.chimneys`, `house_1623_indiana.as_mapped_1904.form.rainwater`, `house_1623_indiana.as_mapped_1904.form.entrance_kit`, `house_1623_indiana.as_mapped_1904.form.boundary`, `house_1623_indiana.as_mapped_1904.form.yard`."
+        },
+        {
+          "label": "Review",
+          "text": "the research notes on 1623 indiana."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-01 (T-3935)."
+        }
+      ],
+      "work_refs": [
+        "T-3935",
+        "T-3841",
+        "T-3191",
+        "T-3241",
+        "T-3936",
+        "T-3019"
       ]
     },
     {

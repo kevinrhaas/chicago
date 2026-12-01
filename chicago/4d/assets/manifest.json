@@ -1630,14 +1630,14 @@
       "phase_id": "as_mapped_1904",
       "structure_id": "house_1621_prairie"
     },
-    "house_1623_indiana__draft_1904.glb": {
-      "archetype": "prairie_draft",
+    "house_1623_indiana__as_mapped_1904.glb": {
+      "archetype": "k01_frontage",
       "baked_ao": false,
-      "bytes": 304196,
-      "generator": "generators/draft_emit.py",
-      "inputs_sha256": "32e9253b6eeaf2a2efec1160f854c68d4844eb3c469c693dab3320091054031e",
+      "bytes": 3785900,
+      "generator": "generators/k01_emit.py",
+      "inputs_sha256": "2a7538e3831fe55fd336bf43cde386b7a37c124d3f23477f478b37cd800d05b5",
       "kind": "generated",
-      "phase_id": "draft_1904",
+      "phase_id": "as_mapped_1904",
       "structure_id": "house_1623_indiana"
     },
     "house_1623_indiana_coach_house__draft_1904.glb": {
