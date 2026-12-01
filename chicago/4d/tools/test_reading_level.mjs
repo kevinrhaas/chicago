@@ -11,7 +11,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
-  LEVELS, LEVEL_IDS, WRITTEN, levelOfGrade, gradeOfLevel, createReadingChoice, readerFields, remoteAges, READER_FIELDS,
+  LEVELS, LEVEL_IDS, WRITTEN, levelOfGrade, gradeOfLevel, levelOfGroup, createReadingChoice, readerFields, remoteAges, READER_FIELDS,
   syncReading, tableOf, addTable, clearTables, lookup, wordsAt, tellingTable, readingTabs, levelledIn, forgetAge, openingAge, keyOf, slotOf,
 } from '../renderers/web/js/reading-level.js';
 
@@ -293,6 +293,73 @@ function makeDoc() {
   }
 }
 
+// ---- a class holds the choice (the owner, 2026-12-01: "the class can get certain content ... based on their age")
+{
+  assert.deepEqual(['3', '4', '5', '6', '8', '9', '10', '11', '12', 'adult', '', 'Year 7', null].map(levelOfGroup),
+    ['8-10', '8-10', '8-10', '11-13', '11-13', '14-15', '14-15', '16-17', '16-17', '', '', '', ''], 'a year group\'s age; adult and unknown hold none');
+  const store = mem();
+  const c = createReadingChoice({ storage: store });
+  c.set(['14-15', '18+']);
+  const told = [];
+  c.subscribe((ages, from) => told.push([ages.join(), from]));
+  assert.equal(c.setCap('11-13', 'Room 12'), true);
+  assert.deepEqual(told.pop(), ['11-13', 'class'], 'a cap tells every view, from the class');
+  assert.equal(c.cap(), '11-13'); assert.equal(c.capWhy(), 'Room 12');
+  assert.deepEqual(c.get(), ['11-13'], 'none of the reader\'s ages under the cap: the cap itself, never the words as written');
+  assert.equal(c.has('18+'), false, 'never 18+ under a cap'); assert.equal(c.top(), '11-13');
+  assert.deepEqual(c.own(), ['14-15', '18+'], 'the reader\'s own ages wait');
+  assert.equal(c.toggle('18+'), false, 'an age above the cap cannot be picked'); assert.equal(c.allows('16-17'), false); assert.equal(c.allows('8-10'), true);
+  c.toggle('8-10');
+  assert.deepEqual(c.get(), ['8-10'], 'picking 8–10 leaves 8–10');
+  assert.deepEqual(c.own(), ['8-10', '14-15', '18+'], '…and keeps the older ones');
+  c.clear();
+  assert.deepEqual(c.get(), ['11-13'], 'Any, under a cap, is the cap');
+  assert.deepEqual(c.own(), ['14-15', '18+']);
+  c.set(['16-17'], 'account');
+  assert.deepEqual(c.own(), ['16-17'], 'the account\'s ages are kept whole');
+  assert.deepEqual(c.get(), ['11-13'], '…and still held');
+  assert.equal(c.setCap('11-13', 'Room 12'), false, 'the same cap: nobody told');
+  assert.equal(c.setCap('18+', 'x'), true, '18+ is no cap');
+  assert.equal(c.cap(), ''); assert.equal(c.capWhy(), '');
+  assert.deepEqual(c.get(), ['16-17'], 'the cap lifted: the reader\'s own ages again');
+
+  // The account is written the reader's own ages, never on a cap.
+  const puts = [];
+  const fetchFn = async (url, opts = {}) => {
+    if ((opts.method ?? 'GET') === 'GET') return { ok: false, status: 404 };
+    puts.push(remoteAges(JSON.parse(opts.body))); return { ok: true, status: 200 };
+  };
+  const d = createReadingChoice({ storage: mem() }); d.set(['14-15']);
+  await syncReading({ choice: d, account: { uid: 'u2', idToken: async () => 't' }, projectId: 'p', fetchFn });
+  puts.length = 0;
+  d.setCap('8-10', 'Grade 4');
+  await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual(puts, [], 'a cap is not written to the account');
+  d.toggle('8-10');
+  await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual(puts, [['8-10', '14-15']], 'a pick under the cap writes the reader\'s own ages');
+
+  // A card offers only the ages at or under the cap.
+  clearTables();
+  const doc = makeDoc();
+  const card = doc.createElement('article');
+  const head = doc.createElement('header'); head.append('Mattie Williamson');
+  const p1 = doc.createElement('p'); p1.append('She came to the Glessners as a maid.');
+  card.append(head, p1);
+  const drop = addTable([{ text: 'She came to the Glessners as a maid.', own: '14-15', levels: { '8-10': 'She worked for the Glessners as a maid.', '16-17': 'She entered the Glessners\' service as a maid.' } }]);
+  const e = createReadingChoice({ storage: mem() });
+  e.setCap('14-15', 'Room 9');
+  readingTabs(card, { after: head, choice: e });
+  assert.deepEqual(card.querySelectorAll('.reading-tab').map((t) => t.dataset.readingAge), ['8-10', '14-15'], 'no tab above the cap');
+  assert.equal(card.dataset.readingAge, '14-15');
+  forgetAge(card);
+  e.setCap('11-13', 'Room 9');
+  assert.equal(readingTabs(card, { after: head, choice: e }), '8-10', 'one age under the cap: the card reads at it');
+  assert.equal(card.querySelectorAll('.reading-tabs').length, 0, '…with no row of one tab');
+  assert.equal(p1.textContent, 'She worked for the Glessners as a maid.');
+  drop();
+}
+
 // ---- the wiring: Settings, the Jaunts menu, the cards ------------------------------------------
 {
   // Settings › Display › Reading age is drawn by settings-app.js (readingAgesGroup) above
@@ -315,6 +382,40 @@ function makeDoc() {
   assert.deepEqual(seg.children.map((b) => b.dataset.readingAge), LEVEL_IDS, 'Settings › Display › Reading age has every age');
   assert.equal(readingAgesGroup({ getElementById: (id) => (id === 's-reading-ages' ? seg : null) }), seg, 'drawn once');
   assert(!read('renderers/web/index.html').includes('s-reading-ages'), 'the page itself carries no Reading age markup');
+
+  // Under a class's cap, Settings keeps every age in the row but the ones above it cannot be
+  // picked, and says whose rule it is.
+  const { wireReadingAges } = await import('../renderers/web/js/settings-app.js');
+  await import('../renderers/web/js/strings/settings.js');
+  const keyOf2 = (id) => { const k = make('button'); k.dataset.readingAge = id; k.disabled = false;
+    k.removeAttribute = (a) => { delete k.attrs[a]; }; k.listeners = []; k.addEventListener = (t, fn) => k.listeners.push(fn); return k; };
+  const keys = LEVEL_IDS.map(keyOf2);
+  const holder = make('div');
+  const row = make('div'); holder.append(row); row.append(...keys);
+  row.querySelectorAll = () => keys;
+  row.ownerDocument = { createElement: make };
+  holder.querySelector = () => holder.children.find((x) => x.className === 'legend-note reading-capped') ?? null;
+  row.after = (n) => holder.append(n);
+  const capped = createReadingChoice({ storage: mem() });
+  capped.set(['16-17']);
+  wireReadingAges(row, capped);
+  const note = holder.children.find((x) => x.className === 'legend-note reading-capped');
+  assert(note && note.hidden, 'no class: no note');
+  capped.setCap('11-13', 'Room 12');
+  assert.deepEqual(keys.map((k) => k.disabled), [false, false, true, true, true], 'the ages above the class\'s cannot be picked');
+  assert.equal(keys[4].getAttribute('aria-disabled'), 'true');
+  assert.equal(keys[1].getAttribute('aria-pressed'), 'true', 'the class\'s age is lit');
+  assert.equal(note.hidden, false); assert.equal(note.textContent, 'Set by your class, Room 12: ages up to 11–13.');
+  capped.setCap('');
+  assert.deepEqual(keys.map((k) => k.disabled), [false, false, false, false, false], 'the class gone: every age again');
+  assert.equal(keys[3].getAttribute('aria-pressed'), 'true', '…and the reader\'s own');
+  assert.equal(note.hidden, true);
+
+  // The class sets the cap from its year group (classes-view.js), and an adults telling is
+  // never listed under one (jaunt-preview.js).
+  assert.match(read('renderers/web/js/classes-view.js'), /choice\.setCap\(level, level \? m\.className/);
+  assert.match(read('renderers/web/js/classes.js'), /group: clsData\.group \|\| ''/);
+  assert.match(read('renderers/web/js/jaunt-preview.js'), /audience !== 'adults' \|\| choice\.has\(WRITTEN\)/);
   for (const [file, re] of [
     ['renderers/web/js/apps/inspect-view.js', /readingTabs\(card/], ['renderers/web/js/apps/inspect-view.js', /readingTabs\(pane/],
     ['renderers/web/js/apps/inspect-view.js', /readingTabs\(page/], ['renderers/web/js/apps/people-view.js', /readingTabs\(card/],

@@ -251,6 +251,8 @@ body:is(.is-touch, .touch-first) .panel-close { margin-right: -6px; }
   transition: background .12s, color .12s;
 }
 .seg-btn:last-child { border-right: 0; }
+/* A class holds its students' reading age: the ages above it stay in the row, dimmed. */
+.seg-btn:disabled, .seg-btn:disabled:hover { color: var(--ink-dim); background: none; opacity: .5; cursor: not-allowed; }
 .seg-btn:hover { color: var(--ink); background: var(--step); }
 .seg-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .seg-btn.is-on, .seg-btn[aria-checked="true"], .seg-btn[aria-pressed="true"],

@@ -22,6 +22,8 @@ import {
   classRoutes, unassignRoute, routeAnswers,
 } from './classes.js';
 import { cloudFeaturesOn } from './student-data.js';
+import { myTeaching, askToTeach, dropTeachAsk, TEACH_LIMITS } from './launch-rights.js';
+import { readingChoice, levelOfGroup } from './reading-level.js';
 
 const tr = (key, vars) => t(`classes.${key}`, vars);
 const when = (iso) => {
@@ -86,7 +88,38 @@ const session = {
   routes: [],
 };
 const listeners = new Set();
-const notify = () => { for (const fn of listeners) { try { fn(session); } catch { /* a view cannot stop another */ } } };
+/**
+ * The owner, 2026-12-01: "the class can get certain content ... based on their age". A
+ * student in an open class reads at no age above the class's year group (reading-level.js
+ * setCap); the cap is kept on this device for the account, so it holds from the first frame
+ * of the next visit and offline, until the class is read again and says otherwise.
+ */
+export const CLASS_CAP_KEY = 'chicago4d.reading.classCap';
+const store = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
+function capReading({ known = true } = {}) {
+  const uid = session.account?.uid ?? '';
+  const choice = readingChoice();
+  if (!known) {
+    // Before (or without) a reading of the class: the last one this account had here.
+    let kept = null;
+    try { kept = JSON.parse(store()?.getItem(CLASS_CAP_KEY) ?? 'null'); } catch { kept = null; }
+    const ok = session.on && uid && kept?.uid === uid;
+    choice.setCap(ok ? kept.level : '', ok ? kept.why : '');
+    return;
+  }
+  const m = session.on ? session.mine : null;
+  const level = m && !m.closed ? levelOfGroup(m.group) : '';
+  choice.setCap(level, level ? m.className ?? '' : '');
+  try {
+    if (level && uid) store()?.setItem(CLASS_CAP_KEY, JSON.stringify({ uid, level, why: m.className ?? '' }));
+    else store()?.removeItem(CLASS_CAP_KEY);
+  } catch { /* a convenience: the next reading of the class sets it again */ }
+}
+const notify = () => {
+  // A failed reading (offline, refused) keeps the cap as it was.
+  if (session.loaded && !session.why) capReading();
+  for (const fn of listeners) { try { fn(session); } catch { /* a view cannot stop another */ } }
+};
 export const classSession = {
   get state() { return session; },
   subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
@@ -129,6 +162,7 @@ export async function handInRouteAnswer(entry, assigned, stopN) {
 export function startClasses({ account, config, projectId, fetchFn, doc = globalThis.document } = {}) {
   Object.assign(session, { account: account ?? null, config, projectId: projectId ?? '', fetchFn, on: classesFor(account, config),
     loaded: false, mine: null, gone: null, handed: new Map(), why: '', routes: [] });
+  capReading({ known: false });
   mountStudentClass(doc);
   return session.on ? refreshMine() : Promise.resolve(session);
 }
@@ -350,10 +384,13 @@ export function mountTeacherClasses(container, ctx = null) {
 
   async function load() {
     say(tr('loading'));
-    const r = await myClasses(net());
+    const [r, teaching] = await Promise.all([myClasses(net()), myTeaching(net())]);
     if (!r.ok) { say(tr('failed')); return; }
     classes = r.classes;
+    // T-3934: only a teacher the owner approved makes a class; anyone else asks first.
+    teach = teaching.ok ? teaching : { teacher: false, asked: null, why: teaching.why };
     say('');
+    paintTeach();
     paint();
   }
   async function loadRoster(cls) {
@@ -380,8 +417,12 @@ export function mountTeacherClasses(container, ctx = null) {
   for (const g of YEAR_GROUPS) { const o = n('option', null, tr(`group.${g}`)); o.value = g; group.append(o); }
   group.value = '5';
   groupLabel.append(n('span', null, tr('make.group')), group);
+  // T-3943: the year group holds the students' reading age; the teacher is told so here.
+  const groupNote = n('p', 'nav-sub class-make-note', tr('make.groupNote'));
+  groupNote.id = 'class-make-group-note';
+  group.setAttribute('aria-describedby', groupNote.id);
   const makeButton = n('button', 'setting-button', tr('make.button')); makeButton.type = 'submit'; makeButton.id = 'class-make';
-  make.append(nameLabel, groupLabel, makeButton);
+  make.append(nameLabel, groupLabel, groupNote, makeButton);
   make.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!name.value.trim()) { say(tr('make.noName')); name.focus(); return; }
@@ -399,8 +440,57 @@ export function mountTeacherClasses(container, ctx = null) {
     content.querySelector(`[data-class-id="${r.cls.id}"] summary`)?.focus?.();
   });
 
+  // T-3934 (the owner, 2026-12-01: "Teachers you approve"): Ask to teach, until approved.
+  let teach = { teacher: false, asked: null };
+  const askBox = n('div', 'class-teach'); askBox.id = 'class-teach';
+  function paintTeach() {
+    make.hidden = !teach.teacher;
+    askBox.hidden = !!teach.teacher;
+    askBox.replaceChildren();
+    if (teach.teacher) return;
+    askBox.append(n('h4', null, tr('teach.title')));
+    if (teach.asked) {
+      askBox.append(n('p', 'class-line', tr('teach.asked', { school: teach.asked.school, date: day(teach.asked.at) })), n('p', 'nav-sub', tr('teach.wait')));
+      const back = btn(n, tr('teach.withdraw'), async () => {
+        back.disabled = true;
+        const r = await dropTeachAsk(net());
+        back.disabled = false;
+        if (!r.ok) { say(why(r)); return; }
+        teach = { teacher: false, asked: null }; paintTeach(); say(tr('teach.withdrawn'));
+      });
+      back.id = 'class-teach-withdraw';
+      askBox.append(back);
+      return;
+    }
+    askBox.append(n('p', 'nav-sub', tr('teach.how')));
+    const form = n('form', 'class-make');
+    const schoolLabel = n('label', 'route-field');
+    const school = n('input'); school.type = 'text'; school.maxLength = TEACH_LIMITS.school; school.id = 'class-teach-school'; school.autocomplete = 'organization';
+    schoolLabel.append(n('span', null, tr('teach.school')), school);
+    const noteLabel = n('label', 'route-field');
+    const note = n('textarea'); note.rows = 2; note.maxLength = TEACH_LIMITS.note; note.id = 'class-teach-note';
+    noteLabel.append(n('span', null, tr('teach.note')), note);
+    const ask = n('button', 'setting-button', tr('teach.ask')); ask.type = 'submit'; ask.id = 'class-teach-ask';
+    form.append(schoolLabel, noteLabel, ask);
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!school.value.trim()) { say(tr('teach.noSchool')); school.focus(); return; }
+      ask.disabled = true;
+      const r = await askToTeach({ ...net(), school: school.value, note: note.value });
+      ask.disabled = false;
+      if (!r.ok) { say(why(r)); return; }
+      teach = { teacher: false, asked: { school: school.value.trim(), note: note.value.trim(), at: new Date().toISOString() } };
+      paintTeach();
+      say(tr('teach.sent'));
+      askBox.querySelector('#class-teach-withdraw')?.focus?.();
+    });
+    askBox.append(form);
+  }
+  make.hidden = true;
+  askBox.hidden = true;
+
   const list = n('div', 'class-list');
-  content.append(make, list);
+  content.append(askBox, make, list);
   const cards = new Map();
 
   function paintCard(cls) {
@@ -461,6 +551,8 @@ export function mountTeacherClasses(container, ctx = null) {
     if (!roster || roster.loading) { body.append(n('p', 'nav-sub', tr('loading'))); return; }
     if (roster.why) { body.append(n('p', 'nav-sub', why(roster.why))); return; }
     body.append(routesBlock(cls, roster));
+    // T-3780: lead the class, and open the town to it (class-together-view.js).
+    if (ctx?.actions?.together?.teacherBlock) body.append(ctx.actions.together.teacherBlock(doc, cls, roster));
     if (!roster.members.length) { body.append(n('p', 'nav-sub', tr('roster.empty'))); return; }
     const rows = rosterRows(roster.members, roster.handins);
     const scroll = n('div', 'class-roster-scroll');
@@ -595,7 +687,7 @@ export function mountTeacherClasses(container, ctx = null) {
     const show = content.hidden;
     content.hidden = !show;
     open.setAttribute('aria-expanded', String(show));
-    if (show) { load(); name.focus(); }
+    if (show) { void load().then(() => { (teach.teacher ? name : askBox.querySelector('input, button'))?.focus?.(); }); }
   });
   const off = classSession.subscribe(() => { paintGate(); });
   paintGate();

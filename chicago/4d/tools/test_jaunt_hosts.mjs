@@ -495,7 +495,12 @@ console.log('PASS dayless handback survives unavailable/rejected/throwing routes
     method('  walkPath(points,', '\n  /**'), method('  followPath(dt)', '\n  /** Advance'), method('  turnTo(heading,', '\n  /**'),
   ].join('\n')} })`, { Math, Number,
     PATH_TURN_DEG_S: Number(source.match(/export const PATH_TURN_DEG_S = ([0-9.]+);/)[1]),
-    PATH_STAND_TURN_DEG: Number(source.match(/const PATH_STAND_TURN_DEG = ([0-9.]+);/)[1]) });
+    PATH_STAND_TURN_DEG: Number(source.match(/const PATH_STAND_TURN_DEG = ([0-9.]+);/)[1]),
+    // The walk's own path helpers (Kevin 2026-11-29, no doubling back on a stoop), from the same source.
+    ...vm.runInNewContext(`${source.match(/export const PATH_BACKTRACK_M[^\n]*\n/)[0].replace('export ', '')}
+      ${method('export function smoothPathPoints', '\n}\n').replace('export ', '')}\n}
+      ${method('export function pathBearing', '\n}\n').replace('export ', '')}\n}
+      ({ smoothPathPoints, pathBearing })`, { Math }) });
   for (const hidden of [false, true]) {
     const post = { e: 1395.2, n: -3244.3 }, mark = { e: 1334.82, n: -3211.63 };
     const charles = Object.assign(new ActualPath(), figure('charles', { ...post, root: { visible: !hidden }, body: null, gait: null, walkSpeed: 1.3,

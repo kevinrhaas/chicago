@@ -47,7 +47,8 @@ import { createGestureGate } from './gesture-gate.js';
 import { signInGate, showAccount } from './sign-in.js';
 import { showSavedData } from './student-data.js';
 import { cloudSaveFor, startCloudSave, cloudSaveLine } from './cloud-save.js';
-import { startClasses } from './classes-view.js';
+import { startClasses, classSession } from './classes-view.js';
+import { createTogether } from './class-together-view.js';
 import { fieldNotebook } from './field-notebook.js';
 import { SIGN_IN } from './sign-in-config.js';
 import { syncReading, setLevelsSource, loadSceneLevels, readingTabs, forgetAge } from './reading-level.js';
@@ -5390,6 +5391,8 @@ async function boot() {
       for (const m of api.fireScenes?.named ?? []) if (m.name) out.push(m);
       // T-3863: and the burnt district's people in the days after.
       for (const m of api.afterScenes?.named ?? []) if (m.name) out.push(m);
+      // T-3780: and classmates walking the town with the visitor, by first name.
+      for (const m of api.classmates?.named ?? []) if (m.name) out.push(m);
       return out;
     },
   });
@@ -6222,6 +6225,8 @@ async function boot() {
     const nameCard = api.nameCards?.pickAt(ndc);
     if (nameCard && (!hit || nameCard.depth < hit.distance)) {
       popup.close();
+      const classmate = api.classmates?.nameOf(nameCard.actor);
+      if (classmate) { hud.say(classmate); return nameCard; }
       if (nameCard.staged) {
         meetStaged({ actor: nameCard.actor }, { e: walker.state.e, n: walker.state.n });
         if (nameCard.personId) void openPersonCard(nameCard.personId);
@@ -8642,6 +8647,35 @@ async function boot() {
     return showMe.show(target);
   }
   api.fromSpot = fromSpotFor;
+  // T-3780: a class in town together. The teacher leads from where they stand (on the ground,
+  // never in the air) and opens the town to a class; a student goes with them and walks with
+  // classmates, drawn by classmates.js once anyone is there (loaded then, off the boot's path).
+  let classmatesP = null;
+  const classmatesNow = () => (classmatesP ??= (api.humans ? import('./classmates.js').then(({ createClassmates }) => {
+    api.classmates = createClassmates({ humans: api.humans, parent: api.humans.group, year: YEAR,
+      catalog: () => api.person?.catalog ?? null, eye: () => camera.getWorldPosition(new THREE.Vector3()) });
+    return api.classmates;
+  }) : null)?.catch(() => { classmatesP = null; return null; }) ?? null);
+  api.together = createTogether({
+    year: YEAR, config: SIGN_IN,
+    here: () => {
+      if (!api.ready || walker.state.flying) return null;
+      const st = walker.state;
+      return { year: String(YEAR), e: st.e, n: st.n, yaw: walker.bearingDeg,
+        label: eraWhere.at(st.e, st.n, walker.bearingDeg)?.place ?? loaded.scene.title ?? '' };
+    },
+    go: (stop) => goToTarget({ kind: 'intersection', local_e: stop.e, local_n: stop.n, yaw_deg: stop.yaw, label: stop.label || String(YEAR) }),
+    draw: {
+      set: (places) => { if (!places.size && !api.classmates) return; void classmatesNow()?.then((c) => c?.set(places)); },
+      clear: () => api.classmates?.clear(),
+    },
+    say: (text) => hud.say(text),
+  });
+  // A student sent from another year's page by Go to <year> arrives with it on.
+  if (new URLSearchParams(location.search).get('follow') === 'teacher') {
+    const off = classSession.subscribe((st) => { if (st.loaded) { off(); api.together.follow(true); } });
+    if (classSession.state.loaded) { off(); api.together.follow(true); }
+  }
   navigatorUi = createNavigator({
     root: document.getElementById('navigator'),
     scene: loaded.scene,
@@ -8840,6 +8874,8 @@ async function boot() {
         routeCatalog: () => routeCatalogFor(),
         routeGo: (stop) => goRouteStop(stop),
         beginRoute: (route, assigned = null) => beginRoute({ route, assigned }),
+        // T-3780: lead the class, classmates in town (class-together-view.js).
+        together: api.together,
       },
     }),
   });
@@ -9435,6 +9471,8 @@ async function boot() {
     api.jauntStage?.update(frameDt);
     // T-3816: the fire night's scenes about the visitor in free roam, on the fire clock.
     api.fireScenes?.update(frameDt);
+    // T-3780: classmates in town walk to where their pages say they are.
+    api.classmates?.update(frameDt);
     // T-3863: the burnt district in the days after: its people, ruins and coal heaps.
     api.postFire?.update(frameDt);
     // T-3687: the Great Fire, at the fire time a stop set (nothing at all in free walk).

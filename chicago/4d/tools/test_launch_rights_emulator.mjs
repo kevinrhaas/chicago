@@ -13,7 +13,9 @@
  */
 import assert from 'node:assert/strict';
 import { deleteMyData } from '../renderers/web/js/student-data.js';
-import { myRights, cloudState, setCloudState, listPeople, grant, revoke, joinWaitlist, listWaitlist, letIn, leaveWaitlist, inviteWrite, inviteId, inviteStatus } from '../renderers/web/js/launch-rights.js';
+import { myRights, cloudState, setCloudState, listPeople, grant, revoke, joinWaitlist, listWaitlist, letIn, leaveWaitlist, inviteWrite, inviteId, inviteStatus,
+  myTeaching, askToTeach, dropTeachAsk, listTeachAsks, approveTeacher } from '../renderers/web/js/launch-rights.js';
+import { makeClass } from '../renderers/web/js/classes.js';
 
 const HOST = process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080';
 const PROJECT = 'demo-test';
@@ -91,6 +93,33 @@ ok((await leaveWaitlist({ ...as(owner), email: 'fay@school.org' })).ok && (await
 await joinWaitlist(as(ann));
 const gone2 = await deleteMyData(as(ann));
 ok(!gone2.failed.includes('waitlist') && !(await myRights(as(ann))).waiting, `Delete my saved data takes her waitlist row (${gone2.failed})`);
+
+// T-3934: teachers you approve. Only an approved teacher (or an admin, or the owner) makes a class.
+const ida = who('ida1', 'ida@school.org');
+ok((await makeClass({ ...as(ida), name: 'Room 9', group: '9', teacherName: 'Ms. Ida' })).ok === false, 'someone not approved cannot make a class');
+ok((await askToTeach({ ...as(ida), school: 'Lincoln Park High', note: 'Grade 9' })).ok, 'they ask to teach');
+ok((await askToTeach({ ...as(ida), school: 'Lincoln Park High' })).already, 'asking twice is once');
+ok((await myTeaching(as(ida))).asked?.school === 'Lincoln Park High', 'and read their own request');
+ok((await askToTeach({ ...as(unverified), school: 'X' })).ok === false, 'an unverified address cannot ask');
+raw = await commitAs(ann, [{ update: { name: `${root}/teaching/ida@school.org`, fields: { email: { stringValue: 'ida@school.org' }, name: { stringValue: '' }, school: { stringValue: 'X' }, note: { stringValue: '' } } }, updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }] }]);
+ok(raw.status === 403, 'nobody asks in another person\'s name');
+ok((await listTeachAsks(as(ida))).why === 'refused', 'a player cannot list the requests');
+ok((await approveTeacher({ ...as(ida), email: 'ida@school.org' })).ok === false, 'nor approve themself');
+const asks = await listTeachAsks(as(owner));
+ok(asks.ok && asks.asks.length === 1 && asks.asks[0].school === 'Lincoln Park High', 'the owner lists them, with the school');
+ok((await approveTeacher({ ...as(owner), email: 'ida@school.org', note: 'teacher, Lincoln Park High' })).ok, 'and approves');
+ok((await myTeaching(as(ida))).teacher === true && (await listTeachAsks(as(owner))).asks.length === 0, 'a teacher now, the request gone in one commit');
+const idaClass = await makeClass({ ...as(ida), name: 'Room 9', group: '9', teacherName: 'Ms. Ida' });
+ok(idaClass.ok, `an approved teacher makes a class (${idaClass.why ?? ''})`);
+ok((await makeClass({ ...as(owner), name: 'Owner class', group: 'adult', teacherName: 'Owner' })).ok, 'the owner may too');
+const jo = who('jo1', 'jo@school.org');
+await askToTeach({ ...as(jo), school: 'Hyde Park' });
+ok((await dropTeachAsk(as(jo))).ok && (await myTeaching(as(jo))).asked === null, 'a request is taken back');
+await askToTeach({ ...as(jo), school: 'Hyde Park' });
+ok((await dropTeachAsk({ ...as(owner), email: 'jo@school.org' })).ok && (await listTeachAsks(as(owner))).asks.length === 0, 'or turned down');
+await askToTeach({ ...as(jo), school: 'Hyde Park' });
+const gone3 = await deleteMyData(as(jo));
+ok(!gone3.failed.includes('teaching') && (await myTeaching(as(jo))).asked === null, `Delete my saved data takes a request to teach (${gone3.failed})`);
 
 // T-3850: invitations ride the grant, as the admin themself, only for an address with rights.
 const g = await grant({ ...as(owner), email: 'gus@school.org', rights: ['cloud'], invite: { site: 'live' } });

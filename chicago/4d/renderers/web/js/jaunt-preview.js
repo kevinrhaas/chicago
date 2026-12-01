@@ -57,6 +57,7 @@ export function createJauntPreview({ root, scene = '1835', dataBase, destination
   // area for the user that determines what age level content they can see"): the reader's ages
   // are that one setting (Settings › Reading age; the Jaunts menu's Your age row is a view of the
   // same choice), and 18+ among them is the only word that lists these. Move's old 18+ switch is gone.
+  // A class's cap (reading-level.js setCap) keeps 18+ out of has(), so a student in a class never lists these.
   const allowed = (row) => row?.audience !== 'adults' || choice.has(WRITTEN);
   async function json(name, options) {
     const response = await fetcher(new URL(name, base), options);

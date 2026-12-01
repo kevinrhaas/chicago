@@ -10,6 +10,8 @@
  *   mountAdmin({ account, config, body })  the Admin sheet: cloud play's state, the waitlist
  *                                     (let in, or remove), and people by email with their rights
  *   refreshAdmin()                  reread the list when the sheet opens
+ *   mountTeach({ account, config, host })  the Account sheet's Ask to teach (T-3934): a
+ *                                     signed-in educator asks; the owner approves on the Admin sheet
  *
  * T-3850: with the mail function live (config.mail.function), a grant can email the person an
  * invitation ("Email them an invitation", on by default) and Let in always does; the sheet reads
@@ -17,7 +19,8 @@
  *
  * The rules are the gate; this page only shows what they allow.
  */
-import { RIGHT_WORD, emailOk, emailId, myRights as readRights, cloudState, listPeople, grant, revoke, joinWaitlist as join, listWaitlist, letIn, leaveWaitlist, inviteStatus } from '../js/launch-rights.js';
+import { RIGHT_WORD, emailOk, emailId, myRights as readRights, cloudState, listPeople, grant, revoke, joinWaitlist as join, listWaitlist, letIn, leaveWaitlist, inviteStatus,
+  listTeachAsks, approveTeacher, dropTeachAsk, myTeaching, askToTeach, TEACH_LIMITS } from '../js/launch-rights.js';
 import { askPreview as ask, listBuilds, latestBuilds, downloadLink, deviceWords, platformOf } from '../js/preview-data.js';
 
 const projectOf = (config) => config?.firebase?.projectId || '';
@@ -165,6 +168,13 @@ export function mountAdmin({ account, config, body }) {
   const waitMsg = n('p', 'admin-msg'); waitMsg.setAttribute('role', 'status');
   waits.append(n('p', 'admin-msg', 'People who asked for cloud play, oldest first, with the year they chose and what the system check said about their computer.'), waitList, waitMsg);
 
+  // T-3934 (the owner, 2026-12-01: "Teachers you approve"): who asked to teach.
+  const asks = n('section', 'admin-section');
+  asks.append(n('h3', null, 'Teachers asking'));
+  const askList = n('ul', 'admin-people'); askList.id = 'admin-teach-asks';
+  const askMsg = n('p', 'admin-msg'); askMsg.setAttribute('role', 'status');
+  asks.append(n('p', 'admin-msg', 'People who asked to make classes, oldest first, with their school and note. Approve gives them the teacher right; only teachers, admins and you can make a class.'), askList, askMsg);
+
   const people = n('section', 'admin-section');
   people.append(n('h3', null, 'People'));
   const form = n('form', 'admin-form');
@@ -174,9 +184,9 @@ export function mountAdmin({ account, config, body }) {
   row1.append(email);
   const row2 = n('div', 'admin-row');
   const boxes = {};
-  for (const r of ['cloud', 'admin']) {
+  for (const r of ['cloud', 'teacher', 'admin']) {
     const l = n('label'); const b = n('input'); b.type = 'checkbox'; b.id = `admin-right-${r}`; b.checked = r === 'cloud';
-    boxes[r] = b; l.append(b, document.createTextNode(r === 'cloud' ? 'Cloud play' : 'Admin'));
+    boxes[r] = b; l.append(b, document.createTextNode(r === 'cloud' ? 'Cloud play' : r === 'teacher' ? 'Teacher' : 'Admin'));
     row2.append(l);
   }
   const mailBox = n('input'); mailBox.type = 'checkbox'; mailBox.id = 'admin-invite'; mailBox.checked = true;
@@ -188,12 +198,12 @@ export function mountAdmin({ account, config, body }) {
   form.append(row1, row2, row3, msg);
   const list = n('ul', 'admin-people'); list.id = 'admin-people';
   people.append(n('p', 'admin-msg', 'Add someone by the address they sign in with. Their rights are waiting for them the first time they sign in.'), form, list);
-  root.append(cloud, waits, people);
+  root.append(cloud, waits, asks, people);
   body.append(root);
 
   // Console phase 2: rights this sheet does not show (support, viewer) are kept when a person is edited here.
   let kept = { email: '', rights: [] };
-  const fill = (p) => { kept = { email: p.email, rights: p.rights.filter((r) => !(r in boxes)) }; email.value = p.email; boxes.cloud.checked = p.rights.includes('cloud'); boxes.admin.checked = p.rights.includes('admin'); note.value = p.note; mailBox.checked = false; email.focus(); };
+  const fill = (p) => { kept = { email: p.email, rights: p.rights.filter((r) => !(r in boxes)) }; email.value = p.email; for (const [r, b] of Object.entries(boxes)) b.checked = p.rights.includes(r); note.value = p.note; mailBox.checked = false; email.focus(); };
   async function paint() {
     cloudLine.classList.toggle('warn', !last.cloudReady);
     cloudLine.textContent = last.cloudReady ? '> OPEN · players with cloud play can start a machine'
@@ -226,6 +236,37 @@ export function mountAdmin({ account, config, body }) {
         waitList.append(li);
       }
     });
+    askList.replaceChildren(n('li', 'none', 'Reading…'));
+    void listTeachAsks({ projectId, account }).then((a) => {
+      askList.replaceChildren();
+      if (!a.ok) { askList.append(n('li', 'none', why(a))); return; }
+      if (!a.asks.length) { askList.append(n('li', 'none', 'Nobody is asking.')); return; }
+      for (const p of a.asks) {
+        const li = n('li'); li.dataset.email = p.email;
+        const meta = n('span', 'meta', [p.name, p.school, p.at && `asked ${when(p.at)}`].filter(Boolean).join(' · '));
+        const acts = n('span', 'acts');
+        const yes = n('button', 'quiet', 'Approve'); yes.type = 'button';
+        yes.addEventListener('click', async () => {
+          yes.disabled = true;
+          // (No invitation email: the mail function's words are cloud play's and admin's.)
+          const out = await approveTeacher({ projectId, account, email: p.email, note: (p.school ?? '').slice(0, 200) });
+          askMsg.textContent = out.ok ? `${p.email} can make classes now. They see it the next time they open Your classes.` : why(out);
+          if (out.ok) await paint(); else yes.disabled = false;
+        });
+        const no = n('button', 'quiet danger', 'Turn down'); no.type = 'button';
+        no.addEventListener('click', async () => {
+          if (no.dataset.armed !== '1') { no.dataset.armed = '1'; no.textContent = 'Confirm'; setTimeout(() => { no.dataset.armed = ''; no.textContent = 'Turn down'; }, 4000); return; }
+          const out = await dropTeachAsk({ projectId, account, email: p.email });
+          askMsg.textContent = out.ok ? `${p.email}'s request was turned down.` : why(out);
+          if (out.ok) await paint();
+        });
+        acts.append(yes, no);
+        li.append(n('span', 'who', p.email), meta);
+        if (p.note) li.append(n('span', 'meta', p.note));
+        li.append(acts);
+        askList.append(li);
+      }
+    });
     list.replaceChildren(n('li', 'none', 'Reading…'));
     const r = await listPeople({ projectId, account });
     list.replaceChildren();
@@ -254,13 +295,75 @@ export function mountAdmin({ account, config, body }) {
     if (!emailOk(email.value)) { msg.textContent = 'That is not an email address.'; email.focus(); return; }
     const rights = [...Object.entries(boxes).filter(([, b]) => b.checked).map(([r]) => r), ...(emailId(email.value) === kept.email ? kept.rights : [])];
     save.disabled = true; msg.textContent = 'Saving…';
-    const invite = mailOn && mailBox.checked && rights.length ? { site: siteHere() } : null;
+    // The invitation's words are cloud play's and admin's (the mail function), so a grant of teacher alone sends none.
+    const invite = mailOn && mailBox.checked && (rights.includes('cloud') || rights.includes('admin')) ? { site: siteHere() } : null;
     const out = await grant({ projectId, account, email: email.value, rights, note: note.value, invite });
     save.disabled = false;
     msg.textContent = out.ok ? (rights.length ? `${emailId(email.value)}: ${rightsWords(rights)}.` : `${emailId(email.value)} has no rights now.`) : why(out);
-    if (out.ok) { void followInvite(out, msg, msg.textContent); email.value = ''; note.value = ''; boxes.admin.checked = false; boxes.cloud.checked = true; mailBox.checked = true; await paint(); }
+    if (out.ok) { void followInvite(out, msg, msg.textContent); email.value = ''; note.value = ''; boxes.admin.checked = false; boxes.teacher.checked = false; boxes.cloud.checked = true; mailBox.checked = true; await paint(); }
   });
   admin = { paint };
   void paint();
 }
 export async function refreshAdmin() { await admin?.paint(); }
+
+/**
+ * T-3934 (the owner, 2026-12-01: "can educators request access as an educator on the marketing
+ * home page?"): the Account sheet's Ask to teach. A teacher is told where classes are made; anyone
+ * else asks with their school and a note, and sees the request waiting until the owner approves it
+ * on the Admin sheet (the same `teaching/<email>` the app's Guide › Your classes writes).
+ */
+export async function mountTeach({ account, config, host, focus = false }) {
+  const projectId = projectOf(config);
+  if (!host) return;
+  host.replaceChildren();
+  host.hidden = !account || !projectId;
+  if (host.hidden) return;
+  const net = { projectId, account };
+  const head = n('h3', null, 'Teach with 4D Chicago');
+  const msg = n('p', 'admin-msg'); msg.setAttribute('role', 'status');
+  const t = await myTeaching(net);
+  if (!t.ok) { host.append(head, n('p', 'admin-msg', 'Your teacher access could not be read. Try again in a moment.')); return; }
+  const day = (iso) => { const d = new Date(iso); return Number.isNaN(+d) ? '' : d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }); };
+  if (t.teacher) {
+    host.append(head, n('p', 'admin-line', '> TEACHER · you can make classes'), n('p', 'admin-msg', 'In any year, open Guide › For teachers › Your classes to make a class and give your students its code.'));
+    return;
+  }
+  if (t.asked) {
+    const when = day(t.asked.at);
+    const back = n('button', 'quiet', 'Take the request back'); back.type = 'button'; back.id = 'account-teach-withdraw';
+    back.addEventListener('click', async () => {
+      back.disabled = true;
+      const r = await dropTeachAsk(net);
+      back.disabled = false;
+      if (!r.ok) { msg.textContent = 'That did not go through. Try again.'; return; }
+      await mountTeach({ account, config, host, focus: true });
+      host.querySelector('[role=status]').textContent = 'Your request was taken back.';
+    });
+    host.append(head, n('p', 'admin-line', '> ASKED · waiting for approval'),
+      n('p', 'admin-msg', `You asked to teach at ${t.asked.school}${when ? ` on ${when}` : ''}. Once you are approved, you can make classes in Guide › Your classes.`), back, msg);
+    if (focus) back.focus();
+    return;
+  }
+  const form = n('form', 'admin-form'); form.noValidate = true; form.id = 'account-teach-form';
+  const school = n('input'); school.type = 'text'; school.id = 'account-teach-school'; school.maxLength = TEACH_LIMITS.school; school.autocomplete = 'organization';
+  school.placeholder = 'Your school'; school.setAttribute('aria-label', 'Your school');
+  const note = n('input'); note.type = 'text'; note.id = 'account-teach-note'; note.maxLength = TEACH_LIMITS.note;
+  note.placeholder = 'A note for us (optional), e.g. grade and subject'; note.setAttribute('aria-label', 'A note for us');
+  const ask = n('button', 'primary', 'Ask to teach'); ask.type = 'submit'; ask.id = 'account-teach-ask';
+  const r1 = n('div', 'admin-row'); r1.append(school);
+  const r2 = n('div', 'admin-row'); r2.append(note, ask);
+  form.append(r1, r2);
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!school.value.trim()) { msg.textContent = 'Name your school first.'; school.focus(); return; }
+    ask.disabled = true;
+    const r = await askToTeach({ ...net, school: school.value, note: note.value });
+    ask.disabled = false;
+    if (!r.ok) { msg.textContent = r.why === 'sign in' ? 'Sign in with Google or Microsoft to ask.' : 'That did not go through. Try again.'; return; }
+    await mountTeach({ account, config, host, focus: true });
+    host.querySelector('[role=status]').textContent = 'Asked.';
+  });
+  host.append(head, n('p', 'admin-msg', 'Classes are for teachers we approve. Tell us your school, and once you are approved you can make classes, assign routes and see what your students hand in.'), form, msg);
+  if (focus) school.focus();
+}

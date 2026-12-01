@@ -330,7 +330,31 @@ export function readingAgesGroup(doc = globalThis.document) {
 export function wireReadingAges(seg, choice = readingChoice()) {
   if (!seg) return false;
   const keys = [...seg.querySelectorAll('[data-reading-age]')];
-  const paint = () => { for (const k of keys) k.setAttribute('aria-pressed', String(choice.has(k.dataset.readingAge))); };
+  // The owner, 2026-12-01: a class holds its students' age ("based on their age"). The ages
+  // above it are shown but cannot be picked, and a line under the row says whose rule it is.
+  const doc = seg.ownerDocument ?? globalThis.document;
+  let held = seg.parentNode?.querySelector?.('.reading-capped') ?? null;
+  if (!held && doc?.createElement) {
+    held = doc.createElement('p');
+    held.className = 'legend-note reading-capped';
+    held.setAttribute('role', 'status');
+    seg.after?.(held);
+  }
+  const paint = () => {
+    const cap = typeof choice.cap === 'function' ? choice.cap() : '';
+    for (const k of keys) {
+      const id = k.dataset.readingAge;
+      const shut = !!cap && typeof choice.allows === 'function' && !choice.allows(id);
+      k.setAttribute('aria-pressed', String(choice.has(id)));
+      k.disabled = shut;
+      if (shut) k.setAttribute('aria-disabled', 'true'); else k.removeAttribute('aria-disabled');
+    }
+    if (held) {
+      const name = cap ? choice.capWhy?.() ?? '' : '';
+      held.hidden = !cap;
+      held.textContent = !cap ? '' : name ? str('settings.reading.capped', { name, age: levelLabel(cap) }) : str('settings.reading.cappedNoName', { age: levelLabel(cap) });
+    }
+  };
   for (const k of keys) k.addEventListener('click', () => choice.toggle(k.dataset.readingAge));
   choice.subscribe(paint);
   paint();
