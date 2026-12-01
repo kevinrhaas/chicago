@@ -208,6 +208,7 @@ import { announce } from './a11y-announce.js'; // T-3671: the screen reader's st
 import { withStory } from './tale-actions.js'; // T-3627: the teller itself (tale-teller.js) loads when first asked
 import { reducedMotion, motionQuery } from './motion.js'; // T-3671: the one motion choice
 import { warmBeforeDraw } from './program-warm.js'; // T-3728: nothing drawn before its program is built
+import { createFreezeSpinner } from './freeze-spinner.js'; // a ring under the crosshair while a frame runs long
 // T-3732 (docs/SITE-BUDGET.md § 4s): a layer the scene does not list is never downloaded. Each
 // of these factories, handed no data base, returns its empty layer and nothing else, so until
 // T-3732 the 1835 first visit fetched 0.16 MB of 1904 code (the street grid, parkway elms, gas
@@ -9926,6 +9927,10 @@ async function boot() {
   // Install the hooks only after the final startup geometry is in the scene.
   refreshGlessnerOcclusion();
   api.ready = true;
+  // Kevin, 2026-11-30: work that still holds a weak computer for a second or more (a Go to
+  // across 1871, a long walk planned in 1812) shows a turning ring instead of a stopped page.
+  // From here on: the boot has its own loading screen.
+  api.freezeSpinner = createFreezeSpinner();
   setTimeout(() => peopleDirectory.ask(), 0);
   api.warmJaunts?.(); // T-3694
   if (!bootController.finish()) {
