@@ -577,6 +577,21 @@
       "street": "canal",
       "structure": "western_hotel"
     },
+    "wheeler_elevator_franklin_1871:elevator_1871": {
+      "anchor_in": [],
+      "anchor_offset_m": 30.24,
+      "body_toward_street": true,
+      "category": "building",
+      "centroid_in": [
+        "south_water"
+      ],
+      "depth_m": 12.08,
+      "layer": "research",
+      "phase": "elevator_1871",
+      "position_confidence": "inferred",
+      "street": "south_water",
+      "structure": "wheeler_elevator_franklin_1871"
+    },
     "wrights_stable_1871:stable_1871": {
       "anchor_in": [
         "wolcott"
@@ -596,7 +611,7 @@
     }
   },
   "measured": "2026-12-01",
-  "placed_phases": 1198,
+  "placed_phases": 1209,
   "refused": {
     "chicago_times_building_1871:office_1871": {
       "depth_m": 10.69,
@@ -854,6 +869,16 @@
       "street": "washington",
       "ticket": "T-3924",
       "why": "T-3924. TWO TRACINGS OF ONE STREET. The corridor is the 1835 plat's Washington Street, derived from the street control; this block fronts the north building line of the 1871 scene's Washington Street in line with Field, Leiter & Co. beside it (refused here too), as Andreas's engraving and the Clark photograph show the fronts continuous. The two tracings disagree by about 1.6 m here, a measurement about the plat and the georeference rather than a block in the road. The only escape (1.6 m north) would set it back from the store's front. Refused rather than repaired; argued in the record's own position.note."
+    },
+    "wheeler_elevator_franklin_1871:elevator_1871": {
+      "depth_m": 12.08,
+      "escape_bearing_deg": 326.98,
+      "escape_m": 26.065,
+      "escape_vs_facade": "oblique",
+      "on": "2026-12-01",
+      "street": "south_water",
+      "ticket": "T-3946",
+      "why": "T-3946. A STREET THE 1871 PLAN DOES NOT CARRY HERE. The corridor is the 1835 plat's South Water Street, carried west of Franklin Street; the 1871 plan (Mitchell's 1870 map) does not carry South Water Street west of Franklin, and Mitchell draws the river lots there down to the water. Andreas puts Hiram Wheeler's elevator at 'the foot of Franklin Street' (vol. 2, p. 374), and its river face already stands on the dock line, so the only way out of the corridor, north, is into the river. Refused rather than repaired; argued in the record's own position.note."
     },
     "wrights_stable_1871:stable_1871": {
       "depth_m": 11.99,

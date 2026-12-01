@@ -10,7 +10,7 @@
   "source_limit": "Ruger's contemporary bird's-eye lithograph supports a varied low-rise city with frame dwellings, masonry business blocks and industrial buildings. Colbert and Chamberlin (1871, pp. 146-147) report a spring 1868 enumeration of 35,654 wooden buildings to 3,712 of brick and stone, so frame forms dominate outside the business centre. Neither source establishes these footprints, storey heights, window patterns, colours or individual addresses. Pre-fire stereographs of Lake, State and Clark streets (NYPL Dennis collection, Carbutt's Views of Chicago) show the business streets built wall to wall in Italianate and commercial-palace fronts of brick, pale stone and painted brick, with cast-iron storefronts, signboards, awnings, hooded and arched windows and bracketed cornices, and North Side houses behind fenced yards with stoops; they inform these period forms, not any generated front. Every kit dimension and facade is a bounded reconstruction, and no template represents a named building.",
   "license": "Original procedural geometry and drawn openings, project license. Wall, roof and detail-ring surfaces are derived from CC0 1.0 photo-scans (Poly Haven and ambientCG, listed in textures/photo_1871_cc0, T-3951); the detail ring's trim is the project's own K02 dressed stone. No other third-party image pixels are embedded or sampled.",
   "coordinates": "Y up; footprint centred at origin; width +X; front -Z; base Y=0; bearing clockwise from grid north",
-  "input_sha256": "3a4fdddcd2e49a43c7ae0ca3075671985a4227bae3d7a26623f29f078403e1b3",
+  "input_sha256": "ea323e9921762649e4dc7f0c98763dd130f3e5aecac4f03623ec8f1981530aef",
   "citations": [
     {
       "source_id": "chicago_evening_post_1869_city_limits",

@@ -21,7 +21,7 @@
     ],
     "note": "Built 1860 (Andreas vol. 2, pp. 374-375); standing after the fire (p. 373). The phase opens no earlier than 1866, the form the 1871 scene shows."
   },
-  "change_note": "Built T-3946 (2026-12-01): the elevator stands in the 1871 scene on the landmark_1871 archetype, replacing T-3859's primitive massing (data/landmarks/research.json, withdrawn).",
+  "change_note": "",
   "placement": {
     "local_e": 286.72,
     "local_n": -2046.927,

@@ -21,7 +21,7 @@
     ],
     "note": "Built 1859 (Andreas vol. 2, pp. 374-375); destroyed by the fire of 8-9 October 1871 (p. 373). The phase opens no earlier than 1866, the form the 1871 scene shows."
   },
-  "change_note": "Built T-3946 (2026-12-01): the elevator stands in the 1871 scene on the landmark_1871 archetype, replacing T-3859's primitive massing (data/landmarks/research.json, withdrawn).",
+  "change_note": "",
   "placement": {
     "local_e": 142.321,
     "local_n": 15.24,
@@ -31,7 +31,7 @@
       "andreas_1885_v2",
       "mitchell_1870_chicago_map"
     ],
-    "position_note": "Hiram Wheeler 'moved thence to the foot of Franklin Street, where he rented the Gibbs & Griffin elevator' (Andreas vol. 2, p. 374), on the south bank, where T-3859 set it; T-3946 moved it a few metres west, off Franklin Street's line, onto the river lot beside the street's end, and set its river face 34 m off the channel's centre so it clears the street. Andreas's table has it receiving from the North-Western's Galena division, whose track ran on the north bank, so the north bank at the foot of North Franklin Street is the other reading, but the North-Western's depot and freight house fill that bank (northwestern_wells_depot_1871, northwestern_freight_1871). Its river face is on the dock line 34 m off the channel's centre on the 1871 plan's river (traced from Mitchell's 1870 map), its long side along the bank. The footprint's origin is local E 142.32 N 15.24.",
+    "position_note": "Hiram Wheeler 'moved thence to the foot of Franklin Street, where he rented the Gibbs & Griffin elevator' (Andreas vol. 2, p. 374), on the south bank, where T-3859 set it; T-3946 moved it a few metres west, off Franklin Street's line, onto the river lot beside the street's end, and set its river face 34 m off the channel's centre so it clears the street. Andreas's table has it receiving from the North-Western's Galena division, whose track ran on the north bank, so the north bank at the foot of North Franklin Street is the other reading, but the North-Western's depot and freight house fill that bank (northwestern_wells_depot_1871, northwestern_freight_1871). South Water Street's platted corridor laps it by about 12 m, and that lap is refused rather than repaired: the 1871 plan (Mitchell's 1870 map) does not carry South Water Street west of Franklin Street, Mitchell draws the river lots there down to the water, and Andreas puts the elevator at the foot of Franklin Street (vol. 2, p. 374). Its river face already stands on the dock line, so the only way out of the corridor, about 12 m north, is into the river. Its river face is on the dock line 34 m off the channel's centre on the 1871 plan's river (traced from Mitchell's 1870 map), its long side along the bank. The footprint's origin is local E 142.32 N 15.24.",
     "symbolic_location": "At the foot of Franklin Street on the main river, on the river lot just west of the street's end.",
     "uncertainty_m": 20,
     "placement_provisional": false,

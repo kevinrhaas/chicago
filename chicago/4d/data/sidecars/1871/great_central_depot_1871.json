@@ -22,7 +22,7 @@
     ],
     "note": "Standing in 1863 and 1866 as the pictures show it; burned in October 1871 (its massing's record). The phase opens no earlier than 1866, the form the 1871 scene shows."
   },
-  "change_note": "Built T-3944 (2026-12-01): the depot stands in the 1871 scene on the landmark_1871 archetype, replacing T-3888's primitive massing.",
+  "change_note": "",
   "placement": {
     "local_e": 1250.09,
     "local_n": -163.16,
@@ -66,11 +66,12 @@
         7.0
       ]
     ],
-    "confidence": "inferred",
+    "confidence": "reconstructed",
     "sources": [
-      "wikipedia_great_central_station"
+      "loc_stereo_1s01449_corlies_ic_depot_1863",
+      "loc_kurz_1866_great_central_depot_grounds"
     ],
-    "note": "The shed 166 ft (50.6 m) wide (Wikipedia); its 150 m length is the depot ground's; the pavilion's size is read off the 1863 stereograph by eye."
+    "note": "The shed 166 ft (50.6 m) wide, the width the secondary accounts give (Wikipedia, read but not cited: its rights are unresolved), and the 1863 stereograph's front agrees with it; its 150 m length is the depot ground's in Kurz's 1866 view; the pavilion's size is read off the 1863 stereograph by eye."
   },
   "attributes": {
     "composition": {
@@ -166,7 +167,8 @@
               "N": "none",
               "E": "blank",
               "W": "blank"
-            }
+            },
+            "note": "Read by eye off the 1863 stereograph of the south front (Corlies, LC-DIG-stereo-1s01449), scaled against the shed's 166 ft width."
           },
           {
             "name": "a step of the front's stepped gable",
@@ -196,7 +198,8 @@
               "N": "blank",
               "E": "blank",
               "W": "blank"
-            }
+            },
+            "note": "Read by eye off the 1863 stereograph of the south front (Corlies, LC-DIG-stereo-1s01449), scaled against the shed's 166 ft width."
           },
           {
             "name": "a step of the front's stepped gable",
@@ -226,7 +229,8 @@
               "N": "blank",
               "E": "blank",
               "W": "blank"
-            }
+            },
+            "note": "Read by eye off the 1863 stereograph of the south front (Corlies, LC-DIG-stereo-1s01449), scaled against the shed's 166 ft width."
           },
           {
             "name": "a step of the front's stepped gable",
@@ -256,7 +260,8 @@
               "N": "blank",
               "E": "blank",
               "W": "blank"
-            }
+            },
+            "note": "Read by eye off the 1863 stereograph of the south front (Corlies, LC-DIG-stereo-1s01449), scaled against the shed's 166 ft width."
           },
           {
             "name": "a step of the front's stepped gable",
@@ -286,7 +291,8 @@
               "N": "blank",
               "E": "blank",
               "W": "blank"
-            }
+            },
+            "note": "Read by eye off the 1863 stereograph of the south front (Corlies, LC-DIG-stereo-1s01449), scaled against the shed's 166 ft width."
           },
           {
             "name": "the front's raised centre bay with its three small round-headed windows",
@@ -333,7 +339,8 @@
               "N": "blank",
               "E": "blank",
               "W": "blank"
-            }
+            },
+            "note": "Read by eye off the 1863 stereograph of the south front (Corlies, LC-DIG-stereo-1s01449), scaled against the shed's 166 ft width."
           },
           {
             "name": "the square pavilion at the front's west end",
@@ -430,7 +437,8 @@
                 ]
               },
               "E": "none"
-            }
+            },
+            "note": "Read by eye off the 1863 stereograph of the south front (Corlies, LC-DIG-stereo-1s01449), scaled against the shed's 166 ft width."
           },
           {
             "name": "the train shed's south half: board walls on the Howe trusses' posts, doors to the carriage way on the west",
@@ -2108,13 +2116,13 @@
             "material": "boards",
             "confidence": "reconstructed"
           }
-        ]
+        ],
+        "note": "The front and shed as the 1863 stereograph and Kurz's 1866 view show them; every size read by eye off the 1863 stereograph of the south front (Corlies, LC-DIG-stereo-1s01449), scaled against the shed's 166 ft width."
       },
       "confidence": "reconstructed",
       "sources": [
         "loc_stereo_1s01449_corlies_ic_depot_1863",
-        "loc_kurz_1866_great_central_depot_grounds",
-        "wikipedia_great_central_station"
+        "loc_kurz_1866_great_central_depot_grounds"
       ],
       "note": "The south front as the 1863 stereograph shows it: three round arches in a pale stone screen, a stepped gable rising to a raised centre bay, round-headed windows over the arches and a square pavilion at the west end; the shed behind it wooden (Wikipedia: Howe trusses, 166 ft wide, 36 ft high) under the long roof Kurz draws in 1866. Every dimension of the front is read by eye off the photograph against the shed's 166 ft width; the shed roof's segmental profile and smoke lantern, its board walls, doors, windows and north end are this project's, after train sheds of the period (L-1871-railways-3944)."
     },
@@ -2122,8 +2130,7 @@
       "value": "limestone (the front) and boards (the shed)",
       "confidence": "inferred",
       "sources": [
-        "loc_stereo_1s01449_corlies_ic_depot_1863",
-        "wikipedia_great_central_station"
+        "loc_stereo_1s01449_corlies_ic_depot_1863"
       ],
       "note": "The front pale coursed stone in the 1863 photograph ('three masonry arches', Wikipedia); the shed wooden (Wikipedia). The stone is drawn as the Lemont limestone Chicago built in; its colour is not in a monochrome print.",
       "geometry": "simplified"
@@ -2141,9 +2148,9 @@
       "value": 1856,
       "confidence": "inferred",
       "sources": [
-        "wikipedia_great_central_station"
+        "loc_stereo_1s01449_corlies_ic_depot_1863"
       ],
-      "note": "Opened in 1856 (Wikipedia, after the 1856 engravings)."
+      "note": "Standing in the 1863 stereograph; 1856 is the opening year the secondary accounts give (Wikipedia, read for it but not cited as a source: its rights are unresolved)."
     }
   },
   "residents": [],
@@ -2235,20 +2242,6 @@
       "what_it_does_not_supply": [
         "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
         "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
-      ]
-    },
-    {
-      "source_id": "wikipedia_great_central_station",
-      "citation": "Wikipedia, \"Great Central Station\" (the Illinois Central's Great Central Depot, Chicago, 1856-1893).",
-      "url": "https://en.wikipedia.org/wiki/Great_Central_Station",
-      "archived_url": "",
-      "tier": 4,
-      "tier_label": "later scholarship",
-      "what_it_supplies": [
-        "The train shed's width (166 ft) and height (36 ft), its Howe-truss roof, its three masonry arches across a wooden shed, the passenger building on Water Street, and the shed's loss in the 1871 fire"
-      ],
-      "what_it_does_not_supply": [
-        "The shed's length, the arches' sizes, the number of tracks entering, or anything of the yard round it"
       ]
     }
   ],

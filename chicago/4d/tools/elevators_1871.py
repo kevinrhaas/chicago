@@ -153,7 +153,7 @@ ELEVATORS = [
         "size_note": "No picture of it is known. Its 80 by 120 feet are reconstructed from its 400,000 bushels, its form and heights the Central elevators' as the 1859 engraving draws them.",
         "where": "At the foot of Franklin Street on the main river, on the river lot just west of the street's end.",
         "pos_grade": "inferred",
-        "pos_note": "Hiram Wheeler 'moved thence to the foot of Franklin Street, where he rented the Gibbs & Griffin elevator' (Andreas vol. 2, p. 374), on the south bank, where T-3859 set it; T-3946 moved it a few metres west, off Franklin Street's line, onto the river lot beside the street's end, and set its river face 34 m off the channel's centre so it clears the street. Andreas's table has it receiving from the North-Western's Galena division, whose track ran on the north bank, so the north bank at the foot of North Franklin Street is the other reading, but the North-Western's depot and freight house fill that bank (northwestern_wells_depot_1871, northwestern_freight_1871).",
+        "pos_note": "Hiram Wheeler 'moved thence to the foot of Franklin Street, where he rented the Gibbs & Griffin elevator' (Andreas vol. 2, p. 374), on the south bank, where T-3859 set it; T-3946 moved it a few metres west, off Franklin Street's line, onto the river lot beside the street's end, and set its river face 34 m off the channel's centre so it clears the street. Andreas's table has it receiving from the North-Western's Galena division, whose track ran on the north bank, so the north bank at the foot of North Franklin Street is the other reading, but the North-Western's depot and freight house fill that bank (northwestern_wells_depot_1871, northwestern_freight_1871). South Water Street's platted corridor laps it by about 12 m, and that lap is refused rather than repaired: the 1871 plan (Mitchell's 1870 map) does not carry South Water Street west of Franklin Street, Mitchell draws the river lots there down to the water, and Andreas puts the elevator at the foot of Franklin Street (vol. 2, p. 374). Its river face already stands on the dock line, so the only way out of the corridor, about 12 m north, is into the river.",
     },
     {
         "id": "national_elevator_1871", "name": "National Elevator",
@@ -296,7 +296,7 @@ def _split(total, first, step=12.0):
     rest = total - first
     n = max(1, math.ceil(rest / step - 1e-9))
     out = [round(first, 3)] + [round(rest / n, 3)] * n
-    out[-1] = round(total - sum(out[:-1]), 3)
+    out[-1] = round(total - math.fsum(out[:-1]), 3)
     return out
 
 
@@ -487,9 +487,27 @@ def fire_block(e):
 # the record
 # ------------------------------------------------------------------------------------------
 
+def _graded(node, picture):
+    """Attested means a source states it (audit_confidence): every attested part of the
+    composition names the picture it is drawn from; with no picture it is reconstructed."""
+    if isinstance(node, dict):
+        if node.get("confidence") == "attested" and not node.get("sources"):
+            if picture:
+                node["sources"] = [picture]
+            else:
+                node["confidence"] = "reconstructed"
+        for v in node.values():
+            _graded(v, picture)
+    elif isinstance(node, list):
+        for v in node:
+            _graded(v, picture)
+    return node
+
+
 def record(e, rivers, datum):
     pl = place(e, rivers, datum)
     comp, top = composition(e, pl)
+    _graded(comp, e["picture"])
     W, L = round(e["W"], 2), round(e["L"], 2)
     en = e["engine"]
     end = compass_end(e, pl)
@@ -546,7 +564,7 @@ def record(e, rivers, datum):
                              "The engraving draws the gable ends in horizontal boards; the boarding's grey and the shingles are reconstructed. No iron cladding is attested for any elevator before the fire."),
                     "geometry": "simplified"},
             },
-            "change_note": f"Built {TICKET} (2026-12-01): the elevator stands in the 1871 scene on the landmark_1871 archetype, replacing T-3859's primitive massing (data/landmarks/research.json, withdrawn).",
+            "build_note": f"Built {TICKET} (2026-12-01): the elevator stands in the 1871 scene on the landmark_1871 archetype, replacing T-3859's primitive massing (data/landmarks/research.json, withdrawn).",
         }],
     }
     return rec

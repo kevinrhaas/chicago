@@ -653,7 +653,12 @@
         ],
         "cap": {
          "kind": "flat"
-        }
+        },
+        "sources": [
+         "loc_stereo_1s12374_water_works",
+         "habs_il1041_chicago_water_tower"
+        ],
+        "note": "The turret crowning the corner tower, its place and kind as the corner tower's own (Greene's stereograph 1s12374 and the HABS drawings); its size is scaled from the tower it crowns."
        },
        {
         "name": "corner tower's turret",
@@ -682,7 +687,12 @@
         ],
         "cap": {
          "kind": "flat"
-        }
+        },
+        "sources": [
+         "loc_stereo_1s12374_water_works",
+         "habs_il1041_chicago_water_tower"
+        ],
+        "note": "The turret crowning the corner tower, its place and kind as the corner tower's own (Greene's stereograph 1s12374 and the HABS drawings); its size is scaled from the tower it crowns."
        },
        {
         "name": "corner tower's turret",
@@ -711,7 +721,12 @@
         ],
         "cap": {
          "kind": "flat"
-        }
+        },
+        "sources": [
+         "loc_stereo_1s12374_water_works",
+         "habs_il1041_chicago_water_tower"
+        ],
+        "note": "The turret crowning the corner tower, its place and kind as the corner tower's own (Greene's stereograph 1s12374 and the HABS drawings); its size is scaled from the tower it crowns."
        },
        {
         "name": "corner tower's turret",
@@ -740,7 +755,12 @@
         ],
         "cap": {
          "kind": "flat"
-        }
+        },
+        "sources": [
+         "loc_stereo_1s12374_water_works",
+         "habs_il1041_chicago_water_tower"
+        ],
+        "note": "The turret crowning the corner tower, its place and kind as the corner tower's own (Greene's stereograph 1s12374 and the HABS drawings); its size is scaled from the tower it crowns."
        },
        {
         "name": "corner tower",
@@ -825,7 +845,12 @@
         ],
         "cap": {
          "kind": "flat"
-        }
+        },
+        "sources": [
+         "loc_stereo_1s12374_water_works",
+         "habs_il1041_chicago_water_tower"
+        ],
+        "note": "The turret crowning the corner tower, its place and kind as the corner tower's own (Greene's stereograph 1s12374 and the HABS drawings); its size is scaled from the tower it crowns."
        },
        {
         "name": "corner tower's turret",
@@ -854,7 +879,12 @@
         ],
         "cap": {
          "kind": "flat"
-        }
+        },
+        "sources": [
+         "loc_stereo_1s12374_water_works",
+         "habs_il1041_chicago_water_tower"
+        ],
+        "note": "The turret crowning the corner tower, its place and kind as the corner tower's own (Greene's stereograph 1s12374 and the HABS drawings); its size is scaled from the tower it crowns."
        },
        {
         "name": "corner tower's turret",
@@ -883,7 +913,12 @@
         ],
         "cap": {
          "kind": "flat"
-        }
+        },
+        "sources": [
+         "loc_stereo_1s12374_water_works",
+         "habs_il1041_chicago_water_tower"
+        ],
+        "note": "The turret crowning the corner tower, its place and kind as the corner tower's own (Greene's stereograph 1s12374 and the HABS drawings); its size is scaled from the tower it crowns."
        },
        {
         "name": "corner tower's turret",
@@ -912,7 +947,12 @@
         ],
         "cap": {
          "kind": "flat"
-        }
+        },
+        "sources": [
+         "loc_stereo_1s12374_water_works",
+         "habs_il1041_chicago_water_tower"
+        ],
+        "note": "The turret crowning the corner tower, its place and kind as the corner tower's own (Greene's stereograph 1s12374 and the HABS drawings); its size is scaled from the tower it crowns."
        },
        {
         "name": "corner turret",

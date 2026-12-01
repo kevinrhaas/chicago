@@ -642,7 +642,10 @@
         ],
         "d": 0.78,
         "confidence": "attested",
-        "note": "CHAMBER OF COMMERCE across the entrance bay under its balcony, as the 1866 lithograph letters it."
+        "note": "CHAMBER OF COMMERCE across the entrance bay under its balcony, as the 1866 lithograph letters it.",
+        "sources": [
+         "jevne_almini_1866_chicago_illustrated"
+        ]
        },
        {
         "board": "city_national",

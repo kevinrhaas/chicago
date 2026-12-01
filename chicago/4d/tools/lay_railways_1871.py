@@ -653,9 +653,9 @@ def build(spec, plan, field):
            "stations": stations, "turntables": spec.get("turntables", []),
            **({"crib_edge": {**{k: v for k, v in spec["crib_edge"].items() if k not in ("box", "level_m", "min_e", "reach_m", "inner_pad_m", "outer_below_m", "inner_above_m", "min_run_m")},
                              "runs": crib_edges(spec["crib_edge"], field)}} if "crib_edge" in spec else {}),
-           "statistics": {"tracks": len(tracks), "track_km": round(sum(t["length_m"] for t in tracks) / 1000, 2),
+           "statistics": {"tracks": len(tracks), "track_km": round(math.fsum(t["length_m"] for t in tracks) / 1000, 2),
                           "switches": len(switches),
-                          "deck_m": {k: round(sum(d["to_s"] - d["from_s"] for t in tracks for d in t["deck"] if d["kind"] == k), 1) for k in ("trestle", "bridge")}}}
+                          "deck_m": {k: round(math.fsum(d["to_s"] - d["from_s"] for t in tracks for d in t["deck"] if d["kind"] == k), 1) for k in ("trestle", "bridge")}}}
     return doc, problems
 
 

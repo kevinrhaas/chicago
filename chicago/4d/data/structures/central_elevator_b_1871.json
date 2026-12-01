@@ -193,7 +193,10 @@
            }
           ]
          }
-        }
+        },
+        "sources": [
+         "harpers_weekly_1859_illinois_central_depot"
+        ]
        },
        {
         "name": "the bin house and its cupola floors (garners, scales, the distributing floor)",
@@ -320,7 +323,10 @@
            }
           ]
          }
-        }
+        },
+        "sources": [
+         "harpers_weekly_1859_illinois_central_depot"
+        ]
        },
        {
         "name": "the lantern on the ridge",
@@ -400,7 +406,10 @@
            }
           ]
          }
-        }
+        },
+        "sources": [
+         "harpers_weekly_1859_illinois_central_depot"
+        ]
        },
        {
         "name": "the engine house",
@@ -969,6 +978,9 @@
         "material": "wood_trim",
         "confidence": "reconstructed"
        }
+      ],
+      "sources": [
+       "harpers_weekly_1859_illinois_central_depot"
       ]
      },
      "confidence": "attested",
@@ -989,7 +1001,7 @@
      "geometry": "simplified"
     }
    },
-   "change_note": "Built T-3946 (2026-12-01): the elevator stands in the 1871 scene on the landmark_1871 archetype, replacing T-3859's primitive massing (data/landmarks/research.json, withdrawn)."
+   "build_note": "Built T-3946 (2026-12-01): the elevator stands in the 1871 scene on the landmark_1871 archetype, replacing T-3859's primitive massing (data/landmarks/research.json, withdrawn)."
   }
  ]
 }

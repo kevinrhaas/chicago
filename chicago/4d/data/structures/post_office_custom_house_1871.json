@@ -380,7 +380,10 @@
         "rise": 0.17,
         "tread": 0.32,
         "confidence": "attested",
-        "note": "The four steps up to the Monroe Street door, in Carbutt's photograph No. 68."
+        "note": "The four steps up to the Monroe Street door, in Carbutt's photograph No. 68.",
+        "sources": [
+         "loc_stereo_1s12362_post_office"
+        ]
        }
       ],
       "railings": [

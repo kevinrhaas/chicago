@@ -548,7 +548,7 @@ step "Overlapping seasonal tree rebuilds retain independent templates and live i
   node tools/test_tree_rebuilds.mjs
 step "1871 context shadows use the same confidence controls as their surfaces (T-3654)" \
   node tools/test_city_context_depth.mjs
-step "1871 grounds stay over the terrain and under the streets; walks are one surface a spot (T-3951)" \
+selftest "1871 grounds stay over the terrain and under the streets; walks are one surface a spot (T-3951)" \
   node tools/test_ground_layers_1871.mjs --self-test
 step "Seasonal dates and evergreen atlas tiles retain the four scene years' contracts (T-3748)" \
   node tools/test_vegetation_seasons.mjs
@@ -831,6 +831,10 @@ step "The vessels' rows are what their layer writes: the 1835 schooners of the M
   python3 tools/lay_vessels.py --check
 step "Every vessel kind builds and rigs, the boom clears the helmsman, the helm's rule stops a schooner at a pier, the draw and the bank, crews' vessels sail by day, rest at night and lie up in winter, and the visitor takes the helm and goes ashore (T-3612)" \
   node tools/test_vessels.mjs
+step "The 1871 grain elevators are what their table builds: places, forms, grades and notes (T-3946)" \
+  python3 tools/elevators_1871.py --check
+step "The 1871 photographic surface library is the maps its material.json names, hashed (T-3951)" \
+  python3 tools/photo_1871_textures.py --check
 step "The 1871 port's vessels are what their layer writes: at the quays, in the outer basin and the offing, clear of bridges, piers and each other, the nine losses Andreas names on burnt quays (T-3877)" \
   python3 tools/lay_fleet_1871.py --check
 step "Every 1871 vessel template builds near and far within budget; the fleet moves by day, rests at night, lies up in winter, burns its named losses and tows off the rest on the fire clock (T-3877)" \

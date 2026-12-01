@@ -167,7 +167,10 @@
          },
          "S": "blank",
          "N": "blank"
-        }
+        },
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "name": "the cupola: the scale and garner floors over the bins",
@@ -291,7 +294,10 @@
            }
           ]
          }
-        }
+        },
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "name": "the engine house",
@@ -492,7 +498,10 @@
          5.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -506,7 +515,10 @@
          7.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -520,7 +532,10 @@
          10.02
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -534,7 +549,10 @@
          12.42
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -548,7 +566,10 @@
          14.82
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -562,7 +583,10 @@
          17.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -576,7 +600,10 @@
          19.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -590,7 +617,10 @@
          5.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -604,7 +634,10 @@
          7.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -618,7 +651,10 @@
          10.02
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -632,7 +668,10 @@
          12.42
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -646,7 +685,10 @@
          14.82
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -660,7 +702,10 @@
          17.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -674,7 +719,10 @@
          19.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -688,7 +736,10 @@
          5.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -702,7 +753,10 @@
          7.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -716,7 +770,10 @@
          10.02
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -730,7 +787,10 @@
          12.42
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -744,7 +804,10 @@
          14.82
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -758,7 +821,10 @@
          17.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -772,7 +838,10 @@
          19.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -786,7 +855,10 @@
          5.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -800,7 +872,10 @@
          7.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -814,7 +889,10 @@
          10.02
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -828,7 +906,10 @@
          12.42
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -842,7 +923,10 @@
          14.82
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -856,7 +940,10 @@
          17.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -870,7 +957,10 @@
          19.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -884,7 +974,10 @@
          5.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -898,7 +991,10 @@
          7.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -912,7 +1008,10 @@
          10.02
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -926,7 +1025,10 @@
          12.42
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -940,7 +1042,10 @@
          14.82
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -954,7 +1059,10 @@
          17.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -968,7 +1076,10 @@
          19.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -982,7 +1093,10 @@
          5.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -996,7 +1110,10 @@
          7.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1010,7 +1127,10 @@
          10.02
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1024,7 +1144,10 @@
          12.42
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1038,7 +1161,10 @@
          14.82
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1052,7 +1178,10 @@
          17.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1066,7 +1195,10 @@
          19.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1080,7 +1212,10 @@
          5.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1094,7 +1229,10 @@
          7.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1108,7 +1246,10 @@
          10.02
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1122,7 +1263,10 @@
          12.42
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1136,7 +1280,10 @@
          14.82
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1150,7 +1297,10 @@
          17.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1164,7 +1314,10 @@
          19.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1178,7 +1331,10 @@
          5.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1192,7 +1348,10 @@
          7.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1206,7 +1365,10 @@
          10.02
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1220,7 +1382,10 @@
          12.42
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1234,7 +1399,10 @@
          14.82
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1248,7 +1416,10 @@
          17.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1262,7 +1433,10 @@
          19.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1276,7 +1450,10 @@
          20.6
         ],
         "material": "wood_trim",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1290,7 +1467,10 @@
          5.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1304,7 +1484,10 @@
          7.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1318,7 +1501,10 @@
          10.02
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1332,7 +1518,10 @@
          12.42
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1346,7 +1535,10 @@
          14.82
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1360,7 +1552,10 @@
          17.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1374,7 +1569,10 @@
          19.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1388,7 +1586,10 @@
          5.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1402,7 +1603,10 @@
          7.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1416,7 +1620,10 @@
          10.02
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1430,7 +1637,10 @@
          12.42
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1444,7 +1654,10 @@
          14.82
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1458,7 +1671,10 @@
          17.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1472,7 +1688,10 @@
          19.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1486,7 +1705,10 @@
          5.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1500,7 +1722,10 @@
          7.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1514,7 +1739,10 @@
          10.02
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1528,7 +1756,10 @@
          12.42
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1542,7 +1773,10 @@
          14.82
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1556,7 +1790,10 @@
          17.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1570,7 +1807,10 @@
          19.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1584,7 +1824,10 @@
          5.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1598,7 +1841,10 @@
          7.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1612,7 +1858,10 @@
          10.02
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1626,7 +1875,10 @@
          12.42
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1640,7 +1892,10 @@
          14.82
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1654,7 +1909,10 @@
          17.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1668,7 +1926,10 @@
          19.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1682,7 +1943,10 @@
          5.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1696,7 +1960,10 @@
          7.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1710,7 +1977,10 @@
          10.02
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1724,7 +1994,10 @@
          12.42
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1738,7 +2011,10 @@
          14.82
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1752,7 +2028,10 @@
          17.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1766,7 +2045,10 @@
          19.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1780,7 +2062,10 @@
          5.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1794,7 +2079,10 @@
          7.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1808,7 +2096,10 @@
          10.02
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1822,7 +2113,10 @@
          12.42
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1836,7 +2130,10 @@
          14.82
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1850,7 +2147,10 @@
          17.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1864,7 +2164,10 @@
          19.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1878,7 +2181,10 @@
          5.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1892,7 +2198,10 @@
          7.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1906,7 +2215,10 @@
          10.02
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1920,7 +2232,10 @@
          12.42
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1934,7 +2249,10 @@
          14.82
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1948,7 +2266,10 @@
          17.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1962,7 +2283,10 @@
          19.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1976,7 +2300,10 @@
          5.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -1990,7 +2317,10 @@
          7.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -2004,7 +2334,10 @@
          10.02
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -2018,7 +2351,10 @@
          12.42
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -2032,7 +2368,10 @@
          14.82
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -2046,7 +2385,10 @@
          17.22
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -2060,7 +2402,10 @@
          19.62
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -2074,7 +2419,10 @@
          20.6
         ],
         "material": "wood_trim",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "loc_stereo_1s47911_carbutt_cnw_elevator"
+        ]
        },
        {
         "box": [
@@ -2279,6 +2627,9 @@
         "material": "wood_trim",
         "confidence": "reconstructed"
        }
+      ],
+      "sources": [
+       "loc_stereo_1s47911_carbutt_cnw_elevator"
       ]
      },
      "confidence": "attested",
@@ -2299,7 +2650,7 @@
      "geometry": "simplified"
     }
    },
-   "change_note": "Built T-3946 (2026-12-01): the elevator stands in the 1871 scene on the landmark_1871 archetype, replacing T-3859's primitive massing (data/landmarks/research.json, withdrawn)."
+   "build_note": "Built T-3946 (2026-12-01): the elevator stands in the 1871 scene on the landmark_1871 archetype, replacing T-3859's primitive massing (data/landmarks/research.json, withdrawn)."
   }
  ]
 }
