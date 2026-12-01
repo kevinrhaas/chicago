@@ -461,6 +461,8 @@ export function mountTeacherClasses(container, ctx = null) {
     if (!roster || roster.loading) { body.append(n('p', 'nav-sub', tr('loading'))); return; }
     if (roster.why) { body.append(n('p', 'nav-sub', why(roster.why))); return; }
     body.append(routesBlock(cls, roster));
+    // T-3780: lead the class, and open the town to it (class-together-view.js).
+    if (ctx?.actions?.together?.teacherBlock) body.append(ctx.actions.together.teacherBlock(doc, cls, roster));
     if (!roster.members.length) { body.append(n('p', 'nav-sub', tr('roster.empty'))); return; }
     const rows = rosterRows(roster.members, roster.handins);
     const scroll = n('div', 'class-roster-scroll');

@@ -111,12 +111,13 @@ const lists = [...doc.matchAll(/hasOnly\(\[([^\]]*)\]\)/g)].map(m => m[1].match(
 // T-3777 users/<uid>/<part>/<id>, cloud save (tools/test_cloud_save.mjs holds its writes).
 // T-3778 classes, their members and hand-ins, and join codes (tools/test_classes.mjs holds them).
 // T-3779 classes/<id>/routes/<id>, a route assigned to a class (tools/test_classes.mjs holds its write).
+// T-3780 classes/<id>/live/lead, where the teacher leads the class (tools/test_classes.mjs holds its write).
 // T-3797 access/<email> (its fields and the two rights), waitlist/<email> and launch/cloud (tools/test_launch_rights.mjs).
 // T-3850 invites/<id>, an admin's invitation email (tools/test_mail.mjs holds its write).
 // Console phase 4: imports/<id>, an admin's import audit (tools/test_console_archive.mjs holds its write).
 // Console phase 3: register/<id> and costs/<month>, the register and the bills (tools/test_console_costs.mjs holds their writes).
 // Console phase 2: blocks/<email>, erasures/<id>, settings/retention and audit/<id> (tools/test_console_control.mjs holds their writes).
-assert.equal(lists.length, 25, 'docs/SIGN-IN.md holds the visitors, readers, visits, messages, bugs, people, users, classes, members (and what a member may change), assigned routes, handins, codes, access (and its rights), waitlist, invites, launch, imports, register, costs, blocks, erasures, retention and audit hasOnly lists');
+assert.equal(lists.length, 26, 'docs/SIGN-IN.md holds the visitors, readers, visits, messages, bugs, people, users, classes, members (and what a member may change), assigned routes, the class lead, handins, codes, access (and its rights), waitlist, invites, launch, imports, register, costs, blocks, erasures, retention and audit hasOnly lists');
 const visitorRule = lists.find((l) => l.includes('firstSeen'));
 const visitRule = lists.find((l) => l.includes('uid') && !l.includes('kind'));
 assert.deepEqual(lists.find((l) => l.includes('deleted')), ['at', 'deleted', 'v'], 'users/<uid>/<part>/<id> holds v, deleted and when');
@@ -252,7 +253,8 @@ assert.ok(visitorsPage.includes('"https://www.gstatic.com/firebasejs/13.3.0/": "
   const rules = rulesFromDoc(doc);
   // T-3797: access/<email> and waitlist/<email> (deleted by address), and launch/cloud (the owner's switch, no one's data).
   // T-3850: invites/<id>, an admin's invitation emails, which the mail function removes with the person's access row.
-  assert.deepEqual(collectionsOf(rules), [...ACCOUNT_DOCS, ...ACCOUNT_ROWS, ...Object.keys(ACCOUNT_TREES), ...ACCOUNT_CLASSES, ...ACCOUNT_BY_EMAIL, 'handins', 'members', 'routes', 'messages', 'launch', 'invites', 'backups', 'imports', 'register', 'costs', 'blocks', 'erasures', 'settings', 'audit'].sort(),
+  // T-3780: classes/<id>/live/lead, the teacher's lead, deleted with the class (no one's data but the teacher's).
+  assert.deepEqual(collectionsOf(rules), [...ACCOUNT_DOCS, ...ACCOUNT_ROWS, ...Object.keys(ACCOUNT_TREES), ...ACCOUNT_CLASSES, ...ACCOUNT_BY_EMAIL, 'handins', 'members', 'routes', 'live', 'messages', 'launch', 'invites', 'backups', 'imports', 'register', 'costs', 'blocks', 'erasures', 'settings', 'audit'].sort(),
     'the published rules match every account collection (classes with their members and hand-ins), messages, launch access and its invitations, and nothing else');
   assert.equal(ownerEmailOf(rules), null, 'the doc holds the placeholder, never an address');
   assert.equal(ownerEmailOf(rules.replaceAll("'OWNER_EMAIL'", "'owner@example.com'")), 'owner@example.com');

@@ -34,6 +34,9 @@ the rules in `docs/SIGN-IN.md` decide who reads it.
 | `classes/<id>/members/<uid>` | The name the student gave their teacher, the code they joined with, when they joined and were last in | The teacher's roster | The teacher, that student |
 | `classes/<id>/handins/<uid>_<entry>` | One notebook entry the student chose to hand in (a copy of it, with its kind and whether it is a reflection), and when | The teacher reads the work handed in | The teacher, that student |
 | `classes/<id>/routes/<id>` | A route the teacher assigned to the class (T-3779): its title, year and stops with the teacher's own notes and questions (the same bounded object as its share link), the teacher's name, when assigned | The route at the top of each member's Jaunts | The teacher, the class's students |
+| `classes/<id>/live/lead` | Where the teacher is leading the class (T-3780): on or off, the year, and the stop they stood at when they pressed Bring the class here (a spot on the ground, which way they faced, the place's name), when | A student with Go with my teacher on is taken there | The teacher, the class's students |
+| Realtime Database `rooms/<teacher>/<class>` | Classmates in town (T-3780): whether the teacher opened the town to the class, and the class list as first names (the teacher by their name) | Only the class's own students may join, under their first name | The teacher, the students it lists |
+| Realtime Database `town/<teacher>/<class>/<year>/<uid>` | A student's place in town while Walk with my class is on (T-3780): their first name, a spot on the ground, which way they face, when; sent about every 2 seconds, removed when they turn it off or leave, and all of it when the teacher closes the town | Classmates in the same year see each other walking | The teacher, the class's students while the town is open |
 | `codes/<code>` | Which class the code admits to, its name and teacher's name, the teacher's uid, until when (30 days) | A student finds the class by its code | Anyone signed in who types the code (it cannot be listed) |
 | `users/<uid>/classes/<id>` | The class a student is in, and the name they gave | The same class on every device | The visitor |
 | `users/<uid>/routes/<id>` | A route a teacher saved to their account (T-3779): its title, year, stops, notes and questions, when made | The teacher's routes on any device, to assign again | The visitor |
@@ -130,8 +133,8 @@ code, the rules, this table and the visitor's page to the same list.
 Each adds its rows to the table above before it ships, and only behind the switch:
 
 - T-3779: the teacher's routes and route answers handed in to a class.
-- T-3780: the teacher's current stop; a classmate's position in the town, kept only while the
-  class is in session.
+- T-3780 (added above): the teacher's current stop; a classmate's position in the town, kept only
+  while Walk with my class is on and the teacher keeps the town open.
 
 Never kept: grades, scores, rankings, chat between students, location from the device (On-site
 mode reads the position in the browser and sends it nowhere), or anything for advertising.

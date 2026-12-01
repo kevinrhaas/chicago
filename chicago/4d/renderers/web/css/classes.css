@@ -41,3 +41,14 @@
 .class-route-place { font-weight: 600; margin: 0; }
 .class-route-q { margin: 0; font-style: italic; }
 .class-route-answer { margin: .15rem 0 0; padding-left: .6rem; border-left: 3px solid var(--accent, #2c5275); }
+/* T-3780 — together in town: the teacher's lead and town on a class card, a student's switches in Jaunts. */
+.class-together { border-top: 1px solid var(--edge, #777); padding-top: .35rem; margin-top: .5rem; }
+.class-together h4 { margin: .25rem 0; }
+.class-together-part { display: grid; gap: .3rem; padding: .35rem 0; }
+.class-together-part + .class-together-part { border-top: 1px dashed var(--edge, #777); }
+.class-together-k { margin: 0; font-weight: 600; }
+.class-together-part .nav-sub, .class-together-state { margin: 0; }
+.class-together-part .field-notebook-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.class-together-student .class-together-part { justify-items: start; }
+.class-together-toggle { min-height: 40px; }
+.class-together-toggle.on { border-color: var(--accent, #2c5275); box-shadow: inset 0 0 0 1px var(--accent, #2c5275); font-weight: 600; }

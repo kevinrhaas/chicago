@@ -435,6 +435,17 @@ service cloud.firestore {
           && request.resource.data.at == request.time;
         allow delete: if request.auth != null && teaches(classId);
       }
+      // T-3780: Lead the class. One document, `lead`: where the teacher is leading the class
+      // (on, the year, the stop as text). The teacher writes it; the class's members read it.
+      match /live/{doc} {
+        allow get: if doc == 'lead' && (teaches(classId) || inClass(classId));
+        allow create, update: if realSignIn() && doc == 'lead' && teaches(classId)
+          && request.resource.data.keys().hasOnly(['on', 'year', 'v', 'at'])
+          && request.resource.data.on is bool
+          && request.resource.data.year in ['', '1812', '1835', '1871', '1904']
+          && words(request.resource.data.v, 400) && request.resource.data.at == request.time;
+        allow delete: if request.auth != null && teaches(classId);
+      }
       match /handins/{id} {
         function handinFields(d) {
           return d.keys().hasOnly(['uid', 'name', 'entryId', 'kind', 'topic', 'title', 'v', 'at'])
@@ -664,6 +675,44 @@ Settings card's You tab, as one JSON string, readable and writable by that visit
 Until the rule above is pasted into the console the writes are refused and the choice
 stays on the device it was made on (the console says so once); nothing else changes.
 `tools/test_visitor_person.mjs` holds `visitor-person.js`'s write to the `hasOnly` list.
+
+**Lead the class (T-3780)** is one document per class, `classes/<id>/live/lead`: on or
+off, the year, and the stop the teacher stood at when they pressed "Bring the class here"
+(e, n, which way they faced, the place's name) as text of at most 400 letters. The teacher
+writes it; the class's members read it, every 10 seconds while they have "Go with my
+teacher" on. Closing the class deletes it with the rest. `tools/test_classes.mjs` holds
+`classes.js`'s `leadWrite` to the `hasOnly` list.
+
+## Classmates in town: the Realtime Database (T-3780)
+
+Seeing classmates in town needs positions every 2 seconds, which Firestore would bill per
+write. It uses Firebase's **Realtime Database** instead, through REST and its event stream
+(no SDK). Until the database exists the page never offers it: the teacher's card says
+"Not switched on yet" and nothing is sent.
+
+To switch it on (the owner, once):
+
+1. Firebase console, project chicago-61643, **Build > Realtime Database > Create
+   Database**. Pick **United States (us-central1)** and **Start in locked mode**.
+2. **Rules** tab: paste `chicago/4d/firebase/database.rules.json` (generated from
+   `class-together.js` `DATABASE_RULES`; `tools/test_class_together.mjs` fails when they
+   drift) and **Publish**.
+3. Copy the database's address (`https://chicago-61643-default-rtdb.firebaseio.com`) into
+   `renderers/web/js/sign-in-config.js` as `firebase.databaseURL`.
+
+What the rules allow:
+
+- `rooms/<teacherUid>/<classId>`: the switch and the class list (uid: first name), written
+  only by that teacher, read by them and by the uids the list names.
+- `town/<teacherUid>/<classId>/<year>/<uid>`: one person's place (first name, e, n, facing,
+  server time), written only by that person, only while the room is open and lists them,
+  under the name the room lists; read only by the room. The teacher may clear it all.
+- Nothing else is readable or writable. No chat or messages: a place holds no text but
+  the name the teacher's list gave.
+
+Cost: the free plan allows 100 connections at once and 10 GB a month downloaded. A class
+of 30 for an hour is about 200 MB at worst (`tools/test_class_together.mjs` prints the
+estimate), so a few classes a week fit the free plan.
 
 ## Not done (yet)
 

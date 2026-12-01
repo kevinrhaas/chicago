@@ -1,3 +1,37 @@
+## T-3780 — Follow the teacher, and classmates in town (1 December 2026)
+
+The owner, 2026-11-30, of the educators' list: "let's close out all the teacher features … do everything
+you can". Two switches, each off until someone turns it on, behind `cloudFeatures`.
+
+**Lead the class.** A class's card (Guide › For teachers › Your classes) has *Together in town*. **Bring
+the class here** writes where the teacher stands (year, e, n, facing, the place's name from the street
+index) to `classes/<id>/live/lead` (`classes.js` `setLead`; one Firestore document, its rule in
+docs/SIGN-IN.md, the teacher writes and members read). Never from the air. A student in the class has
+*Your class* at the top of Jaunts: **Go with my teacher** reads the lead every 10 seconds
+(`class-together.js` `createLeadFollower`) and goes there by Go to's own travel whenever it changes; a lead
+in another year says so and offers *Go to <year>*, a link that arrives with the switch on
+(`?follow=teacher`). About 360 reads a student-hour.
+
+**Classmates in town.** *Open the town to this class* writes the room to the Realtime Database
+(`rooms/<teacher>/<class>`: the switch and the roster's first names, only the teacher writes it). A student
+who turns on **Walk with my class** sends their place about every 2 seconds, only when they moved or
+turned, under the name the room lists (`town/<teacher>/<class>/<year>/<uid>`), and listens to the class's
+places through the database's event stream. Each classmate in the same year is drawn as a person of
+that year (`classmates.js`): a look chosen from their uid out of the visitor-person catalog's own lists
+for the year, walked or run to each new place, set down after a long jump, their first name on a name
+card. No chat, nothing else in a place. Closing the town removes every place. A page closed is taken
+for gone after 30 seconds. The database does not exist yet: `firebase.databaseURL` in sign-in-config.js
+is empty, so the card says "Not switched on for this site yet" and nothing is sent until the owner
+creates it (docs/SIGN-IN.md § Classmates in town has the three steps).
+
+Tests: `tools/test_class_together.mjs` (gate) holds the lead, the room and places, the costs (1,800
+writes a student-hour at most; about 200 MB for a class of 30 for an hour at worst), the classmates'
+looks and moves, and the controller (nothing read until pressed). `tools/test_classes.mjs` holds the lead
+to its rule's fields. Run by hand, not in the gate: the Realtime Database rules through its emulator,
+including the event stream between two students (`tools/test_class_together_emulator.mjs`, 30 checks; it
+caught a `numChildren` the rules language does not have), and the lead's Firestore rule through the
+Firestore emulator (`tools/test_classes_emulator.mjs`, 73 checks).
+
 ## T-3929 — Ask your own question, answered only from the record (30 November 2026)
 
 The owner, 2026-11-30, of the educators' list: "and ask your own questions too is good". A person's card

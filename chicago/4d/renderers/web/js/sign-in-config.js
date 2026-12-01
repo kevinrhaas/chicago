@@ -47,6 +47,10 @@ export const SIGN_IN = {
     appId: '1:317737441172:web:8c54d8aaa876cdd424e181',
     // Optional: Google Analytics for the usage numbers. Empty skips Analytics.
     measurementId: 'G-L7XSC6H69J',
+    // T-3780: the Realtime Database that carries classmates' places in town (docs/SIGN-IN.md §
+    // Classmates in town). Empty until the owner creates it: the teacher's card then says the
+    // town is not switched on yet, and nothing is sent.
+    databaseURL: '',
   },
   // T-3913: sign-in served from the site's own address. On these hosts Google's
   // account chooser says "continue to chicago.polecat.live" instead of the

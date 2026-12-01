@@ -24,6 +24,7 @@ import {
   makeClass, myClasses, classRoster, newCode, closeClass, removeStudent, lookUpCode, joinClass,
   myClass, leaveClass, handIn, takeBack, deleteClassData, rosterRows, classCSV, classSheetHTML, CLASS_LIMITS,
   savedRouteWrite, assignedRouteWrite, saveRoute, myRoutes, deleteRoute, assignRoute, unassignRoute, classRoutes, routeAnswers,
+  leadWrite, setLead, readLead, LEAD_KEEP,
 } from '../renderers/web/js/classes.js';
 import { answerEntry } from '../renderers/web/js/teacher-route.js';
 import { createFieldNotebook, TOPICS } from '../renderers/web/js/field-notebook.js';
@@ -244,6 +245,24 @@ const after = routeAnswers([], withAnswers.members, withAnswers.handins);
 assert.ok(after[0].gone && after[0].title === 'At the fort' && after[0].stops[0].answers.length === 1, 'answers to a route taken back stay under its title');
 assert.ok((await takeBack({ ...as(ann), mine: annIn.mine, entryId: answerKept.entry.id })).ok);
 
+// ---- T-3780: lead the class --------------------------------------------------------------------
+const stop0 = { year: '1812', e: 12.345, n: -40.06, yaw: 451, label: 'The fort gate' };
+assert.deepEqual(written(leadWrite(root, 'C1', stop0)), listAfter('match /live/{doc}'), 'the lead sends exactly its rule\'s fields');
+assert.ok(leadWrite(root, 'C1', stop0).update.name.endsWith('/classes/C1/live/lead'), 'one document, `lead`, as the rule names it');
+const leadRule = doc.slice(doc.indexOf('match /live/{doc}'), doc.indexOf('match /handins/{id}'));
+assert.ok(leadRule.includes(`words(request.resource.data.v, ${LEAD_KEEP})`) && leadRule.includes("['', '1812', '1835', '1871', '1904']"), 'the rule admits every year, off, and the size the page sends');
+assert.ok(leadWrite(root, 'C1', stop0).update.fields.v.stringValue.length <= LEAD_KEEP && leadWrite(root, 'C1', { ...stop0, label: 'x'.repeat(500) }).update.fields.v.stringValue.length <= LEAD_KEEP, 'even a long place name fits');
+assert.equal((await myClass(as(ann))).mine.teacher, 't1', 'a student knows whose room the class\'s town is');
+assert.deepEqual((await readLead({ ...as(ann), classId: cls.id })).lead, { on: false, stop: null, at: '' }, 'no lead yet is off');
+assert.equal((await setLead({ ...as(teacher), cls, stop: { year: '1600', e: 0, n: 0 } })).why, 'not a place', 'never a year the site does not draw');
+assert.ok((await setLead({ ...as(teacher), cls, stop: stop0 })).ok, 'the teacher leads');
+const led = await readLead({ ...as(ann), classId: cls.id });
+assert.deepEqual(led.lead.stop, { year: '1812', e: 12.3, n: -40.1, yaw: 91, label: 'The fort gate' }, 'a member reads where, rounded to 10 cm, facing a compass degree');
+assert.ok(led.lead.on && led.lead.at, 'with when');
+assert.ok((await setLead({ ...as(teacher), cls, stop: null })).ok);
+assert.equal((await readLead({ ...as(ann), classId: cls.id })).lead.on, false, 'and stops');
+assert.equal(fs.docs.get(`classes/${cls.id}/live/lead`).year, '', 'off names no year');
+
 // Remove a student: their row and hand-ins go, and they are told once.
 assert.ok((await removeStudent({ ...as(teacher), cls, uid: 'ben' })).ok);
 const benAfter = await myClass(as(ben));
@@ -255,7 +274,7 @@ assert.ok(![...fs.docs.keys()].some((k) => k.includes('ben_')));
 assert.ok((await takeBack({ ...as(ann), mine: annIn.mine, entryId: added.entry.id })).ok);
 assert.ok((await handIn({ ...as(ann), mine: annIn.mine, entry: edited })).ok);
 assert.ok((await leaveClass({ ...as(ann), mine: annIn.mine })).ok);
-assert.ok(![...fs.docs.keys()].some((k) => k.startsWith(`classes/${cls.id}/`)), 'nothing of hers is left in the class');
+assert.ok(![...fs.docs.keys()].some((k) => k.startsWith(`classes/${cls.id}/`) && !k.endsWith('/live/lead')), 'nothing of hers is left in the class');
 assert.equal(fs.docs.get(`users/ann/classes/${cls.id}`).deleted, true, 'and her other devices learn she left');
 
 // Offline: nothing thrown, nothing changed.
@@ -295,4 +314,4 @@ assert.equal(r.kind, 'note'); assert.equal(r.topic, 'reflection'); assert.equal(
 assert.match(r.title, /Fort Dearborn/);
 assert.ok(r.text.includes('Because of the river.') && r.text.includes('At the river') && r.text.includes('They built a fort.'));
 
-console.log('CLASSES PASS — codes without vowels or look-alikes; every write is its rule\'s fields with the server\'s time; make, join, hand in, again, take back, roster, new code, remove, leave, close (deleted), offline; CSV keeps formulas as text; the sheet is escaped; no grades; Delete my saved data takes a student\'s rows and a teacher\'s classes; reflections save as notebook notes; routes kept, duplicated, renamed, assigned, answered by stop and taken back (T-3779)');
+console.log('CLASSES PASS — codes without vowels or look-alikes; every write is its rule\'s fields with the server\'s time; make, join, hand in, again, take back, roster, new code, remove, leave, close (deleted), offline; CSV keeps formulas as text; the sheet is escaped; no grades; Delete my saved data takes a student\'s rows and a teacher\'s classes; reflections save as notebook notes; routes kept, duplicated, renamed, assigned, answered by stop and taken back (T-3779); the class led and the lead closed with it (T-3780)');

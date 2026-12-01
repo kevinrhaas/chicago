@@ -16,6 +16,8 @@
  *                                         name only, never listed)
  *   users/<uid>/classes/<classId>         the student's own note of the class they are in,
  *                                         so another device finds it (cloud save's shape)
+ *   classes/<classId>/live/lead           T-3780: where the teacher is leading the class (a
+ *                                         year and a stand in the street), read by its members
  *
  * The rules check every one of those: only the class's teacher reads its roster and
  * hand-ins, a student reads only their own, a member row is written only with a live code
@@ -29,6 +31,7 @@
 
 import { cloudFeaturesOn } from './student-data.js';
 import { normalRoute, packRoute, unpackRoute } from './teacher-route.js';
+import { leadStopOf } from './class-together.js';
 
 /** Join-code letters: no vowels (so no words), and none that read alike (0 O 1 I L S 5 U). */
 export const CODE_ALPHABET = 'BCDFGHJKMNPQRTVWXYZ2346789';
@@ -300,7 +303,7 @@ export async function closeClass({ projectId, account, fetchFn, cls }) {
   if (!assigned.ok) return assigned;
   const names = [
     ...roster.handins.map((h) => h.path), ...roster.members.map((m) => m.path), ...assigned.docs.map((r) => r.path),
-    ...(cls.code ? [c.name(`codes/${cls.code}`)] : []), c.name(`classes/${cls.id}`),
+    ...(cls.code ? [c.name(`codes/${cls.code}`)] : []), c.name(`classes/${cls.id}/live/lead`), c.name(`classes/${cls.id}`),
   ];
   const deleted = await deleteNames(c, names);
   return deleted.ok ? { ok: true, deleted: names.length } : deleted;
@@ -375,7 +378,9 @@ export async function myClass({ projectId, account, fetchFn, touch = true }) {
   const handins = await c.query(`classes/${mine.classId}`, { from: [{ collectionId: 'handins' }], where: where('uid', account.uid), limit: 200 });
   const handed = new Map((handins.ok ? handins.docs : []).map((h) => [h.entryId, { at: h.at, h: h.v }]));
   const out = { ...mine, name: plain(member.body?.fields).name ?? mine.name, closed: clsData.open === false,
-    className: clsData.name || mine.className, teacherName: clsData.teacherName || mine.teacherName };
+    className: clsData.name || mine.className, teacherName: clsData.teacherName || mine.teacherName,
+    // T-3780: whose room the class's town is (class-together.js roomPath).
+    teacher: typeof clsData.teacher === 'string' ? clsData.teacher : '' };
   if (touch && !out.closed) {
     const last = plain(member.body?.fields).lastIn ?? '';
     if (!last || Date.now() - Date.parse(last) > 30 * 60000) await c.commit([lastInWrite(c.root, mine.classId, account.uid)]);
@@ -624,4 +629,44 @@ export function classSheetHTML(cls, members, handins, { words, clock = (iso) => 
         e.excerpt ? `<p class="note">${esc(e.excerpt)}</p>` : ''}${e.text ? `<p class="note">${esc(e.text)}</p>` : ''}</article>`;
     }).join('')}</section>`).join('');
   return `<!doctype html><html lang="${esc(words.lang || 'en')}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(cls.name)}</title><style>body{max-width:52rem;margin:2rem auto;padding:0 1rem;color:#172127;font:15px/1.45 system-ui,sans-serif}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #87959c;padding:.35rem .5rem;text-align:left;vertical-align:top}section{border-top:2px solid #172127;margin-top:1.5rem}article{border-top:1px solid #c3ccd0;padding:.6rem 0;break-inside:avoid}.meta{color:#4a5a62;margin:.1rem 0}.note{white-space:pre-wrap}img{max-width:100%;height:auto;max-height:90mm}@media print{body{margin:0;font-size:10.5pt}}</style><body><h1>4D Chicago · ${esc(cls.name)}</h1><p>${esc([cls.group ? words.group : '', words.printed].filter(Boolean).join(' · '))}</p>${table}${work || `<p>${esc(words.none)}</p>`}</body></html>`;
+}
+
+// ---- T-3780: lead the class ------------------------------------------------------------------
+//
+// One document per class, `classes/<id>/live/lead`: on or off, the year, and the stop (where
+// the teacher stood when they said "Bring the class here": e, n, which way they faced, the
+// place's name) as text. The teacher writes it; the class's members read it every 10 seconds
+// while they have Go with my teacher on (class-together.js createLeadFollower).
+
+export const LEAD_KEEP = 400;
+
+/** The lead's write: `stop` checked by leadStopOf, or null to stop leading. */
+export function leadWrite(root, classId, stop) {
+  const s = stop ? leadStopOf(stop) : null;
+  return {
+    update: { name: `${root}/classes/${classId}/live/lead`, fields: { on: B(!!s), year: S(s?.year ?? ''), v: S(s ? JSON.stringify(s) : '') } },
+    updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }],
+  };
+}
+/** A stored lead back to { on, stop, at } (stop null when off or unreadable). */
+export function leadOf(doc) {
+  if (!doc) return { on: false, stop: null, at: '' };
+  let stop = null;
+  if (doc.on && typeof doc.v === 'string' && doc.v.length <= LEAD_KEEP) { try { stop = leadStopOf(JSON.parse(doc.v)); } catch { stop = null; } }
+  return { on: !!(doc.on && stop), stop, at: doc.at ?? '' };
+}
+/** Lead the class to `stop` (the teacher's own stand), or stop leading (`stop` null). */
+export async function setLead({ projectId, account, fetchFn, cls, stop }) {
+  if (stop && !leadStopOf(stop)) return { ok: false, why: 'not a place' };
+  const c = client({ projectId, account, fetchFn });
+  const w = leadWrite(c.root, cls.id, stop);
+  const r = await c.commit([w]);
+  return r.ok ? { ok: true, lead: leadOf({ on: !!stop, v: w.update.fields.v.stringValue, at: new Date().toISOString() }) } : r;
+}
+/** Read the lead (a member, or the teacher): { ok, lead: { on, stop, at } }; none yet is off. */
+export async function readLead({ projectId, account, fetchFn, classId }) {
+  const c = client({ projectId, account, fetchFn });
+  const r = await c.get(`classes/${classId}/live/lead`);
+  if (!r.ok) return r.why === 'missing' ? { ok: true, lead: leadOf(null) } : r;
+  return { ok: true, lead: leadOf(plain(r.body?.fields)) };
 }

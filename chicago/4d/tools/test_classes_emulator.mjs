@@ -19,6 +19,7 @@ import {
   makeClass, myClasses, classRoster, newCode, closeClass, removeStudent,
   lookUpCode, joinClass, myClass, leaveClass, handIn, takeBack, deleteClassData,
   saveRoute, myRoutes, deleteRoute, assignRoute, unassignRoute, classRoutes,
+  setLead, readLead,
 } from '../renderers/web/js/classes.js';
 import { deleteMyData } from '../renderers/web/js/student-data.js';
 import { syncOnce } from '../renderers/web/js/cloud-save.js';
@@ -128,6 +129,24 @@ ok((await unassignRoute({ ...as(teacher), cls, id: kept.saved.id })).ok, 'the te
 ok((await classRoutes({ ...as(ann), classId: cls.id })).routes.length === 0, 'and it leaves the class');
 ok((await assignRoute({ ...as(teacher), cls, id: kept.saved.id, route: kept.saved.route })).ok, 'assigned again, to go when the class closes');
 
+// T-3780: the teacher leads the class; its members read where.
+const stop0 = { year: '1871', e: 120.5, n: -33.2, yaw: 90, label: 'Clark Street' };
+ok((await readLead({ ...as(ann), classId: cls.id })).lead?.on === false, 'no lead yet reads as off');
+ok((await setLead({ ...as(teacher), cls, stop: stop0 })).ok, 'the teacher leads the class');
+ok((await readLead({ ...as(ann), classId: cls.id })).lead?.stop?.label === 'Clark Street', 'a member reads where');
+ok(!(await readLead({ ...as(stranger), classId: cls.id })).ok, 'someone not in the class cannot');
+ok(!(await setLead({ ...as(ann), cls, stop: stop0 })).ok, 'a student cannot lead');
+ok(!(await setLead({ ...as(anon), cls, stop: stop0 })).ok, 'nor an email-only sign-in');
+const forgedLead = await fetchFn(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents:commit`, {
+  method: 'POST', headers: { Authorization: `Bearer ${tokenFor('teach1')}`, 'Content-Type': 'application/json' },
+  body: JSON.stringify({ writes: [{ update: { name: `projects/${PROJECT}/databases/(default)/documents/classes/${cls.id}/live/chat`,
+    fields: { on: { booleanValue: true }, year: { stringValue: '1871' }, v: { stringValue: 'hi' } } },
+    updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }] }] }),
+});
+ok(forgedLead.status === 403, 'nothing but the lead lives under live/');
+ok((await setLead({ ...as(teacher), cls, stop: null })).ok && (await readLead({ ...as(ann), classId: cls.id })).lead?.on === false, 'and stops leading');
+ok((await setLead({ ...as(teacher), cls, stop: stop0 })).ok, 'leading again, to go when the class closes');
+
 // A new code: the old one stops admitting.
 const renewed = await newCode({ ...as(teacher), cls });
 ok(renewed.ok && renewed.cls.code !== cls.code, 'the teacher makes a new code');
@@ -175,6 +194,8 @@ const danAfter = await myClass(as(dan));
 ok(danAfter.mine === null && danAfter.gone?.classId === cls.id, 'its student is told on their next visit');
 ok(!(await closeClass({ ...as(ann), cls: other })).ok, 'a student cannot close a class');
 ok(!(await classRoutes({ ...as(teacher), classId: cls.id })).routes?.length, 'its assigned routes went with it');
+const leadGone = await readLead({ ...as(teacher), classId: cls.id });
+ok(!leadGone.ok || leadGone.lead.on === false, 'its lead went with it');
 ok((await deleteRoute({ ...as(teacher), id: kept.saved.id })).ok && (await myRoutes(as(teacher))).routes.length === 0, 'a kept route is deleted');
 
 // A teacher's Delete my saved data takes their classes with it.
