@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Merchant",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale grocer's on Fifth Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1817 in Sweden and came to Chicago about 1852. He works as a merchant, and the household lives on the North Side near Clark Street and Chicago Avenue. The family's church is Our Saviour's."
+     "He was born about 1817 in Sweden and came to Chicago about 1852. He works as a merchant, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he goes down town to a wholesale grocer's on Fifth Avenue. The family's church is Our Saviour's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1820 in Sweden and came to Chicago about 1852. She keeps house for her husband Knud and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Our Saviour's."
+     "She was born about 1820 in Sweden and came to Chicago about 1852. She keeps house for her husband Knud and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a store on Lake Street and along the street. The family's church is Our Saviour's."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Laborer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale grocer's on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as a laborer."
+     "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as a laborer. On a working day he goes down town to a wholesale grocer's on Lake Street."
     ]
    }
   },

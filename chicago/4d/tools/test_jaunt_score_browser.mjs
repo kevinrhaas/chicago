@@ -1,8 +1,10 @@
 // T-3710: the jaunts' score in a real browser, with real decoding. The 1812 playlist plays,
-// a jaunt starts and its opening takes over through the fader, a bed loops past its end
-// without stopping, a stop's own cue (the battle's march) takes over, a closing cue plays to
-// its end even after the jaunt is over, and then the playlist returns: one media element and
-// nonzero audio throughout, no page errors.
+// a jaunt starts and its overture (T-3923: a statement, decoded and played beside the element)
+// takes over as the playlist fades, the bed rises under the overture's last seconds, a bed loops
+// past its end without stopping, a stop's own cue (the battle's march) takes over, the closing
+// scene keeps the bed, Remembrance swells in on Outing complete and plays to its end even after
+// the jaunt is over, and then the playlist returns: one media element and nonzero audio
+// throughout, no page errors.
 //   PW_EXECUTABLE=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome node tools/test_jaunt_score_browser.mjs [--hosted]
 // Without --hosted the deliveries come from renderers/web/audio/; with it, from the verified R2 host.
 import assert from 'node:assert/strict';
@@ -56,7 +58,10 @@ try {
     const sounding = '!player.paused&&player.currentTime>0&&peak()>1e-6';
     await hear(`engine.state.track?.includes('Frontier')&&${sounding}`, 'the 1812 playlist');
     await page.evaluate(() => { jaunt = { id: 'battle-of-fort-dearborn', phase: 'opening', stop: 'the-fort', session: 1 }; });
-    await hear(`engine.state.score==='score-battle-1-buildup'&&${sounding}`, 'the battle opens on its build');
+    await hear(`engine.state.statement==='score-overture-1812'&&engine.state.statementSounding&&peak()>1e-6`, 'the battle opens on the 1812 overture');
+    await hear(`player.paused&&engine.state.statementSounding`, 'the playlist fades away under it');
+    await hear(`engine.state.score==='score-battle-1-buildup'&&engine.state.statement==='score-overture-1812'&&${sounding}`, 'the bed rises under the overture\'s last seconds');
+    await hear(`engine.state.statement===null&&engine.state.score==='score-battle-1-buildup'&&${sounding}`, 'and goes on when it ends');
     await page.evaluate(() => { jaunt = { ...jaunt, phase: 'atStop' }; player.currentTime = player.duration - .5; });
     await page.waitForTimeout(1500);
     assert.equal(await page.evaluate(() => engine.state.score), 'score-battle-1-buildup');
@@ -64,14 +69,17 @@ try {
     await page.evaluate(() => { jaunt = { ...jaunt, phase: 'travelling', stop: 'river-mouth' }; });
     await hear(`engine.state.score==='score-battle-2-march'&&${sounding}`, 'setting out for the river mouth takes up the march');
     await page.evaluate(() => { jaunt = { ...jaunt, phase: 'closing', stop: 'ouilmette' }; });
-    await hear(`engine.state.score==='score-theme-remembrance'&&${sounding}`, 'the closing cue');
-    await page.evaluate(() => { jaunt = null; player.currentTime = player.duration - 2; });
-    await page.waitForTimeout(600);
-    assert.equal(await page.evaluate(() => engine.state.score), 'score-theme-remembrance', 'the closing plays on after the jaunt ends');
-    await hear(`engine.state.track?.includes('Frontier')&&engine.state.score===null&&${sounding}`, 'then the playlist returns');
+    await hear(`engine.state.score==='score-battle-4-aftermath'&&engine.state.statement===null&&${sounding}`, 'the last words are spoken over the bed');
+    await page.evaluate(() => { jaunt = { ...jaunt, phase: 'outcome' }; });
+    await hear(`engine.state.statement==='score-theme-remembrance'&&engine.state.statementSounding&&player.paused&&peak()>1e-6`, 'Remembrance swells in as the bed fades');
+    await page.evaluate(() => { jaunt = null; });
+    await page.waitForTimeout(1500);
+    assert.ok(await page.evaluate(() => engine.state.statement === 'score-theme-remembrance' && player.paused), 'the closing plays on after the jaunt ends, the playlist waiting');
+    await page.waitForFunction(`engine.state.track?.includes('Frontier')&&engine.state.statement===null&&${sounding}`, null, { timeout: 75000, polling: 250 })
+      .catch(e => { throw Error(`${width}px: then the playlist returns: ${e.message}`); });
     assert.equal(await page.evaluate(() => players.length), 1, 'one gesture-unlocked element throughout');
     assert.deepEqual(await page.evaluate(() => engine.state.errors), []); assert.deepEqual(errors, []);
-    console.log(`JAUNT SCORE BROWSER PASS ${width}px (${hosted ? 'R2' : 'local'}): playlist, opening, a looping bed, a stop's cue, an uncut closing, the playlist back; one element, nonzero audio`);
+    console.log(`JAUNT SCORE BROWSER PASS ${width}px (${hosted ? 'R2' : 'local'}): playlist, overture crossfading into the bed, a looping bed, a stop's cue, Remembrance after the last words, uncut, the playlist back; one element, nonzero audio`);
     await page.close();
   }
 } finally { await browser.close(); }

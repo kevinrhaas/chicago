@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Painter",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A shop on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1839 in Indiana and came to Chicago about 1860. He works as a painter, and the household lives on the North Side near Clark Street and Chicago Avenue. The family's church is Second Presbyterian."
+     "He was born about 1839 in Indiana and came to Chicago about 1860. He works as a painter, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he goes down town to a shop on Madison Street. The family's church is Second Presbyterian."
     ]
    }
   },

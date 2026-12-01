@@ -102,6 +102,11 @@
      "label": "Work",
      "value": "Merchant",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A dry goods store on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -111,7 +116,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1832 in Pennsylvania. He works as a merchant, and the household lives in the city's outer streets. The family's church is Second Presbyterian."
+     "He was born about 1832 in Pennsylvania. He works as a merchant, and the household lives in the city's outer streets. On a working day he goes down town to a dry goods store on State Street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -323,7 +328,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1855 in Pennsylvania."
+     "She was born about 1855 in Pennsylvania. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on Randolph Street and along the street."
     ]
    }
   },
@@ -462,6 +467,11 @@
      "label": "Work",
      "value": "Hod carrier",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A dry goods store on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -471,7 +481,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1852 in New York. He boards with the Hall household and works as a hod carrier."
+     "He was born about 1852 in New York. He boards with the Hall household and works as a hod carrier. On a working day he goes down town to a dry goods store on Lake Street."
     ]
    }
   }

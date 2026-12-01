@@ -18,6 +18,7 @@ import assert from 'node:assert/strict';
 import {
   makeClass, myClasses, classRoster, newCode, closeClass, removeStudent,
   lookUpCode, joinClass, myClass, leaveClass, handIn, takeBack, deleteClassData,
+  saveRoute, myRoutes, deleteRoute, assignRoute, unassignRoute, classRoutes,
 } from '../renderers/web/js/classes.js';
 import { deleteMyData } from '../renderers/web/js/student-data.js';
 import { syncOnce } from '../renderers/web/js/cloud-save.js';
@@ -108,6 +109,25 @@ ok(forgedHandin.status === 403, 'someone not in the class cannot hand in to it')
 ok((await takeBack({ ...as(ann), mine: annIn.mine, entryId: 'e1' })).ok, 'a student takes a hand-in back');
 ok((await handIn({ ...as(ann), mine: annIn.mine, entry })).ok, 'and hands it in again');
 
+// T-3779: a teacher's kept routes, and a route assigned to the class.
+const route0 = { year: '1871', title: 'Before the fire', stops: [{ kind: 'place', id: 'court_house', note: '', question: 'What rang here?' }] };
+const kept = await saveRoute({ ...as(teacher), route: route0 });
+ok(kept.ok, `a teacher keeps a route on their account (${kept.why ?? ''})`);
+ok((await myRoutes(as(teacher))).routes.length === 1, 'and reads it back');
+ok((await myRoutes(as(ann))).routes.length === 0, 'no one else reads it');
+ok(!(await saveRoute({ ...as(anon), route: route0 })).ok, 'an email-only sign-in cannot keep one');
+ok((await assignRoute({ ...as(teacher), cls, id: kept.saved.id, route: kept.saved.route, teacherName: 'Ms. Ortiz' })).ok, 'the teacher assigns it to the class');
+const annRoutes = await classRoutes({ ...as(ann), classId: cls.id });
+ok(annRoutes.ok && annRoutes.routes[0]?.route.stops[0].question === 'What rang here?', 'a member reads the assigned route');
+ok(!(await classRoutes({ ...as(stranger), classId: cls.id })).ok, 'someone not in the class cannot');
+ok(!(await assignRoute({ ...as(ann), cls, id: 'forged', route: route0 })).ok, 'a student cannot assign a route');
+ok(!(await unassignRoute({ ...as(ann), cls, id: kept.saved.id })).ok, 'nor take one back');
+const routeAnswer = { id: 'r1', kind: 'note', topic: 'route', title: 'Route: Before the fire · Stop 1: Court House', year: '1871', text: 'My answer: The bell.', routeRef: { id: kept.saved.id, stop: 1 } };
+ok((await handIn({ ...as(ann), mine: annIn.mine, entry: routeAnswer })).ok, 'a route answer is handed in');
+ok((await unassignRoute({ ...as(teacher), cls, id: kept.saved.id })).ok, 'the teacher takes the route back');
+ok((await classRoutes({ ...as(ann), classId: cls.id })).routes.length === 0, 'and it leaves the class');
+ok((await assignRoute({ ...as(teacher), cls, id: kept.saved.id, route: kept.saved.route })).ok, 'assigned again, to go when the class closes');
+
 // A new code: the old one stops admitting.
 const renewed = await newCode({ ...as(teacher), cls });
 ok(renewed.ok && renewed.cls.code !== cls.code, 'the teacher makes a new code');
@@ -154,6 +174,8 @@ ok((await lookUpCode({ ...as(stranger), code: renewed.cls.code })).why === 'no s
 const danAfter = await myClass(as(dan));
 ok(danAfter.mine === null && danAfter.gone?.classId === cls.id, 'its student is told on their next visit');
 ok(!(await closeClass({ ...as(ann), cls: other })).ok, 'a student cannot close a class');
+ok(!(await classRoutes({ ...as(teacher), classId: cls.id })).routes?.length, 'its assigned routes went with it');
+ok((await deleteRoute({ ...as(teacher), id: kept.saved.id })).ok && (await myRoutes(as(teacher))).routes.length === 0, 'a kept route is deleted');
 
 // A teacher's Delete my saved data takes their classes with it.
 const teachGone = await deleteMyData(as(stranger));

@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Printer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A clothing store on Dearborn Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1843 in County Waterford, Ireland and came to Chicago about 1853. He works as a printer, and the household lives on the West Side near Halsted and Madison streets. The family's church is Holy Family."
+     "He was born about 1843 in County Waterford, Ireland and came to Chicago about 1853. He works as a printer, and the household lives on the West Side near Halsted and Madison streets. On a working day he goes down town to a clothing store on Dearborn Street. The family's church is Holy Family."
     ]
    }
   },

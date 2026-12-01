@@ -13,6 +13,8 @@ function sourceRows(value) {
   return (Array.isArray(value) ? value : []).slice(0, 40).filter(s => s && typeof s.id === 'string')
     .map(s => ({ id: text(s.id, 200), title: text(s.title || s.id, LIMITS.sourceTitle), url: safeNotebookURL(s.url) }));
 }
+const routeRefOf = (r) => (r && typeof r.id === 'string' && /^[A-Za-z0-9]{1,40}$/.test(r.id)
+  && Number.isInteger(r.stop) && r.stop >= 1 && r.stop <= 20 ? { id: r.id, stop: r.stop } : null);
 function entryOf(value, { id, now } = {}) {
   if (!value || !['note', 'person', 'photo'].includes(value.kind)) return null;
   const photo = value.kind === 'photo' && typeof value.photo === 'string'
@@ -29,6 +31,8 @@ function entryOf(value, { id, now } = {}) {
     // T-3778: what a written entry is, for the teacher's page: a jaunt's reflection, a Make
     // your case answer, a route answer. Kept only when set, so older entries are unchanged.
     ...(TOPICS.includes(value.topic) ? { topic: value.topic } : {}),
+    // T-3779: an answer to a route the teacher assigned names the route and its stop.
+    ...(value.topic === 'route' && routeRefOf(value.routeRef) ? { routeRef: routeRefOf(value.routeRef) } : {}),
   };
 }
 export const TOPICS = Object.freeze(['reflection', 'case', 'route']);

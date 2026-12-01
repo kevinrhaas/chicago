@@ -113,14 +113,25 @@ export function openWind(p, { burning = false, ruins = false } = {}) {
  *  is the weighted count of people drawn about the listener (each 1 - d/reach), `runners` of those
  *  running, `frontM` the metres to the nearest building alight, `minute` the fire clock (null: the
  *  city before the fire). Before the fire, and far from the front, people talk as a street does;
- *  near the front they shout and scream; between, the night was hushed. */
+ *  near the front they shout and scream; between, the night was hushed.
+ *
+ *  T-3553 (the owner, 2026-11-30: "when there is no one around and i walk up to just a couple
+ *  people i hear crowd noises not a discussion"): the street's talk is a CROWD's, so it is heard
+ *  only where there is one. Up to `people_few` (a pair, a household at its door, a knot of three
+ *  or four) it is silent, and they are heard as themselves (street-talk.js); from there it rises
+ *  smoothly to its full level at `people_full`, a busy business street. */
+export function crowdTalkShare(p, people) {
+  if (!p || !finite(people) || people <= 0) return 0;
+  const few = p.people_few ?? 0, full = Math.max(few + 1, p.people_full ?? 8);
+  return smooth((people - few) / (full - few));
+}
 export function crowdLevels(talk, panic, crowd) {
   const out = { talk: 0, panic: 0 };
   if (!crowd || !finite(crowd.people) || crowd.people <= 0) return out;
   const fireNight = finite(crowd.minute);
   const front = fireNight && finite(crowd.frontM) ? crowd.frontM : Infinity;
   if (talk) {
-    const many = clamp(crowd.people / (talk.people_full ?? 8), 0, 1) ** .7;
+    const many = crowdTalkShare(talk, crowd.people);
     // The fire night away from the front: "Very little was said by anyone" (Andreas p. 746).
     const hush = fireNight ? (talk.fire_night_share ?? .35) : 1;
     out.talk = talk.gain * many * hush * (fireNight && panic ? 1 - smooth(1 - front / (panic.front_m ?? 160)) : 1);

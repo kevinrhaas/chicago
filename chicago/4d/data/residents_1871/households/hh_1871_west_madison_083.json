@@ -408,6 +408,11 @@
      "label": "Work",
      "value": "Freight handler",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A commission house on Wabash Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -417,7 +422,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1841 in Sweden. He boards with the Christianson household and works as a freight handler."
+     "He was born about 1841 in Sweden. He boards with the Christianson household and works as a freight handler. On a working day he goes down town to a commission house on Wabash Avenue."
     ]
    }
   }

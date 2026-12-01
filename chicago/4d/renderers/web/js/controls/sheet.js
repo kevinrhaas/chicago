@@ -18,7 +18,7 @@ export const CONTROL_SHEETS = {
       [['Left thumb'], 'walk: touch the lower left and push the way you want to go'],
       [['Push it all the way'], 'run'],
       [['Drag the right side'], 'look around'],
-      [['Tap a building'], 'its card: Design, Timeline, Photos, Sources'],
+      [['Tap a building'], 'its card: Overview, People, Photos, Sources'],
       [['Tap a person'], 'their card; Follow walks you alongside them'],
       [['Interact'], 'shows when a gate is in reach; tap it to open or shut it'],
       [['Fly'], 'rise above the town; ▲ and ▼ appear on the right to climb and descend'],

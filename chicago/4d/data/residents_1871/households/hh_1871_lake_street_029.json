@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Policeman",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A newspaper office on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1825 in County Mayo, Ireland and came to Chicago about 1854. He works as a policeman, and the household lives near Lake Street and the river. The family's church is Holy Family."
+     "He was born about 1825 in County Mayo, Ireland and came to Chicago about 1854. He works as a policeman, and the household lives near Lake Street and the river. On a working day he goes down town to a newspaper office on State Street. The family's church is Holy Family."
     ]
    }
   },
@@ -259,7 +264,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1854 in County Mayo, Ireland and came to Chicago about 1854."
+     "She was born about 1854 in County Mayo, Ireland and came to Chicago about 1854. On a weekday afternoon she goes down town to the stores, to a clothing store on Clark Street and along the street."
     ]
    }
   },
@@ -328,7 +333,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1855 in Illinois and born in Chicago."
+     "She was born about 1855 in Illinois and born in Chicago. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on Washington Street and along the street."
     ]
    }
   },
@@ -398,6 +403,11 @@
      "label": "Work",
      "value": "Errand boy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A shop on Washington Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -407,7 +417,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1857 in Illinois and born in Chicago. He lives at home and works as an errand boy."
+     "He was born about 1857 in Illinois and born in Chicago. He lives at home and works as an errand boy. On a working day he goes down town to a shop on Washington Street."
     ]
    }
   }

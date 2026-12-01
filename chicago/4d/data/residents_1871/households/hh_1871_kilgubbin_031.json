@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A jeweller's on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1824 in Denmark and came to Chicago about 1855. He works as a clerk, and the household lives by the North Branch near Kinzie Street. The family's church is Our Saviour's."
+     "He was born about 1824 in Denmark and came to Chicago about 1855. He works as a clerk, and the household lives by the North Branch near Kinzie Street. On a working day he goes down town to a jeweller's on State Street. The family's church is Our Saviour's."
     ]
    }
   },
@@ -259,7 +264,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1854 in Denmark and came to Chicago about 1855."
+     "She was born about 1854 in Denmark and came to Chicago about 1855. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on Clark Street and along the street."
     ]
    }
   },
@@ -329,6 +334,11 @@
      "label": "Work",
      "value": "Apprentice",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A store on Monroe Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -338,7 +348,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1857 in Illinois and born in Chicago. He lives at home and works as an apprentice."
+     "He was born about 1857 in Illinois and born in Chicago. He lives at home and works as an apprentice. On a working day he goes down town to a store on Monroe Street."
     ]
    }
   },

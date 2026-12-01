@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Commission merchant",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A commission house on South Water Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1828 in Connecticut and came to Chicago about 1845. He works as a commission merchant, and the household lives on the West Side near Union Park. The family's church is Second Presbyterian."
+     "He was born about 1828 in Connecticut and came to Chicago about 1845. He works as a commission merchant, and the household lives on the West Side near Union Park. On a working day he goes down town to a commission house on South Water Street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1832 in Connecticut and came to Chicago about 1845. She keeps house for her husband Silas and their family on the West Side near Union Park. The family's church is Second Presbyterian."
+     "She was born about 1832 in Connecticut and came to Chicago about 1845. She keeps house for her husband Silas and their family on the West Side near Union Park. On a weekday afternoon she goes down town to the stores, to a law office on State Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Apprentice",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "An office on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as an apprentice."
+     "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as an apprentice. On a working day he goes down town to an office on Madison Street."
     ]
    }
   },
@@ -338,7 +348,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1855 in Illinois and born in Chicago."
+     "She was born about 1855 in Illinois and born in Chicago. On a weekday afternoon she goes down town to the stores, to a shop on Randolph Street and along the street."
     ]
    }
   },

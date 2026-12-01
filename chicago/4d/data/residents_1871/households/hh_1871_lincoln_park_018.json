@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Packing house hand",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A warehouse on Fifth Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1831 in Canada West and came to Chicago about 1864. He works as a packing house hand, and the household lives on the North Side near Lincoln Park. The family's church is St. James's."
+     "He was born about 1831 in Canada West and came to Chicago about 1864. He works as a packing house hand, and the household lives on the North Side near Lincoln Park. On a working day he goes down town to a warehouse on Fifth Avenue. The family's church is St. James's."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A clothing store on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1857 in Canada West and came to Chicago about 1864. He lives at home and works as a clerk."
+     "He was born about 1857 in Canada West and came to Chicago about 1864. He lives at home and works as a clerk. On a working day he goes down town to a clothing store on State Street."
     ]
    }
   },

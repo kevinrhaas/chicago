@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Teamster",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A fancy goods store on Randolph Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1814 in Scotland and came to Chicago about 1862. He works as a teamster, and the household lives in the blocks about State and Madison streets. The family's church is St. James's."
+     "He was born about 1814 in Scotland and came to Chicago about 1862. He works as a teamster, and the household lives in the blocks about State and Madison streets. On a working day he goes down town to a fancy goods store on Randolph Street. The family's church is St. James's."
     ]
    }
   },
@@ -259,7 +264,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1854 in Scotland and came to Chicago about 1862."
+     "She was born about 1854 in Scotland and came to Chicago about 1862. On a weekday afternoon she goes down town to the stores, to a dry goods store on State Street and along the street."
     ]
    }
   },
@@ -329,6 +334,11 @@
      "label": "Work",
      "value": "Newsboy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A boot and shoe store on Adams Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -338,7 +348,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1856 in Scotland and came to Chicago about 1862. He lives at home and works as a newsboy."
+     "He was born about 1856 in Scotland and came to Chicago about 1862. He lives at home and works as a newsboy. On a working day he goes down town to a boot and shoe store on Adams Street."
     ]
    }
   }

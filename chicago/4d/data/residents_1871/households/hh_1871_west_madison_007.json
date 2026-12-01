@@ -102,6 +102,11 @@
      "label": "Work",
      "value": "Seamstress",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A fancy goods store on Dearborn Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -111,7 +116,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1814 in Illinois. She works as a seamstress, and the household lives on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1814 in Illinois. She works as a seamstress, and the household lives on the West Side near Halsted and Madison streets. On a working day she goes down town to a fancy goods store on Dearborn Street. The family's church is Second Presbyterian."
     ]
    }
   }

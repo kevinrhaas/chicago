@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Teamster",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A commission house on Wabash Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1843 in County Waterford, Ireland and came to Chicago about 1865. He works as a teamster, and the household lives in the blocks about State and Madison streets. The family's church is Holy Family."
+     "He was born about 1843 in County Waterford, Ireland and came to Chicago about 1865. He works as a teamster, and the household lives in the blocks about State and Madison streets. On a working day he goes down town to a commission house on Wabash Avenue. The family's church is Holy Family."
     ]
    }
   },
@@ -482,6 +487,11 @@
      "label": "Work",
      "value": "Freight handler",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale house on South Water Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -491,7 +501,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1851 in County Tipperary, Ireland. He boards with the Tierney household and works as a freight handler."
+     "He was born about 1851 in County Tipperary, Ireland. He boards with the Tierney household and works as a freight handler. On a working day he goes down town to a wholesale house on South Water Street."
     ]
    }
   }

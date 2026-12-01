@@ -258,6 +258,21 @@ def main() -> int:
           "a round tower across its corner sized without centre_in_m: refused")
     check(round_across(cap_at_eave=None) is not None,
           "a round tower across its corner without its cap at the eave: refused")
+    # T-3801: 2140's round tower's cap lathed from its pictures (roof.profile): the record's
+    # builds; a profile that falls back down, one beside a two-stage cone's upper stage, or
+    # one with a key the kit does not read is refused
+    rf = copy.deepcopy(next(b for b in st["phases"][0]["form"]["bays"]["value"] if b["id"] == "round_tower")["roof"])
+    check(isinstance(rf.get("profile"), dict) and round_across() is None,
+          "2140's round tower's cap is lathed from a profile and the record builds")
+    bad = copy.deepcopy(rf)
+    bad["profile"]["points"][3][1] = 0.1
+    check(round_across(roof=bad) is not None, "a cap profile that falls back down: refused")
+    bad = copy.deepcopy(rf)
+    bad["upper"] = {"from_m": 3.0, "out_m": 0.15, "ledge_m": 0.2, "pitch": 0.5}
+    check(round_across(roof=bad) is not None, "a cap profile beside a two-stage cone's upper stage: refused")
+    bad = copy.deepcopy(rf)
+    bad["profile"]["finial"] = True
+    check(round_across(roof=bad) is not None, "a cap profile with a key the kit does not read: refused")
     if failures:
         print(f"test_k01_tower: {len(failures)} failed")
         return 1

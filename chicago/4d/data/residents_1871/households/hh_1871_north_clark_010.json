@@ -102,6 +102,11 @@
      "label": "Work",
      "value": "Architect",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A real estate office on Washington Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -111,7 +116,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1838 in New Hampshire. He works as a architect, and the household lives on the North Side near Clark Street and Chicago Avenue. The family's church is Second Presbyterian."
+     "He was born about 1838 in New Hampshire. He works as a architect, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he goes down town to a real estate office on Washington Street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -185,7 +190,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1838 in New Hampshire. She keeps house for her husband Thomas and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Second Presbyterian."
+     "She was born about 1838 in New Hampshire. She keeps house for her husband Thomas and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a clothing store on State Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },

@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Seamstress",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hat and cap store on Fifth Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1826 in County Tipperary, Ireland and came to Chicago about 1863. She works as a seamstress, and the household lives in the blocks about State and Madison streets. The family's church is Holy Family."
+     "She was born about 1826 in County Tipperary, Ireland and came to Chicago about 1863. She works as a seamstress, and the household lives in the blocks about State and Madison streets. On a working day she goes down town to a hat and cap store on Fifth Avenue. The family's church is Holy Family."
     ]
    }
   },
@@ -186,6 +191,11 @@
      "label": "Work",
      "value": "Errand boy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A jeweller's on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -195,7 +205,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in County Tipperary, Ireland and came to Chicago about 1863. He lives at home and works as an errand boy."
+     "He was born about 1854 in County Tipperary, Ireland and came to Chicago about 1863. He lives at home and works as an errand boy. On a working day he goes down town to a jeweller's on Lake Street."
     ]
    }
   },
@@ -265,6 +275,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A shop on Wabash Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -274,7 +289,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1856 in County Tipperary, Ireland and came to Chicago about 1863. He lives at home and works as a clerk."
+     "He was born about 1856 in County Tipperary, Ireland and came to Chicago about 1863. He lives at home and works as a clerk. On a working day he goes down town to a shop on Wabash Avenue."
     ]
    }
   },

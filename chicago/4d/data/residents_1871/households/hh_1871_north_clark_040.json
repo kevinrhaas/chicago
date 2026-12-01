@@ -190,7 +190,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1828 in Saxony and came to Chicago about 1863. She keeps house for her husband Philipp and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "She was born about 1828 in Saxony and came to Chicago about 1863. She keeps house for her husband Philipp and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a jeweller's on State Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
@@ -482,6 +482,11 @@
      "label": "Work",
      "value": "Planing mill hand",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A drug store on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -491,7 +496,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1851 in Westphalia. He boards with the Krause household and works as a planing mill hand."
+     "He was born about 1851 in Westphalia. He boards with the Krause household and works as a planing mill hand. On a working day he goes down town to a drug store on Lake Street."
     ]
    }
   }

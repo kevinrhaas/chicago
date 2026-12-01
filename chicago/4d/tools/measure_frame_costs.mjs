@@ -231,13 +231,15 @@ async function setSwitch({ name, on }) {
     // The clouds' per-frame look-up (sky-clouds.js), and the background march at its worst:
     // `cloudMarch` off is the march kept running every frame (`churn`), so its reading is
     // what a frame pays while a new sky picture is being marched.
+    // T-3921: `cloudShade` is the clouds' shadow look-up in every lit material alone.
     case 'clouds': if (!a.world?.clouds) return false; a.world.clouds.enabled = on; return true;
+    case 'cloudShade': if (!a.world?.clouds) return false; a.world.clouds.shadows = on; return true;
     case 'cloudMarch': if (!a.world?.clouds) return false; a.world.clouds.churn = !on; return true;
     default: return false;
   }
 }
 const RENDER_SWITCHES = ['shadowsEveryOther', 'shadowsEveryThird', 'shadowsFrozen', 'shadowsOff', 'viewOcclusion', 'planarCovers',
-  'castersTowardView', 'farMerge', 'sharpnessDown', 'batchCull', 'batchSort', 'groundCull', 'clouds', 'cloudMarch'];
+  'castersTowardView', 'farMerge', 'sharpnessDown', 'batchCull', 'batchSort', 'groundCull', 'clouds', 'cloudMarch', 'cloudShade'];
 
 const out = { when: new Date().toISOString(), seconds: SECONDS, runs: [] };
 const save = () => { if (JSON_OUT) fs.writeFileSync(JSON_OUT, `${JSON.stringify(out, (k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v), 2)}\n`); };

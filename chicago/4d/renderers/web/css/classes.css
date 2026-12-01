@@ -23,7 +23,8 @@
 .class-roster tbody th { font-weight: 600; }
 .class-roster .class-date { white-space: nowrap; }
 .class-roster .class-num { text-align: right; font-variant-numeric: tabular-nums; }
-.class-roster .setting-button { min-height: 36px; padding-inline: .5rem; }
+.class-roster .setting-button { min-height: 36px; padding-inline: .5rem; white-space: nowrap; }
+.class-roster tbody th { white-space: nowrap; }
 .class-work h4 { margin: .5rem 0 .25rem; }
 .class-work-student { border-top: 1px solid var(--edge, #777); padding: .25rem 0; }
 .class-work-student > summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; }
@@ -32,3 +33,11 @@
 .class-work-entry img { max-width: 100%; height: auto; border-radius: 4px; margin-top: .3rem; }
 .class-work-text { white-space: pre-wrap; margin: .25rem 0 0; }
 .class-print-frame { position: fixed; width: 0; height: 0; border: 0; left: -9999px; }
+/* T-3779 — the routes assigned to a class, and the answers per stop. */
+.class-routes h4 { margin: .5rem 0 .25rem; }
+.class-route { border-top: 1px solid var(--edge, #777); padding: .25rem 0; }
+.class-route > summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; font-weight: 600; }
+.class-route-stops { margin: .25rem 0; padding-left: 1.4rem; display: grid; gap: .4rem; }
+.class-route-place { font-weight: 600; margin: 0; }
+.class-route-q { margin: 0; font-style: italic; }
+.class-route-answer { margin: .15rem 0 0; padding-left: .6rem; border-left: 3px solid var(--accent, #2c5275); }

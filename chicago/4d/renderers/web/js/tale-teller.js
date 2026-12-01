@@ -42,9 +42,10 @@ function sexOf(thing) {
  * @param {(id: string) => (true|string)} [o.canFind]
  * @param {(id: string) => void} [o.find]
  * @param {Document} [o.doc]
+ * @param {(personId: string) => Promise<object|null>} [o.record]   T-3929: a person's record, read
  */
 export function createTaleTeller({ interactions, scene, base, date = () => null, say = () => {},
-  canFind = () => true, find = () => {}, doc = globalThis.document, fetchJson = null, storage } = {}) {
+  canFind = () => true, find = () => {}, doc = globalThis.document, fetchJson = null, storage, record = null } = {}) {
   const tales = createTales({ scene, base, date, fetchJson, ...(storage !== undefined ? { storage } : {}) });
   let talking = null, quiet = 0;
   const hush = () => {
@@ -70,6 +71,7 @@ export function createTaleTeller({ interactions, scene, base, date = () => null,
     find: (id) => { askCard.close(); find(id); },
     answered: (pid, askId) => asks.asked(pid, askId),
     closed: hush,
+    record,
   });
   async function tell(thing) {
     asked = thing;

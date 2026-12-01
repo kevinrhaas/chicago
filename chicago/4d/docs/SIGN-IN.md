@@ -357,9 +357,10 @@ service cloud.firestore {
     // places found, and Settings, under the account's own uid and nobody else's, never from
     // a sign-in with the email alone. `at` is the server's own time.
     // T-3778 adds `classes`: the student's own note of the class they are in.
+    // T-3779 adds `routes`: the routes a teacher keeps on their account.
     match /users/{uid}/{part}/{id} {
-      allow read, delete: if isSelf(uid) && part in ['notebook', 'metfound', 'settings', 'classes'];
-      allow create, update: if isSelf(uid) && part in ['notebook', 'metfound', 'settings', 'classes']
+      allow read, delete: if isSelf(uid) && part in ['notebook', 'metfound', 'settings', 'classes', 'routes'];
+      allow create, update: if isSelf(uid) && part in ['notebook', 'metfound', 'settings', 'classes', 'routes']
         && request.auth.token.firebase.sign_in_provider != 'anonymous'
         && request.resource.data.keys().hasOnly(['v', 'deleted', 'at'])
         && request.resource.data.v is string && request.resource.data.v.size() <= 800000
@@ -422,6 +423,17 @@ service cloud.firestore {
         allow update: if isSelf(uid) && realSignIn() && memberFields(request.resource.data)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastIn', 'name']);
         allow delete: if isSelf(uid) || teaches(classId);
+      }
+      // T-3779: a route the teacher assigned to the class. The teacher writes it; the class's
+      // members read it (Jaunts › From your teacher). The packed route is the link's own object.
+      match /routes/{id} {
+        allow get, list: if teaches(classId) || inClass(classId);
+        allow create, update: if realSignIn() && teaches(classId)
+          && request.resource.data.keys().hasOnly(['title', 'year', 'v', 'teacherName', 'at'])
+          && words(request.resource.data.title, 80) && request.resource.data.year in ['1812', '1835', '1871', '1904']
+          && words(request.resource.data.v, 8000) && words(request.resource.data.teacherName, 80)
+          && request.resource.data.at == request.time;
+        allow delete: if request.auth != null && teaches(classId);
       }
       match /handins/{id} {
         function handinFields(d) {

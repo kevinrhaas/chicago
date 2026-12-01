@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Blacksmith",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A store on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1814 in Norway and came to Chicago about 1859. He works as a blacksmith, and the household lives on the West Side near Milwaukee Avenue. The family's church is Our Saviour's."
+     "He was born about 1814 in Norway and came to Chicago about 1859. He works as a blacksmith, and the household lives on the West Side near Milwaukee Avenue. On a working day he goes down town to a store on Lake Street. The family's church is Our Saviour's."
     ]
    }
   },
@@ -259,7 +264,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1854 in Norway and came to Chicago about 1859."
+     "She was born about 1854 in Norway and came to Chicago about 1859. On a weekday afternoon she goes down town to the stores, to a store on State Street and along the street."
     ]
    }
   },
@@ -398,6 +403,11 @@
      "label": "Work",
      "value": "Newsboy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A drug store on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -407,7 +417,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1857 in Norway and came to Chicago about 1859. He lives at home and works as a newsboy."
+     "He was born about 1857 in Norway and came to Chicago about 1859. He lives at home and works as a newsboy. On a working day he goes down town to a drug store on Madison Street."
     ]
    }
   }

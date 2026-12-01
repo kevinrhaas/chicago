@@ -339,6 +339,11 @@
      "label": "Work",
      "value": "Lumber shover",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale house on South Water Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -348,7 +353,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1843 in County Donegal, Ireland. He boards with the Walsh household and works as a lumber shover."
+     "He was born about 1843 in County Donegal, Ireland. He boards with the Walsh household and works as a lumber shover. On a working day he goes down town to a wholesale house on South Water Street."
     ]
    }
   }
