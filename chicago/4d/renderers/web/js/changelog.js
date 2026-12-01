@@ -1,4 +1,41 @@
 export const CHANGELOG = [ // newest first
+  { v: 3488, ts: '2026-12-01T16:27:18.221Z', date: 'Dec 1, 2026, 10:27 AM CT', title: 'Calumet Avenue\'s houses now name who lived there in 1904', kind: 'feature',
+    items: [
+      'Tap a Calumet Avenue house from 18th to 22nd Street: its card names the 1904 household, like the Donnelleys at 2016.',
+      'Names come from the 1904 Blue Book, read twice. Two houses it doesn\'t agree on stay unnamed.',
+    ] },
+  { v: 3487, ts: '2026-12-01T16:27:18.221Z', date: 'Dec 1, 2026, 10:27 AM CT', title: '1623 Indiana Avenue, the brick house on a cross plan, built on the house kit', kind: 'feature',
+    items: [
+      '1623 Indiana Avenue, behind Prairie Avenue, is no longer a rough draft: three storeys of brick under a hipped roof.',
+      'A canted bay now runs up its whole front, with a stoop at the front\'s north end.',
+      'Its shape comes from the 1911 fire-insurance map and Robinson\'s 1886 atlas, which draw the same cross plan.',
+      'That plan is a long block with an arm on each side and a one-storey corner piece; the draft had missed the south arm.',
+    ] },
+  { v: 3486, ts: '2026-12-01T16:27:18.221Z', date: 'Dec 1, 2026, 10:27 AM CT', title: '2008 Calumet\'s pointed roof gets its two dormers', kind: 'improvement',
+    items: [
+      'The Hanford house\'s tall corner roof now carries the gabled dormers the 1883 Inland Architect plate draws: one facing Calumet, one facing south.',
+      'Both sit where the plate\'s solved camera puts them.',
+    ] },
+  { v: 3485, ts: '2026-12-01T16:27:18.221Z', date: 'Dec 1, 2026, 10:27 AM CT', title: '217 East Twentieth\'s oriel gains its cresting; a dormer added', kind: 'improvement',
+    items: [
+      'The copper corner oriel at 217 East Twentieth now carries an open cresting round its top, as the 2009 photograph shows.',
+      'A small steep-roofed dormer stands on the house\'s east roof slope.',
+      '2140 Prairie\'s tower cresting now sits on its cap instead of floating far above it.',
+    ] },
+  { v: 3484, ts: '2026-12-01T16:27:18.221Z', date: 'Dec 1, 2026, 10:27 AM CT', title: '2021 Prairie\'s south wing turns its cut corner', kind: 'improvement',
+    items: [
+      '2021 Prairie\'s south wing now has its cut south-west corner, with the photograph\'s window on the cut and the gable square above.',
+    ] },
+  { v: 3483, ts: '2026-12-01T16:27:18.221Z', date: 'Dec 1, 2026, 10:27 AM CT', title: 'The brick-and-frame building on 21st Street behind 2035 Prairie', kind: 'feature',
+    items: [
+      'The rear building behind 2035 Prairie stands on the corner of the alley and 21st Street as the 1911 map draws it.',
+      'A brick block on the alley, gable to the street, and behind it a range of brick below and painted clapboard above.',
+    ] },
+  { v: 3482, ts: '2026-12-01T16:16:38.342Z', date: 'Dec 1, 2026, 10:16 AM CT', title: 'Softer clouds in the water, and more wispy clouds', kind: 'improvement',
+    items: [
+      'The river and lake mirror the clouds more faintly and blurred, as rippled water does.',
+      'Stretches of every sky now hold thin, streaked, wispy cloud among the heaped ones.',
+    ] },
   { v: 3481, ts: '2026-12-01T15:31:50.673Z', date: 'Dec 1, 2026, 9:31 AM CT', title: 'A class sets its students\' reading age', kind: 'feature',
     items: [
       'A student in a class reads at the class\'s grade: jaunts, cards and their age tabs stop there.',

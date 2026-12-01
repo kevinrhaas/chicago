@@ -54,11 +54,11 @@ const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b
 /** The regime for each season: layer heights (m), coverage, look, wind (m/s east, south). */
 export const CLOUD_REGIMES = Object.freeze({
   // Fair-weather cumulus: flat bases at the condensation level, cauliflower tops.
-  summer: { base: 1500, top: 3000, coverage: 0.36, puff: 1.0, flat: 0.0, density: 0.04, wind: [5.5, 2.0] },
-  spring: { base: 1300, top: 2700, coverage: 0.42, puff: 0.85, flat: 0.15, density: 0.04, wind: [7.0, 1.5] },
-  fall: { base: 1300, top: 2500, coverage: 0.42, puff: 0.7, flat: 0.3, density: 0.045, wind: [7.0, -1.0] },
+  summer: { base: 1500, top: 3000, coverage: 0.36, puff: 1.0, flat: 0.0, density: 0.04, wisp: 0.4, wind: [5.5, 2.0] },
+  spring: { base: 1300, top: 2700, coverage: 0.42, puff: 0.85, flat: 0.15, density: 0.04, wisp: 0.5, wind: [7.0, 1.5] },
+  fall: { base: 1300, top: 2500, coverage: 0.42, puff: 0.7, flat: 0.3, density: 0.045, wisp: 0.5, wind: [7.0, -1.0] },
   // Stratocumulus: lower, flatter, wider rolls, more of the sky.
-  winter: { base: 1200, top: 2000, coverage: 0.5, puff: 0.35, flat: 0.75, density: 0.05, wind: [8.0, -2.5] },
+  winter: { base: 1200, top: 2000, coverage: 0.5, puff: 0.35, flat: 0.75, density: 0.05, wisp: 0.35, wind: [8.0, -2.5] },
 });
 
 const FULLSCREEN_VS = /* glsl */`
@@ -157,7 +157,7 @@ const MARCH_FS = /* glsl */`
   uniform float uSunElev;       // radians
   uniform vec2 uHoleXZ;         // where the sun's line from the eye crosses the layer
   uniform float uHoleR;
-  uniform float uBase, uTop, uCoverage, uPuff, uFlat, uDensity, uSeed;
+  uniform float uBase, uTop, uCoverage, uPuff, uFlat, uDensity, uSeed, uWisp;
   uniform float uSteps;
   uniform float uVis;           // haze visibility, m
   uniform float uAmbientK;
@@ -181,30 +181,50 @@ const MARCH_FS = /* glsl */`
     return sat(remap(c, 1.0 - uCoverage * 1.25, 1.0, 0.0, uWeatherK)) * hole;
   }
 
+  // How wispy the cloud is here, 0..1: whole stretches of the field (several km across,
+  // drifting with it) are thin, streaked and torn rather than heaped. uWisp is the share.
+  float wispAt(vec2 xz) {
+    if (uWisp <= 0.0) return 0.0;
+    vec2 q = xz + uField;
+    float w = texture(uNoise, vec3(q / 23000.0 - uSeed * 1.7, 0.53)).r;
+    return smoothstep(1.0 - uWisp - 0.12, 1.0 - uWisp + 0.12, w);
+  }
+
   float density(vec3 p, bool fine) {
     float h = chiHeight(p);
     float hf = (h - uBase) / (uTop - uBase);
     if (hf < 0.0 || hf > 1.0) return 0.0;
     float cov = weather(p.xz);
     if (cov <= 0.002) return 0.0;
-    // Tall where the cover is thick: each cloud reaches its own height.
-    float reach = mix(0.35, 1.0, sat(cov * 1.4)) * mix(1.0, 0.55, uFlat);
-    float prof = smoothstep(0.0, 0.06, hf) * (1.0 - smoothstep(reach * mix(0.35, 0.75, uFlat), reach, hf));
+    float wsp = wispAt(p.xz);
+    // A wisp spreads thinner and wider than a heap of the same water.
+    cov = sat(cov * (1.0 + 0.4 * wsp));
+    float flatK = max(uFlat, wsp);
+    // Tall where the cover is thick: each cloud reaches its own height. A wisp is a thin
+    // sheet in the layer's lower part.
+    float reach = mix(0.35, 1.0, sat(cov * 1.4)) * mix(1.0, 0.55, flatK) * mix(1.0, 0.6, wsp);
+    float prof = smoothstep(0.0, 0.06, hf) * (1.0 - smoothstep(reach * mix(0.35, 0.75, flatK), reach, hf));
     vec3 q = vec3(p.x + uField.x, h, p.z + uField.y);
     vec4 n = texture(uNoise, q / vec3(uShapeScale, uShapeScale * 0.65, uShapeScale) + uSeed);
     // Perlin–Worley: the Perlin octave dilated by the Worley cells into billows.
     float shape = sat(remap(n.r, n.g - 1.0, 1.0, 0.0, 1.0));
+    if (wsp > 0.01) {
+      // Streaks: the same noise drawn out along the wind, squeezed across it.
+      vec4 s = texture(uNoise, vec3(q.x / (uShapeScale * 2.6), q.y / (uShapeScale * 0.4), q.z / (uShapeScale * 0.7)) + uSeed * 2.3);
+      shape = mix(shape, sat(remap(s.r, s.b - 1.0, 1.0, 0.0, 1.0)), wsp);
+    }
     float d = sat(remap(shape * prof, 1.0 - cov, 1.0, 0.0, 1.0));
     if (d <= 0.0) return 0.0;
     if (fine) {
       vec4 e = texture(uNoise, q / uDetailScale + vec3(0.0, 0.0, uSeed * 3.0));
       float detail = e.g * 0.625 + e.b * 0.25 + e.a * 0.125;
-      // Wispy and torn at the base, cauliflower above.
-      detail = mix(detail, 1.0 - detail, sat(hf * 4.0));
-      d = sat(remap(d, detail * uDetailK * uPuff + 0.04, 1.0, 0.0, 1.0));
+      // Wispy and torn at the base, cauliflower above (a wisp is torn all through).
+      detail = mix(detail, 1.0 - detail, sat(hf * 4.0) * (1.0 - wsp));
+      d = sat(remap(d, detail * uDetailK * mix(uPuff, 1.0, wsp) + 0.04, 1.0, 0.0, 1.0));
     }
     // Water content climbs steeply inside a cloud's skin: a sharp edge, a solid body.
-    return sat(d * uEdgeK) * uDensity;
+    // A wisp's edge is soft and its body thin enough to see the sky through.
+    return sat(d * mix(uEdgeK, 1.5, wsp)) * uDensity * mix(1.0, 0.55, wsp);
   }
 
   float sunVisible(float h) {
@@ -482,8 +502,20 @@ export const WATER_CLOUD_GLSL = /* glsl */`
     float t = chiShell(cameraPosition, d, uCloudMid);
     if (uCloudOn <= 0.0 || t < 0.0) return vec4(0.0, 0.0, 0.0, 1.0);
     vec3 x = cameraPosition + d * t;
-    vec4 c = texture2D(uCloudA, chiPanoUV(normalize(vec3(x.x - uCloudShiftA.x, x.y, x.z - uCloudShiftA.y) - uCloudEyeA)));
-    if (uCloudMix > 0.0) c = mix(c, texture2D(uCloudB, chiPanoUV(normalize(vec3(x.x - uCloudShiftB.x, x.y, x.z - uCloudShiftB.y) - uCloudEyeB))), uCloudMix);
+    // Diffused, as moving water smears what it mirrors: four taps spread over the layer,
+    // long along the line of sight (the ripples' tilt stretches a reflection toward the
+    // eye) and narrower across it, about 3° by 1.2° of sky.
+    vec2 fw = normalize(d.xz + vec2(1e-5, 0.0));
+    vec2 sd = vec2(-fw.y, fw.x);
+    vec2 o1 = fw * (t * 0.052), o2 = sd * (t * 0.021);
+    vec4 c = vec4(0.0);
+    for (int i = 0; i < 4; i++) {
+      vec2 off = i == 0 ? o1 + o2 * 0.4 : i == 1 ? -o1 - o2 * 0.4 : i == 2 ? o2 - o1 * 0.4 : -o2 + o1 * 0.4;
+      vec3 y = vec3(x.x + off.x, x.y, x.z + off.y);
+      vec4 a = texture2D(uCloudA, chiPanoUV(normalize(vec3(y.x - uCloudShiftA.x, y.y, y.z - uCloudShiftA.y) - uCloudEyeA)));
+      if (uCloudMix > 0.0) a = mix(a, texture2D(uCloudB, chiPanoUV(normalize(vec3(y.x - uCloudShiftB.x, y.y, y.z - uCloudShiftB.y) - uCloudEyeB))), uCloudMix);
+      c += a * 0.25;
+    }
     return mix(vec4(0.0, 0.0, 0.0, 1.0), c, uCloudOn);
   }`;
 
@@ -598,7 +630,7 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
       uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunRad: { value: new THREE.Vector3(1, 1, 1) },
       uSunElev: { value: 0.5 }, uHoleXZ: { value: new THREE.Vector2() }, uHoleR: { value: 900 },
       uBase: { value: 1500 }, uTop: { value: 3000 }, uCoverage: { value: 0.35 },
-      uPuff: { value: 1 }, uFlat: { value: 0 }, uDensity: { value: 0.04 },
+      uPuff: { value: 1 }, uFlat: { value: 0 }, uDensity: { value: 0.04 }, uWisp: { value: 0.45 },
       uSeed: { value: seedOf(seed) }, uSteps: { value: quality.steps },
       uVis: { value: 38000 }, uAmbientK: { value: 1.25 }, uSunK: { value: 2 }, uDebug: { value: 0 },
       uLightK: { value: 0.2 }, uDetailK: { value: 0.7 }, uDetailScale: { value: 450 },
@@ -671,6 +703,7 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
     m.uBase.value = regime.base; m.uTop.value = regime.top;
     m.uCoverage.value = regime.coverage; m.uPuff.value = regime.puff;
     m.uFlat.value = regime.flat; m.uDensity.value = regime.density;
+    m.uWisp.value = regime.wisp;
     U.uCloudMid.value = regime.base + (regime.top - regime.base) * 0.3;
   }
 

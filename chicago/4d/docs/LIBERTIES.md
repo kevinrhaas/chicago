@@ -25238,7 +25238,7 @@ frame strip across the plan and the rear range's cut south-west corner (built sq
 gate, writing into the match record what is under the good-enough bar; a K01 flank gable, or a corner-turning
 round oriel, would stand the two forms not built; a dated photograph of the house nearer 1904, ingested as a
 source, would settle the copper's colour.
-**Covers:** `house_217_e20th.as_mapped_1904.form.wall_thickness_front_m`, `house_217_e20th.as_mapped_1904.form.wall_thickness_side_m`, `house_217_e20th.as_mapped_1904.form.stair_tread_m`, `house_217_e20th.as_mapped_1904.form.stair_landing_depth_m`, `house_217_e20th.as_mapped_1904.form.eave_overhang_m`, `house_217_e20th.as_mapped_1904.form.service_wall_brick`, `house_217_e20th.as_mapped_1904.form.wall_head`, `house_217_e20th.as_mapped_1904.form.roof_form`, `house_217_e20th.as_mapped_1904.form.roof_pitch_deg`, `house_217_e20th.as_mapped_1904.form.stoop_width_m`, `house_217_e20th.as_mapped_1904.form.side_bays`, `house_217_e20th.as_mapped_1904.form.rear_bays`, `house_217_e20th.as_mapped_1904.form.sash_by_storey`, `house_217_e20th.as_mapped_1904.form.window_kit`, `house_217_e20th.as_mapped_1904.form.chimneys`, `house_217_e20th.as_mapped_1904.form.rainwater`, `house_217_e20th.as_mapped_1904.form.boundary`, `house_217_e20th.as_mapped_1904.form.yard`.
+**Covers:** `house_217_e20th.as_mapped_1904.form.wall_thickness_front_m`, `house_217_e20th.as_mapped_1904.form.wall_thickness_side_m`, `house_217_e20th.as_mapped_1904.form.stair_tread_m`, `house_217_e20th.as_mapped_1904.form.stair_landing_depth_m`, `house_217_e20th.as_mapped_1904.form.eave_overhang_m`, `house_217_e20th.as_mapped_1904.form.service_wall_brick`, `house_217_e20th.as_mapped_1904.form.wall_head`, `house_217_e20th.as_mapped_1904.form.slope_dormers`, `house_217_e20th.as_mapped_1904.form.roof_form`, `house_217_e20th.as_mapped_1904.form.roof_pitch_deg`, `house_217_e20th.as_mapped_1904.form.stoop_width_m`, `house_217_e20th.as_mapped_1904.form.side_bays`, `house_217_e20th.as_mapped_1904.form.rear_bays`, `house_217_e20th.as_mapped_1904.form.sash_by_storey`, `house_217_e20th.as_mapped_1904.form.window_kit`, `house_217_e20th.as_mapped_1904.form.chimneys`, `house_217_e20th.as_mapped_1904.form.rainwater`, `house_217_e20th.as_mapped_1904.form.boundary`, `house_217_e20th.as_mapped_1904.form.yard`.
 **Ticket:** T-3781 (piece 1 of T-1939, the X01 package of T-1837).
 **Review:** `docs/RESEARCH/k01-217-e20th-3781/README.md`.
 **Recorded:** 2026-11-27 (T-3781).
@@ -25251,6 +25251,18 @@ three broad lights to a tier round the corner's diagonal. Invented in it: the ri
 out of the flank (no picture measures either; the sheet's 0.8 m bow is read at 0.2 m a row, and a ring that buries
 the corner and runs the sheet's length along the front needs about 1.2 m), the lights' size and bearings (read by
 eye off the two pictures), the cone. The flank gable, its turreted dormer and the cresting stay unbuilt.
+**Revised:** 2026-12-01 (T-3783). The oriel's cresting is built: its cap is lathed as a low copper deck inside its
+eaves (the lathed cap K08 made for 2140's tower, now let to a round oriel set across its corner) with 0.7 m of open
+cresting on the deck's edge, as photograph 106 shows it round the corner over the cornice. Invented in it: the
+cresting's pattern (upright bars with points, where the photograph's is a scrolled pierced sheet) and its metal (the
+kit's dark iron; the photograph's copper is green with 2009's patina and its 1904 colour unread). The turreted
+dormer is built as K01's slope dormer on the flank's slope under a 60-degree hip: its sash, surround, setback and
+its run back into the hip are the kit's, and it stands about 1 m low and 1.5 m back of the photograph's, because
+K01's hip leaves no side slope nearer the street and because the photograph's rises from about 1 m of brick over
+the flank's copper cornice that the build does not have (its wall head is that cornice's height). The flank gable
+stays unbuilt: a trial of K01's street-front shaped gable read edge-on from photograph 106's camera, so the
+gable's face is the flank's, and K01 lays no gable over a side slope. Resolving the brick band (the wall head about
+1 m higher, the oriel's cornice at the lower one) would also lift the third storey's light to the photograph's.
 
 ### L-k01-2140-tucker-3770 — 2140 Prairie, the Tucker/Smith corner mansion, refined from the district draft onto K01: its plan off the 1911 sheet, its banded brick, mansard and three towers off the two Chicagology photographs, its towers' crested caps the state the draft declared, the rest the kits'
 
@@ -25599,7 +25611,7 @@ darker than its brown sandstone, which a buff brick cannot do) and laid in the f
 
 ### L-draft-prairie-20-22-east-2352 — The east side of Prairie Avenue, 20th to 22nd, stood up as a district draft: every height, roof, opening and feature reconstructed, and 2141 left open
 
-**Covers:** `reid_house_2013_prairie_coach_house.draft_1904.form.draft_elevation`, `reid_house_2013_prairie_coach_house.draft_1904.form.draft`, `stone_house_2035_prairie_rear_building.draft_1904.form.draft_elevation`, `stone_house_2035_prairie_rear_building.draft_1904.form.draft`.
+**Covers:** `reid_house_2013_prairie_coach_house.draft_1904.form.draft_elevation`, `reid_house_2013_prairie_coach_house.draft_1904.form.draft`.
 **Decision:** the district draft's 20th-22nd block, east side (T-2352, piece 2 of T-2161), run
 by the builder and under the rules of `L-draft-prairie-18-20-west-2329`, whose "What is invented"
 and "What is not" hold here word for word, reading sheet 35's trace (T-2340) and the T-1842
@@ -25686,6 +25698,11 @@ with its one-storey south end as the kit's range against 2109's stable; its draf
 `armour_house_2115_prairie_coach_house` now stands as a K12 coach house under `L-k12-2115-stable-1938`, under the same
 id, on the outline, storeys, brick and window marks the sheet draws, its party wall on the north lot line against
 2109's stable and its open gable to the south; its draft attributes are gone.
+**2035's rear building retired from this liberty by T-1938 (2026-12-01):**
+`stone_house_2035_prairie_rear_building` now stands as a K12 coach house under `L-k12-2035-rear-1938`, under the same
+id, on the outline, storeys, fabric and window marks the sheet draws: the brick block on the alley with its party wall
+against 2033's garage and its open gable to 21st Street, and behind it the range of brick first storey and frame above
+as the kit's wing; its draft attributes are gone.
 **Recorded:** 2026-10-11 (T-2352).
 
 ### L-k01-2115-armour-3712 — 2115 Prairie, the Kelley/Armour house, refined from the district draft onto K01: its plan off the 1911 sheet, its front, roof and stoop off the Armour photograph, its unseen flanks and rear the kits'
@@ -33377,7 +33394,7 @@ under the same id.
 
 ### L-draft-district-background-3019 — The background behind Prairie Avenue carried north: Indiana Avenue's east frontage, 16th to 18th Street, and the row at 209-217 East Sixteenth Street, stood up as drafts where the 1911 sheet and Robinson 1886 agree
 
-**Covers:** `house_1615_indiana.draft_1904.form.draft_elevation`, `house_1615_indiana.draft_1904.form.draft`, `house_1615_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1615_indiana_coach_house.draft_1904.form.draft`, `house_1623_indiana.draft_1904.form.draft_elevation`, `house_1623_indiana.draft_1904.form.draft`, `house_1623_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1623_indiana_coach_house.draft_1904.form.draft`, `house_1637_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1637_indiana_coach_house.draft_1904.form.draft`, `house_1641_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1641_indiana_coach_house.draft_1904.form.draft`, `house_1703_indiana.draft_1904.form.draft_elevation`, `house_1703_indiana.draft_1904.form.draft`, `house_1703_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1703_indiana_coach_house.draft_1904.form.draft`, `house_1713_indiana.draft_1904.form.draft_elevation`, `house_1713_indiana.draft_1904.form.draft`, `house_1713_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1713_indiana_coach_house.draft_1904.form.draft`, `house_209_e16th.draft_1904.form.draft_elevation`, `house_209_e16th.draft_1904.form.draft`
+**Covers:** `house_1615_indiana.draft_1904.form.draft_elevation`, `house_1615_indiana.draft_1904.form.draft`, `house_1615_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1615_indiana_coach_house.draft_1904.form.draft`, `house_1623_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1623_indiana_coach_house.draft_1904.form.draft`, `house_1637_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1637_indiana_coach_house.draft_1904.form.draft`, `house_1641_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1641_indiana_coach_house.draft_1904.form.draft`, `house_1703_indiana.draft_1904.form.draft_elevation`, `house_1703_indiana.draft_1904.form.draft`, `house_1703_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1703_indiana_coach_house.draft_1904.form.draft`, `house_1713_indiana.draft_1904.form.draft_elevation`, `house_1713_indiana.draft_1904.form.draft`, `house_1713_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1713_indiana_coach_house.draft_1904.form.draft`, `house_209_e16th.draft_1904.form.draft_elevation`, `house_209_e16th.draft_1904.form.draft`
 **Decision:** the last Indiana block face of the district's background north of 18th Street (T-3019,
 piece 2 of T-3010, piece 3 of T-2983), run by the builder under the rules of
 `L-draft-district-background-3008`, whose "What is invented" holds here word for word. The
@@ -33412,6 +33429,7 @@ draws a frame one, with the frame building on its alley that both draw; and the 
 stay open ground. The unlotted Indiana half of 18th-20th and the Illinois Central strip are T-3011's.
 **How to resolve:** T-1946 (the side-street and rail-side background) refines each record in place
 under the same id; T-3068 reads the seven open lots.
+**Retired in part:** 1623, the brick house on the cross plan, by T-3935 (piece 1 of T-3841), which refined it in place on the K01 frontage kit under `L-k01-1623-indiana-3935`, under the same id; its draft attributes are gone (its alley stable is still the draft's, T-3841's).
 **Ticket:** T-3019 (piece 2 of T-3010, the district's background).
 **Review:** `data/components/prairie_1904/edges_census_s20w.json`,
 `data/traces/prairie_1904_footprints_s20w.json`.
@@ -45443,6 +45461,7 @@ rear, or the 1940 Daily News article's own illustration would replace the invent
 **Ticket:** T-3633 (piece 1 of T-1917, S08).
 **Review:** `docs/RESEARCH/photo-match/high_house_2021_prairie/chicagology_photo-side-by-side.jpg`.
 **Recorded:** 2026-11-17 (T-3633).
+**Resolved in part:** 2026-11-30, T-3634: the south wing's cut south-west corner is now built: a face of its own from grade to the wing's wall top, 1.0 m off the west face (where the camera's solve put its arris) and 1.8 m off the south face (where the print's paler cut face meets the darker south face), the photograph's light standing on it on the ground and the principal storey, the gable and the eave carried on square over it and closed under on the wall top (K01's new `rear_wings[].cut_corner`). Read, not invented: both arrises and the lights' place, off the print through its camera; the sheet's "about a metre" is the west face's. Invented: the cut's top storey built blank (the print has it in the gable's shadow) and the plain boarded soffit under the gable's corner. The rest of what is built otherwise than the evidence stands as written above.
 
 ### L-k01-2101-corner-3665 — 2101 Prairie, the 21st Street corner house, refined from the district draft onto K01: its plan off the 1911 sheet, everything above the plan a bounded design
 
@@ -47480,6 +47499,59 @@ the building, entered as a source, gives its openings, roof, use and date their 
 **Ticket:** T-1938.
 **Recorded:** 2026-11-30 (T-1938).
 
+### L-k12-2035-rear-1938 — The rear building behind 2035 Prairie, on the corner of the alley and 21st Street, built from the K12 kit: the brick block on the alley with its party wall against 2033's, and behind it the range of brick first storey and frame above as the kit's wing
+
+**Decision:** the district draft's rear building behind 2035 Prairie Avenue (T-1938) is refined in place, under its own
+id `stone_house_2035_prairie_rear_building`, onto the K12 coach-house kit (L-k12-coach-house-kit-2320): the brick block
+on the alley as the kit's coach house, facing the alley on its east (`alley_side: east`) and built in mirror image
+(`mirror`), as 2115's is (L-k12-2115-stable-1938), so that its party wall stands on the north lot line against 2033's
+garage and its open gable faces 21st Street; and the range behind it as the kit's wing, which T-1938 extends for it: a
+wing as wide as the building (its side walls on the building's end lines, the north one beginning at the party wall's
+return), its walls brick to 3.2 m and painted clapboard above (`upper: frame`), closed toward the house by an end wall
+(`end: wall`), under a flat roof below the block's eave. Every other coach house the kit builds, and its specimen, are
+the same bytes as before.
+**What is read.** From sheet 35 of the 1911 Sanborn, on the committed copy at 0.186 m a pixel, measured between line
+centres by median darkness profiles and carried by the sheet's fitted similarity: the alley line at column 1170.52 (2033's
+record read 1170.73 behind its own building), on which the block's alley wall is drawn; the block's west wall, between
+it and the range, at column 1104.66, so 12.24 m deep; the north wall at row 846.80, the 2033/2035 lot line, where 2033's
+garage stands against it (its record read its south wall 846.79), with the key's fire-wall ticks on the alley line; the
+south wall at row 886.91 on the 21st Street line (886.84 under the range). So 7.46 m along the alley. '2' in the block's
+north-east corner; pink (brick); no lettering. Behind it, on the same two lines, the range: yellow inside a pink border,
+'2' in its south-west corner, lettered 'BRICK 1ST' across it and the house's own rear range, the key's brick first storey
+with frame above; its west line at column 1058.92, where the house's rear range begins (2035's record, T-3661, built
+that range's rear wall at column 1059.42, and the range is taken to that wall: 8.43 m). A window mark (a cross) on the
+block's alley wall, its centre 4.29 m from the north wall; a second on the range's north wall 4.64 m from the house's
+range, where that wall faces 2035's yard (2033's garage, 14.71 m deep, stands against its last 2.4 m); a segmental frame
+bay (yellow) on the range's 21st Street side, 5.1 m along it from the block's west wall and 1.4 m out past the street
+line; a solid dot inside each building's south-east corner; small figures inside the block's south wall line. The
+draft had fitted one rectangle, 19.0 x 7.0 m, two storeys, brick. Inferred for 1904 as every reading of these sheets
+is.
+**The date.** Nothing read dates the building before the 1911 sheet; that it stood by 1904 is the census's carry-back
+(s35-2035-rear, present_as_mapped), which the district draft already made. The sheet letters no use for either part
+and the census reads none, so the record's function stays `outbuilding`.
+**What is invented.** The north end of the block is the kit's party wall, rising past the roof under its coping, since
+2033's garage stands against it on the same line. The south end is the kit's open gable, facing 21st Street. The sheet
+draws no roof form: the block takes the kit's gable with the ridge along the alley at 35 degrees, between the 30 of the
+14.7 m deep stables 2031 and 2033 and the kit's 40; the range a flat roof 5.85 m up, 0.17 m under the block's eave. The
+range's heights (3.2 m of brick, 2.4 m of frame above) and its clapboard and trim colours (K16's). The openings are the
+kit's laid out for this plan: on the block's alley wall, from the north party wall, a carriage bay 3.0 m clear under the
+loft hatch and hoist, the window mark as a stable sash with a loft sash over it, a man door with a loft sash over it;
+on the south gable a stable sash, a door and a stable sash, each with a loft sash; on the range's 21st Street wall two
+sash and a door in the brick storey and a sash over each in the frame storey; on its north wall the mark as a sash in
+each storey. The carriage bay is the kit's: the sheet gives this building no use, and what it carried on the alley is
+not read. No dormer and no ventilator. The kit's storey heights for the block (3.6 m and 2.7 m to the eave) and its
+1.8 m basement, reached by nothing. Flat colours.
+**Left out.** The segmental frame bay on 21st Street (the kit has no bay, and the sheet does not say how high it
+rises), the solid dots (the key's vertical steam boilers, as this project reads them) and the figures, too coarse on
+this copy to read. **What is not.** The outline, its place on the lot, the storeys, the brick and the frame above
+brick, and the window marks' places are the map's.
+**How to resolve:** a photograph of the 21st Street corner of the alley behind the 2000 block, a finer copy of sheet 35,
+or a building permit for the building, entered as a source, gives its openings, roofs, the bay, its use and its date
+their true form.
+**Covers:** `stone_house_2035_prairie_rear_building.as_standing_1904.form.coach_house`, `stone_house_2035_prairie_rear_building.as_standing_1904.form.stories`, `stone_house_2035_prairie_rear_building.as_standing_1904.form.construction`
+**Ticket:** T-1938.
+**Recorded:** 2026-12-01 (T-1938).
+
 ### L-k12-2125-stable-1938 — The frame stable behind 2125 Prairie, built from the K12 kit in its new frame with an open gable at each end, on the outline the 1911 sheet draws
 
 **Decision:** the district draft's alley building behind 2125 Prairie Avenue (T-1938) is refined in place, under its
@@ -47650,10 +47722,18 @@ hip; the stone is rock-faced. **The pointed roof** is stood on a 6.0 m corner bl
 together, 0.45 m proud), because through the camera its apex stands over v about 3-4 m, not over the middle of a 4.05 m
 pavilion; the plate draws the pavilion's own face 4.05 m wide and a step to the window bay that the record no longer
 has, and its end pitch is held at K05's slated 65 degrees where the plate's is steeper. **Still not built, and named
-open in the match record:** the chamber storey's one light over the three; the two gabled dormers on the pointed roof's faces (street and south: K01's hipped crown
-carries no dormer), so the street face has one dormer where the plate has two; the pointed roof's apex about 0.8 m
+open in the match record:** the chamber storey's one light over the three; the pointed roof's apex about 0.8 m
 behind the plate's; the step at the pavilion's north edge. The stoop, the north and rear faces' fabric and the
 unbuilt plan projections stand as above.
+
+**The pointed roof's own dormers (T-3791, 2026-12-01).** K01's hipped crown now carries dormers on its own faces
+(`mansard.crown.dormers`), and the plate's two are built: a gabled dormer on the street end over the window bay (v
+3.65 m) and one on the south side beside the stack (u 23.4 m), each rising from the crown's cornice, placed through the
+plate's camera (both render within its 26 px rms). Read off the plate at the faces' scale: their places, their sash
+heights (1.5 m and 1.6 m) and their pediments' apex heights. **Invented:** their sash widths (1.0 m and 0.9 m) and
+surrounds, the street pediment's 60-degree pitch (K01's steepest for a dormer; the plate's reads steeper and broader),
+and the south one's place held 0.3 m clear of the crown's south-east hip, about 12 px west of where the plate draws it
+(the crown's mass, still open above, stands its hips where the plate's do not).
 **Covers:** `hanford_house_2008_calumet.as_mapped_1904.form.wall_thickness_front_m`, `hanford_house_2008_calumet.as_mapped_1904.form.wall_thickness_side_m`, `hanford_house_2008_calumet.as_mapped_1904.form.service_wall_brick`, `hanford_house_2008_calumet.as_mapped_1904.form.roof_pitch_deg`, `hanford_house_2008_calumet.as_mapped_1904.form.eave_overhang_m`, `hanford_house_2008_calumet.as_mapped_1904.form.stair_tread_m`, `hanford_house_2008_calumet.as_mapped_1904.form.stair_landing_depth_m`, `hanford_house_2008_calumet.as_mapped_1904.form.stoop_width_m`, `hanford_house_2008_calumet.as_mapped_1904.form.north_bays`, `hanford_house_2008_calumet.as_mapped_1904.form.rear_bays`, `hanford_house_2008_calumet.as_mapped_1904.form.rainwater`, `hanford_house_2008_calumet.as_mapped_1904.form.window_kit`, `hanford_house_2008_calumet.as_mapped_1904.form.yard`
 **Ticket:** T-3790 (piece 1 of T-1940, the X02 package of T-1837).
 **Review:** `docs/RESEARCH/k01-2008-calumet-3790/README.md`.
@@ -48703,6 +48783,46 @@ a conical hood.
 **Ticket:** T-3930.
 **Review:** `renderers/web/js/tree-model.js`, `tools/test_tree_phenology.mjs`, the published Cunningham shrub views and the original smoke/movement checks recorded with the PR.
 **Recorded:** 2026-11-30.
+### L-k01-1623-indiana-3935 — 1623 Indiana refined from the district draft to a three-storey K01 brick house on its cross plan, under a hip, its two arms, north-west piece and canted front bay on K08, everything but the plan the kits'
+
+**Decision:** the house at 1623 Indiana Avenue (T-3935, piece 1 of T-3841) is no longer a district
+draft. It stands, under the draft's own id (`house_1623_indiana`), as a `k01_frontage` record built
+by `generators/k01_emit.py` on 1626 Prairie's pattern, the programme's three-storey brick hip: K03
+brick on every wall (a pressed red front, common salmon flanks), K06 two-over-two sash under K09
+cornice-hood lintels on the front's two lower storeys, the door at the head of a K07 stoop at the
+front's north end, K10's bracketed timber cornice and a K04/K05 hip in painted tin. The cross's two
+arms stand on K08's flank step (T-3191) and its one-storey north-west piece on K08's lower range
+(T-3241), flat-topped under the main cornice; the canted bay on the front is K08's canted bay,
+carried the three storeys.
+**What is read, not invented.** From sheet 20 of the 1911 Sanborn, through the committed trace
+(s20wfp-indiana_1623-b1, about 0.05 m a pixel) and the T-3019 census (s20w-1623-front): three
+storeys over a basement ('3B'); brick; a dwelling; the main body 25.6 m deep and 9.1 m along the
+front; the north arm u 2.7-18.0 and 2.67 m out; the north-west piece u 18.0-21.1 as far out,
+lettered '1' with the key's small circle for a slate or tin roof; the south arm u 11.5-18.0 and 2.4 m
+out; the front's solid line canting out across v 2.9-6.8 about 0.7 m; a small circle in the main
+body (slate or tin roof). From Robinson's 1886 plate 10: the same brick cross plan on lots 23 and 24,
+so the house stood by 1886 in its 1911 shape. From the 1904 Blue Book: Mr. and Mrs. Murry Nelson at
+1623 (a household only).
+**What is invented.** Every height (a 1.4 m principal floor; 3.9, 3.5 and 3.3 m storeys, the draft
+rules' own), the hip and its 30 degree pitch, the tin, the cornice, every window and its place, the
+door's end of the front and its stoop, the face brick's colours, the chimneys, the gutters and pipes,
+and the open front yard with its flagged walk. The north arm stands 2.5 m out, the flank step's most,
+0.17 m short of the sheet; the canted bay is the kit's 3.7 m by 1.1 m, about 0.4 m further out than
+the sheet's. The arms are flat-topped under the main cornice; a cross plan of the period may have
+carried gables over its arms, which K01 cannot raise off a K08 projection. The arms' sashes stand at even places along each arm's face, none on
+their short returns, and the north-west piece's north face carries a pair of 0.8 m sashes.
+**What is not built.** The small one-storey frame porch the sheet draws on the south arm's face:
+K08 hosts no projection on a projection. The figures printed against the arms' walls (the key's wall
+thicknesses) are not legible enough on this copy to read as a size. The 2½-storey brick stable on
+the alley is still the district draft's (T-3936).
+**How to resolve:** a photograph, plate or description of 1623 Indiana Avenue (Murry Nelson's house
+in 1904), ingested as a source, replaces the kits' choices attribute by attribute; a K01 that can
+raise gables over side projections may re-roof the arms.
+**Covers:** `house_1623_indiana.as_mapped_1904.form.principal_floor_m`, `house_1623_indiana.as_mapped_1904.form.storey_heights_m`, `house_1623_indiana.as_mapped_1904.form.wall_thickness_front_m`, `house_1623_indiana.as_mapped_1904.form.wall_thickness_side_m`, `house_1623_indiana.as_mapped_1904.form.service_wall_brick`, `house_1623_indiana.as_mapped_1904.form.face_brick`, `house_1623_indiana.as_mapped_1904.form.street_front_trim`, `house_1623_indiana.as_mapped_1904.form.wall_head`, `house_1623_indiana.as_mapped_1904.form.roof_form`, `house_1623_indiana.as_mapped_1904.form.roof_pitch_deg`, `house_1623_indiana.as_mapped_1904.form.eave_overhang_m`, `house_1623_indiana.as_mapped_1904.form.stair_tread_m`, `house_1623_indiana.as_mapped_1904.form.stair_landing_depth_m`, `house_1623_indiana.as_mapped_1904.form.stoop_width_m`, `house_1623_indiana.as_mapped_1904.form.entrance_bay`, `house_1623_indiana.as_mapped_1904.form.front_bays`, `house_1623_indiana.as_mapped_1904.form.side_bays`, `house_1623_indiana.as_mapped_1904.form.north_bays`, `house_1623_indiana.as_mapped_1904.form.rear_bays`, `house_1623_indiana.as_mapped_1904.form.sash_by_storey`, `house_1623_indiana.as_mapped_1904.form.basement_lights`, `house_1623_indiana.as_mapped_1904.form.roof_covering`, `house_1623_indiana.as_mapped_1904.form.window_kit`, `house_1623_indiana.as_mapped_1904.form.chimneys`, `house_1623_indiana.as_mapped_1904.form.rainwater`, `house_1623_indiana.as_mapped_1904.form.entrance_kit`, `house_1623_indiana.as_mapped_1904.form.boundary`, `house_1623_indiana.as_mapped_1904.form.yard`.
+**Ticket:** T-3935 (piece 1 of T-3841).
+**Review:** `docs/RESEARCH/k01-1623-indiana-3935/README.md`.
+**Recorded:** 2026-12-01 (T-3935).
+
 ### L-1871-greene-clark-refinements-3918 — Field & Leiter, the Palmer House and the Second Presbyterian Church re-read from their photographs: what the pictures do not say
 
 **Decision:** the owner, 2026-11-30, choosing from the 1871 pictures he shared: rebuild the Palmer House and Field, Leiter & Co. to their photographs and build the Second Presbyterian Church from its photograph and its 1866 lithograph (T-3918). This entry adds to L-1871-downtown-landmarks-3688, which stands for both stores except where this replaces it.

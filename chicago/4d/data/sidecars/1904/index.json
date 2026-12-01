@@ -343,9 +343,9 @@
     },
     {
       "id": "house_1623_indiana",
-      "name": "1623 Indiana Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "1623 Indiana Avenue — three-storey brick house on a cross plan, K01 frontage assembly",
       "sidecar": "sidecars/1904/house_1623_indiana.json",
-      "asset": "gltf/house_1623_indiana__draft_1904.glb"
+      "asset": "gltf/house_1623_indiana__as_mapped_1904.glb"
     },
     {
       "id": "house_1623_indiana_coach_house",
@@ -649,13 +649,13 @@
     },
     {
       "id": "house_1830_calumet",
-      "name": "1830 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "1830 Calumet Avenue — the house of Mrs. Miner T. Ames and Alexander H. Seelye, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_1830_calumet.json",
       "asset": "gltf/house_1830_calumet__draft_1904.glb"
     },
     {
       "id": "house_1832_calumet",
-      "name": "1832 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "1832 Calumet Avenue — John Buckingham's house, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_1832_calumet.json",
       "asset": "gltf/house_1832_calumet__draft_1904.glb"
     },
@@ -673,7 +673,7 @@
     },
     {
       "id": "house_1836_calumet",
-      "name": "1836 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "1836 Calumet Avenue — Mrs. Norman Williams's house, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_1836_calumet.json",
       "asset": "gltf/house_1836_calumet__draft_1904.glb"
     },
@@ -703,7 +703,7 @@
     },
     {
       "id": "house_1900_calumet",
-      "name": "1900 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "1900 Calumet Avenue — Lawrence Heyworth's house, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_1900_calumet.json",
       "asset": "gltf/house_1900_calumet__draft_1904.glb"
     },
@@ -739,7 +739,7 @@
     },
     {
       "id": "house_1910_calumet",
-      "name": "1910 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "1910 Calumet Avenue — Arthur J. Caton's house, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_1910_calumet.json",
       "asset": "gltf/house_1910_calumet__draft_1904.glb"
     },
@@ -799,7 +799,7 @@
     },
     {
       "id": "house_1922_calumet",
-      "name": "1922 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "1922 Calumet Avenue — Henry Dibblee's house, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_1922_calumet.json",
       "asset": "gltf/house_1922_calumet__draft_1904.glb"
     },
@@ -835,7 +835,7 @@
     },
     {
       "id": "house_1932_calumet",
-      "name": "1932 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "1932 Calumet Avenue — Elisha P. Whitehead's house, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_1932_calumet.json",
       "asset": "gltf/house_1932_calumet__draft_1904.glb"
     },
@@ -847,7 +847,7 @@
     },
     {
       "id": "house_2000_calumet",
-      "name": "2000 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "2000 Calumet Avenue — the house of Henry Crawford and Miss E. L. Kent, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_2000_calumet.json",
       "asset": "gltf/house_2000_calumet__draft_1904.glb"
     },
@@ -889,7 +889,7 @@
     },
     {
       "id": "house_2004_calumet",
-      "name": "2004 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "2004 Calumet Avenue — William H. Mitchell's house, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_2004_calumet.json",
       "asset": "gltf/house_2004_calumet__draft_1904.glb"
     },
@@ -973,7 +973,7 @@
     },
     {
       "id": "house_2016_calumet",
-      "name": "2016 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "2016 Calumet Avenue — Thomas E. Donnelley's house, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_2016_calumet.json",
       "asset": "gltf/house_2016_calumet__draft_1904.glb"
     },
@@ -1093,7 +1093,7 @@
     },
     {
       "id": "house_2032_calumet",
-      "name": "2032 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "2032 Calumet Avenue — Otto Young's house, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_2032_calumet.json",
       "asset": "gltf/house_2032_calumet__draft_1904.glb"
     },
@@ -1117,7 +1117,7 @@
     },
     {
       "id": "house_2100_calumet",
-      "name": "2100 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "2100 Calumet Avenue — the house of Mrs. B. B. Botsford, Henry E. Fisk and Dr. Robert H. Harvey, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_2100_calumet.json",
       "asset": "gltf/house_2100_calumet__draft_1904.glb"
     },
@@ -1141,7 +1141,7 @@
     },
     {
       "id": "house_2106_calumet",
-      "name": "2106 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "2106 Calumet Avenue — John B. Drake Jr.'s house, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_2106_calumet.json",
       "asset": "gltf/house_2106_calumet__draft_1904.glb"
     },
@@ -1177,7 +1177,7 @@
     },
     {
       "id": "house_2114_calumet",
-      "name": "2114 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "2114 Calumet Avenue — Mrs. John B. Drake's house, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_2114_calumet.json",
       "asset": "gltf/house_2114_calumet__draft_1904.glb"
     },
@@ -1225,7 +1225,7 @@
     },
     {
       "id": "house_2124_calumet",
-      "name": "2124 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "2124 Calumet Avenue — Theodore A. Shaw's house, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_2124_calumet.json",
       "asset": "gltf/house_2124_calumet__draft_1904.glb"
     },
@@ -1243,7 +1243,7 @@
     },
     {
       "id": "house_2128_calumet",
-      "name": "2128 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "2128 Calumet Avenue — John A. Davidson's house, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_2128_calumet.json",
       "asset": "gltf/house_2128_calumet__draft_1904.glb"
     },
@@ -1273,7 +1273,7 @@
     },
     {
       "id": "house_2140_calumet",
-      "name": "2140 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "2140 Calumet Avenue — the house of Mrs. Daniel A. Jones and Miss Whitfield, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_2140_calumet.json",
       "asset": "gltf/house_2140_calumet__draft_1904.glb"
     },
@@ -1663,9 +1663,9 @@
     },
     {
       "id": "stone_house_2035_prairie_rear_building",
-      "name": "2035 S. Prairie Avenue — the brick-and-frame rear building behind 2035 (district draft; refined by T-1938)",
+      "name": "2035 Prairie Avenue: the brick building on the alley and its brick-and-frame range behind, K12",
       "sidecar": "sidecars/1904/stone_house_2035_prairie_rear_building.json",
-      "asset": "gltf/stone_house_2035_prairie_rear_building__draft_1904.glb"
+      "asset": "gltf/stone_house_2035_prairie_rear_building__as_standing_1904.glb"
     },
     {
       "id": "tolman_house_2031_prairie",

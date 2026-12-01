@@ -1933,6 +1933,12 @@ step "a coped gable may take a dentilled foot cornice, bargeboards and a ventila
 step "a mansard crown may stand over a stretch of the front and turn a canted corner (T-3283)" \
   python3 tools/test_k01_front_crown.py
 
+# T-3791. 2008 Calumet's pointed corner roof in the 1883 Inland Architect plate carries two gabled
+# dormers of its own, on its street end and its south side: a hipped crown's dormers stand on its
+# faces, rising from its cornice; refused across a hip, too tall, two that meet, on a ledged crown.
+step "a hipped crown may carry dormers on its own faces (T-3791)" \
+  python3 tools/test_k01_hip_crown_dormers.py
+
 # T-1896. 1827 Prairie's sign-off against the Doane photograph: a hipped crown on a ledge of its
 # cornice, closed to one point; a carved roundel on a K08 storey over its lights; an arched porch
 # end on a column against the wall with a low parapet; each refused where it would not fit.
@@ -2195,6 +2201,13 @@ step "a swept stoop cheek falls straight where its record says so (T-3634)" \
 # nothing. Each refusal round both says why.
 step "a K01 wing runs past its host wall; a K08 corner turret stands at a wing's end (T-2900)" \
   python3 tools/test_k01_wing_past_host.py
+
+# T-3634. ...and a wing running past its host may cut its front's north corner on a face of
+# its own (`cut_corner`, 2021 Prairie's south wing on the 1911 sheet and the Chicagology
+# photograph): walled from grade to its wall top with its own lights, nothing of the front or
+# the north wall left in the corner, the roof carried on square over it and closed under.
+step "a K01 wing's front corner cut on a face of its own, its lights on it (T-3634)" \
+  python3 tools/test_k01_wing_cut_corner.py
 
 # T-3713. A K01 rear wing may be roofed with the house's own mansard (`roof.kind` "mansard",
 # 2115's rear range in the Armour photograph): on the main rear wall, its wall top the main

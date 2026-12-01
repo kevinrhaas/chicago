@@ -2805,7 +2805,9 @@ ${WATER_CLOUD_GLSL}
     vec3 chiRd = reflect(-chiV, chiNw);
     chiRd.y = max(chiRd.y, 0.004);
     vec4 chiCl = chiCloudRefl(normalize(chiRd));
-    chiSky = chiSky * chiCl.a + chiCl.rgb * (uCloudGain * 0.6);
+    // Half as strong as the sky's own (the owner, 2026-12-01: the reflection "should
+    // diffuse more"): a ruffled surface scatters much of a cloud's light away from the eye.
+    chiSky = mix(chiSky, chiSky * chiCl.a + chiCl.rgb * (uCloudGain * 0.6), 0.5);
     outgoingLight = mix(outgoingLight, chiSky, clamp(chiF, 0.0, 0.70));
   }
 #include <opaque_fragment>
