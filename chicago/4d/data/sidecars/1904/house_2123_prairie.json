@@ -637,6 +637,23 @@
       ],
       "note": "The sheet's pink '2B' rear range, columns 1033.5-1070, rows 1320-1355.5: 6.78 m deep and 6.69 m wide, its south wall on the main body's. Two storeys over the basement; heights, lights and its tin deck are reconstructed."
     },
+    "front_outline": {
+      "value": {
+        "bow": "front_bow",
+        "notch": {
+          "corner": "north",
+          "depth_m": 1.9,
+          "width_m": 2.4
+        },
+        "street_cresting": "bow"
+      },
+      "confidence": "inferred",
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "chicagology_2115_armour_photo"
+      ],
+      "note": "T-3725: native entrance notch 1.9 m back over the southmost 2.4 m of the front, from sheet 35; the moulded cornice, mansard, gutter and curb follow the bow already measured in bays.front_bow. The photograph shows the bowed curb and the entrance end turning away. The unseen low tin hip above that curb is reconstructed as triangulated panels at the recorded 10-degree pitch."
+    },
     "function": {
       "value": "residence",
       "confidence": "inferred",
