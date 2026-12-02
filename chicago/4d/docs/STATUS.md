@@ -1,3 +1,7 @@
+## T-3965 - Visitor history in the console (2 December 2026)
+
+Cloud Play could replace successful Firestore reads with an earlier site view. The console now keeps its Firestore and starter results available to all three site views. The existing visit history is read in place. Launch-page sign-ins update the visitor profile and year entries update the profile and log together.
+
 ## T-3966 — Sign out from your profile (2 December 2026)
 
 Settings → You shows the current account above the character editor in every year. Sign out returns to that year's sign-in screen after the session ends. If sign-out fails, the visitor can retry in place.
@@ -28608,3 +28612,14 @@ The character creator imports, previews, applies and removes the fitted file thr
 Imported geometry and skin materials belong to their actors rather than permanent shared variant caches. Immutable actor rows, appearance generations, pending/interim build barriers and serialized portrait retirement keep old/new fits and leases separate. Borrowed source buffers are detached before disposal; image retries/cache entries are retired before Blob URLs. Light uses prepared maps up to 256 pixels without a second phone downscale. Default NPC selection and historical photo bindings are not replaced by personal imports.
 
 Measured preparation: Dorothy's genuine new five-view landmark reads plus rear texture and six-view bake completed in 287.31 seconds with 6,642,136 KiB maximum child RSS (6.33 GiB); output 2,295,397 bytes, manifest ff9bdc002eecaaa8a5fc2337ba0571a361fd03b10dc4d0b73a113952a9233edf. The right profile used a recorded tighter crop of that same image; no other-side pixels or invented landmarks were substituted. Frontal RMS 2.82 px is at native 496×470 working front resolution, not comparable to the earlier doubled-panel 5.76 px reading. This is offline processing, not app RAM or GPU timing. Automatic profile geometry and final photographic fidelity remain unverified. Physical-GPU crowd timing remains T-3857. See PHOTO-TEMPLATES.md and L-photo-template-3931.
+
+## T-3961 — 1871 rooftop flags flutter (2 December 2026)
+
+McVicker’s Theatre, Crosby’s Opera House, Tremont House and the Merchants’ Insurance
+Building select the existing 37-star cloth path instead of rigid flag panels.
+Source and compressed-model reproduction controls, input hashes, anchor selection,
+animation-uniform hold/advance and absence of CPU position uploads passed locally.
+Kevin approved GitHub CI for the full gate and a dev merge only after checks pass.
+The local sandbox cannot launch the browser; no local screenshot pass is claimed.
+See [the validation notes](RESEARCH/T-3961-rooftop-flags.md).
+

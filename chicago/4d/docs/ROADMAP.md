@@ -1,3 +1,8 @@
+## T-3965 - Visitor records in People (2 December 2026)
+
+Keep the visitor list and year entries available while Cloud Play loads. Include signed-in launch visitors in People and count entries when a year opens.
+
+
 ## T-3966 — Sign out from your profile (2 December 2026)
 
 Move the in-year sign-out control to Settings → You so visitors can find it beside their profile. Reuse the year's entry screen after sign-out and offer a retry if the session cannot be ended.
@@ -7069,3 +7074,10 @@ The next bounded appearance pass replaces the outer supporting-branch cage with 
 The reusable adult path now separates costly reference preparation from runtime rendering: supplied six-view originals or explicitly cropped sheets go through the existing head model/baker once, then a bounded fitted file is reviewed and applied in the character creator. The visitor's period wardrobe works in all four years. An anonymous town preview is an exact local-instance overlay or a deliberate local extra; historical people and global ownership remain separate. PHOTO-TEMPLATES.md records the command, page, file contract, source/lineage requirements, resource bounds and measured preparation cost.
 
 The next fidelity questions remain natural gaze and lid edges/blinks, consistent face/ear/neck/hand colour, and depth constrained by real front/profile observations. Six textures alone are not a verified profile fit. Future shared claims need atomic account ownership and a separate storage policy; this local visitor preview does not supply that service. These are limitations and the reasoning archive, not new queue rankings.
+
+
+## T-3961 - 1871 rooftop flags (2 December 2026)
+
+Four existing rooftop flags use the Fort Dearborn cloth path with 37 stars and 13 stripes.
+PR #2626 carries the source, generated masters and compressed derivatives. CI results and
+published desktop/mobile validation are recorded on the PR and T-3961 before the dev merge.

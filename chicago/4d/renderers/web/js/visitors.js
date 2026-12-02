@@ -53,7 +53,7 @@ export function mergePeople({ visitors = [], access = [], waitlist = [] } = {}) 
   };
   for (const v of visitors) {
     const r = row(lower(v.email) || `uid:${v.id}`);
-    Object.assign(r, { email: lower(v.email), name: v.name || '', uid: v.id || '', method: v.method || '', firstSeen: v.firstSeen || '', lastSeen: v.lastSeen || '', visits: Number(v.visits) || 0, years: (v.years || []).slice().sort(), device: v.lastDevice || '', visitor: true });
+    Object.assign(r, { email: lower(v.email), name: v.name || '', uid: v.id || '', method: v.method || '', firstSeen: v.firstSeen || '', lastSeen: v.lastSeen || v.firstSeen || '', visits: Number(v.visits) || 0, years: (v.years || []).slice().sort(), device: v.lastDevice || '', visitor: true });
   }
   for (const a of access) {
     const r = row(lower(a.email));
@@ -127,18 +127,23 @@ export const EXPORTS = Object.freeze({
  * before the starter passes `site` through). */
 export const SITES = Object.freeze([['live', 'Live'], ['dev', 'Dev'], ['both', 'Both']]);
 export const rowSite = (r) => r?.site || 'live';
-/** → { visitors, visits, bugs, sessions } for one site. People come with their visits: a person
- * is on a site when a loaded visit of theirs is; one with no visit in the last 30 days counts as
- * live. Cloud spend stays whole (one bill), only the session list is split. Null stays null. */
+/** A person's sites come from their profile and read year entries. An older profile with
+ * no available site data defaults to live. Null stays null. */
 export function scopeToSite(raw = {}, site = 'live') {
   if (site === 'both') return { visitors: raw.visitors ?? null, visits: raw.visits ?? null, bugs: raw.bugs ?? null, sessions: raw.sessions ?? null };
   const keep = (r) => rowSite(r) === site;
   const seen = new Map();
   for (const v of raw.visits || []) (seen.get(v.uid) || seen.set(v.uid, new Set()).get(v.uid)).add(rowSite(v));
+  const onSite = (person) => {
+    const sites = person.sites || [];
+    const recent = seen.get(person.id);
+    if (!sites.length && !recent) return site === 'live';
+    return sites.includes(site) || !!recent?.has(site);
+  };
   return {
     visits: raw.visits ? raw.visits.filter(keep) : raw.visits ?? null,
     bugs: raw.bugs ? raw.bugs.filter(keep) : raw.bugs ?? null,
-    visitors: raw.visitors ? raw.visitors.filter((p) => (seen.has(p.id) ? seen.get(p.id).has(site) : site === 'live')) : raw.visitors ?? null,
+    visitors: raw.visitors ? raw.visitors.filter(onSite) : raw.visitors ?? null,
     sessions: raw.sessions?.rows ? { ...raw.sessions, rows: raw.sessions.rows.filter((r) => !r.site || r.site === site) } : raw.sessions ?? null,
   };
 }
