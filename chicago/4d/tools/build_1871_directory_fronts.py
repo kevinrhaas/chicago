@@ -41,6 +41,7 @@ evenly spread numbers: that is an inference, and each firm says so.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import re
@@ -548,6 +549,8 @@ SHOP_NORMALIZE = {
     "Dining Rooms": "Restaurants",
     "Wines, Rhine": "Wines",
     "Millinery and Straw Goods": "Millinery and Millinery Goods",
+    "Clock Warehouses": "Clocks, Wholesale",
+    "Pictures and Picture Frames": "Looking Glasses and Picture Frames",
 }
 
 
@@ -556,6 +559,26 @@ def observed_shop_trade(heading):
         return None
     raw = heading.split(" (")[0].strip()
     return SHOP_NORMALIZE.get(raw, raw) if raw in SHOP_HEADINGS else None
+
+
+def shop_observation_name(name, prefix, vocab):
+    """Conservative storefront-count filter; never affects named firm extraction.
+
+    Reject office/room addresses, obvious advertising fragments and corrupt
+    OCR prefixes. The 2026-12-02 original-OCR audit (run 46990073553)
+    found e.g. "DEALERS IX OFFICE" and "Soup Stamps" under Ice Dealers,
+    and a bare "Co. agts." under Wines and Liquors. Do not count such
+    fragments as establishments just because a street number follows.
+    """
+    if not (4 <= len(name) <= 60) or not plausible(name, vocab):
+        return False
+    if not re.match(r"^[A-Z]", name) or re.search(r"[^A-Za-z0-9 .,'’&()\-]", name):
+        return False
+    if re.search(r"\b(?:room|rooms|up stairs|office|orders|advertisement|residence|stamps)\b", prefix, re.I):
+        return False
+    if re.match(r"^(?:dealers?\b|co\.?\s+agts?\.?$|manufacturers?\b|agents?\b|for sale\b)", name, re.I):
+        return False
+    return True
 
 
 def citywide_address_re(ctx):
@@ -584,9 +607,7 @@ def observed_citywide_shops(lines, start, pages, ctx, vocab):
             continue
         for m in rx.finditer(text):
             name = re.sub(r",?\s*(?:room|rooms)\s*[\d\s,and]*$", "", text[:m.start()], flags=re.I).strip(" ,.")
-            if not (4 <= len(name) <= 60) or not plausible(name, vocab):
-                continue
-            if not re.match(r"^[A-Z]", name) or re.search(r"\b(?:room|rooms|orders|advertisement|residence)\b", name, re.I):
+            if not shop_observation_name(name, text[:m.start()], vocab):
                 continue
             nums = tuple(sorted(int(x) for x in re.findall(r"\d+", m.group("num"))))
             if nums[-1] - nums[0] > 8:
@@ -597,7 +618,7 @@ def observed_citywide_shops(lines, start, pages, ctx, vocab):
             key = (trade, road, nums, who)
             if key not in observations:
                 observations.add(key)
-                if len(examples[trade]) < 2:
+                if len(examples[trade]) < 8:
                     examples[trade].append({"page": page, "line": line + 1, "heading": heading, "text": text[:160]})
     return Counter(k[0] for k in observations), examples, len({k[1] for k in observations})
 
@@ -724,7 +745,7 @@ def extract(ocr):
                 # Count a classified establishment once per trade and historic address,
                 # even if wrapped OCR lines repeat the same listing.
                 identity = (f["street"], tuple(nums), re.sub(r"[^a-z0-9]+", "", name.lower()), trade)
-                if trade and plausible(name, vocab) and identity not in trade_observations:
+                if trade and not upstairs and shop_observation_name(name, text[:m.start()], vocab) and identity not in trade_observations:
                     trade_observations.add(identity)
                     street_trades[f["street"]][trade] += 1
             add(key, nums, name, heading, "classified", line, page, text, upstairs)
@@ -812,8 +833,8 @@ def write(ocr):
         "street_trades": trades,
         "street_trade_weights": weights,
         "fallback_trade_weights": fallback,
-        "trade_weight_note": "Observed commercial classified listings at numbered addresses; local weights use researched block faces, fallback samples numbered addresses throughout the classified section using scene street names and explicit street/avenue abbreviations. Deduplicated by normalized trade, name and address; conservative headings, not a census.",
-        "trade_weight_audit": {"distinct_street_spellings": streets_seen, "examples": examples},
+        "trade_weight_note": "Observed commercial classified listings at numbered addresses; local weights use researched block faces, fallback samples numbered addresses throughout the classified section using scene street names and explicit street/avenue abbreviations. Deduplicated by normalized trade, name and address; room/office and obvious advertising or malformed OCR prefixes omitted; conservative headings, not a census.",
+        "trade_weight_audit": {"ocr_sha256": hashlib.sha256(Path(ocr).read_bytes()).hexdigest(), "distinct_street_spellings": streets_seen, "examples": examples},
         "firms": firms,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
