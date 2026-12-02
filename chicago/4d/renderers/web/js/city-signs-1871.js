@@ -275,7 +275,34 @@ export function matchFronts(doc, fronts) {
   // trade from the whole list, still never their neighbours'.
   const all = doc.fallback_trade_weights ? Object.keys(doc.fallback_trade_weights)
     : [...new Set(Object.values(doc.street_trades ?? {}).flat())];
-  for (const fr of unplaced) if (all.length) fr.tradeOnly = chooseGenericTrade(fr.r.id, all, doc.fallback_trade_weights);
+  // Off-face rows still have immediate neighbours. Index once by position,
+  // then visit in stable ID order so nearby generic labels do not depend on
+  // the input traversal order. Only same-facing, roughly collinear fronts
+  // count; the other side of the street is not a neighbouring shop.
+  if (all.length && unplaced.length) {
+    const size = 30, bins = new Map();
+    const cell = (fr) => fr.centre.map(x => Math.floor(x / size));
+    for (const fr of fronts) {
+      const key = cell(fr).join(',');
+      if (!bins.has(key)) bins.set(key, []);
+      bins.get(key).push(fr);
+    }
+    for (const fr of [...unplaced].sort((a,b) => String(a.r.id).localeCompare(String(b.r.id)))) {
+      const [x,y] = cell(fr), excluded = new Set();
+      for (let dx=-1; dx<=1; dx++) for (let dy=-1; dy<=1; dy++) {
+        for (const other of bins.get([x+dx,y+dy].join(',')) ?? []) {
+          if (other === fr) continue;
+          const de=other.centre[0]-fr.centre[0], dn=other.centre[1]-fr.centre[1];
+          const dot=fr.out[0]*other.out[0]+fr.out[1]*other.out[1];
+          if (dot<0.9 || Math.abs(de*fr.out[0]+dn*fr.out[1])>4 ||
+              Math.hypot(de,dn)>(fr.w+other.w)/2+5) continue;
+          const label=other.firm ? tradeWords(other.firm.trade) : other.tradeOnly;
+          if (label) excluded.add(label);
+        }
+      }
+      fr.tradeOnly=chooseGenericTrade(fr.r.id, all, doc.fallback_trade_weights, excluded);
+    }
+  }
   return unplaced.length;
 }
 
