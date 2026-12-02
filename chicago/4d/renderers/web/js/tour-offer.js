@@ -71,7 +71,7 @@ export function takeJumped(store = session()) {
   } catch { return false; }
 }
 
-export function createHints({ el = null, storage = local(), blocked = () => false,
+export function createHints({ el = null, storage = local(), blocked = () => false, words = () => null,
   wait = (fn, ms) => setTimeout(fn, ms), cancel = (id) => clearTimeout(id) } = {}) {
   const seenHere = new Set();
   let timer = null, current = null;
@@ -94,7 +94,7 @@ export function createHints({ el = null, storage = local(), blocked = () => fals
       seenHere.add(id);
       try { storage?.setItem(HINTS_KEY, JSON.stringify([...new Set([...stored(), id])])); } catch { /* this page only */ }
       current = id;
-      if (el) { el.textContent = hintText(id); el.dataset.hint = id; el.hidden = false; }
+      if (el) { el.textContent = words(id) ?? hintText(id); el.dataset.hint = id; el.hidden = false; }
       if (timer !== null) cancel(timer);
       timer = wait(hide, HINT_MS);
       return true;

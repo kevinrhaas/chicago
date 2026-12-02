@@ -1772,9 +1772,9 @@ console.log('NAVIGATOR PASS — the probe looks only when asked and moved, each 
   const citations = json('data/sidecars/1904/residents_sources.json').citations;
   let releaseLiberties, libertyCalls = 0, pictures = 0, reader = 0, notes = 0;
   const liberties = new Promise(resolve => { releaseLiberties = resolve; });
-  const cardSections = new Function('loaded', 'ensureHouseholdNotes', 'ensureLiberties', 'ensurePictures',
+  const cardSections = new Function('inspectRecord', 'ensureHouseholdNotes', 'ensureLiberties', 'ensurePictures',
     'householdNotes', 'ensureReaderText', 'popup', `return (${method});`)(
-    { registry: new Map([[id, record]]) }, current => { assert.strictEqual(current, record); notes++; },
+    key => key === id ? record : null, current => { assert.strictEqual(current, record); notes++; },
     () => { libertyCalls++; return liberties; }, () => { pictures++; return Promise.resolve(); },
     new Map([[id, Promise.resolve()]]), () => { reader++; return Promise.resolve(); }, popup);
   const flush = async () => { for (let n = 0; n < 48; n++) await Promise.resolve(); };

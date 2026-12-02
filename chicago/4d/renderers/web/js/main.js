@@ -2149,7 +2149,7 @@ async function boot() {
   // once, loads nothing) until js/sign-in-config.js names a Firebase project.
   api.signIn = await signInGate({ year: YEAR, gate });
   bugs.signedIn(api.signIn.account ?? null);
-  // T-3603: "Signed in as … · Sign out" on the Settings card's About tab.
+  // T-3603: "Signed in as … · Sign out" on the Settings card's You tab.
   showAccount(document, api.signIn.account);
   // T-3776: what the account keeps, and Delete my saved data (signs out after, so the next
   // entry does not write the visitor row straight back).
@@ -7477,7 +7477,7 @@ async function boot() {
   let guideFaq = null; // T-2662
   const jauntCatalogs = {}; // T-2666: each destination's Jaunt catalog, for Guide › For teachers
   // T-2634: Free roam's one-time tip, once per device.
-  const roamTip = createRoamTip({ el: document.getElementById('roam-tip') });
+  const roamTip = createRoamTip({ el: document.getElementById('roam-tip'), padLabel: () => controller.device && controller.label(0) });
   api.roamTip = roamTip;
   // Any first move of the visitor's own puts the tip away: it has said its piece.
   for (const type of ['pointerdown', 'keydown']) {
@@ -7488,7 +7488,9 @@ async function boot() {
   // Reconstructed building. A hint waits while the Field Check runs, and goes at the
   // visitor's next move or after a few seconds.
   const tourOffer = createTourOffer();
-  const hints = createHints({ el: document.getElementById('nav-hint'), blocked: () => !!api.tour?.running });
+  const hints = createHints({ el: document.getElementById('nav-hint'),
+    words: id => id === 'interact' && controller.device ? `Press ${controller.label(2)} or R to choose something nearby.` : null,
+    blocked: () => !!api.tour?.running });
   const jumpedIn = takeJumped();
   let tourEntering = false;
   api.tourOffer = tourOffer;
@@ -7533,7 +7535,7 @@ async function boot() {
     // T-2614: audio was resumed by the Home choice that brought us here (gesture-gate.js);
     // the look waits for a click on the scene, and the tag says so until it is taken.
     gesture.setLook({ inWorld: true, backend: backends.name, locked: pointerlock.isLocked });
-    hud.say(backends.name === 'touch'
+    hud.say(controller.device ? `Inspect with ${controller.label(0)} or E · Nearby with ${controller.label(2)} or R` : backends.name === 'touch'
       ? 'Left thumb walks · drag the right side to look · tap a building'
       : 'W A S D to walk · E to inspect what you are looking at');
     // T-2634: Free roam (no destination, not a resume) docks the Navigator, above, and
