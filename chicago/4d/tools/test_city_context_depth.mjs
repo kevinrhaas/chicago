@@ -170,6 +170,12 @@ const officeCard=cityContextCard(cardRow,{}, {}, {firm,upper,signs:[{kind:'upper
 assert.match(officeCard.name,/Office fixture — upstairs business/);
 const landmark={...cardRow,wall:{building:{name:'Named building fixture',grade:'attested',sources:[],identity:'fixture',place:'fixture',form:'fixture'}}};
 assert.equal(cityContextCard(landmark,{}, {}, {firm,signs:[{kind:'frieze'}]},'landmark').sidecar.name,'Named building fixture');
+const multiTenantPlan={firm,upper,advertiser:firm,signs:[{kind:'fascia'},{kind:'upper'},{kind:'wall'}]};
+const streetRecord=cityContextCard(cardRow,{}, {},multiTenantPlan,'fascia');
+const officeRecord=cityContextCard(cardRow,{}, {},multiTenantPlan,'upper');
+const advertRecord=cityContextCard(cardRow,{}, {},multiTenantPlan,'wall');
+assert.equal(new Set([streetRecord.id,officeRecord.id,advertRecord.id]).size,3,'Navigator must not cache different tenants under one selection ID');
+assert.equal(cityContextCard(cardRow,{}, {},multiTenantPlan,'upper').id,officeRecord.id,'repeat inspection retains its selection identity');
 console.log('PASS T-3968 actual batched sign selection, upstairs/wall titles, burnt sign exclusion and landmark identity');
 
 const planned={firm,upper,advertiser:firm,trade:'HATS',signs:[{kind:'fascia'},{kind:'upper'},{kind:'wall'},{kind:'frieze',landmark:true}]};
