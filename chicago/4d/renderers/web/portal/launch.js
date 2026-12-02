@@ -20,6 +20,9 @@
  * Settings write the keys the town already reads: the skin (skin.js), the language
  * (chicago.lang), and Scene detail and town sound inside chicago4d.settings.
  */
+import { createGamepadBackend } from '../js/controls/gamepad.js';
+import { controller } from '../js/controls/controller-profile.js';
+import { mountControllerSetup } from '../js/controls/controller-ui.js';
 import { verdictFor, checkRows, DETAIL_WORD } from './launch-check.js';
 import { askCloud, hereNote, langHere } from './cloud-ask.js';
 
@@ -632,3 +635,21 @@ $('#account-sign-out').addEventListener('click', async () => {
   if (teachAsked) $('#account-open').click();
 });
 paintAccount();
+
+// The launch page uses the same focus, Back and assignment handling as a year.
+mountControllerSetup($('[data-controller-setup]'));
+const launchPad = createGamepadBackend({ gateOpen: () => true });
+let padFrame = 0, lastPadTime = 0;
+function pollLaunchPad(time) {
+  padFrame = 0;
+  if (!launchPad.connected || document.hidden) return;
+  launchPad.poll(Math.min(0.1, (time - lastPadTime) / 1000));
+  lastPadTime = time; padFrame = requestAnimationFrame(pollLaunchPad);
+}
+function wakePad() {
+  if (!padFrame && launchPad.connected && !document.hidden) padFrame = requestAnimationFrame(pollLaunchPad);
+}
+addEventListener('gamepadconnected', wakePad);
+document.addEventListener('visibilitychange', wakePad);
+$('#settings').addEventListener('close', () => controller.cancel());
+wakePad();
