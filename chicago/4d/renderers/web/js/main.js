@@ -104,7 +104,7 @@ import { setPickRenderer, setPickLog, pickResources } from './gpu-pick.js';
 import { createResidentWalk } from './resident-estimate.js';
 import { createFarMerge } from './far-merge.js';
 import { releaseAfterUpload, uploadLayerNow, uploadLayerSliced, uploadSceneSliced, uploadReleaseState, releaseSources,
-  closeUploadedImages, RELEASE_KEEP } from './upload-release.js';
+  closeUploadedImages, freeUploadedPictures, RELEASE_KEEP } from './upload-release.js';
 import { compactStreams } from './compact-streams.js';
 import { createTextureResidency, hasReleasedTextureLevels, hasRequiredSourceTextures } from './texture-residency.js';
 import { createCrashGuard } from './crash-guard.js';
@@ -10056,6 +10056,18 @@ async function boot() {
   // Install the hooks only after the final startup geometry is in the scene.
   refreshGlessnerOcclusion();
   api.ready = true;
+  // The owner's phone, 2026-12-02: 1871 at Light lets go of its layers' page pictures once the GPU
+  // holds them, and again now and then for the ones a walk uploads later (upload-release.js).
+  if (YEAR === '1871') {
+    const freePictures = () => {
+      if (api.detail !== 'light') return;
+      for (const layer of [api.contextCity, api.railway, api.lots1871, api.trains1871, api.streetFurniture, api.tunnels1871]) {
+        try { freeUploadedPictures(layer?.group, renderer); } catch (err) { console.warn('[pictures]', err); }
+      }
+    };
+    freePictures();
+    setInterval(freePictures, 20_000);
+  }
   // Kevin, 2026-11-30: work that still holds a weak computer for a second or more (a Go to
   // across 1871, a long walk planned in 1812) shows a turning ring instead of a stopped page.
   // From here on: the boot has its own loading screen.

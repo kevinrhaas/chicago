@@ -645,3 +645,47 @@ export function closeUploadedImages(group, renderer) {
 
 /** What has been marked so far — read by the harness, never by the scene. */
 export function uploadReleaseState() { return { ...census }; }
+
+/** One pixel stands in for a picture let go: a texture re-uploaded later draws flat, never fails. */
+let stubPicture = null;
+
+/**
+ * THE 1871 PHONE LETS GO OF A LAYER'S PAINTED AND DECODED PICTURES ONCE THE GPU HOLDS THEM
+ * (the owner's phone, 2026-12-02). The context city's facade kit, its sign atlases and stone
+ * sheets, the railway's, lots' and trains' maps were each held twice, as a canvas or bitmap in
+ * the page and as a texture on the GPU: about 80 MB in 1871, which no reading counted. Like
+ * closeUploadedImages, a source goes only once every texture drawing from it is uploaded, its
+ * picture is swapped for one pixel without a version bump (so nothing re-uploads), and the
+ * census counts it, so a lost context reloads the page on restore (crash-guard.js).
+ */
+export function freeUploadedPictures(group, renderer) {
+  if (!group || typeof document === 'undefined') return 0;
+  const bySource = new Map();
+  group.traverse((o) => {
+    for (const material of [].concat(o.material ?? [], o.customDepthMaterial ?? [], o.customDistanceMaterial ?? [])) {
+      for (const value of Object.values(material)) {
+        if (!value?.isTexture || !value.source) continue;
+        if (!bySource.has(value.source)) bySource.set(value.source, new Set());
+        bySource.get(value.source).add(value);
+      }
+    }
+  });
+  const props = renderer.properties;
+  let n = 0;
+  for (const [source, textures] of bySource) {
+    const image = source.data;
+    const canvas = typeof HTMLCanvasElement !== 'undefined' && image instanceof HTMLCanvasElement;
+    const bitmap = typeof ImageBitmap !== 'undefined' && image instanceof ImageBitmap && !isSharedImage(image);
+    if ((!canvas && !bitmap) || image === stubPicture || image.width * image.height <= 1) continue;
+    const uploaded = props.get(source).__version === source.version
+      && [...textures].every((t) => props.get(t).__webglTexture !== undefined);
+    if (!uploaded) continue;
+    if (!stubPicture) { stubPicture = document.createElement('canvas'); stubPicture.width = 1; stubPicture.height = 1; }
+    census.images += 1;
+    census.imageBytes += image.width * image.height * 4;
+    source.data = stubPicture;
+    if (bitmap) image.close(); else { image.width = 1; image.height = 1; }
+    n += 1;
+  }
+  return n;
+}
