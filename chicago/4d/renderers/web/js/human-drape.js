@@ -657,7 +657,18 @@ export function* cullHiddenSteps(root) {
     // a waistcoat under a coat at the far levels keeps no margin: its coarse faces, kept in a
     // band under the coat's edge, came through the coat as patches (T-3553 round 7)
     const margin = rank === 3 && +(/_lod(\d+)$/.exec(mesh.name ?? '')?.[1] ?? 0) >= FAR_WAISTCOAT_LOD ? 0 : MARGIN_M;
-    const gone = (g) => covered[g] && D[g] > margin;
+    // T-3962: the coat body used by the 1871 conductors can cross skin where the
+    // rear sleeve meets the back as their arms lower. In this export's bind space,
+    // both coat cuts cover the upper arms and back inside this band. Its limits
+    // stop short of the collar, open coat front and cuffs.
+    const hasConductorCoat = skin && /^glessner_john_j_1904_body_0_lod\d+$/.test(mesh.name)
+      && others.some((m) => /^glessner_john_j_1904_frock_coat_body_lod\d+$/.test(m.name));
+    const gone = (g) => {
+      if (covered[g] && D[g] > margin) return true;
+      if (!hasConductorCoat) return false;
+      const x = Math.abs(W.P[g * 3]), y = W.P[g * 3 + 1], z = W.P[g * 3 + 2];
+      return y > 0.42 && y < 0.59 && x < 0.39 && (x > 0.16 || z < -0.04);
+    };
     for (let t = 0; t < idx.length; t += 3) {
       if (gone(part.group[idx[t]]) && gone(part.group[idx[t + 1]]) && gone(part.group[idx[t + 2]])) continue;
       out.push(idx[t], idx[t + 1], idx[t + 2]);

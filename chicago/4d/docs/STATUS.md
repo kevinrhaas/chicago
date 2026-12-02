@@ -1,3 +1,7 @@
+## T-3962 — 1871 horsecar jacket clipping (2 December 2026)
+
+The shared coat preparation removes skin triangles fully covered at the rear sleeve and upper back. A local model comparison at LOD 1–3 found no remaining skin crossings in the sampled jacket area and no new silhouette gaps. The live walk view and full release gate remain unverified.
+
 ## T-3943 — A class holds its students' reading age (1 December 2026)
 
 The owner, 2026-12-01: "the class can get certain content ... based on their age", after asking that

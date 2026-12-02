@@ -1,3 +1,7 @@
+## T-3962 — 1871 horsecar jacket clipping (2 December 2026)
+
+The 1871 horsecar conductor uses a sack-coat adaptation of the Glessner model. Keep its rear sleeve and upper back covered through idle poses and changes in crew detail.
+
 ## T-3860, T-3861 — Photographic likeness follow-up (28 November 2026)
 
 The shared pass corrects the varying blink surface's normal field within the
