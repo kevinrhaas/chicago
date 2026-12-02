@@ -8,6 +8,16 @@ Kevin approved GitHub CI for the full gate and a dev merge only after checks pas
 The local sandbox cannot launch the browser; no local screenshot pass is claimed.
 See [the validation notes](RESEARCH/T-3961-rooftop-flags.md).
 
+## T-3964 — 1871 omnibus clearance (2 December 2026)
+
+Rounding the Great Central Depot return turn took the Tremont omnibus south of the Water
+Street opening and through the board fence. The approach now swings through the existing
+gate. The Sherman loop stops on Clark Street and uses Washington and North Water streets
+to clear the hotel wall and both LaSalle tunnel approaches. The four hotel-to-depot services
+and their paths on the transit map come from the regenerated route data. The paths remain
+reconstructed under L-1871-omnibus-runs-3898. The horse railway test sweeps the turnout
+envelope along every segment of all four loops, including the closing segments.
+
 ## T-3943 — A class holds its students' reading age (1 December 2026)
 
 The owner, 2026-12-01: "the class can get certain content ... based on their age", after asking that

@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3507, ts: '2026-12-02T17:10:04.763Z', date: 'Dec 2, 2026, 11:10 AM CT', title: '1871 tunnel entrances no longer flicker', kind: 'fix',
+    items: [
+      'Stone and brick meet cleanly at both ends of the LaSalle and Washington Street tunnels.',
+    ] },
   { v: 3506, ts: '2026-12-02T11:45:58.271Z', date: 'Dec 2, 2026, 5:45 AM CT', title: '1871 on phones: pictures held once', kind: 'fix',
     items: [
       'On Light, 1871\'s facade, sign and railway pictures leave page memory once the graphics chip holds them: about 80 MB a phone kept twice.',

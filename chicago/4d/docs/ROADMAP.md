@@ -1,3 +1,9 @@
+## T-3961 - 1871 rooftop flags (2 December 2026)
+
+Four existing rooftop flags use the Fort Dearborn cloth path with 37 stars and 13 stripes.
+PR #2626 carries the source, generated masters and compressed derivatives. Full CI and
+published desktop/mobile smoke are required before the authorized dev merge.
+
 ## T-3860, T-3861 — Photographic likeness follow-up (28 November 2026)
 
 The shared pass corrects the varying blink surface's normal field within the
@@ -147,6 +153,10 @@ directory and public-works notebook supply candidates for businesses, inhabitant
 transport and actions; their totals are not allocations to generated lots.
 Photographic street scenes require researched facades, detailed surfaces, planting
 and activity in addition to this citywide baseline.
+
+The 1871 omnibus routes now check the full turnout against structure footprints, landmark
+walls and open tunnel approaches. At Great Central Depot the Tremont route enters through
+the Lake Street gate and returns through the Water Street gate (T-3964).
 
 ## T-3677 — Where and when? in more years (19 November 2026)
 
