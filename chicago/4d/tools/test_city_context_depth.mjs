@@ -155,8 +155,8 @@ assert.equal(named.upstairs.confidence,'attested');assert.equal(named.upstairs_p
 const generic=cityContextCard(cardRow,{}, {}, {trade:'CROCKERY',upper,advertiser:firm,signs:[{kind:'fascia'},{kind:'upper'},{kind:'wall'}]}).sidecar;
 assert.equal(generic.name,'CROCKERY');assert.equal(generic.attributes.trade.confidence,'reconstructed');assert.equal(generic.attributes.firm,undefined);
 assert.match(generic.attributes.advertisement_place.note,/does not establish/);assert.equal(generic.attributes.advertiser.confidence,'attested');assert.equal(generic.attributes.upstairs.confidence,'attested');
-const far=cityContextCard(cardRow,{}, {}, {firm,upper,signs:[{kind:'fascia'}]}).sidecar.attributes;
-assert.equal(far.upstairs,undefined,'unlettered office is not shown as a visible tenant');
+const farBusiness=cityContextCard(cardRow,{}, {}, {firm,upper,signs:[{kind:'fascia'}]}).sidecar.attributes;
+assert.equal(farBusiness.upstairs,undefined,'unlettered office is not shown as a visible tenant');
 console.log('PASS T-3968 business Inspect evidence grades and advertiser/occupant separation');
 
 // Actual sign triangles resolve to the row and the selected business role;
