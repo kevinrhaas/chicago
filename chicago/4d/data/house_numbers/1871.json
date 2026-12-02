@@ -37,7 +37,7 @@
    "white_block": 3,
    "white_roman": 1
   },
-  "skipped": 72
+  "skipped": 83
  },
  "numbers": [
   {
@@ -152,6 +152,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "armour_dole_elevator_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "batehams_match_factory_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -181,6 +185,14 @@
   },
   {
    "structure": "cemetery_dead_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "central_elevator_a_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "central_elevator_b_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -264,7 +276,15 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "galena_elevator_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "grand_pacific_hotel_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "great_central_depot_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -277,6 +297,10 @@
   },
   {
    "structure": "illinois_central_land_department_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "illinois_river_elevator_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -305,6 +329,14 @@
   },
   {
    "structure": "michigan_avenue_hotel_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "munger_armour_elevator_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "national_elevator_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -337,6 +369,14 @@
   },
   {
    "structure": "reeds_temple_of_music_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "rock_island_elevator_a_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "rock_island_elevator_b_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -417,6 +457,10 @@
   },
   {
    "structure": "water_tower_grounds_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "wheeler_elevator_franklin_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {

@@ -1,0 +1,50 @@
+{
+  "id": "slate",
+  "library": "photo_1871_cc0",
+  "ticket": "T-3951",
+  "role": "slate in rectangular courses",
+  "tile_m": [
+    1.25,
+    1.25
+  ],
+  "source": {
+    "site": "ambientcg",
+    "asset": "RoofingTiles003",
+    "url": "https://ambientcg.com/view?id=RoofingTiles003",
+    "license": "CC0 1.0",
+    "originals_sha256": {
+      "RoofingTiles003_1K-JPG_Color.jpg": "b984977aa581fa1d8484279f23870b1508914cc954f541e347ae88d4a1af82bc",
+      "RoofingTiles003_1K-JPG_NormalGL.jpg": "7d5d5912fb04003ebc46d1d1d7f5c802f5774be0a155d40e3c60c2c21e6b2835",
+      "RoofingTiles003_1K-JPG_Roughness.jpg": "6d4e66713ba800157b029139988068830a705f1686418332526c4c9bff448aaa"
+    }
+  },
+  "derived": {
+    "basecolor": "1K JPG diffuse, desaturated 0.3, gain 1.25, 1024 px sRGB",
+    "normal_gl": "1K JPG OpenGL normal (+Y), 1024 px linear",
+    "roughness": "1K JPG roughness, 512 px linear"
+  },
+  "mean_basecolor_srgb": [
+    65.5,
+    67.2,
+    65.4
+  ],
+  "maps": {
+    "basecolor": {
+      "file": "slate_basecolor.jpg",
+      "bytes": 249438,
+      "sha256": "df29c786cbde1bb2e8367a62af510e0c719b950ae5c18b46da0e1e39967944b1"
+    },
+    "normal_gl": {
+      "file": "slate_normal_gl.jpg",
+      "bytes": 387291,
+      "sha256": "4f9ddaaf461759d57e13a375fe43046981802efa6709a2116149226d1b5ef753"
+    },
+    "roughness": {
+      "file": "slate_roughness.jpg",
+      "bytes": 113507,
+      "sha256": "e3c565efa28a281b8465ff030f97a60030dc3723c19ed1332b4891aafa45dcba"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "A modern photo-scan used as a surface finish; it is evidence of nothing in 1871 Chicago."
+}

@@ -148,6 +148,10 @@ transport and actions; their totals are not allocations to generated lots.
 Photographic street scenes require researched facades, detailed surfaces, planting
 and activity in addition to this citywide baseline.
 
+The 1871 omnibus routes now check the full turnout against structure footprints, landmark
+walls and open tunnel approaches. At Great Central Depot the Tremont route enters through
+the Lake Street gate and returns through the Water Street gate (T-3964).
+
 ## T-3677 — Where and when? in more years (19 November 2026)
 
 The hunt runs in 1835 (three Green Tree Tavern prints and drawings) with its own link, daily
@@ -7050,3 +7054,14 @@ Owner-requested garden, wind and seasonal-vine implementation, continuing merged
 ### T-3902–T-3905 — First human presence pass (30 November 2026)
 
 The owner-authorized group adds restrained greeting smiles and coordinated expression controls; carrying-thumb and seated-finger contacts; planted-shoe direction through turns; and consistent scalp/strand pigment. Keep exact neutral likeness, full blinks, existing identities and the low-power floor. Additional expression memory is lazy and bounded per layer; Light allocates no new expression shapes. Record invented poses and pigment responses as reconstruction, with actual CPU/GPU residency accounting and matched runtime evidence. The grouped PR carries full project and published desktop/phone validation. Further anatomical refinement, reference-calibrated expression shapes and physical-GPU crowd timing remain distinct from this bounded pass.
+
+
+## T-3930 — Natural clipped-shrub branching and current Water Tower evidence (2026-11-30)
+
+The next bounded appearance pass replaces the outer supporting-branch cage with joined, tapering shoots inside clipped foliage, preserves small-plant scale and the standard's clear stem, and retains irregular masked foliage at Full/Balanced/Light. The two actual Cunningham shrubs are the walking-height review targets across seasons; original Native, preflight, published desktop/mobile and applicable movement/upload policies remain the delivery bar. T-3930's PR records the results. The dated addendum in the flora coverage dossier supersedes the older Water Tower shrub-bed follow-up: T-3870 already read Clark's pre-fire photograph and corrected the grounds to bare made ground. No new planting or unsupported removal follows from that picture. T-3895 has since added seasonal city-lot plants through a separate renderer route, which needs its own finer wind/detail review.
+
+## Photo template intake and application — T-3931, T-3932, T-3933 (30 November 2026)
+
+The reusable adult path now separates costly reference preparation from runtime rendering: supplied six-view originals or explicitly cropped sheets go through the existing head model/baker once, then a bounded fitted file is reviewed and applied in the character creator. The visitor's period wardrobe works in all four years. An anonymous town preview is an exact local-instance overlay or a deliberate local extra; historical people and global ownership remain separate. PHOTO-TEMPLATES.md records the command, page, file contract, source/lineage requirements, resource bounds and measured preparation cost.
+
+The next fidelity questions remain natural gaze and lid edges/blinks, consistent face/ear/neck/hand colour, and depth constrained by real front/profile observations. Six textures alone are not a verified profile fit. Future shared claims need atomic account ownership and a separate storage policy; this local visitor preview does not supply that service. These are limitations and the reasoning archive, not new queue rankings.

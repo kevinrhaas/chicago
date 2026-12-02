@@ -599,7 +599,8 @@ def make_record(seq: int, family: str, e: float, n: float, row: dict,
                 "note": f"A {width:.2f} × {depth:.2f} m rectangle sampled deterministically inside the {family} family band; no individual dimensions are documented."
             },
             "form": fabric_rule_1835.apply_form(form_for(family, seq, finish, width, depth), fabric),
-            "change_note": "Reconstructed anonymous July 1835 infill. It may later be replaced by a named, better-evidenced roof through an explicit inventory substitution."
+            "change_note": "One of the town's many buildings of July 1835 that no record names. Its kind, size and place are reconstructed; no source tells who built it or used it.",
+            "build_note": "Reconstructed anonymous July 1835 infill. It may later be replaced by a named, better-evidenced roof through an explicit inventory substitution."
         }],
         "function": inferred(function, f"Assigned from the {family} production family to satisfy the aggregate South Division mix; no occupant or individual use is known."),
         **({"occupants": OCCUPANCY[sid]} if sid in OCCUPANCY else {}),

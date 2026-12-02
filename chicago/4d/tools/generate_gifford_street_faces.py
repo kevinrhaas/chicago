@@ -232,7 +232,9 @@ def make_record(seq: int, face: dict, laid: dict, table: dict, datum: dict,
                          f"a depth the {family} typology allows. Neither is a "
                          f"measurement.")},
             "form": form,
-            "change_note": "T-3605 builds this store as Gifford draws it."}],
+            "change_note": ("A store in the row N. Roswell Gifford drew beside the first Tremont House. "
+                            "No source names it or who kept it."),
+            "build_note": "T-3605 builds this store as Gifford draws it."}],
         "function": invented(function_term,
                              f"The {family} type, as the drawn front reads; no proprietor "
                              f"is recovered from the drawing."),

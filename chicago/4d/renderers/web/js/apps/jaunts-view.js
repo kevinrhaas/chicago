@@ -17,6 +17,7 @@
  * (teacher-route-view.js § mountRoutePanel).
  */
 import { mountRoutePanel } from '../teacher-route-view.js';
+import { mountStudentTogether } from '../class-together-view.js';
 import { t } from '../strings/index.js';
 import '../strings/after-fire.js';
 
@@ -28,6 +29,7 @@ export const SEGMENTS = [
 
 let view = null;
 let routePanel = null;
+let togetherPanel = null;
 
 /** Lend a node to `into`, remembering where it lives, so restore() can hand it back. */
 function lend(node, into, lent) {
@@ -132,6 +134,16 @@ export function mount(el, ctx = {}) {
   panels.jaunts.append(routeHost);
   routePanel?.destroy();
   routePanel = mountRoutePanel(routeHost, ctx);
+  // T-3780: a student's class: Go with my teacher, Walk with my class, above everything.
+  togetherPanel?.destroy();
+  togetherPanel = null;
+  if (ctx?.actions?.together) {
+    const togetherHost = doc.createElement('div');
+    togetherHost.className = 'nav-together-host';
+    togetherHost.hidden = true;
+    panels.jaunts.prepend(togetherHost);
+    togetherPanel = mountStudentTogether(togetherHost, ctx.actions.together);
+  }
 
   function show(id, { by = 'code' } = {}) {
     if (!panels[id]) return false;
@@ -187,5 +199,7 @@ export function unmount(el) {
   view = null;
   routePanel?.destroy();
   routePanel = null;
+  togetherPanel?.destroy();
+  togetherPanel = null;
   el.replaceChildren();
 }

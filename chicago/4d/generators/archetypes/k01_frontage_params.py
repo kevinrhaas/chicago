@@ -994,7 +994,7 @@ def _mansard_crown(c: dict, m: dict, bays: tuple, depth: float, width: float, ea
         raise ParamError(f"mansard.crown.overhang_m {co}: past the main cornice's {overhang} m, by at most 0.5 m "
                          f"(an equal one would lay the two fascias in one plane on the corner)")
     if c.get("form", "mansard") == "hip":
-        return _hip_crown(c, m, bay, proud, a, b, cd, co, depth, eave, overhang)
+        return _hip_crown(c, m, bay, proud, a, b, cd, co, depth, eave, overhang, chimneys)
     if c.get("form", "mansard") != "mansard":
         raise ParamError(f"mansard.crown.form {c.get('form')!r}: mansard or hip")
     bulge = float(c.get("bulge", m["bulge"]))
@@ -1142,7 +1142,7 @@ def _front_crown(c: dict, m: dict, depth: float, width: float, eave: float, pitc
 
 
 def _hip_crown(c: dict, m: dict, bay: dict, proud: float, a: float, b: float, cd: float, co: float,
-               depth: float, eave: float, overhang: float) -> dict:
+               depth: float, eave: float, overhang: float, chimneys=()) -> dict:
     """T-2465: a crown that is a steep hip and not a mansard — 1637's wing in its engraving,
     under its own hipped roof as high as the main one, a stack at its ridge. Its plan is the
     mansard crown's (the pavilion's face and junctions, `depth_m` back into the main roof,
@@ -1243,14 +1243,100 @@ def _hip_crown(c: dict, m: dict, bay: dict, proud: float, a: float, b: float, cd
             raise ParamError(f"mansard.crown.finial.form {form!r}: turned (the default) or cross")
         fn = {"height_m": float(fn["height_m"]), "radius_m": float(fn["radius_m"]),
               **({"form": form} if form != "turned" else {})}
+    # T-3791: gabled or round-headed dormers on the crown's own slated faces (2008 Calumet's
+    # pointed roof in the 1883 plate: one on its street end over the window bay, one on its
+    # south side beside the stack)
+    ds = _hip_crown_dormers(c.get("dormers") or [], x1 - cd - co, x1 + co, -b - co, -a + co, side, end,
+                            back_pitch, rise, si or ci, chimneys)
     return {"over_bay": bay["id"], "form": "hip", "x0": round(x1 - cd, 4), "x1": round(x1, 4),
             "z0": round(-b, 4), "z1": round(-a, 4), "pitch_deg": side, "end_pitch_deg": end,
+            **({"dormers": ds} if ds else {}),
             "overhang_m": co, "ridge_m": round(E + rise, 4), **({"side_inset_m": si} if si else {}),
             **({"cheek_inset_m": ci, "depth_m": cd} if ci else {}),
             **({"point": True, "back_pitch_deg": back_pitch} if point else {}),
             "ridge_x_m": (round(back, 4), round(apex, 4)),
             **({"attic_m": attic, "eave_m": round(E, 4)} if attic else {}),
             **({"finial": fn} if fn else {})}
+
+
+#: T-3791: the faces of a hipped crown a dormer may stand on: its fascia's side of the plan
+#: (X1 the street end, Z1 the south side, Z0 the north) and which pitch it is slated at
+HIP_CROWN_DORMER_FACES = ("street", "south", "north")
+
+
+def _hip_crown_dormers(entries, X0: float, X1: float, Z0: float, Z1: float, side: float, end: float,
+                       back: float, rise: float, inset: float, chimneys) -> list:
+    """T-3791: dormers on a hipped crown's slated faces — 2008 Calumet's pointed roof, which
+    the 1883 Inland Architect plate draws with a gabled dormer on its street end (over the
+    window bay) and one on its south side. Each is the lower-face dormer's construction
+    (`_round_dormer`, a gable or round head) on the crown's straight face: its face
+    `face_setback_m` in from the crown's fascia, `along_m` its centre along that face (v on
+    the street end, u on a side), and its body run back until its head is buried. The crown
+    is four planes over its fascia's rectangle X0..X1 by Z0..Z1 (the back at `back`, the
+    street end at `end`, the sides at `side` degrees), so a dormer stands on its face only
+    where that face is the lowest of the four: every corner of its outline, 0.3 m out past
+    its cheeks, must meet its own face before a hip, and its body's back must stand under
+    all four. Its head stays 0.3 m under the crown's ridge or point."""
+    if not entries:
+        return []
+    if inset:
+        raise ParamError("mansard.crown.dormers stand on a crown slated from its fascia's edge "
+                         "(no side_inset_m or cheek_inset_m)")
+    tan = {k: math.tan(math.radians(x)) for k, x in (("back", back), ("end", end), ("side", side))}
+
+    def heights(u, z):   # each plane's height over the crown's eave at (u, z)
+        return {"back": (u - X0) * tan["back"], "street": (X1 - u) * tan["end"],
+                "south": (Z1 - z) * tan["side"], "north": (z - Z0) * tan["side"]}
+
+    def at(face, c, inward, lat):   # (u, z) of a point `inward` from the face's fascia, `lat` along it
+        if face == "street":
+            return X1 - inward, c + lat
+        return c + lat, (Z1 - inward if face == "south" else Z0 + inward)
+
+    out, rects = [], []
+    for i, e in enumerate(entries):
+        what = f"mansard.crown.dormers[{i}]"
+        face = e.get("face")
+        if face not in HIP_CROWN_DORMER_FACES:
+            raise ParamError(f"{what}.face {face!r}: one of {', '.join(HIP_CROWN_DORMER_FACES)}")
+        ft = tan["end"] if face == "street" else tan["side"]
+        d = _round_dormer(e, what, rise / ft)
+        if d["head"] not in ("gable", "round") or "over_curb" in d:
+            raise ParamError(f"{what}.head {d['head']!r}: a crown's dormer is gabled or round-headed")
+        along = float(e["along_m"])
+        c = -along if face == "street" else along   # its centre in the K01 frame's z or u
+        r = d["width_m"] / 2
+        foot = d["face_setback_m"] * ft
+        top = foot + d["sill_m"] + d["head_m"]
+        if top > rise - 0.3:
+            raise ParamError(f"{what}: its head {top:.2f} m over the crown's eave is not 0.3 m under its "
+                             f"{rise:.2f} m point")
+        eaves = top if d["head"] == "round" else \
+            foot + d["sill_m"] + d["sash_height_m"] + d["surround_m"] + d.get("frieze_m", 0.0)
+        # its outline, 0.3 m out past each cheek, meets its own face before a hip
+        for lat, y in ((-r - 0.3, foot), (r + 0.3, foot), (-r - 0.3, eaves), (r + 0.3, eaves),
+                       (-0.3, top), (0.3, top)):
+            h = heights(*at(face, c, y / ft, lat))
+            if min(v for k, v in h.items() if k != face) < y - 1e-9:
+                raise ParamError(f"{what}.along_m {along}: it crosses the crown's hip (0.3 m clear of its cheeks)")
+        # its body runs back until its head is 0.3 m inside its own face, under the other three
+        bk = top / ft + 0.3
+        for lat, y in ((-r, eaves), (r, eaves), (0.0, top)):
+            if min(heights(*at(face, c, bk, lat)).values()) < y + 0.05:
+                raise ParamError(f"{what}: run back {bk:.2f} m to bury its head, it stands out of the crown")
+        (u0, z0), (u1, z1) = at(face, c, 0.0, -r), at(face, c, bk, r)
+        rect = (min(u0, u1), max(u0, u1), min(z0, z1), max(z0, z1))
+        for j, q in enumerate(rects):
+            if rect[0] < q[1] + 0.3 and q[0] - 0.3 < rect[1] and rect[2] < q[3] + 0.3 and q[2] - 0.3 < rect[3]:
+                raise ParamError(f"{what}: within 0.3 m of mansard.crown.dormers[{j}]")
+        for ch in chimneys:
+            sx, sz = ch["plan_m"]
+            if rect[0] < ch["u_m"] + sx / 2 and ch["u_m"] - sx / 2 < rect[1] and \
+                    rect[2] < -ch["v_m"] + sz / 2 and -ch["v_m"] - sz / 2 < rect[3]:
+                raise ParamError(f"{what}: a chimney stands in its body")
+        rects.append(rect)
+        out.append(dict(d, face=face, along_m=along, foot_m=round(foot, 4), back_m=round(bk, 4)))
+    return out
 
 
 def mansard_cover(m: dict, depth: float, width: float, eave: float, pitch: float, overhang: float):
@@ -3567,7 +3653,10 @@ def _bays(entries, wall_len: dict, openings: list, structure_id: str, front_ston
         if v["roof"].get("profile") is not None:
             pf = v["roof"]["profile"]
             pts = pf.get("points") if isinstance(pf, dict) else None
-            ok = v["kind"] == "tower" and v["roof"].get("kind") == "cone" and v["roof"].get("upper") is None \
+            # T-3783: or a round oriel's set across its corner (217 East Twentieth's, whose cornice
+            # carries a pierced cresting round a low deck in photograph 106): its cap is as whole
+            ok = (v["kind"] == "tower" or (v["kind"] == "oriel" and v["plan"].get("across_corner"))) \
+                and v["roof"].get("kind") == "cone" and v["roof"].get("upper") is None \
                 and (v.get("cap_whole") or v["plan"].get("across_corner")) and set(pf) <= {"points", "cresting"} \
                 and isinstance(pts, list) and 3 <= len(pts) <= 24 \
                 and all(isinstance(q, list) and len(q) == 2 and 0.2 <= float(q[0]) <= 4.5 and 0.0 <= float(q[1]) <= 8.0
@@ -6139,6 +6228,12 @@ def door_arch_of(entrance_kit) -> dict:
 WING_SIDES = ("south", "north", "rear")
 #: T-2900: the wall a wing has only where it runs past its host wall (`past_host`)
 WING_FRONT = "front"
+#: T-3634: the face a wing's cut corner (`cut_corner`) stands its walling and lights on
+WING_CUT = "cut"
+#: T-3634: how much of each wall a cut corner may take, and how much of the front past the
+#: host and of the north wall it leaves standing
+WING_CUT_M = (0.5, 3.0)
+WING_CUT_LEAVES_M = 0.6
 #: T-2900: how much of its host wall a wing longer than it still stands on, at the least
 WING_HOST_MIN_M = 1.0
 #: T-2417: what a wing's walls are made of — the K03 brick, or a frame wall in painted timber
@@ -6175,7 +6270,28 @@ def wing_walls(w: dict) -> dict:
     # the host, read from its south end; the host's span on it is drawn by the host
     if w.get("past_host"):
         walls["front"] = ((u1, 0.0, -v0), (0.0, 0.0, -1.0), v1 - v0)
+    # T-3634: its front's north corner cut on a face of its own (`cut_corner`, 2021 Prairie's
+    # south wing): the front stopped `front_m` short of it, the north wall `side_m` short of
+    # it, and the cut face between them, read from the front's end to the north wall's start
+    cc = w.get("cut_corner")
+    if cc:
+        a, b = cc["front_m"], cc["side_m"]
+        L = math.hypot(a, b)
+        O, _R, n = walls["front"]
+        walls["front"] = (O, _R, n - a)
+        walls[WING_CUT] = ((u1, 0.0, -(v1 - a)), (-b / L, 0.0, -a / L), L)
+        walls["north"] = ((u1 - b, 0.0, -v1), (-1.0, 0.0, 0.0), u1 - u0 - b)
     return walls
+
+
+def wing_cut_plan(w: dict):
+    """T-3634: a wing's cut corner in plan, (u, v): the cut face's two ends, on the front and
+    on the north wall, and the corner it took off, or None for a wing with square corners."""
+    cc = w.get("cut_corner")
+    if not cc:
+        return None
+    u0, u1, v0, v1 = w["rect"]
+    return (u1, v1 - cc["front_m"]), (u1 - cc["side_m"], v1), (u1, v1)
 
 
 #: T-2841: what a wing is roofed with — K04's tin deck (T-2343), or a slated hip or gable;
@@ -6572,7 +6688,8 @@ def _rear_wings(entries, depth, width, openings, cw, ch, structure_id: str, ston
                                               for side in (e.get("windows") or {}))):
                 raise ParamError(f"rear_wings: {wid}'s storey {k} is blind (no sash row), so it is not the "
                                  f"first and every side's windows_by_storey lists it no lights")
-        walls = wing_walls({"rect": (u0, u1, v0, v1), "past_host": past})
+        cut = _wing_cut_corner(wid, e.get("cut_corner"), (u0, u1, v0, v1), past, kind, cornice, e)
+        walls = wing_walls({"rect": (u0, u1, v0, v1), "past_host": past, **({"cut_corner": cut} if cut else {})})
         ops = []
         # T-3133: the sides whose lights a picture draws round-headed (1811's south flank on the
         # c. 1888 Chicagology photograph), cut as one round hole under K06's arch band, and the
@@ -6705,7 +6822,8 @@ def _rear_wings(entries, depth, width, openings, cw, ch, structure_id: str, ston
                 "floors_m": tuple(floors), "top_m": top, "deck_m": deck, "overhang_m": ov, "fascia_m": fas,
                 "host_v_m": (hv0, hv1), "openings": tuple(ops), "roof": pitched or {"kind": "flat"},
                 **({"cornice": True} if cornice else {}),
-                **({"past_host": past} if past else {})}
+                **({"past_host": past} if past else {}),
+                **({"cut_corner": cut} if cut else {})}
         stacks = _wing_stacks(wing, e.get("stacks"), stone)
         if stacks:
             wing["stacks"] = stacks
@@ -6731,6 +6849,42 @@ def _rear_wings(entries, depth, width, openings, cw, ch, structure_id: str, ston
         raise ParamError(f"rear_wings: the wings are slated in {', '.join(sorted(slates))}; a K01 house's "
                          f"wings share one slate (the assembly's wing_slate)")
     return tuple(out)
+
+
+def _wing_cut_corner(wid, cc, rect, past, kind, cornice, e):
+    """T-3634: a wing's front corner cut on a face of its own (2021 Prairie's south wing: the
+    1911 sheet's cut corner, the Chicagology photograph's light standing on it). `corner` is
+    the one it takes, `north` (the front's far end, where the front runs past its host);
+    `front_m` and `side_m` how much of the front and of the north wall it takes. The face
+    stands from grade to the wing's wall top, in the wing's walling, with its own lights
+    (windows.cut); the roof is carried on over it square, closed under on the wall top.
+
+    Refused on a corner the wing has no front at, past what its walls can give, on a flat
+    deck with a cornice round it (K10's run is square-cornered) and under stone dressings."""
+    if cc is None:
+        return None
+    u0, u1, v0, v1 = rect
+    if not isinstance(cc, dict) or set(cc) != {"corner", "front_m", "side_m"}:
+        raise ParamError(f"rear_wings: {wid}'s cut_corner takes corner, front_m and side_m, not {cc}")
+    if cc["corner"] != "north":
+        raise ParamError(f"rear_wings: {wid}'s cut_corner takes the front's north corner (north), not "
+                         f"{cc['corner']!r}")
+    a, b = float(cc["front_m"]), float(cc["side_m"])
+    lo, hi = WING_CUT_M
+    if not (lo <= a <= hi and lo <= b <= hi):
+        raise ParamError(f"rear_wings: {wid}'s cut_corner takes {lo}-{hi} m of each wall, not "
+                         f"front_m {a} and side_m {b}")
+    run = next((y - x for x, y in past if abs(y - v1) < 1e-9), 0.0)
+    if run <= 0.0:
+        raise ParamError(f"rear_wings: {wid}'s cut_corner stands on its front, and {wid} has no front at "
+                         f"its north corner (it runs past its host there: past_host)")
+    if a > run - WING_CUT_LEAVES_M + 1e-9 or b > (u1 - u0) - WING_CUT_LEAVES_M + 1e-9:
+        raise ParamError(f"rear_wings: {wid}'s cut_corner leaves under {WING_CUT_LEAVES_M} m of its front past "
+                         f"the host ({run:.2f} m) or of its north wall ({u1 - u0:.2f} m)")
+    if cornice or e.get("dressings") is not None:
+        raise ParamError(f"rear_wings: {wid}'s cut_corner is laid in plain walling: no cornice run round the "
+                         f"deck and no stone dressings")
+    return {"corner": "north", "front_m": a, "side_m": b}
 
 
 #: T-3353: the corners of a wing a quoin may stand on, each the two walls meeting there and

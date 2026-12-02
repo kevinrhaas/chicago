@@ -1,0 +1,211 @@
+{
+  "library": "photo_1871_cc0",
+  "ticket": "T-3951",
+  "license": "CC0 1.0 (every source)",
+  "materials": {
+    "brick_common": {
+      "tile_m": [
+        1.4,
+        1.4
+      ],
+      "url": "https://polyhaven.com/a/red_brick",
+      "mean_basecolor_srgb": [
+        137.7,
+        104.1,
+        85.1
+      ]
+    },
+    "brick_pressed": {
+      "tile_m": [
+        1.0,
+        1.0
+      ],
+      "url": "https://polyhaven.com/a/red_brick_03",
+      "mean_basecolor_srgb": [
+        109.8,
+        88.3,
+        80.5
+      ]
+    },
+    "limestone_ashlar": {
+      "tile_m": [
+        3.0,
+        3.0
+      ],
+      "url": "https://polyhaven.com/a/sandstone_blocks_08",
+      "mean_basecolor_srgb": [
+        159.6,
+        147.0,
+        127.6
+      ]
+    },
+    "limestone_sooted": {
+      "tile_m": [
+        3.0,
+        3.0
+      ],
+      "url": "https://polyhaven.com/a/large_sandstone_blocks",
+      "mean_basecolor_srgb": [
+        91.3,
+        89.7,
+        84.2
+      ]
+    },
+    "clapboard_painted": {
+      "tile_m": [
+        0.8,
+        0.8
+      ],
+      "url": "https://ambientcg.com/view?id=WoodSiding009",
+      "mean_basecolor_srgb": [
+        215.5,
+        214.5,
+        210.6
+      ]
+    },
+    "boards_weathered": {
+      "tile_m": [
+        2.0,
+        2.0
+      ],
+      "url": "https://polyhaven.com/a/weathered_planks",
+      "mean_basecolor_srgb": [
+        77.8,
+        68.1,
+        60.8
+      ]
+    },
+    "siding_weathered": {
+      "tile_m": [
+        1.57,
+        1.57
+      ],
+      "url": "https://polyhaven.com/a/weathered_plank_siding",
+      "mean_basecolor_srgb": [
+        84.3,
+        70.8,
+        60.5
+      ]
+    },
+    "shingle_wood": {
+      "tile_m": [
+        3.0,
+        3.0
+      ],
+      "url": "https://polyhaven.com/a/roof_slates_02",
+      "mean_basecolor_srgb": [
+        142.7,
+        133.8,
+        120.0
+      ]
+    },
+    "slate": {
+      "tile_m": [
+        1.25,
+        1.25
+      ],
+      "url": "https://ambientcg.com/view?id=RoofingTiles003",
+      "mean_basecolor_srgb": [
+        65.5,
+        67.2,
+        65.4
+      ]
+    },
+    "tar_gravel": {
+      "tile_m": [
+        20.0,
+        20.0
+      ],
+      "url": "https://polyhaven.com/a/bitumen",
+      "mean_basecolor_srgb": [
+        65.4,
+        63.0,
+        61.7
+      ]
+    },
+    "cast_iron_paint": {
+      "tile_m": [
+        1.0,
+        1.0
+      ],
+      "url": "https://ambientcg.com/view?id=PaintedMetal012",
+      "mean_basecolor_srgb": [
+        213.3,
+        212.9,
+        212.8
+      ]
+    },
+    "boulders": {
+      "tile_m": [
+        2.4,
+        2.4
+      ],
+      "url": "https://polyhaven.com/a/cobblestone_floor_03",
+      "mean_basecolor_srgb": [
+        124.0,
+        118.8,
+        106.3
+      ]
+    },
+    "dirt": {
+      "tile_m": [
+        1.3,
+        1.3
+      ],
+      "url": "https://polyhaven.com/a/brown_mud_dry",
+      "mean_basecolor_srgb": [
+        113.1,
+        90.8,
+        64.9
+      ]
+    }
+  },
+  "detail": {
+    "wood_detail.jpg": {
+      "from": "boards_weathered",
+      "bytes": 62606,
+      "sha256": "129be218d549e8b04e57d5c85cdbfd811bfb5cd2bb1ac6226caa48af8ff1a6a6"
+    },
+    "dirt_detail.jpg": {
+      "from": "dirt",
+      "bytes": 126213,
+      "sha256": "7e7ae18f2c23b53b65fc43a39a431811d3bec544502c7fff8bed52bd4ae8bb48"
+    },
+    "stone_detail.jpg": {
+      "from": "limestone_ashlar",
+      "bytes": 97050,
+      "sha256": "02febc6017b1561793767f786ffd295dbf9e4aa67539605c1a8e9f7b71539fe4"
+    },
+    "surfaces_strip.jpg": {
+      "from": [
+        "brick_common",
+        "limestone_ashlar",
+        "clapboard_painted",
+        "boards_weathered",
+        "shingle_wood",
+        "slate",
+        "cast_iron_paint",
+        "dirt",
+        "assets/textures/prairie_1904_rail/ground/trodden_cinders/trodden_cinders_basecolor.png",
+        "assets/textures/prairie_1904_rail/edge/made_ground/made_ground_basecolor.png",
+        "assets/textures/prairie_1904_rail/edge/riprap_limestone/riprap_limestone_basecolor.png"
+      ],
+      "layer_px": 512,
+      "tile_m": [
+        1.4,
+        3.0,
+        0.8,
+        2.0,
+        3.0,
+        1.25,
+        1.0,
+        1.3,
+        4.0,
+        4.0,
+        4.0
+      ],
+      "bytes": 731103,
+      "sha256": "b6e63a94d48c36788cb826d3d31017876971430046437b280c66a9caeef377b1"
+    }
+  }
+}

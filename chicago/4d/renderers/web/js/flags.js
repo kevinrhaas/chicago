@@ -52,6 +52,13 @@ import { flownFlags, flagMount } from './flag-anchors.js';
 export const PATTERNS = {
   us_flag_24_star: { stripes: 13, union: { stripes: 7, fly: 0.40 }, rows: [6, 6, 6, 6], stagger: false },
   us_flag_15_star_15_stripe: { stripes: 15, union: { stripes: 8, fly: 0.42 }, rows: [3, 3, 3, 3, 3], stagger: true },
+  // 1871: the 37-star flag of 4 July 1867 (Nebraska) to 4 July 1877, over the ball ground's stand
+  us_flag_37_star: { stripes: 13, union: { stripes: 7, fly: 0.40 }, rows: [8, 7, 7, 7, 8], stagger: false },
+  // The ball ground's own (Kevin 2026-12-01, "it should blow with the wind like the fort flags"): the
+  // club house's CHICAGO pennant, lettered as the grounds' painted sheet letters it, and the foul-ball
+  // posts' colours, which the 1871 rules have each club fly on its own ground. Reconstructed.
+  club_pennant_chicago: { ground: [236, 230, 212], ink: [28, 30, 36], text: 'CHICAGO' },
+  foul_ball_chicago: { ground: [40, 58, 118] },
 };
 
 /**
@@ -109,7 +116,8 @@ const CLOTH = {
   white: [236, 230, 212],
   blue: [34, 46, 92],
 };
-const WEAR = { us_flag_24_star: 1.0, us_flag_15_star_15_stripe: 0.5 };
+const WEAR = { us_flag_24_star: 1.0, us_flag_15_star_15_stripe: 0.5, us_flag_37_star: 0.3,
+  club_pennant_chicago: 0.2, foul_ball_chicago: 0.25 };
 
 /** Phase-selected sidecars provide pattern, flying state and optional anchor. */
 export function flagsFlown(registry) {
@@ -149,52 +157,70 @@ export function paintFlag(patternId, { width = 512, seed = 1835, hoistToFly = HO
   cv.height = h;
   const ctx = cv.getContext('2d');
   const rgb = (c) => `rgb(${c[0]},${c[1]},${c[2]})`;
-  const stripeH = h / pat.stripes;
-  for (let i = 0; i < pat.stripes; i += 1) {
-    ctx.fillStyle = rgb(i % 2 === 0 ? CLOTH.red : CLOTH.white);
-    ctx.fillRect(0, Math.floor(i * stripeH), w, Math.ceil(stripeH) + 1);
-  }
-  const uw = w * pat.union.fly;
-  const uh = stripeH * pat.union.stripes;
-  ctx.fillStyle = rgb(CLOTH.blue);
-  ctx.fillRect(0, 0, uw, uh);
-  ctx.fillStyle = rgb(CLOTH.white);
-  const rows = pat.rows.length;
-  const r = Math.min(uh / rows, uw / Math.max(...pat.rows)) * 0.36;
-  // The stars are cut from cotton and sewn on by hand, each a little off its
-  // neighbour in place, size and turn — a flag of the period is never a print.
-  const sew = rng(seed ^ 0x5eed);
-  pat.rows.forEach((n, row) => {
-    const y = uh * (row + 0.5) / rows;
-    const shift = pat.stagger && row % 2 === 1 ? 0.5 : 0;
-    const cols = pat.stagger ? n + 0.5 : n;
-    for (let k = 0; k < n; k += 1) {
-      const x = uw * (k + 0.5 + (pat.stagger ? shift : 0)) / cols;
-      const j = () => (sew() - 0.5) * 2;
-      ctx.save();
-      ctx.translate(x + j() * r * 0.12, y + j() * r * 0.12);
-      ctx.rotate(j() * 0.12);
-      star(ctx, 0, 0, r * (1 + j() * 0.06));
-      ctx.restore();
+  if (!pat.stripes) {
+    // a plain cloth, lettered when it says something: block capitals with a slab serif
+    ctx.fillStyle = rgb(pat.ground);
+    ctx.fillRect(0, 0, w, h);
+    if (pat.text) {
+      ctx.fillStyle = rgb(pat.ink);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      let px = Math.round(h * 0.56);
+      ctx.font = `900 ${px}px "Rockwell", "Clarendon", "Georgia", serif`;
+      while (ctx.measureText(pat.text).width > w * 0.84 && px > 8) {
+        px -= 2;
+        ctx.font = `900 ${px}px "Rockwell", "Clarendon", "Georgia", serif`;
+      }
+      ctx.fillText(pat.text, w * 0.53, h * 0.52);
     }
-  });
-  // THE SEAMS. Bunting came in narrow widths, so every stripe is its own strip
-  // and the canton its own panel, lapped and stitched: a faint dark line where
-  // each strip overlaps the next.
-  ctx.strokeStyle = 'rgba(40,24,20,0.28)';
-  ctx.lineWidth = Math.max(1, h / 300);
-  for (let i = 1; i < pat.stripes; i += 1) {
-    const y = Math.round(i * stripeH) + 0.5;
+  } else {
+    const stripeH = h / pat.stripes;
+    for (let i = 0; i < pat.stripes; i += 1) {
+      ctx.fillStyle = rgb(i % 2 === 0 ? CLOTH.red : CLOTH.white);
+      ctx.fillRect(0, Math.floor(i * stripeH), w, Math.ceil(stripeH) + 1);
+    }
+    const uw = w * pat.union.fly;
+    const uh = stripeH * pat.union.stripes;
+    ctx.fillStyle = rgb(CLOTH.blue);
+    ctx.fillRect(0, 0, uw, uh);
+    ctx.fillStyle = rgb(CLOTH.white);
+    const rows = pat.rows.length;
+    const r = Math.min(uh / rows, uw / Math.max(...pat.rows)) * 0.36;
+    // The stars are cut from cotton and sewn on by hand, each a little off its
+    // neighbour in place, size and turn — a flag of the period is never a print.
+    const sew = rng(seed ^ 0x5eed);
+    pat.rows.forEach((n, row) => {
+      const y = uh * (row + 0.5) / rows;
+      const shift = pat.stagger && row % 2 === 1 ? 0.5 : 0;
+      const cols = pat.stagger ? n + 0.5 : n;
+      for (let k = 0; k < n; k += 1) {
+        const x = uw * (k + 0.5 + (pat.stagger ? shift : 0)) / cols;
+        const j = () => (sew() - 0.5) * 2;
+        ctx.save();
+        ctx.translate(x + j() * r * 0.12, y + j() * r * 0.12);
+        ctx.rotate(j() * 0.12);
+        star(ctx, 0, 0, r * (1 + j() * 0.06));
+        ctx.restore();
+      }
+    });
+    // THE SEAMS. Bunting came in narrow widths, so every stripe is its own strip
+    // and the canton its own panel, lapped and stitched: a faint dark line where
+    // each strip overlaps the next.
+    ctx.strokeStyle = 'rgba(40,24,20,0.28)';
+    ctx.lineWidth = Math.max(1, h / 300);
+    for (let i = 1; i < pat.stripes; i += 1) {
+      const y = Math.round(i * stripeH) + 0.5;
+      ctx.beginPath();
+      ctx.moveTo(i < pat.union.stripes ? uw : 0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
     ctx.beginPath();
-    ctx.moveTo(i < pat.union.stripes ? uw : 0, y);
-    ctx.lineTo(w, y);
+    ctx.moveTo(uw + 0.5, 0);
+    ctx.lineTo(uw + 0.5, uh);
+    ctx.lineTo(0, uh + 0.5);
     ctx.stroke();
   }
-  ctx.beginPath();
-  ctx.moveTo(uw + 0.5, 0);
-  ctx.lineTo(uw + 0.5, uh);
-  ctx.lineTo(0, uh + 0.5);
-  ctx.stroke();
   // The heading: a strip of heavier canvas down the hoist, where the halyard
   // runs through.
   ctx.fillStyle = 'rgba(214,204,178,0.92)';
@@ -364,24 +390,7 @@ export function createFlags({ registry, buildings, confidence = null, problems =
   const ropeMat = new THREE.MeshStandardMaterial({ color: HALYARD.color, roughness: 1, metalness: 0 });
   if (confidence?.patch) confidence.patch(ropeMat);
 
-  for (const flag of flagsFlown(registry)) {
-    const m = buildings?.matrixOf?.(flag.id);
-    const box = bounds[flag.id];
-    if (!m || !box) {
-      problems.push(`${flag.id}: flies a flag, but its staff was not drawn — no flag hung`);
-      continue;
-    }
-    if (!PATTERNS[flag.pattern]) {
-      problems.push(`${flag.id}: flag pattern '${flag.pattern}' is not one this layer knows`);
-      continue;
-    }
-    let mount;
-    try {
-      mount = flagMount(flag, box, { fly: FLY_M, hoistToFly: HOIST_TO_FLY, truckGap: TRUCK_GAP_M });
-    } catch (error) {
-      problems.push(`${flag.id}: ${error.message} — no flag hung`);
-      continue;
-    }
+  const hang = (flag, mount, m) => {
     const axis = new THREE.Vector3(...mount.axis).applyMatrix4(m);
     const foot = new THREE.Vector3(...mount.foot).applyMatrix4(m);
     const staffH = axis.y - foot.y;
@@ -428,6 +437,43 @@ export function createFlags({ registry, buildings, confidence = null, problems =
     group.add(holder);
     drawn.push({ id: flag.id, pattern: flag.pattern, fly_m: Number(fly.toFixed(2)),
       hoist_m: Number(hoist.toFixed(2)), confidence: flag.confidence });
+  };
+
+  for (const flag of flagsFlown(registry)) {
+    const m = buildings?.matrixOf?.(flag.id);
+    const box = bounds[flag.id];
+    if (!m || !box) {
+      problems.push(`${flag.id}: flies a flag, but its staff was not drawn — no flag hung`);
+      continue;
+    }
+    if (!PATTERNS[flag.pattern]) {
+      problems.push(`${flag.id}: flag pattern '${flag.pattern}' is not one this layer knows`);
+      continue;
+    }
+    let mount;
+    try {
+      mount = flagMount(flag, box, { fly: FLY_M, hoistToFly: HOIST_TO_FLY, truckGap: TRUCK_GAP_M });
+    } catch (error) {
+      problems.push(`${flag.id}: ${error.message} — no flag hung`);
+      continue;
+    }
+    hang(flag, mount, m);
+  }
+
+  // T-3888 round 5: flags a structure's own GLB hangs (`extras.flags`, the landmark_1871
+  // generator's flagpoles that `wave`): each in the footprint frame [east, north, up], mapped to
+  // glTF's [east, up, south] as an explicit anchor is, on the structure's own placement
+  for (const record of registry.values()) {
+    const list = record.node?.userData?.flags;
+    if (!Array.isArray(list) || !list.length) continue;
+    const m = buildings?.matrixOf?.(record.id);
+    if (!m) { problems.push(`${record.id}: its GLB flies flags, but it was not placed — no flag hung`); continue; }
+    list.forEach((f, i) => {
+      if (!PATTERNS[f.pattern]) { problems.push(`${record.id}: flag pattern '${f.pattern}' is not one this layer knows`); return; }
+      const map = (v) => [v[0], v[2], -v[1]];
+      hang({ id: `${record.id}#${i}`, pattern: f.pattern, confidence: f.confidence ?? 1 },
+        { axis: map(f.head), foot: map(f.foot), radius: f.radius_m, fly: f.fly_m, hoist: f.hoist_m }, m);
+    });
   }
 
   return {

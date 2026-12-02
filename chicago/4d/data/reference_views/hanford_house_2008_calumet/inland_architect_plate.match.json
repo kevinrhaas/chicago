@@ -2,7 +2,7 @@
   "structure_id": "hanford_house_2008_calumet",
   "view": "inland_architect_plate",
   "glb": "assets/gltf/hanford_house_2008_calumet__as_mapped_1904.glb",
-  "glb_sha256": "3c496abc35393f25d1f98a2aadb942fc92a9e8927290fc12f5def1a0d1f2ec7c",
+  "glb_sha256": "bb3d5277a3d0f09e09062e8438b45d4b864e61f0f2346dd5ae9dce27e1cf8309",
   "camera_sha256": "a16bbe2f494d98edde080f82f3880a68d5bf0f2696c32279458368b46f20a59b",
   "photo_sha256": "342efa2d6fe8dec844f726a69e558c26e26ab9053cd93cd6b232049c34842847",
   "side_by_side": "docs/RESEARCH/photo-match/hanford_house_2008_calumet/inland_architect_plate-side-by-side.jpg",
@@ -49,8 +49,8 @@
       "status": "open"
     },
     {
-      "what": "the pointed roof's two dormers: the plate draws a gabled dormer on its street face over the window bay (x 1370-1475 px, y 500-640) and one on its south face (x 1100-1160 px, y 500-640); neither is built, because K01's hipped crown carries no dormer, so the street face shows one dormer where the plate has two",
-      "status": "open"
+      "what": "the pointed roof's two dormers (T-3791): the plate draws a gabled dormer on its street face over the window bay (light x 1365-1405 px, pediment apex about x 1390, y 490) and one on its south face beside the stack (light x 1060-1105 px, apex about x 1085, y 500); K01's hipped crown carried none. Now K01's hipped crown carries dormers on its own faces: the street one at v 3.65 (a 1.0 m light under a 60-degree pediment) renders its light at x 1365-1410 and its apex at about x 1387, y 475; the south one at u 23.4 (as far east as the south-east hip leaves it 0.3 m clear) renders its light at x 1060-1085 and its apex at about x 1072, y 485, about 12 px west of the plate's, inside the camera's 26 px rms. The street pediment reads steeper and broader in the plate than K01's 60-degree limit draws it",
+      "status": "fixed"
     },
     {
       "what": "the pavilion's face: the plate draws it 4.05 m wide (x 1150-1375 px), the front stepped back north of it under a jog in the cornice; the record carries the 0.45 m projection on to v 6.0 so that the pointed roof stands over the corner block the plate draws it over. K01 stands a pointed crown only on the full width of its own pavilion",

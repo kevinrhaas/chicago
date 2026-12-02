@@ -75,6 +75,8 @@ const KINDS = ['gas_lamp', 'fire_hydrant', 'utility_pole', 'hitching_post',
 // 'telegraph': the 1871 business streets' poles of five crossarms (data/street_furniture/1871.json);
 // 'telegraph_trunk': Lake Street's of eight, as the late-1860s stereoview shows them (T-3805).
 const POLE_CLASSES = ['street', 'alley', 'trolley', 'telegraph', 'telegraph_trunk'];
+// T-3951: the most a pole is drawn off the plumb, whatever its record says.
+const POLE_LEAN_MAX_DEG = 3;
 // A hitching post is a little over a metre: past this it is a speck (the 1871 shop walks).
 const HITCH_FAR_M = { full: 120, balanced: 95, light: 60 };
 // T-3906: the street names on the lantern glass are letters about 5 cm high; past this they are a
@@ -861,6 +863,14 @@ export async function createStreetFurniture({
       : terrain.surfaceHeight(it.e, it.n) + (levelAt?.(it.e, it.n) ?? 0) + PARKWAY_LIFT_M;
     // heading_deg is a compass bearing; the post's local x is turned onto it.
     const q = new THREE.Quaternion().setFromAxisAngle(up, (90 - (it.heading_deg ?? 0)) * Math.PI / 180);
+    // T-3951: a pole stands a little off the plumb (`lean_deg` toward the bearing `lean_to_deg`), a
+    // line's dead end raked back against its wires; never more than POLE_LEAN_MAX_DEG.
+    const lean = isPole(it) ? Math.min(POLE_LEAN_MAX_DEG, Math.abs(it.lean_deg ?? 0)) : 0;
+    if (lean > 0) {
+      const b = (it.lean_to_deg ?? 0) * Math.PI / 180;
+      const axis = new THREE.Vector3(-Math.cos(b), 0, -Math.sin(b));   // up x (sin b, 0, -cos b)
+      q.premultiply(new THREE.Quaternion().setFromAxisAngle(axis, lean * Math.PI / 180));
+    }
     return { it, y, q, x: it.e, z: -it.n, conf: CONF[it.grade] ?? 1 };
   });
 
@@ -947,8 +957,27 @@ export async function createStreetFurniture({
     return new THREE.Vector3(p.x + v.x, p.y + v.y, p.z + v.z);
   };
   const wirePos = [];
+  // T-3951: each wire vertex carries its span's middle (x, z), half length and crossarm (0: the top),
+  // so a span is drawn only while the poles it hangs from are (the deal's rings), and a lower arm's
+  // wires only while a pole of the span is near enough to be drawn with its lower arms.
+  const wireSpan = [];
+  const strung = (mx, mz, half, arm, fn) => {
+    const from = wirePos.length;
+    fn();
+    for (let i = from; i < wirePos.length; i += 3) wireSpan.push(mx, mz, half, arm);
+  };
   for (const w of doc.wires ?? []) {
-    if (w.kind === 'line') {
+    // the 1904 trolley wires are pushed without a span of their own: always drawn
+    while (wireSpan.length < (wirePos.length / 3) * 4) wireSpan.push(0, 0, -1e9, 0);
+    if (w.kind === 'guy') {
+      // T-3951: a dead end's guy, from under its top crossarm down to its anchor in the walk.
+      const a = byId.get(w.from);
+      if (!a || !Array.isArray(w.to)) continue;
+      const ma = poleModels[a.it.class] ?? {};
+      const top = pinWorld(a, 0, (ma.height_m ?? 9.5) - (ma.arm_below_top_m ?? 0.4) - 0.25);
+      const g = new THREE.Vector3(w.to[0], a.y, -w.to[1]);
+      strung((top.x + g.x) / 2, (top.z + g.z) / 2, 0, 0, () => sagWire(wirePos, top, g, 0.04, 4));
+    } else if (w.kind === 'line') {
       const a = byId.get(w.from); const b = byId.get(w.to);
       if (!a || !b) continue;
       const ma = poleModels[a.it.class] ?? {}; const mb = poleModels[b.it.class] ?? {};
@@ -965,18 +994,20 @@ export async function createStreetFurniture({
         const side = (v, p) => (v.x - p.x) * -dir.z + (v.z - p.z) * dir.x;
         pa.sort((u, v) => side(u, a) - side(v, a)); pb.sort((u, v) => side(u, b) - side(v, b));
         const span = Math.hypot(b.x - a.x, b.z - a.z);
-        for (let i = 0; i < n; i += 1) {
-          const j = Math.round((i * (pa.length - 1)) / Math.max(1, n - 1));
-          const k = Math.round((i * (pb.length - 1)) / Math.max(1, n - 1));
-          sagWire(wirePos, pa[j], pb[k], (doc.wire_model?.sag_frac ?? 0.012) * span, 6);
-        }
+        strung((a.x + b.x) / 2, (a.z + b.z) / 2, span / 2, arm, () => {
+          for (let i = 0; i < n; i += 1) {
+            const j = Math.round((i * (pa.length - 1)) / Math.max(1, n - 1));
+            const k = Math.round((i * (pb.length - 1)) / Math.max(1, n - 1));
+            sagWire(wirePos, pa[j], pb[k], (doc.wire_model?.sag_frac ?? 0.012) * span, 6);
+          }
+        });
       }
     } else if (w.kind === 'radial') {
       // T-3805: the fire-alarm wires from the Court House cupola to the roofs round the square.
       const [ae, an, ay] = w.a; const [be, bn, by] = w.b;
       const span = Math.hypot(be - ae, bn - an);
-      sagWire(wirePos, new THREE.Vector3(ae, ay, -an), new THREE.Vector3(be, by, -bn),
-        (doc.wire_model?.radial?.sag_frac ?? 0.02) * span, 12);
+      strung((ae + be) / 2, -(an + bn) / 2, span / 2, 0, () => sagWire(wirePos, new THREE.Vector3(ae, ay, -an),
+        new THREE.Vector3(be, by, -bn), (doc.wire_model?.radial?.sag_frac ?? 0.02) * span, 12));
     } else if (w.kind === 'trolley_span') {
       const a = byId.get(w.from); const b = byId.get(w.to);
       if (!a || !b) continue;
@@ -1004,12 +1035,32 @@ export async function createStreetFurniture({
     }
   }
   let wires = null;
+  // T-3951: the eye (x, z), the far ring and the near ring, set by the deal.
+  const wireCull = { value: new THREE.Vector4(0, 0, 1e9, 1e9) };
   if (wirePos.length) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(wirePos, 3));
+    while (wireSpan.length < (wirePos.length / 3) * 4) wireSpan.push(0, 0, -1e9, 0);
+    g.setAttribute('aSpan', new THREE.Float32BufferAttribute(wireSpan, 4));
     g.computeBoundingSphere();
     mats.wire = new THREE.LineBasicMaterial({ color: 0x1e201d });
     mats.wire.name = 'street-furniture-wire';
+    mats.wire.onBeforeCompile = (shader) => {
+      shader.uniforms.uWireCull = wireCull;
+      shader.vertexShader = 'attribute vec4 aSpan;\nuniform vec4 uWireCull;\n' + shader.vertexShader.replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+        {
+          float dSpan = distance(aSpan.xy, uWireCull.xy);
+          // past the far ring a pole is not drawn, so neither is a wire to it; a lower arm's wire
+          // only while a pole of its span is near enough to carry its lower arms
+          if (aSpan.z > -1.0e8 && (dSpan + aSpan.z > uWireCull.z || (aSpan.w > 0.5 && dSpan - aSpan.z > uWireCull.w))) {
+            gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
+          }
+        }`,
+      );
+    };
+    mats.wire.customProgramCacheKey = () => 'street-furniture-wire|cull';
     wires = new THREE.LineSegments(g, mats.wire);
     wires.name = 'street-furniture-wires';
     wires.castShadow = false; wires.receiveShadow = false;
@@ -1087,6 +1138,7 @@ export async function createStreetFurniture({
       stats.signsDrawn = k;
     }
     if (wires) {
+      wireCull.value.set(eye.x, eye.z, ring.far, ring.near);
       // The wires are a thread a pixel wide: they cost a draw, so the phone tier leaves them off.
       // T-3863: after the Great Fire the burnt district's lines are down (setBurnt): none are strung.
       wires.visible = tier !== 'light' && !burnt;

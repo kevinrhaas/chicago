@@ -90,7 +90,7 @@ class Buf {
 }
 
 /** The web maps and tile of one K02 fabric. */
-async function loadSheet(id, assetBase) {
+async function loadSheet(id, assetBase, max = 0) {
   const here = new URL(`${SHEET_DIR}${id}/`, assetBase);
   const res = await fetch(new URL('material.json', here), { cache: 'no-cache' });
   if (!res.ok) throw new Error(`${res.status} — ${new URL('material.json', here)}`);
@@ -99,6 +99,15 @@ async function loadSheet(id, assetBase) {
   const file = (map) => new URL(`${id}_${map}_web.jpg`, here).href;
   const [map, normalMap] = await Promise.all([loader.loadAsync(file('basecolor')), loader.loadAsync(file('normal_gl'))]);
   for (const t of [map, normalMap]) { t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace; }
+  // 2026-12-01 (1871 dying on the owner's phone): Light draws the stone at `max` px, a quarter of its bytes
+  if (max > 0 && typeof document !== 'undefined') for (const t of [map, normalMap]) {
+    const img = t.image; const w = img?.width ?? 0, h = img?.height ?? 0;
+    if (!(Math.max(w, h) > max)) continue;
+    const k = max / Math.max(w, h), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    t.image = c; t.needsUpdate = true;
+  }
   map.colorSpace = THREE.SRGBColorSpace;
   const tile = Array.isArray(doc.tile_m) ? Number(doc.tile_m[0]) : Number(doc.tile_m ?? 1.2);
   return { id, map, normalMap, tile: Number.isFinite(tile) && tile > 0 ? tile : 1.2 };
@@ -106,13 +115,13 @@ async function loadSheet(id, assetBase) {
 
 /** The fabrics every dressed landmark of a scene names, loaded once. A failed sheet is null:
  *  that landmark is still dressed, in its tint alone. */
-export async function loadDressSheets(landmarks, { assetBase = null, problems = [] } = {}) {
+export async function loadDressSheets(landmarks, { assetBase = null, problems = [], max = 0 } = {}) {
   const ids = new Set();
   for (const L of landmarks ?? []) if (L.dress) { ids.add(L.dress.stone ?? 'limestone_lemont'); ids.add(L.dress.trim ?? 'dressed_trim'); }
   const out = {};
   const at = assetBase ?? resolveBases().assetBase;
   await Promise.all([...ids].map(async (id) => {
-    try { out[id] = await loadSheet(id, at); } catch (err) { out[id] = null; problems.push(`landmark stone ${id}: ${err.message}`); }
+    try { out[id] = await loadSheet(id, at, max); } catch (err) { out[id] = null; problems.push(`landmark stone ${id}: ${err.message}`); }
   }));
   return out;
 }

@@ -17,9 +17,10 @@
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import http from 'node:http';
-import { createRequire } from 'node:module';
+import { createRequire, registerHooks } from 'node:module';
 
 const root = path.resolve(new URL('..', import.meta.url).pathname);
 const web = path.join(root, 'renderers/web');
@@ -35,7 +36,7 @@ ok(/gl\.bindBuffer\(gl\.PIXEL_PACK_BUFFER, null\);\s*const fence/.test(pp), 'the
 ok(/targets\.get\(size\)/.test(pp) && (pp.match(/new THREE\.WebGLRenderTarget/g) ?? []).length === 1, 'one render target a size, made once');
 ok(/PREVIEW_PERSON_ID = `\$\{VISITOR_PERSON_ID\}:preview`/.test(pp) && /personId: PREVIEW_PERSON_ID/.test(pp),
   'a preview is built under a row of its own, never the visitor\'s');
-ok(/function forget\(\) \{\s*gen\+\+;/.test(pp) && /if \(g !== gen \|\| held\) \{ actor\.dispose\(\); continue; \}/.test(pp),
+ok(/function forget\(\) \{\s*gen\+\+;/.test(pp) && /if \(g !== gen \|\| held \|\| closed \|\| tier !== detail\(\)\) \{ await retire\(actor\);/.test(pp),
   'a figure built for a choice changed while it built is let go, not kept as the person (Randomize pressed twice)');
 ok(/function turnTo/.test(pp) && /while \(wanted\)/.test(pp), 'a drag draws only the newest turn');
 ok(!/<link[^>]+person-creator\.css/.test(read('renderers/web/index.html')), 'the creator\'s styles load with it, not with the page');
@@ -61,12 +62,110 @@ ok(!/\b(men|women|man|woman|male|female|masculine|feminine|gender)\b/i.test(pc.m
   ok(catalog.hair_colours.every((h) => /^rgb\(\d+, \d+, \d+\)$/.test(C.hairSwatch(h.id) ?? '')), 'every hair colour has its swatch');
 }
 
+// Actual portrait lifecycle without a GPU: real Three scene/targets and real visitorActor,
+// with a renderer that reads pixels synchronously. Readiness and retirement are observable.
+{
+  const vendor = new URL('../renderers/web/vendor/three-0.185.1/', import.meta.url).href;
+  const hooks = registerHooks({ resolve: (spec, context, next) => spec === 'three' ? { url: vendor + 'three.module.js', shortCircuit: true }
+    : spec.startsWith('three/addons/') ? { url: vendor + 'addons/' + spec.slice(13), shortCircuit: true } : next(spec, context) });
+  const THREE = await import('three');
+  const { createPersonPortrait } = await import('../renderers/web/js/person-portrait.js');
+  const { createVisitorPerson } = await import('../renderers/web/js/visitor-person.js');
+  hooks.deregister();
+  const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; };
+  const tick = () => new Promise(resolve => setTimeout(resolve, 0));
+  const wasImageData = globalThis.ImageData, wasBitmap = globalThis.createImageBitmap;
+  globalThis.ImageData = class { constructor(data, width, height) {
+    this.data = typeof data === 'number' ? new Uint8ClampedArray(data * width * 4) : data;
+    this.width = typeof data === 'number' ? data : width; this.height = typeof data === 'number' ? width : height;
+  } };
+  let painted = 0, draws = 0, targetDisposed = 0, nextLod = null, nextSettled = null;
+  const actors = [], loaded = deferred();
+  const humans = { tier: 'balanced', assets: { variation: async () => ({ persons: {} }) }, createActor() {
+    const root = new THREE.Group(), mesh = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.6, 0.2), new THREE.MeshBasicMaterial());
+    root.add(mesh);
+    const lod = nextLod, settled = nextSettled; nextLod = nextSettled = null;
+    const actor = { root, body: { meshes: [mesh] }, disposed: 0,
+      async setLod() { await lod?.promise; }, play() {},
+      dispose() { actor.disposed++; root.removeFromParent(); mesh.geometry.dispose(); mesh.material.dispose(); },
+      whenSettled() { return settled?.promise ?? Promise.resolve(); } };
+    actors.push(actor); return actor;
+  } };
+  let target = null;
+  const watched = new WeakSet();
+  const renderer = { getRenderTarget: () => target, getClearColor: c => c.set(0), getClearAlpha: () => 0,
+    setRenderTarget(value) { target = value; if (value && !watched.has(value)) { watched.add(value); value.addEventListener('dispose', () => targetDisposed++); } },
+    setClearColor() {}, clear() {}, render() { draws++; }, getContext: () => ({}), readRenderTargetPixels(rt, x, y, w, h, pixels) { pixels.fill(128); } };
+  const canvas = { width: 8, height: 12, getContext: () => ({ putImageData() { painted++; }, clearRect() {}, drawImage() { painted++; } }) };
+  const catalog = JSON.parse(read('data/humans/visitor_person.json'));
+  const person = createVisitorPerson({ catalog });
+  const portrait = createPersonPortrait({ renderer, humans: () => humans, person, ready: () => loaded.promise });
+  try {
+    const first = portrait.draw(canvas, { year: '1904' });
+    await tick();
+    ok(actors.length === 1 && draws === 0 && painted === 0, 'the actual portrait builds but never paints before likeness maps are ready');
+    loaded.resolve();
+    ok(await first && painted === 1, 'the actual portrait paints after readiness completes');
+    await portrait.turnTo(canvas, { year: '1904', turn: 30 });
+    ok(actors.length === 1 && painted === 2, 'turning retains the already-built figure');
+    const pending = deferred(); actors[0].whenSettled = () => pending.promise;
+    const forgotten = portrait.forget();
+    const replacing = portrait.draw(canvas, { year: '1904' });
+    await tick();
+    ok(actors[0].disposed === 1 && actors.length === 1, 'replacement waits for the old figure pending work after disposing it');
+    pending.resolve(); await forgotten; await replacing;
+    ok(actors.length === 2 && actors[1].disposed === 0, 'the replacement is built after the retirement barrier');
+    humans.tier = 'light'; await portrait.draw(canvas, { year: '1904' });
+    ok(actors.length === 3 && actors[1].disposed === 1, 'a detail-tier change replaces the portrait rather than retaining the old tier skin');
+
+    // Forget during asynchronous bitmap readback must skip the stale canvas write, and must
+    // retain the old actor/maps until that read has completed.
+    const bitmap = deferred(); let bitmapClosed = 0;
+    globalThis.createImageBitmap = () => bitmap.promise;
+    const count = painted;
+    const reading = portrait.draw(canvas, { year: '1904' });
+    await tick();
+    const retiring = portrait.forget(); await tick();
+    ok(actors[2].disposed === 0, 'forget waits while a pixel read is still using the figure');
+    bitmap.resolve({ close() { bitmapClosed++; } });
+    ok(await reading === false && painted === count && bitmapClosed === 1, 'a stale bitmap is closed without painting over the replacement');
+    await retiring;
+    ok(actors[2].disposed === 1, 'the figure retires after the pending read');
+    globalThis.createImageBitmap = undefined;
+
+    const lod = nextLod = deferred(), work = nextSettled = deferred();
+    const building = portrait.draw(canvas, { year: '1904' }); await tick();
+    const closing = portrait.dispose();
+    ok(portrait.dispose() === closing, 'portrait close returns one idempotent retirement barrier');
+    lod.resolve(); await tick();
+    ok(actors.at(-1).disposed === 1 && targetDisposed === 0, 'close disposes a late LOD build while retaining targets until actor work settles');
+    work.resolve();
+    ok(await building === false, 'a build completed after close is not shown');
+    await closing;
+    ok(targetDisposed === 1 && await portrait.draw(canvas, { year: '1904' }) === false, 'close releases the cached target after settlement and rejects further drawing');
+  } finally { await portrait.dispose(); await person.dispose(); globalThis.ImageData = wasImageData; globalThis.createImageBitmap = wasBitmap; }
+}
+
 if (!process.argv.includes('--browser')) {
   console.log(`person creator (T-3553): ${n} checks PASS (source and node; the browser walk-through runs with --browser)`);
   process.exit(0);
 }
 
 // --- in a browser
+// A tiny real PNG package exercises the browser decoder and local IndexedDB via the UI.
+// Its flat pixels are a test input only; the UI walk-through still uses the stand-in portrait.
+const testImage = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVR4nGNcUJ/yn4GBgYGJAQoAJpQChlBxNTUAAAAASUVORK5CYII=', 'base64');
+const hash = value => crypto.createHash('sha256').update(value).digest('hex');
+const views = ['front', 'left45', 'left', 'right45', 'right', 'back'].map(view => ({ view, sha256: hash(view), size_px: [10, 10],
+  crop_px: [0, 0, 10, 10], kind: view === 'front' ? 'observed' : 'reconstructed', derived_from: view === 'front' ? [] : [hash('front')] }));
+const manifest = JSON.stringify({ version: 1, label: 'Visitor face test', sex: 'female', base_body: 'glessner_frances_m_1904', reference_age: 25.5,
+  provenance: { source_id: 'private_self', citation: 'The visitor supplied their own photographs.', url: '', rights: 'own_photos', grade: 'reconstructed', views },
+  face: { values: { nose_width: 0.2 } },
+  skins: Object.fromEntries(['full', 'balanced', 'light'].map(tier => [tier, { map: 'skin', size_px: [2, 2],
+    rects: [{ uv: [0, 0, 1, 1], px: [0, 0, 2, 2] }], mask: { px: [0, 0], scale: 0.25 }, tint: [1, 1, 1] }])),
+  files: { skin: { mime: 'image/png', size_px: [2, 2], sha256: hash(testImage) } },
+  quality: { profile_fitted: false, limits: ['Unpictured depth remains reconstructed.'] } });
+const faceInput = JSON.stringify({ format: 'chicago4d_photo_template_v1', manifest, sha256: hash(manifest), files: { skin: testImage.toString('base64') } });
 const types = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
 const page = `<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="/renderers/web/css/walk.css"><link rel="stylesheet" href="/renderers/web/css/navigator.css">
@@ -74,9 +173,11 @@ const page = `<!doctype html><html lang="en" data-theme="dark"><head><meta chars
 <style>body{margin:0;padding:12px;background:var(--panel-solid)}</style></head>
 <body><div class="settings-group" data-set-pane="show" hidden></div><script type="module">
 import { loadVisitorPerson } from '/renderers/web/js/visitor-person.js';
+import { createPhotoTemplateVault } from '/renderers/web/js/photo-template.js';
 import { wirePersonSettings } from '/renderers/web/js/person-settings.js';
 import { COMPLEXION_TINT, EYE_COLOUR } from '/renderers/web/js/human-looks.js';
-const person = await loadVisitorPerson({ dataBase: new URL('/data/', location.href), assetBase: new URL('/assets/', location.href), storage: localStorage });
+const photoVault = createPhotoTemplateVault({ name: 'chicago4d.creator-test' });
+const person = await loadVisitorPerson({ photoVault, dataBase: new URL('/data/', location.href), assetBase: new URL('/assets/', location.href), storage: localStorage });
 const calls = [];
 const fill = (c) => { const x = c.getContext('2d'); x.fillStyle = '#888'; x.fillRect(c.width * .4, c.height * .1, c.width * .2, c.height * .8); };
 const portrait = {
@@ -99,7 +200,8 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}/`;
 
 const { chromium } = createRequire(import.meta.url)('playwright');
-const browser = await chromium.launch({ executablePath: process.env.PW_EXECUTABLE || undefined });
+const browser = await chromium.launch({ executablePath: process.env.PW_EXECUTABLE || undefined,
+  args: process.env.T3932_LAYOUT_ONLY ? ['--disable-gpu', '--disable-software-rasterizer'] : [] });
 try {
   for (const [name, width, height] of [['desktop', 1280, 800], ['phone', 390, 780]]) {
     const ctx = await browser.newContext({ viewport: { width, height } });
@@ -173,6 +275,64 @@ try {
     await p.click('.pc-seg [data-frame="face"]');
     await p.waitForTimeout(200);
     ok(await p.evaluate(() => { const d = t.calls.filter((c) => c.kind === 'draw' && c.w === 480).at(-1); return d.frame === 'face' && d.turn === 0; }), `${name}: the face zoom turns to the front`);
+    const portraitLayout = await p.evaluate(() => {
+      const stage = document.querySelector('.pc-stage'), canvas = document.querySelector('.pc-view'), tools = document.querySelector('.pc-stage-tools');
+      const rect = n => { const r = n.getBoundingClientRect(); return { left:r.left, top:r.top, right:r.right, bottom:r.bottom, width:r.width, height:r.height }; };
+      const css = getComputedStyle(canvas);
+      return { stage:rect(stage), canvas:rect(canvas), tools:rect(tools), computedCanvas:{width:css.width,height:css.height,alignSelf:css.alignSelf,aspectRatio:css.aspectRatio,maxWidth:css.maxWidth}, shellRows:getComputedStyle(document.querySelector('.pc-shell')).gridTemplateRows, stageRows:getComputedStyle(stage).gridTemplateRows,
+        layoutOnly:true, actorRendered:false, viewport:[innerWidth,innerHeight] };
+    });
+    if (name === 'phone') {
+      const {stage,canvas,tools} = portraitLayout;
+      ok(canvas.top >= stage.top && canvas.bottom <= tools.top && canvas.left >= stage.left && canvas.right <= stage.right,
+        `${name}: the entire face canvas fits above the view controls (${JSON.stringify(portraitLayout)})`);
+    }
+    if (process.env.T3932_LAYOUT_EVIDENCE) {
+      fs.mkdirSync(process.env.T3932_LAYOUT_EVIDENCE, { recursive:true });
+      fs.writeFileSync(path.join(process.env.T3932_LAYOUT_EVIDENCE, `${name}-layout.json`), JSON.stringify(portraitLayout,null,2)+'\n');
+    }
+    // Prepared face file: import does not apply; body mismatch refuses; preview is isolated;
+    // Use applies the ID only, and Remove restores the library and releases local URLs.
+    await p.click('.pc-tab[data-tab="face"]');
+    await p.locator('input[type="file"]').setInputFiles({ name: 'visitor.chicagoface.json', mimeType: 'application/json', buffer: Buffer.from(faceInput) });
+    await p.waitForSelector('[data-photo-id]');
+    ok(await p.evaluate(() => !t.person.choice.photo_template) && await p.locator('[data-photo-action="use"]').isDisabled(), `${name}: importing is a draft and a body mismatch disables Use`);
+    ok(/Choose a matching body style/.test(await p.textContent('.pc-panel')), `${name}: the mismatch names a matching body style`);
+    await p.click('.pc-tab[data-tab="body"]');
+    await p.click('.pc-tile[title="Style 2"]');
+    await p.click('.pc-tab[data-tab="face"]');
+    await p.click('[data-photo-action="preview"]');
+    await p.waitForFunction(() => t.calls.some(call => call.kind === 'preview' && call.record?.photo_template));
+    ok(await p.evaluate(() => !t.person.choice.photo_template && t.calls.some(call => call.record?.face?.values.nose_width === 0.2 && call.record?.skin?.map.startsWith('blob:'))), `${name}: Preview draws the fitted row without changing the chosen person`);
+    await p.click('[data-view="side"]'); await p.waitForTimeout(450);
+    ok(await p.evaluate(() => t.calls.some(call => call.kind === 'preview' && call.record?.photo_template && call.turn > 30)), `${name}: an imported preview can be turned for review`);
+    await p.click('[data-photo-action="use"]');
+    await p.waitForFunction(() => t.person.photoTemplate?.state === 'ready');
+    const flushed = await p.evaluate(async () => {
+      const before = t.calls.filter(c => c.kind === 'draw' && c.w === 480).length;
+      t.person.set({ hair_colour: t.person.choice.hair_colour });
+      await t.ui.creator.settle();
+      return t.calls.filter(c => c.kind === 'draw' && c.w === 480).length > before && document.querySelector('.pc-busy').hidden;
+    });
+    ok(flushed, `${name}: settle flushes and waits for a debounced post-choice portrait draw`);
+    ok(await p.evaluate(() => t.person.choice.photo_template?.length === 64 && !/blob:|nose_width|base64/.test(localStorage.getItem(t.person.catalog.storage_key))), `${name}: Use keeps the ID only in the visitor choice`);
+    ok(/25.5/.test(await p.textContent('.pc-panel')) && /Saved on this device/.test(await p.textContent('.pc-panel')), `${name}: reference age and cross-device storage are visible`);
+    if (name === 'phone') ok(await p.evaluate(() => {
+      const canvas=document.querySelector('.pc-view').getBoundingClientRect(),stage=document.querySelector('.pc-stage').getBoundingClientRect(),tools=document.querySelector('.pc-stage-tools').getBoundingClientRect();
+      return canvas.top >= stage.top && canvas.bottom <= tools.top && canvas.left >= stage.left && canvas.right <= stage.right;
+    }), `${name}: an imported face uses the same complete, unobscured canvas`);
+    const overflow = await p.evaluate(() => document.querySelector('.pc-panel').scrollWidth - document.querySelector('.pc-panel').clientWidth);
+    ok(overflow <= 0, `${name}: the prepared-face controls fit the panel (${overflow} px over)`);
+    if (process.env.T3932_EVIDENCE) {
+      fs.mkdirSync(process.env.T3932_EVIDENCE, { recursive: true });
+      await p.screenshot({ path: path.join(process.env.T3932_EVIDENCE, `${name}-creator-ui-standin.png`) });
+    }
+    await p.locator('input[type="file"]').setInputFiles({ name: 'broken.chicagoface.json', mimeType: 'application/json', buffer: Buffer.from('{broken') });
+    await p.waitForFunction(() => document.querySelector('[data-photo-status]')?.textContent.includes('JSON'));
+    ok(await p.evaluate(id => t.person.choice.photo_template === id && t.person.record('1904').face.values.nose_width === 0.2, hash(manifest)), `${name}: a rejected import preserves the selected fitted face`);
+    await p.click('[data-photo-action="remove"]');
+    await p.waitForFunction(() => !t.person.choice.photo_template && document.querySelectorAll('[data-photo-id]').length === 0);
+    ok(await p.evaluate(() => !t.person.record('1904').skin && t.person.photoVault.stats().active_urls === 0 && t.person.photoVault.persistent), `${name}: Remove restores the library and frees all fitted URLs from the real persistent vault`);
     await p.keyboard.press('Escape');
     ok(await p.evaluate(() => !document.querySelector('dialog.person-creator').open), `${name}: Esc closes it`);
     const after = await p.evaluate(() => t.calls.length);

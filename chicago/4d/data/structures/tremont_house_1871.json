@@ -358,7 +358,7 @@
         ]
        }
       ],
-      "note": "Plan size and storeys from Andreas (vol. 2, p. 502); the fronts read off Carbutt's stereograph (Library of Congress, stereo 1s47905).",
+      "note": "Plan size and storeys from Andreas (vol. 2, p. 502); the fronts read off Carbutt's stereograph (Library of Congress, stereo 1s47905). T-3949: the Lake Street balconies given their floors and consoles.",
       "sheet": "tremont_house_1871",
       "lettered": [
        {
@@ -425,44 +425,6 @@
         "note": "MICHIGAN CENTRAL R.R. on the Dearborn Street front by the corner, as the 1866 lithograph letters it; not checked for 1871."
        }
       ],
-      "railings": [
-       {
-        "block": 0,
-        "face": "N",
-        "s0": 14.9,
-        "s1": 36.2,
-        "z": 4.6,
-        "h": 0.95,
-        "kind": "iron",
-        "d": 0.9,
-        "confidence": "inferred",
-        "note": "An iron balcony along the Lake Street front at the second floor, as the 1866 lithograph draws it."
-       },
-       {
-        "block": 0,
-        "face": "N",
-        "s0": 0.4,
-        "s1": 10.9,
-        "z": 8.3,
-        "h": 0.95,
-        "kind": "iron",
-        "d": 0.9,
-        "confidence": "inferred",
-        "note": "An iron balcony along the Lake Street front at the third floor, as the 1866 lithograph draws it."
-       },
-       {
-        "block": 0,
-        "face": "N",
-        "s0": 15.4,
-        "s1": 36.2,
-        "z": 8.3,
-        "h": 0.95,
-        "kind": "iron",
-        "d": 0.9,
-        "confidence": "inferred",
-        "note": "An iron balcony along the Lake Street front at the third floor, as the 1866 lithograph draws it."
-       }
-      ],
       "timbers": [
        {
         "box": [
@@ -518,6 +480,41 @@
         ],
         "note": "The iron floor of a balcony along the Lake Street front, where Jevne and Almini's 1866 lithograph shows the balconies; its height at the floor is inferred and its depth reconstructed."
        }
+      ],
+      "balconies": [
+       {
+        "block": 0,
+        "face": "N",
+        "s0": 14.9,
+        "s1": 36.2,
+        "z": 4.6,
+        "h": 0.95,
+        "depth": 0.9,
+        "confidence": "inferred",
+        "note": "An iron balcony along the Lake Street front at the second floor, as the 1866 lithograph draws it. T-3949: built as a balcony, an iron floor on cast consoles with the railing round its front and ends, where it had been the railing alone."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "s0": 0.4,
+        "s1": 10.9,
+        "z": 8.3,
+        "h": 0.95,
+        "depth": 0.9,
+        "confidence": "inferred",
+        "note": "An iron balcony along the Lake Street front at the third floor, as the 1866 lithograph draws it. T-3949: built as a balcony, an iron floor on cast consoles with the railing round its front and ends, where it had been the railing alone."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "s0": 15.4,
+        "s1": 36.2,
+        "z": 8.3,
+        "h": 0.95,
+        "depth": 0.9,
+        "confidence": "inferred",
+        "note": "An iron balcony along the Lake Street front at the third floor, as the 1866 lithograph draws it. T-3949: built as a balcony, an iron floor on cast consoles with the railing round its front and ends, where it had been the railing alone."
+       }
       ]
      },
      "confidence": "inferred",
@@ -539,7 +536,7 @@
      "geometry": "simplified"
     }
    },
-   "change_note": "Built T-3688 (2026-11-21): the Tremont House stands in the 1871 scene on the landmark_1871 archetype."
+   "build_note": "Built T-3688 (2026-11-21): the Tremont House stands in the 1871 scene on the landmark_1871 archetype."
   }
  ]
 }

@@ -72,6 +72,7 @@ export function personHost(doc = globalThis.document) {
  * colours (human-looks.js COMPLEXION_TINT, EYE_COLOUR).
  */
 export function wirePersonSettings({ doc = globalThis.document, person, year, portrait = null, tints = {}, eyes = {},
+  photoTown = null, loadPhotoTown = () => import('./photo-town-preview.js'),
   loadCreator = () => import('./person-creator.js') }) {
   const host = personHost(doc);
   if (!host || !person) return null;
@@ -89,20 +90,36 @@ export function wirePersonSettings({ doc = globalThis.document, person, year, po
   const facePic = el(doc, 'button', { type: 'button', class: 'person-pic person-face-pic', title: 'Edit your face', 'aria-label': 'Edit your face' }, [faceCanvas]);
   const status = el(doc, 'p', { class: 'legend-note person-status', role: 'status' });
   const summary = el(doc, 'p', { class: 'person-summary' });
+  const photoNotice = el(doc, 'p', { class: 'legend-note', role: 'status', hidden: true });
   pic.addEventListener('click', () => void openCreator('body'));
   facePic.addEventListener('click', () => void openCreator('face'));
-  host.append(el(doc, 'div', { class: 'person-stage' }, [el(doc, 'div', { class: 'person-pics' }, [pic, facePic]), summary, status]));
+  host.append(el(doc, 'div', { class: 'person-stage' }, [el(doc, 'div', { class: 'person-pics' }, [pic, facePic]), summary, photoNotice, status]));
   if (!portrait) pic.hidden = facePic.hidden = true;
 
   const edit = el(doc, 'button', { type: 'button', class: 'person-edit', text: 'Edit your person' });
   const reset = el(doc, 'button', { type: 'button', class: 'setting-button person-reset', text: 'Start again' });
   edit.addEventListener('click', () => void openCreator());
   reset.addEventListener('click', () => person.reset());
-  host.append(el(doc, 'div', { class: 'person-actions' }, [edit, reset]));
-  host.append(el(doc, 'p', { class: 'legend-note', text: 'You ride as this person. Kept on this device, and with your sign-in when you have one. Liberty: nobody of the town; dress and looks are drawn from the year\'s own people.' }));
+  const townPreview = el(doc, 'button', { type: 'button', class: 'setting-button person-town-preview', text: 'Preview face in town' });
+  const townStatus = el(doc, 'p', { class: 'legend-note', role: 'status', hidden: true });
+  townPreview.addEventListener('click', () => { void openPhotoTown().catch(error => { townStatus.textContent = error.message; townStatus.hidden = false; }); });
+  host.append(el(doc, 'div', { class: 'person-actions' }, [edit, reset, townPreview]), townStatus);
+  host.append(el(doc, 'p', { class: 'legend-note', text: 'Your choices are kept here and with your sign-in. Imported face images stay on this device. Liberty: your character wears clothes drawn from the year\'s own people.' }));
 
   // The creator, made on its first opening. While it is up, this tab's pictures wait for it.
-  let creator = null, making = null, held = false;
+  let creator = null, making = null, held = false, town = null, makingTown = null, disposed = false;
+  async function openPhotoTown() {
+    if (!photoTown || disposed) return null;
+    townStatus.textContent = ''; townStatus.hidden = true;
+    makingTown ??= loadPhotoTown().then(({ createPhotoTownPreview }) => {
+      if (disposed) return null;
+      town = createPhotoTownPreview({ ...photoTown, doc, person, year, onClose: () => townPreview.focus?.() });
+      return town;
+    }).catch(error => { makingTown = null; throw error; });
+    const controller = await makingTown;
+    if (!disposed) await controller?.open();
+    return controller;
+  }
   async function openCreator(tab) {
     making ??= loadCreator().then(({ createPersonCreator }) => createPersonCreator({ doc, person, year, portrait, tints, eyes,
       skin: (tint) => swatchColour(tint),
@@ -114,7 +131,11 @@ export function wirePersonSettings({ doc = globalThis.document, person, year, po
   }
 
   function show(choice = person.choice) {
-    summary.textContent = summaryLine(C, choice, person.year(year));
+    summary.textContent = summaryLine(C, choice, person.year(year), person.photoTemplate);
+    townPreview.hidden = !photoTown || !/^[a-f0-9]{64}$/.test(choice.photo_template ?? '');
+    if (townPreview.hidden) townStatus.hidden = true;
+    photoNotice.textContent = choice.photo_template ? person.photoStatus?.message ?? '' : '';
+    photoNotice.hidden = !photoNotice.textContent;
   }
 
   let painting = null, again = false;
@@ -146,15 +167,21 @@ export function wirePersonSettings({ doc = globalThis.document, person, year, po
     show(c); portrait?.forget?.();
     if (!held && (inView || !seen)) void paint(); else dirty = true;
   });
+  const offPhoto = person.onPhotoChange?.(() => show()) ?? (() => {});
   show();
   if (!seen) void paint();
-  return { show, paint, openCreator, get creator() { return creator; },
-    dispose: () => { off(); seen?.disconnect(); creator?.dispose?.(); portrait?.forget?.(); } };
+  return { show, paint, openCreator, openPhotoTown, get creator() { return creator; },
+    get photoTownPreview() { return town; },
+    photoTownTierChanged: () => town?.tierChanged?.(),
+    dispose: () => { disposed = true; off(); offPhoto(); seen?.disconnect(); creator?.dispose?.(); portrait?.forget?.(); return town?.dispose?.(); } };
 }
 
 /** What the person is, in a line (as the creator's stage says it). */
-export function summaryLine(catalog, choice, yc) {
+export function summaryLine(catalog, choice, yc, photo = null) {
   const lab = (list, id) => (list ?? []).find((o) => o.id === id)?.label ?? null;
+  if (/^[a-f0-9]{64}$/.test(choice.photo_template ?? '')) {
+    return [lab(catalog.sexes, choice.sex), photo?.label ?? 'Your saved face', yc?.outfit?.label].filter(Boolean).join(' · ');
+  }
   return [lab(catalog.sexes, choice.sex), lab(catalog.ages, choice.age), lab(catalog.complexions, choice.complexion), yc?.outfit?.label]
     .filter(Boolean).join(' · ');
 }

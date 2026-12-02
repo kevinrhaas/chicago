@@ -1,0 +1,41 @@
+{
+  "structure_id": "chicago_historical_society_1871",
+  "view": "newberry_clark_nl111hit",
+  "glb": "assets/gltf/chicago_historical_society_1871__society_1868_1871.glb",
+  "glb_sha256": "c021d3cf6002588ddd96beae93e681155da0f8d26636b9ec360e7f2788f0e668",
+  "camera_sha256": "950855f464906c6f93958088ae30e7c0b7c07725ac615ee1f99612463a7dd0ac",
+  "photo_sha256": "09f2364605de3f918e79b386732bde54edd939200cd5603044b0d7f111dc2851",
+  "side_by_side": "docs/RESEARCH/photo-match/chicago_historical_society_1871/newberry_clark_nl111hit-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The hall's walls were red brick; the photograph shows rock-faced stone in heavy courses over a rock-faced basement, now built so",
+      "status": "fixed"
+    },
+    {
+      "what": "The side wall's top stood at about 10.4 m; the photograph's stands at about 12.4 m, now raised, with its tall round-arched windows (sills about 5 m, heads about 9.6 m) about 3.7 m apart",
+      "status": "fixed"
+    },
+    {
+      "what": "The east end's gable, 6 m wide with a pilaster at each edge, carried up in brick far above the eaves to a broken top some 28 m up, was missing; now built",
+      "status": "fixed"
+    },
+    {
+      "what": "The gable block drew no walls, only its pilasters and a floating triangle; its walls are now drawn",
+      "status": "fixed"
+    },
+    {
+      "what": "The gable's tall round-headed niche between its pilasters is drawn as plain wall, its pilasters in stone where the photograph's are brick, and its apex is drawn whole where the photograph's top is broken",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The roof behind the gable, the hall's west part and its windows to the left: fallen in the ruin",
+      "status": "not shown"
+    },
+    {
+      "what": "The rubble, the burnt trees and the street in front",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

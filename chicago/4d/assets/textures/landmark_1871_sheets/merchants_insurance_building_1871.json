@@ -1,0 +1,22 @@
+{
+ "_doc": "Written by tools/paint_landmark_sheets.py from data/landmarks/sheets/merchants_insurance_building_1871.json: each board's UV rectangle [u0, v0, u1, v1] in the sheet (glTF's, v down from the top).",
+ "sheet": "merchants_insurance_building_1871.jpg",
+ "px": [
+  2048,
+  256
+ ],
+ "boards": {
+  "flag": [
+   0.002197,
+   0.017578,
+   0.107178,
+   0.482422
+  ],
+  "name": [
+   0.111572,
+   0.017578,
+   0.960693,
+   0.388672
+  ]
+ }
+}

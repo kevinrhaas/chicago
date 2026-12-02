@@ -21,6 +21,7 @@
   "ccr": {
    "name": "Chicago City Railway",
    "short": "CHICAGO CITY RAILWAY",
+   "map_colour": "#e6bb52",
    "livery": {
     "body": "#c9a54a",
     "panel": "#7a2a1c",
@@ -31,6 +32,7 @@
   "wdr": {
    "name": "Chicago West Division Railway",
    "short": "WEST DIVISION RAILWAY",
+   "map_colour": "#7fd08c",
    "livery": {
     "body": "#d8c79a",
     "panel": "#2f4a33",
@@ -41,6 +43,7 @@
   "ncr": {
    "name": "North Chicago City Railway",
    "short": "NORTH CHICAGO CITY RAILWAY",
+   "map_colour": "#ec7f93",
    "livery": {
     "body": "#cfb98a",
     "panel": "#5a2430",
@@ -51,6 +54,7 @@
  },
  "livery_grade": "reconstructed",
  "livery_basis": "No source read for this ticket gives the companies' colours. Each company's car is painted in the manner of the period's Troy-built closed cars (a light body, a darker dash and lower panel, the company's name on the letter board), one colour per company so the three lines read apart: reconstructed (L-1871-horse-railways-3806).",
+ "map_colour_basis": "`map_colour`: the colour the maps draw each company's lines in, taken from its cars' paint (lightened to read on the map), and a pale blue for the omnibus runs; a map's key, not a claim.",
  "horse_path": {
   "width_m": 1.95,
   "tone": [
@@ -190,7 +194,69 @@
      "locator": "p. 54"
     }
    ],
-   "note": "Colbert and Chamberlin: rails 'on State from Lake Street south to the city limits'; Edwards: cars from State and Randolph 'via State to 22d, every minute'. Double track is inferred from the one-minute headway (Andreas: single with turnouts as first laid in 1859)."
+   "note": "Colbert and Chamberlin: rails 'on State from Lake Street south to the city limits'; Edwards: cars from State and Randolph 'via State to 22d, every minute'. Double track is inferred from the one-minute headway (Andreas: single with turnouts as first laid in 1859).",
+   "centre": [
+    [
+     829.8,
+     -114.0
+    ],
+    [
+     835.8,
+     -512.0
+    ],
+    [
+     841.1,
+     -546.7
+    ],
+    [
+     843.8,
+     -659.9
+    ],
+    [
+     842.7,
+     -695.1
+    ],
+    [
+     848.2,
+     -1236.8
+    ],
+    [
+     847.5,
+     -1307.2
+    ],
+    [
+     858.1,
+     -2150.0
+    ],
+    [
+     857.5,
+     -2201.9
+    ],
+    [
+     859.5,
+     -2247.2
+    ],
+    [
+     863.5,
+     -2705.6
+    ],
+    [
+     865.3,
+     -2811.9
+    ],
+    [
+     865.2,
+     -2953.4
+    ],
+    [
+     868.8,
+     -3216.4
+    ],
+    [
+     873.7,
+     -3764.9
+    ]
+   ]
   },
   {
    "id": "state_street_south",
@@ -213,7 +279,45 @@
      "locator": "p. 99"
     }
    ],
-   "note": "Andreas: cars to the city limits by June 1859. Single track with turnouts is reconstructed."
+   "note": "Andreas: cars to the city limits by June 1859. Single track with turnouts is reconstructed.",
+   "centre": [
+    [
+     873.7,
+     -3764.9
+    ],
+    [
+     871.38,
+     -3861.69
+    ],
+    [
+     864.86,
+     -4025.37
+    ],
+    [
+     861.77,
+     -5084.46
+    ],
+    [
+     865.08,
+     -5118.87
+    ],
+    [
+     875.67,
+     -5177.03
+    ],
+    [
+     893.95,
+     -5258.87
+    ],
+    [
+     901.48,
+     -5302.54
+    ],
+    [
+     905.29,
+     -5356.82
+    ]
+   ]
   },
   {
    "id": "twenty_second_street",
@@ -241,7 +345,73 @@
      "locator": "the railway's dotted line on Sedgwick Street, Division Street to North Avenue (raster x 1200, y 694-895), and on Twenty-second Street and Cottage Grove Avenue to Thirty-first Street (x 1510-1682, y 2271-2663); read for T-3868"
     }
    ],
-   "note": "Andreas: the track 'extended, on Twenty-second Street and Cottage Grove Avenue' in 1859; Edwards: cars to Cottage Grove av. and Douglas place every four minutes. Mitchell's 1870 map draws the railway east on Twenty-second and down Cottage Grove Avenue to Thirty-first Street, where the plan ends (T-3868)."
+   "note": "Andreas: the track 'extended, on Twenty-second Street and Cottage Grove Avenue' in 1859; Edwards: cars to Cottage Grove av. and Douglas place every four minutes. Mitchell's 1870 map draws the railway east on Twenty-second and down Cottage Grove Avenue to Thirty-first Street, where the plan ends (T-3868).",
+   "centre": [
+    [
+     873.7,
+     -3764.9
+    ],
+    [
+     903.3,
+     -3768.6
+    ],
+    [
+     1145.9,
+     -3767.5
+    ],
+    [
+     1258.21,
+     -3766.86
+    ],
+    [
+     1264.71,
+     -3773.03
+    ],
+    [
+     1360.22,
+     -3980.55
+    ],
+    [
+     1403.97,
+     -4069.33
+    ],
+    [
+     1453.19,
+     -4161.91
+    ],
+    [
+     1614.78,
+     -4453.17
+    ],
+    [
+     1656.99,
+     -4533.69
+    ],
+    [
+     1728.88,
+     -4681.02
+    ],
+    [
+     1780.71,
+     -4798.13
+    ],
+    [
+     1821.7,
+     -4903.89
+    ],
+    [
+     1849.29,
+     -4985.02
+    ],
+    [
+     1893.53,
+     -5128.75
+    ],
+    [
+     1961.33,
+     -5355.5
+    ]
+   ]
   },
   {
    "id": "archer_road",
@@ -264,7 +434,21 @@
      "locator": "City Railway and Omnibus Routes, printed p. 53"
     }
    ],
-   "note": "Andreas: 'a branch track was laid upon the Archer road from State Street' in 1864, completed to Bridgeport; Edwards: Archer road cars every eight minutes."
+   "note": "Andreas: 'a branch track was laid upon the Archer road from State Street' in 1864, completed to Bridgeport; Edwards: Archer road cars every eight minutes.",
+   "centre": [
+    [
+     869.9,
+     -3356.3
+    ],
+    [
+     553.5,
+     -3555.7
+    ],
+    [
+     232.4,
+     -3760.8
+    ]
+   ]
   },
   {
    "id": "randolph_street",
@@ -292,7 +476,49 @@
      "locator": "p. 99"
     }
    ],
-   "note": "Edwards: cars from State and Randolph 'along Randolph to Robey, every five minutes, and to western limits every five minutes'. The plan does not name Robey Street; the track runs to the plan's end of West Randolph. Double track is reconstructed."
+   "note": "Edwards: cars from State and Randolph 'along Randolph to Robey, every five minutes, and to western limits every five minutes'. The plan does not name Robey Street; the track runs to the plan's end of West Randolph. Double track is reconstructed.",
+   "centre": [
+    [
+     831.2,
+     -253.7
+    ],
+    [
+     -788.9,
+     -251.0
+    ],
+    [
+     -817.25,
+     -251.78
+    ],
+    [
+     -880.19,
+     -256.61
+    ],
+    [
+     -998.09,
+     -269.86
+    ],
+    [
+     -1063.75,
+     -274.75
+    ],
+    [
+     -3750.43,
+     -296.8
+    ],
+    [
+     -3820.72,
+     -300.58
+    ],
+    [
+     -3974.28,
+     -313.93
+    ],
+    [
+     -4040.37,
+     -316.63
+    ]
+   ]
   },
   {
    "id": "madison_street",
@@ -320,7 +546,45 @@
      "locator": "p. 99"
     }
    ],
-   "note": "Edwards: cars 'westward along Madison, every five minutes'; Colbert and Chamberlin: rails 'on Madison west'. How the Madison cars reached State and Randolph is not stated: here they turn back at State Street (reconstructed). Double track is reconstructed."
+   "note": "Edwards: cars 'westward along Madison, every five minutes'; Colbert and Chamberlin: rails 'on Madison west'. How the Madison cars reached State and Randolph is not stated: here they turn back at State Street (reconstructed). Double track is reconstructed.",
+   "centre": [
+    [
+     837.89,
+     -525.7
+    ],
+    [
+     815.8,
+     -528.3
+    ],
+    [
+     -253.0,
+     -536.5
+    ],
+    [
+     -286.5,
+     -538.4
+    ],
+    [
+     -869.42,
+     -542.92
+    ],
+    [
+     -1077.91,
+     -541.55
+    ],
+    [
+     -2897.37,
+     -562.78
+    ],
+    [
+     -3757.58,
+     -571.58
+    ],
+    [
+     -4037.09,
+     -581.32
+    ]
+   ]
   },
   {
    "id": "blue_island_avenue",
@@ -343,7 +607,29 @@
      "locator": "City Railway and Omnibus Routes, printed p. 53"
     }
    ],
-   "note": "Andreas: cars 'running to Twelfth Street by December 22, 1863'; Edwards: cars for Blue Island av. every six minutes. How they reached it from Madison or Randolph is not stated and is not drawn."
+   "note": "Andreas: cars 'running to Twelfth Street by December 22, 1863'; Edwards: cars for Blue Island av. every six minutes. How they reached it from Madison or Randolph is not stated and is not drawn.",
+   "centre": [
+    [
+     -781.59,
+     -1332.01
+    ],
+    [
+     -936.45,
+     -1595.16
+    ],
+    [
+     -1050.58,
+     -1782.59
+    ],
+    [
+     -1152.54,
+     -1944.61
+    ],
+    [
+     -1322.23,
+     -2196.24
+    ]
+   ]
   },
   {
    "id": "milwaukee_avenue",
@@ -366,7 +652,101 @@
      "locator": "City Railway and Omnibus Routes, printed p. 53"
     }
    ],
-   "note": "Andreas: the Milwaukee line opened June 1864; Edwards: cars every ten minutes. Its extent in 1871 is not stated; the track runs the plan's length of the avenue (reconstructed)."
+   "note": "Andreas: the Milwaukee line opened June 1864; Edwards: cars every ten minutes. Its extent in 1871 is not stated; the track runs the plan's length of the avenue (reconstructed).",
+   "centre": [
+    [
+     -158.7,
+     -110.0
+    ],
+    [
+     -176.4,
+     -90.8
+    ],
+    [
+     -280.8,
+     12.6
+    ],
+    [
+     -527.6,
+     260.8
+    ],
+    [
+     -544.3,
+     279.0
+    ],
+    [
+     -572.1,
+     305.8
+    ],
+    [
+     -769.7,
+     478.7
+    ],
+    [
+     -860.32,
+     552.33
+    ],
+    [
+     -987.89,
+     650.6
+    ],
+    [
+     -1027.15,
+     683.41
+    ],
+    [
+     -1687.53,
+     1256.54
+    ],
+    [
+     -2235.0,
+     1727.62
+    ],
+    [
+     -2434.14,
+     1902.88
+    ],
+    [
+     -2578.42,
+     2033.51
+    ],
+    [
+     -2839.06,
+     2277.38
+    ],
+    [
+     -3069.03,
+     2494.84
+    ],
+    [
+     -3253.92,
+     2666.52
+    ],
+    [
+     -3485.84,
+     2874.39
+    ],
+    [
+     -3833.48,
+     3177.93
+    ],
+    [
+     -3877.99,
+     3212.66
+    ],
+    [
+     -3917.29,
+     3240.33
+    ],
+    [
+     -4029.17,
+     3316.78
+    ],
+    [
+     -4085.95,
+     3361.5
+    ]
+   ]
   },
   {
    "id": "jefferson_street",
@@ -390,7 +770,17 @@
      "locator": "City Railways, pp. 119-121"
     }
    ],
-   "note": "Edwards: cars 'for Clinton and Jefferson to C. B. & Q. R. R. depot' every twelve minutes; Andreas: the Clinton and Jefferson lines opened October 1864. The extent is reconstructed."
+   "note": "Edwards: cars 'for Clinton and Jefferson to C. B. & Q. R. R. depot' every twelve minutes; Andreas: the Clinton and Jefferson lines opened October 1864. The extent is reconstructed.",
+   "centre": [
+    [
+     -398.7,
+     -251.0
+    ],
+    [
+     -385.5,
+     -1106.1
+    ]
+   ]
   },
   {
    "id": "clinton_van_buren",
@@ -415,7 +805,45 @@
      "locator": "City Railways, pp. 119-121"
     }
    ],
-   "note": "Edwards: cars 'for Clinton south to Van Buren, Van Buren westward to Wood, every fifteen minutes' and 'for Clinton and Jefferson to C. B. & Q. R. R. depot'. Where Clinton's track began is not stated: from Randolph here (reconstructed). The plan does not name Wood Street; the track stops at 1800 west, where Wood Street runs (reconstructed). One line since T-3844, which runs its cars round the corner."
+   "note": "Edwards: cars 'for Clinton south to Van Buren, Van Buren westward to Wood, every fifteen minutes' and 'for Clinton and Jefferson to C. B. & Q. R. R. depot'. Where Clinton's track began is not stated: from Randolph here (reconstructed). The plan does not name Wood Street; the track stops at 1800 west, where Wood Street runs (reconstructed). One line since T-3844, which runs its cars round the corner.",
+   "centre": [
+    [
+     -277.5,
+     -251.5
+    ],
+    [
+     -264.56,
+     -1097.44
+    ],
+    [
+     -271.0,
+     -1104.05
+    ],
+    [
+     -275.6,
+     -1105.02
+    ],
+    [
+     -795.98,
+     -1109.82
+    ],
+    [
+     -855.98,
+     -1105.9
+    ],
+    [
+     -1016.09,
+     -1087.66
+    ],
+    [
+     -1076.06,
+     -1085.31
+    ],
+    [
+     -2790.0,
+     -1099.46
+    ]
+   ]
   },
   {
    "id": "clark_street",
@@ -443,7 +871,17 @@
      "locator": "City Railway and Omnibus Routes, printed p. 53"
     }
    ],
-   "note": "Andreas: the North Chicago company's Clark Street line from North Water Street, 'laid double to Division Street'; Colbert and Chamberlin: 'on north Clark Street from the river'. Edwards' cars 'leave city limits for Lake': the run across the Clark Street bridge to Lake Street is inferred from that."
+   "note": "Andreas: the North Chicago company's Clark Street line from North Water Street, 'laid double to Division Street'; Colbert and Chamberlin: 'on north Clark Street from the river'. Edwards' cars 'leave city limits for Lake': the run across the Clark Street bridge to Lake Street is inferred from that.",
+   "centre": [
+    [
+     577.9,
+     -113.0
+    ],
+    [
+     553.8,
+     1903.51
+    ]
+   ]
   },
   {
    "id": "north_clark_street_single",
@@ -466,7 +904,45 @@
      "locator": "p. 99"
     }
    ],
-   "note": "Andreas: 'beyond that, a single track to Fullerton Avenue'. The turnouts are reconstructed."
+   "note": "Andreas: 'beyond that, a single track to Fullerton Avenue'. The turnouts are reconstructed.",
+   "centre": [
+    [
+     553.8,
+     1903.51
+    ],
+    [
+     545.5,
+     2427.9
+    ],
+    [
+     545.1,
+     2517.9
+    ],
+    [
+     539.85,
+     2703.97
+    ],
+    [
+     302.21,
+     3250.01
+    ],
+    [
+     178.3,
+     3524.3
+    ],
+    [
+     124.3,
+     3636.0
+    ],
+    [
+     -152.7,
+     4263.8
+    ],
+    [
+     -177.6,
+     4316.5
+    ]
+   ]
   },
   {
    "id": "division_clybourn",
@@ -494,7 +970,37 @@
      "locator": "City Railway and Omnibus Routes, printed p. 53"
     }
    ],
-   "note": "Andreas: 'From Clark Street west, on Division, to Clybourn Avenue, and thence on Clybourn Avenue to city limits', completed 1859."
+   "note": "Andreas: 'From Clark Street west, on Division, to Clybourn Avenue, and thence on Clybourn Avenue to city limits', completed 1859.",
+   "centre": [
+    [
+     553.8,
+     1903.51
+    ],
+    [
+     -125.51,
+     1895.39
+    ],
+    [
+     -128.61,
+     1898.55
+    ],
+    [
+     -137.0,
+     1910.7
+    ],
+    [
+     -1660.6,
+     3396.1
+    ],
+    [
+     -2272.6,
+     3996.8
+    ],
+    [
+     -2568.2,
+     4285.0
+    ]
+   ]
   },
   {
    "id": "chicago_avenue",
@@ -517,7 +1023,29 @@
      "locator": "City Railway and Omnibus Routes, printed p. 53"
     }
    ],
-   "note": "Andreas: 'West on Chicago Avenue ... to the North Branch', completed 1859; Edwards: cars for Chicago av. every fifteen minutes. Authorized from Rush Street; built from Clark here (reconstructed)."
+   "note": "Andreas: 'West on Chicago Avenue ... to the North Branch', completed 1859; Edwards: cars for Chicago av. every fifteen minutes. Authorized from Rush Street; built from Clark here (reconstructed).",
+   "centre": [
+    [
+     564.4,
+     1096.7
+    ],
+    [
+     235.5,
+     1093.1
+    ],
+    [
+     216.6,
+     1094.4
+    ],
+    [
+     176.4,
+     1092.2
+    ],
+    [
+     -487.74,
+     1084.96
+    ]
+   ]
   },
   {
    "id": "larrabee_street",
@@ -544,7 +1072,33 @@
      "locator": "p. 99"
     }
    ],
-   "note": "Andreas: 'a single, or double, track on Larrabee Street, from Chicago Avenue to Little Fort road' (1864); Edwards: cars from 'corner Larrabee and Center'. The track runs to Center Street (T-3896 carries the plan's Larrabee Street north of Division)."
+   "note": "Andreas: 'a single, or double, track on Larrabee Street, from Chicago Avenue to Little Fort road' (1864); Edwards: cars from 'corner Larrabee and Center'. The track runs to Center Street (T-3896 carries the plan's Larrabee Street north of Division).",
+   "centre": [
+    [
+     -405.44,
+     1086.19
+    ],
+    [
+     -404.6,
+     1113.0
+    ],
+    [
+     -410.9,
+     1335.0
+    ],
+    [
+     -423.0,
+     1890.3
+    ],
+    [
+     -434.4,
+     2701.1
+    ],
+    [
+     -448.0,
+     3504.5
+    ]
+   ]
   },
   {
    "id": "sedgwick_street",
@@ -571,7 +1125,21 @@
      "locator": "the railway's dotted line on Sedgwick Street, Division Street to North Avenue (raster x 1200, y 694-895), and on Twenty-second Street and Cottage Grove Avenue to Thirty-first Street (x 1510-1682, y 2271-2663); read for T-3868"
     }
    ],
-   "note": "Andreas: the line authorized 'west [on Division] to Sedgwick and north on Sedgwick to Green Bay road', built in 1861; Edwards: cars 'for Sedgwick' leave 'cor. N. av. and Sedgwick'. Mitchell's 1870 map draws the railway up Sedgwick Street from Division Street to North Avenue (T-3868). The cars' run on Division Street from Clark is the Clybourn line's track."
+   "note": "Andreas: the line authorized 'west [on Division] to Sedgwick and north on Sedgwick to Green Bay road', built in 1861; Edwards: cars 'for Sedgwick' leave 'cor. N. av. and Sedgwick'. Mitchell's 1870 map draws the railway up Sedgwick Street from Division Street to North Avenue (T-3868). The cars' run on Division Street from Clark is the Clybourn line's track.",
+   "centre": [
+    [
+     -17.8,
+     1895.8
+    ],
+    [
+     -20.5,
+     1918.4
+    ],
+    [
+     -33.1,
+     2708.8
+    ]
+   ]
   }
  ],
  "not_laid": [
@@ -592,6 +1160,20 @@
     {
      "id": "andreas_1885_v2",
      "locator": "City Railways, pp. 119-121"
+    }
+   ]
+  },
+  {
+   "line": "Graceland",
+   "why": "Edwards' North Chicago cars leave the foot of North Water 'for Graceland every hour' and 'leave Graceland for Lake every hour': on up North Clark Street beyond the city limits to Graceland cemetery, in Lake View. The plan the city is drawn on ends at Fullerton Avenue, the city limits, so the run north of it is not laid (T-3898). Andreas p. 747: on the Monday of the fire 'the street cars, which had been run up there for safety' stood at Graceland.",
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "City Railway and Omnibus Routes, printed p. 53"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, p. 747"
     }
    ]
   },
@@ -9519,5 +10101,2257 @@
     ]
    ]
   }
- ]
+ ],
+ "departures": [
+  {
+   "id": "state_and_randolph",
+   "name": "State and Randolph",
+   "at": [
+    831.2,
+    -253.7
+   ],
+   "operators": [
+    "ccr",
+    "wdr"
+   ],
+   "words": "Cars leave cor. of State and Randolph, via State to 22d, every minute ... Cars leave cor. of State and Randolph, along Randolph to Robey, every five minutes",
+   "grade": "attested",
+   "position_grade": "inferred",
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "City Railway and Omnibus Routes, printed p. 53"
+    }
+   ]
+  },
+  {
+   "id": "twenty_second",
+   "name": "State and Twenty-second",
+   "at": [
+    873.7,
+    -3764.9
+   ],
+   "operators": [
+    "ccr"
+   ],
+   "words": "Leave 22d every minute ... for cor. State and Randolph.",
+   "grade": "attested",
+   "position_grade": "inferred",
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "City Railway and Omnibus Routes, printed p. 53"
+    }
+   ]
+  },
+  {
+   "id": "southern_limits",
+   "name": "State Street at the southern limits",
+   "at": [
+    905.29,
+    -5356.82
+   ],
+   "operators": [
+    "ccr"
+   ],
+   "words": "Leave southern limits every four minutes for 22d.",
+   "grade": "attested",
+   "position_grade": "inferred",
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "City Railway and Omnibus Routes, printed p. 53"
+    }
+   ]
+  },
+  {
+   "id": "foot_of_north_water",
+   "name": "the foot of North Water",
+   "at": [
+    575.17,
+    114.83
+   ],
+   "operators": [
+    "ncr"
+   ],
+   "words": "Cars leave foot of North Water for city limits every twelve minutes; for Sedgwick every twelve minutes; for Clybourn av. and Larrabee every twelve minutes; for Chicago av. every fifteen minutes; for Graceland every hour.",
+   "grade": "attested",
+   "position_grade": "inferred",
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "City Railway and Omnibus Routes, printed p. 53"
+    }
+   ],
+   "position_note": "North Water Street ran along the river's north bank; the plan does not draw it at Clark Street, so the point is set where Clark Street comes off the bridge on the north bank (inferred)."
+  },
+  {
+   "id": "north_city_limits",
+   "name": "North Clark at the city limits",
+   "at": [
+    -177.6,
+    4316.5
+   ],
+   "operators": [
+    "ncr"
+   ],
+   "words": "Cars leave city limits for Lake every twelve minutes",
+   "grade": "attested",
+   "position_grade": "inferred",
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "City Railway and Omnibus Routes, printed p. 53"
+    }
+   ]
+  },
+  {
+   "id": "larrabee_and_center",
+   "name": "Larrabee and Center",
+   "at": [
+    -448.0,
+    3504.5
+   ],
+   "operators": [
+    "ncr"
+   ],
+   "words": "leave corner Larrabee and Center for same, every twelve minutes",
+   "grade": "attested",
+   "position_grade": "inferred",
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "City Railway and Omnibus Routes, printed p. 53"
+    }
+   ]
+  },
+  {
+   "id": "north_avenue_and_sedgwick",
+   "name": "North Avenue and Sedgwick",
+   "at": [
+    -33.1,
+    2708.8
+   ],
+   "operators": [
+    "ncr"
+   ],
+   "words": "leave cor. N. av. and Sedgwick for same, every twelve minutes",
+   "grade": "attested",
+   "position_grade": "inferred",
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "City Railway and Omnibus Routes, printed p. 53"
+    }
+   ]
+  }
+ ],
+ "departures_basis": "Edwards' 1871 timetable names where each company's cars leave from; each is drawn at the crossing of the streets it names on the plan the city is drawn on. No source read gives any other stopping place: the cars took up and set down along the line, so no other stop is drawn.",
+ "omnibus": {
+  "body_m": 4.0,
+  "width_m": 1.9,
+  "floor_m": 0.78,
+  "eaves_m": 2.3,
+  "roof_m": 2.42,
+  "box_m": 2.66,
+  "wheel_d_m": [
+   0.92,
+   1.3
+  ],
+  "wheelbase_m": 2.55,
+  "track_m": 2.04,
+  "windows": 5,
+  "speed_m_s": 2.6,
+  "dwell_s": 100,
+  "horses": 2,
+  "horse_ahead_m": 4.75,
+  "horse_half_spacing_m": 0.36,
+  "lane_m": 4.2,
+  "corner_r_m": 12.0,
+  "basis": "A closed omnibus of the 1860s: a long box body entered by a door and step at the back, a bench along each side inside under five windows, the driver on a box seat at the front of the roof with his feet on the footboard, a rail round the roof for baggage, larger wheels behind than before, drawn by a pair. The Encyclopedia of Chicago: 'Omnibuses, large carriages seating up to 30 people, first appeared in Chicago in 1852 to haul travelers between the new railroad stations and hotels.' Its dimensions, the pair, its pace (a trot, about six miles an hour) and its stand at each end are reconstructed (L-1871-omnibus-runs-3898).",
+  "sources": [
+   {
+    "id": "encyclopedia_chicago_street_railways",
+    "locator": "Street Railways"
+   },
+   {
+    "id": "edwards_chicago_directory_1871",
+    "locator": "City Railway and Omnibus Routes, printed p. 53"
+   }
+  ],
+  "operator": "parmelee",
+  "proprietor": {
+   "name": "Parmelee's Omnibus Line",
+   "short": "PARMELEE'S OMNIBUS LINE",
+   "map_colour": "#9ad2f4",
+   "livery": {
+    "body": "#2e3d33",
+    "panel": "#7b2c22",
+    "trim": "#18150f",
+    "letter": "#e3c77e"
+   }
+  },
+  "livery_grade": "reconstructed",
+  "livery_basis": "No source read gives the omnibuses' colours or lettering. They are painted as the period's hotel omnibuses were in the trade engravings, a dark body with a red lower panel, gold lettering and the line's name on the letter board, a different colour from every horse car so they read apart: reconstructed (L-1871-omnibus-runs-3898).",
+  "liberty": "L-1871-omnibus-runs-3898",
+  "basis_runs": "Edwards' 1871 directory: 'Parmelee's line of omnibusses run from all the principal hotels to the railroad depots on the departure of each train, and from the depots to the hotels on the arrival of each train.' Four runs are drawn, each between one of the principal hotels the city builds and a depot, two omnibuses on each: which hotel goes to which depot, the streets between, the stands at the doors and the times are reconstructed, since no train times or routes were read (L-1871-omnibus-runs-3898). Their stable stood at Jackson and Franklin Streets (Andreas p. 719).",
+  "runs": [
+   {
+    "id": "omnibus_tremont_central",
+    "operator": "parmelee",
+    "vehicle": "omnibus",
+    "name": "The Tremont House to the Great Central Depot",
+    "board": "TREMONT HOUSE — CENTRAL DEPOT",
+    "hotel": "tremont_house_1871",
+    "depot": "great_central_depot_1871",
+    "stand_from_door_m": [
+     35.2,
+     9.4
+    ],
+    "way": "East along Lake Street from the Tremont House, through the Lake Street gate to the train shed's side, out through the Water Street gate and down the back lane, and west along Lake Street, round by Dearborn, Randolph and Clark to the hotel's door again.",
+    "headway_s": 480,
+    "cars": 2,
+    "grade": "reconstructed",
+    "liberty": "L-1871-omnibus-runs-3898",
+    "basis": "Edwards' 1871 directory: 'Parmelee's line of omnibusses run from all the principal hotels to the railroad depots on the departure of each train, and from the depots to the hotels on the arrival of each train.' Four runs are drawn, each between one of the principal hotels the city builds and a depot, two omnibuses on each: which hotel goes to which depot, the streets between, the stands at the doors and the times are reconstructed, since no train times or routes were read (L-1871-omnibus-runs-3898). Their stable stood at Jackson and Franklin Streets (Andreas p. 719).",
+    "loop": [
+     [
+      732.17,
+      -117.9
+     ],
+     [
+      947.29,
+      -118.7
+     ],
+     [
+      981.22,
+      -121.9
+     ],
+     [
+      1053.27,
+      -121.4
+     ],
+     [
+      1122.5,
+      -119.63
+     ],
+     [
+      1140.21,
+      -117.9
+     ],
+     [
+      1174.65,
+      -117.9
+     ],
+     [
+      1175.53,
+      -117.87
+     ],
+     [
+      1176.46,
+      -117.79
+     ],
+     [
+      1177.33,
+      -117.67
+     ],
+     [
+      1220.43,
+      -110.12
+     ],
+     [
+      1222.68,
+      -109.55
+     ],
+     [
+      1224.95,
+      -108.58
+     ],
+     [
+      1226.92,
+      -107.36
+     ],
+     [
+      1250.82,
+      -89.86
+     ],
+     [
+      1251.57,
+      -89.28
+     ],
+     [
+      1252.33,
+      -88.61
+     ],
+     [
+      1253.0,
+      -87.93
+     ],
+     [
+      1263.52,
+      -76.65
+     ],
+     [
+      1264.98,
+      -74.83
+     ],
+     [
+      1266.22,
+      -72.67
+     ],
+     [
+      1267.05,
+      -70.49
+     ],
+     [
+      1274.05,
+      -47.0
+     ],
+     [
+      1274.48,
+      -45.1
+     ],
+     [
+      1274.68,
+      -43.04
+     ],
+     [
+      1274.62,
+      -40.96
+     ],
+     [
+      1274.28,
+      -38.91
+     ],
+     [
+      1273.69,
+      -36.92
+     ],
+     [
+      1272.85,
+      -35.01
+     ],
+     [
+      1271.78,
+      -33.24
+     ],
+     [
+      1270.48,
+      -31.61
+     ],
+     [
+      1269.09,
+      -30.26
+     ],
+     [
+      1251.03,
+      -14.88
+     ],
+     [
+      1250.34,
+      -14.33
+     ],
+     [
+      1249.58,
+      -13.78
+     ],
+     [
+      1248.84,
+      -13.32
+     ],
+     [
+      1218.8,
+      4.36
+     ],
+     [
+      1216.93,
+      5.29
+     ],
+     [
+      1214.82,
+      6.0
+     ],
+     [
+      1212.78,
+      6.39
+     ],
+     [
+      1193.09,
+      8.75
+     ],
+     [
+      1190.95,
+      8.85
+     ],
+     [
+      1188.68,
+      8.65
+     ],
+     [
+      1186.46,
+      8.12
+     ],
+     [
+      1184.34,
+      7.29
+     ],
+     [
+      1182.35,
+      6.16
+     ],
+     [
+      1180.66,
+      4.86
+     ],
+     [
+      1178.94,
+      3.34
+     ],
+     [
+      1177.45,
+      1.81
+     ],
+     [
+      1176.1,
+      -0.03
+     ],
+     [
+      1175.02,
+      -2.04
+     ],
+     [
+      1174.23,
+      -4.18
+     ],
+     [
+      1173.75,
+      -6.41
+     ],
+     [
+      1173.6,
+      -8.54
+     ],
+     [
+      1173.6,
+      -99.01
+     ],
+     [
+      1173.52,
+      -100.16
+     ],
+     [
+      1173.32,
+      -101.16
+     ],
+     [
+      1173.0,
+      -102.13
+     ],
+     [
+      1172.54,
+      -103.05
+     ],
+     [
+      1171.97,
+      -103.9
+     ],
+     [
+      1171.3,
+      -104.66
+     ],
+     [
+      1170.43,
+      -105.43
+     ],
+     [
+      1165.17,
+      -109.44
+     ],
+     [
+      1164.22,
+      -110.07
+     ],
+     [
+      1163.32,
+      -110.52
+     ],
+     [
+      1162.37,
+      -110.84
+     ],
+     [
+      1161.38,
+      -111.04
+     ],
+     [
+      1160.24,
+      -111.12
+     ],
+     [
+      1114.23,
+      -111.4
+     ],
+     [
+      1053.13,
+      -113.0
+     ],
+     [
+      981.58,
+      -113.5
+     ],
+     [
+      947.71,
+      -110.3
+     ],
+     [
+      712.65,
+      -109.35
+     ],
+     [
+      710.79,
+      -109.46
+     ],
+     [
+      708.84,
+      -109.81
+     ],
+     [
+      706.95,
+      -110.4
+     ],
+     [
+      705.14,
+      -111.22
+     ],
+     [
+      703.45,
+      -112.25
+     ],
+     [
+      701.89,
+      -113.48
+     ],
+     [
+      700.5,
+      -114.89
+     ],
+     [
+      699.29,
+      -116.46
+     ],
+     [
+      698.28,
+      -118.17
+     ],
+     [
+      697.48,
+      -119.99
+     ],
+     [
+      696.92,
+      -121.89
+     ],
+     [
+      696.59,
+      -123.85
+     ],
+     [
+      696.51,
+      -125.7
+     ],
+     [
+      698.49,
+      -241.5
+     ],
+     [
+      698.44,
+      -242.58
+     ],
+     [
+      698.29,
+      -243.52
+     ],
+     [
+      698.01,
+      -244.43
+     ],
+     [
+      697.63,
+      -245.31
+     ],
+     [
+      697.15,
+      -246.13
+     ],
+     [
+      696.57,
+      -246.88
+     ],
+     [
+      695.9,
+      -247.56
+     ],
+     [
+      695.15,
+      -248.15
+     ],
+     [
+      694.34,
+      -248.65
+     ],
+     [
+      693.47,
+      -249.04
+     ],
+     [
+      692.56,
+      -249.33
+     ],
+     [
+      691.62,
+      -249.5
+     ],
+     [
+      690.54,
+      -249.56
+     ],
+     [
+      592.12,
+      -249.24
+     ],
+     [
+      590.98,
+      -249.16
+     ],
+     [
+      589.99,
+      -248.97
+     ],
+     [
+      589.04,
+      -248.64
+     ],
+     [
+      588.13,
+      -248.2
+     ],
+     [
+      587.29,
+      -247.65
+     ],
+     [
+      586.53,
+      -246.99
+     ],
+     [
+      585.86,
+      -246.23
+     ],
+     [
+      585.3,
+      -245.4
+     ],
+     [
+      584.84,
+      -244.5
+     ],
+     [
+      584.51,
+      -243.56
+     ],
+     [
+      584.3,
+      -242.57
+     ],
+     [
+      584.2,
+      -241.43
+     ],
+     [
+      582.3,
+      -125.35
+     ],
+     [
+      582.35,
+      -124.27
+     ],
+     [
+      582.51,
+      -123.33
+     ],
+     [
+      582.78,
+      -122.41
+     ],
+     [
+      583.17,
+      -121.54
+     ],
+     [
+      583.66,
+      -120.71
+     ],
+     [
+      584.24,
+      -119.96
+     ],
+     [
+      584.91,
+      -119.28
+     ],
+     [
+      585.66,
+      -118.69
+     ],
+     [
+      586.48,
+      -118.19
+     ],
+     [
+      587.35,
+      -117.8
+     ],
+     [
+      588.27,
+      -117.52
+     ],
+     [
+      589.21,
+      -117.35
+     ],
+     [
+      590.29,
+      -117.3
+     ],
+     [
+      610.33,
+      -117.45
+     ]
+    ],
+    "cusp_m": [
+     0.0,
+     575.61
+    ],
+    "length_m": 1803.95,
+    "sources": [
+     {
+      "id": "edwards_chicago_directory_1871",
+      "locator": "City Railway and Omnibus Routes, printed p. 53"
+     },
+     {
+      "id": "encyclopedia_chicago_street_railways",
+      "locator": "Street Railways"
+     },
+     {
+      "id": "andreas_1885_v2",
+      "locator": "The Burning of Chicago, p. 719: J. W. Parmelee at the company's stable"
+     }
+    ]
+   },
+   {
+    "id": "omnibus_sherman_wells",
+    "operator": "parmelee",
+    "vehicle": "omnibus",
+    "name": "The Sherman House to the North-Western's Wells Street depot",
+    "board": "SHERMAN HOUSE — N. W. DEPOT",
+    "hotel": "sherman_house_1871",
+    "depot": "northwestern_wells_depot_1871",
+    "stand_from_door_m": [
+     34.4,
+     61.2
+    ],
+    "way": "South on Clark Street from the Sherman House, west on Washington, north on Fifth Avenue over the Wells Street bridge, round by Michigan and Kingsbury Streets into Kinzie Street past the depot, back by North Water Street and over the Clark Street bridge.",
+    "headway_s": 630,
+    "cars": 2,
+    "grade": "reconstructed",
+    "liberty": "L-1871-omnibus-runs-3898",
+    "basis": "Edwards' 1871 directory: 'Parmelee's line of omnibusses run from all the principal hotels to the railroad depots on the departure of each train, and from the depots to the hotels on the arrival of each train.' Four runs are drawn, each between one of the principal hotels the city builds and a depot, two omnibuses on each: which hotel goes to which depot, the streets between, the stands at the doors and the times are reconstructed, since no train times or routes were read (L-1871-omnibus-runs-3898). Their stable stood at Jackson and Franklin Streets (Andreas p. 719).",
+    "loop": [
+     [
+      575.28,
+      -220.39
+     ],
+     [
+      577.16,
+      -381.7
+     ],
+     [
+      577.1,
+      -382.78
+     ],
+     [
+      576.94,
+      -383.71
+     ],
+     [
+      576.66,
+      -384.63
+     ],
+     [
+      576.28,
+      -385.5
+     ],
+     [
+      575.79,
+      -386.31
+     ],
+     [
+      575.21,
+      -387.06
+     ],
+     [
+      574.54,
+      -387.74
+     ],
+     [
+      573.79,
+      -388.33
+     ],
+     [
+      572.97,
+      -388.82
+     ],
+     [
+      572.1,
+      -389.21
+     ],
+     [
+      571.19,
+      -389.49
+     ],
+     [
+      570.26,
+      -389.66
+     ],
+     [
+      569.18,
+      -389.71
+     ],
+     [
+      348.42,
+      -388.18
+     ],
+     [
+      347.28,
+      -388.1
+     ],
+     [
+      346.29,
+      -387.9
+     ],
+     [
+      345.34,
+      -387.57
+     ],
+     [
+      344.44,
+      -387.13
+     ],
+     [
+      343.6,
+      -386.57
+     ],
+     [
+      342.84,
+      -385.91
+     ],
+     [
+      342.18,
+      -385.16
+     ],
+     [
+      341.61,
+      -384.32
+     ],
+     [
+      341.16,
+      -383.43
+     ],
+     [
+      340.83,
+      -382.48
+     ],
+     [
+      340.62,
+      -381.49
+     ],
+     [
+      340.53,
+      -380.36
+     ],
+     [
+      335.1,
+      8.23
+     ],
+     [
+      334.7,
+      251.35
+     ],
+     [
+      332.3,
+      285.25
+     ],
+     [
+      332.3,
+      347.79
+     ],
+     [
+      332.17,
+      349.78
+     ],
+     [
+      331.75,
+      351.88
+     ],
+     [
+      331.06,
+      353.9
+     ],
+     [
+      330.1,
+      355.81
+     ],
+     [
+      328.91,
+      357.59
+     ],
+     [
+      327.49,
+      359.18
+     ],
+     [
+      325.88,
+      360.58
+     ],
+     [
+      324.09,
+      361.76
+     ],
+     [
+      322.17,
+      362.68
+     ],
+     [
+      320.14,
+      363.35
+     ],
+     [
+      318.04,
+      363.75
+     ],
+     [
+      316.04,
+      363.85
+     ],
+     [
+      -33.21,
+      359.58
+     ],
+     [
+      -34.12,
+      359.54
+     ],
+     [
+      -35.08,
+      359.45
+     ],
+     [
+      -35.98,
+      359.3
+     ],
+     [
+      -43.81,
+      357.78
+     ],
+     [
+      -44.83,
+      357.51
+     ],
+     [
+      -45.94,
+      357.07
+     ],
+     [
+      -46.98,
+      356.49
+     ],
+     [
+      -47.94,
+      355.79
+     ],
+     [
+      -48.8,
+      354.97
+     ],
+     [
+      -49.55,
+      354.05
+     ],
+     [
+      -50.18,
+      353.04
+     ],
+     [
+      -50.67,
+      351.96
+     ],
+     [
+      -51.03,
+      350.82
+     ],
+     [
+      -51.24,
+      349.65
+     ],
+     [
+      -51.3,
+      348.46
+     ],
+     [
+      -51.21,
+      347.28
+     ],
+     [
+      -50.98,
+      346.11
+     ],
+     [
+      -50.59,
+      344.98
+     ],
+     [
+      -50.13,
+      344.04
+     ],
+     [
+      -18.46,
+      288.36
+     ],
+     [
+      -18.15,
+      287.76
+     ],
+     [
+      -17.92,
+      287.21
+     ],
+     [
+      -17.7,
+      286.56
+     ],
+     [
+      -15.36,
+      278.56
+     ],
+     [
+      -15.19,
+      277.43
+     ],
+     [
+      -14.56,
+      269.76
+     ],
+     [
+      -14.39,
+      268.52
+     ],
+     [
+      -14.02,
+      267.19
+     ],
+     [
+      -13.48,
+      265.91
+     ],
+     [
+      -12.8,
+      264.71
+     ],
+     [
+      -11.96,
+      263.6
+     ],
+     [
+      -11.0,
+      262.61
+     ],
+     [
+      -9.92,
+      261.74
+     ],
+     [
+      -8.74,
+      261.02
+     ],
+     [
+      -7.48,
+      260.45
+     ],
+     [
+      -6.15,
+      260.04
+     ],
+     [
+      -4.79,
+      259.8
+     ],
+     [
+      -3.41,
+      259.74
+     ],
+     [
+      -2.16,
+      259.83
+     ],
+     [
+      7.64,
+      261.21
+     ],
+     [
+      77.62,
+      262.85
+     ],
+     [
+      78.63,
+      262.81
+     ],
+     [
+      79.49,
+      262.65
+     ],
+     [
+      80.32,
+      262.39
+     ],
+     [
+      81.1,
+      262.02
+     ],
+     [
+      81.83,
+      261.54
+     ],
+     [
+      82.49,
+      260.98
+     ],
+     [
+      83.07,
+      260.33
+     ],
+     [
+      83.64,
+      259.49
+     ],
+     [
+      86.35,
+      254.84
+     ],
+     [
+      87.26,
+      253.51
+     ],
+     [
+      88.46,
+      252.22
+     ],
+     [
+      89.82,
+      251.11
+     ],
+     [
+      91.2,
+      250.29
+     ],
+     [
+      91.96,
+      249.91
+     ],
+     [
+      93.87,
+      249.14
+     ],
+     [
+      96.03,
+      248.65
+     ],
+     [
+      98.09,
+      248.52
+     ],
+     [
+      297.65,
+      252.07
+     ],
+     [
+      299.9,
+      252.28
+     ],
+     [
+      302.25,
+      252.85
+     ],
+     [
+      304.48,
+      253.78
+     ],
+     [
+      306.42,
+      254.94
+     ],
+     [
+      311.61,
+      258.6
+     ],
+     [
+      312.37,
+      259.08
+     ],
+     [
+      313.07,
+      259.43
+     ],
+     [
+      313.9,
+      259.75
+     ],
+     [
+      322.68,
+      262.58
+     ],
+     [
+      323.07,
+      262.68
+     ],
+     [
+      323.62,
+      262.71
+     ],
+     [
+      324.16,
+      262.6
+     ],
+     [
+      324.65,
+      262.35
+     ],
+     [
+      325.07,
+      261.99
+     ],
+     [
+      325.37,
+      261.53
+     ],
+     [
+      325.55,
+      261.01
+     ],
+     [
+      325.61,
+      260.61
+     ],
+     [
+      326.3,
+      251.05
+     ],
+     [
+      326.22,
+      207.95
+     ],
+     [
+      326.34,
+      206.0
+     ],
+     [
+      326.74,
+      203.96
+     ],
+     [
+      327.39,
+      201.98
+     ],
+     [
+      328.3,
+      200.1
+     ],
+     [
+      329.43,
+      198.36
+     ],
+     [
+      330.78,
+      196.77
+     ],
+     [
+      332.33,
+      195.37
+     ],
+     [
+      334.04,
+      194.18
+     ],
+     [
+      335.89,
+      193.22
+     ],
+     [
+      337.84,
+      192.51
+     ],
+     [
+      339.87,
+      192.05
+     ],
+     [
+      341.81,
+      191.87
+     ],
+     [
+      490.1,
+      187.54
+     ],
+     [
+      562.15,
+      190.65
+     ],
+     [
+      563.24,
+      190.63
+     ],
+     [
+      564.19,
+      190.5
+     ],
+     [
+      565.12,
+      190.24
+     ],
+     [
+      566.01,
+      189.88
+     ],
+     [
+      566.84,
+      189.41
+     ],
+     [
+      567.62,
+      188.84
+     ],
+     [
+      568.31,
+      188.18
+     ],
+     [
+      568.92,
+      187.44
+     ],
+     [
+      569.44,
+      186.63
+     ],
+     [
+      569.85,
+      185.77
+     ],
+     [
+      570.15,
+      184.86
+     ],
+     [
+      570.34,
+      183.91
+     ],
+     [
+      570.42,
+      182.83
+     ],
+     [
+      574.85,
+      -183.25
+     ]
+    ],
+    "cusp_m": [
+     0.0,
+     1894.5
+    ],
+    "length_m": 2690.73,
+    "sources": [
+     {
+      "id": "edwards_chicago_directory_1871",
+      "locator": "City Railway and Omnibus Routes, printed p. 53"
+     },
+     {
+      "id": "encyclopedia_chicago_street_railways",
+      "locator": "Street Railways"
+     },
+     {
+      "id": "andreas_1885_v2",
+      "locator": "The Burning of Chicago, p. 719: J. W. Parmelee at the company's stable"
+     }
+    ]
+   },
+   {
+    "id": "omnibus_palmer_rock_island",
+    "operator": "parmelee",
+    "vehicle": "omnibus",
+    "name": "The Palmer House to the Michigan Southern and Rock Island depot",
+    "board": "PALMER HOUSE — ROCK ISLAND DEPOT",
+    "hotel": "palmer_house_1871",
+    "depot": "michigan_southern_depot_1871",
+    "stand_from_door_m": [
+     33.0,
+     20.2
+    ],
+    "way": "South on State Street from the Palmer House, west on Van Buren, south on Sherman Street past the depot, east on Harrison, and back up Wabash Avenue and in by Adams Street.",
+    "headway_s": 570,
+    "cars": 2,
+    "grade": "reconstructed",
+    "liberty": "L-1871-omnibus-runs-3898",
+    "basis": "Edwards' 1871 directory: 'Parmelee's line of omnibusses run from all the principal hotels to the railroad depots on the departure of each train, and from the depots to the hotels on the arrival of each train.' Four runs are drawn, each between one of the principal hotels the city builds and a depot, two omnibuses on each: which hotel goes to which depot, the streets between, the stands at the doors and the times are reconstructed, since no train times or routes were read (L-1871-omnibus-runs-3898). Their stable stood at Jackson and Franklin Streets (Andreas p. 719).",
+    "loop": [
+     [
+      839.98,
+      -857.18
+     ],
+     [
+      842.25,
+      -1087.97
+     ],
+     [
+      842.19,
+      -1088.51
+     ],
+     [
+      842.05,
+      -1088.9
+     ],
+     [
+      841.81,
+      -1089.24
+     ],
+     [
+      841.5,
+      -1089.52
+     ],
+     [
+      841.13,
+      -1089.71
+     ],
+     [
+      840.6,
+      -1089.82
+     ],
+     [
+      834.45,
+      -1090.5
+     ],
+     [
+      674.37,
+      -1092.1
+     ],
+     [
+      406.84,
+      -1093.23
+     ],
+     [
+      404.86,
+      -1093.37
+     ],
+     [
+      402.78,
+      -1093.79
+     ],
+     [
+      400.78,
+      -1094.48
+     ],
+     [
+      398.88,
+      -1095.42
+     ],
+     [
+      397.12,
+      -1096.61
+     ],
+     [
+      395.54,
+      -1098.01
+     ],
+     [
+      394.14,
+      -1099.61
+     ],
+     [
+      392.97,
+      -1101.37
+     ],
+     [
+      392.04,
+      -1103.28
+     ],
+     [
+      391.37,
+      -1105.29
+     ],
+     [
+      390.96,
+      -1107.37
+     ],
+     [
+      390.84,
+      -1109.35
+     ],
+     [
+      391.66,
+      -1349.07
+     ],
+     [
+      391.8,
+      -1351.06
+     ],
+     [
+      392.22,
+      -1353.15
+     ],
+     [
+      392.91,
+      -1355.16
+     ],
+     [
+      393.87,
+      -1357.06
+     ],
+     [
+      395.06,
+      -1358.83
+     ],
+     [
+      396.47,
+      -1360.42
+     ],
+     [
+      398.08,
+      -1361.81
+     ],
+     [
+      399.86,
+      -1362.98
+     ],
+     [
+      401.78,
+      -1363.91
+     ],
+     [
+      403.8,
+      -1364.57
+     ],
+     [
+      405.89,
+      -1364.97
+     ],
+     [
+      407.88,
+      -1365.08
+     ],
+     [
+      818.39,
+      -1361.0
+     ],
+     [
+      838.7,
+      -1361.34
+     ],
+     [
+      839.5,
+      -1361.41
+     ],
+     [
+      840.14,
+      -1361.55
+     ],
+     [
+      840.76,
+      -1361.76
+     ],
+     [
+      841.35,
+      -1362.06
+     ],
+     [
+      841.9,
+      -1362.43
+     ],
+     [
+      842.39,
+      -1362.87
+     ],
+     [
+      842.83,
+      -1363.37
+     ],
+     [
+      843.19,
+      -1363.91
+     ],
+     [
+      843.49,
+      -1364.5
+     ],
+     [
+      843.7,
+      -1365.13
+     ],
+     [
+      843.83,
+      -1365.77
+     ],
+     [
+      843.89,
+      -1366.57
+     ],
+     [
+      843.91,
+      -1368.59
+     ],
+     [
+      844.03,
+      -1370.19
+     ],
+     [
+      844.39,
+      -1371.89
+     ],
+     [
+      844.97,
+      -1373.53
+     ],
+     [
+      845.76,
+      -1375.07
+     ],
+     [
+      846.75,
+      -1376.5
+     ],
+     [
+      847.92,
+      -1377.79
+     ],
+     [
+      849.24,
+      -1378.92
+     ],
+     [
+      850.71,
+      -1379.85
+     ],
+     [
+      852.28,
+      -1380.59
+     ],
+     [
+      853.94,
+      -1381.12
+     ],
+     [
+      855.65,
+      -1381.42
+     ],
+     [
+      857.25,
+      -1381.48
+     ],
+     [
+      970.21,
+      -1378.78
+     ],
+     [
+      972.17,
+      -1378.6
+     ],
+     [
+      974.22,
+      -1378.15
+     ],
+     [
+      976.19,
+      -1377.43
+     ],
+     [
+      978.06,
+      -1376.47
+     ],
+     [
+      979.78,
+      -1375.27
+     ],
+     [
+      981.34,
+      -1373.86
+     ],
+     [
+      982.7,
+      -1372.25
+     ],
+     [
+      983.84,
+      -1370.49
+     ],
+     [
+      984.74,
+      -1368.59
+     ],
+     [
+      985.39,
+      -1366.6
+     ],
+     [
+      985.78,
+      -1364.53
+     ],
+     [
+      985.89,
+      -1362.57
+     ],
+     [
+      982.0,
+      -948.14
+     ],
+     [
+      979.62,
+      -818.45
+     ],
+     [
+      979.45,
+      -816.46
+     ],
+     [
+      978.99,
+      -814.37
+     ],
+     [
+      978.26,
+      -812.36
+     ],
+     [
+      977.27,
+      -810.46
+     ],
+     [
+      976.04,
+      -808.71
+     ],
+     [
+      974.59,
+      -807.14
+     ],
+     [
+      972.95,
+      -805.77
+     ],
+     [
+      971.14,
+      -804.63
+     ],
+     [
+      969.19,
+      -803.74
+     ],
+     [
+      967.15,
+      -803.11
+     ],
+     [
+      965.04,
+      -802.76
+     ],
+     [
+      963.04,
+      -802.69
+     ],
+     [
+      919.61,
+      -804.1
+     ],
+     [
+      852.27,
+      -804.87
+     ],
+     [
+      850.31,
+      -805.02
+     ],
+     [
+      848.25,
+      -805.45
+     ],
+     [
+      846.4,
+      -806.1
+     ],
+     [
+      844.81,
+      -806.78
+     ],
+     [
+      843.89,
+      -807.24
+     ],
+     [
+      842.93,
+      -807.89
+     ],
+     [
+      842.06,
+      -808.67
+     ],
+     [
+      841.3,
+      -809.55
+     ],
+     [
+      840.67,
+      -810.52
+     ],
+     [
+      840.16,
+      -811.57
+     ],
+     [
+      839.8,
+      -812.67
+     ],
+     [
+      839.59,
+      -813.82
+     ],
+     [
+      839.53,
+      -814.84
+     ],
+     [
+      839.9,
+      -848.5
+     ]
+    ],
+    "cusp_m": [
+     0.0,
+     753.11
+    ],
+    "length_m": 2297.73,
+    "sources": [
+     {
+      "id": "edwards_chicago_directory_1871",
+      "locator": "City Railway and Omnibus Routes, printed p. 53"
+     },
+     {
+      "id": "encyclopedia_chicago_street_railways",
+      "locator": "Street Railways"
+     },
+     {
+      "id": "andreas_1885_v2",
+      "locator": "The Burning of Chicago, p. 719: J. W. Parmelee at the company's stable"
+     }
+    ]
+   },
+   {
+    "id": "omnibus_briggs_union",
+    "operator": "parmelee",
+    "vehicle": "omnibus",
+    "name": "The Briggs House to the Union Depot",
+    "board": "BRIGGS HOUSE — UNION DEPOT",
+    "hotel": "briggs_house_1871",
+    "depot": "union_depot_west_side_1871",
+    "stand_from_door_m": [
+     18.3,
+     15.9
+    ],
+    "way": "North on Fifth Avenue from the Briggs House, west over the Lake Street bridge, south on Clinton Street, east on Monroe and north up Canal Street past the depot, and back over the Madison Street bridge.",
+    "headway_s": 570,
+    "cars": 2,
+    "grade": "reconstructed",
+    "liberty": "L-1871-omnibus-runs-3898",
+    "basis": "Edwards' 1871 directory: 'Parmelee's line of omnibusses run from all the principal hotels to the railroad depots on the departure of each train, and from the depots to the hotels on the arrival of each train.' Four runs are drawn, each between one of the principal hotels the city builds and a depot, two omnibuses on each: which hotel goes to which depot, the streets between, the stands at the doors and the times are reconstructed, since no train times or routes were read (L-1871-omnibus-runs-3898). Their stable stood at Jackson and Franklin Streets (Andreas p. 719).",
+    "loop": [
+     [
+      338.33,
+      -215.91
+     ],
+     [
+      337.14,
+      -124.07
+     ],
+     [
+      336.99,
+      -122.13
+     ],
+     [
+      336.57,
+      -120.09
+     ],
+     [
+      335.88,
+      -118.13
+     ],
+     [
+      334.96,
+      -116.26
+     ],
+     [
+      333.8,
+      -114.54
+     ],
+     [
+      332.42,
+      -112.97
+     ],
+     [
+      330.86,
+      -111.59
+     ],
+     [
+      329.14,
+      -110.43
+     ],
+     [
+      327.28,
+      -109.49
+     ],
+     [
+      325.31,
+      -108.81
+     ],
+     [
+      323.28,
+      -108.37
+     ],
+     [
+      321.34,
+      -108.22
+     ],
+     [
+      193.42,
+      -106.2
+     ],
+     [
+      80.4,
+      -107.0
+     ],
+     [
+      -158.71,
+      -105.8
+     ],
+     [
+      -270.93,
+      -107.0
+     ],
+     [
+      -272.53,
+      -107.12
+     ],
+     [
+      -274.23,
+      -107.47
+     ],
+     [
+      -275.87,
+      -108.04
+     ],
+     [
+      -277.43,
+      -108.81
+     ],
+     [
+      -278.88,
+      -109.77
+     ],
+     [
+      -280.19,
+      -110.9
+     ],
+     [
+      -281.35,
+      -112.2
+     ],
+     [
+      -282.33,
+      -113.63
+     ],
+     [
+      -283.12,
+      -115.18
+     ],
+     [
+      -283.7,
+      -116.81
+     ],
+     [
+      -284.08,
+      -118.51
+     ],
+     [
+      -284.22,
+      -120.11
+     ],
+     [
+      -284.5,
+      -131.45
+     ],
+     [
+      -282.8,
+      -166.04
+     ],
+     [
+      -275.18,
+      -669.33
+     ],
+     [
+      -275.02,
+      -671.3
+     ],
+     [
+      -274.58,
+      -673.37
+     ],
+     [
+      -273.87,
+      -675.37
+     ],
+     [
+      -272.9,
+      -677.25
+     ],
+     [
+      -271.7,
+      -679.0
+     ],
+     [
+      -270.28,
+      -680.57
+     ],
+     [
+      -268.67,
+      -681.94
+     ],
+     [
+      -266.9,
+      -683.09
+     ],
+     [
+      -264.98,
+      -684.0
+     ],
+     [
+      -262.97,
+      -684.66
+     ],
+     [
+      -260.89,
+      -685.04
+     ],
+     [
+      -258.91,
+      -685.15
+     ],
+     [
+      -157.53,
+      -683.85
+     ],
+     [
+      -155.55,
+      -683.7
+     ],
+     [
+      -153.47,
+      -683.26
+     ],
+     [
+      -151.47,
+      -682.55
+     ],
+     [
+      -149.58,
+      -681.58
+     ],
+     [
+      -147.83,
+      -680.38
+     ],
+     [
+      -146.26,
+      -678.96
+     ],
+     [
+      -144.88,
+      -677.34
+     ],
+     [
+      -143.72,
+      -675.56
+     ],
+     [
+      -142.81,
+      -673.64
+     ],
+     [
+      -142.16,
+      -671.63
+     ],
+     [
+      -141.78,
+      -669.54
+     ],
+     [
+      -141.67,
+      -667.56
+     ],
+     [
+      -143.46,
+      -545.73
+     ],
+     [
+      -143.42,
+      -544.96
+     ],
+     [
+      -143.31,
+      -544.32
+     ],
+     [
+      -143.12,
+      -543.7
+     ],
+     [
+      -142.86,
+      -543.11
+     ],
+     [
+      -142.53,
+      -542.56
+     ],
+     [
+      -142.13,
+      -542.05
+     ],
+     [
+      -141.67,
+      -541.59
+     ],
+     [
+      -141.16,
+      -541.2
+     ],
+     [
+      -140.61,
+      -540.87
+     ],
+     [
+      -140.01,
+      -540.61
+     ],
+     [
+      -139.4,
+      -540.42
+     ],
+     [
+      -138.76,
+      -540.32
+     ],
+     [
+      -137.98,
+      -540.28
+     ],
+     [
+      -126.12,
+      -540.5
+     ],
+     [
+      215.03,
+      -537.3
+     ],
+     [
+      326.42,
+      -536.94
+     ],
+     [
+      328.27,
+      -536.82
+     ],
+     [
+      330.22,
+      -536.45
+     ],
+     [
+      332.1,
+      -535.85
+     ],
+     [
+      333.9,
+      -535.02
+     ],
+     [
+      335.59,
+      -533.98
+     ],
+     [
+      337.13,
+      -532.75
+     ],
+     [
+      338.51,
+      -531.33
+     ],
+     [
+      339.71,
+      -529.76
+     ],
+     [
+      340.71,
+      -528.05
+     ],
+     [
+      341.49,
+      -526.23
+     ],
+     [
+      342.05,
+      -524.33
+     ],
+     [
+      342.37,
+      -522.37
+     ],
+     [
+      342.44,
+      -520.52
+     ],
+     [
+      341.95,
+      -497.3
+     ]
+    ],
+    "cusp_m": [
+     0.0,
+     1522.1
+    ],
+    "length_m": 2355.51,
+    "sources": [
+     {
+      "id": "edwards_chicago_directory_1871",
+      "locator": "City Railway and Omnibus Routes, printed p. 53"
+     },
+     {
+      "id": "encyclopedia_chicago_street_railways",
+      "locator": "Street Railways"
+     },
+     {
+      "id": "andreas_1885_v2",
+      "locator": "The Burning of Chicago, p. 719: J. W. Parmelee at the company's stable"
+     }
+    ]
+   }
+  ]
+ }
 }

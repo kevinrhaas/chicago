@@ -1,0 +1,367 @@
+/**
+ * river-front-1871.js — T-3947: the 1871 docks and the goods and gear on them.
+ *
+ * The pre-fire views of the river (Carbutt's "188. Chicago River from Rush Street Bridge",
+ * Art Institute of Chicago 198675; Copelin & Melander's "71. Chicago River, North from Randolph
+ * St.", LOC LC-DIG-stereo-1s12616; Carbutt's "53. Clark Street Bridge", LOC LC-DIG-stereo-1s47906;
+ * Whitefield's 1861 "View of Rush St. Bridge", LOC LC-DIG-pga-08309; Ruger's 1868 panorama) show
+ * the docks as working ground: a timber crib face down to the water with a capping log, snubbing
+ * posts along its edge and fender piles against it, derricks, and freight, lumber and barrels
+ * piled on the docks and the yards behind them, drays standing among them. This module draws:
+ *
+ *  * DOCKS. Every quay bay (doc.walk_decks kind `quay`) takes a crib face from its deck down to the
+ *    water, a capping log on its edge, snubbing posts along it and fender piles against it.
+ *  * GOODS AND GEAR, from data/context/1871/river_front_1871.json (tools/build_river_front_1871.py):
+ *    derricks on the docks, freight piled on the quay decks (crates, barrels, sacks, bales), goods
+ *    on South Water Street's walks, and in the dock yards behind the quays more freight, lumber
+ *    piles, rows of barrels and drays standing with their shafts down.
+ *
+ * The goods burn: each quay's (or front's) goods are one `detail` range for city-fire.js, on a
+ * record of their own at the goods' place, so the fire chars them and brings them down to a heap
+ * when it reaches them, and leaves them be where it never came. The crib faces, posts and piles are
+ * drawn as the quay decks are and do not burn with the goods.
+ *
+ * What is ours (L-1871-river-front-3947): the posts' and piles' spacing, every derrick, pile and
+ * dray, their kinds, sizes and places. No firm, vessel or cargo is identified.
+ *
+ * COST. Merged per 250 m cell, one draw a cell per material; shown within a reach that depends on
+ * the detail level and never from high in the air, as the detailed fronts are.
+ */
+import * as THREE from 'three';
+import { WATER_Y } from './terrain.js';
+import { compactStreams } from './compact-streams.js';
+
+// 2026-12-01: unit normals as Int8 x 4 (compact-streams.js), as city-fronts.js does.
+const { compactNormals } = compactStreams(THREE);
+
+const CELL_M = 250;
+const SHOW_M = { full: 760, balanced: 560, light: 340 };
+
+// The palette is written as display (sRGB) values, as one reads them off a photograph; a vertex
+// colour is linear, so each is converted once here (lin below) or the docks render washed out.
+const lin = (v) => (Array.isArray(v) ? v.map(lin) : v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+const C = lin_({
+  crib: [0.3, 0.24, 0.18], cribSeam: [0.17, 0.14, 0.11], cap: [0.36, 0.29, 0.21], post: [0.24, 0.19, 0.14],
+  pile: [0.26, 0.21, 0.16],
+  mast: [0.33, 0.26, 0.18], iron: [0.16, 0.15, 0.15], rope: [0.36, 0.31, 0.24], sill: [0.28, 0.22, 0.16],
+  crate: [[0.62, 0.5, 0.34], [0.55, 0.43, 0.29], [0.68, 0.57, 0.4]], crateEdge: [0.38, 0.3, 0.21],
+  barrel: [[0.47, 0.33, 0.2], [0.41, 0.29, 0.18], [0.52, 0.38, 0.24]], hoop: [0.2, 0.18, 0.16],
+  sack: [[0.72, 0.66, 0.52], [0.66, 0.6, 0.46], [0.78, 0.72, 0.58]],
+  bale: [[0.74, 0.7, 0.6], [0.63, 0.58, 0.46]], baleBand: [0.25, 0.22, 0.2],
+  basket: [[0.6, 0.48, 0.28], [0.54, 0.43, 0.25]],
+  lumber: [0.66, 0.54, 0.37], lumberDark: [0.3, 0.24, 0.17], lumberCap: [0.42, 0.4, 0.36],
+  wagon: [0.36, 0.27, 0.18], wagonSide: [0.42, 0.33, 0.22], wheel: [0.22, 0.17, 0.12], tilt: [0.82, 0.79, 0.7],
+});
+function lin_(o) { return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, lin(v)])); }
+
+function rnd(seed) {
+  let h = (Number(seed) >>> 0) || 1;
+  return () => { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h / 4294967296; };
+}
+
+class Buf {
+  constructor() { this.p = []; this.n = []; this.c = []; this.i = []; }
+  get vertices() { return this.p.length / 3; }
+  quad(a, b, c, d, nrm, col) {
+    const v = this.vertices;
+    for (const q of [a, b, c, d]) { this.p.push(q[0], q[1], q[2]); this.n.push(nrm[0], nrm[1], nrm[2]); this.c.push(col[0], col[1], col[2]); }
+    // wind counter-clockwise seen from the normal's side
+    const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const cr = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+    if (cr[0] * nrm[0] + cr[1] * nrm[1] + cr[2] * nrm[2] >= 0) this.i.push(v, v + 1, v + 2, v, v + 2, v + 3);
+    else this.i.push(v, v + 2, v + 1, v, v + 3, v + 2);
+  }
+  tri(a, b, c, nrm, col) {
+    const v = this.vertices;
+    for (const q of [a, b, c]) { this.p.push(q[0], q[1], q[2]); this.n.push(nrm[0], nrm[1], nrm[2]); this.c.push(col[0], col[1], col[2]); }
+    const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const cr = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+    if (cr[0] * nrm[0] + cr[1] * nrm[1] + cr[2] * nrm[2] >= 0) this.i.push(v, v + 1, v + 2); else this.i.push(v, v + 2, v + 1);
+  }
+  /** A box in a frame: o its foot's centre (world x, y, z), u the unit along its width (xz),
+   *  s the unit outward (xz); w along u, d along s, h up. `skipBack` leaves out the face on -s. */
+  box(o, u, s, w, h, d, col, skipBack = true) {
+    const P = (a, y, b) => [o[0] + u[0] * a + s[0] * b, o[1] + y, o[2] + u[1] * a + s[1] * b];
+    const x = w / 2, z = d / 2;
+    const up = [0, 1, 0], out = [s[0], 0, s[1]], back = [-s[0], 0, -s[1]], rt = [u[0], 0, u[1]], lt = [-u[0], 0, -u[1]];
+    this.quad(P(-x, h, -z), P(x, h, -z), P(x, h, z), P(-x, h, z), up, col);
+    this.quad(P(-x, 0, z), P(x, 0, z), P(x, h, z), P(-x, h, z), out, col);
+    this.quad(P(x, 0, -z), P(x, 0, z), P(x, h, z), P(x, h, -z), rt, col);
+    this.quad(P(-x, 0, -z), P(-x, 0, z), P(-x, h, z), P(-x, h, -z), lt, col);
+    if (!skipBack) this.quad(P(-x, 0, -z), P(x, 0, -z), P(x, h, -z), P(-x, h, -z), back, col);
+  }
+  /** A flat panel on a wall: centre (a along u, y up) on the plane o + s * off. */
+  panel(o, u, s, a, y0, w, h, off, col) {
+    const P = (aa, y) => [o[0] + u[0] * aa + s[0] * off, o[1] + y, o[2] + u[1] * aa + s[1] * off];
+    this.quad(P(a - w / 2, y0), P(a + w / 2, y0), P(a + w / 2, y0 + h), P(a - w / 2, y0 + h), [s[0], 0, s[1]], col);
+  }
+  /** A square timber between two points, t thick (its four long faces). */
+  beam(a, b, t, col) {
+    const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(...d) || 1;
+    const f = [d[0] / L, d[1] / L, d[2] / L];
+    let u = [f[2], 0, -f[0]];
+    const ul = Math.hypot(u[0], u[2]);
+    u = ul > 1e-3 ? [u[0] / ul, 0, u[2] / ul] : [1, 0, 0];
+    const v = [f[1] * u[2] - f[2] * u[1], f[2] * u[0] - f[0] * u[2], f[0] * u[1] - f[1] * u[0]];
+    const h = t / 2;
+    const at = (p, su, sv) => [p[0] + (u[0] * su + v[0] * sv) * h, p[1] + (u[1] * su + v[1] * sv) * h, p[2] + (u[2] * su + v[2] * sv) * h];
+    const neg = (w) => w.map((x) => -x);
+    for (const [c0, c1, n] of [[[1, -1], [1, 1], u], [[-1, -1], [-1, 1], neg(u)], [[-1, 1], [1, 1], v], [[-1, -1], [1, -1], neg(v)]]) {
+      this.quad(at(a, ...c0), at(b, ...c0), at(b, ...c1), at(a, ...c1), n, col);
+    }
+  }
+  /** An upright n-sided drum: foot centre o, radius r, height h (barrels, posts). */
+  drum(o, r, h, sides, col, top = col) {
+    const ring = [];
+    for (let k = 0; k < sides; k++) { const a = (k / sides) * Math.PI * 2; ring.push([Math.cos(a), Math.sin(a)]); }
+    for (let k = 0; k < sides; k++) {
+      const [c0, s0] = ring[k], [c1, s1] = ring[(k + 1) % sides];
+      const nm = [(c0 + c1) / 2, 0, (s0 + s1) / 2];
+      this.quad([o[0] + c0 * r, o[1], o[2] + s0 * r], [o[0] + c1 * r, o[1], o[2] + s1 * r], [o[0] + c1 * r, o[1] + h, o[2] + s1 * r], [o[0] + c0 * r, o[1] + h, o[2] + s0 * r], nm, col);
+    }
+    for (let k = 1; k < sides - 1; k++) {
+      const P = (j) => [o[0] + ring[j][0] * r, o[1] + h, o[2] + ring[j][1] * r];
+      this.tri(P(0), P(k), P(k + 1), [0, 1, 0], top);
+    }
+  }
+  /** A wheel or a barrel on its side: centre c, axis unit (xz) ax, radius r, width w. */
+  disc(c, ax, r, w, sides, col, rim = false) {
+    const side = [-ax[1], ax[0]];
+    const ring = [];
+    for (let k = 0; k < sides; k++) { const a = (k / sides) * Math.PI * 2; ring.push([Math.cos(a), Math.sin(a)]); }
+    const P = (k, sgn) => [c[0] + side[0] * ring[k][0] * r + ax[0] * w / 2 * sgn, c[1] + ring[k][1] * r, c[2] + side[1] * ring[k][0] * r + ax[1] * w / 2 * sgn];
+    if (rim) for (let k = 0; k < sides; k++) {
+      const j = (k + 1) % sides, cm = (ring[k][0] + ring[j][0]) / 2, sm = (ring[k][1] + ring[j][1]) / 2;
+      this.quad(P(k, -1), P(j, -1), P(j, 1), P(k, 1), [side[0] * cm, sm, side[1] * cm], col);
+    }
+    for (const sgn of [-1, 1]) for (let k = 1; k < sides - 1; k++) this.tri(P(0, sgn), P(k, sgn), P(k + 1, sgn), [ax[0] * sgn, 0, ax[1] * sgn], col);
+  }
+  geometry() {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
+    g.setAttribute('normal', compactNormals(this.n));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
+    g.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(this.vertices).fill(1), 1));
+    g.setIndex(this.vertices > 65535 ? new THREE.Uint32BufferAttribute(this.i, 1) : new THREE.Uint16BufferAttribute(this.i, 1));
+    g.computeBoundingSphere(); g.computeBoundingBox();
+    return g;
+  }
+}
+
+/** A compass heading (clockwise from north) as a unit in world xz (x east, z south). */
+const dirOf = (deg) => { const a = deg * Math.PI / 180; return [Math.sin(a), -Math.cos(a)]; };
+const pick = (list, r) => list[Math.floor(r() * list.length) % list.length];
+
+/** Goods piled at (x, y, z) in a frame u (along) / s (across): crates, barrels, sacks, bales or baskets. */
+function goodsPile(buf, x, y, z, u, s, kind, r, size, sides) {
+  let [W, D] = size;
+  if (kind === 'barrels') {
+    const rr = 0.31, cols = Math.max(1, Math.floor(W / 0.66)), rows = Math.max(1, Math.floor(D / 0.66));
+    for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+      if (r() < 0.12) continue;
+      const a = -W / 2 + (i + 0.5) * W / cols, b = -D / 2 + (j + 0.5) * D / rows;
+      const tiers = r() < 0.3 && i > 0 && i < cols - 1 ? 2 : 1;
+      const o = [x + u[0] * a + s[0] * b, y, z + u[1] * a + s[1] * b];
+      buf.drum(o, rr, 0.86 * tiers, sides, pick(C.barrel, r), C.hoop);
+    }
+    return;
+  }
+  if (kind === 'sacks' || kind === 'bales' || kind === 'baskets' || kind === 'crates') {
+    const dims = { sacks: [0.85, 0.5, 0.34], bales: [1.15, 0.75, 0.72], baskets: [0.6, 0.6, 0.5], crates: [1.05, 0.8, 0.72] }[kind];
+    // at most four stacks along and two across: a pile reads by its stacks' heights, not their count
+    const cols = Math.min(4, Math.max(1, Math.floor(W / (dims[0] + 0.04)))), rows = Math.min(2, Math.max(1, Math.floor(D / (dims[1] + 0.04))));
+    W = cols * (dims[0] + 0.04); D = rows * (dims[1] + 0.04);
+    const tiersMax = { sacks: 4, bales: 2, baskets: 2, crates: 2 }[kind];   // a man's reach: goods on a dock are stacked by hand
+    const palette = { sacks: C.sack, bales: C.bale, baskets: C.basket, crates: C.crate }[kind];
+    for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+      // a pile that rises to its middle, as goods are stacked
+      const centre = 1 - Math.max(Math.abs((i + 0.5) / cols - 0.5), Math.abs((j + 0.5) / rows - 0.5)) * 2;
+      const tiers = Math.max(1, Math.round(tiersMax * (0.35 + 0.65 * centre) * (0.7 + 0.5 * r())));
+      // each stack one block, its courses read from the light's breaks between stacks of other heights
+      const a = -W / 2 + (i + 0.5) * W / cols + (r() - 0.5) * 0.08, b = -D / 2 + (j + 0.5) * D / rows + (r() - 0.5) * 0.08;
+      const o = [x + u[0] * a + s[0] * b, y, z + u[1] * a + s[1] * b];
+      buf.box(o, u, s, dims[0], tiers * dims[2] - (kind === 'sacks' ? 0.02 : 0), dims[1], pick(palette, r), true);
+      if (kind === 'bales') buf.box([o[0], o[1] + tiers * dims[2] - 0.04, o[2]], u, s, dims[0] + 0.03, 0.05, dims[1] + 0.03, kind === 'bales' ? C.baleBand : C.crateEdge, true);
+    }
+  }
+}
+
+function lumberPile(buf, x, y, z, u, s, W, D, r, light) {
+  const H = 1.6 + r() * 1.6;
+  buf.box([x, y, z], u, s, W * 0.92, 0.3, D * 0.9, C.lumberDark, true);
+  buf.box([x, y + 0.3, z], u, s, W, H - 0.3, D, C.lumber, false);
+  if (!light) for (let yy = 0.9; yy < H - 0.25; yy += 0.7) buf.box([x, y + yy, z], u, s, W + 0.04, 0.05, D + 0.04, C.lumberDark, false);
+  buf.box([x, y + H, z], u, s, W + 0.25, 0.1, D + 0.25, C.lumberCap, false);
+}
+
+function dray(buf, x, y, z, f, r, sides, loaded) {
+  // a dray with its shafts down: bed on two axles, four wheels, a load on some
+  const side = [-f[1], f[0]];
+  const bedY = y + 0.95;
+  buf.box([x, bedY, z], side, f, 1.4, 0.14, 3.4, C.wagon, false);
+  for (const sg of [-1, 1]) buf.box([x + side[0] * 0.68 * sg, bedY + 0.14, z + side[1] * 0.68 * sg], f, [side[0] * sg, side[1] * sg], 3.4, 0.36, 0.06, C.wagonSide, false);
+  for (const [a, rad] of [[-1.15, 0.62], [1.2, 0.52]]) {
+    for (const sg of [-1, 1]) {
+      const c = [x + f[0] * a + side[0] * 0.82 * sg, y + rad, z + f[1] * a + side[1] * 0.82 * sg];
+      buf.disc(c, side, rad, 0.1, sides, C.wheel);
+    }
+    buf.beam([x + f[0] * a - side[0] * 0.8, y + rad, z + f[1] * a - side[1] * 0.8], [x + f[0] * a + side[0] * 0.8, y + rad, z + f[1] * a + side[1] * 0.8], 0.1, C.wheel);
+  }
+  for (const sg of [-1, 1]) {
+    const a0 = [x + f[0] * 1.6 + side[0] * 0.5 * sg, bedY - 0.05, z + f[1] * 1.6 + side[1] * 0.5 * sg];
+    const a1 = [x + f[0] * 4.2 + side[0] * 0.42 * sg, y + 0.08, z + f[1] * 4.2 + side[1] * 0.42 * sg];
+    buf.beam(a0, a1, 0.08, C.wagon);
+  }
+  if (loaded === 'tilt') {
+    buf.box([x, bedY + 0.5, z], side, f, 1.3, 1.0, 2.6, C.tilt, false);
+  } else if (loaded) {
+    goodsPile(buf, x, bedY + 0.14, z, side, f, loaded, r, [1.2, 3.0], sides);
+  }
+}
+
+function derrick(buf, d, sides) {
+  const x = d.e, z = -d.n, y = d.y ?? 3.32, f = dirOf(d.heading_deg ?? 0);
+  const sw = (d.swing_deg ?? 0) * Math.PI / 180;
+  const b = [f[0] * Math.cos(sw) - f[1] * Math.sin(sw), f[0] * Math.sin(sw) + f[1] * Math.cos(sw)];
+  const side = [-f[1], f[0]], H = d.mast_m ?? 10, B = d.boom_m ?? 8;
+  // sills crossed on the deck, the mast, two back stays to the sills' ends
+  buf.box([x, y, z], f, side, 4.2, 0.28, 0.32, C.sill, false);
+  buf.box([x, y, z], side, f, 4.2, 0.28, 0.32, C.sill, false);
+  buf.beam([x, y, z], [x, y + H, z], 0.32, C.mast);
+  for (const sg of [-1, 1]) buf.beam([x - f[0] * 2.0 + side[0] * 1.6 * sg, y + 0.2, z - f[1] * 2.0 + side[1] * 1.6 * sg], [x, y + H - 0.4, z], 0.16, C.mast);
+  // the boom, from low on the mast out over the water, its topping lift and fall
+  const foot = [x, y + 1.6, z], tip = [x + b[0] * B * 0.86, y + 1.6 + B * 0.5, z + b[1] * B * 0.86];
+  buf.beam(foot, tip, 0.24, C.mast);
+  buf.beam([x, y + H, z], tip, 0.05, C.rope);
+  const hang = [tip[0], y + 1.6 + B * 0.5 - Math.min(B * 0.5 + 0.8, 5.5), tip[2]];
+  buf.beam(tip, hang, 0.04, C.rope);
+  buf.box([hang[0], hang[1] - 0.3, hang[2]], f, side, 0.26, 0.3, 0.18, C.iron, false);
+  buf.drum([x - f[0] * 0.7, y + 0.6, z - f[1] * 0.7], 0.22, 0.5, sides, C.iron);   // the crab winch's drum, upright for cost
+}
+
+export function buildRiverFront({ decks = [], props = null, detail = 'full', confidence = null } = {}) {
+  const cells = new Map();
+  const cellOf = (e, n) => {
+    const key = `${Math.floor(e / CELL_M)},${Math.floor(n / CELL_M)}`;
+    if (!cells.has(key)) cells.set(key, { e: (Math.floor(e / CELL_M) + 0.5) * CELL_M, n: (Math.floor(n / CELL_M) + 0.5) * CELL_M, goods: new Buf(), docks: new Buf(), ranges: [], meshes: [] });
+    return cells.get(key);
+  };
+  const census = { quays: 0, posts: 0, piles: 0, derricks: 0, goods: 0, yard: 0, triangles: 0 };
+  const light = detail === 'light', sides = detail === 'full' ? 6 : 5;
+  const quays = decks.filter((q) => q.kind === 'quay' && Array.isArray(q.pts) && q.pts.length === 4);
+  // the docks: a crib face down to the water, a capping log, snubbing posts and fender piles
+  const deckY = (q) => Number(q.y) || 3.32;
+  for (const q of quays) {
+    const [p0, p1, p2, p3] = q.pts;
+    const y = deckY(q);
+    // the water edge runs p3 -> p2 (the land edge is p0 -> p1)
+    const a = p3, b = p2;
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (len < 2) continue;
+    const u = [(b[0] - a[0]) / len, -(b[1] - a[1]) / len];
+    const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], land = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2];
+    let s = [-u[1], u[0]];
+    if (s[0] * (mid[0] - land[0]) - s[1] * (mid[1] - land[1]) < 0) s = [-s[0], -s[1]];
+    const buf = cellOf(mid[0], mid[1]).docks;
+    const o = [mid[0], 0, -mid[1]];
+    const bottom = WATER_Y - 0.6;
+    // the crib's face: squared logs laid one on another, their seams a course apart
+    buf.panel([o[0], bottom, o[2]], u, s, 0, 0, len, y - bottom - 0.05, 0.02, C.crib);
+    for (let yy = 0.5; yy < y - bottom - 0.3; yy += 0.5) buf.panel([o[0], bottom, o[2]], u, s, 0, yy, len, 0.05, 0.035, C.cribSeam);
+    // the capping log along its edge
+    buf.box([o[0] - s[0] * 0.15, y - 0.12, o[2] - s[1] * 0.15], u, s, len, 0.3, 0.4, C.cap);
+    // snubbing posts, one every ten metres or so along the edge
+    const posts = Math.max(1, Math.round(len / 10));
+    for (let k = 0; k < posts; k++) {
+      const t = -len / 2 + (k + 0.5) * len / posts;
+      const c = [o[0] + u[0] * t - s[0] * 0.55, y, o[2] + u[1] * t - s[1] * 0.55];
+      buf.box(c, u, s, 0.34, 0.95, 0.34, C.post, false);
+      census.posts++;
+    }
+    // fender piles against the face, every five metres
+    if (!light) {
+      const piles = Math.max(1, Math.round(len / 5));
+      for (let k = 0; k <= piles; k++) {
+        const t = -len / 2 + k * len / piles;
+        buf.box([o[0] + u[0] * t + s[0] * 0.18, bottom, o[2] + u[1] * t + s[1] * 0.18], u, s, 0.3, y - bottom + 0.25, 0.3, C.pile, false);
+        census.piles++;
+      }
+    }
+    census.quays++;
+  }
+  // the goods and gear, grouped by the quay or front they belong to: each group one fire record
+  const groups = new Map();
+  const groupOf = (key, item) => {
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(item);
+  };
+  for (const d of props?.derricks ?? []) groupOf(`dock:${d.quay}`, { kind: 'derrick', d });
+  (props?.freight ?? []).forEach((g, i) => { if (!light || i % 2 === 0) groupOf(`dock:${g.quay}`, { kind: 'freight', d: g }); });
+  // the light tier keeps every other yard piece
+  (props?.yard ?? []).forEach((g, i) => { if (!light || i % 2 === 0) groupOf(`yard:${g.quay}`, { kind: 'yard', d: g }); });
+  for (const g of props?.walk_goods ?? []) groupOf(`walk:${g.building}`, { kind: 'walk', d: g });
+  for (const [key, items] of groups) {
+    let se = 0, sn = 0, y0 = Infinity;
+    for (const { d } of items) { se += d.e; sn += d.n; y0 = Math.min(y0, d.y ?? 3.3); }
+    const ce = se / items.length, cn = sn / items.length;
+    const cell = cellOf(ce, cn), buf = cell.goods, v0 = buf.vertices;
+    let ext = 2;
+    for (const { kind, d } of items) {
+      ext = Math.max(ext, Math.hypot(d.e - ce, d.n - cn) + 3);
+      const r = rnd(d.seed ?? Math.floor(d.e * 131 + d.n * 17));
+      const x = d.e, z = -d.n, y = d.y ?? 3.3, f = dirOf(d.heading_deg ?? 0), side = [-f[1], f[0]];
+      if (kind === 'derrick') { derrick(buf, d, sides); census.derricks++; continue; }
+      if (kind === 'freight') { goodsPile(buf, x, y, z, side, f, d.goods, r, [2.4 + r() * 2.2, 1.6 + r() * 1.4], sides); census.goods++; continue; }
+      if (kind === 'walk') { goodsPile(buf, x, y, z, side, f, d.goods, r, [1.8 + r() * 1.2, 0.9 + r() * 0.5], sides); census.goods++; continue; }
+      // the dock yards: u along the yard piece's heading
+      const w = d.w ?? 3, dd = d.d ?? 2;
+      if (d.kind === 'wagon') dray(buf, x, y, z, side, r, sides, r() < 0.45 ? null : r() < 0.3 ? 'tilt' : pick(['crates', 'barrels', 'sacks'], r));
+      else if (d.kind === 'lumber') lumberPile(buf, x, y, z, f, side, w, dd, r, light);
+      else if (d.kind === 'barrels') goodsPile(buf, x, y, z, f, side, 'barrels', r, [w, dd], sides);
+      else goodsPile(buf, x, y, z, f, side, d.goods ?? 'crates', r, [w, dd], sides);
+      census.yard++;
+    }
+    if (buf.vertices > v0) {
+      // a record for the fire: the goods' place and size, frame (they burn and fall to a heap)
+      const row = { id: `river-goods:${key}`, e: ce, n: cn, base: y0, h: 3, w: ext * 2, d: ext * 2,
+        t: { material: 'timber', storeys: 1, eave_m: 3, rise_m: 0 } };
+      cell.ranges.push({ row, v0, v1: buf.vertices - 1 });
+    }
+  }
+  const goodsMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.92, metalness: 0, name: 'context-1871-river-goods' });
+  const dockMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.97, metalness: 0, name: 'context-1871-docks' });
+  confidence?.patch(goodsMaterial); confidence?.patch(dockMaterial);
+  const meshes = [];
+  for (const cell of cells.values()) {
+    for (const [name, buf, material] of [['goods', cell.goods, goodsMaterial], ['docks', cell.docks, dockMaterial]]) {
+      if (!buf.vertices) continue;
+      const mesh = new THREE.Mesh(buf.geometry(), material);
+      mesh.name = `context:1871:river-front:${cell.e},${cell.n}:${name}`;
+      mesh.receiveShadow = true; mesh.castShadow = name === 'goods' && detail === 'full'; mesh.visible = false;
+      const triangles = buf.i.length / 3;
+      mesh.userData = name === 'goods'
+        ? { contextTier: 'detail', triangles, confidence: 'reconstructed', ranges: cell.ranges, part: 'river-goods', liberty: 'L-1871-river-front-3947' }
+        : { layer: 'docks', triangles, confidence: 'reconstructed', liberty: 'L-1871-river-front-3947' };
+      census.triangles += triangles;
+      cell.meshes.push(mesh); meshes.push(mesh);
+    }
+    delete cell.goods; delete cell.docks;
+  }
+  const list = [...cells.values()].filter((c) => c.meshes.length);
+  const showM = SHOW_M[detail] ?? SHOW_M.full;
+  return {
+    meshes, census, materials: [goodsMaterial, dockMaterial],
+    /** Show the cells near the eye; returns the triangles and draws in view. */
+    update(camera, frustum) {
+      let triangles = 0, draws = 0;
+      for (const cell of list) {
+        const show = Math.hypot(cell.e - camera.position.x, -cell.n - camera.position.z) < showM + CELL_M * 0.71 && camera.position.y < showM;
+        for (const mesh of cell.meshes) {
+          mesh.visible = show;
+          if (show && frustum.intersectsObject(mesh)) { triangles += mesh.userData.triangles; draws++; }
+        }
+      }
+      return { triangles, draws };
+    },
+  };
+}

@@ -678,7 +678,10 @@ export function buildFasciae(frames, plans, material) {
       const A = [-c, -sn], N = [-sn, c];
       const P = (a, y, o) => [oe + A[0] * a + N[0] * o, r.base + y, -(on + A[1] * a + N[1] * o)];
       const wM = Math.min(s.wM, w - 0.4), a0 = w / 2 - wM / 2, a1 = w / 2 + wM / 2;
-      const y1 = fr.gf - 0.05, y0 = y1 - s.hM, o = 0.14;
+      // T-3947-fronts: the kit's storefront now carries its own cornice (0.28 m out, to the
+      // ground storey's top), so the board hangs on the wall just above it, under the first
+      // floor's sills, where the detail fronts hang their band boards.
+      const y0 = fr.gf + 0.06, y1 = y0 + s.hM, o = 0.1;
       const pts = [P(a0, y0, o), P(a1, y0, o), P(a1, y1, o), P(a0, y1, o)];
       const uvs = [[s.uv[0], s.uv[3]], [s.uv[2], s.uv[3]], [s.uv[2], s.uv[1]], [s.uv[0], s.uv[1]]];
       pts.forEach((q, k) => {

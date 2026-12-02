@@ -1,45 +1,45 @@
 {
- "structure_id": "university_of_chicago_1871",
- "view": "uchicago_apf2_05358",
- "glb": "assets/gltf/university_of_chicago_1871__university_1866_1871.glb",
- "glb_sha256": "d7b4c80c087c1fe851c3c06dcbb276a48a32fedf044eaa2c1bda02f2343bd86f",
- "camera_sha256": "9b2588a3221c0a9b7169f2e97b0437ebfb57d9802356f0b65a85f8dc486389e4",
- "photo_sha256": "eb48776a4b2b267133a4d6fe4f9d3867e828abfdf63d91c27b610efc8482154d",
- "side_by_side": "docs/RESEARCH/photo-match/university_of_chicago_1871/uchicago_apf2_05358-side-by-side.jpg",
- "verdict": "differs",
- "differences": [
-  {
-   "what": "Massing and order of the parts: Jones Hall's five storeys over a basement with its four corner turrets, the lower link and its square turret, the main building's three tall storeys with its corner turret and slate roof with dormers, the entrance tower with four pinnacles and its octagonal top, the north part's spired turret, and the observatory's drum behind the link",
-   "status": "fixed"
-  },
-  {
-   "what": "The main building and north wing were a storey-height short of the picture (14.5 m to the battlements against about 18); the main corner turret and the link's turret about 4 m short; the entrance tower's square shaft about 5 m short under its octagonal top",
-   "status": "fixed"
-  },
-  {
-   "what": "The observatory stood behind Jones Hall; the picture (and Carbutt's back view, no. 143) put it behind the main building's south end, its dome low behind the drum's parapet",
-   "status": "fixed"
-  },
-  {
-   "what": "Parts sit up to about 20 px off their places in the print (the camera fits 19 px rms on a long-lens crop whose focal length the fit cannot pin)",
-   "status": "within tolerance"
-  },
-  {
-   "what": "Jones Hall's and the main building's windows are paired lights under one arch in the picture; the model draws each pair as one round-headed opening with a mullion that reads as a single window at this distance",
-   "status": "open"
-  },
-  {
-   "what": "The entrance tower's octagonal top is slimmer and reads taller in the picture, with tall paired lancets in every face",
-   "status": "open"
-  },
-  {
-   "what": "The rock-faced stone's coursing and the corbelled battlements read richer in the picture",
-   "status": "within tolerance"
-  },
-  {
-   "what": "The grounds, fence, walks and trees (built in university_grounds_1871, not in this render)",
-   "status": "not shown"
-  }
- ],
- "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+  "structure_id": "university_of_chicago_1871",
+  "view": "uchicago_apf2_05358",
+  "glb": "assets/gltf/university_of_chicago_1871__university_1866_1871.glb",
+  "glb_sha256": "28265e934c472258bc18a99cf46dd97952d0c563d15731090b2f806284ba682e",
+  "camera_sha256": "9b2588a3221c0a9b7169f2e97b0437ebfb57d9802356f0b65a85f8dc486389e4",
+  "photo_sha256": "eb48776a4b2b267133a4d6fe4f9d3867e828abfdf63d91c27b610efc8482154d",
+  "side_by_side": "docs/RESEARCH/photo-match/university_of_chicago_1871/uchicago_apf2_05358-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "Massing and order of the parts: Jones Hall's five storeys over a basement with its four corner turrets, the lower link and its square turret, the main building's three tall storeys with its corner turret and slate roof with dormers, the entrance tower with four pinnacles and its octagonal top, the north part's spired turret, and the observatory's drum behind the link",
+      "status": "fixed"
+    },
+    {
+      "what": "The main building and north wing were a storey-height short of the picture (14.5 m to the battlements against about 18); the main corner turret and the link's turret about 4 m short; the entrance tower's square shaft about 5 m short under its octagonal top",
+      "status": "fixed"
+    },
+    {
+      "what": "The observatory stood behind Jones Hall; the picture (and Carbutt's back view, no. 143) put it behind the main building's south end, its dome low behind the drum's parapet",
+      "status": "fixed"
+    },
+    {
+      "what": "Parts sit up to about 20 px off their places in the print (the camera fits 19 px rms on a long-lens crop whose focal length the fit cannot pin)",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Jones Hall's and the main building's windows are paired lights under one arch in the picture; the model drew each pair as one round-headed opening. Each pair is now two separate round-headed lights side by side (T-3953)",
+      "status": "fixed"
+    },
+    {
+      "what": "The entrance tower's octagonal top is slimmer and reads taller in the picture, with tall paired lancets in every face; now 5.6 m across and 19 m high to about 47 m, with two tall lancets to each face (T-3953)",
+      "status": "fixed"
+    },
+    {
+      "what": "The rock-faced stone's coursing and the corbelled battlements read richer in the picture",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The grounds, fence, walks and trees (built in university_grounds_1871, not in this render)",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
 }

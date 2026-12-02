@@ -6,7 +6,7 @@
  *
  *   access/<email>   one person's rights, by their sign-in address in lower case, so the
  *                    owner can pre-assign rights before that person ever signs in:
- *                    { email, rights: ['cloud' | 'admin'], note, by, at }
+ *                    { email, rights: ['cloud' | 'admin' | 'support' | 'viewer' | 'preview'], note, by, at }
  *   waitlist/<email> a player without cloud play who asked for it: { email, name, year,
  *                    check, at } (the year they had chosen and the system check's verdict,
  *                    so the owner can let in first the people whose computers need it most).
@@ -16,6 +16,9 @@
  *                    site, at }, in the same commit as the grant. The mail function
  *                    (chicago/4d/firebase/functions) sends the invitation with a sign-in link and
  *                    marks the row { status: sent | failed, error, doneAt }; the sheet reads it back.
+ *   teaching/<email> T-3934: someone who asked to teach: { email, name, school, note, at }.
+ *                    Approving grants `teacher` and removes the row in one commit. Only a
+ *                    teacher (or an admin, or the owner) may make a class (the classes rule).
  *
  * The owner chose rights by email only (2026-11-27): there are no access keys or shared
  * passwords. The rules hold all of it: the owner (the address the published rules carry for
@@ -28,8 +31,11 @@
 
 // Console phase 2 (Control): `support` reads people and reports in the console and may block;
 // `viewer` reads the console and changes nothing. An admin grants either; only the owner, admin.
-export const RIGHTS = Object.freeze(['cloud', 'admin', 'support', 'viewer']);
-export const RIGHT_WORD = Object.freeze({ cloud: 'cloud play', admin: 'admin', support: 'support', viewer: 'viewer' });
+// T-3956 (owner, 2026-12-01): `preview` downloads the Mac and PC preview (js/preview-data.js).
+// T-3934 (the owner, 2026-12-01, "Teachers you approve"): `teacher` may make classes.
+export const RIGHTS = Object.freeze(['cloud', 'admin', 'support', 'viewer', 'preview', 'teacher']);
+export const RIGHT_WORD = Object.freeze({ cloud: 'cloud play', admin: 'admin', support: 'support', viewer: 'viewer', preview: 'Mac and PC preview', teacher: 'teacher' });
+export const TEACH_LIMITS = Object.freeze({ name: 80, school: 120, note: 400 });
 export const NOTE_MAX = 200;
 
 const API = 'https://firestore.googleapis.com/v1';
@@ -89,6 +95,14 @@ export function waitlistWrite(r, { email, name = '', year = '', check = '' }) {
     currentDocument: { exists: false },
   };
 }
+/** T-3934: one's own request to teach. Made new only: asking again is the same request. */
+export function teachAskWrite(r, { email, name = '', school = '', note = '' }) {
+  return {
+    update: { name: `${r}/teaching/${emailId(email)}`, fields: { email: S(emailId(email)), name: S(clip(name, TEACH_LIMITS.name)), school: S(clip(school, TEACH_LIMITS.school)), note: S(clip(note, TEACH_LIMITS.note)) } },
+    updateTransforms: [serverTime('at')],
+    currentDocument: { exists: false },
+  };
+}
 // ---- the network -----------------------------------------------------------------------
 
 function client({ projectId, account, fetchFn = globalThis.fetch?.bind(globalThis) }) {
@@ -115,7 +129,9 @@ function client({ projectId, account, fetchFn = globalThis.fetch?.bind(globalThi
     },
   };
 }
-const usable = (account) => Boolean(account?.uid && typeof account.idToken === 'function' && account.method && account.method !== 'email' && account.method !== 'preview');
+/** T-3956: the same Firestore client, for js/preview-data.js. */
+export const firestoreClient = (opts) => client(opts);
+export const usable = (account) => Boolean(account?.uid && typeof account.idToken === 'function' && account.method && account.method !== 'email' && account.method !== 'preview');
 
 /** This player's rights. An admin (the owner, or a grant naming admin) may also start the cloud. */
 export async function myRights({ projectId, account, fetchFn }) {
@@ -126,9 +142,10 @@ export async function myRights({ projectId, account, fetchFn }) {
   const had = mine.ok ? cleanRights(plain(mine.body?.fields).rights) : [];
   const admin = probe.ok; // only an admin may list access at all
   const rights = cleanRights([...had, ...(admin ? ['admin', 'cloud'] : [])]);
-  let waiting = false;
+  let waiting = false, previewWaiting = false;
   if (!rights.includes('cloud')) waiting = (await c.get(`waitlist/${emailId(account.email)}`)).ok;
-  return { ok: true, rights, admin, waiting, grant: mine.ok ? plain(mine.body?.fields) : null };
+  if (!rights.includes('preview') && !admin) previewWaiting = (await c.get(`previewlist/${emailId(account.email)}`)).ok;
+  return { ok: true, rights, admin, waiting, previewWaiting, grant: mine.ok ? plain(mine.body?.fields) : null };
 }
 
 /** A signed-in player without cloud play asks for it. Asking twice is the same as once. */
@@ -219,3 +236,55 @@ export async function inviteStatus({ projectId, account, fetchFn, id, tries = 6,
   return { ok: true, status: 'waiting', error: '' };
 }
 export const revoke = (o) => grant({ ...o, rights: [] });
+
+// ---- T-3934: teachers you approve ------------------------------------------------------
+
+/**
+ * May this account make classes? A `teacher` grant, or an admin (the owner is one). And the
+ * request to teach they have waiting, if any. → { ok, teacher, asked: { school, note, at } | null }
+ */
+export async function myTeaching({ projectId, account, fetchFn }) {
+  const r = await myRights({ projectId, account, fetchFn });
+  if (!r.ok) return r;
+  const teacher = r.admin || r.rights.includes('teacher');
+  if (teacher || !usable(account) || !emailOk(account.email)) return { ok: true, teacher, asked: null };
+  const c = client({ projectId, account, fetchFn });
+  const a = await c.get(`teaching/${emailId(account.email)}`);
+  const d = a.ok ? plain(a.body?.fields) : null;
+  return { ok: true, teacher: false, asked: d ? { school: d.school ?? '', note: d.note ?? '', at: d.at ?? '' } : null };
+}
+/** Ask to teach, by one's own verified sign-in address. */
+export async function askToTeach({ projectId, account, fetchFn, school = '', note = '' }) {
+  if (!usable(account) || !emailOk(account.email)) return { ok: false, why: 'sign in' };
+  if (!clip(school, TEACH_LIMITS.school)) return { ok: false, why: 'no school' };
+  const c = client({ projectId, account, fetchFn });
+  const r = await c.commit([teachAskWrite(c.root, { email: account.email, name: account.name, school, note })]);
+  if (r.ok) return r;
+  if ((await c.get(`teaching/${emailId(account.email)}`)).ok) return { ok: true, already: true };
+  return r;
+}
+/** Take the request back (the person), or turn it down (an admin naming `email`). */
+export async function dropTeachAsk({ projectId, account, fetchFn, email = account?.email }) {
+  const c = client({ projectId, account, fetchFn });
+  return c.commit([{ delete: `${c.root}/teaching/${emailId(email)}` }]);
+}
+/** Admin: who asked to teach, oldest first. */
+export async function listTeachAsks({ projectId, account, fetchFn }) {
+  const r = await client({ projectId, account, fetchFn }).list('teaching');
+  if (!r.ok) return r;
+  return { ok: true, asks: r.docs.map((d) => ({ email: d.id, name: d.name ?? '', school: d.school ?? '', note: d.note ?? '', at: d.at ?? '' }))
+    .sort((a, b) => String(a.at).localeCompare(String(b.at))) };
+}
+/** Admin: approve a teacher (the `teacher` right kept with any they had, and the request goes, in one commit). */
+export async function approveTeacher({ projectId, account, fetchFn, email, note = '', invite = null }) {
+  if (!emailOk(email)) return { ok: false, why: 'not an email' };
+  const c = client({ projectId, account, fetchFn });
+  const had = await c.get(`access/${emailId(email)}`);
+  const was = had.ok ? plain(had.body?.fields) : {};
+  const rights = cleanRights([...(was.rights ?? []), 'teacher']);
+  const id = invite ? inviteId() : '';
+  const r = await c.commit([grantWrite(c.root, { email, rights, note: note || was.note || 'teacher', by: emailId(account.email) }),
+    { delete: `${c.root}/teaching/${emailId(email)}` },
+    ...(id ? [inviteWrite(c.root, { id, email, by: emailId(account.email), site: invite.site })] : [])]);
+  return r.ok && id ? { ...r, invite: id } : r;
+}

@@ -106,6 +106,31 @@ BRIDGE_APPROACH_NOTE = {
 BRIDGE_FORM = ("centre-pivot swing span on a round stone pivot pier inside a timber protection pier: a timber deck with railed footways, "
                "two timber trusses deepest over the pivot with a central tower and iron tie rods to the ends; fixed timber approach "
                "spans on pile bents carry the deck to the street on both banks")
+# T-3947: the swing spans as the pre-fire photographs show them. Carbutt's "53. Clark Street
+# Bridge" (LOC LC-DIG-stereo-1s47906) and Copelin & Melander's "71. Chicago River, North from
+# Randolph St." (LOC LC-DIG-stereo-1s12616) both show a pair of bowstring trusses over the
+# roadway, deepest over the pivot, a close web of posts and crossed braces under each arch,
+# railed footways outside them and a lamp at each end; the Board (1871 report, p. 49) has
+# every city bridge but one "wooden braces" with wooden or iron chords, so the photographed
+# bowstring is drawn for all of those. Madison Street's is "all iron" (p. 49): it is drawn as
+# the low iron lattice truss of Whitefield's 1861 view of the iron Rush Street bridge (LOC
+# LC-DIG-pga-08309). Rush Street's bridge carries the iron lattice railing and the tender's
+# house of Carbutt's "188. Chicago River from Rush Street Bridge" (Art Institute of Chicago
+# 198675); every bridge gets a tender's house beside its first landing (reconstructed place).
+BRIDGE_TRUSS = {"madison_street_bridge": "iron_lattice"}
+BRIDGE_TENDER_LEFT = ()
+BRIDGE_LATTICE_RAIL = ("rush_street_bridge",)
+BRIDGE_FORM_SOURCES = {"bowstring": ["loc_stereo_1s47906_carbutt_clark_street_bridge", "loc_stereo_1s12616_copelin_melander_river_north_from_randolph", "chicago_public_works_1871"],
+                       "iron_lattice": ["loc_pga_08309_whitefield_rush_street_bridge_1861", "chicago_public_works_1871"]}
+BRIDGE_TRUSS_FORM = {
+    "bowstring": ("centre-pivot swing span on a round stone pivot pier inside a timber protection pier: a timber deck with railed footways "
+                  "outside two bowstring trusses, each arch deepest over the pivot with a close web of posts and crossed braces, as Carbutt's "
+                  "and Copelin & Melander's pre-fire photographs show; a lamp at each end of the swing span and a tender's house at one landing; "
+                  "fixed timber approach spans on pile bents carry the deck to the street on both banks"),
+    "iron_lattice": ("centre-pivot swing span on a round stone pivot pier inside a timber protection pier: an all-iron span (the Board's 1871 report, "
+                     "p. 49) drawn as two low iron lattice trusses between roadway and footways, as Whitefield's 1861 view shows the iron Rush "
+                     "Street bridge; a lamp at each end of the swing span and a tender's house at one landing; fixed timber approach spans on "
+                     "pile bents carry the deck to the street on both banks")}
 # T-3685: the street walks are raised plank walks, a step above the roadway
 # (the renderer draws their kerb boards and end risers from walk_surfaces); a
 # plank crossing lies on a dirt carriageway where a walk is cut at a corner.
@@ -123,10 +148,61 @@ def encoded(doc):
     return (json.dumps(doc, separators=(",", ":"), ensure_ascii=False) + "\n").encode()
 
 
+#: T-3944: the railways laid track by track (tools/lay_railways_1871.py); no generic building
+#: stands on one, and none closer to its centreline than this
+RAILWAY_1871 = ROOT / "data/railway/1871.json"
+RAIL_CLEAR_M = 2.4
+
+
+def track_segments_1871():
+    """The laid tracks' centreline segments, binned by 50 m, from data/railway/1871.json."""
+    bins = collections.defaultdict(list)
+    if not RAILWAY_1871.exists():
+        return bins
+    for t in json.loads(RAILWAY_1871.read_text())["tracks"]:
+        P = [tuple(q) for q in t["centreline_local_m"]]
+        # a bumper is not set against a wall: the ground 5 m past a buffer end is the track's too
+        for k, end in enumerate(t.get("ends") or []):
+            if end == "buffer":
+                p, q = (P[0], P[1]) if k == 0 else (P[-1], P[-2])
+                L = math.hypot(p[0]-q[0], p[1]-q[1]) or 1.0
+                P = ([(p[0]+(p[0]-q[0])/L*5, p[1]+(p[1]-q[1])/L*5)] + P) if k == 0 else (P + [(p[0]+(p[0]-q[0])/L*5, p[1]+(p[1]-q[1])/L*5)])
+        for a, b in zip(P, P[1:]):
+            for i in range(math.floor((min(a[0], b[0]) - RAIL_CLEAR_M) / 50), math.floor((max(a[0], b[0]) + RAIL_CLEAR_M) / 50) + 1):
+                for j in range(math.floor((min(a[1], b[1]) - RAIL_CLEAR_M) / 50), math.floor((max(a[1], b[1]) + RAIL_CLEAR_M) / 50) + 1):
+                    bins[i, j].append((tuple(a), tuple(b)))
+    return bins
+
+
+def _cross(a, b, c, d):
+    def o(p, q, r):
+        return (q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0])
+    return o(a, b, c)*o(a, b, d) < 0 and o(c, d, a)*o(c, d, b) < 0
+
+
+def on_track(poly, bins, clear=RAIL_CLEAR_M):
+    """Does a footprint (its corners) come within `clear` of a laid track's centreline?"""
+    e0 = min(p[0] for p in poly); e1 = max(p[0] for p in poly); n0 = min(p[1] for p in poly); n1 = max(p[1] for p in poly)
+    seen = set()
+    for i in range(math.floor(e0/50), math.floor(e1/50)+1):
+        for j in range(math.floor(n0/50), math.floor(n1/50)+1):
+            for a, b in bins.get((i, j), ()):
+                if (a, b) in seen:
+                    continue
+                seen.add((a, b))
+                if inside(a, poly) or inside(b, poly):
+                    return True
+                for k in range(len(poly)):
+                    p, q = poly[k], poly[(k+1) % len(poly)]
+                    if _cross(a, b, p, q) or segdist(p, a, b) < clear or segdist(a, p, q) < clear or segdist(b, p, q) < clear:
+                        return True
+    return False
+
+
 def inputs_sha():
     """One recipe stamp for all products; used by the repository's stale gate."""
     h = hashlib.sha256(b"city-context-1871-v1\0")
-    for p in (Path(__file__), PLAN, ROOT / "data/datum.json", CLIP, NAMES, STREETS_1835, PAVING):
+    for p in (Path(__file__), PLAN, ROOT / "data/datum.json", CLIP, NAMES, STREETS_1835, PAVING) + ((RAILWAY_1871,) if RAILWAY_1871.exists() else ()):
         h.update(p.relative_to(ROOT).as_posix().encode() + b"\0")
         h.update(p.read_bytes())
     return h.hexdigest()
@@ -149,6 +225,33 @@ def inside(p, polygon):
             odd = not odd
     return odd
 
+
+def deck_cut(a,b,half,poly):
+    """T-3947: the part [t0, t1] of a walk a..b, `half` each side, that meets the convex deck
+    polygon `poly` (grown 2 cm), or None."""
+    L=math.dist(a,b);ux,un=(b[0]-a[0])/L,(b[1]-a[1])/L;nx,nn=-un,ux
+    cx=sum(p[0] for p in poly)/len(poly);cy=sum(p[1] for p in poly)/len(poly)
+    grown=[(cx+(p[0]-cx)*(1+.02/max(1e-6,math.dist(p,(cx,cy)))),cy+(p[1]-cy)*(1+.02/max(1e-6,math.dist(p,(cx,cy))))) for p in poly]
+    ts=[]
+    for off in (-half,half):
+        p0=(a[0]+nx*off,a[1]+nn*off);lo,hi=-1e9,1e9
+        for i in range(len(grown)):
+            q0,q1=grown[i],grown[(i+1)%len(grown)]
+            ex,en=q1[0]-q0[0],q1[1]-q0[1];mx,mn=-en,ex
+            if (cx-q0[0])*mx+(cy-q0[1])*mn<0:mx,mn=-mx,-mn
+            num=(p0[0]-q0[0])*mx+(p0[1]-q0[1])*mn;den=(b[0]-a[0])*mx+(b[1]-a[1])*mn
+            if abs(den)<1e-12:
+                if num<0:lo,hi=1,0
+                continue
+            t=-num/den
+            if den>0:lo=max(lo,t)
+            else:hi=min(hi,t)
+        if lo<=hi:ts+=[lo,hi]
+    for p in grown:
+        if abs((p[0]-a[0])*nx+(p[1]-a[1])*nn)<=half:ts.append(((p[0]-a[0])*ux+(p[1]-a[1])*un)/L)
+    if not ts:return None
+    t0,t1=max(0.,min(ts)),min(1.,max(ts))
+    return (t0,t1) if t1>t0 else None
 
 def segdist(p, a, b):
     x, y = b[0]-a[0], b[1]-a[1]
@@ -657,7 +760,7 @@ class City:
         self.lattice_index=SpatialLines([])
         self.approaches=[]
         self.parallel={"ns":[],"ew":[]}
-        self.streets=[];self.bridges=[];self.walk_decks=[];self.walk_surfaces=[]
+        self.streets=[];self.bridges=[];self.walk_decks=[];self.walk_surfaces=[];self.pending_walks=[]
         self._field_cache={}
         self.rng=random.Random(18711008)
 
@@ -1235,9 +1338,12 @@ class City:
         for r in (self.arterials if rows is None else rows):
             pts=catmull(r["points"])
             rings=self.core_rings()
-            runs=[];prev=self.in_core(pts[0]);run=[] if prev else [pts[0]]
+            # North Water Street: an overlay read from the 1870 map INSIDE the core, where no
+            # modern centreline survives to carry it (`through_core`), is laid whole.
+            in_core=(lambda p:False) if r.get("through_core") else self.in_core
+            runs=[];prev=in_core(pts[0]);run=[] if prev else [pts[0]]
             for a,b in zip(pts,pts[1:]):
-                now=self.in_core(b)
+                now=in_core(b)
                 if now==prev:
                     if not now:run.append(b)
                 else:
@@ -2000,7 +2106,8 @@ class City:
                         sub=[(p0,p1)] if keep==[(0.,1.)] else [(max(p0,q0),min(p1,q1)) for q0,q1 in self.slip_keep(wa,wb,walk/2+.25) if min(p1,q1)-max(p0,q0)>.5/max(WL,1e-6)]
                         for m,(s0,s1) in enumerate(sub):
                             aa,bb=at(s0),at(s1)
-                            roads.strip("plank",aa,bb,walk,PLANK_Y,"walks",along-ea+WL*s0)
+                            # T-3947: laid once the bridge decks are known (lay_walks), cut at them
+                            self.pending_walks.append((roads,aa,bb,walk,along-ea+WL*s0,len(self.walk_surfaces)))
                             self.walk_surfaces.append({"id":surface_id+f"_walk_{side}"+(f"_{k}" if k else "")+(f"_s{m}" if m else ""),"kind":"walk","a":aa,"b":bb,"width_m":walk,"y":PLANK_Y})
                     # Where a walk is cut by another street that is dirt, planks are
                     # laid across that street from kerb to kerb, on the walk's line.
@@ -2081,7 +2188,7 @@ class City:
             pts=[[A[0]+nx*width/2,A[1]+nn*width/2],[A[0]-nx*width/2,A[1]-nn*width/2],[B[0]-nx*width/2,B[1]-nn*width/2],[B[0]+nx*width/2,B[1]+nn*width/2]]
             self.walk_decks.append({"id":bid,"kind":"bridge","y":DECK_Y,"pts":[[round(v,3) for v in q] for q in pts],"axis_endpoints":[[round(v,3) for v in q] for q in (A,B)]})
             approaches=self.bridge_approaches(roads,segments,bid,BRIDGE_STREETS.get(bid,(stem,)),(A,B),carriage,len(runs))
-            self.bridges.append({"id":bid,"name":name,"center":[round(v,2) for v in pivot],"mapped_point":p,"mapped_crossing":[round(v,2) for v in cross],"context_offset_m":round(math.dist(pivot,p),2),"alignment":alignment,"use":"railway" if rec.get("railway_id") else "street","length_m":round(ll,2),"swing_span_m":round(span,2),"reported_historical_length_m":rec.get("reported_length_m"),"width_m":width,"roadway_m":carriage,"approach":BRIDGE_APPROACH_NOTE[alignment]+(" "+BRIDGE_APPROACH_ROAD_NOTE if approaches else ""),"form":BRIDGE_FORM,"confidence":"reconstructed","liberty":BRIDGE_LIBERTY,"inventory_basis":rec.get("inventory_basis","municipal_report" if "chicago_public_works_1871" in rec.get("sources",[]) else "mapped_crossing"),"sources":list(rec.get("sources",["mitchell_1870_chicago_map"]))})
+            self.bridges.append({"id":bid,"name":name,"center":[round(v,2) for v in pivot],"mapped_point":p,"mapped_crossing":[round(v,2) for v in cross],"context_offset_m":round(math.dist(pivot,p),2),"alignment":alignment,"use":"railway" if rec.get("railway_id") else "street","length_m":round(ll,2),"swing_span_m":round(span,2),"reported_historical_length_m":rec.get("reported_length_m"),"width_m":width,"roadway_m":carriage,"approach":BRIDGE_APPROACH_NOTE[alignment]+(" "+BRIDGE_APPROACH_ROAD_NOTE if approaches else ""),"form":BRIDGE_TRUSS_FORM[BRIDGE_TRUSS.get(bid,"bowstring")],"form_sources":BRIDGE_FORM_SOURCES[BRIDGE_TRUSS.get(bid,"bowstring")]+(["aic_198675_carbutt_river_from_rush_street_bridge"] if bid in BRIDGE_LATTICE_RAIL else []),"form_liberty":"L-1871-river-front-3947","confidence":"reconstructed","liberty":BRIDGE_LIBERTY,"inventory_basis":rec.get("inventory_basis","municipal_report" if "chicago_public_works_1871" in rec.get("sources",[]) else "mapped_crossing"),"sources":list(rec.get("sources",["mitchell_1870_chicago_map"]))})
         for r in self.rails:
             for a,b in zip(r["points"],r["points"][1:]):
                 dx,dn=b[0]-a[0],b[1]-a[1];ll=math.hypot(dx,dn)
@@ -2103,6 +2210,7 @@ class City:
                     for side in (-1,1):
                         rail.box("timber",e+side*nx*2,n+side*nn*2,-3,.35,.35,GRADE+3,"rail_trestles")
                     rail.beam("timber",(e-nx*2,ROAD_Y-.12,-n+nn*2),(e+nx*2,ROAD_Y-.12,-n-nn*2),.16,"rail_trestles")
+        self.lay_walks()
         # One polygon is both the visible floor and the walker's floor. Each
         # modest quay bay reaches actual sampled land along its entire outer
         # edge, rather than floating over the coarse field's sloping bank.
@@ -2136,31 +2244,45 @@ class City:
                         # T-3751: a bridge's deck now lies under quay height; no quay
                         # bay is laid through a bridge or its approach.
                         if self.under_bridge(raw):continue
-                        pts=[[round(v,3) for v in p] for p in raw]
-                        if side<0:pts.reverse()
-                        # Mesh vertices use the exact rounded coordinates the
-                        # deck exports, including its corners and its flat y.
-                        bridges.face("plank",[(e,WALK_Y,-n) for e,n in pts],"quays")
-                        qid=f"quay_{river['id']}_{ri:02}_{'left' if side>0 else 'right'}_{bay:02}"
-                        mid=(t0+t1)/2
-                        access=[point(mid,outer+1.5),point(mid,outer),point(mid,(inner+outer)/2)]
-                        self.walk_decks.append({"id":qid,"kind":"quay","y":WALK_Y,"pts":pts,
-                            "land_edge":[[round(v,3) for v in point(t,outer)] for t in (t0,t1)],
-                            "access_path":[[round(v,3) for v in p] for p in access],
-                            "river_id":river["id"],"confidence":"reconstructed",
-                            "note":"Generic timber quay reaches sampled dry land; not an identified historical wharf parcel."})
-                        aa,bb=point(t0,inner+.35),point(t1,inner+.35)
-                        bridges.beam("timber",(aa[0],WALK_Y-.18,-aa[1]),(bb[0],WALK_Y-.18,-bb[1]),.16,"quay_framing")
-                        steps=max(1,math.ceil((t1-t0)/8))
-                        for k in range(steps+1):
-                            t=t0+(t1-t0)*k/steps;e,n=point(t,inner+.45)
-                            key=(round(e,2),round(n,2))
-                            if key in pile_locations:continue
-                            pile_locations.add(key)
-                            bottom=min(-.25,self.field_height(e,n)-.45)
-                            bridges.box("timber",e,n,bottom,.28,.28,WALK_Y-.18-bottom,"quay_piles")
-                            far=point(t,outer-.4)
-                            bridges.beam("timber",(e,WALK_Y-.18,-n),(far[0],WALK_Y-.18,-far[1]),.12,"quay_framing")
+                        # T-3947 (the owner, 2026-12-01: "and more jagged lines"): a raised
+                        # plank walk (PLANK_Y) stood 6 cm over a quay's deck where a street
+                        # ran out onto it, so its ribbons broke up through the planks in
+                        # stepped patches; a street reaching the river keeps its own end
+                        # and no quay bay is laid over a street's roadway, walk or crossing.
+                        # T-3947 (the owner, 2026-12-01: "and more jagged lines"; the coordinator: a
+                        # street's end at the river was its public dock): no quay bay is laid over a
+                        # street's roadway, walk or crossing, whose raised planks broke up through the
+                        # deck. A bay a street runs onto is laid in pieces either side of it, and the
+                        # street's end gets a landing at the dock's height from where the street stops
+                        # out to the bay's water edge.
+                        pieces=self.street_free_bays(point,t0,t1,inner,outer) if self.under_street(raw) else [(t0,t1,outer,"")]
+                        for t0,t1,outer,tag in pieces:
+                            raw=[point(t0,inner),point(t1,inner),point(t1,outer),point(t0,outer)]
+                            pts=[[round(v,3) for v in p] for p in raw]
+                            if side<0:pts.reverse()
+                            # Mesh vertices use the exact rounded coordinates the
+                            # deck exports, including its corners and its flat y.
+                            bridges.face("plank",[(e,WALK_Y,-n) for e,n in pts],"quays")
+                            qid=f"quay_{river['id']}_{ri:02}_{'left' if side>0 else 'right'}_{bay:02}{tag}"
+                            mid=(t0+t1)/2
+                            access=[point(mid,outer+1.5),point(mid,outer),point(mid,(inner+outer)/2)]
+                            self.walk_decks.append({"id":qid,"kind":"quay","y":WALK_Y,"pts":pts,
+                                "land_edge":[[round(v,3) for v in point(t,outer)] for t in (t0,t1)],
+                                "access_path":[[round(v,3) for v in p] for p in access],
+                                "river_id":river["id"],"confidence":"reconstructed",
+                                "note":"Generic timber quay reaches sampled dry land; not an identified historical wharf parcel."})
+                            aa,bb=point(t0,inner+.35),point(t1,inner+.35)
+                            bridges.beam("timber",(aa[0],WALK_Y-.18,-aa[1]),(bb[0],WALK_Y-.18,-bb[1]),.16,"quay_framing")
+                            steps=max(1,math.ceil((t1-t0)/8))
+                            for k in range(steps+1):
+                                t=t0+(t1-t0)*k/steps;e,n=point(t,inner+.45)
+                                key=(round(e,2),round(n,2))
+                                if key in pile_locations:continue
+                                pile_locations.add(key)
+                                bottom=min(-.25,self.field_height(e,n)-.45)
+                                bridges.box("timber",e,n,bottom,.28,.28,WALK_Y-.18-bottom,"quay_piles")
+                                far=point(t,outer-.4)
+                                bridges.beam("timber",(e,WALK_Y-.18,-n),(far[0],WALK_Y-.18,-far[1]),.12,"quay_framing")
         return roads,bridges,rail,segments,total
 
 
@@ -2262,43 +2384,10 @@ class City:
         mesh.strip("plank",A,B,W,Y,"bridges")
         # Deck edge stringers, so the floor reads as a structure from the bank.
         for side in (-1,1):mesh.beam("timber",P(0,side*(W/2-.15),Y-.3),P(L,side*(W/2-.15),Y-.3),.3,"bridges")
-        # Footway railings, end to end: posts and two rails.
-        for side in (-1,1):
-            off=side*(W/2-.1)
-            mesh.beam("timber",P(0,off,Y+1.1),P(L,off,Y+1.1),.06,"bridge_rails")
-            mesh.beam("timber",P(0,off,Y+.55),P(L,off,Y+.55),.04,"bridge_rails")
-            steps=max(2,round(L/2.5))
-            for k in range(steps+1):mesh.beam("timber",P(L*k/steps,off,Y),P(L*k/steps,off,Y+1.15),.06,"bridge_rails")
-            # The kerb timber between roadway and footway on the fixed approaches.
-            for t0,t1 in ((0,tp-span/2),(tp+span/2,L)):
-                if t1-t0>.5:mesh.beam("timber",P(t0,side*carriage/2,Y+.12),P(t1,side*carriage/2,Y+.12),.12,"bridge_rails")
-        # The swing span's two trusses, between roadway and footways: a timber Howe
-        # truss of low depth, with a central tower over the pivot and iron tie rods
-        # from its head to the panel points, deepest at the pivot.
-        s0,s1=tp-span/2,tp+span/2;depth=2.1;tower=8.6;panels=max(6,2*round(span/9))
-        for side in (-1,1):
-            off=side*carriage/2
-            mesh.beam("timber",P(s0,off,Y+.2),P(s1,off,Y+.2),.2,"bridge_trusses")
-            mesh.beam("timber",P(s0,off,Y+depth),P(s1,off,Y+depth),.16,"bridge_trusses")
-            for k in range(panels+1):
-                t=s0+span*k/panels
-                mesh.beam("iron",P(t,off,Y+.2),P(t,off,Y+depth),.045,"bridge_trusses")
-                if k<panels:
-                    t1=s0+span*(k+1)/panels
-                    # Howe diagonals lean toward the pivot.
-                    lo,hi=(t,t1) if t1<=tp+.01 else (t1,t)
-                    mesh.beam("timber",P(lo,off,Y+.2),P(hi,off,Y+depth),.1,"bridge_trusses")
-            # The tower: two posts leaning in to a head over the pivot.
-            for sgn in (-1,1):mesh.beam("timber",P(tp+sgn*2.4,off,Y+.2),P(tp+sgn*.45,off,Y+tower),.2,"bridge_trusses")
-            mesh.beam("timber",P(tp-.7,off,Y+tower),P(tp+.7,off,Y+tower),.18,"bridge_trusses")
-            head=P(tp,off,Y+tower-.15)
-            for f in (1/6,2/6,3/6,4/6,5/6,1.):
-                for sgn in (-1,1):mesh.beam("iron",head,P(tp+sgn*span/2*f,off,Y+depth if f<1 else Y+.25),.04,"bridge_trusses")
-        # Overhead bracing between the two towers, clear of a loaded wagon.
-        for y in (Y+6.2,Y+tower-.2):mesh.beam("timber",P(tp,-carriage/2,y),P(tp,carriage/2,y),.14,"bridge_trusses")
-        mesh.beam("iron",P(tp,-carriage/2,Y+6.2),P(tp,carriage/2,Y+tower-.2),.035,"bridge_trusses")
-        mesh.beam("iron",P(tp,-carriage/2,Y+tower-.2),P(tp,carriage/2,Y+6.2),.035,"bridge_trusses")
+        s0,s1=tp-span/2,tp+span/2
+        self.bridge_dress(mesh,P,L,W,Y,carriage,tp,span,rec.get("id",""))
         # Floor beams under the swing span, seen from the river.
+        panels=max(6,2*round(span/9))
         for k in range(panels+1):
             t=s0+span*k/panels;mesh.beam("timber",P(t,-W/2,Y-.35),P(t,W/2,Y-.35),.16,"bridges")
         # The round pivot pier, its top well under the deck, and the long timber
@@ -2327,8 +2416,113 @@ class City:
             while abs(t-t0)<60 and min(self.field_height(*at(t,off)) for off in (-W/2,0,W/2))>=GRADE-.3:t+=step
             if abs(t-t0)>=60:continue
             e,n=at(t-step*.6,0)
-            mesh.oriented_box("stone",(e,n),(ux,un),1.2,W+.6,-3.,Y-.06,"bridge_piers")
+            # T-3947: exactly the deck's width, its face flush under the deck's edge. 0.3 m wider
+            # each side, its coping stood a hand above the sloping bank beside the deck and read
+            # as a loose pale bar outside the railing (Kevin's Clark Street view, 2026-12-01).
+            mesh.oriented_box("stone",(e,n),(ux,un),1.2,W-.02,-3.,Y-.06,"bridge_piers")
         return span
+
+    def bridge_dress(self,mesh,P,L,W,Y,carriage,tp,span,bid):
+        """T-3947: a swing span's railings, trusses, lamps and tender's house, as the pre-fire
+        photographs show them (BRIDGE_TRUSS above). P(t, off, y) is a point t metres along the
+        deck from its first end, off metres across it (+ left), y up."""
+        s0,s1=tp-span/2,tp+span/2
+        truss=BRIDGE_TRUSS.get(bid,"bowstring")
+        # Footway railings, end to end: Clark Street's (Carbutt's No. 53) are timber, a post
+        # every two metres or so with a top rail and a middle rail; Rush Street's (No. 188)
+        # an iron lattice between iron rails.
+        for side in (-1,1):
+            off=side*(W/2-.1)
+            if bid in BRIDGE_LATTICE_RAIL:
+                for y in (Y+1.05,Y+.12):mesh.beam("iron",P(0,off,y),P(L,off,y),.035,"bridge_rails")
+                steps=max(2,round(L/1.1))
+                for k in range(steps):
+                    t0,t1=L*k/steps,L*(k+1)/steps
+                    mesh.beam("iron",P(t0,off,Y+.12),P(t1,off,Y+1.05),.014,"bridge_rails")
+                    mesh.beam("iron",P(t1,off,Y+.12),P(t0,off,Y+1.05),.014,"bridge_rails")
+                posts=max(2,round(L/4.4))
+                for k in range(posts+1):mesh.beam("iron",P(L*k/posts,off,Y),P(L*k/posts,off,Y+1.12),.04,"bridge_rails")
+            else:
+                mesh.beam("timber",P(0,off,Y+1.1),P(L,off,Y+1.1),.07,"bridge_rails")
+                mesh.beam("timber",P(0,off,Y+.58),P(L,off,Y+.58),.045,"bridge_rails")
+                steps=max(2,round(L/2.2))
+                for k in range(steps+1):mesh.beam("timber",P(L*k/steps,off,Y),P(L*k/steps,off,Y+1.18),.07,"bridge_rails")
+            # The kerb timber between roadway and footway on the fixed approaches.
+            for t0,t1 in ((0,s0),(s1,L)):
+                if t1-t0>.5:mesh.beam("timber",P(t0,side*carriage/2,Y+.12),P(t1,side*carriage/2,Y+.12),.12,"bridge_rails")
+        if truss=="iron_lattice":
+            # A low iron lattice girder each side of the roadway (Whitefield, 1861): flat chords,
+            # end posts raked in, the web crossed both ways.
+            depth=2.7;panels=max(8,2*round(span/3.2))
+            for side in (-1,1):
+                off=side*carriage/2
+                mesh.beam("iron",P(s0,off,Y+.2),P(s1,off,Y+.2),.12,"bridge_trusses")
+                mesh.beam("iron",P(s0+2.2,off,Y+depth),P(s1-2.2,off,Y+depth),.13,"bridge_trusses")
+                mesh.beam("iron",P(s0,off,Y+.2),P(s0+2.2,off,Y+depth),.13,"bridge_trusses")
+                mesh.beam("iron",P(s1,off,Y+.2),P(s1-2.2,off,Y+depth),.13,"bridge_trusses")
+                a0,a1=s0+2.2,s1-2.2
+                for k in range(panels):
+                    t0,t1=a0+(a1-a0)*k/panels,a0+(a1-a0)*(k+1)/panels
+                    mesh.beam("iron",P(t0,off,Y+.2),P(t1,off,Y+depth),.035,"bridge_trusses")
+                    mesh.beam("iron",P(t1,off,Y+.2),P(t0,off,Y+depth),.035,"bridge_trusses")
+                for k in range(0,panels+1,2):
+                    t=a0+(a1-a0)*k/panels;mesh.beam("iron",P(t,off,Y+.2),P(t,off,Y+depth),.05,"bridge_trusses")
+        else:
+            # Two bowstring trusses (Carbutt's No. 53; Copelin & Melander's No. 71): each arch
+            # springs from a short end post and rises to its crown over the pivot; under it a
+            # post at every panel point and a pair of crossed braces in every panel. The crown's
+            # height, about an eighth of the span, is read by eye from the photographs.
+            rise=min(7.6,max(5.,span*.125));foot=1.25;panels=max(12,2*round(span/4.6))
+            def arch(t):
+                u=(t-tp)/(span/2);return Y+foot+(rise-foot)*max(0.,1-u*u)
+            for side in (-1,1):
+                off=side*carriage/2
+                mesh.beam("timber",P(s0,off,Y+.2),P(s1,off,Y+.2),.2,"bridge_trusses")
+                ts=[s0+span*k/panels for k in range(panels+1)]
+                for k,t in enumerate(ts):
+                    if k<panels:
+                        t1=ts[k+1]
+                        mesh.beam("timber",P(t,off,arch(t)),P(t1,off,arch(t1)),.2,"bridge_trusses")
+                        mesh.beam("timber",P(t,off,Y+.3),P(t1,off,arch(t1)-.15),.07,"bridge_trusses")
+                        mesh.beam("timber",P(t1,off,Y+.3),P(t,off,arch(t)-.15),.07,"bridge_trusses")
+                    mesh.beam("timber" if k in (0,panels) else "iron",P(t,off,Y+.2),P(t,off,arch(t)),.12 if k in (0,panels) else .05,"bridge_trusses")
+            # A light strut between the crowns, high over a loaded wagon.
+            mesh.beam("timber",P(tp,-carriage/2,Y+rise-.15),P(tp,carriage/2,Y+rise-.15),.1,"bridge_trusses")
+        # A gas lamp at each end of the swing span on both footways (both photographs show one).
+        for t in (s0+.6,s1-.6):
+            for side in (-1,1):
+                off=side*(W/2-.35)
+                mesh.beam("iron",P(t,off,Y),P(t,off,Y+3.1),.05,"bridge_lamps")
+                e,n=self.bridge_xy(P,t,off)
+                mesh.box("iron",e,n,Y+3.05,.32,.32,.12,"bridge_lamps")
+                mesh.box("iron",e,n,Y+3.17,.26,.26,.42,"bridge_lamps")
+                mesh.box("iron",e,n,Y+3.59,.36,.36,.1,"bridge_lamps")
+        # The bridge-tender's house (Carbutt's No. 188): a small gabled board house standing
+        # by the roadway at the landing, its own piles under it where the bank has fallen away.
+        side=-1 if bid in BRIDGE_TENDER_LEFT else 1
+        t=max(1.8,s0-3.2);off=side*(W/2+1.45)
+        e,n=self.bridge_xy(P,t,off)
+        ax=self.bridge_xy(P,t+1,off);ux,un=ax[0]-e,ax[1]-n
+        floor=Y
+        mesh.oriented_box("plank",(e,n),(ux,un),3.6,3.0,floor-.25,floor,"bridge_tender")
+        if self.field_height(e,n)<GRADE-.4:
+            for de,dn_ in ((-1.5,-1.2),(1.5,-1.2),(-1.5,1.2),(1.5,1.2)):
+                pe,pn=e+ux*de-un*dn_,n+un*de+ux*dn_
+                mesh.box("timber",pe,pn,-1.,.26,.26,floor-.25+1.,"bridge_tender")
+        mesh.oriented_box("timber",(e,n),(ux,un),3.0,2.4,floor,floor+2.5,"bridge_tender")
+        # its gable roof, the ridge along the deck
+        hw,hl,ry=1.45,1.7,floor+2.5
+        def Q(a,b,y):return (e+ux*a-un*b,y,-(n+un*a+ux*b))
+        mesh.oface("plank",[Q(-hl,-hw,ry),Q(hl,-hw,ry),Q(hl,0,ry+1.0),Q(-hl,0,ry+1.0)],(-un*-1,0.6,-(ux*-1)),"bridge_tender")
+        mesh.oface("plank",[Q(-hl,hw,ry),Q(hl,hw,ry),Q(hl,0,ry+1.0),Q(-hl,0,ry+1.0)],(-un,0.6,-ux),"bridge_tender")
+        for a in (-1.5,1.5):
+            mesh.oface("timber",[Q(a,-1.2,ry),Q(a,1.2,ry),Q(a,0,ry+.95)],(ux*a,0,-un*a),"bridge_tender")
+        # its window toward the river and its door toward the street
+        mesh.oface("iron",[Q(-.5,side*1.215,floor+1.1),Q(.5,side*1.215,floor+1.1),Q(.5,side*1.215,floor+1.9),Q(-.5,side*1.215,floor+1.9)],(-un*side,0,-ux*side),"bridge_tender")
+
+    @staticmethod
+    def bridge_xy(P,t,off):
+        x,_,z=P(t,off,0.);return (x,-z)
 
     def bridge_approaches(self,roads,segments,bid,names,ends,carriage,run_base):
         """A deck end no drawn street reaches gets a plain dirt approach road to the
@@ -2371,6 +2565,82 @@ class City:
                     n=(quad[0][1]*(1-s)+quad[1][1]*s)*(1-t)+(quad[3][1]*(1-s)+quad[2][1]*s)*t
                     along=(e-a[0])*ux+(n-a[1])*un;across=-(e-a[0])*un+(n-a[1])*ux
                     if -pad<=along<=L+pad and abs(across)<=half:return True
+        return False
+
+    def lay_walks(self):
+        """T-3947 (the owner, 2026-12-01: "flashy jagged edge along the bridge"): the raised plank
+        walks are laid here, once the bridge decks are known, and stop at a deck's footprint: a walk
+        stood 11 cm over a deck it crossed (South Water Street's over the Clark Street bridge's
+        approach) and its planks fought the deck's. The bridge's own footways carry the walk over."""
+        decks=[d["pts"] for d in self.walk_decks if d["kind"]=="bridge"]
+        replaced={}
+        for roads,aa,bb,w,along,idx in self.pending_walks:
+            L=math.dist(aa,bb)
+            cuts=[iv for pts in decks for iv in [deck_cut(aa,bb,w/2,pts)] if iv] if L>1e-6 else []
+            keep=[(0.,1.)]
+            for c0,c1 in sorted(cuts):
+                nxt=[]
+                for k0,k1 in keep:
+                    if c1<=k0 or c0>=k1:nxt.append((k0,k1));continue
+                    if c0>k0:nxt.append((k0,c0))
+                    if c1<k1:nxt.append((c1,k1))
+                keep=[(k0,k1) for k0,k1 in nxt if (k1-k0)*L>=.3]
+            rec=self.walk_surfaces[idx]
+            if not cuts:
+                roads.strip("plank",aa,bb,w,PLANK_Y,"walks",along);continue
+            at=lambda t:(round(aa[0]+(bb[0]-aa[0])*t,3),round(aa[1]+(bb[1]-aa[1])*t,3))
+            recs=[]
+            for k,(k0,k1) in enumerate(keep):
+                pa,pb=at(k0),at(k1)
+                roads.strip("plank",pa,pb,w,PLANK_Y,"walks",along+L*k0)
+                recs.append({**rec,"id":rec["id"]+(f"_d{k}" if k else ""),"a":pa,"b":pb})
+            replaced[idx]=recs
+        if replaced:
+            out=[]
+            for i,rec in enumerate(self.walk_surfaces):
+                out.extend(replaced.get(i,[rec]))
+            self.walk_surfaces=out
+        self.pending_walks=[]
+
+    def street_free_bays(self,point,t0,t1,inner,outer):
+        """T-3947: a quay bay a street runs onto, as pieces: the stretches clear of every street
+        (6 m or more), and between them the street's landing, from the water edge in to where the
+        street's surfaces begin, on dry land."""
+        n=max(1,math.ceil((t1-t0)/1.0));ts=[t0+(t1-t0)*i/n for i in range(n+1)]
+        quad=lambda a,b,o:[point(a,inner),point(b,inner),point(b,o),point(a,o)]
+        free=[not self.under_street(quad(ts[i],ts[i+1],outer),.15) for i in range(n)]
+        runs=[];start=0
+        for i in range(1,n+1):
+            if i==n or free[i]!=free[start]:runs.append((free[start],ts[start],ts[i]));start=i
+        pieces=[]
+        for k,(ok,a,b) in enumerate(runs):
+            if ok:
+                if b-a>=6:pieces.append((a,b,outer,f"_p{k}"))
+                continue
+            o=outer
+            while o>inner+2 and self.under_street(quad(a,b,o),.05):o=round(o-.1,3)
+            if o>inner+2 and all(self.field_height(*point(a+(b-a)*j/8,o))>=GRADE-.01 for j in range(9)):
+                pieces.append((a,b,o,f"_l{k}"))
+        return pieces
+
+    def under_street(self,quad,pad=.3):
+        """T-3947: does this (e, n) quadrilateral meet a street's roadway, walk or crossing?"""
+        if getattr(self,"_street_bins",None) is None:
+            self._street_bins=collections.defaultdict(list)
+            for w in self.walk_surfaces:
+                a,b=w["a"],w["b"];r=w["width_m"]/2+pad
+                for i in range(math.floor((min(a[0],b[0])-r)/50),math.floor((max(a[0],b[0])+r)/50)+1):
+                    for j in range(math.floor((min(a[1],b[1])-r)/50),math.floor((max(a[1],b[1])+r)/50)+1):
+                        self._street_bins[i,j].append((a,b,r))
+        pts=[]
+        for i in range(13):
+            for j in range(5):
+                s,t=i/12,j/4
+                pts.append(((quad[0][0]*(1-s)+quad[1][0]*s)*(1-t)+(quad[3][0]*(1-s)+quad[2][0]*s)*t,
+                            (quad[0][1]*(1-s)+quad[1][1]*s)*(1-t)+(quad[3][1]*(1-s)+quad[2][1]*s)*t))
+        for p in pts:
+            for a,b,r in self._street_bins.get((math.floor(p[0]/50),math.floor(p[1]/50)),()):
+                if segdist(p,a,b)<=r:return True
         return False
 
     def river_tangent(self,river,p):
@@ -2581,6 +2851,13 @@ def generate():
     city.slip_omissions=len(slipped)
     buildings=[b for b in buildings if b not in slipped]
     trees=[t for t in trees if city.slip_free((t["e"],t["n"]))]
+    # T-3944 (the owner, 2026-12-01: "the train ends at a wall?"): a generic lot a laid track
+    # runs through is dropped, as a slip's is, and so is a tree on the track.
+    track_bins=track_segments_1871()
+    railed=[b for b in buildings if on_track(corners(b["e"],b["n"],b["width_m"],b["depth_m"],b["bearing_deg"])[:4],track_bins)]
+    city.rail_clearance_omissions=len(railed)
+    buildings=[b for b in buildings if b not in railed]
+    trees=[t for t in trees if not on_track([(t["e"]-.5,t["n"]-.5),(t["e"]+.5,t["n"]-.5),(t["e"]+.5,t["n"]+.5),(t["e"]-.5,t["n"]+.5)],track_bins,1.6)]
     # Reject trees whose trunk is in a building. Spatially indexed once, not an
     # all-pairs search across tens of thousands of parcels and plants.
     occupied=collections.defaultdict(list)
@@ -2596,7 +2873,7 @@ def generate():
         return True
     trees=[t for t in trees if unoccupied(t)]
     names={"central_business":"Central business district","river_industry":"River warehouses and industrial yards","south_residential":"South Side residential streets","north_residential":"North Division mixed residential streets","west_residential":"West Division working neighborhoods","mixed_neighborhood":"Mixed shops and dwellings","outer_settlement":"Sparse outer settlement and platted streets"}
-    stats={"buildings":len(buildings),"overlapping_generic_lots_omitted":city.placement_overlap_omissions,"bridge_clearance_omissions":city.bridge_clearance_omissions,"slip_omissions":city.slip_omissions,"trees":len(trees),"street_segments":len(segments),"named_street_segments":sum(1 for x in segments if x.get("name")),"junctions":len(city.junctions),"street_km":round(length/1000,2),"sidewalk_km":round(length*2/1000,2),"bridges":len(city.bridges),"quay_bays":sum(d.get("kind")=="quay" for d in city.walk_decks),"railways":len(city.rails),"by_kit":dict(sorted(collections.Counter(b["kit"] for b in buildings).items())),"by_district":dict(sorted(collections.Counter(b["district"] for b in buildings).items()))}
+    stats={"buildings":len(buildings),"overlapping_generic_lots_omitted":city.placement_overlap_omissions,"bridge_clearance_omissions":city.bridge_clearance_omissions,"slip_omissions":city.slip_omissions,"rail_clearance_omissions":city.rail_clearance_omissions,"trees":len(trees),"street_segments":len(segments),"named_street_segments":sum(1 for x in segments if x.get("name")),"junctions":len(city.junctions),"street_km":round(length/1000,2),"sidewalk_km":round(length*2/1000,2),"bridges":len(city.bridges),"quay_bays":sum(d.get("kind")=="quay" for d in city.walk_decks),"railways":len(city.rails),"by_kit":dict(sorted(collections.Counter(b["kit"] for b in buildings).items())),"by_district":dict(sorted(collections.Counter(b["district"] for b in buildings).items()))}
     doc={"kind":"city_context_1871","ticket":"T-3654","scene":"1871","target_date":"1871-10-08","target_time":"16:00 local mean solar","generated_by":GENERATOR,"inputs_sha256":digest,"liberty":LIBERTY,"confidence":"reconstructed","sources":SOURCES,"kit_glb":"context/1871/kit.glb","kit_definition":"context/1871/kit.json","infrastructure_glbs":["context/1871/streets.glb","context/1871/bridges.glb","context/1871/rail.glb"],"tile_m":500,"extent":{"e":list(BOUNDS[:2]),"n":list(BOUNDS[2:])},"boundary":city.boundary,"districts":{k:{"name":v,"confidence":"reconstructed","sources":SOURCES[:3],"note":"Generic district context; each building's exact parcel, use, proprietor and appearance remain unestablished."} for k,v in names.items()},"limits":["The map fixes city geography; generated lots do not identify individual 1871 buildings or addresses.","The 1869 municipal outline bounds context; Mitchell's 1870 sheet does not cover every western and southern annexation, so peripheral street and settlement patterns are reconstructed.","Generic period building forms, textures, vegetation and center-pivot bridge details are bounded reconstructions, not photographic matches.","City population, households and building totals are separate historical quantities; the contextual instance count is not a census count."],"statistics":stats,"buildings":buildings,"trees":trees,"streets":segments,"unbuilt_ground":UNBUILT_GROUND,"bridges":city.bridges,"bridge_omissions":plan.get("bridge_omissions",[]),"walk_decks":city.walk_decks,"walk_surfaces":city.walk_surfaces,"junctions":city.junctions,"arterial_easing":{r["id"]:r["eased"] for r in city.arterial_runs if r.get("eased")},"street_names":{"rules":"data/context/1871/street_names_1871.json","clip":"data/context/1871/modern_clip.json","liberty":NETWORK_LIBERTY,"bases":city.name_bases,"core_polygon":[[round(v,2) for v in q] for q in city.core_polygon],"note":"T-3684. Inside the core polygon every street is a platted line named from 1870-71 sources (name_basis on each segment: edwards_1871, mitchell_1870, plat; unread = drawn on the 1870 map, name not legible, name null). Outside it the mapped arterials run on splines through their traced points; the lattice (name null, name_basis reconstructed) fills whole blocks between them."},"surface_heights_m":{"ground":GRADE,"road":ROAD_Y,"walk":PLANK_Y,"crossing":CROSSING_Y,"bridge":DECK_Y,"quay":WALK_Y},"paving":{"rules":"data/context/1871/paving_1871.json","liberty":SURFACE_LIBERTY,"lengths_m":city.paving_lengths,"unlocated":city.paving_unlocated,"note":"T-3685. surface_basis on each segment: report_1871 = a stretch the Board of Public Works' 1871 report names as wooden-block paved; principal_thoroughfare = wood block drawn to make up the report's per-division wooden-block mileage, which it does not list by street; river_street = boulder pavement on the river streets, bounded by the report's lineal feet of boulders; unpaved = dirt. Walks are raised plank walks with a kerb board; crossings are planks laid across dirt streets."}}
     # T-3686: where the fronts are built at full detail (a list the jaunt stops extend).
     doc["detail_rings"]="context/1871/detail-rings.json"

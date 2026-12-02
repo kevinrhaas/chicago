@@ -110,6 +110,12 @@ MATERIALS = {
     "dirt": ("k1835", "ground/lake_michigan_dune_sand", (0.62, 0.50, 0.40), 0.97, "walls", {}),
     "canvas": (None, None, (0.82, 0.80, 0.74), 0.9, "roof", {}),
     "flag": (None, None, (0.72, 0.12, 0.10), 0.9, "roof", {}),
+    # the ball ground's seats, benches and goods (Kevin 2026-12-01, "a grey blob"): planks that
+    # read as planks. `grain: v` lays a map whose grain runs up the image along the face's run
+    # instead, so a seat's or a crate's boards run along it
+    "plank": ("k1835", "waterfront/plank_walk_weathered", (1.0, 1.0, 1.0), 0.86, "trim", {}),
+    "plank_fresh": ("k1835", "timber/fresh_sawn_framing", (1.0, 1.0, 1.0), 0.8, "trim", {"grain": "v"}),
+    "staves": ("k1835", "timber/sawn_board_weathered", (1.0, 1.0, 1.0), 0.82, "trim", {}),
 }
 ROLE_OF = {k: v[4] for k, v in MATERIALS.items()}
 WALL_MAT = {"marble": "marble_wall", "lockport_marble": "marble_wall", "limestone": "stone_wall",
@@ -206,6 +212,11 @@ class Mesh:
 
     def __init__(self):
         self.prims = {}
+        #: a level face's run: its map's u lies along this (x, y, 0) instead of x, so a stand's
+        #: treads and seats have their boards along the row whichever way the row runs
+        self.along = None
+        #: flags that fly in the wind: drawn by the renderer's cloth (flags.js), not here
+        self.flags = []
 
     def _prim(self, mat):
         if mat not in self.prims:
@@ -228,15 +239,17 @@ class Mesh:
         pr = self._prim(mat)
         tu, tv = pr.tile
         if abs(n[2]) > 0.95:
-            t = (1.0, 0.0, 0.0)
+            t = self.along or (1.0, 0.0, 0.0)
         else:
             t = _unit((-n[1], n[0], 0.0))
         b = _cross(n, t)
+        grain_v = MATERIALS[mat][5].get("grain") == "v"
         base = len(pr.pos)
         for p in pts:
             pr.pos.append(p)
             pr.nrm.append(n)
-            pr.uv.append((_dot(p, t) / tu, -_dot(p, b) / tv))
+            u, v = _dot(p, t) / tu, -_dot(p, b) / tv
+            pr.uv.append((v, u) if grain_v else (u, v))
             pr.conf.append(conf)
         for i in range(1, len(pts) - 1):
             pr.idx += [base, base + i, base + i + 1]
@@ -1210,10 +1223,12 @@ def timber(m, t, conf):
     w, d = t.get("w", 0.15), t.get("d", 0.0)
     depth = t.get("depth", w)
     if t.get("every"):
+        # the end posts stand wholly inside the run, so a post's face never lies in the face of
+        # whatever the run stops against (a gate post, a stand's end board)
         n = max(1, round(L / t["every"]))
         for k in range(n + 1):
-            s = L * k / n
-            fr.fbox(m, mat, max(0.0, s - w / 2), min(L, s + w / 2), z0, z1, d - depth / 2, d + depth / 2, conf, skip=("bottom",))
+            s = w / 2 + 0.03 + (L - w - 0.06) * k / n
+            fr.fbox(m, mat, s - w / 2, s + w / 2, z0, z1, d - depth / 2, d + depth / 2, conf, skip=("bottom",))
     else:
         fr.fbox(m, mat, 0.0, L, z0, z1, d - depth / 2, d + depth / 2, conf, skip=("bottom",))
 
@@ -1226,28 +1241,123 @@ def slab(m, s, conf):
     m.box(s.get("material", "shingle"), [(p[0], p[1], p[2] - th) for p in top] + top, conf)
 
 
+def _runs(L, gaps, half):
+    """[0, L] less a gap `half` either side of each s in `gaps`, as (s0, s1) runs."""
+    runs, s = [], 0.0
+    for g in sorted(gaps):
+        if g - half > s + 0.3:
+            runs.append((s, g - half))
+        s = max(s, g + half)
+    if L > s + 0.3:
+        runs.append((s, L))
+    return runs
+
+
 def tiers(m, t, conf):
     """A stand's seats: `n` rows, each `rise` higher and `tread` deeper than the one before,
     climbing back from the front row's edge `line` (its seen side, the field, in front);
     `z0` the front row's floor. Each row is a plank floor on a boarded riser and a bench
-    along its back."""
+    along its back. With `legs` (metres apart) the bench is a seat plank on board legs, open
+    beneath, so each row reads as its own line of shadow; `aisles` (distances along the
+    line) leave a gangway a metre wide through every row's bench (Kevin 2026-12-01: the
+    stands read as a grey blob)."""
     fr, L = line_frame(*t["line"])
     n, rise, tread = t["n"], t.get("rise", 0.45), t.get("tread", 0.8)
     z0 = t.get("z0", 0.5)
     mat, bench = t.get("material", "boards"), t.get("bench", "wood_trim")
+    legs = t.get("legs", 0)
+    runs = [(max(a, 0.05), min(b, L - 0.05)) for a, b in _runs(L, t.get("aisles") or [], 0.55)]
+    prior, m.along = m.along, (fr.t[0], fr.t[1], 0.0)
     for i in range(n):
         zf = z0 + i * rise
         d1, d0 = -i * tread, -(i + 1) * tread
-        fr.fbox(m, mat, 0.0, L, 0.0 if i == 0 else zf - rise, zf, d0, d1, conf, skip=("bottom",))
-        # the bench: a seat plank 0.43 m up on a front board, 0.3 m deep, at the row's back
-        fr.fbox(m, bench, 0.0, L, zf + 0.38, zf + 0.44, d0 + 0.04, d0 + 0.36, conf)
-        fr.fbox(m, bench, 0.0, L, zf, zf + 0.38, d0 + 0.30, d0 + 0.33, conf, skip=("bottom", "top"))
+        # a row's own ends are left to the boarded end below, which lies in their plane
+        fr.fbox(m, mat, 0.0, L, 0.0 if i == 0 else zf - rise, zf, d0, d1, conf,
+                skip=("bottom", 1, 3) if t.get("ends", True) else ("bottom",))
+        if not legs:
+            # the bench: a seat plank 0.43 m up on a front board, 0.3 m deep, at the row's back
+            fr.fbox(m, bench, 0.0, L, zf + 0.38, zf + 0.44, d0 + 0.04, d0 + 0.36, conf)
+            fr.fbox(m, bench, 0.0, L, zf, zf + 0.38, d0 + 0.30, d0 + 0.33, conf, skip=("bottom", "top"))
+            continue
+        for s0, s1 in runs:
+            # the seat: a plank 5 cm thick and 30 cm deep, 5 cm clear of the next riser
+            fr.fbox(m, bench, s0, s1, zf + 0.40, zf + 0.45, d0 + 0.05, d0 + 0.35, conf)
+            k = max(1, round((s1 - s0) / legs))
+            for j in range(k + 1):
+                s = s0 + 0.12 + (s1 - s0 - 0.24) * j / k
+                fr.fbox(m, bench, s - 0.025, s + 0.025, zf, zf + 0.40, d0 + 0.09, d0 + 0.31, conf, skip=("bottom", "top"))
+    m.along = prior
     if t.get("ends", True):   # the boarded ends of the rows
         top = z0 + (n - 1) * rise
         for s in (0.0, L):
             pts = [fr.p(s, 0.0, 0.0), fr.p(s, z0, 0.0), fr.p(s, top, -(n - 1) * tread), fr.p(s, top, -n * tread),
                    fr.p(s, 0.0, -n * tread)]
             m.face(mat, pts, conf, (fr.t[0] * (1 if s else -1), fr.t[1] * (1 if s else -1), 0.0))
+
+
+def bench(m, b, conf):
+    """A plank bench along `line`: a seat `h` high and `depth` deep on board legs every
+    `every` metres, open beneath (the players' benches by the diamond)."""
+    fr, L = line_frame(*b["line"])
+    h, dep, mat = b.get("h", 0.45), b.get("depth", 0.32), b.get("material", "plank_fresh")
+    prior, m.along = m.along, (fr.t[0], fr.t[1], 0.0)
+    fr.fbox(m, mat, 0.0, L, h - 0.05, h, -dep / 2, dep / 2, conf)
+    k = max(1, round(L / b.get("every", 1.8)))
+    for j in range(k + 1):
+        s = 0.15 + (L - 0.3) * j / k
+        fr.fbox(m, mat, s - 0.03, s + 0.03, 0.0, h - 0.05, -dep / 2 + 0.04, dep / 2 - 0.04, conf, skip=("bottom", "top"))
+    m.along = prior
+
+
+def barrel(m, b, conf):
+    """A water barrel at `at`, radius `r` at its bilge and `h` high: twelve staves bellied
+    out between narrower heads, a lid, and four iron hoops standing just proud of them."""
+    x, y = b["at"]
+    r, h = b.get("r", 0.3), b.get("h", 0.9)
+    mat = b.get("material", "staves")
+    rings = [(0.0, 0.86), (0.5, 1.0), (1.0, 0.86)]
+
+    def ring(z, k):
+        return [(x + r * k * math.cos(2 * math.pi * i / 12), y + r * k * math.sin(2 * math.pi * i / 12), z) for i in range(12)]
+
+    for (za, ka), (zb, kb) in zip(rings, rings[1:]):
+        lo, hi = ring(h * za, ka), ring(h * zb, kb)
+        for i in range(12):
+            j = (i + 1) % 12
+            mid = ((lo[i][0] + lo[j][0]) / 2 - x, (lo[i][1] + lo[j][1]) / 2 - y, 0.0)
+            m.quad(mat, lo[i], lo[j], hi[j], hi[i], conf, mid)
+    m.face(mat, ring(h - 0.03, 0.84), conf, (0, 0, 1))
+    for zf in (0.08, 0.3, 0.7, 0.92):
+        z = h * zf
+        k = 0.86 + 0.14 * (1.0 - abs(zf - 0.5) * 2.0) + 0.03
+        lo, hi = ring(z - 0.025, k), ring(z + 0.025, k)
+        for i in range(12):
+            j = (i + 1) % 12
+            mid = ((lo[i][0] + lo[j][0]) / 2 - x, (lo[i][1] + lo[j][1]) / 2 - y, 0.0)
+            m.quad(b.get("hoops", "iron"), lo[i], lo[j], hi[j], hi[i], conf, mid)
+
+
+def crate(m, c, conf):
+    """A plank crate on the ground: `box` [x0, y0, x1, y1], `z` [0, h]; its boards run round
+    it, a lid a little proud of its sides and two iron straps across it."""
+    x0, y0, x1, y1 = c["box"]
+    z0, z1 = c["z"]
+    mat, strap = c.get("material", "plank_fresh"), c.get("straps", "iron")
+    long_x = (x1 - x0) >= (y1 - y0)
+    prior, m.along = m.along, ((1.0, 0.0, 0.0) if long_x else (0.0, 1.0, 0.0))
+    m.prism(mat, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], z0, z1 - 0.05, conf, top=False)
+    e = 0.02
+    m.prism(mat, [(x0 - e, y0 - e), (x1 + e, y0 - e), (x1 + e, y1 + e), (x0 - e, y1 + e)], z1 - 0.05, z1, conf, bottom=True)
+    m.along = prior
+    w, o = 0.045, 0.02
+    for f in (0.22, 0.78):
+        if long_x:
+            s = x0 + (x1 - x0) * f
+            ring = [(s - w / 2, y0 - o), (s + w / 2, y0 - o), (s + w / 2, y1 + o), (s - w / 2, y1 + o)]
+        else:
+            s = y0 + (y1 - y0) * f
+            ring = [(x0 - o, s - w / 2), (x1 + o, s - w / 2), (x1 + o, s + w / 2), (x0 - o, s + w / 2)]
+        m.prism(strap, ring, z0, z1 - 0.05, conf, top=False)
 
 
 _LAYOUT = {}
@@ -1269,7 +1379,10 @@ def lettered(m, p, conf, sheet):
     m.face_uv("lettered", [fr.p(0.0, z0, d), fr.p(L, z0, d), fr.p(L, z1, d), fr.p(0.0, z1, d)],
               [(u0, v1), (u1, v1), (u1, v0), (u0, v0)], conf, fr.out)
     if p.get("back"):
-        fr.fbox(m, p["back"], -0.05, L + 0.05, z0 - 0.05, z1 + 0.05, d - 0.06, d - 0.005, conf)
+        # its board 2 cm behind the letters, not 5 mm: at 5 mm a 24-bit depth buffer cannot part
+        # them past a few tens of metres, and the letters shredded against the board as a walker
+        # passed (Kevin 2026-12-01, the ball ground's ENTRANCE and LADIES' ENTRANCE)
+        fr.fbox(m, p["back"], -0.05, L + 0.05, z0 - 0.05, z1 + 0.05, d - 0.08, d - 0.02, conf)
 
 
 def flag(m, f, conf, sheet=None):
@@ -1289,6 +1402,214 @@ def flag(m, f, conf, sheet=None):
         return
     m.face(f.get("material", "flag"), pts, conf, (-dy, dx, 0.0))
     m.face(f.get("material", "flag"), pts, conf, (dy, -dx, 0.0))
+
+
+# --------------------------------------------------------------------------- street detail (T-3949)
+# The second detail pass against more pictures of each landmark: what the side-by-sides showed
+# the masses lacked — iron balconies on their consoles, sign boards and fascias laid on a
+# face, gas lamps at the doors, dentil courses under the cornices, chimney caps. Each is
+# opt-in from the record (`balconies`, `face_boxes`, `lamps`, a cornice's `dentils`, a
+# chimney's `cap`), so a record that names none builds the bytes it built before.
+
+
+def _console(m, fr, s, ztop, drop, out, w, mat, conf):
+    """A bracket under a projecting floor: a wedge `w` thick at s, its top `out` deep at
+    ztop, tapering to the wall `drop` below."""
+    for e in (s - w / 2, s + w / 2):
+        m.face(mat, [fr.p(e, ztop, 0.0), fr.p(e, ztop, out), fr.p(e, ztop - drop, 0.0)], conf,
+               (fr.t[0] * (e - s), fr.t[1] * (e - s), 0.0))
+    a, b = s - w / 2, s + w / 2
+    slope = _unit((fr.n[0] * drop, fr.n[1] * drop, -out))
+    m.quad(mat, fr.p(a, ztop, out), fr.p(b, ztop, out), fr.p(b, ztop - drop, 0.0), fr.p(a, ztop - drop, 0.0), conf, slope)
+
+
+def balcony(m, blocks, b, conf):
+    """An iron balcony on a block's face (the hotels' and the Court House's galleries): a
+    floor `depth` deep from s0 to s1 (or one `w` wide at each of `at`) at z, carried on
+    consoles, with an open railing round its front and ends."""
+    blk = blocks[b["block"]]
+    fr, L = face_frame(blk["box"], b["face"])
+    runs = [(s - b.get("w", 1.6) / 2, s + b.get("w", 1.6) / 2) for s in b["at"]] if "at" in b else [(b["s0"], b["s1"])]
+    dep, z, h = b.get("depth", 0.9), b["z"], b.get("h", 0.95)
+    floor = b.get("floor", "iron")
+    kind = b.get("kind", "iron")
+    for s0, s1 in runs:
+        fr.fbox(m, floor, s0, s1, z - 0.1, z, 0.0, dep, conf)
+        n = max(1, round((s1 - s0) / b.get("bracket_every", 1.4)))
+        for k in range(n + 1):
+            _console(m, fr, s0 + 0.12 + (s1 - s0 - 0.24) * k / n, z - 0.1, min(0.6, dep * 0.7), dep * 0.85, 0.07,
+                     b.get("consoles", floor), conf)
+        railing(m, fr, s0, s1, z, h, conf, kind, d=dep)
+        if b.get("ends", True):
+            inset = 0.03 if kind == "iron" else 0.3
+            railing(m, fr, 0.0, dep - 0.03, z, h, conf, kind, d=s0 + inset, along="d")
+            railing(m, fr, 0.0, dep - 0.03, z, h, conf, kind, d=s1, along="d")
+
+
+def face_box(m, blocks, f, conf):
+    """A box laid on a block's face: s0-s1 along it, z0-z1 up, d0-d1 out from the wall — a
+    sign board or shop fascia, an iron column of a shop front, a stone sill course, a
+    skylight's curb on a roof. Repeated at each of `at` (its centre, `w` wide) when given."""
+    blk = blocks[f["block"]]
+    fr, L = face_frame(blk["box"], f["face"])
+    runs = [(s - f["w"] / 2, s + f["w"] / 2) for s in f["at"]] if "at" in f else [(f["s0"], f["s1"])]
+    for s0, s1 in runs:
+        fr.fbox(m, f.get("material", "wood_trim"), s0, s1, f["z0"], f["z1"], f.get("d0", 0.0), f.get("d1", 0.1), conf,
+                skip=tuple(f.get("skip", ())))
+
+
+def lamp(m, la, conf):
+    """A gas lamp on an iron post (the pairs at the Court House's and the Chamber's doors):
+    a fluted base, the post, a cross-bar and a four-paned lantern under a sheet-iron cap."""
+    x, y = la["at"]
+    z0, h = la.get("z0", 0.0), la.get("h", 3.4)
+
+    def ring(r, n=6):
+        return [(x + r * math.cos(2 * math.pi * k / n), y + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
+    m.prism("iron", ring(0.13), z0, z0 + 0.6, conf)
+    m.prism("iron", ring(0.055), z0 + 0.6, z0 + h - 0.55, conf, top=False)
+    m.prism("iron", [(x - 0.28, y - 0.025), (x + 0.28, y - 0.025), (x + 0.28, y + 0.025), (x - 0.28, y + 0.025)],
+            z0 + h - 0.7, z0 + h - 0.65, conf, bottom=True)
+    q = 0.17
+    sq = [(x - q, y - q), (x + q, y - q), (x + q, y + q), (x - q, y + q)]
+    m.prism("glass", [(x - q * 0.7, y - q * 0.7), (x + q * 0.7, y - q * 0.7), (x + q * 0.7, y + q * 0.7), (x - q * 0.7, y + q * 0.7)],
+            z0 + h - 0.55, z0 + h - 0.08, conf, top=False)
+    m.prism("iron", sq, z0 + h - 0.08, z0 + h, conf, bottom=True)
+    apex = (x, y, z0 + h + 0.22)
+    for i in range(4):
+        a, b = sq[i], sq[(i + 1) % 4]
+        m.face("iron", [(*a, z0 + h), (*b, z0 + h), apex], conf, ((a[0] + b[0]) / 2 - x, (a[1] + b[1]) / 2 - y, 0.3))
+
+
+def dentils(m, mat, box, sides, z, spacing, conf, size=0.14):
+    """A dentil course: small blocks `spacing` apart under a cornice's lowest fascia."""
+    for side in sides:
+        fr, L = face_frame(box, side)
+        n = max(2, int(L / spacing))
+        for i in range(n):
+            s = (L * (i + 0.5)) / n
+            # front and underside only: the ends are 0.12 m and seen edge-on from the street,
+            # so each dentil costs two quads (a long cornice carries hundreds of them)
+            fr.fbox(m, mat, s - size * 0.4, s + size * 0.4, z - 1.02, z - 1.02 + size, 0.0, 0.12, conf, skip=("top", 1, 2, 3))
+
+
+def chimney_cap(m, ch, conf):
+    """A chimney's corbelled cap: a band 0.1 m wider each way round its top."""
+    x, y = ch["at"]
+    w, d = ch.get("w", 1.0) / 2 + 0.1, ch.get("d", 0.6) / 2 + 0.1
+    zt = ch["z0"] + ch["h"]
+    m.prism(ch.get("cap_material", ch.get("material", "brick_wall")), [(x - w, y - d), (x + w, y - d), (x + w, y + d), (x - w, y + d)],
+            zt - 0.25, zt, conf, bottom=True)
+
+
+def finial(m, f, conf):
+    """A roof finial (T-3949): a square pedestal, an octagonal urn and an iron spike with a ball.
+    `at` [x, y, z]; `h` the whole height; `w` the pedestal's width."""
+    x, y, z = f["at"]
+    h, w = f.get("h", 2.4), f.get("w", 0.7)
+    mat = f.get("material", "stone_trim")
+    m.prism(mat, [(x - w / 2, y - w / 2), (x + w / 2, y - w / 2), (x + w / 2, y + w / 2), (x - w / 2, y + w / 2)],
+            z, z + h * 0.3, conf)
+    oct_ = lambda r: [(x + r * math.cos(2 * math.pi * k / 8 + math.pi / 8), y + r * math.sin(2 * math.pi * k / 8 + math.pi / 8)) for k in range(8)]
+    m.prism(mat, oct_(w * 0.3), z + h * 0.3, z + h * 0.38, conf)
+    m.prism(mat, oct_(w * 0.45), z + h * 0.38, z + h * 0.58, conf, bottom=True)
+    m.prism("iron", oct_(0.05), z + h * 0.58, z + h, conf)
+    m.prism("iron", oct_(0.13), z + h * 0.8, z + h * 0.88, conf, bottom=True)
+
+
+def aedicule(m, g, conf):
+    """A pedimented crest over a cut corner (T-3949, the Tribune's): on the ground line `line`
+    (seen from the side where its first point is to the left), `over` beyond each end, a
+    pierced stone parapet `parapet` high from z, an entablature, a pediment `h` high and
+    `depth` deep, and a finial on its apex."""
+    fr, L = line_frame(*g["line"])
+    ov, z, ph = g.get("over", 0.4), g["z"], g.get("parapet", 1.2)
+    h, th = g.get("h", 1.5), g.get("depth", 1.2)
+    s0, s1 = -ov, L + ov
+    railing(m, fr, s0, s1, z, ph, conf, kind="stone", d=0.15)
+    ze = z + ph
+    fr.fbox(m, "stone_trim", s0 - 0.15, s1 + 0.15, ze, ze + 0.45, -th, 0.3, conf)
+    zp = ze + 0.45
+    sm = (s0 + s1) / 2
+    for d, out in ((0.25, 1.0), (-th, -1.0)):
+        m.face("stone_trim", [fr.p(s0 - 0.1, zp, d), fr.p(s1 + 0.1, zp, d), fr.p(sm, zp + h, d)], conf,
+               (fr.n[0] * out, fr.n[1] * out, 0.0))
+    half = (s1 - s0) / 2 + 0.1
+    for a, sgn in ((s0 - 0.1, -1.0), (s1 + 0.1, 1.0)):
+        m.quad("stone_trim", fr.p(a, zp, 0.25), fr.p(sm, zp + h, 0.25), fr.p(sm, zp + h, -th), fr.p(a, zp, -th), conf,
+               (fr.t[0] * sgn * h, fr.t[1] * sgn * h, half))
+    if g.get("finial"):
+        p = fr.p(sm, zp + h - 0.1, (0.25 - th) / 2)
+        finial(m, {"at": [p[0], p[1], p[2]], "h": g["finial"], "w": 0.5}, conf)
+
+
+def medallion(m, md, conf):
+    """A round carved panel on a wall (T-3949): `at` [x, y] on the wall line, `normal` its
+    outward unit vector, centre height z, radius r; a raised ring round a sunk face."""
+    x, y = md["at"]
+    nx, ny = md["normal"]
+    tx, ty = -ny, nx
+    z, r = md["z"], md.get("r", 0.8)
+
+    def ring(rr, d):
+        return [(x + tx * rr * math.cos(2 * math.pi * k / 16) + nx * d, y + ty * rr * math.cos(2 * math.pi * k / 16) + ny * d,
+                 z + rr * math.sin(2 * math.pi * k / 16)) for k in range(16)]
+    outer = ring(r, 0.14)
+    m.face(md.get("material", "stone_trim"), outer, conf, (nx, ny, 0.0))
+    m.face(md.get("face_material", "wood_trim"), ring(r * 0.72, 0.16), conf, (nx, ny, 0.0))
+    for k in range(16):
+        a, b = outer[k], outer[(k + 1) % 16]
+        m.quad(md.get("material", "stone_trim"), a, b, (b[0] - nx * 0.14, b[1] - ny * 0.14, b[2]),
+               (a[0] - nx * 0.14, a[1] - ny * 0.14, a[2]), conf,
+               ((a[0] + b[0]) / 2 - x - nx * 0.14, (a[1] + b[1]) / 2 - y - ny * 0.14, (a[2] + b[2]) / 2 - z))
+
+
+def street_detail(m, c, blocks, base_conf):
+    """Everything T-3949 adds, read from the record's composition."""
+    for f in c.get("finials") or []:
+        finial(m, f, CONF.get(f.get("confidence"), base_conf))
+    for g in c.get("aedicules") or []:
+        aedicule(m, g, CONF.get(g.get("confidence"), base_conf))
+    for md in c.get("medallions") or []:
+        medallion(m, md, CONF.get(md.get("confidence"), base_conf))
+    for b in c.get("balconies") or []:
+        balcony(m, blocks, b, CONF.get(b.get("confidence"), base_conf))
+    for f in c.get("face_boxes") or []:
+        face_box(m, blocks, f, CONF.get(f.get("confidence"), base_conf))
+    for la in c.get("lamps") or []:
+        lamp(m, la, CONF.get(la.get("confidence"), base_conf))
+    for ch in c.get("chimneys") or []:
+        if ch.get("cap"):
+            chimney_cap(m, ch, CONF.get(ch.get("confidence"), base_conf))
+    for b in blocks:
+        ct = b.get("corbel_table")
+        if ct:   # a Gothic parapet's corbel table: small corbels along the wall head
+            faces = b.get("faces") or {}
+            sides = [k for k in ("S", "E", "N", "W") if faces.get(k, "blank") not in ("none",)]
+            zt = ct.get("z", storey_z(b)[-1])
+            for side in ct.get("sides", sides):
+                fr, L = face_frame(b["box"], side)
+                n = max(2, int(L / ct.get("every", 0.7)))
+                for i in range(n):
+                    s = L * (i + 0.5) / n
+                    _console(m, fr, s, zt, ct.get("h", 0.45), ct.get("proj", 0.28), ct.get("w", 0.24),
+                             WALL_MAT[b.get("wall", "limestone")], CONF.get(b.get("confidence"), base_conf))
+        cor = b.get("cornice") or {}
+        if cor.get("dentils"):
+            faces = b.get("faces") or {}
+            sides = [k for k in ("S", "E", "N", "W") if faces.get(k, "blank") != "none"]
+            dentils(m, cor.get("material", "stone_trim"), b["box"], sides, storey_z(b)[-1], cor["dentils"],
+                    CONF.get(b.get("confidence"), base_conf))
+
+
+def face_line(blocks, p):
+    """A lettered board placed on a block's face (`block`, `face`, `s0`, `s1`) rather than by
+    its ground line: the line that face's frame runs along, so `d` is out from the wall."""
+    if "line" in p or "block" not in p:
+        return p
+    fr, _ = face_frame(blocks[p["block"]]["box"], p["face"])
+    a, b = fr.p(p["s0"], 0.0), fr.p(p["s1"], 0.0)
+    return dict(p, line=[[a[0], a[1]], [b[0], b[1]]])
 
 
 def build(params: LandmarkParams) -> Mesh:
@@ -1331,7 +1652,13 @@ def build(params: LandmarkParams) -> Mesh:
         x, y, z = f["at"]
         ring = [(x + 0.07 * math.cos(2 * math.pi * k / 6), y + 0.07 * math.sin(2 * math.pi * k / 6)) for k in range(6)]
         m.prism(f.get("material", "iron"), ring, z, z + f["h"], base_conf)
-        if f.get("flag"):
+        if f.get("flag") and f.get("wave"):
+            # a flag that flies in the wind is the renderer's cloth (flags.js), hung at the
+            # pole's head from the GLB's extras, painted to `wave` (its pattern)
+            fw, fh = f["flag"]
+            m.flags.append({"pattern": f["wave"], "head": [x, y, round(z + f["h"], 3)], "foot": [x, y, z],
+                            "radius_m": 0.07, "fly_m": fw, "hoist_m": fh, "confidence": base_conf})
+        elif f.get("flag"):
             flag(m, f, base_conf, c.get("sheet"))
     for t in c.get("timbers") or []:
         timber(m, t, CONF.get(t.get("confidence"), base_conf))
@@ -1339,8 +1666,15 @@ def build(params: LandmarkParams) -> Mesh:
         slab(m, s, CONF.get(s.get("confidence"), base_conf))
     for t in c.get("tiers") or []:
         tiers(m, t, CONF.get(t.get("confidence"), base_conf))
+    for b in c.get("benches") or []:
+        bench(m, b, CONF.get(b.get("confidence"), base_conf))
+    for b in c.get("barrels") or []:
+        barrel(m, b, CONF.get(b.get("confidence"), base_conf))
+    for k in c.get("crates") or []:
+        crate(m, k, CONF.get(k.get("confidence"), base_conf))
     for p in c.get("lettered") or []:
-        lettered(m, p, CONF.get(p.get("confidence"), base_conf), c["sheet"])
+        lettered(m, face_line(blocks, p), CONF.get(p.get("confidence"), base_conf), c["sheet"])
+    street_detail(m, c, blocks, base_conf)   # T-3949
     return m
 
 
@@ -1421,7 +1755,8 @@ def glb(params: LandmarkParams, structure_id: str, phase_id: str, fire: dict | N
             "material": len(materials) - 1})
     name = f"{structure_id}__{phase_id}"
     extras = {"structure_id": structure_id, "phase_id": phase_id,
-              "fire": {"roles": roles, **({"shell": shell} if shell else {})}}
+              "fire": {"roles": roles, **({"shell": shell} if shell else {})},
+              **({"flags": m.flags} if m.flags else {})}
     gltf = {"asset": {"version": "2.0", "generator": GENERATOR}, "scene": 0, "scenes": [{"nodes": [0]}],
             "nodes": [{"name": name, "mesh": 0, "extras": extras}],
             "meshes": [{"name": name, "primitives": primitives}], "materials": materials,

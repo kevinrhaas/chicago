@@ -747,8 +747,11 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # buildings the scene lacked (the Grand Pacific, McVicker's, Farwell Hall, the Academy of
 # Design, the Illinois Central Land Department) and the sixteen fronts beside the downtown
 # landmarks, on the same landmark_1871 archetype, restaling on none of the shared rows.
+# 1204 -> 1215 on 2026-12-01 (T-3944, T-3946): the ten grain elevators of Andreas's tables
+# and the Great Central depot, on the same landmark_1871 archetype, restaling on none of
+# the shared rows.
 STATED = {
-    "assets": 1204,
+    "assets": 1215,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,

@@ -538,6 +538,7 @@ def adult_doc(base_name, stages, texts):
             stop['stage'] = {'caption': s['caption'], 'liberty': LIBERTY, 'cast': s['cast']}
             if s.get('teams'): stop['stage']['teams'] = s['teams']
             if s.get('open_gates'): stop['stage']['open_gates'] = s['open_gates']
+            if s.get('guns'): stop['stage']['guns'] = s['guns']
             if s.get('props'): stop['stage']['props'] = s['props']
             if s.get('fire'): stop['stage']['fire'] = s['fire']
     doc['liberties'] = [x for x in doc['liberties'] if x != b.LIBERTY] + [b.LIBERTY, LIBERTY]
@@ -559,6 +560,13 @@ def write(check=False):
     bank(battle['the-bank'], killed)
     cottonwoods(battle['cottonwoods'])
     the_gate(lalime['the-gate'])
+    # T-3553: the faces blackened on the 15th and 16th (scenes.paint_faces), on the cast as changed
+    # here too; and Black Partridge, 'disguised' by his paint on the field (Margaret Helm's story).
+    scenes.paint_faces(battle)
+    for sid in ('the-bank', 'cottonwoods'):
+        for c in battle[sid]['cast']:
+            if c.get('person') == 'black_partridge':
+                c['paint'] = 'black_red_eyes'
     stale = []
     for name, stages, texts in (('battle-of-fort-dearborn', battle, BATTLE), ('killing-of-jean-lalime', lalime, LALIME)):
         path, doc = adult_doc(name, stages, texts)

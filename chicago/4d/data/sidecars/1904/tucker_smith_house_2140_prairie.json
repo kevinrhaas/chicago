@@ -32,6 +32,7 @@
     "to_is": "seen"
   },
   "change_note": "",
+  "history": "A red brick corner mansion of 1876 banded in stone, with three towers. In 1904 the banker Byron L. Smith and his wife lived here.",
   "placement": {
     "local_e": 1378.66,
     "local_n": -3740.367,
@@ -631,22 +632,7 @@
             "centre_in_m": 0.38
           },
           "eaves": {
-            "cornice": "k10.cornice.moulded_stone",
-            "frieze": {
-              "height_m": 0.8,
-              "band": {
-                "at_m": 0.42,
-                "height_m": 0.12,
-                "proud_m": 0.09
-              }
-            }
-          },
-          "corbel_table": {
-            "spacing_m": 0.45,
-            "width_m": 0.16,
-            "drop_m": 0.27,
-            "out_m": 0.2,
-            "margin_m": 0.0
+            "cornice": "k10.cornice.moulded_stone"
           },
           "roof": {
             "kind": "cone",
@@ -656,60 +642,60 @@
             "profile": {
               "points": [
                 [
-                  1.79,
+                  1.95,
                   0.0
                 ],
                 [
                   1.76,
-                  0.55
+                  0.4
                 ],
                 [
-                  1.63,
-                  1.2
+                  1.58,
+                  0.9
                 ],
                 [
-                  1.51,
-                  1.8
+                  1.45,
+                  1.5
                 ],
                 [
-                  1.37,
-                  2.4
+                  1.34,
+                  2.2
                 ],
                 [
-                  1.32,
+                  1.27,
                   3.0
                 ],
                 [
-                  1.28,
-                  3.6
+                  1.22,
+                  3.8
                 ],
                 [
-                  1.22,
-                  4.0
+                  1.15,
+                  4.5
+                ],
+                [
+                  1.05,
+                  4.85
+                ],
+                [
+                  1.32,
+                  4.85
                 ],
                 [
                   1.38,
-                  4.0
+                  4.95
                 ],
                 [
-                  1.42,
-                  4.1
+                  1.38,
+                  5.25
                 ],
                 [
-                  1.42,
-                  4.45
+                  1.3,
+                  5.35
                 ],
                 [
-                  1.48,
-                  4.6
-                ],
-                [
-                  1.48,
-                  4.77
-                ],
-                [
-                  1.25,
-                  4.77
+                  1.3,
+                  5.5
                 ]
               ],
               "cresting": {

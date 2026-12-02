@@ -43,6 +43,7 @@ import argparse
 import json
 import math
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -270,9 +271,12 @@ def water_edge(q):
 
 
 def quay_key(q):
-    parts = q["id"].split("_")
-    # quay_<river words>_<seg>_<side>_<bay>
-    return (q["river_id"], parts[-2], int(parts[-3]), int(parts[-1]))
+    # quay_<river words>_<seg>_<side>_<bay>, and a bay a slip or a lot line cuts carries
+    # its piece after it (_p0, _l0: T-3947): (river, side, seg, (bay, piece)).
+    m = re.match(r"^.*_(\d+)_(left|right)_(\d+)(?:_([a-z]\d+))?$", q["id"])
+    if not m:
+        raise ValueError(f"quay id {q['id']!r} is not quay_<river>_<seg>_<side>_<bay>[_<piece>]")
+    return (q["river_id"], m.group(2), int(m.group(1)), (int(m.group(3)), m.group(4) or ""))
 
 
 def rng_paint(rng, kind):

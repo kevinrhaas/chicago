@@ -121,11 +121,13 @@ jobs:
           bucket=$(node -e "console.log(JSON.parse(require('fs').readFileSync('data/narration/voices.json','utf8')).bucket)")
           made=$(node -e "console.log(JSON.parse(require('fs').readFileSync('$out/made.json','utf8')).join('\n'))")
           if [ -z "$made" ]; then echo "Nothing new to upload."; exit 0; fi
-          for f in $made; do
-            aws s3 cp "$out/$f" "s3://$bucket/$f" --endpoint-url "$R2_ENDPOINT" \
-              --content-type audio/mpeg --cache-control "public, max-age=31536000, immutable" --only-show-errors
-            echo "uploaded $f"
-          done
+          # T-3553: the run's new clips (the only MP3s in its output) in one recursive copy, many at
+          # once (a copy per clip took 37 minutes for 2,027), then the index alone, last.
+          aws configure set default.s3.max_concurrent_requests 32
+          aws s3 cp "$out/narration/" "s3://$bucket/narration/" --recursive --exclude "*" --include "*.mp3" \
+            --endpoint-url "$R2_ENDPOINT" --content-type audio/mpeg \
+            --cache-control "public, max-age=31536000, immutable" --only-show-errors
+          echo "uploaded $(echo "$made" | wc -l) clip(s)"
           aws s3 cp "$out/narration/index.json" "s3://$bucket/narration/index.json" --endpoint-url "$R2_ENDPOINT" \
             --content-type application/json --cache-control "no-cache" --only-show-errors
           echo "uploaded narration/index.json"

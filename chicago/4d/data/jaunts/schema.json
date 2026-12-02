@@ -1259,6 +1259,16 @@
                       "mattress"
                     ],
                     "description": "T-3814: one `borne` is carried in a doubled mattress (a sick man or woman, Andreas II p. 734), not on a bier."
+                  },
+                  "paint": {
+                    "description": "T-3553: paint on the face (renderers/web/js/human-skin.js FACE_PAINT), where the stop's sources say it was worn: Wells's face and the Wabash war party's 'blackened' (Wau-Bun, ch. XIX). How far each laid it on is reconstructed (L-1812-face-paint).",
+                    "enum": [
+                      "black",
+                      "black_streaked",
+                      "black_above_mouth",
+                      "black_red_eyes",
+                      "black_red_brow"
+                    ]
                   }
                 },
                 "required": [
@@ -1529,6 +1539,59 @@
                 "required": [
                   "kind",
                   "at"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "guns": {
+              "description": "T-3553: the fort's guns run out of their blockhouse ports while the stop plays (renderers/web/js/fort-guns.js): a port's lid swings up at `t`, the gun runs out and is laid on `aim` (local ENU metres, `lay_m` above the ground there). The port stands on the upper storey's `face`, `along` metres from its west end (n, s) or south end (e, w). Ports, guns and carriages are reconstructed (L-1812-fort-guns).",
+              "type": "array",
+              "maxItems": 6,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "structure": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_]+$"
+                  },
+                  "face": {
+                    "enum": [
+                      "n",
+                      "e",
+                      "s",
+                      "w"
+                    ]
+                  },
+                  "along": {
+                    "type": "number",
+                    "minimum": 0.3,
+                    "maximum": 20
+                  },
+                  "aim": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "lay_m": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "t": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 600
+                  }
+                },
+                "required": [
+                  "structure",
+                  "face",
+                  "along",
+                  "aim",
+                  "t"
                 ],
                 "additionalProperties": false
               }

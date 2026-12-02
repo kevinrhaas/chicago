@@ -62,7 +62,14 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # Department prints, Greene's Palmer House, the 1866 Jevne & Almini plates, Andreas's Academy
 # engraving, an Edwards trade card) and read 347 404; 352 000, the compressed first-open limit
 # unchanged, nothing cut.
-INDEX_BUDGET = 352_000
+# 2026-12-01, the 1871 ball grounds' history (the owner: the White Stockings "only played one
+# season"): Gregory H. Wolf's and Bob Tiemann's SABR accounts of the season's last games read
+# 350 626 with dev's; 352 000 kept, the compressed first-open limit unchanged.
+# T-3944..T-3953 (2026-12-01): the 1871-perfect round's new records (the railways' and depots'
+# pictures, the elevators', river front's and street fronts' engravings and photographs, the ruins
+# of the Clark album, the 1870 map's North Water Street) read 356 485; 364 000, the compressed
+# first-open limit unchanged, nothing cut.
+INDEX_BUDGET = 364_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}

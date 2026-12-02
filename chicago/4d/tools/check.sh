@@ -351,6 +351,8 @@ step "Settings lays out Display, Machine, Performance with Auto, Sound, Units an
   node tools/test_settings_app.mjs
 step "The Navigator's MUTE ALL, MUTE MUSIC and MUTE NARRATION keys flip their levels, and lit is the quiet kind on every machine (T-3571)" \
   node tools/test_sound_keys.mjs
+step "The map's ring: the heading pill on the face's rim, every key in a slot hugging the face in the visitor's order, a second orbit when the first is full, Sound on it, a context key hidden or dimmed, words in both languages (T-3939)" \
+  node tools/test_instrument_ring.mjs
 step "Recorded audio: era isolation, terrain water types, silent defaults, bounded memory, stale requests, mute and hidden-tab cleanup (T-3532)" \
   node tools/test_sound.mjs
 step "Hosted audio retains originals and binds published URLs to verified bytes without duplicate media (T-3532)" \
@@ -448,6 +450,8 @@ step "Share with a class: Google Classroom, Teams, or a link for Canvas or Schoo
   node tools/test_share_class.mjs
 step "Ask your own question answers only with the person's record, word for word, or says the record does not say (T-3929)" \
   node tools/test_own_question.mjs
+step "A class in town together: the teacher leads from the ground, classmates are shown by first name only inside the room the teacher opened, and nothing is sent while off (T-3780)" \
+  node tools/test_class_together.mjs
 step "Jaunt reflections use only cited visited claims across all reading bands (T-3656)" \
   node tools/test_jaunt_understanding.mjs
 step "Make your case: every case table row uses its telling's cited claims, refuses gaps, saves only on request (T-3663, T-3678)" \
@@ -544,12 +548,16 @@ step "Overlapping seasonal tree rebuilds retain independent templates and live i
   node tools/test_tree_rebuilds.mjs
 step "1871 context shadows use the same confidence controls as their surfaces (T-3654)" \
   node tools/test_city_context_depth.mjs
+selftest "1871 grounds stay over the terrain and under the streets; walks are one surface a spot (T-3951)" \
+  node tools/test_ground_layers_1871.mjs --self-test
 step "Seasonal dates and evergreen atlas tiles retain the four scene years' contracts (T-3748)" \
   node tools/test_vegetation_seasons.mjs
 step "Dated tree leaf-out and shedding keep surviving buds and supporting limbs stable (T-3834)" \
   node tools/test_tree_phenology.mjs
 step "Non-fading tree tiers keep quiet boundaries and all shadow passes share leaf motion (T-3835)" \
   node tools/test_tree_motion.mjs
+step "1871 lot plants sway on the shared gust from a fixed foot; soil, fences and sheds stay rigid (T-3930)" \
+  node tools/test_lots_1871_wind.mjs
 
 step "1871 context trees retain dimensions, cards and the live forest through seasonal/detail rebuilds (T-3760)" \
   node tools/test_1871_tree_handoff.mjs
@@ -797,6 +805,14 @@ step "1871's horse railways are what lay_horse_railways_1871.py writes from thei
   python3 tools/lay_horse_railways_1871.py --check
 step "1871's horse railways: the cars' runs, timetable, hours, track cells and car hold (T-3806)" \
   node tools/test_horse_railway_1871.mjs
+step "1871's railways re-lay from their spec; every track ends at a depot, yard, turntable, bumper or the city's edge, and no building stands on one (T-3944)" \
+  python3 tools/lay_railways_1871.py --check
+step "1871's State Street viaduct: its street goes on under the high deck, its posts solid, its ramp still climbs (T-3944)" \
+  node tools/test_viaduct_walk_1871.mjs
+step "1871's trains are what lay_trains_1871.py writes from their spec onto the 1871 track (T-3945)" \
+  python3 tools/lay_trains_1871.py --check
+step "1871's trains: ways past the edge, the timetable read, the stock, none appearing in view, solid to the walker (T-3945)" \
+  node tools/test_trains_1871.mjs
 step "The town's riders and stabled saddle horses are what their layer writes: rounds on the worked streets, hours, seasons and stables (T-3560)" \
   node tools/lay_town_riders.mjs --check
 step "The two more 1904 carriages' rows are what their layer writes: lanes off the street grid, counter-clockwise, their coachmen, stops and finishes (T-3555)" \
@@ -815,10 +831,16 @@ step "The vessels' rows are what their layer writes: the 1835 schooners of the M
   python3 tools/lay_vessels.py --check
 step "Every vessel kind builds and rigs, the boom clears the helmsman, the helm's rule stops a schooner at a pier, the draw and the bank, crews' vessels sail by day, rest at night and lie up in winter, and the visitor takes the helm and goes ashore (T-3612)" \
   node tools/test_vessels.mjs
+step "The 1871 grain elevators are what their table builds: places, forms, grades and notes (T-3946)" \
+  python3 tools/elevators_1871.py --check
+step "The 1871 photographic surface library is the maps its material.json names, hashed (T-3951)" \
+  python3 tools/photo_1871_textures.py --check
 step "The 1871 port's vessels are what their layer writes: at the quays, in the outer basin and the offing, clear of bridges, piers and each other, the nine losses Andreas names on burnt quays (T-3877)" \
   python3 tools/lay_fleet_1871.py --check
 step "Every 1871 vessel template builds near and far within budget; the fleet moves by day, rests at night, lies up in winter, burns its named losses and tows off the rest on the fire clock (T-3877)" \
   node tools/test_fleet_1871.mjs
+step "The 1871 river front is what its tool writes from the laid-out city: South Water Street's commission houses, the bank warehouses on dry ground clear of streets, quays, bridges and track, their hoist doors, derricks and freight, and the work places along the quays (T-3947)" \
+  python3 tools/build_river_front_1871.py --check
 step "A seated driver breathes, looks round and holds his reins, bounded and deterministic, on the real 1904 driver (T-1790)" \
   node tools/test_driver_life.mjs
 step "People on foot breathe, shift weight with feet planted, look at a close visitor and blink irregularly, bounded and deterministic (T-3402)" \
@@ -877,6 +899,8 @@ step "The 1871 city's people, their households, cards, days, dress and looks are
   python3 tools/town_people_1871.py --check
 step "1871's people stand on the context city's walks at their own doors, most out on the Sunday afternoon, and each wagon is led by its carded driver (T-3690)" \
   node tools/test_town_people_1871.mjs
+step "1871's river hands stand aboard the moored hulls, at their gangways and on the swing bridges, at the port's hours and seasons; the decks and gangways are ground (T-3553)" \
+  node tools/test_river_work_1871.mjs
 step "The 1812 town's people (Kinzie, Lalime, the officers, women, children, Potawatomi and Miami) are what place_town.py writes from their day readings, every indoor span at a building with a door (T-3463..T-3467)" \
   python3 docs/RESEARCH/people-1812-town/place_town.py --check
 step "The cards of the 1812 town's people the 14 August sweep left out (Lalime, Irwin, the Mirandeaus, the camp families, the Miami escort) are what cards.py writes (T-3463..T-3467)" \
@@ -1925,6 +1949,12 @@ step "a coped gable may take a dentilled foot cornice, bargeboards and a ventila
 step "a mansard crown may stand over a stretch of the front and turn a canted corner (T-3283)" \
   python3 tools/test_k01_front_crown.py
 
+# T-3791. 2008 Calumet's pointed corner roof in the 1883 Inland Architect plate carries two gabled
+# dormers of its own, on its street end and its south side: a hipped crown's dormers stand on its
+# faces, rising from its cornice; refused across a hip, too tall, two that meet, on a ledged crown.
+step "a hipped crown may carry dormers on its own faces (T-3791)" \
+  python3 tools/test_k01_hip_crown_dormers.py
+
 # T-1896. 1827 Prairie's sign-off against the Doane photograph: a hipped crown on a ledge of its
 # cornice, closed to one point; a carved roundel on a K08 storey over its lights; an arched porch
 # end on a column against the wall with a low parapet; each refused where it would not fit.
@@ -2187,6 +2217,13 @@ step "a swept stoop cheek falls straight where its record says so (T-3634)" \
 # nothing. Each refusal round both says why.
 step "a K01 wing runs past its host wall; a K08 corner turret stands at a wing's end (T-2900)" \
   python3 tools/test_k01_wing_past_host.py
+
+# T-3634. ...and a wing running past its host may cut its front's north corner on a face of
+# its own (`cut_corner`, 2021 Prairie's south wing on the 1911 sheet and the Chicagology
+# photograph): walled from grade to its wall top with its own lights, nothing of the front or
+# the north wall left in the corner, the roof carried on square over it and closed under.
+step "a K01 wing's front corner cut on a face of its own, its lights on it (T-3634)" \
+  python3 tools/test_k01_wing_cut_corner.py
 
 # T-3713. A K01 rear wing may be roofed with the house's own mansard (`roof.kind` "mansard",
 # 2115's rear range in the Armour photograph): on the main rear wall, its wall top the main
@@ -5066,6 +5103,17 @@ step "1871 house lots re-lay from the city and its households (T-3895)" \
 selftest "1871 street furniture check refuses doorways, crossings and the through-path (T-3805)" \
   python3 tools/lay_1871_street_furniture.py --self-test
 
+# T-3951 (owner, 2026-12-01: "electrical lines to and from nowhere, dont let this happen"). Every
+# 1871 telegraph wire runs pole to pole, or from the Court House cupola to a standing building's
+# cornice; no span, pole or guy stands in or crosses any footprint the city stands up NOW (the
+# context rows, street walls, river front, landmarks and named structures); every dead end is guyed
+# and raked back; no pole leans past 3 degrees. Red after another layer moved buildings: re-run
+# tools/lay_1871_street_furniture.py and commit its two files.
+step "1871 telegraph wires run pole to pole, clear of every building (T-3951)" \
+  python3 tools/check_1871_wires.py
+selftest "1871 wire check refuses a wire to nowhere, a span or guy through a building and an unguyed end (T-3951)" \
+  python3 tools/check_1871_wires.py --self-test
+
 # T-3803. The shop signs round the 1871 jaunt stops carry firms of Edwards' 1871 directory at
 # their listed numbers: every firm sits on its face's parity and number span, every street's
 # numbering carries its evidence, and every listing keeps its page and line.
@@ -5232,6 +5280,12 @@ step "cloud play starter: tokens, rights, the machine, hours cap, budget stop (T
 # keeps names and dates only (the page and the rules refuse anything like a key); bills add up.
 step "console cost and keys: starter admin calls, settings, key register, bills (console phase 3)" \
   node tools/test_console_costs.mjs
+
+# The Mac and PC preview (T-3956): a player asks for it, an admin lets them in from the console's
+# Downloads page, and the download function hands someone with the right an hour-long link to a
+# build in the private bucket; the rules, erasing, the pages and the emails agree.
+step "Mac and PC preview: the ask, Let in, builds, the download function's decisions (T-3956)" \
+  node tools/test_preview.mjs
 
 # Cloud play looks by dragging (?look=drag): a streamed browser cannot pass the pointer lock to
 # the player's own, so the left button held turns the view and a plain click stays a click.
@@ -9204,6 +9258,17 @@ selftest "…and each planted fault (no grade, unsourced Attested, too long, a s
 step "every building's card opens with its address once and no id, path or snake_case (T-2636)" \
   node tools/test_fallback_summary.mjs
 
+# The owner, 2026-12-01, of the 1871 ball grounds' Overview ("Built other work (2026-11-30),
+# on Kevin's ruling ..."): "dont put technical dates and my name and talk about rulings ...
+# for buldings you know of you should have at least some history". A phase's builders' log
+# lives in `build_note`, never compiled; its `change_note` and `history` are visitor text.
+# This refuses a work date, the owner's name, a ruling, "other work", a ticket, an id or a
+# path in either, in any sidecar or summary record, or in the lead any card opens on; a
+# history over the front page's three sentences or sixty words; and a card with a history
+# that does not open on it.
+step "every building's Overview opens on its history, never on the work log: no work date, name, ruling or ticket" \
+  node tools/test_card_history.mjs
+
 # T-2662 (prepared ahead of its claim). The Guide's glossary and FAQ, data/guide/: the seven
 # locked terms of design doc section 03 with one-line meanings, and "Is this real?" and "What
 # does Reconstructed mean?". Exactly the locked terms, in order; a meaning at most 15 words, an
@@ -9427,6 +9492,18 @@ step "Actual Charles MASTER and canonical WEB metadata retain exact glTF default
 
 step "Charles immutable inputs require the exact recipe/tree and trusted promisor before any acquisition (T-1789)" \
   node tools/test_human_charles_coat_inputs.mjs --check
+
+# T-3931–T-3933: costly landmark fitting is an operator action, never a visitor
+# boot task. These checks exercise the producer/HTTP boundary, actual decoding
+# contracts, real head geometry ownership and exact anonymous-instance lifetime.
+step "Six-view preparation preserves originals, rights, crops, smile metadata and atomic fitted output (T-3931)" \
+  python3 tools/test_photo_template.py
+step "Fitted face imports validate hashes, decoded bounds and a bounded device vault across all four years (T-3932)" \
+  node tools/test_photo_template.mjs
+step "Imported head geometry, textures and asynchronous actor leases retire without changing shared sources (T-3932)" \
+  node tools/test_photo_appearance.mjs
+step "Local face previews preserve historical identities and restore exact unnamed instances or period extras (T-3933)" \
+  node tools/test_photo_town_preview.mjs
 
 check_summary
 exit $CHECK_FAILED

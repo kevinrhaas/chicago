@@ -2,7 +2,7 @@
   "structure_id": "house_217_e20th",
   "view": "jyoti_2009_220",
   "glb": "assets/gltf/house_217_e20th__as_mapped_1904.glb",
-  "glb_sha256": "521dd560ce37cc788ee299d596a3fe388c373731d971562826e1f24ace4959c5",
+  "glb_sha256": "d6c808e1d2aed101048ae2b6afeaa01154112fd24fcecafa83aff3ce9bf65d7e",
   "camera_sha256": "6ee66d6b3c35760df09b95e87bbccd49691cd27514dbafd506f2c9e5e5fd82ff",
   "photo_sha256": "4569021f0831576e55873f2a96690a7fa7c48b41db1641322207fc4ba2a044bd",
   "rendered_members": [
@@ -23,7 +23,7 @@
         0
       ],
       "rotation_y": 0,
-      "glb_sha256": "521dd560ce37cc788ee299d596a3fe388c373731d971562826e1f24ace4959c5"
+      "glb_sha256": "d6c808e1d2aed101048ae2b6afeaa01154112fd24fcecafa83aff3ce9bf65d7e"
     },
     {
       "structure_id": "house_215_e20th",
@@ -64,7 +64,7 @@
       "glb_sha256": "48b1e071f9d3d3780583a4a06bd7c1bbe41c56343ecdad668a2b6a014ffc5034"
     }
   ],
-  "group_sha256": "7ee869f780a300b30186c43ed07b6f5bb3a3a25dd90c5013ca6235991c59e06c",
+  "group_sha256": "1deda24341c3c0511d0dc02e91ac783b9d07c9e9967a183045e41c3ced79ff1d",
   "side_by_side": "docs/RESEARCH/photo-match/house_217_e20th/jyoti_2009_220-side-by-side.jpg",
   "verdict": "differs",
   "differences": [
@@ -83,6 +83,10 @@
     {
       "what": "the street front's two round-headed ground lights under the oriel's copper apron, the front's west end and 213's cornice beyond: where the photograph puts them",
       "status": "fixed"
+    },
+    {
+      "what": "the flank's wall head, the gable and the turreted dormer: out of this frame's top; photograph 106 holds them open (T-3783 re-rendered this view on the cresting's mesh, nothing in this frame moved)",
+      "status": "not shown"
     },
     {
       "what": "215: behind 217 from here, as in the photograph",

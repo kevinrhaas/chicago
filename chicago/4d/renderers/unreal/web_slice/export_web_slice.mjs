@@ -41,7 +41,9 @@ const OUT = path.resolve(args.out || `web-slice-${YEAR}`);
 const SETTLE_S = Number(args.settle ?? 25);
 const POSE = (args.pose || '').split(',').filter(Boolean).map(Number);
 const LAYERS = args.layers ? args.layers.split(',') : null;
+const FIGURES = args.figures !== 'false';   // T-3909: the near figures as skinned, animated GLBs
 const SKIP = new Set((args.skip || 'sky,night-lights,name-cards,traffic-cards').split(','));
+if (FIGURES) SKIP.add('humans');
 const EXPORTER = args.exporter || 'https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/exporters/GLTFExporter.js';
 const VERSION = 'web-slice/1';
 
@@ -122,7 +124,7 @@ const structures = await page.evaluate(({ CE, CN, HALF }) => {
 fs.writeFileSync(path.join(OUT, 'structures.json'), JSON.stringify({ frame: 'renderer world, column-major THREE.Matrix4', structures }, null, 1));
 console.log('structures in slice', structures.length);
 
-const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER, DEBUG_LAYER }) => {
+const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER, DEBUG_LAYER, FIGURES }) => {
   const THREE = await import('three');
   const { GLTFExporter } = await import(EXPORTER);
   const a = window.__chicago4d;
@@ -623,10 +625,127 @@ const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER
     }
     summary.push({ layer, triangles: L.tris, draws: L.draws, meshes: root.children.length, materials: byMat.size, bytes: bytes.length });
   }
-  return { summary, notes: { ...notes, shaderPatched: [...notes.shaderPatched] } };
-}, { CE, CN, HALF, LAYERS, SKIP: [...SKIP], EXPORTER, DEBUG_LAYER: args['debug-layer'] || null });
+  // T-3909: THE FIGURES MOVE. Each near figure (humans.js actors with a body) is written
+  // as its own skinned GLB carrying its clips (idle, walk), with its world placement,
+  // current clip and phase in figures.json. Materials are ported as for the layers;
+  // the web's cloth and hair dynamics are shader and worker work and do not travel.
+  const figures = [];
+  // The web layers procedural hands, arms and gait on top of its clips (human-gait.js,
+  // human-hands.js...), so the clips alone stand a figure stiffly. Record what the web
+  // actually does: every bone of every near figure, sampled each frame for a few
+  // seconds of the live town, becomes one more clip, `recorded`, played in place.
+  const RECORD_S = 4;
+  const recordings = new Map();
+  if (FIGURES && a.humans?.actors) {
+    const list = [...((typeof a.humans.actors === 'function' ? a.humans.actors() : a.humans.actors) ?? [])].filter((f) => f.body?.scene);
+    const bonesOf = (f) => { const set = new Set(); f.body.scene.traverse((o) => { if (o.isBone) set.add(o); }); return [...set]; };
+    for (const f of list) recordings.set(f, { bones: bonesOf(f), times: [], pos: [], quat: [], scl: [] });
+    const t0 = performance.now();
+    while (performance.now() - t0 < RECORD_S * 1000) {
+      await new Promise((r) => requestAnimationFrame(() => r()));
+      const t = (performance.now() - t0) / 1000;
+      for (const [, rec] of recordings) {
+        rec.times.push(t);
+        rec.pos.push(rec.bones.map((b) => b.position.toArray()));
+        rec.quat.push(rec.bones.map((b) => b.quaternion.toArray()));
+        rec.scl.push(rec.bones.map((b) => b.scale.toArray()));
+      }
+    }
+  }
+  const recordedClip = (rec) => {
+    const tracks = [];
+    rec.bones.forEach((b, i) => {
+      const times = rec.times.map((t) => t - rec.times[0]);
+      tracks.push(new THREE.VectorKeyframeTrack(`${b.name}.position`, times, rec.pos.flatMap((fr) => fr[i])));
+      tracks.push(new THREE.QuaternionKeyframeTrack(`${b.name}.quaternion`, times, rec.quat.flatMap((fr) => fr[i])));
+      tracks.push(new THREE.VectorKeyframeTrack(`${b.name}.scale`, times, rec.scl.flatMap((fr) => fr[i])));
+    });
+    return new THREE.AnimationClip('recorded', -1, tracks);
+  };
+  if (FIGURES && a.humans?.actors) {
+    const actors = typeof a.humans.actors === 'function' ? a.humans.actors() : a.humans.actors;
+    for (const f of [...(actors ?? [])]) {
+      const b = f.body; if (!b?.scene) continue;
+      // A figure the web is not drawing (indoors, hidden at the eye) has nothing to show.
+      let shown = 0; b.scene.traverse((o) => { if (o.isSkinnedMesh && visibleUp(o)) shown++; });
+      if (!shown) continue;
+      const wp = b.scene.getWorldPosition(new THREE.Vector3());
+      if (!inside(wp.x, wp.z)) continue;
+      const swapped = [];
+      b.scene.traverse((o) => {
+        if (!o.isMesh) return;
+        if (!visibleUp(o)) { swapped.push([o, o.material, o.visible]); o.visible = false; return; }
+        const mats = [].concat(o.material).map((m) => (m.isMeshStandardMaterial || m.isMeshPhysicalMaterial || m.isMeshLambertMaterial || m.isMeshBasicMaterial || m.isMeshPhongMaterial) ? portMaterial(m, !!m.vertexColors) : m);
+        swapped.push([o, o.material, o.visible]); o.material = Array.isArray(o.material) ? mats : mats[0];
+      });
+      const holder = new THREE.Group(); holder.name = `figure_${f.id}`;
+      const parent = b.scene.parent, local = b.scene.matrix.clone();
+      const world = b.scene.matrixWorld.clone();
+      holder.add(b.scene); b.scene.position.set(0, 0, 0); b.scene.quaternion.identity(); b.scene.scale.set(1, 1, 1); b.scene.updateMatrixWorld(true);
+      const clips = [...b.clips.values()].filter((c) => ['idle', 'walk'].some((w) => c.name.toLowerCase().includes(w)));
+      const rec = recordings.get(f);
+      if (rec && rec.times.length > 10) clips.unshift(recordedClip(rec));
+      // One bind pose for the whole figure. The web binds each garment in its own
+      // space (the hair cards sit ~0.9 m off the body's bind), and Unreal stands every
+      // garment on one skeleton whose reference pose is the first garment's bind, so
+      // hair floated and sleeves flailed. Rebind every skinned part at the pose the
+      // figure holds now: its vertices skinned to that pose, its bone inverses from it.
+      const rebound = [];
+      const bm = new THREE.Matrix4(), acc = new THREE.Matrix4(), tmp = new THREE.Matrix4(), nm = new THREE.Matrix3();
+      const v = new THREE.Vector3(), n = new THREE.Vector3();
+      b.scene.traverse((o) => {
+        if (!o.isSkinnedMesh || !o.visible || !o.skeleton) return;
+        const g = o.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
+        if (!si || !sw || !g.attributes.position) return;
+        o.skeleton.update();
+        const bones = o.skeleton.bones, inv = o.skeleton.boneInverses;
+        const ng = g.clone(); ng.morphAttributes = {}; ng.deleteAttribute('tangent');
+        // Float attributes: the web's may be quantized (normalized Int16), which would
+        // clamp the posed positions to [-1, 1].
+        const P = new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3);
+        const N = g.attributes.normal ? new THREE.BufferAttribute(new Float32Array(g.attributes.normal.count * 3), 3) : null;
+        ng.setAttribute('position', P); if (N) ng.setAttribute('normal', N);
+        for (let i = 0; i < P.count; i++) {
+          acc.set(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+          for (let k = 0; k < 4; k++) {
+            const w = sw.getComponent(i, k); if (!w) continue;
+            const j = si.getComponent(i, k); if (!bones[j]) continue;
+            tmp.multiplyMatrices(bones[j].matrixWorld, inv[j]);
+            for (let e = 0; e < 16; e++) acc.elements[e] += tmp.elements[e] * w;
+          }
+          bm.multiplyMatrices(o.bindMatrixInverse, acc).multiply(o.bindMatrix);
+          o.getVertexPosition(i, v); P.setXYZ(i, v.x, v.y, v.z);
+          if (N) { n.fromBufferAttribute(g.attributes.normal, i).applyMatrix3(nm.setFromMatrix4(bm)).normalize(); N.setXYZ(i, n.x, n.y, n.z); }
+        }
+        P.needsUpdate = true; ng.computeBoundingBox(); ng.computeBoundingSphere();
+        rebound.push([o, o.geometry, o.skeleton, o.bindMatrix.clone()]);
+        o.geometry = ng;   // no morph attributes: the exporter writes no targets
+        o.bind(new THREE.Skeleton(bones), o.matrixWorld);   // inverses from the bones as they stand
+      });
+      let glb = null;
+      try { glb = await exporter.parseAsync(holder, { binary: true, animations: clips, maxTextureSize: 2048, onlyVisible: true }); }
+      catch (e) { notes.figureErrors = (notes.figureErrors || 0) + 1; }
+      for (const [o, g, sk, bmx] of rebound) { o.geometry.dispose(); o.geometry = g; o.bind(sk, bmx); }
+      notes.figureRebound = (notes.figureRebound || 0) + rebound.length;
+      local.decompose(b.scene.position, b.scene.quaternion, b.scene.scale);
+      parent?.add(b.scene); b.scene.updateMatrixWorld(true);
+      for (const [o, m, v] of swapped) { o.material = m; o.visible = v; }
+      if (!glb) continue;
+      const bytes = new Uint8Array(glb), CH = 8 * 1024 * 1024, file = `figures/figure_${String(f.id).replace(/[^A-Za-z0-9_-]/g, '_')}.glb`;
+      for (let i = 0; i < bytes.length; i += CH) {
+        let str = ''; const sub = bytes.subarray(i, i + CH);
+        for (let j = 0; j < sub.length; j += 0x8000) str += String.fromCharCode.apply(null, sub.subarray(j, j + 0x8000));
+        await window.__sliceChunk(file, btoa(str));
+      }
+      figures.push({ id: f.id, person: f.personId ?? null, file, matrix: Array.from(world.elements), state: f.state, clip: (rec && rec.times.length > 10) ? 'recorded' : f.clipName, web_clip: f.clipName,
+        phase: f.phase ?? 0, clips: clips.map((c) => ({ name: c.name, duration: c.duration })), bytes: bytes.length });
+    }
+  }
+  return { summary, figures, notes: { ...notes, shaderPatched: [...notes.shaderPatched] } };
+}, { CE, CN, HALF, LAYERS, SKIP: [...SKIP], EXPORTER, DEBUG_LAYER: args['debug-layer'] || null, FIGURES });
 
-for (const [name, parts] of files) fs.writeFileSync(path.join(OUT, name), Buffer.concat(parts));
+for (const [name, parts] of files) { fs.mkdirSync(path.dirname(path.join(OUT, name)), { recursive: true }); fs.writeFileSync(path.join(OUT, name), Buffer.concat(parts)); }
+fs.writeFileSync(path.join(OUT, 'figures.json'), JSON.stringify({ frame: 'renderer world, column-major THREE.Matrix4', figures: report.figures ?? [] }, null, 1));
 const stamp = {
   schema: 'chicago4d-web-slice/1', exporter_version: VERSION, url: u.href, year: YEAR,
   slice: { center_e: CE, center_n: CN, half_m: HALF, frame: 'renderer world: x=east, y=up, z=-north, metres' },
@@ -638,7 +757,7 @@ const stamp = {
     skipped: report.notes.skippedTypes,
     animation: 'figures and instances baked at the pose they held at export',
   },
-  bake_stats: report.notes.bakeStats ?? null, baked: { box_decoded_meshes: report.notes.boxDecoded ?? 0, solidified_materials: report.notes.solidified ?? 0, faded_out_instances: report.notes.fadedOut ?? 0, baked_from_above: report.notes.bakedFromAbove ?? [], terrain_base_triangles_dropped: report.notes.terrainBaseTrianglesDropped ?? 0, page_renderer_found: !!report.notes.pageRenderer, gpu_read_textures: report.notes.gpuRead ?? 0, batched_instances: report.notes.batchedBaked ?? 0, data_textures: report.notes.dataTextures ?? 0, skinned_meshes: report.notes.skinnedBaked, instances: report.notes.instancesBaked, lod_levels_dropped: report.notes.lodLevelsDropped },
+  bake_stats: report.notes.bakeStats ?? null, figures: (report.figures ?? []).length, baked: { figure_errors: report.notes.figureErrors ?? 0, figure_parts_rebound: report.notes.figureRebound ?? 0, box_decoded_meshes: report.notes.boxDecoded ?? 0, solidified_materials: report.notes.solidified ?? 0, faded_out_instances: report.notes.fadedOut ?? 0, baked_from_above: report.notes.bakedFromAbove ?? [], terrain_base_triangles_dropped: report.notes.terrainBaseTrianglesDropped ?? 0, page_renderer_found: !!report.notes.pageRenderer, gpu_read_textures: report.notes.gpuRead ?? 0, batched_instances: report.notes.batchedBaked ?? 0, data_textures: report.notes.dataTextures ?? 0, skinned_meshes: report.notes.skinnedBaked, instances: report.notes.instancesBaked, lod_levels_dropped: report.notes.lodLevelsDropped },
   exported_at: new Date().toISOString(),
 };
 fs.writeFileSync(path.join(OUT, 'export.json'), JSON.stringify(stamp, null, 2));

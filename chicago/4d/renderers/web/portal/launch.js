@@ -36,7 +36,7 @@ export const MUSIC_ASSET = 'score-bed-1904-places';
 const SETTINGS_KEY = 'chicago4d.settings';
 const LANG_KEY = 'chicago.lang';
 
-const state = { year: '', reading: null, device: null, verdict: null, failed: false, cloud: { offered: false, ready: false }, waiting: false, account: null, rights: [] };
+const state = { year: '', reading: null, device: null, verdict: null, failed: false, cloud: { offered: false, ready: false }, waiting: false, account: null, rights: [], preview: { waiting: false, latest: null } };
 
 // ---- Years ---------------------------------------------------------------------------------
 // The page opens on Chicago 4D itself, with no year chosen (owner, 2026-11-27: the page should
@@ -168,6 +168,9 @@ for (const tile of tiles) {
   tile.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovering = true; preview(year); tile.classList.add('is-peek'); } });
   tile.addEventListener('pointerleave', () => tile.classList.remove('is-peek'));
 }
+// T-3934: the public site's "Request teacher access" comes here as /4d/#teach: once the page knows
+// who is signed in, the Account sheet opens (on sign-in if needed) and stays open on Ask to teach.
+let teachAsked = false;
 // T-3912 (owner, 2026-11-30: "everyone should go through the launcher"): the public site's year
 // links come here as /4d/#1904 instead of into the year. That year arrives already chosen, its
 // ways in open on its tile, nothing launched: the visitor picked it on the site, so the page
@@ -178,6 +181,10 @@ for (const tile of tiles) {
   if (tiles.some((t) => t.dataset.year === asked)) {
     try { history.replaceState(history.state, '', location.pathname + location.search); } catch { /* sandboxed */ }
     choose(asked, { now: true });
+  } else if (asked === 'teach') {
+    // T-3934: "Request teacher access" on the public site. The Account sheet, after first paint.
+    try { history.replaceState(history.state, '', location.pathname + location.search); } catch { /* sandboxed */ }
+    teachAsked = true;
   }
 }
 $('#year-rail').addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hovering = false; preview(''); } });
@@ -218,9 +225,13 @@ function musicFade(to, ms = 900) {
     if (k >= 1) { clearInterval(fadeTimer); if (to === 0) audio.pause(); }
   }, 40);
 }
+let musicMaking = null; // one element only, however many taps arrive while its address is fetched
 async function musicStart() {
   try {
-    if (!audio) { audio = new Audio(); audio.loop = true; audio.preload = 'auto'; audio.volume = 0; audio.src = await musicURL(); }
+    if (!audio) {
+      musicMaking ??= musicURL().then((src) => { const a = new Audio(); a.loop = true; a.preload = 'auto'; a.volume = 0; a.src = src; musicHooks(a); audio = a; return a; }).finally(() => { musicMaking = null; });
+      await musicMaking;
+    }
     await audio.play();
     musicFade(musicVolume());
     return true;
@@ -239,12 +250,37 @@ async function setMusic(on) {
 }
 $('#music-toggle').addEventListener('click', () => void setMusic(!musicOn()));
 paintMusic();
-if (musicOn()) {
-  // A remembered "on": try now (some browsers allow it after an earlier visit), else at the first gesture.
-  const first = () => { removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true); if (musicOn() && (!audio || audio.paused)) void musicStart(); };
-  void musicStart().then((ok) => { if (!ok) { addEventListener('pointerdown', first, true); addEventListener('keydown', first, true); } });
+// Kevin 2026-12-01: on a phone the music stopped now and then and stayed stopped. A phone pauses
+// a page's audio by itself (a notification, the lock screen, another app's sound, a stream that
+// stalls) and nothing here ever asked it back. Now the music is "wanted" whenever it is on, the
+// page is in view and no year is being entered (the veil is down); while it is wanted, a pause
+// the page did not make is answered at once, a stall is nudged, and any later tap or key brings
+// it back. iPhones count touchend and click as a tap for sound, not pointerdown.
+const musicWanted = () => musicOn() && !document.hidden && $('#launching').hidden;
+function musicResume() {
+  if (!musicWanted()) return;
+  if (!audio) { void musicStart(); return; }
+  if (!audio.paused) return;
+  audio.play().then(() => { if (musicWanted()) musicFade(musicVolume()); }).catch(() => { /* the next tap brings it back */ });
 }
-document.addEventListener('visibilitychange', () => { if (!audio || !musicOn()) return; if (document.hidden) audio.pause(); else void audio.play().catch(() => {}); });
+for (const type of ['touchend', 'click', 'keydown']) addEventListener(type, () => { if (musicWanted() && (!audio || audio.paused)) void musicStart(); }, true);
+if (musicOn()) void musicStart(); // a remembered "on": some browsers allow it after an earlier visit
+let musicLast = -1, musicStuck = 0;
+function musicWatch() {
+  if (!audio || !musicWanted()) { musicStuck = 0; return; }
+  if (audio.paused || audio.ended) { musicResume(); return; }
+  // Playing but not moving (a stalled stream on a phone): jump in place to restart the fetch.
+  musicStuck = audio.currentTime === musicLast ? musicStuck + 1 : 0;
+  musicLast = audio.currentTime;
+  if (musicStuck >= 2) { musicStuck = 0; try { audio.currentTime = audio.currentTime; } catch { /* not seekable yet */ } }
+}
+setInterval(musicWatch, 2000);
+function musicHooks(a) {
+  a.addEventListener('pause', () => setTimeout(musicResume, 250));
+  a.addEventListener('ended', () => { if (musicWanted()) { a.currentTime = 0; musicResume(); } });
+}
+document.addEventListener('visibilitychange', () => { if (!audio || !musicOn()) return; if (document.hidden) audio.pause(); else musicResume(); });
+addEventListener('pageshow', () => musicResume());
 
 // ---- Settings ------------------------------------------------------------------------------
 const settingsDialog = $('#settings');
@@ -431,6 +467,79 @@ async function cloudClick(tile) {
 }
 paintCloud();
 
+// ---- T-3956: the Mac and PC preview --------------------------------------------------------
+// Without the preview right: one Ask button (signing in first), then "asked". With it (or as an
+// admin): a Download button for each platform with a published build. A download is an
+// hour-long link from the download function; the page never has a file's address.
+const PREVIEW_PLATFORMS = { mac: 'Mac', pc: 'PC' };
+const previewWords = (b) => (b ? [b.version && `Version ${b.version}`, b.bytes ? `${b.bytes >= 1024 ** 3 ? (b.bytes / 1024 ** 3).toFixed(1) + ' GB' : Math.round(b.bytes / 1024 ** 2) + ' MB'}` : '', b.signed ? '' : 'early test build'].filter(Boolean).join(' · ') : 'Not published yet');
+let askAfterSignIn = false;
+function paintPreview() {
+  const has = state.rights.includes('preview') || state.rights.includes('admin');
+  const mode = has ? 'download' : state.preview.waiting ? 'waiting' : 'ask';
+  const strip = $('#preview');
+  if (!strip) return;
+  strip.dataset.mode = mode;
+  const askBtn = $('#preview-ask');
+  askBtn.hidden = has;
+  // The same words as the cloud waitlist's (CLOUD_WORDS): join, then on the waitlist.
+  askBtn.querySelector('b').textContent = mode === 'waiting' ? 'On the preview waitlist' : 'Join the preview waitlist';
+  askBtn.querySelector('small').textContent = mode === 'waiting' ? 'You get an email when you are let in' : 'The town as an app for Mac and PC';
+  for (const [p, word] of Object.entries(PREVIEW_PLATFORMS)) {
+    const b = $(`#preview-${p}`);
+    const build = state.preview.latest?.[p] || null;
+    b.hidden = !has;
+    b.disabled = has && !build;
+    b.querySelector('b').textContent = `Download for ${word}`;
+    b.querySelector('small').textContent = state.preview.latest ? previewWords(build) : 'Reading…';
+  }
+}
+async function loadPreviewBuilds() {
+  if (!(state.rights.includes('preview') || state.rights.includes('admin'))) return;
+  const access = await loadAccess();
+  const r = access?.previewBuilds ? await access.previewBuilds({ account: state.account, config }).catch(() => null) : null;
+  state.preview.latest = r?.ok ? r.latest : { mac: null, pc: null };
+  paintPreview();
+}
+async function askForPreview() {
+  const note = $('#preview-note');
+  if (!state.account) { askAfterSignIn = true; $('#account-note').textContent = 'Sign in to join the preview waitlist.'; $('#account-open').click(); return; }
+  const access = await loadAccess();
+  const r = access?.askPreview ? await access.askPreview({ account: state.account, config }).catch(() => null) : null;
+  if (r?.ok) { state.preview.waiting = true; note.textContent = 'You are on the preview waitlist. You get an email when an admin lets you in.'; paintPreview(); }
+  else note.textContent = r?.why === 'sign in' ? 'Sign in with Google or Microsoft first, then try again.' : 'Could not join · try again';
+}
+const PREVIEW_WHY = {
+  'sign in': 'Sign in again, then press Download.', blocked: 'This account cannot download the preview.',
+  'no preview': 'Your account does not have the preview yet. Join the preview waitlist.', 'no build': 'There is no build for this computer yet.',
+  'too many': 'Ten downloads today is the most. Try again tomorrow.', offline: 'Could not reach the download service. Try again.',
+  'not set': 'Downloads are not switched on on this copy of the site.',
+};
+async function downloadPreview(platform) {
+  const note = $('#preview-note');
+  note.textContent = 'Getting your download link…';
+  const access = await loadAccess();
+  const r = access?.previewLink ? await access.previewLink({ account: state.account, config, platform }).catch(() => null) : null;
+  if (!r?.ok) { note.textContent = PREVIEW_WHY[r?.why] || 'The download did not start. Try again.'; return; }
+  note.textContent = `Downloading ${r.name || 'the preview'}. The link works for one hour.${r.sha256 ? ` SHA-256 ${r.sha256.slice(0, 16)}…` : ''}`;
+  location.assign(r.url);
+}
+$('#preview-ask')?.addEventListener('click', () => { if ($('#preview').dataset.mode === 'ask') void askForPreview(); });
+// Early access's cloud button is the tiles' cloud button without a year: it joins the same
+// waitlist (painted by paintCloud with the tiles'), and with cloud play it points at the years.
+$('#early-cloud')?.addEventListener('click', () => {
+  const holder = $('.early-cloud');
+  if ($('#early-cloud').dataset.mode === 'play') { $('#years').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' }); tileSay(holder, 'Choose a year above, then Play from the cloud'); return; }
+  void cloudClick(holder);
+});
+// The public site's home page links here as /4d/#early-access (or #preview, #cloud).
+if (['#early-access', '#preview', '#cloud'].includes(location.hash)) {
+  try { history.replaceState(history.state, '', location.pathname + location.search); } catch { /* sandboxed */ }
+  requestAnimationFrame(() => $('#preview')?.scrollIntoView({ block: 'center' }));
+}
+for (const p of Object.keys(PREVIEW_PLATFORMS)) $(`#preview-${p}`)?.addEventListener('click', () => void downloadPreview(p));
+paintPreview();
+
 // ---- Account -------------------------------------------------------------------------------
 const accountDialog = $('#account');
 let signIn = null, config = null, accessMod = null;
@@ -451,7 +560,7 @@ function paintAccount() {
   label.textContent = a ? (a.name || a.email || 'Signed in') : 'Sign in';
   $('#account-who').hidden = !a;
   if (a) $('#account-email').textContent = a.email || 'this device';
-  $('#account-rights').textContent = state.rights.length ? `Rights: ${state.rights.map((r) => ({ cloud: 'cloud play', admin: 'admin' }[r] || r)).join(' · ')}` : '';
+  $('#account-rights').textContent = state.rights.length ? `Rights: ${state.rights.map((r) => ({ cloud: 'cloud play', admin: 'admin', preview: 'Mac and PC preview', teacher: 'teacher' }[r] || r)).join(' · ')}` : '';
   $('#admin-open').hidden = !state.rights.includes('admin');
   $('#account-note').hidden = !!a;
 }
@@ -462,22 +571,29 @@ async function afterSignIn(account) {
   state.rights = r?.rights ?? [];
   state.cloud = { offered: state.rights.includes('cloud'), ready: !!r?.cloudReady };
   state.waiting = !!r?.waiting;
+  state.preview = { waiting: !!r?.previewWaiting, latest: null };
   paintAccount();
   paintCloud();
+  paintPreview();
+  void loadPreviewBuilds();
+  if (askAfterSignIn && account && !state.preview.waiting && !state.rights.includes('preview')) { askAfterSignIn = false; await askForPreview(); }
   paintVerdict();
   if (joinAfterSignIn && account && !state.cloud.offered && !state.waiting) { const tile = joinAfterSignIn; joinAfterSignIn = null; await joinWaitlist(tile); }
   if (state.rights.includes('admin')) access?.mountAdmin?.({ account, config, body: $('#admin-body') });
+  // T-3934: Ask to teach (or "you can make classes") in the Account sheet.
+  await access?.mountTeach?.({ account, config, host: $('#account-teach'), focus: teachAsked && !!account });
+  if (!account) $('#account-teach').hidden = true;
 }
 $('#admin-open').addEventListener('click', () => { $('#admin').showModal(); void accessMod?.refreshAdmin?.(); });
 // Closing the sheet without signing in drops a waitlist join that was waiting on the sign-in.
-accountDialog.addEventListener('close', () => { joinAfterSignIn = null; });
+accountDialog.addEventListener('close', () => { joinAfterSignIn = null; askAfterSignIn = false; teachAsked = false; });
 $('#account-open').addEventListener('click', async () => {
-  if (!joinAfterSignIn) $('#account-note').textContent = 'One sign-in opens every year.';
-  accountDialog.showModal();
+  if (!joinAfterSignIn) $('#account-note').textContent = teachAsked ? 'Sign in with your school Google or Microsoft account to ask for teacher access.' : 'One sign-in opens every year.';
+  if (!accountDialog.open) accountDialog.showModal();
   await loadSignIn();
   const mode = gateModeHere();
   const gateEl = $('#gate');
-  if (state.account) { gateEl.replaceChildren(); paintAccount(); return; }
+  if (state.account) { gateEl.replaceChildren(); paintAccount(); if (teachAsked) $('#account-teach-school, #account-teach-withdraw')?.focus(); return; }
   if (mode === 'off' || mode === 'robot') {
     gateEl.replaceChildren();
     $('#account-note').textContent = 'Sign-in is off on this copy of the site. On chicago.polecat.live it opens every year.';
@@ -486,11 +602,11 @@ $('#account-open').addEventListener('click', async () => {
   if (gateEl.dataset.signin === 'open') return;
   const r = await signIn.signInGate({ year: '', gate: gateEl, config, record: false });
   gateEl.replaceChildren(); delete gateEl.dataset.signin;
-  if (r.account) { await afterSignIn(r.account); accountDialog.close(); }
+  if (r.account) { await afterSignIn(r.account); if (!teachAsked) accountDialog.close(); }
 });
 $('#account-sign-out').addEventListener('click', async () => {
   await state.account?.signOut?.();
-  state.account = null; state.rights = []; state.cloud = { offered: false, ready: false }; state.waiting = false; paintCloud();
+  state.account = null; state.rights = []; state.cloud = { offered: false, ready: false }; state.waiting = false; state.preview = { waiting: false, latest: null }; paintCloud(); paintPreview();
   paintAccount(); paintVerdict();
   accountDialog.close();
 });
@@ -506,5 +622,7 @@ $('#account-sign-out').addEventListener('click', async () => {
         idToken: () => u.getIdToken(), signOut: async () => { await r.authMod.signOut(r.auth); } });
     }
   } catch (err) { console.warn('[launch] account', err); }
+  // T-3934: /4d/#teach, once the page knows who is signed in.
+  if (teachAsked) $('#account-open').click();
 });
 paintAccount();

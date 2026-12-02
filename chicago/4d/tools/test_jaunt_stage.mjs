@@ -880,3 +880,84 @@ console.log('PASS the 1812 fort\'s goods are carried out and piled, its kegs and
   assert.ok(tellings >= 4, `every telling of the Great Fire (${tellings})`);
 }
 console.log('PASS the fire night\'s one runaway gets away from its teamster at a gallop, loads go by alight, and nobody is in their way');
+
+// T-3553 (the owner, 2026-11-30, on the battle jaunt: "you talk about how cannons are pointed and I
+// don't see cannons and at the end and during the march you talk about how people blackened their
+// faces and they don't show with blackened faces"): the council's guns run out of their blockhouse
+// ports and are laid on the assembly, and the faces the stops' words call blackened are painted.
+{
+  const three = new URL('../renderers/web/vendor/three-0.185.1/three.core.js', import.meta.url).href;
+  const THREE = await import(three);
+  const src = fs.readFileSync(new URL('../renderers/web/js/fort-guns.js', import.meta.url), 'utf8').replace("from 'three'", `from '${three}'`);
+  const G = await import(`data:text/javascript;base64,${Buffer.from(src).toString('base64')}`);
+  const nw = read('data/sidecars/1812/first_fort_dearborn_blockhouse_nw.json');
+  const se = read('data/sidecars/1812/first_fort_dearborn_blockhouse_se.json');
+  const floor = 5.2 / 2 + 0.18;
+  const p = G.gunPlan(nw, 'w', 2.1);
+  near(p.x, -0.45, 'on the jettied storey\'s west face'); assert.deepEqual(p.out, [-1, 0], 'looking west');
+  near(p.z, -(2.1 - 0.45), 'along it from its south end');
+  assert.ok(p.y - G.PORT.height_m / 2 > floor && p.y + G.PORT.height_m / 2 < floor + (5.2 / 2) * 0.48, 'the port low in the upper storey, under its loopholes');
+  assert.deepEqual(G.gunPlan(nw, 's', 1).out, [0, 1], 'a south face looks south (+z)');
+  assert.equal(G.gunPlan(nw, 'w', 0.1), null, 'no port past the corner');
+  assert.equal(G.gunPlan({ ...nw, attributes: { ...nw.attributes, stories: { value: 1 } } }, 'w', 2), null, 'no gun where there is no upper storey');
+  const k0 = G.gunPose(3, { t: 3 }), k1 = G.gunPose(3 + G.GUN_TIMING.lid + 0.1, { t: 3 }), k2 = G.gunPose(20, { t: 3 });
+  assert.deepEqual([k0.lid, k0.run, k0.lay], [0, 0, 0], 'shut and in until its moment');
+  assert.ok(k1.lid === 1 && k1.run === 0, 'the lid is up before the gun runs out');
+  assert.deepEqual([k2.lid, k2.run, k2.lay], [1, 1, 1], 'then out and laid');
+  // Placed as the blockhouses are drawn (identity frames here, the ground at 0), each laid within its port's reach.
+  const registry = new Map([[nw.id, { sidecar: nw }], [se.id, { sidecar: se }]]);
+  const at = { [nw.id]: [nw.placement.local_e, nw.placement.local_n], [se.id]: [se.placement.local_e, se.placement.local_n] };
+  const buildings = { matrixOf: (id) => (at[id] ? new THREE.Matrix4().makeTranslation(at[id][0], 0, -at[id][1]) : null) };
+  const parent = new THREE.Group();
+  const guns = G.createFortGuns({ parent, registry, buildings, groundAt: () => 0 });
+  for (const name of ['battle-of-fort-dearborn', 'battle-of-fort-dearborn-adults', 'battle-of-fort-dearborn-grades-3-5', 'battle-of-fort-dearborn-grades-9-10', 'battle-of-fort-dearborn-grades-11-12']) {
+    const j = read(`data/jaunts/${name}.json`);
+    const council = j.stops.find((s) => s.id === 'council');
+    assert.match(council.text, /cannon/i, `${name}: the council's words point the cannon`);
+    const specs = council.stage.guns ?? [];
+    assert.deepEqual(specs.map((g) => g.structure).sort(), [nw.id, nw.id, se.id], `${name}: two small cannon in the north-west blockhouse and one in the south-east (Quaife)`);
+    assert.ok(j.liberties.includes('L-1812-fort-guns'), `${name}: the guns' reconstruction is declared`);
+    const play = guns.show(specs);
+    assert.equal(play.count, 3, `${name}: every gun stands at a port`);
+    const st = play.state(30);
+    assert.ok(st.every((g) => g.lid === 1 && g.run === 1 && g.lay === 1), `${name}: run out and laid by the stop's 30th second`);
+    assert.ok(st.every((g) => Math.abs(g.yaw_deg) <= G.PORT.max_traverse_deg && g.pitch_deg < 0 && g.pitch_deg >= -G.PORT.max_depress_deg), `${name}: each laid down onto the ground below, within its port`);
+    assert.ok(Math.max(...specs.map((g) => g.t)) < 10, `${name}: run out early in the stop (the officers took the blockhouses as Heald went out)`);
+    play.update(30);
+    let muzzles = 0;
+    parent.traverse((o) => { if (o.isMesh && o.geometry?.type === 'LatheGeometry') muzzles++; });
+    assert.equal(muzzles, 3, `${name}: three brass barrels drawn`);
+    play.clear();
+    assert.equal(parent.children[0].children.length, 0, `${name}: taken in when the stop is let go`);
+    // Blackened faces: Wells through the 15th, the war party from the Wabash (and its searchers)
+    // on the 16th, never two of the party alike side by side, and nobody painted before the march.
+    const paints = Object.fromEntries(j.stops.map((s) => [s.id, (s.stage?.cast ?? []).filter((c) => c.paint).map((c) => [c.person ?? c.extra, c.paint])]));
+    for (const sid of ['river-mouth', 'the-bank', 'cottonwoods']) assert.ok(paints[sid].some(([w, k]) => w === 'wells_william' && k === 'black'), `${name}: Wells's face blackened at ${sid}`);
+    for (const sid of ['the-fort', 'hardscrabble', 'the-haystacks', 'burns', 'the-order', 'council', 'factory', 'covered-way', 'the-gate', 'the-medal']) assert.deepEqual(paints[sid], [], `${name}: nobody painted at ${sid}, before the march`);
+    const party = paints['war-party'].filter(([w]) => w.startsWith('wabash_party_'));
+    assert.equal(party.length, 7, `${name}: the whole war party at the Kinzies' blackened`);
+    assert.ok(new Set(party.map(([, k]) => k)).size >= 4 && party.every(([, k], i) => i === 0 || k !== party[i - 1][1]), `${name}: no two of the party alike side by side`);
+    assert.ok(paints['ouilmette'].filter(([w]) => w.startsWith('wabash_searcher_')).length === 6, `${name}: the searchers are the same party, blackened`);
+    assert.ok(!paints['war-party'].some(([w]) => w === 'billy_caldwell' || w.startsWith('porch_sentinel')), `${name}: Caldwell and the sentinels are not painted`);
+    assert.ok(j.liberties.includes('L-1812-face-paint'), `${name}: the paint's reconstruction is declared`);
+  }
+  // The schema's paints are the ones the skin draws (human-skin.js FACE_PAINT), and a staged figure
+  // wears its castmate's paint.
+  const kinds = /kinds: Object\.freeze\(\[([^\]]+)\]\)/.exec(fs.readFileSync(new URL('../renderers/web/js/human-skin.js', import.meta.url), 'utf8'))[1].match(/'([a-z_]+)'/g).map((x) => x.slice(1, -1));
+  assert.deepEqual(read('data/jaunts/schema.json').$defs.stop.properties.stage.properties.cast.items.properties.paint.enum, kinds, 'the schema names the paints the skin draws');
+  const made = [];
+  const fig = (instance) => { const a = { instance, e: 0, n: 0, heading: 0, posture: null, indoors: false, disposed: false, root: { visible: true }, body: {},
+    setState() {}, place() {}, setIndoors(v) { a.indoors = v; }, turnTo() {}, setPosture() {}, walkPath() { return true; }, actions: { setTalk() {}, greet() {} },
+    update() {}, dispose() { a.disposed = true; } }; made.push(a); return a; };
+  const humans = { shown: true, get: (id) => ({ instance: { id: `hi_${id}`, scene: '1812', appearance: { asset_id: 'x' } }, person: { id } }), createActor: (i) => fig(i) };
+  let shown = null, cleared = 0;
+  const st = createJauntStage({ humans, eye: () => ({ x: 0, y: 1.6, z: 0 }),
+    guns: { show: (specs) => { shown = specs; return { update() {}, state: () => [], clear() { cleared++; } }; } } });
+  st.sync({ id: 'p', stage: { guns: [{ structure: 'b', face: 'w', along: 1, aim: [0, 0], t: 1 }], cast: [
+    { person: 'wells_william', at: [0, 10], paint: 'black' }, { extra: 'w1', dress: 'potawatomi_man_1812', at: [3, 10], paint: 'black_red_eyes' }, { extra: 'w2', dress: 'potawatomi_man_1812', at: [4, 10] }] } }, { arrived: true });
+  assert.deepEqual(made.map((a) => a.instance.appearance.paint ?? null), ['black', 'black_red_eyes', null], 'each staged figure wears its own paint, and no paint where none is written');
+  assert.equal(shown?.length, 1, 'the stage runs its guns out');
+  st.release();
+  assert.equal(cleared, 1, 'and takes them in when it is let go');
+}
+console.log('PASS the council\'s guns run out of the blockhouse ports and are laid on the assembly; Wells and the war party wear their faces blackened');
