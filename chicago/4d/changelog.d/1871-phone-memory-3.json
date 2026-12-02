@@ -1,0 +1,8 @@
+{
+  "title": "1871 on phones: ground drawn where you look",
+  "kind": "fix",
+  "items": [
+    "The working grounds are laid in 500 m cells, so only those on screen are drawn: a quarter fewer triangles downtown.",
+    "Phones draw the dressed landmarks' stone at 512 px."
+  ]
+}

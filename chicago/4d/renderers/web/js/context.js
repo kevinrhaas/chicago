@@ -754,7 +754,7 @@ async function loadLandmarks({ dataBase, sceneId, terrain, footprints, confidenc
     let dressSheets = null;
     if ((doc.landmarks ?? []).some((L) => L.dress)) {
       const { loadDressSheets } = await import('./landmark-dress.js');
-      dressSheets = await loadDressSheets(doc.landmarks, { problems });
+      dressSheets = await loadDressSheets(doc.landmarks, { problems, max: detail === 'light' ? 512 : 0 });
     }
     return createLandmarks({ doc, terrain, footprints, confidence, detail, fireTier, dressSheets, streetTopY, fade: (hex, jitter) => fadeHex(hex, jitter) });
   } catch (err) {
