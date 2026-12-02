@@ -1,0 +1,7 @@
+{
+  "title": "1871 omnibuses clear depot gates and building walls",
+  "kind": "fix",
+  "items": [
+    "The Tremont omnibus uses the Great Central Depot gates. The Sherman omnibus stops on Clark Street and turns west at Washington."
+  ]
+}
