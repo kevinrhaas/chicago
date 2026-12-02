@@ -385,33 +385,39 @@ OMNIBUS_RUNS = [
      "legs": [(["Lake Street"], "Clark Street", "end:e"),
               # the depot yard (data/landmarks/1871.json ic_depot_yard_ways_1871), as the omnibus drives it: in by the
               # carriage way's right side, north-east past the north end of the hacks' stand to the lane along the train
-              # shed, back west by the gate path and south down the lane behind the Michigan Avenue row
+              # shed, then out through the Water Street gate. Start the bend north of the opening so the
+              # rounded driving line clears both gateposts before heading south down the back lane.
               ("lane", [[1140.0, -117.9], [1176.0, -117.9], [1224.0, -109.5], [1252.0, -89.0], [1266.0, -74.0],
-                        [1271.5, -56.0], [1277.0, -37.0], [1250.0, -14.0], [1216.0, 3.0], [1186.0, 3.0],
-                        [1173.6, -8.0], [1173.6, -103.0], [1163.0, -111.1], [1140.0, -111.1]]),
+                        [1271.5, -56.0], [1277.0, -37.0], [1250.0, -14.0], [1216.0, 6.0], [1186.0, 9.6],
+                        [1173.6, -1.4], [1173.6, -103.0], [1163.0, -111.1], [1140.0, -111.1]]),
               (["Lake Street"], "end:e", "Dearborn Street"),
               (["Dearborn Street"], "Lake Street", "Randolph Street"),
               (["Randolph Street"], "Dearborn Street", "Clark Street"),
               (["Clark Street"], "Randolph Street", "Lake Street")],
-     "way": ("East along Lake Street from the Tremont House, through the depot grounds' carriage way to the train "
-             "shed's side, back by the gate path and the yard lane, and west along Lake Street, round by Dearborn, "
+     "way": ("East along Lake Street from the Tremont House, through the Lake Street gate to the train "
+             "shed's side, out through the Water Street gate and down the back lane, and west along Lake Street, round by Dearborn, "
              "Randolph and Clark to the hotel's door again.")},
     {"id": "omnibus_sherman_wells", "hotel": "sherman_house_1871", "depot": "northwestern_wells_depot_1871",
      "board": "SHERMAN HOUSE — N. W. DEPOT", "cars": 2,
      "name": "The Sherman House to the North-Western's Wells Street depot",
-     "legs": [(["Clark Street"], "Lake Street", "Randolph Street"),
-              (["Randolph Street"], "Clark Street", "Fifth Avenue"),
-              (["Fifth Avenue"], "Randolph Street", "end:n"),
+     # Westbound on Randolph, the outer lane grazes the Sherman House and crosses the
+     # open LaSalle tunnel approach. Keep the hotel stop on Clark and turn at Washington.
+     "legs": [(["Clark Street"], "Lake Street", "Washington Street"),
+              (["Washington Street"], "Clark Street", "Fifth Avenue"),
+              (["Fifth Avenue"], "Washington Street", "end:n"),
               (["bridge:wells_street_bridge"], "end:s", "end:n"),
               (["North Wells Street"], "end:s", "Michigan Street"),
               (["Michigan Street"], "North Wells Street", "North Kingsbury Street"),
               (["North Kingsbury Street"], "Michigan Street", "Kinzie Street"),
-              (["Kinzie Street"], "North Kingsbury Street", "North Clark Street"),
-              (["North Clark Street"], "Kinzie Street", "end:s"),
+              (["Kinzie Street"], "North Kingsbury Street", "North Wells Street"),
+              # Use North Water above the covered tunnel. Kinzie crosses its open north ramp.
+              (["North Wells Street"], "Kinzie Street", "North Water Street"),
+              (["North Water Street"], "North Wells Street", "North Clark Street"),
+              (["North Clark Street"], "North Water Street", "end:s"),
               (["bridge:clark_street_bridge"], "end:n", "end:s"),
               (["Clark Street"], "end:n", "Lake Street")],
-     "way": ("South on Clark Street from the Sherman House, west on Randolph, north on Fifth Avenue over the Wells "
-             "Street bridge, round by Michigan and Kingsbury Streets into Kinzie Street past the depot, and back "
+     "way": ("South on Clark Street from the Sherman House, west on Washington, north on Fifth Avenue over the Wells "
+             "Street bridge, round by Michigan and Kingsbury Streets into Kinzie Street past the depot, back by North Water Street and "
              "over the Clark Street bridge.")},
     {"id": "omnibus_palmer_rock_island", "hotel": "palmer_house_1871", "depot": "michigan_southern_depot_1871",
      "board": "PALMER HOUSE — ROCK ISLAND DEPOT", "cars": 2,

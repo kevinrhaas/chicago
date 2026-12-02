@@ -15,6 +15,7 @@
  * roadway's ramps and floor (the whole route's rendered-ground preflight passes on them).
  */
 import { readFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createTunnelWalk, profileAt, roadwayAt, tunnelCrowd, crowdShare, fireMinute, insidePoly } from '../renderers/web/js/tunnels-1871-walk.js';
@@ -82,6 +83,60 @@ for (const r of walk.rivers) {
   ok(Math.abs(r.f.local(wall.e, wall.n).x) < doc.dress.clear_w / 2, `${name}: walking at the wall from inside the cut stays in it`);
   // The figures' ground follows the ramp in an open approach and not elsewhere.
   ok(near(walk.figureFloor(e, n), street - s / r.t.grade, 0.01) && walk.figureFloor(eo, no) === null, `${name}: the town's people stand on the ramp's paving, not over the cut`);
+}
+
+// T-3963: inspect the renderer's triangles, including the low-detail portal shape.
+{
+  const vendor = new URL('../renderers/web/vendor/three-0.185.1/', import.meta.url);
+  const hooks = registerHooks({ resolve(specifier, context, next) {
+    if (specifier === 'three') return { url: new URL('three.module.js', vendor).href, shortCircuit: true };
+    if (specifier.startsWith('three/addons/')) return { url: new URL(specifier.slice(6), vendor).href, shortCircuit: true };
+    return next(specifier, context);
+  } });
+  const { createTunnels1871 } = await import('../renderers/web/js/tunnels-1871.js');
+  const fetch = globalThis.fetch, document = globalThis.document;
+  const context = new Proxy({}, { get: (target, key) => target[key] ?? (() => {}) });
+  globalThis.fetch = async () => Response.json(doc);
+  globalThis.document = { createElement: () => ({ getContext: () => context }) };
+  try {
+    for (const detail of ['full', 'light']) {
+      const layer = await createTunnels1871({ dataBase: 'https://example.test/data/', detail });
+      for (const r of layer.walk.rivers) {
+        const coords = (material) => {
+          const mesh = layer.group.getObjectByName(`tunnels-1871:${material}`);
+          const pos = mesh.geometry.getAttribute('position');
+          const points = [];
+          for (const { id, from, to } of mesh.userData.spans) {
+            if (id !== r.t.id) continue;
+            for (let i = from * 3; i < to * 3; i++) {
+              const e = pos.getX(i), y = pos.getY(i), n = -pos.getZ(i);
+              points.push({ ...r.f.local(e, n), xyz: `${e},${y},${n}` });
+            }
+          }
+          return points;
+        };
+        const stone = new Set(coords('stone').map(({ xyz }) => xyz));
+        const eps = 0.001;
+        for (const [material, minEdgePoints] of [['brickIn', 4], ['pavingIn', 2]]) {
+          const lining = coords(material);
+          for (const xc of r.lanes) {
+            const lane = lining.filter(({ x }) => Math.abs(x - xc) <= r.t.passage_w / 2 + eps);
+            for (const [inner, dir] of [[r.p0 + 0.9, 1], [r.p1 - 0.9, -1]]) {
+              const edge = new Set(lane.filter(({ s }) => near(s, inner, eps)).map(({ xyz }) => xyz));
+              ok(lane.every(({ s }) => (s - inner) * dir >= -eps) &&
+                edge.size >= minEdgePoints && [...edge].every((point) => stone.has(point)),
+              `${r.t.name} (${detail}): ${material} meets the stone at s=${inner.toFixed(2)}, lane ${xc.toFixed(2)}`);
+            }
+          }
+        }
+      }
+      layer.dispose();
+    }
+  } finally {
+    globalThis.fetch = fetch;
+    globalThis.document = document;
+    hooks.deregister();
+  }
 }
 
 // The Lake Tunnel.
