@@ -2146,7 +2146,7 @@ async function boot() {
   // once, loads nothing) until js/sign-in-config.js names a Firebase project.
   api.signIn = await signInGate({ year: YEAR, gate });
   bugs.signedIn(api.signIn.account ?? null);
-  // T-3603: "Signed in as … · Sign out" on the Settings card's About tab.
+  // T-3603: "Signed in as … · Sign out" on the Settings card's You tab.
   showAccount(document, api.signIn.account);
   // T-3776: what the account keeps, and Delete my saved data (signs out after, so the next
   // entry does not write the visitor row straight back).

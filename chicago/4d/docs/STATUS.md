@@ -1,3 +1,7 @@
+## T-3966 — Sign out from your profile (2 December 2026)
+
+Settings → You shows the current account above the character editor in every year. Sign out returns to that year's sign-in screen after the session ends. If sign-out fails, the visitor can retry in place.
+
 ## T-3964 — 1871 omnibus clearance (2 December 2026)
 
 Rounding the Great Central Depot return turn took the Tremont omnibus south of the Water
