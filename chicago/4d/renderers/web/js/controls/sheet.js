@@ -10,6 +10,8 @@
  * sheet to every key the drawer's own list names. T-3445: people, the Interact key (R,
  * js/interact.js) and Go to's photos.
  */
+import { controlRows } from './controller-profile.js';
+
 export const CONTROL_SHEETS = {
   touch: {
     title: 'Touch',
@@ -20,7 +22,7 @@ export const CONTROL_SHEETS = {
       [['Drag the right side'], 'look around'],
       [['Tap a building'], 'its card: Overview, People, Photos, Sources'],
       [['Tap a person'], 'their card; Follow walks you alongside them'],
-      [['Interact'], 'shows when a gate is in reach; tap it to open or shut it'],
+      [['Interact'], 'tap to choose a nearby action, such as Open gate or Close door'],
       [['Fly'], 'rise above the town; ▲ and ▼ appear on the right to climb and descend'],
       [['Go to'], 'a viewpoint, a building or a photo; pick one to go there'],
       [['Tap the small map'], 'the whole field'],
@@ -35,7 +37,7 @@ export const CONTROL_SHEETS = {
       [['Shift'], 'hurry: a run on foot, a gallop on a horse'],
       [['Mouse'], 'look around'],
       [['Click', 'E'], 'inspect a building or a person: its card'],
-      [['R'], 'interact: open or shut a gate in reach'],
+      [['R'], 'choose a nearby action, such as Open gate or Close door'],
       [['F'], 'fly, or back to walking'],
       [['Space', 'Q'], 'climb and descend, while flying'],
       [['C'], 'the Confidence view'],
@@ -44,30 +46,16 @@ export const CONTROL_SHEETS = {
       [['T'], 'the time: set the hour, run the clock faster or slower'],
       [['P'], 'change your pace'],
       [['N'], 'open or close the Navigator'],
+      [['K'], 'show or hide controller help'],
       [['1–9'], 'open a Navigator app, in the order of its rail'],
       [['H'], 'the menu'],
       [['Esc'], 'give the cursor back, or close what is open'],
     ],
   },
-  // T-3749: a Bluetooth or cable game controller (js/controls/gamepad.js, its BINDINGS).
   controller: {
     title: 'Controller',
-    intro: 'Pair a Bluetooth controller with this device and press any button. The left stick walks; the right stick looks.',
-    rows: [
-      [['Left stick'], 'walk'],
-      [['RT'], 'run on foot; climb while flying'],
-      [['LT'], 'descend while flying'],
-      [['Right stick'], 'look around'],
-      [['A'], 'inspect a building or a person under the crosshair: its card'],
-      [['B'], 'go back: close what is open'],
-      [['X'], 'interact: open or shut a gate in reach'],
-      [['Y'], 'fly, or back to walking'],
-      [['LB', 'RB'], 'on a jaunt, the stop before or the next stop'],
-      [['Menu'], 'open or close the Navigator'],
-      [['View'], 'the whole map'],
-      [['D-pad down'], 'go to a viewpoint, a building, a corner or a photo'],
-      [['D-pad up'], 'reach the keys on screen: the D-pad moves between them, A presses, B goes back'],
-    ],
+    intro: 'Controller and keyboard shortcuts work side by side. Change buttons in Settings.',
+    get rows() { return controlRows().map(([button, key, action]) => [[button, ...(key ? [key] : [])], action]); },
   },
 };
 

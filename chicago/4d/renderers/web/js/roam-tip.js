@@ -12,7 +12,7 @@ export const ROAM_TIP_MS = 6000;
 
 export const tipText = (touch) => (touch ? 'Tap any building or person to inspect it.' : 'Click any building or person, or press E, to inspect it.');
 
-export function createRoamTip({ el, storage = (() => { try { return globalThis.localStorage; } catch { return null; } })(),
+export function createRoamTip({ el, padLabel = () => null, storage = (() => { try { return globalThis.localStorage; } catch { return null; } })(),
   wait = (fn, ms) => setTimeout(fn, ms), cancel = (id) => clearTimeout(id) } = {}) {
   let shownThisPage = false;
   let timer = null;
@@ -31,7 +31,8 @@ export function createRoamTip({ el, storage = (() => { try { return globalThis.l
       if (seen()) return false;
       shownThisPage = true;
       try { storage?.setItem(ROAM_TIP_KEY, '1'); } catch { /* remembered for this page only */ }
-      if (el) { el.textContent = tipText(touch); el.hidden = false; }
+      const pad = padLabel();
+      if (el) { el.textContent = pad ? `Press ${pad} or E to inspect what you are looking at.` : tipText(touch); el.hidden = false; }
       if (timer !== null) cancel(timer);
       timer = wait(hide, ROAM_TIP_MS);
       return true;
