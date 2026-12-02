@@ -31,6 +31,8 @@
  * with a way into the People app; a scene whose sidecar lists nobody here (1904) lists the
  * people directory's residents of this building instead (T-2702).
  */
+import { renderNearby } from '../nearby-menu.js';
+import { controller } from '../controls/controller-profile.js';
 import { cardOpening } from '../popup.js';
 import { displayName } from '../display-name.js';
 import { fallbackSummary, sentenceCount } from '../fallback-summary.js';
@@ -239,6 +241,13 @@ function render(root, ctx) {
     page.append(p);
   }
 
+  const objectFacts = ctx.actions?.objectFacts?.(id);
+  if (objectFacts) {
+    const facts = el(doc, 'section', 'insp-sec');
+    facts.innerHTML = objectFacts;
+    page.append(facts);
+  }
+
   // 4. Key facts.
   const key = sum?.key ?? [];
   if (key.length) {
@@ -393,7 +402,7 @@ function render(root, ctx) {
   // T-3021 (the owner, 2026-10-22: "you cant navigate back from here in the building view"):
   // Back and the tabs ride one bar pinned to the top of the screen, so neither scrolls away.
   const head = el(doc, 'div', 'insp-bar');
-  const to = ctx.navigator?.backTo?.() ?? null;
+  const to = ctx.nearby?.reading ? { label: 'Nearby' } : ctx.navigator?.backTo?.() ?? null;
   if (to) {
     const back = el(doc, 'button', 'insp-back');
     back.type = 'button';
@@ -671,7 +680,10 @@ function onClick(e) {
   const root = e.currentTarget;
   const st = root._insp ?? {};
   if (e.target.closest('[data-walkup-close]')) { st.ctx?.actions?.dismissWalkUp?.(); return; }
-  if (e.target.closest('[data-insp-back]')) { void st.ctx?.navigator?.back?.(); return; }
+  if (e.target.closest('[data-insp-back]')) {
+    if (!st.ctx?.nearby?.back?.()) void st.ctx?.navigator?.back?.();
+    return;
+  }
   const card = e.target.closest('[data-person-card]');
   if (card) { void openPersonCard(card.closest('.insp-pane'), card.dataset.personCard, st.ctx); return; }
   if (e.target.closest('[data-person-back]')) { closePersonCard(e.target.closest('.insp-pane')); return; }
@@ -698,6 +710,14 @@ function onClick(e) {
 }
 
 async function refresh(root, ctx) {
+  const update = (root._inspectVersion ?? 0) + 1;
+  root._inspectVersion = update;
+  if (ctx.nearby?.view) {
+    root._insp = null; root.dataset.structure = '';
+    renderNearby(root, ctx.nearby, () => controller.device
+      ? controller.label(0) + ' Select · ' + controller.label(1) + ' Back' : '');
+    return;
+  }
   const id = ctx.selected ?? ctx.target?.id ?? null;
   // Hold this building while Inspect is open, and on a phone close the card, which would
   // otherwise cover the device (T-2639).
@@ -714,7 +734,7 @@ async function refresh(root, ctx) {
     Promise.resolve(ctx.actions?.inspectSummaries?.()).catch(() => null),
     Promise.resolve(ctx.actions?.pictures?.()).catch(() => null),
   ]);
-  if (root !== host) return;
+  if (root !== host || update !== root._inspectVersion) return;
   render(root, { ...ctx, inspectDoc, picturesDoc });
   if (id !== drawnFor) drawnFor = id;
 }

@@ -510,6 +510,11 @@ export function wireSettingsApp({
   const $ = (id) => doc?.getElementById?.(id) ?? null;
   const root = doc?.documentElement;
 
+  const walkups = $('s-walkup-cards');
+  if (walkups) {
+    walkups.checked = settings.walkUpCards === true;
+    walkups.addEventListener('change', () => { settings.walkUpCards = walkups.checked; save(); });
+  }
   // ---- Display: light or dark (it left the HUD with T-2625; here it is a two-way choice).
   const themeSeg = $('s-theme');
   const paintTheme = () => {

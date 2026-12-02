@@ -36,11 +36,8 @@
 import { lookScale } from './intent.js';
 import { ownsKeyboard, padEvents } from './keyboard.js';
 
-/** The Standard Gamepad layout (w3c.github.io/gamepad § Remapping). */
-export const BUTTON = {
-  A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7,
-  VIEW: 8, MENU: 9, L3: 10, R3: 11, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15,
-};
+import { BUTTON, controller } from './controller-profile.js';
+export { BUTTON } from './controller-profile.js';
 export const STICK_DEAD = 0.18;
 export const TRIGGER_ON = 0.35;
 /** Radians a second at a full right stick and Look sensitivity 1. */
@@ -68,16 +65,18 @@ export function curve(v, power = 1.7) {
 }
 
 /** One pad as plain numbers: sticks after the dead zone, triggers 0..1, buttons pressed. */
-export function readPad(gp) {
+export function readPad(gp, profile = null) {
   const axes = gp?.axes ?? [];
   const buttons = gp?.buttons ?? [];
   const value = (i) => { const b = buttons[i]; return b == null ? 0 : typeof b === 'object' ? Number(b.value) || (b.pressed ? 1 : 0) : Number(b) || 0; };
   const down = (i) => { const b = buttons[i]; return b != null && (typeof b === 'object' ? !!b.pressed || (Number(b.value) || 0) > 0.5 : (Number(b) || 0) > 0.5); };
-  const [lx, ly] = radial(axes[0], axes[1]);
-  const [rx, ry] = radial(axes[2], axes[3]);
+  const move = profile?.prefs.leftHanded ? 2 : 0, look = 2 - move;
+  const [lx, ly] = radial(axes[move], axes[move + 1]);
+  const [rx, ry] = radial(axes[look], axes[look + 1]);
+  const raw = i => profile?.binding[i] ?? i;
   const pressed = [];
-  for (let i = 0; i < Math.max(17, buttons.length); i++) pressed.push(down(i));
-  return { lx, ly, rx, ry, lt: value(BUTTON.LT), rt: value(BUTTON.RT), pressed };
+  for (let i = 0; i < Math.max(17, buttons.length); i++) pressed.push(down(raw(i)));
+  return { lx, ly, rx, ry, lt: value(raw(BUTTON.LT)), rt: value(raw(BUTTON.RT)), pressed };
 }
 
 /** Whether the visitor is using this pad at all this frame (a resting pad is not a takeover). */
@@ -146,12 +145,6 @@ export function nearest(from, rects, dir) {
   return best;
 }
 
-/** The rows of the controls sheet's Controller page (sheet.js), held to the bindings here. */
-export const BINDINGS = {
-  walk: 'left stick', look: 'right stick', run: 'RT', inspect: 'A', back: 'B', interact: 'X', fly: 'Y',
-  climb: 'RT', descend: 'LT', jauntBack: 'LB', jauntNext: 'RB', navigator: 'Menu', map: 'View', goTo: 'D-pad down', keys: 'D-pad up',
-};
-
 /** What the page can be asked for, by the key the keyboard already has for it. */
 const KEYS = {
   interact: { key: 'r', code: 'KeyR' },
@@ -165,16 +158,17 @@ const KEYS = {
 const FOCUSABLE = 'button, a[href], input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex="-1"]), '
   + '[role="button"], [role="tab"], [role="menuitem"], [role="option"], [role="radio"], [role="slider"], [role="switch"]';
 /** Places that hold focus: the controller does not wander out of them. */
-const TRAPS = 'dialog[open], [aria-modal="true"], .pic-viewer, #gate';
+const TRAPS = '.nearby-menu, dialog[open], [aria-modal="true"], .pic-viewer, #gate';
 /** Where the first push lands when nothing has focus, in this order. */
 const FIRST = ['dialog[open]', '[aria-modal="true"]', '.pic-viewer', '[role="dialog"]', '#gate', '#popup', '#panel',
-  '#navigator', '#jaunt-panel', '#hud'];
+  '#navigator', '#jaunt-panel', '#hud', 'body'];
 /** In an open place, the key the first push lands on: the first of these that shows, in this order. */
 const PREFERRED = ['[autofocus]', '.jaunt-primary', '.welcome-action', '[aria-selected="true"]', '[aria-checked="true"]', '.is-on'];
 
 export function createGamepadBackend({
   intent,
   backends,
+  profile = controller,
   doc = globalThis.document,
   win = globalThis.window,
   lookSpeed = () => 1,
@@ -200,15 +194,24 @@ export function createGamepadBackend({
   let padFocus = null;
   const nav = win?.navigator;
 
-  const onConnect = () => {
-    pads++;
+  let rawPrev = [], waitRelease = false;
+  function readConnected() { try { return [...(nav?.getGamepads?.() ?? [])].filter(Boolean); } catch { return []; } }
+  const onConnect = (e) => {
+    const connected = readConnected();
+    pads = connected.length || 1;
+    profile.observe(e?.gamepad ?? connected[0]);
     if (!told) {
       told = true;
-      say?.(`Controller connected: left stick walks, right stick looks, A inspects, B goes back, Menu opens the Navigator`);
+      say?.(`Controller connected · ${profile.label(BUTTON.A)} inspects · ${profile.label(BUTTON.R3)} shows controls`);
     }
   };
-  const onDisconnect = () => {
-    pads = Math.max(0, pads - 1);
+  const onDisconnect = (event) => {
+    const remaining = event?.gamepad ? readConnected().filter(p => p.index !== event.gamepad.index) : [];
+    pads = remaining.length;
+    if (!pads || event?.gamepad?.index === lastIndex) {
+      profile.observe(remaining[0]); prev = []; rawPrev = []; lastIndex = null;
+      if (backends?.active === backend) still();
+    }
     if (!pads && backends?.active === backend) {
       intent.clear();
       say?.('Controller disconnected');
@@ -217,7 +220,7 @@ export function createGamepadBackend({
   win?.addEventListener?.('gamepadconnected', onConnect);
   win?.addEventListener?.('gamepaddisconnected', onDisconnect);
   // A pad already paired and pressed before this page loaded is listed without an event.
-  try { pads = [...(nav?.getGamepads?.() ?? [])].filter(Boolean).length; } catch { pads = 0; }
+  const initial = readConnected(); pads = initial.length; profile.observe(initial[0]);
 
   // A real key, click or touch is the visitor leaving the controller: the focus ring goes with it.
   const unmark = (e) => { if (e?.isTrusted !== false && !padEvents.has(e)) mark(false); };
@@ -353,6 +356,9 @@ export function createGamepadBackend({
   /** What Esc can change: main.js's own state, and any dialog or picture viewer it opened or shut. */
   const sigNow = () => `${signature()}|${doc.querySelectorAll('dialog[open], [role="dialog"]:not([hidden]), .pic-viewer:not([hidden])').length}`;
   function back() {
+    const dialog = doc.querySelector?.('dialog[open]');
+    if (dialog && typeof dialog.requestClose === 'function') { dialog.requestClose(); return; }
+    if (dialog && typeof dialog.close === 'function') { dialog.close(); return; }
     backCheck = { sig: sigNow(), active: doc.activeElement };
     press('escape');
   }
@@ -387,7 +393,10 @@ export function createGamepadBackend({
     if (down[BUTTON.VIEW]) press('map');
     if (down[BUTTON.MENU]) press('navigator');
     if (down[BUTTON.DOWN]) press('goTo');
-    if (down[BUTTON.UP]) focusFirst();
+    if (down[BUTTON.UP]) {
+      const quick = doc.getElementById?.('quick-column');
+      if (!focus(quick && candidates(quick)[0])) focusFirst();
+    }
     if (down[BUTTON.LB] || down[BUTTON.LEFT]) jauntStep(-1);
     if (down[BUTTON.RB] || down[BUTTON.RIGHT]) jauntStep(1);
     if (down[BUTTON.L3]) runLatch = !runLatch;
@@ -404,7 +413,7 @@ export function createGamepadBackend({
     }
     const k = lookScale(lookSpeed);
     intent.yawDelta += -curve(s.rx) * LOOK_YAW * k * dt;
-    intent.pitchDelta += -curve(s.ry) * LOOK_PITCH * k * dt;
+    intent.pitchDelta += -curve(s.ry) * LOOK_PITCH * k * dt * (profile.prefs.invertY ? -1 : 1);
   }
 
   function still() {
@@ -438,9 +447,20 @@ export function createGamepadBackend({
       if (!pads || paused()) { prev = []; return; }
       let pad = null;
       try { pad = pickPad(nav?.getGamepads?.(), lastIndex); } catch { pad = null; }
-      if (!pad) { prev = []; return; }
-      if (pad.index !== lastIndex) { lastIndex = pad.index; prev = []; }
-      const s = readPad(pad);
+      if (!pad) { prev = []; if (enabled) still(); return; }
+      if (pad.index !== lastIndex || pad.id !== profile.device?.id) {
+        lastIndex = pad.index; prev = []; rawPrev = []; profile.observe(pad);
+      }
+      const raw = Array.from(pad.buttons, b => typeof b === 'number' ? b > 0.5 : !!b?.pressed || b?.value > 0.5);
+      if (profile.capture !== null && !doc.querySelector?.('[data-controller-setup] details[open]')) profile.cancel();
+      if (profile.capture !== null || waitRelease) {
+        const pressed = raw.findIndex((on, i) => on && !rawPrev[i]);
+        if (profile.capture !== null && pressed >= 0) { profile.assign(pressed); waitRelease = true; }
+        if (!raw.some(Boolean)) waitRelease = false;
+        rawPrev = raw; prev = readPad(pad, profile).pressed; if (enabled) still(); return;
+      }
+      rawPrev = raw;
+      const s = readPad(pad, profile);
       const down = edges(prev, s.pressed);
       prev = s.pressed;
 
@@ -462,6 +482,9 @@ export function createGamepadBackend({
       const pageFocusedJaunt = !!active?.closest?.('#jaunt-panel') && active !== padFocus;
       const inMenu = gateOpen() || menuOpen() || (ownsKeyboard(active) && !pageFocusedJaunt);
       lastMenu = inMenu;
+      profile.setMenu(!!inMenu);
+      if (used) mark(true);
+      if (down[BUTTON.R3]) { profile.set('help', !profile.prefs.help); return; }
       if (inMenu) {
         if (backends?.active === backend) still();
         if (used || down.some(Boolean)) menu(s, down, dt);

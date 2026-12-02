@@ -32,8 +32,8 @@ const settingsHtml = html.slice(html.indexOf('data-panel="settings"'), html.inde
   // Look (Look, Movement), Graphics (Graphics; Performance until T-3736), Sound, About — and Research last (the owner,
   // 2026-11-12: "the research mode should be at the end").
   // T-3629: Show holds two groups, On screen and The town.
-  assert.deepEqual(heads, ['Display', 'Appearance', 'Units', 'On screen', 'The town', 'Look', 'Movement', 'Graphics', 'Sound', 'About', 'Expert mode'],
-    'Settings reads Display, Appearance, Units, On screen, The town, Look, Movement, Graphics, Sound, About, Expert mode');
+  assert.deepEqual(heads, ['Display', 'Controller setup', 'Nearby people', 'Appearance', 'Units', 'On screen', 'The town', 'Look', 'Movement', 'Graphics', 'Sound', 'About', 'Expert mode'],
+    'Settings reads Display, Controller setup, Nearby people, Appearance, Units, On screen, The town, Look, Movement, Graphics, Sound, About, Expert mode');
   // T-3736: Graphics reads Auto first, then Scene detail, Image sharpness, Frame pacing (Adaptive,
   // Fast, Fixed), Antialiasing (On, Off), and the Drawing now line.
   const graphics = settingsHtml.slice(settingsHtml.indexOf('data-set-pane="graphics"'), settingsHtml.indexOf('data-set-pane="sound"'));

@@ -136,6 +136,26 @@ export function createInteractions({ onChange = () => {} } = {}) {
     else finish(thing);
   }
 
+  function reachScore(thing, e, n, bearing) {
+    if (!thing.at) return Infinity;
+    // A thing may be worked from more than one place (`spots`: a door from the foot of its
+    // stoop and from every tread up to it); the nearest of them is its distance.
+    let [ae, an] = thing.at;
+    for (const q of thing.spots ?? []) {
+      if (Math.hypot(q[0] - e, q[1] - n) < Math.hypot(ae - e, an - n)) [ae, an] = q;
+    }
+    const de = ae - e, dn = an - n;
+    const d = Math.hypot(de, dn);
+    if (d > (thing.reach ?? 5)) return Infinity;
+    let s = d;
+    if (bearing !== null && d > 0.5) {
+      const to = (Math.atan2(de, dn) * 180) / Math.PI;
+      const off = Math.abs(((to - bearing + 540) % 360) - 180);
+      if (off > 100) s += 3;                      // behind you: only if nothing is ahead
+    }
+    return s;
+  }
+
   return {
     get list() { return [...things.values()]; },
     get(id) { return things.get(id) ?? null; },
@@ -159,25 +179,16 @@ export function createInteractions({ onChange = () => {} } = {}) {
     nearest(e, n, bearing = null) {
       let best = null, score = Infinity;
       for (const thing of things.values()) {
-        if (!thing.at) continue;
-        // A thing may be worked from more than one place (`spots`: a door from the foot of its
-        // stoop and from every tread up to it); the nearest of them is its distance.
-        let [ae, an] = thing.at;
-        for (const q of thing.spots ?? []) {
-          if (Math.hypot(q[0] - e, q[1] - n) < Math.hypot(ae - e, an - n)) [ae, an] = q;
-        }
-        const de = ae - e, dn = an - n;
-        const d = Math.hypot(de, dn);
-        if (d > (thing.reach ?? 5)) continue;
-        let s = d;
-        if (bearing !== null && d > 0.5) {
-          const to = (Math.atan2(de, dn) * 180) / Math.PI;
-          const off = Math.abs(((to - bearing + 540) % 360) - 180);
-          if (off > 100) s += 3;                      // behind you: only if nothing is ahead
-        }
+        const s = reachScore(thing, e, n, bearing);
         if (s < score) { score = s; best = thing; }
       }
       return best;
+    },
+    // The same reach and facing rules as the quick key. Sorted only on request.
+    nearby(e, n, bearing = null) {
+      return [...things.values()].map(thing => ({ thing, score: reachScore(thing, e, n, bearing) }))
+        .filter(item => Number.isFinite(item.score) && offer(item.thing))
+        .sort((a, b) => a.score - b.score).map(item => item.thing);
     },
     /**
      * Press Interact on a thing: start its first action, or let a waiting step go.
@@ -240,7 +251,7 @@ export function createInteractions({ onChange = () => {} } = {}) {
  * @param {Document} [o.doc]             makes those keys (document)
  */
 export function createInteractKey({ interactions, keyEl = null, where, say = () => {}, enabled = () => true,
-  keys = null, isTyping = () => false, moreEl = null, onExpand = () => {}, onPress = () => {},
+  keys = null, isTyping = () => false, moreEl = null, onExpand = () => {}, onPress = () => {}, onChoose = null,
   now = () => performance.now() / 1000, doc = globalThis.document ?? null } = {}) {
   let near = null;
   let selected = null, lastReach = -Infinity, releaseAttention = null;
@@ -364,13 +375,14 @@ export function createInteractKey({ interactions, keyEl = null, where, say = () 
   });
   function toggle() {
     refresh();
+    if (onChoose?.()) return;
     if (menu(near && interactions.offer(near))) { expand(!expanded); paint(); }
     else press();
   }
   const onClick = (e) => { e?.preventDefault?.(); toggle(); };
   keyEl?.addEventListener?.('click', onClick);
   const onKey = (e) => {
-    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.code === 'Escape' && (expanded || selected)) {
       dismiss(); keyEl?.focus?.(); e.preventDefault?.(); return;
     }
@@ -378,7 +390,7 @@ export function createInteractKey({ interactions, keyEl = null, where, say = () 
     if (e.code !== INTERACT_KEY && !digit) return;
     if (isTyping(e.target)) return;
     if (!enabled()) return;
-    if (!refresh()) return;
+    if (!refresh() && !(onChoose && e.code === INTERACT_KEY)) return;
     if (digit) {
       // 1 is the first action, 2 the next …; a number nothing answers to is left alone.
       const action = shown[Number(digit[1]) - 1];

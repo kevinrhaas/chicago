@@ -71,6 +71,9 @@ import { createPointerLockBackend, isTyping } from './controls/pointerlock.js';
 import { createDesktopKeyCapture } from './controls/keyboard.js';
 import { createTouchBackend, prefersTouch } from './controls/touch.js';
 import { createGamepadBackend } from './controls/gamepad.js';
+import { controller } from './controls/controller-profile.js';
+import { mountControllerSetup, mountControllerHud } from './controls/controller-ui.js';
+import { createNearbyMenu } from './nearby-menu.js';
 import { viewportSize } from './viewport.js';
 import { isStandaloneHeadset, vrScale } from './controls/xr-detect.js'; // T-3627: the session half loads where a headset is offered
 import { createWindowMode, windowAt, toLocal as toLocalLL } from './controls/window.js';
@@ -127,7 +130,7 @@ import { createJauntHosts } from './jaunt-hosts.js';
 import { createHumanSpacing, BODY_R_M } from './human-spacing.js';
 import { suitWords, bodyOf } from './human-menswear.js'; // T-3553: a man's card names his suit
 import { createHouseBarriers, BARRIER_STAND_M } from './house-barriers.js';
-import { createInteractions, createInteractKey } from './interact.js';
+import { createInteractions, createInteractKey, actionStyle } from './interact.js';
 import { createMetFoundWatch, placeIndex, sceneTitle, metFound } from './met-found.js';
 import { createFollow } from './follow.js';
 import { createPeopleLook } from './people-look.js';
@@ -191,7 +194,7 @@ import { jauntModeFor, jauntChoice, styleWords } from './getting-there.js';
 import { APPS as NAVIGATOR_APPS } from './apps/index.js';
 import { install as installDrawerHost, goToPick } from './apps/drawer-host.js';
 import { createTarget } from './target.js';
-import { createTargetTag } from './target-tag.js';
+import { createTargetTag, tagName } from './target-tag.js';
 import { createShowMe, plan as planShowMe, crosses as crossesShowMe } from './show-me.js';
 import { spotTarget } from './photos-tab.js';
 import { createWhere, screenDate, spokenDay } from './where.js';
@@ -4677,8 +4680,9 @@ async function boot() {
   });
   // T-3553: people dress for the season the visitor chose (a summer lawn, a winter velvet).
   api.humans.setSeason?.(api.season?.current ?? 'summer');
+  let nearbyMenu = null;
   api.humans.on('open', ({ personId, approach }) => {
-    if (!api.people) return;
+    if (!api.people || (approach && hud.settings.walkUpCards !== true)) return;
     // T-3521 (the owner, 2026-11-08: "when you click and select someone i think that person
     // should stay up in the navigator, it curently always changes when someone walks in your
     // field of view"): a person card already open stays until the visitor closes it or picks
@@ -4697,7 +4701,11 @@ async function boot() {
     if (!draws('residents')) { void openPersonCard(personId, { approach: !!approach }); return; }
     hud.setPanel(true); hud.selectTab('people'); api.people.open?.(personId);
   });
-  api.humans.on('role_open', ({ roleCard }) => showHumanRoleCard(roleCard));
+  api.humans.on('role_open', ({ roleCard, approach }) => {
+    if (approach && (hud.settings.walkUpCards !== true || walkUpBlocked())) return;
+    if (nearbyMenu) nearbyMenu.role(roleCard);
+    else showHumanRoleCard(roleCard);
+  });
   // T-3887: the Man at the Crib (Colbert and Chamberlin p. 351) on the crib's deck, an
   // anonymous figure (data/humans/role_profiles/anonymous_adult_1871.json).
   if (api.tunnels1871?.walk?.keeperInstance) try {
@@ -5904,7 +5912,7 @@ async function boot() {
     intent, backends,
     lookSpeed: () => hud.settings.lookSpeed,
     gateOpen: () => gateOpen,
-    menuOpen: () => !!popup.openId || hud.panelOpen(),
+    menuOpen: () => !!popup.openId || hud.panelOpen() || !!nearbyMenu?.active || inspectingByHand(),
     paused: () => !!(xrMode?.presenting || windowMode?.on),
     signature: () => {
       try {
@@ -5915,6 +5923,12 @@ async function boot() {
     say: (line) => hud.say(line),
   });
   api.gamepad = gamepad;
+  mountControllerHud(document);
+  mountControllerSetup(document.querySelector('[data-controller-setup]'));
+  window.addEventListener('keydown', (event) => {
+    if (event.code !== 'KeyK' || event.repeat || event.metaKey || event.ctrlKey || event.altKey || isTyping(event.target) || gateOpen) return;
+    event.preventDefault(); controller.set('help', !controller.prefs.help);
+  });
 
   // Exactly one backend is live. Whichever device the visitor actually uses
   // wins, switched by the first real event of that kind — a laptop with a
@@ -6085,7 +6099,8 @@ async function boot() {
   // with nothing else to do. Acting only when a card is open leaves Escape's
   // meaning everywhere else untouched.
   window.addEventListener('keydown', (e) => {
-    if (e.code !== 'Escape' || isTyping(e.target)) return;
+    if (e.defaultPrevented || e.code !== 'Escape' || isTyping(e.target) || document.querySelector('dialog[open], .pic-viewer:not([hidden])')) return;
+    if (nearbyMenu?.active) { e.preventDefault(); nearbyMenu.back(); return; }
     if (popup.openId) popup.close();
     // T-3022: Inspect opened on a building is let go to where the Navigator was, rather than
     // the Navigator closing whole (its own Escape, which this press is kept from).
@@ -6094,8 +6109,8 @@ async function boot() {
 
   // ---- picking ---------------------------------------------------------- //
 
-  function inspect(ndc = null, { by = 'code' } = {}) {
-    blackbox.log('tap', { to: ndc ? 'point' : 'crosshair' });
+  // Resolve the same frontmost object for a direct pick or a deliberate Nearby request.
+  function hitUnderAim(ndc = null) {
     let hit = buildings.pickAt(ndc, camera);
     /**
      * A fence can be the thing you are aiming at. The estray pen's geometry
@@ -6245,7 +6260,30 @@ async function boot() {
     }
     // T-3614: a person's name card opens their card, as the person does.
     const nameCard = api.nameCards?.pickAt(ndc);
-    if (nameCard && (!hit || nameCard.depth < hit.distance)) {
+    if (nameCard && (!hit || nameCard.depth < hit.distance)) return { kind: 'name', hit: nameCard };
+    // A figure answers with its PERSON, not a card of its own (T-1788): the layer's
+    // `open` event takes the visitor to the resident card the directory already draws.
+    let figure = api.humans?.pickAt(ndc, camera);
+    const driver = api.townTransport?.pickDriverAt(ndc, camera);
+    if (driver && (!figure || driver.distance < figure.distance)) figure = driver;
+    // T-3553: one of a jaunt stop's staged people turns to the visitor, greets and opens their card.
+    const staged = pickStaged(ndc);
+    if (staged && (!figure || staged.distance < figure.distance) && (!hit || staged.distance < hit.distance)) {
+      return { kind: 'staged', hit: staged };
+    }
+    if (figure && (!hit || figure.distance < hit.distance)) return { kind: 'figure', hit: figure };
+    return hit ? { kind: 'record', hit } : null;
+  }
+
+  function inspect(ndc = null, { by = 'code' } = {}) {
+    blackbox.log('tap', { to: ndc ? 'point' : 'crosshair' });
+    return inspectHit(hitUnderAim(ndc), by);
+  }
+
+  function inspectHit(found, by) {
+    const hit = found?.hit;
+    if (found?.kind === 'name') {
+      const nameCard = hit;
       popup.close();
       const classmate = api.classmates?.nameOf(nameCard.actor);
       if (classmate) { hud.say(classmate); return nameCard; }
@@ -6256,14 +6294,8 @@ async function boot() {
       } else api.humans.select({ actor: nameCard.actor });
       return nameCard;
     }
-    // A figure answers with its PERSON, not a card of its own (T-1788): the layer's
-    // `open` event takes the visitor to the resident card the directory already draws.
-    let figure = api.humans?.pickAt(ndc, camera);
-    const driver = api.townTransport?.pickDriverAt(ndc, camera);
-    if (driver && (!figure || driver.distance < figure.distance)) figure = driver;
-    // T-3553: one of a jaunt stop's staged people turns to the visitor, greets and opens their card.
-    const staged = pickStaged(ndc);
-    if (staged && (!figure || staged.distance < figure.distance) && (!hit || staged.distance < hit.distance)) {
+    if (found?.kind === 'staged') {
+      const staged = hit;
       popup.close();
       meetStaged(staged, { e: walker.state.e, n: walker.state.n });
       if (staged.personId) void openPersonCard(staged.personId);
@@ -6271,19 +6303,16 @@ async function boot() {
       else hud.say(staged.about ? `${staged.name}: ${staged.about}` : staged.name);
       return staged;
     }
-    if (figure && (!hit || figure.distance < hit.distance)) {
-      popup.close();
-      api.humans.select(figure);
-      return figure;
+    if (found?.kind === 'figure') {
+      popup.close(); api.humans.select(hit); return hit;
     }
     if (!hit) {
       popup.close();
       hud.say('Nothing there — aim at a building');
       return null;
     }
-    // T-3022: a building the visitor clicks or taps opens in the Navigator's Inspect; a
-    // street, a tree, a stand-in or the railway keeps the floating card.
-    if (by === 'hand' && loaded.registry.get(hit.record.id) && openBuilding(hit.record.id)) return hit;
+    // Layer-owned records (streets, lamps, tunnels, boats) use the same Inspect reader.
+    if (by === 'hand' && openBuilding(hit.record.id, { record: hit.record })) return hit;
     popup.show(hit.record, { fromSign: !!hit.fromSign });
     return hit;
   }
@@ -6303,8 +6332,10 @@ async function boot() {
   // `open` with approach). It is shown, not held: the pointer stays locked, focus stays on
   // the town so WASD still walks, E and a click aim at the town as usual, and walking out of
   // the person's reach puts it away. Clicking or tabbing into it makes it the visitor's own.
-  function openBuilding(id, { person = null, photo = null, approach = false } = {}) {
-    const record = loaded.registry.get(id);
+  function inspectRecord(id) {
+    return (handInspect?.id === id && handInspect.record) || loaded.registry.get(id);
+  }
+  function openBuilding(id, { person = null, photo = null, approach = false, record = loaded.registry.get(id) } = {}) {
     if (!record?.sidecar || !navigatorUi?.has?.('inspect')) return pick(id);
     if (popup.openId) popup.close();
     void ensureReaderText(); // T-2825: Inspect reads the record as the card says it
@@ -6313,7 +6344,7 @@ async function boot() {
     // `opening` until Inspect is on screen: the device passes through other states on its way
     // there (a first open loads Inspect), and those must not let the building go.
     const quiet = !!(approach && person);
-    const hand = { id, wasLevel: inspecting ? handInspect.wasLevel : navigatorUi.level, opening: true, approach: quiet ? person : null };
+    const hand = { id, record, wasLevel: inspecting ? handInspect.wasLevel : navigatorUi.level, opening: true, approach: quiet ? person : null };
     handInspect = hand;
     inspectHold = id;
     // T-3265: a person's own card, on the People tab of the house they lived in.
@@ -6322,6 +6353,10 @@ async function boot() {
       : photo ? { app: 'inspect', id, tab: 'photos', photo } : { app: 'inspect', id };
     void Promise.resolve(navigatorUi.openLink(link)).finally(() => {
       hand.opening = false;
+      if (!quiet && !hand.released && handInspect === hand && navigatorUi.level > 0 && navigatorUi.app === 'inspect'
+          && !document.activeElement?.closest?.('#nav-app-inspect')) {
+        document.getElementById('nav-app-inspect')?.focus?.({ preventScroll: true });
+      }
       if (hand.released) { letGo(hand); if (letting === hand) letting = null; } // let go before it was on screen
     });
     // The panel is read and clicked, as the card was: the mouse is let go. Not for a card
@@ -6383,6 +6418,7 @@ async function boot() {
     return true;
   }
   function releaseInspect() {
+    if (nearbyMenu?.reading) return nearbyMenu.back();
     const was = handInspect;
     handInspect = null;
     if (!was) return false;
@@ -8461,18 +8497,75 @@ async function boot() {
   // story's extension, so Tell me a story's own wave (Greet's first beat) stays silent.
   interactions.extend?.((thing, actions) => (thing?.kind !== 'person' || !Array.isArray(actions) ? actions : actions.map((a) => (a.id !== 'greet' ? a : {
     ...a, steps: (a.steps ?? []).map((st, i) => (i ? st : { ...st, run(t) { st.run?.(t); if (t === 0) api.streetTalk?.greet(thing.personId ?? thing.actor?.personId); } })) }))));
+  function withinReach() {
+    const { e, n, flying } = walker.state;
+    return flying ? [] : interactions.nearby(e, n, walker.bearingDeg);
+  }
+  function nearbyTargets() {
+    const near = withinReach();
+    const entries = near.map(thing => ({
+      id: thing.id, title: thing.name, thing,
+      rows() {
+        if (!withinReach().includes(thing)) return [];
+        const offer = interactions.offer(thing);
+        const actions = offer.busy || offer.waiting ? [offer.action] : [offer.action, ...offer.more];
+        if (thing.kind === 'person') actions.sort((a, b) => actionStyle(a).order - actionStyle(b).order);
+        const rows = actions.map(action => ({
+          id: action.id, title: offer.busy || offer.waiting ? offer.label : action.label,
+          run() {
+            if (!withinReach().includes(thing)) { hud.say('Out of reach'); return false; }
+            const result = interactions.act(thing, action.id);
+            if (result.ok) tourInteracted(); else hud.say(result.why);
+            return result.ok;
+          },
+        }));
+        if (thing.kind === 'person' && thing.actor) rows.unshift({
+          id: 'examine', title: 'Examine', read: () => api.humans.select({ actor: thing.actor }),
+        });
+        return rows;
+      },
+    }));
+    const found = hitUnderAim(), hit = found?.hit;
+    if (hit && (hit.distance ?? hit.depth) <= 40 && !near.some(t => t.actor && t.actor === hit.actor)) {
+      const title = found.kind === 'record' ? tagName(hit) : hit.label ?? hit.name ?? hit.person?.name ?? hit.roleCard?.title ?? 'Person ahead';
+      entries.unshift({ id: 'ahead', title, detail: 'In front of you', read: () => inspectHit(found, 'hand') });
+    }
+    return entries;
+  }
+  nearbyMenu = createNearbyMenu({
+    targets: nearbyTargets,
+    attend: row => row.thing?.kind === 'person' ? api.days?.attend?.(row.thing.actor?.id) : null,
+    origin: () => ({ app: navigatorUi.app, level: navigatorUi.level, focus: document.activeElement }),
+    show: () => {
+      handInspect = null; inspectHold = null;
+      if (popup.openId) popup.close();
+      if (document.pointerLockElement) { cardTookPointer = true; document.exitPointerLock?.(); }
+      void navigatorUi.openLink({ app: 'inspect' });
+    },
+    leave: from => {
+      handInspect = null; inspectHold = null;
+      if (from?.level && from.app !== 'inspect') void navigatorUi.select(from.app, { focus: true });
+      else navigatorUi.closeApp();
+      if (!from?.level) {
+        const trigger = from?.focus;
+        if (trigger?.isConnected && trigger !== document.body && trigger.getClientRects().length) trigger.focus({ preventScroll: true });
+        else canvas.focus({ preventScroll: true });
+      }
+    },
+  });
   const interactKey = createInteractKey({ interactions,
     keyEl: document.getElementById('btn-interact'),
     moreEl: document.getElementById('interact-more'),
     // T-3642: the Field Check's Interact step waits on the key used: a press, or its list opened.
     onPress: () => tourInteracted(),
+    onChoose: () => { if (!navigatorUi || gateOpen) return false; tourInteracted(); return nearbyMenu.open(); },
     onExpand: (thing) => {
       tourInteracted();
       api.navigator?.dock?.();
       return thing?.kind === 'person' ? api.days?.attend?.(thing.actor?.id) : null;
     },
     where: () => ({ e: walker.state.e, n: walker.state.n, bearing: walker.bearingDeg, flying: walker.state.flying }),
-    say: text => hud.say(text), enabled: () => !gateOpen, keys: window, isTyping,
+    say: text => hud.say(text), enabled: () => !gateOpen && !nearbyMenu?.active, keys: window, isTyping,
   });
   api.interactKey = interactKey;
   // T-3673: people met and places found, by the two rules in met-found.js: a talk that ends
@@ -8722,6 +8815,7 @@ async function boot() {
       journey: journey.state,
       // The card's building, or the one Inspect is holding: on a phone the card hides the
       // device, so Inspect closes it and holds its building for as long as Inspect stays open.
+      nearby: nearbyMenu,
       selected: popup.openId ?? (navigatorUi?.app === 'inspect' ? inspectHold : (inspectHold = null)),
       // T-2627: what the HUD's tag is showing, for Inspect when the device's own probe is idle.
       target: targetTag?.current ?? null,
@@ -8734,7 +8828,7 @@ async function boot() {
       jaunt: jauntRuntime?.state ?? null,
       whatsNewUnread: !document.getElementById('help-dot')?.hidden,
       // T-2661: the controls in use, for Guide's controls sheet (controls/intent.js).
-      controls: backends.name,
+      controls: document.documentElement.dataset.input === 'gamepad' ? 'gamepad' : backends.name,
       coarse,
       actions: {
         // The drawer's own sections, where they are until they move in (T-2620).
@@ -8845,14 +8939,15 @@ async function boot() {
         },
         // T-2825: the record as the card says it — its notes without a ticket, a record id or
         // a file path, once the scene's reader overlay is in (inspectSummaries waits for it).
+        objectFacts: id => handInspect?.id === id && !loaded.registry.has(id) ? popup.sections(handInspect.record)?.design : null,
         record: (id) => {
-          const record = loaded.registry.get(id);
+          const record = inspectRecord(id);
           return record ? { ...record, sidecar: popup.say(record.sidecar) } : null;
         },
         // T-2639: the card's content as Inspect's tabs show it, once the lazy data it reads
         // (liberties, pictures, a seated record's household notes) is in hand.
         cardSections: async (id, { tab = null } = {}) => {
-          const record = loaded.registry.get(id);
+          const record = inspectRecord(id);
           if (!record) return null;
           ensureHouseholdNotes(record);
           // People reads the record/households, not the Sources/Research liberties index.
@@ -8918,6 +9013,10 @@ async function boot() {
   navigatorUi?.onChange?.(({ app, level }) => { if (handInspect && !handInspect.opening && (app !== 'inspect' || level === 0)) handInspect = null; });
   api.openBuilding = openBuilding;
   /** T-3022: put away what the visitor has open on a building: the card, or Inspect. */
+  navigatorUi?.onChange?.(({ app, level }) => {
+    if (nearbyMenu.active && (level === 0 || (app !== 'inspect' && !(nearbyMenu.reading && app === 'people')))) nearbyMenu.clear();
+    if (app !== 'settings' || !level) controller.cancel();
+  });
   api.closeBuilding = () => { popup.close(); if (handInspect) releaseInspect(); };
   /** T-3022: the building on screen for the visitor — the card's, or Inspect's while it is open
    *  (from the moment it is asked for: a first open loads Inspect before it draws). */
