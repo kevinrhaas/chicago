@@ -132,19 +132,38 @@ export function cityContextCard(r, doc, definition, sign = null) {
   }
   const district=doc.districts?.[r.district] ?? {};
   const sources=[...new Set([...(definition.sources ?? []),...(district.sources ?? [])])];
-  // T-3803: a shop front round the stops carries the firm the 1871 directory lists on it.
+  // T-3968: distinguish the historical listing from the generated location and sign.
   const firmAttrs={};
+  const source='edwards_chicago_directory_1871';
+  const listed=(f, role)=>({
+    value:`${f.name}${f.trade || f.heading ? ' — '+(f.trade ?? f.heading) : ''} (${f.address})`,
+    confidence:'attested',sources:[source],
+    note:`${role} in Edwards' 1871 Chicago City Directory. ${(f.listings ?? []).map(l=>`${l.section} directory p. ${l.page} (OCR line ${l.line}): "${l.text}"`).join('; ')}. Original pre-1909 address; transcription and page may need verification.`
+  });
+  const position=(f)=>({
+    value:`${f.address} — approximate location on this block face`,
+    confidence:'inferred',sources:[source],
+    note:'The block and side are inferred from historical street numbering; the position within the block is estimated and matched to a generated storefront, not a surveyed parcel.'
+  });
   if (sign?.firm) {
-    const f=sign.firm, at=f.listings.map(l=>`${l.section} directory p. ${l.page}`).join('; ');
-    firmAttrs.firm={value:`${f.name} — ${f.trade ?? f.heading ?? 'merchant'}`,confidence:'attested',sources:['edwards_chicago_directory_1871'],
-      note:`Listed at ${f.address} in Edwards' 1871 directory (${at}): "${f.listings[0]?.text ?? ''}".`};
-    firmAttrs.firm_place={value:`${f.address}, on this block face`,confidence:'inferred',sources:['edwards_chicago_directory_1871','nypl_carbutt_lake_street_east_from_clark_stereo'],
-      note:'Placed by the city\u2019s pre-1909 street numbering, read from the directory itself (the Court House square\u2019s gaps, corner listings) and Carbutt\u2019s Lake Street view; its place along the block is its number\u2019s share of the block, not a surveyed lot. The front it is lettered on is a generated front.'};
-    if (sign.upper) firmAttrs.upstairs={value:`${sign.upper.name} — ${sign.upper.trade ?? ''} (${sign.upper.address})`,confidence:'attested',sources:['edwards_chicago_directory_1871'],
-      note:`An office upstairs, listed at ${sign.upper.address} (${sign.upper.listings.map(l=>`${l.section} directory p. ${l.page}`).join('; ')}): "${sign.upper.listings[0]?.text ?? ''}".`};
-    firmAttrs.signs={value:sign.signs.map(x=>SIGN_WORDS[x.kind] ?? x.kind).join('; '),confidence:'reconstructed',sources:[],note:'The sign forms, colours and lettering are reconstructed from the period street views (L-1871-directory-signs).'};
+    firmAttrs.firm=listed(sign.firm,'Business listed');
+    firmAttrs.firm_place=position(sign.firm);
   } else if (sign?.trade) {
-    firmAttrs.signs={value:`${sign.signs.map(x=>SIGN_WORDS[x.kind] ?? x.kind).join('; ')}: ${sign.trade}`,confidence:'reconstructed',sources:['edwards_chicago_directory_1871'],note:'No firm the 1871 directory lists falls on this front; it carries a trade the classified directory lists on this street, lettered in a reconstructed form (L-1871-directory-signs).'};
+    firmAttrs.trade={value:sign.trade,confidence:'reconstructed',sources:[source],
+      note:'A period trade selected from the classified directory. No particular proprietor, business address or occupancy is established for this storefront.'};
+  }
+  if (sign?.upper && sign.signs.some(s=>s.kind==='upper')) {
+    firmAttrs.upstairs=listed(sign.upper,'Upstairs business listed');
+    firmAttrs.upstairs_place=position(sign.upper);
+  }
+  if (sign?.advertiser) {
+    firmAttrs.advertiser=listed(sign.advertiser,'Business named in reconstructed wall advertisement');
+    firmAttrs.advertisement_place={value:'Reconstructed advertisement',confidence:'reconstructed',sources:[source],
+      note:'The advertisement may name a nearby business. It does not establish that this business occupied this building.'};
+  }
+  if (sign?.signs?.length) {
+    firmAttrs.signs={value:sign.signs.map(x=>SIGN_WORDS[x.kind] ?? x.kind).join('; '),confidence:'reconstructed',sources:[],
+      note:'Sign forms, colours, lettering and wording beyond the listing are reconstructed from period street views (L-1871-directory-signs).'};
   }
   // T-3804: a named building of 1871 (street_walls.json), or a front restyled to its street.
   const wallAttrs={}, wb=r.wall?.building, wp=r.wall?.profile ? doc.__wallProfiles?.[r.wall.profile] : null;
@@ -158,7 +177,7 @@ export function cityContextCard(r, doc, definition, sign = null) {
   }
   const libs0=Object.keys(firmAttrs).length ? [...libertyIds,'L-1871-directory-signs'] : libertyIds;
   const libs=r.wall ? [...libs0,'L-1871-street-walls','L-1871-side-walls-3843'] : libs0;
-  return {id,libertyIds:libs,sidecar:{name:wb ? wb.name : sign?.firm ? `${sign.firm.name}, ${tradeWords(sign.firm.trade).toLowerCase() || 'merchants'}` : r.t.name,phase:null,
+  return {id,libertyIds:libs,sidecar:{name:wb ? wb.name : sign?.firm ? `${sign.firm.name}, ${tradeWords(sign.firm.trade).toLowerCase() || 'merchants'}` : sign?.trade ? sign.trade : r.t.name,phase:null,
     change_note:`A reconstructed ${r.t.name.toLowerCase()} in ${district.name ?? r.district}. Its footprint, height, facade and exact position are context choices, not an identified historical parcel.`,
     placement:{symbolic_location:district.name ?? r.district,position_confidence:'reconstructed',position_sources:district.sources ?? [],position_note:district.note ?? doc.source_limit ?? 'District-scale reconstruction from the pre-fire city evidence.'},
     attributes:{...wallAttrs,...firmAttrs,form:{value:`${r.t.storeys} storeys; ${r.t.roof} roof; ${r.t.material}`,confidence:'reconstructed',sources,note:definition.source_limit},dimensions:{value:`${r.w.toFixed(1)} × ${r.d.toFixed(1)} m; ${r.h.toFixed(1)} m to eaves`,confidence:'reconstructed',sources:[],note:'Bounded dimensions chosen for this context building; no parcel survey is claimed.'}},

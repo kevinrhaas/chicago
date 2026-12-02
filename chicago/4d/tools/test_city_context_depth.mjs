@@ -15,7 +15,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
 const THREE = await import('three');
 const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
 const { createConfidenceView } = await import('../renderers/web/js/confidence.js');
-const { createCityContext } = await import('../renderers/web/js/city-context.js');
+const { createCityContext, cityContextCard } = await import('../renderers/web/js/city-context.js');
 
 const texture = () => new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);
 const mapped = new THREE.MeshStandardMaterial({name:'mapped',map:texture(),alphaMap:texture(),alphaTest:.3,
@@ -142,3 +142,19 @@ city.dispose();city.dispose();
 assert([...disposed.values()].every(n=>n===1),'every owned depth is disposed exactly once');
 assert.equal(city.treeStems().length,0,'disposed context releases handoff records');
 console.log('PASS 1871 context: building/bridge shadow ownership, confidence/depth map isolation, tier policy and disposal; tree records handed off once with their generic cards and no portable crowns');
+
+// T-3968: the same Inspect record distinguishes a named business, an upstairs
+// office, generic trade and a wall advertisement without implying exact parcels.
+const cardRow={id:'shop',district:'fixture',t:{name:'Shop',storeys:3,roof:'flat',material:'brick'},w:8,d:12,h:9};
+const firm={name:'Bassett & Hammond',trade:'hats',address:'124 Lake',listings:[{section:'alphabetical',page:103,line:19223,text:'Bassett & Hammond, hats, caps and furs, 124 Lake'}]};
+const upper={...firm,name:'Office fixture',address:'122 Lake'};
+const named=cityContextCard(cardRow,{}, {}, {firm,upper,signs:[{kind:'fascia'},{kind:'upper'}]}).sidecar.attributes;
+assert.equal(named.firm.confidence,'attested');assert.match(named.firm.note,/p\. 103/);
+assert.equal(named.firm_place.confidence,'inferred');assert.match(named.firm_place.note,/not a surveyed parcel/);
+assert.equal(named.upstairs.confidence,'attested');assert.equal(named.upstairs_place.confidence,'inferred');
+const generic=cityContextCard(cardRow,{}, {}, {trade:'CROCKERY',upper,advertiser:firm,signs:[{kind:'fascia'},{kind:'upper'},{kind:'wall'}]}).sidecar;
+assert.equal(generic.name,'CROCKERY');assert.equal(generic.attributes.trade.confidence,'reconstructed');assert.equal(generic.attributes.firm,undefined);
+assert.match(generic.attributes.advertisement_place.note,/does not establish/);assert.equal(generic.attributes.advertiser.confidence,'attested');assert.equal(generic.attributes.upstairs.confidence,'attested');
+const far=cityContextCard(cardRow,{}, {}, {firm,upper,signs:[{kind:'fascia'}]}).sidecar.attributes;
+assert.equal(far.upstairs,undefined,'unlettered office is not shown as a visible tenant');
+console.log('PASS T-3968 business Inspect evidence grades and advertiser/occupant separation');
