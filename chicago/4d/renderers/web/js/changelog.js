@@ -1,4 +1,13 @@
 export const CHANGELOG = [ // newest first
+  { v: 3511, ts: '2026-12-02T19:26:03.119Z', date: 'Dec 2, 2026, 1:26 PM CT', title: 'Visitor history returns to the People console', kind: 'fix',
+    items: [
+      'People shows signed-in visitors from the launch page and the town.',
+      'Saved visitor history stays visible while Cloud Play loads.',
+    ] },
+  { v: 3510, ts: '2026-12-02T19:26:03.119Z', date: 'Dec 2, 2026, 1:26 PM CT', title: '1871 rooftop flags flutter in the breeze', kind: 'fix',
+    items: [
+      'Period 37-star flags flutter above McVicker’s, Crosby’s Opera House, Tremont House, and the Merchants’ Insurance Building.',
+    ] },
   { v: 3509, ts: '2026-12-02T18:25:46.424Z', date: 'Dec 2, 2026, 12:25 PM CT', title: 'Sign out from your profile', kind: 'improvement',
     items: [
       'In the Navigator, open Settings and choose You. Sign out beside your account to return to the same year\'s sign-in screen.',
