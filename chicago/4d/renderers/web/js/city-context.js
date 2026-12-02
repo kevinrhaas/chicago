@@ -120,7 +120,14 @@ const SIGN_WORDS={fascia:'a signboard over the shop',band:'a board on the wall a
   hanging:'a sign hung from an iron bracket',pier:'boards on the door piers',glass:'gilt letters on the window',valance:'lettering on the awning',
   upper:'an upstairs office\u2019s board between the windows'};
 
-export function cityContextCard(r, doc, definition, sign = null) {
+/** Resolve a hit on a real batched sign, not a separate invisible proxy. */
+export function cityContextSignHit(hit) {
+  const v=hit?.face?.a;
+  if (!Number.isInteger(v)) return null;
+  return hit.object?.userData?.signRanges?.find(range=>!range.burnt && v>=range.v0 && v<=range.v1) ?? null;
+}
+
+export function cityContextCard(r, doc, definition, sign = null, selectedKind = null) {
   const id=`context:1871:${r.id}`;
   const libertyIds=typeof doc.liberty==='string' && doc.liberty ? [doc.liberty] : [];
   if (r.isTree) {
@@ -156,7 +163,7 @@ export function cityContextCard(r, doc, definition, sign = null) {
     firmAttrs.upstairs=listed(sign.upper,'Upstairs business listed');
     firmAttrs.upstairs_place=position(sign.upper);
   }
-  if (sign?.advertiser) {
+  if (sign?.advertiser && sign.signs.some(s=>s.kind==='wall')) {
     firmAttrs.advertiser=listed(sign.advertiser,'Business named in reconstructed wall advertisement');
     firmAttrs.advertisement_place={value:'Reconstructed advertisement',confidence:'reconstructed',sources:[source],
       note:'The advertisement may name a nearby business. It does not establish that this business occupied this building.'};
@@ -177,7 +184,12 @@ export function cityContextCard(r, doc, definition, sign = null) {
   }
   const libs0=Object.keys(firmAttrs).length ? [...libertyIds,'L-1871-directory-signs'] : libertyIds;
   const libs=r.wall ? [...libs0,'L-1871-street-walls','L-1871-side-walls-3843'] : libs0;
-  return {id,libertyIds:libs,sidecar:{name:wb ? wb.name : sign?.firm ? `${sign.firm.name}, ${tradeWords(sign.firm.trade).toLowerCase() || 'merchants'}` : sign?.trade ? sign.trade : r.t.name,phase:null,
+  const businessTitle=sign?.firm ? sign.firm.name : sign?.trade || null;
+  const name=selectedKind==='wall' && sign?.advertiser ? `${sign.advertiser.name} — wall advertisement`
+    : selectedKind==='upper' && sign?.upper ? `${sign.upper.name} — upstairs business`
+    : selectedKind && selectedKind!=='landmark' && businessTitle ? businessTitle
+    : wb?.name ?? businessTitle ?? r.t.name;
+  return {id,libertyIds:libs,sidecar:{name,phase:null,
     change_note:`A reconstructed ${r.t.name.toLowerCase()} in ${district.name ?? r.district}. Its footprint, height, facade and exact position are context choices, not an identified historical parcel.`,
     placement:{symbolic_location:district.name ?? r.district,position_confidence:'reconstructed',position_sources:district.sources ?? [],position_note:district.note ?? doc.source_limit ?? 'District-scale reconstruction from the pre-fire city evidence.'},
     attributes:{...wallAttrs,...firmAttrs,form:{value:`${r.t.storeys} storeys; ${r.t.roof} roof; ${r.t.material}`,confidence:'reconstructed',sources,note:definition.source_limit},dimensions:{value:`${r.w.toFixed(1)} × ${r.d.toFixed(1)} m; ${r.h.toFixed(1)} m to eaves`,confidence:'reconstructed',sources:[],note:'Bounded dimensions chosen for this context building; no parcel survey is claimed.'}},
@@ -938,13 +950,23 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     if (!camera || !group.visible || confidence?.hidden?.reconstructed) return null;
     raycaster.setFromCamera(ndc ?? new THREE.Vector2(),camera);
     raycaster.far=Math.max(600,camera.position.y*5);
-    const hit=raycaster.intersectObjects(meshes.filter(m=>m.visible),false)[0];
-    if (!hit) return null;
-    const r=hit.instanceId!=null?hit.object.userData.rows[hit.instanceId]
-      :hit.object.userData.ranges.find(range=>hit.faceIndex>=range.first&&hit.faceIndex<range.first+range.count)?.row;
-    if (!r) return null;
-    const record=cityContextCard(r,doc,definition,fronts?.signPlans?.get(r.id) ?? farSigns?.plans?.get(r.id) ?? null);
-    return {id:record.id,record,point:hit.point.clone(),distance:hit.distance};
+    // Include the visible, already-batched sign quads in the same nearest-hit
+    // test as the buildings. This catches projecting signs that miss the hull.
+    const signMeshes=[...(fronts?.meshes ?? []),...(farSigns?.meshes ?? [])].filter(m=>m.visible && m.userData.signRanges);
+    const hits=raycaster.intersectObjects([...meshes.filter(m=>m.visible),...signMeshes],false);
+    for (const hit of hits) {
+      const signHit=cityContextSignHit(hit);
+      if (hit.object.userData.signRanges && !signHit) continue;
+      const r=signHit?.row ?? (hit.instanceId!=null?hit.object.userData.rows?.[hit.instanceId]
+        :hit.object.userData.ranges?.find(range=>hit.faceIndex>=range.first&&hit.faceIndex<range.first+range.count)?.row);
+      if (!r) continue;
+      const near=fronts?.signPlans?.get(r.id), far=farSigns?.plans?.get(r.id);
+      const kinds=fronts?.renderedKinds?.get(r.id);
+      const plan=near ? {...near,signs:near.signs.filter(s=>kinds?.has(s.kind))} : far ?? null;
+      const record=cityContextCard(r,doc,definition,plan,signHit?.kind);
+      return {id:record.id,record,point:hit.point.clone(),distance:hit.distance,signKind:signHit?.kind ?? null};
+    }
+    return null;
   };
   let disposed=false;
   out.dispose=()=>{

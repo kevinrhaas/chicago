@@ -15,7 +15,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
 const THREE = await import('three');
 const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
 const { createConfidenceView } = await import('../renderers/web/js/confidence.js');
-const { createCityContext, cityContextCard } = await import('../renderers/web/js/city-context.js');
+const { createCityContext, cityContextCard, cityContextSignHit } = await import('../renderers/web/js/city-context.js');
 
 const texture = () => new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);
 const mapped = new THREE.MeshStandardMaterial({name:'mapped',map:texture(),alphaMap:texture(),alphaTest:.3,
@@ -158,3 +158,16 @@ assert.match(generic.attributes.advertisement_place.note,/does not establish/);a
 const far=cityContextCard(cardRow,{}, {}, {firm,upper,signs:[{kind:'fascia'}]}).sidecar.attributes;
 assert.equal(far.upstairs,undefined,'unlettered office is not shown as a visible tenant');
 console.log('PASS T-3968 business Inspect evidence grades and advertiser/occupant separation');
+
+// Actual sign triangles resolve to the row and the selected business role;
+// a collapsed/burnt far board must never intercept a click.
+const signRanges=[{row:cardRow,kind:'upper',v0:0,v1:3},{row:cardRow,kind:'wall',v0:4,v1:7},{row:cardRow,kind:'fascia',v0:8,v1:11,burnt:true}];
+const signHitAt=v=>cityContextSignHit({face:{a:v},object:{userData:{signRanges}}});
+assert.equal(signHitAt(2).kind,'upper');assert.equal(signHitAt(4).kind,'wall');assert.equal(signHitAt(8),null);assert.equal(signHitAt(20),null);
+const wallCard=cityContextCard(cardRow,{}, {}, {trade:'CROCKERY',advertiser:firm,signs:[{kind:'wall'}]},'wall').sidecar;
+assert.match(wallCard.name,/wall advertisement/);assert.equal(wallCard.attributes.firm,undefined);
+const officeCard=cityContextCard(cardRow,{}, {}, {firm,upper,signs:[{kind:'upper'}]},'upper').sidecar;
+assert.match(officeCard.name,/Office fixture — upstairs business/);
+const landmark={...cardRow,wall:{building:{name:'Named building fixture',grade:'attested',sources:[],identity:'fixture',place:'fixture',form:'fixture'}}};
+assert.equal(cityContextCard(landmark,{}, {}, {firm,signs:[{kind:'frieze'}]},'landmark').sidecar.name,'Named building fixture');
+console.log('PASS T-3968 actual batched sign selection, upstairs/wall titles, burnt sign exclusion and landmark identity');

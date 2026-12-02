@@ -332,7 +332,7 @@ function planForms(fronts, tier, plans, census, adFirm = new Map()) {
     const bld = fr.r.wall?.building;
     if (bld?.lettering && fr.storeys >= 2 && (fr.r.id === bld.rows?.[0] || String(fr.r.id).endsWith('_wing'))) {
       for (let i = signs.length - 1; i >= 0; i--) if (signs[i].kind === 'frieze') signs.splice(i, 1);
-      add('frieze', fr.w - 0.6, 0.46, { lines: [{ text: bld.lettering, face: 'roman', size: 1 }], bare: BARE[0] });
+      add('frieze', fr.w - 0.6, 0.46, { lines: [{ text: bld.lettering, face: 'roman', size: 1 }], bare: BARE[0], landmark:true });
     }
     // T-3870: the front's party-wall advertisement, its firm chosen above.
     const firm = adFirm.get(fr);
@@ -695,7 +695,7 @@ export function buildFasciae(frames, plans, material) {
       const b = i * 4;
       if (nx * N[0] + nz * -N[1] >= 0) idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
       else idx.push(b, b + 2, b + 1, b, b + 3, b + 2);
-      boards.push({ e: fr.centre[0], n: fr.centre[1], v0: i * 4, burnt: false });
+      boards.push({ e: fr.centre[0], n: fr.centre[1], row:r, kind:'fascia', v0: i * 4, v1:i * 4 + 3, burnt: false });
       ce += fr.centre[0]; cn += fr.centre[1];
     });
     const g = new THREE.BufferGeometry();
@@ -708,7 +708,7 @@ export function buildFasciae(frames, plans, material) {
     const mesh = new THREE.Mesh(g, material);
     mesh.name = `context:1871:far-signs:${key}`;
     mesh.receiveShadow = true; mesh.castShadow = false;
-    mesh.userData = { layer: 'signs', confidence: 'reconstructed', triangles: list.length * 2, boards: list.length };
+    mesh.userData = { layer: 'signs', confidence: 'reconstructed', triangles: list.length * 2, boards: list.length, signRanges:boards };
     meshes.push(mesh);
     cells.push({ key, e: ce / list.length, n: cn / list.length, mesh, boards, rest: p.slice() });
   }
