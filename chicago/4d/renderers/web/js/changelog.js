@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3504, ts: '2026-12-02T04:20:00.321Z', date: 'Dec 1, 2026, 10:20 PM CT', title: '1871 on phones: ground drawn where you look', kind: 'fix',
+    items: [
+      'The working grounds are laid in 500 m cells, so only those on screen are drawn: a quarter fewer triangles downtown.',
+      'Phones draw the dressed landmarks\' stone at 512 px.',
+    ] },
   { v: 3503, ts: '2026-12-02T01:38:59.832Z', date: 'Dec 1, 2026, 7:38 PM CT', title: '1871 on phones: lighter building fronts', kind: 'fix',
     items: [
       'Phones build the detailed shop fronts within 60 m of a jaunt stop, 100 m before; further fronts keep their plain form.',
