@@ -10,6 +10,7 @@
 <link rel="preload" as="image" imagesrcset="walk/portal/stills/1835-800.webp 800w, walk/portal/stills/1835.webp 1600w" imagesizes="100vw" type="image/webp">
 <link rel="stylesheet" href="walk/css/skins.css">
 <link rel="stylesheet" href="walk/portal/launch.css">
+<link rel="stylesheet" href="walk/css/controller.css">
 <link rel="stylesheet" href="walk/css/time-portal.css">
 <script>/* T-3798: old deep links (/4d/?year=1904&anchor=…) still land in their year, before paint. */(function(){var p=new URLSearchParams(location.search),keep=['skin','utm_source','utm_medium','utm_campaign','signin'];var k=[];p.forEach(function(v,key){k.push(key)});if(k.some(function(key){return keep.indexOf(key)<0})){var y=/^\d{4}$/.test(p.get('year')||'')?p.get('year'):'1835';location.replace(new URL(y+'/'+location.search+location.hash,location.href).href)}})();</script>
 <script src="walk/js/skin.js"></script>
@@ -101,6 +102,7 @@
       <label class="set-row"><span>Scene detail</span><select id="set-detail"><option value="">Automatic</option><option value="full">Full</option><option value="balanced">Balanced</option><option value="light">Light</option></select></label>
       <label class="set-row"><span>Language</span><select id="set-lang"><option value="en">English</option><option value="es">Español</option></select></label>
     </section>
+    <section class="set-group" data-controller-setup><h3>Controller setup</h3></section>
     <p class="set-note">These carry into every year. You can change them again in the town's own Settings.</p>
   </form>
 </dialog>

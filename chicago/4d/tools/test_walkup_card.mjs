@@ -40,6 +40,11 @@ for (const [s, want, why] of cases) assert.equal(blocked(s), want, why);
 const openHandler = slice("api.humans.on('open', ({ personId, approach }) => {", "api.humans.on('role_open'");
 assert(openHandler.includes('if (approach && walkUpBlocked()) return;'), 'the walk-up open asks walkUpBlocked first');
 assert(openHandler.indexOf('walkUpBlocked()') < openHandler.indexOf('openPersonCard('), '…before any card opens');
+// Proximity must be quiet unless the visitor has explicitly enabled automatic cards.
+assert.match(openHandler, /approach && hud.settings.walkUpCards !== true/);
+const roles = slice("api.humans.on('role_open',", '// T-3887: the Man at the Crib');
+assert.match(roles, /approach && \(hud.settings.walkUpCards !== true/);
+assert.match(roles, /nearbyMenu.role\(roleCard\)/);
 console.log(`walk-up cards never cover a screen the visitor opened (${cases.length} cases) PASS`);
 
 // 1b. A card left in a docked Navigator (its × pressed) is not one showing.

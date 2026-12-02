@@ -1,0 +1,31 @@
+.pad-setting { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:36px; }
+.pad-setting select { min-width:0; max-width:60%; font:inherit; color:inherit; background:var(--panel-solid,#172638); }
+.pad-status { color:var(--ink-dim,currentColor); font-size:.9em; margin:4px 0 10px; }
+.pad-remap { margin-top:8px; }
+.pad-remap summary { cursor:pointer; padding:5px 0; }
+.pad-remap button { font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:6px; padding:6px 9px; margin:4px 6px 2px 0; }
+.pad-prompt { font:600 12px/1.4 var(--mono,monospace); padding:0 5px; border:1px solid currentColor; border-radius:4px; }
+.pad-help { position:fixed; right:max(12px,env(safe-area-inset-right)); bottom:calc(52px + env(safe-area-inset-bottom)); z-index:12; width:210px; box-sizing:border-box;
+  color:var(--ink,#e4ebf3); background:var(--panel-solid,#162132); border:1px solid var(--edge,#748591); border-radius:12px; padding:8px 12px; pointer-events:none; }
+.pad-help[hidden], .pad-prompt[hidden], html[data-input="gamepad"] #look-tag { display:none; }
+.pad-help-head { display:flex; gap:6px; align-items:center; font-size:12px; }
+.pad-diagram { width:82px; position:relative; flex:none; color:var(--accent,currentColor); }
+.pad-diagram svg { display:block; width:100%; }
+.pad-diagram b { position:absolute; transform:translate(-50%,-50%); font:600 7px/1 sans-serif; }
+.pad-help dl { display:grid; grid-template-columns:auto 1fr; gap:2px 8px; margin:3px 0 0; font-size:11px; line-height:1.25; }
+.pad-help dt { color:var(--accent,currentColor); font-weight:600; }
+.pad-help dd { margin:0; }
+.nearby-menu { display:grid; gap:6px; }
+.nearby-menu .nav-tile { width:100%; min-height:44px; text-align:start; }
+.nearby-menu .nearby-key { float:inline-end; margin-inline-start:8px; font:inherit; color:var(--ink-dim); }
+.nearby-menu [aria-disabled="true"] { opacity:.7; }
+.nearby-menu .nav-tile:focus-visible { outline:3px solid var(--accent); outline-offset:-3px; }
+.nearby-menu .nav-sub { margin:2px 0; }
+@media(max-width:600px), (max-height:600px) {
+  .pad-help { left:8px; right:auto; bottom:calc(76px + env(safe-area-inset-bottom)); width:168px; padding:4px 7px; }
+  .pad-diagram { width:60px; }
+  .pad-help dl { font-size:10px; gap:1px 5px; }
+  html[data-sheet="half"] .pad-help, html[data-sheet="full"] .pad-help { display:none; }
+}
+
+.nearby-menu .nav-tile small { display:block; }
