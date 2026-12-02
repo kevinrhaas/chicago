@@ -41,7 +41,7 @@
  * shows the panel.
  */
 import { SIGN_IN } from './sign-in-config.js';
-import { deviceClass, recordEntry } from './visitor-store.js';
+import { deviceClass, recordEntry, siteOf } from './visitor-store.js';
 // Console phase 2: a blocked address is refused here, after sign-in (js/blocks.js; fails open).
 import { blockedOut } from './blocks.js';
 
@@ -370,6 +370,37 @@ export const AUTH_ERRORS = {
 };
 const said = (err, fallback) => new Error(AUTH_ERRORS[err?.code] || fallback);
 
+function accountOf({ auth, authMod }, storage, email = '') {
+  const user = auth.currentUser;
+  if (!user) return null;
+  return {
+    uid: user.uid,
+    email: email || user.email || user.providerData?.find(p => p.email)?.email || '',
+    name: user.displayName || user.providerData?.[0]?.displayName || '',
+    method: methodOf(user),
+    idToken: () => user.getIdToken(),
+    signOut: async () => {
+      await authMod.signOut(auth);
+      forget(storage, EMAIL_KEY);
+    },
+  };
+}
+
+/** Use the same visitor profile for a launch page arrival and a year entry. */
+export async function recordSignedInVisitor(account, { projectId, year = '', loc = globalThis.location, win = globalThis } = {}) {
+  if (!account?.uid || !projectId) return false;
+  try {
+    const { uid, email, name, method } = account;
+    return await recordEntry({
+      projectId, idToken: await account.idToken(), uid, email, name, method,
+      year: String(year || ''), device: deviceClass(win), site: siteOf(loc?.hostname),
+    });
+  } catch (err) {
+    console.warn('[4D Chicago] sign-in: visit not recorded', err);
+    return false;
+  }
+}
+
 /**
  * The gate. Resolves `{ how, account }` once the visitor may enter. `how` is 'off', 'robot',
  * 'preview', 'returning', 'google', 'microsoft', 'password', 'email' or 'fail-open';
@@ -383,7 +414,7 @@ export async function signInGate({
   nav = globalThis.navigator,
   storage = (() => { try { return globalThis.localStorage; } catch { return null; } })(),
   win = globalThis,
-  // T-3798: the launch page signs a player in without entering a year, so it records no visit.
+  // The launch page records its arrival in afterSignIn, including when it restores a session.
   record = true,
 } = {}) {
   const mode = gateMode({ config, hostname: loc?.hostname, search: loc?.search, webdriver: !!nav?.webdriver });
@@ -417,41 +448,14 @@ export async function signInGate({
 
   const { auth, authMod } = fb;
   await finishEmailLink(fb, { loc, win, storage });
-  const device = deviceClass(win);
-  const enter = (user, email) => {
+  const enter = account => {
     if (!record) return;
-    const method = methodOf(user);
-    if (user) {
-      const name = user.displayName || user.providerData?.[0]?.displayName || '';
-      const known = user.email || user.providerData?.find(p => p.email)?.email || '';
-      void user.getIdToken().then(idToken => recordEntry({
-        projectId: config.firebase.projectId, idToken,
-        uid: user.uid, email: email || known, name,
-        method, year: String(year || ''), device,
-      })).catch(err => console.warn('[4D Chicago] sign-in: visit not recorded', err));
-    }
-    void fb.analytics?.then(an => {
+    void recordSignedInVisitor(account, { projectId: config.firebase.projectId, year, loc, win });
+    if (year) void fb.analytics?.then(an => {
       if (!an) return;
-      an.mod.logEvent(an.a, 'enter_year', { year: String(year || ''), method, device });
+      an.mod.logEvent(an.a, 'enter_year', { year: String(year), method: account?.method || 'none', device: deviceClass(win) });
     }).catch(() => {});
   };
-
-  // T-3603: who is in, for the You tab's "Signed in as … · Sign out". Signing out ends the
-  // Firebase session and forgets the typed email, so the next year asks again.
-  const accountOf = (user, email) => (user ? {
-    email: email || user.email || user.providerData?.find(p => p.email)?.email || '',
-    method: methodOf(user),
-    // T-3778: the name a class shows its teacher (the student can change it when joining).
-    name: user.displayName || user.providerData?.[0]?.displayName || '',
-    // T-3645: the reader's ages ride the account (reading-level.js § syncReading).
-    // T-3644: whose row the visitor's own person is kept in (visitor-person.js), and a token for it.
-    uid: user.uid,
-    idToken: () => user.getIdToken(),
-    signOut: async () => {
-      await authMod.signOut(auth);
-      forget(storage, EMAIL_KEY);
-    },
-  } : null);
 
   const pass = cloudPass(loc?.hash);
   if (pass) {
@@ -465,9 +469,10 @@ export async function signInGate({
   const current = auth.currentUser;
   const storedEmail = read(storage, EMAIL_KEY);
   if (current && (!current.isAnonymous || storedEmail)) {
-    await blockedOut({ gate, user: current, projectId: config.firebase.projectId, signOut: accountOf(current, '').signOut });
-    enter(current, current.isAnonymous ? storedEmail : '');
-    return { how: 'returning', account: accountOf(current, current.isAnonymous ? storedEmail : '') };
+    const account = accountOf(fb, storage, current.isAnonymous ? storedEmail : '');
+    await blockedOut({ gate, user: current, projectId: config.firebase.projectId, signOut: account.signOut });
+    enter(account);
+    return { how: 'returning', account };
   }
 
   // Google and Microsoft: a popup, or the whole page to the provider and back when the
@@ -539,9 +544,10 @@ export async function signInGate({
     },
   });
   logLogin(how);
-  await blockedOut({ gate, user: auth.currentUser, projectId: config.firebase.projectId, signOut: accountOf(auth.currentUser, '')?.signOut });
-  enter(auth.currentUser, how === 'email' ? typed : '');
-  return { how, account: accountOf(auth.currentUser, how === 'email' ? typed : '') };
+  const account = accountOf(fb, storage, how === 'email' ? typed : '');
+  await blockedOut({ gate, user: auth.currentUser, projectId: config.firebase.projectId, signOut: account?.signOut });
+  enter(account);
+  return { how, account };
 }
 
 const ACCOUNT_WITH = Object.freeze({ google: 'with Google', microsoft: 'with Microsoft', password: 'with a password' });
@@ -597,5 +603,8 @@ export async function signedInUser(config = SIGN_IN, {
   await fb.auth.authStateReady();
   // The launch page reads who is in this way: an invitation's link opens there (T-3850).
   await finishEmailLink(fb, { loc, win, storage });
-  return { user: fb.auth.currentUser, auth: fb.auth, authMod: fb.authMod };
+  const user = fb.auth.currentUser;
+  const email = user?.isAnonymous ? read(storage, EMAIL_KEY) : '';
+  const account = user && (!user.isAnonymous || email) ? accountOf(fb, storage, email) : null;
+  return { user, account, auth: fb.auth, authMod: fb.authMod };
 }

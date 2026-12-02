@@ -1,0 +1,8 @@
+{
+  "title": "Visitor history returns to the People console",
+  "kind": "fix",
+  "items": [
+    "People shows signed-in visitors from the launch page and the town.",
+    "Saved visitor history stays visible while Cloud Play loads."
+  ]
+}

@@ -1,3 +1,7 @@
+## T-3965 - Visitor history in the console (2 December 2026)
+
+Cloud Play could replace successful Firestore reads with an earlier site view. The console now keeps its Firestore and starter results available to all three site views. The existing visit history is read in place. Launch-page sign-ins update the visitor profile and year entries update the profile and log together.
+
 ## T-3966 — Sign out from your profile (2 December 2026)
 
 Settings → You shows the current account above the character editor in every year. Sign out returns to that year's sign-in screen after the session ends. If sign-out fails, the visitor can retry in place.

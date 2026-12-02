@@ -1,3 +1,8 @@
+## T-3965 - Visitor records in People (2 December 2026)
+
+Keep the visitor list and year entries available while Cloud Play loads. Include signed-in launch visitors in People and count entries when a year opens.
+
+
 ## T-3966 — Sign out from your profile (2 December 2026)
 
 Move the in-year sign-out control to Settings → You so visitors can find it beside their profile. Reuse the year's entry screen after sign-out and offer a retry if the session cannot be ended.
