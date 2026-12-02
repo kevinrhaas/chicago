@@ -1,3 +1,7 @@
+## T-3634 — Masonry bands at 2021 Prairie (2 December 2026)
+
+The 2021 Prairie render now shows low and middle masonry bands on the south flank and wing and the upper band wrapping the angled corner. The side yard and pickets still stand about half a metre too high in the photo comparison. The refreshed 2017 Prairie comparison still matches.
+
 ## T-3965 - Visitor history in the console (2 December 2026)
 
 Cloud Play could replace successful Firestore reads with an earlier site view. The console now keeps its Firestore and starter results available to all three site views. The existing visit history is read in place. Launch-page sign-ins update the visitor profile and year entries update the profile and log together.

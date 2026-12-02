@@ -49092,3 +49092,12 @@ State Street viaduct's walkable underside (`renderers/web/js/viaduct-1871.js`).
 **Ticket:** T-3949.
 **Review:** `python3 tools/build_landmarks.py --check`, `python3 generators/landmark_1871_emit.py --check --only court_house_square_1871`, `python3 tools/lay_1871_street_furniture.py --check`.
 **Recorded:** 2026-12-01 (T-3949).
+
+### L-2021-prairie-masonry-bands-3634 — Masonry bands at 2021 Prairie
+
+**Decision:** Continue the masonry bands from the south flank onto the wing at 2.2 and 6.0 m. Carry the middle band around the angled corner. Run the upper band at 9.0 m along the cut and the wing’s south wall. The halftone shows their location, but the pale stone, 50 mm projection and simple rectangular profile are reconstructed.
+**Evidence:** `chicagology_2021_high_photo` and its solved camera.
+**Covers:** `high_house_2021_prairie.as_mapped_1904.form.side_belts`, `high_house_2021_prairie.as_mapped_1904.form.rear_wings`.
+**Review:** `docs/RESEARCH/photo-match/high_house_2021_prairie/chicagology_photo-side-by-side.jpg`.
+**Ticket:** T-3634.
+**Recorded:** 2026-12-02 (T-3634).

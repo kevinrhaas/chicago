@@ -1,3 +1,7 @@
+## T-3634 — Masonry bands at 2021 Prairie (2 December 2026)
+
+Use the solved street photograph to restore the south flank and wing’s masonry bands. The remaining photo-match work is to grade the south side yard and seat the pickets on that grade.
+
 ## T-3965 - Visitor records in People (2 December 2026)
 
 Keep the visitor list and year entries available while Cloud Play loads. Include signed-in launch visitors in People and count entries when a year opens.

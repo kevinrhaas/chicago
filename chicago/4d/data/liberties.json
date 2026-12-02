@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1372,
+  "count": 1373,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -88571,6 +88571,55 @@
       "work_refs": [
         "T-3688",
         "T-3949"
+      ]
+    },
+    {
+      "id": "L-2021-prairie-masonry-bands-3634",
+      "title": "Masonry bands at 2021 Prairie",
+      "section": "per_subject",
+      "subjects": [
+        "high_house_2021_prairie"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "high_house_2021_prairie",
+          "phase": "as_mapped_1904",
+          "aspect": "form.rear_wings"
+        },
+        {
+          "domain": "structure",
+          "structure": "high_house_2021_prairie",
+          "phase": "as_mapped_1904",
+          "aspect": "form.side_belts"
+        }
+      ],
+      "recorded": "2026-12-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Continue the masonry bands from the south flank onto the wing at 2.2 and 6.0 m. Carry the middle band around the angled corner. Run the upper band at 9.0 m along the cut and the wing’s south wall. The halftone shows their location, but the pale stone, 50 mm projection and simple rectangular profile are reconstructed."
+        },
+        {
+          "label": "Evidence",
+          "text": "Shirley T. High Residence, 2021 Prairie Avenue and its solved camera."
+        },
+        {
+          "label": "Covers",
+          "text": "`high_house_2021_prairie.as_mapped_1904.form.side_belts`, `high_house_2021_prairie.as_mapped_1904.form.rear_wings`."
+        },
+        {
+          "label": "Review",
+          "text": "an image in the research notes on photo match."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-02 (T-3634)."
+        }
+      ],
+      "work_refs": [
+        "T-3634"
       ]
     },
     {
