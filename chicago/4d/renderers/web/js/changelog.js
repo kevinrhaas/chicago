@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3503, ts: '2026-12-02T01:38:59.832Z', date: 'Dec 1, 2026, 7:38 PM CT', title: '1871 on phones: lighter building fronts', kind: 'fix',
+    items: [
+      'Phones build the detailed shop fronts within 60 m of a jaunt stop, 100 m before; further fronts keep their plain form.',
+      'Building fronts and the river front store their normals compactly: the same picture in less graphics memory.',
+    ] },
   { v: 3502, ts: '2026-12-02T00:31:51.654Z', date: 'Dec 1, 2026, 6:31 PM CT', title: '1871 loads on phones again', kind: 'fix',
     items: [
       '1871 crashed on phones after the railways and surfaces round; it now loads on 134 MB less.',

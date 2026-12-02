@@ -6,6 +6,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { compactStreams } from './compact-streams.js';
+const { compactNormals } = compactStreams(THREE);
+/** The detail ring's radius at Light, metres (see the rings' load below). */
+const LIGHT_RING_M = 60;
 import { dressStreetSurfaces, STREET_DECAL_ORDER, snowKind } from './street-surfaces-1871.js';
 import { buildFronts, shopFrames, farShopFrames, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT, ringedShop } from './city-fronts.js';
 import { planSigns, paintSigns, tradeWords, matchFronts, planFasciae, paintFasciae, buildFasciae, FAR_SHOW_M, FAR_CELL_M } from './city-signs-1871.js';
@@ -227,6 +231,10 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   if (doc.detail_rings && definition.fronts) {
     try { rings=await json(new URL(doc.detail_rings,dataBase)); }
     catch (error) { problems.push(`1871 context detail rings: ${error.message}`); }
+    // 2026-12-01 (1871 losing its graphics context on the owner's phone after the T-3944..T-3953
+    // round): Light (a phone) models the fronts within 60 m of a stop, not the ring file's 100 m;
+    // beyond, a front keeps its instanced stand-in, the same silhouette and colour. 203 -> 160 MB.
+    if (rings?.radius_m) rings={...rings,radius_m:{...rings.radius_m,light:Math.min(rings.radius_m.light ?? 100,LIGHT_RING_M)}};
   }
   // T-3804: the street walls round the stops, matched to the period street views: each
   // shop front on the stops' block faces restyled to its street, new attached fronts where
@@ -716,7 +724,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     }
     const geometry=new THREE.BufferGeometry();
     geometry.setAttribute('position',new THREE.BufferAttribute(pbuf,3));
-    geometry.setAttribute('normal',new THREE.BufferAttribute(nbuf,3));
+    geometry.setAttribute('normal',compactNormals(nbuf)); // 2026-12-01: Int8 x 4, 4 bytes a vertex for 12
     geometry.setAttribute('uv',new THREE.BufferAttribute(uvbuf,2));
     geometry.setAttribute('color',new THREE.BufferAttribute(cbuf,3,true));
     geometry.setAttribute('_confidence',new THREE.BufferAttribute(conf,1));
