@@ -10,7 +10,7 @@ building in its place, and its phase is `as_standing_1904` (the `__draft_1904` m
 retired). Liberty `L-k12-2035-rear-1938`; the draft block liberty `L-draft-prairie-20-22-east-2352` records the
 retirement.
 
-It is the fourteenth of T-1938's alley buildings to leave the draft. Still the draft's: 2013 (Reid, the image gate).
+It is the fourteenth of T-1938's alley buildings to leave the draft. The final entry at 2013 Prairie was retired after the Reid House National Register nomination placed its coach house in 1910. The dated exclusion is in `data/exclusions.json`.
 
 ## What the kit gained
 

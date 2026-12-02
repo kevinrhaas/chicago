@@ -35,7 +35,7 @@
       "block_not_on_the_sheet": 0,
       "description_not_read": 3
     },
-    "structures_placed": 1148,
+    "structures_placed": 1147,
     "structures_reached": 147,
     "structures_reached_by_grade": {
       "inferred": 38,
@@ -46,7 +46,7 @@
       "10": 4,
       "15": 2,
       "16": 80,
-      "outside the four sections": 301
+      "outside the four sections": 300
     },
     "school_section": {
       "parcels": {
@@ -40980,7 +40980,6 @@
       "ream_house_1901_prairie_coach_house",
       "rees_house_2110_prairie",
       "reid_house_2013_prairie",
-      "reid_house_2013_prairie_coach_house",
       "robbins_house_2126_prairie",
       "robbins_house_2126_prairie_coach_house",
       "rock_island_elevator_b_1871",
