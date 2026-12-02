@@ -431,6 +431,7 @@ def extract(ocr):
     faces = build_faces(ctx)
     firms = {}
     street_trades = defaultdict(Counter)
+    trade_observations = set()
 
     def good_trade(t):
         if not t:
@@ -538,7 +539,13 @@ def extract(ocr):
             upstairs = bool(re.search(r"\b(room|rooms)\b", text[:m.start()], re.I)) or bool(UPSTAIRS_TRADE.search(heading))
             f = face_for(faces, key, nums[0])
             if f:
-                street_trades[f["street"]][heading.split(" (")[0]] += 1
+                trade = heading.split(" (")[0].strip()
+                # Count a classified establishment once per trade and historic address,
+                # even if wrapped OCR lines repeat the same listing.
+                identity = (f["street"], tuple(nums), re.sub(r"[^a-z0-9]+", "", name.lower()), trade.casefold())
+                if identity not in trade_observations:
+                    trade_observations.add(identity)
+                    street_trades[f["street"]][trade] += 1
             add(key, nums, name, heading, "classified", line, page, text, upstairs)
     # One firm a number at street level, the best-attested; upstairs offices kept beside it.
     byface = {f["id"]: f for f in faces}
@@ -585,9 +592,26 @@ def extract(ocr):
            for r in out]
     NOT_A_SHOP = re.compile(r"Inspectors|Consuls|Wholesale Dealers|Companies|Offices|Agents|Brokers|Publications|"
                             r"Justices|Builders|Manufacturers|Printed|Engineers", re.I)
-    trades = {k: [t for t, _ in v.most_common(60) if good_trade(t) and not UPSTAIRS_TRADE.search(t)
-                  and not NOT_A_SHOP.search(t)][:16] for k, v in sorted(street_trades.items())}
-    return faces, out, trades
+    # Keep every eligible classified heading instead of an arbitrary top 16.
+    # Counts are observations on the researched block faces, not a city census.
+    weights = {}
+    for street, counts in sorted(street_trades.items()):
+        normalized = Counter()
+        for trade, count in counts.items():
+            clean = good_trade(trade)
+            if not clean or UPSTAIRS_TRADE.search(clean) or NOT_A_SHOP.search(clean):
+                continue
+            # Clear, specific OCR error in the prior dataset.
+            if clean == "Clears and Tobacco":
+                clean = "Cigars and Tobacco"
+            normalized[clean] += count
+        if normalized:
+            weights[street] = dict(sorted(normalized.items(), key=lambda x: (-x[1], x[0])))
+    trades = {street: list(counts) for street, counts in weights.items()}
+    fallback = Counter()
+    for counts in weights.values():
+        fallback.update(counts)
+    return faces, out, trades, weights, dict(sorted(fallback.items()))
 
 
 DOC = ("T-3803. The firms Edwards' 1871 directory lists at numbered addresses on the shop faces round the 1871 jaunt "
@@ -605,7 +629,7 @@ DOC = ("T-3803. The firms Edwards' 1871 directory lists at numbered addresses on
 
 
 def write(ocr):
-    faces, firms, trades = extract(ocr)
+    faces, firms, trades, weights, fallback = extract(ocr)
     doc = {
         "_doc": DOC,
         "schema": "chicago-1871-directory-fronts-v1",
@@ -622,6 +646,9 @@ def write(ocr):
         },
         "faces": faces,
         "street_trades": trades,
+        "street_trade_weights": weights,
+        "fallback_trade_weights": fallback,
+        "trade_weight_note": "Observed classified establishments at numbered addresses on researched block faces; deduplicated by trade, name and address. Fallback pools these observed streets; not an exhaustive citywide census.",
         "firms": firms,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -665,6 +692,17 @@ def check():
             said = " " + " ".join(re.findall(r"[a-z']+", x["text"].lower())) + " "
             if any(f" {w} " not in said for w in words):
                 errs.append(f"{r['id']}: name not in its listing on p. {x['page']}")
+    weights = doc.get("street_trade_weights")
+    if weights is not None:
+        pooled = Counter()
+        for street, counts in weights.items():
+            if set(counts) != set(doc["street_trades"].get(street, [])):
+                errs.append(f"{street}: trade weights and headings disagree")
+            if not counts or any(type(n) is not int or n < 1 for n in counts.values()):
+                errs.append(f"{street}: invalid classified counts")
+            pooled.update(counts)
+        if dict(pooled) != doc.get("fallback_trade_weights"):
+            errs.append("fallback trade counts disagree with pooled observations")
     if errs:
         print("DIRECTORY FRONTS FAIL —", "; ".join(errs[:12]))
         return 1

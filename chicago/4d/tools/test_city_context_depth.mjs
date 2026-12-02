@@ -142,3 +142,15 @@ city.dispose();city.dispose();
 assert([...disposed.values()].every(n=>n===1),'every owned depth is disposed exactly once');
 assert.equal(city.treeStems().length,0,'disposed context releases handoff records');
 console.log('PASS 1871 context: building/bridge shadow ownership, confidence/depth map isolation, tier policy and disposal; tree records handed off once with their generic cards and no portable crowns');
+
+// T-3969: deterministic, count-weighted sampling and adjacency exclusion.
+const { chooseGenericTrade } = await import('../renderers/web/js/city-signs-1871.js');
+const labels=['Grocers','Barbers','Boots and Shoes'];
+const counts={Grocers:8,Barbers:1,'Boots and Shoes':1};
+const draws=Array.from({length:3000},(_,i)=>chooseGenericTrade('fixture-'+i,labels,counts));
+assert.deepEqual(draws,Array.from({length:3000},(_,i)=>chooseGenericTrade('fixture-'+i,labels,counts)));
+assert(draws.filter(x=>x==='GROCERS').length>2000,'common trade should dominate');
+assert(draws.includes('BARBER SHOP') && draws.includes('BOOTS & SHOES'),'rare trades must remain possible');
+assert.equal(chooseGenericTrade('a',labels,counts,new Set(['GROCERS','BARBER SHOP'])),'BOOTS & SHOES');
+assert.equal(chooseGenericTrade('a',[],counts),null);
+console.log('PASS deterministic weighted generic trade selection');
