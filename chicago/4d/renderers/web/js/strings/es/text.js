@@ -187,6 +187,8 @@ export default {
  "Cultivated Essayist": "Ensayista culto",
  "Midwestern Storyteller": "Narrador del Medio Oeste",
  "Audio credits and liberties": "Créditos y licencias del audio",
+ "Account": "Cuenta",
+ "Could not sign out. Try again.": "No se pudo cerrar la sesión. Inténtalo de nuevo.",
  "Signed in as": "Sesión iniciada como",
  "Sign out": "Cerrar sesión",
  "Tour": "Recorrido guiado",

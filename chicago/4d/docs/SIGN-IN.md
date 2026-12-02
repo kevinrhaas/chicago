@@ -93,9 +93,10 @@ with some usage numbers.
   (`navigator.webdriver`: the smoke, photo-match, films); and if Firebase cannot load
   or answer, the visitor goes in. It is a front door, not a lock: the town's files are
   public on a static host, and the panel says why the email is asked for.
-- **Sign out.** Settings → About shows "Signed in as …" with a **Sign out** button
+- **Sign out.** Settings → You shows "Signed in as …" with a **Sign out** button
   (T-3603, `showAccount` in `js/sign-in.js`). It ends the Firebase session, forgets the
-  typed email and reloads, so the gate asks again. The visitors page has its own.
+  typed email and reloads the same year at its sign-in screen. If sign-out fails, the button
+  offers another try in place. The visitors page has its own.
 - **Crash reports and Report a bug** (T-3743, `js/bug-report.js`). A small bug key at the
   upper right (Settings › Show › On screen turns it off) opens a sheet: a picture of the
   town, the visitor's words, and the device, graphics, memory, year, settings, place and

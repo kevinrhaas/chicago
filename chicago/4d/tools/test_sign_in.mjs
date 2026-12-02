@@ -81,11 +81,11 @@ for (const bad of ['', 'nope', 'a@b', 'a b@c.com', '@example.com', `${'x'.repeat
   assert.equal(open.how, 'fail-open', 'a Firebase that cannot start lets the visitor in');
 }
 
-// T-3603: the About tab's account line and its Sign out.
+// The You tab's account line and its Sign out.
 {
   const els = {};
-  const node = () => ({ hidden: true, textContent: '', disabled: false, onclick: null });
-  for (const id of ['s-account', 's-account-who', 's-account-how', 's-sign-out']) els[id] = node();
+  const node = () => ({ hidden: true, textContent: '', disabled: false, onclick: null, focus() { this.focused = true; } });
+  for (const id of ['s-account', 's-account-who', 's-account-how', 's-sign-out', 's-sign-out-error']) els[id] = node();
   const doc = { getElementById: id => els[id] || null };
   assert.equal(showAccount(doc, null), false);
   assert.equal(els['s-account'].hidden, true, 'nobody signed in: no account line');
@@ -99,6 +99,22 @@ for (const bad of ['', 'nope', 'a@b', 'a b@c.com', '@example.com', `${'x'.repeat
   assert.equal(out, 1, 'Sign out ends the session');
   assert.equal(reloaded, 1, 'and reloads, so the gate asks again');
   assert.equal(els['s-sign-out'].disabled, true, 'one press');
+
+  let attempts = 0;
+  showAccount(doc, { signOut: async () => {
+    if (++attempts === 1) throw new Error('sign out failed');
+  } }, { reload: () => { reloaded++; } });
+  const button = els['s-sign-out'], error = els['s-sign-out-error'];
+  await button.onclick();
+  assert.equal(reloaded, 1, 'stay in the year after a failed sign-out');
+  assert.equal(button.disabled, false);
+  assert.equal(button.focused, true);
+  assert.equal(error.hidden, false);
+  assert.match(error.textContent, /try again/i);
+  await Promise.all([button.onclick(), button.onclick()]);
+  assert.equal(attempts, 2, 'ignore a second press while sign-out is pending');
+  assert.equal(reloaded, 2, 'return to the gate after the successful retry');
+  assert.equal(error.hidden, true);
 }
 
 // What it writes matches the rules' field lists.

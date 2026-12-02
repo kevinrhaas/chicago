@@ -1,3 +1,7 @@
+## T-3966 — Sign out from your profile (2 December 2026)
+
+Move the in-year sign-out control to Settings → You so visitors can find it beside their profile. Reuse the year's entry screen after sign-out and offer a retry if the session cannot be ended.
+
 ## T-3860, T-3861 — Photographic likeness follow-up (28 November 2026)
 
 The shared pass corrects the varying blink surface's normal field within the
