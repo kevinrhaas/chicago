@@ -49,6 +49,12 @@ import { iconSvg } from './menu-icons.js';
 export const INTERACT_KEY = 'KeyR';
 export const PERSON_GRACE_S = 4;
 
+/** The same physical action can be offered at a door, a gate, or a stopped carriage. */
+export function isDoorAction(thing, action) {
+  return !!action && (action.cabDoor === true || ((thing.kind === 'door' || thing.kind === 'gate')
+    && (action.id === 'open' || action.id === 'close')));
+}
+
 /** One restrained visual language for every year's actions. */
 export function actionStyle(action) {
   if (action.id === 'go_inside') return { icon: 'enter', tone: 'return', order: 1 };
@@ -172,6 +178,9 @@ export function createInteractions({ onChange = () => {} } = {}) {
     /** T-3553: offer more actions on every thing a rule picks; returns a remover. */
     extend(fn) { extensions.push(fn); return () => { const i = extensions.indexOf(fn); if (i >= 0) extensions.splice(i, 1); }; },
     offer,
+    inReach(thing, e, n) {
+      return things.get(thing.id) === thing && Number.isFinite(reachScore(thing, e, n, null));
+    },
     /**
      * The thing a visitor at (e, n) facing `bearing` (compass degrees) would work: the
      * nearest within its reach, with what is ahead of them preferred to what is behind.
@@ -317,7 +326,19 @@ export function createInteractKey({ interactions, keyEl = null, where, say = () 
     const dropdown = menu(o);
     if (!dropdown) expand(false);
     shown = o && !o.busy && !o.waiting ? actions(o) : [];
-    if (keyEl) {
+    if (keyEl && onChoose) {
+      keyEl.hidden = !enabled();
+      const door = shown.find(action => isDoorAction(near, action));
+      const label = door?.label ?? (o && !dropdown ? o.label : 'Nearby');
+      if (words) words.textContent = label;
+      else keyEl.textContent = label;
+      keyEl.dataset.menu = 'true';
+      if (near) keyEl.dataset.thing = near.id;
+      else delete keyEl.dataset.thing;
+      keyEl.setAttribute('aria-controls', 'nav-app-inspect');
+      keyEl.setAttribute('aria-label', near ? `Nearby: ${near.name} — ${label}` : 'Nearby actions');
+      keyEl.title = near ? `Nearby (R) — ${near.name}` : 'Nearby (R)';
+    } else if (keyEl) {
       keyEl.hidden = !o;
       if (o) {
         const label = dropdown ? 'Interact' : o.label;

@@ -160,10 +160,10 @@ const FOCUSABLE = 'button, a[href], input:not([type="hidden"]), select, textarea
 /** Places that hold focus: the controller does not wander out of them. */
 const TRAPS = '.nearby-menu, dialog[open], [aria-modal="true"], .pic-viewer, #gate';
 /** Where the first push lands when nothing has focus, in this order. */
-const FIRST = ['dialog[open]', '[aria-modal="true"]', '.pic-viewer', '[role="dialog"]', '#gate', '#popup', '#panel',
+const FIRST = ['dialog[open]', '[aria-modal="true"]', '.pic-viewer', '.nearby-menu', '[role="dialog"]', '#gate', '#popup', '#panel',
   '#navigator', '#jaunt-panel', '#hud', 'body'];
 /** In an open place, the key the first push lands on: the first of these that shows, in this order. */
-const PREFERRED = ['[autofocus]', '.jaunt-primary', '.welcome-action', '[aria-selected="true"]', '[aria-checked="true"]', '.is-on'];
+const PREFERRED = ['[autofocus]', '.nearby-menu [data-choice]', '.jaunt-primary', '.welcome-action', '[aria-selected="true"]', '[aria-checked="true"]', '.is-on'];
 
 export function createGamepadBackend({
   intent,

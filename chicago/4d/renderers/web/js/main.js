@@ -130,7 +130,7 @@ import { createJauntHosts } from './jaunt-hosts.js';
 import { createHumanSpacing, BODY_R_M } from './human-spacing.js';
 import { suitWords, bodyOf } from './human-menswear.js'; // T-3553: a man's card names his suit
 import { createHouseBarriers, BARRIER_STAND_M } from './house-barriers.js';
-import { createInteractions, createInteractKey, actionStyle } from './interact.js';
+import { createInteractions, createInteractKey, actionStyle, isDoorAction } from './interact.js';
 import { createMetFoundWatch, placeIndex, sceneTitle, metFound } from './met-found.js';
 import { createFollow } from './follow.js';
 import { createPeopleLook } from './people-look.js';
@@ -8506,40 +8506,56 @@ async function boot() {
   // story's extension, so Tell me a story's own wave (Greet's first beat) stays silent.
   interactions.extend?.((thing, actions) => (thing?.kind !== 'person' || !Array.isArray(actions) ? actions : actions.map((a) => (a.id !== 'greet' ? a : {
     ...a, steps: (a.steps ?? []).map((st, i) => (i ? st : { ...st, run(t) { st.run?.(t); if (t === 0) api.streetTalk?.greet(thing.personId ?? thing.actor?.personId); } })) }))));
-  function withinReach() {
+  function inReach(thing) {
     const { e, n, flying } = walker.state;
-    return flying ? [] : interactions.nearby(e, n, walker.bearingDeg);
+    return !flying && interactions.inReach(thing, e, n);
   }
-  function nearbyTargets() {
-    const near = withinReach();
-    const entries = near.map(thing => ({
-      id: thing.id, title: thing.name, thing,
-      rows() {
-        if (!withinReach().includes(thing)) return [];
-        const offer = interactions.offer(thing);
-        const actions = offer.busy || offer.waiting ? [offer.action] : [offer.action, ...offer.more];
-        if (thing.kind === 'person') actions.sort((a, b) => actionStyle(a).order - actionStyle(b).order);
-        const rows = actions.map(action => ({
-          id: action.id, title: offer.busy || offer.waiting ? offer.label : action.label,
-          run() {
-            if (!withinReach().includes(thing)) { hud.say('Out of reach'); return false; }
-            const result = interactions.act(thing, action.id);
-            if (result.ok) tourInteracted(); else hud.say(result.why);
-            return result.ok;
-          },
-        }));
-        if (thing.kind === 'person' && ['role_card', 'resident_card'].includes(thing.actor?.instance?.interaction?.opens)) rows.unshift({
-          id: 'examine', title: 'Examine', read: () => api.humans.select({ actor: thing.actor }),
-        });
-        return rows;
+  function nearbyActions(thing) {
+    const offer = inReach(thing) && interactions.offer(thing);
+    if (!offer) return [];
+    const actions = [offer.action, ...(offer.more ?? [])];
+    if (thing.kind === 'person') actions.sort((a, b) => actionStyle(a).order - actionStyle(b).order);
+    const rows = actions.map(action => ({
+      id: action.id, title: offer.busy || offer.waiting ? offer.label : action.label, busy: offer.busy,
+      door: isDoorAction(thing, action),
+      run() {
+        if (!inReach(thing)) { hud.say('Out of reach'); return false; }
+        const current = interactions.offer(thing);
+        if (!current || offer.busy || current.busy || current.waiting !== offer.waiting
+            || (current.waiting && (current.action.id !== action.id || current.label !== offer.label))) return false;
+        const result = interactions.act(thing, action.id);
+        if (result.ok) tourInteracted(); else hud.say(result.why);
+        return result.ok;
       },
     }));
+    if (thing.kind === 'person' && ['role_card', 'resident_card'].includes(thing.actor?.instance?.interaction?.opens)) rows.unshift({
+      id: 'examine', title: 'Examine', read: () => api.humans.select({ actor: thing.actor }),
+    });
+    return rows;
+  }
+  function nearbyTargets() {
+    const { e, n, flying } = walker.state;
+    const near = flying ? [] : interactions.nearby(e, n, walker.bearingDeg);
+    const doors = [], entries = [];
+    for (const thing of near) {
+      const rows = () => nearbyActions(thing);
+      const choices = rows();
+      const door = choices.find(row => row.door);
+      if (door) {
+        const place = thing.structureId && sceneTitle(loaded.registry, thing.structureId);
+        doors.push({ id: thing.id + '/swing', title: door.title, detail: [thing.name, place].filter(Boolean).join(' · '),
+          live: () => rows().find(row => row.door) });
+      }
+      if (choices.some(row => !row.door)) entries.push({
+        id: thing.id, title: thing.name, thing, rows: () => rows().filter(row => !row.door || !door),
+      });
+    }
     const found = hitUnderAim(), hit = found?.hit;
     if (hit && (hit.distance ?? hit.depth) <= 40 && !near.some(t => t.actor && t.actor === hit.actor)) {
       const title = found.kind === 'record' ? tagName(hit) : hit.label ?? hit.name ?? hit.person?.name ?? hit.roleCard?.title ?? 'Person ahead';
       entries.unshift({ id: 'ahead', title, detail: 'In front of you', read: () => inspectHit(found, 'hand') });
     }
-    return entries;
+    return [...doors, ...entries];
   }
   nearbyMenu = createNearbyMenu({
     targets: nearbyTargets,
@@ -9566,7 +9582,11 @@ async function boot() {
     // T-3673: where you stand, against the places' footprints, about once a second.
     if ((metFoundAt += elapsed) >= 1) { metFoundAt = 0; try { api.metFound?.tick(); } catch { /* a count never stops the town */ } }
     // T-3445: the first time the key offers something, once per device, what it is.
-    if ((interactPaintAt += elapsed) >= .25) { interactPaintAt = 0; if (interactKey.refresh() && !interactHinted) interactHinted = hints.show('interact') || hints.seen('interact'); }
+    if ((interactPaintAt += elapsed) >= .25) {
+      interactPaintAt = 0;
+      nearbyMenu.view?.refresh?.();
+      if (interactKey.refresh() && !interactHinted) interactHinted = hints.show('interact') || hints.seen('interact');
+    }
     if (shownLayers.vehicles) standingHorses.update(camera, visualDt, { paused: animationHold || gateOpen, visualFrame: true });
     // T-2598: which house pictures are on the GPU, from where the eye ended up; at
     // most a frame's allowance of them is uploaded here, before the draw.

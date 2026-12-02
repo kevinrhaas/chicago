@@ -394,6 +394,7 @@ export async function mountTownTransport({ sceneId, dataBase, people, getPeople 
         actions: { waiting: [
           ...(row.cab_seat_local_m ? [call('ask-ride', 'Ask the coachman for a ride', 'get-in')] : []),
           call('ask-box', 'Climb up beside the coachman', 'climb-up'),
+          ...(row.cab_door ? [{ ...call('open-cab', 'Open carriage door', 'open-cab'), cabDoor: true }] : []),
         ] },
       };
       interactions.add(thing);
@@ -418,6 +419,7 @@ export async function mountTownTransport({ sceneId, dataBase, people, getPeople 
         && !interactions?.get?.(`driver:${row.id}`)?.running && !ride.reducedMotion() && a.canResume()) a.resume();
       // At its stand, nobody aboard, nothing running: after a while (or out of sight), put away.
       const resting = a.mode === 'route' && a.state === 'stopped' && a.reason === 'stand' && !tripOf(row)
+        && (!a.visible || !a.assembly?.door || a.assembly.door.state === 'shut')
         && ride.actor !== a && !interactions?.get?.(`driver:${row.id}`)?.running;
       const t = resting ? (idle.get(row.id) ?? 0) + dt : 0;
       idle.set(row.id, t);
