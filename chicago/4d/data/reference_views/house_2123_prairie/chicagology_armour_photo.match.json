@@ -2,11 +2,11 @@
   "structure_id": "house_2123_prairie",
   "view": "chicagology_armour_photo",
   "glb": "assets/gltf/house_2123_prairie__as_mapped_1904.glb",
-  "glb_sha256": "d3dc638c2a01126bb1bab86087414644e22ffaf3d350360c5c4ce12a44000871",
+  "glb_sha256": "4e1aac0f86236baa0a38909df68a2ce408ede31f072f3a0259aa8d71a46109ea",
   "camera_sha256": "da009b44edbd83f615c48d100fbeb0d30076f4c8662a42233c001feabb971fbf",
   "photo_sha256": "e2ca5b9e18c332a9ceaeab71caa4c605ccefb41f1abce49d1029a644812a7c3b",
   "side_by_side": "docs/RESEARCH/photo-match/house_2123_prairie/chicagology_armour_photo-side-by-side.jpg",
-  "verdict": "differs",
+  "verdict": "unreviewed",
   "differences": [
     {
       "what": "the storeys (T-3725): T-3724 read the front at an assumed 65 px a metre and stood the principal floor at 1.8 m and the storeys at 4.0 and 3.8 m, so through this camera every level of the front stood low: the principal sills about 40 px, the chamber sills about 75 px and the cornice about 95-140 px under the print's. Now the principal floor at 2.55 m and the storeys 4.5 and 4.6 m (11.65 m to the wall head): the principal lights at y 860-1015, the chamber lights at y 610-752 and the cornice's corona at about y 506, as the print's",

@@ -3233,9 +3233,9 @@
     "house_2123_prairie__as_mapped_1904.glb": {
       "archetype": "k01_frontage",
       "baked_ao": false,
-      "bytes": 8741524,
+      "bytes": 9217400,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "18ea9bc7cc1a3f33bd4cfa5fed1ec04ea9979361daae6660e554da33bda46a83",
+      "inputs_sha256": "4bbae60678f804ac4d48676781481714724e4e829d2f79c3bc04d6c2d1d79806",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_2123_prairie"
