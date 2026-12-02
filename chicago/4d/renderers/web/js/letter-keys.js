@@ -1,3 +1,4 @@
+import { padEvents } from './controls/keyboard.js';
 /**
  * letter-keys.js — single-key shortcuts can be turned off (T-3671, WCAG 2.1.4).
  *
@@ -71,7 +72,7 @@ export function isCharacterShortcut(e) {
 
 /** Whether this key event is held back from the page's shortcuts now. */
 export function blocksKey(e, on = letterKeysOn()) {
-  return !on && isCharacterShortcut(e) && !typingTarget(e.target);
+  return !on && !padEvents.has(e) && isCharacterShortcut(e) && !typingTarget(e.target);
 }
 
 let installed = false;
