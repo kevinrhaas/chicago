@@ -170,6 +170,30 @@ export function cityContextCard(r, doc, definition, sign = null) {
 /** The context's own rail layers (rail.glb), given way to by railway.js (T-3944). */
 const RAIL_STANDIN_LAYERS=new Set(['rail_bed','rails','sleepers','rail_trestles']);
 
+/** Draw each of a GLB's textures wider or taller than `max` px down to it (a canvas), once. */
+function capKitTextures(root, max) {
+  if (typeof document === 'undefined') return;
+  const seen = new Set();
+  root?.traverse((o) => {
+    for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) {
+      for (const t of Object.values(m)) {
+        if (!t?.isTexture || seen.has(t)) continue;
+        seen.add(t);
+        const img = t.image; const w = img?.width ?? 0, h = img?.height ?? 0;
+        if (!(Math.max(w, h) > max)) continue;
+        try {
+          const k = max / Math.max(w, h);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(w * k)); canvas.height = Math.max(1, Math.round(h * k));
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          img.close?.();
+          t.image = canvas; t.needsUpdate = true;
+        } catch { /* keep the sheet as it came */ }
+      }
+    }
+  });
+}
+
 export async function createCityContext({ doc, dataBase, terrain, confidence = null,
   detail = 'full', footprints = [], problems = [], trackLaid = false } = {}) {
   const group = new THREE.Group(); group.name = 'context:1871';
@@ -192,6 +216,11 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     problems.push(`1871 context: ${error.message}`);
     return out;
   }
+  // The owner, 2026-12-01: 1871 "crashing repeatedly" on his phone after the T-3950/T-3951
+  // round, whose kit facade sheets went from 1024 to 2048 px (two 21 MB textures where there
+  // had been 5 MB ones). Light detail (a phone's boot) draws them at 1024, as before that
+  // round: the same picture, softer close up; Balanced and Full keep the 2048 sheets.
+  if (detail === 'light') capKitTextures(kit.scene, 1024);
   // T-3686: the jaunt stops' detail rings. Optional: without them every front
   // keeps its instanced stand-in.
   let rings=null;
