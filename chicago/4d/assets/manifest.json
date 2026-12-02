@@ -513,9 +513,9 @@
     "crosbys_opera_house_1871__opera_house_1865_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1372892,
+      "bytes": 1372756,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "5e97ad26d93c57ce316551f0d0346fd621ac9e42d67e2336da6fdbe9a6523272",
+      "inputs_sha256": "5657cdc1e3b1b14d483b2d13ece52c4c7b22d54952b908649dde855e12a8ec40",
       "kind": "generated",
       "phase_id": "opera_house_1865_1871",
       "structure_id": "crosbys_opera_house_1871"
@@ -4291,9 +4291,9 @@
     "mcvickers_theatre_1871__theatre_1857_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 918168,
+      "bytes": 918008,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "00777a6848462200a10408a1e1cf79ce5a33a262a887cf8e5ccf53e55cc18538",
+      "inputs_sha256": "48ef0bd6171ce4669d98beec6422e82b6167e5d9cb36c906379916b25db0f94f",
       "kind": "generated",
       "phase_id": "theatre_1857_1871",
       "structure_id": "mcvickers_theatre_1871"
@@ -4301,9 +4301,9 @@
     "merchants_insurance_building_1871__office_1870_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1483652,
+      "bytes": 1483452,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "faadbd4cd727908f590c6fca24ba352b6239d1965469e07e54184b17877469bf",
+      "inputs_sha256": "e3d2dc0375ab2e0e8a0d8754cd75d22d0da25ac7057dee942aca37943b285657",
       "kind": "generated",
       "phase_id": "office_1870_1871",
       "structure_id": "merchants_insurance_building_1871"
@@ -11000,9 +11000,9 @@
     "tremont_house_1871__hotel_1850_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1697412,
+      "bytes": 1697248,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "2ebf9b0d050aeae8c0579424d32ca932eed178a4e34d91d94f167f6e6b8fba01",
+      "inputs_sha256": "7e97438f60d4fbbb861462ba29c98639767f4a5cfae7c7a6349e2a1ec15199c7",
       "kind": "generated",
       "phase_id": "hotel_1850_1871",
       "structure_id": "tremont_house_1871"
