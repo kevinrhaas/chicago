@@ -1,0 +1,154 @@
+#!/usr/bin/env node
+// T-3968: published 1871, real batched sign quads and the visitor's input routes.
+// The injected Gamepad API is a deterministic standard-pad stand-in, not a
+// physical-controller or physical-phone measurement. No keep-geometry override.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../site/4d');
+const mode=process.argv[2], out=process.argv[3];
+assert.ok(['desktop','mobile'].includes(mode) && out, 'usage: smoke_1871_business_inspect.mjs desktop|mobile OUT');
+fs.mkdirSync(out,{recursive:true});
+const {chromium}=createRequire(import.meta.url)('playwright');
+const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.glb':'model/gltf-binary','.wasm':'application/wasm'};
+const server=http.createServer((req,res)=>{
+  try {
+    let file=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://local').pathname));
+    if (file!==root && !file.startsWith(root+path.sep)) throw Error('outside mirror');
+    if (fs.statSync(file).isDirectory()) file=path.join(file,'index.html');
+    res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream'});
+    fs.createReadStream(file).pipe(res);
+  } catch {res.writeHead(404);res.end('missing');}
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const report={mode,tiers:[],inputs:[],errors:[],failures:[]};
+let browser;
+try {
+  browser=await chromium.launch({args:['--no-sandbox','--enable-unsafe-swiftshader'],...(process.env.PW_EXECUTABLE?{executablePath:process.env.PW_EXECUTABLE}:{})});
+  const mobile=mode==='mobile';
+  const ctx=await browser.newContext({viewport:mobile?{width:390,height:780}:{width:1280,height:800},deviceScaleFactor:1,isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
+  const page=await ctx.newPage();
+  page.setDefaultTimeout(60000);
+  page.on('pageerror',error=>report.errors.push(error.message));
+  if (!mobile) await page.addInitScript(()=>{
+    window.__businessPadButtons=[];
+    Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[{id:'Standard test controller',mapping:'standard',index:0,connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},(_,i)=>({pressed:window.__businessPadButtons.includes(i),value:window.__businessPadButtons.includes(i)?1:0}))}]});
+  });
+  await page.goto('http://127.0.0.1:'+server.address().port+'/1871/?detail=light&seed=3654&look=drag',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>window.__chicago4d?.ready||window.__chicago4d?.error,null,{timeout:240000});
+  await page.waitForFunction(()=>['welcome','world'].includes(window.__chicago4d?.welcome?.state));
+  await page.evaluate(()=>{
+    const a=window.__chicago4d;
+    if(a.error) throw Error(a.error);
+    if(a.welcome.state==='welcome') a.welcome.enter('spawn');
+    document.exitPointerLock?.();
+    document.getElementById('control-help-gotit')?.click();
+    a.renderer.setAnimationLoop(null);a.setAnimationHold(true);
+    a.navigator.dock();document.activeElement?.blur?.();
+  });
+  await page.waitForFunction(()=>document.getElementById('gate')?.hidden===true);
+  // Locate actual sign quads from their existing batch metadata, not guessed
+  // historical parcel coordinates. Point the real walker at a quad and confirm
+  // the live pick returns its own row and kind (not the roof behind it).
+  async function aim(kind) {
+    return page.evaluate(kind=>{
+      const a=window.__chicago4d,c=a.contextCity,choices=[];
+      a.navigator.dock();document.activeElement?.blur?.();
+      c.group.updateMatrixWorld(true);
+      c.group.traverse(m=>{
+        const pos=m.geometry?.attributes?.position;
+        if(!pos?.array)return;
+        const far=m.name.includes(':far-signs:');
+        for(const range of m.userData?.signRanges??[]){
+          if(range.burnt||range.kind!==(kind==='far'||kind==='named'||kind==='generic'?'fascia':kind))continue;
+          if(kind==='far'?!far:far)continue;
+          const point=a.camera.position.clone().set(0,0,0);
+          const end=Math.min(range.v0+3,range.v1);
+          for(let i=range.v0;i<=end;i++)point.add(a.camera.position.clone().fromBufferAttribute(pos,i).applyMatrix4(m.matrixWorld));
+          point.divideScalar(end-range.v0+1);
+          choices.push({point,range,far});
+        }
+      });
+      choices.sort((x,y)=>Math.hypot(x.point.x-650,x.point.z-250)-Math.hypot(y.point.x-650,y.point.z-250));
+      for(const {point,range,far} of choices.slice(0,160)){
+        const r=range.row;
+        // Front normal as used by city-fronts and city-signs. Try modest
+        // offsets on either side for a projecting or painted side board.
+        for(const [along,distance] of [[0,9],[4,12],[-4,12],[0,18]]){
+          const e=point.x-r.sin*distance+r.cos*along,n=-point.z+r.cos*distance+r.sin*along;
+          if(c.containsBuilding(e,n,0.5)||a.terrain.isWater(e,n))continue;
+          a.setFly(true);
+          a.walker.teleport({local_e:e,local_n:n,altitude_m:Math.max(2,point.y-2),yaw_deg:Math.atan2(point.x-e,-point.z-n)*180/Math.PI,pitch_deg:0});
+          a.step();
+          const eye=a.camera.position;
+          a.walker.teleport({yaw_deg:Math.atan2(point.x-eye.x,-point.z+eye.z)*180/Math.PI,pitch_deg:Math.atan2(point.y-eye.y,Math.hypot(point.x-eye.x,point.z-eye.z))*180/Math.PI});
+          a.step();a.step();
+          const hit=c.pickAt(null,a.camera),side=hit?.record?.sidecar,attrs=side?.attributes??{};
+          if(!hit?.id?.startsWith('context:1871:'+r.id)||hit.signKind!==range.kind)continue;
+          if(kind==='named'&&!attrs.firm||kind==='generic'&&!attrs.trade||kind==='upper'&&!attrs.upstairs||kind==='wall'&&!attrs.advertiser)continue;
+          return {id:hit.id,name:side.name,kind:hit.signKind,far,attrs,stats:a.stats(),census:c.census};
+        }
+      }
+      return null;
+    },kind);
+  }
+  async function step(){await page.evaluate(()=>{window.__chicago4d.step();window.__chicago4d.step();});}
+  async function openBy(input,hit,tier){
+    await page.evaluate(()=>{document.activeElement?.blur?.();});
+    if(input==='keyboard')await page.keyboard.press('e');
+    else if(input==='controller'){
+      await page.evaluate(()=>{window.__businessPadButtons=[0];window.__chicago4d.step();window.__businessPadButtons=[];});
+    } else {
+      const bounds=await page.evaluate(()=>{const r=window.__chicago4d.renderer.domElement.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};});
+      if(input==='touch')await page.touchscreen.tap(bounds.x,bounds.y);
+      else await page.mouse.click(bounds.x,bounds.y);
+    }
+    await step();
+    await page.waitForFunction(name=>window.__chicago4d.navigator.app==='inspect'&&document.getElementById('nav-app-inspect')?.textContent?.includes(name),hit.name);
+    const panel=page.locator('#nav-app-inspect');
+    const visible=await panel.innerText();
+    assert.ok(visible.includes(hit.name),'Inspect shows selected '+hit.name);
+    const suffix=tier+'-'+input+'-'+hit.kind;
+    await page.screenshot({path:path.join(out,suffix+'.png')});
+    const result={tier,input,id:hit.id,name:hit.name,kind:hit.kind,visible};
+    if(hit.attrs.firm||hit.attrs.upstairs||hit.attrs.advertiser){
+      const sources=panel.locator('[data-insp-tab="sources"]');
+      await sources.click();
+      await page.waitForFunction(()=>[...document.querySelectorAll('#nav-app-inspect a[href]')].some(a=>a.href.includes('archive.org/details/edwardsannualdir141871chic')));
+      result.sourceLink=true;
+      await page.screenshot({path:path.join(out,suffix+'-sources.png')});
+    }
+    report.inputs.push(result);
+    await page.keyboard.press('Escape');await step();
+    await page.evaluate(()=>{window.__chicago4d.navigator.dock();document.activeElement?.blur?.();});
+  }
+  const cdp=await ctx.newCDPSession(page),observed=new Set();
+  for(const tier of ['light','balanced','full']){
+    await page.evaluate(async tier=>{await window.__chicago4d.setDetail(tier);window.__chicago4d.step();},tier);
+    const row={tier,signs:[]};
+    report.tiers.push(row);
+    for(const kind of ['named','generic','upper','wall','far','landmark']){
+      const hit=await aim(kind);
+      if(!hit){row.signs.push({kind,missing:true});continue;}
+      observed.add(kind);row.signs.push({kind,...hit});
+      assert.ok(hit.stats.withinBudget,'draw/triangle budget '+tier+'/'+kind);
+      if(kind==='named')await openBy(mobile?'touch':'mouse',hit,tier);
+      if(!mobile&&kind==='generic')await openBy('keyboard',hit,tier);
+      if(!mobile&&kind==='upper')await openBy('controller',hit,tier);
+    }
+    await cdp.send('HeapProfiler.collectGarbage');
+    row.heap=await cdp.send('Runtime.getHeapUsage');
+    row.stats=await page.evaluate(()=>({stats:window.__chicago4d.stats(),uploadRelease:window.__chicago4d.uploadRelease,census:window.__chicago4d.contextCity.census}));
+    fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));
+  }
+  for(const kind of ['named','generic','upper','wall','far','landmark'])assert.ok(observed.has(kind),'No real visible '+kind+' sign inspected in any tier');
+  for(const input of mobile?['touch']:['mouse','keyboard','controller'])assert.ok(report.inputs.some(x=>x.input===input),'Missing visitor input: '+input);
+  assert.equal(report.errors.length,0,'Browser page errors: '+report.errors.join('; '));
+  await ctx.close();
+} catch(error) {report.failures.push(String(error.stack??error));console.error(error);process.exitCode=1;}
+finally {if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));}
+console.log('T-3968 '+mode+' evidence: '+JSON.stringify({inputs:report.inputs.map(x=>[x.tier,x.input,x.name]),tiers:report.tiers.map(x=>({tier:x.tier,heap:x.heap,signs:x.signs.map(y=>[y.kind,y.name??'missing'])})),failures:report.failures,errors:report.errors}));
