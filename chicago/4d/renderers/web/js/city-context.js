@@ -12,7 +12,7 @@ const { compactNormals } = compactStreams(THREE);
 const LIGHT_RING_M = 60;
 import { dressStreetSurfaces, STREET_DECAL_ORDER, snowKind } from './street-surfaces-1871.js';
 import { buildFronts, shopFrames, farShopFrames, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT, ringedShop } from './city-fronts.js';
-import { planSigns, paintSigns, tradeWords, matchFronts, planFasciae, paintFasciae, buildFasciae, FAR_SHOW_M, FAR_CELL_M } from './city-signs-1871.js';
+import { planSigns, paintSigns, matchFronts, planFasciae, paintFasciae, buildFasciae, FAR_SHOW_M, FAR_CELL_M } from './city-signs-1871.js';
 import { buildViaducts } from './viaduct-1871.js';
 import { buildRiverFront } from './river-front-1871.js';
 
@@ -127,6 +127,17 @@ export function cityContextSignHit(hit) {
   return hit.object?.userData?.signRanges?.find(range=>!range.burnt && v>=range.v0 && v<=range.v1) ?? null;
 }
 
+/** A planned sign is not necessarily drawn (atlas capacity, a house front,
+ * upstairs clearance). Only use actual rendered signs to identify its business. */
+export function cityContextRenderedPlan(plan, kinds) {
+  if (!plan || !kinds?.size) return null;
+  const signs=plan.signs.filter(s=>kinds.has(s.kind));
+  if (!signs.length) return null;
+  const street=signs.some(s=>!s.landmark && s.kind!=='upper' && s.kind!=='wall');
+  return {...plan,signs,firm:street ? plan.firm : null,trade:street ? plan.trade : null,
+    upper:signs.some(s=>s.kind==='upper') ? plan.upper : null,
+    advertiser:signs.some(s=>s.kind==='wall') ? plan.advertiser : null};
+}
 export function cityContextCard(r, doc, definition, sign = null, selectedKind = null) {
   const id=`context:1871:${r.id}`;
   const libertyIds=typeof doc.liberty==='string' && doc.liberty ? [doc.liberty] : [];
@@ -962,7 +973,8 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       if (!r) continue;
       const near=fronts?.signPlans?.get(r.id), far=farSigns?.plans?.get(r.id);
       const kinds=fronts?.renderedKinds?.get(r.id);
-      const plan=near ? {...near,signs:near.signs.filter(s=>kinds?.has(s.kind))} : far ?? null;
+      const plan=near ? cityContextRenderedPlan(near,kinds)
+        : cityContextRenderedPlan(far,new Set((far?.signs ?? []).filter(s=>s.uv).map(s=>s.kind)));
       const record=cityContextCard(r,doc,definition,plan,signHit?.kind);
       return {id:record.id,record,point:hit.point.clone(),distance:hit.distance,signKind:signHit?.kind ?? null};
     }

@@ -15,7 +15,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
 const THREE = await import('three');
 const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
 const { createConfidenceView } = await import('../renderers/web/js/confidence.js');
-const { createCityContext, cityContextCard, cityContextSignHit } = await import('../renderers/web/js/city-context.js');
+const { createCityContext, cityContextCard, cityContextSignHit, cityContextRenderedPlan } = await import('../renderers/web/js/city-context.js');
 
 const texture = () => new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);
 const mapped = new THREE.MeshStandardMaterial({name:'mapped',map:texture(),alphaMap:texture(),alphaTest:.3,
@@ -171,3 +171,10 @@ assert.match(officeCard.name,/Office fixture — upstairs business/);
 const landmark={...cardRow,wall:{building:{name:'Named building fixture',grade:'attested',sources:[],identity:'fixture',place:'fixture',form:'fixture'}}};
 assert.equal(cityContextCard(landmark,{}, {}, {firm,signs:[{kind:'frieze'}]},'landmark').sidecar.name,'Named building fixture');
 console.log('PASS T-3968 actual batched sign selection, upstairs/wall titles, burnt sign exclusion and landmark identity');
+
+const planned={firm,upper,advertiser:firm,trade:'HATS',signs:[{kind:'fascia'},{kind:'upper'},{kind:'wall'},{kind:'frieze',landmark:true}]};
+assert.equal(cityContextRenderedPlan(planned,new Set()),null,'undrawn plans are not visible businesses');
+const upperOnly=cityContextRenderedPlan(planned,new Set(['upper']));assert.equal(upperOnly.firm,null);assert.equal(upperOnly.upper,upper);assert.equal(upperOnly.advertiser,null);
+const namedOnly=cityContextRenderedPlan(planned,new Set(['frieze']));assert.equal(namedOnly.firm,null);assert.equal(namedOnly.trade,null);
+assert.equal(cityContextRenderedPlan(planned,new Set(['fascia'])).firm,firm);
+console.log('PASS T-3968 undrawn businesses and landmark-only lettering are not attributed to storefronts');
