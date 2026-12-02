@@ -3,13 +3,12 @@
  *
  * Two collections, both in the project's default database:
  *   visitors/<uid>  one document per person: email, name, how they signed in, first and
- *                   last time seen, the years they have entered, and a count of entries.
+ *                   last time seen, sites visited, years entered and an entry count.
  *   visits/<id>     one document per year entered: who, which year, when, which device.
  *
  * Every call carries the signed-in visitor's Firebase ID token, and the security rules in
  * docs/SIGN-IN.md let a visitor write only their own rows and let only the owner read.
- * REST rather than the Firestore SDK because the SDK is about a megabyte and this is two
- * writes on entry and two reads on the visitors page.
+ * REST rather than the Firestore SDK because the SDK is about a megabyte.
  */
 
 const docsBase = projectId =>
@@ -38,58 +37,64 @@ export function deviceClass(win = globalThis) {
   return 'computer';
 }
 
-async function commit(projectId, idToken, writes, fetchFn = fetch) {
-  const res = await fetchFn(`${docsBase(projectId)}:commit`, {
+function commit(projectId, idToken, writes, fetchFn) {
+  return fetchFn(`${docsBase(projectId)}:commit`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
     body: JSON.stringify({ writes }),
+    keepalive: true,
   });
-  return res;
 }
 
-/**
- * The commits that record one entry into a year. Exported for the self-test, which
- * holds their shape to the field list the security rules allow.
- */
 /** Which site a row comes from (the owner, 2026-11-24: one Firebase project serves both). */
 export const siteOf = (host = globalThis.location?.hostname || '') => (/^dev\./.test(host) ? 'dev' : /(^|\.)polecat\.live$/.test(host) ? 'live' : 'local');
 
-export function entryWrites({ projectId, uid, email, name, method, year, device, visitId, site = siteOf() }) {
+/** A launch-page arrival updates the visitor profile. Only a year entry adds an entry row. */
+export function entryWrites({ projectId, uid, email, name, method, year = '', device, visitId, site = siteOf() }) {
   const visitor = docName(projectId, `visitors/${uid}`);
-  const person = { email: str(email), name: str(name), method: str(method) };
-  return {
-    // Only lands the first time (the document must not exist yet).
-    first: [{
-      update: { name: visitor, fields: { ...person, firstYear: str(year) } },
-      updateTransforms: [{ fieldPath: 'firstSeen', setToServerValue: 'REQUEST_TIME' }],
-      currentDocument: { exists: false },
-    }],
-    every: [{
-      update: { name: visitor, fields: { ...person, lastYear: str(year), lastDevice: str(device) } },
-      updateMask: { fieldPaths: ['email', 'name', 'method', 'lastYear', 'lastDevice'] },
-      updateTransforms: [
-        { fieldPath: 'lastSeen', setToServerValue: 'REQUEST_TIME' },
-        { fieldPath: 'visits', increment: { integerValue: '1' } },
-        { fieldPath: 'years', appendMissingElements: { values: [str(year)] } },
-      ],
-    }, {
+  const fields = { email: str(email), name: str(name), method: str(method), lastDevice: str(device) };
+  const updateTransforms = [
+    { fieldPath: 'lastSeen', setToServerValue: 'REQUEST_TIME' },
+    { fieldPath: 'sites', appendMissingElements: { values: [str(site)] } },
+  ];
+  const events = [];
+  if (year) {
+    fields.lastYear = str(year);
+    updateTransforms.push(
+      { fieldPath: 'visits', increment: { integerValue: '1' } },
+      { fieldPath: 'years', appendMissingElements: { values: [str(year)] } },
+    );
+    events.push({
       update: {
         name: docName(projectId, `visits/${visitId}`),
         fields: { uid: str(uid), email: str(email), method: str(method), year: str(year), device: str(device), site: str(site) },
       },
       updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }],
       currentDocument: { exists: false },
-    }],
+    });
+  }
+  return {
+    first: [{
+      update: { name: visitor, fields: { ...fields, ...(year ? { firstYear: str(year) } : {}) } },
+      updateTransforms: [{ fieldPath: 'firstSeen', setToServerValue: 'REQUEST_TIME' }, ...updateTransforms],
+      currentDocument: { exists: false },
+    }, ...events],
+    every: [{
+      update: { name: visitor, fields },
+      updateMask: { fieldPaths: Object.keys(fields) },
+      updateTransforms,
+      currentDocument: { exists: true },
+    }, ...events],
   };
 }
 
-/** Record one entry into a year. Never throws: the list is for the owner, not the door. */
+/** Record one signed-in arrival. For a year, the profile and its entry are committed together. */
 export async function recordEntry({ projectId, idToken, fetchFn = fetch, ...entry }) {
   try {
     const writes = entryWrites({ projectId, visitId: autoId(), ...entry });
-    // The first write is refused (FAILED_PRECONDITION) on every visit after the first,
-    // which is the point; it only ever lands once.
-    await commit(projectId, idToken, writes.first, fetchFn).catch(() => null);
+    const first = await commit(projectId, idToken, writes.first, fetchFn).catch(() => null);
+    if (first?.ok) return true;
+    // Both variants use the same entry id so a retry cannot increment the count twice.
     const res = await commit(projectId, idToken, writes.every, fetchFn);
     if (!res.ok) console.warn('[4D Chicago] sign-in: visit not recorded', res.status);
     return res.ok;
@@ -139,7 +144,7 @@ async function runQuery(projectId, idToken, structuredQuery, fetchFn = fetch) {
 
 /** Everyone who has come in, most recent first. Owner only (the rules say so). */
 export async function listVisitors({ projectId, idToken, fetchFn = fetch }) {
-  const rows = await runQuery(projectId, idToken, { from: [{ collectionId: 'visitors' }], limit: 10000 }, fetchFn);
+  const rows = await runQuery(projectId, idToken, { from: [{ collectionId: 'visitors' }] }, fetchFn);
   return rows.sort((a, b) => String(b.lastSeen || b.firstSeen || '').localeCompare(String(a.lastSeen || a.firstSeen || '')));
 }
 

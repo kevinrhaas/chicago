@@ -32,8 +32,8 @@ const settingsHtml = html.slice(html.indexOf('data-panel="settings"'), html.inde
   // Look (Look, Movement), Graphics (Graphics; Performance until T-3736), Sound, About — and Research last (the owner,
   // 2026-11-12: "the research mode should be at the end").
   // T-3629: Show holds two groups, On screen and The town.
-  assert.deepEqual(heads, ['Display', 'Appearance', 'Units', 'On screen', 'The town', 'Look', 'Movement', 'Graphics', 'Sound', 'About', 'Expert mode'],
-    'Settings reads Display, Appearance, Units, On screen, The town, Look, Movement, Graphics, Sound, About, Expert mode');
+  assert.deepEqual(heads, ['Display', 'Appearance', 'Units', 'Account', 'On screen', 'The town', 'Look', 'Movement', 'Graphics', 'Sound', 'About', 'Expert mode'],
+    'Settings reads Display, Appearance, Units, Account, On screen, The town, Look, Movement, Graphics, Sound, About, Expert mode');
   // T-3736: Graphics reads Auto first, then Scene detail, Image sharpness, Frame pacing (Adaptive,
   // Fast, Fixed), Antialiasing (On, Off), and the Drawing now line.
   const graphics = settingsHtml.slice(settingsHtml.indexOf('data-set-pane="graphics"'), settingsHtml.indexOf('data-set-pane="sound"'));
@@ -46,8 +46,7 @@ const settingsHtml = html.slice(html.indexOf('data-panel="settings"'), html.inde
   // its own) sits between About and Research.
   const panes = [...settingsHtml.matchAll(/<div class="settings-group[^"]*"[^>]*?data-set-pane="(\w+)"/g)].map((m) => m[1]);
   assert.equal(panes.length, heads.length, 'every group names its tab');
-  // T-3644: You's group is not on the page; person-settings.js personHost makes it before Show's.
-  assert.deepEqual([...new Set(panes)], SETTINGS_TABS.filter((k) => k !== 'whatsnew' && k !== 'you'), 'the groups follow the tabs\' order');
+  assert.deepEqual([...new Set(panes)], SETTINGS_TABS.filter((k) => k !== 'whatsnew'), 'the groups follow the tabs\' order');
   // T-3644: You (the visitor's own person) after Display.
   assert.deepEqual(SETTINGS_TABS, ['display', 'you', 'show', 'look', 'graphics', 'sound', 'about', 'whatsnew', 'research']);
   assert.deepEqual(SETTINGS_TABS.slice(-2), ['whatsnew', 'research'], "What's new is one of the last tabs; Research is the last");
