@@ -3978,6 +3978,22 @@
       ]
     },
     {
+      "why": "T-1937 repair: the scene door tables are generated outright from compiled sidecars, model assets and manifest, existing day assignments, frontage, and back yards. Clean-dev reproduction run 46937105534 on immutable dev c5a376984558cbfc595d2ef0bc5ac828525ca142 ran the gated --check, the bare writer, and git diff --exit-code for both outputs; job 143661507431 passed and reproduced both files byte for byte. Prior mask rows are a model-input-hash-keyed computational cache, not authored claims. The writer runs late, after scene, frontage, and yard writers and immediately before the closing-set report; compile_scene.py and generate_entrances.py do not read these door tables, so this adds no cycle.",
+      "command": [
+        "python3",
+        "tools/derive_doors_scene.py"
+      ],
+      "resolves": [
+        "chicago/4d/data/humans/doors_1835.json",
+        "chicago/4d/data/humans/doors_1904.json"
+      ],
+      "verify": [
+        "python3",
+        "tools/derive_doors_scene.py",
+        "--check"
+      ]
+    },
+    {
       "why": "THE CLOSING SET'S OWN REPORT, AND IT GOES LAST (T-1333). docs/RESEARCH/closing-convergence-2026-09.md states the resident layer's closing numbers as deltas against a frozen baseline, so it is a function of the WHOLE tree the 143 steps above leave behind — index.json, the 1835 sidecars, the town census, the audit workbook and the standing readings T-1144 banked to this pass. Anywhere but the foot of the manifest it would report the tree half-rebuilt. `--build` measures and renders only; the rebuild of the five members themselves is the steps above, which is why this does not re-run them and cannot recurse.",
       "command": [
         "python3",
