@@ -609,7 +609,13 @@ $('#account-open').addEventListener('click', async () => {
   if (r.account) { await afterSignIn(r.account); if (!teachAsked) accountDialog.close(); }
 });
 $('#account-sign-out').addEventListener('click', async () => {
-  await state.account?.signOut?.();
+  try { await state.account?.signOut?.(); }
+  catch {
+    const note = $('#account-note');
+    note.textContent = 'Could not sign out. Try again.';
+    note.hidden = false;
+    return;
+  }
   state.account = null; state.rights = []; state.cloud = { offered: false, ready: false }; state.waiting = false; state.preview = { waiting: false, latest: null }; paintCloud(); paintPreview();
   paintAccount(); paintVerdict();
   accountDialog.close();
