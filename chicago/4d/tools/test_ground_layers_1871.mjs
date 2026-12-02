@@ -121,7 +121,9 @@ function groundTriangles(d, streetTopY = streetTop) {
   let mesh = null;
   lm.group.traverse((o) => { if (!mesh && o.isMesh && o.geometry.attributes.color?.itemSize === 4) mesh = o; });
   if (!mesh) return new Float32Array(0);
-  const p = mesh.geometry.attributes.position.array; const out = new Float32Array(p.length);
+  // the page indexes its grounds (landmarks.js indexedGround): read them back as the soup they draw
+  const geo = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
+  const p = geo.attributes.position.array; const out = new Float32Array(p.length);
   for (let i = 0; i < p.length; i += 3) { out[i] = p[i]; out[i + 1] = p[i + 1]; out[i + 2] = -p[i + 2]; }
   lm.dispose?.();
   return out;

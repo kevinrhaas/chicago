@@ -580,6 +580,58 @@ export function groundCard(g, doc) {
   };
 }
 
+/**
+ * The ground as an INDEXED mesh with compact normals (the owner, 2026-12-01: 1871 "crashing
+ * repeatedly" on his phone after the T-3951 round). The working grounds were a triangle soup,
+ * every corner its own 36 bytes (float position, float normal, colour, float confidence, float
+ * photo layer), 93 MB on a phone's 1871 boot and as much again kept on the page for the tap.
+ * A corner shared by its neighbours is now one vertex (same position, colour, fade and layer:
+ * the colour is a hash of the position, so neighbours agree), the triangles index it in their
+ * own order (a pick's `faceIndex` and the grounds' `ranges` are unchanged), and the up normal
+ * is Int8 x 4 normalized (compact-streams.js) for float32 x 3. The picture is the same.
+ */
+function indexedGround(pos, col, lay) {
+  const n = pos.length / 3;
+  const P = Float32Array.from(pos); const PU = new Uint32Array(P.buffer);
+  const C = Uint8Array.from(col); const CU = new Uint32Array(C.buffer);
+  const Y = Float32Array.from(lay);
+  let size = 1; while (size < n * 2) size *= 2;
+  const mask = size - 1;
+  const table = new Int32Array(size).fill(-1);
+  const first = new Uint32Array(n); const index = new Uint32Array(n);
+  let u = 0;
+  for (let i = 0; i < n; i++) {
+    const x = PU[3 * i], y = PU[3 * i + 1], z = PU[3 * i + 2], c = CU[i], l = Y[i];
+    let h = Math.imul(x ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(y, 0xc2b2ae35) ^ Math.imul(z, 0x27d4eb2f)
+      ^ Math.imul(c, 0x165667b1) ^ Math.imul((l + 2) | 0, 0x9e3779b1);
+    h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12;
+    let slot = h & mask;
+    for (;;) {
+      const t = table[slot];
+      if (t < 0) { table[slot] = u; first[u] = i; index[i] = u; u++; break; }
+      const j = first[t];
+      if (PU[3 * j] === x && PU[3 * j + 1] === y && PU[3 * j + 2] === z && CU[j] === c && Y[j] === l) { index[i] = t; break; }
+      slot = (slot + 1) & mask;
+    }
+  }
+  const position = new Float32Array(u * 3); const color = new Uint8Array(u * 4); const layer = new Float32Array(u);
+  const normal = new Int8Array(u * 4);
+  for (let k = 0; k < u; k++) {
+    const i = first[k];
+    position[3 * k] = P[3 * i]; position[3 * k + 1] = P[3 * i + 1]; position[3 * k + 2] = P[3 * i + 2];
+    color[4 * k] = C[4 * i]; color[4 * k + 1] = C[4 * i + 1]; color[4 * k + 2] = C[4 * i + 2]; color[4 * k + 3] = C[4 * i + 3];
+    layer[k] = Y[i]; normal[4 * k + 1] = 127;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setIndex(new THREE.BufferAttribute(u < 65536 ? Uint16Array.from(index) : index, 1));
+  geo.setAttribute('position', new THREE.BufferAttribute(position, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(normal, 4, true));
+  geo.setAttribute('color', new THREE.BufferAttribute(color, 4, true));
+  geo.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(u).fill(1), 1));
+  geo.setAttribute('aPhoto', new THREE.BufferAttribute(layer, 1));
+  return geo;
+}
+
 function groundMaterial(confidence, ways = false, detail = 'full') {
   // The ways are drawn after the ground, pulled further toward the eye and without writing
   // depth, so each piece lies over the last in the order laid (frontage, lane, ruts, track):
@@ -747,12 +799,7 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
   const soup = groundSoup(doc, terrain, colourOfHex, GROUND_EDGE_M[detail] ?? GROUND_EDGE_M.full, streetTopY);
   let groundMesh = null; let groundGeo = null; let groundMat = null;
   if (soup.pos.length) {
-    groundGeo = new THREE.BufferGeometry();
-    groundGeo.setAttribute('position', new THREE.Float32BufferAttribute(soup.pos, 3));
-    groundGeo.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(soup.pos.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
-    groundGeo.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(soup.col), 4, true));
-    groundGeo.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(soup.pos.length / 3).fill(1), 1));
-    groundGeo.setAttribute('aPhoto', new THREE.Float32BufferAttribute(soup.lay, 1));
+    groundGeo = indexedGround(soup.pos, soup.col, soup.lay);
     groundGeo.computeBoundingSphere(); groundGeo.computeBoundingBox();
     groundMat = groundMaterial(confidence, false, detail);
     groundMesh = new THREE.Mesh(groundGeo, groundMat);
@@ -763,12 +810,7 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
   }
   let waysMesh = null; let waysGeo = null; let waysMat = null;
   if (soup.wpos.length) {
-    waysGeo = new THREE.BufferGeometry();
-    waysGeo.setAttribute('position', new THREE.Float32BufferAttribute(soup.wpos, 3));
-    waysGeo.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(soup.wpos.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
-    waysGeo.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(soup.wcol), 4, true));
-    waysGeo.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(soup.wpos.length / 3).fill(1), 1));
-    waysGeo.setAttribute('aPhoto', new THREE.Float32BufferAttribute(new Float32Array(soup.wpos.length / 3).fill(PHOTO_LAYER.dirt), 1));
+    waysGeo = indexedGround(soup.wpos, soup.wcol, new Float32Array(soup.wpos.length / 3).fill(PHOTO_LAYER.dirt));
     waysGeo.computeBoundingSphere(); waysGeo.computeBoundingBox();
     waysMat = groundMaterial(confidence, true, detail);
     waysMesh = new THREE.Mesh(waysGeo, waysMat);
