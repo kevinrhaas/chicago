@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3506, ts: '2026-12-02T11:45:58.271Z', date: 'Dec 2, 2026, 5:45 AM CT', title: '1871 on phones: pictures held once', kind: 'fix',
+    items: [
+      'On Light, 1871\'s facade, sign and railway pictures leave page memory once the graphics chip holds them: about 80 MB a phone kept twice.',
+      'Balanced and Full, and the other years, are unchanged.',
+    ] },
   { v: 3505, ts: '2026-12-02T04:51:09.967Z', date: 'Dec 1, 2026, 10:51 PM CT', title: '1871 on phones: 140 MB of page memory freed', kind: 'fix',
     items: [
       'The numbers used to lay the 1871 working grounds are let go once the ground is built; they had stayed in page memory.',
