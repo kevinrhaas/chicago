@@ -152,6 +152,10 @@ transport and actions; their totals are not allocations to generated lots.
 Photographic street scenes require researched facades, detailed surfaces, planting
 and activity in addition to this citywide baseline.
 
+The 1871 omnibus routes now check the full turnout against structure footprints, landmark
+walls and open tunnel approaches. At Great Central Depot the Tremont route enters through
+the Lake Street gate and returns through the Water Street gate (T-3964).
+
 ## T-3677 — Where and when? in more years (19 November 2026)
 
 The hunt runs in 1835 (three Green Tree Tavern prints and drawings) with its own link, daily

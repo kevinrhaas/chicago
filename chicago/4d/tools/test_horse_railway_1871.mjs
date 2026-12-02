@@ -22,6 +22,10 @@ registerHooks({ resolve: (s, c, next) => s === 'three' ? { url: vendor + 'three.
   : s.startsWith('three/addons/') ? { url: vendor + 'addons/' + s.slice(13), shortCircuit: true } : next(s, c) });
 const THREE = await import(vendor + 'three.module.js');
 const R = await import(new URL('renderers/web/js/horse-railway-1871.js', here).href);
+const { createLandmarks } = await import('../renderers/web/js/landmarks.js');
+const { createTransportClearance } = await import('../renderers/web/js/transport-clearance.js');
+const { createTunnelWalk } = await import('../renderers/web/js/tunnels-1871-walk.js');
+const { footprintsFrom } = await import('../renderers/web/js/walker.js');
 
 // the laid data is current: check.sh's step before this one runs lay_horse_railways_1871.py in its checking mode
 const doc = JSON.parse(fs.readFileSync(new URL('data/transport/horse_railways_1871.json', here), 'utf8'));
@@ -304,6 +308,52 @@ assert.ok(bw > 1.9 && bw < 2.3, `omnibus width ${bw.toFixed(2)}`);
 assert.ok(bh > 2.6 && bh < 3.1, `omnibus height ${bh.toFixed(2)}`);
 assert.ok(bg.boundingBox.min.y >= -0.05, 'the omnibus stands on its wheels');
 assert.ok(bg.getAttribute('position').count / 3 < 8000, `the omnibus is cheap (${bg.getAttribute('position').count / 3})`);
+
+// The coach and both horses follow the same loop at different distances. Sweep the coach-sized
+// envelope along every straight piece, including the closing piece and both headings at each
+// bend. This covers the whole turnout without depending on a frame rate or hitting a thin wall
+// by chance. Use the walker’s part-level solids so a board fence leaves its actual gates open.
+const read1871 = (path) => JSON.parse(fs.readFileSync(new URL(`data/${path}.json`, here), 'utf8'));
+const registry = new Map(read1871('scenes/1871').structure_ids.map((id) =>
+  [id, { id, sidecar: read1871(`sidecars/1871/${id}`) }]));
+const buildings = footprintsFrom(registry);
+const landmarks = read1871('landmarks/1871');
+const marks = createLandmarks({ doc: { ...landmarks, grounds: [] }, footprints: buildings,
+  terrain: { surfaceHeight: () => 3.2 } });
+const tunnels = read1871('tunnels/1871');
+const halfCut = tunnels.dress.clear_w / 2 + tunnels.dress.wall;
+const cuts = createTunnelWalk(tunnels).rivers.flatMap(({ t, f, open }) => open.map(([a, b]) => ({
+  id: t.id, pts: [f.world(a, -halfCut), f.world(b, -halfCut), f.world(b, halfCut), f.world(a, halfCut)],
+})));
+const obstacles = [...buildings, ...marks.solids, ...cuts];
+const { min, max } = bg.boundingBox;
+const halfWidth = Math.max(-min.x, max.x);
+const depotFence = landmarks.landmarks.find((landmark) => landmark.id === 'ic_yard_fence_1871');
+for (const { id, loop } of bus.runs) {
+  const path = R.pathOf(loop, true);
+  const fenceCrossings = [];
+  for (let i = 1; i < path.points.length; i++) {
+    const [e, n] = path.points[i - 1], [e1, n1] = path.points[i];
+    const pos = { e, n, yaw: Math.atan2(e1 - e, n - n1) };
+    const length = Math.hypot(e1 - e, n1 - n);
+    const clear = createTransportClearance({
+      footprints: () => obstacles, margin_m: .2,
+      envelope_local_xz_m: [-halfWidth, min.z, halfWidth, max.z + length],
+    });
+    assert.ok(clear(pos, pos), `${id} at ${e},${n} crosses ${clear.lastBlocker}`);
+    if ((e < depotFence.e) !== (e1 < depotFence.e)) {
+      fenceCrossings.push(n + (n1 - n) * (depotFence.e - e) / (e1 - e));
+    }
+  }
+  if (id === 'omnibus_tremont_central') {
+    assert.equal(fenceCrossings.length, 2, 'the depot loop enters and leaves through its fence');
+    assert.ok(Math.abs(fenceCrossings[0] + 114.5) < 4, 'the omnibus enters through the Lake Street gate');
+    assert.ok(Math.abs(fenceCrossings[1]) < 2, 'the omnibus leaves through the Water Street gate');
+  }
+}
+marks.dispose();
+bg.dispose();
+
 assert.equal(doc.departures.length, 7, "Edwards' seven departure points");
 for (const d of doc.departures) {
   const toSeg = ([ae, an], [be, bn]) => {
