@@ -6,6 +6,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { compactStreams } from './compact-streams.js';
+const { compactNormals } = compactStreams(THREE);
+/** The detail ring's radius at Light, metres (see the rings' load below). */
+const LIGHT_RING_M = 60;
 import { dressStreetSurfaces, STREET_DECAL_ORDER, snowKind } from './street-surfaces-1871.js';
 import { buildFronts, shopFrames, farShopFrames, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT, ringedShop } from './city-fronts.js';
 import { planSigns, paintSigns, tradeWords, matchFronts, planFasciae, paintFasciae, buildFasciae, FAR_SHOW_M, FAR_CELL_M } from './city-signs-1871.js';
@@ -170,6 +174,30 @@ export function cityContextCard(r, doc, definition, sign = null) {
 /** The context's own rail layers (rail.glb), given way to by railway.js (T-3944). */
 const RAIL_STANDIN_LAYERS=new Set(['rail_bed','rails','sleepers','rail_trestles']);
 
+/** Draw each of a GLB's textures wider or taller than `max` px down to it (a canvas), once. */
+function capKitTextures(root, max) {
+  if (typeof document === 'undefined') return;
+  const seen = new Set();
+  root?.traverse((o) => {
+    for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) {
+      for (const t of Object.values(m)) {
+        if (!t?.isTexture || seen.has(t)) continue;
+        seen.add(t);
+        const img = t.image; const w = img?.width ?? 0, h = img?.height ?? 0;
+        if (!(Math.max(w, h) > max)) continue;
+        try {
+          const k = max / Math.max(w, h);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(w * k)); canvas.height = Math.max(1, Math.round(h * k));
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          img.close?.();
+          t.image = canvas; t.needsUpdate = true;
+        } catch { /* keep the sheet as it came */ }
+      }
+    }
+  });
+}
+
 export async function createCityContext({ doc, dataBase, terrain, confidence = null,
   detail = 'full', footprints = [], problems = [], trackLaid = false } = {}) {
   const group = new THREE.Group(); group.name = 'context:1871';
@@ -192,12 +220,21 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     problems.push(`1871 context: ${error.message}`);
     return out;
   }
+  // The owner, 2026-12-01: 1871 "crashing repeatedly" on his phone after the T-3950/T-3951
+  // round, whose kit facade sheets went from 1024 to 2048 px (two 21 MB textures where there
+  // had been 5 MB ones). Light detail (a phone's boot) draws them at 1024, as before that
+  // round: the same picture, softer close up; Balanced and Full keep the 2048 sheets.
+  if (detail === 'light') capKitTextures(kit.scene, 1024);
   // T-3686: the jaunt stops' detail rings. Optional: without them every front
   // keeps its instanced stand-in.
   let rings=null;
   if (doc.detail_rings && definition.fronts) {
     try { rings=await json(new URL(doc.detail_rings,dataBase)); }
     catch (error) { problems.push(`1871 context detail rings: ${error.message}`); }
+    // 2026-12-01 (1871 losing its graphics context on the owner's phone after the T-3944..T-3953
+    // round): Light (a phone) models the fronts within 60 m of a stop, not the ring file's 100 m;
+    // beyond, a front keeps its instanced stand-in, the same silhouette and colour. 203 -> 160 MB.
+    if (rings?.radius_m) rings={...rings,radius_m:{...rings.radius_m,light:Math.min(rings.radius_m.light ?? 100,LIGHT_RING_M)}};
   }
   // T-3804: the street walls round the stops, matched to the period street views: each
   // shop front on the stops' block faces restyled to its street, new attached fronts where
@@ -687,7 +724,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     }
     const geometry=new THREE.BufferGeometry();
     geometry.setAttribute('position',new THREE.BufferAttribute(pbuf,3));
-    geometry.setAttribute('normal',new THREE.BufferAttribute(nbuf,3));
+    geometry.setAttribute('normal',compactNormals(nbuf)); // 2026-12-01: Int8 x 4, 4 bytes a vertex for 12
     geometry.setAttribute('uv',new THREE.BufferAttribute(uvbuf,2));
     geometry.setAttribute('color',new THREE.BufferAttribute(cbuf,3,true));
     geometry.setAttribute('_confidence',new THREE.BufferAttribute(conf,1));

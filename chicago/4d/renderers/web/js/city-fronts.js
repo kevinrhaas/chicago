@@ -32,6 +32,11 @@
  */
 import * as THREE from 'three';
 import { gateBoxes } from './gates.js';
+import { compactStreams } from './compact-streams.js';
+
+// 2026-12-01 (1871 crashing on the owner's phone): unit normals as Int8 x 4 (compact-streams.js),
+// 4 bytes a vertex for 12, on the page and on the GPU; readers decode through getX/fromBufferAttribute.
+const { compactNormals } = compactStreams(THREE);
 
 /** Atlas rows of the kit's facade families (city_context_emit.py). */
 export const FAMILY_ROW = { brick: 0, timber: 1, stone: 2, weathered: 3 };
@@ -125,7 +130,7 @@ class Buffer {
   geometry() {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
+    g.setAttribute('normal', compactNormals(this.n));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
     g.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(this.vertices).fill(1), 1));

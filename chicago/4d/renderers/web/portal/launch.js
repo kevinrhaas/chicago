@@ -225,9 +225,13 @@ function musicFade(to, ms = 900) {
     if (k >= 1) { clearInterval(fadeTimer); if (to === 0) audio.pause(); }
   }, 40);
 }
+let musicMaking = null; // one element only, however many taps arrive while its address is fetched
 async function musicStart() {
   try {
-    if (!audio) { audio = new Audio(); audio.loop = true; audio.preload = 'auto'; audio.volume = 0; audio.src = await musicURL(); }
+    if (!audio) {
+      musicMaking ??= musicURL().then((src) => { const a = new Audio(); a.loop = true; a.preload = 'auto'; a.volume = 0; a.src = src; musicHooks(a); audio = a; return a; }).finally(() => { musicMaking = null; });
+      await musicMaking;
+    }
     await audio.play();
     musicFade(musicVolume());
     return true;
@@ -246,12 +250,37 @@ async function setMusic(on) {
 }
 $('#music-toggle').addEventListener('click', () => void setMusic(!musicOn()));
 paintMusic();
-if (musicOn()) {
-  // A remembered "on": try now (some browsers allow it after an earlier visit), else at the first gesture.
-  const first = () => { removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true); if (musicOn() && (!audio || audio.paused)) void musicStart(); };
-  void musicStart().then((ok) => { if (!ok) { addEventListener('pointerdown', first, true); addEventListener('keydown', first, true); } });
+// Kevin 2026-12-01: on a phone the music stopped now and then and stayed stopped. A phone pauses
+// a page's audio by itself (a notification, the lock screen, another app's sound, a stream that
+// stalls) and nothing here ever asked it back. Now the music is "wanted" whenever it is on, the
+// page is in view and no year is being entered (the veil is down); while it is wanted, a pause
+// the page did not make is answered at once, a stall is nudged, and any later tap or key brings
+// it back. iPhones count touchend and click as a tap for sound, not pointerdown.
+const musicWanted = () => musicOn() && !document.hidden && $('#launching').hidden;
+function musicResume() {
+  if (!musicWanted()) return;
+  if (!audio) { void musicStart(); return; }
+  if (!audio.paused) return;
+  audio.play().then(() => { if (musicWanted()) musicFade(musicVolume()); }).catch(() => { /* the next tap brings it back */ });
 }
-document.addEventListener('visibilitychange', () => { if (!audio || !musicOn()) return; if (document.hidden) audio.pause(); else void audio.play().catch(() => {}); });
+for (const type of ['touchend', 'click', 'keydown']) addEventListener(type, () => { if (musicWanted() && (!audio || audio.paused)) void musicStart(); }, true);
+if (musicOn()) void musicStart(); // a remembered "on": some browsers allow it after an earlier visit
+let musicLast = -1, musicStuck = 0;
+function musicWatch() {
+  if (!audio || !musicWanted()) { musicStuck = 0; return; }
+  if (audio.paused || audio.ended) { musicResume(); return; }
+  // Playing but not moving (a stalled stream on a phone): jump in place to restart the fetch.
+  musicStuck = audio.currentTime === musicLast ? musicStuck + 1 : 0;
+  musicLast = audio.currentTime;
+  if (musicStuck >= 2) { musicStuck = 0; try { audio.currentTime = audio.currentTime; } catch { /* not seekable yet */ } }
+}
+setInterval(musicWatch, 2000);
+function musicHooks(a) {
+  a.addEventListener('pause', () => setTimeout(musicResume, 250));
+  a.addEventListener('ended', () => { if (musicWanted()) { a.currentTime = 0; musicResume(); } });
+}
+document.addEventListener('visibilitychange', () => { if (!audio || !musicOn()) return; if (document.hidden) audio.pause(); else musicResume(); });
+addEventListener('pageshow', () => musicResume());
 
 // ---- Settings ------------------------------------------------------------------------------
 const settingsDialog = $('#settings');

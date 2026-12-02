@@ -1,4 +1,19 @@
 export const CHANGELOG = [ // newest first
+  { v: 3503, ts: '2026-12-02T01:38:59.832Z', date: 'Dec 1, 2026, 7:38 PM CT', title: '1871 on phones: lighter building fronts', kind: 'fix',
+    items: [
+      'Phones build the detailed shop fronts within 60 m of a jaunt stop, 100 m before; further fronts keep their plain form.',
+      'Building fronts and the river front store their normals compactly: the same picture in less graphics memory.',
+    ] },
+  { v: 3502, ts: '2026-12-02T00:31:51.654Z', date: 'Dec 1, 2026, 6:31 PM CT', title: '1871 loads on phones again', kind: 'fix',
+    items: [
+      '1871 crashed on phones after the railways and surfaces round; it now loads on 134 MB less.',
+      'The working grounds under yards, depots and docks share their corners: the same ground in a third of the memory.',
+      'Phones draw the city\'s facade pictures at 1024 px again; Balanced and Full keep 2048 px.',
+    ] },
+  { v: 3501, ts: '2026-12-01T23:50:21.314Z', date: 'Dec 1, 2026, 5:50 PM CT', title: 'Launch page music keeps playing on phones', kind: 'fix',
+    items: [
+      'When a phone pauses the music on the first page by itself, the page starts it again, or your next tap does.',
+    ] },
   { v: 3500, ts: '2026-12-01T21:44:52.387Z', date: 'Dec 1, 2026, 3:44 PM CT', title: 'Mouse sensitivity is in Settings › Display for everyone', kind: 'change',
     items: [
       'The slider sits under Field of view, so it no longer needs Expert mode.',
