@@ -1,3 +1,13 @@
+## T-3961 — 1871 rooftop flags flutter (2 December 2026)
+
+McVicker’s Theatre, Crosby’s Opera House, Tremont House and the Merchants’ Insurance
+Building select the existing 37-star cloth path instead of rigid flag panels.
+Source and compressed-model reproduction controls, input hashes, anchor selection,
+animation-uniform hold/advance and absence of CPU position uploads passed locally.
+Kevin approved GitHub CI for the full gate and a dev merge only after checks pass.
+The local sandbox cannot launch the browser; no local screenshot pass is claimed.
+See [the validation notes](RESEARCH/T-3961-rooftop-flags.md).
+
 ## T-3943 — A class holds its students' reading age (1 December 2026)
 
 The owner, 2026-12-01: "the class can get certain content ... based on their age", after asking that
