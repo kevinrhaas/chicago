@@ -29,6 +29,10 @@
  */
 import * as THREE from 'three';
 import { WATER_Y } from './terrain.js';
+import { compactStreams } from './compact-streams.js';
+
+// 2026-12-01: unit normals as Int8 x 4 (compact-streams.js), as city-fronts.js does.
+const { compactNormals } = compactStreams(THREE);
 
 const CELL_M = 250;
 const SHOW_M = { full: 760, balanced: 560, light: 340 };
@@ -135,7 +139,7 @@ class Buf {
   geometry() {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
+    g.setAttribute('normal', compactNormals(this.n));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
     g.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(this.vertices).fill(1), 1));
     g.setIndex(this.vertices > 65535 ? new THREE.Uint32BufferAttribute(this.i, 1) : new THREE.Uint16BufferAttribute(this.i, 1));
