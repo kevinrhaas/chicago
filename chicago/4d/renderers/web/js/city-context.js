@@ -139,7 +139,12 @@ export function cityContextRenderedPlan(plan, kinds) {
     advertiser:signs.some(s=>s.kind==='wall') ? plan.advertiser : null};
 }
 export function cityContextCard(r, doc, definition, sign = null, selectedKind = null) {
-  const id=`context:1871:${r.id}`;
+  // Navigator caches its selected record by ID. A wall advertisement or upstairs
+  // tenant on the same facade must not reuse the street-level dossier.
+  const role=selectedKind==='upper' && sign?.upper ? ':upper'
+    : selectedKind==='wall' && sign?.advertiser ? ':advertiser'
+    : selectedKind==='landmark' ? ':landmark' : '';
+  const id=`context:1871:${r.id}${role}`;
   const libertyIds=typeof doc.liberty==='string' && doc.liberty ? [doc.liberty] : [];
   if (r.isTree) {
     return {id,libertyIds:[...libertyIds,'L-1871-grown-context-3760'],sidecar:{name:'Reconstructed deciduous tree',phase:null,
