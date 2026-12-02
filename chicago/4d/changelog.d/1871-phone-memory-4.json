@@ -1,0 +1,8 @@
+{
+  "title": "1871 on phones: 140 MB of page memory freed",
+  "kind": "fix",
+  "items": [
+    "The numbers used to lay the 1871 working grounds are let go once the ground is built; they had stayed in page memory.",
+    "Every device keeps the same picture; a phone now opens 1871 on about 800 MB instead of 940."
+  ]
+}
