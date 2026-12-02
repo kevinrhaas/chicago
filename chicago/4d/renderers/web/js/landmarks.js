@@ -845,6 +845,9 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
     group.add(waysMesh);
   }
   const groundTriangles = (soup.pos.length + soup.wpos.length) / 9;
+  // The soup's working arrays are plain JS numbers (~140 MB of page memory in 1871); once the
+  // meshes hold their own copies only the ranges are wanted, for picks (the owner's phone, 2026-12-02).
+  soup.pos = soup.col = soup.lay = soup.wpos = soup.wcol = null;
   for (const m of dressMeshes) group.add(m);
   // T-3947: the docks' heaps stood up off their patches of ground (dock-heaps-1871.js)
   const heaps = doc.scene === '1871' ? buildDockHeaps({ doc, groundH, detail, confidence }) : null;
