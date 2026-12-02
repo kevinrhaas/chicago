@@ -250,11 +250,26 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
   // ---------------------------------------------------------------- the river tunnels
   const lampsAt = [];      // [three point, kind] of every gas lamp's glass
   const cards = new Map();
+  const portalDepth = 0.9;
+  const portalArc = light ? 16 : 28;
+  const arc = light ? 8 : 12;
   for (const r of walk.rivers) {
     const t = r.t, f = r.f, prof = t.profile;
     cardId = t.id;
     cards.set(t.id, cardRecord(t, f.world(r.L / 2, 0), doc));
     const z = (s) => profileAt(prof, s);
+    const innerStart = r.p0 + portalDepth, innerEnd = r.p1 - portalDepth;
+    const w2 = t.passage_w / 2, spring = t.passage_h - w2;
+    const sections = r.lanes.map((xc) => {
+      const points = [[xc - w2, 0], [xc - w2, spring]];
+      for (let i = 1; i < portalArc; i++) {
+        const a = Math.PI - (Math.PI * i) / portalArc;
+        points.push([xc + Math.cos(a) * w2, spring + Math.sin(a) * w2]);
+      }
+      points.push([xc + w2, spring], [xc + w2, 0]);
+      // ExtrudeGeometry stores its opening in Float32. Use the same points for the brick seam.
+      return points.map(([x, h]) => [Math.fround(x), Math.fround(h)]);
+    });
     for (const [s0, s1] of r.open) {
       const mouth = s1 === r.p0 ? s0 : s1, portal = s1 === r.p0 ? s1 : s0, dir = portal > mouth ? 1 : -1;
       // The roadway down the cut (documented grade); the walls, coping and railing (reconstructed sizes).
@@ -293,31 +308,36 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
       }
       // The portal's face wall with its two arches, its coping, and the railing across its top.
       conf = CONF.documented;
-      const zp = z(portal), wTop = yC + 0.35, thick = 0.9;
+      const zp = z(portal), wTop = yC + 0.35;
+      const back = dir > 0 ? innerStart : innerEnd, zb = z(back);
+      const top = Math.fround(wTop - zp);
       const shape = new THREE.Shape();
-      shape.moveTo(-half - dress.wall, zp - 0.4); shape.lineTo(half + dress.wall, zp - 0.4);
-      shape.lineTo(half + dress.wall, wTop); shape.lineTo(-half - dress.wall, wTop); shape.closePath();
-      const spring = zp + t.passage_h - t.passage_w / 2;
-      for (const xc of r.lanes) {
+      shape.moveTo(-half - dress.wall, -0.4); shape.lineTo(half + dress.wall, -0.4);
+      shape.lineTo(half + dress.wall, top); shape.lineTo(-half - dress.wall, top); shape.closePath();
+      for (const section of sections) {
         const hole = new THREE.Path();
-        hole.moveTo(xc - t.passage_w / 2, zp); hole.lineTo(xc + t.passage_w / 2, zp); hole.lineTo(xc + t.passage_w / 2, spring);
-        hole.absarc(xc, spring, t.passage_w / 2, 0, Math.PI, false); hole.lineTo(xc - t.passage_w / 2, zp);
+        hole.moveTo(...section[0]);
+        for (const point of section.slice(1)) hole.lineTo(...point);
+        hole.closePath();
         shape.holes.push(hole);
       }
-      let g = new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: false, curveSegments: light ? 8 : 14 });
-      if (g.index) g = g.toNonIndexed();
+      const g = new THREE.ExtrudeGeometry(shape, { depth: portalDepth, bevelEnabled: false });
       const pa = g.getAttribute('position'), ua = g.getAttribute('uv');
       const P = [], U = [];
       for (let i = 0; i < pa.count; i++) {
-        P.push(FP(f, portal + dir * pa.getZ(i), pa.getX(i), pa.getY(i)));
-        U.push([ua.getX(i), ua.getY(i)]);
+        const atBack = pa.getZ(i) > 0, h = pa.getY(i);
+        // The arch and threshold follow the ramp. Keep the wall's coping level.
+        const y = h === top ? wTop : h + (atBack ? zb : zp);
+        P.push(FP(f, atBack ? back : portal, pa.getX(i), y));
+        const cap = i < g.groups[0].count;
+        U.push([ua.getX(i), ua.getY(i) + (cap ? zp : 0)]);
         if (P.length === 3) { face(buf('stone'), P.splice(0), U.splice(0)); }
       }
       g.dispose();
       conf = CONF.reconstructed;
-      const sa = Math.min(portal, portal + dir * thick), sb = Math.max(portal, portal + dir * thick);
+      const sa = Math.min(portal, back), sb = Math.max(portal, back);
       box(buf('stone'), f, sa - 0.08, sb + 0.08, -half - dress.wall - 0.08, half + dress.wall + 0.08, wTop, wTop + 0.18);
-      const sr = portal + dir * thick * 0.5;
+      const sr = (portal + back) / 2;
       const xs = half + dress.wall * 0.45;
       face(buf('railing'), [FP(f, sr, -xs, wTop + 0.18), FP(f, sr, xs, wTop + 0.18), FP(f, sr, xs, wTop + 0.18 + dress.rail_h), FP(f, sr, -xs, wTop + 0.18 + dress.rail_h)],
         [[0, 0], [(2 * xs) / dress.rail_post, 0], [(2 * xs) / dress.rail_post, 1], [0, 1]]);
@@ -325,29 +345,27 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
       out.cutPieces.push({ id: t.id, pts: [f.world(s0, -half - dress.wall), f.world(s1, -half - dress.wall), f.world(s1, half + dress.wall), f.world(s0, half + dress.wall)],
         y: [z(s0), z(s1), z(s1), z(s0)] });
     }
-    // The covered way: two arched roadways from portal to portal, gas-lit.
+    // Start the brick and wood at the back of each stone portal so their surfaces never overlap.
     conf = CONF.documented;
     const brk = [r.p0, ...prof.map((q) => q[0]).filter((s) => s > r.p0 && s < r.p1), (r.p0 + r.p1) / 2, r.p1].sort((a, b) => a - b);
+    const lining = [innerStart, ...brk.filter((s) => s > innerStart && s < innerEnd), innerEnd];
     const lamp0 = t.lamps_s?.[0] ?? r.p0;
     const T = (s) => [s - lamp0, 0, Math.min(s - r.p0, r.p1 - s)];
-    const arc = light ? 8 : 12;
-    for (const xc of r.lanes) {
-      const w2 = t.passage_w / 2, spring = t.passage_h - w2;
-      const sect = [[xc - w2, -0.05], [xc - w2, spring]];
-      for (let i = 1; i < arc; i++) { const a = Math.PI - (Math.PI * i) / arc; sect.push([xc + Math.cos(a) * w2, spring + Math.sin(a) * w2]); }
-      sect.push([xc + w2, spring], [xc + w2, -0.05]);
+    for (const [lane, sect] of sections.entries()) {
+      const xc = r.lanes[lane];
+      const left = sect[0][0], right = sect[sect.length - 1][0];
       const along = [0];
       for (let i = 1; i < sect.length; i++) along.push(along[i - 1] + Math.hypot(sect[i][0] - sect[i - 1][0], sect[i][1] - sect[i - 1][1]));
-      for (let k = 1; k < brk.length; k++) {
-        const s0 = brk[k - 1], s1 = brk[k];
+      for (let k = 1; k < lining.length; k++) {
+        const s0 = lining[k - 1], s1 = lining[k];
         if (s1 - s0 < 0.01) continue;
         for (let i = 1; i < sect.length; i++) {
           const [x0, h0] = sect[i - 1], [x1, h1] = sect[i];
           face(buf('brickIn'), [FP(f, s0, x0, z(s0) + h0), FP(f, s1, x0, z(s1) + h0), FP(f, s1, x1, z(s1) + h1), FP(f, s0, x1, z(s0) + h1)],
             [[s0, along[i - 1]], [s1, along[i - 1]], [s1, along[i]], [s0, along[i]]], [T(s0), T(s1), T(s1), T(s0)]);
         }
-        face(buf('pavingIn'), [FP(f, s0, xc - w2, z(s0)), FP(f, s1, xc - w2, z(s1)), FP(f, s1, xc + w2, z(s1)), FP(f, s0, xc + w2, z(s0))],
-          [[xc - w2, s0], [xc - w2, s1], [xc + w2, s1], [xc + w2, s0]], [T(s0), T(s1), T(s1), T(s0)]);
+        face(buf('pavingIn'), [FP(f, s0, left, z(s0)), FP(f, s1, left, z(s1)), FP(f, s1, right, z(s1)), FP(f, s0, right, z(s0))],
+          [[left, s0], [left, s1], [right, s1], [right, s0]], [T(s0), T(s1), T(s1), T(s0)]);
       }
       // The lamps on each roadway's outer wall.
       conf = CONF.reconstructed;
