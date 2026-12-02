@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3505, ts: '2026-12-02T04:51:09.967Z', date: 'Dec 1, 2026, 10:51 PM CT', title: '1871 on phones: 140 MB of page memory freed', kind: 'fix',
+    items: [
+      'The numbers used to lay the 1871 working grounds are let go once the ground is built; they had stayed in page memory.',
+      'Every device keeps the same picture; a phone now opens 1871 on about 800 MB instead of 940.',
+    ] },
   { v: 3504, ts: '2026-12-02T04:20:00.321Z', date: 'Dec 1, 2026, 10:20 PM CT', title: '1871 on phones: ground drawn where you look', kind: 'fix',
     items: [
       'The working grounds are laid in 500 m cells, so only those on screen are drawn: a quarter fewer triangles downtown.',
