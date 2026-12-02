@@ -36,19 +36,30 @@ jobs:
           from pathlib import Path
           before = json.loads(Path('/tmp/before.json').read_text())
           after = json.loads(Path('data/context/1871/directory_fronts.json').read_text())
-          for key in ('firms','faces','numbering'):
-              assert before[key] == after[key], f'Historical matching changed: {key}'
+          # Distinguish geometry drift from historical matching changes; keep
+          # strict equality as a blocking diagnostic until the drift is reviewed.
+          changed = [key for key in ('firms','faces','numbering') if before[key] != after[key]]
+          if 'faces' in changed:
+              old_faces = {f['id']: f for f in before['faces']}
+              new_faces = {f['id']: f for f in after['faces']}
+              for fid in sorted(old_faces.keys() | new_faces.keys()):
+                  a, b = old_faces.get(fid, {}), new_faces.get(fid, {})
+                  diff = {k: [a.get(k), b.get(k)] for k in a.keys() | b.keys() if a.get(k) != b.get(k)}
+                  if diff:
+                      print('T3969_FACE_DIFF', fid, json.dumps(diff, ensure_ascii=True))
+          print('T3969_CHANGED_KEYS', changed)
           old = set(t for labels in before['street_trades'].values() for t in labels)
           new = set(t for labels in after['street_trades'].values() for t in labels)
           print(f'Unique headings: {len(old)} -> {len(new)}; observations: {sum(after["fallback_trade_weights"].values())}')
           for key in ('street_trades','street_trade_weights','fallback_trade_weights','trade_weight_note'):
               print('T3969_EXTRACT '+key+' '+json.dumps(after[key], ensure_ascii=True, separators=(',',':')))
+          assert not changed, f'Historical matching changed: {changed}'
           PY
       - name: Retain regenerated dataset
-        if: success()
+        if: always() && !cancelled()
         uses: actions/upload-artifact@v4
         with:
           name: t3969-directory-fronts
           path: chicago/4d/data/context/1871/directory_fronts.json
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7
