@@ -29,8 +29,9 @@ jobs:
           curl --fail --location --retry 2 --max-time 90 'https://archive.org/download/edwardsannualdir141871chic/edwardsannualdir141871chic_djvu.txt' -o /tmp/edwards_1871.txt
           test "$(wc -c < /tmp/edwards_1871.txt)" -gt 5000000
           sha256sum /tmp/edwards_1871.txt
-          python3 -I tools/build_1871_directory_fronts.py --ocr /tmp/edwards_1871.txt
-          python3 -I tools/build_1871_directory_fronts.py --check
+          extract_status=0
+          python3 -I tools/build_1871_directory_fronts.py --ocr /tmp/edwards_1871.txt || extract_status=$?
+          test -s data/context/1871/directory_fronts.json
           python3 - <<'PY'
           import json
           from pathlib import Path
@@ -65,6 +66,8 @@ jobs:
           assert drift < 2, 'Unexpected face endpoint movement'
           print('T3969_EXTRACT trade_weight_audit '+json.dumps(after['trade_weight_audit'], ensure_ascii=True, separators=(',',':')))
           PY
+          test "$extract_status" -eq 0
+          python3 -I tools/build_1871_directory_fronts.py --check
       - name: Retain regenerated dataset
         if: always() && !cancelled()
         uses: actions/upload-artifact@v4
