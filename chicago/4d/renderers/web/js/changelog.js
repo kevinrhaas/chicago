@@ -1,4 +1,12 @@
 export const CHANGELOG = [ // newest first
+  { v: 3509, ts: '2026-12-02T18:25:46.424Z', date: 'Dec 2, 2026, 12:25 PM CT', title: 'Sign out from your profile', kind: 'improvement',
+    items: [
+      'In the Navigator, open Settings and choose You. Sign out beside your account to return to the same year\'s sign-in screen.',
+    ] },
+  { v: 3508, ts: '2026-12-02T18:25:46.424Z', date: 'Dec 2, 2026, 12:25 PM CT', title: '1871 omnibuses clear depot gates and building walls', kind: 'fix',
+    items: [
+      'The Tremont omnibus uses the Great Central Depot gates. The Sherman omnibus stops on Clark Street and turns west at Washington.',
+    ] },
   { v: 3507, ts: '2026-12-02T17:10:04.763Z', date: 'Dec 2, 2026, 11:10 AM CT', title: '1871 tunnel entrances no longer flicker', kind: 'fix',
     items: [
       'Stone and brick meet cleanly at both ends of the LaSalle and Washington Street tunnels.',
