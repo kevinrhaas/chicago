@@ -150,8 +150,8 @@ function fakeStorage() {
   assert.match(view, /if \(EXPERT_TABS\.has\(key\) && !expertOn\(root\.ownerDocument\)\) key = 'overview'/, 'and never selected with it off');
   // A building the visitor opens opens in Inspect, not the floating card.
   const main = fs.readFileSync(path.join(WEB, 'js', 'main.js'), 'utf8');
-  assert.match(main, /if \(by === 'hand' && loaded\.registry\.get\(hit\.record\.id\) && openBuilding\(hit\.record\.id\)\) return hit;/,
-    'a click or tap on a building opens Inspect');
+  assert.match(main, /if \(by === 'hand' && openBuilding\(hit\.record\.id, \{ record: hit\.record \}\)\) return hit;/,
+    'a click or tap opens the picked record in Inspect, including a layer-owned object');
   assert.match(main, /onArrive: \(id\) => \{ hud\.setPanel\(false\); openBuilding\(id\);/, 'and so does an arrival');
   assert.match(main, /onInspect: \(id\) => openBuilding\(id\),/, 'and Home\'s Inspect key');
 }

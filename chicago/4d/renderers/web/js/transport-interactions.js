@@ -569,6 +569,18 @@ export function registerTransportInteraction(interactions, actor, { reach = 6, g
     ],
     said: () => `Out beside the ${vehicle}`,
   };
+  const openCab = { id: 'open-cab', label: 'Open carriage door', cabDoor: true,
+    steps: [doorStep('Opening', 'open')], said: 'Carriage door open' };
+  const closeCab = { id: 'close-cab', label: 'Close carriage door', cabDoor: true,
+    steps: [doorStep('Closing', 'shut')], said: 'Carriage door closed' };
+  function cabActions(list) {
+    const door = cab && doorOf();
+    if (!door || live.state !== 'stopped' || live.mode !== 'route' || live.way
+        || !['stand', 'interaction'].includes(live.reason) || (mine() && !ride.inCab)) return list;
+    if (door.state === 'shut') return [...list, openCab];
+    // Boarding and alighting already shut the door before driving off.
+    return [...list.filter(a => a === getIn || a === getOut), closeCab];
+  }
   const goHome = home && { id: 'home', label: 'Home to the coach house',
     refuse: () => home.whyNotHome?.(live) ?? null,
     steps: [{ label: 'Turning for home', seconds: 0, run: run(a => { home.goHome(a); }) }],
@@ -632,7 +644,7 @@ export function registerTransportInteraction(interactions, actor, { reach = 6, g
       if (!live?.visible) return {};
       if (mine()) {
         if (ride.phase !== 'seated') return {};
-        const list = aboardActions();
+        const list = cabActions(aboardActions());
         return { moving: list, stopped: list };
       }
       // Aboard another team: this one is not worked from there.
@@ -646,7 +658,7 @@ export function registerTransportInteraction(interactions, actor, { reach = 6, g
       }
       const at = live.state === 'stopped' && live.reason === 'stand';
       const journey = at ? [] : [live.canResume() ? resume : blocked];
-      return { moving: [stop, ...board], stopped: [...journey, ...board, ...homeActions()] };
+      return { moving: [stop, ...board], stopped: cabActions([...journey, ...board, ...homeActions()]) };
     },
   };
   interactions.add(thing);

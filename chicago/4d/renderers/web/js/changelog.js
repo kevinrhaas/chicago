@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3512, ts: '2026-12-02T21:29:14.739Z', date: 'Dec 2, 2026, 3:29 PM CT', title: 'Controller help and quieter walks', kind: 'feature',
+    items: [
+      'Set up your controller from launch or Settings. Click the right stick to see its buttons while walking.',
+      'In Nearby, choose Open or Close beside a gate or door. Use a controller, press a numbered key, or tap or click the action.',
+      'Walking past someone shows a prompt. You choose when to open their card.',
+    ] },
   { v: 3511, ts: '2026-12-02T19:26:03.119Z', date: 'Dec 2, 2026, 1:26 PM CT', title: 'Visitor history returns to the People console', kind: 'fix',
     items: [
       'People shows signed-in visitors from the launch page and the town.',

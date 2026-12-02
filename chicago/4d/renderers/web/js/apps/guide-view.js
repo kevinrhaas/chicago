@@ -25,6 +25,7 @@
  * read from its catalog the first time Guide opens, never at boot. Under the lesson guides
  * (T-3672), Make a route for your class (teacher-route-view.js): one share link, one file.
  */
+import { controller } from '../controls/controller-profile.js';
 import { CONTROL_SHEETS, SCHEMES } from '../controls/sheet.js';
 import { controlScheme } from '../controls/intent.js';
 import { LOCKED_TERMS } from '../strings/terms.js';
@@ -207,6 +208,8 @@ export function mount(el, ctx = {}) {
   state.host.className = 'nav-guide-controls';
   el.replaceChildren(state.host, glossary(doc), questions(doc, ctx), about(doc, ctx), teachers(doc, ctx));
   render(state.host);
+  state.profileOff?.();
+  state.profileOff = controller.listen(() => { if (state.scheme === 'controller') render(state.host); });
   state.off?.();
   // Follow the live controls until the visitor picks a sheet themselves.
   state.off = ctx.actions?.onControls?.((name) => {
@@ -226,7 +229,7 @@ export function shown(el, ctx = {}) {
 
 export function unmount(el) {
   state.off?.();
-  state.off = null;
+  state.off = null; state.profileOff?.();
   state.host = null;
   el.replaceChildren();
 }
