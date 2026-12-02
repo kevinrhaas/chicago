@@ -1,6 +1,6 @@
-## T-3962 — 1871 horsecar jacket clipping (2 December 2026)
+## T-3966 — Sign out from your profile (2 December 2026)
 
-The 1871 horsecar conductor uses a sack-coat adaptation of the Glessner model. Keep its rear sleeve and upper back covered through idle poses and changes in crew detail.
+Move the in-year sign-out control to Settings → You so visitors can find it beside their profile. Reuse the year's entry screen after sign-out and offer a retry if the session cannot be ended.
 
 ## T-3860, T-3861 — Photographic likeness follow-up (28 November 2026)
 
@@ -7069,3 +7069,7 @@ The next bounded appearance pass replaces the outer supporting-branch cage with 
 The reusable adult path now separates costly reference preparation from runtime rendering: supplied six-view originals or explicitly cropped sheets go through the existing head model/baker once, then a bounded fitted file is reviewed and applied in the character creator. The visitor's period wardrobe works in all four years. An anonymous town preview is an exact local-instance overlay or a deliberate local extra; historical people and global ownership remain separate. PHOTO-TEMPLATES.md records the command, page, file contract, source/lineage requirements, resource bounds and measured preparation cost.
 
 The next fidelity questions remain natural gaze and lid edges/blinks, consistent face/ear/neck/hand colour, and depth constrained by real front/profile observations. Six textures alone are not a verified profile fit. Future shared claims need atomic account ownership and a separate storage policy; this local visitor preview does not supply that service. These are limitations and the reasoning archive, not new queue rankings.
+
+## T-3962 — 1871 horsecar jacket clipping (2 December 2026)
+
+The 1871 horsecar conductor uses a sack-coat adaptation of the Glessner model. Keep its rear sleeve and upper back covered through idle poses and changes in crew detail.

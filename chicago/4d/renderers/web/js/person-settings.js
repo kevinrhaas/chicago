@@ -43,9 +43,8 @@ const el = (doc, tag, props = {}, kids = []) => {
 
 /**
  * The builder's place: `#s-person` under the "Your person" heading, in the You tab's group
- * (`.settings-group[data-set-pane="you"]`, put before Show's first group), all made here, once:
- * the page carries none of it (index.html sits at validate.py's 64 KB duplicate floor). The group
- * starts hidden unless You is the tab open; settings-app.js shows it with its tab from then on.
+ * below the account controls. A stand-alone character view can supply just the Show group;
+ * in that case, create the You group before it.
  */
 export function personHost(doc = globalThis.document) {
   const found = doc?.getElementById?.('s-person');
