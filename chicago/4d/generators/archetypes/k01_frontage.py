@@ -154,6 +154,7 @@ from pathlib import Path
 from . import k01_arched_front
 from . import k01_mansard_walled
 from . import k01_dressings
+from . import k01_front_outline
 from . import k03_brick
 from . import k09_frontage
 from . import k10_frontage
@@ -2360,6 +2361,9 @@ class Assembly:
         P = lambda s, y, d: _add(_add(_add(O, _mul(R, s)), _mul(Y, y)), _mul(N, d))
         s_lo = p.front_pier["to_m"] if p.front_pier and beds is None else 0.0
         s_hi = length
+        if p.front_outline and cid in k01_front_outline.wall_cuts(p):
+            c0, c1, _, _ = k01_front_outline.wall_cuts(p)[cid]
+            s_lo, s_hi = (max(s_lo, c1), s_hi) if c0 <= 1e-9 else (s_lo, min(s_hi, c0))
         if p.cant_corner:   # T-3186: and stopped where a canted corner cuts the wall
             c0, c1 = k01_frontage_params.cant_corner_plan(p.cant_corner, p.depth_m, p.width_m)["walls"].get(
                 cid, (length, length))
@@ -4848,6 +4852,8 @@ class Assembly:
                                             m["lower_rise_m"], m["bulge"], m["segments"], m["profile"], o, f,
                                             cut=cut, x1_run=m.get("street_run_m"),   # T-1890: a leaned street face
                                             x1_knee=m.get("street_knee_m"))
+            if p.front_outline:
+                hip, hs, _ = k01_front_outline.shell(p, k5, E, o, f)
         elif gb:   # T-2459: the parapets first, so the union keeps their faces on the walls' planes
             from . import k01_gable_roof
             solids, hs, _, self.gable_roof = k01_gable_roof.elements(p, k5, E, o, f)
@@ -4860,6 +4866,8 @@ class Assembly:
             hip, hs = k5.hip_element(0.0, D, -W, 0.0, E, tp, o, f)
         if not gb:
             solids = [hip, k5.body_box(0.0, D, -W, 0.0, hs - 1.0, hs)]
+            if p.front_outline:
+                solids[1] = k01_front_outline.body(p, k5, hs - 1.0, hs)
         if (p.shaped_gable or {}).get("flush"):   # T-3716: the hip's eave stopped behind a flush gable
             from . import k01_shaped_gable
             solids[0] = k01_shaped_gable.flush_cut(k5, p, ye, solids[0])
@@ -5148,7 +5156,7 @@ class Assembly:
         dressed = any(c.get("head") for c in p.chimneys)
         self.roof_graph = k5.graph(pts, tris if not (k15s or heads or dressed) else
                                    [t[:3] + (("chimney" if t[3] in self.STACK else t[3]),) + t[4:] for t in tris],
-                                   kit)
+                                   kit, merge=not bool(p.front_outline))
         self._emit_shell(*self.k14_roof_rows(pts, tris), seed, conf)   # T-2359: the plume's rows
         if d:
             self.dormer_sash(seed)
@@ -6305,6 +6313,11 @@ class Assembly:
         fascia = {"street": D + o, "rear": -o, "north": -W - o, "south": o}
         out = []
         for d in m.get("dormers", ()):
+            if self.p.front_outline and d["face"] == "street" and abs(d["along_m"] - self.p.front_outline["centre_m"]) < self.p.front_outline["half_chord_m"]:
+                g = k01_front_outline.bow_dormer(self, d, m, E)
+                self.round_dormers.append(g["geom"])
+                out.append(g)
+                continue
             if d["face"] == "cant":   # T-3186: a street dormer, turned onto the canted face
                 g = self.cant_dormer_body(d, m, E)
                 self.round_dormers.append(g["geom"])
@@ -6580,9 +6593,9 @@ class Assembly:
             # only its ends, so it is capped a segment at a time, ring corner to ring corner
             # T-2404: a crown's faces meet the main roof's curved faces in a bent valley too
             spans = (self._bent_hip(pts, tris, A, B) if kind == "hip" else self._bent_valley(pts, tris, A, B)) \
-                if self.p.mansard and kind in ("hip", "valley") else [(A, B)]
+                if self.p.mansard and not self.p.front_outline and kind in ("hip", "valley") else [(A, B)]
             for A, B in spans:
-                ns = self._line_planes(pts, tris, A, B)
+                ns = line.get("normals") if self.p.front_outline else self._line_planes(pts, tris, A, B)
                 if len(ns) == 1:
                     # T-2866: a SEAM, not a fold — one covering plane on both sides of the line.
                     # The union's BSP splits a face by every other solid's planes, and a split
@@ -6856,6 +6869,8 @@ class Assembly:
         lead = {w: A for w in side_of}       # how far along its run a wall's s = 0 stands
         if p.cant_corner or (p.round_corner or {}).get("to_eave"):   # T-3314: or a round's arc
             corners, dirs, outs, lens, side_of, lead = self.cant_gutter(A)
+        if p.front_outline:
+            corners, dirs, outs, lens, side_of, lead = k01_front_outline.gutter(self, A)
         n_runs = len(lens)
         starts = [sum(lens[:i]) for i in range(n_runs)]
         P = sum(lens)
@@ -6890,7 +6905,7 @@ class Assembly:
             if t < 1e-6:  # a corner: the mitre between the side before and this one
                 prev = outs[(i - 1) % n_runs]
                 out = (out[0] + prev[0], 0.0, out[2] + prev[2])
-                if p.cant_corner:   # T-3186: a canted corner's 135-degree turns, mitred true
+                if p.cant_corner or p.front_outline:   # T-3725: true mitres on every outline turn
                     k_ = 2.0 / (out[0] * out[0] + out[2] * out[2])
                     out = (out[0] * k_, 0.0, out[2] * k_)
             return [(pt[0] - math.cos(a) * rad * out[0], pt[1] - math.sin(a) * rad, pt[2] - math.cos(a) * rad * out[2])
@@ -7375,6 +7390,8 @@ def build(params, structure_id: str):
     # T-3186: a canted corner cuts the front and its side wall back to its face, to the wall head
     cant = k01_frontage_params.cant_corner_plan(p.cant_corner, D, W) if p.cant_corner else None
     cant_cut = {w: (*sp, 0.0, E) for w, sp in cant["walls"].items()} if cant else {}
+    if p.front_outline:
+        cant_cut.update(k01_front_outline.wall_cuts(p))
     # T-3365: the shaped gable's side run on down to the corner: the walls cut down under it
     from . import k01_shaped_gable
     run_on_cut = k01_shaped_gable.run_on_wall_holes(p) if p.shaped_gable else {}
@@ -7460,6 +7477,9 @@ def build(params, structure_id: str):
         "k01.wall.rear_service": (side, (0.0, 0.0, -W), (0.0, 0.0, 1.0), W, p.side_thickness_m, ()),
         "k01.wall.side.south": (flank["south"], (0.0, 0.0, 0.0), (1.0, 0.0, 0.0), D, p.side_thickness_m, side_belts("south")),
     }
+    if p.front_outline:
+        walls.update(k01_front_outline.walls(p, walls))
+        stone_flanks = stone_flanks | {k01_front_outline.RECESS, k01_front_outline.RETURN}
     if cant:   # T-3186: the canted face, from the end of the wall before it to the start of the next
         (u0, v0), (u1, v1) = cant["ends"]
         # T-3271: on a brick front over a stone basement its brick stands on the basement's
@@ -7513,7 +7533,7 @@ def build(params, structure_id: str):
         frame, quoins = a.stone_front("k01.wall.street_front", O, R, length, E, yf, t, front,
                                       extra=([(*rounded["k01.wall.street_front"], 0.0, y_round)] if rounded else [])
                                       + ([(0.0, p.front_pier["to_m"], 0.0, E)] if p.front_pier else [])
-                                      + ([cant_cut["k01.wall.street_front"]] if cant else [])
+                                      + ([cant_cut["k01.wall.street_front"]] if "k01.wall.street_front" in cant_cut else [])
                                       + run_on_cut.get("k01.wall.street_front", [])
                                       + a.bay_holes.get("k01.wall.street_front", []))
         if p.round_corner:
@@ -7522,6 +7542,10 @@ def build(params, structure_id: str):
             a.front_pier(t)
         for cid, (mat, O, R, length, t, bands) in walls.items():
             if cid == "k01.wall.street_front":
+                continue
+            if p.front_outline and cid == k01_front_outline.RECESS:
+                k01_front_outline.lay_recess(a, cid, O, R, length, E, yf, t,
+                                             [o for o in p.openings if o.wall == cid])
                 continue
             if all_round or cid in stone_flanks:
                 # T-2788: each face coursed on the front's beds, its K06 sills seated, a flat
@@ -7537,7 +7561,7 @@ def build(params, structure_id: str):
                               a.front_course_beds, [*stops(cid)[0], *stops(cid)[1],
                                                     *(h for h in a.bay_holes.get(cid, ()) if h[2] < E),
                                                     *([(*split[1], 0.0, E)] if split else [])],
-                              dressing=p.stone["flank_dressing"] if cid in stone_flanks else None)
+                              dressing=p.stone.get("flank_dressing") if cid in stone_flanks else None)
                 a._flank_rock = None
                 if split:   # T-1887: and behind its stone, the flank's brick, cut where the stone stands
                     breaks, cols = breaks_of(cid, side)
@@ -7744,11 +7768,14 @@ def build(params, structure_id: str):
     # walk to the stoop, a gate across the side passage, the south boundary wall
     from . import k01_stone_finish
     k01_stone_finish.dress(a)
+    if p.front_outline:
+        a.p = k01_front_outline.yard_params(p)
     k11_frontage.dress(a)
     k11_frontage.alley_wall(a)   # T-3321: a brick run on the alley line, behind the house
     # T-2360: the K14 yard inside that boundary — the lawn and its bare strip at the wall
     # foot, earth under the open stoop, the front walk's flags and the side passage's cinder
     k14_yard.dress(a)
+    a.p = p
     a.condition_tones()   # T-2358: last, so every sill and kit piece is laid and toned
     return a
 

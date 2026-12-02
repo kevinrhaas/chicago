@@ -1033,7 +1033,7 @@ def _tri_normal(pts, t):
     return _mul(n, 1 / l) if l > 0 else (0.0, 0.0, 0.0)
 
 
-def graph(pts, tris, data):
+def graph(pts, tris, data, merge=True):
     """Every line where the covering meets itself or another part, classed, with
     collinear touching edges of one kind merged into one line."""
     g = data["graph"]
@@ -1080,6 +1080,18 @@ def graph(pts, tris, data):
             else:
                 kind = {"fascia": "eave", "verge": "verge", "return": "return"}.get(other, f"covering|{other}")
         found.append((kind, a, b))
+    # T-3725: a bowed/notched roof can have folded tin surfaces whose successive
+    # edges do not share a vertical plane. Keep their exact edges for dressing;
+    # replacing the chain by its end chord loses both covering planes.
+    if not merge:
+        out = [{"kind": k, "from": list(pts[a]), "to": list(pts[b]),
+                "normals": [_tri_normal(pts, tris[t]) for t in edges[(min(a, b), max(a, b))]
+                            if tris[t][3] == "covering"],
+                "length_m": round(math.dist(pts[a], pts[b]), 4)} for k, a, b in found]
+        counts = {}
+        for e in out:
+            counts[e["kind"]] = counts.get(e["kind"], 0) + 1
+        return {"lines": out, "counts": dict(sorted(counts.items())), "seam_edges": seams}
     # merge collinear touching edges of one kind
     parent = list(range(len(found)))
 

@@ -99,6 +99,7 @@ PURE_PYTHON_HELPERS = {
                        # (the dataclass hashed above carries only the record's counts)
                        "lodge_camp": ("lodge_camp_params.py",),
                        "k01_frontage": ("k03_brick.py", "k05_roofs.py", "k09_frontage.py", "k09_trim.py",
+                                       "k01_front_outline.py",
                                        "k10_frontage.py", "k10_cornices.py", "k01_stone_finish.py",
                                        "k11_frontage.py", "k11_ironwork.py",
                                        # T-2360: K14 lays the yard, from the condition kit's ground layers

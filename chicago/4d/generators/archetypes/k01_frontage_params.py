@@ -274,6 +274,8 @@ class K01FrontageParams:
     # ((wall, s0, s1, sill, head), ...)} — empty for every other house
     shutters: dict = field(default_factory=dict)
     confidence: dict = field(default_factory=dict)
+    # T-3725: the front bow and recessed entrance carried through the mansard.
+    front_outline: dict = field(default_factory=dict)
 
     def conf(self, attr: str, default: str = "reconstructed") -> float:
         return CONFIDENCE_VALUE[self.confidence.get(attr, default)]
@@ -348,7 +350,7 @@ CONSUMED = frozenset({
     "street_front_openings", "street_front_dress", "entrance_floor_m", "street_front_round_heads",
     "front_bays_by_storey", "gable_roof", "wall_finish", "street_front_brick", "stone_finish", "shaped_gable",
     "street_front_windows", "street_front_frontispiece", "door_clear_height_m", "side_belts",
-    "slope_dormers", "round_corner", "cant_corner", "front_pier", "street_front_pavilions", "porte_cochere",
+    "slope_dormers", "round_corner", "cant_corner", "front_outline", "front_pier", "street_front_pavilions", "porte_cochere",
     "side_base", "street_front_iron", "window_shutters", "flat_balustrade", "sash_paint", "corner_porch",
     "hip_deck", "rear_veranda", "side_porch", "eared_round_heads", "corner_pilasters", "rear_terrace", "wall_lanterns",
     "front_order", "flat_crown_m",
@@ -10376,6 +10378,12 @@ def from_phase(phase: dict, record: dict | None = None) -> K01FrontageParams:
         confidence={n: form[n].get("confidence", "reconstructed") for n in names if n in form}
                    | {"footprint": (phase.get("footprint") or {}).get("confidence", "reconstructed")},
     )
+    if val("front_outline"):
+        from . import k01_front_outline
+        try:
+            params = k01_front_outline.resolve(val("front_outline"), params)
+        except (ValueError, KeyError, TypeError) as e:
+            raise ParamError(str(e)) from None
     return params
 
 

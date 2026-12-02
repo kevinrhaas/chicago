@@ -562,6 +562,9 @@ def dress_joined(a, dk, conf):
 
 def dress(a, dk, conf):
     """The cresting along each side of the curb and a finial at every corner (module doc)."""
+    if getattr(a.p, "front_outline", None):
+        from . import k01_front_outline
+        return k01_front_outline.deck(a, dk, conf)
     if (dk.get("cresting") or {}).get("joined"):
         return dress_joined(a, dk, conf)
     from . import k10_frontage

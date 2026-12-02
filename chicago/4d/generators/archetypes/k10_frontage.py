@@ -1062,6 +1062,9 @@ def _mansard_cornice(a, K, data, bays, conf):
     cut: the course breaks out round its plan (cheek, face, chamfer) as one mitred path, and
     a bay against it takes the course only outside that stretch."""
     p = a.p
+    if getattr(p, "front_outline", None):
+        from . import k01_front_outline
+        return k01_front_outline.cornice(a, K, data, bays, conf)
     v = next(x for x in data["variants"] if x["id"] == STONE)
     prof = [tuple(q) for q in data["parts"]["profiles"][v["profile"]]["points"]]
     pj, ch = max(n for n, _ in prof), max(u for _, u in prof)
