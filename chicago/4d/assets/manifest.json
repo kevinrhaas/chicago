@@ -10455,16 +10455,6 @@
       "phase_id": "as_mapped_1904",
       "structure_id": "reid_house_2013_prairie"
     },
-    "reid_house_2013_prairie_coach_house__draft_1904.glb": {
-      "archetype": "prairie_draft",
-      "baked_ao": false,
-      "bytes": 63584,
-      "generator": "generators/draft_emit.py",
-      "inputs_sha256": "4d9cb0a764370d6321c3518e345b7e564caf77df2b935d04114e792523e8a210",
-      "kind": "generated",
-      "phase_id": "draft_1904",
-      "structure_id": "reid_house_2013_prairie_coach_house"
-    },
     "robbins_house_2126_prairie__draft_1904.glb": {
       "archetype": "prairie_draft",
       "baked_ao": false,

@@ -16430,22 +16430,6 @@
    }
   },
   {
-   "structure": "reid_house_2013_prairie_coach_house",
-   "placement": {
-    "local_e": 1468.736,
-    "local_n": -3521.526,
-    "rotation_deg": 179.383
-   },
-   "barrier": {
-    "key": "e7226a9d03c16161",
-    "cell": 0.1,
-    "u0": -0.2,
-    "v0": -0.2,
-    "count": 8,
-    "rects": "1 2 8 39 16 27 1 2 16 27 45 46 41 52 1 2 41 52 45 46 65 76 1 2 65 76 45 46 90 91 18 29"
-   }
-  },
-  {
    "structure": "robbins_house_2126_prairie_coach_house",
    "placement": {
     "local_e": 1342.972,
