@@ -118,13 +118,13 @@ for (const k of Object.keys(doc)) if (Array.isArray(doc[k]) && k !== 'grounds') 
 /** One ground's triangles as the page builds them, (e, y, n) flat. */
 function groundTriangles(d, streetTopY = streetTop) {
   const lm = createLandmarks({ doc: d, terrain, detail: 'full', streetTopY });
-  let mesh = null;
-  lm.group.traverse((o) => { if (!mesh && o.isMesh && o.geometry.attributes.color?.itemSize === 4) mesh = o; });
-  if (!mesh) return new Float32Array(0);
-  // the page indexes its grounds (landmarks.js indexedGround): read them back as the soup they draw
-  const geo = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
-  const p = geo.attributes.position.array; const out = new Float32Array(p.length);
-  for (let i = 0; i < p.length; i += 3) { out[i] = p[i]; out[i + 1] = p[i + 1]; out[i + 2] = -p[i + 2]; }
+  // the page lays its grounds in cells, each indexed (landmarks.js): read them back as one soup
+  const parts = [];
+  lm.group.traverse((o) => { if (o.isMesh && String(o.name).startsWith('grounds:')) parts.push(o.geometry.index ? o.geometry.toNonIndexed() : o.geometry); });
+  if (!parts.length) return new Float32Array(0);
+  const len = parts.reduce((a, g) => a + g.attributes.position.array.length, 0);
+  const out = new Float32Array(len); let at = 0;
+  for (const g of parts) { const p = g.attributes.position.array; for (let i = 0; i < p.length; i += 3) { out[at + i] = p[i]; out[at + i + 1] = p[i + 1]; out[at + i + 2] = -p[i + 2]; } at += p.length; }
   lm.dispose?.();
   return out;
 }

@@ -1,4 +1,19 @@
 export const CHANGELOG = [ // newest first
+  { v: 3506, ts: '2026-12-02T11:45:58.271Z', date: 'Dec 2, 2026, 5:45 AM CT', title: '1871 on phones: pictures held once', kind: 'fix',
+    items: [
+      'On Light, 1871\'s facade, sign and railway pictures leave page memory once the graphics chip holds them: about 80 MB a phone kept twice.',
+      'Balanced and Full, and the other years, are unchanged.',
+    ] },
+  { v: 3505, ts: '2026-12-02T04:51:09.967Z', date: 'Dec 1, 2026, 10:51 PM CT', title: '1871 on phones: 140 MB of page memory freed', kind: 'fix',
+    items: [
+      'The numbers used to lay the 1871 working grounds are let go once the ground is built; they had stayed in page memory.',
+      'Every device keeps the same picture; a phone now opens 1871 on about 800 MB instead of 940.',
+    ] },
+  { v: 3504, ts: '2026-12-02T04:20:00.321Z', date: 'Dec 1, 2026, 10:20 PM CT', title: '1871 on phones: ground drawn where you look', kind: 'fix',
+    items: [
+      'The working grounds are laid in 500 m cells, so only those on screen are drawn: a quarter fewer triangles downtown.',
+      'Phones draw the dressed landmarks\' stone at 512 px.',
+    ] },
   { v: 3503, ts: '2026-12-02T01:38:59.832Z', date: 'Dec 1, 2026, 7:38 PM CT', title: '1871 on phones: lighter building fronts', kind: 'fix',
     items: [
       'Phones build the detailed shop fronts within 60 m of a jaunt stop, 100 m before; further fronts keep their plain form.',

@@ -130,6 +130,7 @@ const TRACK_LIFT_M = 0.024;
 const LANE_LIFT_M = 0.019;        // a lane over its yard, its ruts just over it, the tracks over both
 const TRACK_WIDTH_M = 2.6;        // the ties' length, which is what a track reads as from above
 const GROUND_EDGE_M = { full: 40, balanced: 56, light: 80 };
+const GROUND_CELL_M = 500;        // the ground is drawn in cells this wide, each culled on its own
 const GROUND_FINE_M = 10;          // the finest a triangle is cut where ground and water meet
 const GROUND_BEND_M = 0.08;
 // T-3915: a triangle the terrain stands more than this over is halved, down to GROUND_RISE_FINE_M;
@@ -797,17 +798,40 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
   // the working ground (T-3871): one mesh of its own, under everything
   const colourOfHex = (hex, keep = false) => (doc.fade && fade && !keep ? fade(hex, 0) : hexRGB(hex));
   const soup = groundSoup(doc, terrain, colourOfHex, GROUND_EDGE_M[detail] ?? GROUND_EDGE_M.full, streetTopY);
-  let groundMesh = null; let groundGeo = null; let groundMat = null;
+  // The ground in GROUND_CELL_M cells, one mesh each (the owner's phone, 2026-12-01: 1871 drew all
+  // ~900k ground triangles every frame, behind the eye too). Each cell's triangles keep their order and
+  // carry their ground (`groundOf`), so a pick finds its record as before; the picture is unchanged.
+  const groundMeshes = []; const groundGeos = []; let groundMat = null;
   if (soup.pos.length) {
-    groundGeo = indexedGround(soup.pos, soup.col, soup.lay);
-    groundGeo.computeBoundingSphere(); groundGeo.computeBoundingBox();
     groundMat = groundMaterial(confidence, false, detail);
-    groundMesh = new THREE.Mesh(groundGeo, groundMat);
-    groundMesh.name = `grounds:${doc.scene}`;
-    groundMesh.castShadow = false; groundMesh.receiveShadow = true;
-    groundMesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: soup.pos.length / 9, ranges: soup.ranges };
-    group.add(groundMesh);
+    const tris = soup.pos.length / 9;
+    const owner = new Uint16Array(tris);
+    soup.ranges.forEach((r, k) => owner.fill(k, r.first, r.first + r.count));
+    const cells = new Map();
+    for (let t = 0; t < tris; t++) {
+      const o = t * 9;
+      const key = `${Math.floor((soup.pos[o] + soup.pos[o + 3] + soup.pos[o + 6]) / 3 / GROUND_CELL_M)},${Math.floor((soup.pos[o + 2] + soup.pos[o + 5] + soup.pos[o + 8]) / 3 / GROUND_CELL_M)}`;
+      let list = cells.get(key); if (!list) cells.set(key, list = []);
+      list.push(t);
+    }
+    for (const [key, list] of cells) {
+      const n = list.length, pos = new Float32Array(n * 9), col = new Uint8Array(n * 12), lay = new Float32Array(n * 3), groundOf = new Uint16Array(n);
+      list.forEach((t, i) => {
+        for (let k = 0; k < 9; k++) pos[i * 9 + k] = soup.pos[t * 9 + k];
+        for (let k = 0; k < 12; k++) col[i * 12 + k] = soup.col[t * 12 + k];
+        for (let k = 0; k < 3; k++) lay[i * 3 + k] = soup.lay[t * 3 + k];
+        groundOf[i] = owner[t];
+      });
+      const geo = indexedGround(pos, col, lay);
+      geo.computeBoundingSphere(); geo.computeBoundingBox();
+      const mesh = new THREE.Mesh(geo, groundMat);
+      mesh.name = `grounds:${doc.scene}:${key}`;
+      mesh.castShadow = false; mesh.receiveShadow = true;
+      mesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: n, groundOf };
+      groundGeos.push(geo); groundMeshes.push(mesh); group.add(mesh);
+    }
   }
+  const groundGeo = { dispose: () => { for (const g of groundGeos) g.dispose(); } };
   let waysMesh = null; let waysGeo = null; let waysMat = null;
   if (soup.wpos.length) {
     waysGeo = indexedGround(soup.wpos, soup.wcol, new Float32Array(soup.wpos.length / 3).fill(PHOTO_LAYER.dirt));
@@ -821,6 +845,9 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
     group.add(waysMesh);
   }
   const groundTriangles = (soup.pos.length + soup.wpos.length) / 9;
+  // The soup's working arrays are plain JS numbers (~140 MB of page memory in 1871); once the
+  // meshes hold their own copies only the ranges are wanted, for picks (the owner's phone, 2026-12-02).
+  soup.pos = soup.col = soup.lay = soup.wpos = soup.wcol = null;
   for (const m of dressMeshes) group.add(m);
   // T-3947: the docks' heaps stood up off their patches of ground (dock-heaps-1871.js)
   const heaps = doc.scene === '1871' ? buildDockHeaps({ doc, groundH, detail, confidence }) : null;
@@ -843,12 +870,12 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
   };
   const raycaster = new THREE.Raycaster();
   const pickGround = (ndc, camera) => {
-    if (!groundMesh || !camera || !group.visible || confidence?.hidden?.reconstructed) return null;
+    if (!groundMeshes.length || !camera || !group.visible || confidence?.hidden?.reconstructed) return null;
     raycaster.setFromCamera(ndc ?? new THREE.Vector2(), camera);
     raycaster.far = Math.max(900, camera.position.y * 5);
-    const hit = raycaster.intersectObject(groundMesh, false)[0];
+    const hit = raycaster.intersectObjects(groundMeshes, false)[0];
     if (!hit) return null;
-    const g = soup.ranges.find((r) => hit.faceIndex >= r.first && hit.faceIndex < r.first + r.count)?.ground;
+    const g = soup.ranges[hit.object.userData.groundOf?.[hit.faceIndex]]?.ground;
     if (!g) return null;
     const record = groundCard(g, doc);
     return { id: record.id, record, point: hit.point.clone(), distance: hit.distance };
