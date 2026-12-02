@@ -1,0 +1,78 @@
+name: T-3725 photo review (temporary)
+
+on:
+  push:
+    paths:
+      - '.github/workflows/t3725-photo-review.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: t3725-photo-review
+  cancel-in-progress: true
+
+jobs:
+  photo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install review dependencies
+        run: |
+          pip install --quiet numpy Pillow
+          python3 .github/prepare-ubuntu-browser-mirrors.py
+          npm install -g playwright@1.56.1
+          node "$(npm root -g)/playwright/cli.js" install --with-deps chromium
+      - name: Generate the record and render its solved photograph
+        working-directory: chicago/4d
+        run: |
+          set -euo pipefail
+          python3 generators/k01_emit.py --only house_2123_prairie
+          NODE_PATH="$(npm root -g)" node tools/photo_match.mjs data/reference_views/house_2123_prairie/chicagology_armour_photo.json
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import json,struct
+          out=Path('docs/RESEARCH/T-3725-review')
+          out.mkdir(parents=True,exist_ok=True)
+          pair=Image.open('docs/RESEARCH/photo-match/house_2123_prairie/chicagology_armour_photo-side-by-side.jpg')
+          a=pair.crop((1510,220,2000,1210))
+          b=pair.crop((2024+1510,220,4024,1210))
+          canvas=Image.new('RGB',(1000,990),'white')
+          canvas.paste(a,(0,0));canvas.paste(b,(510,0))
+          canvas.save(out/'armour-comparison.jpg',quality=92)
+          raw=Path('assets/gltf/house_2123_prairie__as_mapped_1904.glb').read_bytes()
+          size=struct.unpack_from('<I',raw,12)[0]
+          doc=json.loads(raw[20:20+size])
+          triangles=sum(doc['accessors'][p['indices']]['count']//3 for m in doc['meshes'] for p in m['primitives'])
+          (out/'build.json').write_text(json.dumps({'master_bytes':len(raw),'triangles':triangles,'head':__import__('os').environ['GITHUB_SHA']},indent=2)+'\n')
+          PY
+      - name: Save review evidence on this validation branch only
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_NAME" = "validation/t3725-outline-review"
+          git config user.name "Chicago 4D review"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add chicago/4d/assets/gltf/house_2123_prairie__as_mapped_1904.glb chicago/4d/assets/manifest.json chicago/4d/data/reference_views/house_2123_prairie/chicagology_armour_photo.match.json chicago/4d/docs/RESEARCH/photo-match/house_2123_prairie/chicagology_armour_photo-side-by-side.jpg chicago/4d/docs/RESEARCH/T-3725-review
+          if ! git diff --cached --quiet; then
+            git commit -m "T-3725: generated model and solved-camera review evidence"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: t3725-photo-review
+          path: |
+            chicago/4d/docs/RESEARCH/T-3725-review/
+            chicago/4d/docs/RESEARCH/photo-match/house_2123_prairie/
