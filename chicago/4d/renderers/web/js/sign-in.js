@@ -436,7 +436,7 @@ export async function signInGate({
     }).catch(() => {});
   };
 
-  // T-3603: who is in, for the About tab's "Signed in as … · Sign out". Signing out ends the
+  // T-3603: who is in, for the You tab's "Signed in as … · Sign out". Signing out ends the
   // Firebase session and forgets the typed email, so the next year asks again.
   const accountOf = (user, email) => (user ? {
     email: email || user.email || user.providerData?.find(p => p.email)?.email || '',
@@ -448,7 +448,7 @@ export async function signInGate({
     uid: user.uid,
     idToken: () => user.getIdToken(),
     signOut: async () => {
-      try { await authMod.signOut(auth); } catch (err) { console.warn('[4D Chicago] sign-out', err); }
+      await authMod.signOut(auth);
       forget(storage, EMAIL_KEY);
     },
   } : null);
@@ -547,7 +547,7 @@ export async function signInGate({
 const ACCOUNT_WITH = Object.freeze({ google: 'with Google', microsoft: 'with Microsoft', password: 'with a password' });
 
 /**
- * T-3603: the About tab's account line (#s-account). Shown only when someone is signed in;
+ * T-3603: the You tab's account line (#s-account). Shown only when someone is signed in;
  * Sign out ends the session and reloads, so the gate asks again before the year.
  */
 export function showAccount(doc, account, { reload = () => globalThis.location?.reload() } = {}) {
@@ -557,14 +557,28 @@ export function showAccount(doc, account, { reload = () => globalThis.location?.
   const who = doc.getElementById('s-account-who');
   const how = doc.getElementById('s-account-how');
   const button = doc.getElementById('s-sign-out');
+  const error = doc.getElementById('s-sign-out-error');
   if (who) who.textContent = account.email || 'this device';
   if (how) how.textContent = ACCOUNT_WITH[account.method] || '';
   if (button) {
     button.disabled = false;
     button.onclick = async () => {
+      if (button.disabled) return;
       button.disabled = true;
       button.textContent = 'Signing out…';
-      await account.signOut();
+      if (error) error.hidden = true;
+      try {
+        await account.signOut();
+      } catch {
+        button.textContent = 'Sign out';
+        button.disabled = false;
+        if (error) {
+          error.hidden = false;
+          error.textContent = 'Could not sign out. Try again.';
+        }
+        button.focus();
+        return;
+      }
       reload();
     };
   }
