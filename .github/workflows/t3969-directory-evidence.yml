@@ -1,0 +1,54 @@
+name: T-3969 temporary directory extraction evidence
+# Draft PR research job; remove this workflow before marking PR ready.
+on:
+  pull_request:
+    branches: [dev]
+    paths:
+      - '.github/workflows/t3969-directory-evidence.yml'
+      - 'chicago/4d/tools/build_1871_directory_fronts.py'
+permissions:
+  contents: read
+jobs:
+  extract:
+    if: github.event.pull_request.number == 2633
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            chicago/4d/tools
+            chicago/4d/data/context
+            chicago/4d/data/sources
+      - name: Retrieve public-domain directory OCR and regenerate
+        working-directory: chicago/4d
+        run: |
+          set -euo pipefail
+          cp data/context/1871/directory_fronts.json /tmp/before.json
+          curl --fail --location --retry 2 --max-time 90 'https://archive.org/download/edwardsannualdir141871chic/edwardsannualdir141871chic_djvu.txt' -o /tmp/edwards_1871.txt
+          test "$(wc -c < /tmp/edwards_1871.txt)" -gt 5000000
+          sha256sum /tmp/edwards_1871.txt
+          python3 -I tools/build_1871_directory_fronts.py --ocr /tmp/edwards_1871.txt
+          python3 -I tools/build_1871_directory_fronts.py --check
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          before = json.loads(Path('/tmp/before.json').read_text())
+          after = json.loads(Path('data/context/1871/directory_fronts.json').read_text())
+          for key in ('firms','faces','numbering'):
+              assert before[key] == after[key], f'Historical matching changed: {key}'
+          old = set(t for labels in before['street_trades'].values() for t in labels)
+          new = set(t for labels in after['street_trades'].values() for t in labels)
+          print(f'Unique headings: {len(old)} -> {len(new)}; observations: {sum(after["fallback_trade_weights"].values())}')
+          for key in ('street_trades','street_trade_weights','fallback_trade_weights','trade_weight_note'):
+              print('T3969_EXTRACT '+key+' '+json.dumps(after[key], ensure_ascii=True, separators=(',',':')))
+          PY
+      - name: Retain regenerated dataset
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: t3969-directory-fronts
+          path: chicago/4d/data/context/1871/directory_fronts.json
+          if-no-files-found: error
+          retention-days: 7
