@@ -32,6 +32,11 @@
  */
 import * as THREE from 'three';
 import { gateBoxes } from './gates.js';
+import { compactStreams } from './compact-streams.js';
+
+// 2026-12-01 (1871 crashing on the owner's phone): unit normals as Int8 x 4 (compact-streams.js),
+// 4 bytes a vertex for 12, on the page and on the GPU; readers decode through getX/fromBufferAttribute.
+const { compactNormals } = compactStreams(THREE);
 
 /** Atlas rows of the kit's facade families (city_context_emit.py). */
 export const FAMILY_ROW = { brick: 0, timber: 1, stone: 2, weathered: 3 };
@@ -125,7 +130,7 @@ class Buffer {
   geometry() {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
+    g.setAttribute('normal', compactNormals(this.n));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
     g.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(this.vertices).fill(1), 1));
@@ -151,60 +156,33 @@ function ringKind(r, rings, radius, value) {
 /** A shop front's storefront and storey heights, shared by the fronts and their signs. */
 function shopDims(r) {
   const storeys = Math.max(1, r.t.storeys ?? 2);
-  const gf = Math.min(4.6, Math.max(3.6, r.h / storeys * 1.2));
+  // T-3947-fronts: the storefront is the kit stand-in's own ground storey (city_context_emit.py
+  // storey_bands: a shop storey 1.32 to an upper storey's 1, the first floor 1.12, the top 0.94),
+  // so the stand-in's storefront cornice stays inside this one's.
+  const bands = storeys === 1 ? [1] : storeys === 2 ? [1.32, 1] : [1.32, 1.12, ...Array(storeys - 3).fill(1), .94];
+  const gf = r.t.shop ? r.h * bands[0] / bands.reduce((a, b) => a + b, 0) : Math.min(4.6, Math.max(3.6, r.h / storeys * 1.2));
   const bays = Math.max(2, Math.round(r.w / 2.9));
   const sh = storeys > 1 ? (r.h - gf - .62) / (storeys - 1) : 0;
   const h0 = hash(String(r.id));
   return { storeys, gf, bays, bw: r.w / bays, sh, h0, awning: h0 % 10 < 6 };
 }
 
+/** T-3947-fronts: is this placement a shop front the rings build at this tier (its stand-in then
+ * wears the kit's `ring` form, which keeps inside the detail front's storefront and cornice)? */
+export function ringedShop(r, rings, detail, value) {
+  const radius = rings?.radius_m?.[detail] ?? 200;
+  return !!ringKind(r, rings ?? {}, radius, value)?.shop;
+}
+
 export const cellKeyOf = (e, n, cellM = 100) => `${Math.floor(e / cellM)},${Math.floor(n / cellM)}`;
 
 /**
- * T-3803: the shop fronts the rings build at this tier, as the sign planner wants
- * them — the front's centre and outward direction in local e/n, its size, and the
- * heights of the bands its signs can take.
+ * T-3843: what stands against a front's sides. Every placement near the rings, and the
+ * scene's own structures (`blockers`), by 16 m cell: `coverAt` is the top of the tallest
+ * placement over a point, Infinity on a structure, -Infinity on open ground. (T-3870: shared
+ * by the fronts and by the sign planner, which letters the party walls they leave bare.)
  */
-export function shopFrames({ rows, rings, detail = 'full', value }) {
-  const radius = rings.radius_m?.[detail] ?? 200;
-  const out = [];
-  for (const r of rows) {
-    const k = ringKind(r, rings, radius, value);
-    if (!k?.shop) continue;
-    const d = shopDims(r), c = r.cos, s = r.sin;
-    // The front's centre: local x = 0, z = -d/2 (P() below), and OUT = (-s, c) in e/n.
-    const centre = [r.e + s * (-r.d / 2), r.n - c * (-r.d / 2)];
-    out.push({ r, w: r.w, h: r.h, gf: d.gf, storeys: d.storeys, bays: d.bays, bw: d.bw, awning: d.awning,
-      bandH: d.storeys > 1 ? d.sh * .2 - .2 : 0, upperH: d.storeys > 2 ? d.sh * .48 - .35 : 0,
-      out: [-s, c], centre, focus: k.near < 70, near: k.near, cell: cellKeyOf(r.e, r.n) });
-  }
-  return out;
-}
-
-/**
- * Build the detail cells. `rows` are city-context placements ({e, n, w, d, h,
- * base, cos, sin, t, row}); `fronts` is kit.json's `fronts` section; `materials`
- * maps its material names to the loaded kit materials.
- */
-export function buildFronts({ rows, rings, fronts, materials, detail = 'full', value, signs = null, blockers = [] }) {
-  const radius = rings.radius_m?.[detail] ?? 200;
-  const cellM = 100;
-  const cells = new Map();
-  const census = { buildings: 0, houses: 0, shops: 0, fences: 0, gates: 0, triangles: 0, cells: 0, cornerSides: 0, partySides: 0 };
-  const atlasCells = fronts.atlas_cells ?? 4;
-  const inset = 1.5 / 1024;
-  const cellUv = (name, top = 0, bottom = 1) => {
-    const [col, row] = fronts.cells[name];
-    return [(col + inset * atlasCells) / atlasCells, (row + top + inset * atlasCells) / atlasCells,
-      (col + 1 - inset * atlasCells) / atlasCells, (row + bottom - inset * atlasCells) / atlasCells];
-  };
-  const match = name => fronts.materials[name]?.match ?? [1, 1, 1];
-  // T-3804: the light tier keeps every form and spends fewer triangles on the iron and dormers.
-  const lite = detail === 'light';
-  const tint = [1, 1, 1];
-  // T-3843: what stands against a front's sides. Every placement near the rings, and the
-  // scene's own structures (`blockers`), by 16 m cell: `coverAt` is the top of the tallest
-  // placement over a point, Infinity on a structure, -Infinity on open ground.
+export function coverIndex(rows, rings, radius, blockers = []) {
   const CM = 16, near = new Map();
   const index = (item, pts) => {
     const es = pts.map(p => p[0]), ns = pts.map(p => p[1]);
@@ -219,7 +197,7 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
   const ringNear = (e, n) => { let b = Infinity; for (const ring of rings.rings ?? []) b = Math.min(b, ringDistance(ring, e, n)); return b; };
   for (const q of rows) if (!q.isTree && q.pts && ringNear(q.e, q.n) < radius + 40) index({ q, pts: q.pts }, q.pts);
   for (const f of blockers) if (f.pts?.length >= 3 && ringNear(f.pts[0][0], f.pts[0][1]) < radius + 150) index({ q: null, pts: f.pts }, f.pts);
-  const coverAt = (e, n, self) => {
+  return (e, n, self) => {
     let top = -Infinity;
     for (const it of near.get(`${Math.floor(e / CM)},${Math.floor(n / CM)}`) ?? []) {
       if (it.q === self || !insidePts(e, n, it.pts)) continue;
@@ -228,6 +206,137 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
     }
     return top;
   };
+}
+
+/**
+ * T-3843: a front's two sides as the side walls build them: for each side not wholly covered,
+ * whether it stands open (on a street or an alley) or is a party wall, and its runs of one
+ * cover height from the front's wall plane back ({ a0, a1, y0 }: bare from y0 up to the eave).
+ * `O` is how far the front stands out of the stand-in.
+ */
+export function sideRuns(r, coverAt, O) {
+  const { w, d, h, base } = r, c = r.cos, s = r.sin;
+  const out = [];
+  for (const sx of [1, -1]) {
+    const nSeg = Math.max(2, Math.ceil(d / 3.2)), seg = d / nSeg;
+    const sidePoint = (x, z) => [r.e + c * x + s * z, r.n + s * x - c * z];
+    const cover = [];
+    for (let i = 0; i < nSeg; i++) {
+      const [pe, pn] = sidePoint(sx * (w / 2 + .45), -d / 2 + (i + .5) * seg);
+      const top = coverAt(pe, pn, r);
+      // A landmark against the side is its own wall; a placement's top is its eave.
+      cover.push(top === Infinity ? Infinity : Math.max(0, Math.min(h, top - base)));
+    }
+    if (cover.every(y => y > h - .4)) continue;
+    // Open onto a street or an alley: nothing within 7 m of the side's front end.
+    const open = cover[0] === 0 && [3, 7].every(x => {
+      const [pe, pn] = sidePoint(sx * (w / 2 + x), -d / 2 + 1.2);
+      return coverAt(pe, pn, r) === -Infinity;
+    });
+    // Runs of segments with one cover height (the first runs from the front's wall plane).
+    const runs = [];
+    for (let i = 0; i < nSeg; i++) {
+      const y0 = cover[i] === Infinity ? h : Math.round(cover[i] / .25) * .25;
+      const a0 = i === 0 ? 0 : O + i * seg, a1 = O + (i + 1) * seg;
+      if (runs.length && runs[runs.length - 1].y0 === y0) runs[runs.length - 1].a1 = a1;
+      else runs.push({ a0, a1, y0 });
+    }
+    out.push({ sx, open, runs, sidePoint });
+  }
+  return out;
+}
+
+/**
+ * T-3870: the painted advertisement a bare party wall carries (Carbutt's "Lake street, East
+ * from Clark": "... & Co. / CAPS & FURS / 118" on a whitewashed ground high on the wall above
+ * a lower neighbour): the run with the most bare wall, the board's size in metres, its centre
+ * along the run and its top. Null when no run is big enough to letter.
+ */
+export function partyWallAd(r, sides) {
+  let best = null;
+  for (const side of sides) {
+    if (side.open) continue;
+    for (const run of side.runs) {
+      const len = run.a1 - run.a0, rise = r.h - run.y0 - .6; // clear of the coping
+      if (len < 5.5 || rise < 3) continue;
+      const wM = Math.min(len - 1.4, 15), hM = Math.min(rise - .3, wM * .46, 5.5);
+      if (wM < 4 || hM < 2.4) continue;
+      if (!best || wM * hM > best.wM * best.hM) best = { sx: side.sx, ac: (run.a0 + run.a1) / 2, top: r.h - .6, wM, hM };
+    }
+  }
+  return best;
+}
+
+/**
+ * T-3803: the shop fronts the rings build at this tier, as the sign planner wants
+ * them — the front's centre and outward direction in local e/n, its size, and the
+ * heights of the bands its signs can take.
+ */
+export function shopFrames({ rows, rings, detail = 'full', value, blockers = null }) {
+  const radius = rings.radius_m?.[detail] ?? 200;
+  const out = [];
+  // T-3870: the bare party walls near the stops, for their painted advertisements.
+  const coverAt = blockers ? coverIndex(rows, rings, radius, blockers) : null;
+  for (const r of rows) {
+    const k = ringKind(r, rings, radius, value);
+    if (!k?.shop) continue;
+    const d = shopDims(r), c = r.cos, s = r.sin;
+    // The front's centre: local x = 0, z = -d/2 (P() below), and OUT = (-s, c) in e/n.
+    const centre = [r.e + s * (-r.d / 2), r.n - c * (-r.d / 2)];
+    out.push({ r, w: r.w, h: r.h, gf: d.gf, storeys: d.storeys, bays: d.bays, bw: d.bw, awning: d.awning,
+      bandH: d.storeys > 1 ? d.sh * .2 - .2 : 0, upperH: d.storeys > 2 ? d.sh * .48 - .35 : 0,
+      out: [-s, c], centre, focus: k.near < 70, near: k.near, cell: cellKeyOf(r.e, r.n),
+      wallAd: coverAt && k.near < 45 ? partyWallAd(r, sideRuns(r, coverAt, .16)) : null });
+  }
+  return out;
+}
+
+/**
+ * T-3885: the shop fronts OUTSIDE the rings at this tier, in the districts named, for the city's
+ * own far signs (city-signs-1871.js planFasciae): the same frame shopFrames gives, by
+ * FAR_CELL_M cell. A front the rings build is never one of these.
+ */
+export function farShopFrames({ rows, rings, detail = 'full', value, districts = ['central_business'], cellM = 250 }) {
+  const radius = rings.radius_m?.[detail] ?? 200;
+  const out = [];
+  for (const r of rows) {
+    if (r.isTree || !districts.includes(r.district)) continue;
+    const t = r.t;
+    if (t.vegetation || !(t.shop || value(r.row, 'row', null) === 'attached')) continue;
+    let near = Infinity;
+    for (const ring of rings.rings ?? []) near = Math.min(near, ringDistance(ring, r.e, r.n));
+    if (near <= radius) continue;
+    const d = shopDims(r), c = r.cos, s = r.sin;
+    const centre = [r.e + s * (-r.d / 2), r.n - c * (-r.d / 2)];
+    out.push({ r, w: r.w, h: r.h, gf: d.gf, storeys: d.storeys, bays: d.bays, bw: d.bw, awning: false,
+      bandH: 0, upperH: 0, out: [-s, c], centre, focus: false, near, far: true, cell: cellKeyOf(r.e, r.n, cellM) });
+  }
+  return out;
+}
+
+/**
+ * Build the detail cells. `rows` are city-context placements ({e, n, w, d, h,
+ * base, cos, sin, t, row}); `fronts` is kit.json's `fronts` section; `materials`
+ * maps its material names to the loaded kit materials.
+ */
+export function buildFronts({ rows, rings, fronts, materials, detail = 'full', value, signs = null, blockers = [] }) {
+  const radius = rings.radius_m?.[detail] ?? 200;
+  const cellM = 100;
+  const cells = new Map();
+  const census = { buildings: 0, houses: 0, shops: 0, fences: 0, gates: 0, triangles: 0, cells: 0, cornerSides: 0, partySides: 0, wallAds: 0 };
+  const atlasCells = fronts.atlas_cells ?? 4;
+  const inset = 1.5 / 1024;
+  const cellUv = (name, top = 0, bottom = 1) => {
+    const [col, row] = fronts.cells[name];
+    return [(col + inset * atlasCells) / atlasCells, (row + top + inset * atlasCells) / atlasCells,
+      (col + 1 - inset * atlasCells) / atlasCells, (row + bottom - inset * atlasCells) / atlasCells];
+  };
+  const match = name => fronts.materials[name]?.match ?? [1, 1, 1];
+  // T-3804: the light tier keeps every form and spends fewer triangles on the iron and dormers.
+  const lite = detail === 'light';
+  const tint = [1, 1, 1];
+  // T-3843: what stands against a front's sides (coverIndex).
+  const coverAt = coverIndex(rows, rings, radius, blockers);
 
   for (const r of rows) {
     const k = ringKind(r, rings, radius, value);
@@ -236,9 +345,12 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
     // T-3843: the light tier's economies for a front more than 60 m from its stop's ring.
     const thin = lite && k.near > 60;
     const key = cellKeyOf(r.e, r.n, cellM);
-    if (!cells.has(key)) cells.set(key, { e: (Math.floor(r.e / cellM) + .5) * cellM, n: (Math.floor(r.n / cellM) + .5) * cellM, buffers: {} });
+    if (!cells.has(key)) cells.set(key, { e: (Math.floor(r.e / cellM) + .5) * cellM, n: (Math.floor(r.n / cellM) + .5) * cellM, buffers: {}, ranges: {} });
     const cell = cells.get(key);
     const buf = name => cell.buffers[name] ??= new Buffer();
+    // T-3869: where each front's vertices start in its cell's buffers, so the fire (city-fire.js)
+    // can char, bring down and unroof this front with its stand-in.
+    const mark = Object.fromEntries(Object.entries(cell.buffers).map(([name, b]) => [name, b.vertices]));
 
     // Front frame: a runs left to right as the street sees the front, y up,
     // o outward from the stand-in's face. Local x = w/2 - a, z = -d/2 - o.
@@ -291,12 +403,24 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
       if (faces.includes('r')) b.poly([P(a1, y0, o1), P(a1, y0, o0), P(a1, y1, o0), P(a1, y1, o1)], q, RIGHT, color);
     };
 
+    // T-3947-fronts: a boarded door (a loading or hoist door): the boards cell turned a quarter so
+    // its planks run up the leaves, a dark meeting stile and two strap hinges.
+    const PLANK = [.62, .5, .38];
+    const plankDoor = (a0, a1, y0, y1, o) => {
+      const uv = cellUv('boards');
+      buf('parts').poly([P(a0, y0, o), P(a1, y0, o), P(a1, y1, o), P(a0, y1, o)],
+        [[uv[0], uv[1]], [uv[0], uv[3]], [uv[2], uv[3]], [uv[2], uv[1]]], OUT, PLANK);
+      const mid = (a0 + a1) / 2;
+      box('dark', mid - .025, mid + .025, y0, y1, o, o + .02, WHITE, 'f');
+      for (const y of [y0 + (y1 - y0) * .2, y0 + (y1 - y0) * .75]) box('dark', a0 + .05, a1 - .05, y - .03, y + .03, o, o + .015, WHITE, 'f');
+    };
+
     /**
      * One storey's row of openings in a wall plane at `O`: the wall around
      * them, the sash recessed behind, reveals, sill, and a head that is flat
      * (frame), segmental (brick, painted) or round (stone) under its hood.
      */
-    const openings = (centres, ww, y0, y1, ys, wh, O, style, doorAt = -1, doorW = 1.1, doorH = 2.4) => {
+    const openings = (centres, ww, y0, y1, ys, wh, O, style, doorAt = -1, doorW = 1.1, doorH = 2.4, doorKind = 'house') => {
       const half = ww / 2;
       const rise = style === 'round' ? half : style === 'segmental' ? ww * .2 : 0;
       const yt = ys + wh, crown = yt + rise;
@@ -318,7 +442,9 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
         wallSide(o.cx - o.half, o.ys, o.yt, inner, O, RIGHT);
         wallSide(o.cx + o.half, o.ys, o.yt, inner, O, neg(RIGHT));
         if (o.door) {
-          part('house_door', o.cx - o.half, o.cx + o.half, o.ys, o.yt, inner);
+          // T-3947-fronts: a loft's hoist door (plank leaves) or a house door.
+          if (doorKind === 'hoist') plankDoor(o.cx - o.half, o.cx + o.half, o.ys, o.yt, inner);
+          else part('house_door', o.cx - o.half, o.cx + o.half, o.ys, o.yt, inner);
           box('trim', o.cx - o.half - .12, o.cx + o.half + .12, o.yt, o.yt + .2, O, O + .1, trimColor, 'ftb');
           continue;
         }
@@ -331,7 +457,7 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
             // T-3804: a corniced hood on two consoles (McVicker's, the Tribune's neighbours).
             box('trim', o.cx - o.half - .2, o.cx + o.half + .2, o.yt + .1, o.yt + .34, O, O + .17, trimColor, 'ftb');
             box('trim', o.cx - o.half - .08, o.cx + o.half + .08, o.yt, o.yt + .1, O, O + .07, trimColor, 'f');
-            for (const a of [o.cx - o.half - .13, o.cx + o.half + .13]) box('trim', a - .05, a + .05, o.yt - .3, o.yt + .1, O, O + .13, trimColor, 'flr');
+            for (const a of [o.cx - o.half - .13, o.cx + o.half + .13]) box('trim', a - .05, a + .05, o.yt - .3, o.yt + .1, O, O + .13, trimColor, 'flrb');
             continue;
           }
           // A flat head: a plain cap (frame) or a stone lintel.
@@ -362,6 +488,10 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
           const radial = [RIGHT[0] * da / dl, dy / dl, RIGHT[2] * da / dl];
           buf('parts').poly([P(qt[0][0], qt[0][1], O), P(qt[1][0], qt[1][1], O), P(qt[1][0], qt[1][1], O + .12), P(qt[0][0], qt[0][1], O + .12)],
             [[uv[0], uv[3]], [uv[2], uv[3]], [uv[2], uv[1]], [uv[0], uv[1]]], radial, trimColor);
+          // T-3947-fronts: the hood's underside along the arch, seen from the walk below.
+          const qi = [arc[k], arc[k + 1]];
+          buf('parts').poly([P(qi[1][0], qi[1][1], O), P(qi[0][0], qi[0][1], O), P(qi[0][0], qi[0][1], O + .12), P(qi[1][0], qi[1][1], O + .12)],
+            [[uv[0], uv[3]], [uv[2], uv[3]], [uv[2], uv[1]], [uv[0], uv[1]]], neg(radial), trimColor.map(v => v * .82));
         }
         if (style === 'round') box('trim', o.cx - .1, o.cx + .1, o.crown - .06, o.crown + .3, O, O + .16, trimColor, 'ftlr');
       }
@@ -415,6 +545,8 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
       };
       const signOf = kind => plan?.signs.find(sg => sg.kind === kind && sg.uv);
       const doorBay = bays >= 3 ? Math.floor(bays / 2) : 0;
+      // T-3947-fronts: a commission house's hoist column stands on the bay beside its door.
+      const hoistBay = ground === 'commission' && storeys > 1 ? (bays >= 2 ? (doorBay + 1) % bays : 0) : -1;
       // An arch from x0 to x1 springing at ys with its crown at yc: the fill above the
       // arc up to `top` and an archivolt band along it, `o` out from the wall.
       const arch = (x0, x1, ys, yc, top, o, color, band = .16) => {
@@ -461,6 +593,10 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
             part('dark', cx - .76, cx + .76, Math.min(3.05, gf - .8), glassTop, .06);
             if (cx - .76 - a0 > .3) part('shop_glass', a0, cx - .76, 0, glassTop, .06);
             if (a1 - cx - .76 > .3) part('shop_glass', cx + .76, a1, 0, glassTop, .06);
+          } else if (ground === 'commission' && (k - doorBay) % 2 !== 0) {
+            // T-3947-fronts: a commission house's wide loading doors at the walk, a light over them.
+            plankDoor(a0, a1, 0, Math.min(3.2, glassTop - .5), .06);
+            part('shop_glass', a0, a1, Math.min(3.2, glassTop - .5), glassTop, .06);
           } else part('shop_glass', a0, a1, 0, glassTop, .06);
           if (archRise > .1) arch(a0, a1, glassTop - archRise, glassTop - .02, glassTop, .1, trimColor);
         }
@@ -529,13 +665,34 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
           const ac = bayCentres.flatMap(c => [c - bw * .25, c, c + bw * .25]), aw = Math.min(bw * .15, .42);
           openings(ac, aw, y0, y1, y0 + sh * .22, Math.max(.6, sh * .3), O, 'round');
         } else {
-          const kStyle = top && st.top ? 'round' : style;
-          const wh = sh * .5 - (kStyle === 'round' ? ww * .25 : 0);
-          openings(centres, ww, y0, y1, y0 + sh * .2, Math.max(.8, wh), O, kStyle);
+          let kStyle = top && st.top ? 'round' : style;
+          // T-3947-fronts (the owner, 2026-12-01: every floor alike): a generic front's storeys
+          // differ as Carbutt's Lake Street rows do: a corniced hood on the first floor's
+          // segmental windows, round and segmental heads alternating on a stone front, and
+          // windows a little shorter at every storey up. A named building keeps its own.
+          let wk = 1;
+          if (!st.building) {
+            if (k === 1 && style === 'segmental' && storeys > 2 && ((h0 >>> 3) & 3)) kStyle = 'hood';
+            else if (k > 1 && !top && style === 'round' && ((h0 >>> 5) & 1) && k % 2 === 0) kStyle = 'segmental';
+            wk = Math.max(.72, 1 - .07 * (k - 1));
+          }
+          const wh = (sh * .5 - (kStyle === 'round' ? ww * .25 : 0)) * wk;
+          if (hoistBay >= 0) {
+            // The hoist column: a loading door on every loft storey, one above another.
+            const rest = centres.filter(c => Math.abs(c - (hoistBay + .5) * bw) > bw * .3);
+            const all = [...rest, (hoistBay + .5) * bw].sort((a, b) => a - b);
+            openings(all, ww, y0, y1, y0 + sh * .2, Math.max(.8, wh), O, kStyle, all.indexOf((hoistBay + .5) * bw), Math.min(1.5, bw * .62), Math.min(sh - .7, 2.4), 'hoist');
+          } else openings(centres, ww, y0, y1, y0 + sh * .2, Math.max(.8, wh), O, kStyle);
         }
         if (k > 1 && facade !== 'frame') box('trim', 0, w, y0 - .1, y0 + .08, O, O + .07, trimColor, 'ftb');
       }
       if (storeys === 1) wallQuad(0, w, gf, h, O);
+      if (hoistBay >= 0) {
+        // The hoist beam over the column, its block hanging from the end (the river cards).
+        const a = (hoistBay + .5) * bw;
+        box('boards', a - .12, a + .12, h - 1.05, h - .8, O, O + 1.25, PLANK, 'ftblr');
+        box('dark', a - .08, a + .08, h - 1.45, h - 1.05, O + 1, O + 1.16, WHITE, 'ftblr');
+      }
       if (st.balcony && storeys > 1 && ground !== 'porch') {
         // An iron balcony along the first upper storey, on the storefront's cornice.
         box('iron', .1, w - .1, gf - .02, gf + .1, O, O + .95, [.22, .22, .22], 'ftb');
@@ -556,7 +713,7 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
       }
       // An upstairs office's board between the first and second upper storeys' windows.
       // It clears the first upper windows' arches and hoods and the next storey's sills.
-      if (upper && storeys > 2) {
+      if (upper && storeys > 2 && hoistBay < 0) {
         const rise = style === 'round' ? ww / 2 : style === 'segmental' ? ww * .2 : style === 'hood' ? .34 : 0;
         const crown = gf + sh * .2 + Math.max(.8, sh * .5 - (style === 'round' ? ww * .25 : 0)) + rise;
         const y0 = crown + .4, uh = Math.min(upper.hM, gf + sh * 1.2 - .22 - y0), uw = upper.wM * uh / upper.hM;
@@ -577,7 +734,7 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
       // row of blocks (the St. James).
       const heavy = st.cornice === 'heavy' || st.cornice === 'parapet';
       const fz0 = heavy ? h - .9 : h - .62, bd = heavy ? .62 : .42, bwid = heavy ? .09 : .06;
-      box('cornice', 0, w, fz0, h - .12, O, O + .04, trimColor, 'f');
+      box('cornice', 0, w, fz0, h - .12, O, O + .04, trimColor, 'fb');
       const zw = Math.min(w - .6, frieze?.wM ?? 0);
       if (frieze) sign(frieze, w / 2 - zw / 2, w / 2 + zw / 2, h - .58, h - .16, O + .048);
       // T-3843: a front more than 60 m from its stop carries every other bracket on the light tier.
@@ -585,7 +742,7 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
       for (let k = 0; k <= count; k++) {
         const a = .15 + (w - .3) * k / count;
         if (frieze && Math.abs(a - w / 2) < zw / 2 + .12) continue;
-        box('cornice', a - bwid, a + bwid, fz0 + .02, h - .12, O, O + bd, trimColor, 'flr');
+        box('cornice', a - bwid, a + bwid, fz0 + .02, h - .12, O, O + bd, trimColor, 'flrb');
       }
       const crown = heavy ? .34 : .22, reach = heavy ? .85 : .62;
       box('cornice', -.04, w + .04, h - .12, h + crown, 0, O + reach, trimColor, 'ftb');
@@ -618,22 +775,8 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
       // taller fronts above their neighbours. What stands against each side is read from the
       // placements themselves (`coverAt`), never assumed.
       const sideRise = heavy ? .62 : .42, sideStep = thin ? Infinity : (heavy ? .95 : .72) * (lite ? 2 : 1);
-      for (const sx of [1, -1]) {
-        const nSeg = Math.max(2, Math.ceil(d / 3.2)), seg = d / nSeg;
-        const sidePoint = (x, z) => [r.e + c * x + s * z, r.n + s * x - c * z];
-        const cover = [];
-        for (let i = 0; i < nSeg; i++) {
-          const [pe, pn] = sidePoint(sx * (w / 2 + .45), -d / 2 + (i + .5) * seg);
-          const top = coverAt(pe, pn, r);
-          // A landmark against the side is its own wall; a placement's top is its eave.
-          cover.push(top === Infinity ? Infinity : Math.max(0, Math.min(h, top - base)));
-        }
-        if (cover.every(y => y > h - .4)) continue;
-        // Open onto a street or an alley: nothing within 7 m of the side's front end.
-        const open = cover[0] === 0 && [3, 7].every(x => {
-          const [pe, pn] = sidePoint(sx * (w / 2 + x), -d / 2 + 1.2);
-          return coverAt(pe, pn, r) === -Infinity;
-        });
+      const sides = sideRuns(r, coverAt, O), wallAd = plan?.signs.some(sg => sg.kind === 'wall') ? partyWallAd(r, sides) : null;
+      for (const { sx, open, runs, sidePoint } of sides) {
         if (open) census.cornerSides++; else census.partySides++;
         // The side's frame: a runs back from the front's wall plane, o out of the side.
         const A = [s, -c], N = [sx * c, sx * s];
@@ -642,14 +785,6 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
         // recessed as the front's are; a party wall is a facing just off the stand-in's.
         const os = open ? O : .03;
         const L = d + O;
-        // Runs of segments with one cover height (the first runs from the front's wall plane).
-        const runs = [];
-        for (let i = 0; i < nSeg; i++) {
-          const y0 = cover[i] === Infinity ? h : Math.round(cover[i] / .25) * .25;
-          const a0 = i === 0 ? 0 : O + i * seg, a1 = O + (i + 1) * seg;
-          if (runs.length && runs[runs.length - 1].y0 === y0) runs[runs.length - 1].a1 = a1;
-          else runs.push({ a0, a1, y0 });
-        }
         const brick = [1, 1, 1];
         if (open) [wall, span, wallColor] = frontWall;
         else {
@@ -679,13 +814,26 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
           }
           if (storeys === 1) wallQuad(0, len, gf, h, os);
         }
+        // T-3870: the advertisement painted on the bare party wall (city-signs-1871.js). The
+        // far side's frame runs right to left as one faces the wall; the board is set in a frame
+        // that reads left to right from outside, as the front's does.
+        const ad = !open && wallAd?.sx === sx ? wallAd : null, adSign = ad ? signOf('wall') : null;
+        if (adSign) {
+          if (sx > 0) useFrame(fe + A[0] * L, fn + A[1] * L, [-A[0], -A[1]], N, L);
+          else useFrame(fe, fn, A, N, L); // the runs above left the frame at the last run's start
+          const ac = sx > 0 ? L - ad.ac : ad.ac;
+          sign(adSign, ac - ad.wM / 2, ac + ad.wM / 2, ad.top - ad.hM, ad.top, os + .015);
+          census.wallAds++;
+          const at = P(ac, ad.top - ad.hM / 2, os);
+          (census.wallAdAt ??= []).push([adSign.firm, +at[0].toFixed(1), +(-at[2]).toFixed(1), +at[1].toFixed(1), [+N[0].toFixed(2), +N[1].toFixed(2)]]);
+        }
         // Back to the front's line for what returns round the corner.
         useFrame(fe, fn, A, N, L);
         const back = Math.max(...runs.map(rn => rn.y0 > h - .4 ? -1 : rn.a1));
         if (open) {
           if (ground !== 'house') box('cornice', -.12, Math.min(L, 2.6), gf - .7, gf, 0, os + .12, trimColor, 'fblr');
           box('cornice', 0, back, fz0, h - .12, os, os + .04, trimColor, 'f');
-          for (let a = .4; a < back - .2; a += sideStep) box('cornice', a - bwid, a + bwid, fz0 + .02, h - .12, os, os + sideRise, trimColor, 'flr');
+          for (let a = .4; a < back - .2; a += sideStep) box('cornice', a - bwid, a + bwid, fz0 + .02, h - .12, os, os + sideRise, trimColor, 'flrb');
           box('cornice', -reach, back, h - .12, h + crown, 0, reach, trimColor, 'ftblr');
         } else {
           // The cornice's return onto a party wall, and a stone coping along the wall's top.
@@ -764,6 +912,10 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
         }
       }
     }
+    for (const [name, b] of Object.entries(cell.buffers)) {
+      const v0 = mark[name] ?? 0;
+      if (b.vertices > v0) (cell.ranges[name] ??= []).push({ row: r, v0, v1: b.vertices - 1 });
+    }
     census.buildings++;
   }
 
@@ -776,11 +928,11 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
       const mesh = new THREE.Mesh(b.geometry(), material);
       mesh.name = `context:1871:fronts:${cell.e},${cell.n}:${name}`;
       mesh.receiveShadow = true; mesh.castShadow = false; mesh.visible = false;
-      mesh.userData = { contextTier: 'detail', triangles: b.i.length / 3, confidence: 'reconstructed' };
+      mesh.userData = { contextTier: 'detail', triangles: b.i.length / 3, confidence: 'reconstructed', ranges: cell.ranges[name] ?? [], part: name };
       census.triangles += b.i.length / 3;
       cell.meshes.push(mesh); meshes.push(mesh);
     }
-    delete cell.buffers;
+    delete cell.buffers; delete cell.ranges;
   }
   census.cells = cells.size;
   return { cells: [...cells.values()], meshes, census, showM: rings.show_m?.[detail] ?? 300, signPlans: signs?.plans ?? null };

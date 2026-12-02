@@ -1,0 +1,80 @@
+#!/usr/bin/env node
+/**
+ * T-3944 — the owner, 2026-12-01, under the State Street viaduct: "i cant walk under this
+ * either and i would think i could?"
+ *
+ * The viaduct's deck is a context floor (sloped ribbons) and was the highest floor at every point
+ * under it, so a walker on the street below met a 4.5 m step and stopped. A ribbon with a head's
+ * height under it now says so (`clear_below_m`) and a walker below it is not lifted onto it; the
+ * bents' posts are solid. Here, on the street's own height: along the North-Western's track from
+ * west of State Street to east of it, under the high deck, the walk goes through; up the ramp from
+ * the bridge the walk still climbs onto the deck; and walking into a bent's post line is held off
+ * the posts.
+ *
+ *   node tools/test_viaduct_walk_1871.mjs
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { register } from 'node:module';
+
+const vendor = new URL('../renderers/web/vendor/three-0.185.1/', import.meta.url).href;
+register(`data:text/javascript,${encodeURIComponent(`export function resolve(s, c, next) {
+  if (s === 'three') return { url: '${vendor}three.module.js', shortCircuit: true };
+  if (s.startsWith('three/addons/')) return { url: '${vendor}addons/' + s.slice(13), shortCircuit: true };
+  return next(s, c);
+}`)}`, import.meta.url);
+const THREE = await import('three');
+const { createWalker } = await import('../renderers/web/js/walker.js');
+const { createIntent } = await import('../renderers/web/js/controls/intent.js');
+const { createContextFloorIndex } = await import('../renderers/web/js/city-context.js');
+const { buildViaducts } = await import('../renderers/web/js/viaduct-1871.js');
+
+const doc = JSON.parse(fs.readFileSync(new URL('../data/context/1871/viaducts_1871.json', import.meta.url), 'utf8'));
+const ROAD = 3.23;
+const built = buildViaducts(doc, { roadY: ROAD, trackLaid: true });
+assert.ok(built.floors.some((f) => f.clear_below_m > 0), 'the high deck says it can be walked under');
+assert.ok(built.posts.length > 0, 'the tall bents hand their posts on as solid');
+assert.equal(built.census.tracks, 1, 'the viaduct still counts its track');
+assert.equal(built.meshes.filter((m) => m.name.endsWith(':iron')).length, 0,
+  'with the railways laid, the viaduct draws no rails of its own');
+
+const floors = createContextFloorIndex([...built.floors]);
+const ground = { walkHeight: () => ROAD, surfaceHeight: () => ROAD, isWater: () => false };
+const postRows = built.posts.map((p) => ({ id: 'post', pts: [[p.e - p.half, p.n - p.half], [p.e + p.half, p.n - p.half], [p.e + p.half, p.n + p.half], [p.e - p.half, p.n + p.half]] }));
+
+function walk(from, yawDeg, seconds) {
+  const w = createWalker({ camera: new THREE.PerspectiveCamera(), terrain: ground, spawn: { local_e: from[0], local_n: from[1], yaw_deg: yawDeg } });
+  w.setContextFloor((e, n, fromY) => floors.heightAt(e, n, fromY));
+  w.setContextFootprints(() => postRows);
+  w.resettle?.();
+  const intent = createIntent();
+  let top = -Infinity;
+  for (let i = 0; i < seconds * 60; i++) { intent.forward = 1; w.update(1 / 60, intent); top = Math.max(top, w.state.groundY); }
+  return { w, top };
+}
+
+// 1. along the track at the street's height, under the deck, from west of State Street to east of it
+const v = doc.viaducts[0];
+const t = doc.tracks[0];
+const n0 = t.line[0][1];
+const [a] = v.axis;
+{
+  const { w, top } = walk([a[0] - 30, n0], 90, 30);
+  assert.ok(w.state.e > a[0] + 25, `the walk under the viaduct goes through (reached E ${w.state.e.toFixed(1)})`);
+  assert.ok(top < ROAD + 0.5, `the walker stays on the street under the deck (highest ${top.toFixed(2)} m)`);
+}
+// 2. up State Street from the bridge's end, the ramp still carries the walker onto the deck
+{
+  const [p, q] = v.axis; const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+  const yaw = (Math.atan2(q[0] - p[0], q[1] - p[1]) * 180) / Math.PI;
+  const { top } = walk([p[0] + (q[0] - p[0]) / L * 1, p[1] + (q[1] - p[1]) / L * 1], yaw, 40);
+  assert.ok(top > 7.0, `walking up the ramp still reaches the deck (highest ${top.toFixed(2)} m)`);
+}
+// 3. no walker ends inside a post
+{
+  const { w } = walk([a[0] - 30, n0 + 5.5], 90, 30);
+  for (const p of built.posts) {
+    assert.ok(Math.max(Math.abs(w.state.e - p.e), Math.abs(w.state.n - p.n)) > p.half - 1e-6, 'the walker is never inside a post');
+  }
+}
+console.log(`viaduct walk 1871 OK — ${built.posts.length} posts solid, ${built.floors.filter((f) => f.clear_below_m > 0).length} deck strips walkable under`);

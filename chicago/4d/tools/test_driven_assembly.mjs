@@ -61,6 +61,29 @@ actor.dispose(); actor.dispose();
 assert.equal(vehicleReleased, 1); assert.equal(driverReleased, 1); assert.equal(horseReleased, 1);
 assert.equal(driver.root.parent, null); assert.equal(horse.root.parent, null);
 
+// T-3553 (Kevin, 2026-12-01, aboard Nolan's wagon: "the top of the tails and part of the horses
+// are jittery"): every pose a tick moved carries that tick's own clock, so the team's gaits read
+// the round's pace, never a wall clock's. A slow frame's several ticks each go at the pace; a
+// pull-up at a stop is a shorter tick at the same pace; a pose no tick moved carries no clock.
+{
+  const poses = [];
+  const clockActor = createTransportLoop({ id: 'clocked', name: 'Driver', route: circleRoute({ center_enu_m: [0, 0], radius_m: 20 }),
+    assembly: { pose(p) { poses.push(p); } }, speed_m_s: 1.3, wheelbase_m: 2.35, track_m: 1.21, root_ahead_of_rear_axle_m: 1.175,
+    steering_limit_deg: 8, driver_local_m: [0, 1.58, .65], wheel_radii_m: [.685, .685, .535, .535], heightAt: () => 0,
+    stops: [{ distance_m: .5, dwell_s: 3 }] });
+  assert(poses.length === 1 && poses[0].tick_s === undefined, 'the spawn pose carries no clock');
+  for (const dt of [.016, .008, .033, .19]) {
+    poses.length = 0; clockActor.update(dt);
+    assert(poses.length === Math.ceil(dt / .05 - 1e-9), `a ${dt} s frame is posed once a tick`);
+    assert(poses.every(p => p.tick_s > 0 && Math.abs(p.speed_m_s - 1.3) < 1e-9), 'each tick at the round\'s own pace, never metres over a wall clock');
+    assert(Math.abs(poses.reduce((t, p) => t + p.tick_s, 0) - dt) < 1e-9, 'the ticks spend the frame');
+  }
+  poses.length = 0; clockActor.update(.25);
+  assert(poses.length && poses.every(p => Math.abs(p.speed_m_s - 1.3) < 1e-9) && clockActor.dwelling, 'the pull-up at a stop is a short tick at the same pace');
+  clockActor.dispose();
+}
+console.log('TEAM POSES CARRY THE JOURNEY CLOCK PASS — a tick\'s pose says its own time and pace (T-3553)');
+
 // Light never acquires a heavy assembly; a pending asset finished after disposal is
 // released exactly once, and cannot add a new actor to a disposed scene.
 let acquired = 0, pendingRelease = 0, resolve;
@@ -509,10 +532,12 @@ function actualAssemblyCallback(code, catalog = null) {
   let gets = 0, nativeLoaderCalls = 0;
   const nativeLoader = options => { nativeLoaderCalls++; return async row => resolveHumanIdentity({ ...row.driver_instance, scene: row.scene }, { sceneId: '1904', people: options.people }); };
   const nativeHitch = () => {};
-  const make = new Function('modelFor', 'people', 'getPeople', 'makeByHorse', 'createDrivenAssemblyLoader', 'sceneId', 'config', 'humans', 'confidence', 'heightAt', 'supportByHorse', 'makeHitch', 'coarse', 'getAssemblyTools', 'pathHeightAt', `return (${method});`)(
+  const make = new Function('modelFor', 'people', 'getPeople', 'makeByHorse', 'createDrivenAssemblyLoader', 'sceneId', 'config', 'humans', 'confidence', 'heightAt', 'supportByHorse', 'makeHitch', 'coarse', 'getAssemblyTools', 'pathHeightAt', 'groundOf', `return (${method});`)(
     row => row.horse_model, catalog, async () => { gets++; return actualPeople1904; }, new Map(), nativeLoader,
     '1904', actualRoutes, { assets: {} }, null, () => 0, new Map(), nativeHitch, false,
-    async () => ({ createDrivenAssemblyLoader: nativeLoader, makeHitch: nativeHitch, coatRecipe: null }), null);
+    async () => ({ createDrivenAssemblyLoader: nativeLoader, makeHitch: nativeHitch, coatRecipe: null }), null,
+    // T-3887: a row's own ground (a tunnel team's roadway), the scene's otherwise.
+    () => () => 0);
   return { make, get gets() { return gets; }, get nativeLoaderCalls() { return nativeLoaderCalls; } };
 }
 const lazy = actualAssemblyCallback(sceneBindingSource);

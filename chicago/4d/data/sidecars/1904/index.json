@@ -25,9 +25,9 @@
     },
     {
       "id": "armour_house_2115_prairie_coach_house",
-      "name": "2115 S. Prairie Avenue — the alley building of the house at 2115 (district draft; refined by T-1938)",
+      "name": "2115 Prairie Avenue: the brick stable on the alley, K12",
       "sidecar": "sidecars/1904/armour_house_2115_prairie_coach_house.json",
-      "asset": "gltf/armour_house_2115_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/armour_house_2115_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "buckingham_house_2036_prairie",
@@ -343,9 +343,9 @@
     },
     {
       "id": "house_1623_indiana",
-      "name": "1623 Indiana Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "1623 Indiana Avenue — three-storey brick house on a cross plan, K01 frontage assembly",
       "sidecar": "sidecars/1904/house_1623_indiana.json",
-      "asset": "gltf/house_1623_indiana__draft_1904.glb"
+      "asset": "gltf/house_1623_indiana__as_mapped_1904.glb"
     },
     {
       "id": "house_1623_indiana_coach_house",
@@ -649,13 +649,13 @@
     },
     {
       "id": "house_1830_calumet",
-      "name": "1830 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "1830 Calumet Avenue — the house of Mrs. Miner T. Ames and Alexander H. Seelye, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_1830_calumet.json",
       "asset": "gltf/house_1830_calumet__draft_1904.glb"
     },
     {
       "id": "house_1832_calumet",
-      "name": "1832 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "1832 Calumet Avenue — John Buckingham's house, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_1832_calumet.json",
       "asset": "gltf/house_1832_calumet__draft_1904.glb"
     },
@@ -673,7 +673,7 @@
     },
     {
       "id": "house_1836_calumet",
-      "name": "1836 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "1836 Calumet Avenue — Mrs. Norman Williams's house, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_1836_calumet.json",
       "asset": "gltf/house_1836_calumet__draft_1904.glb"
     },
@@ -703,7 +703,7 @@
     },
     {
       "id": "house_1900_calumet",
-      "name": "1900 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "1900 Calumet Avenue — Lawrence Heyworth's house, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_1900_calumet.json",
       "asset": "gltf/house_1900_calumet__draft_1904.glb"
     },
@@ -739,7 +739,7 @@
     },
     {
       "id": "house_1910_calumet",
-      "name": "1910 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "1910 Calumet Avenue — Arthur J. Caton's house, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_1910_calumet.json",
       "asset": "gltf/house_1910_calumet__draft_1904.glb"
     },
@@ -799,7 +799,7 @@
     },
     {
       "id": "house_1922_calumet",
-      "name": "1922 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "1922 Calumet Avenue — Henry Dibblee's house, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_1922_calumet.json",
       "asset": "gltf/house_1922_calumet__draft_1904.glb"
     },
@@ -835,7 +835,7 @@
     },
     {
       "id": "house_1932_calumet",
-      "name": "1932 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "1932 Calumet Avenue — Elisha P. Whitehead's house, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_1932_calumet.json",
       "asset": "gltf/house_1932_calumet__draft_1904.glb"
     },
@@ -847,7 +847,7 @@
     },
     {
       "id": "house_2000_calumet",
-      "name": "2000 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "2000 Calumet Avenue — the house of Henry Crawford and Miss E. L. Kent, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_2000_calumet.json",
       "asset": "gltf/house_2000_calumet__draft_1904.glb"
     },
@@ -889,7 +889,7 @@
     },
     {
       "id": "house_2004_calumet",
-      "name": "2004 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "2004 Calumet Avenue — William H. Mitchell's house, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_2004_calumet.json",
       "asset": "gltf/house_2004_calumet__draft_1904.glb"
     },
@@ -973,7 +973,7 @@
     },
     {
       "id": "house_2016_calumet",
-      "name": "2016 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "2016 Calumet Avenue — Thomas E. Donnelley's house, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_2016_calumet.json",
       "asset": "gltf/house_2016_calumet__draft_1904.glb"
     },
@@ -1093,7 +1093,7 @@
     },
     {
       "id": "house_2032_calumet",
-      "name": "2032 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "2032 Calumet Avenue — Otto Young's house, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_2032_calumet.json",
       "asset": "gltf/house_2032_calumet__draft_1904.glb"
     },
@@ -1117,7 +1117,7 @@
     },
     {
       "id": "house_2100_calumet",
-      "name": "2100 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "2100 Calumet Avenue — the house of Mrs. B. B. Botsford, Henry E. Fisk and Dr. Robert H. Harvey, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_2100_calumet.json",
       "asset": "gltf/house_2100_calumet__draft_1904.glb"
     },
@@ -1135,13 +1135,13 @@
     },
     {
       "id": "house_2101_prairie_coach_house",
-      "name": "2101 S. Prairie Avenue — the alley building of the house at 2101 (district draft; refined by T-1938)",
+      "name": "2101 Prairie Avenue: the brick garage on the alley at the 21st Street corner with its one-storey south end, K12",
       "sidecar": "sidecars/1904/house_2101_prairie_coach_house.json",
-      "asset": "gltf/house_2101_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/house_2101_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "house_2106_calumet",
-      "name": "2106 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "2106 Calumet Avenue — John B. Drake Jr.'s house, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_2106_calumet.json",
       "asset": "gltf/house_2106_calumet__draft_1904.glb"
     },
@@ -1177,7 +1177,7 @@
     },
     {
       "id": "house_2114_calumet",
-      "name": "2114 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "2114 Calumet Avenue — Mrs. John B. Drake's house, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_2114_calumet.json",
       "asset": "gltf/house_2114_calumet__draft_1904.glb"
     },
@@ -1207,9 +1207,9 @@
     },
     {
       "id": "house_2120_prairie_coach_house",
-      "name": "2120 S. Prairie Avenue — the alley building of the house at 2120 (district draft; refined by T-1937)",
+      "name": "2120 Prairie Avenue: the brick alley building with a stone front toward the house, K12",
       "sidecar": "sidecars/1904/house_2120_prairie_coach_house.json",
-      "asset": "gltf/house_2120_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/house_2120_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "house_2123_prairie",
@@ -1225,7 +1225,7 @@
     },
     {
       "id": "house_2124_calumet",
-      "name": "2124 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "2124 Calumet Avenue — Theodore A. Shaw's house, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_2124_calumet.json",
       "asset": "gltf/house_2124_calumet__draft_1904.glb"
     },
@@ -1243,7 +1243,7 @@
     },
     {
       "id": "house_2128_calumet",
-      "name": "2128 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "2128 Calumet Avenue — John A. Davidson's house, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_2128_calumet.json",
       "asset": "gltf/house_2128_calumet__draft_1904.glb"
     },
@@ -1273,7 +1273,7 @@
     },
     {
       "id": "house_2140_calumet",
-      "name": "2140 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+      "name": "2140 Calumet Avenue — the house of Mrs. Daniel A. Jones and Miss Whitfield, Brick dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_2140_calumet.json",
       "asset": "gltf/house_2140_calumet__draft_1904.glb"
     },
@@ -1465,9 +1465,9 @@
     },
     {
       "id": "murdoch_house_2130_prairie_coach_house",
-      "name": "2130 S. Prairie Avenue — the alley building of the house at 2130 (district draft; refined by T-1937)",
+      "name": "2130 Prairie Avenue: the brick stable with a stone front toward the house, K12",
       "sidecar": "sidecars/1904/murdoch_house_2130_prairie_coach_house.json",
-      "asset": "gltf/murdoch_house_2130_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/murdoch_house_2130_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "otis_house_2033_prairie",
@@ -1663,9 +1663,9 @@
     },
     {
       "id": "stone_house_2035_prairie_rear_building",
-      "name": "2035 S. Prairie Avenue — the brick-and-frame rear building behind 2035 (district draft; refined by T-1938)",
+      "name": "2035 Prairie Avenue: the brick building on the alley and its brick-and-frame range behind, K12",
       "sidecar": "sidecars/1904/stone_house_2035_prairie_rear_building.json",
-      "asset": "gltf/stone_house_2035_prairie_rear_building__draft_1904.glb"
+      "asset": "gltf/stone_house_2035_prairie_rear_building__as_standing_1904.glb"
     },
     {
       "id": "tolman_house_2031_prairie",
@@ -1735,7 +1735,11 @@
     }
   ],
   "excluded_by_date": [
+    "academy_of_design_1871",
+    "adams_64_front_1871",
+    "adams_70_front_1871",
     "agency_striker_log_house",
+    "armour_dole_elevator_1871",
     "batehams_match_factory_1871",
     "batehams_mill_1871",
     "batehams_west_mill_1871",
@@ -1743,20 +1747,27 @@
     "bates_auction_room",
     "beaubien_barn",
     "beaubien_trading_post",
+    "bigelow_house_1871",
     "blacksmith_shop_state_st",
+    "booksellers_row_1871",
     "brickyard_north_side",
+    "briggs_house_1871",
     "brown_boarding_house",
     "burns_house_1812",
     "caldwell_agency_log_house",
     "carpenter_south_water_store",
     "cemetery_dead_house_1871",
+    "central_elevator_a_1871",
+    "central_elevator_b_1871",
     "chamber_of_commerce_1871",
     "chappel_infant_school",
     "chicago_american_office",
     "chicago_democrat_office",
+    "chicago_historical_society_1871",
     "chicago_lighthouse_1832",
     "chicago_lighthouse_keepers_quarters",
     "chicago_pumping_station_1871",
+    "chicago_times_building_1871",
     "chicago_water_tower_1871",
     "clinton_mather_drug_store_1871",
     "clinton_mather_se_row_1871",
@@ -1770,16 +1781,22 @@
     "coursoll_field_1812",
     "court_house_square_1871",
     "crosbys_opera_house_1871",
+    "crosbys_west_neighbour_1871",
     "dalton_cottage_1871",
     "dalton_shed_1871",
+    "dearborn_51_55_block_1871",
+    "dearborn_front_south_of_tribune_1871",
+    "dearborn_randolph_corner_1871",
     "dearborn_street_drawbridge",
     "dole_warehouse_south",
+    "drake_block_1871",
     "elston_ash_house",
     "elston_soap_candle_manufactory",
     "emigrant_camp_shore",
     "estray_pen",
     "exchange_coffee_house",
     "exchange_coffee_house_stable",
+    "farwell_hall_1871",
     "field_leiter_1871",
     "first_fort_covered_way_bank_lower",
     "first_fort_covered_way_bank_middle",
@@ -1811,6 +1828,7 @@
     "first_fort_outer_stable_south",
     "first_fort_outer_sutlers_garden",
     "first_fort_wharf",
+    "first_national_bank_1871",
     "first_presbyterian_church",
     "forbes_cottage_1871",
     "forks_company_cornfield_1812",
@@ -1838,7 +1856,11 @@
     "fort_dearborn_us_factors_house",
     "fort_dearborn_wash_house",
     "frederick_thomas_shop",
+    "galena_elevator_1871",
     "goss_cobb_saddlery",
+    "grand_pacific_hotel_1871",
+    "great_central_depot_1871",
+    "green_room_saloon_1871",
     "green_tree_tavern",
     "h_jones_store",
     "harmon_log_cabin",
@@ -1846,6 +1868,8 @@
     "heacock_house_monroe",
     "hogan_store",
     "huntoon_house_1871",
+    "illinois_central_land_department_1871",
+    "illinois_river_elevator_1871",
     "inf_artisan_dwelling_west_a",
     "inf_artisan_dwelling_west_b",
     "inf_bakery_lake",
@@ -1908,16 +1932,24 @@
     "lemai_house_1812",
     "log_jail",
     "log_jail_keeper_house",
+    "madison_dearborn_sw_corner_block_1871",
+    "madison_front_west_of_corner_block_1871",
+    "madison_low_front_east_of_green_room_1871",
     "madore_beaubien_house",
     "mansion_house",
     "mansion_house_stable",
     "mason_blacksmith_shop",
     "mckee_log_house",
+    "mcvickers_theatre_1871",
+    "merchants_insurance_building_1871",
     "miami_escort_camp_1812",
+    "michigan_avenue_hotel_1871",
     "miller_house",
     "miller_tannery",
     "miller_tanyard_bark_shed",
     "miller_tanyard_drying_shed",
+    "munger_armour_elevator_1871",
+    "national_elevator_1871",
     "new_york_house",
     "new_york_house_stable",
     "newberry_dole_packing_house_south_branch",
@@ -1945,6 +1977,7 @@
     "philo_carpenter_log_shop",
     "physicians_office",
     "pierce_blacksmith_shop",
+    "post_office_custom_house_1871",
     "potawatomi_camp_1812_far_west",
     "potawatomi_camp_1812_head_west",
     "potawatomi_camp_1812_horse_ground",
@@ -2568,11 +2601,17 @@
     "recon_1835_west_053",
     "recon_1835_west_054",
     "recon_1835_west_055",
+    "reeds_temple_of_music_1871",
     "robert_kinzie_store",
     "robinson_caldwell_cabins",
+    "rock_island_elevator_a_1871",
+    "rock_island_elevator_b_1871",
     "roelle_works_1871",
+    "rush_medical_college_1871",
     "sauganash_hotel",
     "sauganash_hotel_stable",
+    "second_presbyterian_church_1871",
+    "second_presbyterian_north_block_1871",
     "sherman_house_1871",
     "slough_log_bridge",
     "south_bank_shed_dearborn_e2",
@@ -2583,25 +2622,34 @@
     "st_pauls_church_1871",
     "st_pauls_priests_house_1871",
     "st_pauls_school_1871",
+    "state_street_block_north_of_field_leiter_1871",
+    "state_street_block_north_of_palmer_house_1871",
     "steamboat_hotel",
     "steamboat_hotel_stable",
     "sullivan_house_1871",
     "temple_building",
     "temple_lake_st_building",
+    "terrace_row_1871",
     "thomas_church_store",
     "tremont_house_1",
     "tremont_house_1871",
     "tremont_house_1_stable",
     "tribune_building_1871",
+    "university_grounds_1871",
+    "university_of_chicago_1871",
     "wabansia_doctors_barn",
     "wabansia_doctors_house",
     "walker_meeting_house",
+    "washington_block_west_of_wabash_1871",
     "washington_square_1871",
+    "washington_street_block_east_of_field_leiter_1871",
     "water_tower_grounds_1871",
     "watkins_school_house",
     "west_approach_wagon_camp",
     "western_hotel",
     "western_hotel_stable",
+    "wheeler_elevator_franklin_1871",
+    "white_stockings_ball_grounds_1871",
     "wolf_point_tavern",
     "wolf_point_tavern_stable",
     "wolf_point_trading_camp",

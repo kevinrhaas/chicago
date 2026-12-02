@@ -1,0 +1,59 @@
+{
+  "id": "boards_weathered",
+  "library": "photo_1871_cc0",
+  "ticket": "T-3951",
+  "role": "unpainted vertical boards gone grey: sheds, barns, board fences and the plank walks",
+  "tile_m": [
+    2.0,
+    2.0
+  ],
+  "source": {
+    "site": "polyhaven",
+    "asset": "weathered_planks",
+    "url": "https://polyhaven.com/a/weathered_planks",
+    "license": "CC0 1.0",
+    "name": "Weathered Planks",
+    "authors": [
+      "Dario Barresi",
+      "Dimitrios Savva"
+    ],
+    "dimensions_mm": [
+      2000,
+      2000
+    ],
+    "originals_sha256": {
+      "weathered_planks_diff_1k.jpg": "01c9a372cfd7a7bf471b59c2458ed3ccecc93448aebf7ba0cc5b3b5b6ed24349",
+      "weathered_planks_nor_gl_1k.jpg": "381d298f3194ec4961b04b4912b9b6efea4b2ff7b914dac57e24c8b6b0be6a25",
+      "weathered_planks_rough_1k.jpg": "a017728183597417a350d1846a5a46db9702ee6d472a21c5da2f23015d606aa3"
+    }
+  },
+  "derived": {
+    "basecolor": "1K JPG diffuse, desaturated 0.2, gain 1.0, 1024 px sRGB",
+    "normal_gl": "1K JPG OpenGL normal (+Y), 1024 px linear",
+    "roughness": "1K JPG roughness, 512 px linear"
+  },
+  "mean_basecolor_srgb": [
+    77.8,
+    68.1,
+    60.8
+  ],
+  "maps": {
+    "basecolor": {
+      "file": "boards_weathered_basecolor.jpg",
+      "bytes": 147635,
+      "sha256": "909025067b75dff7f6205cd26a9cbd7712c1d4a3c0d24e52fc7db533974c2002"
+    },
+    "normal_gl": {
+      "file": "boards_weathered_normal_gl.jpg",
+      "bytes": 176469,
+      "sha256": "33ddd018c0c285e639c09b050a04bb64c54f26c4f1a05f8df7e6846d3e2c46c4"
+    },
+    "roughness": {
+      "file": "boards_weathered_roughness.jpg",
+      "bytes": 9577,
+      "sha256": "be80361153b0e1fd44b14c78257fead8a629b7080d4a28eae0ea2676c024ec02"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "A modern photo-scan used as a surface finish; it is evidence of nothing in 1871 Chicago."
+}

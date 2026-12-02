@@ -452,6 +452,7 @@ function touchesStructure(fps, e, n, w, d, bearing, grow = 1.0) {
  */
 export async function createContext({
   dataBase, sceneId, terrain, footprints = [], confidence = null, detail = 'full', problems = [],
+  trackLaid = false,
 } = {}) {
   // T-3732: the empty layer is built in inert-layers.js, the one source main.js stands in from.
   const out = inertContext();
@@ -468,11 +469,13 @@ export async function createContext({
   // T-3859: the skyline's landmarks (churches, elevators, works and their stacks), drawn
   // before the stand-ins, which give way to each one drawn as to a placed structure.
   const marks = await loadLandmarks({ dataBase, sceneId, terrain, footprints, confidence, detail, problems,
-    fireTier: doc.kind === 'city_context_1871' });
-  if (marks) footprints = footprints.concat(marks.footprints);
+    fireTier: doc.kind === 'city_context_1871',
+    // T-3951: the grounds lie under the city's streets, never over them
+    streetTopY: Number.isFinite(+doc.surface_heights_m?.road) ? +doc.surface_heights_m.road : null });
+  if (marks) footprints = footprints.concat(marks.footprints, marks.clears ?? []);
   if (doc.kind === 'city_context_1871') {
     const { createCityContext } = await import('./city-context.js');
-    return withLandmarks(await createCityContext({ doc, dataBase, terrain, footprints, confidence, detail, problems }), marks);
+    return withLandmarks(await createCityContext({ doc, dataBase, terrain, footprints, confidence, detail, problems, trackLaid }), marks);
   }
   const F = doc.fields?.buildings ?? [];
   const at = Object.fromEntries(F.map((k, i) => [k, i]));
@@ -743,11 +746,17 @@ export async function createContext({
 /* T-3859: the landmarks, merged into the layer the scene already asks about   */
 /* -------------------------------------------------------------------------- */
 
-async function loadLandmarks({ dataBase, sceneId, terrain, footprints, confidence, detail, problems, fireTier }) {
+async function loadLandmarks({ dataBase, sceneId, terrain, footprints, confidence, detail, problems, fireTier, streetTopY = null }) {
   try {
     const doc = await getJSON(new URL(`landmarks/${sceneId}.json`, dataBase));
     const { createLandmarks } = await import('./landmarks.js');
-    return createLandmarks({ doc, terrain, footprints, confidence, detail, fireTier, fade: (hex, jitter) => fadeHex(hex, jitter) });
+    // T-3879: the K02 stone a landmark dressed to its picture is built of (landmark-dress.js)
+    let dressSheets = null;
+    if ((doc.landmarks ?? []).some((L) => L.dress)) {
+      const { loadDressSheets } = await import('./landmark-dress.js');
+      dressSheets = await loadDressSheets(doc.landmarks, { problems, max: detail === 'light' ? 512 : 0 });
+    }
+    return createLandmarks({ doc, terrain, footprints, confidence, detail, fireTier, dressSheets, streetTopY, fade: (hex, jitter) => fadeHex(hex, jitter) });
   } catch (err) {
     problems.push(`context landmarks: ${err.message} — none are drawn`);
     return null;
@@ -768,7 +777,7 @@ function withLandmarks(out, marks) {
     return !a ? b : !b ? a : (b.distance < a.distance ? b : a);
   };
   // What the walker and the route planner meet: the 1871 city's own index, and the landmarks.
-  const near = marks.footprints.map((f) => {
+  const near = (marks.solids ?? marks.footprints).map((f) => {
     const es = f.pts.map((p) => p[0]); const ns = f.pts.map((p) => p[1]);
     return { f, e0: Math.min(...es), e1: Math.max(...es), n0: Math.min(...ns), n1: Math.max(...ns) };
   });

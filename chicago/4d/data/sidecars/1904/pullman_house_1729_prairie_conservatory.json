@@ -34,6 +34,7 @@
     "note": "STANDING IN 1904 is what the scene needs, and it rests on sheet 20 of the 1911 Sanborn carried back seven years, the reading the Glessner and 1808 records and the 1904 parcels make of these sheets. FROM: the T-1837 building register reports an 1892 east addition to the Pullman house, and the wing toward the stable is read as part of it; the register is not a source record here, so the day is the 1st of January and the confidence inferred. TO: the register reports the house's loss in 1922; same footing, the year's last day."
   },
   "change_note": "",
+  "history": "The domed palm house on the east range of George Pullman's house.",
   "placement": {
     "local_e": 1467.58,
     "local_n": -3167.464,
@@ -147,7 +148,7 @@
           "height_m": 1.4,
           "steps": {
             "centre_m": 0.0,
-            "width_m": 6.0,
+            "width_m": 0.0,
             "riser_m": 0.15,
             "tread_m": 0.32
           },
@@ -168,10 +169,6 @@
           },
           "west_m": 11.2,
           "runs_m": [
-            [
-              -4.64,
-              -3.0
-            ],
             [
               4.98,
               9.68
@@ -285,7 +282,7 @@
               "id": "west_lower",
               "x_m": [
                 -3.95,
-                -2.64
+                -2.13
               ],
               "z_m": [
                 24.5,
@@ -341,6 +338,39 @@
               "risers": 4,
               "base": true,
               "cheeks": false
+            },
+            {
+              "id": "broad",
+              "x_m": [
+                -4.7,
+                3.22
+              ],
+              "z_m": [
+                7.7,
+                6.01
+              ],
+              "from_m": 0.45,
+              "to_m": 1.4,
+              "risers": 6,
+              "base": true,
+              "cheeks": false
+            },
+            {
+              "id": "east_side",
+              "axis": "x",
+              "run_m": [
+                1.48,
+                3.18
+              ],
+              "across_m": [
+                7.71,
+                18.78
+              ],
+              "from_m": 0.45,
+              "to_m": 1.4,
+              "risers": 6,
+              "base": true,
+              "cheeks": false
             }
           ],
           "paving": [
@@ -348,39 +378,33 @@
               "id": "court",
               "rects_m": [
                 [
-                  -4.64,
-                  17.83,
-                  3.16,
-                  8.58
+                  -4.68,
+                  17.87,
+                  3.2,
+                  7.7
                 ],
                 [
-                  -4.64,
-                  8.58,
-                  -3.02,
-                  6.02
+                  -2.17,
+                  27.61,
+                  3.2,
+                  17.85
                 ],
                 [
-                  3.02,
-                  8.58,
-                  3.16,
-                  6.02
-                ],
-                [
-                  -2.13,
-                  27.63,
-                  3.16,
-                  17.83
-                ],
-                [
-                  -2.84,
-                  24.52,
-                  -2.13,
-                  19.72
-                ],
+                  -2.88,
+                  21.54,
+                  -2.17,
+                  19.68
+                ]
+              ],
+              "top_m": 0.45
+            },
+            {
+              "id": "west_gate_walk",
+              "rects_m": [
                 [
                   -3.95,
                   27.63,
-                  -2.13,
+                  -2.15,
                   24.52
                 ]
               ],
@@ -481,17 +505,6 @@
                 6.2
               ],
               "base_m": 2.0
-            },
-            {
-              "a": [
-                3.36,
-                5.98
-              ],
-              "b": [
-                3.36,
-                18.22
-              ],
-              "base_m": 1.4
             },
             {
               "a": [
@@ -598,17 +611,7 @@
               ]
             }
           ],
-          "benches": [
-            {
-              "base_m": 1.0,
-              "length_m": 1.3,
-              "depth_m": 0.45,
-              "at": [
-                -5.05,
-                22.2
-              ]
-            }
-          ],
+          "benches": [],
           "awning": {
             "x_m": [
               -11.18,
@@ -621,7 +624,7 @@
             "high_m": 6.5,
             "eave_m": 4.2,
             "valance_m": 0.3,
-            "stripe_m": 0.22,
+            "stripe_m": 0.061,
             "post_m": 0.07,
             "floor_m": 2.0,
             "end_panel": true,
@@ -649,7 +652,7 @@
         "sanborn_1911_chicago_v3_sheet_20",
         "aic_taylor_16555_pullman_west_front"
       ],
-      "note": "The range the palm house stands in: its plan the sheet's (one storey and a basement, stone, 4.42 m deep), its run, height and dress read off Taylor's photograph through its camera: 7.1 m to the parapet's foot and a 0.9 m parapet, in a light stone tone (the 1894 Inland plate shows the range light; colour is not shown), an arched door 6.8 m east of the drum's centre and an arched window 7.3 m west of it, and a terrace 1.4 m high and 6.0 m deep with a 0.9 m balustrade either side of a central flight of eight risers. T-1934 dressed the south face as the Inland plate and Taylor's 16555 show it: banded rustication from the terrace to a moulded cornice, a broad pilaster 4.4 m either side of the drum's centre, the parapet and the terrace's balustrades open balusters between dies and piers, and an urn on each terrace pier. Their sizes and the baluster's shape are reconstructed (L-pullman-palm-house-1934). T-1934 (2026-10-30): the range's stone darkened from (0.66, 0.62, 0.54) to the stable's, linear (0.332, 0.299, 0.241), and its rustication, pilasters and cornice with it (K13 `host_stone`): in Taylor's winter print 16554 the range prints 126-143, with the stable (141-148), not lighter (docs/RESEARCH/colour-pullman-stable-T-1934/); the plate's lit walls are clipped at the paper's white and cannot say. T-1934 (the owner, 2026-11-02: \"is that building and the stable the same material facing as the main building? ... it seems to be the same facing also\"): yes, on the evidence. The 1911 sheet letters the house, the range and the stable alike as stone, and every picture prints the three in one family of tone; only their lightness differs. So the hue is now the house's own sandstone_fawn (mean linear 0.287, 0.227, 0.156), not the draft's greyer stone, and the tone stays where Taylor's winter print 16554 puts it, a step lighter than the house's walls (docs/RESEARCH/colour-pullman-stable-T-1934/: the stable prints 1.37-1.47 times the house's wall, which through the print's tone curve is about 1.3 times its reflectance): the range's walls linear (0.370, 0.293, 0.201), the palm house's columns, entablature, balustrades and the court's stone a shade over them (0.414, 0.328, 0.225). Same stone, cleaner or better lit faces; whether the stable's 1891 permit 'brick' is a brick backing behind the stone face no picture can say. T-1934 (the owner, 2026-11-02: the terraced steps, walkways and landings round the conservatory \"per the photo\", and a top-down plan with all the levels): `court` builds what Taylor's 16555 and the 1894 plate show between the palm terrace and 18th Street, read through their cameras (16555's re-solved on the wall's piers) and triangulated within about 0.5 m: the house's east terrace at the principal floor (+2.0) out to u -4.66 and south to v -19.7 with its arched light (T-1934, 2026-11-02: moved 3.35 m north from v -23.05, where 16555 alone had put it, onto the place the plate's and 16555's urn pedestal, its edge and the light's jamb cross; the west gate's flights, landing and bench with it, and 0.55 m west, a walk from the gate to the flight's foot; L-pullman-court-1934); the west gate's flight in two runs (0 to +1.0, +1.0 to +2.0) about a half landing with a bench, urn pedestals at its head; the east gate's flight of nine risers to a +1.4 terrace walk (u 3.18-5.58) along to the palm terrace, cheek walls and urn pedestals at foot and head; the sunken flagged court at grade; balustrades round the open edges; and the striped awning, a lean-to off the house's east wall from 6.5 m to a 4.2 m eave 4.4 m out, its south end at v -12.5 closed by a striped side curtain (16555). The palm terrace's front is balustraded only where no stair or walk meets it (`terrace.runs_m`). Plan points are (x east, z south of the wing's face). The sections, the unseen link flight up from the palm terrace, the bench, the awning's north end and posts and the colours are reconstructed (L-pullman-court-1934; the plan in docs/RESEARCH/pullman-court-T-1934/)."
+      "note": "The range the palm house stands in: its plan the sheet's (one storey and a basement, stone, 4.42 m deep), its run, height and dress read off Taylor's photograph through its camera: 7.1 m to the parapet's foot and a 0.9 m parapet, in a light stone tone (the 1894 Inland plate shows the range light; colour is not shown), an arched door 6.8 m east of the drum's centre and an arched window 7.3 m west of it, and a terrace 1.4 m high and 6.0 m deep with a 0.9 m balustrade either side of a central flight of eight risers. T-1934 dressed the south face as the Inland plate and Taylor's 16555 show it: banded rustication from the terrace to a moulded cornice, a broad pilaster 4.4 m either side of the drum's centre, the parapet and the terrace's balustrades open balusters between dies and piers, and an urn on each terrace pier. Their sizes and the baluster's shape are reconstructed (L-pullman-palm-house-1934). T-1934 (2026-10-30): the range's stone darkened from (0.66, 0.62, 0.54) to the stable's, linear (0.332, 0.299, 0.241), and its rustication, pilasters and cornice with it (K13 `host_stone`): in Taylor's winter print 16554 the range prints 126-143, with the stable (141-148), not lighter (docs/RESEARCH/colour-pullman-stable-T-1934/); the plate's lit walls are clipped at the paper's white and cannot say. T-1934 (the owner, 2026-11-02: \"is that building and the stable the same material facing as the main building? ... it seems to be the same facing also\"): yes, on the evidence. The 1911 sheet letters the house, the range and the stable alike as stone, and every picture prints the three in one family of tone; only their lightness differs. So the hue is now the house's own sandstone_fawn (mean linear 0.287, 0.227, 0.156), not the draft's greyer stone, and the tone stays where Taylor's winter print 16554 puts it, a step lighter than the house's walls (docs/RESEARCH/colour-pullman-stable-T-1934/: the stable prints 1.37-1.47 times the house's wall, which through the print's tone curve is about 1.3 times its reflectance): the range's walls linear (0.370, 0.293, 0.201), the palm house's columns, entablature, balustrades and the court's stone a shade over them (0.414, 0.328, 0.225). Same stone, cleaner or better lit faces; whether the stable's 1891 permit 'brick' is a brick backing behind the stone face no picture can say. T-1934 (the owner, 2026-11-02: the terraced steps, walkways and landings round the conservatory \"per the photo\", and a top-down plan with all the levels): `court` builds what Taylor's 16555 and the 1894 plate show between the palm terrace and 18th Street, read through their cameras (16555's re-solved on the wall's piers) and triangulated within about 0.5 m: the house's east terrace at the principal floor (+2.0) out to u -4.66 and south to v -19.7 with its arched light (T-1934, 2026-11-02: moved 3.35 m north from v -23.05, where 16555 alone had put it, onto the place the plate's and 16555's urn pedestal, its edge and the light's jamb cross; the west gate's flights, landing and bench with it, and 0.55 m west, a walk from the gate to the flight's foot; L-pullman-court-1934); the west gate's flight in two runs (0 to +1.0, +1.0 to +2.0) about a half landing with a bench, urn pedestals at its head; the east gate's flight of nine risers to a +1.4 terrace walk (u 3.18-5.58) along to the palm terrace, cheek walls and urn pedestals at foot and head; the sunken flagged court at grade; balustrades round the open edges; and the striped awning, a lean-to off the house's east wall from 6.5 m to a 4.2 m eave 4.4 m out, its south end at v -12.5 closed by a striped side curtain (16555). The palm terrace's front is balustraded only where no stair or walk meets it (`terrace.runs_m`). Plan points are (x east, z south of the wing's face). The sections, the unseen link flight up from the palm terrace, the bench, the awning's north end and posts and the colours are reconstructed (L-pullman-court-1934; the plan in docs/RESEARCH/pullman-court-T-1934/). T-1934 (the owner, 2026-11-29: the court east of the house is \"overly complicated, with a bench and a walkway towards the east side ... in looking at photos it was a much simpler configuration with a series of landings and wide stair walkways\"): read again off Taylor's 16555 at five times its size, the print shows above the 18th Street wall's low middle a flat band under five risers of the broad flight, a landing about 0.45 m over the walk (its back edge at y 659 px, the flight's top at 637-639), and the broad flight's treads running on past the tree to x 496, so it spans the court from the house's terrace to the east walk, not 6 m about the drum. So the court is now a flagged landing at +0.45 from the wall to the broad flight (no sunken lawn), the broad flight one wide stair of six risers across the whole court (u -4.7 to 3.2) up to the palm terrace, the east terrace walk opened along its whole court side by a wide flight of six risers (the balustrade that walled it off withdrawn), and the west gate's stair a straight run, flight, half landing, flight, as 16555 draws it (its lower run widened to 1.8 m, to the court's edge). The bench is withdrawn (the 1894 plate's seat stood on the east flight's landing and was garden furniture). The east gate's flight to +1.4 between its urned piers stays: 16555 draws seven or more treads there rising from the walk to about 1.0-1.4 m. The landing's height, the side flight and the stair widths past what the prints show are reconstructed (L-pullman-court-1934). The awning's stripes: 16555's side curtain carries about 36 light and dark pairs across its 4.4 m (a 3.0 px period at 1005 px focal, 40 m off), so each stripe is 0.061 m, where the build drew 0.22 m."
     },
     "conservatory": {
       "value": {

@@ -1,0 +1,603 @@
+{
+  "id": "chicago_historical_society_1871",
+  "phase": "society_1868_1871",
+  "name": "The Chicago Historical Society",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/chicago_historical_society_1871__society_1868_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "newberry_clark_fire_historical_building"
+    ]
+  },
+  "documented_range": {
+    "from": "1868-11-19",
+    "to": "1871-10-09",
+    "confidence": "attested",
+    "sources": [
+      "andreas_1885_v2"
+    ],
+    "note": "Dedicated 19 November 1868; 'razed to the ground' in the fire (Andreas)."
+  },
+  "change_note": "",
+  "history": "The Historical Society's hall at Dearborn Avenue and Ontario Street: one storey of brick over a deep basement, 42 by 90 feet, built as the west wing of a larger building planned for the corner. Only its walls stood after the fire.",
+  "placement": {
+    "local_e": 651.81,
+    "local_n": 730.81,
+    "rotation_deg": 0.0,
+    "position_confidence": "attested",
+    "position_sources": [
+      "andreas_1885_v2",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "The footprint's origin, its south-west corner, is local E 651.81 N 730.81, on the 1870 plan's Ontario Street line, its east end on Dearborn Avenue.",
+    "symbolic_location": "The north-west corner of Dearborn Avenue and Ontario Street, North Side.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        27.43,
+        0
+      ],
+      [
+        27.43,
+        12.8
+      ],
+      [
+        0,
+        12.8
+      ]
+    ],
+    "confidence": "attested",
+    "sources": [
+      "andreas_1885_v2"
+    ],
+    "note": "42 by 90 feet (Andreas), its ninety feet along Ontario Street."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "inferred",
+        "blocks": [
+          {
+            "name": "the deep basement",
+            "box": [
+              0,
+              0,
+              27.43,
+              12.8
+            ],
+            "storeys": [
+              3.2
+            ],
+            "wall": "limestone",
+            "course_m": 0.4,
+            "trim": "stone_trim",
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "at": [
+                    2.6,
+                    6.3,
+                    10.0,
+                    13.7,
+                    17.4,
+                    21.1,
+                    24.8
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.1,
+                    "h": 1.6,
+                    "sill": 1.1,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "at": [
+                    2.6,
+                    6.3,
+                    10.0,
+                    13.7,
+                    17.4,
+                    21.1,
+                    24.8
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.1,
+                    "h": 1.6,
+                    "sill": 1.1,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "at": [
+                    3.4,
+                    9.4
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.1,
+                    "h": 1.6,
+                    "sill": 1.1,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "at": [
+                    3.4,
+                    9.4
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.1,
+                    "h": 1.6,
+                    "sill": 1.1,
+                    "hood": "arch"
+                  }
+                ]
+              }
+            },
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2"
+            ],
+            "note": "The deep basement, rock-faced stone with round-headed windows, as the ruins' engraving shows its low walls."
+          },
+          {
+            "name": "the library hall",
+            "box": [
+              0,
+              0,
+              27.43,
+              12.8
+            ],
+            "z0": 3.2,
+            "storeys": [
+              9.2
+            ],
+            "wall": "limestone",
+            "trim": "stone_trim",
+            "cornice": {
+              "kind": "light",
+              "proj": 0.35
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 9.5,
+              "eave": 0.3,
+              "covering": "slate",
+              "ridge": "x"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "at": [
+                    2.6,
+                    6.3,
+                    10.0,
+                    13.7,
+                    17.4,
+                    21.1,
+                    24.8
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.4,
+                    "h": 4.6,
+                    "sill": 1.8,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "at": [
+                    2.6,
+                    6.3,
+                    10.0,
+                    13.7,
+                    17.4,
+                    21.1,
+                    24.8
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.4,
+                    "h": 4.6,
+                    "sill": 1.8,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "at": [
+                    3.4,
+                    6.4,
+                    9.4
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.5,
+                    "h": 4.8,
+                    "sill": 1.2,
+                    "hood": "arch"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      1
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "door_round",
+                    "w": 2.0,
+                    "h": 4.2,
+                    "sill": 0.0,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "at": [
+                    4.4,
+                    8.4
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.4,
+                    "h": 4.6,
+                    "sill": 1.8,
+                    "hood": "arch"
+                  }
+                ]
+              }
+            },
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2",
+              "newberry_clark_fire_historical_building"
+            ],
+            "note": "'A large, one-story brick building, with a deep basement, forty-two by ninety feet' (Andreas); the C. R. Clark album's photograph of the ruins (Newberry NL111HIT) shows the hall's walls of rock-faced stone in heavy courses, not brick, over a rock-faced basement, with tall round-arched windows about 3.7 m apart, with the side wall's top some 12 m up and one gable at its east end carried up far above the eaves; the roof behind is reconstructed.",
+            "course_m": 0.5
+          },
+          {
+            "name": "the east end's high gable",
+            "box": [
+              21.43,
+              0.0,
+              27.43,
+              0.7
+            ],
+            "z0": 12.4,
+            "storeys": [
+              11.0
+            ],
+            "wall": "brick_red",
+            "trim": "stone_trim",
+            "roof": {
+              "kind": "gable",
+              "h": 4.6,
+              "eave": 0.05,
+              "covering": "slate",
+              "ridge": "y"
+            },
+            "faces": {
+              "S": "blank",
+              "N": "blank",
+              "E": "blank",
+              "W": "blank"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "newberry_clark_fire_historical_building",
+              "andreas_1885_v2"
+            ],
+            "note": "The south gable at the hall's east end, carried up far above the eaves with pilasters, the part of the building the fire left standing: the Clark album's photograph (Newberry NL111HIT), through its solved camera, shows it 6 m wide over the stone side wall's east end, brick with a pilaster at each edge and a tall round-headed niche, its broken top some 28 m up and sloping as a gable; Andreas's engraving 'Ruins, Historical Society' (vol. 2, p. 514) draws one tall gable end with pilasters. Its thickness, its apex and the roof behind it are reconstructed."
+          }
+        ],
+        "timbers": [
+          {
+            "box": [
+              -0.25,
+              0.0,
+              0.0,
+              0.7
+            ],
+            "z": [
+              3.2,
+              12.4
+            ],
+            "material": "stone_trim"
+          },
+          {
+            "box": [
+              -0.25,
+              4.45,
+              0.0,
+              5.15
+            ],
+            "z": [
+              3.2,
+              12.4
+            ],
+            "material": "stone_trim"
+          },
+          {
+            "box": [
+              -0.25,
+              7.65,
+              0.0,
+              8.35
+            ],
+            "z": [
+              3.2,
+              12.4
+            ],
+            "material": "stone_trim"
+          },
+          {
+            "box": [
+              -0.25,
+              12.1,
+              0.0,
+              12.8
+            ],
+            "z": [
+              3.2,
+              12.4
+            ],
+            "material": "stone_trim"
+          },
+          {
+            "box": [
+              27.43,
+              0.0,
+              27.68,
+              0.7
+            ],
+            "z": [
+              3.2,
+              12.4
+            ],
+            "material": "stone_trim"
+          },
+          {
+            "box": [
+              27.43,
+              4.45,
+              27.68,
+              5.15
+            ],
+            "z": [
+              3.2,
+              12.4
+            ],
+            "material": "stone_trim"
+          },
+          {
+            "box": [
+              27.43,
+              7.65,
+              27.68,
+              8.35
+            ],
+            "z": [
+              3.2,
+              12.4
+            ],
+            "material": "stone_trim"
+          },
+          {
+            "box": [
+              27.43,
+              12.1,
+              27.68,
+              12.8
+            ],
+            "z": [
+              3.2,
+              12.4
+            ],
+            "material": "stone_trim"
+          },
+          {
+            "box": [
+              21.43,
+              -0.3,
+              22.13,
+              0.0
+            ],
+            "z": [
+              12.4,
+              26.0
+            ],
+            "material": "stone_trim"
+          },
+          {
+            "box": [
+              26.73,
+              -0.3,
+              27.43,
+              0.0
+            ],
+            "z": [
+              12.4,
+              23.4
+            ],
+            "material": "stone_trim"
+          }
+        ],
+        "steps": [
+          {
+            "block": 0,
+            "face": "E",
+            "s0": 5.3,
+            "s1": 7.5,
+            "n": 6,
+            "rise": 0.2,
+            "tread": 0.32,
+            "material": "stone_trim"
+          }
+        ],
+        "note": "From Andreas's text and his engraving of the ruins, and the C. R. Clark album's photograph of the ruins (the Newberry, NL111HIT), whose camera is solved in data/reference_views/chicago_historical_society_1871/.",
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "andreas_1885_v2",
+            "newberry_clark_fire_historical_building"
+          ],
+          "note": "'The building was razed to the ground' (Andreas); his engraving and the Clark album's photograph show the high gable wall and the arched stone side wall left standing over the basement."
+        }
+      },
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "note": "Read from Andreas's text and engraving."
+    },
+    "wall_material": {
+      "value": "Brick over a rock-faced stone basement",
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "note": "Andreas: 'brick'; the ruins' engraving shows the basement's stone.",
+      "geometry": "record_only"
+    },
+    "function": {
+      "value": "library_and_museum",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "note": "The Society's library and collections, dedicated 19 November 1868 (Andreas vol. 2, pp. 513-514)."
+    },
+    "built": {
+      "value": 1868,
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "note": "Dedicated 19 November 1868 (Andreas vol. 2, p. 514)."
+    },
+    "land_owner": {
+      "value": "The ground was entered by Alexander Wolcott, 29 September 1830",
+      "confidence": "inferred",
+      "sources": [
+        "isa_public_domain_land_tract_sales"
+      ],
+      "note": "THE MARGIN IS 196 m: this footprint stands that far inside the tract's nearest boundary, which is more than twice the working horizontal uncertainty of anything traced off the 1834 sheets (about 20 m), so the assignment survives the error the construction carries. WHAT THIS ROW CLAIMS AND WHAT IT DOES NOT. It claims that the tract the Illinois State Archives' land-sale register describes contains this structure's committed position — the patent for this ground was ENTERED by this man on this date. It does not claim he still held the ground on 1 July 1835, that he lived here, or that he ever stood on it: a sale is a transaction, and the register's only column about residence names a county. THE SECTION LINES ARE CONSTRUCTED, NOT TRACED (L219): the grid is carried from the single PLSS corner at State & Madison, on the plat's own east-west bearing, in nominal one-mile squares."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "isa_public_domain_land_tract_sales",
+      "citation": "Illinois State Archives, Illinois Public Domain Land Tract Sales Database (Springfield: Office of the Secretary of State).",
+      "url": "https://apps.ilsos.gov/isa/landSalesSearch.do",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness"
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    },
+    {
+      "source_id": "newberry_clark_fire_historical_building",
+      "citation": "C. R. (Charles R.) Clark, 'Chicago Fire of 1871: Historical Building', mounted photograph in the C. R. Clark photograph book of Chicago before and after the fire of 1871 (1871). The Newberry Library, Chicago, Midwest MS Clark; digital item NL111HIT.",
+      "url": "",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the hall's walls of rock-faced stone over a rock-faced basement, and its tall round-arched windows",
+        "the end wall carried up far above the eaves, with pilasters",
+        "its fate in the fire: these walls left standing"
+      ],
+      "what_it_does_not_supply": [
+        "the roof, the gable's top or anything the fire took",
+        "the building before the fire",
+        "colour (a monochrome print)"
+      ]
+    }
+  ],
+  "research_note": "THE CHICAGO HISTORICAL SOCIETY, rebuilt by T-3888 on Kevin's 2026-11-29 ruling that the 1871 landmarks read as photographic matches. Andreas: 'Three lots had been purchased on the northwest corner of Dearborn Avenue and Ontario Street, and a building erected, intended to be but the west wing of the structure. It was a large, one-story brick building, with a deep basement, forty-two by ninety feet in size.' His engraving 'Ruins, Historical Society' (vol. 2, p. 514) shows what stood after the fire: low rock-faced walls with round-headed windows and one tall gable end with pilasters. The hall's height, its windows and the gable are read from that engraving; its front on Dearborn Avenue is the earlier massing's choice, kept. T-3953 (2026-12-01): the C. R. Clark album's photograph of the ruins ('Chicago Fire of 1871: Historical Building', the Newberry, NL111HIT) was matched through a solved camera; it shows the hall's walls of rock-faced stone with tall round-arched windows, and one gable at the east end carried up far above the eaves with pilasters, so the hall was rebuilt in stone, its walls to 12.4 m, with that high gable.",
+  "research_doc": "",
+  "review_required": false
+}

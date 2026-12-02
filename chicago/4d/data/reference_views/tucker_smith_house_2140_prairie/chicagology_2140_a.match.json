@@ -2,7 +2,7 @@
  "structure_id": "tucker_smith_house_2140_prairie",
  "view": "chicagology_2140_a",
  "glb": "assets/gltf/tucker_smith_house_2140_prairie__as_mapped_1904.glb",
- "glb_sha256": "cd770aa3caa909b9af78037b476f4ded6cf5a881f6eb3233f91c307517394149",
+ "glb_sha256": "6d7705f9458887fb415e687128e156e57202b2d3690a55bf5a0b582df06475d8",
  "camera_sha256": "d9766684e10380128a8a636d5e5f37f74ed19d290ef88b2b739daa0147689cea",
  "photo_sha256": "acefafb387ad9aab41983d131a1e9aa598082c73b86ba154bd4462bccb365c27",
  "side_by_side": "docs/RESEARCH/photo-match/tucker_smith_house_2140_prairie/chicagology_2140_a-side-by-side.jpg",
@@ -17,11 +17,11 @@
    "status": "fixed"
   },
   {
-   "what": "the towers' caps: this print (no earlier than 1905) draws a tall slated spire on each of the three towers and a gabled dormer on the round tower's cap, where the record stands the flat crested caps the Van Osdel print and the 1898 plate show (the declared 1904 state, L-k01-2140-tucker-3770). The phase is argued at the sign-off with the dated pictures (T-3801); until then it stands open",
-   "status": "open"
+   "what": "the towers' caps: this print (no earlier than 1905) draws a tall slated spire on each of the three towers and a gabled dormer on the round tower's cap, where the record stands the flat crested caps. Argued at T-3801 with all six pictures: the crested crowns stand in the 1898 plate's photograph (older than 1890), the stereograph (1876-81) and print B and the Van Osdel print (after 1890); the spires in this print and the 1928 Tribune. No picture dates the change closer than between 1890 and 1905, so the record keeps its declared 1904 state (L-k01-2140-tucker-3770) and this print is evidence of its own, later date",
+   "status": "not shown"
   },
   {
-   "what": "the polygonal tower on the 22nd Street flank: the print draws its axis about x 420 px, about 3 m east of where the build's octagon prints (x about 250), and carries it up a full stage over the main cornice under gabled faces with crockets to its spire",
+   "what": "the polygonal tower on the 22nd Street flank: the print draws its axis about x 420 px, about 3 m east of where the build's octagon prints (x about 250), and carries it up a full stage over the main cornice under gabled faces with crockets to its spire. T-3801's four cameras agree (its axis at u 6.7-7.6 m against the record's 3.07); see the 1898 plate's record for why it was not moved there",
    "status": "open"
   },
   {

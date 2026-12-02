@@ -1,0 +1,29 @@
+{
+  "structure_id": "cook_county_court_house_1871",
+  "view": "andreas_p65",
+  "glb": "assets/gltf/cook_county_court_house_1871__court_house_1870_1871.glb",
+  "glb_sha256": "ad74fae8b9094896a785cc68895fdccc7dea6d22a5a4ac4c7796773dfa4ad1ef",
+  "camera_sha256": "d747afa2b9809b9c905a77f4a34b78e8a1a0980c4a93021e90015b62c172d04c",
+  "photo_sha256": "a6a2476a950e5cbdc5e5ff9d45736b78546a39b7c80125124a3cdcb2777c170d",
+  "side_by_side": "docs/RESEARCH/photo-match/cook_county_court_house_1871/andreas_p65-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The Court House seen from the south-east across Washington and Clark Streets: the 1853 building in the middle with its domed cupola, the two new wings with their pavilions, cornices, balustrades and small domes, and the south portico's flight of steps, where Andreas's plate (vol. 2, p. 65) draws them",
+      "status": "fixed"
+    },
+    {
+      "what": "The plate draws the middle building's portico about 3 m west of where the model and the other pictures put it; the camera fits the rest to within about 40 px",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The middle building reads darker than the wings, where the plate draws all three alike in pale stone",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The square's iron fence, lamps, walks and trees and the surrounding blocks are not part of this model",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

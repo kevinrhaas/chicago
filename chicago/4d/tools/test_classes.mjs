@@ -23,7 +23,10 @@ import {
   classWrite, codeWrite, memberWrite, mineWrite, handinWrite, lastInWrite,
   makeClass, myClasses, classRoster, newCode, closeClass, removeStudent, lookUpCode, joinClass,
   myClass, leaveClass, handIn, takeBack, deleteClassData, rosterRows, classCSV, classSheetHTML, CLASS_LIMITS,
+  savedRouteWrite, assignedRouteWrite, saveRoute, myRoutes, deleteRoute, assignRoute, unassignRoute, classRoutes, routeAnswers,
+  leadWrite, setLead, readLead, LEAD_KEEP,
 } from '../renderers/web/js/classes.js';
+import { answerEntry } from '../renderers/web/js/teacher-route.js';
 import { createFieldNotebook, TOPICS } from '../renderers/web/js/field-notebook.js';
 
 // ---- codes ----------------------------------------------------------------------------------
@@ -158,6 +161,7 @@ assert.ok((await joinClass({ ...as(ben), code: cls.code, name: 'Ben', now })).ok
 const annIn = await myClass(as(ann));
 assert.equal(annIn.mine.name, 'Ann B.');
 assert.equal(annIn.mine.teacherName, 'Ms. Ortiz');
+assert.equal(annIn.mine.group, '5', 'the class\'s year group, which holds the student\'s reading age');
 const book = createFieldNotebook({ storage: (() => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }; })() });
 const added = book.add({ kind: 'note', title: '=HYPERLINK("x")', text: 'Two "blockhouses",\nand a <script>alert(1)</script>', year: '1812', topic: 'reflection' });
 assert.ok(added.ok && added.entry.topic === 'reflection');
@@ -202,6 +206,64 @@ const renewed = await newCode({ ...as(teacher), cls, random, now });
 assert.ok(renewed.ok && renewed.cls.code !== old && !fs.docs.has(`codes/${old}`) && fs.docs.get(`classes/${cls.id}`).code === renewed.cls.code);
 assert.ok(fs.docs.get(`classes/${cls.id}`).createdAt, 'and the class keeps when it was made');
 
+// ---- T-3779: routes kept on the teacher's account, assigned to the class, answered by stop ----
+const route0 = { year: '1812', title: 'The fort', stops: [
+  { kind: 'place', id: 'fort_dearborn', note: '', question: 'What stood here?' },
+  { kind: 'person', id: 'john_kinzie', note: 'Meet him.', question: 'What did he trade?' }] };
+assert.deepEqual(written(savedRouteWrite(root, 't1', 'R1', { route: route0 })), ['at', 'deleted', 'v'], 'a kept route is cloud save\'s shape');
+assert.deepEqual(written(assignedRouteWrite(root, 'C1', 'R1', route0, 'Ms. Ortiz')), listAfter('match /routes/{id}'), 'an assigned route sends exactly its rule\'s fields');
+const routeRule = doc.slice(doc.indexOf('match /routes/{id}'), doc.indexOf('match /handins/{id}'));
+assert.ok(routeRule.includes("['1812', '1835', '1871', '1904']") && routeRule.includes('words(request.resource.data.v, 8000)'), 'every year a route is built in, and the packed size the page sends');
+const kept = await saveRoute({ ...as(teacher), route: route0, random, now });
+assert.ok(kept.ok && kept.saved.route.stops.length === 2, 'a teacher keeps a route on their account');
+assert.equal((await saveRoute({ ...as(teacher), route: { year: '1600', title: 'x', stops: [] } })).why, 'not a route', 'never a route a link could not carry');
+const renamed = await saveRoute({ ...as(teacher), id: kept.saved.id, route: { ...kept.saved.route, title: 'At the fort' }, made: kept.saved.made });
+assert.ok(renamed.ok && renamed.saved.id === kept.saved.id, 'renaming keeps its id');
+const copy = await saveRoute({ ...as(teacher), route: { ...kept.saved.route, title: 'At the fort (copy)' }, random, now });
+assert.deepEqual((await myRoutes(as(teacher))).routes.map((x) => x.title).sort(), ['At the fort', 'At the fort (copy)'], 'duplicated');
+assert.ok((await deleteRoute({ ...as(teacher), id: copy.saved.id })).ok);
+assert.equal((await myRoutes(as(teacher))).routes.length, 1, 'and the copy deleted');
+assert.ok((await assignRoute({ ...as(teacher), cls, id: kept.saved.id, route: renamed.saved.route, teacherName: 'Ms. Ortiz' })).ok, 'assigned to the class');
+const annRoutes = await classRoutes({ ...as(ann), classId: cls.id });
+assert.equal(annRoutes.routes.length, 1, 'a member reads the class\'s routes');
+assert.deepEqual(annRoutes.routes[0].route.stops.map((x) => x.question), ['What stood here?', 'What did he trade?'], 'the route as the link would carry it');
+assert.equal(annRoutes.routes[0].teacherName, 'Ms. Ortiz');
+// Ann answers stop 2 of the assigned route; the answer is handed in with the route and stop it answers.
+const session0 = { title: 'At the fort', year: '1812', assigned: { classId: cls.id, id: kept.saved.id } };
+const answer = answerEntry(session0, { n: 1, routeN: 2, label: 'John Kinzie', question: 'What did he trade?' }, 'Furs and goods.');
+assert.deepEqual(answer.routeRef, { id: kept.saved.id, stop: 2 }, 'a skipped stop keeps the route\'s own numbering');
+const answerKept = book.add(answer);
+assert.deepEqual(answerKept.entry.routeRef, answer.routeRef, 'the notebook keeps which route and stop');
+assert.ok(!('routeRef' in book.add({ kind: 'note', title: 'x', text: 'y', routeRef: { id: 'R', stop: 1 } }).entry), 'only a route answer names one');
+assert.ok((await handIn({ ...as(ann), mine: annIn.mine, entry: answerKept.entry })).ok);
+const withAnswers = await classRoster({ ...as(teacher), cls });
+const byStop = routeAnswers((await classRoutes({ ...as(teacher), classId: cls.id })).routes, withAnswers.members, withAnswers.handins);
+assert.equal(byStop.length, 1);
+assert.deepEqual(byStop[0].stops.map((x) => x.answers.map((a) => [a.name, a.answer])), [[], [['Ann B.', 'Furs and goods.']]], 'the teacher reads each stop\'s answers');
+assert.ok((await unassignRoute({ ...as(teacher), cls, id: kept.saved.id })).ok);
+assert.equal((await classRoutes({ ...as(ann), classId: cls.id })).routes.length, 0, 'taken back');
+const after = routeAnswers([], withAnswers.members, withAnswers.handins);
+assert.ok(after[0].gone && after[0].title === 'At the fort' && after[0].stops[0].answers.length === 1, 'answers to a route taken back stay under its title');
+assert.ok((await takeBack({ ...as(ann), mine: annIn.mine, entryId: answerKept.entry.id })).ok);
+
+// ---- T-3780: lead the class --------------------------------------------------------------------
+const stop0 = { year: '1812', e: 12.345, n: -40.06, yaw: 451, label: 'The fort gate' };
+assert.deepEqual(written(leadWrite(root, 'C1', stop0)), listAfter('match /live/{doc}'), 'the lead sends exactly its rule\'s fields');
+assert.ok(leadWrite(root, 'C1', stop0).update.name.endsWith('/classes/C1/live/lead'), 'one document, `lead`, as the rule names it');
+const leadRule = doc.slice(doc.indexOf('match /live/{doc}'), doc.indexOf('match /handins/{id}'));
+assert.ok(leadRule.includes(`words(request.resource.data.v, ${LEAD_KEEP})`) && leadRule.includes("['', '1812', '1835', '1871', '1904']"), 'the rule admits every year, off, and the size the page sends');
+assert.ok(leadWrite(root, 'C1', stop0).update.fields.v.stringValue.length <= LEAD_KEEP && leadWrite(root, 'C1', { ...stop0, label: 'x'.repeat(500) }).update.fields.v.stringValue.length <= LEAD_KEEP, 'even a long place name fits');
+assert.equal((await myClass(as(ann))).mine.teacher, 't1', 'a student knows whose room the class\'s town is');
+assert.deepEqual((await readLead({ ...as(ann), classId: cls.id })).lead, { on: false, stop: null, at: '' }, 'no lead yet is off');
+assert.equal((await setLead({ ...as(teacher), cls, stop: { year: '1600', e: 0, n: 0 } })).why, 'not a place', 'never a year the site does not draw');
+assert.ok((await setLead({ ...as(teacher), cls, stop: stop0 })).ok, 'the teacher leads');
+const led = await readLead({ ...as(ann), classId: cls.id });
+assert.deepEqual(led.lead.stop, { year: '1812', e: 12.3, n: -40.1, yaw: 91, label: 'The fort gate' }, 'a member reads where, rounded to 10 cm, facing a compass degree');
+assert.ok(led.lead.on && led.lead.at, 'with when');
+assert.ok((await setLead({ ...as(teacher), cls, stop: null })).ok);
+assert.equal((await readLead({ ...as(ann), classId: cls.id })).lead.on, false, 'and stops');
+assert.equal(fs.docs.get(`classes/${cls.id}/live/lead`).year, '', 'off names no year');
+
 // Remove a student: their row and hand-ins go, and they are told once.
 assert.ok((await removeStudent({ ...as(teacher), cls, uid: 'ben' })).ok);
 const benAfter = await myClass(as(ben));
@@ -213,7 +275,7 @@ assert.ok(![...fs.docs.keys()].some((k) => k.includes('ben_')));
 assert.ok((await takeBack({ ...as(ann), mine: annIn.mine, entryId: added.entry.id })).ok);
 assert.ok((await handIn({ ...as(ann), mine: annIn.mine, entry: edited })).ok);
 assert.ok((await leaveClass({ ...as(ann), mine: annIn.mine })).ok);
-assert.ok(![...fs.docs.keys()].some((k) => k.startsWith(`classes/${cls.id}/`)), 'nothing of hers is left in the class');
+assert.ok(![...fs.docs.keys()].some((k) => k.startsWith(`classes/${cls.id}/`) && !k.endsWith('/live/lead')), 'nothing of hers is left in the class');
 assert.equal(fs.docs.get(`users/ann/classes/${cls.id}`).deleted, true, 'and her other devices learn she left');
 
 // Offline: nothing thrown, nothing changed.
@@ -224,8 +286,9 @@ fs.down = false;
 
 // Close: deleted with all it holds (the school agreement § Deletion).
 assert.ok((await joinClass({ ...as(ann), code: renewed.cls.code, name: 'Ann', now })).ok);
+assert.ok((await assignRoute({ ...as(teacher), cls: renewed.cls, id: kept.saved.id, route: renamed.saved.route })).ok, 'a route assigned when the class closes');
 assert.ok((await closeClass({ ...as(teacher), cls: renewed.cls })).ok);
-assert.ok(![...fs.docs.keys()].some((k) => k.startsWith(`classes/${cls.id}`) || k.startsWith('codes/')), 'the class, its roster, hand-ins and code are gone');
+assert.ok(![...fs.docs.keys()].some((k) => k.startsWith(`classes/${cls.id}`) || k.startsWith('codes/')), 'the class, its roster, hand-ins, routes and code are gone');
 assert.equal((await myClass(as(ann))).gone.classId, cls.id, 'and its student is told');
 
 // Delete my saved data, the class half: a student's rows, a teacher's classes whole.
@@ -252,4 +315,4 @@ assert.equal(r.kind, 'note'); assert.equal(r.topic, 'reflection'); assert.equal(
 assert.match(r.title, /Fort Dearborn/);
 assert.ok(r.text.includes('Because of the river.') && r.text.includes('At the river') && r.text.includes('They built a fort.'));
 
-console.log('CLASSES PASS — codes without vowels or look-alikes; every write is its rule\'s fields with the server\'s time; make, join, hand in, again, take back, roster, new code, remove, leave, close (deleted), offline; CSV keeps formulas as text; the sheet is escaped; no grades; Delete my saved data takes a student\'s rows and a teacher\'s classes; reflections save as notebook notes');
+console.log('CLASSES PASS — codes without vowels or look-alikes; every write is its rule\'s fields with the server\'s time; make, join, hand in, again, take back, roster, new code, remove, leave, close (deleted), offline; CSV keeps formulas as text; the sheet is escaped; no grades; Delete my saved data takes a student\'s rows and a teacher\'s classes; reflections save as notebook notes; routes kept, duplicated, renamed, assigned, answered by stop and taken back (T-3779); the class led and the lead closed with it (T-3780)');

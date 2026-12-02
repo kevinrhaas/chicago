@@ -1,0 +1,391 @@
+{
+  "id": "briggs_house_1871",
+  "phase": "hotel_1853_1871",
+  "name": "The Briggs House, Randolph Street and Fifth Avenue",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/briggs_house_1871__hotel_1853_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1853-01-01",
+    "to": "1871-10-09",
+    "confidence": "attested",
+    "sources": [
+      "andreas_1885_v2_buildings"
+    ],
+    "note": "Built 1853; burned October 1871 (Andreas vol. 2, p. 507)."
+  },
+  "change_note": "",
+  "history": "William Briggs's hotel of 1853, five storeys at Randolph Street and Fifth Avenue. It burned in the night of 8 to 9 October 1871, when, a witness wrote, 'the dome in the Briggs House caught fire.'",
+  "placement": {
+    "local_e": 344.715,
+    "local_n": -240.197,
+    "rotation_deg": 359.4,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "edwards_chicago_directory_1871",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "The directory gives 'Randolph, cor. 5th av.' without the corner; it is set on the north-east corner, its Randolph Street front on the north building line and its Fifth Avenue front on the east building line. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 344.71 N -240.20.",
+    "symbolic_location": "North-east corner of Randolph Street and Fifth Avenue (Wells Street).",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        24.4,
+        0
+      ],
+      [
+        24.4,
+        48.8
+      ],
+      [
+        0,
+        48.8
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "harpers_weekly_1871_davis_birds_eye_view"
+    ],
+    "note": "No size was found; 80 feet on Randolph by 160 on Fifth Avenue is this project's, a large hotel's lot."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "reconstructed",
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "sheahan_upton_1871_great_conflagration"
+          ],
+          "note": "'The dome in the Briggs House caught fire' (Sheahan and Upton). The hour is the fire map's own for the corner.",
+          "time": "1871-10-09T01:20"
+        },
+        "blocks": [
+          {
+            "name": "the hotel",
+            "box": [
+              0,
+              0,
+              24.4,
+              48.8
+            ],
+            "storeys": [
+              5.0,
+              4.2,
+              4.0,
+              3.8,
+              3.6
+            ],
+            "wall": "brick_red",
+            "belts": [
+              1
+            ],
+            "water_table": 0.3,
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.9,
+              "brackets": 0.7
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "n": 7,
+                  "margin": 2.2
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 2.0,
+                    "h": 3.6,
+                    "sill": 0.3,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.1,
+                    "h": 2.5,
+                    "sill": 0.8,
+                    "hood": "pediment"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.1,
+                    "h": 2.4,
+                    "sill": 0.8,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.1,
+                    "h": 2.3,
+                    "sill": 0.7,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 2.1,
+                    "sill": 0.7,
+                    "hood": "cornice"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      3
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "door_round",
+                    "w": 2.4,
+                    "h": 4.0,
+                    "sill": 0.0
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 13,
+                  "margin": 2.2
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 2.0,
+                    "h": 3.6,
+                    "sill": 0.3,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.1,
+                    "h": 2.5,
+                    "sill": 0.8,
+                    "hood": "pediment"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.1,
+                    "h": 2.4,
+                    "sill": 0.8,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.1,
+                    "h": 2.3,
+                    "sill": 0.7,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 2.1,
+                    "sill": 0.7,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "N": "blank",
+              "E": "blank"
+            },
+            "confidence": "reconstructed",
+            "note": "Five storeys, an arched ground storey under hooded windows, as Leslie's cut shows part of the front; the rest this project's."
+          }
+        ],
+        "towers": [
+          {
+            "name": "the dome",
+            "at": [
+              12.2,
+              24.4
+            ],
+            "z0": 20.68,
+            "plan": "octagon",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 6.0,
+                "h": 3.0,
+                "openings": {
+                  "kind": "round",
+                  "w": 1.0,
+                  "h": 1.8,
+                  "sill": 0.6,
+                  "hood": "arch"
+                },
+                "cornice": true,
+                "cornice_proj": 0.3
+              }
+            ],
+            "cap": {
+              "kind": "dome",
+              "h": 3.5,
+              "covering": "tin_dark"
+            },
+            "finial": 0.6,
+            "confidence": "reconstructed",
+            "sources": [
+              "sheahan_upton_1871_great_conflagration"
+            ],
+            "note": "'The dome in the Briggs House' (Sheahan and Upton); its size and place are this project's."
+          }
+        ],
+        "note": "Davis's key no. 48. Built to the texts and Leslie's partial view; size and form reconstructed."
+      },
+      "confidence": "reconstructed",
+      "sources": [
+        "andreas_1885_v2_buildings",
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "Davis's key no. 48. Built to the texts and Leslie's partial view; size and form reconstructed."
+    },
+    "wall_material": {
+      "value": "Brick",
+      "confidence": "reconstructed",
+      "sources": [
+        "loc_leslies_1871_wells_street_briggs_house"
+      ],
+      "note": "Leslie's cut draws a plain front with stone window heads; no text read names the material. The K03 kit's red brick.",
+      "geometry": "simplified"
+    },
+    "function": {
+      "value": "hotel",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2_buildings",
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "William Briggs's hotel, kept in 1871 by Wentworth & Woolworth (Andreas vol. 2, p. 507; Edwards's 1871 directory, 'Randolph, cor. 5th av.')."
+    },
+    "built": {
+      "value": 1853,
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2_buildings"
+      ],
+      "note": "Built in 1853 by William Briggs (Andreas vol. 2, p. 507)."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2_buildings",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "the size, storeys, stone, architect, cost and date of the 1871 scene's landmark buildings",
+        "when and how each burned on 8-9 October 1871"
+      ],
+      "what_it_does_not_supply": [
+        "measured drawings or surveyed positions: street corners only",
+        "the walls no writer describes"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "harpers_weekly_1871_davis_birds_eye_view",
+      "citation": "Theodore R. Davis, 'Bird's-eye view of Chicago as it was before the Great Fire', Harper's Weekly, vol. 15 (1871), pp. 984-985, wood engraving with a numbered key. Library of Congress, Geography and Map Division, item 74693213.",
+      "url": "https://www.loc.gov/item/74693213/",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "which named buildings stood downtown before the fire, numbered in its key",
+        "their rough places in the city"
+      ],
+      "what_it_does_not_supply": [
+        "any building's exact place, size or form"
+      ]
+    },
+    {
+      "source_id": "loc_leslies_1871_wells_street_briggs_house",
+      "citation": "'The Great fire at Chicago. Scene in Wells Street - the terrified populace in front of the Briggs House.' Wood engraving, Frank Leslie's Illustrated Newspaper, 28 October 1871. Library of Congress, Prints and Photographs Division, LC-USZ62-109590 (item 94501371).",
+      "url": "https://www.loc.gov/item/94501371/",
+      "archived_url": "",
+      "tier": 2,
+      "tier_label": "near-primary recollection",
+      "what_it_supplies": [
+        "what an engraver of 1871 drew Chicago's street crowd wearing: felt hats, sack coats, beards and side whiskers; women's long skirts, shawls and small hats"
+      ],
+      "what_it_does_not_supply": [
+        "a photograph's exactness; any named person; colour"
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    },
+    {
+      "source_id": "sheahan_upton_1871_great_conflagration",
+      "citation": "Sheahan, James W., and George P. Upton. The Great Conflagration. Chicago: Its Past, Present and Future. Philadelphia: Union Publishing Co., 1871.",
+      "url": "https://archive.org/details/cu31924028806855",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the authors' count of the people made homeless by the fire of October 1871: 98,860",
+        "the tunnels' passages and the lake tunnel's size and railway",
+        "the crowd through the LaSalle Street tunnel at two in the morning of 9 October, and the dark when the gas gave out"
+      ],
+      "what_it_does_not_supply": [
+        "anything about the buildings of 1812 or 1835: the town those scenes show was gone long before 1871"
+      ]
+    }
+  ],
+  "research_note": "THE BRIGGS HOUSE, built by T-3886 from Davis's bird's-eye view (key no. 48): William Briggs's hotel of 1853 on Randolph Street at the corner of Fifth Avenue (Andreas vol. 2, p. 507; Edwards's 1871 directory), burned in the night of 8-9 October 1871; 'the dome in the Briggs House caught fire' (Sheahan and Upton). Leslie's cut of the crowd in Wells Street in front of it (28 October 1871) shows part of its front, five storeys with an arched ground storey; no picture of the whole was found, so its size is this project's. T-3953 (2026-12-01) looked again for a picture of it and found none of the whole building beyond Leslie's crowd scene already cited: the C. R. Clark album's pre-fire and fire series at the Newberry (34 and 140 prints, read by title through its search API), the Library of Congress's prints and photographs (its 1871 'Ruins after the great fire' series and the Carbutt and Lovejoy views), and Andreas's History of Chicago vol. 2 at its pages on the building. So its form stays this project's, reconstructed.",
+  "research_doc": "",
+  "review_required": false
+}

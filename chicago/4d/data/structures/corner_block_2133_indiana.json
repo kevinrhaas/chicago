@@ -124,6 +124,7 @@
                 "role": "main",
                 "storeys": 5,
                 "roof": "flat",
+                "eave_m": 20.7,
                 "rect": [
                   0.0,
                   0.0,
@@ -137,6 +138,7 @@
                 "role": "wing",
                 "storeys": 5,
                 "roof": "flat",
+                "eave_m": 20.7,
                 "rect": [
                   22.67,
                   -11.15,
@@ -150,6 +152,7 @@
                 "role": "range",
                 "storeys": 4,
                 "roof": "flat",
+                "eave_m": 18.6,
                 "rect": [
                   10.59,
                   -11.15,
@@ -163,6 +166,7 @@
                 "role": "range",
                 "storeys": 4,
                 "roof": "flat",
+                "eave_m": 17.7,
                 "rect": [
                   -9.38,
                   9.29,
@@ -176,6 +180,7 @@
                 "role": "range",
                 "storeys": 4,
                 "roof": "flat",
+                "eave_m": 17.7,
                 "rect": [
                   -9.38,
                   -3.02,
@@ -248,7 +253,8 @@
           "note": "The draft's own provenance: the pass that wrote it, the rows it read and the tickets that replace it attribute by attribute under this id.",
           "geometry": "record_only"
         }
-      }
+      },
+      "history": "A five-storey corner block of stores and flats at Indiana Avenue and 22nd Street, with Rueckert's saloon on the corner."
     }
   ]
 }

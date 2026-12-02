@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Watchmaker",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A store on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1825 in Holstein and came to Chicago about 1851. He works as a watchmaker, and the household lives on the West Side by the river, near Canal Street. The family's church is St. Michael's."
+     "He was born about 1825 in Holstein and came to Chicago about 1851. He works as a watchmaker, and the household lives on the West Side by the river, near Canal Street. On a working day he goes down town to a store on State Street. The family's church is St. Michael's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1832 in Holstein and came to Chicago about 1851. She keeps house for her husband Nicholas and their family on the West Side by the river, near Canal Street. The family's church is St. Michael's."
+     "She was born about 1832 in Holstein and came to Chicago about 1851. She keeps house for her husband Nicholas and their family on the West Side by the river, near Canal Street. On a weekday afternoon she goes down town to the stores, to a warehouse on Lake Street and along the street. The family's church is St. Michael's."
     ]
    }
   }

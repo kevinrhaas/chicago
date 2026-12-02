@@ -1,0 +1,58 @@
+{
+  "id": "brick_pressed",
+  "library": "photo_1871_cc0",
+  "ticket": "T-3951",
+  "role": "pressed brick fronts: hard, dark, fine joints",
+  "tile_m": [
+    1.0,
+    1.0
+  ],
+  "source": {
+    "site": "polyhaven",
+    "asset": "red_brick_03",
+    "url": "https://polyhaven.com/a/red_brick_03",
+    "license": "CC0 1.0",
+    "name": "Red Brick 03",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "dimensions_mm": [
+      1000,
+      1000
+    ],
+    "originals_sha256": {
+      "red_brick_03_diff_1k.jpg": "9c58254c099b2d211478f50a427fcdde622af24249ff2e94da41fb836f8c857f",
+      "red_brick_03_nor_gl_1k.jpg": "9bfd45e24720d851017c1e1678b70219c72239b2ac6b25e11d57d458bdab8503",
+      "red_brick_03_rough_1k.jpg": "cd865623c1422926848024e877103e9dfe857b2ca8221fce49264b74c9ff48b1"
+    }
+  },
+  "derived": {
+    "basecolor": "1K JPG diffuse, desaturated 0.1, gain 1.05, 1024 px sRGB",
+    "normal_gl": "1K JPG OpenGL normal (+Y), 1024 px linear",
+    "roughness": "1K JPG roughness, 512 px linear"
+  },
+  "mean_basecolor_srgb": [
+    109.8,
+    88.3,
+    80.5
+  ],
+  "maps": {
+    "basecolor": {
+      "file": "brick_pressed_basecolor.jpg",
+      "bytes": 335068,
+      "sha256": "032221d6b23cbc9739f404c0252e34786b65dc2958044f70217dcdb42560d6e5"
+    },
+    "normal_gl": {
+      "file": "brick_pressed_normal_gl.jpg",
+      "bytes": 384582,
+      "sha256": "f72da0717b6e0afd16dba1f85616b406aecc6bb754ae3e5b2b54b43c6e5163e9"
+    },
+    "roughness": {
+      "file": "brick_pressed_roughness.jpg",
+      "bytes": 40943,
+      "sha256": "b98d3ef4d05d7260ccab9539c53e8f106d5ec45883a9d482b3702bc0b51d489b"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "A modern photo-scan used as a surface finish; it is evidence of nothing in 1871 Chicago."
+}

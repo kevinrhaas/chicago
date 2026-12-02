@@ -1,0 +1,23 @@
+{
+ "structure_id": "second_presbyterian_church_1871",
+ "scene": "1871",
+ "source_id": "newberry_clark_prefire_second_presbyterian",
+ "photo": "../../sources/assets/landmarks_1871_t3918/newberry_clark_prefire_second_presbyterian.jpg",
+ "image_px": [
+  1400,
+  1393
+ ],
+ "principal_px": [
+  700.0,
+  1276.78
+ ],
+ "focal_px": 2000.0,
+ "eye": [
+  -96.73,
+  -16.72,
+  1.6
+ ],
+ "yaw_deg": 82.79,
+ "sky": "overcast",
+ "solve": "Fitted by T-3918 to the C. R. Clark album's photograph 'Chicago pre-fire: Second Presbyterian Church' (the Newberry Library, Midwest MS Clark Box 1 Folder 93), its print cropped from the mount and committed at 1400 x 1393 px. The camera stood in Washington Street about 97 m west of the church at a man's eye height, looking a little north of east: the church's front to Wabash Avenue is seen nearly square, the tower at its right-hand (Washington Street) corner, and Washington Street runs away to the right past its side. A level camera with its principal point at the crop's centre column and the focal length of a stereo camera's lens (2000 px, about 39 degrees across) was solved by least squares on nine points of the front taken at 25 m across (the doors' scale): the front's two feet and the tower's north foot, the tower's cornice at both its front corners, the nave gable's peak, the spire's tip, the nave front's eaves either side, and Washington Street's vanishing point (x 950, read off the telegraph poles), with the tower's cornice, the gable's peak, the nave's eaves and the spire's tip free. It returns the tower's cornice 29.9 m, the gable's peak 22.0 m, the nave's eaves 15.9 m and the spire's tip 56.0 m; residuals are under 7 px but for the spire's tip (16 px). Light: soft and even; nothing casts a hard shadow. UNCERTAINTY: high; the church's size rests on the door's assumed height, and the side and depth are not seen."
+}

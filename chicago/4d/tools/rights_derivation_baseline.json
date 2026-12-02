@@ -3963,6 +3963,22 @@
       "sole_support": true,
       "confidence": "inferred"
     },
+    "house_217_e20th/as_mapped_1904/form.side_bays": {
+      "kind": "structure",
+      "blocked_sources": [
+        "jyoti_blog_2009_cullerton_rowhouses"
+      ],
+      "sole_support": true,
+      "confidence": "reconstructed"
+    },
+    "house_217_e20th/as_mapped_1904/form.slope_dormers": {
+      "kind": "structure",
+      "blocked_sources": [
+        "jyoti_blog_2009_cullerton_rowhouses"
+      ],
+      "sole_support": true,
+      "confidence": "reconstructed"
+    },
     "house_217_e20th/as_mapped_1904/form.stone_front": {
       "kind": "structure",
       "blocked_sources": [
@@ -7229,6 +7245,15 @@
       ],
       "sole_support": false,
       "confidence": "inferred"
+    },
+    "white_stockings_ball_grounds_1871/grounds_1871/form.composition": {
+      "kind": "structure",
+      "blocked_sources": [
+        "bales_wrigleyivy_ballparks",
+        "projectballpark_lake_park_1871"
+      ],
+      "sole_support": false,
+      "confidence": "reconstructed"
     },
     "wolf_point_tavern/log_frame_1828/form.construction": {
       "kind": "structure",

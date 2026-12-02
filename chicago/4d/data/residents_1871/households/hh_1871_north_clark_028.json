@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Wholesale grocer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A commission house on South Water Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1834 in Wales and came to Chicago about 1851. He works as a wholesale grocer, and the household lives on the North Side near Clark Street and Chicago Avenue. The family's church is St. James's."
+     "He was born about 1834 in Wales and came to Chicago about 1851. He works as a wholesale grocer, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he goes down town to a commission house on South Water Street. The family's church is St. James's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1837 in Wales and came to Chicago about 1851. She keeps house for her husband James and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. James's."
+     "She was born about 1837 in Wales and came to Chicago about 1851. She keeps house for her husband James and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a dry goods store on Randolph Street and along the street. The family's church is St. James's."
     ]
    }
   },

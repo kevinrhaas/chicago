@@ -344,6 +344,16 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
   let bodiesNear = typeof bodies === 'function' ? bodies : null;
   let contextFootprints = null;
   let contextFloor = null;
+  /**
+   * T-3887: ground UNDER the ground — the 1871 river tunnels' covered ways and the Lake
+   * Tunnel, below the street and the lake. A plan point there has two floors (the street and
+   * the tunnel), so the floor depends on which one the visitor is on: `floorAt(e, n, refY)`
+   * answers the tunnel's floor, or null to leave the point to everything else, given the
+   * floor the visitor stands on now. `clamp(e, n, refY, radius, e0, n0)` keeps them inside
+   * the tunnel's walls (and off its railings from the street); `eyeCap(e, n, refY)`, the most
+   * the eye may stand over the floor there (a 5 ft bore); `ride()`, a seat that holds them.
+   */
+  let subsurface = null;
   const state = {
     e: spawn.local_e ?? 0,
     n: spawn.local_n ?? 0,
@@ -447,11 +457,16 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
   }
 
   function surfaceAt(e, n) {
+    if (subsurface) {
+      const y = subsurface.floorAt(e, n, state.groundY);
+      if (Number.isFinite(y)) return y;
+    }
     let deckY = null;
     // A context city's rendered roads/boardwalks are real walk surfaces too.
     // The optional spatial lookup leaves every earlier scene's path unchanged.
     if (contextFloor) {
-      const y=contextFloor(e,n);
+      // T-3944: from where the walker stands, so a deck overhead is not stepped onto
+      const y=contextFloor(e,n,state.groundY);
       if (Number.isFinite(y)) deckY=y;
     }
     for (const d of decksNear(e, n)) {
@@ -597,6 +612,8 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     setContextFootprints(fn) { contextFootprints = typeof fn === 'function' ? fn : null; },
     /** Highest drawn context floor at (e,n), or null where none is present. */
     setContextFloor(fn) { contextFloor = typeof fn === 'function' ? fn : null; },
+    /** T-3887: ground under the ground (see `subsurface` above); null removes it. */
+    setSubsurface(provider) { subsurface = provider && typeof provider.floorAt === 'function' ? provider : null; },
     setBodies(fn) { bodiesNear = typeof fn === 'function' ? fn : null; },
     get position() { return world.clone(); },
     get enu() { return { e: state.e, n: state.n, y: state.eyeY }; },
@@ -623,6 +640,9 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
         // every crosshair inspection at the ground instead of the building.
         state.pitch = 0;
       }
+      // T-3887: an arrival below the street (a tunnel's floor) says which floor it means.
+      const below = subsurface?.arrive?.(state.e, state.n);
+      if (Number.isFinite(below)) state.groundY = below;
       state.groundY = surfaceAt(state.e, state.n);
       state.stepEase = 0;
       if (altitude_m !== null) {
@@ -752,7 +772,11 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
 
     /** Write the camera. The ONLY place the camera transform is authored. */
     apply() {
-      enuToWorld(state.e, state.n, state.eyeY + state.bob + (state.flying ? 0 : state.stepEase), world);
+      let eye = state.eyeY + state.bob + (state.flying ? 0 : state.stepEase);
+      // T-3887: in a low bore the eye stoops (or sits) under its crown; eyeY stays the stature.
+      const cap = !state.flying && subsurface?.eyeCap ? subsurface.eyeCap(state.e, state.n, state.groundY) : null;
+      if (Number.isFinite(cap)) eye = Math.min(eye, state.groundY + cap);
+      enuToWorld(state.e, state.n, eye, world);
       camera.position.copy(world);
       euler.set(state.pitch, state.yaw, 0, 'YXZ');
       camera.quaternion.setFromEuler(euler);
@@ -807,6 +831,11 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
       const clear = pushOut(state.e, state.n);
       state.e = clear.e;
       state.n = clear.n;
+      // T-3887: and inside a tunnel's walls, or off its railings from the street; a seat holds.
+      if (subsurface?.clamp) {
+        const held = subsurface.clamp(state.e, state.n, state.groundY, WALK.radius, e0, n0);
+        if (held) { state.e = held.e; state.n = held.n; }
+      }
 
       // Walking is a constraint, not a camera animation: the eye stays exactly
       // WALK.eyeHeight above the SAME bilinear heightfield that built the mesh.

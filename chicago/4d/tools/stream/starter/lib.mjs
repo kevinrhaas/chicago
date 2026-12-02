@@ -19,16 +19,21 @@
 import crypto from 'node:crypto';
 
 export const FIREBASE_PROJECT = 'chicago-61643';
-/** L4 zones, nearest Chicago first. us-central1 (Iowa) had no L4 free at all on 2026-11-27, Spot
- * or on demand, so the starter goes on to Virginia, South Carolina, Oregon and Las Vegas. */
-export const ZONES = ['us-central1-a', 'us-central1-b', 'us-central1-c', 'us-east4-a', 'us-east4-c', 'us-east1-b', 'us-east1-c', 'us-east1-d',
-  'us-west1-a', 'us-west1-b', 'us-west4-a', 'us-west4-c'];
+/** L4 zones, nearest Chicago first by round trip: Iowa (about 10 ms), Toronto (about 15), Virginia
+ * (20), Montreal (25), South Carolina (30), Las Vegas and Oregon (50 to 55). These are every zone in
+ * the US and Canada that offers an L4 (Google's list, 2026-11-29); each region holds a quota of one,
+ * Spot and on demand. Mexico (Queretaro), us-east5, us-south1, us-west2 and us-west3 have no L4, and
+ * Europe is past 90 ms, too far for play. */
+export const ZONES = ['us-central1-a', 'us-central1-b', 'us-central1-c', 'northamerica-northeast2-a', 'northamerica-northeast2-b',
+  'us-east4-a', 'us-east4-c', 'northamerica-northeast1-b', 'northamerica-northeast1-c', 'us-east1-b', 'us-east1-c', 'us-east1-d',
+  'us-west4-a', 'us-west4-c', 'us-west1-a', 'us-west1-b', 'us-west1-c'];
 export const MACHINE_TYPE = 'g2-standard-4';
-/** T4 zones, nearest first. When no L4 is free anywhere (2026-11-27: none, and no T4 either, for an
- * hour) the starter tries a T4 on an n1-standard-4: older and slower, still a real GPU, and cheaper
- * (the ledger counts it at the L4's price, so the cap only errs on the safe side). */
+/** T4 zones, nearest first (every US and Canadian zone that offers one, 2026-11-29). When no L4
+ * is free anywhere (2026-11-27: none, and no T4 either, for an hour) the starter tries a T4 on an
+ * n1-standard-4: older and slower, still a real GPU, and cheaper (the ledger counts it at the L4's price, so the cap only errs on the safe side). */
 export const T4_ZONES = ['us-central1-a', 'us-central1-b', 'us-central1-c', 'us-central1-f', 'us-east4-a', 'us-east4-b', 'us-east4-c',
-  'us-east1-c', 'us-east1-d', 'us-west1-a', 'us-west1-b', 'us-west4-a', 'us-west4-b'];
+  'northamerica-northeast1-c', 'us-east1-b', 'us-east1-c', 'us-east1-d', 'us-west3-b', 'us-west4-a', 'us-west4-b', 'us-west2-b', 'us-west2-c',
+  'us-west1-a', 'us-west1-b'];
 export const GPUS = Object.freeze([
   { gpu: 'l4', machineType: MACHINE_TYPE, zones: ZONES },
   { gpu: 't4', machineType: 'n1-standard-4', accelerator: 'nvidia-tesla-t4', zones: T4_ZONES },
@@ -123,7 +128,22 @@ export async function rightsOf({ token, email, projectId = FIREBASE_PROJECT, fet
   const admin = probe.ok;
   const had = mine.ok ? ((await mine.json()).fields?.rights?.arrayValue?.values ?? []).map((v) => v.stringValue) : [];
   const open = cloud.ok ? (await cloud.json()).fields?.ready?.booleanValue === true : false;
-  return { admin, cloud: admin || had.includes('cloud'), open };
+  // Console phase 2: a blocked address starts nothing (/start answers 403 'blocked').
+  const blocked = await blockedOf({ token, email, projectId, fetchFn });
+  return { admin, cloud: admin || had.includes('cloud'), open, ...(blocked ? { blocked: true } : {}) };
+}
+/** Console phase 2 (Control): does blocks/<email> stand? Read as the player (the rules let a verified
+ * address read its own row); a row whose `until` has passed no longer stands. Any failure: not blocked. */
+export const blockStands = (fields, now = Date.now()) => {
+  if (!fields) return false;
+  const until = Date.parse(fields.until?.timestampValue || '') || 0;
+  return !until || until > now;
+};
+export async function blockedOf({ token, email, projectId = FIREBASE_PROJECT, fetchFn = fetch, now = Date.now() }) {
+  try {
+    const res = await fetchFn(`${FS(projectId)}/blocks/${encodeURIComponent(emailId(email))}`, { headers: { Authorization: `Bearer ${token}` } });
+    return res.ok ? blockStands((await res.json()).fields || {}, now) : false;
+  } catch { return false; }
 }
 
 // ---- Google Cloud, as the starter's own service account ----------------------------------
@@ -146,7 +166,7 @@ export function google({ project, fetchFn = fetch, tokenFn }) {
       const r = await call(`${C}/aggregated/instances?filter=${encodeURIComponent('labels.app=chicago-stream')}`);
       if (!r.ok) throw new Error(`list ${r.status}`);
       return Object.values(r.body?.items ?? {}).flatMap((z) => z.instances ?? []).map((i) => ({
-        name: i.name, zone: i.zone.split('/').pop(), status: i.status, labels: i.labels ?? {}, created: i.creationTimestamp,
+        cloud: 'google', name: i.name, zone: i.zone.split('/').pop(), status: i.status, labels: i.labels ?? {}, created: i.creationTimestamp,
         ip: i.networkInterfaces?.[0]?.accessConfigs?.[0]?.natIP ?? '',
         token: i.metadata?.items?.find((m) => m.key === 'session-token')?.value ?? '',
         play: i.metadata?.items?.find((m) => m.key === 'play-host')?.value ?? '',
@@ -237,7 +257,7 @@ export function sessionRows(ledger, now = Date.now()) {
     const ready = s.ready ? Date.parse(s.ready) : NaN;
     return {
       name, uid: s.uid || '', year: s.year || '', gpu: s.gpu || 'l4', spot: s.spot !== false, zone: s.zone || '',
-      by: s.by || '', start: s.start || '', ready: s.ready || '', end: s.end || '', live: !s.end,
+      by: s.by || '', site: s.site === 'dev' || s.site === 'live' ? s.site : '', start: s.start || '', ready: s.ready || '', end: s.end || '', live: !s.end,
       ended: s.end ? (ENDINGS.includes(s.ended) ? s.ended : '') : '',
       waitSeconds: Number.isFinite(ready) && ready >= start ? Math.round((ready - start) / 1000) : null,
       connectedMinutes: Number.isFinite(s.connected) ? s.connected : null,
@@ -292,16 +312,68 @@ export async function signInPass(g, { sa, uid, now }) {
   return /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(jwt) ? jwt : '';
 }
 
+// ---- A machine that went early (the owner, 2026-11-30: "if Bill is using it and his instance
+// crashes will I get a record, a notification, something in the console" — yes) ------------
+/** An access token as the Firebase project's admin account, for Firestore only, five minutes:
+ * the same Token Creator grant the sign-in pass uses (setup.sh), so no new permission. */
+export async function firestoreToken(g, sa) {
+  if (!sa) return '';
+  const r = await g.call(`https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${encodeURIComponent(sa)}:generateAccessToken`,
+    { method: 'POST', body: JSON.stringify({ scope: ['https://www.googleapis.com/auth/datastore'], lifetime: '300s' }) });
+  return r.ok ? String(r.body?.accessToken || '') : '';
+}
+/** One `bugs/machine-<name>` row of kind `machine` for a session the sweep found gone early:
+ * the same inbox, crash count and email as a crash in the browser (firebase/functions/index.js
+ * chicagoBug, which fills in the player's address from visitors/<uid>). Every field the
+ * browser's own report has, so the console reads it the same way. */
+export function lostMachineWrite({ projectId = FIREBASE_PROJECT, name, s }) {
+  const mins = Math.max(0, Math.round((Date.parse(s.end) - Date.parse(s.start)) / 60000));
+  const gpu = String(s.gpu || 'l4').toUpperCase();
+  const where = [gpu, s.zone].filter(Boolean).join(' · ');
+  const comment = `The cloud play machine for ${s.year || 'a year'} went ${mins} minute${mins === 1 ? '' : 's'} into the session, before it could say it was ending: ${s.spot === false ? 'it stopped' : 'Google took the Spot machine back, or it stopped'} (${where}). The player's stream will have frozen or gone black; starting again gets a new machine.`;
+  const S = (v, max) => ({ stringValue: String(v ?? '').slice(0, max) });
+  const fields = {
+    uid: S(s.uid, 128), email: S('', 254), kind: S('machine', 10), comment: S(comment, 4000), year: S(s.year, 10),
+    site: S(s.site === 'dev' ? 'dev' : 'live', 10), build: S('', 80), device: S(`Cloud play ${where}`, 160), gpu: S(gpu, 200),
+    place: S(name, 200), link: S('', 600), page: S('cloud play', 300), env: S('', 20000), errors: S('', 8000), steps: S('', 20000), shot: S('', 900000),
+  };
+  return {
+    update: { name: `projects/${projectId}/databases/(default)/documents/bugs/machine-${name}`, fields },
+    updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }],
+    currentDocument: { exists: false },
+  };
+}
+/** File the rows; best effort, never throws. → how many were written. */
+export async function reportLost(g, { sa, lost, projectId = FIREBASE_PROJECT, fetchFn = fetch }) {
+  if (!lost.length) return 0;
+  try {
+    const token = await firestoreToken(g, sa);
+    if (!token) return 0;
+    let n = 0;
+    for (const { name, s } of lost) {
+      const res = await fetchFn(`https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents:commit`, {
+        method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ writes: [lostMachineWrite({ projectId, name, s })] }),
+      });
+      if (res.ok) n++;
+    }
+    return n;
+  } catch { return 0; }
+}
+
 /** The instance the starter asks for. */
-export function machineBody({ project, zone, name, year, token, player, spot = true, machineSA, site, gpu = GPUS[0], pass = '', starter = '', play = '' }) {
+export function machineBody({ project, zone, name, year, token, player, spot = true, machineSA, site, gpu = GPUS[0], pass = '', starter = '', play = '', maxSeconds = MAX_RUN_SECONDS, idleSeconds = 0 }) {
+  // Console phase 3: the console's settings may shorten the run (one to two hours) and set the
+  // idle minutes; out of range, the defaults.
+  const run = String(maxSeconds >= 3600 && maxSeconds <= MAX_RUN_SECONDS ? Math.round(maxSeconds) : MAX_RUN_SECONDS);
   return {
     name,
     machineType: `zones/${zone}/machineTypes/${gpu.machineType}`,
     ...(gpu.accelerator ? { guestAccelerators: [{ acceleratorType: `zones/${zone}/acceleratorTypes/${gpu.accelerator}`, acceleratorCount: 1 }] } : {}),
     labels: { app: 'chicago-stream', player, year: String(year), gpu: gpu.gpu },
     scheduling: spot
-      ? { provisioningModel: 'SPOT', instanceTerminationAction: 'DELETE', maxRunDuration: { seconds: String(MAX_RUN_SECONDS) }, onHostMaintenance: 'TERMINATE', automaticRestart: false }
-      : { provisioningModel: 'STANDARD', instanceTerminationAction: 'DELETE', maxRunDuration: { seconds: String(MAX_RUN_SECONDS) }, onHostMaintenance: 'TERMINATE', automaticRestart: false },
+      ? { provisioningModel: 'SPOT', instanceTerminationAction: 'DELETE', maxRunDuration: { seconds: run }, onHostMaintenance: 'TERMINATE', automaticRestart: false }
+      : { provisioningModel: 'STANDARD', instanceTerminationAction: 'DELETE', maxRunDuration: { seconds: run }, onHostMaintenance: 'TERMINATE', automaticRestart: false },
     disks: [{ boot: true, autoDelete: true, initializeParams: { sourceImage: `projects/${project}/global/images/family/${IMAGE_FAMILY}`, diskSizeGb: '50', diskType: `zones/${zone}/diskTypes/pd-balanced` } }],
     networkInterfaces: [{ network: 'global/networks/default', accessConfigs: [{ type: 'ONE_TO_ONE_NAT', name: 'External NAT', networkTier: 'STANDARD' }] }],
     tags: { items: ['chicago-stream'] },
@@ -314,6 +386,8 @@ export function machineBody({ project, zone, name, year, token, player, spot = t
       ...(starter ? [{ key: 'starter-url', value: starter }] : []),
       // The clean address the starter is naming this machine by, when it has a play zone.
       ...(play ? [{ key: 'play-host', value: play }] : []),
+      // How long with nobody connected ends it (machine/session.sh; ten minutes without it).
+      ...(idleSeconds >= 300 && idleSeconds <= 1800 ? [{ key: 'idle-seconds', value: String(Math.round(idleSeconds)) }] : []),
     ] },
     serviceAccounts: machineSA ? [{ email: machineSA, scopes: ['https://www.googleapis.com/auth/cloud-platform'] }] : [],
   };
@@ -322,12 +396,8 @@ export function machineBody({ project, zone, name, year, token, player, spot = t
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---- The availability probe (owner, 2026-11-27: "yes" to a week of tries) ----------------
-/** Canada (Montreal, Toronto: as near Chicago as Virginia) is probed before the starter uses it;
- * a zone that does not offer the GPU, or a region with no quota, is logged as such. */
-export const PROBE_ZONES = Object.freeze({
-  l4: [...ZONES, 'northamerica-northeast2-a', 'northamerica-northeast2-b', 'northamerica-northeast2-c'],
-  t4: [...T4_ZONES, 'northamerica-northeast1-a', 'northamerica-northeast1-b', 'northamerica-northeast1-c'],
-});
+/** The probe looks where the starter looks: since 2026-11-29 that takes in Canada too. */
+export const PROBE_ZONES = Object.freeze({ l4: ZONES, t4: T4_ZONES });
 export const PROBE_DAYS = 7;
 /** A probe machine: the smallest disk, no address, gone by itself after ten minutes whatever
  * happens to the starter. It is deleted as soon as Google says it exists. */
@@ -404,13 +474,13 @@ export function probeSummary(log) {
 }
 /** Start a machine: Spot in each L4 zone in turn, then in each T4 zone; on demand (the same order)
  * only for an admin when Spot is refused everywhere. → { ok, zone, name, spot, gpu } or { ok: false, why } */
-export async function startMachine(g, { year, player, machineSA, admin, site, gpus = GPUS, pass = '', starter = '', play = '', wait = sleep }) {
+export async function startMachine(g, { year, player, machineSA, admin, site, gpus = GPUS, pass = '', starter = '', play = '', maxSeconds, idleSeconds, wait = sleep }) {
   const token = crypto.randomBytes(24).toString('hex');
   const name = `stream-${Date.now().toString(36)}-${crypto.randomBytes(2).toString('hex')}`;
   let last = 'no zone';
   for (const spot of admin ? [true, false] : [true]) {
     for (const gpu of gpus) for (const zone of gpu.zones) {
-      const r = await g.insert(zone, machineBody({ project: g.project, zone, name, year, token, player, spot, machineSA, site, gpu, pass, starter, play }));
+      const r = await g.insert(zone, machineBody({ project: g.project, zone, name, year, token, player, spot, machineSA, site, gpu, pass, starter, play, maxSeconds, idleSeconds }));
       if (!r.ok) { last = r.body?.error?.message || `insert ${r.status}`; if (/GPUS_ALL_REGIONS/.test(last)) return { ok: false, why: 'quota', detail: last }; continue; }
       // The insert is accepted at once; capacity is known only when its operation ends.
       let op = r.body;

@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Saloon keeper",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A warehouse on Fifth Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1816 in Württemberg and came to Chicago about 1850. He works as a saloon keeper, and the household lives on the West Side near Milwaukee Avenue. The family's church is St. Michael's."
+     "He was born about 1816 in Württemberg and came to Chicago about 1850. He works as a saloon keeper, and the household lives on the West Side near Milwaukee Avenue. On a working day he goes down town to a warehouse on Fifth Avenue. The family's church is St. Michael's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1816 in Württemberg and came to Chicago about 1850. She keeps house for her husband Wilhelm and their family on the West Side near Milwaukee Avenue. The family's church is St. Michael's."
+     "She was born about 1816 in Württemberg and came to Chicago about 1850. She keeps house for her husband Wilhelm and their family on the West Side near Milwaukee Avenue. On a weekday afternoon she goes down town to the stores, to a store on Clark Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Errand boy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A printing office on LaSalle Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as an errand boy."
+     "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as an errand boy. On a working day he goes down town to a printing office on LaSalle Street."
     ]
    }
   },

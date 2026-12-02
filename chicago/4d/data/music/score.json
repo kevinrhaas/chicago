@@ -2828,6 +2828,398 @@
       "jaunts": [
         "the-great-fire"
       ]
+    },
+    {
+      "id": "portal-now",
+      "group": "portal",
+      "kind": "statement",
+      "themes": [
+        "portage"
+      ],
+      "use": "The arrival's time portal: the present, the first stretch of every trip",
+      "era": "all",
+      "plan": {
+        "positive_global_styles": [
+          "cinematic orchestral film score",
+          "grand Hollywood adventure style",
+          "French horns",
+          "lush strings",
+          "harp",
+          "timpani",
+          "consonant and tonal",
+          "instrumental",
+          "rushing through a time portal, driving and exciting, heroic and wondrous, a sense of great speed"
+        ],
+        "negative_global_styles": [
+          "vocals",
+          "choir",
+          "singing",
+          "humming",
+          "spoken word",
+          "electronic",
+          "synthesizer",
+          "drum kit",
+          "electric guitar",
+          "atonal",
+          "dissonant chromatic wandering",
+          "soft",
+          "sparse",
+          "ambient",
+          "slow",
+          "sad",
+          "sleepy",
+          "battle",
+          "war drums",
+          "victory fanfare"
+        ],
+        "sections": [
+          {
+            "section_name": "Surge",
+            "duration_ms": 12000,
+            "positive_local_styles": [
+              "a rising string ostinato and a swelling timpani roll, ticking pizzicato like a great clock, the energy climbing fast",
+              "modern cinematic orchestra at full power, bright brass and shimmering high strings"
+            ],
+            "negative_local_styles": []
+          },
+          {
+            "section_name": "Drive",
+            "duration_ms": 30000,
+            "positive_local_styles": [
+              "a driving ostinato at about 140 beats per minute under pounding timpani; soaring French horns state the Portage hook: a quick rising D major arpeggio D, F-sharp, A to a long held A; then F-sharp, D, down to a long C-sharp; then A, G, F-sharp down to a long D, and up to a long E; then home to D, bold and soaring, wonder rather than victory",
+              "modern cinematic orchestra at full power, bright brass and shimmering high strings"
+            ],
+            "negative_local_styles": []
+          },
+          {
+            "section_name": "Onward",
+            "duration_ms": 18000,
+            "positive_local_styles": [
+              "the drive keeps going at full speed, the hook answered by the lead instruments, ending on a held chord that can loop straight back to the start",
+              "modern cinematic orchestra at full power, bright brass and shimmering high strings"
+            ],
+            "negative_local_styles": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "portal-1904",
+      "group": "portal",
+      "kind": "statement",
+      "themes": [
+        "portage"
+      ],
+      "use": "The arrival's time portal: the Prairie Avenue years, 1880 to 1945",
+      "era": "1904",
+      "plan": {
+        "positive_global_styles": [
+          "cinematic orchestral film score",
+          "grand Hollywood adventure style",
+          "French horns",
+          "lush strings",
+          "harp",
+          "timpani",
+          "consonant and tonal",
+          "instrumental",
+          "year 1904 gilded Prairie Avenue",
+          "romantic orchestra",
+          "ragtime piano touches",
+          "salon strings",
+          "rushing through a time portal, driving and exciting, heroic and wondrous, a sense of great speed"
+        ],
+        "negative_global_styles": [
+          "vocals",
+          "choir",
+          "singing",
+          "humming",
+          "spoken word",
+          "electronic",
+          "synthesizer",
+          "drum kit",
+          "electric guitar",
+          "atonal",
+          "dissonant chromatic wandering",
+          "soft",
+          "sparse",
+          "ambient",
+          "slow",
+          "sad",
+          "sleepy",
+          "battle",
+          "war drums",
+          "victory fanfare"
+        ],
+        "sections": [
+          {
+            "section_name": "Surge",
+            "duration_ms": 12000,
+            "positive_local_styles": [
+              "a rising string ostinato and a swelling timpani roll, ticking pizzicato like a great clock, the energy climbing fast",
+              "romantic orchestra with a ragtime piano racing in octaves"
+            ],
+            "negative_local_styles": []
+          },
+          {
+            "section_name": "Drive",
+            "duration_ms": 30000,
+            "positive_local_styles": [
+              "a driving ostinato at about 140 beats per minute under pounding timpani; soaring French horns state the Portage hook: a quick rising D major arpeggio D, F-sharp, A to a long held A; then F-sharp, D, down to a long C-sharp; then A, G, F-sharp down to a long D, and up to a long E; then home to D, bold and soaring, wonder rather than victory",
+              "romantic orchestra with a ragtime piano racing in octaves"
+            ],
+            "negative_local_styles": []
+          },
+          {
+            "section_name": "Onward",
+            "duration_ms": 18000,
+            "positive_local_styles": [
+              "the drive keeps going at full speed, the hook answered by the lead instruments, ending on a held chord that can loop straight back to the start",
+              "romantic orchestra with a ragtime piano racing in octaves"
+            ],
+            "negative_local_styles": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "portal-1871",
+      "group": "portal",
+      "kind": "statement",
+      "themes": [
+        "portage"
+      ],
+      "use": "The arrival's time portal: the wooden city, 1850 to 1879",
+      "era": "1871",
+      "plan": {
+        "positive_global_styles": [
+          "cinematic orchestral film score",
+          "grand Hollywood adventure style",
+          "French horns",
+          "lush strings",
+          "harp",
+          "timpani",
+          "consonant and tonal",
+          "instrumental",
+          "year 1871 wooden city before the Great Fire",
+          "saxhorn brass band",
+          "cornet",
+          "parlor piano",
+          "church bells",
+          "rushing through a time portal, driving and exciting, heroic and wondrous, a sense of great speed"
+        ],
+        "negative_global_styles": [
+          "vocals",
+          "choir",
+          "singing",
+          "humming",
+          "spoken word",
+          "electronic",
+          "synthesizer",
+          "drum kit",
+          "electric guitar",
+          "atonal",
+          "dissonant chromatic wandering",
+          "soft",
+          "sparse",
+          "ambient",
+          "slow",
+          "sad",
+          "sleepy",
+          "battle",
+          "war drums",
+          "victory fanfare"
+        ],
+        "sections": [
+          {
+            "section_name": "Surge",
+            "duration_ms": 12000,
+            "positive_local_styles": [
+              "a rising string ostinato and a swelling timpani roll, ticking pizzicato like a great clock, the energy climbing fast",
+              "a saxhorn brass band and cornet leading, church bells ringing out"
+            ],
+            "negative_local_styles": []
+          },
+          {
+            "section_name": "Drive",
+            "duration_ms": 30000,
+            "positive_local_styles": [
+              "a driving ostinato at about 140 beats per minute under pounding timpani; soaring French horns state the Portage hook: a quick rising D major arpeggio D, F-sharp, A to a long held A; then F-sharp, D, down to a long C-sharp; then A, G, F-sharp down to a long D, and up to a long E; then home to D, bold and soaring, wonder rather than victory",
+              "a saxhorn brass band and cornet leading, church bells ringing out"
+            ],
+            "negative_local_styles": []
+          },
+          {
+            "section_name": "Onward",
+            "duration_ms": 18000,
+            "positive_local_styles": [
+              "the drive keeps going at full speed, the hook answered by the lead instruments, ending on a held chord that can loop straight back to the start",
+              "a saxhorn brass band and cornet leading, church bells ringing out"
+            ],
+            "negative_local_styles": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "portal-1835",
+      "group": "portal",
+      "kind": "statement",
+      "themes": [
+        "portage"
+      ],
+      "use": "The arrival's time portal: the river town, 1820 to 1849",
+      "era": "1835",
+      "plan": {
+        "positive_global_styles": [
+          "cinematic orchestral film score",
+          "grand Hollywood adventure style",
+          "French horns",
+          "lush strings",
+          "harp",
+          "timpani",
+          "consonant and tonal",
+          "instrumental",
+          "year 1835 boom town on the Chicago River",
+          "fiddle",
+          "fife and drum",
+          "keyed bugle",
+          "hammered dulcimer",
+          "reed organ",
+          "rushing through a time portal, driving and exciting, heroic and wondrous, a sense of great speed"
+        ],
+        "negative_global_styles": [
+          "vocals",
+          "choir",
+          "singing",
+          "humming",
+          "spoken word",
+          "electronic",
+          "synthesizer",
+          "drum kit",
+          "electric guitar",
+          "atonal",
+          "dissonant chromatic wandering",
+          "soft",
+          "sparse",
+          "ambient",
+          "slow",
+          "sad",
+          "sleepy",
+          "battle",
+          "war drums",
+          "victory fanfare"
+        ],
+        "sections": [
+          {
+            "section_name": "Surge",
+            "duration_ms": 12000,
+            "positive_local_styles": [
+              "a rising string ostinato and a swelling timpani roll, ticking pizzicato like a great clock, the energy climbing fast",
+              "a fast fiddle and fife over the orchestra, keyed bugle calls"
+            ],
+            "negative_local_styles": []
+          },
+          {
+            "section_name": "Drive",
+            "duration_ms": 30000,
+            "positive_local_styles": [
+              "a driving ostinato at about 140 beats per minute under pounding timpani; soaring French horns state the Portage hook: a quick rising D major arpeggio D, F-sharp, A to a long held A; then F-sharp, D, down to a long C-sharp; then A, G, F-sharp down to a long D, and up to a long E; then home to D, bold and soaring, wonder rather than victory",
+              "a fast fiddle and fife over the orchestra, keyed bugle calls"
+            ],
+            "negative_local_styles": []
+          },
+          {
+            "section_name": "Onward",
+            "duration_ms": 18000,
+            "positive_local_styles": [
+              "the drive keeps going at full speed, the hook answered by the lead instruments, ending on a held chord that can loop straight back to the start",
+              "a fast fiddle and fife over the orchestra, keyed bugle calls"
+            ],
+            "negative_local_styles": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "portal-1812",
+      "group": "portal",
+      "kind": "statement",
+      "themes": [
+        "portage"
+      ],
+      "use": "The arrival's time portal: the fort, before 1820",
+      "era": "1812",
+      "plan": {
+        "positive_global_styles": [
+          "cinematic orchestral film score",
+          "grand Hollywood adventure style",
+          "French horns",
+          "lush strings",
+          "harp",
+          "timpani",
+          "consonant and tonal",
+          "instrumental",
+          "year 1812 frontier fort on Lake Michigan",
+          "Woodlands cedar flute",
+          "soft hand drum like a heartbeat",
+          "Metis fiddle",
+          "fife and rope snare",
+          "rushing through a time portal, driving and exciting, heroic and wondrous, a sense of great speed"
+        ],
+        "negative_global_styles": [
+          "vocals",
+          "choir",
+          "singing",
+          "humming",
+          "spoken word",
+          "electronic",
+          "synthesizer",
+          "drum kit",
+          "electric guitar",
+          "atonal",
+          "dissonant chromatic wandering",
+          "stereotyped tom-tom beat",
+          "war whoops",
+          "soft",
+          "sparse",
+          "ambient",
+          "slow",
+          "sad",
+          "sleepy",
+          "battle",
+          "war drums",
+          "victory fanfare"
+        ],
+        "sections": [
+          {
+            "section_name": "Surge",
+            "duration_ms": 12000,
+            "positive_local_styles": [
+              "a rising string ostinato and a swelling timpani roll, ticking pizzicato like a great clock, the energy climbing fast",
+              "a fast Metis fiddle and harp over the orchestra, the cedar flute high above, wonder and wide open water, never a battle"
+            ],
+            "negative_local_styles": []
+          },
+          {
+            "section_name": "Drive",
+            "duration_ms": 30000,
+            "positive_local_styles": [
+              "a driving ostinato at about 140 beats per minute under pounding timpani; soaring French horns state the Portage hook: a quick rising D major arpeggio D, F-sharp, A to a long held A; then F-sharp, D, down to a long C-sharp; then A, G, F-sharp down to a long D, and up to a long E; then home to D, bold and soaring, wonder rather than victory",
+              "a fast Metis fiddle and harp over the orchestra, the cedar flute high above, wonder and wide open water, never a battle"
+            ],
+            "negative_local_styles": []
+          },
+          {
+            "section_name": "Onward",
+            "duration_ms": 18000,
+            "positive_local_styles": [
+              "the drive keeps going at full speed, the hook answered by the lead instruments, ending on a held chord that can loop straight back to the start",
+              "a fast Metis fiddle and harp over the orchestra, the cedar flute high above, wonder and wide open water, never a battle"
+            ],
+            "negative_local_styles": []
+          }
+        ]
+      }
     }
   ]
 }

@@ -114,6 +114,24 @@ IDENTICAL_ONLY = [("tools/research_spend_baseline.json", "raised"),
 # leaves the same key elsewhere held, and an entry whose key has left its file is
 # reported so it is deleted rather than left to excuse a later list.
 MULTISETS: dict[tuple[str, str], str] = {
+    ("data/railway/1871.json", "ends"):
+        "one end of a track, [start, end] in order: a track joined to others at both ends reads 'joined' twice",
+    ("data/transport/trains_1871.json", "consist"):
+        "one car of a train, engine to caboose in order: a freight of seven box cars lists 'box' seven times",
+    ("data/transport/trains_1871_spec.json", "consist"):
+        "one car of the consist train's consist, in order from the engine (cars of a kind repeat)",
+    ("data/transport/trains_1871_spec.json", "express"):
+        "one car of the express train's consist, in order from the engine (cars of a kind repeat)",
+    ("data/transport/trains_1871_spec.json", "mail"):
+        "one car of the mail train's consist, in order from the engine (cars of a kind repeat)",
+    ("data/transport/trains_1871_spec.json", "accommodation"):
+        "one car of the accommodation train's consist, in order from the engine (cars of a kind repeat)",
+    ("data/transport/trains_1871_spec.json", "suburban"):
+        "one car of the suburban train's consist, in order from the engine (cars of a kind repeat)",
+    ("data/landmarks/research.json", "s"):
+        "a dressed landmark bay's openings as authored, one token per storey from the ground up (T-3879)",
+    ("data/landmarks/1871.json", "s"):
+        "a dressed landmark bay's openings, one token per storey from the ground up (T-3879); storeys may repeat a window",
     ("data/structures/versions/robbins_house_2126_prairie/completed.json", "by_storey"):
         "one K09 head per storey of a K01 front, on a structure version (T-3721); storeys may take the same head",
     ("data/sidecars/1904/versions/robbins_house_2126_prairie/completed.json", "by_storey"):
@@ -342,6 +360,10 @@ MULTISETS: dict[tuple[str, str], str] = {
         "one head per storey of a K01 front (T-2934); two storeys may take the same head",
     ("data/sidecars/1904/house_1730_prairie.json", "by_storey"):
         "the record's by_storey compiled onto its card: one head per storey (T-2934)",
+    ("data/structures/house_1623_indiana.json", "by_storey"):
+        "one K09 head per storey, principal storey first: the two lower storeys wear the same lintel and hood (T-3935)",
+    ("data/sidecars/1904/house_1623_indiana.json", "by_storey"):
+        "the record's by_storey compiled onto its card: one K09 head per storey (T-3935)",
     ("data/structures/house_1626_prairie.json", "by_storey"):
         "one K09 head per storey of a K01 front (T-2356); two storeys may take the same head",
     ("data/sidecars/1904/house_1626_prairie.json", "by_storey"):

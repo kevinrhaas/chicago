@@ -59,8 +59,10 @@ SOURCE_URL = ("https://raw.githubusercontent.com/Chicago/osd-street-center-line/
 
 # The ground the three scenes cover, plus a margin: the 1812/1835 heightfield spans
 # east -705..1700, north -3800..1120 (e1830_natural / e1834_harbor_cut) and 1904's sits
-# inside it. Local metres.
-BOX = (-800.0, -4000.0, 2300.0, 1250.0)
+# inside it. Local metres. T-3896: north to Fullerton and west to the North Branch, so the
+# 1871 North Division's Today line names the street there too (the owner, 2026-11-29, on
+# North Clark Street: "no street here today").
+BOX = (-1800.0, -4000.0, 2300.0, 4400.0)
 
 KEEP_CLASS = {"1", "2", "3", "4", "5"}
 DROP_STATUS = {"V", "P", "UC", "C"}

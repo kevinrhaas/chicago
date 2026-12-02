@@ -1,0 +1,25 @@
+{
+  "id": "newberry_edwards_field_leiter_trade_card",
+  "type": "illustration",
+  "citation": "'Field, Leiter & Co. Building, State Street, Chicago, IL', lithographed advertising card lettered 'Field, Leiter & Co. Retail, State & Washington Streets, Chicago', in the Edwards family photographs, ca. 1870. The Newberry Library, Chicago, Midwest MS Edwards, Box 9, Folder 189; digital items NL12IQ1L and NL14GYW.",
+  "author": "Not named on the card but for a lithographer's line at its foot, not read with certainty",
+  "date": "ca. 1870 (the Newberry's date)",
+  "describes_date": "1868-1871",
+  "repository": "The Newberry Library digital collections (collections.newberry.org, identifiers NL12IQ1L and NL14GYW). Not committed.",
+  "locator": "The whole card: a bird's-eye drawing of the store from over the State and Washington crossing, both fronts, the corner pavilion and the pavilions at the far ends of each front rising into their own mansards with iron cresting, the flagstaff over the State Street front, street cars and carriages in the street.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A card printed about 1870; the Newberry's rights statement for the digital item is 'No Copyright - United States'.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-11-30 (T-3918) through the Newberry's search API at 1200 x 1044 px. Not committed: it is read for the pavilions and roof furniture, not solved as a camera.",
+  "note": "An advertiser's drawing, so its proportions are flattering and are not followed; it is read for what the photograph frames out or shows dimly: the pavilions' mansards and cresting at the far ends of both fronts, and the flagstaff.",
+  "what_it_supplies": [
+    "the pavilions at the corner and at the far ends of both fronts, each rising into its own mansard",
+    "the iron cresting on the mansards and the flagstaff"
+  ],
+  "what_it_does_not_supply": [
+    "measured proportions or storey heights (it is an advertiser's drawing)",
+    "colour"
+  ]
+}

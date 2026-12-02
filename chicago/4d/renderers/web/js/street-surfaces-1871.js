@@ -41,7 +41,9 @@
  * lots read as built and used ground rather than lawn; the Court House square,
  * Washington Square and the old cemetery keep their grass. T-3845 lays the Samuels
  * blocks of Lake Street east of Clark (SAMUELS_BLOCKS) over the worn wood block, in
- * their own tile.
+ * their own tile. T-3870 cuts the yard ground lot by lot round the buildings standing on
+ * it, lays the Water Works' ground graded and bare as C. R. Clark's photograph of about
+ * 1869 shows it, and draws Lake Street west of Clark still worn out (WORN_OUT_BLOCKS).
  *
  * The walks' kerb boards and end risers, and a step at each end of a plank
  * crossing, are built here from `walk_surfaces`. `light` keeps the kerb along the
@@ -53,6 +55,7 @@
  * Lake and Clark streets), not copied from them.
  */
 import * as THREE from 'three';
+import { resolveBases } from './scene-loader.js';
 
 function rng(seed) {
   let s = seed >>> 0;
@@ -85,8 +88,19 @@ const grey = v => { const g = Math.max(0, Math.min(255, Math.round(v))); return 
  * ground is 9.5).
  */
 export const STREET_DECAL_ORDER = Object.freeze({ streets: 10, crossings: 10.2, walks: 10.3 });
+/**
+ * T-3951 (the owner, 2026-12-01: "this dirt road animates in front of you as you walk towards
+ * it", "the tracks animate as i walk up to them"): the street layers write no depth and are
+ * drawn after the ground, so a ground under them that writes depth with a polygon offset (the
+ * landmarks' docks and yards, the lots: factor -1) is pulled toward the eye by its slope in
+ * depth, which grows with distance at a walker's grazing look; past some 20 m it came out in
+ * front of the roadway, and that line went with the walker. The street layers are pulled
+ * harder than any ground (factor -2), so a street that lies over a ground stays over it at
+ * every distance.
+ */
+export const DECAL_OFFSET = Object.freeze({ factor: -2, units: -8 });
 const ROADWAY_RANK = Object.freeze({ dirt: 0, setts: 0.01, woodblock: 0.02 });
-const DRESS_ORDER = Object.freeze({ yard: 9.5, samuels: 10.05, gutters: 10.1, flags: 10.31, raised: 10.32, raisedFlags: 10.33 });
+const DRESS_ORDER = Object.freeze({ yard: 9.5, samuels: 10.05, worn: 10.06, gutters: 10.1, flags: 10.31, raised: 10.32, raisedFlags: 10.33 });
 
 /**
  * How much of a winter's snow each 1871 ground layer keeps: season.js chiSeason's `kind`
@@ -164,8 +178,8 @@ export const STONE_FLAG_FRONTAGES = Object.freeze([
  * North Division's river blocks round the Clark and State Street bridges and up State
  * to Kinzie, and over the West Division's working blocks round the O'Leary place and
  * St. Paul's. The Court House square keeps its grass; Washington Square (before the
- * Ogden house), the old cemetery and the pumping works' ground by the Water Tower lie
- * outside every box and keep theirs.
+ * Ogden house) and the old cemetery lie outside every box and keep theirs. T-3870 cuts
+ * the boxes lot by lot (YARD_LOT_CELL_M) and lays the Water Works' ground bare (WORKS_GROUND).
  */
 export const YARD_GROUND = Object.freeze([
   { id: 'south_division', e: [100, 1108], n: [-1100, -14],
@@ -181,6 +195,53 @@ export const YARD_KEEP = Object.freeze([
 ]);
 
 /**
+ * T-3870: the yard ground lot by lot. The ground inside each YARD_GROUND box is cut
+ * at runtime into cells of YARD_LOT_CELL_M (the light tier's coarser), the streets and
+ * their walks masked out, and each cell given to the nearest building within
+ * YARD_LOT_REACH_M of it within its block: each building's lot runs back from it to
+ * its neighbours' and to the alley. A lot takes a tone and a ground of its own
+ * (trodden earth, cinders and ash, sand and gravel, a weedy patch), and a board fence
+ * line where it meets its neighbour's lot or the street. The lot lines are
+ * reconstructed (L-1871-yard-lots-3870); Chicago's lots were fenced in board (the
+ * cupola view of about 1858 and the LOC stereographs of the business streets).
+ */
+export const YARD_LOT_CELL_M = Object.freeze({ full: 2, balanced: 2, light: 3 });
+export const YARD_LOT_REACH_M = 45;
+
+/**
+ * T-3870: the Water Works' ground. C. R. Clark's photograph of the works and the tower
+ * from Chicago Avenue (Newberry Library, about 1869; newberry_clark_c1869_water_works)
+ * shows the ground before them graded bare, not grassed: flat made ground behind a
+ * stone kerb, dressed stone blocks lying at the kerb, steps up to the doors, a hydrant
+ * and a few young trees; Greene's stereographs after the fire (loc_stereo_1s12374,
+ * 1s12375) show the same bare yard inside the railing. The two grounds (the
+ * landmark records water_tower_grounds_1871 and pumping_works_grounds_1871) are laid
+ * as that graded ground, a flag walk from each gate to the doors, and the stone blocks
+ * where the photograph shows them, at the corners by the kerb. The walks' lines and
+ * the blocks' places are reconstructed (L-1871-water-works-ground-3870).
+ */
+export const WORKS_GROUND = Object.freeze({
+  grounds: [
+    { id: 'water_tower_grounds_1871', polygon: [[1096, 1115.6], [1137, 1115.6], [1138.9, 1129], [1144.3, 1185.6], [1096, 1185.6]] },
+    { id: 'pumping_works_grounds_1871', polygon: [[1157.2, 1115.6], [1250, 1115.6], [1250, 1186.5], [1164.5, 1186.5], [1159.1, 1129]] },
+  ],
+  // from the gates in the kerbs (the landmark records' gaps) to the doors: the tower's south door, the works' west front
+  walks: [
+    { width: 1.8, line: [[1116, 1116.1], [1116, 1127], [1132.8, 1139], [1132.8, 1148.2]] },
+    { width: 1.5, line: [[1096.5, 1150.6], [1111, 1150.6], [1121, 1143], [1132.8, 1143]] },
+    { width: 1.8, line: [[1197.6, 1116.1], [1197.6, 1124], [1181, 1140], [1181, 1165], [1187.6, 1165]] },
+    { width: 1.5, line: [[1160.6, 1136.2], [1181, 1140]] },
+    { width: 1.5, line: [[1163.4, 1161.2], [1181, 1161.2]] },
+  ],
+  // dressed blocks lying inside the kerb: [e, n, length, breadth, height, bearing°]
+  stones: [
+    [1135.2, 1117.4, 1.4, 0.7, 0.55, 0], [1133.4, 1118.6, 1.1, 0.6, 0.45, 12], [1099.2, 1117.6, 1.3, 0.7, 0.5, 90],
+    [1160.8, 1118.2, 1.4, 0.7, 0.55, 80], [1162.6, 1117.3, 1.0, 0.6, 0.45, 0], [1212.4, 1117.4, 1.5, 0.75, 0.55, 0],
+    [1214.6, 1118.0, 1.0, 0.6, 0.5, 30], [1246.4, 1118.1, 1.3, 0.7, 0.55, 90],
+  ],
+});
+
+/**
  * The Samuels blocks: Lake Street from Clark Street to Wabash Avenue, laid 1870-71 by
  * "The Samuels Ironizing Process", the cells rammed with Joliet gravel and no tar
  * (chicago_public_works_1871 pp. 22-23; andreas_1885_v2 p. 58's record of street
@@ -190,6 +251,25 @@ export const YARD_KEEP = Object.freeze([
  */
 export const SAMUELS_BLOCKS = Object.freeze([
   { id: 'lake_clark_to_wabash', street: 'lake_street', e: [577.9, 967.7], n: [-125, -100] },
+]);
+
+/**
+ * T-3870: Lake Street from Clark Street west to the river, still the worn-out block of
+ * 1862 on 8 October 1871. Andreas (vol. 2 p. 58) records the stretch as laid "the
+ * same, 1871", but the Board's report to 31 March 1871 (chicago_public_works_1871
+ * p. 22) found it "completely worn out in many places" and asked that it "be renewed
+ * at once", and the Board's estimates of April 1871 in the Council's proceedings
+ * (chicago_common_council_proceedings_1870_71, the Board's list of improvements
+ * "proposed by the Board ... but not yet submitted to Council") still carry
+ * "Repaving Lake street, whole length not repaved"; no order or assessment for it
+ * passed the Council before the fire, where Clark Street's repaving assessment was
+ * confirmed on 4 September 1871. Round the stops its roadway is drawn holed where the
+ * blocks have worn out, the holes filled with muck, and here and there a patch of new
+ * blocks where the Board's men had mended it (the report's "usual amount of
+ * repairing"). Where the holes and patches lie is reconstructed (L-1871-lake-worn-3870).
+ */
+export const WORN_OUT_BLOCKS = Object.freeze([
+  { id: 'lake_river_to_clark', street: 'lake_street', e: [12.3, 577.9], n: [-125, -100], holes: 1 / 6, mends: 1 / 40 },
 ]);
 
 const RISER_M = 0.17, TREAD_M = 0.32;
@@ -323,7 +403,7 @@ export function paintSurface(kind, px = 512, doc = globalThis.document) {
         const x = R() * px, y = mid + (lane + (R() - 0.5) * 0.9) * s;
         const heap = R() < 0.35;
         wrapped(x, y, 0.4 * s, (X, Y) => {
-          c.globalAlpha = heap ? 0.8 : 0.3; c.fillStyle = heap ? rgb(62, 48, 28) : rgb(84, 70, 46);
+          c.globalAlpha = heap ? 0.5 : 0.22; c.fillStyle = heap ? rgb(62, 48, 28) : rgb(84, 70, 46); // T-3951: softer, the photo detail carries the grit
           const r = (heap ? 0.06 : 0.12 + R() * 0.2) * s;
           c.beginPath(); c.ellipse(X, Y, r, r * 0.7, R(), 0, Math.PI * 2); c.fill();
         });
@@ -410,12 +490,13 @@ export function paintSurface(kind, px = 512, doc = globalThis.document) {
   } else if (kind === 'yard') {
     // Trodden yard ground behind the fronts: earth, cinders and ash, wood chips and
     // straw, worn bare; a little grass only along the fences, which no tile knows.
-    c.fillStyle = rgb(112, 98, 76); c.fillRect(0, 0, px, px);
-    blotsWrapped(c, 26, 0.9 * s, () => R() < 0.5 ? rgb(94, 84, 68) : rgb(130, 114, 88), 0.25, 1.3);
-    blotsWrapped(c, Math.round(5000 * area), 0.03 * s, () => rgb(92 + R() * 40, 80 + R() * 32, 62 + R() * 24), 0.35);
+    // T-3870: warmed (it read cool grey-green in shade): a brown loam, not a grey one
+    c.fillStyle = rgb(122, 100, 72); c.fillRect(0, 0, px, px);
+    blotsWrapped(c, 26, 0.9 * s, () => R() < 0.5 ? rgb(102, 84, 62) : rgb(140, 116, 84), 0.25, 1.3);
+    blotsWrapped(c, Math.round(5000 * area), 0.03 * s, () => rgb(100 + R() * 40, 82 + R() * 32, 60 + R() * 22), 0.35);
     blotsWrapped(c, Math.round(900 * area), 0.025 * s, () => R() < 0.6 ? rgb(52, 50, 48) : rgb(150, 146, 140), 0.45); // cinders and ash
     blotsWrapped(c, Math.round(160 * area), 0.04 * s, rgb(156, 132, 92), 0.5, 3); // chips and straw
-    blotsWrapped(c, Math.round(40 * area), 0.08 * s, rgb(84, 96, 58), 0.3);       // a weed
+    blotsWrapped(c, Math.round(40 * area), 0.08 * s, rgb(104, 100, 60), 0.3);      // a weed, dry by October
     blotsWrapped(h, Math.round(1400 * area), 0.05 * s, () => grey(90 + R() * 80), 0.5);
   } else { // kerb: a weathered edge board, its grain along (x)
     c.fillStyle = rgb(92, 76, 56); c.fillRect(0, 0, px, px);
@@ -507,10 +588,23 @@ function addGrime(material, grime, scale, offset, strength = 1) {
  * 8 m tiles) lightens the trodden ways, darkens damp and ash, and lets a little
  * grass and weed through in patches, at no texture cost.
  */
-function addYardPatches(material) {
+function addYardPatches(material, lots = null) {
   const prior = material.onBeforeCompile;
+  const priorKey = Object.prototype.hasOwnProperty.call(material, 'customProgramCacheKey')
+    ? material.customProgramCacheKey() : String(prior ?? '');
   material.onBeforeCompile = function yardPatches(shader, renderer) {
     if (typeof prior === 'function') prior.call(this, shader, renderer);
+    if (lots) {
+      Object.assign(shader.uniforms, lots);
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <uv_pars_vertex>', '#include <uv_pars_vertex>\nattribute vec2 lotuv;\nvarying vec2 vLotUv;')
+        .replace('#include <uv_vertex>', '#include <uv_vertex>\nvLotUv = lotuv;');
+      shader.fragmentShader = shader.fragmentShader.replace('#include <uv_pars_fragment>', [
+        '#include <uv_pars_fragment>',
+        'uniform sampler2D yardLots; uniform vec2 yardLotSize; uniform float yardLotOn; uniform float yardLotCell;',
+        'varying vec2 vLotUv;',
+      ].join('\n'));
+    }
     shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', [
       '#include <map_fragment>',
       '#ifdef USE_MAP',
@@ -520,15 +614,48 @@ function addYardPatches(material) {
       '  #define YN(q) mix( mix( YH( floor( q ) ), YH( floor( q ) + vec2( 1.0, 0.0 ) ), smoothstep( 0.0, 1.0, fract( q ).x ) ), mix( YH( floor( q ) + vec2( 0.0, 1.0 ) ), YH( floor( q ) + vec2( 1.0, 1.0 ) ), smoothstep( 0.0, 1.0, fract( q ).x ) ), smoothstep( 0.0, 1.0, fract( q ).y ) )',
       '  float yBig = YN( yp / 23.0 ) * 0.65 + YN( yp / 7.0 ) * 0.35;',
       '  float yGrass = smoothstep( 0.62, 0.8, YN( yp / 11.0 + 17.0 ) );',
+      '  float yGrassAmount = 0.32;',
       '  diffuseColor.rgb *= 0.8 + 0.4 * yBig;',
+      ...(lots ? [
+        // T-3870: the lot map. Each lot its own tone and ground; a board fence line along its edges.
+        '  if ( vLotUv.x < 0.0 ) {',
+        '    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.3, 0.22, 0.135 ) * ( 0.9 + 0.2 * yBig ), 0.5 );', // graded made ground, sand and clay (linear)
+        '    yGrassAmount = 0.12;',
+        '  } else if ( yardLotOn > 0.5 ) {',
+        '    vec2 lc = vLotUv * yardLotSize;',
+        '    float lpx = max( fwidth( lc.x ), fwidth( lc.y ) );',
+        '    vec4 lot = texture2D( yardLots, ( floor( lc ) + 0.5 ) / yardLotSize );',
+        '    float lfade = 1.0 - smoothstep( 0.4, 0.9, lpx );',
+        '    if ( lot.a > 0.5 ) {',
+        '      float ground = floor( lot.b * 3.0 + 0.5 ), tone = lot.r;',
+        '      vec3 lotTint = vec3( 0.86 + 0.26 * tone, 0.86 + 0.24 * tone, 0.86 + 0.2 * tone );',
+        '      if ( ground > 1.5 && ground < 2.5 ) lotTint *= vec3( 0.62, 0.6, 0.6 );', // cinders and ash
+        '      if ( ground > 2.5 ) lotTint *= vec3( 1.2, 1.12, 0.95 );', // sand and gravel
+        '      diffuseColor.rgb *= mix( vec3( 1.0 ), lotTint, lfade );',
+        '      if ( tone > 0.82 && ground < 1.5 ) yGrassAmount = mix( yGrassAmount, 0.7, lfade );', // a weedy lot
+        '      float bits = floor( lot.g * 255.0 / 16.0 + 0.5 );',
+        '      vec2 f = fract( lc ), w = vec2( 0.11 / yardLotCell );',
+        '      float fence = max( max( mod( bits, 2.0 ) * step( 1.0 - w.x, f.x ), mod( floor( bits / 2.0 ), 2.0 ) * step( f.x, w.x ) ),',
+        '                         max( mod( floor( bits / 4.0 ), 2.0 ) * step( 1.0 - w.y, f.y ), floor( bits / 8.0 ) * step( f.y, w.y ) ) );',
+        '      float shade = max( max( mod( bits, 2.0 ) * step( 1.0 - 4.0 * w.x, f.x ), mod( floor( bits / 2.0 ), 2.0 ) * step( f.x, 4.0 * w.x ) ),',
+        '                         max( mod( floor( bits / 4.0 ), 2.0 ) * step( 1.0 - 4.0 * w.y, f.y ), floor( bits / 8.0 ) * step( f.y, 4.0 * w.y ) ) );',
+        '      float lineFade = 1.0 - smoothstep( 0.5, 1.2, lpx / ( 2.0 * w.x ) );',
+        '      diffuseColor.rgb *= mix( 1.0, 0.84, shade * lfade );', // the fence's foot: weeds, damp, its shadow
+        '      diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.2, 0.15, 0.1 ), fence * lineFade * 0.85 );', // the boards, end on
+        '    }',
+        '  }',
+      ] : []),
       '  float yLum = dot( diffuseColor.rgb, vec3( 0.3, 0.55, 0.15 ) );',
-      '  diffuseColor.rgb = mix( diffuseColor.rgb, yLum * vec3( 0.86, 1.06, 0.62 ), yGrass * 0.55 );',
+      // T-3870: dry, yellowed weed rather than green, and the earth itself warmed (it read grey-green in shade)
+      '  diffuseColor.rgb = mix( diffuseColor.rgb, yLum * vec3( 1.02, 1.0, 0.56 ), yGrass * yGrassAmount );',
+      '  diffuseColor.rgb *= vec3( 1.05, 1.0, 0.88 );',
       '  #undef YN',
       '  #undef YH',
       '}',
       '#endif',
     ].join('\n'));
   };
+  material.customProgramCacheKey = () => `yard-3870:${lots ? 'lots' : 'plain'}|${priorKey}`;
   material.needsUpdate = true;
 }
 
@@ -554,7 +681,66 @@ function dress(material, kind, tile) {
   material.map = tile.map; material.bumpMap = tile.bump; material.bumpScale = SURFACES[kind].bump;
   material.color?.setRGB(1, 1, 1);
   if ('roughness' in material) material.roughness = SURFACES[kind].roughness;
+  addPhotoDetail(material, kind);
   material.needsUpdate = true;
+}
+
+/**
+ * T-3951 (the owner, 2026-12-01: "Like better surfaces on everything"): the painted tiles
+ * keep the streets' researched layout (the Nicholson rows, the ruts, the boards across the
+ * walk), but a 512 px tile over 2 to 16 m is soft at a walker's feet. Over it, in the shader,
+ * goes a photographed grey detail at its own real size (assets/textures/photo_1871_cc0/
+ * detail/, high-passed from CC0 scans by tools/photo_1871_textures.py): dry trodden dirt and
+ * its grit over the dirt, the yards, the flags and the block tops, weathered board grain
+ * over the planks and the kerb boards. One texture fetch; until the tile arrives it is the
+ * identity. A reconstruction of finish, not evidence (L-1871-photo-surfaces-3951).
+ */
+export const PHOTO_DETAIL = Object.freeze({
+  woodblock: ['dirt', 0.3], samuels: ['dirt', 0.25], dirt: ['dirt', 0.85], setts: ['dirt', 0.35],
+  plank: ['wood', 0.55], kerb: ['wood', 0.45, true], flags: ['dirt', 0.3], yard: ['dirt', 0.75],
+});
+const DETAIL_M = { dirt: 1.3, wood: 2.0 };
+const detailTextures = new Map();
+function detailTexture(name) {
+  if (detailTextures.has(name)) return detailTextures.get(name);
+  const on = { value: 0 };
+  let texture = null;
+  try {
+    const url = new URL(`textures/photo_1871_cc0/detail/${name}_detail.jpg`, resolveBases().assetBase).href;
+    texture = new THREE.TextureLoader().load(url, () => { on.value = 1; }, undefined, () => { on.value = 0; });
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping; texture.anisotropy = 4;
+    texture.colorSpace = THREE.NoColorSpace;
+  } catch { texture = null; }
+  const entry = { texture, on };
+  detailTextures.set(name, entry);
+  return entry;
+}
+function addPhotoDetail(material, kind) {
+  const spec = PHOTO_DETAIL[kind];
+  if (!spec || material.userData.photoDetail || typeof document === 'undefined') return;
+  const [name, strength, across] = spec;
+  const { texture, on } = detailTexture(name);
+  if (!texture) return;
+  material.userData.photoDetail = true;
+  const prior = material.onBeforeCompile;
+  const priorKey = Object.prototype.hasOwnProperty.call(material, 'customProgramCacheKey')
+    ? String(material.customProgramCacheKey()) : String(prior);
+  const uniforms = { uPhotoDetail: { value: texture }, uPhotoDetailOn: on,
+    uPhotoDetailScale: { value: SURFACES[kind].metres / DETAIL_M[name] }, uPhotoDetailStrength: { value: strength } };
+  material.onBeforeCompile = function streetPhoto(shader, renderer) {
+    if (typeof prior === 'function') prior.call(this, shader, renderer);
+    Object.assign(shader.uniforms, uniforms);
+    shader.fragmentShader = 'uniform sampler2D uPhotoDetail;\nuniform float uPhotoDetailOn;\nuniform float uPhotoDetailScale;\nuniform float uPhotoDetailStrength;\n'
+      + shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+#ifdef USE_MAP
+	if ( uPhotoDetailOn > 0.5 ) {
+		vec2 photoUv = vMapUv${across ? '.yx' : ''} * uPhotoDetailScale;
+		float photoD = texture2D( uPhotoDetail, photoUv ).r;
+		diffuseColor.rgb *= clamp( 1.0 + ( photoD - 0.5 ) * 2.0 * uPhotoDetailStrength, 0.4, 1.6 );
+	}
+#endif`);
+  };
+  material.customProgramCacheKey = () => `${priorKey}|street-photo-3951:${kind}`;
 }
 
 /** The grime's UV transform for a roadway tile: the map's UV is in map tiles, its v centred as the map's offset says. */
@@ -581,6 +767,162 @@ function segmentDistance(q, a, b) {
 }
 const streetOf = id => /^(.*?)__/.exec(id ?? '')?.[1] ?? '';
 const midpoint = w => [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2];
+
+/**
+ * T-3951: a walk piece's ends carried on over its joints with the pieces before and after it in
+ * the same run (`flagNext`: the generator's pieces overlap or part a little), each by the half-width times the tangent of
+ * half the bend, so the run's outside corners are covered. Unjoined ends stay where they are.
+ */
+export const JOIN_M = 1.5;
+/** Whether piece v runs on from piece w's end b: its start near w's end, on w's line, not behind it. */
+export function flagNext(w, v) {
+  if (v === w || Math.hypot(v.a[0] - w.b[0], v.a[1] - w.b[1]) >= JOIN_M) return false;
+  const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]);
+  if (!(L > 0)) return false;
+  const ue = (w.b[0] - w.a[0]) / L, un = (w.b[1] - w.a[1]) / L, de = v.a[0] - w.b[0], dn = v.a[1] - w.b[1];
+  return de * ue + dn * un > -0.5 && Math.abs(-de * un + dn * ue) < w.width_m / 4;
+}
+export function flagJoined(w, run) {
+  const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]);
+  if (!(L > 0)) return [w.a, w.b];
+  const ue = (w.b[0] - w.a[0]) / L, un = (w.b[1] - w.a[1]) / L, half = w.width_m / 2;
+  const reach = (v, at, sign) => {
+    const M = Math.hypot(v.b[0] - v.a[0], v.b[1] - v.a[1]);
+    if (!(M > 0)) return 0;
+    const ve = (v.b[0] - v.a[0]) / M, vn = (v.b[1] - v.a[1]) / M;
+    const cos = Math.max(-1, Math.min(1, ue * ve + un * vn));
+    if (cos < 0.5) return 0;                      // a corner, not a bend in one run
+    const t = Math.tan(Math.acos(cos) / 2);
+    return Math.min(half * t + 0.02, half) * sign;
+  };
+  let e0 = 0, e1 = 0;
+  for (const v of run) {
+    if (v === w) continue;
+    // and on over a short gap between the two pieces
+    if (flagNext(v, w)) {
+      const gap = Math.max(0, (w.a[0] - v.b[0]) * ue + (w.a[1] - v.b[1]) * un);
+      e0 = Math.max(e0, Math.abs(reach(v, 'a', 1)) + gap + (gap > 0 ? 0.02 : 0));
+    }
+    if (flagNext(w, v)) {
+      const gap = Math.max(0, (v.a[0] - w.b[0]) * ue + (v.a[1] - w.b[1]) * un);
+      e1 = Math.max(e1, Math.abs(reach(v, 'b', 1)) + gap + (gap > 0 ? 0.02 : 0));
+    }
+  }
+  return [[w.a[0] - ue * e0, w.a[1] - un * e0], [w.b[0] + ue * e1, w.b[1] + un * e1]];
+}
+
+/**
+ * Which walks and crossings round the stops are stone and which plank, and the stone crosswalks
+ * laid across the paved cross streets (T-3951 pulled this out of dressStreetSurfaces, so that
+ * tools/test_ground_layers_1871.mjs checks the same surfaces the city draws).
+ */
+export function planWalkSurfaces({ walkSurfaces = [], rings = null, streets = [], road = 3.23 } = {}) {
+  const radius = Number(rings?.radius_m?.full) || 200;
+  const ringList = rings?.rings ?? [];
+  const nearStop = (e, n) => ringList.length > 0 && ringDistance(ringList, e, n) <= radius;
+
+  // Which crossings cross a paved street round the stops: those are stone.
+  const paved = (streets ?? []).filter(r => !Array.isArray(r) && (r.surface === 'woodblock' || r.surface === 'setts')
+    && Array.isArray(r.a) && Array.isArray(r.b) && ringList.length
+    && Math.min(ringDistance(ringList, ...r.a), ringDistance(ringList, ...r.b), ringDistance(ringList, (r.a[0] + r.b[0]) / 2, (r.a[1] + r.b[1]) / 2)) <= radius + 150);
+  const crossesPaved = w => {
+    const m = midpoint(w), own = streetOf(w.id);
+    return paved.some(r => r.street_id !== own && segmentDistance(m, r.a, r.b) <= r.width_m / 2 + 0.5);
+  };
+
+  const stoneSurfaces = [], plankSurfaces = [], flagWalks = [], stoneCrossings = [], ringWalks = [];
+  for (const w of walkSurfaces) {
+    if (w.kind !== 'walk' && w.kind !== 'crossing') continue;
+    const [e, n] = midpoint(w);
+    const near = nearStop(e, n);
+    if (w.kind === 'walk') {
+      if (near) ringWalks.push(w);
+      if (near && flagFrontage(w)) { flagWalks.push(w); stoneSurfaces.push(w); continue; }
+    } else if (near && crossesPaved(w)) { stoneCrossings.push(w); stoneSurfaces.push(w); continue; }
+    plankSurfaces.push(w);
+  }
+  // The generator lays crossings only over the dirt streets. Over a paved street round the
+  // stops, where a walk stops at the cross street and the same side's walk picks up beyond
+  // it, a stone crosswalk is laid on the walk's line, a little proud of the blocks.
+  const floors = [];
+  const sideOf = w => /_walk_(-?1)(?:_\d+)?$/.exec(w.id ?? '')?.[1];
+  const bySide = new Map();
+  for (const w of walkSurfaces) {
+    if (w.kind !== 'walk' || !sideOf(w)) continue;
+    const key = `${streetOf(w.id)}:${sideOf(w)}`;
+    if (!bySide.has(key)) bySide.set(key, []);
+    bySide.get(key).push(w);
+  }
+  const crossingY = road + 0.05;
+  for (const w of ringWalks) {
+    const best = walkBeyond(w, bySide.get(`${streetOf(w.id)}:${sideOf(w)}`) ?? []);
+    if (!best) continue;
+    const x = { id: `${w.id}__stone_x`, kind: 'crossing', a: w.b, b: best.v.a, width_m: 2.4, y: +crossingY.toFixed(3) };
+    if (!crossesPaved(x)) continue;
+    const clear = clearOfWalks(x, walkSurfaces); if (!clear) continue;
+    [x.a, x.b] = clear;
+    stoneCrossings.push(x); stoneSurfaces.push(x);
+    floors.push({ a: x.a, b: x.b, width_m: x.width_m, y: x.y });
+  }
+  return { radius, ringList, nearStop, stoneSurfaces, plankSurfaces, flagWalks, stoneCrossings, ringWalks, floors };
+}
+
+/**
+ * T-3951 (the owner, 2026-12-01, State and Kinzie: "more sidewalk issues sharp lines"): a stone
+ * crossing laid from a walk's last piece began inside the walk it left, often slant across it,
+ * and its flags, drawn over the walks, lay over the planks in jagged wedges. It is cut to its
+ * longest stretch whose whole width is clear of every walk (to 5 cm), so a walk is one surface
+ * and the crossing starts at its kerb. Returns [a, b], or null if nothing is left.
+ */
+/** The same side's walk picking up 6 to 34 m beyond walk w's end across a cross street, as { v, d }, or null. */
+export function walkBeyond(w, side) {
+  const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); if (!(L > 1)) return null;
+  const ue = (w.b[0] - w.a[0]) / L, un = (w.b[1] - w.a[1]) / L;
+  let best = null;
+  for (const v of side) {
+    if (v === w) continue;
+    const de = v.a[0] - w.b[0], dn = v.a[1] - w.b[1], d = Math.hypot(de, dn);
+    if (d < 6 || d > 34 || (de * ue + dn * un) / d < 0.97) continue;
+    if (!best || d < best.d) best = { v, d };
+  }
+  return best;
+}
+export function walkCovers(walks, p, pad = 0) {
+  for (const w of walks) {
+    const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); if (!(L > 0)) continue;
+    const ue = (w.b[0] - w.a[0]) / L, un = (w.b[1] - w.a[1]) / L, de = p[0] - w.a[0], dn = p[1] - w.a[1];
+    const along = de * ue + dn * un, across = -de * un + dn * ue;
+    if (along > -pad && along < L + pad && Math.abs(across) < w.width_m / 2 + pad) return true;
+  }
+  return false;
+}
+/** The walks that could reach over the strip x. */
+export function walksNear(x, walks) {
+  const L = Math.hypot(x.b[0] - x.a[0], x.b[1] - x.a[1]), mx = (x.a[0] + x.b[0]) / 2, mn = (x.a[1] + x.b[1]) / 2;
+  return walks.filter(w => w !== x && w.kind === 'walk'
+    && Math.abs(w.a[0] - mx) < L + 60 && Math.abs(w.a[1] - mn) < L + 60
+    && segmentDistance([mx, mn], w.a, w.b) < L / 2 + x.width_m / 2 + w.width_m);
+}
+export function clearOfWalks(x, walks, step = 0.05) {
+  const L = Math.hypot(x.b[0] - x.a[0], x.b[1] - x.a[1]); if (!(L > 0)) return null;
+  const ue = (x.b[0] - x.a[0]) / L, un = (x.b[1] - x.a[1]) / L, h = x.width_m / 2;
+  const near = walksNear(x, walks);
+  const at = t => [x.a[0] + ue * t, x.a[1] + un * t];
+  const inWalk = t => { const c = at(t); return [0, h, -h].some(k => walkCovers(near, [c[0] - un * k, c[1] + ue * k])); };
+  // the longest stretch clear of the walks (a crossing over a cross street's walk keeps the roadway's side)
+  let best = null, from = null;
+  const n = Math.ceil(L / step);
+  for (let i = 0; i <= n + 1; i++) {
+    const t = Math.min(i * step, L), clear = i <= n && !inWalk(t);
+    if (clear && from === null) from = t;
+    if (!clear && from !== null) {
+      const to = Math.max(from, Math.min(L, (i - 1) * step));
+      if (!best || to - from > best[1] - best[0]) best = [from, to];
+      from = null;
+    }
+  }
+  return best && best[1] - best[0] > 0.5 ? [at(best[0]), at(best[1])] : null;
+}
 
 /** The stone-flag frontage a walk lies in, or null. */
 export function flagFrontage(w) {
@@ -612,6 +954,12 @@ function quadSink() {
     },
     rect(e0, e1, n0, n1, y) { // an axis box on the ground, facing up, UVs in map metres
       for (const [e, n] of [[e0, n0], [e1, n0], [e1, n1], [e0, n1]]) { pos.push(e, y, -n); nrm.push(0, 1, 0); uv.push(e / 2, n / 2); }
+    },
+    poly(points, y) { // a convex polygon on the ground, facing up, as a fan of quads (the last one folded to a triangle)
+      for (let i = 1; i + 1 < points.length; i += 2) {
+        const c = points[Math.min(i + 2, points.length - 1)];
+        for (const [e, n] of [points[0], points[i], points[i + 1], c]) { pos.push(e, y, -n); nrm.push(0, 1, 0); uv.push(e / 2, n / 2); }
+      }
     },
     get quads() { return pos.length / 12; },
   };
@@ -670,6 +1018,7 @@ export function dressStreetSurfaces(meshes, { walkSurfaces = [], heights = {}, d
       // one layer a batch (city-context.js splits them); a roadway ranks by its surface
       mesh.renderOrder = Math.max(...layers.map(l => STREET_DECAL_ORDER[l])) + (layers.includes('streets') ? (ROADWAY_RANK[kind] ?? 0) : 0);
       material.depthWrite = false;
+      material.polygonOffset = true; material.polygonOffsetFactor = DECAL_OFFSET.factor; material.polygonOffsetUnits = DECAL_OFFSET.units;
       decals++;
     }
     if (dressed.has(material)) continue;
@@ -679,59 +1028,8 @@ export function dressStreetSurfaces(meshes, { walkSurfaces = [], heights = {}, d
   }
   const road = heights.road ?? 3.23, ground = heights.ground ?? 3.2, walkY = heights.walk ?? 3.38;
   const light = detail === 'light';
-  const radius = Number(rings?.radius_m?.full) || 200;
-  const ringList = rings?.rings ?? [];
-  const nearStop = (e, n) => ringList.length > 0 && ringDistance(ringList, e, n) <= radius;
-
-  // Which crossings cross a paved street round the stops: those are stone.
-  const paved = (streets ?? []).filter(r => !Array.isArray(r) && (r.surface === 'woodblock' || r.surface === 'setts')
-    && Array.isArray(r.a) && Array.isArray(r.b) && ringList.length
-    && Math.min(ringDistance(ringList, ...r.a), ringDistance(ringList, ...r.b), ringDistance(ringList, (r.a[0] + r.b[0]) / 2, (r.a[1] + r.b[1]) / 2)) <= radius + 150);
-  const crossesPaved = w => {
-    const m = midpoint(w), own = streetOf(w.id);
-    return paved.some(r => r.street_id !== own && segmentDistance(m, r.a, r.b) <= r.width_m / 2 + 0.5);
-  };
-
-  const stoneSurfaces = [], plankSurfaces = [], flagWalks = [], stoneCrossings = [], ringWalks = [];
-  for (const w of walkSurfaces) {
-    if (w.kind !== 'walk' && w.kind !== 'crossing') continue;
-    const [e, n] = midpoint(w);
-    const near = nearStop(e, n);
-    if (w.kind === 'walk') {
-      if (near) ringWalks.push(w);
-      if (near && flagFrontage(w)) { flagWalks.push(w); stoneSurfaces.push(w); continue; }
-    } else if (near && crossesPaved(w)) { stoneCrossings.push(w); stoneSurfaces.push(w); continue; }
-    plankSurfaces.push(w);
-  }
-  // The generator lays crossings only over the dirt streets. Over a paved street round the
-  // stops, where a walk stops at the cross street and the same side's walk picks up beyond
-  // it, a stone crosswalk is laid on the walk's line, a little proud of the blocks.
-  const floors = [];
-  const sideOf = w => /_walk_(-?1)(?:_\d+)?$/.exec(w.id ?? '')?.[1];
-  const bySide = new Map();
-  for (const w of walkSurfaces) {
-    if (w.kind !== 'walk' || !sideOf(w)) continue;
-    const key = `${streetOf(w.id)}:${sideOf(w)}`;
-    if (!bySide.has(key)) bySide.set(key, []);
-    bySide.get(key).push(w);
-  }
-  const crossingY = road + 0.05;
-  for (const w of ringWalks) {
-    const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); if (!(L > 1)) continue;
-    const ue = (w.b[0] - w.a[0]) / L, un = (w.b[1] - w.a[1]) / L;
-    let best = null;
-    for (const v of bySide.get(`${streetOf(w.id)}:${sideOf(w)}`) ?? []) {
-      if (v === w) continue;
-      const de = v.a[0] - w.b[0], dn = v.a[1] - w.b[1], d = Math.hypot(de, dn);
-      if (d < 6 || d > 34 || (de * ue + dn * un) / d < 0.97) continue;
-      if (!best || d < best.d) best = { v, d };
-    }
-    if (!best) continue;
-    const x = { id: `${w.id}__stone_x`, kind: 'crossing', a: w.b, b: best.v.a, width_m: 2.4, y: +crossingY.toFixed(3) };
-    if (!crossesPaved(x)) continue;
-    stoneCrossings.push(x); stoneSurfaces.push(x);
-    floors.push({ a: x.a, b: x.b, width_m: x.width_m, y: x.y });
-  }
+  const { radius, ringList, nearStop, stoneSurfaces, plankSurfaces, flagWalks, stoneCrossings, ringWalks, floors }
+    = planWalkSurfaces({ walkSurfaces, rings, streets, road });
 
   // tiles and materials are made only for what is laid (a city with no stops paints no canvas)
   const flagTile = () => tileTextures('flags', px, anisotropy, made, textures);
@@ -746,7 +1044,7 @@ export function dressStreetSurfaces(meshes, { walkSurfaces = [], heights = {}, d
   };
   const addMesh = (geometry, material, name, { order = null, layers, upward = false } = {}) => {
     if (!geometry) return 0;
-    if (order != null) { material.depthWrite = false; material.polygonOffset = true; material.polygonOffsetFactor = -1; material.polygonOffsetUnits = -2; }
+    if (order != null) { material.depthWrite = false; material.polygonOffset = true; material.polygonOffsetFactor = DECAL_OFFSET.factor; material.polygonOffsetUnits = DECAL_OFFSET.units; }
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = `context:1871:infrastructure:${name}:${material.name}`;
     mesh.receiveShadow = true;
@@ -754,7 +1052,8 @@ export function dressStreetSurfaces(meshes, { walkSurfaces = [], heights = {}, d
     const quads = geometry.getAttribute('position').count / 4;
     mesh.userData = { layer: 'infrastructure', layers, confidence: 'reconstructed',
       liberty: layers.includes('walk_edges') ? 'L-1871-street-surfaces'
-        : layers.some(l => l === 'samuels_blocks' || l === 'yard_ground') ? 'L-1871-street-dress-3845' : 'L-1871-street-dress-3807', triangles: quads * 2 };
+        : layers.includes('worn_holes') ? 'L-1871-lake-worn-3870' : layers.includes('yard_ground') ? 'L-1871-yard-lots-3870'
+        : layers.includes('samuels_blocks') ? 'L-1871-street-dress-3845' : 'L-1871-street-dress-3807', triangles: quads * 2 };
     out.push(mesh);
     return quads;
   };
@@ -772,9 +1071,20 @@ export function dressStreetSurfaces(meshes, { walkSurfaces = [], heights = {}, d
   const plankEdgeSink = quadSink(); // the raised stretches' faces on plank walks
   // The flags laid over the plank walks and crossings they replace.
   const flagSink = quadSink();
-  for (const w of flagWalks) flagSink.flat(w.a, w.b, w.width_m, w.y + 0.004);
+  // T-3951 (the owner, 2026-12-01, State and Kinzie: "more sidewalk issues sharp lines"): a walk
+  // is a run of short pieces that bend a little at each joint, and each piece's flags were laid as
+  // their own rectangle, so a bend left a wedge of the planks showing on its outside and the
+  // flags crossed on its inside. Each piece now runs on over a joint with the next one to the
+  // mitre's reach, so the run is one strip of flags with no slivers.
+  for (const w of flagWalks) {
+    const [a, b] = flagJoined(w, flagWalks);
+    flagSink.flat(a, b, w.width_m, w.y + 0.004);
+  }
   for (const w of stoneCrossings) {
-    flagSink.flat(w.a, w.b, w.width_m, w.y + 0.004);
+    // a recorded crossing's flags, too, stop at the walks' edges (T-3951; the laid ones are cut above)
+    const ends = /__stone_x$/.test(w.id) ? [w.a, w.b] : clearOfWalks(w, walkSurfaces);
+    if (!ends) continue;
+    flagSink.flat(ends[0], ends[1], w.width_m, w.y + 0.004);
     if (!/__stone_x$/.test(w.id)) continue;
     // the laid crosswalk's two long edges, from the blocks up to its top
     const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), ue = (w.b[0] - w.a[0]) / L, un = (w.b[1] - w.a[1]) / L, o = w.width_m / 2;
@@ -799,6 +1109,28 @@ export function dressStreetSurfaces(meshes, { walkSurfaces = [], heights = {}, d
     pieces += gradeSteps(w, { road, ground, top: flagged ? raisedFlagSink : raisedSink,
       faces: flagged ? stoneEdgeSink : plankEdgeSink, floors });
   }
+  // T-3870: the Water Works' ground: flag walks from the gates to the doors, and dressed
+  // blocks lying inside the kerb (WORKS_GROUND; the ground itself is laid with the yards).
+  let worksWalks = 0, worksStones = 0;
+  if (WORKS_GROUND.grounds.some(g => ringList.length && ringDistance(ringList, ...g.polygon[0]) <= radius + 100)) {
+    const Yw = ground + 0.03;
+    for (const { width, line } of WORKS_GROUND.walks) {
+      for (let i = 0; i + 1 < line.length; i++) {
+        const a = line[i], b = line[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const ue = (b[0] - a[0]) / L, un = (b[1] - a[1]) / L, h = i > 0 ? width / 2 : 0; // each leg runs back over the joint
+        flagSink.flat([a[0] - ue * h, a[1] - un * h], b, width, Yw, 0, 0);
+        worksWalks++;
+      }
+    }
+    for (const [e, n, l, w, h, bearing] of WORKS_GROUND.stones) {
+      const r = bearing * Math.PI / 180, ce = Math.cos(r), cn = Math.sin(r);
+      const at = (x, y) => [e + ce * x - cn * y, n + cn * x + ce * y];
+      const c = [at(-l / 2, -w / 2), at(l / 2, -w / 2), at(l / 2, w / 2), at(-l / 2, w / 2)]; // anticlockwise: each face looks out
+      for (let i = 0; i < 4; i++) stoneEdgeSink.vertical(c[i], c[(i + 1) % 4], ground - 0.05, ground + h, i * l);
+      stoneEdgeSink.flat(at(-l / 2, 0), at(l / 2, 0), w, ground + h);
+      worksStones++;
+    }
+  }
   const flagQuads = flagSink.quads ? addMesh(sinkGeometry(flagSink, { upward: true }), newMaterial('1871_flags', 'flags', flagTile()),
     'flags', { order: DRESS_ORDER.flags, layers: ['flags'] }) : 0;
   const kerbstoneQuads = stoneEdgeSink.quads ? addMesh(sinkGeometry(stoneEdgeSink),
@@ -816,9 +1148,6 @@ export function dressStreetSurfaces(meshes, { walkSurfaces = [], heights = {}, d
     const material = newMaterial('1871_flags_raised', 'flags', flagTile());
     raisedQuads += addMesh(sinkGeometry(raisedFlagSink, { upward: true }), material, 'raised_flags', { order: DRESS_ORDER.raisedFlags, layers: ['raised_walks'] });
   }
-  const gutterQuads = gutterSink.quads ? addMesh(sinkGeometry(gutterSink, { upward: true }),
-    newMaterial('1871_gutter', 'dirt', tileTextures('dirt', px, anisotropy, made, textures), 0.62, 0.55),
-    'gutters', { order: DRESS_ORDER.gutters, layers: ['gutters'] }) : 0;
   // T-3845: the Samuels blocks, laid over their stretch of the wood-block roadway.
   const samuelsSink = quadSink();
   for (const w of walkSurfaces) {
@@ -829,16 +1158,66 @@ export function dressStreetSurfaces(meshes, { walkSurfaces = [], heights = {}, d
     // rows run on from one ribbon to the next: u is the distance along the street from the map's origin
     samuelsSink.flat(w.a, w.b, w.width_m, (w.y ?? road) + 0.004, (w.a[0] * (w.b[0] - w.a[0]) + w.a[1] * (w.b[1] - w.a[1])) / L);
   }
+  // T-3870: Lake Street west of Clark, worn out and not yet relaid: holes of muck in the
+  // lanes (laid with the gutters, the same muck) and patches of new block (with the Samuels blocks).
+  let wornHoles = 0, wornMends = 0;
+  const wornSink = quadSink();
+  for (const w of walkSurfaces) {
+    if (w.kind !== 'road') continue;
+    const [e, n] = midpoint(w), street = streetOf(w.id);
+    const stretch = WORN_OUT_BLOCKS.find(b => street.startsWith(b.street) && e >= b.e[0] && e <= b.e[1] && n >= b.n[0] && n <= b.n[1]);
+    if (!stretch) continue;
+    const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); if (!(L > 2)) continue;
+    const ue = (w.b[0] - w.a[0]) / L, un = (w.b[1] - w.a[1]) / L, half = w.width_m / 2;
+    const R = rng(hashString(w.id) ^ 0x3870), y = (w.y ?? road);
+    const along0 = (w.a[0] * ue + w.a[1] * un);
+    const lay = (rate, make) => {
+      for (let s = R() / rate; s < L - 1; s += (0.4 + R() * 1.2) / rate) {
+        const across = (R() < 0.5 ? -1 : 1) * (1 + R() * (half - 2.4)); // in the lanes, clear of the gutters
+        const pe = w.a[0] + ue * s - un * across, pn = w.a[1] + un * s + ue * across;
+        if (!nearStop(pe, pn)) continue;
+        make(pe, pn, s, across);
+      }
+    };
+    // a hole: two or three ragged pieces of muck, each a little turned, so it reads worn rather than cut
+    lay(stretch.holes, (pe, pn) => {
+      for (let p = 0, parts = 2 + (R() < 0.5 ? 1 : 0); p < parts; p++) {
+        const turn = (R() - 0.5) * 0.9, ce = Math.cos(turn), cn = Math.sin(turn);
+        const de = ue * ce - un * cn, dn = un * ce + ue * cn, len = 0.5 + R() * 1.6;
+        const oe = pe + (R() - 0.5) * 1.2, on = pn + (R() - 0.5) * 0.8;
+        wornSink.flat([oe - de * len / 2, on - dn * len / 2], [oe + de * len / 2, on + dn * len / 2], 0.35 + R() * 0.9, y + 0.006, oe, on);
+      }
+      wornHoles++;
+    });
+    // a patch of new block where the Board's men had mended it, cut square across a lane
+    lay(stretch.mends, (pe, pn, s, across) => {
+      const len = 2.5 + R() * 3;
+      samuelsSink.flat([pe - ue * len / 2, pn - un * len / 2], [pe + ue * len / 2, pn + un * len / 2], 2 + R() * 1.4, y + 0.005, along0 + s - len / 2, across);
+      wornMends++;
+    });
+  }
+  const gutterQuads = gutterSink.quads ? addMesh(sinkGeometry(gutterSink, { upward: true }),
+    newMaterial('1871_gutter', 'dirt', tileTextures('dirt', px, anisotropy, made, textures), 0.62, 0.55),
+    'gutters', { order: DRESS_ORDER.gutters, layers: ['gutters'] }) : 0;
+  // the muck in the holes: dark, wet and trodden in (its own material; laid only on the worn stretch round a stop)
+  let wornQuads = 0;
+  if (wornSink.quads) {
+    const material = newMaterial('1871_worn_holes', 'dirt', tileTextures('dirt', px, anisotropy, made, textures), 1, 0.96);
+    material.color.setRGB(0.56, 0.44, 0.31); material.envMapIntensity = 0.3; // muck and broken block, matt, no sky in it
+    wornQuads = addMesh(sinkGeometry(wornSink, { upward: true }), material, 'worn_holes', { order: DRESS_ORDER.worn, layers: ['worn_holes'] });
+  }
   let samuelsQuads = 0;
   if (samuelsSink.quads) {
     const material = newMaterial('1871_samuels', 'samuels', tileTextures('samuels', px, anisotropy, made, textures));
     addGrime(material, grimeTexture(), ...grimeTransform('samuels'), 0.55); // a season's traffic, not nine years'
     samuelsQuads = addMesh(sinkGeometry(samuelsSink, { upward: true }), material, 'samuels_blocks', { order: DRESS_ORDER.samuels, layers: ['samuels_blocks'] });
   }
-  // The yard ground, under the streets, round the lawns that keep their grass.
-  let yardQuads = 0;
+  // The yard ground, under the streets, round the lawns that keep their grass; T-3870: lot by
+  // lot (each vertex carries its place in the lot map, `lotuv`), and the Water Works' graded ground.
+  let yardQuads = 0, layYardLots = null;
   if (ringList.length) {
     const yardSink = quadSink(), Y = ground + 0.012;
+    const lots = yardLotMap(YARD_LOT_CELL_M[detail] ?? 2);
     for (const box of YARD_GROUND) {
       // each box less the lawns inside it, as up to four rectangles round each (one lawn a box here)
       const [e0, e1] = box.e, [n0, n1] = box.n;
@@ -847,13 +1226,193 @@ export function dressStreetSurfaces(meshes, { walkSurfaces = [], heights = {}, d
       yardSink.rect(e0, e1, n0, hole.n[0], Y); yardSink.rect(e0, e1, hole.n[1], n1, Y);
       yardSink.rect(e0, hole.e[0], hole.n[0], hole.n[1], Y); yardSink.rect(hole.e[1], e1, hole.n[0], hole.n[1], Y);
     }
+    for (const g of WORKS_GROUND.grounds) if (ringDistance(ringList, ...g.polygon[0]) <= radius + 100) yardSink.poly(g.polygon, Y);
+    const geometry = sinkGeometry(yardSink, { upward: true });
+    if (geometry) geometry.setAttribute('lotuv', new THREE.Float32BufferAttribute(lots.uvs(geometry.getAttribute('position').array), 2));
     const material = newMaterial('1871_yard', 'yard', tileTextures('yard', px, anisotropy, made, textures));
-    addYardPatches(material);
-    yardQuads = addMesh(sinkGeometry(yardSink, { upward: true }), material, 'yard_ground', { order: DRESS_ORDER.yard, layers: ['yard_ground'] });
+    addYardPatches(material, lots.uniforms);
+    yardQuads = addMesh(geometry, material, 'yard_ground', { order: DRESS_ORDER.yard, layers: ['yard_ground'] });
+    lots.mask(walkSurfaces);
+    layYardLots = footprints => {
+      const t0 = globalThis.performance?.now?.() ?? 0;
+      const texture = lots.lay(footprints);
+      if (texture) census.yardLots = { ...lots.census, ms: Math.round((globalThis.performance?.now?.() ?? 0) - t0) };
+      return texture;
+    };
   }
-  return { textures, materials, meshes: out, floors, census: { detail, dressed: dressed.size, decals, edgeQuads: quads, tilePx: px,
+  const census = { detail, dressed: dressed.size, decals, edgeQuads: quads, tilePx: px,
     flagWalks: flagWalks.length, stoneCrossings: stoneCrossings.length, flagQuads, kerbstoneQuads, gutterQuads,
-    raisedPieces: pieces, raisedQuads, floorRibbons: floors.length, yardQuads, samuelsQuads, ringWalks: ringWalks.length } };
+    raisedPieces: pieces, raisedQuads, floorRibbons: floors.length, yardQuads, samuelsQuads, ringWalks: ringWalks.length,
+    wornHoles, wornMends, wornQuads, worksWalks, worksStones };
+  return { textures, materials, meshes: out, floors, census, layYardLots };
+}
+
+/**
+ * T-3870: the lot map over the YARD_GROUND boxes, one RGBA texel a cell, the boxes stacked
+ * in one texture. `uvs(positions)` gives each yard vertex its place in it (the Water Works'
+ * ground, in no box, gets -1: graded ground, no lots); `mask(walkSurfaces)` takes the streets
+ * and their walks out; `lay(footprints)` gives each cell to its building and returns the
+ * texture. R: the lot's tone; G: its fence edges (E 1, W 2, N 4, S 8) x 16; B: its ground
+ * (0 common, 1 trodden earth, 2 cinders and ash, 3 sand and gravel) x 85; A: 255 in a lot.
+ */
+function yardLotMap(cell) {
+  const boxes = []; let W = 0, H = 0;
+  for (const box of YARD_GROUND) {
+    const w = Math.ceil((box.e[1] - box.e[0]) / cell), h = Math.ceil((box.n[1] - box.n[0]) / cell);
+    boxes.push({ e0: box.e[0], n0: box.n[0], e1: box.e[1], n1: box.n[1], w, h, row: H });
+    W = Math.max(W, w); H += h;
+  }
+  const street = new Uint8Array(W * H), valid = new Uint8Array(W * H);
+  for (const b of boxes) for (let j = 0; j < b.h; j++) valid.fill(1, (b.row + j) * W, (b.row + j) * W + b.w);
+  const inBox = c => valid[c] === 1;
+  const uniforms = { yardLots: { value: null }, yardLotSize: { value: [W, H] }, yardLotOn: { value: 0 }, yardLotCell: { value: cell } };
+  const census = { cell, w: W, h: H, lots: 0, cells: 0, streetCells: 0 };
+  const boxAt = (e, n, pad = 0.01) => boxes.find(b => e >= b.e0 - pad && e <= b.e1 + pad && n >= b.n0 - pad && n <= b.n1 + pad);
+  // every cell whose centre lies in a rectangle of `width` about a→b (pad widens it)
+  const cellsOf = (a, b, width, visit) => {
+    const de = b[0] - a[0], dn = b[1] - a[1], L = Math.hypot(de, dn); if (!(L > 0.01)) return;
+    const ue = de / L, un = dn / L, hw = width / 2;
+    const e0 = Math.min(a[0], b[0]) - hw, e1 = Math.max(a[0], b[0]) + hw, n0 = Math.min(a[1], b[1]) - hw, n1 = Math.max(a[1], b[1]) + hw;
+    for (const bx of boxes) {
+      if (e1 < bx.e0 || e0 > bx.e1 || n1 < bx.n0 || n0 > bx.n1) continue;
+      const i0 = Math.max(0, Math.floor((e0 - bx.e0) / cell)), i1 = Math.min(bx.w - 1, Math.floor((e1 - bx.e0) / cell));
+      const j0 = Math.max(0, Math.floor((n0 - bx.n0) / cell)), j1 = Math.min(bx.h - 1, Math.floor((n1 - bx.n0) / cell));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const ce = bx.e0 + (i + 0.5) * cell - a[0], cn = bx.n0 + (j + 0.5) * cell - a[1];
+        const t = ce * ue + cn * un, o = -ce * un + cn * ue;
+        if (t >= -0.01 && t <= L + 0.01 && Math.abs(o) <= hw) visit((bx.row + j) * W + i);
+      }
+    }
+  };
+  return {
+    uniforms, census,
+    uvs(pos) { // per quad, by its centre's box (two boxes share an edge)
+      const uv = new Float32Array(pos.length / 3 * 2);
+      for (let q = 0; q < pos.length / 3; q += 4) {
+        let ce = 0, cn = 0;
+        for (let v = q; v < q + 4; v++) { ce += pos[v * 3] / 4; cn -= pos[v * 3 + 2] / 4; }
+        const b = boxAt(ce, cn, 0);
+        for (let v = q; v < q + 4; v++) {
+          if (!b) { uv[v * 2] = -1; uv[v * 2 + 1] = -1; continue; }
+          const e = Math.min(b.e1, Math.max(b.e0, pos[v * 3])), n = Math.min(b.n1, Math.max(b.n0, -pos[v * 3 + 2]));
+          uv[v * 2] = (e - b.e0) / cell / W; uv[v * 2 + 1] = (b.row + (n - b.n0) / cell) / H;
+        }
+      }
+      return uv;
+    },
+    mask(walkSurfaces) {
+      for (const w of walkSurfaces) {
+        if (w.kind !== 'road' && w.kind !== 'walk') continue;
+        cellsOf(w.a, w.b, w.width_m + 0.2, k => { street[k] = 1; });
+      }
+      census.streetCells = street.reduce((s, v) => s + v, 0);
+    },
+    lay(footprints) {
+      const owner = new Int32Array(W * H), dist = new Uint16Array(W * H).fill(65535), queue = new Int32Array(W * H);
+      const ids = [];
+      for (const f of footprints ?? []) {
+        const pts = f?.pts; if (!pts || pts.length < 3) continue;
+        const es = pts.map(p => p[0]), ns = pts.map(p => p[1]);
+        const e0 = Math.min(...es), e1 = Math.max(...es), n0 = Math.min(...ns), n1 = Math.max(...ns);
+        let k = 0;
+        for (const bx of boxes) {
+          if (e1 < bx.e0 || e0 > bx.e1 || n1 < bx.n0 || n0 > bx.n1) continue;
+          if (!k) { ids.push(String(f.id ?? `${e0},${n0}`)); k = ids.length; }
+          const i0 = Math.max(0, Math.floor((e0 - bx.e0) / cell)), i1 = Math.min(bx.w - 1, Math.floor((e1 - bx.e0) / cell));
+          const j0 = Math.max(0, Math.floor((n0 - bx.n0) / cell)), j1 = Math.min(bx.h - 1, Math.floor((n1 - bx.n0) / cell));
+          for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+            const c = (bx.row + j) * W + i;
+            if (owner[c] || !insidePolygon(bx.e0 + (i + 0.5) * cell, bx.n0 + (j + 0.5) * cell, pts)) continue;
+            owner[c] = k;
+          }
+        }
+      }
+      if (!ids.length) return null;
+      // Each building's lot runs straight back from it, its own width, to the street, the next
+      // building or the lot running back to meet it (the nearer wins), both ways from a footprint
+      // that does not say which way it faces. A rectangle's corners come width first (city-context.js).
+      const reach = YARD_LOT_REACH_M, step = cell / 2, near = new Float32Array(W * H).fill(Infinity);
+      const fp = owner.slice();
+      const cellAt = (e, n) => {
+        const bx = boxAt(e, n, 0); if (!bx) return -1;
+        return (bx.row + Math.min(bx.h - 1, Math.floor((n - bx.n0) / cell))) * W + Math.min(bx.w - 1, Math.floor((e - bx.e0) / cell));
+      };
+      for (const f of footprints ?? []) {
+        const pts = f?.pts; if (!pts || pts.length !== 4) continue;
+        const c0 = cellAt((pts[0][0] + pts[2][0]) / 2, (pts[0][1] + pts[2][1]) / 2), k = c0 >= 0 ? fp[c0] : 0;
+        if (!k) continue;
+        const w = Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]), d = Math.hypot(pts[2][0] - pts[1][0], pts[2][1] - pts[1][1]);
+        if (!(w > 1 && d > 1)) continue;
+        const ux = [(pts[1][0] - pts[0][0]) / w, (pts[1][1] - pts[0][1]) / w], uz = [(pts[2][0] - pts[1][0]) / d, (pts[2][1] - pts[1][1]) / d];
+        const ce = (pts[0][0] + pts[2][0]) / 2, cn = (pts[0][1] + pts[2][1]) / 2;
+        for (let x = -w / 2 + step / 2; x < w / 2; x += step) for (const dir of [1, -1]) {
+          // the free run to the street or the next building; a lot takes the near half of a long one
+          const at = t => { const z = dir * (d / 2 + t); return cellAt(ce + ux[0] * x + uz[0] * z, cn + ux[1] * x + uz[1] * z); };
+          let free = 0;
+          for (; free <= 2 * reach; free += step) { const c = at(free); if (c < 0 || street[c] || (fp[c] && fp[c] !== k)) break; }
+          const end = Math.min(reach, free > reach ? free / 2 : free);
+          for (let t = 0; t < end; t += step) {
+            const c = at(t);
+            if (fp[c] || t >= near[c]) continue;
+            near[c] = t; owner[c] = k;
+          }
+        }
+      }
+      // what no lot reaches (the gaps between buildings, the corners) goes to its nearest lot, a little way
+      let head = 0, tail = 0;
+      for (let c = 0; c < W * H; c++) if (owner[c]) { dist[c] = 0; queue[tail++] = c; }
+      const spread = Math.ceil(12 / cell);
+      while (head < tail) {
+        const c = queue[head++], i = c % W, dd = dist[c] + 1;
+        if (dd > spread) continue;
+        for (const m of [i + 1 < W ? c + 1 : -1, i > 0 ? c - 1 : -1, c + W < W * H ? c + W : -1, c - W]) {
+          if (m < 0 || owner[m] || street[m] || !inBox(m)) continue;
+          owner[m] = owner[c]; dist[m] = dd; queue[tail++] = m;
+        }
+      }
+      // a fence where a lot meets another lot or the street; a one-cell stretch of fence is a step
+      // in a ragged line between two lots, not a fence anyone built, and is left out
+      const other = (c, m) => m >= 0 && m < W * H && inBox(m) && (street[m] || (owner[m] && owner[m] !== owner[c]));
+      const sideBits = c => {
+        if (!owner[c] || street[c]) return 0;
+        const i = c % W;
+        return (i + 1 < W && other(c, c + 1) ? 1 : 0) | (i > 0 && other(c, c - 1) ? 2 : 0) | (other(c, c + W) ? 4 : 0) | (other(c, c - W) ? 8 : 0);
+      };
+      const raw = new Uint8Array(W * H);
+      for (let c = 0; c < W * H; c++) raw[c] = sideBits(c);
+      const edges = c => {
+        const b = raw[c], i = c % W; let keep = 0;
+        if (b & 1 && ((c + W < W * H && raw[c + W] & 1) || (c - W >= 0 && raw[c - W] & 1))) keep |= 1;
+        if (b & 2 && ((c + W < W * H && raw[c + W] & 2) || (c - W >= 0 && raw[c - W] & 2))) keep |= 2;
+        if (b & 4 && ((i + 1 < W && raw[c + 1] & 4) || (i > 0 && raw[c - 1] & 4))) keep |= 4;
+        if (b & 8 && ((i + 1 < W && raw[c + 1] & 8) || (i > 0 && raw[c - 1] & 8))) keep |= 8;
+        return keep * 16;
+      };
+      const data = new Uint8Array(W * H * 4), tone = ids.map(id => hashString(id));
+      for (let c = 0; c < W * H; c++) {
+        const k = owner[c]; if (!k || street[c]) continue;
+        const h = tone[k - 1], pick = (h >>> 8) % 100;
+        const ground = pick < 56 ? 1 : pick < 72 ? 2 : pick < 86 ? 3 : 1;
+        data[c * 4 + 1] = edges(c);
+        data[c * 4] = h & 255; data[c * 4 + 2] = ground * 85; data[c * 4 + 3] = 255;
+        census.cells++;
+      }
+      census.lots = ids.length;
+      const texture = new THREE.DataTexture(data, W, H, THREE.RGBAFormat, THREE.UnsignedByteType);
+      texture.magFilter = texture.minFilter = THREE.NearestFilter; texture.generateMipmaps = false;
+      texture.colorSpace = THREE.NoColorSpace; texture.needsUpdate = true;
+      uniforms.yardLots.value = texture; uniforms.yardLotOn.value = 1;
+      return texture;
+    },
+  };
+}
+function insidePolygon(x, y, polygon) {
+  let result = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const [xi, yi] = polygon[i], [xj, yj] = polygon[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) result = !result;
+  }
+  return result;
 }
 
 /** Which side of a walk the street is on: 1 left of a→b, -1 right, from its id's `_walk_<side>`; null when unknown. */

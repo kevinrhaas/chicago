@@ -43,6 +43,7 @@
     "to_is": "seen"
   },
   "change_note": "",
+  "history": "The house of Marshall Field, Chicago's great merchant: two storeys of brick under a tall slated mansard, with a curved conservatory on its south side. He still lived here in 1904.",
   "placement": {
     "local_e": 1443.678,
     "local_n": -3356.596,
@@ -875,6 +876,12 @@
           "to_u_m": 0.0,
           "wear_tone": 0.78,
           "band": "gate"
+        },
+        "grade_m": {
+          "front": 0.054,
+          "street": 0.061,
+          "per_m_s": -0.0015,
+          "note": "the app's ground over the house's lowest foot, read off the committed 1904 heightfield as the app beds the house (T-3883, tools/check_house_walks.py --grades): the flags stood -2 mm over it and the lawn came up through the walk, so the yard is lifted onto it"
         }
       },
       "confidence": "reconstructed",

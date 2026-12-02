@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Merchant",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A boot and shoe store on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1845 in Ohio and came to Chicago about 1847. He works as a merchant, and the household lives in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "He was born about 1845 in Ohio and came to Chicago about 1847. He works as a merchant, and the household lives in the blocks about State and Madison streets. On a working day he goes down town to a boot and shoe store on State Street. The family's church is Second Presbyterian."
     ]
    }
   },

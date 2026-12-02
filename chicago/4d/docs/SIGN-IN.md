@@ -24,9 +24,66 @@ with some usage numbers.
   `localStorage` (`chicago4d.signin.email`) beside it.
 - **The list.** Each entry into a year writes, over Firestore REST
   (`js/visitor-store.js`), `visitors/<uid>` (email, name, method, first and last seen,
-  years entered, a count) and one `visits/<id>` row (who, year, device, time). The
+  years entered, a count) and one `visits/<id>` row (who, year, device, site, time). The
   owner reads them at **`/4d/walk/visitors.html`** (sign in with his Google account),
   which also counts entries by year, device and day, and downloads a CSV.
+- **The console (2026-11-30).** `visitors.html` is the management console, phase 1: one
+  admin app on the vendored Polecat Shell (`js/console.js`, data in `js/visitors.js`) with
+  Overview, Health, People (visitors merged with `access` rights and the `waitlist`), Inbox
+  (messages and bugs), Cloud play (the starter's `/sessions`, `/stop`, `/resume`, and
+  `launch/cloud`), Export (CSV/JSON made in the browser) and Settings. It uses only the
+  rules below: an admin who is not the owner sees rights, the waitlist and cloud play, and
+  is told the visitor list, messages and bugs are the owner's. Every change asks first.
+- **Archive and reports (phase 4, 2026-11-30).** `js/console-archive.js` (numbers in
+  `js/console-report.js`). **Backups:** every night at 08:30 UTC the workflow
+  `.github/workflows/chicago-4d-firestore-backup.yml` runs `tools/firestore_backup.mjs` as the
+  `FIREBASE_SERVICE_ACCOUNT`: every collection (and the `users/<uid>` and `classes/<id>`
+  subcollections) into one file, `firestore-<date>.json.gz.enc`, gzipped and locked with the
+  `FIREBASE_BACKUP_KEY` passphrase (AES-256-GCM), because the repository is public and its
+  artifacts can be downloaded by anyone signed in to GitHub. It is kept as the run's artifact
+  30 days, and the first of each month's copy 90 days (GitHub's most for a public repository); then `backups/<date>` (counts, size,
+  run; no data) is written for the console's Archive, which warns on the Overview when no backup
+  is 48 hours old. `--decrypt <file>` unlocks a copy on the owner's computer. A restore is the
+  owner's: Run workflow with `restore_run` (a backup's run id) and the collections; it adds the
+  documents that backup holds and the database lacks, never overwrites or deletes, and only
+  counts unless "write" is ticked. **Import:** an admin chooses a CSV (email, rights, note) or a
+  JSON list (or an unlocked backup's `access` rows); the browser shows a dry run (added, changed,
+  unchanged, refused: not an email, an unknown right, admin from anyone but the owner), and on
+  confirm grants each row in turn with `launch-rights.js` `grant`, adding rights and never taking
+  one away; then one `imports/<id>` row records it. **Reports:** the week's numbers (the same as
+  the email), returning visitors by first-seen week, the path from sign-in to a cloud machine,
+  entries by weekday and hour (Central), and devices and system check verdicts. **The weekly
+  email:** `firebase/functions/report.js`, scheduled in `index.js` as `chicagoWeeklyReport`,
+  Mondays 08:00 Central, to the project's inbox through Resend; its cloud line reads the starter's
+  ledger (`gs://chicago-stream-ledger/hours/<month>.json`) only if the functions' service account
+  may read that bucket (grant it Storage Object Viewer there), and otherwise points at the
+  console. Deployed with the other functions (`firebase deploy --only functions:chicago`).
+- **Control (phase 2, 2026-11-30).** The console's Control section (`js/console-control.js`,
+  data in `js/control-store.js`) blocks an address (`blocks/<email>`: a reason, an end date or
+  none, and "also disable the account"), deletes one person's data everywhere (`erasures/<id>`,
+  the owner only, the address typed again), sets how long bug reports and visits are kept
+  (`settings/retention`, the owner only, 0 by default) and shows the audit log (`audit/<id>`, one
+  add-only row per change made in the console; `js/console-audit.js`). After a sign-in the gate
+  reads the visitor's own block (`js/blocks.js`) and, while it stands, says "This account cannot
+  enter 4D Chicago" and does not enter (it fails open, like the gate; only a verified address can
+  read its own row). The cloud starter's `/start` answers 403 `blocked`. Nobody can block the
+  owner or themself, and only the owner blocks an admin. Two roles join cloud play and admin:
+  `support` reads people and reports and can block, `viewer` reads the console and changes
+  nothing; admins grant them, and staff READ visitors, visits, messages and bugs (writes are
+  unchanged). Disabling the account, deleting a person's data and the nightly retention sweep
+  are Firebase functions (`firebase/functions/control.js`, deployed with the mail functions:
+  `firebase deploy --only functions:chicago`).
+- **Console phase 3, Cost and keys (2026-11-30).** `js/console-costs.js` (data in
+  `js/costs-data.js`) lists every cloud machine from the starter's admin calls
+  (`tools/stream/starter/admin.mjs`: machines, stop all, the month ledgers, the starter's
+  settings) with a stop for one or all; spend by month, the starter's cloud play beside the
+  paid tools' monthly lines typed in by an admin (`costs/<YYYY-MM>`); the key and tool
+  register (`register/<id>`: name, kind, where it lives, who rotates it, last rotated, expiry,
+  note), which holds names and dates only, and whose rules refuse any other field and any
+  text that looks like a key; and Sign-in (the ways in, the authorized domains, people by
+  sign-in method). A key expiring within 60 days turns the Overview's Keys tile amber, an
+  expired one red. Both collections are admins only. Until the starter is redeployed
+  (`tools/stream/setup.sh`) the page says it is older and shows the live sessions instead.
 - **Usage.** With `measurementId` set, Firebase Analytics (Google Analytics 4) logs a
   `login` event and an `enter_year` event (year, method, device) beside its own page
   views, sessions, engagement time, countries and devices. No email goes to Analytics.
@@ -83,6 +140,38 @@ with some usage numbers.
 The sign-in and the lists fit Firebase's free allowance. The mail function (below) needs the
 Blaze plan, which the project is on since T-3743 (2026-11-24); it runs only when a mail is sent.
 
+## The Mac and PC preview (T-3956)
+
+The owner, 2026-12-01: "add a preview for Mac and pc". The Unreal app (renderers/unreal) is
+handed out to people let in from a waitlist, never from the public site.
+
+- **Ask.** The launch page's **Early access** strip under the years (the public site's home
+  page links to it as `/4d/#early-access`) holds both waitlists in the same words: **Join the
+  cloud waitlist** and **Join the preview waitlist**. A signed-in visitor without the preview
+  presses the second, which writes their own `previewlist/<email>` row (which
+  preview, from this computer's kind, or both; the device in plain words; the site). The
+  `chicagoPreviewAsk` function emails the project's inbox.
+- **Let in.** The console's **Downloads** page lists the preview waitlist; **Let in** grants the
+  `preview` right ("Mac and PC preview", beside their others) and removes the ask in one
+  commit, emails them an invitation, and writes the audit log. People can also be given it by
+  hand on the People page.
+- **Download.** With the right (or as an admin), the strip shows **Download for Mac** and
+  **Download for PC** for each platform with a published build. The page asks the
+  `chicagoDownload` function (`js/sign-in-config.js` `preview.function`), which verifies the ID
+  token, the right and any block, and answers with a V4 signed link to the build's zip in the
+  private bucket `chicago-4d-preview` that works for one hour (at most ten links a person a
+  day), writing one `downloads/<id>` row. The page never holds a file's address.
+- **Builds.** `tools/publish_preview.mjs` zips a packaged app (`ditto` for a Mac .app), takes its
+  SHA-256, uploads it to `gs://chicago-4d-preview/<platform>/<version>/` and lists it as
+  `builds/<platform>-<version>`, run as the owner's own gcloud account; `--withdraw <id>` hides
+  one. Signing a Mac build is T-3957 (the owner's Apple Developer ID); PC builds are T-3958.
+- **One-time setup (owner's gcloud, project chicago-61643):** the bucket, private with uniform
+  access (`gcloud storage buckets create gs://chicago-4d-preview --location=us-central1
+  --uniform-bucket-level-access --public-access-prevention`); the functions' service account
+  may read it (`roles/storage.objectViewer` on the bucket) and sign links as itself
+  (`roles/iam.serviceAccountTokenCreator` on itself); then
+  `firebase deploy --only functions:chicago` and set the `OWNER_EMAIL` parameter when asked.
+
 ## Email (T-3850)
 
 Every email 4D Chicago sends comes from **4D Chicago <noreply@mail.chicago.polecat.live>**,
@@ -99,7 +188,7 @@ FormSubmit, no mail app, and nothing a stranger can use to write to anyone.
   | Trigger | On a new | Goes to |
   |---|---|---|
   | `chicagoMessage` | `messages/<id>` (the contact page) | the project's inbox, reply-to the writer |
-  | `chicagoBug` | `bugs/<id>` of kind bug, crash or context | the project's inbox, with a link to the report; at most 3 automatic and 10 bug emails a person (or device) a day; errors are not mailed |
+  | `chicagoBug` | `bugs/<id>` of kind bug, crash, context or machine (the cloud starter's `machine-<name>` row when a machine goes early; the player named from `visitors/<uid>`) | the project's inbox, with a link to the report; at most 3 automatic and 10 bug emails a person (or device) a day; errors are not mailed |
   | `chicagoWaitlist` | `waitlist/<email>` (Join the cloud waitlist) | the project's inbox, reply-to the player |
   | `chicagoInvite` | `invites/<id>` (the Admin sheet) | the person given rights: "<admin> gave you cloud play" with a sign-in link to the launch page; at most 3 to one person in 10 minutes |
 
@@ -160,6 +249,33 @@ Resend's free plan covers the volume (3,000 emails a month, 100 a day).
    months; renew it before then or Microsoft sign-in stops. A school's IT may block its
    students from consenting to an unverified app; personal accounts always work.
 
+## Sign-in on the site's own address (T-3913)
+
+Google's account chooser says "to continue to <address>", the `authDomain` the page
+signs in through; left at the default it reads `chicago-61643.firebaseapp.com`. The
+site uses Firebase's "self-host the helper code" option instead, as the family album
+in kevinrhaas/custom does:
+
+- `.github/workflows/deploy.yml` copies the helper pages from
+  `chicago-61643.firebaseapp.com/__/auth/…` into `site/__/auth/` at each deploy
+  (`handler.html`, `iframe.html`, their scripts). Not committed. The step never fails
+  the deploy: on any error it removes the copy and warns.
+- On the hosts in `SIGN_IN.sameSiteAuth` (`chicago.polecat.live`), `js/sign-in.js`
+  signs in through the page's own address once `/__/auth/handler.js` answers; otherwise,
+  and on dev.chicago.polecat.live (deployed by kevinrhaas/chicago-dev), it keeps
+  firebaseapp.com.
+- **One-time console steps, before the promotion that ships this:**
+  1. console.cloud.google.com → project `chicago-61643` → APIs & Services → Credentials
+     → "Web client (auto created by Google Service)" → Authorized redirect URIs → add
+     `https://chicago.polecat.live/__/auth/handler`; Authorized JavaScript origins → add
+     `https://chicago.polecat.live`. Keep the firebaseapp.com entries. Save.
+  2. portal.azure.com → App registrations → the 4D Chicago app → Authentication → Web →
+     Redirect URIs → add `https://chicago.polecat.live/__/auth/handler`. Keep the old one.
+
+For the chooser to show a **name** ("Polecat") rather than an address, the project's
+Google Auth Platform branding needs that app name, a logo, `polecat.live` as an
+authorised domain and a completed brand verification.
+
 ## Firestore rules
 
 ```
@@ -203,8 +319,30 @@ service cloud.firestore {
     function isSelf(uid) {
       return request.auth != null && request.auth.uid == uid;
     }
+    // Console phase 2 (Control, owner 2026-11-30): roles beside cloud play and admin, read from the
+    // person's own access/<email> row. `support` reads people and reports and may block; `viewer`
+    // reads the console and changes nothing. Self-contained (it reads the token itself), so the
+    // reads below may use it. Staff READ visitors, visits, messages and bugs; writes are unchanged.
+    function hasRight(r) {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.auth.token.email is string && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/access/$(request.auth.token.email.lower()))
+        && r in get(/databases/$(database)/documents/access/$(request.auth.token.email.lower())).data.rights;
+    }
+    function isSupport() {
+      return hasRight('support');
+    }
+    function isStaff() {
+      return isOwner() || hasRight('admin') || hasRight('support') || hasRight('viewer');
+    }
+    // T-3934 (owner, 2026-12-01, "Teachers you approve"): only a teacher the owner or an admin
+    // approved (the `teacher` right), an admin, or the owner makes a class.
+    function isTeacher() {
+      return isOwner() || hasRight('teacher') || hasRight('admin');
+    }
     match /visitors/{uid} {
       allow read, delete: if isOwner() || isSelf(uid);
+      allow read: if isStaff();
       allow create, update: if request.auth != null && request.auth.uid == uid && visitorFields();
     }
     // T-3645: the reader's ages (Settings › Display › Reading age), read and written by
@@ -217,15 +355,18 @@ service cloud.firestore {
     }
     match /visits/{id} {
       allow read, delete: if isOwner() || isSelf(resource.data.uid);
+      allow read: if isStaff();
       allow create: if request.auth != null
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid', 'email', 'method', 'year', 'device', 'at'])
-        && request.resource.data.email is string && request.resource.data.email.size() <= 254;
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'method', 'year', 'device', 'site', 'at'])
+        && request.resource.data.email is string && request.resource.data.email.size() <= 254
+        && (!('site' in request.resource.data) || request.resource.data.site in ['live', 'dev', 'local']);
     }
     // T-3741: the public site's contact page (site/js/contact.js). Anyone may leave a
     // message, signed in or not; only the owner reads or deletes them (visitors.html).
     match /messages/{id} {
       allow read, delete: if isOwner();
+      allow read: if isStaff();
       allow create: if request.resource.data.keys().hasOnly(['name', 'email', 'topic', 'message', 'page', 'at'])
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 120
         && request.resource.data.email is string && request.resource.data.email.size() <= 200
@@ -239,6 +380,7 @@ service cloud.firestore {
     // one; only the owner reads them all (visitors.html), and a visitor their own (T-3776).
     match /bugs/{id} {
       allow read, delete: if isOwner() || (resource.data.uid != '' && isSelf(resource.data.uid));
+      allow read: if isStaff();
       allow create: if bugFields(request.resource.data);
     }
     // T-3644: the visitor's own person (renderers/web/js/visitor-person.js), theirs alone.
@@ -252,9 +394,10 @@ service cloud.firestore {
     // places found, and Settings, under the account's own uid and nobody else's, never from
     // a sign-in with the email alone. `at` is the server's own time.
     // T-3778 adds `classes`: the student's own note of the class they are in.
+    // T-3779 adds `routes`: the routes a teacher keeps on their account.
     match /users/{uid}/{part}/{id} {
-      allow read, delete: if isSelf(uid) && part in ['notebook', 'metfound', 'settings', 'classes'];
-      allow create, update: if isSelf(uid) && part in ['notebook', 'metfound', 'settings', 'classes']
+      allow read, delete: if isSelf(uid) && part in ['notebook', 'metfound', 'settings', 'classes', 'routes'];
+      allow create, update: if isSelf(uid) && part in ['notebook', 'metfound', 'settings', 'classes', 'routes']
         && request.auth.token.firebase.sign_in_provider != 'anonymous'
         && request.resource.data.keys().hasOnly(['v', 'deleted', 'at'])
         && request.resource.data.v is string && request.resource.data.v.size() <= 800000
@@ -292,7 +435,7 @@ service cloud.firestore {
     match /classes/{classId} {
       allow list: if realSignIn() && resource.data.teacher == request.auth.uid;
       allow get: if request.auth != null && (resource.data.teacher == request.auth.uid || inClass(classId));
-      allow create: if realSignIn() && classFields(request.resource.data)
+      allow create: if realSignIn() && isTeacher() && classFields(request.resource.data)
         && request.resource.data.open == true && request.resource.data.createdAt == request.time
         && getAfter(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.classId == classId;
       allow update: if realSignIn() && resource.data.teacher == request.auth.uid
@@ -317,6 +460,28 @@ service cloud.firestore {
         allow update: if isSelf(uid) && realSignIn() && memberFields(request.resource.data)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastIn', 'name']);
         allow delete: if isSelf(uid) || teaches(classId);
+      }
+      // T-3779: a route the teacher assigned to the class. The teacher writes it; the class's
+      // members read it (Jaunts › From your teacher). The packed route is the link's own object.
+      match /routes/{id} {
+        allow get, list: if teaches(classId) || inClass(classId);
+        allow create, update: if realSignIn() && teaches(classId)
+          && request.resource.data.keys().hasOnly(['title', 'year', 'v', 'teacherName', 'at'])
+          && words(request.resource.data.title, 80) && request.resource.data.year in ['1812', '1835', '1871', '1904']
+          && words(request.resource.data.v, 8000) && words(request.resource.data.teacherName, 80)
+          && request.resource.data.at == request.time;
+        allow delete: if request.auth != null && teaches(classId);
+      }
+      // T-3780: Lead the class. One document, `lead`: where the teacher is leading the class
+      // (on, the year, the stop as text). The teacher writes it; the class's members read it.
+      match /live/{doc} {
+        allow get: if doc == 'lead' && (teaches(classId) || inClass(classId));
+        allow create, update: if realSignIn() && doc == 'lead' && teaches(classId)
+          && request.resource.data.keys().hasOnly(['on', 'year', 'v', 'at'])
+          && request.resource.data.on is bool
+          && request.resource.data.year in ['', '1812', '1835', '1871', '1904']
+          && words(request.resource.data.v, 400) && request.resource.data.at == request.time;
+        allow delete: if request.auth != null && teaches(classId);
       }
       match /handins/{id} {
         function handinFields(d) {
@@ -364,8 +529,8 @@ service cloud.firestore {
     }
     function accessFields(d, email) {
       return d.keys().hasOnly(['email', 'rights', 'note', 'by', 'at'])
-        && d.email == email && d.rights is list && d.rights.size() <= 2
-        && d.rights.hasOnly(['cloud', 'admin'])
+        && d.email == email && d.rights is list && d.rights.size() <= 6
+        && d.rights.hasOnly(['cloud', 'admin', 'support', 'viewer', 'preview', 'teacher'])
         && words(d.note, 200) && words(d.by, 254)
         && d.at == request.time;
     }
@@ -379,6 +544,38 @@ service cloud.firestore {
       allow delete: if (verified() && myEmail() == email)
         || (isAdmin() && (isOwner() || !('admin' in resource.data.rights)));
     }
+    // Console phase 4 (owner, 2026-11-30): the nightly backup's list. The backup workflow
+    // (tools/firestore_backup.mjs) writes one row a night as the service account, which these
+    // rules do not bind: its date, kind, counts, size and run. Admins read it; nobody writes it.
+    match /backups/{id} {
+      allow get, list: if isAdmin();
+    }
+    // An admin's import of people with rights (the console's Archive): how many rows it added,
+    // changed and left alone, by whom, written after its grants. Never changed or deleted.
+    match /imports/{id} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['by', 'kind', 'added', 'changed', 'unchanged', 'at'])
+        && request.resource.data.by == myEmail()
+        && request.resource.data.kind in ['csv', 'json', 'backup']
+        && request.resource.data.added is int && request.resource.data.added >= 0
+        && request.resource.data.changed is int && request.resource.data.changed >= 0
+        && request.resource.data.unchanged is int && request.resource.data.unchanged >= 0
+        && request.resource.data.at == request.time;
+    }
+    // T-3934: a request to teach, by one's own verified address (the school and a note for the
+    // owner); admins list it. Approving is an admin's grant of `teacher` above, which removes the
+    // request in the same commit; turning it down deletes it.
+    match /teaching/{email} {
+      allow get, delete: if (verified() && myEmail() == email) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if verified() && myEmail() == email
+        && request.resource.data.keys().hasOnly(['email', 'name', 'school', 'note', 'at'])
+        && request.resource.data.email == email
+        && words(request.resource.data.name, 80) && words(request.resource.data.school, 120)
+        && request.resource.data.school.size() > 0
+        && words(request.resource.data.note, 400) && request.resource.data.at == request.time;
+    }
     // The cloud play waitlist (owner, 2026-11-27): a signed-in player without cloud play adds
     // themself, by their own verified address; only admins list it. Letting someone in is an
     // admin's grant above, and removes their waitlist row in the same commit.
@@ -390,6 +587,65 @@ service cloud.firestore {
         && request.resource.data.email == email
         && words(request.resource.data.name, 80) && words(request.resource.data.year, 4)
         && words(request.resource.data.check, 80) && request.resource.data.at == request.time;
+    }
+    // T-3956 (owner, 2026-12-01): the Mac and PC preview. A signed-in player without the
+    // `preview` right asks for it by their own verified address, saying which build (mac, pc
+    // or both) and the device they asked from; only admins list it. Letting someone in is an
+    // admin's grant of `preview` above, and removes their row in the same commit.
+    match /previewlist/{email} {
+      allow get, delete: if (verified() && myEmail() == email) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if verified() && myEmail() == email
+        && request.resource.data.keys().hasOnly(['email', 'name', 'platform', 'device', 'site', 'at'])
+        && request.resource.data.email == email
+        && request.resource.data.platform in ['mac', 'pc', 'both']
+        && words(request.resource.data.name, 80) && words(request.resource.data.device, 120)
+        && request.resource.data.site in ['live', 'dev']
+        && request.resource.data.at == request.time;
+    }
+    // The published preview builds, one row each, written by tools/publish_preview.mjs as the
+    // owner's Google account (IAM, which these rules do not bind). People with the preview read
+    // them to see what they can download; staff read them in the console. No page writes one.
+    // The files are in a private bucket, reached only through chicagoDownload's hour-long link.
+    match /builds/{id} {
+      allow get, list: if hasRight('preview') || isStaff();
+    }
+    // One row per download link handed out, written by chicagoDownload. Staff read them.
+    match /downloads/{id} {
+      allow get, list: if isStaff();
+    }
+    // Console phase 3 (owner, 2026-11-30): the key and tool register and the month's
+    // hand-entered bills (js/costs-data.js), admins only. A register row is names, places and
+    // dates, never a secret: any field not in its list is refused, each is short, and text with
+    // a long unbroken run of letters and digits or a private key's header is refused, so a key's
+    // value cannot be stored by accident.
+    function plainWords(v, max) {
+      return words(v, max) && !v.matches('(?s).*([A-Za-z0-9+=_]{32,}|-----BEGIN|AIza[0-9A-Za-z_-]{20}).*');
+    }
+    function day(v) {
+      return v is string && v.matches('([0-9]{4}-[0-9]{2}(-[0-9]{2})?)?');
+    }
+    match /register/{id} {
+      allow get, list, delete: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['name', 'kind', 'where', 'rotatedBy', 'lastRotated', 'expires', 'note', 'by', 'at'])
+        && plainWords(request.resource.data.name, 80) && request.resource.data.name.size() > 0
+        && plainWords(request.resource.data.kind, 40) && plainWords(request.resource.data.where, 160)
+        && plainWords(request.resource.data.rotatedBy, 120) && plainWords(request.resource.data.note, 200)
+        && day(request.resource.data.lastRotated) && day(request.resource.data.expires)
+        && request.resource.data.by == myEmail() && request.resource.data.at == request.time;
+    }
+    function dollarsOk(v) {
+      return v is number && v >= 0 && v <= 10000;
+    }
+    match /costs/{month} {
+      allow get, list: if isAdmin();
+      allow create, update: if isAdmin() && month.matches('[0-9]{4}-[0-9]{2}')
+        && request.resource.data.keys().hasOnly(['fal', 'elevenlabs', 'resend', 'hosting', 'other', 'note', 'by', 'at'])
+        && dollarsOk(request.resource.data.fal) && dollarsOk(request.resource.data.elevenlabs)
+        && dollarsOk(request.resource.data.resend) && dollarsOk(request.resource.data.hosting)
+        && dollarsOk(request.resource.data.other) && plainWords(request.resource.data.note, 200)
+        && request.resource.data.by == myEmail() && request.resource.data.at == request.time;
     }
     // T-3850: an admin ticked "Email them an invitation", or let someone in from the waitlist
     // (portal/launch-access.js). Written in the same commit as the grant, as the admin
@@ -405,6 +661,62 @@ service cloud.firestore {
         && request.resource.data.at == request.time
         && existsAfter(/databases/$(database)/documents/access/$(request.resource.data.email))
         && getAfter(/databases/$(database)/documents/access/$(request.resource.data.email)).data.rights.size() > 0;
+    }
+    // Console phase 2 (Control, owner 2026-11-30; js/control-store.js, firebase/functions/control.js).
+    // blocks/<email>: the sign-in gate and the cloud starter refuse a standing block, read by the
+    // person's own verified address; admins and support list and write them. Nobody blocks the
+    // owner or themself; only the owner blocks, or lifts a block on, an admin.
+    function heldAdmin(email) {
+      return exists(/databases/$(database)/documents/access/$(email))
+        && 'admin' in get(/databases/$(database)/documents/access/$(email)).data.rights;
+    }
+    function blockable(email) {
+      return email != 'OWNER_EMAIL' && email != myEmail() && (!heldAdmin(email) || isOwner());
+    }
+    function blockFields(d, email) {
+      return d.keys().hasOnly(['email', 'reason', 'until', 'disable', 'by', 'at'])
+        && d.email == email && words(d.reason, 300) && d.disable is bool
+        && (!('until' in d) || d.until is timestamp)
+        && d.by == myEmail() && d.at == request.time;
+    }
+    match /blocks/{email} {
+      allow get: if (verified() && myEmail() == email) || isAdmin() || isSupport();
+      allow list: if isAdmin() || isSupport();
+      allow create, update: if (isAdmin() || isSupport()) && blockable(email) && blockFields(request.resource.data, email);
+      allow delete: if (isAdmin() || isSupport()) && blockable(email);
+    }
+    // erasures/<id>: the owner asks for one person's data to go everywhere; the function deletes
+    // it and marks the row done or failed. Admins read them. Nobody changes or deletes one.
+    match /erasures/{id} {
+      allow get, list: if isAdmin();
+      allow create: if isOwner()
+        && request.resource.data.keys().hasOnly(['email', 'uid', 'account', 'by', 'at'])
+        && words(request.resource.data.email, 254) && request.resource.data.email.size() > 0
+        && words(request.resource.data.uid, 128) && request.resource.data.account is bool
+        && request.resource.data.by == myEmail() && request.resource.data.at == request.time;
+    }
+    // settings/retention: how many days bug reports and visits are kept (0 keeps them), set by the
+    // owner; the nightly function deletes older rows and writes settings/retentionRun. Staff read.
+    function days(v) {
+      return v is int && (v == 0 || (v >= 30 && v <= 3650));
+    }
+    match /settings/{doc} {
+      allow get: if isStaff();
+      allow create, update: if isOwner() && doc == 'retention'
+        && request.resource.data.keys().hasOnly(['bugsDays', 'visitsDays', 'by', 'at'])
+        && days(request.resource.data.bugsDays) && days(request.resource.data.visitsDays)
+        && request.resource.data.by == myEmail() && request.resource.data.at == request.time;
+    }
+    // audit/<id>: one row for every change made in the console (who, what, to whom, when).
+    // Admins and support add their own; admins read; nobody changes or deletes one.
+    match /audit/{id} {
+      allow get, list: if isAdmin();
+      allow create: if (isAdmin() || isSupport())
+        && request.resource.data.keys().hasOnly(['by', 'action', 'target', 'detail', 'at'])
+        && request.resource.data.by == myEmail()
+        && request.resource.data.action in ['grant', 'let-in', 'waitlist-remove', 'cloud-open', 'cloud-close', 'stop', 'resume', 'block', 'unblock', 'erase', 'retention', 'starter-settings', 'register', 'bill', 'import']
+        && words(request.resource.data.target, 254) && words(request.resource.data.detail, 500)
+        && request.resource.data.at == request.time;
     }
     match /launch/{doc} {
       allow get: if request.auth != null;
@@ -439,6 +751,57 @@ Settings card's You tab, as one JSON string, readable and writable by that visit
 Until the rule above is pasted into the console the writes are refused and the choice
 stays on the device it was made on (the console says so once); nothing else changes.
 `tools/test_visitor_person.mjs` holds `visitor-person.js`'s write to the `hasOnly` list.
+
+**Lead the class (T-3780)** is one document per class, `classes/<id>/live/lead`: on or
+off, the year, and the stop the teacher stood at when they pressed "Bring the class here"
+(e, n, which way they faced, the place's name) as text of at most 400 letters. The teacher
+writes it; the class's members read it, every 10 seconds while they have "Go with my
+teacher" on. Closing the class deletes it with the rest. `tools/test_classes.mjs` holds
+`classes.js`'s `leadWrite` to the `hasOnly` list.
+
+**Teachers you approve (T-3934).** The owner chose, 2026-12-01, that only teachers he (or an
+admin) approves make classes. `access/<email>` takes a fifth right, `teacher`, and the classes rule
+creates a class only for `isTeacher()`: the owner, an approved teacher, or an admin. Anyone else
+sees **Ask to teach** in Guide › For teachers › Your classes, which writes `teaching/<email>` (their
+verified address, name, the school they name and a note, at most 120 and 400 letters). The
+launch page's Admin sheet lists them under *Teachers asking*: **Approve** grants `teacher` (kept
+with any rights they had) and deletes the request in one commit; **Turn down** deletes it. A
+class made before this stays its teacher's. No email is sent on approval (the mail function's
+invitation speaks of cloud play and admin), and none to the owner when someone asks: the Admin
+sheet is where requests are seen. `tools/test_launch_rights.mjs` holds the write and the flow;
+`tools/test_launch_rights_emulator.mjs` and `tools/test_classes_emulator.mjs` run the rules.
+
+## Classmates in town: the Realtime Database (T-3780)
+
+Seeing classmates in town needs positions every 2 seconds, which Firestore would bill per
+write. It uses Firebase's **Realtime Database** instead, through REST and its event stream
+(no SDK). Until the database exists the page never offers it: the teacher's card says
+"Not switched on yet" and nothing is sent.
+
+To switch it on (the owner, once; done 2026-12-01, the database created in the console and the
+rules published with `firebase deploy --only database`):
+
+1. Firebase console, project chicago-61643, **Build > Realtime Database > Create
+   Database**. Pick **United States (us-central1)** and **Start in locked mode**.
+2. **Rules** tab: paste `chicago/4d/firebase/database.rules.json` (generated from
+   `class-together.js` `DATABASE_RULES`; `tools/test_class_together.mjs` fails when they
+   drift) and **Publish**.
+3. Copy the database's address (`https://chicago-61643-default-rtdb.firebaseio.com`) into
+   `renderers/web/js/sign-in-config.js` as `firebase.databaseURL`.
+
+What the rules allow:
+
+- `rooms/<teacherUid>/<classId>`: the switch and the class list (uid: first name), written
+  only by that teacher, read by them and by the uids the list names.
+- `town/<teacherUid>/<classId>/<year>/<uid>`: one person's place (first name, e, n, facing,
+  server time), written only by that person, only while the room is open and lists them,
+  under the name the room lists; read only by the room. The teacher may clear it all.
+- Nothing else is readable or writable. No chat or messages: a place holds no text but
+  the name the teacher's list gave.
+
+Cost: the free plan allows 100 connections at once and 10 GB a month downloaded. A class
+of 30 for an hour is about 200 MB at worst (`tools/test_class_together.mjs` prints the
+estimate), so a few classes a week fit the free plan.
 
 ## Not done (yet)
 

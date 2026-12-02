@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Lawyer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A law office on Clark Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1832 in Connecticut and came to Chicago about 1854. He works as a lawyer, and the household lives on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "He was born about 1832 in Connecticut and came to Chicago about 1854. He works as a lawyer, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he goes down town to a law office on Clark Street. The family's church is Second Presbyterian."
     ]
    }
   },

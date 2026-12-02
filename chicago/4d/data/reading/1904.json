@@ -5153,30 +5153,6 @@
   },
   {
    "card": "notes:Rectangles fitted inside the traced parts by the rules' fit…",
-   "text": "Rectangles fitted inside the traced parts by the rules' fit (cell 0.25 m, at most 3 a part, to 90% cover): s35fp-2101-b2 outline (main, brick), rectangle 1 of that part; the part's rectangles cover 79% of its fill; s35fp-2101-b2 outline (main, brick), rectangle 2 of that part; the part's rectangles cover 79% of its fill. Roles: the main part's largest rectangle is the main body; a shallow rectangle at the front is a bay; the sheet's ranges, porches and stone fronts keep their roles. Storeys per piece and roof per piece are the draft rules' (reconstructed).",
-   "own": "16-17",
-   "levels": {
-    "8-10": "The shape is made of boxes fitted inside the outlines drawn from the 1911 map. The boxes cover most of each part. The biggest box is the main house. How many floors each box has, and its roof, are our guesses."
-   }
-  },
-  {
-   "card": "notes:Rectangles fitted inside the traced parts by the rules' fit…",
-   "text": "Rectangles fitted inside the traced parts by the rules' fit (cell 0.25 m, at most 3 a part, to 90% cover): s35fp-2115-b2 outline (main, brick), rectangle 1 of that part; the part's rectangles cover 90% of its fill. Roles: the main part's largest rectangle is the main body; a shallow rectangle at the front is a bay; the sheet's ranges, porches and stone fronts keep their roles. Storeys per piece and roof per piece are the draft rules' (reconstructed).",
-   "own": "16-17",
-   "levels": {
-    "8-10": "The shape is made of a box fitted inside the outline drawn from the 1911 map. The box covers most of it. How many floors it has, and its roof, are our guesses."
-   }
-  },
-  {
-   "card": "notes:Rectangles fitted inside the traced parts by the rules' fit…",
-   "text": "Rectangles fitted inside the traced parts by the rules' fit (cell 0.25 m, at most 3 a part, to 90% cover): s35fp-2120-b2 outline (main, stone), rectangle 1 of that part; the part's rectangles cover 58% of its fill; s35fp-2120-b2 outline (main, stone), rectangle 2 of that part; the part's rectangles cover 58% of its fill. Roles: the main part's largest rectangle is the main body; a shallow rectangle at the front is a bay; the sheet's ranges, porches and stone fronts keep their roles. Storeys per piece and roof per piece are the draft rules' (reconstructed).",
-   "own": "16-17",
-   "levels": {
-    "8-10": "The shape is made of boxes fitted inside the outlines drawn from the 1911 map. The boxes cover most of each part. The biggest box is the main house. How many floors each box has, and its roof, are our guesses."
-   }
-  },
-  {
-   "card": "notes:Rectangles fitted inside the traced parts by the rules' fit…",
    "text": "Rectangles fitted inside the traced parts by the rules' fit (cell 0.25 m, at most 3 a part, to 90% cover): s35fp-2126-b1 p1 (main, brick), rectangle 1 of that part; the part's rectangles cover 84% of its fill; s35fp-2126-b1 p1 (main, brick), rectangle 2 of that part; the part's rectangles cover 84% of its fill. Roles: the main part's largest rectangle is the main body; a shallow rectangle at the front is a bay; the sheet's ranges, porches and stone fronts keep their roles. Storeys per piece and roof per piece are the draft rules' (reconstructed).",
    "own": "16-17",
    "levels": {
@@ -5186,14 +5162,6 @@
   {
    "card": "notes:Rectangles fitted inside the traced parts by the rules' fit…",
    "text": "Rectangles fitted inside the traced parts by the rules' fit (cell 0.25 m, at most 3 a part, to 90% cover): s35fp-2126-b2 outline (main, brick), rectangle 1 of that part; the part's rectangles cover 77% of its fill. Roles: the main part's largest rectangle is the main body; a shallow rectangle at the front is a bay; the sheet's ranges, porches and stone fronts keep their roles. Storeys per piece and roof per piece are the draft rules' (reconstructed).",
-   "own": "16-17",
-   "levels": {
-    "8-10": "The shape is a box fitted inside the outline drawn from the 1911 map. The box covers most of it. How many floors it has, and its roof, are our guesses."
-   }
-  },
-  {
-   "card": "notes:Rectangles fitted inside the traced parts by the rules' fit…",
-   "text": "Rectangles fitted inside the traced parts by the rules' fit (cell 0.25 m, at most 3 a part, to 90% cover): s35fp-2130-b2 outline (main, stone), rectangle 1 of that part; the part's rectangles cover 81% of its fill. Roles: the main part's largest rectangle is the main body; a shallow rectangle at the front is a bay; the sheet's ranges, porches and stone fronts keep their roles. Storeys per piece and roof per piece are the draft rules' (reconstructed).",
    "own": "16-17",
    "levels": {
     "8-10": "The shape is a box fitted inside the outline drawn from the 1911 map. The box covers most of it. How many floors it has, and its roof, are our guesses."
@@ -5689,14 +5657,6 @@
   },
   {
    "card": "notes:The 1911 sheet reads '2-storey brick building on the alley l…",
-   "text": "The 1911 sheet reads '2-storey brick building on the alley lettered GARAGE, one storey at its south end'. 1911 labels it a garage or barn; for 1904 the envelope is backcast and its use reconstructed as a stable/coach house.",
-   "own": "11-13",
-   "levels": {
-    "8-10": "The 1911 map shows a brick building two floors high on the alley, with the word GARAGE. In 1911 it was a garage or barn. For 1904, its size is worked back from that map. That it was a stable for horses and carriages is our guess."
-   }
-  },
-  {
-   "card": "notes:The 1911 sheet reads '2-storey brick building on the alley l…",
    "text": "The 1911 sheet reads '2-storey brick building on the alley lettered GARAGE, with a 1-storey piece at its south end'. The Hanford barn: 'P. C. Hanford, two-st'y barn, 2010 Calumet Ave.' (American Architect, 13 September 1884); a garage only by 1911.",
    "own": "14-15",
    "levels": {
@@ -5733,14 +5693,6 @@
    "own": "11-13",
    "levels": {
     "8-10": "The 1911 map shows a brick building two floors high on the alley, with the words WAGON SHED. It was a shed for wagons in 1911. For 1904 it is built at the same size."
-   }
-  },
-  {
-   "card": "notes:The 1911 sheet reads '2-storey brick building on the alley w…",
-   "text": "The 1911 sheet reads '2-storey brick building on the alley with a stone alley face, lettered VACANT 1ST / DRESS MAKING 2ND'. Both uses are 1911 ones. For 1904 the envelope is backcast and its use reconstructed as a stable/coach house. (Re-read: the register's \"Electric Motor Repairing\" is not on this building; ruling r35-2120-rear-label.)",
-   "own": "11-13",
-   "levels": {
-    "8-10": "The 1911 map shows a brick building two floors high on the alley. In 1911 its first floor was empty, and the second was for making dresses. For 1904 it is shown as the lot's stable, our guess."
    }
   },
   {
@@ -5877,14 +5829,6 @@
    "own": "11-13",
    "levels": {
     "8-10": "The 1911 map shows a brick stable two and a half floors high, on the alley. For 1904 it is shown as a building in the back yard."
-   }
-  },
-  {
-   "card": "notes:The 1911 sheet reads 'A large 2-storey brick building on the…",
-   "text": "The 1911 sheet reads 'A large 2-storey brick building on the alley lettered GARAGE'. 1911 labels it a garage or barn; for 1904 the envelope is backcast and its use reconstructed as a stable/coach house.",
-   "own": "11-13",
-   "levels": {
-    "8-10": "The 1911 map shows a big brick building two floors high on the alley, with the word GARAGE. In 1911 it was a garage or barn. For 1904, its size is worked back from that map. That it was a stable for horses and carriages is our guess."
    }
   },
   {
@@ -6377,14 +6321,6 @@
   },
   {
    "card": "notes:The census reading '2-storey brick building on the alley let…",
-   "text": "The census reading '2-storey brick building on the alley lettered GARAGE, one storey at its south end': 2 storeys.",
-   "own": "11-13",
-   "levels": {
-    "8-10": "The 1911 map shows a brick building two floors high on the alley, with the word GARAGE. Its south end has one floor. So it has 2 floors."
-   }
-  },
-  {
-   "card": "notes:The census reading '2-storey brick building on the alley let…",
    "text": "The census reading '2-storey brick building on the alley lettered GARAGE, with a 1-storey piece at its south end': 2 storeys.",
    "own": "11-13",
    "levels": {
@@ -6413,14 +6349,6 @@
    "own": "11-13",
    "levels": {
     "8-10": "The 1911 map shows a brick building two floors high on the alley, with the words WAGON SHED. So it has 2 floors."
-   }
-  },
-  {
-   "card": "notes:The census reading '2-storey brick building on the alley wit…",
-   "text": "The census reading '2-storey brick building on the alley with a stone alley face, lettered VACANT 1ST / DRESS MAKING 2ND': 2 storeys.",
-   "own": "14-15",
-   "levels": {
-    "8-10": "The 1911 map shows a brick building two floors high on the alley. Its alley side is stone. The words on it say the first floor was empty, and the second was for making dresses. So it has 2 floors."
    }
   },
   {
@@ -6461,14 +6389,6 @@
    "own": "11-13",
    "levels": {
     "8-10": "The 1911 map shows a brick stable two floors high, on the alley. So it has 2 floors."
-   }
-  },
-  {
-   "card": "notes:The census reading '2-storey brick stable (crossed) on the a…",
-   "text": "The census reading '2-storey brick stable (crossed) on the alley, stone on its alley face': 2 storeys.",
-   "own": "11-13",
-   "levels": {
-    "8-10": "The 1911 map shows a brick stable two floors high, on the alley. Its alley side is stone. So it has 2 floors."
    }
   },
   {
@@ -6629,14 +6549,6 @@
    "own": "11-13",
    "levels": {
     "8-10": "The 1911 map shows a brick stable two and a half floors high, on the alley. So it has two and a half floors."
-   }
-  },
-  {
-   "card": "notes:The census reading 'A large 2-storey brick building on the a…",
-   "text": "The census reading 'A large 2-storey brick building on the alley lettered GARAGE': 2 storeys.",
-   "own": "11-13",
-   "levels": {
-    "8-10": "The 1911 map shows a big brick building two floors high on the alley, with the word GARAGE. So it has 2 floors."
    }
   },
   {
@@ -12929,14 +12841,6 @@
    }
   },
   {
-   "card": "why:(1) front bow: the broad bow across the front's north part,…",
-   "text": "(1) front bow: the broad bow across the front's north part, which the 1913 plate shows as the curved eave and wall sweeping from the north corner along the front, and which the 1911 sheet draws as the front swelling 0.8 m forward of corners cut back at v 0.4 and 8.8 (in this frame). Built as a K08 bow, 6.0 m on its chord and 1.0 m out (K08's facet and window rules refuse a flatter one), two storeys of three windows, its nearly flat tin cap tucked under the main cornice's bed (K08 stops a bay below it), where the plate carries the eave itself round the bow; its windows and their heights are RECONSTRUCTED. (2) north tower: the round tower on the north flank close behind the front, which the 1913 plate shows rising through both storeys and a stage past the eave with tall windows round it, and which stands there still (the 2004 photograph). Its place along the wall, s 13.4 m from the rear corner, is the plate's through its camera; the 1911 sheet bows the north wall out about 0.6-1.0 m there. It is built half-engaged, 2.6 m across with its centre 0.1 m before the wall plane, so it stands 1.4 m out where the sheet's bow reads 0.6-1.0 m. Its radius, storey heights, windows and low slated cap are RECONSTRUCTED: the halftone cannot resolve the top. (2) north tower's top: the 1919 programme plate and the 1913 plate both show the tower carried up past its third row of windows as a plain band to a flat top with a heavy edge, its top at about 13.7 m and 14.9 m through their cameras, where other work's slated cone rose from 12.1 m to a finial at 14.4 m; built by carrying its third storey up 1.9 m, plain over its windows, to 14.0 m under K08's nearly flat tin cap (its eaves the heavy edge), and the cone and finial taken off. (3) front bow's upper storey 2.4 m and its lights 1.7 m, 0.2 and 0.1 m under other work's, so the bow still stops under the cornice's bed, which the steeper hip's soffit brings 0.1 m lower. the bow and the tower stand on the house's stone basement (plinth (m) 1.7, the basement's top), the plates' pale base carried round both under their brick. (1) front bow carried up to the eave: the 1913 plate and the 1919 programme plate both run the main cornice round the bow, its wall rising to the eave with the front's, where other work's bow stopped under the cornice's bed. Built as K08's bow carrying the bracketed cornice's own section as its eaves (eaves.cornice, 's rule, as 1816's and 1923's bays): its upper storey 2.8 m, so its wall top is the cornice's bed foot at 8.6 m, and the bed moulding, the house's 0.5 m soffit and its fascia run round the bow at the main eave's line, its nearly flat cap dying into the hip behind. Its upper lights take the house's upper storey's (sill 0.6 m over the floor, 1.8 m high). Its centre moved 0.2 m south along the front (s 4.1 m) so its eave, now 0.5 m out past each junction, leaves the corner bracket room at the front's north corner; the bow (1.1-7.1 m along the front) stays inside the sheet's swell (about 1.2-9.6 m). INFERRED: that the cornice runs round the bow is the plates'; the bow's upper storey and lights are RECONSTRUCTED, the eave's section the kit's. (4) north bay: the canted north bay the 1911 sheet draws on the rear range's north wall (u -14.5 to -9.4, about 1.4 m out; K01's k01.wall.wing.rear range south, s 1.9-7.0), which both Gatlin Institute plates show as a two-storey bay with a flat top under a balustrade, its windows grouped between stone mullions, the range's steep gable standing back over it. Built as K08's full-height projection on the wing's gable end (K01 allows a flat-topped one there): 2.7 m across its face, its cheeks canted 1.2 m each way and 1.2 m out (the kit's most for a projection; the sheet's 1.4 m is 0.2 m more), two storeys (5.9 and 3.7 m from grade) to the range's 9.6 m wall top, under K10's moulded stone cornice and a stone balustrade on its flat top, with K06's four-light transomed mullioned group on its face and a sash in each cheek in each storey. Its plan is the sheet's (inferred); its storeys follow the range's; the window kinds, sizes and sills, the cornice, the balustrade's rails and the 0.6 m plinth are RECONSTRUCTED from the plates' reading at their resolution. The stone quoins the plates show at its corners are not built (K08 dresses only a stone bay).",
-   "own": "16-17",
-   "levels": {
-    "8-10": "First, the wide curved front. A picture from 1913 shows the wall and roof edge sweeping round from the north corner. The 1911 fire map draws the front bulging out there. We built it as a curve two floors high, with three windows on each floor. Its windows and their heights are our guesses. Second, there is a round tower on the north side, close behind the front."
-   }
-  },
-  {
    "card": "why:0.35 m: enough eave for K10's moulded stone cornice (0.32 m…",
    "text": "0.35 m: enough eave for K10's moulded stone cornice (0.32 m proud) under the slate; the plate shows a stone eave course, not a deep soffit. Other work trimmed it from 0.4 m so the oriel, 0.5 m out, stands 0.15 m past the eave it is carried through.",
    "own": "11-13",
@@ -15594,26 +15498,10 @@
   },
   {
    "card": "why:RECONSTRUCTED by the draft rules, family row 'service' overl…",
-   "text": "RECONSTRUCTED by the draft rules, family row 'service' overlaid with the frontage row: 2-storey brick, a dwelling in 1904 (the 1904 Blue Book lists the Gorton household; DRESS MAKING is the 1911 use): the brick family's low hip over two storeys and its one-storey rear wing; its frame porches stand as the sheet traces them. Heights are the rules' starting values inside the project's notes on reconstruction rules's ranges; bays, entrance side, chimneys and dormers are counts the family rules choose, and the seed 3523783087 only tints the fabric inside +-6 %. Liberty “The west side of Prairie Avenue, 20th to 22nd, stood up as a district draft: every height, roof, opening and feature reconstructed, the Robbins house rising, one coach house for 2108 and 2110, and 2140's towers in one roof state”.",
-   "own": "16-17",
-   "levels": {
-    "8-10": "Our rules for this part of town built it. A brick house, two floors high. People lived here in 1904: a book of 1904 lists the Gorton family. In 1911 it was a dress shop. It has a low roof sloping on four sides, and a back wing one floor high. Its wood porches stand as the map draws them. Every height, roof, window and other part is our guess. We change its color a little so the houses do not all match."
-   }
-  },
-  {
-   "card": "why:RECONSTRUCTED by the draft rules, family row 'service' overl…",
    "text": "RECONSTRUCTED by the draft rules, family row 'service' overlaid with the frontage row: 2035, the 21st Street corner of the 1869 limestone row, Mrs. H. O. Stone's in February 1904: the register's family ('corner of limestone row') matches no draft family, so the row's bracketed flat cornice is set here to keep the shared line; its door toward the corner. Its mixed brick-and-frame rear building stands as the sheet traces it. The census does not read that building's use, so it stands as an outbuilding, not a stable. Heights are the rules' starting values inside the project's notes on reconstruction rules's ranges; bays, entrance side, chimneys and dormers are counts the family rules choose, and the seed 1723291861 only tints the fabric inside +-6 %. Liberty “The east side of Prairie Avenue, 20th to 22nd, stood up as a district draft: every height, roof, opening and feature reconstructed, and 2141 left open”.",
    "own": "16-17",
    "levels": {
     "8-10": "Our rules for this part of town built it. This is 2035, at the 21st Street end of a row of stone houses built in 1869. Mrs. H. O. Stone lived here in February 1904. None of our house types fit it, so we gave it the row's flat roof edge with brackets, to keep the row's line. Its door faces the corner. The building behind it, part brick and part wood, stands as the map draws it. No paper says what that building was for, so we call it a shed, not a stable. Every height, roof, window and other part is our guess. We change its color a little so the houses do not all match."
-   }
-  },
-  {
-   "card": "why:RECONSTRUCTED by the draft rules, family row 'service' overl…",
-   "text": "RECONSTRUCTED by the draft rules, family row 'service' overlaid with the frontage row: 2½B brick on the 21st Street corner (the Pikes' in the 1904 Blue Book): the brick family's hip with dormers for the half storey over its long rear range, its frame porches as the sheet traces them; its door toward the corner. Heights are the rules' starting values inside the project's notes on reconstruction rules's ranges; bays, entrance side, chimneys and dormers are counts the family rules choose, and the seed 1336623850 only tints the fabric inside +-6 %. Liberty “The east side of Prairie Avenue, 20th to 22nd, stood up as a district draft: every height, roof, opening and feature reconstructed, and 2141 left open”.",
-   "own": "16-17",
-   "levels": {
-    "8-10": "Our rules for this part of town built it. A brick house on the 21st Street corner, with a half floor up in the roof. A book of 1904 lists the Pike family here. It has a sloped roof with windows in it, over its long back part. Its wood porches stand as the map draws them. Its door faces the corner. Every height, roof, window and other part is our guess. We change its color a little so the houses do not all match."
    }
   },
   {
@@ -16074,14 +15962,6 @@
   },
   {
    "card": "why:RECONSTRUCTED by the draft rules, family row 'service' overl…",
-   "text": "RECONSTRUCTED by the draft rules, family row 'service' overlaid with the frontage row: The David Kelley house of 1871, Mrs. Philip D. Armour's in 1904: the register's Second Empire 'patterned slate mansard and cresting' as the family's mansard with dormers over three storeys and a stone street face, the 'central arched doorway and pediment' as a central entrance. Its quoins, paired arches and stepped stair are other work's. Heights are the rules' starting values inside the project's notes on reconstruction rules's ranges; bays, entrance side, chimneys and dormers are counts the family rules choose, and the seed 4139035734 only tints the fabric inside +-6 %. Liberty “The east side of Prairie Avenue, 20th to 22nd, stood up as a district draft: every height, roof, opening and feature reconstructed, and 2141 left open”.",
-   "own": "16-17",
-   "levels": {
-    "8-10": "Our rules for this part of town built it. The David Kelley house of 1871. Mrs. Philip D. Armour lived here in 1904. Our list says a slate roof in patterns, steep on the sides, with an iron rail on top. So it has that roof, with windows in it, over three floors and a stone front. Its arched door with a carved top is in the middle. The stone corners, paired arches and steps we will add later. Every height, roof, window and other part is our guess. We change its color a little so the houses do not all match."
-   }
-  },
-  {
-   "card": "why:RECONSTRUCTED by the draft rules, family row 'service' overl…",
    "text": "RECONSTRUCTED by the draft rules, family row 'service' overlaid with the frontage row: The Ebenezer Buckingham house at the 21st Street corner (the register's 'mapped substantial brick house, basement, corner-facing elevation'): a low hip over the 3S.B. body with the sheet's bays as projections, the entrance central where the 1888 Inland Architect's portico stands. Its 6-ft walls along 21st Street are not drawn: the draft archetype has no boundary walls, and other work builds them. Heights are the rules' starting values inside the project's notes on reconstruction rules's ranges; bays, entrance side, chimneys and dormers are counts the family rules choose, and the seed 2891065020 only tints the fabric inside +-6 %. Liberty “The west side of Prairie Avenue, 20th to 22nd, stood up as a district draft: every height, roof, opening and feature reconstructed, the Robbins house rising, one coach house for 2108 and 2110, and 2140's towers in one roof state”.",
    "own": "16-17",
    "levels": {
@@ -16094,14 +15974,6 @@
    "own": "16-17",
    "levels": {
     "8-10": "Our rules for this part of town built it. The Robbins house, being built on 1 July 1904. Its brick walls rise two floors over a stone basement, and the front wall goes a little higher. The window holes are empty and there is no roof yet. There is a floor of boards inside and a pole frame for the workers along the street. Our list gives the finished house a red brick front, five windows wide, with a door in the middle under a fan of glass. We show those only as holes. A picture of 1905 shows the finished house, not July 1904. Every height, roof, window and other part is our guess. We change its color a little so the houses do not all match."
-   }
-  },
-  {
-   "card": "why:RECONSTRUCTED by the draft rules, family row 'service' overl…",
-   "text": "RECONSTRUCTED by the draft rules, family row 'service' overlaid with the frontage row: The Thomas Murdoch house (Cobb, 1890): the register's 'stone-front block with brick rear, prominent rounded street bay/turret with conical cap, 2.5/3-storey transitions': the sheet's 2½ read as dormers in a hip, and a turret under a cone stood on the round bay the sheet draws at the front's north end (its rectangle, fitted from the stone part, is where the turret stands). Other work reads its height and cap. Heights are the rules' starting values inside the project's notes on reconstruction rules's ranges; bays, entrance side, chimneys and dormers are counts the family rules choose, and the seed 3365544304 only tints the fabric inside +-6 %. Liberty “The west side of Prairie Avenue, 20th to 22nd, stood up as a district draft: every height, roof, opening and feature reconstructed, the Robbins house rising, one coach house for 2108 and 2110, and 2140's towers in one roof state”.",
-   "own": "16-17",
-   "levels": {
-    "8-10": "Our rules for this part of town built it. The Thomas Murdoch house, by Cobb, built in 1890. Our list says it had a stone front with a brick back, and a big round bay or tower at the street with a pointed roof. So it has two and a half floors, with windows in a sloped roof. A tower with a pointed roof stands on the round bay at the north end of its front. Its height and roof top are still to be read. Every height, roof, window and other part is our guess. We change its color a little so the houses do not all match."
    }
   },
   {
@@ -18738,10 +18610,10 @@
   },
   {
    "card": "why:The 1911 sheet marks the building 'D' (dwelling): '2B brick…",
-   "text": "The 1911 sheet marks the building 'D' (dwelling): '2B brick dwelling (D) on an L plan, a 2-storey frame porch (yellow) along its Calumet front'. Carried to 1904 on the census ruling (present as mapped).",
+   "text": "The 1911 sheet marks the building 'D' (dwelling): '2B brick dwelling (D) on an L plan, a 2-storey frame porch (yellow) along its Calumet front'. Carried to 1904 on the census ruling (present as mapped). Whose house in 1904: the Chicago Blue Book for 1904 lists Mrs. Norman Williams (1904 street and alphabetical lists) at 1836 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
    "own": "11-13",
    "levels": {
-    "8-10": "A fire map of 1911 marks this as a home. It is brick, two floors high, shaped like an L. A wood porch two floors high runs along its Calumet Avenue front. We say it stood the same way in 1904."
+    "8-10": "A fire map of 1911 marks this as a home. It is brick, two floors high, shaped like an L. A wood porch two floors high runs along its Calumet Avenue front. We say it stood the same way in 1904. A book from 1904 lists who lived here: Mrs. Norman Williams."
    }
   },
   {
@@ -18754,18 +18626,18 @@
   },
   {
    "card": "why:The 1911 sheet marks the building 'D' (dwelling): '2B brick…",
-   "text": "The 1911 sheet marks the building 'D' (dwelling): '2B brick dwelling (D) with a rounded bay at the south corner of its Calumet front and a 2B rear part behind a dashed line; a one-storey and a two-storey frame closet (T.CL.) on its north side at the alley end'. Carried to 1904 on the census ruling (present as mapped).",
+   "text": "The 1911 sheet marks the building 'D' (dwelling): '2B brick dwelling (D) with a rounded bay at the south corner of its Calumet front and a 2B rear part behind a dashed line; a one-storey and a two-storey frame closet (T.CL.) on its north side at the alley end'. Carried to 1904 on the census ruling (present as mapped). Whose house in 1904: the Chicago Blue Book for 1904 lists Mrs. Miner T. Ames (1904 street and alphabetical lists); Alexander H. Seelye (1904 and 1905 alphabetical lists) at 1830 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
    "own": "11-13",
    "levels": {
-    "8-10": "A fire map of 1911 marks this as a home. It is brick, two floors high. It has a round bay at the south corner of its Calumet Avenue front and a brick back part two floors high. By the alley are two small wood rooms for toilets on its north side. We say it stood the same way in 1904."
+    "8-10": "A fire map of 1911 marks this as a home. It is brick, two floors high. It has a round bay at the south corner of its Calumet Avenue front and a brick back part two floors high. By the alley are two small wood rooms for toilets on its north side. We say it stood the same way in 1904. A book from 1904 lists who lived here: Mrs. Miner T. Ames and Alexander H. Seelye."
    }
   },
   {
    "card": "why:The 1911 sheet marks the building 'D' (dwelling): '2B brick…",
-   "text": "The 1911 sheet marks the building 'D' (dwelling): '2B brick dwelling (D) with a rounded bay on its Calumet front, a 3B rear part, a 2B piece forward on its south side with one-storey frame porches beside it and a frame porch at the rear'. Carried to 1904 on the census ruling (present as mapped).",
-   "own": "14-15",
+   "text": "The 1911 sheet marks the building 'D' (dwelling): '2B brick dwelling (D) with a rounded bay on its Calumet front, a 3B rear part, a 2B piece forward on its south side with one-storey frame porches beside it and a frame porch at the rear'. Carried to 1904 on the census ruling (present as mapped). Whose house in 1904: the Chicago Blue Book for 1904 lists John B. Drake Jr. (1904 street and alphabetical lists) at 2106 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
+   "own": "11-13",
    "levels": {
-    "8-10": "A fire map of 1911 marks this as a home. It is brick, two floors high, with a round bay on its Calumet Avenue front. It has a back part three floors high and a brick part two floors high on its south side, with wood porches. We say it stood the same way in 1904."
+    "8-10": "A fire map of 1911 marks this as a home. It is brick, two floors high, with a round bay on its Calumet Avenue front. It has a back part three floors high and a brick part two floors high on its south side, with wood porches. We say it stood the same way in 1904. A book from 1904 lists who lived here: John B. Drake Jr.."
    }
   },
   {
@@ -18786,10 +18658,10 @@
   },
   {
    "card": "why:The 1911 sheet marks the building 'D' (dwelling): '2B dwelli…",
-   "text": "The 1911 sheet marks the building 'D' (dwelling): '2B dwelling (D) washed half stone (blue) and half brick (pink) across a diagonal, a dashed porch on its Calumet front, a canted projection and a one-storey frame piece on its south side'. Carried to 1904 on the census ruling (present as mapped).",
+   "text": "The 1911 sheet marks the building 'D' (dwelling): '2B dwelling (D) washed half stone (blue) and half brick (pink) across a diagonal, a dashed porch on its Calumet front, a canted projection and a one-storey frame piece on its south side'. Carried to 1904 on the census ruling (present as mapped). Whose house in 1904: the Chicago Blue Book for 1904 lists John A. Davidson (1904 street and alphabetical lists) at 2128 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
    "own": "14-15",
    "levels": {
-    "8-10": "A fire map of 1911 marks this as a home. It is two floors high. The map colors it half stone and half brick, split on a slant. It has a porch on its Calumet Avenue front, a slanted part, and a wood part one floor high on its south side. We say it stood the same way in 1904."
+    "8-10": "A fire map of 1911 marks this as a home. It is two floors high. The map colors it half stone and half brick, split on a slant. It has a porch on its Calumet Avenue front, a slanted part, and a wood part one floor high on its south side. We say it stood the same way in 1904. A book from 1904 lists who lived here: John A. Davidson."
    }
   },
   {
@@ -18834,26 +18706,26 @@
   },
   {
    "card": "why:The 1911 sheet marks the building 'D' (dwelling): '2½B brick…",
-   "text": "The 1911 sheet marks the building 'D' (dwelling): '2½B brick dwelling (D) with a 2B and a 1B rear part, a small projection on its north side and one-storey frame porches on its south side'. Carried to 1904 on the census ruling (present as mapped).",
-   "own": "11-13",
-   "levels": {
-    "8-10": "A fire map of 1911 marks this as a home. It is brick, two and a half floors high. It has back parts two floors and one floor high, a small part sticking out on its north side, and wood porches on its south side. We say it stood the same way in 1904."
-   }
-  },
-  {
-   "card": "why:The 1911 sheet marks the building 'D' (dwelling): '2½B brick…",
-   "text": "The 1911 sheet marks the building 'D' (dwelling): '2½B brick dwelling (D) with a 3B rear part with canted corners, a cross wing on its north side, a 2-storey brick piece on its south side and a one-storey frame porch across its Calumet front'. Carried to 1904 on the census ruling (present as mapped).",
+   "text": "The 1911 sheet marks the building 'D' (dwelling): '2½B brick dwelling (D) with a 2B and a 1B rear part, a small projection on its north side and one-storey frame porches on its south side'. Carried to 1904 on the census ruling (present as mapped). Whose house in 1904: the Chicago Blue Book for 1904 lists Mrs. Daniel A. Jones (1904 street and alphabetical lists); Miss Whitfield (1904 street and alphabetical lists) at 2140 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
    "own": "14-15",
    "levels": {
-    "8-10": "A fire map of 1911 marks this as a home. It is brick, two and a half floors high. It has a back part three floors high with cut corners, a side wing on the north, a brick part on the south, and a wood porch across its Calumet Avenue front. We say it stood the same way in 1904."
+    "8-10": "A fire map of 1911 marks this as a home. It is brick, two and a half floors high. It has back parts two floors and one floor high, a small part sticking out on its north side, and wood porches on its south side. We say it stood the same way in 1904. A book from 1904 lists who lived here: Mrs. Daniel A. Jones and Miss Whitfield."
    }
   },
   {
    "card": "why:The 1911 sheet marks the building 'D' (dwelling): '2½B brick…",
-   "text": "The 1911 sheet marks the building 'D' (dwelling): '2½B brick dwelling (D) with a canted bay faced in stone (blue) on its Calumet front and a 3B rear part with a cut corner; nothing drawn on the alley'. Carried to 1904 on the census ruling (present as mapped).",
+   "text": "The 1911 sheet marks the building 'D' (dwelling): '2½B brick dwelling (D) with a 3B rear part with canted corners, a cross wing on its north side, a 2-storey brick piece on its south side and a one-storey frame porch across its Calumet front'. Carried to 1904 on the census ruling (present as mapped). Whose house in 1904: the Chicago Blue Book for 1904 lists Arthur J. Caton (1904 street and alphabetical lists) at 1910 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
    "own": "11-13",
    "levels": {
-    "8-10": "A fire map of 1911 marks this as a home. It is brick, two and a half floors high. It has a slanted bay faced in stone on its Calumet Avenue front, and a back part three floors high with a cut corner. Nothing is drawn on the alley. We say it stood the same way in 1904."
+    "8-10": "A fire map of 1911 marks this as a home. It is brick, two and a half floors high. It has a back part three floors high with cut corners, a side wing on the north, a brick part on the south, and a wood porch across its Calumet Avenue front. We say it stood the same way in 1904. A book from 1904 lists who lived here: Arthur J. Caton."
+   }
+  },
+  {
+   "card": "why:The 1911 sheet marks the building 'D' (dwelling): '2½B brick…",
+   "text": "The 1911 sheet marks the building 'D' (dwelling): '2½B brick dwelling (D) with a canted bay faced in stone (blue) on its Calumet front and a 3B rear part with a cut corner; nothing drawn on the alley'. Carried to 1904 on the census ruling (present as mapped). Whose house in 1904: the Chicago Blue Book for 1904 lists Theodore A. Shaw (1904 street and alphabetical lists) at 2124 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
+   "own": "11-13",
+   "levels": {
+    "8-10": "A fire map of 1911 marks this as a home. It is brick, two and a half floors high. It has a slanted bay faced in stone on its Calumet Avenue front, and a back part three floors high with a cut corner. Nothing is drawn on the alley. We say it stood the same way in 1904. A book from 1904 lists who lived here: Theodore A. Shaw."
    }
   },
   {
@@ -18874,18 +18746,18 @@
   },
   {
    "card": "why:The 1911 sheet marks the building 'D' (dwelling): '2½B brick…",
-   "text": "The 1911 sheet marks the building 'D' (dwelling): '2½B brick dwelling (D), a 2B rear part with a one-storey frame piece at its west end, a one-storey frame porch along its Calumet front and round its south side with a canted bay'. Carried to 1904 on the census ruling (present as mapped).",
-   "own": "14-15",
+   "text": "The 1911 sheet marks the building 'D' (dwelling): '2½B brick dwelling (D), a 2B rear part with a one-storey frame piece at its west end, a one-storey frame porch along its Calumet front and round its south side with a canted bay'. Carried to 1904 on the census ruling (present as mapped). Whose house in 1904: the Chicago Blue Book for 1904 lists Mrs. John B. Drake, Miss Helen V. Drake (1904 street and alphabetical lists) at 2114 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
+   "own": "11-13",
    "levels": {
-    "8-10": "A fire map of 1911 marks this as a home. It is brick, two and a half floors high, with a brick back part two floors high. A wood porch runs along its Calumet Avenue front and round its south side, with a slanted bay. We say it stood the same way in 1904."
+    "8-10": "A fire map of 1911 marks this as a home. It is brick, two and a half floors high, with a brick back part two floors high. A wood porch runs along its Calumet Avenue front and round its south side, with a slanted bay. We say it stood the same way in 1904. A book from 1904 lists who lived here: Mrs. John B. Drake."
    }
   },
   {
    "card": "why:The 1911 sheet marks the building 'D' (dwelling): '2½B brick…",
-   "text": "The 1911 sheet marks the building 'D' (dwelling): '2½B brick dwelling (D), long on its lot, with a 2B rear part at the alley end and a shallow projection on each side'. Carried to 1904 on the census ruling (present as mapped).",
+   "text": "The 1911 sheet marks the building 'D' (dwelling): '2½B brick dwelling (D), long on its lot, with a 2B rear part at the alley end and a shallow projection on each side'. Carried to 1904 on the census ruling (present as mapped). Whose house in 1904: the Chicago Blue Book for 1904 lists John Buckingham (1904 street and alphabetical lists) at 1832 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
    "own": "11-13",
    "levels": {
-    "8-10": "A fire map of 1911 marks this as a home. It is brick, two and a half floors high, long on its lot. It has a back part two floors high at the alley end and a shallow part sticking out on each side. We say it stood the same way in 1904."
+    "8-10": "A fire map of 1911 marks this as a home. It is brick, two and a half floors high, long on its lot. It has a back part two floors high at the alley end and a shallow part sticking out on each side. We say it stood the same way in 1904. A book from 1904 lists who lived here: John Buckingham."
    }
   },
   {
@@ -18970,26 +18842,26 @@
   },
   {
    "card": "why:The 1911 sheet marks the building 'D' (dwelling): '3B brick…",
-   "text": "The 1911 sheet marks the building 'D' (dwelling): '3B brick dwelling (D) faced in stone (blue) along its Calumet front, with a canted bay there, and a 2B rear part'. Carried to 1904 on the census ruling (present as mapped).",
+   "text": "The 1911 sheet marks the building 'D' (dwelling): '3B brick dwelling (D) faced in stone (blue) along its Calumet front, with a canted bay there, and a 2B rear part'. Carried to 1904 on the census ruling (present as mapped). Whose house in 1904: the Chicago Blue Book for 1904 lists Thomas E. Donnelley (1904 street and alphabetical lists) at 2016 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
    "own": "11-13",
    "levels": {
-    "8-10": "A fire map of 1911 marks this as a home. It is brick, three floors high, faced in stone on its Calumet Avenue front, with a slanted bay there. It has a brick back part two floors high. We say it stood the same way in 1904."
+    "8-10": "A fire map of 1911 marks this as a home. It is brick, three floors high, faced in stone on its Calumet Avenue front, with a slanted bay there. It has a brick back part two floors high. We say it stood the same way in 1904. A book from 1904 lists who lived here: Thomas E. Donnelley."
    }
   },
   {
    "card": "why:The 1911 sheet marks the building 'D' (dwelling): '3B brick…",
-   "text": "The 1911 sheet marks the building 'D' (dwelling): '3B brick dwelling (D) faced in stone (blue) along its Calumet front, with a canted bay there, long on its lot, a projection on its south side'. Carried to 1904 on the census ruling (present as mapped).",
-   "own": "14-15",
+   "text": "The 1911 sheet marks the building 'D' (dwelling): '3B brick dwelling (D) faced in stone (blue) along its Calumet front, with a canted bay there, long on its lot, a projection on its south side'. Carried to 1904 on the census ruling (present as mapped). Whose house in 1904: the Chicago Blue Book for 1904 lists William H. Mitchell (1904 street and alphabetical lists) at 2004 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
+   "own": "11-13",
    "levels": {
-    "8-10": "A fire map of 1911 marks this as a home. It is brick, three floors high, faced in stone on its Calumet Avenue front, with a slanted bay there. It is long on its lot, with a part sticking out on its south side. We say it stood the same way in 1904."
+    "8-10": "A fire map of 1911 marks this as a home. It is brick, three floors high, faced in stone on its Calumet Avenue front, with a slanted bay there. It is long on its lot, with a part sticking out on its south side. We say it stood the same way in 1904. A book from 1904 lists who lived here: William H. Mitchell."
    }
   },
   {
    "card": "why:The 1911 sheet marks the building 'D' (dwelling): '3B brick…",
-   "text": "The 1911 sheet marks the building 'D' (dwelling): '3B brick dwelling (D) on a T plan, a dashed line drawn inside its outline, with canted corners at its alley end'. Carried to 1904 on the census ruling (present as mapped).",
+   "text": "The 1911 sheet marks the building 'D' (dwelling): '3B brick dwelling (D) on a T plan, a dashed line drawn inside its outline, with canted corners at its alley end'. Carried to 1904 on the census ruling (present as mapped). Whose house in 1904: the Chicago Blue Book for 1904 lists Elisha P. Whitehead (1904 street and alphabetical lists) at 1932 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
    "own": "11-13",
    "levels": {
-    "8-10": "A fire map of 1911 marks this as a home. It is brick, three floors high, shaped like a T, with slanted corners at the alley end. We say it stood the same way in 1904."
+    "8-10": "A fire map of 1911 marks this as a home. It is brick, three floors high, shaped like a T, with slanted corners at the alley end. We say it stood the same way in 1904. A book from 1904 lists who lived here: Elisha P. Whitehead."
    }
   },
   {
@@ -19002,18 +18874,18 @@
   },
   {
    "card": "why:The 1911 sheet marks the building 'D' (dwelling): '3B brick…",
-   "text": "The 1911 sheet marks the building 'D' (dwelling): '3B brick dwelling (D) on the 20th Street corner with a canted bay on its Calumet front, a one-storey frame porch at its north-east corner, a 3B rear part behind a dashed line and a one-storey frame strip along the rear part's north side'. Carried to 1904 on the census ruling (present as mapped).",
+   "text": "The 1911 sheet marks the building 'D' (dwelling): '3B brick dwelling (D) on the 20th Street corner with a canted bay on its Calumet front, a one-storey frame porch at its north-east corner, a 3B rear part behind a dashed line and a one-storey frame strip along the rear part's north side'. Carried to 1904 on the census ruling (present as mapped). Whose house in 1904: the Chicago Blue Book for 1904 lists Henry Crawford (1904 street and alphabetical lists); Miss E. L. Kent (1904 street and alphabetical lists) at 2000 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
    "own": "14-15",
    "levels": {
-    "8-10": "A fire map of 1911 marks this as a home. It is brick, three floors high, on the 20th Street corner, with a slanted bay on its Calumet Avenue front. It has a wood porch at one corner, a back part three floors high, and a wood strip along the back part. We say it stood the same way in 1904."
+    "8-10": "A fire map of 1911 marks this as a home. It is brick, three floors high, on the 20th Street corner, with a slanted bay on its Calumet Avenue front. It has a wood porch at one corner, a back part three floors high, and a wood strip along the back part. We say it stood the same way in 1904. A book from 1904 lists who lived here: Henry Crawford and Miss E. L. Kent."
    }
   },
   {
    "card": "why:The 1911 sheet marks the building 'D' (dwelling): '3B brick…",
-   "text": "The 1911 sheet marks the building 'D' (dwelling): '3B brick dwelling (D) on the 21st Street corner, a one-storey frame porch along its north side and its Calumet front, a 2B south piece with a rounded east end, a 1B piece behind it and a one-storey frame piece at its west end'. Carried to 1904 on the census ruling (present as mapped).",
+   "text": "The 1911 sheet marks the building 'D' (dwelling): '3B brick dwelling (D) on the 21st Street corner, a one-storey frame porch along its north side and its Calumet front, a 2B south piece with a rounded east end, a 1B piece behind it and a one-storey frame piece at its west end'. Carried to 1904 on the census ruling (present as mapped). Whose house in 1904: the Chicago Blue Book for 1904 lists Mrs. B. B. Botsford (1904 street and alphabetical lists); Henry E. Fisk (1904 street and alphabetical lists); Dr. Robert H. Harvey (1904 street and alphabetical lists) at 2100 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
    "own": "14-15",
    "levels": {
-    "8-10": "A fire map of 1911 marks this as a home. It is brick, three floors high, on the 21st Street corner. A wood porch runs along its north side and front. It has a brick part two floors high on its south side with a round end, and small parts behind. We say it stood the same way in 1904."
+    "8-10": "A fire map of 1911 marks this as a home. It is brick, three floors high, on the 21st Street corner. A wood porch runs along its north side and front. It has a brick part two floors high on its south side with a round end, and small parts behind. We say it stood the same way in 1904. A book from 1904 lists who lived here: Mrs. B. B. Botsford, Henry E. Fisk and Dr. Robert H. Harvey."
    }
   },
   {
@@ -19042,10 +18914,10 @@
   },
   {
    "card": "why:The 1911 sheet marks the building 'D' (dwelling): '3B brick…",
-   "text": "The 1911 sheet marks the building 'D' (dwelling): '3B brick dwelling (D) with a rounded bay at the north corner of its front and a round bay on its south side, a 1B rear part with canted corners, a one-storey frame piece and a one-storey brick piece on its north side'. Carried to 1904 on the census ruling (present as mapped).",
-   "own": "14-15",
+   "text": "The 1911 sheet marks the building 'D' (dwelling): '3B brick dwelling (D) with a rounded bay at the north corner of its front and a round bay on its south side, a 1B rear part with canted corners, a one-storey frame piece and a one-storey brick piece on its north side'. Carried to 1904 on the census ruling (present as mapped). Whose house in 1904: the Chicago Blue Book for 1904 lists Henry Dibblee (1904 street and alphabetical lists) at 1922 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
+   "own": "11-13",
    "levels": {
-    "8-10": "A fire map of 1911 marks this as a home. It is brick, three floors high. It has a round bay at the north corner of its front and a round bay on its south side. Its back part is one floor high with slanted corners, with small wood and brick parts on its north side. We say it stood the same way in 1904."
+    "8-10": "A fire map of 1911 marks this as a home. It is brick, three floors high. It has a round bay at the north corner of its front and a round bay on its south side. Its back part is one floor high with slanted corners, with small wood and brick parts on its north side. We say it stood the same way in 1904. A book from 1904 lists who lived here: Henry Dibblee."
    }
   },
   {
@@ -19202,10 +19074,10 @@
   },
   {
    "card": "why:The 1911 sheet marks the building 'D' (dwelling): '3S.B. bri…",
-   "text": "The 1911 sheet marks the building 'D' (dwelling): '3S.B. brick dwelling (D) on the 21st Street corner, a dashed inner line round its front block, a 3B rear part and a 2B piece on the north side, one-storey frame porches on the front, the north and the south, and a small frame box lettered on its roof'. Carried to 1904 on the census ruling (present as mapped).",
+   "text": "The 1911 sheet marks the building 'D' (dwelling): '3S.B. brick dwelling (D) on the 21st Street corner, a dashed inner line round its front block, a 3B rear part and a 2B piece on the north side, one-storey frame porches on the front, the north and the south, and a small frame box lettered on its roof'. Carried to 1904 on the census ruling (present as mapped). Whose house in 1904: the Chicago Blue Book for 1904 lists Otto Young (1904 street and alphabetical lists) at 2032 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
    "own": "14-15",
    "levels": {
-    "8-10": "A fire map of 1911 marks this as a home. It is stone and brick, three floors high, on the 21st Street corner. It has a back part three floors high and a brick part two floors high on the north. Wood porches stand on its front, north and south, and a small wood box sits on its roof. We say it stood the same way in 1904."
+    "8-10": "A fire map of 1911 marks this as a home. It is stone and brick, three floors high, on the 21st Street corner. It has a back part three floors high and a brick part two floors high on the north. Wood porches stand on its front, north and south, and a small wood box sits on its roof. We say it stood the same way in 1904. A book from 1904 lists who lived here: Otto Young."
    }
   },
   {
@@ -21681,14 +21553,6 @@
    }
   },
   {
-   "card": "why:The range the palm house stands in: its plan the sheet's (on…",
-   "text": "The range the palm house stands in: its plan the sheet's (one storey and a basement, stone, 4.42 m deep), its run, height and dress read off Taylor's photograph through its camera: 7.1 m to the parapet's foot and a 0.9 m parapet, in a light stone tone (the 1894 Inland plate shows the range light; colour is not shown), an arched door 6.8 m east of the drum's centre and an arched window 7.3 m west of it, and a terrace 1.4 m high and 6.0 m deep with a 0.9 m balustrade either side of a central flight of eight risers. Other work dressed the south face as the Inland plate and Taylor's 16555 show it: banded rustication from the terrace to a moulded cornice, a broad pilaster 4.4 m either side of the drum's centre, the parapet and the terrace's balustrades open balusters between dies and piers, and an urn on each terrace pier. Their sizes and the baluster's shape are reconstructed (“Pullman's palm house dressed as the Inland plate and Taylor's 16555 show it: an open colonnade, open balustrades, a rusticated range and urns”). Other work (2026-10-30): the range's stone darkened from (0.66, 0.62, 0.54) to the stable's, linear (0.332, 0.299, 0.241), and its rustication, pilasters and cornice with it (K13 host stone): in Taylor's winter print 16554 the range prints 126-143, with the stable (141-148), not lighter (the research notes on colour pullman stable); the plate's lit walls are clipped at the paper's white and cannot say. Other work (the owner, 2026-11-02: \"is that building and the stable the same material facing as the main building?... it seems to be the same facing also\"): yes, on the evidence. The 1911 sheet letters the house, the range and the stable alike as stone, and every picture prints the three in one family of tone; only their lightness differs. So the hue is now the house's own sandstone fawn (mean linear 0.287, 0.227, 0.156), not the draft's greyer stone, and the tone stays where Taylor's winter print 16554 puts it, a step lighter than the house's walls (the research notes on colour pullman stable /: the stable prints 1.37-1.47 times the house's wall, which through the print's tone curve is about 1.3 times its reflectance): the range's walls linear (0.370, 0.293, 0.201), the palm house's columns, entablature, balustrades and the court's stone a shade over them (0.414, 0.328, 0.225). Same stone, cleaner or better lit faces; whether the stable's 1891 permit 'brick' is a brick backing behind the stone face no picture can say. Other work (the owner, 2026-11-02: the terraced steps, walkways and landings round the conservatory \"per the photo\", and a top-down plan with all the levels): `court` builds what Taylor's 16555 and the 1894 plate show between the palm terrace and 18th Street, read through their cameras (16555's re-solved on the wall's piers) and triangulated within about 0.5 m: the house's east terrace at the principal floor (+2.0) out to u -4.66 and south to v -19.7 with its arched light (2026-11-02: moved 3.35 m north from v -23.05, where 16555 alone had put it, onto the place the plate's and 16555's urn pedestal, its edge and the light's jamb cross; the west gate's flights, landing and bench with it, and 0.55 m west, a walk from the gate to the flight's foot; “Pullman's court between the palm house and 18th Street: terraces, flights, landing, sunken court and awning read off 16555 and the 1894 plate, and the palm house's dome crowned”); the west gate's flight in two runs (0 to +1.0, +1.0 to +2.0) about a half landing with a bench, urn pedestals at its head; the east gate's flight of nine risers to a +1.4 terrace walk (u 3.18-5.58) along to the palm terrace, cheek walls and urn pedestals at foot and head; the sunken flagged court at grade; balustrades round the open edges; and the striped awning, a lean-to off the house's east wall from 6.5 m to a 4.2 m eave 4.4 m out, its south end at v -12.5 closed by a striped side curtain (16555). The palm terrace's front is balustraded only where no stair or walk meets it (terrace.runs (m)). Plan points are (x east, z south of the wing's face). The sections, the unseen link flight up from the palm terrace, the bench, the awning's north end and posts and the colours are reconstructed (“Pullman's court between the palm house and 18th Street: terraces, flights, landing, sunken court and awning read off 16555 and the 1894 plate, and the palm house's dome crowned”; the plan in the research notes on pullman court).",
-   "own": "16-17",
-   "levels": {
-    "8-10": "This is the part the palm house stands in. Its plan comes from the map. It is one floor and a basement, of stone. Taylor's photo shows it about 7 meters high, with a low wall on top. It is a light stone. An arched door stands beside the glass room."
-   }
-  },
-  {
    "card": "why:The ranges the 1911 sheet draws behind the front block, read…",
    "text": "The ranges the 1911 sheet draws behind the front block, read off its trace (s28fp-1919-b1) in this frame (v runs south, K01's 'south' wall is the real north flank): (1) middle range, u -7.0 to 0, v -3.1 to 10.85, '2½S.B.', stepping out 3.1 m north of the front block and to the south lot line; (2) rear range, u -16.4 to -7.0, v -4.8 to 10.8, '2½S.B.', a further 1.7 m north (its canted north bay, about 1.4 m out from u -14.5 to -9.4 on the sheet, is not yet built); (3) GARAGE, u -28.2 to -16.4, the sheet's '2B' 'GARAGE CEMENT FL'R' to the alley, its floor near grade. The two half-storey ranges are built under slated gables facing north and south, the steep gables the 1913 plate shows along the north flank; their pitch, heights and windows are RECONSTRUCTED. Whether the garage stood by 1904 the sheet cannot say (it is 1911's); it is carried as part of the building the census rules present as mapped. the rear range's north-wall windows moved to s 1.0 and 8.2 m (RECONSTRUCTED), either side of the sheet's canted north bay (bays: north bay), which covers the middle one. Both ranges' gables are carried up in a stone coping along each rake, a kneeler at each foot and a 0.6 m turned finial at each apex (roof.coping), as both Gatlin Institute plates draw the flank's gables with pale copings finialled at their peaks and as other work coped the street dormer; the coping's section, kneelers and finial are RECONSTRUCTED at the dormer's sizes, and the south ends, which face 1923's north wall a metre off and no picture shows, are coped as the north ends are. both ranges' street-facing corners (the north-east corner of each, where its north wall meets the face that steps out from the range in front of it) are quoined in pale stone, long and short in turn from grade to the wall top, and the main block's three stone courses (under the principal sills, at the second floor, under the chamber sills) are carried on across both ranges' north walls and their stepped-out faces, in place of K03's brick string course there (dressings), as the 1919 programme plate draws the rear ranges' corners and courses pale against the brick, plainest of all its walls, and as other work carried the courses round the main block's flank. INFERRED: that the corners are quoined and the courses run on is the plate's; the stones' 0.55 and 0.3 m lengths, their 0.35 m courses and 0.03 m projection, and the courses' lines (the main block's, carried on) are RECONSTRUCTED, the plate being too soft to count stones. the GARAGE is roofed under a slated gable facing the flank (gable to south, as the ranges'), pitched 54 degrees to an apex at 15.7 m over its 7.55 m wall top, coped, kneelered and finialled at both ends as the ranges are, where the record had it flat in tin: all three Gatlin Institute plates (1912, 1913, 1919) draw a third gable at the flank's far end beyond the ranges' two, and through each plate's solved camera the garage's north gable lands where that gable stands (its apex within about 15 px across in all three; the 1912 and 1919 plates set it at about 15.7-15.9 m). INFERRED: the gable's place and height are the plates'; that it is the garage's own roof, its 54-degree pitch (the plates give the apex, not the span), the slate and the coping's sizes are RECONSTRUCTED (“1919 Prairie's garage roofed under a steep coped gable facing the flank, the third gable all three Gatlin plates draw at its far end”). Other work (second run): the three plates read together through their solved cameras put the flank's flat-topped two-storey blocks in front of the ranges' gables, not under them. The middle range's gable now stands back 1.6 m from its north end (roof.flat end) over a flat tin deck at its wall top, so its north-west corner is the plates' flat-topped quoined block, and it is pitched 60 degrees where it was 50: set back and steepened, its apex lands within about 5 px across of the plates' in all three (it stood 25-30 px left) and about 13-20 px under them (it stood 30-60 px under); 60 degrees is K04's steepest slate, so the rest of the height stays open. INFERRED: the flat end and the gable's place are the plates'; the 1.6 m depth (the least that clears the second dormer) and the pitch at K04's limit are RECONSTRUCTED. The rear range carries the two small pinnacled dormers all three plates draw on its slope facing the avenue (roof.dormers), at v -3.85 and -2.3 m, 0.3 m in from its wall line, where through each plate's camera both land on the plates' two within a few pixels: each a 1.0 m face with one tall light, its eave at 12.0 m under a 60-degree gable, a stone coping up its rakes, a pinnacle at each edge and a finial. INFERRED: their count, place, height and one tall light are the plates'; the face's 1.0 m width, the light's 0.45 by 1.5 m, the brick face, the stone dressings' sizes and the pinnacles' form are RECONSTRUCTED, the halftones being too soft to read them (“1919 Prairie's middle range flat-topped at its north end under a set-back gable, and the rear range's two pinnacled dormers, off all three Gatlin plates”). Other work (third run): the middle range's street face, the 3.1 m it stands out north of the front block, carries one two-light stone-mullioned window in each storey (windows.front at s 1.6, mullioned): through the solved cameras the 1919 programme plate draws a pair of pale lights either side of a dark mullion in that face over both storeys, landing within about 0.1 m of where they are built, and the 1913 plate draws them about 0.5 m nearer the north corner; each is the kit's paired flat sash, two 0.8 m lights either side of a 0.2 m stone mullion under a stone lintel (wing mullioned). INFERRED: the pair, its two storeys and its place are the plates'; the lights' 0.8 m width (the plates give the pair about 1.8-1.9 m across), the storeys' sill and head lines (the range's own), the mullion's 0.2 m, the lintel and the stones' projection are RECONSTRUCTED (“1919 Prairie's middle range's street face lit by a two-light stone-mullioned window in each storey, off the Gatlin plates”). Other work (fourth run): the middle range's north face (K01's 'south' wall, s from its east end at u -7.0) is lit in each storey by ONE three-light stone-mullioned group (mullioned.triple: three 1.1 m sashes on two 0.2 m mullions under one stone lintel, 3.7 m across, centred at s 2.2 m), where it had two single sashes at s 2.0 and 5.0 m. Read off the 1919 programme plate at 8x (x 420-530, y 490-690 px): three pale lights under one head in each storey, spanning x 457-498 px, their right end 15 px short of the pale quoined corner at x 512.5; the camera, shifted 17 px so its corner lands on the plate's (the street face's 64 px then agrees with the build's 65), puts the group's centre at s 2.2 m. The 1913 plate draws the same group (about s 0-4 m through its camera). INFERRED: the count, the single head and the place (within about 1 m: the plate's halftone and the face's 7 px a metre); the light widths, the mullions and the lintel are RECONSTRUCTED.",
    "own": "16-17",
@@ -21822,14 +21686,6 @@
    "own": "16-17",
    "levels": {
     "8-10": "This says where the back corner of the main part of the building stands. We read it off a fire map made in 1911. That map lines up very closely with the real ground. We turned the plan to face the street."
-   }
-  },
-  {
-   "card": "why:The rear corner of the main body's rectangle (lot frame u -0…",
-   "text": "The rear corner of the main body's rectangle (lot frame u -0.250, v -8.750 m from the middle of the rear lot line), through the fit of the sheet: the sheet's georeference carries no independent check: its own fit residual is 0.05 m RMS on its control crossings, a similarity on two degrees of freedom that says little away from them, plus about a pixel (0.19 m) of trace on this coarser copy. Rotation 179.318 degrees turns the plan's u axis onto the lot's own rear-to-street line.",
-   "own": "16-17",
-   "levels": {
-    "8-10": "This says where the back corner of the main part of the building stands. We read it off an old fire map. That map lines up very closely with the real ground. We turned the plan to face the street."
    }
   },
   {
@@ -22035,14 +21891,6 @@
   {
    "card": "why:The rear corner of the main body's rectangle (lot frame u 0.…",
    "text": "The rear corner of the main body's rectangle (lot frame u 0.750, v -4.250 m from the middle of the rear lot line), through the fit of the sheet: the sheet's georeference carries no independent check: its own fit residual is 0.05 m RMS on its control crossings, a similarity on two degrees of freedom that says little away from them, plus about a pixel (0.19 m) of trace on this coarser copy. Rotation 179.119 degrees turns the plan's u axis onto the lot's own rear-to-street line.",
-   "own": "16-17",
-   "levels": {
-    "8-10": "This says where the back corner of the main part of the building stands. We read it off an old fire map. That map lines up very closely with the real ground. We turned the plan to face the street."
-   }
-  },
-  {
-   "card": "why:The rear corner of the main body's rectangle (lot frame u 0.…",
-   "text": "The rear corner of the main body's rectangle (lot frame u 0.750, v -5.500 m from the middle of the rear lot line), through the fit of the sheet: the sheet's georeference carries no independent check: its own fit residual is 0.05 m RMS on its control crossings, a similarity on two degrees of freedom that says little away from them, plus about a pixel (0.19 m) of trace on this coarser copy. Rotation -0.679 degrees turns the plan's u axis onto the lot's own rear-to-street line.",
    "own": "16-17",
    "levels": {
     "8-10": "This says where the back corner of the main part of the building stands. We read it off an old fire map. That map lines up very closely with the real ground. We turned the plan to face the street."
@@ -22355,14 +22203,6 @@
   {
    "card": "why:The rear corner of the main body's rectangle (lot frame u 1.…",
    "text": "The rear corner of the main body's rectangle (lot frame u 1.500, v -3.000 m from the middle of the rear lot line), through the fit of the sheet: the sheet's georeference carries no independent check: its own fit residual is 0.05 m RMS on its control crossings, a similarity on two degrees of freedom that says little away from them, plus about a pixel (0.19 m) of trace on this coarser copy. Rotation 179.076 degrees turns the plan's u axis onto the lot's own rear-to-street line.",
-   "own": "16-17",
-   "levels": {
-    "8-10": "This says where the back corner of the main part of the building stands. We read it off an old fire map. That map lines up very closely with the real ground. We turned the plan to face the street."
-   }
-  },
-  {
-   "card": "why:The rear corner of the main body's rectangle (lot frame u 1.…",
-   "text": "The rear corner of the main body's rectangle (lot frame u 1.500, v -4.500 m from the middle of the rear lot line), through the fit of the sheet: the sheet's georeference carries no independent check: its own fit residual is 0.05 m RMS on its control crossings, a similarity on two degrees of freedom that says little away from them, plus about a pixel (0.19 m) of trace on this coarser copy. Rotation 179.38 degrees turns the plan's u axis onto the lot's own rear-to-street line.",
    "own": "16-17",
    "levels": {
     "8-10": "This says where the back corner of the main part of the building stands. We read it off an old fire map. That map lines up very closely with the real ground. We turned the plan to face the street."
@@ -23123,14 +22963,6 @@
   {
    "card": "why:The rear corner of the main body's rectangle (lot frame u 38…",
    "text": "The rear corner of the main body's rectangle (lot frame u 38.250, v -2.000 m from the middle of the rear lot line), through the fit of the sheet: the sheet's georeference carries no independent check: its own fit residual is 0.05 m RMS on its control crossings, a similarity on two degrees of freedom that says little away from them, plus about a pixel (0.19 m) of trace on this coarser copy. Rotation -0.68 degrees turns the plan's u axis onto the lot's own rear-to-street line.",
-   "own": "16-17",
-   "levels": {
-    "8-10": "This says where the back corner of the main part of the building stands. We read it off an old fire map. That map lines up very closely with the real ground. We turned the plan to face the street."
-   }
-  },
-  {
-   "card": "why:The rear corner of the main body's rectangle (lot frame u 4.…",
-   "text": "The rear corner of the main body's rectangle (lot frame u 4.750, v -6.750 m from the middle of the rear lot line), through the fit of the sheet: the sheet's georeference carries no independent check: its own fit residual is 0.05 m RMS on its control crossings, a similarity on two degrees of freedom that says little away from them, plus about a pixel (0.19 m) of trace on this coarser copy. Rotation -0.685 degrees turns the plan's u axis onto the lot's own rear-to-street line.",
    "own": "16-17",
    "levels": {
     "8-10": "This says where the back corner of the main part of the building stands. We read it off an old fire map. That map lines up very closely with the real ground. We turned the plan to face the street."
@@ -24134,14 +23966,6 @@
    "own": "16-17",
    "levels": {
     "8-10": "In Taylor's print, the two windows over the porch each sit in a carved frame. Each has a small roof over it. So the second floor wears our plain carved frames."
-   }
-  },
-  {
-   "card": "why:The two tall stacks the 1913 plate shows rising off the nort…",
-   "text": "The two tall stacks the 1913 plate shows rising off the north flank well above the ridge: one between the round tower and the front's canted corner, one further back. Their places along the wall are read through the plate's camera; their plans and their height, 1.6 m over the ridge (K01 tops a hip's stacks off the ridge), is RECONSTRUCTED at about what the plates show: other work steepened the hip to 52 degrees, lifting the ridge 1.4 m, and lowered the stacks' rise by as much, so their tops stand where other work put them, about 17.4 m, which the 1913 plate's camera reads at 17.1 m and 17.7 m and the 1919 programme plate's at 16.8 m and 18.1 m (the near stack and the far one). Other work adds the third, the stack both Gatlin plates draw rising behind the street dormers at the front block's south side (the programme plate's source record: 'a stack behind them'), which the 2004 photograph shows between the broad dormer and the small one, close behind them: built at u 14.5 m, v 7.5 m, just behind the small dormer's body and clear of the broad one's, where the programme plate's camera stands it at the broad dormer's south cheek, on the kit's 0.9 x 0.75 m plan and the stacks' shared 1.6 m over the ridge. Its place is INFERRED from the pictures (none of them is solved for it), its plan and height RECONSTRUCTED as the others'.",
-   "own": "16-17",
-   "levels": {
-    "8-10": "A picture from 1913 shows two tall chimneys rising off the north side, well above the roof. One is between the round tower and the angled corner. One is further back. Their height over the roof is our guess."
    }
   },
   {
@@ -25826,14 +25650,6 @@
   },
   {
    "card": "why:Rectangles fitted inside the traced parts by the rules' fit…",
-   "text": "Rectangles fitted inside the traced parts by the rules' fit (cell 0.25 m, at most 3 a part, to 90% cover): s35fp-2115-b2 outline (main, brick), rectangle 1 of that part; the part's rectangles cover 90% of its fill. Roles: the main part's largest rectangle is the main body; a shallow rectangle at the front is a bay; the sheet's ranges, porches and stone fronts keep their roles. Storeys per piece and roof per piece are the draft rules' (reconstructed).",
-   "own": "16-17",
-   "levels": {
-    "8-10": "The shape is a box fitted inside the outline drawn from the 1911 map. The box covers most of it. How many floors it has, and its roof, are our guesses."
-   }
-  },
-  {
-   "card": "why:Rectangles fitted inside the traced parts by the rules' fit…",
    "text": "Rectangles fitted inside the traced parts by the rules' fit (cell 0.25 m, at most 3 a part, to 90% cover): s35fp-2036-b2 outline (main, brick), rectangle 1 of that part; the part's rectangles cover 71% of its fill; s35fp-2036-b2 outline (main, brick), rectangle 2 of that part; the part's rectangles cover 71% of its fill. Roles: the main part's largest rectangle is the main body; a shallow rectangle at the front is a bay; the sheet's ranges, porches and stone fronts keep their roles. Storeys per piece and roof per piece are the draft rules' (reconstructed).",
    "own": "16-17",
    "levels": {
@@ -25890,14 +25706,6 @@
   },
   {
    "card": "why:The 1911 sheet reads '2-storey brick building on the alley l…",
-   "text": "The 1911 sheet reads '2-storey brick building on the alley lettered GARAGE, one storey at its south end'. 1911 labels it a garage or barn; for 1904 the envelope is backcast and its use reconstructed as a stable/coach house.",
-   "own": "11-13",
-   "levels": {
-    "8-10": "The 1911 map shows a brick building two floors high on the alley, with the word GARAGE. Its south end has one floor. In 1911 it was a garage or barn. For 1904, its size is worked back from that map. That it was a stable for horses and carriages is our guess."
-   }
-  },
-  {
-   "card": "why:The 1911 sheet reads '2-storey brick building on the alley l…",
    "text": "The 1911 sheet reads '2-storey brick building on the alley lettered GARAGE, a stone (blue) strip along its east face'. A 1911 garage label is a 1911 use (study ruling 11): backcast as the lot's stable.",
    "own": "11-13",
    "levels": {
@@ -25910,14 +25718,6 @@
    "own": "16-17",
    "levels": {
     "8-10": "The 1911 map shows a brick building two floors high on the alley, with the words REPAIRING and GARAGE. It is the biggest one on the block's alley. So it has 2 floors."
-   }
-  },
-  {
-   "card": "why:The census reading '2-storey brick building on the alley let…",
-   "text": "The census reading '2-storey brick building on the alley lettered GARAGE, one storey at its south end': 2 storeys.",
-   "own": "11-13",
-   "levels": {
-    "8-10": "The 1911 map shows a brick building two floors high on the alley, with the word GARAGE. Its south end has one floor. So it has 2 floors."
    }
   },
   {

@@ -39,7 +39,8 @@
 // T-3553 round 8 (the owner 2026-11-26: "Look how bad their lapels are"): John Glessner's
 // lapels whole after the cull at every level, each facing out from his chest, his coat behind
 // every point of them, and their silk soft (not glazed).
-// Wired into humans.js's parse, after the fittings.
+// Wired into humans.js's parse, after the fittings (the menswear tie split and sack hem after
+// them, T-3553 2026-11-29).
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const here = new URL('../', import.meta.url);
@@ -306,7 +307,9 @@ for (const [asset, lods] of BODIES) for (const lod of lods) {
     assert(cut && cut.points > 0, `${tag}: lapels cut again`);
     // The new lapels: the silk's last points before the buttons (at the near levels) and seams; on the coat's cloth.
     const Pc = bindPos(coat), Ps = bindPos(silk), n = Ps.length / 3, buttons = (trim.buttoned ?? []).find((r) => r.mesh === silk.name)?.points ?? 0;
-    const half = 0.25 * Math.abs(J.upperarm_l[0] - J.upperarm_r[0]), top = J.clavicle_l[1] + 0.01;
+    // (T-3553, 2026-11-29: the lapel now runs up to its notch under the collar, which stands a
+    // little above the collarbone: "i guess i thought the lapel would continue up here")
+    const half = 0.25 * Math.abs(J.upperarm_l[0] - J.upperarm_r[0]), top = J.clavicle_l[1] + 0.04;
     let off = 0, over = 0, through = 0;
     const onCoat = rayGrid(Pc, coat.geometry.index.array);
     const cols = T.LAPEL.across.length, rolled = T.LAPEL.across.filter(([v]) => v < 0.05).length;
@@ -317,7 +320,10 @@ for (const [asset, lods] of BODIES) for (const lod of lods) {
       if ((i - first) % cols < rolled) continue;
       const h = onCoat([Ps[i * 3], Ps[i * 3 + 1], Ps[i * 3 + 2] + 0.05], [0, 0, -1], 0.1);
       // (round 8: the coat is set back T.LAPEL.under beneath them)
-      if (!(Math.abs(h - 0.05) <= LAPEL_ON_M + T.LAPEL.under)) off++;
+      // (the end rows are the lapel's points: at its notch, where it meets the collar leaf, and at
+      // the break, where it meets the coat's own edge in the V; neither lies on the coat)
+      const row = Math.floor(((i - first) % ((cut.rows + 1) * cols)) / cols), end = row === 0 || row === cut.rows;
+      if (!end && !(Math.abs(h - 0.05) <= LAPEL_ON_M + T.LAPEL.under)) off++;
       // T-3553 round 8: and behind it, never in front (the coat's facets came up through the silk
       // between its rows as dark shards).
       if (h < 0.05) through++;
@@ -333,7 +339,10 @@ for (const [asset, lods] of BODIES) for (const lod of lods) {
         if (!(mine(idx[t]) && mine(idx[t + 1]) && mine(idx[t + 2]))) continue;
         const [a, b, c] = [idx[t], idx[t + 1], idx[t + 2]].map((v) => [Ps[v * 3], Ps[v * 3 + 1], Ps[v * 3 + 2]]);
         const nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), side = idx[t] - first < (cut.rows + 1) * cols ? 1 : -1;
-        per[side][0]++; if (nz > 0) per[side][1]++;
+        // (the first row of quads runs from the break's point, where the lapel's width is nothing
+        // and its row stands on end: those slivers face any way)
+        const tip = Math.min(...[idx[t], idx[t + 1], idx[t + 2]].map((v) => Math.floor(((v - first) % ((cut.rows + 1) * cols)) / cols))) === 0;
+        per[side][0]++; if (nz > 0 || tip) per[side][1]++;
       }
       const whole = 2 * (cut.rows) * (cols - 1);
       for (const side of [1, -1]) {
@@ -434,11 +443,12 @@ for (const [asset, lods] of BODIES) for (const lod of lods) {
   assert(shirt < braces && braces < waistcoat && waistcoat < coat && coat < belt, `ranks: shirt ${shirt} < braces ${braces} < waistcoat ${waistcoat} < coat ${coat} < crossbelts ${belt}`);
   lines.push(`  laid in order: shirt ${shirt} < braces ${braces} < waistcoat ${waistcoat} < coat ${coat} < crossbelts ${belt}`);
 }
-// Wired into humans.js's parse, after the fittings.
+// Wired into humans.js's parse, after the fittings (the menswear tie split and sack hem after
+// them, T-3553 2026-11-29).
 {
   const humans = await fs.readFile(new URL('renderers/web/js/humans.js', here), 'utf8');
   assert(/import \{ fairOuterSteps \} from '\.\/human-fair\.js';/.test(humans) && /import \{ refineTrimsSteps \} from '\.\/human-trim\.js';/.test(humans), 'humans.js imports the passes');
-  assert(/engraveSilver\(gltf\.scene\);\s*if \(!globalThis\.CHICAGO_NO_DRAPE\) \{\s*await sliced\(fairOuterSteps\(gltf\.scene\)\);\s*await sliced\(refineTrimsSteps\(gltf\.scene\)\);\s*await sliced\(settleOnBodySteps\(gltf\.scene\)\);\s*await sliced\(layOverSteps\(gltf\.scene\)\);\s*await sliced\(tuckPitsSteps\(gltf\.scene, gltf\.animations, THREE\)\);\s*await sliced\(bindLayersSteps\(gltf\.scene\)\);\s*await sliced\(cullHiddenSteps\(gltf\.scene\)\);\s*\}\s*return gltf;/.test(humans), 'parse() dresses the shared source after the fittings, a slice at a time');
+  assert(/engraveSilver\(gltf\.scene\);\s*if \(!globalThis\.CHICAGO_NO_DRAPE\) \{\s*await sliced\(fairOuterSteps\(gltf\.scene\)\);\s*await sliced\(refineTrimsSteps\(gltf\.scene\)\);\s*await sliced\(settleOnBodySteps\(gltf\.scene\)\);\s*await sliced\(layOverSteps\(gltf\.scene\)\);\s*await sliced\(tuckPitsSteps\(gltf\.scene, gltf\.animations, THREE\)\);\s*await sliced\(bindLayersSteps\(gltf\.scene\)\);\s*await sliced\(cullHiddenSteps\(gltf\.scene\)\);\s*await sliced\(coverGlovedHandsSteps\(gltf\.scene\)\);\s*\}\s*(?:splitLapelSilk\(gltf\.scene\); cutSackSkirts\(gltf\.scene\);[^\n]*\s*)?return gltf;/.test(humans), 'parse() dresses the shared source after the fittings, then covers closed gloves, a slice at a time');
 }
 for (const l of lines) console.log(l);
 console.log(`human-drape: ${measured} body levels hung, faired and trimmed; nothing shows through more, rows whole, steps short; lapels, buttons, collar and seams on John Glessner's coat; Frances Glessner's collar under her chin: PASS`);

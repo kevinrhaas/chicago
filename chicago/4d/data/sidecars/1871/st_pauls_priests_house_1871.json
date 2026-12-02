@@ -21,7 +21,8 @@
     ],
     "note": "Standing on the night of the fire, which destroyed it (Andreas vol. 2, pp. 406, 712-718)."
   },
-  "change_note": "Built T-3831 (2026-11-28): drawn in the 1871 scene on the landmark_1871 archetype, in place of the generic context fill that stood on its lot.",
+  "change_note": "",
+  "history": "The house of St. Paul's priest, built for $3,000 with the church in 1868. It was lost with the church on the night of 8 October 1871.",
   "placement": {
     "local_e": -246.102,
     "local_n": -1514.498,
@@ -320,14 +321,16 @@
       "tier": 1,
       "tier_label": "period/eyewitness",
       "what_it_supplies": [
-        "the authors' count of the people made homeless by the fire of October 1871: 98,860"
+        "the authors' count of the people made homeless by the fire of October 1871: 98,860",
+        "the tunnels' passages and the lake tunnel's size and railway",
+        "the crowd through the LaSalle Street tunnel at two in the morning of 9 October, and the dark when the gas gave out"
       ],
       "what_it_does_not_supply": [
         "anything about the buildings of 1812 or 1835: the town those scenes show was gone long before 1871"
       ]
     }
   ],
-  "research_note": "ST. PAUL'S PRIEST'S HOUSE, built by T-3831 for the 1871 scene: 'the priest's residence $3,000' (Andreas vol. 2, p. 406), lost in the fire with the church. Where it stood on the parish's ground and how it looked are not recorded: it is set north of the church on Clinton Street and drawn as a two-storey frame house.",
+  "research_note": "ST. PAUL'S PRIEST'S HOUSE, built by T-3831 for the 1871 scene: 'the priest's residence $3,000' (Andreas vol. 2, p. 406), lost in the fire with the church. Where it stood on the parish's ground and how it looked are not recorded: it is set north of the church on Clinton Street and drawn as a two-storey frame house. T-3953 (2026-12-01) looked again for a picture of it and found none: the C. R. Clark album's pre-fire and fire series at the Newberry (34 and 140 prints, read by title through its search API), the Library of Congress's prints and photographs (its 1871 'Ruins after the great fire' series and the Carbutt and Lovejoy views), and Andreas's History of Chicago vol. 2 at its pages on the building. So its form stays this project's, reconstructed.",
   "research_doc": "",
   "review_required": false
 }

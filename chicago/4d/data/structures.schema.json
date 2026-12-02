@@ -779,6 +779,8 @@
             "artillery_house",
             "auction_room",
             "bakery",
+            "ball_ground",
+            "bank",
             "barber_shop",
             "barn",
             "barn_or_carriage_shed",
@@ -791,6 +793,7 @@
             "carpenter_or_joiner_shop",
             "cemetery",
             "church",
+            "college",
             "commanding_officers_quarters",
             "commercial_exchange",
             "company_gardens",
@@ -819,6 +822,7 @@
             "garrison_flagstaff",
             "gathering_camp",
             "glasshouse",
+            "grain_elevator",
             "grocery_and_provision_store",
             "guard_house",
             "gunsmith_shop",
@@ -837,6 +841,7 @@
             "large_river_warehouse",
             "large_workshop",
             "larger_one_and_a_half_story_house",
+            "library_and_museum",
             "livestock_pound",
             "lodging_house",
             "log_cabin_former_store_and_school_use_unattested",
@@ -854,6 +859,7 @@
             "narrow_two_story_store",
             "narrow_two_story_warehouse",
             "office_and_lodging",
+            "office_building",
             "officers_quarters",
             "older_log_dwelling",
             "one_and_a_half_story_frame_cottage",
@@ -863,6 +869,7 @@
             "packing_house",
             "parade_and_drill_ground",
             "physicians_office",
+            "post_office_and_custom_house",
             "powder_magazine",
             "printing_office",
             "printing_office_and_store",
@@ -1316,7 +1323,17 @@
         },
         "change_note": {
           "type": "string",
-          "description": "What changed at the start of this phase, and on what evidence."
+          "description": "What changed at the start of this phase, and on what evidence, said for a visitor: the card's Overview may open on it. It is the building's own time, never the build's: no date of the work, ticket, owner's name or ruling (tools/test_card_history.mjs refuses them)."
+        },
+        "history": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The building's history in at most three sentences and sixty words, for the Overview's opening when the phase's change_note is too long for it or says nothing of the past. Shown as written, so the same refusals as change_note."
+        },
+        "build_note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The builders' log of this phase: what work built or rebuilt it, when, and at whose ask. Never compiled into a sidecar and never shown to a visitor."
         },
         "drawn_by": {
           "type": "object",

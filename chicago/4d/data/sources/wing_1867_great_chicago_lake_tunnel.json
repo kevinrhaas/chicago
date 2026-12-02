@@ -1,0 +1,26 @@
+{
+  "id": "wing_1867_great_chicago_lake_tunnel",
+  "type": "book",
+  "citation": "The Great Chicago Lake Tunnel: the causes which led to its conception; the great undertaking; obstacles encountered; how the work was performed; launch of the crib, etc. Chicago: Jack Wing, 1867.",
+  "author": "Jack Wing (publisher)",
+  "date": "1867",
+  "describes_date": "1863-1867",
+  "repository": "University of Illinois Urbana-Champaign, digitized by the Internet Archive",
+  "url": "https://archive.org/details/greatchicagolake00chic",
+  "locator": "Frontispiece (scan leaf 8): a section of the lake, the crib with its house over it, the crib shaft, the tunnel under the lake bed and the shore shaft; 'The Crib, and its Successful Launch', pp. 27-37: the crib forty and a half feet high, pentagonal in a circle of ninety-eight and a half feet, three calked walls of twelve-inch timber, the angles armoured with iron two and a half inches thick for two feet each way and twelve feet down from the top, filled with stone, 'covered by a house, constructed with a cupola, where a light and a fog bell were kept at night'; the cylinders of the lake shaft nine feet in diameter.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published in the United States in 1867; public domain by age. Only the text and the frontispiece's arrangement are used; no page image is copied into an asset.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-11-29 (T-3887) from the Internet Archive's OCR text and page images of the 1867 printing.",
+  "note": "A promotional booklet printed between advertisements, the year the tunnel was finished; its figures agree with Colbert and Chamberlin (1871) and Sheahan and Upton (1871).",
+  "what_it_supplies": [
+    "the crib's shape, height, walls, iron armour and the house with its cupola, light and fog bell",
+    "the shafts' diameter and how the crib and the two shafts stand to the tunnel"
+  ],
+  "what_it_does_not_supply": [
+    "the house's size, storeys or windows",
+    "which way the crib's angles point"
+  ]
+}

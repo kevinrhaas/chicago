@@ -1,0 +1,58 @@
+{
+  "id": "brick_common",
+  "library": "photo_1871_cc0",
+  "ticket": "T-3951",
+  "role": "Chicago common brick: soft-burnt, uneven, lime mortar (the city's walls, side and party walls)",
+  "tile_m": [
+    1.4,
+    1.4
+  ],
+  "source": {
+    "site": "polyhaven",
+    "asset": "red_brick",
+    "url": "https://polyhaven.com/a/red_brick",
+    "license": "CC0 1.0",
+    "name": "Red Brick",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "dimensions_mm": [
+      1399.999976158142,
+      1399.999976158142
+    ],
+    "originals_sha256": {
+      "red_brick_diff_1k.jpg": "6dea3a2b5a3185ff48d299d182c405a9f787129d79677792db6de4afd81c47f6",
+      "red_brick_nor_gl_1k.jpg": "99bd2c60dfdb02b011cc3551bd9ab51d9b0be2807e3ba8f7a53c8a4c945b2f87",
+      "red_brick_rough_1k.jpg": "9bc9ece8264eb53d6f290bd2950ece5e462f83ce9e65b945fb1caf9972973ab9"
+    }
+  },
+  "derived": {
+    "basecolor": "1K JPG diffuse, desaturated 0.15, gain 1.0, 1024 px sRGB",
+    "normal_gl": "1K JPG OpenGL normal (+Y), 1024 px linear",
+    "roughness": "1K JPG roughness, 512 px linear"
+  },
+  "mean_basecolor_srgb": [
+    137.7,
+    104.1,
+    85.1
+  ],
+  "maps": {
+    "basecolor": {
+      "file": "brick_common_basecolor.jpg",
+      "bytes": 193280,
+      "sha256": "2b0e7a1e121a2738b5b118434e4af04ab74fdfa3f96ed97596a9ee0feabd2b3b"
+    },
+    "normal_gl": {
+      "file": "brick_common_normal_gl.jpg",
+      "bytes": 376517,
+      "sha256": "ad681e9bb5566fc2cbbe1bffb0eaf8c227f32e7dbc87633515d652da423e88ae"
+    },
+    "roughness": {
+      "file": "brick_common_roughness.jpg",
+      "bytes": 15150,
+      "sha256": "5d755ddc0dd555a5b1d022c081f9fd91116e05bd400a81fb34f8f0511e943e31"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "A modern photo-scan used as a surface finish; it is evidence of nothing in 1871 Chicago."
+}

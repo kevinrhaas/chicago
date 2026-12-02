@@ -1,0 +1,555 @@
+{
+ "id": "first_national_bank_1871",
+ "name": "The First National Bank, State and Washington Streets",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "bank",
+  "confidence": "attested",
+  "sources": [
+   "andreas_1885_v2_buildings",
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "The First National Bank of Chicago, organised 1863 (Andreas vol. 2, p. 626; Edwards's 1871 directory, 'State, sw. cor. Washington')."
+ },
+ "built": {
+  "value": 1868,
+  "confidence": "inferred",
+  "sources": [
+   "andreas_1885_v2_buildings"
+  ],
+  "note": "Built for the bank in the late 1860s; Edward Burling superintended it (Andreas vol. 2, Burling's biography); the bank was there by the 1871 directory."
+ },
+ "research_note": "THE FIRST NATIONAL BANK, built by T-3886 from Davis's bird's-eye view and Andreas's engraving of it before the fire (vol. 2, p. 626): the bank's own building on the south-west corner of State and Washington Streets (Edwards's 1871 directory), five storeys over a basement, its entrance up a flight of steps in the cut-off corner. 'The great fire partially destroyed the bank building'; its safes and vaults were 'quite unharmed' (Andreas vol. 2, p. 626), and the bank rebuilt on the same corner by 1 January 1872.",
+ "phases": [
+  {
+   "id": "bank_1868_1871",
+   "documented_range": {
+    "from": "1868-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2_buildings",
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "In the bank's hands by the 1871 directory; burned 9 October 1871 (Andreas vol. 2, p. 626)."
+   },
+   "position": {
+    "utm_e": 447869.467,
+    "utm_n": 4636974.085,
+    "rotation_deg": 357.95,
+    "symbolic_location": "South-west corner of State and Washington Streets.",
+    "confidence": "attested",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "Its State Street front on the west building line of State Street and its Washington Street front on Washington Street's south building line, at the corner the 1871 directory gives ('State, sw. cor. Washington'). State Street's plan line bends 2 degrees west of north between Washington and Madison, and the building is turned with it. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. IT LAPS THE 1835 PLAT'S STATE STREET BY ABOUT 10 m, AND THAT IS REFUSED IN WRITING, NOT REPAIRED (T-3886; tools/corridor_intrusion_baseline.json `refused`). The corridor is derived from the 1835 street control, whose State Street in the original town lies west of the 1871 plan's, its edge reaching past the plan's west building line; the 1871 scene draws the plan's street, and moving the building 10 m west to clear the older line would leave it standing back from the walk its neighbours front. The footprint's origin is local E 796.76 N -421.72.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the corner or frontage the texts name; no platted corner or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0,
+      0
+     ],
+     [
+      25.11,
+      0
+     ],
+     [
+      25.11,
+      12.690000000000001
+     ],
+     [
+      21.98,
+      15.82
+     ],
+     [
+      0,
+      15.82
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "andreas_1885_v2_davis_landmark_plates"
+    ],
+    "note": "Both fronts' lengths and the cut-off corner read through the engraving's camera against its storeys (about 25 m on Washington Street by 16 m on State Street); no dimension is given in the texts read."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "inferred",
+      "fire": {
+       "fate": "burned",
+       "left": "walls",
+       "sources": [
+        "andreas_1885_v2_buildings"
+       ],
+       "note": "'The great fire partially destroyed the bank building'; the safes and vaults were 'quite unharmed' (Andreas vol. 2, p. 626). The hour is the fire map's own for the corner, after Field, Leiter & Co.'s across the street.",
+       "time": "1871-10-09T04:15"
+      },
+      "blocks": [
+       {
+        "name": "the State Street range",
+        "box": [
+         0,
+         0,
+         25.11,
+         8.264
+        ],
+        "storeys": [
+         2.2,
+         5.6,
+         4.8,
+         4.4,
+         4.2,
+         4.4
+        ],
+        "wall": "limestone_pale",
+        "belts": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "water_table": 0.4,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 1.0,
+         "brackets": 0.6
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "faces": {
+         "E": {
+          "bays": {
+           "at": [
+            2.2,
+            5.0,
+            7.5
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.2,
+            "h": 1.0,
+            "sill": 0.6,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 1.5,
+            "h": 3.6,
+            "sill": 0.5,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.3,
+            "h": 2.9,
+            "sill": 0.6,
+            "hood": "arch"
+           },
+           {
+            "kind": "flat",
+            "w": 1.2,
+            "h": 2.5,
+            "sill": 0.6,
+            "hood": "pediment"
+           },
+           {
+            "kind": "flat",
+            "w": 1.2,
+            "h": 2.4,
+            "sill": 0.6,
+            "hood": "cornice"
+           },
+           {
+            "kind": "round",
+            "w": 1.1,
+            "h": 2.3,
+            "sill": 0.7,
+            "hood": "arch"
+           }
+          ]
+         },
+         "S": "blank",
+         "W": "blank",
+         "N": "none"
+        },
+        "confidence": "inferred",
+        "note": "The State Street front: a basement, the tall round-arched banking-room windows, then four storeys of hooded windows, round-headed at the top, under a bracketed cornice, as the engraving shows it."
+       },
+       {
+        "name": "the Washington Street range",
+        "box": [
+         0,
+         8.264,
+         17.554,
+         15.82
+        ],
+        "storeys": [
+         2.2,
+         5.6,
+         4.8,
+         4.4,
+         4.2,
+         4.4
+        ],
+        "wall": "limestone_pale",
+        "belts": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "water_table": 0.4,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 1.0,
+         "brackets": 0.6
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "faces": {
+         "N": {
+          "bays": {
+           "at": [
+            1.044,
+            4.444,
+            7.844,
+            11.244,
+            14.644
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.2,
+            "h": 1.0,
+            "sill": 0.6,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 1.5,
+            "h": 3.6,
+            "sill": 0.5,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.3,
+            "h": 2.9,
+            "sill": 0.6,
+            "hood": "arch"
+           },
+           {
+            "kind": "flat",
+            "w": 1.2,
+            "h": 2.5,
+            "sill": 0.6,
+            "hood": "pediment"
+           },
+           {
+            "kind": "flat",
+            "w": 1.2,
+            "h": 2.4,
+            "sill": 0.6,
+            "hood": "cornice"
+           },
+           {
+            "kind": "round",
+            "w": 1.1,
+            "h": 2.3,
+            "sill": 0.7,
+            "hood": "arch"
+           }
+          ]
+         },
+         "W": "blank",
+         "E": "none",
+         "S": "none"
+        },
+        "confidence": "inferred",
+        "note": "The Washington Street front, six bays to the same storeys, as the engraving shows it."
+       }
+      ],
+      "towers": [
+       {
+        "name": "the corner",
+        "at": [
+         19.767,
+         10.477
+        ],
+        "z0": 0.0,
+        "plan": "octagon",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 10.686,
+          "h": 2.2,
+          "openings": [
+           {
+            "kind": "flat",
+            "w": 1.2,
+            "h": 1.0,
+            "sill": 0.6,
+            "faces": [
+             0
+            ]
+           },
+           {
+            "kind": "flat",
+            "w": 1.2,
+            "h": 1.0,
+            "sill": 0.6,
+            "hood": "none",
+            "faces": [
+             7,
+             1
+            ]
+           }
+          ],
+          "cornice": false,
+          "cornice_proj": 1.0
+         },
+         {
+          "w": 10.686,
+          "h": 5.6,
+          "openings": [
+           {
+            "kind": "door_round",
+            "w": 2.2,
+            "h": 4.6,
+            "sill": 0.4,
+            "faces": [
+             0
+            ]
+           },
+           {
+            "kind": "round",
+            "w": 1.5,
+            "h": 3.6,
+            "sill": 0.5,
+            "hood": "arch",
+            "faces": [
+             7,
+             1
+            ]
+           }
+          ],
+          "cornice": false,
+          "cornice_proj": 1.0
+         },
+         {
+          "w": 10.686,
+          "h": 4.8,
+          "openings": [
+           {
+            "kind": "round",
+            "w": 1.5,
+            "h": 2.9,
+            "sill": 0.6,
+            "hood": "arch",
+            "faces": [
+             0
+            ]
+           },
+           {
+            "kind": "round",
+            "w": 1.3,
+            "h": 2.9,
+            "sill": 0.6,
+            "hood": "arch",
+            "faces": [
+             7,
+             1
+            ]
+           }
+          ],
+          "cornice": false,
+          "cornice_proj": 1.0
+         },
+         {
+          "w": 10.686,
+          "h": 4.4,
+          "openings": [
+           {
+            "kind": "flat",
+            "w": 1.5,
+            "h": 2.5,
+            "sill": 0.6,
+            "hood": "pediment",
+            "faces": [
+             0
+            ]
+           },
+           {
+            "kind": "flat",
+            "w": 1.2,
+            "h": 2.5,
+            "sill": 0.6,
+            "hood": "pediment",
+            "faces": [
+             7,
+             1
+            ]
+           }
+          ],
+          "cornice": false,
+          "cornice_proj": 1.0
+         },
+         {
+          "w": 10.686,
+          "h": 4.2,
+          "openings": [
+           {
+            "kind": "flat",
+            "w": 1.5,
+            "h": 2.4,
+            "sill": 0.6,
+            "hood": "cornice",
+            "faces": [
+             0
+            ]
+           },
+           {
+            "kind": "flat",
+            "w": 1.2,
+            "h": 2.4,
+            "sill": 0.6,
+            "hood": "cornice",
+            "faces": [
+             7,
+             1
+            ]
+           }
+          ],
+          "cornice": false,
+          "cornice_proj": 1.0
+         },
+         {
+          "w": 10.686,
+          "h": 4.1000000000000005,
+          "openings": [
+           {
+            "kind": "round",
+            "w": 1.5,
+            "h": 2.3,
+            "sill": 0.7,
+            "hood": "arch",
+            "faces": [
+             0
+            ]
+           },
+           {
+            "kind": "round",
+            "w": 1.1,
+            "h": 2.3,
+            "sill": 0.7,
+            "hood": "arch",
+            "faces": [
+             7,
+             1
+            ]
+           }
+          ],
+          "cornice": true,
+          "cornice_proj": 1.0
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_davis_landmark_plates"
+        ],
+        "note": "The cut-off corner with the bank's door up its steps, as the engraving shows it; an eight-sided corner stage whose diagonal face is the cut.",
+        "cornice_proj": 0.2
+       },
+       {
+        "name": "the corner's crest",
+        "at": [
+         23.195,
+         13.905
+        ],
+        "z0": 25.7,
+        "plan": "octagon",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 4.4,
+          "h": 1.4,
+          "openings": {
+           "kind": "oculus",
+           "w": 0.8,
+           "h": 0.8,
+           "sill": 0.3,
+           "faces": [
+            0
+           ]
+          },
+          "cornice": true,
+          "cornice_proj": 0.25
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 2.4,
+         "covering": "tin_dark"
+        },
+        "finial": 0.5,
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_davis_landmark_plates"
+        ],
+        "note": "The raised crest over the corner's cornice, as the engraving shows it; its pediment is drawn as a little hipped attic with a round window.",
+        "cornice_proj": 0.2
+       }
+      ],
+      "flagpoles": [
+       {
+        "at": [
+         23.145,
+         13.855,
+         26.0
+        ],
+        "h": 5.0
+       }
+      ],
+      "note": "The fronts read off Andreas's engraving of the bank before the fire (vol. 2, p. 626), State Street at left, Washington Street at right, the cut-off corner between with the entrance, a raised crest and a flagstaff over it. The plan size is read through the engraving's camera."
+     },
+     "confidence": "inferred",
+     "sources": [
+      "andreas_1885_v2_davis_landmark_plates",
+      "andreas_1885_v2_buildings"
+     ],
+     "note": "The fronts read off Andreas's engraving of the bank before the fire (vol. 2, p. 626), State Street at left, Washington Street at right, the cut-off corner between with the entrance, a raised crest and a flagstaff over it. The plan size is read through the engraving's camera."
+    },
+    "wall_material": {
+     "value": "Stone",
+     "confidence": "inferred",
+     "sources": [
+      "andreas_1885_v2_davis_landmark_plates"
+     ],
+     "note": "The engraving draws dressed stone fronts with stone dressings; no text read names the stone. The K02 kit's pale limestone.",
+     "geometry": "simplified"
+    }
+   },
+   "history": "The First National Bank's own building, five storeys, its door up a flight of steps in the cut-off corner of State and Washington. The fire partly destroyed it, but its safes and vaults came through unharmed and the bank was back on the corner by 1 January 1872.",
+   "build_note": "Built T-3886 (2026-11-29): from Davis's bird's-eye view of Chicago before the fire (Harper's Weekly, 1871), on the landmark_1871 archetype."
+  }
+ ]
+}

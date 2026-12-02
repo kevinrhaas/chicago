@@ -341,9 +341,25 @@ export function createTransportLoop({
     const next = poseAt(wrap(distance + ds, route.length));
     return clear(lastPose ?? poseAt(distance), next) ? next : null;
   };
+  // T-3553 (Kevin, 2026-12-01, aboard Nolan's wagon: "the horse leader and the top of the tails
+  // and part of the horses are jittery"): every pose a tick moved the team to carries that
+  // tick's own clock, `tick_s` and the pace it went at, `speed_m_s`, so the team's gaits blend
+  // by the journey's clock. They used to read the pace as this tick's metres over the wall
+  // clock between two poses, which is a different clock: a frame's metres over the time from
+  // one pose call to the next (moved about the frame by whatever else ran first) read a walk
+  // as a trot one frame and a crawl the next, and a slow frame's second tick, posed a few
+  // microseconds after its first, as a gallop. The walk and trot weights flickered with it,
+  // and the legs, rump and tail with them. A pose no tick moved (the spawn, a refused step
+  // re-posed, a turn of the lock standing) carries no clock: the gait keeps its blend.
+  let tickClock = null;
+  const advanceBy = (tick, ds) => { tickClock = { s: tick, m: ds }; assembly.advance?.(tick, ds); };
+  const clocked = pose => {
+    const c = tickClock; tickClock = null;
+    return c && c.s > 0 ? { ...pose, tick_s: c.s, speed_m_s: Math.abs(c.m) / c.s } : pose;
+  };
   const draw = () => {
     lastPose = poseAt(distance);
-    assembly.pose({ ...lastPose, totalDistance, wheelRotation: [...wheelRotation] });
+    assembly.pose(clocked({ ...lastPose, totalDistance, wheelRotation: [...wheelRotation] }));
   };
   const spawn = poseAt(distance);
   if (!clear(spawn, spawn)) throw new TransportSpawnObstructedError(spawn);
@@ -390,7 +406,7 @@ export function createTransportLoop({
   };
   /** Pose the assembly at a candidate; on a refusal re-pose the last good one and say so. */
   const commit = (pose, wheels, travelledTotal) => {
-    try { assembly.pose({ ...pose, totalDistance: travelledTotal, wheelRotation: [...wheels] }); }
+    try { assembly.pose(clocked({ ...pose, totalDistance: travelledTotal, wheelRotation: [...wheels] })); }
     catch {
       try { assembly.pose({ ...lastPose, totalDistance, wheelRotation: [...wheelRotation] }); } catch { /* the last good pose stands */ }
       return false;
@@ -412,7 +428,7 @@ export function createTransportLoop({
       if (next) {
         const ratios = wheelArcRatios(k, track_m, wheelbase_m);
         const wheels = wheelRotation.map((r, i) => wrap(r + ds * ratios[i] / wheel_radii_m[i], TAU));
-        assembly.advance?.(tick, ds);
+        advanceBy(tick, ds);
         if (commit({ ...next, totalDistance: totalDistance + run }, wheels, totalDistance + run)) {
           rear = sample; steering = nextSteer; totalDistance += run;
           wheels.forEach((r, i) => { wheelRotation[i] = r; });
@@ -514,7 +530,7 @@ export function createTransportLoop({
     if (next) {
       const ratios = wheelArcRatios(sample.curvature, track_m, wheelbase_m);
       const wheels = wheelRotation.map((r, i) => wrap(r + ds * ratios[i] / wheel_radii_m[i], TAU));
-      assembly.advance?.(tick, ds);
+      advanceBy(tick, ds);
       if (commit({ ...next, totalDistance: totalDistance + ds }, wheels, totalDistance + ds)) {
         rear = sample; steering = nextSteer; totalDistance += ds; path.s += ds;
         wheels.forEach((r, i) => { wheelRotation[i] = r; });
@@ -538,7 +554,7 @@ export function createTransportLoop({
     if (next) {
       const ratios = wheelArcRatios(Math.tan(to.steering) / wheelbase_m, track_m, wheelbase_m);
       const wheels = wheelRotation.map((r, i) => wrap(r - moved * ratios[i] / wheel_radii_m[i], TAU));
-      assembly.advance?.(tick, -moved);
+      advanceBy(tick, -moved);
       if (commit({ ...next, totalDistance: totalDistance + moved }, wheels, totalDistance + moved)) {
         rear = to.rear; steering = to.steering; totalDistance += moved; speed = -moved / tick;
         wheels.forEach((r, i) => { wheelRotation[i] = r; });
@@ -639,6 +655,8 @@ export function createTransportLoop({
   // or drives as ever. Uneven ground is not refused: the stage's way is its own, so the body
   // rides on the highest wheel. Unstaged, it is back on its round where it left it.
   let stagedAt = null, stageError = null;
+  // T-3816: a staged team out of sight between its passes (the fire night's traffic, on a loop).
+  let stagedHide = false;
   const stagedPose = (e, n, yaw) => {
     const origin = { e, n, yaw };
     const wheelLocal = [
@@ -716,9 +734,10 @@ export function createTransportLoop({
         totalDistance += Math.abs(ds);
       }
       const pose = stagedPose(e, n, yaw);
-      try { assembly.pose({ ...pose, totalDistance, wheelRotation: [...wheelRotation] }); } catch (error) { stageError = error?.message ?? String(error); return false; }
+      tickClock = dt > 0 ? { s: dt, m: ds } : null;
+      try { assembly.pose(clocked({ ...pose, totalDistance, wheelRotation: [...wheelRotation] })); } catch (error) { stageError = error?.message ?? String(error); return false; }
       lastPose = pose; stageError = null;
-      if (Math.abs(ds) > 1e-5 && dt > 0) { assembly.advance?.(dt, ds); audioSpeed = visible ? Math.abs(ds) / dt : 0; }
+      if (Math.abs(ds) > 1e-5 && dt > 0) { assembly.advance?.(dt, ds); audioSpeed = visible && !stagedHide ? Math.abs(ds) / dt : 0; }
       else { assembly.stop?.(); audioSpeed = 0; }
       return true;
     },
@@ -726,11 +745,22 @@ export function createTransportLoop({
     get stageError() { return stageError; },
     /** T-3815: a staged team gets away from its teamster on foot (a runaway), or is his again. */
     loose(value) { if (!disposed && mode === 'staged') assembly.loose?.(value); },
+    /** T-3816: a staged team put out of sight (true) between its passes, or shown again. */
+    stageHide(value) {
+      if (disposed || mode !== 'staged') return false;
+      const v = !!value;
+      if (v === stagedHide) return true;
+      stagedHide = v;
+      assembly.visible?.(visible && !v);
+      if (v) { assembly.stop?.(); audioSpeed = 0; }
+      return true;
+    },
+    get stageHidden() { return mode === 'staged' && stagedHide; },
     /** T-3553: back on its round, where it left it. */
     unstage() {
       if (disposed || mode !== 'staged') return false;
       assembly.loose?.(false);
-      mode = 'route'; stagedAt = null; speed = 0; state = 'moving'; reason = null; motionReset = true; audioSpeed = 0;
+      mode = 'route'; stagedAt = null; stagedHide = false; speed = 0; state = 'moving'; reason = null; motionReset = true; audioSpeed = 0;
       try { draw(); } catch { /* the round's pose is drawn on its next step */ }
       return true;
     },
@@ -845,7 +875,7 @@ export function createTransportLoop({
     get dwelling() { return dwell > 0 ? dwellingAt : null; },
     /** The team it is pulled up for at a crossing, while it waits; null on the road. */
     get givingWayTo() { return giving ? gate?.waitingFor ?? null : null; },
-    get visible() { return visible && !disposed; },
+    get visible() { return visible && !disposed && !(mode === 'staged' && stagedHide); },
     get disposed() { return disposed; },
     // Read only actual admitted motion, never the nominal journey state (which
     // remains 'moving' during a loading stop). Anchors belong to loaded meshes.
@@ -877,7 +907,7 @@ export function createTransportLoop({
       const wasVisible = visible;
       visible = enabled && drawn;
       if (elapsedFrame && visible && !wasVisible) motionReset = true;
-      assembly.visible?.(visible);
+      assembly.visible?.(visible && !(mode === 'staged' && stagedHide));
       // T-3557: put up while being steered home (hidden, off hours): nobody sees it rejoin.
       if (mode === 'returning' && !enabled) rejoin(true);
       // T-3553: a staged team is moved by its stage alone (stageTo), not by the frame.
@@ -943,7 +973,7 @@ export function createTransportLoop({
         }
         distance = next.distance; totalDistance += ds; travelled += ds;
         gate?.moved(ds);
-        assembly.advance?.(tick, ds);
+        advanceBy(tick, ds);
         draw(); remaining -= tick;
         if (arriving) {
           distance = arriving.stop.distance_m;

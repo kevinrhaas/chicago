@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Drayman",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A warehouse on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1832 in County Tipperary, Ireland and came to Chicago about 1858. He works as a drayman, and the household lives on the West Side near Milwaukee Avenue. The family's church is Holy Family."
+     "He was born about 1832 in County Tipperary, Ireland and came to Chicago about 1858. He works as a drayman, and the household lives on the West Side near Milwaukee Avenue. On a working day he goes down town to a warehouse on Lake Street. The family's church is Holy Family."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1833 in County Tipperary, Ireland and came to Chicago about 1858. She keeps house for her husband Owen and their family on the West Side near Milwaukee Avenue. The family's church is Holy Family."
+     "She was born about 1833 in County Tipperary, Ireland and came to Chicago about 1858. She keeps house for her husband Owen and their family on the West Side near Milwaukee Avenue. On a weekday afternoon she goes down town to the stores, to a shop on State Street and along the street. The family's church is Holy Family."
     ]
    }
   },
@@ -259,7 +264,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1854 in County Tipperary, Ireland and came to Chicago about 1858."
+     "She was born about 1854 in County Tipperary, Ireland and came to Chicago about 1858. On a weekday afternoon she goes down town to the stores, to a dry goods store on State Street and along the street."
     ]
    }
   },
@@ -328,7 +333,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1855 in County Tipperary, Ireland and came to Chicago about 1858."
+     "She was born about 1855 in County Tipperary, Ireland and came to Chicago about 1858. On a weekday afternoon she goes down town to the stores, to a store on Randolph Street and along the street."
     ]
    }
   }

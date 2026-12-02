@@ -33,7 +33,7 @@
  */
 import { cardOpening } from '../popup.js';
 import { displayName } from '../display-name.js';
-import { fallbackSummary } from '../fallback-summary.js';
+import { fallbackSummary, sentenceCount } from '../fallback-summary.js';
 import { builtPhrase } from '../range-words.js';
 import { hydratePictures } from '../pictures.js';
 // T-3671: the tab strip's arrow keys, and each "why" saying what it opens.
@@ -45,7 +45,7 @@ import { storyTimeline, renderStory } from '../inspect-story.js';
 import { formerResidentsBlock } from './former-residents.js';
 import { count as countField } from '../field-log.js'; // T-2660
 import { designModel, renderDesign } from '../inspect-design.js';
-import { MODE_ATTR } from '../researcher.js';
+import { MODE_ATTR, EXPERT_ATTR } from '../researcher.js';
 import { personModel, renderPersonCard } from '../person-card.js';
 import { readingTabs } from '../reading-level.js';
 
@@ -80,7 +80,12 @@ const TAB_ICON = {
 };
 /** T-3022: the tabs only Expert research shows (Settings; js/researcher.js). They are drawn
  *  for every building and marked `data-researcher`, so the switch shows or hides them in place. */
-const EXPERT_TABS = new Set(['research']);
+const EXPERT_TABS = new Set(['research', 'design', 'story', 'details']);
+/** T-3897 (Kevin, 2026-11-29: "the click and multiple panels with examine and inspect is
+ *  confusing"): the simple card is Overview, People, Photos and Sources. Design, Timeline and
+ *  Details come back with Expert mode, as Research does; they are visitor writing, so they are
+ *  marked `data-expert` (still linted) where Research is `data-researcher`. */
+const RESEARCH_TABS = new Set(['research']);
 const expertOn = (doc) => !!doc?.documentElement?.hasAttribute?.(MODE_ATTR);
 
 function el(doc, tag, cls, text) {
@@ -160,7 +165,7 @@ function fallbackResidents(s) {
  *  account longer than that stays on the full record, and the templated summary leads here. */
 function fitsFrontPage(text) {
   const words = String(text).split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length;
-  const sentences = (String(text).match(/[.!?](\s|$)/g) ?? []).length;
+  const sentences = sentenceCount(text);
   return words <= 60 && sentences <= 3;
 }
 
@@ -375,7 +380,7 @@ function render(root, ctx) {
     b.setAttribute('role', 'tab');
     b.id = `insp-tab-${key}`;
     b.setAttribute('aria-controls', `insp-pane-${key}`);
-    if (EXPERT_TABS.has(key)) b.setAttribute('data-researcher', '');
+    if (EXPERT_TABS.has(key)) b.setAttribute(RESEARCH_TABS.has(key) ? 'data-researcher' : EXPERT_ATTR, '');
     bar.append(b);
     const pane = el(doc, 'section', `insp-pane${key === 'overview' ? '' : ' insp-card-pane'}`);
     pane.id = `insp-pane-${key}`;
@@ -399,6 +404,18 @@ function render(root, ctx) {
     head.append(back);
   }
   head.append(bar);
+  // Kevin, 2026-11-30 (iPhone: "someone walked in frame their card came up but i can't swipe
+  // to exit"): a card the visitor walked into goes with a pull down (walkUpSwipe) or with
+  // this key, which inspect.css shows at a phone's width only.
+  if (person && ctx.link?.quiet) {
+    const x = el(doc, 'button', 'insp-walkup-close');
+    x.type = 'button';
+    x.dataset.walkupClose = '';
+    x.setAttribute('aria-label', 'Close this card');
+    x.title = 'Close';
+    x.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+    head.append(x);
+  }
   root.append(head, panes);
   // A person card the visitor walked into (link.quiet) leaves focus on the town, so WASD walks on.
   root._insp = { id, sum, ctx, person, photo, quiet: !!(person && ctx.link?.quiet) };
@@ -653,6 +670,7 @@ function closePersonCard(pane) {
 function onClick(e) {
   const root = e.currentTarget;
   const st = root._insp ?? {};
+  if (e.target.closest('[data-walkup-close]')) { st.ctx?.actions?.dismissWalkUp?.(); return; }
   if (e.target.closest('[data-insp-back]')) { void st.ctx?.navigator?.back?.(); return; }
   const card = e.target.closest('[data-person-card]');
   if (card) { void openPersonCard(card.closest('.insp-pane'), card.dataset.personCard, st.ctx); return; }
@@ -701,9 +719,46 @@ async function refresh(root, ctx) {
   if (id !== drawnFor) drawnFor = id;
 }
 
+/**
+ * Kevin, 2026-11-30: the pull that puts a walked-into card away on a phone — down, mostly
+ * straight, at least 70 px, with the card at its top (a pull further down the card scrolls
+ * back up, as it always did). `dy` is downward-positive.
+ */
+export function walkUpSwipe({ dx = 0, dy = 0, top = 0 } = {}) {
+  return top <= 0 && dy >= 70 && Math.abs(dx) < dy * 0.75;
+}
+// Touch events, not pointer ones: a pull the browser takes for an overscroll cancels the
+// pointer but still reports its touches.
+let pull = null;
+function onTouchStart(e) {
+  const root = e.currentTarget, st = root._insp;
+  pull = null;
+  if (!st?.quiet || !st.ctx?.isPhone || e.touches?.length !== 1 || root.scrollTop > 0) return;
+  if (e.target?.closest?.('input, select, textarea, .insp-tabs')) return;
+  const t = e.touches[0];
+  pull = { x: t.clientX, y: t.clientY, dx: 0, dy: 0 };
+}
+function onTouchMove(e) {
+  const root = e.currentTarget;
+  if (!pull || e.touches?.length !== 1) { pull = null; root.style.transform = ''; return; }
+  const t = e.touches[0];
+  pull.dx = t.clientX - pull.x;
+  pull.dy = t.clientY - pull.y;
+  // The card follows the finger a little, so the pull reads as one.
+  root.style.transform = pull.dy > 0 && root.scrollTop <= 0 ? `translateY(${Math.round(Math.min(120, pull.dy * 0.5))}px)` : '';
+}
+function onTouchEnd(e) {
+  const root = e.currentTarget, p = pull;
+  pull = null;
+  root.style.transform = '';
+  if (p && e.type === 'touchend' && walkUpSwipe({ dx: p.dx, dy: p.dy, top: root.scrollTop })) root._insp?.ctx?.actions?.dismissWalkUp?.();
+}
+const TOUCH = [['touchstart', onTouchStart], ['touchmove', onTouchMove], ['touchend', onTouchEnd], ['touchcancel', onTouchEnd]];
+
 export async function mount(el, ctx = {}) {
   host = el;
   el.addEventListener('click', onClick);
+  for (const [type, fn] of TOUCH) el.addEventListener(type, fn, { passive: true });
   rovingTabs(el);
   await refresh(el, ctx);
 }
@@ -716,10 +771,11 @@ export async function shown(el, ctx = {}) {
 
 export function unmount(el) {
   el.removeEventListener('click', onClick);
+  for (const [type, fn] of TOUCH) el.removeEventListener(type, fn);
   if (host === el) host = null;
   drawnFor = null;
   el.replaceChildren();
 }
 
 /** For the tests: the plate and grade helpers, pure. */
-export const _test = { plateFor, fallbackChips, fallbackResidents };
+export const _test = { plateFor, fallbackChips, fallbackResidents, walkUpSwipe };

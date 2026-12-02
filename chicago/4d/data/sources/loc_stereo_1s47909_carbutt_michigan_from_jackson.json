@@ -1,0 +1,27 @@
+{
+  "id": "loc_stereo_1s47909_carbutt_michigan_from_jackson",
+  "type": "photograph",
+  "author": "John Carbutt (1832-1905), photographer and publisher",
+  "tier": 1,
+  "asset_use": "cross_check",
+  "verified": true,
+  "citation": "John Carbutt, '175.—Michigan Avenue from Jackson Street.', stereograph (Chicago: J. Carbutt, 131 Lake Street, [between ca. 1860 and 1870]). Library of Congress Prints and Photographs Division, LC-DIG-stereo-1s47909.",
+  "date": "[between ca. 1860 and 1870] (the Library's date for the Carbutt series; Carbutt worked in Chicago until 1870)",
+  "describes_date": "1865-1870",
+  "repository": "Library of Congress, Prints and Photographs Division (LOT 12069 for the series).",
+  "url": "https://www.loc.gov/item/2023636836/",
+  "locator": "The whole card: south along Michigan Avenue's plank walk from Jackson Street, the houses' stone stoops and iron railings on the right, tall shade trees along the walk, and at the left the park's rail fence and grass with the water beyond.",
+  "rights_status": "no_known_restrictions",
+  "rights_note": "The Library of Congress: 'No known restrictions on publication.' A photograph published before 1871.",
+  "access_notes": "Read 2026-11-30 (T-3915) from the Library's 1024 px reproduction of the whole card (tile.loc.gov storage-services, service/pnp/stereo/.../1s47909v.jpg).",
+  "note": "Lake Park and its avenue a few years before the fire. Monochrome.",
+  "what_it_supplies": [
+    "tall grown shade trees along Michigan Avenue's walks",
+    "a rail fence and grass on the park side",
+    "plank walks"
+  ],
+  "what_it_does_not_supply": [
+    "the trees' kind or spacing",
+    "colour"
+  ]
+}

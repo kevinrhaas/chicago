@@ -1777,7 +1777,10 @@ async function loadTimberZones(dataBase, problems = [], sceneId = null) {
           conf: Math.max(0.5, CONFIDENCE_VALUE[sp.confidence] ?? 0.5),
           july: sp.july?.appearance ?? null,
           head: null,
-          berries: sp.july?.phenology === 'fruiting' ? sp.july?.inflorescence ?? null : null,
+          // These are the record's hard green JULY grapes, not fruit asserted
+          // for every seasonal view. Yard plants supply their own seasonal fruit.
+          berries: sp.july?.phenology === 'fruiting' && sp.july?.inflorescence
+            ? { ...sp.july.inflorescence, season: 'summer' } : null,
           fromRecord: true,
         };
         continue;
@@ -3930,7 +3933,8 @@ export async function createTrees({
       continue;
     }
     prairieSpecs[id] = loneIds.has(id) ? rec
-      : { ...rec, form: 'edge_shrub', bark: PW.bark[id] ?? rec.bark, bloom: rec.flower ?? null };
+      : { ...rec, form: 'edge_shrub', bark: PW.bark[id] ?? rec.bark,
+        bloom: rec.flower ? { ...rec.flower, season: 'summer' } : null };
   }
   const sampleStand = (kind, id, e, n) => {
     const list = stats.prairie.samples[kind];
@@ -5323,8 +5327,10 @@ uniform float uBandUp;
      * the same stems with it, so spring is first leaf, fall a thinner crown and
      * winter bare limbs. The leaves', thickets' and far band's colour is the
      * shared season uniforms' (season.js chiFoliage), installed on first use.
+     * T-3867: `checkpoint` is the yield this re-grow takes (main.js hands an
+     * in-town Season the 40 ms one); without it, the one the layer was built with.
      */
-    async setSeason(crown = {}, { foliage = null } = {}) {
+    async setSeason(crown = {}, { foliage = null, checkpoint: grow = checkpoint } = {}) {
       // T-3399: the grown leaf atlas's fifth row is the conifers' scale and needle
       // (tree-model.js LEAF_TILES), and an evergreen keeps its colour in every Season.
       if (foliage) {
@@ -5341,7 +5347,7 @@ uniform float uBandUp;
         // Coalesce rapid season choices before growing another whole forest.
         if (treeDisposed || mine !== crownRevision) return;
         try {
-          const candidate = await grown.build({ ...grownMats, checkpoint, season: { ...crown } });
+          const candidate = await grown.build({ ...grownMats, checkpoint: grow, season: { ...crown } });
           if (treeDisposed || mine !== crownRevision) { candidate.dispose(); return; }
           if (forest) { group.remove(forest.group); forest.dispose(); }
           forest = candidate;

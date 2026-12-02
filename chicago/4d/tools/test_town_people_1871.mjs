@@ -25,7 +25,7 @@ const inside = {
   care: [],
 };
 const { doors, census } = placeTown1871(inside, city);
-assert.deepEqual(census, { households: 2, placed: 1, dropped: 1, faces: 1 }, 'one household placed at a building face, one with no walk dropped');
+assert.deepEqual(census, { households: 2, placed: 1, dropped: 1, faces: 1, workplaces: 0, unplaced_work: 0, river: 0, river_unplaced: 0 }, 'one household placed at a building face, one with no walk dropped');
 assert.equal(inside.people.length, 2, 'the household with no walk is not drawn');
 const [s] = doors.structures;
 assert.equal(s.structure, 'hh_a');
@@ -42,11 +42,35 @@ for (const p of inside.people) {
 assert.notDeepEqual(inside.people[0].points.front, inside.people[1].points.front, 'two of a household do not stand on one spot');
 assert.equal(walkIndex([road]).rows.length, 0, 'only walks are indexed');
 
+// T-3553: a place of business down town has its own door on its walk; who works there stands and
+// walks on that walk, and one whose place finds no walk keeps their day at home.
+{
+  const inside2 = {
+    homes: { hh_a: 'the A house' },
+    workplaces: { wk_a: { name: 'a store on Test Street', near: [13, 160] }, wk_far: { name: 'nowhere', near: [9000, 9000] } },
+    people: [
+      { person: 'q1', home: 'hh_a', near: [14, 98], asset_id: 'x', routine: 'r_town', work: 'wk_a' },
+      { person: 'q2', home: 'hh_a', near: [14, 98], asset_id: 'x', routine: 'r_town', work: 'wk_far' },
+    ],
+    care: [],
+  };
+  const placed = placeTown1871(inside2, city);
+  assert.equal(placed.census.workplaces, 1, 'the place of business on the walk is placed');
+  assert.equal(placed.census.unplaced_work, 1, 'the one with no walk is let go');
+  const shop = placed.doors.structures.find((x) => x.structure === 'wk_a');
+  assert(shop && shop.name === 'a store on Test Street' && Math.abs(shop.doors[0].leaf.local_n - 160) < 7, 'its door is on its own walk');
+  const [q1, q2] = inside2.people;
+  assert(onWalk(q1.points.work) && onWalk(q1.points.work_end), 'before it and its stretch are on the walk');
+  assert(Math.abs(q1.points.work[1] - 160) < 7, 'they stand before their place of business, not their home');
+  assert.equal(q2.work, undefined, 'a place with no walk: the day is kept at home');
+}
+
 // The generated file: every person has a template and a home; drivers are out all day; the
 // wagons' drivers are those people.
 const doc = JSON.parse(fs.readFileSync(new URL('../data/humans/inside_1871.json', import.meta.url)));
 assert.equal(doc.format, 'chicago4d_inside_only_v2');
-assert(doc.people.length > 3000 && doc.people.length < 4000, `${doc.people.length} people, bounded by the census at the 1835 scale`);
+// T-3553: and the river's hands (some 880 aboard the moored hulls, at their gangways and on the bridges).
+assert(doc.people.length > 3000 && doc.people.length < 4700, `${doc.people.length} people, bounded by the census at the 1835 scale`);
 const homes = new Set(Object.keys(doc.homes));
 for (const p of doc.people) {
   assert(doc.routines[p.routine], `${p.person} has a routine`);
@@ -65,7 +89,38 @@ for (const r of loops) {
   assert(at(d, 16).away && at(d, 12).away, `${d.person} is out with his team, not at home or in the crowd`);
   assert.deepEqual(r.stops, [], `${r.id} stands at no door`);
 }
-console.log(`town people 1871: ${doc.people.length} people placed on the walks at run time; ${out16} out at 16:00; ${loops.length} wagons each led by its carded driver PASS`);
+// T-3553 (the owner, 2026-11-30: State Street on a July afternoon "not many people"): on a working
+// day before the fire the business streets are crowded with those who work and shop down town;
+// the Sunday and the days after the fire are as they were.
+const works = doc.workplaces ?? {};
+const inTown = ([e, n]) => e > 190 && e < 1140 && n > -970 && n < 20;
+const whereAt = (p, date, h) => {
+  const s = templateSpanAt(doc.routines[p.routine], { ...p, points: { front: [...p.near, 0], front_end: p.near, stroll: [...p.near, 0], stroll_end: p.near,
+    ...(p.work ? { work: [...works[p.work].near, 0], work_end: works[p.work].near } : {}) } }, date, h);
+  return s && !s.indoors && !s.away ? [s.at.local_e, s.at.local_n] : null;
+};
+const townAt = (date, h) => doc.people.filter((p) => { const q = whereAt(p, date, h); return q && inTown(q); }).length;
+for (const p of doc.people) {
+  if (!p.work) continue;
+  // T-3553: a river hand's place is a hull at her quay or a swing bridge, his week the river's.
+  if (p.river_routine) assert(works[p.work] && (works[p.work].vessel || works[p.work].bridge) && /_river$/.test(p.routine) && doc.routines[p.river_routine], `${p.person} works on the river`);
+  else assert(works[p.work] && inTown(works[p.work].near) && /_town$/.test(p.routine), `${p.person} works at a place down town`);
+}
+const weekday = townAt('1871-07-15', 15), sunday = townAt('1871-10-08', 15), after = townAt('1871-10-09', 15);
+assert(weekday > 700, `a July weekday afternoon has the business streets crowded (${weekday} out down town)`);
+assert(after < 250, `the day after the fire nobody goes to business in the ashes (${after} out down town)`);
+for (const [k, variants] of Object.entries(doc.routines)) {
+  for (const date of ['1871-10-08', '1871-10-09', '1871-10-12']) {
+    const v = variants.find((x) => !x.dates || (date >= x.dates.from && date <= x.dates.to));
+    // T-3553: on the Sunday the river's hands keep their hulls and bridges, all below or in by the evening.
+    if (/_river$/.test(k) && date === '1871-10-08') {
+      assert(v.spans.filter((sp) => sp.to > 19.25).every((sp) => sp.indoors), `${k} on the fire's Sunday is below or in by the evening, before the fire`);
+      continue;
+    }
+    assert(!v.spans.some((sp) => sp.where === 'work' || sp.at === 'work'), `${k} on ${date} (the fire and the days after) keeps nobody at a place of business`);
+  }
+}
+console.log(`town people 1871: ${doc.people.length} people placed on the walks at run time; ${out16} out at 16:00; ${loops.length} wagons each led by its carded driver; down town at 15:00 ${weekday} on a July Saturday, ${sunday} on the Sunday, ${after} the day after the fire PASS`);
 
 // The teams read the roadway alone, never a walk laid across it.
 {
@@ -77,9 +132,19 @@ console.log(`town people 1871: ${doc.people.length} people placed on the walks a
   const ctx = JSON.parse(fs.readFileSync(new URL('../data/context/1871.json', import.meta.url)));
   const road = roadHeightOf(ctx.walk_surfaces);
   const { routeFor } = await import('../renderers/web/js/transport-loop.js');
+  // A team routed under the river (T-3887) reads the tunnel's own roadway there;
+  // everywhere else it keeps to the one level street roadway.
+  const { createTunnelWalk } = await import('../renderers/web/js/tunnels-1871-walk.js');
+  const tunnelWalk = createTunnelWalk(JSON.parse(fs.readFileSync(new URL('../data/tunnels/1871.json', import.meta.url))));
   for (const r of loops) {
     const route = routeFor(r.route), ys = new Set();
-    for (let s = 0; s < route.length; s += 2) { const p = route.at(s); ys.add(road(p.e, p.n)); }
+    let under = 0;
+    for (let s = 0; s < route.length; s += 2) {
+      const p = route.at(s);
+      if (r.tunnel_floor && tunnelWalk.roadFloor(p.e, p.n) != null) { under++; continue; }
+      ys.add(road(p.e, p.n));
+    }
     assert(!ys.has(null) && ys.size === 1, `${r.id} runs on one level roadway the whole way round (${[...ys]})`);
+    assert(!r.tunnel_floor || under > 0, `${r.id} is routed through a tunnel and reaches it`);
   }
 }

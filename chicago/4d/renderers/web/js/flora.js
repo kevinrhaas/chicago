@@ -48,7 +48,7 @@
 
 import * as THREE from 'three';
 import { onDaylight } from './time-of-day.js';
-import { GUST_GLSL, uGustClock } from './wind-gust.js';
+import { GUST_GLSL, WIND_SCENE, uGustClock } from './wind-gust.js';
 import { seasonUniforms } from './season.js';
 // The shrub archetype's LAYOUT, in a module that imports nothing, so
 // `tools/measure_spray_grain.mjs` can measure the grain without a browser and
@@ -1330,7 +1330,7 @@ export async function createFlora({
 
   const uniforms = {
     uChiTime: { value: 0 },
-    uChiWind: { value: new THREE.Vector2(0.82, 0.57) },
+    uChiWind: { value: new THREE.Vector2(WIND_SCENE[0], WIND_SCENE[2]) },
     uChiSway: { value: TUNE.wind.sway },
     uChiWaveK: { value: (Math.PI * 2) / TUNE.wind.waveM },
     // World space, pointing AT the sun. Filled from the scene's own light on
@@ -1342,7 +1342,10 @@ export async function createFlora({
   /** Resolved once, from the scene graph, at the first update. */
   let sunFound = false;
   // T-3331: a new hour moves the sun, its colour and the fill; find them again.
-  onDaylight(() => { sunFound = false; });
+  // Let go of on dispose (Bill's PC, 2026-11-29): the listener held this whole planting, its
+  // meshes and their arrays, after a detail change replaced it, ~150 MB more per change in
+  // 1835 and 1812 that no collection could free.
+  disposables.push({ dispose: onDaylight(() => { sunFound = false; }) });
 
   // One procedural atlas for every understory family; no network texture or
   // extra draw call. Alpha is clipped before lighting and still writes depth.

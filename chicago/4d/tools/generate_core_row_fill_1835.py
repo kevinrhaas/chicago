@@ -512,7 +512,9 @@ def make_record(front: dict, x: dict, table: dict, datum: dict, people: dict, n:
                          f"inside the {fam} family's authored footprint band; no individual "
                          f"dimensions are documented.")},
             "form": form,
-            "change_note": ("T-3605 raises this store in the commercial core's row fill; a "
+            "change_note": ("One of the stores that lined the town's two trading streets, South Water "
+                            "and Lake, in July 1835. No source names this one or who kept it."),
+            "build_note": ("T-3605 raises this store in the commercial core's row fill; a "
                             "better-evidenced named roof substitutes for it rather than "
                             "adding to the town.")}],
         "function": invented(function_term,

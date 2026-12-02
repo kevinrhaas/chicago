@@ -19,8 +19,11 @@ import {
   CLASS_LIMITS, YEAR_GROUPS, REFLECTION_TOPICS, classesFor, typedCode, codeOk, shownCode,
   makeClass, myClasses, classRoster, newCode, closeClass, removeStudent,
   lookUpCode, joinClass, myClass, leaveClass, handIn, takeBack, rosterRows, classCSV, classSheetHTML,
+  classRoutes, unassignRoute, routeAnswers,
 } from './classes.js';
 import { cloudFeaturesOn } from './student-data.js';
+import { myTeaching, askToTeach, dropTeachAsk, TEACH_LIMITS } from './launch-rights.js';
+import { readingChoice, levelOfGroup } from './reading-level.js';
 
 const tr = (key, vars) => t(`classes.${key}`, vars);
 const when = (iso) => {
@@ -81,14 +84,49 @@ function confirmRow(n, ask, yesText, onYes, trigger) {
 const session = {
   account: null, projectId: '', config: null, fetchFn: undefined,
   on: false, loaded: false, mine: null, gone: null, handed: new Map(), why: '',
+  // T-3779: the routes the student's teacher assigned to their class.
+  routes: [],
 };
 const listeners = new Set();
-const notify = () => { for (const fn of listeners) { try { fn(session); } catch { /* a view cannot stop another */ } } };
+/**
+ * The owner, 2026-12-01: "the class can get certain content ... based on their age". A
+ * student in an open class reads at no age above the class's year group (reading-level.js
+ * setCap); the cap is kept on this device for the account, so it holds from the first frame
+ * of the next visit and offline, until the class is read again and says otherwise.
+ */
+export const CLASS_CAP_KEY = 'chicago4d.reading.classCap';
+const store = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
+function capReading({ known = true } = {}) {
+  const uid = session.account?.uid ?? '';
+  const choice = readingChoice();
+  if (!known) {
+    // Before (or without) a reading of the class: the last one this account had here.
+    let kept = null;
+    try { kept = JSON.parse(store()?.getItem(CLASS_CAP_KEY) ?? 'null'); } catch { kept = null; }
+    const ok = session.on && uid && kept?.uid === uid;
+    choice.setCap(ok ? kept.level : '', ok ? kept.why : '');
+    return;
+  }
+  const m = session.on ? session.mine : null;
+  const level = m && !m.closed ? levelOfGroup(m.group) : '';
+  choice.setCap(level, level ? m.className ?? '' : '');
+  try {
+    if (level && uid) store()?.setItem(CLASS_CAP_KEY, JSON.stringify({ uid, level, why: m.className ?? '' }));
+    else store()?.removeItem(CLASS_CAP_KEY);
+  } catch { /* a convenience: the next reading of the class sets it again */ }
+}
+const notify = () => {
+  // A failed reading (offline, refused) keeps the cap as it was.
+  if (session.loaded && !session.why) capReading();
+  for (const fn of listeners) { try { fn(session); } catch { /* a view cannot stop another */ } }
+};
 export const classSession = {
   get state() { return session; },
   subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
 };
 const net = () => ({ projectId: session.projectId, account: session.account, fetchFn: session.fetchFn ?? globalThis.fetch?.bind(globalThis) });
+/** The signed-in account's way to Firestore, for the route builder's saved routes (T-3779). */
+export const classNet = net;
 
 /** Read the student's class (and move their "last in"). Returns the session. */
 export async function refreshMine({ touch = true } = {}) {
@@ -97,14 +135,34 @@ export async function refreshMine({ touch = true } = {}) {
   session.loaded = true;
   if (r.ok) { session.mine = r.mine; session.handed = r.handed; session.gone = r.gone ?? null; session.why = ''; }
   else session.why = r.why;
+  session.routes = [];
+  if (r.ok && r.mine && !r.mine.closed) {
+    const routes = await classRoutes({ ...net(), classId: r.mine.classId });
+    if (routes.ok) session.routes = routes.routes.map((x) => ({ ...x, classId: r.mine.classId }));
+  }
   notify();
   return session;
+}
+
+/**
+ * T-3779: hand in one answer to a route the teacher assigned, without a download. Only when
+ * the student is still in that class and it is open; the answer is the notebook entry, with
+ * the route and stop it answers. Returns { ok, why? } or null when there is no class to hand to.
+ */
+export async function handInRouteAnswer(entry, assigned, stopN) {
+  const { mine, on } = session;
+  if (!on || !mine || mine.closed || !assigned || mine.classId !== assigned.classId) return null;
+  const sent = { ...entry, topic: 'route', routeRef: { id: assigned.id, stop: stopN } };
+  const r = await handIn({ ...net(), mine, entry: sent });
+  if (r.ok) { session.handed = new Map(session.handed).set(entry.id, { at: new Date().toISOString(), h: r.h }); notify(); }
+  return r;
 }
 
 /** main.js, once per visit, after the sign-in gate. */
 export function startClasses({ account, config, projectId, fetchFn, doc = globalThis.document } = {}) {
   Object.assign(session, { account: account ?? null, config, projectId: projectId ?? '', fetchFn, on: classesFor(account, config),
-    loaded: false, mine: null, gone: null, handed: new Map(), why: '' });
+    loaded: false, mine: null, gone: null, handed: new Map(), why: '', routes: [] });
+  capReading({ known: false });
   mountStudentClass(doc);
   return session.on ? refreshMine() : Promise.resolve(session);
 }
@@ -293,7 +351,7 @@ export function printClass(cls, members, handins, doc = globalThis.document) {
   return frame;
 }
 
-export function mountTeacherClasses(container) {
+export function mountTeacherClasses(container, ctx = null) {
   const doc = container.ownerDocument;
   useStyle(doc);
   const n = maker(doc);
@@ -310,6 +368,7 @@ export function mountTeacherClasses(container) {
   container.append(root);
 
   let classes = [];
+  let stopNames = null;   // this year's route catalog (teacher-route.js routeCatalog), read once
   const rosters = new Map(); // class id → { members, handins } | { why }
   const openCards = new Set();
 
@@ -325,17 +384,25 @@ export function mountTeacherClasses(container) {
 
   async function load() {
     say(tr('loading'));
-    const r = await myClasses(net());
+    const [r, teaching] = await Promise.all([myClasses(net()), myTeaching(net())]);
     if (!r.ok) { say(tr('failed')); return; }
     classes = r.classes;
+    // T-3934: only a teacher the owner approved makes a class; anyone else asks first.
+    teach = teaching.ok ? teaching : { teacher: false, asked: null, why: teaching.why };
     say('');
+    paintTeach();
     paint();
   }
   async function loadRoster(cls) {
     rosters.set(cls.id, { loading: true });
     paintCard(cls);
     const r = await classRoster({ ...net(), cls });
-    rosters.set(cls.id, r.ok ? { members: r.members, handins: r.handins } : { why: r });
+    const routes = r.ok ? await classRoutes({ ...net(), classId: cls.id }) : null;
+    rosters.set(cls.id, r.ok ? { members: r.members, handins: r.handins, routes: routes?.ok ? routes.routes : [] } : { why: r });
+    // The names of this year's places and people, for the stops nobody has answered yet.
+    if (routes?.ok && routes.routes.length && !stopNames) {
+      try { stopNames = (await ctx?.actions?.routeCatalog?.()) ?? null; } catch { stopNames = null; }
+    }
     paintCard(cls);
   }
 
@@ -350,8 +417,12 @@ export function mountTeacherClasses(container) {
   for (const g of YEAR_GROUPS) { const o = n('option', null, tr(`group.${g}`)); o.value = g; group.append(o); }
   group.value = '5';
   groupLabel.append(n('span', null, tr('make.group')), group);
+  // T-3943: the year group holds the students' reading age; the teacher is told so here.
+  const groupNote = n('p', 'nav-sub class-make-note', tr('make.groupNote'));
+  groupNote.id = 'class-make-group-note';
+  group.setAttribute('aria-describedby', groupNote.id);
   const makeButton = n('button', 'setting-button', tr('make.button')); makeButton.type = 'submit'; makeButton.id = 'class-make';
-  make.append(nameLabel, groupLabel, makeButton);
+  make.append(nameLabel, groupLabel, groupNote, makeButton);
   make.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!name.value.trim()) { say(tr('make.noName')); name.focus(); return; }
@@ -361,7 +432,7 @@ export function mountTeacherClasses(container) {
     makeButton.disabled = false;
     if (!r.ok) { say(tr('make.failed')); return; }
     classes = [r.cls, ...classes];
-    rosters.set(r.cls.id, { members: [], handins: [] });
+    rosters.set(r.cls.id, { members: [], handins: [], routes: [] });
     openCards.add(r.cls.id);
     name.value = '';
     paint();
@@ -369,8 +440,57 @@ export function mountTeacherClasses(container) {
     content.querySelector(`[data-class-id="${r.cls.id}"] summary`)?.focus?.();
   });
 
+  // T-3934 (the owner, 2026-12-01: "Teachers you approve"): Ask to teach, until approved.
+  let teach = { teacher: false, asked: null };
+  const askBox = n('div', 'class-teach'); askBox.id = 'class-teach';
+  function paintTeach() {
+    make.hidden = !teach.teacher;
+    askBox.hidden = !!teach.teacher;
+    askBox.replaceChildren();
+    if (teach.teacher) return;
+    askBox.append(n('h4', null, tr('teach.title')));
+    if (teach.asked) {
+      askBox.append(n('p', 'class-line', tr('teach.asked', { school: teach.asked.school, date: day(teach.asked.at) })), n('p', 'nav-sub', tr('teach.wait')));
+      const back = btn(n, tr('teach.withdraw'), async () => {
+        back.disabled = true;
+        const r = await dropTeachAsk(net());
+        back.disabled = false;
+        if (!r.ok) { say(why(r)); return; }
+        teach = { teacher: false, asked: null }; paintTeach(); say(tr('teach.withdrawn'));
+      });
+      back.id = 'class-teach-withdraw';
+      askBox.append(back);
+      return;
+    }
+    askBox.append(n('p', 'nav-sub', tr('teach.how')));
+    const form = n('form', 'class-make');
+    const schoolLabel = n('label', 'route-field');
+    const school = n('input'); school.type = 'text'; school.maxLength = TEACH_LIMITS.school; school.id = 'class-teach-school'; school.autocomplete = 'organization';
+    schoolLabel.append(n('span', null, tr('teach.school')), school);
+    const noteLabel = n('label', 'route-field');
+    const note = n('textarea'); note.rows = 2; note.maxLength = TEACH_LIMITS.note; note.id = 'class-teach-note';
+    noteLabel.append(n('span', null, tr('teach.note')), note);
+    const ask = n('button', 'setting-button', tr('teach.ask')); ask.type = 'submit'; ask.id = 'class-teach-ask';
+    form.append(schoolLabel, noteLabel, ask);
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!school.value.trim()) { say(tr('teach.noSchool')); school.focus(); return; }
+      ask.disabled = true;
+      const r = await askToTeach({ ...net(), school: school.value, note: note.value });
+      ask.disabled = false;
+      if (!r.ok) { say(why(r)); return; }
+      teach = { teacher: false, asked: { school: school.value.trim(), note: note.value.trim(), at: new Date().toISOString() } };
+      paintTeach();
+      say(tr('teach.sent'));
+      askBox.querySelector('#class-teach-withdraw')?.focus?.();
+    });
+    askBox.append(form);
+  }
+  make.hidden = true;
+  askBox.hidden = true;
+
   const list = n('div', 'class-list');
-  content.append(make, list);
+  content.append(askBox, make, list);
   const cards = new Map();
 
   function paintCard(cls) {
@@ -430,6 +550,9 @@ export function mountTeacherClasses(container) {
     // The roster.
     if (!roster || roster.loading) { body.append(n('p', 'nav-sub', tr('loading'))); return; }
     if (roster.why) { body.append(n('p', 'nav-sub', why(roster.why))); return; }
+    body.append(routesBlock(cls, roster));
+    // T-3780: lead the class, and open the town to it (class-together-view.js).
+    if (ctx?.actions?.together?.teacherBlock) body.append(ctx.actions.together.teacherBlock(doc, cls, roster));
     if (!roster.members.length) { body.append(n('p', 'nav-sub', tr('roster.empty'))); return; }
     const rows = rosterRows(roster.members, roster.handins);
     const scroll = n('div', 'class-roster-scroll');
@@ -490,6 +613,57 @@ export function mountTeacherClasses(container) {
     body.append(work);
   }
 
+  /** T-3779: the routes assigned to this class, each with Take back, and the answers per stop. */
+  /** A stop's name: this year's catalog's, else the one its answers were handed in with. */
+  const sceneYear = () => String((typeof ctx?.scene === 'object' ? (ctx.scene?.id ?? ctx.scene?.target_date) : ctx?.scene) ?? '').slice(0, 4);
+  const stopName = (year, st) => (String(year) === sceneYear() ? stopNames?.get?.(st.kind, st.id)?.label : null) || st.label || '';
+  function routesBlock(cls, roster) {
+    const box = n('div', 'class-routes');
+    box.dataset.classRoutes = cls.id;
+    box.append(n('h4', null, tr('routes.title')));
+    const routes = roster.routes ?? [];
+    if (!routes.length) box.append(n('p', 'nav-sub', tr('routes.none')));
+    const rows = routeAnswers(routes, roster.members ?? [], roster.handins ?? []);
+    for (const row of rows) {
+      const fold = n('details', 'class-route');
+      fold.dataset.routeId = row.id;
+      const answered = new Set(row.stops.flatMap((st) => st.answers.map((a) => a.uid))).size;
+      fold.append(n('summary', null, [row.title || tr('routes.untitled'), row.year, row.gone ? tr('routes.gone') : '',
+        answered === 1 ? tr('routes.studentsOne') : tr('routes.students', { n: answered })].filter(Boolean).join(' · ')));
+      const assigned = routes.find((x) => x.id === row.id);
+      if (assigned) {
+        const back = btn(n, tr('routes.back'), () => confirmRow(n, tr('routes.backAsk', { title: row.title }), tr('routes.backYes'), async () => {
+          const res = await unassignRoute({ ...net(), cls, id: row.id });
+          if (!res.ok) { say(why(res)); return; }
+          say(tr('routes.backDone', { title: row.title }));
+          await loadRoster(cls);
+        }, back));
+        back.setAttribute('aria-label', `${tr('routes.back')}: ${row.title}`);
+        const line = n('div', 'field row'); line.append(n('span', 'nav-sub', tr('routes.on', { date: when(assigned.at) })), back);
+        fold.append(line);
+      }
+      const stops = n('ol', 'class-route-stops');
+      for (const st of row.stops) {
+        const li = n('li', 'class-route-stop');
+        li.value = st.n;
+        const place = stopName(row.year, st);
+        if (place) li.append(n('p', 'class-route-place', place));
+        li.append(n('p', 'class-route-q', st.question ? tr('routes.question', { q: st.question }) : tr('routes.noQuestion')));
+        if (!st.answers.length) li.append(n('p', 'nav-sub', st.question ? tr('routes.noAnswers') : ''));
+        for (const a of st.answers) {
+          const p = n('p', 'class-route-answer');
+          p.append(n('strong', null, a.name), ' ', n('span', 'class-work-text', a.answer));
+          p.title = when(a.at);
+          li.append(p);
+        }
+        stops.append(li);
+      }
+      fold.append(stops);
+      box.append(fold);
+    }
+    return box;
+  }
+
   function paint() {
     list.replaceChildren();
     cards.clear();
@@ -513,11 +687,11 @@ export function mountTeacherClasses(container) {
     const show = content.hidden;
     content.hidden = !show;
     open.setAttribute('aria-expanded', String(show));
-    if (show) { load(); name.focus(); }
+    if (show) { void load().then(() => { (teach.teacher ? name : askBox.querySelector('input, button'))?.focus?.(); }); }
   });
   const off = classSession.subscribe(() => { paintGate(); });
   paintGate();
-  return { destroy() { off(); root.remove(); }, reload: load };
+  return { destroy() { off(); root.remove(); }, reload: load, get classes() { return classes; } };
 }
 
 /** Is this hand-in a reflection (a jaunt's check or a Make your case answer)? */

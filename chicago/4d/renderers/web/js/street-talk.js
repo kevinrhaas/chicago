@@ -24,6 +24,15 @@
  * across the street and plain words beside it. While their chat is voiced the day keeps them at it
  * until the conversation ends (`voiceChat`), and the speaker's jaw follows the voice.
  *
+ * Round 4 (the owner, 2026-11-29): "the overheard conversation as you walk down the street are a
+ * little loud you can turn them down by like maybe 20-25 so that you hear them when you walk on
+ * the sidewalk past them but harder nearly cant hear them from the street". A voice is now a
+ * quarter quieter at the speaker's side (level 0.6 → 0.45), holds that level out to near_m (the
+ * width of a walk, so passing them on it you hear them plainly), then falls away more steeply than
+ * the wheels and hooves do: level × (1 − (d − near_m) / (hear_m − near_m))^2.5, silent from 11 m.
+ * On Prairie Avenue a pair on the walk is 5-8 m from the roadway's middle, where they are now
+ * 10-25 dB down from beside them (before, 3-5 dB), and gone across it. Captions follow, within 5 m.
+ *
  * The owner, 2026-11-28 again: "make sure that the people who are chatting are standing together
  * and chatting and not walking around aimlessly". Two found at rest side by side who are not a
  * chat of the day's are stood still where they are and turned to each other first (human-days.js
@@ -40,25 +49,38 @@
  * jaunt host's does. A caption names who said what (`onCaption`), for anyone without sound.
  */
 import { textKey, indexLocation, voiceLevel, VOICE } from './narration.js';
-import { TEAM_FALLOFF } from './hoof-contact-events.js';
 
 export const STREET_SPEAKER = (voice) => `street:${voice}`;
 /** The narration index key of a street line: its words' SHA-256 and its voice, so two voices
  *  may say the same words ("Good morning.") and each has its own recording. */
 export const streetKey = (textSha, voice) => textSha && `${textSha}@street:${voice}`;
+/** T-3553 (the owner, 2026-11-30: "voice answers and stories from everyone"): the clip of any
+ *  words said by a speaker, a street voice (`street:<voice>[@variant]`) or a person with a voice
+ *  of their own (their id). `streetKey(sha, v)` is `sayKey(sha, 'street:' + v)`. */
+export const sayKey = (textSha, speaker) => textSha && `${textSha}@${speaker}`;
+/** Whom a person's words are recorded as, best first: their own voice; else their variant of their
+ *  kind's voice (an accent), then the kind's. Nobody the scene's street talk does not voice: []. */
+export function speakersOf(doc, personId) {
+  if (doc?.own?.includes?.(String(personId))) return [String(personId)];
+  const who = personVoice(doc, personId);
+  if (!who) return [];
+  return who.variant ? [`street:${who.voice}@${who.variant}`, `street:${who.voice}`] : [`street:${who.voice}`];
+}
 
 export const STREET = Object.freeze({
-  hear_m: 22,           // a chat further off than this is not heard at all
-  level: 0.6,           // an overheard voice at the speaker's side, under the Narration level
-  falloff: TEAM_FALLOFF, // the street's other sounds' falloff with distance (wheels, hooves)
+  hear_m: 11,           // a chat further off than this is not heard at all (the roadway's far side)
+  near_m: 1.5,          // within this, passing them on the walk, a voice is at its full level
+  level: 0.45,          // an overheard voice at the speaker's side, under the Narration level
+  falloff: 2.5,         // steeper than the wheels' and hooves' (TEAM_FALLOFF): a murmur from the roadway
   head_m: 1.55,         // where a voice comes from, above the speaker's feet
   look_s: 2,            // between looks for a chat to overhear
   turn_gap_s: [0.35, 0.9], // between one turn and the next
-  caption_m: 7,         // near enough that the words are captioned
+  caption_m: 5,         // near enough that the words are captioned
   pair_m: 2.2,          // two standing this near, out of doors, are taken to be talking together
   apart_m: 3.6,         // and once they stand further apart than this, they have stopped
   again_s: 300,         // before the same two are overheard again
   greet_level: 0.85,    // a greeting answered is said to you, a little louder
+  paragraph_gap_s: 0.6, // between one paragraph of a story told to you and the next
 });
 
 export const timeOf = (hour) => (!Number.isFinite(hour) ? null : hour >= 5 && hour < 12 ? 'morning' : hour >= 12 && hour < 18 ? 'afternoon' : 'evening');
@@ -74,18 +96,22 @@ export function linesFor(doc, who, kind, { hour = null, season = null, heard = n
   return fresh.length ? fresh : fit;
 }
 
-/** `people` row 'voice[/origin]'. */
+/** `people` row 'voice[/origin[/variant]]'. T-3553 (the owner, 2026-11-30: "different accents
+ *  historically appropriate to the person"): `variant` is the accent of where they were born, or a
+ *  kind's second voice (tools/build_street_talk.mjs variantOf); their lines are played from that
+ *  recording (`<voice>@<variant>`) where it is made, else from the kind's own. */
 export function personVoice(doc, personId) {
   const row = doc?.people?.[personId];
   if (!row) return null;
-  const [voice, origin = null] = String(row).split('/');
-  return { voice, origin };
+  const [voice, origin = null, variant = null] = String(row).split('/');
+  return variant ? { voice, origin: origin || null, variant } : { voice, origin: origin || null };
 }
 
-/** How loud a voice is at `d` metres: the street's sound falloff, silent from hear_m. */
+/** How loud a voice is at `d` metres: full beside them (near_m), then falling away, silent from hear_m. */
 export function gainAt(d, level = STREET.level) {
   if (!Number.isFinite(d)) return 0;
-  return d >= STREET.hear_m ? 0 : level * (1 - Math.max(0, d) / STREET.hear_m) ** STREET.falloff;
+  const { near_m, hear_m, falloff } = STREET;
+  return d >= hear_m ? 0 : level * (1 - Math.max(0, d - near_m) / (hear_m - near_m)) ** falloff;
 }
 
 /** The conversation two voices may have now (in either order), and who of the two is A.
@@ -109,12 +135,14 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
   busy = () => false, host = () => false, onCaption = () => {}, media = () => new Audio(), random = Math.random,
   subtle = globalThis.crypto?.subtle, location = null, audioBase } = {}) {
   let doc = null, index = null, indexUrl = null, loading = null, failed = false;
-  const keys = new Map();         // line id → clip key
+  const shas = new Map();         // line id → its words' key (a clip is that and the voice that says it)
   const byId = new Map();         // line id → line
   const heard = new Set();        // greeting line ids heard this visit (they repeat once all are heard)
   const talked = new Set();       // conversation ids heard this visit
   const chatsDone = new Map();    // chat or pair id → clock when voiced (a day's chat once; a pair again after again_s)
   let clock = 0, next = 0, el = null, routed = null, speaking = null, said = 0, last = null, talk = null;
+  let telling = null;             // a story or an answer being told to the visitor: { c, clips, texts, i, wait }
+  let hushed = 0;                 // counts stop()s, so a telling still loading when its card closed is not begun
 
   function load() {
     if (doc || failed) return Promise.resolve(doc);
@@ -129,7 +157,7 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
           const ir = await fetcher(indexUrl, { cache: 'no-cache' });
           index = ir.ok ? await ir.json() : null;
         } catch { index = null; }
-        for (const l of d.lines) { keys.set(l.id, streetKey(await textKey(l.text, subtle), l.voice)); byId.set(l.id, l); }
+        for (const l of d.lines) { shas.set(l.id, await textKey(l.text, subtle)); byId.set(l.id, l); }
         d.conversations ??= [];
         doc = d;
       } catch { failed = true; }
@@ -137,20 +165,27 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
     })();
     return loading;
   }
-  const clipOf = (line) => { const c = index?.clips?.[keys.get(line?.id)]; return c && typeof c.file === 'string' ? c : null; };
+  const clipAt = (key) => { const c = index?.clips?.[key]; return c && typeof c.file === 'string' ? c : null; };
+  // A person's own variant of the voice (their accent) where it is recorded, else the kind's voice.
+  const clipOf = (line, variant = null) => (variant && clipAt(streetKey(shas.get(line?.id), `${line.voice}@${variant}`)))
+    || clipAt(streetKey(shas.get(line?.id), line?.voice));
   const voicedTalk = (c) => c.turns.every((t) => clipOf(byId.get(t.line)));
 
   function element() {
     if (el) return el;
-    el = media(); el.preload = 'auto'; el.crossOrigin = 'anonymous';
-    el.addEventListener?.('ended', () => finish(true));
-    el.addEventListener?.('error', () => finish(false));
-    return el;
+    const a = el = media(); a.preload = 'auto'; a.crossOrigin = 'anonymous';
+    // T-3922: an element left on an old context (`route`) says nothing more.
+    a.addEventListener?.('ended', () => { if (a === el) finish(true); });
+    a.addEventListener?.('error', () => { if (a === el) finish(false); });
+    return a;
   }
   function route() {
     const out = speech(); if (!out?.ctx || !out.bus) return false;
     if (routed?.ctx !== out.ctx) {
-      try { routed?.node.disconnect(); routed?.gain.disconnect(); routed?.pan?.disconnect(); } catch {}
+      try { routed?.node.disconnect(); routed?.gain.disconnect(); routed?.pan?.disconnect(); routed?.ear?.disconnect?.(); } catch {}
+      // T-3922: sound woke on a new context (an iPhone back from another app). A media element
+      // feeds one context only, ever, so the line under way ends and the next takes a new element.
+      if (routed && el) { stop(); const old = el; el = null; try { old.pause(); old.removeAttribute('src'); old.load?.(); } catch {} }
       const ctx = out.ctx, node = ctx.createMediaElementSource(element()), gain = ctx.createGain();
       // Placed in space as the street's other sounds are (transport-audio.js): the panner turns
       // the voice to where the speaker stands; its own rolloff is off, the gain does the distance.
@@ -197,6 +232,11 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
   function finish(ended) {
     if (!speaking) return;
     hush(); speaking = null;
+    if (telling) {
+      if (!ended || ++telling.i >= telling.clips.length) { telling = null; return; }
+      telling.wait = clock + STREET.paragraph_gap_s;
+      return;
+    }
     if (talk) {
       if (!ended) { endTalk(); return; }
       talk.turn++;
@@ -210,6 +250,8 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
     talk = null;
   }
   function stop() {
+    hushed++;
+    telling = null;
     if (speaking) { try { el.pause(); } catch {} hush(); speaking = null; }
     endTalk();
   }
@@ -223,17 +265,21 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
 
   // Play one line from one person; `level` the loudness at their side.
   function play(c, line, kind, level) {
+    return playClip(c, clipOf(line, c.who?.variant), line, kind, level);
+  }
+  function playClip(c, clip, line, kind, level) {
     const out = speech(); if (!out?.audible || !route()) return false;
-    const clip = clipOf(line); if (!clip) return false;
+    if (!clip) return false;
     const a = element();
     if (speaking) { try { a.pause(); } catch {} hush(); speaking = null; }
     a.src = new URL(clip.file, new URL('../', indexUrl)).href;
     const d = place(c.actor, level);
     speaking = { ...c, line, level }; said++; last = { person: c.id, line: line.id, kind };
     c.actor.actions?.setTalk?.(true);
-    // The caption shows what is heard, and only near enough to make out the words.
+    // The caption shows what is heard, and only near enough to make out the words; a telling's
+    // words are on its card already.
     const own = speaking, shown = () => {
-      if (speaking === own && (kind === 'greet' || d <= STREET.caption_m)) onCaption({ personId: c.id, actor: c.actor, text: line.text, kind });
+      if (speaking === own && kind !== 'tell' && (kind === 'greet' || d <= STREET.caption_m)) onCaption({ personId: c.id, actor: c.actor, text: line.text, kind });
     };
     const p = a.play();
     if (p?.then) p.then(shown, () => { if (speaking === own) finish(false); }); else shown();
@@ -307,7 +353,8 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
     load,
     get state() {
       return { loaded: !!doc, failed, speaking: speaking ? { person: speaking.id, line: speaking.line.id } : null, said, last,
-        talk: talk ? { chat: talk.chat, id: talk.talk.id, turn: talk.turn, of: talk.talk.turns.length } : null };
+        talk: talk ? { chat: talk.chat, id: talk.talk.id, turn: talk.turn, of: talk.talk.turns.length } : null,
+        telling: telling ? { person: telling.c.id, paragraph: telling.i, of: telling.clips.length } : null };
     },
     /** Someone the visitor greeted answers. Loads the lines the first time (a tap). */
     greet(personId) {
@@ -324,12 +371,21 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
       clock += dt;
       if (speaking) {
         const a = speaking.actor;
-        if (!a || a.disposed || a.indoors || busy() || speech()?.audible === false) { stop(); return; }
+        if (!a || a.disposed || a.indoors || busy(telling ? 'tell' : undefined) || speech()?.audible === false) { stop(); return; }
         if (talk && talk.speakers.some((p) => walking(p.actor))) { stop(); return; }   // one has set off: the talk is over
         place(a, speaking.level);
         let level = null;
         if (routed?.ear && el && !el.paused) { routed.ear.getByteTimeDomainData(routed.samples); level = voiceLevel(routed.samples); }
         a.actions?.mouth?.say?.(level);
+        return;
+      }
+      if (telling) {
+        if (busy('tell') || speech()?.audible === false) { stop(); return; }
+        const a = telling.c.actor;
+        if (!a || a.disposed || a.indoors) { stop(); return; }
+        if (clock < telling.wait) return;
+        const i = telling.i;
+        if (!playClip(telling.c, telling.clips[i], { id: `tell:${i}`, text: telling.texts[i] }, 'tell', STREET.greet_level)) stop();
         return;
       }
       if (talk) {
@@ -347,6 +403,28 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
       next = clock + STREET.look_s;
       if (!doc) { void load(); return; }
       overhear();
+    },
+    /** T-3553: `personId` tells the visitor these words (a story's or an answer's paragraphs, as
+     *  the card shows them), each from its recording in their voice. Only when every paragraph
+     *  is recorded in one voice of theirs: a story half said aloud and half not is not told aloud. */
+    async speak(personId, texts) {
+      const words = (texts ?? []).map((t) => String(t ?? '').trim()).filter(Boolean);
+      if (!words.length) return false;
+      const asked = hushed;
+      await load();
+      if (!doc || !index || busy('tell')) return false;
+      const actor = humans?.get?.(personId);
+      if (!actor || actor.disposed || actor.indoors) return false;
+      const shas = await Promise.all(words.map((t) => textKey(t, subtle)));
+      if (asked !== hushed) return false;
+      for (const speaker of speakersOf(doc, personId)) {
+        const clips = shas.map((k) => clipAt(sayKey(k, speaker)));
+        if (!clips.every(Boolean)) continue;
+        stop();
+        telling = { c: { id: personId, actor, who: personVoice(doc, personId) }, clips, texts: words, i: 0, wait: clock };
+        return true;
+      }
+      return false;
     },
     stop,
     dispose() { stop(); try { routed?.node.disconnect(); routed?.gain.disconnect(); routed?.pan?.disconnect(); } catch {} routed = null; },

@@ -8,10 +8,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { HairBudget } from '../renderers/web/js/human-hair-dynamics.js';
+import { createHumanExpression, createExpressionPool, expressionTestScope } from './human_expression_test_scope.mjs';
 const THREE = await import(process.env.C4D_THREE_MODULE
   ? pathToFileURL(process.env.C4D_THREE_MODULE).href
   : new URL('../renderers/web/vendor/three-0.185.1/three.module.js', import.meta.url).href);
 const source = fs.readFileSync(new URL('../renderers/web/js/humans.js', import.meta.url), 'utf8');
+const { humanHoldsEye } = expressionTestScope(source, THREE);
 const slice = (from, to) => {
   const start = source.indexOf(from), end = source.indexOf(to, start);
   assert.ok(start >= 0 && end > start, `humans.js: ${from}`);
@@ -31,9 +33,9 @@ const stubSkirt = () => null;
 // T-3523: a soldier's musket hand (human-garrison.js); these figures carry nothing.
 const stubGarrisonCarry = () => null;
 // T-3553: the 18+ jaunts' fight motions (human-fight.js) handed to the hands; these figures fight nothing.
-const HumanActor = new Function('THREE', 'createHumanLife', 'createHumanActions', 'createHumanGait', 'createHumanSkirt', 'enuToWorld', 'restingLid', 'garrisonCarry', 'fightMotions',
+const HumanActor = new Function('THREE', 'createHumanLife', 'createHumanActions', 'createHumanGait', 'createHumanSkirt', 'enuToWorld', 'restingLid', 'garrisonCarry', 'fightMotions', 'createHumanExpression', 'createExpressionPool',
   `${constants}\n${actorSource}\nreturn HumanActor;`)(THREE, stubLife, stubActions, stubGait, stubSkirt,
-  (e, n, h, out) => out.set(e, h, -n), restingLid, stubGarrisonCarry, null);
+  (e, n, h, out) => out.set(e, h, -n), restingLid, stubGarrisonCarry, null, createHumanExpression, createExpressionPool);
 
 // The asset store, counting what is parsed and let go.
 const acquired = [], released = [];
@@ -159,19 +161,20 @@ assert.equal(acquired.length, released.length, 'every parse is let go');
 const layerSource = slice('export function createHumanLayer(', '\n/**\n * THE SCENE PATH.');
 let updates = 0;
 class LayerActor {
-  constructor({ instance: inst, identity, person, hairBudget = null }) {
+  constructor({ instance: inst, identity, person, hairBudget = null, expressionPool = null }) {
     Object.assign(this, { instance: inst, identity, person, id: inst.id, personId: inst.person_id,
       root: new THREE.Group(), proxy: new THREE.Mesh(new THREE.BoxGeometry(1, 2, 1)), body: {}, inRange: true, e: 0, n: 0 });
     this.proxy.userData.actor = this;
     this.root.add(this.proxy);
     this.hairBudget = hairBudget;
+    this.emotion = createHumanExpression({ id: inst.id, scene: this.root, pool: expressionPool ?? createExpressionPool() });
     hairBudget?.register(this);
   }
   update() { updates++; }
-  dispose() { this.hairBudget?.unregister(this); this.root.removeFromParent(); }
+  dispose() { this.emotion.dispose(); this.hairBudget?.unregister(this); this.root.removeFromParent(); }
 }
-const createLayer = new Function('THREE', 'HumanActor', 'createHumanAssets', 'humanRoleCard', 'HUMAN_TIERS', 'DRAW_M', 'HairBudget',
-  `${layerSource}\nreturn createHumanLayer;`)(THREE, LayerActor, () => ({}), () => null, { full: [0] }, 140, HairBudget);
+const createLayer = new Function('THREE', 'HumanActor', 'createHumanAssets', 'humanRoleCard', 'HUMAN_TIERS', 'DRAW_M', 'HairBudget', 'createExpressionPool', 'humanHoldsEye',
+  `${layerSource}\nreturn createHumanLayer;`)(THREE, LayerActor, () => ({}), () => null, { full: [0] }, 140, HairBudget, createExpressionPool, humanHoldsEye);
 const layer = createLayer({ assets: {} });
 const standing = layer.add({ id: 'hi_a', person_id: 'p_a', interaction: { selectable: true } }, { person: { id: 'p_a' } });
 standing.root.position.set(0, 0, -5);

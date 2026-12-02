@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Teamster",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale grocer's on South Water Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1826 in Canada West and came to Chicago about 1850. He works as a teamster, and the household lives on the South Side near Wabash and Michigan avenues. The family's church is St. James's."
+     "He was born about 1826 in Canada West and came to Chicago about 1850. He works as a teamster, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he goes down town to a wholesale grocer's on South Water Street. The family's church is St. James's."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Errand boy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hardware store on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as an errand boy."
+     "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as an errand boy. On a working day he goes down town to a hardware store on State Street."
     ]
    }
   },

@@ -1,0 +1,23 @@
+{
+ "structure_id": "bigelow_house_1871",
+ "scene": "1871",
+ "source_id": "newberry_clark_fire_bigelow_house",
+ "photo": "../../sources/assets/landmarks_1871_t3953/newberry_clark_fire_bigelow_house_nl111hmx.jpg",
+ "image_px": [
+  1640,
+  1820
+ ],
+ "principal_px": [
+  820.0,
+  1301.0
+ ],
+ "focal_px": 696.1,
+ "eye": [
+  52.25,
+  19.73,
+  1.6
+ ],
+ "yaw_deg": 293.83,
+ "sky": "overcast",
+ "solve": "T-3953 (2026-12-01): fitted to the C. R. Clark album's photograph of the Bigelow House's ruins (the Newberry, NL111HMX), taken from across Dearborn Street south-east of the middle pavilion: the pavilion's front with its great arch and three storeys of windows over it, the brick of its south side at left, and the colonnade's columns standing either side. A level camera with its principal point on the print's centre column and its eye held at 1.6 m was solved by least squares on the pavilion's two front edges at the arch's crowning band (12.6 m), the next band (17.9 m), the cornice line (23.2 m, the Tribune's 76 feet) and the foot, and on the feet and tops of eleven colonnade columns with their spacing and height left free: 10.7 px rms, the largest residuals 15 px at the left columns' feet in rubble and 24 px at a right column's top. It puts the camera 17.5 m from the front, across the street, with a short lens (focal length 696 px on a print 1640 px wide), and returns the columns 1.7 m apart and 6.0 m high; the pavilion's points alone fit to 6.5 px. UNCERTAINTY: moderate; the ground is heaped with rubble and the columns' feet are read through it. LIGHT: overcast in the print; rendered overcast."
+}

@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Planing mill hand",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A warehouse on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1822 in Norway and came to Chicago about 1866. He works as a planing mill hand, and the household lives in the blocks about State and Madison streets. The family's church is Our Saviour's."
+     "He was born about 1822 in Norway and came to Chicago about 1866. He works as a planing mill hand, and the household lives in the blocks about State and Madison streets. On a working day he goes down town to a warehouse on Lake Street. The family's church is Our Saviour's."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Errand boy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hat and cap store on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Norway and came to Chicago about 1866. He lives at home and works as an errand boy."
+     "He was born about 1854 in Norway and came to Chicago about 1866. He lives at home and works as an errand boy. On a working day he goes down town to a hat and cap store on State Street."
     ]
    }
   }

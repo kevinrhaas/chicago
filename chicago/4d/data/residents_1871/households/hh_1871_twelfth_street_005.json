@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Druggist",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A fancy goods store on Randolph Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1815 in County Donegal, Ireland and came to Chicago about 1857. He works as a druggist, and the household lives on the South Side near Twelfth and State streets. The family's church is Holy Family."
+     "He was born about 1815 in County Donegal, Ireland and came to Chicago about 1857. He works as a druggist, and the household lives on the South Side near Twelfth and State streets. On a working day he goes down town to a fancy goods store on Randolph Street. The family's church is Holy Family."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Laborer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale house on Franklin Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in County Donegal, Ireland and came to Chicago about 1857. He lives at home and works as a laborer."
+     "He was born about 1854 in County Donegal, Ireland and came to Chicago about 1857. He lives at home and works as a laborer. On a working day he goes down town to a wholesale house on Franklin Street."
     ]
    }
   },
@@ -339,6 +349,11 @@
      "label": "Work",
      "value": "Newsboy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hardware store on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -348,7 +363,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1856 in County Donegal, Ireland and came to Chicago about 1857. He lives at home and works as a newsboy."
+     "He was born about 1856 in County Donegal, Ireland and came to Chicago about 1857. He lives at home and works as a newsboy. On a working day he goes down town to a hardware store on Lake Street."
     ]
    }
   },

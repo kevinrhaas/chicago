@@ -9,9 +9,10 @@
   "target_date": "1871-10-08",
   "grade": {
     "value": "attested",
-    "why": "Pictured: a picture on the Images tab shows it.",
+    "why": "Pictured: 2 of the pictures on the Images tab show it.",
     "pictures": [
-      "andreas_1885_v2_downtown_plates"
+      "andreas_1885_v2_downtown_plates",
+      "newberry_clark_prefire_field_leiter"
     ]
   },
   "documented_range": {
@@ -23,7 +24,7 @@
     ],
     "note": "Occupied from the autumn of 1868; burned 9 October 1871 (Andreas vol. 2)."
   },
-  "change_note": "Built T-3688 (2026-11-21): Field, Leiter & Co.'s store stands in the 1871 scene on the landmark_1871 archetype.",
+  "change_note": "",
   "placement": {
     "local_e": 845.635,
     "local_n": -384.817,
@@ -68,7 +69,7 @@
   "attributes": {
     "composition": {
       "value": {
-        "confidence": "inferred",
+        "confidence": "attested",
         "fire": {
           "fate": "burned",
           "left": "walls",
@@ -88,45 +89,62 @@
               25.5
             ],
             "storeys": [
-              4.8,
-              3.6,
-              3.4,
-              3.2,
-              3.1,
-              3.0
+              4.95,
+              3.95,
+              3.95,
+              3.95,
+              3.93
             ],
             "wall": "marble",
             "belts": [
               1,
               2,
               3,
-              4,
-              5
+              4
             ],
             "water_table": 0.3,
             "cornice": {
               "kind": "bracketed",
               "proj": 1.0,
-              "brackets": 0.8
+              "brackets": 0.8,
+              "dentils": 0.3
             },
             "roof": {
               "kind": "mansard",
-              "h": 3.8,
+              "h": 3.4,
               "inset": 0.3,
-              "run": 1.2,
-              "curve": 0.15,
+              "run": 1.1,
+              "curve": 0.12,
               "covering": "slate",
               "cresting": true,
+              "balustrade": {
+                "kind": "stone",
+                "h": 0.85,
+                "out": 0.55
+              },
               "dormers": {
                 "S": {
-                  "kind": "arched",
-                  "w": 1.4,
-                  "h": 2.2
+                  "kind": "oculus",
+                  "w": 1.0,
+                  "h": 1.3,
+                  "at": [
+                    10.4,
+                    14.5,
+                    18.7,
+                    22.8,
+                    26.9,
+                    31.1
+                  ]
                 },
                 "W": {
-                  "kind": "arched",
-                  "w": 1.4,
-                  "h": 2.2
+                  "kind": "oculus",
+                  "w": 1.0,
+                  "h": 1.3,
+                  "at": [
+                    11.0,
+                    14.1,
+                    17.2
+                  ]
                 }
               }
             },
@@ -134,182 +152,619 @@
               "S": {
                 "bays": {
                   "at": [
-                    1.596,
-                    4.788,
-                    7.981,
-                    11.173,
-                    14.365,
-                    17.558,
-                    20.75,
-                    23.942,
-                    27.135,
-                    30.327,
-                    33.519,
-                    36.712,
-                    39.904
+                    1.04,
+                    3.115,
+                    5.19,
+                    7.265,
+                    9.34,
+                    11.415,
+                    13.49,
+                    15.565,
+                    17.64,
+                    19.715,
+                    21.79,
+                    23.865,
+                    25.94,
+                    28.015,
+                    30.09,
+                    32.165,
+                    34.24,
+                    36.315,
+                    38.39,
+                    40.465
                   ]
                 },
                 "storeys": [
                   {
                     "kind": "store",
-                    "w": 2.5,
+                    "w": 1.62,
                     "h": 4.2,
-                    "sill": 0.2,
+                    "sill": 0.15,
                     "hood": "none"
                   },
                   {
                     "kind": "round",
-                    "w": 1.3,
-                    "h": 2.5,
-                    "sill": 0.7,
-                    "hood": "arch"
-                  },
-                  {
-                    "kind": "round",
-                    "w": 1.3,
-                    "h": 2.4,
-                    "sill": 0.6,
-                    "hood": "arch"
-                  },
-                  {
-                    "kind": "round",
-                    "w": 1.3,
-                    "h": 2.2,
-                    "sill": 0.6,
-                    "hood": "arch"
-                  },
-                  {
-                    "kind": "round",
-                    "w": 1.25,
-                    "h": 2.1,
-                    "sill": 0.6,
+                    "w": 1.2,
+                    "h": 2.7,
+                    "sill": 0.75,
                     "hood": "arch"
                   },
                   {
                     "kind": "round",
                     "w": 1.2,
-                    "h": 2.0,
-                    "sill": 0.35,
+                    "h": 2.55,
+                    "sill": 0.85,
                     "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.15,
+                    "h": 2.2,
+                    "sill": 0.95,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.1,
+                    "h": 2.15,
+                    "sill": 0.7,
+                    "hood": "arch"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 2.078,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 2.078,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 4.152,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 4.152,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 6.228,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 6.228,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 8.303,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 8.303,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 10.377,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 10.377,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 12.453,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 12.453,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 14.527,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 14.527,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 16.602,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 16.602,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 18.678,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 18.678,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 20.752,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 20.752,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 22.828,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 22.828,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 24.902,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 24.902,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 26.977,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 26.977,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 29.053,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 29.053,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 31.127,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 31.127,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 33.203,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 33.203,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 35.278,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 35.278,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 37.352,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 37.352,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 39.428,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 39.428,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
                   }
                 ]
               },
               "W": {
                 "bays": {
                   "at": [
-                    1.062,
-                    3.188,
-                    5.312,
-                    7.438,
-                    9.562,
-                    11.688,
-                    13.812,
-                    15.938,
-                    18.062,
-                    20.188,
-                    22.312,
-                    24.438
+                    1.613,
+                    3.68,
+                    5.747,
+                    7.814,
+                    9.881,
+                    11.948,
+                    14.015,
+                    16.082,
+                    18.149,
+                    20.216,
+                    22.283,
+                    24.35
                   ]
                 },
                 "storeys": [
                   {
                     "kind": "store",
-                    "w": 2.5,
+                    "w": 1.62,
                     "h": 4.2,
-                    "sill": 0.2,
+                    "sill": 0.15,
                     "hood": "none"
                   },
                   {
                     "kind": "round",
-                    "w": 1.3,
-                    "h": 2.5,
-                    "sill": 0.7,
-                    "hood": "arch"
-                  },
-                  {
-                    "kind": "round",
-                    "w": 1.3,
-                    "h": 2.4,
-                    "sill": 0.6,
-                    "hood": "arch"
-                  },
-                  {
-                    "kind": "round",
-                    "w": 1.3,
-                    "h": 2.2,
-                    "sill": 0.6,
-                    "hood": "arch"
-                  },
-                  {
-                    "kind": "round",
-                    "w": 1.25,
-                    "h": 2.1,
-                    "sill": 0.6,
+                    "w": 1.2,
+                    "h": 2.7,
+                    "sill": 0.75,
                     "hood": "arch"
                   },
                   {
                     "kind": "round",
                     "w": 1.2,
-                    "h": 2.0,
-                    "sill": 0.35,
+                    "h": 2.55,
+                    "sill": 0.85,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.15,
+                    "h": 2.2,
+                    "sill": 0.95,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.1,
+                    "h": 2.15,
+                    "sill": 0.7,
                     "hood": "arch"
                   }
+                ],
+                "pilasters": [
+                  {
+                    "s": 2.647,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 2.647,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 4.713,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 4.713,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 6.78,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 6.78,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 8.848,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 8.848,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 10.915,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 10.915,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 12.982,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 12.982,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 15.049,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 15.049,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 17.116,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 17.116,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 19.183,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 19.183,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 21.25,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 21.25,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 23.317,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 23.317,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  }
+                ],
+                "awnings": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
                 ]
               },
               "N": "blank",
               "E": "blank"
             },
-            "confidence": "inferred",
-            "note": "Six storeys of white marble over iron shop fronts, every upper window round-arched between pilasters, under a bracketed cornice and a slated mansard, as Andreas's engraving shows it. Heights read through the engraving's camera."
+            "confidence": "attested",
+            "note": "Five storeys of white marble, the ground storey's plate glass between marble columns and the four over it each a row of round-arched windows between smooth pilasters, under a bracketed cornice with an open stone balustrade along its top and a low slated mansard lit by round dormers, as the Clark album's photograph shows it from across State Street. Heights from that photograph's camera: the ground storey 4.95 m, the cornice 20.7 m.",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
           },
           {
             "name": "the corner pavilion",
             "box": [
               -0.3,
               -0.3,
-              9.0,
-              9.0
+              6.5,
+              6.5
             ],
             "storeys": [
-              4.8,
-              3.6,
-              3.4,
-              3.2,
-              3.1,
-              3.0
+              4.95,
+              3.95,
+              3.95,
+              3.95,
+              3.93
             ],
             "wall": "marble",
             "belts": [
               1,
               2,
               3,
-              4,
-              5
+              4
             ],
             "water_table": 0.3,
             "cornice": {
               "kind": "bracketed",
               "proj": 1.0,
-              "brackets": 0.8
+              "brackets": 0.8,
+              "dentils": 0.3
             },
             "roof": {
               "kind": "mansard",
-              "h": 6.8,
+              "h": 6.6,
               "inset": 0.3,
-              "run": 1.4,
+              "run": 1.3,
               "curve": 0.2,
               "covering": "slate",
               "cresting": true,
               "dormers": {
                 "S": {
                   "kind": "arched",
-                  "w": 1.6,
-                  "h": 2.6
+                  "w": 1.5,
+                  "h": 2.6,
+                  "at": [
+                    2.3,
+                    4.5
+                  ]
                 },
                 "W": {
                   "kind": "arched",
-                  "w": 1.6,
-                  "h": 2.6
+                  "w": 1.5,
+                  "h": 2.6,
+                  "at": [
+                    2.3,
+                    4.5
+                  ]
                 }
               }
             },
@@ -317,266 +772,360 @@
               "S": {
                 "bays": {
                   "at": [
-                    1.55,
-                    4.65,
-                    7.75
+                    1.45,
+                    3.55,
+                    5.65
                   ]
                 },
                 "storeys": [
                   {
                     "kind": "store",
-                    "w": 2.5,
+                    "w": 1.62,
                     "h": 4.2,
-                    "sill": 0.2,
+                    "sill": 0.15,
                     "hood": "none"
                   },
                   {
                     "kind": "round",
-                    "w": 1.3,
-                    "h": 2.5,
-                    "sill": 0.7,
-                    "hood": "arch"
-                  },
-                  {
-                    "kind": "round",
-                    "w": 1.3,
-                    "h": 2.4,
-                    "sill": 0.6,
-                    "hood": "arch"
-                  },
-                  {
-                    "kind": "round",
-                    "w": 1.3,
-                    "h": 2.2,
-                    "sill": 0.6,
-                    "hood": "arch"
-                  },
-                  {
-                    "kind": "round",
-                    "w": 1.25,
-                    "h": 2.1,
-                    "sill": 0.6,
+                    "w": 1.2,
+                    "h": 2.7,
+                    "sill": 0.75,
                     "hood": "arch"
                   },
                   {
                     "kind": "round",
                     "w": 1.2,
-                    "h": 2.0,
-                    "sill": 0.35,
+                    "h": 2.55,
+                    "sill": 0.85,
                     "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.15,
+                    "h": 2.2,
+                    "sill": 0.95,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.1,
+                    "h": 2.15,
+                    "sill": 0.7,
+                    "hood": "arch"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 2.5,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 2.5,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 4.6,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 4.6,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
                   }
                 ]
               },
+              "E": "none",
+              "N": "none",
               "W": {
                 "bays": {
                   "at": [
-                    1.163,
-                    3.488,
-                    5.812,
-                    8.138
+                    1.15,
+                    3.25,
+                    5.35
                   ]
                 },
                 "storeys": [
                   {
                     "kind": "store",
-                    "w": 2.5,
+                    "w": 1.62,
                     "h": 4.2,
-                    "sill": 0.2,
+                    "sill": 0.15,
                     "hood": "none"
                   },
                   {
                     "kind": "round",
-                    "w": 1.3,
-                    "h": 2.5,
-                    "sill": 0.7,
-                    "hood": "arch"
-                  },
-                  {
-                    "kind": "round",
-                    "w": 1.3,
-                    "h": 2.4,
-                    "sill": 0.6,
-                    "hood": "arch"
-                  },
-                  {
-                    "kind": "round",
-                    "w": 1.3,
-                    "h": 2.2,
-                    "sill": 0.6,
-                    "hood": "arch"
-                  },
-                  {
-                    "kind": "round",
-                    "w": 1.25,
-                    "h": 2.1,
-                    "sill": 0.6,
+                    "w": 1.2,
+                    "h": 2.7,
+                    "sill": 0.75,
                     "hood": "arch"
                   },
                   {
                     "kind": "round",
                     "w": 1.2,
-                    "h": 2.0,
-                    "sill": 0.35,
+                    "h": 2.55,
+                    "sill": 0.85,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.15,
+                    "h": 2.2,
+                    "sill": 0.95,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.1,
+                    "h": 2.15,
+                    "sill": 0.7,
                     "hood": "arch"
                   }
+                ],
+                "pilasters": [
+                  {
+                    "s": 2.2,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 2.2,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 4.3,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 4.3,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  }
                 ]
-              },
-              "N": "none",
-              "E": "none"
+              }
             },
-            "confidence": "inferred",
-            "note": "The corner on State and Washington rises into a tall mansard with an arched dormer on each face, as the engraving shows it."
+            "confidence": "attested",
+            "note": "The State and Washington corner breaks forward three bays each way and rises into the tall mansard with a pair of arched dormers on each face, as the photograph shows it.",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
           },
           {
             "name": "the north pavilion",
             "box": [
               -0.3,
-              18.9,
+              16.6,
               6.0,
               25.5
             ],
             "storeys": [
-              4.8,
-              3.6,
-              3.4,
-              3.2,
-              3.1,
-              3.0
+              4.95,
+              3.95,
+              3.95,
+              3.95,
+              3.93
             ],
             "wall": "marble",
             "belts": [
               1,
               2,
               3,
-              4,
-              5
+              4
             ],
             "water_table": 0.3,
             "cornice": {
               "kind": "bracketed",
               "proj": 1.0,
-              "brackets": 0.8
+              "brackets": 0.8,
+              "dentils": 0.3
             },
             "roof": {
               "kind": "mansard",
-              "h": 5.4,
+              "h": 5.0,
               "inset": 0.3,
-              "run": 1.4,
+              "run": 1.3,
               "curve": 0.2,
               "covering": "slate",
               "cresting": true,
               "dormers": {
                 "W": {
-                  "kind": "arched",
-                  "w": 1.6,
-                  "h": 2.6
+                  "kind": "oculus",
+                  "w": 1.1,
+                  "h": 1.5,
+                  "at": [
+                    2.6,
+                    6.3
+                  ]
                 }
               }
             },
             "faces": {
+              "S": "none",
+              "E": "none",
+              "N": "none",
               "W": {
                 "bays": {
                   "at": [
-                    1.1,
-                    3.3,
-                    5.5
+                    1.62,
+                    3.67,
+                    5.74,
+                    7.8
                   ]
                 },
                 "storeys": [
                   {
                     "kind": "store",
-                    "w": 2.5,
+                    "w": 1.62,
                     "h": 4.2,
-                    "sill": 0.2,
+                    "sill": 0.15,
                     "hood": "none"
                   },
                   {
                     "kind": "round",
-                    "w": 1.3,
-                    "h": 2.5,
-                    "sill": 0.7,
-                    "hood": "arch"
-                  },
-                  {
-                    "kind": "round",
-                    "w": 1.3,
-                    "h": 2.4,
-                    "sill": 0.6,
-                    "hood": "arch"
-                  },
-                  {
-                    "kind": "round",
-                    "w": 1.3,
-                    "h": 2.2,
-                    "sill": 0.6,
-                    "hood": "arch"
-                  },
-                  {
-                    "kind": "round",
-                    "w": 1.25,
-                    "h": 2.1,
-                    "sill": 0.6,
+                    "w": 1.2,
+                    "h": 2.7,
+                    "sill": 0.75,
                     "hood": "arch"
                   },
                   {
                     "kind": "round",
                     "w": 1.2,
-                    "h": 2.0,
-                    "sill": 0.35,
+                    "h": 2.55,
+                    "sill": 0.85,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.15,
+                    "h": 2.2,
+                    "sill": 0.95,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.1,
+                    "h": 2.15,
+                    "sill": 0.7,
                     "hood": "arch"
                   }
+                ],
+                "pilasters": [
+                  {
+                    "s": 2.645,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 2.645,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 4.705,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 4.705,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 6.77,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 6.77,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  }
                 ]
-              },
-              "S": "none",
-              "N": "none",
-              "E": "none"
+              }
             },
-            "confidence": "inferred",
-            "note": "The State Street front's north end rises into its own mansard, as the engraving shows it."
+            "confidence": "attested",
+            "note": "The State Street front's north end breaks forward four bays and rises into its own mansard, with a round dormer either side of a pedimented centre, as the photograph shows it.",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
           },
           {
             "name": "the east pavilion",
             "box": [
-              34.9,
+              35.0,
               -0.3,
               41.5,
               6.0
             ],
             "storeys": [
-              4.8,
-              3.6,
-              3.4,
-              3.2,
-              3.1,
-              3.0
+              4.95,
+              3.95,
+              3.95,
+              3.95,
+              3.93
             ],
             "wall": "marble",
             "belts": [
               1,
               2,
               3,
-              4,
-              5
+              4
             ],
             "water_table": 0.3,
             "cornice": {
               "kind": "bracketed",
               "proj": 1.0,
-              "brackets": 0.8
+              "brackets": 0.8,
+              "dentils": 0.3
             },
             "roof": {
               "kind": "mansard",
-              "h": 5.4,
+              "h": 5.0,
               "inset": 0.3,
-              "run": 1.4,
+              "run": 1.3,
               "curve": 0.2,
               "covering": "slate",
               "cresting": true,
               "dormers": {
                 "S": {
-                  "kind": "arched",
-                  "w": 1.6,
-                  "h": 2.6
+                  "kind": "oculus",
+                  "w": 1.1,
+                  "h": 1.5,
+                  "at": [
+                    3.25
+                  ]
                 }
               }
             },
@@ -584,81 +1133,334 @@
               "S": {
                 "bays": {
                   "at": [
-                    1.65,
-                    4.95
+                    1.17,
+                    3.25,
+                    5.32
                   ]
                 },
                 "storeys": [
                   {
                     "kind": "store",
-                    "w": 2.5,
+                    "w": 1.62,
                     "h": 4.2,
-                    "sill": 0.2,
+                    "sill": 0.15,
                     "hood": "none"
                   },
                   {
                     "kind": "round",
-                    "w": 1.3,
-                    "h": 2.5,
-                    "sill": 0.7,
-                    "hood": "arch"
-                  },
-                  {
-                    "kind": "round",
-                    "w": 1.3,
-                    "h": 2.4,
-                    "sill": 0.6,
-                    "hood": "arch"
-                  },
-                  {
-                    "kind": "round",
-                    "w": 1.3,
-                    "h": 2.2,
-                    "sill": 0.6,
-                    "hood": "arch"
-                  },
-                  {
-                    "kind": "round",
-                    "w": 1.25,
-                    "h": 2.1,
-                    "sill": 0.6,
+                    "w": 1.2,
+                    "h": 2.7,
+                    "sill": 0.75,
                     "hood": "arch"
                   },
                   {
                     "kind": "round",
                     "w": 1.2,
-                    "h": 2.0,
-                    "sill": 0.35,
+                    "h": 2.55,
+                    "sill": 0.85,
                     "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.15,
+                    "h": 2.2,
+                    "sill": 0.95,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.1,
+                    "h": 2.15,
+                    "sill": 0.7,
+                    "hood": "arch"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 2.21,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 2.21,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 4.285,
+                    "w": 0.42,
+                    "proj": 0.14,
+                    "to": 1,
+                    "joints": false
+                  },
+                  {
+                    "s": 4.285,
+                    "w": 0.26,
+                    "proj": 0.12,
+                    "from": 1,
+                    "joints": false
                   }
                 ]
               },
-              "N": "none",
               "E": "none",
+              "N": "none",
               "W": "none"
             },
-            "confidence": "inferred",
-            "note": "The Washington Street front's east end rises into its own mansard, as the engraving shows it."
+            "confidence": "attested",
+            "note": "The Washington Street front's east end breaks forward and rises into its own mansard, as the photograph and the 1870 trade card show it.",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
+          }
+        ],
+        "railings": [
+          {
+            "block": 2,
+            "face": "W",
+            "s0": 0.4,
+            "s1": 8.5,
+            "z": 9.08,
+            "h": 0.85,
+            "kind": "stone",
+            "d": 0.75,
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
+          },
+          {
+            "block": 2,
+            "face": "W",
+            "s0": 0.4,
+            "s1": 8.5,
+            "z": 13.03,
+            "h": 0.85,
+            "kind": "stone",
+            "d": 0.75,
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
+          },
+          {
+            "block": 2,
+            "face": "W",
+            "s0": 0.4,
+            "s1": 8.5,
+            "z": 16.98,
+            "h": 0.85,
+            "kind": "stone",
+            "d": 0.75,
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
+          },
+          {
+            "block": 1,
+            "face": "W",
+            "s0": 0.4,
+            "s1": 6.4,
+            "z": 9.08,
+            "h": 0.85,
+            "kind": "stone",
+            "d": 0.75,
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
+          },
+          {
+            "block": 1,
+            "face": "S",
+            "s0": 0.4,
+            "s1": 6.4,
+            "z": 9.08,
+            "h": 0.85,
+            "kind": "stone",
+            "d": 0.75,
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
+          },
+          {
+            "block": 3,
+            "face": "S",
+            "s0": 0.4,
+            "s1": 6.1,
+            "z": 9.08,
+            "h": 0.85,
+            "kind": "stone",
+            "d": 0.75,
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
+          },
+          {
+            "block": 3,
+            "face": "S",
+            "s0": 0.4,
+            "s1": 6.1,
+            "z": 13.03,
+            "h": 0.85,
+            "kind": "stone",
+            "d": 0.75,
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
+          }
+        ],
+        "timbers": [
+          {
+            "box": [
+              -1.05,
+              17.0,
+              -0.3,
+              25.1
+            ],
+            "z": [
+              8.85,
+              9.08
+            ],
+            "material": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
+          },
+          {
+            "box": [
+              -1.05,
+              17.0,
+              -0.3,
+              25.1
+            ],
+            "z": [
+              12.8,
+              13.03
+            ],
+            "material": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
+          },
+          {
+            "box": [
+              -1.05,
+              17.0,
+              -0.3,
+              25.1
+            ],
+            "z": [
+              16.75,
+              16.98
+            ],
+            "material": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
+          },
+          {
+            "box": [
+              -1.05,
+              0.1,
+              -0.3,
+              6.1
+            ],
+            "z": [
+              8.85,
+              9.08
+            ],
+            "material": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
+          },
+          {
+            "box": [
+              0.1,
+              -1.05,
+              6.1,
+              -0.3
+            ],
+            "z": [
+              8.85,
+              9.08
+            ],
+            "material": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
+          },
+          {
+            "box": [
+              35.4,
+              -1.05,
+              41.1,
+              -0.3
+            ],
+            "z": [
+              8.85,
+              9.08
+            ],
+            "material": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
+          },
+          {
+            "box": [
+              35.4,
+              -1.05,
+              41.1,
+              -0.3
+            ],
+            "z": [
+              12.8,
+              13.03
+            ],
+            "material": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
           }
         ],
         "flagpoles": [
           {
             "at": [
-              4.35,
-              4.35,
-              28.0
+              3.1,
+              3.1,
+              27.51
             ],
-            "h": 8.0
+            "h": 7.0
           }
         ],
-        "note": "The fronts read off the engraving in Andreas (vol. 2, p. 563); 'pure marble and iron' (Horace White, Andreas vol. 2, p. 734). The plan size is read through the engraving's camera; the walls behind are not drawn there."
+        "note": "The fronts read off the C. R. Clark album's photograph of the store before the fire (the Newberry Library), its camera solved against the plan; the pavilions and the flagstaff also off the 1870 trade card (Edwards family photographs, the Newberry) and Andreas's engraving (vol. 2, p. 563), which draws a sixth storey the photograph does not show. 'Pure marble and iron' (Horace White, Andreas vol. 2, p. 734). The walls behind are not pictured. T-3949 detail pass: the dentil course under the cornice that the engraving and the photograph both show.",
+        "sources": [
+          "newberry_clark_prefire_field_leiter"
+        ]
       },
-      "confidence": "inferred",
+      "confidence": "attested",
       "sources": [
+        "newberry_clark_prefire_field_leiter",
+        "newberry_edwards_field_leiter_trade_card",
         "andreas_1885_v2_buildings",
         "andreas_1885_v2_downtown_plates"
       ],
-      "note": "The fronts, their arches, pavilions and mansards from the engraving; heights read off it."
+      "note": "The fronts, storeys, bays, pilasters, balconies, balustrade, pavilions and mansards from the Clark album's photograph (camera solved, data/reference_views/field_leiter_1871/newberry_clark_prefire.json); the trade card and Andreas's engraving for what it does not show."
     },
     "wall_material": {
       "value": "Marble",
@@ -752,6 +1554,39 @@
       "what_it_does_not_supply": [
         "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
         "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    },
+    {
+      "source_id": "newberry_clark_prefire_field_leiter",
+      "citation": "C. R. (Charles R.) Clark, 'Chicago pre-fire: Field Leiter & Co.', mounted photograph in the C. R. Clark photograph book of Chicago before and after the fire of 1871 ([1860-1869], the Library's date). The Newberry Library, Chicago, Midwest MS Clark, Box 1, Folder 104; digital item NL111HKB.",
+      "url": "",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the store's storeys (ground plus four) and their heights through the solved camera",
+        "the State Street front's twelve bays, its round-arched windows between smooth marble pilasters, the cornice, balustrade and mansard with round dormers",
+        "the corner and Washington Street pavilions, the balconies and the flagstaff"
+      ],
+      "what_it_does_not_supply": [
+        "the rear walls and the north end of the State Street front past the frame",
+        "colour (it is a monochrome print; the marble is attested in text)"
+      ]
+    },
+    {
+      "source_id": "newberry_edwards_field_leiter_trade_card",
+      "citation": "'Field, Leiter & Co. Building, State Street, Chicago, IL', lithographed advertising card lettered 'Field, Leiter & Co. Retail, State & Washington Streets, Chicago', in the Edwards family photographs, ca. 1870. The Newberry Library, Chicago, Midwest MS Edwards, Box 9, Folder 189; digital items NL12IQ1L and NL14GYW.",
+      "url": "",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the pavilions at the corner and at the far ends of both fronts, each rising into its own mansard",
+        "the iron cresting on the mansards and the flagstaff"
+      ],
+      "what_it_does_not_supply": [
+        "measured proportions or storey heights (it is an advertiser's drawing)",
+        "colour"
       ]
     }
   ],

@@ -525,16 +525,16 @@
    "street": "indiana",
    "number": "1623",
    "at": [
-    25.052,
-    4.45,
-    -1.967
+    25.469,
+    3.835,
+    -1.45
    ],
    "normal": [
     1.0,
     0.0,
     0.0
    ],
-   "height_m": 0.16,
+   "height_m": 0.128,
    "form": "transom",
    "hand": "gilt_shaded",
    "grade": "reconstructed",
@@ -2716,16 +2716,16 @@
    "street": "prairie",
    "number": "2021",
    "at": [
-    7.334,
-    4.247,
-    -2.35
+    6.284,
+    4.32,
+    -2.15
    ],
    "normal": [
     1.0,
     0.0,
     0.0
    ],
-   "height_m": 0.16,
+   "height_m": 0.125,
    "form": "transom",
    "hand": "gilt_block",
    "grade": "reconstructed",
@@ -3124,8 +3124,8 @@
    "street": "prairie",
    "number": "2130",
    "at": [
-    18.814,
-    3.905,
+    21.799,
+    3.835,
     -1.9
    ],
    "normal": [
@@ -3133,7 +3133,7 @@
     0.0,
     0.0
    ],
-   "height_m": 0.106,
+   "height_m": 0.121,
    "form": "transom",
    "hand": "white_roman",
    "grade": "reconstructed",

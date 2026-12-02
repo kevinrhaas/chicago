@@ -38,6 +38,15 @@
  * kind is one painted (vertex-coloured) geometry drawn instanced, near only (DRESS_NEAR_M),
  * in one shared material; a crate or barrel takes its own tint per instance.
  *
+ * STREET NAMES (T-3906). Chicago put its street names on the corner lamps (the ordinance of 1865,
+ * the Board of Public Works' report of 1871, the codes of 1881 and 1905), so every corner lamp of
+ * `data/street_furniture/<scene>.signs.json` (tools/lay_street_signs.py) carries its two streets'
+ * names on a white band across the top of its lantern's panes, each name on the two panes parallel
+ * to its street, so a person coming down a street reads the cross street ahead. One canvas atlas (a
+ * cell a name), one instanced draw of four quads a lamp, dealt near only (SIGN_NEAR_M): past that
+ * the letters are smaller than a pixel. Lit with the lantern by night. The lettering is ours
+ * (docs/LIBERTIES.md L-street-signs-3906).
+ *
  * A scene that does not list `street_furniture` hands this no data base and it draws
  * nothing; a failed fetch draws nothing and records a problem. A pick on a post opens
  * a card built from the file's own records: what it is, its grade, and its pictures.
@@ -66,8 +75,17 @@ const KINDS = ['gas_lamp', 'fire_hydrant', 'utility_pole', 'hitching_post',
 // 'telegraph': the 1871 business streets' poles of five crossarms (data/street_furniture/1871.json);
 // 'telegraph_trunk': Lake Street's of eight, as the late-1860s stereoview shows them (T-3805).
 const POLE_CLASSES = ['street', 'alley', 'trolley', 'telegraph', 'telegraph_trunk'];
+// T-3951: the most a pole is drawn off the plumb, whatever its record says.
+const POLE_LEAN_MAX_DEG = 3;
 // A hitching post is a little over a metre: past this it is a speck (the 1871 shop walks).
 const HITCH_FAR_M = { full: 120, balanced: 95, light: 60 };
+// T-3906: the street names on the lantern glass are letters about 5 cm high; past this they are a
+// pixel or less, so the band is not drawn at all.
+const SIGN_NEAR_M = { full: 60, balanced: 45, light: 28 };
+// The atlas: a cell a name, four across (1871's 116 names: 768 x 1044 px, about 4 MB with its mips on
+// every tier; a phone held up to the lantern reads it no worse than a desktop does).
+const SIGN_COLS = 4;
+const SIGN_CELL = [192, 36];
 
 async function getJSON(url) {
   const res = await fetch(url, { cache: 'no-cache' });
@@ -317,7 +335,7 @@ function hitchGeometry(m) {
  * crossarm lies along local z. `m` is one class of the data file's `model_m`. Returns
  * { near: { wood, glass }, far: { wood, glass: null } }; glass is null on a pole with no arm.
  */
-function poleGeometry(m) {
+export function poleGeometry(m) {
   const H = m.height_m ?? 9.5;
   const rb = (m.butt_d_m ?? 0.28) / 2;
   const rt = (m.top_d_m ?? 0.18) / 2;
@@ -426,7 +444,7 @@ const C = {
 };
 
 /** A goods packing case: nailed pine, battened at the ends; 0.9 along the front, 0.6 deep, 0.6 high. */
-function packingCaseGeometry() {
+export function packingCaseGeometry() {
   const L = 0.9, D = 0.6, H = 0.6;
   return mergePainted([
     box3(L, H, D, 0, H / 2, 0, C.pine),
@@ -436,7 +454,7 @@ function packingCaseGeometry() {
 }
 
 /** An open crate: corner posts, rails and slats, a board floor; 0.72 by 0.5 by 0.5. */
-function crateGeometry() {
+export function crateGeometry() {
   const L = 0.72, D = 0.5, H = 0.5, t = 0.035;
   const parts = [box3(L, 0.02, D, 0, 0.01, 0, C.pineDark)];
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) parts.push(box3(0.05, H, 0.05, sx * (L / 2 - 0.025), H / 2, sz * (D / 2 - 0.025), C.pineDark));
@@ -448,7 +466,7 @@ function crateGeometry() {
 }
 
 /** A hooped barrel standing on end, 0.86 m, bellied, four iron hoops and its head. */
-function barrelGeometry() {
+export function barrelGeometry() {
   const H = 0.86, rEnd = 0.25, rMid = 0.29;
   const r = (y) => rEnd + (rMid - rEnd) * Math.sin(Math.PI * y / H);
   const prof = [[0, 0], [rEnd - 0.01, 0]];
@@ -616,14 +634,17 @@ function itemCard(it, doc) {
   const ruleNote = kind.rule_note_by_class?.[it.class] ?? kind.rule_note ?? '';
   const name = kind.name_by_class?.[it.class] ?? kind.name ?? 'street lamp';
   const pictures = (it.sources ?? []).map((id) => titleOf(doc, id));
+  // T-3906: a corner lamp lettered with its streets' names says so.
+  const sign = doc.signs?.byLamp?.get(it.id);
+  const signNote = sign ? ` Its glass carries the street names ${sign.join(' and ')}: ${doc.signs.sign.note} The lettering is ours (${doc.signs.sign.liberty}).` : '';
   return {
     id: it.id,
     sidecar: {
       name: `A ${name}`,
       phase: null,
       change_note: attested
-        ? `${what} ${where}, where a picture shows one: ${pictures.join('; ')}. ${it.note ?? ''}`.trim()
-        : `${what} ${where}. ${ruleNote}; this one's place is ${it.grade === 'inferred' ? 'inferred' : 'our reconstruction'}.${it.note ? ` ${it.note}` : ''}`,
+        ? `${what} ${where}, where a picture shows one: ${pictures.join('; ')}. ${it.note ?? ''}`.trim() + signNote
+        : `${what} ${where}. ${ruleNote}; this one's place is ${it.grade === 'inferred' ? 'inferred' : 'our reconstruction'}.${it.note ? ` ${it.note}` : ''}${signNote}`,
       placement: {
         symbolic_location: it.face ?? (it.faces ?? []).join(' / '),
         position_confidence: it.grade,
@@ -635,16 +656,94 @@ function itemCard(it, doc) {
           value: name, confidence: kind.form_grade ?? 'inferred',
           sources: kind.form_sources ?? [], note: `${kind.form ?? ''} ${kind.form_note_by_class?.[it.class] ?? kind.form_note ?? ''}`.trim(),
         },
+        ...(sign ? { street_names: {
+          value: sign.join(' / '), confidence: doc.signs.sign.grade, sources: doc.signs.sign.sources,
+          note: `${doc.signs.sign.note} ${doc.signs.sign.form} ${doc.signs.sign.form_note}`,
+        } } : {}),
         position: {
           value: where, confidence: it.grade, sources: it.sources ?? [],
           note: attested ? (it.note ?? '') : `${it.note ?? ''} ${place.note_by_class?.[it.class] ?? place.note ?? ''} ${it.liberty ?? ''}`.trim(),
         },
       },
-      citations: citationsOf(doc, [...(it.sources ?? []), ...(kind.form_sources ?? [])]),
+      citations: citationsOf(doc, [...(it.sources ?? []), ...(kind.form_sources ?? []), ...(sign ? doc.signs.sign.sources : [])]),
       research_doc: doc.research_doc ?? 'docs/RESEARCH/prairie_1904_street_furniture.md',
       research_note: `Item ${it.id} of data/street_furniture/${doc.scene ?? '1904'}.json (${kind.ticket ?? 'T-3199'}). ${it.liberty ?? ''}`.trim(),
     },
   };
+}
+
+/* -------------------------------------------------------------------------- */
+/* the street names on the lantern (T-3906)                                     */
+/* -------------------------------------------------------------------------- */
+
+/** Draw every name once, a cell each, as a sign-writer's band: white paint, dark Roman capitals,
+ *  condensed to fit the band as a painter would. Returns the canvas, or null where there is no DOM. */
+export function drawSignAtlas(labels, [cw, ch] = SIGN_CELL, doc = globalThis.document) {
+  const canvas = doc?.createElement?.('canvas');
+  if (!canvas || !labels.length) return null;
+  const rows = Math.ceil(labels.length / SIGN_COLS);
+  canvas.width = cw * SIGN_COLS;
+  canvas.height = ch * rows;
+  const g = canvas.getContext('2d');
+  if (!g) return null;
+  g.fillStyle = '#e8e4d8';   // white lead paint, a season's grime on it
+  g.fillRect(0, 0, canvas.width, canvas.height);
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  const px = Math.round(ch * 0.76);
+  g.font = `bold ${px}px Georgia, 'Times New Roman', Times, serif`;
+  labels.forEach((text, i) => {
+    const x = (i % SIGN_COLS) * cw; const y = Math.floor(i / SIGN_COLS) * ch;
+    // a thin dark line along each edge of the band, as the lantern's own frame draws it
+    g.fillStyle = '#3a3a34';
+    g.fillRect(x, y, cw, Math.max(1, ch * 0.05));
+    g.fillRect(x, y + ch - Math.max(1, ch * 0.05), cw, Math.max(1, ch * 0.05));
+    g.fillStyle = '#17150f';
+    const room = cw * 0.9;
+    const w = g.measureText(text).width || room;
+    g.save();
+    g.translate(x + cw / 2, y + ch / 2 + ch * 0.03);
+    g.scale(Math.min(1, room / w), 1);
+    g.fillText(text, 0, 0);
+    g.restore();
+  });
+  return { canvas, rows };
+}
+
+/**
+ * The bands on the four panes, in the post's frame (local x along the lamp's own street). Each pane
+ * slants out with the lantern, so the band is laid on its plane, a rectangle as wide as the pane at
+ * the band's foot. `aAxis` is 0 on the panes facing across the own street (they carry its name)
+ * and 1 on those facing along it (the cross street's).
+ */
+export function signBandGeometry(m, s = {}) {
+  const lan = m.lantern_m ?? { foot: 2.45, top: 2.77, w_foot: 0.17, w_top: 0.44 };
+  const y1 = lan.top - (s.band_top_below_rim_m ?? 0.006);
+  const y0 = y1 - (s.band_h_m ?? 0.08);
+  const hw = (y) => (lan.w_foot + (lan.w_top - lan.w_foot) * (y - lan.foot) / (lan.top - lan.foot)) / 2;
+  const L = hw(y0) * (s.band_inset_frac ?? 0.94);
+  const EPS = 0.003;
+  const pos = []; const uv = []; const axis = [];
+  // outward normal (nx, nz), and the viewer's right along the pane: (-n) x up
+  for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const rx = nz; const rz = -nx;
+    const at = (y, u) => {
+      const d = hw(y) + EPS; const along = (u * 2 - 1) * L;
+      return [nx * d + rx * along, y, nz * d + rz * along];
+    };
+    const bl = at(y0, 0); const br = at(y0, 1); const tr = at(y1, 1); const tl = at(y1, 0);
+    pos.push(...bl, ...br, ...tr, ...bl, ...tr, ...tl);
+    uv.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1);
+    const a = nx !== 0 ? 1 : 0;
+    for (let i = 0; i < 6; i += 1) axis.push(a);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('aAxis', new THREE.Float32BufferAttribute(axis, 1));
+  g.computeVertexNormals();
+  g.computeBoundingSphere();
+  return g;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -672,6 +771,16 @@ export async function createStreetFurniture({
     problems.push(`street furniture: ${err.message} — no street furniture is drawn`);
     return out;
   }
+  // T-3906: the street names on the corner lamps (tools/lay_street_signs.py); none is not a fault.
+  try {
+    const s = await getJSON(new URL(`street_furniture/${sceneId}.signs.json`, dataBase));
+    if (Array.isArray(s?.rows) && Array.isArray(s?.labels)) {
+      s.byLamp = new Map(s.rows.map(([id, a, b]) => [id, [s.labels[a], s.labels[b]]]));
+      // the sign's sources (copied into the file) join the furniture file's own, so the card can cite them
+      doc.sources = { ...(s.sources ?? {}), ...(doc.sources ?? {}) };
+      doc.signs = s;
+    }
+  } catch { /* a scene with no lettered lamps */ }
   // A file may state the fields its items share once (1871: grade, sources, liberty).
   const defaults = doc.item_defaults ?? null;
   // …and per kind (1871's dress: its own liberty, and where the many small things stand).
@@ -754,6 +863,14 @@ export async function createStreetFurniture({
       : terrain.surfaceHeight(it.e, it.n) + (levelAt?.(it.e, it.n) ?? 0) + PARKWAY_LIFT_M;
     // heading_deg is a compass bearing; the post's local x is turned onto it.
     const q = new THREE.Quaternion().setFromAxisAngle(up, (90 - (it.heading_deg ?? 0)) * Math.PI / 180);
+    // T-3951: a pole stands a little off the plumb (`lean_deg` toward the bearing `lean_to_deg`), a
+    // line's dead end raked back against its wires; never more than POLE_LEAN_MAX_DEG.
+    const lean = isPole(it) ? Math.min(POLE_LEAN_MAX_DEG, Math.abs(it.lean_deg ?? 0)) : 0;
+    if (lean > 0) {
+      const b = (it.lean_to_deg ?? 0) * Math.PI / 180;
+      const axis = new THREE.Vector3(-Math.cos(b), 0, -Math.sin(b));   // up x (sin b, 0, -cos b)
+      q.premultiply(new THREE.Quaternion().setFromAxisAngle(axis, lean * Math.PI / 180));
+    }
     return { it, y, q, x: it.e, z: -it.n, conf: CONF[it.grade] ?? 1 };
   });
 
@@ -783,6 +900,56 @@ export async function createStreetFurniture({
   for (const part of parts) if (part.dress) part.geo.near.dispose();
   for (const { geo: g } of Object.values(poles)) for (const l of [g.near, g.far]) for (const x of [l.wood, l.glass]) x?.dispose();
 
+  /* ---- the street names on the corner lanterns (T-3906): one instanced draw -- */
+  let signMesh = null; let signMat = null; let signTex = null;
+  const signed = doc.signs ? placed.filter((p) => isLamp(p.it) && doc.signs.byLamp.has(p.it.id)) : [];
+  const atlas = signed.length ? drawSignAtlas(doc.signs.labels) : null;
+  if (atlas) {
+    const cells = new Map(doc.signs.rows.map(([id, a, b]) => [id, [a, b]]));
+    const band = signBandGeometry(model, doc.signs.sign?.model_m ?? {});
+    band.setAttribute('aCells', new THREE.InstancedBufferAttribute(new Float32Array(signed.length * 2), 2));
+    band.setAttribute('_confidence', new THREE.InstancedBufferAttribute(new Float32Array(signed.length), 1));
+    signTex = new THREE.CanvasTexture(atlas.canvas);
+    signTex.colorSpace = THREE.SRGBColorSpace;
+    signTex.anisotropy = 4;
+    signMat = new THREE.MeshStandardMaterial({
+      map: signTex, roughness: 0.5, metalness: 0, side: THREE.FrontSide,
+      // by night the lantern behind the band lights the paint (onDaylight below)
+      emissive: 0x000000, emissiveMap: signTex,
+      polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+    });
+    signMat.name = 'street-furniture-street-names';
+    const COLS = SIGN_COLS.toFixed(1); const ROWS = atlas.rows.toFixed(1);
+    signMat.onBeforeCompile = (shader) => {
+      shader.vertexShader = 'attribute vec2 aCells;\nattribute float aAxis;\n' + shader.vertexShader.replace(
+        '#include <uv_vertex>',
+        `#include <uv_vertex>
+        {
+          float cell = mix(aCells.x, aCells.y, aAxis);
+          float col = mod(cell, ${COLS}); float row = floor(cell / ${COLS} + 0.001);
+          vec2 cellUv = vec2((col + uv.x) / ${COLS}, 1.0 - (row + 1.0 - uv.y) / ${ROWS});
+          #ifdef USE_MAP
+            vMapUv = cellUv;
+          #endif
+          #ifdef USE_EMISSIVEMAP
+            vEmissiveMapUv = cellUv;
+          #endif
+        }`,
+      );
+    };
+    signMat.customProgramCacheKey = () => `street-names|${COLS}|${ROWS}`;
+    confidence?.patch(signMat);
+    signMesh = new THREE.InstancedMesh(band, signMat, signed.length);
+    signMesh.name = 'street-furniture-street-names';
+    signMesh.count = 0;
+    signMesh.castShadow = false;
+    signMesh.receiveShadow = false;
+    signMesh.userData = { cells, max: signed.length };
+    group.add(signMesh);
+    stats.signedLamps = signed.length;
+    stats.signLabels = doc.signs.labels.length;
+  }
+
   /* ---- the wires (T-3202): one static set of line segments, off on light -- */
   const byId = new Map(placed.map((p) => [p.it.id, p]));
   const pinWorld = (p, z, y) => {
@@ -790,8 +957,27 @@ export async function createStreetFurniture({
     return new THREE.Vector3(p.x + v.x, p.y + v.y, p.z + v.z);
   };
   const wirePos = [];
+  // T-3951: each wire vertex carries its span's middle (x, z), half length and crossarm (0: the top),
+  // so a span is drawn only while the poles it hangs from are (the deal's rings), and a lower arm's
+  // wires only while a pole of the span is near enough to be drawn with its lower arms.
+  const wireSpan = [];
+  const strung = (mx, mz, half, arm, fn) => {
+    const from = wirePos.length;
+    fn();
+    for (let i = from; i < wirePos.length; i += 3) wireSpan.push(mx, mz, half, arm);
+  };
   for (const w of doc.wires ?? []) {
-    if (w.kind === 'line') {
+    // the 1904 trolley wires are pushed without a span of their own: always drawn
+    while (wireSpan.length < (wirePos.length / 3) * 4) wireSpan.push(0, 0, -1e9, 0);
+    if (w.kind === 'guy') {
+      // T-3951: a dead end's guy, from under its top crossarm down to its anchor in the walk.
+      const a = byId.get(w.from);
+      if (!a || !Array.isArray(w.to)) continue;
+      const ma = poleModels[a.it.class] ?? {};
+      const top = pinWorld(a, 0, (ma.height_m ?? 9.5) - (ma.arm_below_top_m ?? 0.4) - 0.25);
+      const g = new THREE.Vector3(w.to[0], a.y, -w.to[1]);
+      strung((top.x + g.x) / 2, (top.z + g.z) / 2, 0, 0, () => sagWire(wirePos, top, g, 0.04, 4));
+    } else if (w.kind === 'line') {
       const a = byId.get(w.from); const b = byId.get(w.to);
       if (!a || !b) continue;
       const ma = poleModels[a.it.class] ?? {}; const mb = poleModels[b.it.class] ?? {};
@@ -808,18 +994,20 @@ export async function createStreetFurniture({
         const side = (v, p) => (v.x - p.x) * -dir.z + (v.z - p.z) * dir.x;
         pa.sort((u, v) => side(u, a) - side(v, a)); pb.sort((u, v) => side(u, b) - side(v, b));
         const span = Math.hypot(b.x - a.x, b.z - a.z);
-        for (let i = 0; i < n; i += 1) {
-          const j = Math.round((i * (pa.length - 1)) / Math.max(1, n - 1));
-          const k = Math.round((i * (pb.length - 1)) / Math.max(1, n - 1));
-          sagWire(wirePos, pa[j], pb[k], (doc.wire_model?.sag_frac ?? 0.012) * span, 6);
-        }
+        strung((a.x + b.x) / 2, (a.z + b.z) / 2, span / 2, arm, () => {
+          for (let i = 0; i < n; i += 1) {
+            const j = Math.round((i * (pa.length - 1)) / Math.max(1, n - 1));
+            const k = Math.round((i * (pb.length - 1)) / Math.max(1, n - 1));
+            sagWire(wirePos, pa[j], pb[k], (doc.wire_model?.sag_frac ?? 0.012) * span, 6);
+          }
+        });
       }
     } else if (w.kind === 'radial') {
       // T-3805: the fire-alarm wires from the Court House cupola to the roofs round the square.
       const [ae, an, ay] = w.a; const [be, bn, by] = w.b;
       const span = Math.hypot(be - ae, bn - an);
-      sagWire(wirePos, new THREE.Vector3(ae, ay, -an), new THREE.Vector3(be, by, -bn),
-        (doc.wire_model?.radial?.sag_frac ?? 0.02) * span, 12);
+      strung((ae + be) / 2, -(an + bn) / 2, span / 2, 0, () => sagWire(wirePos, new THREE.Vector3(ae, ay, -an),
+        new THREE.Vector3(be, by, -bn), (doc.wire_model?.radial?.sag_frac ?? 0.02) * span, 12));
     } else if (w.kind === 'trolley_span') {
       const a = byId.get(w.from); const b = byId.get(w.to);
       if (!a || !b) continue;
@@ -847,12 +1035,32 @@ export async function createStreetFurniture({
     }
   }
   let wires = null;
+  // T-3951: the eye (x, z), the far ring and the near ring, set by the deal.
+  const wireCull = { value: new THREE.Vector4(0, 0, 1e9, 1e9) };
   if (wirePos.length) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(wirePos, 3));
+    while (wireSpan.length < (wirePos.length / 3) * 4) wireSpan.push(0, 0, -1e9, 0);
+    g.setAttribute('aSpan', new THREE.Float32BufferAttribute(wireSpan, 4));
     g.computeBoundingSphere();
     mats.wire = new THREE.LineBasicMaterial({ color: 0x1e201d });
     mats.wire.name = 'street-furniture-wire';
+    mats.wire.onBeforeCompile = (shader) => {
+      shader.uniforms.uWireCull = wireCull;
+      shader.vertexShader = 'attribute vec4 aSpan;\nuniform vec4 uWireCull;\n' + shader.vertexShader.replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+        {
+          float dSpan = distance(aSpan.xy, uWireCull.xy);
+          // past the far ring a pole is not drawn, so neither is a wire to it; a lower arm's wire
+          // only while a pole of its span is near enough to carry its lower arms
+          if (aSpan.z > -1.0e8 && (dSpan + aSpan.z > uWireCull.z || (aSpan.w > 0.5 && dSpan - aSpan.z > uWireCull.w))) {
+            gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
+          }
+        }`,
+      );
+    };
+    mats.wire.customProgramCacheKey = () => 'street-furniture-wire|cull';
     wires = new THREE.LineSegments(g, mats.wire);
     wires.name = 'street-furniture-wires';
     wires.castShadow = false; wires.receiveShadow = false;
@@ -862,6 +1070,7 @@ export async function createStreetFurniture({
 
   /* ---- the deal: which lamps each level draws, from where the eye is ----- */
   let tier = RINGS[detail] ? detail : 'full';
+  let burnt = null;
   const last = new THREE.Vector3(Infinity, 0, 0);
   const m4 = new THREE.Matrix4(); const pos = new THREE.Vector3(); const one = new THREE.Vector3(1, 1, 1); const tint = new THREE.Color();
   const deal = (eye) => {
@@ -876,6 +1085,8 @@ export async function createStreetFurniture({
       let k = 0;
       for (const p of within) {
         if (!part.on(p.it)) continue;
+        // T-3863: the wooden poles the fire went through are gone (setBurnt).
+        if (burnt && part.name.startsWith('pole-') && burnt(p.x, -p.z)) continue;
         const d = Math.hypot(p.x - eye.x, p.z - eye.z);
         const farM = part.far ? Math.min(ring.far, part.far[tier] ?? ring.far) : ring.far;
         const nearM = part.nearM ? part.nearM[tier] ?? ring.near : ring.near;
@@ -904,9 +1115,33 @@ export async function createStreetFurniture({
         if (part.name.startsWith('pole-') && part.name.endsWith('-wood')) poleN += k;
       }
     }
+    if (signMesh) {
+      const nearM = SIGN_NEAR_M[tier] ?? SIGN_NEAR_M.full;
+      const cellAttr = signMesh.geometry.getAttribute('aCells');
+      const conf = signMesh.geometry.getAttribute('_confidence');
+      let k = 0;
+      for (const p of signed) {
+        if (Math.abs(p.x - eye.x) > nearM || Math.abs(p.z - eye.z) > nearM) continue;
+        if (Math.hypot(p.x - eye.x, p.z - eye.z) > nearM) continue;
+        const [a, b] = signMesh.userData.cells.get(p.it.id);
+        pos.set(p.x, p.y + (p.it.footing ? footH : 0), p.z);
+        signMesh.setMatrixAt(k, m4.compose(pos, p.q, one));
+        cellAttr.array[k * 2] = a; cellAttr.array[k * 2 + 1] = b;
+        conf.array[k] = p.conf;   // the lamp's own place: the band stands where the lamp does
+        k += 1;
+      }
+      signMesh.count = k;
+      signMesh.visible = k > 0;
+      signMesh.instanceMatrix.needsUpdate = true;
+      cellAttr.needsUpdate = true; conf.needsUpdate = true;
+      if (k) { signMesh.computeBoundingSphere(); calls += 1; triangles += k * 8; }
+      stats.signsDrawn = k;
+    }
     if (wires) {
+      wireCull.value.set(eye.x, eye.z, ring.far, ring.near);
       // The wires are a thread a pixel wide: they cost a draw, so the phone tier leaves them off.
-      wires.visible = tier !== 'light';
+      // T-3863: after the Great Fire the burnt district's lines are down (setBurnt): none are strung.
+      wires.visible = tier !== 'light' && !burnt;
       if (wires.visible) { calls += 1; }
     }
     stats.near = nearN; stats.far = farN; stats.hydrantsDrawn = hydN; stats.polesDrawn = poleN; stats.hitchingPostsDrawn = hitchN;
@@ -923,6 +1158,11 @@ export async function createStreetFurniture({
   out.setDetail = (d) => {
     if (!RINGS[d] || d === tier) return;
     tier = d;
+    if (Number.isFinite(last.x)) deal(last.clone());
+  };
+  /** T-3863: `fn(e, n)` true where the fire has burnt (its wooden poles and the wires are not drawn); null: all stand. */
+  out.setBurnt = (fn) => {
+    burnt = typeof fn === 'function' ? fn : null;
     if (Number.isFinite(last.x)) deal(last.clone());
   };
   /** Deal now, from this eye (a still frame for a reading or a shot). */
@@ -1011,12 +1251,15 @@ export async function createStreetFurniture({
     haloMat.color.copy(GAS).multiplyScalar(1.1 * k);
     poolMat.color.copy(GAS).multiplyScalar(0.16 * k);
     halos.visible = pools.visible = k > 0 && lampsPlaced.length > 0;
+    // T-3906: the painted band is lit from behind by the gas, its letters dark against it.
+    if (signMat) signMat.emissive.copy(GAS).multiplyScalar(0.35 * k);
   });
 
   out.dispose = () => {
     unhookNight();
     haloGeo.dispose(); poolGeo.dispose(); haloMat.dispose(); poolMat.dispose(); glowTex.dispose();
     for (const m of meshes) m.geometry.dispose();
+    signMesh?.geometry.dispose(); signMat?.dispose(); signTex?.dispose();
     wires?.geometry.dispose();
     for (const m of Object.values(mats)) m.dispose();
   };

@@ -28,6 +28,7 @@ on:
       - 'chicago/4d/data/narration/**'
       - 'chicago/4d/data/sidecars/*/jaunts/**'
       - 'chicago/4d/renderers/web/js/narration.js'
+      - 'chicago/4d/data/tales/**'
   workflow_dispatch:
     inputs:
       mode:
@@ -54,7 +55,7 @@ permissions:
 jobs:
   narrate:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 150
     env:
       MODE: ${{ github.event_name == 'push' && 'voice' || inputs.mode }}
       JAUNT: ${{ inputs.jaunt }}
@@ -85,6 +86,8 @@ jobs:
             /chicago/4d/tools/audio-hosting.json
             /chicago/4d/renderers/web/js/narration.js
             /chicago/4d/renderers/web/js/street-talk.js
+            /chicago/4d/renderers/web/js/tales.js
+            /chicago/4d/data/tales/
             /chicago/4d/renderers/web/js/hoof-contact-events.js
       - uses: actions/setup-node@v4
         if: steps.secrets.outputs.ok == 'true'
@@ -118,11 +121,13 @@ jobs:
           bucket=$(node -e "console.log(JSON.parse(require('fs').readFileSync('data/narration/voices.json','utf8')).bucket)")
           made=$(node -e "console.log(JSON.parse(require('fs').readFileSync('$out/made.json','utf8')).join('\n'))")
           if [ -z "$made" ]; then echo "Nothing new to upload."; exit 0; fi
-          for f in $made; do
-            aws s3 cp "$out/$f" "s3://$bucket/$f" --endpoint-url "$R2_ENDPOINT" \
-              --content-type audio/mpeg --cache-control "public, max-age=31536000, immutable" --only-show-errors
-            echo "uploaded $f"
-          done
+          # T-3553: the run's new clips (the only MP3s in its output) in one recursive copy, many at
+          # once (a copy per clip took 37 minutes for 2,027), then the index alone, last.
+          aws configure set default.s3.max_concurrent_requests 32
+          aws s3 cp "$out/narration/" "s3://$bucket/narration/" --recursive --exclude "*" --include "*.mp3" \
+            --endpoint-url "$R2_ENDPOINT" --content-type audio/mpeg \
+            --cache-control "public, max-age=31536000, immutable" --only-show-errors
+          echo "uploaded $(echo "$made" | wc -l) clip(s)"
           aws s3 cp "$out/narration/index.json" "s3://$bucket/narration/index.json" --endpoint-url "$R2_ENDPOINT" \
             --content-type application/json --cache-control "no-cache" --only-show-errors
           echo "uploaded narration/index.json"

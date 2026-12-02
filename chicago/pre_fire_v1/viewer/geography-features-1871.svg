@@ -4,13 +4,13 @@
 <desc id="description">Source-pixel lines show watercourse centrelines, the outer lake edge, lagoon and park or cemetery outlines. Numbered circles mark retained bridge locations. These are generalized plan readings, not surveyed banks, bridge footprints or evidence of an exact October 1871 shoreline. The full original scan remains visible.</desc>
 <metadata id="provenance">{
   &quot;plan_path&quot;: &quot;chicago/4d/data/context/1871/plan.json&quot;,
-  &quot;plan_sha256&quot;: &quot;795610cb42defeb130f571f2ccb4157460e34ee1e3a4af607ac0d207b1a53a3f&quot;,
+  &quot;plan_sha256&quot;: &quot;ac936da241f392d803cecaf0815e4ff211c1c3f517728a1d67360698724001f6&quot;,
   &quot;raster_url&quot;: &quot;../maps/images/1870_mitchell_map.jpg&quot;,
   &quot;raster_sha256&quot;: &quot;7c9284f406e799c1e9968d737140218c089489bb7b1f3c7dcbeb5735b069219a&quot;,
   &quot;scene_date&quot;: &quot;1871-10-08&quot;,
   &quot;method&quot;: &quot;Exact retained source_pixels and shoreline_source_pixels; no fitting, inverse projection, width buffer or inferred geometry in this overlay.&quot;,
   &quot;feature_counts&quot;: {
-    &quot;waterway&quot;: 7,
+    &quot;waterway&quot;: 13,
     &quot;coast&quot;: 1,
     &quot;lagoon&quot;: 1,
     &quot;park&quot;: 4
@@ -63,6 +63,30 @@
 <g id="feature-north_branch_canal" class="feature waterway" role="group" aria-label="North Branch Canal east of Goose Island: Watercourse centreline; width omitted"><title>North Branch Canal east of Goose Island — Watercourse centreline; width omitted; retained source-pixel reading</title>
 <path d="M 823,718 L 839,720 L 853,727 L 867,737 L 879,752 L 893,770 L 907,790 L 921,811 L 935,830 L 946,849 L 957,871 L 972,895.5 L 987,912 L 1003,934 L 1018,956 L 1030,980 L 1038,1001 L 1042,1022 L 1045,1044 L 1053,1055" fill="none" stroke="white" stroke-width="7" stroke-opacity="0.78" stroke-dasharray="14 7"/>
 <path d="M 823,718 L 839,720 L 853,727 L 867,737 L 879,752 L 893,770 L 907,790 L 921,811 L 935,830 L 946,849 L 957,871 L 972,895.5 L 987,912 L 1003,934 L 1018,956 L 1030,980 L 1038,1001 L 1042,1022 L 1045,1044 L 1053,1055" fill="none" stroke="#00718c" stroke-width="4" stroke-dasharray="14 7"/>
+</g>
+<g id="feature-stetsons_canal" class="feature waterway" role="group" aria-label="Stetson&#x27;s Canal: Watercourse centreline; width omitted"><title>Stetson&#x27;s Canal — Watercourse centreline; width omitted; retained source-pixel reading</title>
+<path d="M 701.7,2338 L 701.7,2476" fill="none" stroke="white" stroke-width="7" stroke-opacity="0.78" stroke-dasharray="14 7"/>
+<path d="M 701.7,2338 L 701.7,2476" fill="none" stroke="#00718c" stroke-width="4" stroke-dasharray="14 7"/>
+</g>
+<g id="feature-sampsons_canal" class="feature waterway" role="group" aria-label="Sampson&#x27;s Canal: Watercourse centreline; width omitted"><title>Sampson&#x27;s Canal — Watercourse centreline; width omitted; retained source-pixel reading</title>
+<path d="M 753.3,2309.7 L 753.3,2408 L 758.3,2418.3" fill="none" stroke="white" stroke-width="7" stroke-opacity="0.78" stroke-dasharray="14 7"/>
+<path d="M 753.3,2309.7 L 753.3,2408 L 758.3,2418.3" fill="none" stroke="#00718c" stroke-width="4" stroke-dasharray="14 7"/>
+</g>
+<g id="feature-throops_canal" class="feature waterway" role="group" aria-label="Throop&#x27;s Canal: Watercourse centreline; width omitted"><title>Throop&#x27;s Canal — Watercourse centreline; width omitted; retained source-pixel reading</title>
+<path d="M 798.3,2299 L 798.3,2373.3 L 803.3,2390 L 806.7,2396.7" fill="none" stroke="white" stroke-width="7" stroke-opacity="0.78" stroke-dasharray="14 7"/>
+<path d="M 798.3,2299 L 798.3,2373.3 L 803.3,2390 L 806.7,2396.7" fill="none" stroke="#00718c" stroke-width="4" stroke-dasharray="14 7"/>
+</g>
+<g id="feature-allens_canal" class="feature waterway" role="group" aria-label="Allen&#x27;s Canal: Watercourse centreline; width omitted"><title>Allen&#x27;s Canal — Watercourse centreline; width omitted; retained source-pixel reading</title>
+<path d="M 857.2,2295 L 857.2,2395" fill="none" stroke="white" stroke-width="7" stroke-opacity="0.78" stroke-dasharray="14 7"/>
+<path d="M 857.2,2295 L 857.2,2395" fill="none" stroke="#00718c" stroke-width="4" stroke-dasharray="14 7"/>
+</g>
+<g id="feature-masons_canal" class="feature waterway" role="group" aria-label="Mason&#x27;s Canal: Watercourse centreline; width omitted"><title>Mason&#x27;s Canal — Watercourse centreline; width omitted; retained source-pixel reading</title>
+<path d="M 906.7,2296.7 L 906.7,2392" fill="none" stroke="white" stroke-width="7" stroke-opacity="0.78" stroke-dasharray="14 7"/>
+<path d="M 906.7,2296.7 L 906.7,2392" fill="none" stroke="#00718c" stroke-width="4" stroke-dasharray="14 7"/>
+</g>
+<g id="feature-joys_canal" class="feature waterway" role="group" aria-label="Joy&#x27;s Canal: Watercourse centreline; width omitted"><title>Joy&#x27;s Canal — Watercourse centreline; width omitted; retained source-pixel reading</title>
+<path d="M 953.7,2292.5 L 953.7,2384" fill="none" stroke="white" stroke-width="7" stroke-opacity="0.78" stroke-dasharray="14 7"/>
+<path d="M 953.7,2292.5 L 953.7,2384" fill="none" stroke="#00718c" stroke-width="4" stroke-dasharray="14 7"/>
 </g>
 <g id="feature-outer_shoreline" class="feature coast" role="group" aria-label="Outer shoreline / lake edge: Outer shoreline / lake edge"><title>Outer shoreline / lake edge — Outer shoreline / lake edge; retained source-pixel reading</title>
 <path d="M 1334,318 L 1345,410 L 1367,530 L 1417,698 L 1455,895 L 1480,1010 L 1538,1096 L 1587,1200 L 1623,1280 L 1605,1312 L 1593,1335 L 1590,1420 L 1536,1425 L 1534,1525 L 1534,1680 L 1535,1888 L 1590,2030 L 1610,2120 L 1664,2272 L 1705,2440 L 1752,2669" fill="none" stroke="white" stroke-width="7" stroke-opacity="0.78" stroke-dasharray="none"/>

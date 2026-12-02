@@ -25,6 +25,7 @@
     "to_is": "seen"
   },
   "change_note": "",
+  "history": "In 1904 this was the home of Mrs. L. A. Herrick.",
   "placement": {
     "local_e": 1361.298,
     "local_n": -3542.821,
@@ -721,9 +722,15 @@
         "front_walk": {
           "surface": "stone_flags",
           "flag_m": 0.75,
-          "top_m": 0.06,
+          "top_m": 0.05,
           "wear_tone": 0.9,
           "width_m": 1.2
+        },
+        "grade_m": {
+          "front": 0.054,
+          "street": 0.067,
+          "per_m_s": 0.0008,
+          "note": "the app's ground over the house's lowest foot, read off the committed 1904 heightfield as the app beds the house (T-3883, tools/check_house_walks.py --grades): the flags stood -8 mm over it and the lawn came up through the walk, so the yard is lifted onto it; its flags stand 0.05 m proud, not the kit's 0.06, so a walk lifted this far still tops out under the yard tools' 0.12 m line for paving (plant_prairie_1904_front_yards.py FLAT_M)"
         }
       },
       "confidence": "reconstructed",

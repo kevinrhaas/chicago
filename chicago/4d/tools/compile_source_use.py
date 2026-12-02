@@ -45,7 +45,31 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # cottage, the Ogden house, St. Michael's) read 313 267; 320 000, the compressed limit unchanged.
 # T-3729: the Glessner House blog's print of 2140, the second photograph of 2130 Prairie's Murdoch
 # house, read 320 502; 328 000, the compressed first-open limit unchanged.
-INDEX_BUDGET = 328_000
+# T-3879: C. R. Clark's pre-fire photograph of the West Side Union Depot read 328 481;
+# 332 000, the compressed first-open limit unchanged.
+# T-3863: the Andreas engraving of Kerfoot's shanty in the burnt district, with dev's sources,
+# read 328 316; 336 000, the compressed first-open limit unchanged.
+# T-3870 (2026-11-29): the 1871 streets' three sources (the Council's 1870-71 proceedings on
+# Lake Street's repaving, C. R. Clark's photograph of the Water Works ground, Edwards' 1871
+# census directory searched for the Clinton and Mather druggist) read 328 202, 329 951 with
+# dev's T-3879 and T-3863 sources; 336 000, the
+# compressed first-open limit unchanged, nothing cut.
+# T-3906 with the batch of 2026-11-30: the four gas-lamp street-name sources, with the Union Depot,
+# Stock Yards and clouds records of the same batch, read 336 354; 344 000, the compressed
+# first-open limit unchanged.
+# T-3918..T-3920 (2026-11-30): the owner's shared 1871 pictures traced to their originals add thirteen
+# records (the Clark album's Field & Leiter, Second Presbyterian, Crosby's, Grand Pacific and Land
+# Department prints, Greene's Palmer House, the 1866 Jevne & Almini plates, Andreas's Academy
+# engraving, an Edwards trade card) and read 347 404; 352 000, the compressed first-open limit
+# unchanged, nothing cut.
+# 2026-12-01, the 1871 ball grounds' history (the owner: the White Stockings "only played one
+# season"): Gregory H. Wolf's and Bob Tiemann's SABR accounts of the season's last games read
+# 350 626 with dev's; 352 000 kept, the compressed first-open limit unchanged.
+# T-3944..T-3953 (2026-12-01): the 1871-perfect round's new records (the railways' and depots'
+# pictures, the elevators', river front's and street fronts' engravings and photographs, the ruins
+# of the Clark album, the 1870 map's North Water Street) read 356 485; 364 000, the compressed
+# first-open limit unchanged, nothing cut.
+INDEX_BUDGET = 364_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}

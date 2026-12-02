@@ -47,6 +47,8 @@
 <link rel="stylesheet" href="./css/card.css">
 <link rel="stylesheet" href="./css/recall.css">
 <link rel="stylesheet" href="./css/skins.css">
+<link rel="stylesheet" href="./css/time-nav.css">
+<link rel="stylesheet" href="./css/time-portal.css">
 <link rel="stylesheet" href="./css/signin.css">
 <script src="./js/skin.js"></script>
 
@@ -71,6 +73,9 @@
 <!-- Tap to start. Gates pointer lock and the audio context, never the render:
      the town is already drawn behind this panel. -->
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+  <!-- T-3889: the time portal behind the device for the whole load (css/time-portal.css; its era
+       and pulse from js/time-portal.js). It lets go of the town when the device turns to Home. -->
+  <div id="time-portal" class="time-portal" aria-hidden="true"><i class="tp-arms"></i><i class="tp-arms tp-arms-b"></i><i class="tp-rings"></i><i class="tp-rings tp-rings-b"></i><i class="tp-streaks"></i><i class="tp-core"></i></div>
   <div class="gate-card">
     <!-- T-2617: on its back face (Home) the arrival device wears the Navigator's screen code. -->
     <div class="gate-code" aria-hidden="true"><span>NAVIGATOR MK II</span><span>SCR 01 · HOME</span></div>
@@ -118,35 +123,48 @@
           <li data-group="people" data-phases="people interaction"><i></i>People</li>
         </ul>
       </div>
+      <!-- T-3889: ONE time stream (owner, 2026-11-29: "clean up the screen so that its not two time
+           streams"). Captions come up as the ticker passes their year (js/time-stream.js), hold for
+           about 2 s, then move onto the tape above, dimmer; the row at the foot is now — the year
+           the ticker is passing (js/time-portal.js) and where the trip stands. So a caption is never
+           read as the present once the ticker has gone by it. -->
       <div class="arrival-screen">
-        <div class="arrival-screen-head" aria-hidden="true"><span data-str="arrival.screen.head">Screen 01 · Arrival sequence</span><span class="arrival-live"><i></i>Link</span></div>
-        <p id="arrival-headline" class="arrival-headline" aria-hidden="true" data-str="arrival.title.0">Preparing your arrival</p>
-        <ol id="arrival-log" class="arrival-log" aria-hidden="true"><li></li><li></li><li></li></ol>
-        <p id="arrival-card" class="arrival-card" aria-live="polite" data-str="arrival.card.default">Drawing on previously researched sources</p>
-        <!-- T-2611: the time-stream. As the ticker passes a landmark year this screen cuts to
-             its caption for about 2 s (js/time-stream.js, from data/timestream/<year>.json),
-             over the headline and log rows, so the device does not change size. The words
-             are spoken once, by the polite line under it; the visible copy stays silent. -->
+        <div class="arrival-screen-head" aria-hidden="true"><span data-str="arrival.timestream.head">Time-stream</span><span class="arrival-live"><i></i>Link</span></div>
+        <ol id="arrival-tape" class="arrival-tape" aria-hidden="true"></ol>
+        <!-- T-2611: the caption the ticker is passing; its words are spoken once, by the polite line under it. -->
         <div id="arrival-timestream" class="arrival-timestream" data-state="off" aria-hidden="true">
           <p class="arrival-timestream-head"><span data-str="arrival.timestream.head">Time-stream</span><b data-ts="year"></b><span data-ts="grade"></span></p>
           <p class="arrival-timestream-text" data-ts="text"></p>
         </div>
         <p id="arrival-timestream-say" class="visually-hidden" aria-live="polite"></p>
+        <p class="arrival-now" aria-hidden="true"><b id="arrival-now-year" class="arrival-now-year"></b><span id="arrival-headline" class="arrival-headline" data-str="arrival.title.0">Preparing your arrival</span></p>
       </div>
-      <dl id="arrival-readout" class="arrival-readout" aria-hidden="true">
-        <div><dt data-str="arrival.readout.payload">Payload</dt><dd data-read="bytes">— MB</dd></div>
-        <div><dt data-str="arrival.readout.link">Link</dt><dd data-read="rate">— MB/s</dd></div>
-        <div><dt data-str="arrival.readout.eta">ETA</dt><dd data-read="eta">T-··:··</dd></div>
-        <!-- T-2612: the ticker's distance from the destination, painted by arrival-telemetry.js. -->
-        <div><dt data-str="arrival.readout.years">Years to go</dt><dd data-telemetry="years">—</dd></div>
-      </dl>
-      <!-- T-3539: the Observatory's device meter, on every year's loading screen, from the
-           profile this boot chose by (js/arrival-device.js): the score, why it reads so
-           (graphics, shared memory, memory, cores) and what this device will draw. -->
-      <div id="arrival-device" class="arrival-device" data-state="reading" role="group" aria-label="This device">
-        <p class="arrival-device-head" aria-hidden="true"><span data-str="arrival.device.head">This device</span><span class="arrival-device-bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b data-dev="score">··</b><em data-dev="grade" data-str="arrival.device.reading">Reading</em></p>
-        <p class="arrival-device-line" data-dev="assess" aria-hidden="true"></p>
-        <p class="arrival-device-line arrival-device-setup" data-dev="setup" aria-hidden="true"></p>
+      <!-- T-3889: the machine's own measurements on one small phosphor screen. Owner 2026-12-01:
+           payload / link / ETA / years-to-go and the device meter stay put the whole time; only the
+           machine's specs under the meter crawl; the status log and loading card are gone (kept
+           hidden so the boot's code still has its hooks). -->
+      <div class="arrival-crt">
+        <div class="arrival-crt-gone" hidden>
+          <ol id="arrival-log" class="arrival-log" aria-hidden="true"><li></li><li></li><li></li></ol>
+          <p id="arrival-card" class="arrival-card" data-str="arrival.card.default">Drawing on previously researched sources</p>
+        </div>
+          <dl id="arrival-readout" class="arrival-readout" aria-hidden="true">
+            <div><dt data-str="arrival.readout.payload">Payload</dt><dd data-read="bytes">— MB</dd></div>
+            <div><dt data-str="arrival.readout.link">Link</dt><dd data-read="rate">— MB/s</dd></div>
+            <div><dt data-str="arrival.readout.eta">ETA</dt><dd data-read="eta">T-··:··</dd></div>
+            <!-- T-2612: the ticker's distance from the destination, painted by arrival-telemetry.js. -->
+            <div><dt data-str="arrival.readout.years">Years to go</dt><dd data-telemetry="years">—</dd></div>
+          </dl>
+          <!-- T-3539: the Observatory's device meter, on every year's loading screen, from the
+               profile this boot chose by (js/arrival-device.js): the score, why it reads so
+               (graphics, shared memory, memory, cores) and what this device will draw. -->
+          <div id="arrival-device" class="arrival-device" data-state="reading" role="group" aria-label="This device">
+            <p class="arrival-device-head" aria-hidden="true"><span data-str="arrival.device.head">This device</span><span class="arrival-device-bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b data-dev="score">··</b><em data-dev="grade" data-str="arrival.device.reading">Reading</em></p>
+            <div class="arrival-crt-window"><div class="arrival-crt-roll">
+              <p class="arrival-device-line" data-dev="assess" aria-hidden="true"></p>
+              <p class="arrival-device-line arrival-device-setup" data-dev="setup" aria-hidden="true"></p>
+            </div></div>
+          </div>
       </div>
     </div>
     <p class="gate-sub" id="gate-sub" aria-live="polite" hidden data-str="arrival.sub.loading">Loading the scene…</p>
@@ -164,9 +182,16 @@
              only ever says TRY AGAIN on a stalled jump. -->
         <button id="welcome-jaunts" class="welcome-action" aria-expanded="false" aria-controls="welcome-jaunts-region"><strong>Take a Jaunt</strong><span>A guided outing</span></button>
         <button id="welcome-explore" class="welcome-action" aria-expanded="false" aria-controls="welcome-picker"><strong>Go to…</strong><span>A house, a person, a shop</span></button>
-        <button id="home-roam" class="welcome-action" type="button"><strong>Free roam</strong><span>Wander on your own</span></button>
-        <!-- T-3816: 1871 only (main.js shows it): free roam through the Great Fire from the O'Leary barn. -->
-        <button id="welcome-fire" class="welcome-action welcome-fire" type="button" hidden><strong>The Great Fire</strong><span>Free roam from the O'Leary barn</span></button>
+        <!-- T-3863: in 1871 (main.js sets data-roams) Free roam is a group of three under Jaunt and Go to:
+             before the fire (#home-roam, the Sunday city), the Great Fire, and after it. Other years: Free roam alone. -->
+        <div class="welcome-roams">
+          <p id="welcome-roams-head" class="welcome-roams-head" hidden>Free roam</p>
+          <button id="home-roam" class="welcome-action" type="button"><strong>Free roam</strong><span>Wander on your own</span></button>
+          <!-- T-3816: 1871 only (main.js shows it): free roam through the Great Fire from the O'Leary barn. -->
+          <button id="welcome-fire" class="welcome-action welcome-fire" type="button" hidden><strong>The Great Fire</strong><span>Free roam from the O'Leary barn</span></button>
+          <!-- T-3863: 1871 only: free roam through the burnt district in the days after. -->
+          <button id="welcome-after-fire" class="welcome-action welcome-after-fire" type="button" hidden aria-label="Free roam: the burnt district after the Great Fire"><strong>After the fire</strong><span>The burnt district, Wednesday</span></button>
+        </div>
         <button id="welcome-back" class="welcome-back" type="button" aria-label="Back to the arrival choices" title="Back"></button>
       </div>
       <!-- T-2664: the Field Check offered once per device after the first landing (§11, M2). -->
@@ -212,11 +237,14 @@
 <div id="hud" class="hud" role="main" aria-label="Town" hidden>
   <div class="hud-top">
     <div class="hud-chips">
-    <!-- T-2626 (§10): the year chip — amber LED digits, 1904 · 07.01. A tap opens Jump. -->
-    <button type="button" class="badge year-chip" id="year-badge" aria-label="Jump to another year or place"><span
+    <!-- T-2626 (§10): the year chip — amber LED digits, 1904 · 07.01. T-3893: and the time,
+         4:20 PM, with a tag while something drives the clock; a tap opens the time navigator
+         (js/time-nav-view.js), where Other years opens Jump. -->
+    <button type="button" class="badge year-chip" id="year-badge" aria-label="Open the time navigator" aria-haspopup="dialog" aria-expanded="false" aria-controls="time-nav"><span
       class="badge-year">1835</span><span class="badge-dot" aria-hidden="true">·</span><span class="badge-sub">07.01</span><span
+      class="badge-time" id="badge-time" hidden></span><span class="badge-state" id="badge-state" hidden></span><span
       class="badge-alt" id="badge-alt" hidden></span><span
-      class="badge-version" id="badge-version" role="note" hidden></span></button>
+      class="badge-version" id="badge-version" role="note" hidden></span><span class="badge-caret" aria-hidden="true">▾</span></button>
     <!-- T-2649 (§09, §10): the Confidence view's legend, under the year chip while the view
          is not Normal — a dot per grade in the colour it wears, then CONF. A tap opens the
          Confidence view (js/confidence-legend.js fills its label). -->
@@ -226,7 +254,7 @@
     </div>
     <!-- T-2657: Researcher mode's label, in the row between the year chip and the instrument,
          shown only while it is on (css/skins.css). -->
-    <span class="research-badge" id="research-badge" data-researcher data-str="research.badge">RESEARCHER</span>
+    <span class="research-badge" id="research-badge" data-researcher data-str="research.badge">EXPERT</span>
     <div class="hud-actions">
       <!-- T-2625 (§10 "In-world HUD"): Start / Jaunts, the pace chip and the light / dark
            switch left this row. Start / Jaunts's three choices are the Navigator's Jaunts app
@@ -284,6 +312,11 @@
           <button type="button" class="vr-key icon-key" id="btn-window" hidden aria-pressed="false"
             title="Look through the screen from where you stand" aria-label="Window: look from where you stand"><svg
             viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.2"/><path d="M9 15.5l2.2-2.6 1.6 1.6 2.2-2.7"/><path d="M11 18.5h2"/></svg></button>
+          <!-- Window mode's Recenter, shown only while it is open: the line-up drag back to
+               the compass and the visitor set down on the GPS at once (js/controls/window.js). -->
+          <button type="button" class="vr-key icon-key" id="btn-window-recenter" hidden
+            title="Recenter: line up with the compass and your GPS" aria-label="Recenter the window"><svg
+            viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg></button>
           </span>
         </div>
         <!-- T-2741: where you stand, in the scene's year and today — the era street (none in
@@ -416,11 +449,6 @@
            written around its own way of going. -->
       <label class="field row check-field"><span data-str="hud.move.jaunts">Jaunts use my choice</span>
         <input type="checkbox" id="s-jaunts-choice"></label>
-      <!-- The owner, 2026-11-15: the jaunts that stage the 1812 fighting graphically (killings,
-           wounds, blood), for adults only. Off by default; on, they are listed with the rest. -->
-      <label class="field row check-field"><span data-str="hud.move.adultJaunts">18+ jaunts: I am 18 or over</span>
-        <input type="checkbox" id="s-adult-jaunts" aria-describedby="s-adult-jaunts-help"></label>
-      <p class="legend-note" id="s-adult-jaunts-help" data-str="hud.move.adultJauntsHelp">Lists the jaunts that show the 1812 fighting graphically: killings, wounds and blood. Not for students.</p>
       <!-- Comfort (T-2653, DESIGN §07 "Move"): the head bob, the eye height and snap-turn,
            each a choice about the view and never about the town. -->
       <h3 class="legend-h" id="move-comfort">Comfort</h3>
@@ -695,6 +723,12 @@
           <input type="range" id="s-brightness" min="0" max="2" step="0.25"></label>
         <label class="field"><span>Field of view <b id="v-fov"></b></span>
           <input type="range" id="s-fov" min="55" max="100" step="1"></label>
+        <!-- T-3563 (the owner, 2026-11-12: "could you add a setting to adjust the mouse sensitivity
+             for the app?"): how far the view turns for a move of the mouse, or of a finger on a
+             touch screen. 1x is the turn the app always had (js/controls/pointerlock.js, touch.js).
+             The owner, 2026-12-01: out of Expert mode into the plain card, beside Field of view. -->
+        <label class="field"><span><span id="s-look-speed-label">Mouse sensitivity</span> <b id="v-look-speed"></b></span>
+          <input type="range" id="s-look-speed" min="0.2" max="3" step="0.1" aria-labelledby="s-look-speed-label"></label>
         <!-- R-A1. An accessibility aid layered on a default that was measured
              correct, never a substitute for one. It must not read as a claim
              about how visible an 1835 street was — see streets.js § R-A1. -->
@@ -795,13 +829,9 @@
             <option value="hidden">Hidden</option>
           </select></label>
       </div>
-      <!-- T-3563 (the owner, 2026-11-12: "could you add a setting to adjust the mouse sensitivity
-           for the app?"): how far the view turns for a move of the mouse, or of a finger on a
-           touch screen. 1x is the turn the app always had (js/controls/pointerlock.js, touch.js). -->
+      <!-- T-3563: Look holds Motion and Letter keys (js/settings-app.js); Expert mode only. -->
       <div class="settings-group" id="s-look" data-set-pane="look">
         <h4>Look</h4>
-        <label class="field"><span><span id="s-look-speed-label">Mouse sensitivity</span> <b id="v-look-speed"></b></span>
-          <input type="range" id="s-look-speed" min="0.2" max="3" step="0.1" aria-labelledby="s-look-speed-label"></label>
       </div>
       <div class="settings-group" data-set-pane="look">
         <h4>Movement</h4>
@@ -930,10 +960,10 @@
            folded into the Navigator. T-3563 (the owner, 2026-11-12: "the research mode should be
            at the end") makes it the Settings card's last tab. -->
       <div class="settings-group" id="s-research" data-set-pane="research">
-        <h4 data-str="settings.research">Research</h4>
-        <label class="field row check-field"><span data-str="research.switch">Expert research</span>
+        <h4 data-str="settings.research">Expert mode</h4>
+        <label class="field row check-field"><span data-str="research.switch">Expert mode</span>
           <input type="checkbox" id="s-researcher"></label>
-        <p class="legend-note" id="s-researcher-note" data-str="research.switch.note">Adds a Research tab to every building.</p>
+        <p class="legend-note" id="s-researcher-note" data-str="research.switch.note">Brings back Confidence and all the tabs and settings.</p>
         <!-- T-3750 (the owner, 2026-11-26: "expose the architecture site and building kit to expert
              users, separate link/site"): the Architecture site's link sits with Expert research. -->
         <div class="field row"><span data-str="research.architecture.line">Building kits</span>
@@ -974,6 +1004,7 @@
         <dt><kbd>G</kbd></dt><dd>go to a viewpoint, a building, a corner or a photo</dd>
         <dt><kbd>M</kbd></dt><dd>the whole map</dd>
         <dt><kbd>P</kbd></dt><dd>change your pace</dd>
+        <dt><kbd>T</kbd></dt><dd>the time: set the hour, run the clock faster or slower</dd>
         <dt><kbd>N</kbd></dt><dd>open or close the Navigator</dd>
         <dt><kbd>1</kbd>–<kbd>9</kbd></dt><dd>open a Navigator app, in the order of its rail</dd>
         <dt><kbd>H</kbd></dt><dd>the Navigator</dd>

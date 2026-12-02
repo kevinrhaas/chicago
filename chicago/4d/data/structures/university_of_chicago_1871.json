@@ -1,0 +1,2008 @@
+{
+ "id": "university_of_chicago_1871",
+ "name": "The University of Chicago",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "college",
+  "confidence": "attested",
+  "sources": [
+   "andreas_1885_v2",
+   "encyclopedia_of_chicago_old_university"
+  ],
+  "note": "The first University of Chicago (Baptist), on ten acres Douglas gave at Cottage Grove; its corner-stone laid on 4 July 1857 (Andreas vol. 2, p. 463)."
+ },
+ "built": {
+  "value": 1857,
+  "confidence": "attested",
+  "sources": [
+   "andreas_1885_v2"
+  ],
+  "note": "Corner-stone 4 July 1857; the observatory tower built 1864-1866 (Andreas vol. 2, pp. 463, 516)."
+ },
+ "research_note": "THE OLD UNIVERSITY OF CHICAGO, rebuilt by T-3888 from its photographs on Kevin's 2026-11-29 ruling that it read as a real stone building with its campus. Pictures: the University of Chicago Photographic Archive's apf2-05358 (a three-quarter view from the south-east over the picket fence, the camera this record is matched to), Carbutt's stereographs no. 142 'front view' and no. 143 'back view' (apf2-10071, 10069), and engravings and a lithograph (apf2-05351, 05353). They agree on the parts: the five-storey south wing (Jones Hall), a lower link, the main building with its tall entrance tower, octagonal at the top between four pinnacles, the north part ending in a spired turret, and the Dearborn Observatory's octagon behind on the west. Andreas gives the observatory's size; the rest is read through the camera, the storeys scaled to the windows. The walls are 'a fine quality of lime stone of a light shade' (apf2-05353's caption). T-3953 (2026-12-01): the two differences the photograph still showed were fixed: every window drawn as a pair is now two separate round-headed lights side by side, Jones Hall's included, and the entrance tower's octagonal top is slimmer and some 4.5 m taller, with paired lancets in each face, as apf2-05358 shows it.",
+ "phases": [
+  {
+   "id": "university_1866_1871",
+   "documented_range": {
+    "from": "1866-05-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "As it stood once the telescope was mounted in the observatory (May 1866, Andreas vol. 2, p. 463); unchanged to 1871 in the photographs."
+   },
+   "position": {
+    "utm_e": 449334.7,
+    "utm_n": 4631282.8,
+    "rotation_deg": 269.29,
+    "symbolic_location": "Cottage Grove Avenue near Thirty-fifth Street, its front to the avenue.",
+    "confidence": "inferred",
+    "sources": [
+     "encyclopedia_of_chicago_old_university"
+    ],
+    "note": "The footprint's origin (the south end of the front line) is local E 2262.0 N -6113.0: the front 45 m back from the scene's street at the University's place on Cottage Grove Avenue (Encyclopedia of Chicago), facing east, squared to the scene's grid.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "South of Mitchell's 1870 plan; placed on the scene's reconstructed grid at the University's modern place."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0,
+      0
+     ],
+     [
+      77,
+      0
+     ],
+     [
+      77,
+      26
+     ],
+     [
+      57.5,
+      26
+     ],
+     [
+      57.5,
+      36.5
+     ],
+     [
+      46.5,
+      36.5
+     ],
+     [
+      46.5,
+      26
+     ],
+     [
+      34,
+      26
+     ],
+     [
+      34,
+      30
+     ],
+     [
+      22,
+      30
+     ],
+     [
+      22,
+      24
+     ],
+     [
+      0,
+      24
+     ]
+    ],
+    "confidence": "inferred",
+    "sources": [
+     "uchicago_apf2_05358_old_university",
+     "uchicago_apf2_10071_carbutt_142",
+     "uchicago_apf2_10069_carbutt_143"
+    ],
+    "note": "The building's outline read from the photographs, with the observatory's octagon behind."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "inferred",
+      "blocks": [
+       {
+        "name": "Jones Hall, the south wing (1858)",
+        "box": [
+         0,
+         4,
+         22,
+         24
+        ],
+        "storeys": [
+         1.5,
+         4.0,
+         3.8,
+         3.8,
+         3.8,
+         3.6
+        ],
+        "wall": "limestone_pale",
+        "course_m": 0.42,
+        "water_table": 0.5,
+        "belts": [
+         1
+        ],
+        "trim": "stone_trim",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.25
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            3.0,
+            8.3,
+            13.7,
+            19.0
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 0.7,
+            "sill": 0.45,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.54,
+              3.46,
+              7.84,
+              8.76,
+              13.24,
+              14.16,
+              18.54,
+              19.46
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.54,
+              3.46,
+              7.84,
+              8.76,
+              13.24,
+              14.16,
+              18.54,
+              19.46
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.54,
+              3.46,
+              7.84,
+              8.76,
+              13.24,
+              14.16,
+              18.54,
+              19.46
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.54,
+              3.46,
+              7.84,
+              8.76,
+              13.24,
+              14.16,
+              18.54,
+              19.46
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 2.0,
+            "sill": 0.9,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.54,
+              3.46,
+              7.84,
+              8.76,
+              13.24,
+              14.16,
+              18.54,
+              19.46
+             ]
+            }
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "at": [
+            3.0,
+            8.0,
+            12.0,
+            17.0
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 0.7,
+            "sill": 0.45,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.54,
+              3.46,
+              7.54,
+              8.46,
+              11.54,
+              12.46,
+              16.54,
+              17.46
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.54,
+              3.46,
+              7.54,
+              8.46,
+              11.54,
+              12.46,
+              16.54,
+              17.46
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.54,
+              3.46,
+              7.54,
+              8.46,
+              11.54,
+              12.46,
+              16.54,
+              17.46
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.54,
+              3.46,
+              7.54,
+              8.46,
+              11.54,
+              12.46,
+              16.54,
+              17.46
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.9,
+            "h": 2.0,
+            "sill": 0.9,
+            "hood": "arch"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "at": [
+            2.0,
+            5.0,
+            8.0,
+            11.0,
+            14.0,
+            17.0,
+            20.0
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 0.7,
+            "sill": 0.45,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.54,
+              2.46,
+              4.54,
+              5.46,
+              7.54,
+              8.46,
+              10.54,
+              11.46,
+              13.54,
+              14.46,
+              16.54,
+              17.46,
+              19.54,
+              20.46
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.54,
+              2.46,
+              4.54,
+              5.46,
+              7.54,
+              8.46,
+              10.54,
+              11.46,
+              13.54,
+              14.46,
+              16.54,
+              17.46,
+              19.54,
+              20.46
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.54,
+              2.46,
+              4.54,
+              5.46,
+              7.54,
+              8.46,
+              10.54,
+              11.46,
+              13.54,
+              14.46,
+              16.54,
+              17.46,
+              19.54,
+              20.46
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.54,
+              2.46,
+              4.54,
+              5.46,
+              7.54,
+              8.46,
+              10.54,
+              11.46,
+              13.54,
+              14.46,
+              16.54,
+              17.46,
+              19.54,
+              20.46
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 2.0,
+            "sill": 0.9,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.54,
+              2.46,
+              4.54,
+              5.46,
+              7.54,
+              8.46,
+              10.54,
+              11.46,
+              13.54,
+              14.46,
+              16.54,
+              17.46,
+              19.54,
+              20.46
+             ]
+            }
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "at": [
+            3.0,
+            17.0
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 0.7,
+            "sill": 0.45,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.54,
+              3.46,
+              16.54,
+              17.46
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.54,
+              3.46,
+              16.54,
+              17.46
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.54,
+              3.46,
+              16.54,
+              17.46
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.54,
+              3.46,
+              16.54,
+              17.46
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 2.0,
+            "sill": 0.9,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.54,
+              3.46,
+              16.54,
+              17.46
+             ]
+            }
+           }
+          ]
+         }
+        },
+        "confidence": "inferred",
+        "sources": [
+         "uchicago_apf2_05358_old_university",
+         "uchicago_apf2_10071_carbutt_142",
+         "uchicago_apf2_10069_carbutt_143"
+        ],
+        "note": "Jones Hall, the south wing: five storeys over a basement in light rock-faced limestone, battlemented, a turret at each corner, its windows round-headed and paired at the ends (the photographs; Andreas names it for Jones). Sizes read through the photograph's camera.",
+        "battlement": {
+         "h": 0.85,
+         "base": 0.4,
+         "merlon": 0.75,
+         "gap": 0.45,
+         "depth": 0.45
+        }
+       },
+       {
+        "name": "the link, front",
+        "box": [
+         22,
+         6,
+         34,
+         20
+        ],
+        "storeys": [
+         1.5,
+         4.0,
+         4.0,
+         3.8
+        ],
+        "wall": "limestone_pale",
+        "course_m": 0.42,
+        "water_table": 0.5,
+        "belts": [
+         1
+        ],
+        "trim": "stone_trim",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.25
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            3.0,
+            6.0,
+            9.0
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 0.7,
+            "sill": 0.45,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 0.8,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 0.8,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 0.8,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "arch"
+           }
+          ]
+         },
+         "W": "blank",
+         "E": "blank",
+         "N": "blank"
+        },
+        "confidence": "inferred",
+        "sources": [
+         "uchicago_apf2_05358_old_university",
+         "uchicago_apf2_10071_carbutt_142",
+         "uchicago_apf2_10069_carbutt_143"
+        ],
+        "note": "The three-storey link between Jones Hall and the main building, battlemented, its tall narrow round-headed windows (the photographs).",
+        "battlement": {
+         "h": 0.85,
+         "base": 0.4,
+         "merlon": 0.75,
+         "gap": 0.45,
+         "depth": 0.45
+        }
+       },
+       {
+        "name": "the link, behind",
+        "box": [
+         22,
+         14,
+         34,
+         30
+        ],
+        "storeys": [
+         1.5,
+         4.0,
+         4.0,
+         4.0,
+         3.8
+        ],
+        "wall": "limestone_pale",
+        "course_m": 0.42,
+        "water_table": 0.5,
+        "belts": [
+         1
+        ],
+        "trim": "stone_trim",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.25
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            6.0
+           ]
+          },
+          "storeys": [
+           null,
+           null,
+           null,
+           null,
+           {
+            "kind": "round",
+            "w": 1.1,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "arch"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "at": [
+            3.0,
+            9.0
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 0.7,
+            "sill": 0.45,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 1.1,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.1,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.1,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.1,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "arch"
+           }
+          ]
+         },
+         "W": "blank",
+         "E": "blank"
+        },
+        "confidence": "inferred",
+        "sources": [
+         "uchicago_apf2_05358_old_university",
+         "uchicago_apf2_10071_carbutt_142",
+         "uchicago_apf2_10069_carbutt_143"
+        ],
+        "note": "The four-storey part of the link behind its front (the photographs).",
+        "battlement": {
+         "h": 0.85,
+         "base": 0.4,
+         "merlon": 0.75,
+         "gap": 0.45,
+         "depth": 0.45
+        }
+       },
+       {
+        "name": "Douglas Hall, the main building",
+        "box": [
+         34,
+         0,
+         56,
+         26
+        ],
+        "storeys": [
+         1.5,
+         5.4,
+         5.4,
+         5.2
+        ],
+        "wall": "limestone_pale",
+        "course_m": 0.42,
+        "water_table": 0.5,
+        "belts": [
+         1
+        ],
+        "trim": "stone_trim",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.25
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            5.5,
+            11.0,
+            16.5
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 0.7,
+            "sill": 0.45,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 3.3,
+            "sill": 1.0,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              5.04,
+              5.96,
+              10.54,
+              11.46,
+              16.04,
+              16.96
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 3.3,
+            "sill": 1.0,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              5.04,
+              5.96,
+              10.54,
+              11.46,
+              16.04,
+              16.96
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.64,
+            "h": 3.0,
+            "sill": 1.0,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              5.07,
+              5.93,
+              10.57,
+              11.43,
+              16.07,
+              16.93
+             ]
+            }
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "at": [
+            4.0,
+            9.0
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 0.7,
+            "sill": 0.45,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 3.3,
+            "sill": 1.0,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              3.54,
+              4.46,
+              8.54,
+              9.46
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 3.3,
+            "sill": 1.0,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              3.54,
+              4.46,
+              8.54,
+              9.46
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.64,
+            "h": 3.0,
+            "sill": 1.0,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              3.57,
+              4.43,
+              8.57,
+              9.43
+             ]
+            }
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "at": [
+            3.0,
+            8.0,
+            13.0,
+            18.0
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 0.7,
+            "sill": 0.45,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 3.3,
+            "sill": 1.0,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.54,
+              3.46,
+              7.54,
+              8.46,
+              12.54,
+              13.46,
+              17.54,
+              18.46
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 3.3,
+            "sill": 1.0,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.54,
+              3.46,
+              7.54,
+              8.46,
+              12.54,
+              13.46,
+              17.54,
+              18.46
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.64,
+            "h": 3.0,
+            "sill": 1.0,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.57,
+              3.43,
+              7.57,
+              8.43,
+              12.57,
+              13.43,
+              17.57,
+              18.43
+             ]
+            }
+           }
+          ]
+         },
+         "E": "blank"
+        },
+        "confidence": "inferred",
+        "sources": [
+         "uchicago_apf2_05358_old_university",
+         "uchicago_apf2_10071_carbutt_142",
+         "uchicago_apf2_10069_carbutt_143"
+        ],
+        "note": "The main building, completed in 1866: three storeys over a basement, battlemented, round-headed windows under hood moulds (the photographs; Andreas's engraving of the observatory beside it).",
+        "battlement": {
+         "h": 0.85,
+         "base": 0.4,
+         "merlon": 0.75,
+         "gap": 0.45,
+         "depth": 0.45
+        }
+       },
+       {
+        "name": "the main building's roof",
+        "box": [
+         35,
+         1,
+         55,
+         25
+        ],
+        "storeys": [
+         0.3
+        ],
+        "wall": "limestone_pale",
+        "course_m": 0.42,
+        "water_table": 0.5,
+        "belts": [
+         1
+        ],
+        "trim": "stone_trim",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.25
+        },
+        "roof": {
+         "kind": "mansard",
+         "h": 5.0,
+         "inset": 0.4,
+         "run": 2.6,
+         "covering": "slate",
+         "dormers": {
+          "S": {
+           "at": [
+            4.5,
+            10.0,
+            15.5
+           ],
+           "w": 1.1,
+           "h": 1.6
+          },
+          "N": {
+           "at": [
+            5.0,
+            15.0
+           ],
+           "w": 1.1,
+           "h": 1.6
+          }
+         }
+        },
+        "faces": {
+         "S": "none",
+         "E": "none",
+         "N": "none",
+         "W": "none"
+        },
+        "confidence": "inferred",
+        "sources": [
+         "uchicago_apf2_05358_old_university",
+         "uchicago_apf2_10071_carbutt_142",
+         "uchicago_apf2_10069_carbutt_143"
+        ],
+        "note": "Its steep slate roof behind the battlements, with dormers (the photographs).",
+        "z0": 17.5
+       },
+       {
+        "name": "the north wing",
+        "box": [
+         63,
+         2,
+         76.5,
+         26
+        ],
+        "storeys": [
+         1.5,
+         5.4,
+         5.4,
+         5.2
+        ],
+        "wall": "limestone_pale",
+        "course_m": 0.42,
+        "water_table": 0.5,
+        "belts": [
+         1
+        ],
+        "trim": "stone_trim",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.25
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            3.5,
+            9.5
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 0.7,
+            "sill": 0.45,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 3.3,
+            "sill": 1.0,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              3.04,
+              3.96,
+              9.04,
+              9.96
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 3.3,
+            "sill": 1.0,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              3.04,
+              3.96,
+              9.04,
+              9.96
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.64,
+            "h": 3.0,
+            "sill": 1.0,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              3.07,
+              3.93,
+              9.07,
+              9.93
+             ]
+            }
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "at": [
+            3.0,
+            8.5,
+            14.0,
+            19.5
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 0.7,
+            "sill": 0.45,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 3.3,
+            "sill": 1.0,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.54,
+              3.46,
+              8.04,
+              8.96,
+              13.54,
+              14.46,
+              19.04,
+              19.96
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 3.3,
+            "sill": 1.0,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.54,
+              3.46,
+              8.04,
+              8.96,
+              13.54,
+              14.46,
+              19.04,
+              19.96
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.64,
+            "h": 3.0,
+            "sill": 1.0,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.57,
+              3.43,
+              8.07,
+              8.93,
+              13.57,
+              14.43,
+              19.07,
+              19.93
+             ]
+            }
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "at": [
+            4.0,
+            10.0
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 0.7,
+            "sill": 0.45,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 3.3,
+            "sill": 1.0,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              3.54,
+              4.46,
+              9.54,
+              10.46
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.68,
+            "h": 3.3,
+            "sill": 1.0,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              3.54,
+              4.46,
+              9.54,
+              10.46
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.64,
+            "h": 3.0,
+            "sill": 1.0,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              3.57,
+              4.43,
+              9.57,
+              10.43
+             ]
+            }
+           }
+          ]
+         },
+         "W": "blank"
+        },
+        "confidence": "inferred",
+        "sources": [
+         "uchicago_apf2_05358_old_university",
+         "uchicago_apf2_10071_carbutt_142",
+         "uchicago_apf2_10069_carbutt_143"
+        ],
+        "note": "The north part of the front beyond the tower, three storeys over a basement, battlemented, with the spired turret at its corner (the photographs).",
+        "battlement": {
+         "h": 0.85,
+         "base": 0.4,
+         "merlon": 0.75,
+         "gap": 0.45,
+         "depth": 0.45
+        }
+       }
+      ],
+      "towers": [
+       {
+        "name": "Jones Hall's corner turret",
+        "at": [
+         0.6,
+         4.6
+        ],
+        "z0": 0.0,
+        "plan": "octagon",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 2.0,
+          "h": 23.4,
+          "cornice_proj": 0.2,
+          "battlement": {
+           "h": 0.63,
+           "base": 0.27,
+           "merlon": 0.45,
+           "gap": 0.315,
+           "depth": 0.315,
+           "out": 0.18000000000000002
+          },
+          "openings": {
+           "kind": "round",
+           "w": 0.35,
+           "h": 1.6,
+           "faces": [
+            1,
+            3,
+            5,
+            7
+           ],
+           "sill": 20.5
+          }
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "inferred",
+        "note": "Jones Hall's corner turret: its place and plan read from the archive photograph apf2-05358 and the engraving apf2-05353, its height through the photograph's solved camera (data/reference_views/university_of_chicago_1871/); the openings and battlement are reconstructed."
+       },
+       {
+        "name": "Jones Hall's corner turret",
+        "at": [
+         21.4,
+         4.6
+        ],
+        "z0": 0.0,
+        "plan": "octagon",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 2.0,
+          "h": 23.4,
+          "cornice_proj": 0.2,
+          "battlement": {
+           "h": 0.63,
+           "base": 0.27,
+           "merlon": 0.45,
+           "gap": 0.315,
+           "depth": 0.315,
+           "out": 0.18000000000000002
+          },
+          "openings": {
+           "kind": "round",
+           "w": 0.35,
+           "h": 1.6,
+           "faces": [
+            1,
+            3,
+            5,
+            7
+           ],
+           "sill": 20.5
+          }
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "inferred",
+        "note": "Jones Hall's corner turret: its place and plan read from the archive photograph apf2-05358 and the engraving apf2-05353, its height through the photograph's solved camera (data/reference_views/university_of_chicago_1871/); the openings and battlement are reconstructed."
+       },
+       {
+        "name": "Jones Hall's corner turret",
+        "at": [
+         0.6,
+         23.4
+        ],
+        "z0": 0.0,
+        "plan": "octagon",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 2.0,
+          "h": 23.4,
+          "cornice_proj": 0.2,
+          "battlement": {
+           "h": 0.63,
+           "base": 0.27,
+           "merlon": 0.45,
+           "gap": 0.315,
+           "depth": 0.315,
+           "out": 0.18000000000000002
+          },
+          "openings": {
+           "kind": "round",
+           "w": 0.35,
+           "h": 1.6,
+           "faces": [
+            1,
+            3,
+            5,
+            7
+           ],
+           "sill": 20.5
+          }
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "inferred",
+        "note": "Jones Hall's corner turret: its place and plan read from the archive photograph apf2-05358 and the engraving apf2-05353, its height through the photograph's solved camera (data/reference_views/university_of_chicago_1871/); the openings and battlement are reconstructed."
+       },
+       {
+        "name": "Jones Hall's corner turret",
+        "at": [
+         21.4,
+         23.4
+        ],
+        "z0": 0.0,
+        "plan": "octagon",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 2.0,
+          "h": 23.4,
+          "cornice_proj": 0.2,
+          "battlement": {
+           "h": 0.63,
+           "base": 0.27,
+           "merlon": 0.45,
+           "gap": 0.315,
+           "depth": 0.315,
+           "out": 0.18000000000000002
+          },
+          "openings": {
+           "kind": "round",
+           "w": 0.35,
+           "h": 1.6,
+           "faces": [
+            1,
+            3,
+            5,
+            7
+           ],
+           "sill": 20.5
+          }
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "inferred",
+        "note": "Jones Hall's corner turret: its place and plan read from the archive photograph apf2-05358 and the engraving apf2-05353, its height through the photograph's solved camera (data/reference_views/university_of_chicago_1871/); the openings and battlement are reconstructed."
+       },
+       {
+        "name": "the link's square turret",
+        "at": [
+         28.5,
+         14.5
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 3.6,
+          "h": 26.5,
+          "cornice_proj": 0.3,
+          "battlement": {
+           "h": 0.7,
+           "base": 0.3,
+           "merlon": 0.5,
+           "gap": 0.35,
+           "depth": 0.35,
+           "out": 0.2
+          },
+          "openings": {
+           "kind": "round",
+           "w": 0.9,
+           "h": 2.4,
+           "sill": 22.0
+          }
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "inferred",
+        "note": "The link's square turret: its place and plan read from the archive photograph apf2-05358 and the engraving apf2-05353, its height through the photograph's solved camera (data/reference_views/university_of_chicago_1871/); the openings and battlement are reconstructed."
+       },
+       {
+        "name": "the main building's corner turret",
+        "at": [
+         34.2,
+         0.4
+        ],
+        "z0": 0.0,
+        "plan": "octagon",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 3.8,
+          "h": 27.5,
+          "cornice_proj": 0.3,
+          "battlement": {
+           "h": 0.7,
+           "base": 0.3,
+           "merlon": 0.5,
+           "gap": 0.35,
+           "depth": 0.35,
+           "out": 0.2
+          },
+          "openings": {
+           "kind": "round",
+           "w": 0.5,
+           "h": 2.4,
+           "sill": 22.5,
+           "faces": [
+            2,
+            4,
+            6
+           ]
+          }
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "inferred",
+        "note": "The main building's corner turret: its place and plan read from the archive photograph apf2-05358 and the engraving apf2-05353, its height through the photograph's solved camera (data/reference_views/university_of_chicago_1871/); the openings and battlement are reconstructed."
+       },
+       {
+        "name": "the entrance tower",
+        "at": [
+         59.5,
+         1.0
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 7.0,
+          "h": 6.6,
+          "cornice": false,
+          "openings": {
+           "kind": "door_round",
+           "w": 2.3,
+           "h": 4.4,
+           "sill": 0.9,
+           "faces": [
+            2
+           ]
+          }
+         },
+         {
+          "w": 7.0,
+          "h": 8.4,
+          "cornice_proj": 0.25,
+          "openings": {
+           "kind": "oculus",
+           "w": 2.0,
+           "h": 2.0,
+           "sill": 4.2,
+           "faces": [
+            2
+           ]
+          }
+         },
+         {
+          "w": 6.6,
+          "h": 13.0,
+          "cornice_proj": 0.3,
+          "openings": {
+           "kind": "pair_round",
+           "w": 2.6,
+           "h": 9.5,
+           "sill": 1.2
+          }
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "inferred",
+        "note": "The entrance tower: its place and plan read from the archive photograph apf2-05358 and the engraving apf2-05353, its height through the photograph's solved camera (data/reference_views/university_of_chicago_1871/); the openings and battlement are reconstructed."
+       },
+       {
+        "name": "the entrance tower's octagonal top",
+        "at": [
+         59.5,
+         1.0
+        ],
+        "z0": 28.0,
+        "plan": "octagon",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 5.6,
+          "h": 19.0,
+          "cornice_proj": 0.6,
+          "battlement": {
+           "h": 0.7,
+           "base": 0.3,
+           "merlon": 0.5,
+           "gap": 0.35,
+           "depth": 0.35,
+           "out": 0.25
+          },
+          "openings": {
+           "kind": "round",
+           "w": 0.42,
+           "h": 10.5,
+           "sill": 3.5,
+           "count": 2
+          }
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "inferred",
+        "note": "The entrance tower's octagonal top: its place and plan read from the archive photograph apf2-05358 and the engraving apf2-05353; T-3953 read its height again through the photograph's solved camera, to its corbelled parapet at about 47 m, slimmer than the square stage under it, with a pair of tall lancets in each face; the battlement's detail is reconstructed."
+       },
+       {
+        "name": "a pinnacle of the entrance tower",
+        "at": [
+         56.1,
+         -2.4
+        ],
+        "z0": 24.0,
+        "plan": "octagon",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 0.9,
+          "h": 10.5,
+          "cornice_proj": 0.1
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.6,
+         "covering": "stone_trim"
+        },
+        "confidence": "inferred",
+        "note": "A pinnacle of the entrance tower: its place and plan read from the archive photograph apf2-05358 and the engraving apf2-05353, its height through the photograph's solved camera (data/reference_views/university_of_chicago_1871/); the openings and battlement are reconstructed."
+       },
+       {
+        "name": "a pinnacle of the entrance tower",
+        "at": [
+         62.9,
+         -2.4
+        ],
+        "z0": 24.0,
+        "plan": "octagon",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 0.9,
+          "h": 10.5,
+          "cornice_proj": 0.1
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.6,
+         "covering": "stone_trim"
+        },
+        "confidence": "inferred",
+        "note": "A pinnacle of the entrance tower: its place and plan read from the archive photograph apf2-05358 and the engraving apf2-05353, its height through the photograph's solved camera (data/reference_views/university_of_chicago_1871/); the openings and battlement are reconstructed."
+       },
+       {
+        "name": "a pinnacle of the entrance tower",
+        "at": [
+         56.1,
+         4.4
+        ],
+        "z0": 24.0,
+        "plan": "octagon",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 0.9,
+          "h": 10.5,
+          "cornice_proj": 0.1
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.6,
+         "covering": "stone_trim"
+        },
+        "confidence": "inferred",
+        "note": "A pinnacle of the entrance tower: its place and plan read from the archive photograph apf2-05358 and the engraving apf2-05353, its height through the photograph's solved camera (data/reference_views/university_of_chicago_1871/); the openings and battlement are reconstructed."
+       },
+       {
+        "name": "a pinnacle of the entrance tower",
+        "at": [
+         62.9,
+         4.4
+        ],
+        "z0": 24.0,
+        "plan": "octagon",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 0.9,
+          "h": 10.5,
+          "cornice_proj": 0.1
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.6,
+         "covering": "stone_trim"
+        },
+        "confidence": "inferred",
+        "note": "A pinnacle of the entrance tower: its place and plan read from the archive photograph apf2-05358 and the engraving apf2-05353, its height through the photograph's solved camera (data/reference_views/university_of_chicago_1871/); the openings and battlement are reconstructed."
+       },
+       {
+        "name": "the spired turret",
+        "at": [
+         76.5,
+         2.0
+        ],
+        "z0": 0.0,
+        "plan": "octagon",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 3.2,
+          "h": 19.5,
+          "cornice_proj": 0.25,
+          "openings": {
+           "kind": "round",
+           "w": 0.35,
+           "h": 1.6,
+           "faces": [
+            1,
+            3,
+            5,
+            7
+           ],
+           "sill": 12.0
+          }
+         },
+         {
+          "w": 2.8,
+          "h": 4.2,
+          "cornice_proj": 0.2,
+          "openings": {
+           "kind": "round",
+           "w": 0.5,
+           "h": 2.6,
+           "sill": 0.9
+          }
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 5.5,
+         "covering": "slate"
+        },
+        "confidence": "inferred",
+        "finial": 1.2,
+        "note": "The spired turret: its place and plan read from the archive photograph apf2-05358 and the engraving apf2-05353, its height through the photograph's solved camera (data/reference_views/university_of_chicago_1871/); the openings and battlement are reconstructed."
+       },
+       {
+        "name": "the Dearborn Observatory",
+        "at": [
+         52.0,
+         31.0
+        ],
+        "z0": 0.0,
+        "plan": "octagon",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 10.7,
+          "h": 26.0,
+          "cornice_proj": 0.35,
+          "battlement": {
+           "h": 0.77,
+           "base": 0.33,
+           "merlon": 0.55,
+           "gap": 0.385,
+           "depth": 0.385,
+           "out": 0.22000000000000003
+          },
+          "openings": {
+           "kind": "round",
+           "w": 1.0,
+           "h": 2.2,
+           "sill": 15.0,
+           "faces": [
+            0,
+            2,
+            4,
+            6
+           ]
+          }
+         }
+        ],
+        "cap": {
+         "kind": "dome",
+         "h": 2.0,
+         "covering": "tin_dark"
+        },
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2",
+         "uchicago_apf2_05358_old_university",
+         "uchicago_apf2_10069_carbutt_143"
+        ],
+        "note": "The Dearborn Observatory's tower: an octagon (Andreas v2 p. 516), placed behind the main building where the photograph apf2-05358 and Carbutt's back view no. 143 show it; its height is read through the photograph's solved camera."
+       }
+      ],
+      "timbers": [
+       {
+        "box": [
+         57.2,
+         -3.9,
+         61.8,
+         -2.5
+        ],
+        "z": [
+         0,
+         0.22
+        ],
+        "material": "stone_trim",
+        "confidence": "reconstructed"
+       },
+       {
+        "box": [
+         57.0,
+         -3.55,
+         62.0,
+         -2.5
+        ],
+        "z": [
+         0,
+         0.44
+        ],
+        "material": "stone_trim",
+        "confidence": "reconstructed"
+       },
+       {
+        "box": [
+         56.800000000000004,
+         -3.2,
+         62.199999999999996,
+         -2.5
+        ],
+        "z": [
+         0,
+         0.66
+        ],
+        "material": "stone_trim",
+        "confidence": "reconstructed"
+       },
+       {
+        "box": [
+         56.6,
+         -2.85,
+         62.4,
+         -2.5
+        ],
+        "z": [
+         0,
+         0.88
+        ],
+        "material": "stone_trim",
+        "confidence": "reconstructed"
+       }
+      ],
+      "note": "The University building as the photographs of about 1869-1880 show it, its south wing, link, main building, entrance tower and spired turret, and the Dearborn Observatory on its west side (Andreas vol. 2, p. 516: octagonal, 35 ft across, 100 ft to the top of its roof, a hemispherical dome).",
+      "fire": {
+       "fate": "survived",
+       "left": "whole",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "Far south of the burnt district."
+      }
+     },
+     "confidence": "inferred",
+     "sources": [
+      "uchicago_apf2_05358_old_university",
+      "uchicago_apf2_10071_carbutt_142",
+      "uchicago_apf2_10069_carbutt_143",
+      "andreas_1885_v2"
+     ],
+     "note": "Read from the photographs through the camera of apf2-05358; the observatory's size is Andreas's."
+    },
+    "wall_material": {
+     "value": "Light rock-faced limestone, coursed",
+     "confidence": "attested",
+     "sources": [
+      "uchicago_apf2_05353_chicago_university_engraving"
+     ],
+     "note": "'constructed of a fine quality of lime stone of a light shade' (the engraving's caption); the K02 limestone in courses.",
+     "geometry": "record_only"
+    }
+   },
+   "history": "The first University of Chicago, on land Stephen Douglas gave: a stone building with a tall entrance tower, a five-storey wing and the Dearborn Observatory behind. It stood far south of the fire of 1871.",
+   "build_note": "Rebuilt T-3888 (2026-11-30) from its photographs, replacing the massing. T-3953 (2026-12-01): paired lights and the entrance tower's octagonal top, to apf2-05358."
+  }
+ ]
+}

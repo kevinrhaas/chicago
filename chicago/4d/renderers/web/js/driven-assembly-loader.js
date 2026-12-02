@@ -18,6 +18,7 @@ import { applyCoachwork } from './coachwork.js';
 import { createCabDoor } from './cab-door.js';
 import { seatInCab, passengerRoot } from './cab-passenger.js';
 import { plainTransmissiveGlass } from './glass.js';
+import { createCheckpoint } from './boot-phases.js';
 
 
 /** T-3557: hoof support over an admitted carriage drive (a kerb ramp, a coach-house floor):
@@ -214,10 +215,13 @@ export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], hum
           const signed = pose.reversing ? -step : step;
           horse.gait = (horse.gait ?? horse.distance) + signed;
           horse.prior = current;
-          // The pace (for the trot's share) from this frame's metres and clock.
-          const now = performance.now() / 1000, dt = horse.clockAt == null ? 0 : now - horse.clockAt;
-          horse.clockAt = now;
-          horse.gaits.advance(signed, pose.speed_m_s ?? (dt > 0 ? step / dt : 0), dt);
+          // The pace (for the trot's share) on the journey's own clock: the tick that moved the
+          // team says how long it took and how fast it went (transport-loop.js `clocked`). A pose
+          // no tick moved keeps the blend where it is (T-3553: read off the wall clock, the walk
+          // and the trot flickered, and the legs, rump and tail with them).
+          const clocked = Number.isFinite(pose.tick_s) && pose.tick_s > 0 && Number.isFinite(pose.speed_m_s);
+          if (clocked) horse.pace = pose.speed_m_s;
+          horse.gaits.advance(signed, horse.pace ?? 0, clocked ? pose.tick_s : 0, { hold: !clocked && horse.pace != null });
         }
       },
       audioHoofState() {
@@ -427,7 +431,7 @@ export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], hum
       animation: { clip: driverClip, loop: true, phase: 0 }, lod: { policy: 'fixed', fixed: driverLod },
     };
     const identity = resolveHumanIdentity(instance, { sceneId, people, profiles });
-    let vehicle = null, actor = null, template = null, team = null, hitch = null, restore = null, inspectionLease = false, coachwork = null;
+    let vehicle = null, actor = null, template = null, team = null, hitch = null, restore = null, inspectionLease = false, coachwork = null, undress = null;
     let door = null; const riders = [], restores = [];
     try {
       const binding = row.driver_binding;
@@ -505,7 +509,8 @@ export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], hum
       // tails swing each frame after the clip and the driver-life layer have moved him.
       const livery = acquired[3].value;
       if (livery && (livery.asset_id !== row.driver_asset || livery.body_master_sha256 !== row.driver_livery_body_sha256)) throw Error('driven assembly: livery was draped on another body');
-      const undress = livery && actor.body ? dressInLivery(actor.body, livery, { colours: row.driver_livery_colours ?? null }) : null;
+      undress = livery && actor.body ? dressInLivery(actor.body, livery, { colours: row.driver_livery_colours ?? null }) : null;
+      if (undress?.prepareHands) await undress.prepareHands(createCheckpoint({ budgetMs: 6 }));
       // T-1790: breathing, the ride, weight shifts, looking around and hands on the
       // reins, layered over the seated clip each frame (driver-life.js). Bound to the
       // clip's first pose; a rig that is not the contract skeleton is left as it was.
@@ -606,6 +611,7 @@ export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], hum
       for (const r of restores.splice(0)) r?.();
       if (inspectionLease) humanAssets.release(row.driver_asset, driverLod);
       coachwork?.dispose();
+      undress?.();
       hitch?.dispose(); team?.dispose(); actor?.dispose();
       if (template && !team) releaseHorse(template);
       if (vehicle) disposeLoadedAsset(vehicle);

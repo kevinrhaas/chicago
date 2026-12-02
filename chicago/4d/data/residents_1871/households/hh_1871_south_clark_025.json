@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Bookkeeper",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A bank on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1825 in Illinois. He works as a bookkeeper, and the household lives on the South Side near Clark Street. The family's church is Second Presbyterian."
+     "He was born about 1825 in Illinois. He works as a bookkeeper, and the household lives on the South Side near Clark Street. On a working day he goes down town to a bank on Madison Street. The family's church is Second Presbyterian."
     ]
    }
   },

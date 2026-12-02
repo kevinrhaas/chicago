@@ -18,8 +18,11 @@ import assert from 'node:assert/strict';
 import {
   makeClass, myClasses, classRoster, newCode, closeClass, removeStudent,
   lookUpCode, joinClass, myClass, leaveClass, handIn, takeBack, deleteClassData,
+  saveRoute, myRoutes, deleteRoute, assignRoute, unassignRoute, classRoutes,
+  setLead, readLead,
 } from '../renderers/web/js/classes.js';
 import { deleteMyData } from '../renderers/web/js/student-data.js';
+import { grant } from '../renderers/web/js/launch-rights.js';
 import { syncOnce } from '../renderers/web/js/cloud-save.js';
 import { NOTEBOOK_KEY } from '../renderers/web/js/field-notebook.js';
 
@@ -29,6 +32,8 @@ const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 const tokenFor = (uid, provider = 'google.com') => `${b64({ alg: 'none', typ: 'JWT' })}.${b64({
   iss: `https://securetoken.google.com/${PROJECT}`, aud: PROJECT, sub: uid, user_id: uid,
   iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + 3600, auth_time: Math.floor(Date.now() / 1000),
+  // T-3934: a verified address on every account, as Google gives one: rights are read by it.
+  ...(provider === 'anonymous' ? {} : { email: uid === 'owner1' ? 'owner@example.com' : `${uid}@example.org`, email_verified: true }),
   firebase: { sign_in_provider: provider, identities: {} },
 })}.`;
 const fetchFn = (url, init) => fetch(String(url).replace('https://firestore.googleapis.com', `http://${HOST}`), init);
@@ -40,6 +45,11 @@ await fetch(`http://${HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/
 
 let passed = 0;
 const ok = (cond, what) => { assert.ok(cond, what); passed++; };
+
+// T-3934: only teachers the owner approved make classes; he approves this one and the stranger.
+ok((await makeClass({ ...as(ann), name: 'x', group: '5', teacherName: 'x' })).ok === false, 'a signed-in student who is not an approved teacher cannot make a class');
+const ownerAcct = who('owner1');
+for (const uid of ['teach1', 'str1']) ok((await grant({ ...as(ownerAcct), email: `${uid}@example.org`, rights: ['teacher'] })).ok, `the owner approves ${uid} as a teacher`);
 
 // A teacher makes a class; the email-only sign-in cannot.
 const made = await makeClass({ ...as(teacher), name: 'Room 12 history', group: '5', teacherName: 'Ms. Ortiz' });
@@ -108,6 +118,43 @@ ok(forgedHandin.status === 403, 'someone not in the class cannot hand in to it')
 ok((await takeBack({ ...as(ann), mine: annIn.mine, entryId: 'e1' })).ok, 'a student takes a hand-in back');
 ok((await handIn({ ...as(ann), mine: annIn.mine, entry })).ok, 'and hands it in again');
 
+// T-3779: a teacher's kept routes, and a route assigned to the class.
+const route0 = { year: '1871', title: 'Before the fire', stops: [{ kind: 'place', id: 'court_house', note: '', question: 'What rang here?' }] };
+const kept = await saveRoute({ ...as(teacher), route: route0 });
+ok(kept.ok, `a teacher keeps a route on their account (${kept.why ?? ''})`);
+ok((await myRoutes(as(teacher))).routes.length === 1, 'and reads it back');
+ok((await myRoutes(as(ann))).routes.length === 0, 'no one else reads it');
+ok(!(await saveRoute({ ...as(anon), route: route0 })).ok, 'an email-only sign-in cannot keep one');
+ok((await assignRoute({ ...as(teacher), cls, id: kept.saved.id, route: kept.saved.route, teacherName: 'Ms. Ortiz' })).ok, 'the teacher assigns it to the class');
+const annRoutes = await classRoutes({ ...as(ann), classId: cls.id });
+ok(annRoutes.ok && annRoutes.routes[0]?.route.stops[0].question === 'What rang here?', 'a member reads the assigned route');
+ok(!(await classRoutes({ ...as(stranger), classId: cls.id })).ok, 'someone not in the class cannot');
+ok(!(await assignRoute({ ...as(ann), cls, id: 'forged', route: route0 })).ok, 'a student cannot assign a route');
+ok(!(await unassignRoute({ ...as(ann), cls, id: kept.saved.id })).ok, 'nor take one back');
+const routeAnswer = { id: 'r1', kind: 'note', topic: 'route', title: 'Route: Before the fire · Stop 1: Court House', year: '1871', text: 'My answer: The bell.', routeRef: { id: kept.saved.id, stop: 1 } };
+ok((await handIn({ ...as(ann), mine: annIn.mine, entry: routeAnswer })).ok, 'a route answer is handed in');
+ok((await unassignRoute({ ...as(teacher), cls, id: kept.saved.id })).ok, 'the teacher takes the route back');
+ok((await classRoutes({ ...as(ann), classId: cls.id })).routes.length === 0, 'and it leaves the class');
+ok((await assignRoute({ ...as(teacher), cls, id: kept.saved.id, route: kept.saved.route })).ok, 'assigned again, to go when the class closes');
+
+// T-3780: the teacher leads the class; its members read where.
+const stop0 = { year: '1871', e: 120.5, n: -33.2, yaw: 90, label: 'Clark Street' };
+ok((await readLead({ ...as(ann), classId: cls.id })).lead?.on === false, 'no lead yet reads as off');
+ok((await setLead({ ...as(teacher), cls, stop: stop0 })).ok, 'the teacher leads the class');
+ok((await readLead({ ...as(ann), classId: cls.id })).lead?.stop?.label === 'Clark Street', 'a member reads where');
+ok(!(await readLead({ ...as(stranger), classId: cls.id })).ok, 'someone not in the class cannot');
+ok(!(await setLead({ ...as(ann), cls, stop: stop0 })).ok, 'a student cannot lead');
+ok(!(await setLead({ ...as(anon), cls, stop: stop0 })).ok, 'nor an email-only sign-in');
+const forgedLead = await fetchFn(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents:commit`, {
+  method: 'POST', headers: { Authorization: `Bearer ${tokenFor('teach1')}`, 'Content-Type': 'application/json' },
+  body: JSON.stringify({ writes: [{ update: { name: `projects/${PROJECT}/databases/(default)/documents/classes/${cls.id}/live/chat`,
+    fields: { on: { booleanValue: true }, year: { stringValue: '1871' }, v: { stringValue: 'hi' } } },
+    updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }] }] }),
+});
+ok(forgedLead.status === 403, 'nothing but the lead lives under live/');
+ok((await setLead({ ...as(teacher), cls, stop: null })).ok && (await readLead({ ...as(ann), classId: cls.id })).lead?.on === false, 'and stops leading');
+ok((await setLead({ ...as(teacher), cls, stop: stop0 })).ok, 'leading again, to go when the class closes');
+
 // A new code: the old one stops admitting.
 const renewed = await newCode({ ...as(teacher), cls });
 ok(renewed.ok && renewed.cls.code !== cls.code, 'the teacher makes a new code');
@@ -154,6 +201,10 @@ ok((await lookUpCode({ ...as(stranger), code: renewed.cls.code })).why === 'no s
 const danAfter = await myClass(as(dan));
 ok(danAfter.mine === null && danAfter.gone?.classId === cls.id, 'its student is told on their next visit');
 ok(!(await closeClass({ ...as(ann), cls: other })).ok, 'a student cannot close a class');
+ok(!(await classRoutes({ ...as(teacher), classId: cls.id })).routes?.length, 'its assigned routes went with it');
+const leadGone = await readLead({ ...as(teacher), classId: cls.id });
+ok(!leadGone.ok || leadGone.lead.on === false, 'its lead went with it');
+ok((await deleteRoute({ ...as(teacher), id: kept.saved.id })).ok && (await myRoutes(as(teacher))).routes.length === 0, 'a kept route is deleted');
 
 // A teacher's Delete my saved data takes their classes with it.
 const teachGone = await deleteMyData(as(stranger));

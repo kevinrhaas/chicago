@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Manufacturer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hat and cap store on Clark Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1838 in Michigan and came to Chicago about 1863. He works as a manufacturer, and the household lives in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "He was born about 1838 in Michigan and came to Chicago about 1863. He works as a manufacturer, and the household lives in the blocks about State and Madison streets. On a working day he goes down town to a hat and cap store on Clark Street. The family's church is Second Presbyterian."
     ]
    }
   },

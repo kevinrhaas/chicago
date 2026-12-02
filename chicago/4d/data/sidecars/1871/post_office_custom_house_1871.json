@@ -1,0 +1,550 @@
+{
+  "id": "post_office_custom_house_1871",
+  "phase": "government_building_1855_1871",
+  "name": "The Post Office and Custom House, Dearborn and Monroe Streets",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/post_office_custom_house_1871__government_building_1855_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: 2 of the pictures on the Images tab show it.",
+    "pictures": [
+      "andreas_1885_v2_davis_landmark_plates",
+      "loc_stereo_1s12362_post_office"
+    ]
+  },
+  "documented_range": {
+    "from": "1855-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "andreas_1885_v2_buildings",
+      "andreas_1885_v2"
+    ],
+    "note": "Standing through the 1860s; gutted at about three in the morning of 9 October 1871 (Nash, in Andreas vol. 2, p. 731)."
+  },
+  "change_note": "",
+  "history": "The Government's building of Lemont stone, three storeys over a basement and 'designed to be fire proof'. The fire got in where the iron shutters had been taken down, and at about three in the morning of 9 October the inside fell into the basement; the outer walls stood.",
+  "placement": {
+    "local_e": 672.736,
+    "local_n": -661.852,
+    "rotation_deg": 359.4,
+    "position_confidence": "attested",
+    "position_sources": [
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "Its Dearborn Street front on the west building line of Dearborn Street and its Monroe Street front on Monroe Street's north building line, at the corner Nash gives it ('situated on the north-west corner of Dearborn and Monroe streets', Andreas vol. 2, p. 731). The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 672.73 N -661.86.",
+    "symbolic_location": "North-west corner of Dearborn and Monroe Streets.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        24.38,
+        0
+      ],
+      [
+        24.38,
+        45.72
+      ],
+      [
+        0,
+        45.72
+      ]
+    ],
+    "confidence": "attested",
+    "sources": [
+      "andreas_1885_v2_buildings",
+      "andreas_1885_v2_davis_landmark_plates"
+    ],
+    "note": "80 feet on Monroe Street by 150 feet on Dearborn Street (Andreas vol. 2, p. 385). The engraving's camera, fitted with those two fronts, agrees with them."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "inferred",
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "The inside fell into the basement 'at about 3 o'clock a.m.'; 'the outside walls were very little damaged, except the west one' (Nash, in Andreas vol. 2, p. 731).",
+          "time": "1871-10-09T02:45"
+        },
+        "blocks": [
+          {
+            "name": "the Government building",
+            "box": [
+              0,
+              0,
+              24.38,
+              45.72
+            ],
+            "storeys": [
+              5.85,
+              5.85,
+              7.1
+            ],
+            "wall": "limestone",
+            "belts": [
+              1,
+              2
+            ],
+            "water_table": 0.5,
+            "rustic_storeys": 1,
+            "quoins": true,
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 1.2,
+              "brackets": 0.7,
+              "dentils": 0.32
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "at": [
+                    4.05,
+                    8.21,
+                    12.3,
+                    16.28,
+                    21.65
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.9,
+                    "h": 3.2,
+                    "sill": 1.3,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.7,
+                    "h": 3.4,
+                    "sill": 0.9,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.6,
+                    "h": 3.1,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      4
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "door_round",
+                    "w": 2.2,
+                    "h": 4.6,
+                    "sill": 0.0
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 18.8,
+                    "w": 0.9,
+                    "proj": 0.3
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "at": [
+                    2.45,
+                    5.75,
+                    9.05,
+                    14.24,
+                    19.5,
+                    25.0,
+                    30.62,
+                    35.2,
+                    40.37
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.9,
+                    "h": 3.2,
+                    "sill": 1.3,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.7,
+                    "h": 3.4,
+                    "sill": 0.9,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.6,
+                    "h": 3.1,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 11.18,
+                    "w": 0.9,
+                    "proj": 0.3
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "n": 9,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.9,
+                    "h": 3.2,
+                    "sill": 1.3,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.7,
+                    "h": 3.4,
+                    "sill": 0.9,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.6,
+                    "h": 3.1,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 5,
+                  "margin": 2.5
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.9,
+                    "h": 3.2,
+                    "sill": 1.3,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.7,
+                    "h": 3.4,
+                    "sill": 0.9,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.6,
+                    "h": 3.1,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  }
+                ]
+              }
+            },
+            "confidence": "inferred",
+            "note": "Three storeys of stone over a rusticated ground storey, round-arched windows with hoods above it, a bracketed cornice, the corner pavilion with the Monroe Street door, as Andreas's engraving shows it; the heights read through its camera. The north and west walls, which faced the open courts (Andreas vol. 2, p. 385), are not in the picture and are given the same windows. T-3949: the storeys re-read off Carbutt's photograph No. 68 through its fitted camera (5.85, 5.85 and 7.1 m to the wall head, where the engraving had drawn the top storey taller), and the Dearborn Street front's first three bays moved to where it shows them."
+          }
+        ],
+        "chimneys": [
+          {
+            "at": [
+              5.2,
+              1.4
+            ],
+            "z0": 18.85,
+            "h": 3.4,
+            "w": 1.8,
+            "d": 1.1,
+            "material": "stone_trim",
+            "cap": true
+          },
+          {
+            "at": [
+              16.5,
+              1.4
+            ],
+            "z0": 18.85,
+            "h": 3.4,
+            "w": 1.8,
+            "d": 1.1,
+            "material": "stone_trim",
+            "cap": true
+          },
+          {
+            "at": [
+              22.9,
+              8.6
+            ],
+            "z0": 18.85,
+            "h": 3.4,
+            "w": 1.1,
+            "d": 1.8,
+            "material": "stone_trim",
+            "cap": true
+          },
+          {
+            "at": [
+              22.9,
+              22.5
+            ],
+            "z0": 18.85,
+            "h": 3.4,
+            "w": 1.1,
+            "d": 1.8,
+            "material": "stone_trim",
+            "cap": true
+          },
+          {
+            "at": [
+              22.9,
+              31.5
+            ],
+            "z0": 18.85,
+            "h": 3.4,
+            "w": 1.1,
+            "d": 1.8,
+            "material": "stone_trim",
+            "cap": true
+          },
+          {
+            "at": [
+              22.9,
+              40.5
+            ],
+            "z0": 18.85,
+            "h": 3.4,
+            "w": 1.1,
+            "d": 1.8,
+            "material": "stone_trim",
+            "cap": true
+          }
+        ],
+        "flagpoles": [
+          {
+            "at": [
+              22.0,
+              2.4,
+              18.93
+            ],
+            "h": 8.0
+          }
+        ],
+        "note": "The fronts read off the engraving in Andreas (vol. 2, p. 385): Monroe Street at left, five bays with the corner pavilion and its door; Dearborn Street at right, the pavilion's three bays and six more. 'Three stories and basement, built of Lemont stone' (Nash, p. 731). T-3949, from Carbutt's stereograph No. 68 (LC-DIG-stereo-1s12362): the storey heights, the dentilled cornice, the chimneys' places and their capped tops, the steps at the Monroe Street door, the areaway railing and the gas lamp on the Dearborn Street walk.",
+        "steps": [
+          {
+            "block": 0,
+            "face": "S",
+            "s0": 20.4,
+            "s1": 22.9,
+            "n": 4,
+            "rise": 0.17,
+            "tread": 0.32,
+            "confidence": "attested",
+            "note": "The four steps up to the Monroe Street door, in Carbutt's photograph No. 68.",
+            "sources": [
+              "loc_stereo_1s12362_post_office"
+            ]
+          }
+        ],
+        "railings": [
+          {
+            "block": 0,
+            "face": "S",
+            "s0": 0.4,
+            "s1": 19.9,
+            "z": 0.0,
+            "h": 0.9,
+            "d": 1.4,
+            "kind": "iron",
+            "confidence": "inferred",
+            "note": "The iron railing round the areaway in front of the Monroe Street front's basement windows, which the photograph shows low along the walk; its line 1.4 m out is read through the camera."
+          }
+        ],
+        "lamps": [
+          {
+            "at": [
+              28.4,
+              3.6
+            ],
+            "h": 3.4,
+            "confidence": "inferred",
+            "note": "The gas lamp on the Dearborn Street walk in front of the Post Office, in Carbutt's photograph; its place on the walk is read through the camera to about a metre."
+          }
+        ]
+      },
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1885_v2_davis_landmark_plates",
+        "andreas_1885_v2",
+        "loc_stereo_1s12362_post_office"
+      ],
+      "note": "The fronts read off the engraving in Andreas (vol. 2, p. 385): Monroe Street at left, five bays with the corner pavilion and its door; Dearborn Street at right, the pavilion's three bays and six more. 'Three stories and basement, built of Lemont stone' (Nash, p. 731)."
+    },
+    "wall_material": {
+      "value": "Stone",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "note": "'built of Lemont stone, backed with brick' (Nash, in Andreas vol. 2, p. 731): the K02 kit's Lemont limestone.",
+      "geometry": "simplified"
+    },
+    "function": {
+      "value": "post_office_and_custom_house",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2",
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "The Government building: the Post-office, the Custom House and Depository, the Collector of Internal Revenue, the United States Courts and Marshal (Nash, in Andreas vol. 2, p. 731; Edwards's 1871 directory, 'Custom House building')."
+    },
+    "built": {
+      "value": 1855,
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1885_v2_buildings"
+      ],
+      "note": "The Government building of the 1850s, enlarged with brick vaults in 1862-63 (Andreas vol. 2, pp. 385, 731)."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "andreas_1885_v2_buildings",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "the size, storeys, stone, architect, cost and date of the 1871 scene's landmark buildings",
+        "when and how each burned on 8-9 October 1871"
+      ],
+      "what_it_does_not_supply": [
+        "measured drawings or surveyed positions: street corners only",
+        "the walls no writer describes"
+      ]
+    },
+    {
+      "source_id": "andreas_1885_v2_davis_landmark_plates",
+      "citation": "Wood engravings in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885): 'Post-office' (the Post Office and Custom House), p. 385; 'Bookseller's Row and ruins', p. 484; 'Ruins, Bigelow House', p. 507; 'Drake Block and ruins', p. 574; 'First National Bank and ruins', p. 626; 'Terrace Row, Michigan Avenue', p. 738.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "each building's fronts, storeys, bays, arches, pavilions, cornices, crests and entrances",
+        "the fronts' proportions, as drawn",
+        "that walls of each stood after the fire"
+      ],
+      "what_it_does_not_supply": [
+        "measured sizes",
+        "the walls the draughtsman did not draw",
+        "colour"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "loc_stereo_1s12362_post_office",
+      "citation": "John Carbutt, '68.—Custom House and Post Office', stereograph, Stereographs of Chicago (Chicago: J. Carbutt, 131 Lake Street, [1860s]). Library of Congress Prints and Photographs Division, LC-DIG-stereo-1s12362.",
+      "url": "https://www.loc.gov/pictures/item/2018649197/",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the Post Office's storey heights, cornice and chimneys as photographed",
+        "the Dearborn Street front's first bays and the Monroe Street front's five"
+      ],
+      "what_it_does_not_supply": [
+        "the north and west walls",
+        "colour"
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    }
+  ],
+  "research_note": "THE POST OFFICE AND CUSTOM HOUSE, built by T-3886 from Davis's bird's-eye view (key no. 9) and Andreas's engraving of it (vol. 2, p. 385): the Government building on the north-west corner of Dearborn and Monroe Streets, 'three stories and basement, built of Lemont stone, backed with brick, very substantial, and designed to be fire proof' (Henry H. Nash, in Andreas vol. 2, p. 731), 80 by 150 feet (Andreas vol. 2, p. 385). The fire came in at the west side, where the iron shutters had been taken off the Post-office floor, and the inside fell into the basement 'at about 3 o'clock a.m., October 9, 1871'; the outside walls stood, little damaged except the west one.",
+  "research_doc": "",
+  "review_required": false
+}

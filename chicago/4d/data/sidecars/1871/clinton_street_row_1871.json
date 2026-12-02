@@ -21,7 +21,8 @@
     ],
     "note": "Standing on the night of the fire, which destroyed the West Side between Jefferson Street and the river north to Van Buren Street (Andreas vol. 2, pp. 712-718)."
   },
-  "change_note": "Built T-3846 (2026-11-28): drawn in the 1871 scene on the landmark_1871 archetype, beside St. Paul's church at Clinton and Mather.",
+  "change_note": "",
+  "history": "The 'row of buildings north of' the drug store that Fire Marshal Williams saw catch fire several times on the night of 8 October 1871, while St. Paul's church burned across the street.",
   "placement": {
     "local_e": -266.832,
     "local_n": -1522.498,
@@ -1152,7 +1153,9 @@
       "tier": 1,
       "tier_label": "period/eyewitness",
       "what_it_supplies": [
-        "the authors' count of the people made homeless by the fire of October 1871: 98,860"
+        "the authors' count of the people made homeless by the fire of October 1871: 98,860",
+        "the tunnels' passages and the lake tunnel's size and railway",
+        "the crowd through the LaSalle Street tunnel at two in the morning of 9 October, and the dark when the gas gave out"
       ],
       "what_it_does_not_supply": [
         "anything about the buildings of 1812 or 1835: the town those scenes show was gone long before 1871"

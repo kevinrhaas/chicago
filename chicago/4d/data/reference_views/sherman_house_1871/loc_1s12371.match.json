@@ -2,7 +2,7 @@
   "structure_id": "sherman_house_1871",
   "view": "loc_1s12371",
   "glb": "assets/gltf/sherman_house_1871__sherman_1861_1871.glb",
-  "glb_sha256": "fe1140aea2ebaa157b7681860d5b86e6f94d59058d9cfc2ccc1ee426adac5953",
+  "glb_sha256": "38fefc5cede4d03bcf11f43de38662252383b06663eca1dbdaf8156cbbdc469b",
   "camera_sha256": "4ec642c4e3270ff7d95d5369867b8f1336c45bda07eb0539e331f294cc9890dd",
   "photo_sha256": "f2896201165ff9c92a8386805bd7ed8ba22893600a47b13fe3fa6a1219ee0ed6",
   "side_by_side": "docs/RESEARCH/photo-match/sherman_house_1871/loc_1s12371-side-by-side.jpg",
@@ -34,6 +34,14 @@
     },
     {
       "what": "The statue on the belvedere's corner and the attic's height, a little taller in the model than the photograph reads",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The chimney stacks standing over the cornice on the Clark Street wing, and stone caps on every chimney top; the stacks' places are inferred, the stereograph shows one clearly and the tops of others along the left",
+      "status": "fixed"
+    },
+    {
+      "what": "The statue standing on the belvedere over the corner is not modelled",
       "status": "within tolerance"
     }
   ],

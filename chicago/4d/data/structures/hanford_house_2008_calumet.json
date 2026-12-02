@@ -247,14 +247,44 @@
               "finial": {
                 "height_m": 1.6,
                 "radius_m": 0.12
-              }
+              },
+              "dormers": [
+                {
+                  "face": "street",
+                  "along_m": 3.65,
+                  "head": "gable",
+                  "gable_pitch_deg": 60,
+                  "sash": {
+                    "variant": "k06.opening.sash_2over2_flat",
+                    "width_m": 1.0,
+                    "height_m": 1.5,
+                    "sill_m": 0.15
+                  },
+                  "surround_m": 0.3,
+                  "face_setback_m": 0.05
+                },
+                {
+                  "face": "south",
+                  "along_m": 23.4,
+                  "head": "gable",
+                  "gable_pitch_deg": 55,
+                  "sash": {
+                    "variant": "k06.opening.sash_2over2_flat",
+                    "width_m": 0.9,
+                    "height_m": 1.6,
+                    "sill_m": 0.15
+                  },
+                  "surround_m": 0.25,
+                  "face_setback_m": 0.05
+                }
+              ]
             }
           },
           "confidence": "inferred",
           "sources": [
             "inland_architect_1883_12_hanford_plate"
           ],
-          "note": "Off the plate: the roof's steep faces about 3.2 m high over the cornice; a gabled dormer over the entrance bay on the street face and two on the south face (one over the flank's projecting bay, one near the rear), each a pedimented stone face with one light; and over the corner pavilion a tall pointed hip roof carried up past the deck to an iron finial. Heights, pitches and the sash are read at the front's scale; the deck and the north and rear faces, which the plate does not see, are the kit's. T-3791, through the plate's solved camera: the street face has two gabled dormers, over the window bay (x 1370-1475 px) and over the entrance bay; the south face's dormer stands between the projecting bay and the oriel (x 830-920 px, u about 15.3), not over the bay, which carries its own gable."
+          "note": "Off the plate: the roof's steep faces about 3.2 m high over the cornice; a gabled dormer over the entrance bay on the street face and two on the south face (one over the flank's projecting bay, one near the rear), each a pedimented stone face with one light; and over the corner pavilion a tall pointed hip roof carried up past the deck to an iron finial. Heights, pitches and the sash are read at the front's scale; the deck and the north and rear faces, which the plate does not see, are the kit's. T-3791, through the plate's solved camera: the street face has two gabled dormers, over the window bay (x 1370-1475 px) and over the entrance bay; the south face's dormer stands between the projecting bay and the oriel (x 830-920 px, u about 15.3), not over the bay, which carries its own gable. The pointed roof's own two gabled dormers (T-3791, through the plate's camera): on its street end over the window bay, its light at x 1362-1405 px (v about 3.65) and its pediment's apex at about y 493, the broadest dormer the plate draws; and on its south face beside the stack, its light at x 1063-1103 px (u about 23.4, as far east as the crown's south-east hip leaves it 0.3 m clear), standing on the cornice, its apex at about y 503. Each is read at the face's scale: sash and pediment heights from the plate's pixels, the street one's pediment held at the 60 degrees K01 allows a dormer's, where the plate's reads steeper."
         },
         "roof_covering": {
           "value": {
@@ -829,7 +859,8 @@
           ],
           "note": "The sheet's one-storey brick range behind the main body at its south-west (s35xfp-calumet_2008-b1 p6, the draft's r3): u -2.0 to 0, v 0.25-3.75. Its light and tin deck are reconstructed."
         }
-      }
+      },
+      "history": "The house Jaffray & Scott designed for Philander C. Hanford, published in The Inland Architect in December 1883."
     }
   ]
 }

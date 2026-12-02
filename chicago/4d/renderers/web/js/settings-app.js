@@ -18,8 +18,9 @@
  * T-3563 (the owner, 2026-11-12: "organize that settings card better with tabs and icons at the
  * top like ... the inspect card ... move whats new to one of those tabs maybe one of the last and
  * also the research mode should be at the end"): the groups are spread over one row of icon tabs
- * styled like Inspect's (T-3435): Display (with Machine and Units) · Show · Look (the new mouse
- * sensitivity, and Movement; not "Controls", which section 03 renamed Guide) · Graphics (Performance) · Sound · About · What's new ·
+ * styled like Inspect's (T-3435): Display (with Machine and Units, and since 2026-12-01 the mouse
+ * sensitivity) · Show · Look (Motion, Letter keys and Movement; not "Controls", which section 03
+ * renamed Guide) · Graphics (Performance) · Sound · About · What's new ·
  * Research. What's new is still its own HUD section (its key, dot and every route to it stay);
  * its tab here selects that section, and the bar stays up over it.
  *
@@ -27,6 +28,7 @@
  * (hud.js `store`, which swallows a refused storage), so nothing here persists on its own.
  * Light or dark keeps its own key, `chicago4d.theme`, which js/skin.js reads before paint.
  */
+import { EXPERT_ATTR, expertOn, expertHidden } from './researcher.js'; // T-3897
 import { readingChoice, LEVEL_IDS, levelLabel } from './reading-level.js';
 import { t as str } from './strings/index.js';
 import './strings/settings.js';
@@ -101,6 +103,9 @@ export function lookSpeedReadout(value) {
  * `data-set-pane`; `whatsnew` is the HUD's own What's new section, and Research is last.
  */
 export const SETTINGS_TABS = Object.freeze(['display', 'you', 'show', 'look', 'graphics', 'sound', 'about', 'whatsnew', 'research']);
+/** T-3897: the tabs only Expert mode shows (js/researcher.js). The simple card is Display,
+ * You, Graphics, Sound, About and Expert, the switch itself, which is always there. */
+export const EXPERT_SETTINGS_TABS = Object.freeze(['show', 'look', 'whatsnew']);
 /** The HUD sections the bar stands over. */
 export const SETTINGS_SECTIONS = Object.freeze(['settings', 'whatsnew']);
 /** Each tab's glyph: single-colour line icons in currentColor, 24-unit box (as Inspect's). */
@@ -135,6 +140,7 @@ export function wireSettingsTabs({ doc = globalThis.document, selectSection = ()
       b.id = `set-tab-${key}`;
       b.dataset.setTab = key;
       b.setAttribute('role', 'tab');
+      if (EXPERT_SETTINGS_TABS.includes(key)) b.setAttribute(EXPERT_ATTR, '');
       b.innerHTML = `<svg class="set-tab-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SET_TAB_ICON[key]}</svg>`;
       const label = doc.createElement('span');
       label.className = 'set-tab-label';
@@ -163,6 +169,8 @@ export function wireSettingsTabs({ doc = globalThis.document, selectSection = ()
   }
   const paint = (now = section()) => {
     const shown = SETTINGS_SECTIONS.includes(now);
+    // T-3897: a tab Expert mode holds is left for Display when the mode goes off.
+    if (EXPERT_SETTINGS_TABS.includes(pane) && !expertOn(doc)) pane = SETTINGS_TABS[0];
     bar.hidden = !shown;
     const sel = now === 'whatsnew' ? 'whatsnew' : pane;
     for (const b of buttons()) {
@@ -200,7 +208,7 @@ export function wireSettingsTabs({ doc = globalThis.document, selectSection = ()
     // T-3671: Home and End go to the row's ends, as in every tab row (WAI-ARIA tabs).
     const step = { ArrowRight: 1, ArrowLeft: -1, Home: 0, End: 0 }[e.key];
     if (step == null || e.altKey || e.ctrlKey || e.metaKey) return;
-    const list = buttons().filter((b) => !b.hidden);
+    const list = buttons().filter((b) => !b.hidden && !expertHidden(b, doc));
     const i = list.indexOf(doc.activeElement);
     if (i < 0) return;
     e.preventDefault();
@@ -314,7 +322,7 @@ export function readingAgesGroup(doc = globalThis.document) {
   }
   const note = doc.createElement('p');
   note.className = 'legend-note';
-  note.textContent = 'Pick one or more. Jaunts and cards are told for these ages.';
+  note.textContent = 'Pick one or more. Jaunts and cards are told for these ages. 18+ lists the 18+ jaunts.';
   group.append(h, seg, note);
   before.parentNode.insertBefore(group, before);
   return seg;
@@ -323,7 +331,31 @@ export function readingAgesGroup(doc = globalThis.document) {
 export function wireReadingAges(seg, choice = readingChoice()) {
   if (!seg) return false;
   const keys = [...seg.querySelectorAll('[data-reading-age]')];
-  const paint = () => { for (const k of keys) k.setAttribute('aria-pressed', String(choice.has(k.dataset.readingAge))); };
+  // The owner, 2026-12-01: a class holds its students' age ("based on their age"). The ages
+  // above it are shown but cannot be picked, and a line under the row says whose rule it is.
+  const doc = seg.ownerDocument ?? globalThis.document;
+  let held = seg.parentNode?.querySelector?.('.reading-capped') ?? null;
+  if (!held && doc?.createElement) {
+    held = doc.createElement('p');
+    held.className = 'legend-note reading-capped';
+    held.setAttribute('role', 'status');
+    seg.after?.(held);
+  }
+  const paint = () => {
+    const cap = typeof choice.cap === 'function' ? choice.cap() : '';
+    for (const k of keys) {
+      const id = k.dataset.readingAge;
+      const shut = !!cap && typeof choice.allows === 'function' && !choice.allows(id);
+      k.setAttribute('aria-pressed', String(choice.has(id)));
+      k.disabled = shut;
+      if (shut) k.setAttribute('aria-disabled', 'true'); else k.removeAttribute('aria-disabled');
+    }
+    if (held) {
+      const name = cap ? choice.capWhy?.() ?? '' : '';
+      held.hidden = !cap;
+      held.textContent = !cap ? '' : name ? str('settings.reading.capped', { name, age: levelLabel(cap) }) : str('settings.reading.cappedNoName', { age: levelLabel(cap) });
+    }
+  };
   for (const k of keys) k.addEventListener('click', () => choice.toggle(k.dataset.readingAge));
   choice.subscribe(paint);
   paint();

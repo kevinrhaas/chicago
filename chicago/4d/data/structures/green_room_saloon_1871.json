@@ -1,0 +1,557 @@
+{
+ "id": "green_room_saloon_1871",
+ "name": "Frank Munroe's Green Room, 76 Madison Street",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "shop",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2_mcvickers_theatre_plate"
+  ],
+  "note": "A saloon: 'Munroe F. A., saloon, 76 Madison' (Edwards 1871); the engraving letters FRANK MUNROE'S GREEN ROOM and SANDS PALE CREAM ALE over it."
+ },
+ "research_note": "FRANK MUNROE'S GREEN ROOM, built by T-3925 for the 1871 scene: the two-storey frame saloon next east of McVicker's Theatre on the south side of Madison Street, its false front lettered SANDS PALE CREAM ALE and GREEN ROOM, the number 76 over its door, as Andreas's engraving of the theatre draws it (vol. 2, p. 598). Edwards' 1871 directory has 'Munroe F. A., saloon, 76 Madison'. The engraving shows the theatre's 1857 setting; that the saloon still stood as drawn in 1871 rests on the directory's same name at the same number.",
+ "phases": [
+  {
+   "id": "saloon_by_1871",
+   "documented_range": {
+    "from": "1857-11-05",
+    "to": "1871-10-09",
+    "confidence": "reconstructed",
+    "sources": [
+     "andreas_1885_v2_mcvickers_theatre_plate",
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "Drawn beside the theatre's 1857 front and listed at 76 Madison in 1871; when it was built is not known, and the range opens with the theatre's. The fire ended it."
+   },
+   "position": {
+    "utm_e": 447852.257,
+    "utm_n": 4636840.086,
+    "rotation_deg": 359.4,
+    "symbolic_location": "South side of Madison Street between State and Dearborn Streets, No. 76, next east of McVicker's Theatre.",
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2_mcvickers_theatre_plate",
+     "edwards_chicago_directory_1871",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "Its front on the south building line of Madison Street in line with McVicker's front, its west end 3.5 m east of the theatre, where the engraving's camera puts the false front's west end (a passage between them, as drawn); the theatre is set by its own record. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 779.557 N -555.714.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) beside the landmark the engraving fixes it by; no platted corner or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0,
+      0
+     ],
+     [
+      12.0,
+      0
+     ],
+     [
+      12.0,
+      15.0
+     ],
+     [
+      0,
+      15.0
+     ]
+    ],
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2_mcvickers_theatre_plate"
+    ],
+    "note": "The front's 12 m read through the engraving's camera (the false front from x 280 to 705 of the picture); the front building's 9 m depth from the east gable's run and peak; the back building's 6 m is reconstructed."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "attested",
+      "sheet": "green_room_saloon_1871",
+      "fire": {
+       "fate": "burned",
+       "left": "nothing",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "Inside the burnt district: the fire crossed Madison Street between State and Dearborn in the small hours of 9 October, taking McVicker's Theatre and the Tribune building (Andreas vol. 2). A frame building there burned to the ground; its loss is reconstructed from the district's."
+      },
+      "blocks": [
+       {
+        "name": "the saloon",
+        "box": [
+         0,
+         6.0,
+         12.0,
+         15.0
+        ],
+        "storeys": [
+         4.1,
+         2.7
+        ],
+        "wall": "clapboard",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.35,
+         "material": "wood_white"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 1.8,
+         "eave": 0.3,
+         "covering": "shingle",
+         "ridge": "x"
+        },
+        "faces": {
+         "N": {
+          "bays": {
+           "at": [
+            1.1,
+            2.6,
+            8.1,
+            10.4
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.85,
+            "h": 2.0,
+            "sill": 1.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              0.95,
+              2.8,
+              5.3,
+              8.0,
+              10.2
+             ]
+            }
+           },
+           {
+            "kind": "flat",
+            "w": 0.8,
+            "h": 1.2,
+            "sill": 0.8,
+            "hood": "cornice"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             2
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "store",
+            "w": 1.7,
+            "h": 3.15,
+            "sill": 0.25,
+            "hood": "none"
+           },
+           {
+            "bays": [
+             3
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_flat",
+            "w": 1.0,
+            "h": 3.1,
+            "sill": 0.0,
+            "hood": "none"
+           },
+           {
+            "bays": [
+             4
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "store",
+            "w": 2.0,
+            "h": 3.15,
+            "sill": 0.25,
+            "hood": "none"
+           }
+          ],
+          "confidence": "attested",
+          "sources": [
+           "andreas_1885_v2_mcvickers_theatre_plate"
+          ],
+          "note": "The front: two tall shuttered windows at its east end and the shop front with its door under the '76' board to the west on the ground storey, four shuttered windows over them, as engraved."
+         },
+         "E": {
+          "bays": {
+           "at": [
+            2.2,
+            3.9,
+            5.9
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "flat",
+            "w": 0.8,
+            "h": 1.3,
+            "sill": 0.75,
+            "hood": "cornice"
+           }
+          ],
+          "confidence": "attested",
+          "sources": [
+           "andreas_1885_v2_mcvickers_theatre_plate"
+          ],
+          "note": "The east gable wall over the low building next door, three windows in its upper storey, as engraved; its ground storey is hidden."
+         },
+         "S": {
+          "bays": {
+           "at": [
+            3.0,
+            6.0,
+            9.0
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "flat",
+            "w": 0.8,
+            "h": 1.2,
+            "sill": 0.8,
+            "hood": "cornice"
+           }
+          ],
+          "confidence": "reconstructed",
+          "note": "The back is not pictured: three windows over the back building are reconstructed."
+         },
+         "W": {
+          "bays": {
+           "at": [
+            2.5,
+            6.5
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.85,
+            "h": 1.9,
+            "sill": 1.0,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 0.8,
+            "h": 1.2,
+            "sill": 0.8,
+            "hood": "cornice"
+           }
+          ],
+          "confidence": "reconstructed",
+          "note": "The west side over the passage to McVicker's is not pictured; its windows are reconstructed."
+         }
+        },
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mcvickers_theatre_plate"
+        ],
+        "note": "A two-storey frame building with a ridged roof running along the street behind its false front, its east gable end showing over the low building next door, as Andreas's engraving draws it; its eaves 6.8 m up through the engraving's camera."
+       },
+       {
+        "name": "the back building",
+        "box": [
+         0,
+         0,
+         12.0,
+         6.0
+        ],
+        "storeys": [
+         3.6
+        ],
+        "wall": "clapboard",
+        "roof": {
+         "kind": "gable",
+         "h": 1.2,
+         "eave": 0.25,
+         "covering": "shingle",
+         "ridge": "x"
+        },
+        "faces": {
+         "N": "none",
+         "E": {
+          "bays": {
+           "at": [
+            3.0
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.8,
+            "h": 1.4,
+            "sill": 1.0,
+            "hood": "cornice"
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "S": {
+          "bays": {
+           "at": [
+            2.5,
+            6.0,
+            9.5
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.85,
+            "h": 1.5,
+            "sill": 1.0,
+            "hood": "cornice"
+           }
+          ],
+          "confidence": "reconstructed",
+          "override": [
+           {
+            "bays": [
+             1
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.0
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "at": [
+            3.0
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.8,
+            "h": 1.4,
+            "sill": 1.0,
+            "hood": "cornice"
+           }
+          ],
+          "confidence": "reconstructed"
+         }
+        },
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_mcvickers_theatre_plate"
+        ],
+        "note": "A lower building behind the saloon, its roof showing past the east gable in the engraving; its plan and openings are reconstructed."
+       }
+      ],
+      "lettered": [
+       {
+        "board": "sands",
+        "line": [
+         [
+          12.05,
+          15.0
+         ],
+         [
+          0.6999999999999993,
+          15.0
+         ]
+        ],
+        "z": [
+         6.9,
+         8.6
+        ],
+        "d": 0.12,
+        "back": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mcvickers_theatre_plate"
+        ],
+        "note": "SANDS PALE CREAM ALE (the engraving letters it SANDs with a raised s) across the false front over the eaves."
+       },
+       {
+        "board": "green_room",
+        "line": [
+         [
+          10.0,
+          15.0
+         ],
+         [
+          3.4000000000000004,
+          15.0
+         ]
+        ],
+        "z": [
+         8.6,
+         9.6
+        ],
+        "d": 0.12,
+        "back": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mcvickers_theatre_plate"
+        ],
+        "note": "The raised middle of the false front, FRANK MUNROE'S over GREEN ROOM; the engraving rounds its top, which is drawn square."
+       },
+       {
+        "board": "num76",
+        "line": [
+         [
+          4.75,
+          15.0
+         ],
+         [
+          4.05,
+          15.0
+         ]
+        ],
+        "z": [
+         3.5,
+         3.92
+        ],
+        "d": 0.32,
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mcvickers_theatre_plate",
+         "edwards_chicago_directory_1871"
+        ],
+        "note": "The number 76 on the board over the shop front, as engraved; Munroe's saloon is at 76 Madison in the 1871 directory."
+       }
+      ],
+      "timbers": [
+       {
+        "line": [
+         [
+          8.1,
+          15.0
+         ],
+         [
+          0.25,
+          15.0
+         ]
+        ],
+        "z": [
+         3.45,
+         3.98
+        ],
+        "w": 0.3,
+        "d": 0.15,
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mcvickers_theatre_plate"
+        ],
+        "note": "The board and cornice over the shop front."
+       },
+       {
+        "line": [
+         [
+          12.05,
+          15.0
+         ],
+         [
+          0.6500000000000004,
+          15.0
+         ]
+        ],
+        "z": [
+         6.25,
+         6.9
+        ],
+        "w": 0.35,
+        "d": 0.17,
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mcvickers_theatre_plate"
+        ],
+        "note": "The deep cornice and frieze under the false front."
+       },
+       {
+        "box": [
+         6.1,
+         15.95,
+         6.8,
+         16.65
+        ],
+        "z": [
+         4.9,
+         7.2
+        ],
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mcvickers_theatre_plate"
+        ],
+        "note": "The big lantern sign hung out over the walk on its bracket, drawn as a dark block."
+       },
+       {
+        "line": [
+         [
+          6.45,
+          15.0
+         ],
+         [
+          6.44,
+          16.3
+         ]
+        ],
+        "z": [
+         7.0,
+         7.12
+        ],
+        "w": 0.08,
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mcvickers_theatre_plate"
+        ],
+        "note": "The lantern's bracket."
+       }
+      ],
+      "note": "Frank Munroe's Green Room read off Andreas's engraving of McVicker's Theatre (vol. 2, p. 598; camera data/reference_views/green_room_saloon_1871/): the frame saloon next east of the theatre with its lettered false front, the number 76 over its shop front. The engraving shows the theatre's 1857 front; the saloon is in the 1871 directory at the same number, so it is taken to have stood as drawn.",
+      "sources": [
+       "andreas_1885_v2_mcvickers_theatre_plate",
+       "edwards_chicago_directory_1871"
+      ]
+     },
+     "confidence": "attested",
+     "sources": [
+      "andreas_1885_v2_mcvickers_theatre_plate",
+      "edwards_chicago_directory_1871"
+     ],
+     "note": "Front, gable end, false front and its lettering from Andreas's engraving; heights through its camera."
+    },
+    "wall_material": {
+     "value": "Wood (clapboard)",
+     "confidence": "inferred",
+     "sources": [
+      "andreas_1885_v2_mcvickers_theatre_plate"
+     ],
+     "note": "Drawn as a painted frame building with a false front; the boards are not drawn, so clapboard is inferred.",
+     "geometry": "simplified"
+    }
+   },
+   "history": "Frank Munroe's Green Room, a two-storey frame saloon next to McVicker's Theatre, its false front lettered for Sands Pale Cream Ale. The 1871 directory lists Munroe's saloon at 76 Madison Street.",
+   "build_note": "Built T-3925 (2026-11-30): Frank Munroe's Green Room stands in the 1871 scene on the landmark_1871 archetype, read off the McVicker's Theatre engraving."
+  }
+ ]
+}

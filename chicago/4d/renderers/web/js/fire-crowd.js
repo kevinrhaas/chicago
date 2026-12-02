@@ -24,9 +24,12 @@
  * roadway's middle is left to the teams (T-3815's and, to come, the traffic's).
  *
  * Each person walks a stretch of their street (PATH_M) one way and begins it again (crowd.js
- * `placeRoute`: dissolved out and in at the ends), so nobody turns about and the count in a street
- * holds. They are never handed over as whole figures (`far`): the crowd layer draws them only past
- * its near edge, and the stops' own staged figures are the near ones.
+ * `placeRoute`), so nobody turns about and the count in a street holds. T-3553 (the owner,
+ * 2026-11-29: "people materializing out of thin air"): each stretch begins and ends in the
+ * building line beside it (`withEnds`: out of a front, across the walk to their lane, and in at
+ * another), and they dissolve in and out only there, ENDS_M inside the face (`ends_m`). They are never handed over as whole figures
+ * (`far`): the crowd layer draws them however near (T-3553: never dissolved for the visitor
+ * coming up to them), beside the stops' own staged figures.
  *
  * Pure: no three.js, no DOM. Reconstructed throughout (liberty L-1871-fire-night-3814): who, and
  * exactly where, is a seeded draw; the kinds of people, what they carried and which way they went
@@ -52,6 +55,8 @@ export const DENSITY_MAX = Math.max(...BANDS.map((b) => b.density));
 export const TIER_SHARE = Object.freeze({ full: 1, balanced: 0.8, light: 0.55 });
 /** A person's stretch of street (m): walked one way, then begun again. */
 export const PATH_M = Object.freeze([150, 320]);
+/** T-3553: how far inside the building line a stretch begins and ends (m): the walker dissolves in and out over it. */
+export const ENDS_M = 1.2;
 /** How far apart the fire map is read along a street (m). */
 export const SAMPLE_M = 12;
 /** Where about each such point the map is read (m, east and north), and averaged. */
@@ -168,6 +173,17 @@ export function stretch(c, s0, s1, off) {
   });
 }
 
+/**
+ * T-3553: a walker's `lane` (stretch(c, s0, s1, off)) begun and ended in the building line on
+ * their right: from ENDS_M inside it, out to its face, across to the lane; and back in at its end.
+ */
+export function withEnds(c, s0, s1, lane, depth = ENDS_M, walk = c.walk) {
+  const dir = s1 >= s0 ? 1 : -1;
+  const face = c.width / 2 + Math.max(0.5, walk || 0);
+  const at = (s, off) => { const [e, n, de, dn] = alongChain(c, s); return [e + dn * dir * off, n - de * dir * off]; };
+  return [at(s0, face + depth), at(s0, face), ...lane, at(s1, face), at(s1, face + depth)];
+}
+
 /** Distance from (e, n) to a polyline. */
 export function toPath(path, e, n) {
   let best = Infinity;
@@ -187,7 +203,7 @@ export function toPath(path, e, n) {
  * ({ person, asset_id }), whose dresses and looks the crowd wears (a seeded pick a person, so a
  * street is the town's own people, not one man repeated). `tier()` is the scene detail.
  */
-export function createFireCrowd({ streets = [], catchAt = () => null, minute = () => null, people = [], tier = () => 'full' } = {}) {
+export function createFireCrowd({ streets = [], catchAt = () => null, minute = () => null, people = [], tier = () => 'full', after = () => null } = {}) {
   const chains = streetChains(streets);
   const wearers = people.filter((p) => p?.asset_id && p.person);
   const samples = new Map();        // chain -> Float64Array of catch minutes every SAMPLE_M (NaN: never)
@@ -224,13 +240,48 @@ export function createFireCrowd({ streets = [], catchAt = () => null, minute = (
    * The people out now within `within` m of `v`, nearest `limit` first, in the day's shape plus
    * `path`, `pace`, `far` and `load` (crowd.js reads them).
    */
+  /** T-3863: one candidate after the fire, or null. Either way along the street; never a run. */
+  function afterPerson(c, a, i, k, s0, tc, now, share, keep, r, aft, v, within) {
+    const burnt = !Number.isNaN(tc) && tc <= now;
+    const density = aft.density(burnt, now);
+    if (keep >= (density * share) / DENSITY_MAX) return null;
+    const len = PATH_M[0] + (PATH_M[1] - PATH_M[0]) * r(SALT.len);
+    const dir = r(SALT.way) < 0.5 ? 1 : -1;
+    const who = wearers[Math.floor(r(SALT.who) * wearers.length)];
+    const child = CHILD.test(who.asset_id);
+    let kind = 'sightseer', x = r(SALT.flee);
+    for (const [kk, w] of aft.kinds) { if (x < w) { kind = kk; break; } x -= w; }
+    if (child && kind === 'laden') kind = 'sightseer';
+    const load = kind === 'laden' ? (r(SALT.load) < 0.75 ? 'bundle' : 'trunk') : null;
+    const range = kind === 'hurry' ? PACES.hurry : load === 'trunk' ? PACES.trunk : load ? PACES.laden : PACES.sightseer;
+    let pace = range[0] + (range[1] - range[0]) * r(SALT.pace);
+    if (kind === 'sightseer') pace *= 0.85;   // stopping to gaze (C&C p. 390)
+    if (child) pace = Math.min(pace, 1.4);
+    const lane = r(SALT.lane), edge = load === 'trunk';
+    const off = edge ? c.width / 2 - 0.7 - lane * 0.9 : c.width / 2 + Math.max(0.3, Math.min(c.walk - 0.3, 0.35 + lane * (c.walk - 0.7)));
+    const s1 = Math.max(0, Math.min(c.len, s0 + dir * len));
+    if (Math.abs(s1 - s0) < 40) return null;
+    const sig = `after:${dir}:${Math.round(s1)}:${off.toFixed(2)}`;
+    const key = `fire:${c.id}:${i}:${k}`;
+    let held = paths.get(key);
+    if (!held || held.sig !== sig) paths.set(key, held = { sig, path: stretch(c, s0, s1, off) });
+    const d = toPath(held.path, v.e, v.n);
+    if (d > within) return null;
+    const [h0, h1] = held.path;
+    return { person: key, asset_id: who.asset_id, dress_of: who.person, d, activity: 'walk', far: true,
+      at: { e: h0[0], n: h0[1], heading_deg: ((Math.atan2(h1[0] - h0[0], h1[1] - h0[1]) * 180) / Math.PI + 360) % 360 },
+      path: held.path, pace, load, kind };
+  }
   let memo = null;
   function outdoors(v, within = 600, limit = 1500) {
     const now = minute();
     if (now === null || !Number.isFinite(now) || !v || !wearers.length) return [];
     // The same minute, the eye within a few metres of where it was: the same crowd (a jaunt's
     // stop holds its hour, so the layer's reads every few seconds cost nothing there).
-    const memoKey = `${now}|${Math.round(v.e / MEMO_M)}|${Math.round(v.n / MEMO_M)}|${within}|${limit}|${tier()}`;
+    // T-3863: after the fire (`after()` gives { density(burnt, minute) }), the burnt streets'
+    // sightseers and errands, both ways, and the town's few outside the fire.
+    const aft = after();
+    const memoKey = `${aft ? 'after|' : ''}${now}|${Math.round(v.e / MEMO_M)}|${Math.round(v.n / MEMO_M)}|${within}|${limit}|${tier()}`;
     if (memo && memo.key === memoKey) return memo.out;
     const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
     const share = TIER_SHARE[tier()] ?? TIER_SHARE.full;
@@ -253,6 +304,11 @@ export function createFireCrowd({ streets = [], catchAt = () => null, minute = (
           const s0 = c.cum[i - 1] + segLen * r(SALT.s);
           a ??= catchAlong(c);
           const tc = catchOf(c, a, s0);
+          if (aft) {
+            const p = afterPerson(c, a, i, k, s0, tc, now, share, keep, r, aft, v, within);
+            if (p) out.push(p);
+            continue;
+          }
           const band = bandAt(Number.isNaN(tc) ? null : tc - now);
           if (!band || keep >= (band.density * share) / DENSITY_MAX) continue;
           // Away from the front is the way along the street the fire reaches later: of the two ends
@@ -294,13 +350,16 @@ export function createFireCrowd({ streets = [], catchAt = () => null, minute = (
           const sig = `${dir}:${Math.round(s1)}:${off.toFixed(2)}`;
           const key = `fire:${c.id}:${i}:${k}`;
           let held = paths.get(key);
-          if (!held || held.sig !== sig) paths.set(key, held = { sig, path: stretch(c, s0, s1, off) });
-          const d = toPath(held.path, v.e, v.n);
+          if (!held || held.sig !== sig) {
+            const lane = stretch(c, s0, s1, off);
+            paths.set(key, held = { sig, lane, path: withEnds(c, s0, s1, lane) });
+          }
+          const d = toPath(held.lane, v.e, v.n);
           if (d > within) continue;
-          const [h0, h1] = held.path;
+          const [h0, h1] = held.lane;
           out.push({ person: key, asset_id: who.asset_id, dress_of: who.person, d, activity: 'walk', far: true,
             at: { e: h0[0], n: h0[1], heading_deg: ((Math.atan2(h1[0] - h0[0], h1[1] - h0[1]) * 180) / Math.PI + 360) % 360 },
-            path: held.path, pace, load, kind: run ? 'run' : flee ? (load ? 'laden' : 'hurry') : 'sightseer' });
+            path: held.path, lane: held.lane, ends_m: ENDS_M, minute: now, pace, load, kind: run ? 'run' : flee ? (load ? 'laden' : 'hurry') : 'sightseer' });
         }
       }
     }

@@ -1,0 +1,37 @@
+{
+  "structure_id": "post_office_custom_house_1871",
+  "view": "andreas_p385",
+  "glb": "assets/gltf/post_office_custom_house_1871__government_building_1855_1871.glb",
+  "glb_sha256": "1d7397247f4664e8a34375a229e3f96786d9de467566337f15c816dd22352dec",
+  "camera_sha256": "8c01a6a99464e741fd94f73bd81f2f4071e7c48ce9407bf39a99f1407a3a4c2e",
+  "photo_sha256": "0e3da84e810bf9ae02361ba287e77bf318764aada2a1d439001015ea16c509b0",
+  "side_by_side": "docs/RESEARCH/photo-match/post_office_custom_house_1871/andreas_p385-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "Three storeys of stone over a rusticated ground storey, round-arched windows with hoods, the corner pavilion with the Monroe Street door, the bracketed cornice, Monroe Street at left (five bays) and Dearborn Street at right (the pavilion's three bays and six more), where the engraving shows them",
+      "status": "fixed"
+    },
+    {
+      "what": "The tall stone chimneys along the south and east walls and the flagstaff over the corner",
+      "status": "fixed"
+    },
+    {
+      "what": "The areaway railings and the steps at the doors are not drawn",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The pavilions break forward as pilaster strips rather than as projecting masses; the window surrounds are the archetype's arched hoods",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The stone reads as the K02 kit's Lemont limestone, warmer than the engraving's paper",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The chimney stacks on the roof, the dentil course under the cornice and the steps at the south door",
+      "status": "fixed"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

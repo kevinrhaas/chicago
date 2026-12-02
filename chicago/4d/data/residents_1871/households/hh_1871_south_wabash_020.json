@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Laundress",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale grocer's on Franklin Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1841 in Ohio and came to Chicago about 1859. She works as a laundress, and the household lives on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "She was born about 1841 in Ohio and came to Chicago about 1859. She works as a laundress, and the household lives on the South Side near Wabash and Michigan avenues. On a working day she goes down town to a wholesale grocer's on Franklin Street. The family's church is Second Presbyterian."
     ]
    }
   }

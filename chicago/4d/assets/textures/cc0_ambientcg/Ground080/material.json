@@ -1,0 +1,18 @@
+{
+  "id": "Ground080",
+  "role": "sandy_soil",
+  "description": "Brown sandy beach soil",
+  "span_m": 2.0,
+  "source": "https://ambientcg.com/view?id=Ground080",
+  "download": "https://ambientcg.com/get?file=Ground080_2K-JPG.zip",
+  "license": "CC0 1.0 (ambientCG)",
+  "derived": "basecolor and normal_dx re-encoded as JPEG; orm = R AmbientOcclusion, G Roughness, B 0 (metallic)",
+  "source_sha1": {
+    "Color": "5c9d94b0617b38eb46d1da7122babef6abdcc016",
+    "NormalDX": "bdeea239dac129a795dded76f7a33c9d00526728",
+    "AmbientOcclusion": "68780da613bb665f2a90a18bd2f5591aab9e8cb8",
+    "Roughness": "f057518e9fa1c51798cf2a750e32aa696edcb1f8"
+  },
+  "span_note": "span_m is a reconstructed scale choice, not a measured one",
+  "used_by": "renderers/unreal/web_slice only (not the web renderer, not published)"
+}

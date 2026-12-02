@@ -211,7 +211,10 @@ console.log(`parked transport empty scenes: ${checks} checks pass — 1812, 1880
           // T-3560: the horses a team waits for (riding.js obstacles; none until riding mounts).
           'obstacles',
           // T-3644: the climb into a seat shows the visitor's own person.
-          'visitorFigure'].sort());
+          'visitorFigure',
+          // T-3887: a team through the 1871 river tunnels reads their roadway.
+          'rowHeightAt'].sort());
+        assert.equal(options.rowHeightAt({ id: 'any' }), null, 'a row that keeps to the streets reads the scene\'s ground');
         assert.deepEqual(options.obstacles(), [], 'no horses yet: nothing for a team to wait for');
         assert.equal(options.parked, null, 'no parked layer in this boot: the ride has no stand-in');
         assert.equal(options.coachHouse(), undefined); assert.equal(typeof options.pathHeightAt, 'function');

@@ -867,12 +867,19 @@
        "top_m": 0.06,
        "wear_tone": 0.9,
        "width_m": 1.3
+      },
+      "grade_m": {
+       "front": 0.037,
+       "street": 0.044,
+       "per_m_s": -0.0008,
+       "note": "the app's ground over the house's lowest foot, read off the committed 1904 heightfield as the app beds the house (T-3883, tools/check_house_walks.py --grades): the flags stood 14 mm over it and the lawn came up through the walk, so the yard is lifted onto it"
       }
      },
      "confidence": "reconstructed",
      "note": "Flags to the stoop, as the K01 houses beside it. (L-k01-2017-armour-3634)"
     }
-   }
+   },
+   "history": "William Armour's stone-front house under a mansard, with a columned porch. In 1904 A. J. and Georgina McBean lived here."
   }
  ]
 }

@@ -2,7 +2,7 @@
   "structure_id": "high_house_2021_prairie",
   "view": "chicagology_photo",
   "glb": "assets/gltf/high_house_2021_prairie__as_mapped_1904.glb",
-  "glb_sha256": "dbd6945d342f4d44b50cd51be67b08ef33577c32037fe937717cabc391fda311",
+  "glb_sha256": "b26a128b7d4dad753d81a6339f76b452cc5231ca1a5f5168d164be7ea5b8ac19",
   "camera_sha256": "31f4e79f431095049899c7efa1abef58e63bd0f4ac99681ff2e6cb782fb05aa1",
   "photo_sha256": "0b34cbeac19178d9f667bca892a9bf5cc692d534ee917d89a3a18e67e3fa05be",
   "rendered_flora": {
@@ -38,34 +38,34 @@
     },
     {
       "file": "renderers/web/js/front-yards.js",
-      "sha256": "5cf6c35af8ed24b83036b24c9b4ca32864aea408c63b0624a35bed88e3ddb52c"
+      "sha256": "3fe30f85104a97a5a3a9527c4acdb5bf6580af984468bb32b2f4e5b3d0f92fe5"
     },
     {
       "file": "renderers/web/js/street-trees.js",
-      "sha256": "e7f6102e3c649b32a68e1d1be744fc17b608a0c544dfb98fafce6402ebc82b27"
+      "sha256": "80dd089ef20621c59f86d02e968a831721f9f4dd333bce61d631d51f6ac9a562"
     },
     {
       "file": "renderers/web/js/tree-instances.js",
-      "sha256": "d76a3e255869efe6c8d818f486a16d0433ed6a4a3cb23ffe010fa9981261660f"
+      "sha256": "7384c87f1386ddc7e2e04595faf2382923035846a7c845b87cb3f7e1e1e2082c"
     },
     {
       "file": "renderers/web/js/tree-model.js",
-      "sha256": "1ec46dc2bfb15d13dab2260c022b31d4ee88b7302aab5be62069b2eaf5e198e2"
+      "sha256": "dcc4f79b1770d5ac91be7d63a58777c0fa27b90bfac7e316973d6d7f249ee483"
     },
     {
       "file": "renderers/web/js/tree-surface.js",
-      "sha256": "90a8598a636582d098a0161609b227cd5db06c7cd25d77a330664a226bcceb40"
+      "sha256": "fd53609101124d960060915df83907ec90609fd135da751a5b389eedeb08bedf"
     },
     {
       "file": "renderers/web/js/season.js",
-      "sha256": "8407ba119eef8e26e1bfb4bf1d9dd2c4786d2981165f2d232fe53d2347a9bda7"
+      "sha256": "f913c23f1af6827f855b9714ea03c85ab0c7346c6d90ce3a1e3d37c12928864b"
     },
     {
       "file": "renderers/web/js/trees.js",
-      "sha256": "a04b5afd8b04f1d4c448f1c2f1ac5912d766a190a5d0a2d3c0ac1b208fd2faa2"
+      "sha256": "077749c4b3e5efb3fb61ad6f6442159f1ca99e9d3a71a4e655b42ca5a3600651"
     }
   ],
-  "flora_sha256": "38f82872d71b6c90f0dcc04e542c54ccb969e69916d66f92a9b24faf7da04847",
+  "flora_sha256": "59033ec6c6e7891b4ef39097835275712227c0e3f4cbe3bd41023c4baa0b7ce2",
   "side_by_side": "docs/RESEARCH/photo-match/high_house_2021_prairie/chicagology_photo-side-by-side.jpg",
   "verdict": "differs",
   "differences": [
@@ -86,8 +86,8 @@
       "status": "fixed"
     },
     {
-      "what": "the arched porch: the render's round-headed doorway x 258-414 px under the turret matches the photograph's arch x 235-420 in place and height, but K01 cuts it as a door in a 0.45 m reveal; the photograph's arch opens on a porch with a small light in its north wall and the door at its south end (K01 builds an open porch behind an arch only behind a stone front's voussoirs)",
-      "status": "open"
+      "what": "the arched porch (T-3634): the photograph's arch (x 228-420 px) opens on a dark porch, not on a door in its reveal: in its back wall, seen past the north jamb, a pale light (x 236-288 px, y 1265-1340, its sill's shadow under it) and, behind the arch's south half, a door's pale frame (x 362-413 px) whose head is level with the light's. Both read square-on, so both are in the back wall; a light in the north side wall would print edge-on from this camera. Built as K01's loggia behind the brick round door: a room 1.05 m deep behind the front wall (v 0.33-3.75, ceiling 3.0 m), the light 0.5 m across in the back wall's north end (sill 1.1 m, head 1.9 m over the porch floor) printing at x 287-314 px, y 1265-1340, and the door 1.0 m across with a transom, its north frame at x 362 px and its south half behind the jamb as the print's. The light stands about 0.2 m south of the print's (the room cannot run past the 0.33 m side wall); the porch's lit brick against the print's deep shadow is tone, not form",
+      "status": "fixed"
     },
     {
       "what": "the stoop (T-3634): re-read through the solved camera, the photograph's flight runs straight out of the arch toward the street, not along the front: the south cheek's coping lands on the arch's south jamb at x 400 px and on its foot block at x 227 px, both on v 3.35 m and within 5 px of a straight stoop's, and the nosings climb at about 0.65. The render's flight now has the picture's reach and cheeks: 0.26 m goings off a 0.5 m landing put its foot about 3.6 m before the front (u 11.4 m, against the print's 11.3-11.6), where it stood 4.8 m out, and its cheeks fall in one straight rake to a 0.55 m block 0.9 m high; the south coping prints from (220, 1565) to (400, 1430) px against the print's (230, 1560) to (410, 1425), its block at x 220-260 against 220-285",
@@ -110,11 +110,19 @@
       "status": "fixed"
     },
     {
-      "what": "the south wing: a light a storey in its west face and its south-west light, its eave and its slate gable print where the photograph's do; its lowest west light is built 2.8-4.3 m against the photograph's low broad light of small panes at 3.35-4.25 m (one row of sizes a storey on a K01 wing), within about half a metre",
+      "what": "the south wing: a light a storey in its west face, its eave and its slate gable print where the photograph's do; its lowest west light is built 2.8-4.3 m against the photograph's low broad light of small panes at 3.35-4.25 m (one row of sizes a storey on a K01 wing), within about half a metre",
       "status": "within tolerance"
     },
     {
-      "what": "the south wing's cut south-west corner (the sheet's, about a metre) is built square; the photograph's south-west light sits on that corner",
+      "what": "the south wing's cut south-west corner (T-3634): now built as the sheet's cut, a face of its own from grade to the wing's wall top, 1.0 m off the west face (its arris at x 1561 px against the photograph's 1572-1575, where the camera's solve put it) and 1.8 m off the south face (its far arris at x 1714 px, where the print's paler cut face meets the darker south face at about 1704-1716); the photograph's light on it, on the ground and the principal storey, prints at x 1607-1693 px against 1608-1692, where it stood in the south face 0.9 m behind a square corner; the gable and the eave carried on square over the cut, closed under on the wall top, as the print's gable corner stands out over it",
+      "status": "fixed"
+    },
+    {
+      "what": "the cut face's top storey (y 600-790 px): the print has it dark under the gable's corner standing out over the cut, with a pale arris at its north edge and perhaps a narrow light behind it that the halftone does not resolve; built blank brick. The picture cannot say whether a light is there",
+      "status": "not shown"
+    },
+    {
+      "what": "the courses at the floor lines: the photograph's snow picks out a course at about 5.9 m (y 1110-1125 px) and one at about 2.2 m (y 1440-1450) along the south flank and on across the wing's west face, and a band at about 9 m round the cut face and the wing's south face (y 775 px at the cut's arris falling to 830 at the print's edge, a level line through the camera); the render lays none of them on those faces (K01 lays its string course on the other flank and the rear, and a wing's on its far side and rear only)",
       "status": "open"
     },
     {

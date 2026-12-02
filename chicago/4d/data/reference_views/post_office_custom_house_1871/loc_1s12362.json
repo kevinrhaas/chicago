@@ -1,0 +1,26 @@
+{
+ "structure_id": "post_office_custom_house_1871",
+ "source_id": "loc_stereo_1s12362_post_office",
+ "photo": "../../sources/assets/landmarks_1871_t3886/loc_1s12362_post_office_left.jpg",
+ "image_px": [
+  1400,
+  1440
+ ],
+ "principal_px": [
+  700.0,
+  854.3
+ ],
+ "focal_px": 2163.2,
+ "eye": [
+  72.69,
+  -19.89,
+  2.46
+ ],
+ "yaw_deg": 287.49,
+ "solve": "FITTED (T-3949, 2026-12-01) on the left half of Carbutt's card No. 68 (1400 x 1440 px, the Library's master scaled), in the footprint frame (u east from the south-west corner, v north; the Monroe Street front at v 0, the Dearborn Street front at u 24.38). A level camera (the walls' verticals are vertical in the print), least squares on fourteen points: the south-east corner at the walk (873, 949), its first and second belt courses (873, 703) and (873, 457) and the cornice's crown over it (870, 170); the Dearborn Street front's first three second-storey windows (978, 612), (1101, 616), (1217, 620) and the pilaster beyond them (1301, 622); the Monroe Street front's five second-storey windows (642, 678) to (838, 616) and the cornice's crown at its west end (600, 385). Result: eye u 72.69, v -19.89, 2.46 m (on the Dearborn Street walk south-east of the crossing), heading 287.49 degrees, focal 2163 px, horizon y 854.3; 17.2 px rms. The fit was taken twice: with the engraving's storeys (5.6, 5.55, 7.7 m) the belts and crown missed by 27 to 35 px all one way, and the record's storeys were re-read through this camera as 5.85, 5.85 and 7.1 m; the Monroe Street front still reads about 10 per cent narrower in the picture than its cited 80 feet (residuals 15-27 px at its west end, within tolerance). Light from the south-west: the Monroe Street front lit, the Dearborn Street front in its own shade, the lamp's and the hack's shadows falling north-east.",
+ "sun_uvy": [
+  -0.6,
+  -0.7,
+  0.7
+ ]
+}

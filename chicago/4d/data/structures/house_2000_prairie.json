@@ -928,6 +928,12 @@
               "top_m": 0.06,
               "wear_tone": 0.9,
               "width_m": 1.2
+            },
+            "grade_m": {
+              "front": 0.03,
+              "street": 0.046,
+              "per_m_s": -0.0022,
+              "note": "the app's ground over the house's lowest foot, read off the committed 1904 heightfield as the app beds the house (T-3883, tools/check_house_walks.py --grades): the flags stood 12 mm over it and the lawn came up through the walk, so the yard is lifted onto it"
             }
           },
           "confidence": "reconstructed",
@@ -936,7 +942,8 @@
           ],
           "note": "T-1909. A front walk of stone flags from the porch stair's foot straight out to the public walk, 1.2 m wide. RECONSTRUCTED: its surface, width and course (liberty L-k16-2000-2010-frame-1909). No lawn is laid: the yard's ground is the app's own (generators/archetypes/k16_yard.py)."
         }
-      }
+      },
+      "history": "In 1904 John M. Clark and his wife Louise lived here."
     }
   ]
 }

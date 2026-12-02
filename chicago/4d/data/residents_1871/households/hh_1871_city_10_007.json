@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Hod carrier",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale house on Franklin Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1841 in County Roscommon, Ireland and came to Chicago about 1862. He works as a hod carrier, and the household lives in the city's outer streets. The family's church is Holy Family."
+     "He was born about 1841 in County Roscommon, Ireland and came to Chicago about 1862. He works as a hod carrier, and the household lives in the city's outer streets. On a working day he goes down town to a wholesale house on Franklin Street. The family's church is Holy Family."
     ]
    }
   },
@@ -408,6 +413,11 @@
      "label": "Work",
      "value": "Packing house hand",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale house on South Water Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -417,7 +427,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1851 in County Clare, Ireland. He boards with the Hennessy household and works as a packing house hand."
+     "He was born about 1851 in County Clare, Ireland. He boards with the Hennessy household and works as a packing house hand. On a working day he goes down town to a wholesale house on South Water Street."
     ]
    }
   }

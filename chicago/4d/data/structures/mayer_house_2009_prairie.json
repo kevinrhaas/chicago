@@ -934,6 +934,12 @@
               "top_m": 0.06,
               "wear_tone": 0.9,
               "width_m": 1.6
+            },
+            "grade_m": {
+              "front": 0.042,
+              "street": 0.044,
+              "per_m_s": 0.001,
+              "note": "the app's ground over the house's lowest foot, read off the committed 1904 heightfield as the app beds the house (T-3883, tools/check_house_walks.py --grades): the flags stood 14 mm over it and the lawn came up through the walk, so the yard is lifted onto it"
             }
           },
           "confidence": "reconstructed",
@@ -1007,7 +1013,8 @@
           ],
           "note": "The sheet's 'rear1B': a one-storey brick range behind the house, 7.6 m from the main body's rear wall to its own, 5.98 m across from 1.58 m inside the north wall to the party line, joined to the house along the party line by a 1.4 m neck (the sheet leaves a 1.4 m court between the two elsewhere). Read at full size off the raster. Its height, roof and openings are reconstructed."
         }
-      }
+      },
+      "history": "Max A. Meyer's French Gothic house by Burnham & Root, of 1888. In 1904 Sarah Meyer lived here."
     }
   ]
 }

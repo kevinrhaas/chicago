@@ -102,6 +102,11 @@
      "label": "Work",
      "value": "Lawyer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A newspaper office on Randolph Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -111,7 +116,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1834 in New Hampshire. He works as a lawyer, and the household lives on the West Side near Union Park. The family's church is Second Presbyterian."
+     "He was born about 1834 in New Hampshire. He works as a lawyer, and the household lives on the West Side near Union Park. On a working day he goes down town to a newspaper office on Randolph Street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -185,7 +190,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1836 in New Hampshire. She keeps house for her husband Daniel and their family on the West Side near Union Park. The family's church is Second Presbyterian."
+     "She was born about 1836 in New Hampshire. She keeps house for her husband Daniel and their family on the West Side near Union Park. On a weekday afternoon she goes down town to the stores, to a drug store on Clark Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -255,6 +260,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A clothing store on Wabash Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -264,7 +274,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1855 in New Hampshire. He lives at home and works as a clerk."
+     "He was born about 1855 in New Hampshire. He lives at home and works as a clerk. On a working day he goes down town to a clothing store on Wabash Avenue."
     ]
    }
   },
@@ -334,6 +344,11 @@
      "label": "Work",
      "value": "Apprentice",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A clothing store on Washington Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -343,7 +358,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1857 in New Hampshire. He lives at home and works as an apprentice."
+     "He was born about 1857 in New Hampshire. He lives at home and works as an apprentice. On a working day he goes down town to a clothing store on Washington Street."
     ]
    }
   },

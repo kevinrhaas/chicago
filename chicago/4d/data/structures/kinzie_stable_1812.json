@@ -147,7 +147,8 @@
           "note": "-x is the east gable at this record's facing and +x the west one; `at` runs from the back (north) wall. EAST: Eastman draws two small openings side by side just under the eave, a square one toward the front and one with a round head toward the back (x 1440-1446 and 1469-1475 px, y 733-741 px on a gable 1420-1494 px). Both are built as the archetype's small light; the plate does not measure them. The west gable, which Eastman does not see, is built blank."
         }
       },
-      "change_note": "Built T-2485 (2026-10-21): the stable of the Kinzie establishment, one of the buildings Wau-Bun names behind the house."
+      "history": "The Kinzies' stable east of the house, one of the buildings Wau-Bun names round the Kinzie house.",
+      "build_note": "Built T-2485 (2026-10-21): the stable of the Kinzie establishment, one of the buildings Wau-Bun names behind the house."
     }
   ],
   "function": {

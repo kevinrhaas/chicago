@@ -1,0 +1,78 @@
+{
+ "_doc": "T-3949. The Chamber of Commerce's painted boards: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/chamber_of_commerce_1871.jpg (and its layout .json), which the landmark generator maps onto the building's fronts by each board's id.",
+ "structure_id": "chamber_of_commerce_1871",
+ "px_per_m": 110,
+ "sheet_px": [
+  2048,
+  256
+ ],
+ "grade": "inferred",
+ "liberty": "L-1871-detail-pass-3949",
+ "note": "The boards where Carbutt's stereograph No. 140 and Jevne and Almini's 1866 lithograph both put them, over the ground storey either side of the entrance, over the entrance itself and along the LaSalle Street side by the corner, light letters on dark grounds. The pictures letter the west boards SOLOMON STURGES' SONS (BANKERS), the 1860s firm; Edwards' 1871 directory puts that family's successor, the Northwestern National Bank (George Sturges, president), in room 1 of the Chamber of Commerce, so the 1871 boards carry its name. CITY NATIONAL BANK is the pictures' board east of the entrance (the directory lists the bank on Washington Street). The faces and colours are reconstructed.",
+ "boards": {
+  "chamber": {
+   "w_m": 7.6,
+   "h_m": 0.42,
+   "ground": "#1a1816",
+   "letter": "#efe7d2",
+   "shade": "#1a1816",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "CHAMBER OF COMMERCE",
+     "face": "roman",
+     "size": 0.95
+    }
+   ],
+   "margin_m": 0.025
+  },
+  "city_national": {
+   "w_m": 8.4,
+   "h_m": 0.55,
+   "ground": "#1a1816",
+   "letter": "#efe7d2",
+   "shade": "#1a1816",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "CITY NATIONAL BANK",
+     "face": "roman",
+     "size": 0.95
+    }
+   ],
+   "margin_m": 0.025
+  },
+  "northwestern_front": {
+   "w_m": 8.4,
+   "h_m": 0.55,
+   "ground": "#1a1816",
+   "letter": "#efe7d2",
+   "shade": "#1a1816",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "NORTHWESTERN NATIONAL BANK",
+     "face": "roman",
+     "size": 0.95
+    }
+   ],
+   "margin_m": 0.025
+  },
+  "northwestern_side": {
+   "w_m": 14.6,
+   "h_m": 0.55,
+   "ground": "#1a1816",
+   "letter": "#efe7d2",
+   "shade": "#1a1816",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "NORTHWESTERN NATIONAL BANK",
+     "face": "roman",
+     "size": 0.95
+    }
+   ],
+   "margin_m": 0.025
+  }
+ }
+}

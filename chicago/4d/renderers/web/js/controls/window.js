@@ -12,9 +12,15 @@
  *    metre here, far under GPS's own error) and subtracts data/datum.json's origin, so
  *    the fix lands in the scene's own East-North metres, the frame the "Today" street
  *    readout already reads. A fix outside the year's ground is said, never walked to.
- *    The visitor is set down only when a fix moves more than `moveThreshold` (half
- *    the reported accuracy, at least MOVE_MIN_M), so GPS wander does not shuffle the
- *    view while you stand still.
+ *    Each fix is smoothed into one estimate (`smoothFix`: a one-dimensional Kalman step
+ *    per axis, weighted by the fix's reported accuracy, its uncertainty grown by a
+ *    walker's pace between fixes), and the visitor WALKS to that estimate at a person's
+ *    pace (`glideStep`), starting only once it lies more than `moveThreshold` away (half
+ *    the accuracy, at least MOVE_MIN_M) and stopping within GLIDE_STOP_M, so GPS wander
+ *    does not shuffle the view while you stand still and a real walk is walked, not
+ *    jumped. The first fix, a jump past GLIDE_JUMP_M, or a glide held at a wall for
+ *    GLIDE_STUCK_S sets the visitor straight down instead. Recenter (`recenter`) takes
+ *    the line-up drag back to the compass and sets the visitor down on the estimate.
  *  - WHICH WAY: the device's orientation, with an absolute compass heading — iOS's
  *    `webkitCompassHeading`, elsewhere `deviceorientationabsolute` — turns the view as
  *    the device turns. The heading is magnetic: Chicago's declination (DECLINATION_DEG)
@@ -23,6 +29,8 @@
  *    so a sideways drag on the view turns it to line up with the street (`offsetDeg`).
  *    Without the sensors — motion access refused on iOS, or a device that has none — the
  *    window still opens and the same drag is the turn itself (T-3674).
+ *  - TOUCH: a quick tap on the view (under TAP_MS, moved under TAP_SLOP_PX) inspects
+ *    what is under the finger, the touch backend's own tap: a person's card, a house's.
  *  - The walker keeps the last word on where you stand (a fix inside a building is
  *    pushed out to its wall, as any step is), and its yaw and pitch are only steered,
  *    through the intent, like any other backend. Roll is dropped: the horizon stays
@@ -39,6 +47,21 @@ export const DECLINATION_DEG = -3.3;
 export const MOVE_MIN_M = 3;
 /** Degrees of turn per CSS pixel of sideways drag, lining the view up. */
 export const ALIGN_DEG_PER_PX = 0.15;
+/** A tap, not a drag: shorter than this, ms, and moved less than TAP_SLOP_PX. */
+export const TAP_MS = 300;
+export const TAP_SLOP_PX = 12;
+/** A glide ends within this of the estimate, metres. */
+export const GLIDE_STOP_M = 0.8;
+/** An estimate further than this is set down at, not walked to, metres. */
+export const GLIDE_JUMP_M = 40;
+/** A glide that makes no headway this long (held at a wall, or by someone in the way) sets the visitor down instead, seconds. */
+export const GLIDE_STUCK_S = 2.5;
+/** The headway a glide must make inside GLIDE_STUCK_S, metres. */
+export const GLIDE_HEADWAY_M = 0.3;
+/** The glide's top pace, m/s: a brisk walk, so the view never outruns the street. */
+export const GLIDE_MAX_MPS = 2.2;
+/** How far a person on foot may wander between fixes, as a variance rate, m²/s. */
+export const WALK_VARIANCE_MPS = 2.5;
 
 const DEG = Math.PI / 180;
 
@@ -92,6 +115,38 @@ export function moveThreshold(accuracy) {
   return Math.max(MOVE_MIN_M, (Number(accuracy) || 0) / 2);
 }
 
+/**
+ * One fix folded into the position estimate: a Kalman step on each axis with the fix's
+ * own accuracy as its spread, the estimate's spread first grown by WALK_VARIANCE_MPS for
+ * the seconds since the last fix. `est` is null before the first fix.
+ * @returns {{ e:number, n:number, v:number, t:number }}
+ */
+export function smoothFix(est, at, accuracy, t) {
+  const r = Math.max(1, Number(accuracy) || 0) ** 2;
+  if (!est) return { e: at.e, n: at.n, v: r, t };
+  const v = est.v + WALK_VARIANCE_MPS * Math.max(0, (t - est.t) / 1000);
+  const k = v / (v + r);
+  return { e: est.e + k * (at.e - est.e), n: est.n + k * (at.n - est.n), v: v * (1 - k), t };
+}
+
+/**
+ * One frame of the walk to the estimate: { forward, strafe } for the intent, in the
+ * walker's own frame (yaw + is left of north; forward at yaw 0 is north), scaled so the
+ * walker's own pace `walkSpeed` makes `pace` m/s; zero within GLIDE_STOP_M. The pace eases
+ * in over the last few metres and never passes GLIDE_MAX_MPS.
+ */
+export function glideStep(from, to, yaw, walkSpeed) {
+  const de = to.e - from.e, dn = to.n - from.n;
+  const dist = Math.hypot(de, dn);
+  if (dist < GLIDE_STOP_M || !(walkSpeed > 0)) return { forward: 0, strafe: 0, dist, pace: 0 };
+  const pace = Math.min(GLIDE_MAX_MPS, 0.5 + 0.6 * dist);
+  const ue = de / dist, un = dn / dist;
+  const f = ue * -Math.sin(yaw) + un * Math.cos(yaw);
+  const s = ue * Math.cos(yaw) + un * Math.sin(yaw);
+  const g = Math.min(1, pace / walkSpeed);
+  return { forward: f * g, strafe: s * g, dist, pace };
+}
+
 /** The compass's magnetic heading, from a deviceorientation event, or null. */
 export function magneticHeading(event) {
   const h = Number(event?.webkitCompassHeading);
@@ -137,9 +192,12 @@ export function deviceLook(THREE, alphaDeg, betaDeg, gammaDeg, screenDeg = 0) {
  * @param {Function} [o.onChange]
  * @param {HTMLElement} [o.surface] the view, for the line-up drag
  * @param {string} [o.search]  location.search, for ?window-at=
+ * @param {Function} [o.walkSpeed] () => the walker's walk pace, m/s, for the glide
+ * @param {Function} [o.now]   () => ms, the fixes' clock
  */
 export function createWindowMode({ THREE, walker, intent, backends, fallback, datum, inBounds, say,
-  onChange = () => {}, surface = null, search = '', win = globalThis.window, nav = globalThis.navigator }) {
+  onChange = () => {}, surface = null, search = '', win = globalThis.window, nav = globalThis.navigator,
+  walkSpeed = () => 4.47, now = () => Date.now() }) {
   let on = false;
   let watchId = null;
   let look = null;               // { yaw, pitch } wanted, from the sensors
@@ -147,7 +205,10 @@ export function createWindowMode({ THREE, walker, intent, backends, fallback, da
   let motion = true;             // whether motion access was given (iOS asks)
   let alphaOffset = null;        // compass heading's alpha less the event's own alpha, smoothed
   let offsetDeg = 0;             // the visitor's line-up
-  let placed = null;             // the last fix the visitor was set down at
+  let placed = null;             // the estimate the visitor was last set down at
+  let est = null;                // the smoothed position, { e, n, v, t } (smoothFix)
+  let gliding = false;           // walking to the estimate
+  let anchor = null;             // where the glide last made headway, { e, n, t }
   let lastFix = null;
   let outsideSaid = false;
   let drag = null;
@@ -192,17 +253,40 @@ export function createWindowMode({ THREE, walker, intent, backends, fallback, da
       return false;
     }
     outsideSaid = false;
-    if (placed && Math.hypot(at.e - placed.e, at.n - placed.n) < moveThreshold(fix.accuracy)) return false;
     const first = !placed;
-    placed = at;
-    walker.teleport({ local_e: at.e, local_n: at.n, yaw_deg: walker.bearingDeg, pitch_deg: walker.state.pitch / DEG });
-    if (first) say(`Window: placed by ${pinned ? 'the address' : `GPS, ±${Math.round(fix.accuracy || 0)} m`} · ${motion ? 'turn to look · drag sideways to line up' : 'drag sideways to turn'}`);
-    return true;
+    est = smoothFix(first ? null : est, at, fix.accuracy, now());
+    if (first || Math.hypot(est.e - walker.state.e, est.n - walker.state.n) > GLIDE_JUMP_M) {
+      setDown();
+      if (first) say(`Window: placed by ${pinned ? 'the address' : `GPS, ±${Math.round(fix.accuracy || 0)} m`} · ${motion ? 'turn to look · walk to move · tap to meet' : 'drag sideways to turn · walk to move'}`);
+      return true;
+    }
+    // The walk starts once the estimate is clear of the GPS's own wander (update() walks it).
+    if (!gliding && Math.hypot(est.e - walker.state.e, est.n - walker.state.n) >= moveThreshold(fix.accuracy)) {
+      gliding = true;
+      anchor = null;
+      return true;
+    }
+    return false;
   }
 
-  const onDown = (e) => { if (on) drag = { id: e.pointerId, x: e.clientX }; };
+  /** The visitor set straight down on the estimate (the walker pushes a fix inside a wall out). */
+  function setDown() {
+    if (!est) return;
+    placed = { e: est.e, n: est.n };
+    gliding = false;
+    anchor = null;
+    walker.teleport({ local_e: est.e, local_n: est.n, yaw_deg: walker.bearingDeg, pitch_deg: walker.state.pitch / DEG });
+  }
+
+  // The event's own time, not the handler's: a slow frame between the touch and the lift
+  // must not turn a tap into a long press.
+  const stamp = (e) => (Number.isFinite(e?.timeStamp) && e.timeStamp > 0 ? e.timeStamp : now());
+  const onDown = (e) => {
+    if (on) drag = { id: e.pointerId, x: e.clientX, x0: e.clientX, y0: e.clientY ?? 0, t0: stamp(e), moved: 0 };
+  };
   const onMove = (e) => {
     if (!on || !drag || e.pointerId !== drag.id) return;
+    drag.moved = Math.max(drag.moved, Math.hypot(e.clientX - drag.x0, (e.clientY ?? drag.y0) - drag.y0));
     const deg = (e.clientX - drag.x) * ALIGN_DEG_PER_PX;
     // With the sensors reading, a drag lines their view up; with none (motion access
     // refused, or a device without them), the drag is the turn itself, the same way round
@@ -211,14 +295,27 @@ export function createWindowMode({ THREE, walker, intent, backends, fallback, da
     else dragYaw = (dragYaw ?? walker.state.yaw) - deg * DEG;
     drag.x = e.clientX;
   };
-  const onUp = (e) => { if (drag && e.pointerId === drag.id) drag = null; };
+  const onUp = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    drag = null;
+    if (!on || d.moved >= TAP_SLOP_PX || stamp(e) - d.t0 >= TAP_MS || e.target?.closest?.('button, a, input, [role="dialog"]')) return;
+    // A tap: inspect what is under the finger, as the touch backend's own tap does.
+    const r = surface?.getBoundingClientRect?.();
+    if (!r || !r.width || !r.height) return;
+    intent.interactPoint = { x: ((d.x0 - r.left) / r.width) * 2 - 1, y: -((d.y0 - r.top) / r.height) * 2 + 1 };
+    intent.interactSource = 'point';
+    intent.interact = true;
+  };
 
   const backend = {
     name: 'window',
     enable() {},
     disable() { intent.clear(); },
     update() {
-      if (!on || (!look && dragYaw === null)) return;
+      if (!on) return;
+      walk();
+      if (!look && dragYaw === null) return;
       let d = ((look ? look.yaw : dragYaw) - walker.state.yaw) % (2 * Math.PI);
       if (d > Math.PI) d -= 2 * Math.PI;
       if (d < -Math.PI) d += 2 * Math.PI;
@@ -226,6 +323,22 @@ export function createWindowMode({ THREE, walker, intent, backends, fallback, da
       if (look) intent.pitchDelta = look.pitch - walker.state.pitch;
     },
   };
+
+  /** One frame of the walk to the estimate. */
+  function walk() {
+    intent.forward = 0;
+    intent.strafe = 0;
+    if (!gliding || !est) return;
+    const step = glideStep(walker.state, est, walker.state.yaw, walkSpeed());
+    if (step.pace === 0) { gliding = false; placed = { e: walker.state.e, n: walker.state.n }; return; }
+    // Headway: a walker that has not got GLIDE_HEADWAY_M from where it last did, for
+    // GLIDE_STUCK_S, is held (a wall, a fence, someone standing in the way) and is set down.
+    const t = now();
+    if (!anchor || Math.hypot(walker.state.e - anchor.e, walker.state.n - anchor.n) > GLIDE_HEADWAY_M) anchor = { e: walker.state.e, n: walker.state.n, t };
+    if (t - anchor.t > GLIDE_STUCK_S * 1000 || step.dist > GLIDE_JUMP_M) { setDown(); return; }
+    intent.forward = step.forward;
+    intent.strafe = step.strafe;
+  }
 
   function stop() {
     if (!on) return;
@@ -240,6 +353,8 @@ export function createWindowMode({ THREE, walker, intent, backends, fallback, da
     look = null;
     dragYaw = null;
     drag = null;
+    gliding = false;
+    est = null;
     if (backends.active === backend) backends.activate(fallback());
     onChange(false);
   }
@@ -249,6 +364,25 @@ export function createWindowMode({ THREE, walker, intent, backends, fallback, da
     get on() { return on; },
     get offsetDeg() { return offsetDeg; },
     get placed() { return placed; },
+    /** The smoothed position `{ e, n, v, t }` (v its variance, m²), or null. */
+    get estimate() { return est; },
+    /** Whether the visitor is walking to the estimate. */
+    get gliding() { return gliding; },
+
+    /**
+     * Recenter: the line-up drag given back to the compass (the compass read afresh) and
+     * the visitor set down on the GPS estimate at once. Without motion access the drag's
+     * own turn is kept, as it is the only turn there is.
+     */
+    recenter() {
+      if (!on) return false;
+      offsetDeg = 0;
+      alphaOffset = null;
+      if (est) setDown();
+      const acc = lastFix ? Math.round(lastFix.accuracy || 0) : null;
+      say(`Window: recentered${motion ? ' on the compass' : ''}${est ? (pinned ? ' and the address' : ` and GPS ±${acc} m`) : ' · still finding where you are'}`);
+      return true;
+    },
     /** Whether the motion sensors may turn the view (false: motion access refused; drag turns it). */
     get motion() { return motion; },
     /** The last fix given, `{ lat, lon, accuracy }` (accuracy 0 for ?window-at=), or null. */
@@ -289,6 +423,9 @@ export function createWindowMode({ THREE, walker, intent, backends, fallback, da
       alphaOffset = null;
       sawAbsolute = false;
       placed = null;
+      est = null;
+      gliding = false;
+      anchor = null;
       lastFix = null;
       outsideSaid = false;
       if (motion) {

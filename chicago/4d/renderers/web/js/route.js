@@ -178,6 +178,14 @@ function boundaryDist(e, n, pts) {
   return best;
 }
 
+/** boundaryDist(e, n, pts) < r, stopping at the first edge that is. */
+function boundaryWithin(e, n, pts, r) {
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    if (segDist(e, n, pts[j][0], pts[j][1], pts[i][0], pts[i][1]) < r) return true;
+  }
+  return false;
+}
+
 /**
  * T-3263 — how much of a building's street front an eye at `eye` cannot see for the
  * trunks and posts standing between them: the share (0..1) of the front's angular
@@ -283,6 +291,38 @@ function fieldSampler(hf) {
     const r0 = y0 * cols + x0, r1 = r0 + cols;
     return (data[r0] * (1 - fx) + data[r0 + 1] * fx) * (1 - fy)
          + (data[r1] * (1 - fx) + data[r1 + 1] * fx) * fy;
+  };
+}
+
+/**
+ * fieldSampler() a row at a time (Bill's PC, 2026-11-30): the window build samples 24 million
+ * points, and a call per point with the row's half of the arithmetic done again each time was
+ * a third of a 1.5 s build. `row(n, base, step, off, count, out, at)` writes the height at
+ * e = base + (i + off) * step for i < count into out[at + i]: exactly fieldSampler()'s value,
+ * the same arithmetic in the same order with the row's part done once. Null when
+ * fieldSampler() would be.
+ */
+function fieldRows(hf) {
+  if (!fieldSampler(hf)) return null;
+  const data = hf.data, cols = hf.cols, rows = hf.rows, cellM = hf.cellM;
+  const oe = hf.originE, on = hf.originN, fb = hf.fallbackY ?? 0;
+  const maxX = cols - 1, maxY = rows - 1;
+  return (n, base, step, off, count, out, at) => {
+    const gy = (n - on) / cellM;
+    const rowOut = gy < 0 || gy > maxY;
+    let y0 = gy | 0; if (y0 > rows - 2) y0 = rows - 2;
+    const fy = gy - y0;
+    const ry = y0 * cols;
+    for (let i = 0; i < count; i++) {
+      const e = base + (i + off) * step;
+      const gx = (e - oe) / cellM;
+      if (gx < 0 || rowOut || gx > maxX) { out[at + i] = fb; continue; }
+      let x0 = gx | 0; if (x0 > cols - 2) x0 = cols - 2;
+      const fx = gx - x0;
+      const r0 = ry + x0, r1 = r0 + cols;
+      out[at + i] = (data[r0] * (1 - fx) + data[r0 + 1] * fx) * (1 - fy)
+         + (data[r1] * (1 - fx) + data[r1 + 1] * fx) * fy;
+    }
   };
 }
 
@@ -561,21 +601,25 @@ export function createRouter({
     //    corner is water (a deck may unblock it below).
     const NC = cols + 1;
     const nodeWet = new Uint8Array(NC * (rows + 1));
+    const rowOf = fast ? fieldRows(terrain.heightfield) : null;
+    const rowH = rowOf ? new Float64Array(NC) : null;
     for (let j = 0; j <= rows; j++) {
       const n = n0 + j * cell;
       const row = j * NC;
+      if (rowOf) rowOf(n, e0, cell, 0, NC, rowH, 0);
       for (let i = 0; i <= cols; i++) {
         const e = e0 + i * cell;
-        if (waterOf(e, n, surf(e, n))) nodeWet[row + i] = 1;
+        if (waterOf(e, n, rowOf ? rowH[i] : surf(e, n))) nodeWet[row + i] = 1;
       }
     }
     for (let j = 0; j < rows; j++) {
       const n = cN(j);
       const row = j * cols;
       const nr0 = j * NC, nr1 = nr0 + NC;
+      if (rowOf) rowOf(n, e0, cell, 0.5, cols, rowH, 0);
       for (let i = 0; i < cols; i++) {
         const e = cE(i);
-        const h = surf(e, n);
+        const h = rowOf ? rowH[i] : surf(e, n);
         const k = row + i;
         hgt[k] = h;
         if (nodeWet[nr0 + i] | nodeWet[nr0 + i + 1] | nodeWet[nr1 + i] | nodeWet[nr1 + i + 1]
@@ -646,9 +690,21 @@ export function createRouter({
           e0: Math.min(ax, bx), e1: Math.max(ax, bx),
           n0: Math.min(ay, by), n1: Math.max(ay, by),
         }, half);
+        // Only the cells of each row within `half` of the segment's LINE can be within `half`
+        // of the segment: a slanting street's band, not its whole padded box (Bill's PC: most
+        // of a 1871 window build's segDist calls). A cell's own margin either side; the test
+        // below is unchanged.
+        const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy);
+        const slants = L > 0 && Math.abs(dy) > 1e-9 * L;
         for (let j = sp.j0; j <= sp.j1; j++) {
           const n = cN(j);
-          for (let i = sp.i0; i <= sp.i1; i++) {
+          let i0 = sp.i0, i1 = sp.i1;
+          if (slants) {
+            const xa = ax + ((n - ay) * dx - half * L) / dy, xb = ax + ((n - ay) * dx + half * L) / dy;
+            i0 = Math.max(i0, Math.floor((Math.min(xa, xb) - e0) / cell - 0.5) - 1);
+            i1 = Math.min(i1, Math.ceil((Math.max(xa, xb) - e0) / cell - 0.5) + 1);
+          }
+          for (let i = i0; i <= i1; i++) {
             if (segDist(cE(i), n, ax, ay, bx, by) <= half) {
               lower(j * cols + i, c);
               if (c === CLS_CROSSING && cls[j * cols + i] !== CLS_BLOCKED) cls[j * cols + i] = c;
@@ -712,6 +768,7 @@ export function createRouter({
           for (let j = s.j0; j <= s.j1; j++) {
             const n = cN(j);
             for (let i = s.i0; i <= s.i1; i++) {
+              if (cls[j * cols + i] === CLS_BLOCKED) continue;   // already: nothing to set
               const e = cE(i);
               if (segDist(e, n, w.a[0], w.a[1], w.b[0], w.b[1]) < r) cls[j * cols + i] = CLS_BLOCKED;
             }
@@ -723,8 +780,9 @@ export function createRouter({
       for (let j = s.j0; j <= s.j1; j++) {
         const n = cN(j);
         for (let i = s.i0; i <= s.i1; i++) {
+          if (cls[j * cols + i] === CLS_BLOCKED) continue;   // already: nothing to set
           const e = cE(i);
-          if (inside(e, n, fp.pts) || boundaryDist(e, n, fp.pts) < R) cls[j * cols + i] = CLS_BLOCKED;
+          if (inside(e, n, fp.pts) || boundaryWithin(e, n, fp.pts, R)) cls[j * cols + i] = CLS_BLOCKED;
         }
       }
     }
@@ -802,6 +860,7 @@ export function createRouter({
       records, ex,
     };
     if (windowed) pool = grid;
+    estimateFor(grid);
     stats.buildMs = now() - t0;
     return grid;
   }
@@ -904,6 +963,37 @@ export function createRouter({
   }
 
   /**
+   * THE GRID'S DECKS NEAR A POINT (Bill's PC, 2026-11-29). `exactHeight` bbox-tested every deck
+   * of the grid for every point it was asked, and a pulled path across 1871 asks it at every
+   * half metre of every leg it tries over 545 decks: 2.4 s of a 5.6 s Go to on an i5-10400.
+   * The grid's decks are filed once by the DECK_CELL_M cells their boxes touch (again when a
+   * build makes a new list); a point reads only its own cell's, in the same order.
+   */
+  const DECK_CELL_M = 32;
+  const NO_DECKS = [];
+  let decksFiledFor = null;
+  let decksByCell = null;
+  const deckCellKey = (ix, iy) => (ix + 32768) * 65536 + (iy + 32768);
+  function decksAt(e, n) {
+    const boxes = grid.deckBoxes;
+    if (decksFiledFor !== boxes) {
+      decksByCell = new Map();
+      for (const d of boxes) {
+        if (![d.e0, d.e1, d.n0, d.n1].every(Number.isFinite)) continue;
+        for (let ix = Math.floor(d.e0 / DECK_CELL_M); ix <= Math.floor(d.e1 / DECK_CELL_M); ix++) {
+          for (let iy = Math.floor(d.n0 / DECK_CELL_M); iy <= Math.floor(d.n1 / DECK_CELL_M); iy++) {
+            const k = deckCellKey(ix, iy);
+            const list = decksByCell.get(k);
+            if (list) list.push(d); else decksByCell.set(k, [d]);
+          }
+        }
+      }
+      decksFiledFor = boxes;
+    }
+    return decksByCell.get(deckCellKey(Math.floor(e / DECK_CELL_M), Math.floor(n / DECK_CELL_M))) ?? NO_DECKS;
+  }
+
+  /**
    * The walk surface at an exact point, by walker.surfaceAt()'s rule over the
    * decks this grid knows: the highest covering deck wins outright over water
    * and against the ground over land; water with no deck is null (the walker's
@@ -911,7 +1001,7 @@ export function createRouter({
    */
   function exactHeight(e, n) {
     let deckY = null;
-    for (const d of grid.deckBoxes) {
+    for (const d of decksAt(e, n)) {
       if (e < d.e0 || e > d.e1 || n < d.n0 || n > d.n1) continue;
       if (!inside(e, n, d.pts)) continue;
       const y = deckHeightAt(d, e, n);
@@ -931,6 +1021,37 @@ export function createRouter({
     [1, 1, SQRT2], [1, -1, SQRT2], [-1, 1, SQRT2], [-1, -1, SQRT2],
   ];
 
+  /**
+   * A TRUER ESTIMATE (Bill's PC, 2026-11-30). The search's estimate of the way still to go
+   * priced every metre at MIN_COST, the street track's 0.35, also on a grid with no streets:
+   * 1812 is open ground (1.0 a metre) but for 51 deck cells, so a 3 km walk there expanded 5
+   * million cells (2.4-2.8 s on an i5-10400). Each grid now prices the remaining way at the
+   * dearest class that still leaves the estimate below the true cost once the cheaper cells'
+   * whole saving is taken off: `per` a metre, less `slack`, the most every cheaper cell in the
+   * grid could save a route (each is crossed once, at most a diagonal: (per - its cost) x cell x
+   * SQRT2). The estimate never exceeds the true cost, so the route found is still a cheapest
+   * one; where slack > 0 a cell found again by a cheaper way is reopened, which keeps that
+   * true with an estimate that drops by more than a step's cost across a deck.
+   */
+  const SLACK_MAX = 300;
+  /** g is kept in a Float32Array: a cell is reopened only for a real saving, not a rounding. */
+  const REOPEN_GAIN = 0.01;
+  function estimateFor(gr) {
+    const counts = new Float64Array(COST.length);
+    const { N, cls } = gr;
+    for (let k = 0; k < N; k++) { const c = cls[k]; if (c !== CLS_BLOCKED) counts[c]++; }
+    const present = [];
+    for (let c = 0; c < COST.length; c++) if (counts[c] > 0) present.push(COST[c]);
+    present.sort((a, b) => b - a);
+    gr.per = MIN_COST; gr.slack = 0;
+    for (const per of present) {
+      let slack = 0;
+      for (let c = 0; c < COST.length; c++) if (counts[c] > 0 && COST[c] < per) slack += counts[c] * (per - COST[c]) * cell * SQRT2;
+      if (slack <= SLACK_MAX) { gr.per = Math.max(per, MIN_COST); gr.slack = slack; break; }
+    }
+    stats.estimate = { per: gr.per, slack: +gr.slack.toFixed(1) };
+  }
+
   function octile(i, j, gi, gj) {
     const dx = Math.abs(i - gi), dy = Math.abs(j - gj);
     return (dx > dy ? dx + (SQRT2 - 1) * dy : dy + (SQRT2 - 1) * dx) * cell * MIN_COST;
@@ -942,13 +1063,19 @@ export function createRouter({
    * came back: 'limit', or 'exhausted' (every cell it may reach was expanded, which a
    * plain search records as a reach set, below), or 'found'.
    */
-  function search(s, t, { allowed = null, cost = k => COST[grid.cls[k]], stopWhen = null, reverse = false, limit = Infinity } = {}) {
+  function search(s, t, { allowed = null, cost = null, stopWhen = null, reverse = false, limit = Infinity } = {}) {
     const { cols, rows, cls, hgt, fine, g, parent, seen, done, heap } = grid;
     const gen = ++grid.gen;
     const plain = !allowed && !stopWhen;
     const kept = plain && limit < Infinity ? [] : null;   // a probe's few cells, kept as it goes
     const gi = t % cols, gj = (t / cols) | 0;
-    const heuristic = (i, j) => stopWhen ? 0 : octile(i, j, gi, gj);
+    // A TRUER ESTIMATE: the class costs' own grid estimate; a caller's own cost keeps MIN_COST.
+    const per = cost ? MIN_COST : (grid.per ?? MIN_COST);
+    const slack = cost ? 0 : (grid.slack ?? 0);
+    const scale = per / MIN_COST;
+    const reopen = slack > 0;
+    if (!cost) cost = k => COST[grid.cls[k]];
+    const heuristic = (i, j) => stopWhen ? 0 : Math.max(0, octile(i, j, gi, gj) * scale - slack);
     heap.clear();
     g[s] = 0; parent[s] = -1; seen[s] = gen;
     heap.push(heuristic(s % cols, (s / cols) | 0), s);
@@ -974,7 +1101,8 @@ export function createRouter({
         if (ni < 0 || nj < 0 || ni >= cols || nj >= rows) continue;
         const nb = nj * cols + ni;
         const c = cls[nb];
-        if (c === CLS_BLOCKED || done[nb] === gen || (allowed && !allowed(nb))) continue;
+        if (c === CLS_BLOCKED || (allowed && !allowed(nb))) continue;
+        if (done[nb] === gen && (!reopen || gc + DIRS[d][2] * cell * 0.5 * (costC + cost(nb)) >= g[nb] - REOPEN_GAIN)) continue;
         // No corner cutting: a diagonal may not squeeze past a blocked
         // orthogonal neighbour — the capsule would clip the wall.
         if (d >= 4 && (cls[cj * cols + ni] === CLS_BLOCKED || cls[nj * cols + ci] === CLS_BLOCKED)) continue;
@@ -988,6 +1116,7 @@ export function createRouter({
               : lineOfSight(centreE(ci), centreN(cj), centreE(ni), centreN(nj)))) continue;
         const ng = gc + DIRS[d][2] * cell * 0.5 * (costC + cost(nb));
         if (seen[nb] === gen && ng >= g[nb]) continue;
+        if (done[nb] === gen) done[nb] = 0;   // reopened: found again by a cheaper way
         seen[nb] = gen;
         g[nb] = ng;
         parent[nb] = cur;
@@ -1042,6 +1171,87 @@ export function createRouter({
       if (x.reverse ? (x.has(b) && !x.has(a)) : (x.has(a) && !x.has(b))) return true;
     }
     return false;
+  }
+  /**
+   * SURVEYED REACH (Bill's PC, 2026-11-29). The first plan to a goal its start cannot walk to
+   * learns that only by running out of cells: in 1812 (19 million cells, the river between the
+   * fort and Kinzie's) that A* froze a Follow, a Find or a walk 2.5-3 s, once from each side
+   * of the river. The planner now surveys the same reach set off the frame: a plain flood
+   * by the search's own rules (blocked cells, corners, the step rule, exact tests on fine
+   * cells), a slice of SURVEY_SLICE_MS at a time, from a plan's start when no kept set holds
+   * it, and from a goal a plan could not reach. Finished, it is kept as remember() keeps a
+   * search's, so it only ever refuses what that search would have refused, sooner.
+   */
+  const SURVEY_SLICE_MS = 8;
+  let surveying = null;
+  const surveyQueue = [];
+  function forwardKnown(k) {
+    for (const x of grid.reach) if (!x.reverse && x.has(k)) return true;
+    return false;
+  }
+  function survey(seed) {
+    if (typeof setTimeout !== 'function' || !grid || seed < 0 || seed >= grid.N) return;
+    if (grid.cls[seed] === CLS_BLOCKED || forwardKnown(seed)) return;
+    if (surveying) {
+      if (surveying.grid === grid && surveyQueue.length < 2 && !surveyQueue.includes(seed)) surveyQueue.push(seed);
+      return;
+    }
+    const gr = grid;
+    const { N, cols, rows, cls, hgt, fine } = gr;
+    const bits = new Uint8Array((N + 7) >> 3);
+    let queue = new Int32Array(65536), head = 0, tail = 0, count = 0, cells = 0;
+    const put = (k) => {
+      if (count === queue.length) {
+        const q2 = new Int32Array(queue.length * 2);
+        for (let i = 0; i < count; i++) q2[i] = queue[(head + i) % queue.length];
+        queue = q2; head = 0; tail = count;
+      }
+      queue[tail] = k; tail = (tail + 1) % queue.length; count++;
+      bits[k >> 3] |= 1 << (k & 7);
+    };
+    const has = (k) => (bits[k >> 3] & (1 << (k & 7))) !== 0;
+    put(seed);
+    surveying = { grid: gr, seed };
+    const began = now();
+    let busy = 0;
+    const finish = () => {
+      surveying = null;
+      while (surveyQueue.length) { const next = surveyQueue.shift(); if (grid === gr) { survey(next); if (surveying) break; } }
+    };
+    const step = () => {
+      if (grid !== gr) { surveyQueue.length = 0; surveying = null; return; }
+      const sliceAt = now();
+      const until = sliceAt + SURVEY_SLICE_MS;
+      let n = 0;
+      while (count) {
+        if ((++n & 255) === 0 && now() > until) { busy += now() - sliceAt; setTimeout(step, 0); return; }
+        const cur = queue[head]; head = (head + 1) % queue.length; count--;
+        cells++;
+        const ci = cur % cols, cj = (cur / cols) | 0;
+        const hc = hgt[cur];
+        for (let d = 0; d < 8; d++) {
+          const ni = ci + DIRS[d][0], nj = cj + DIRS[d][1];
+          if (ni < 0 || nj < 0 || ni >= cols || nj >= rows) continue;
+          const nb = nj * cols + ni;
+          if (cls[nb] === CLS_BLOCKED || has(nb)) continue;
+          if (d >= 4 && (cls[cj * cols + ni] === CLS_BLOCKED || cls[nj * cols + ci] === CLS_BLOCKED)) continue;
+          if (hgt[nb] - hc > stepUp) continue;
+          if ((fine[cur] | fine[nb]) && !lineOfSight(centreE(ci), centreN(cj), centreE(ni), centreN(nj))) continue;
+          put(nb);
+        }
+      }
+      const sets = gr.reach;
+      const same = sets.filter((x) => x.large);
+      if (same.length >= REACH_LARGE) sets.splice(sets.indexOf(same[0]), 1);
+      sets.push({ reverse: false, has, large: true, cells, surveyed: true });
+      stats.reachSets = sets.length;
+      busy += now() - sliceAt;
+      stats.surveyed = (stats.surveyed ?? 0) + 1;
+      stats.lastSurvey = { cells, busyMs: Math.round(busy), wallMs: Math.round(now() - began) };
+      queue = null;
+      finish();
+    };
+    setTimeout(step, 0);
   }
   /** Cells a goal-side probe expands before the full search is left to decide. */
   const PROBE_CELLS = 4096;
@@ -1167,14 +1377,20 @@ export function createRouter({
     const a = anchor(from);
     const b = anchor(to, 4, true);
     if (!a || !b) { stats.lastPlanMs = now() - t0; return null; }
+    // The visitor's own plans seed the surveys (SURVEYED REACH): their start, and a goal they
+    // could not reach, so the way back is answered at once too.
+    const who = typeof focus === 'function' ? focus() : null;
+    const mine = !!who && Math.hypot(from.e - who.e, from.n - who.n) < 5;
+    if (mine) survey(a.k);
+    const lost = () => { if (mine) survey(b.k); stats.lastPlanMs = now() - t0; return null; };
     if (mode === 'run') mode = 'walk'; // running is on foot: the walker's network (T-2651)
     // T-3695: a goal a kept reach set rules out, or one in a small closed pocket (a look back
     // from it runs out of cells before PROBE_CELLS), is refused before any long search. Every
     // route of any mode is a walk the plain search allows, so the refusal holds for them all.
     if (a.k !== b.k) {
-      if (unreachable(a.k, b.k)) { stats.refused = (stats.refused ?? 0) + 1; stats.lastPlanMs = now() - t0; return null; }
+      if (unreachable(a.k, b.k)) { stats.refused = (stats.refused ?? 0) + 1; return lost(); }
       if (!search(b.k, a.k, { reverse: true, limit: PROBE_CELLS }) && searched === 'exhausted') {
-        stats.refused = (stats.refused ?? 0) + 1; stats.lastPlanMs = now() - t0; return null;
+        stats.refused = (stats.refused ?? 0) + 1; return lost();
       }
     }
 
@@ -1213,14 +1429,14 @@ export function createRouter({
             ? (grid.cls[k] === CLS_WALK || grid.cls[k] === CLS_CROSSING ? 0.35 : grid.cls[k] === CLS_TRACK ? 8 : 1)
             : 0.35,
         });
-        if (!middle) return null;
+        if (!middle) return lost();
         cells = [...enter, ...middle.slice(1), ...leave.reverse().slice(1)];
       }
     }
     else if (a.k === b.k) cells = [a.k];
     else {
       cells = search(a.k, b.k);
-      if (!cells) { stats.lastPlanMs = now() - t0; return null; }
+      if (!cells) return lost();
     }
 
     // Cell centres with their classes. The start is where the visitor actually
@@ -1500,10 +1716,31 @@ export function createRouter({
     return best;
   }
 
+  /**
+   * CLEAR VIEW BY BOX (Bill's PC, 2026-11-29): a stand candidate's sight line was tested at
+   * every metre against every footprint in town (1835's grade-level jaunts: 2.1 s of a 3.7 s
+   * freeze starting "Across Wolf Point"). A point is never inside a footprint outside its
+   * box, so only the footprints whose box meets the line's box are sampled; same answer.
+   */
+  const ptsBoxes = new WeakMap();
+  function boxOfPts(pts) {
+    let b = ptsBoxes.get(pts);
+    if (!b) { b = bboxOf(pts); ptsBoxes.set(pts, b); }
+    return b;
+  }
   function clearView(ae, an, be, bn, id) {
     const steps = Math.ceil(Math.hypot(be - ae, bn - an));
-    return !footprints.some(f => f.id !== id && Array.from({ length: steps + 1 }, (_, i) => i / Math.max(1, steps))
-      .some(t => inside(ae + (be - ae) * t, an + (bn - an) * t, f.pts)));
+    const e0 = Math.min(ae, be), e1 = Math.max(ae, be), n0 = Math.min(an, bn), n1 = Math.max(an, bn);
+    for (const f of footprints) {
+      if (f.id === id) continue;
+      const b = f.pts && typeof f.pts === 'object' ? boxOfPts(f.pts) : null;
+      if (b && (b.e1 < e0 || b.e0 > e1 || b.n1 < n0 || b.n0 > n1)) continue;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / Math.max(1, steps);
+        if (inside(ae + (be - ae) * t, an + (bn - an) * t, f.pts)) return false;
+      }
+    }
+    return true;
   }
 
   /** True where the planner will not put a route: footprint, water, off-grid. */
@@ -1545,6 +1782,14 @@ export function createRouter({
     invalidate,
     /** T-3405 harness aid: the line a route takes through a gateway span, or null. */
     gateLine,
+    /**
+     * ONE WINDOW FOR A RIDE (Bill's PC, 2026-11-30): a ground ride across 1871 moved the window
+     * twice, to the destination for its stand (standOff pins it) and then to the middle for the
+     * walk (cover), 1-1.3 s each on an i5-10400. travel.js asks for the walk's window first; the
+     * stand then finds its building well inside it. True when the grid now holds both points
+     * (cover()'s answer); nothing changes on a whole-world grid.
+     */
+    prepare(a, b) { return cover(a, b); },
     /** Build the grid now rather than on the first plan (harness convenience). */
     warm() { ensure(); return stats; },
     stats,

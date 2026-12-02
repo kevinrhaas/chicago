@@ -84,7 +84,8 @@
           "note": "PLACEHOLDER. Unattested; gable is the near-universal form for the type and period."
         }
       },
-      "change_note": "Opened as the Eagle Exchange Tavern in 1829 in a log cabin bought from James Kinzie; moved off a platted street after the 1830 plat. The cabin was not absorbed or pulled down when the frame block went up on the same corner: Beaubien let it, and it survives in the dataset as data/structures/philo_carpenter_log_shop.json \u2014 the same fabric, in its tenants' phase."
+      "change_note": "Opened as the Eagle Exchange Tavern in 1829 in a log cabin bought from James Kinzie, and moved off a platted street after the 1830 plat. When the frame Sauganash went up on the corner, Mark Beaubien let the old cabin.",
+      "build_note": "Opened as the Eagle Exchange Tavern in 1829 in a log cabin bought from James Kinzie; moved off a platted street after the 1830 plat. The cabin was not absorbed or pulled down when the frame block went up on the same corner: Beaubien let it, and it survives in the dataset as data/structures/philo_carpenter_log_shop.json \u2014 the same fabric, in its tenants' phase."
     },
     {
       "id": "frame_1831",

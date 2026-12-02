@@ -41,6 +41,10 @@ THE COMPONENTS (k01_contract.json `families`), each built about its own socket:
                             curb's cresting turned round it on two mitres
   k01.wall.cant_strip       the light stone strips framing a blank canted face's brick at its
                             two angles (T-3271, `cant_corner.strips`; 1905's)
+  k01.wall.wing.*.cut       a rear wing's front corner cut on a face of its own (T-3634,
+                            `rear_wings[].cut_corner`; 2021's south wing): the wing's walling
+                            from grade to its wall top, its own lights (windows.cut), the
+                            roof carried on square over it and closed under on the wall top
   k01.wall.round_arcade     the porch's arcade round that corner (T-2991, the loggia's
                             `round_arcade`): round-headed lights cut through the round's
                             courses into the porch's shadow, each over a colonnette
@@ -339,6 +343,9 @@ MATERIALS["shutter"] = {"color": (0.045, 0.08, 0.05), "roughness": 0.7}
 # its roof's K04 covering. A came is a leaded light's, which no K01 bay glazes.
 #: T-2964: a mansard bay's cresting stops this far short of each corner of its curb
 CREST_STOP_M = 0.2
+#: T-3882: how far a tower's saddle runs out past its wall plane, inside the tower's ring, so its
+#: end is enclosed by the tower and no slot opens between the two
+SADDLE_PAST_M = 0.05
 K08_ROLES = {"wall": "body", "masonry_relief": "body", "reveal": "body", "mullion": "body", "roof_back": "body",
              "plinth": "bay_stone", "band": "bay_stone", "corbel": "bay_stone", "apron": "bay_apron",
              "sill": "bay_stone", "head": "bay_stone", "soffit": "fascia", "fascia": "fascia",
@@ -1281,6 +1288,8 @@ class Assembly:
                     k03_brick.string_course(self, seed_of(self.sid, cid, 0), frame, s0, s1, w["floors_m"][1], sc_conf)
         if (w.get("dressings") or {}).get("quoins") and not frame_wing and not p.stone.get("all_round"):
             self.wing_quoins(w, walls)
+        if w.get("cut_corner"):   # T-3634: the roof carried on square over a cut corner
+            self.wing_cut_soffit(w)
         self.soffit_m = keep
         if w["roof"]["kind"] == "flat":
             self.wing_deck(w)
@@ -1290,6 +1299,21 @@ class Assembly:
             # T-3626: an open, roofed porch on the deck (2013's rear block)
             from . import k01_wing_porch
             k01_wing_porch.dress(self, w)
+
+    def wing_cut_soffit(self, w):
+        """T-3634: a wing's cut corner (`cut_corner`; 2021 Prairie's south wing on the
+        Chicagology photograph) stands from grade to the wing's wall top, and the roof is carried
+        on over it square, its eave and its gable's walling standing on the corner it took off.
+        Under them, on the wall top, the eave's boarding closes the triangle between the cut
+        face and that corner, so nothing of the roof's inside shows from the street below it."""
+        (au, av), (bu, bv), (cu, cv) = k01_frontage_params.wing_cut_plan(w)
+        y = w["top_m"]
+        tri = [(au, y, -av), (bu, y, -bv), (cu, y, -cv)]
+        seed = self.instance(f"k01.wall.wing.{w['id']}.cut_soffit", "soffit",
+                             {"front_m": w["cut_corner"]["front_m"], "side_m": w["cut_corner"]["side_m"]},
+                             {"corner": tri[2]})
+        b = self.basis("fascia", (0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), seed)
+        self.prim("fascia").face(tri, (0.0, -1.0, 0.0), b, self.p.worst_conf("rear_wings", "footprint"))
 
     def group_holes(self, o):
         """T-3354: an opening's holes in its wall — one, or for a rear wing's stone-mullioned
@@ -4984,6 +5008,31 @@ class Assembly:
                                         zc + a - sw / 2, zc + a + sw / 2, P,
                                         lambda i, p_, q_: "window" if i == 3 else "reveal", "reveal", "reveal")
                              for a in e["sash"]["at_m"]]
+        for b in p.bays:
+            sd = b.get("saddle")
+            if not sd:
+                continue
+            # T-3882: a round tower's saddle (1919's): the main roof carried up to the tower's
+            # back, a K05 gable whose ridge runs in from the wall plane at the tower's wall top,
+            # its slopes falling across the tower's chord to the eave datum on the wall line,
+            # run in until its ridge is buried in the hip's slope; its end stands just past the
+            # wall plane, inside the tower's ring, behind the tower's own back over the eave
+            if m or gb or p.hip_deck or p.roof_form != "hip":
+                raise ValueError(f"{b['id']}: a tower's saddle is carried up out of a plain hip")
+            south = b["wall"] == "k01.wall.side.south"
+            sc, h = (b["s_m"], sd["half_m"]) if south else (D - b["s_m"], sd["half_m"])
+            st_ = (sd["ridge_m"] - E) / h
+            L = (sd["ridge_m"] - E) / tp + 0.3
+            if L > W / 2 - 0.1:
+                raise ValueError(f"{b['id']}: its saddle's ridge ({sd['ridge_m']} m) is not buried short of the "
+                                 f"hip's ridge")
+            z0, z1 = (-L, SADDLE_PAST_M) if south else (-W - SADDLE_PAST_M, -W + L)
+            if b["variant"]["plan"]["centre_proud_m"] < SADDLE_PAST_M:
+                raise ValueError(f"{b['id']}: its saddle's end stands inside the tower's ring, its centre "
+                                 f"{SADDLE_PAST_M} m or more out of the wall")
+            g, _, _, _ = k5.gable_element(z0, z1, sc - h, sc + h, E, st_, 0.0, 0.0, f, hs - 1.0, "z",
+                                          verge_ends=(), end_role="wall", body_end_role="wall")
+            solids += g
         if p.rear_section:   # T-2820: the rear section's attic, its end parapets and dormers
             from . import k01_rear_section
             more, cut = k01_rear_section.elements(self, k5, f)
@@ -6283,12 +6332,33 @@ class Assembly:
         the main mansard's lower-face dormer built on the crown's own face, its fascia `overhang_m`
         out and its rise the crown's, on the street face or turned onto the cant."""
         out = []
+        if cr.get("form") == "hip":
+            return self.hip_crown_dormer_bodies(cr, E)
         for d in cr["dormers"]:
             if d["face"] == "cant":
                 g = self.cant_dormer_body(d, cr, E, o=cr["overhang_m"])
             else:
                 g = self.round_dormer_body(d, "street", cr["x1"] + cr["overhang_m"], -d["along_m"],
                                            cr["lower_rise_m"], cr["lower_pitch_deg"], cr["bulge"], E)
+            self.round_dormers.append(g["geom"])
+            out.append(g)
+        return out
+
+    def hip_crown_dormer_bodies(self, cr, E):
+        """T-3791: a hipped crown's dormers (2008 Calumet's pointed roof): each the lower-face
+        dormer's construction on the crown's straight face — its street end at `end_pitch_deg`
+        or a side at `pitch_deg` — rising from the crown's fascia, its body run `back_m` in
+        (k01_frontage_params._hip_crown_dormers checked it is buried there)."""
+        co, Ec = cr["overhang_m"], cr.get("eave_m", E)
+        fascia = {"street": cr["x1"] + co, "south": cr["z1"] + co, "north": cr["z0"] - co}
+        out = []
+        for d in cr["dormers"]:
+            face = d["face"]
+            sg = self.DORMER_FACES[face][1]
+            pitch = cr["end_pitch_deg"] if face == "street" else cr["pitch_deg"]
+            centre = -d["along_m"] if face == "street" else d["along_m"]
+            g = self.round_dormer_body(d, face, fascia[face], centre, cr["ridge_m"] - Ec, pitch, 0.0, Ec,
+                                       profile="convex", back_at=fascia[face] - sg * d["back_m"])
             self.round_dormers.append(g["geom"])
             out.append(g)
         return out

@@ -1,0 +1,2376 @@
+{
+  "id": "white_stockings_ball_grounds_1871",
+  "name": "The White Stockings' ball grounds",
+  "archetype": "landmark_1871",
+  "function": {
+    "value": "ball_ground",
+    "confidence": "attested",
+    "sources": [
+      "chicago_tribune_1871_01_28_base_ball_grounds",
+      "andreas_1885_v2",
+      "davis_harpers_1871_birds_eye_view"
+    ],
+    "note": "The Chicago Base Ball Club's grounds (the White Stockings), granted ground in Lake Park by the Common Council on 6 March 1871 (Andreas vol. 2, p. 616); Davis's key no. 3, 'White Stocking Base-ball Ground'."
+  },
+  "built": {
+    "value": 1871,
+    "confidence": "attested",
+    "sources": [
+      "andreas_1885_v2",
+      "projectballpark_lake_park_1871"
+    ],
+    "note": "Granted in March 1871 and opened on 8 May 1871 (Project Ballpark)."
+  },
+  "research_note": "THE WHITE STOCKINGS' BALL GROUNDS, built by T-3888 for the 1871 scene, replacing the earlier massing on Kevin's 2026-11-29 ruling that the ground should read as a real ballpark. WHERE: the Tribune of 28 January 1871 put the ground 'between Randolph and Madison streets' in Lake Park, '355 feet in width'; Davis draws it across Michigan Avenue from Dearborn Park, south of the Great Central Depot; Bales puts the grandstand in the north-west corner and the first-base line along Michigan Avenue, with the Illinois Central beyond left field. So the fence's west side runs 2 m off Michigan Avenue's east walk and its north side just south of Randolph Street, squared to the avenue; the ground is the Tribune's 355 ft (108 m) east and west and 140 m north and south, a little under the 'double that length' the Tribune said could be fenced (reconstructed, in Davis's proportion). The scene's water had run north to Randolph here; the Lake Park lagoon now begins south of Washington Street (data/context/1871/plan.json), since the ground was filled by the spring. WHAT: everything inside the fence is reconstructed — the fence's height and carpentry, the grandstand's two wings and roof, the open seats, the ladies' seats (Project Ballpark: men and women sat in separate sections), the club house where Davis draws a building, the scoreboard, the gates and ticket office. The advertisers' boards name real firms at their 1871 directory addresses, painted by tools/paint_landmark_sheets.py from data/landmarks/sheets/white_stockings_ball_grounds_1871.json; that they advertised here is this project's. The diamond's 90-foot paths and the pitcher's 45-foot point are the 1871 rules.",
+  "phases": [
+    {
+      "id": "grounds_1871",
+      "documented_range": {
+        "from": "1871-05-08",
+        "to": "1871-10-09",
+        "confidence": "attested",
+        "sources": [
+          "projectballpark_lake_park_1871",
+          "andreas_1885_v2"
+        ],
+        "note": "Opened 8 May 1871; the last game before the fire was on 7 October (Andreas vol. 2, p. 616); burned in the fire."
+      },
+      "position": {
+        "utm_e": 448208.8,
+        "utm_n": 4636981.8,
+        "rotation_deg": 358.58,
+        "symbolic_location": "Lake Park, east of Michigan Avenue between Randolph and Washington Streets.",
+        "confidence": "inferred",
+        "sources": [
+          "chicago_tribune_1871_01_28_base_ball_grounds",
+          "bales_wrigleyivy_ballparks",
+          "davis_harpers_1871_birds_eye_view"
+        ],
+        "note": "The footprint's origin, its south-west corner, is local E 1136.1 N -414.0: 2 m east of Michigan Avenue's east walk as the 1871 plan draws it, squared to the avenue (358.58 degrees), the north fence 2.8 m south of Randolph Street's south walk.",
+        "derivation": {
+          "method": "not_derivable",
+          "reason": "Placed from the Tribune's and Bales's words against the 1871 plan's Michigan Avenue; no survey of the grounds is known."
+        }
+      },
+      "footprint": {
+        "polygon": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            108.0,
+            0.0
+          ],
+          [
+            108.0,
+            140.0
+          ],
+          [
+            0.0,
+            140.0
+          ]
+        ],
+        "confidence": "reconstructed",
+        "sources": [
+          "chicago_tribune_1871_01_28_base_ball_grounds"
+        ],
+        "note": "108 m (the Tribune's 355 ft) east and west by 140 m north and south (reconstructed)."
+      },
+      "form": {
+        "composition": {
+          "value": {
+            "confidence": "reconstructed",
+            "sheet": "white_stockings_ball_grounds_1871",
+            "blocks": [
+              {
+                "name": "the fence, south",
+                "box": [
+                  0,
+                  0,
+                  108.0,
+                  0.2
+                ],
+                "storeys": [
+                  3.66
+                ],
+                "wall": "boards",
+                "trim": "wood_trim",
+                "roof": {
+                  "kind": "flat",
+                  "covering": "shingle"
+                },
+                "faces": {
+                  "S": "blank",
+                  "N": "blank",
+                  "E": "blank",
+                  "W": "blank"
+                },
+                "confidence": "reconstructed",
+                "sources": [
+                  "chicago_tribune_1871_01_28_base_ball_grounds",
+                  "bales_wrigleyivy_ballparks",
+                  "davis_harpers_1871_birds_eye_view"
+                ],
+                "note": "A board fence twelve feet high round the ground, posts and rails outside and the boards flush inside, where the advertisers' boards are painted: the Tribune's 'can be enclosed'; its height and carpentry are this project's (the fences of the grounds pictured later in the decade)."
+              },
+              {
+                "name": "the fence, east, south half",
+                "box": [
+                  107.8,
+                  0.2,
+                  108.0,
+                  70
+                ],
+                "storeys": [
+                  3.66
+                ],
+                "wall": "boards",
+                "trim": "wood_trim",
+                "roof": {
+                  "kind": "flat",
+                  "covering": "shingle"
+                },
+                "faces": {
+                  "S": "blank",
+                  "N": "blank",
+                  "E": "blank",
+                  "W": "blank"
+                },
+                "confidence": "reconstructed",
+                "sources": [
+                  "chicago_tribune_1871_01_28_base_ball_grounds",
+                  "bales_wrigleyivy_ballparks",
+                  "davis_harpers_1871_birds_eye_view"
+                ],
+                "note": "A board fence twelve feet high round the ground, posts and rails outside and the boards flush inside, where the advertisers' boards are painted: the Tribune's 'can be enclosed'; its height and carpentry are this project's (the fences of the grounds pictured later in the decade)."
+              },
+              {
+                "name": "the fence, east, north half",
+                "box": [
+                  107.8,
+                  70,
+                  108.0,
+                  139.8
+                ],
+                "storeys": [
+                  3.66
+                ],
+                "wall": "boards",
+                "trim": "wood_trim",
+                "roof": {
+                  "kind": "flat",
+                  "covering": "shingle"
+                },
+                "faces": {
+                  "S": "blank",
+                  "N": "blank",
+                  "E": "blank",
+                  "W": "blank"
+                },
+                "confidence": "reconstructed",
+                "sources": [
+                  "chicago_tribune_1871_01_28_base_ball_grounds",
+                  "bales_wrigleyivy_ballparks",
+                  "davis_harpers_1871_birds_eye_view"
+                ],
+                "note": "A board fence twelve feet high round the ground, posts and rails outside and the boards flush inside, where the advertisers' boards are painted: the Tribune's 'can be enclosed'; its height and carpentry are this project's (the fences of the grounds pictured later in the decade)."
+              },
+              {
+                "name": "the fence, west, to the gate",
+                "box": [
+                  0,
+                  0.2,
+                  0.2,
+                  80.8
+                ],
+                "storeys": [
+                  3.66
+                ],
+                "wall": "boards",
+                "trim": "wood_trim",
+                "roof": {
+                  "kind": "flat",
+                  "covering": "shingle"
+                },
+                "faces": {
+                  "S": "blank",
+                  "N": "blank",
+                  "E": "blank",
+                  "W": "blank"
+                },
+                "confidence": "reconstructed",
+                "sources": [
+                  "chicago_tribune_1871_01_28_base_ball_grounds",
+                  "bales_wrigleyivy_ballparks",
+                  "davis_harpers_1871_birds_eye_view"
+                ],
+                "note": "A board fence twelve feet high round the ground, posts and rails outside and the boards flush inside, where the advertisers' boards are painted: the Tribune's 'can be enclosed'; its height and carpentry are this project's (the fences of the grounds pictured later in the decade)."
+              },
+              {
+                "name": "the fence, west, gate to the ticket office",
+                "box": [
+                  0,
+                  85.2,
+                  0.2,
+                  86.3
+                ],
+                "storeys": [
+                  3.66
+                ],
+                "wall": "boards",
+                "trim": "wood_trim",
+                "roof": {
+                  "kind": "flat",
+                  "covering": "shingle"
+                },
+                "faces": {
+                  "S": "blank",
+                  "N": "blank",
+                  "E": "blank",
+                  "W": "blank"
+                },
+                "confidence": "reconstructed",
+                "sources": [
+                  "chicago_tribune_1871_01_28_base_ball_grounds",
+                  "bales_wrigleyivy_ballparks",
+                  "davis_harpers_1871_birds_eye_view"
+                ],
+                "note": "A board fence twelve feet high round the ground, posts and rails outside and the boards flush inside, where the advertisers' boards are painted: the Tribune's 'can be enclosed'; its height and carpentry are this project's (the fences of the grounds pictured later in the decade)."
+              },
+              {
+                "name": "the fence, north, to the ladies' gate",
+                "box": [
+                  62,
+                  139.8,
+                  63.4,
+                  140.0
+                ],
+                "storeys": [
+                  3.66
+                ],
+                "wall": "boards",
+                "trim": "wood_trim",
+                "roof": {
+                  "kind": "flat",
+                  "covering": "shingle"
+                },
+                "faces": {
+                  "S": "blank",
+                  "N": "blank",
+                  "E": "blank",
+                  "W": "blank"
+                },
+                "confidence": "reconstructed",
+                "sources": [
+                  "chicago_tribune_1871_01_28_base_ball_grounds",
+                  "bales_wrigleyivy_ballparks",
+                  "davis_harpers_1871_birds_eye_view"
+                ],
+                "note": "A board fence twelve feet high round the ground, posts and rails outside and the boards flush inside, where the advertisers' boards are painted: the Tribune's 'can be enclosed'; its height and carpentry are this project's (the fences of the grounds pictured later in the decade)."
+              },
+              {
+                "name": "the fence, north, ladies' gate to the club gate",
+                "box": [
+                  67.6,
+                  139.8,
+                  100.3,
+                  140.0
+                ],
+                "storeys": [
+                  3.66
+                ],
+                "wall": "boards",
+                "trim": "wood_trim",
+                "roof": {
+                  "kind": "flat",
+                  "covering": "shingle"
+                },
+                "faces": {
+                  "S": "blank",
+                  "N": "blank",
+                  "E": "blank",
+                  "W": "blank"
+                },
+                "confidence": "reconstructed",
+                "sources": [
+                  "chicago_tribune_1871_01_28_base_ball_grounds",
+                  "bales_wrigleyivy_ballparks",
+                  "davis_harpers_1871_birds_eye_view"
+                ],
+                "note": "A board fence twelve feet high round the ground, posts and rails outside and the boards flush inside, where the advertisers' boards are painted: the Tribune's 'can be enclosed'; its height and carpentry are this project's (the fences of the grounds pictured later in the decade)."
+              },
+              {
+                "name": "the fence, north, east of the club gate",
+                "box": [
+                  103.4,
+                  139.8,
+                  108.0,
+                  140.0
+                ],
+                "storeys": [
+                  3.66
+                ],
+                "wall": "boards",
+                "trim": "wood_trim",
+                "roof": {
+                  "kind": "flat",
+                  "covering": "shingle"
+                },
+                "faces": {
+                  "S": "blank",
+                  "N": "blank",
+                  "E": "blank",
+                  "W": "blank"
+                },
+                "confidence": "reconstructed",
+                "sources": [
+                  "chicago_tribune_1871_01_28_base_ball_grounds",
+                  "bales_wrigleyivy_ballparks",
+                  "davis_harpers_1871_birds_eye_view"
+                ],
+                "note": "A board fence twelve feet high round the ground, posts and rails outside and the boards flush inside, where the advertisers' boards are painted: the Tribune's 'can be enclosed'; its height and carpentry are this project's (the fences of the grounds pictured later in the decade)."
+              },
+              {
+                "name": "the grandstand's back, west wing",
+                "box": [
+                  0,
+                  89.5,
+                  0.25,
+                  139.75
+                ],
+                "storeys": [
+                  8.4
+                ],
+                "wall": "boards",
+                "trim": "wood_trim",
+                "roof": {
+                  "kind": "flat",
+                  "covering": "shingle"
+                },
+                "faces": {
+                  "S": "blank",
+                  "N": "blank",
+                  "E": "blank",
+                  "W": "blank"
+                },
+                "confidence": "reconstructed",
+                "sources": [
+                  "chicago_tribune_1871_01_28_base_ball_grounds",
+                  "bales_wrigleyivy_ballparks",
+                  "davis_harpers_1871_birds_eye_view"
+                ],
+                "note": "The grandstand, roofed, in the north-west corner behind home plate (Bales: 'the grandstand was actually in the north-west corner of the park', the first-base side along Michigan Avenue); Davis draws a roofed stand at the north end. Its two wings, ten rows of benches each, the shed roof and the boarded back are reconstructed, sized to seat a share of the 7,000 Project Ballpark gives."
+              },
+              {
+                "name": "the grandstand's back, north wing",
+                "box": [
+                  0,
+                  139.75,
+                  62,
+                  140.0
+                ],
+                "storeys": [
+                  8.4
+                ],
+                "wall": "boards",
+                "trim": "wood_trim",
+                "roof": {
+                  "kind": "flat",
+                  "covering": "shingle"
+                },
+                "faces": {
+                  "S": "blank",
+                  "N": "blank",
+                  "E": "blank",
+                  "W": "blank"
+                },
+                "confidence": "reconstructed",
+                "sources": [
+                  "chicago_tribune_1871_01_28_base_ball_grounds",
+                  "bales_wrigleyivy_ballparks",
+                  "davis_harpers_1871_birds_eye_view"
+                ],
+                "note": "The grandstand, roofed, in the north-west corner behind home plate (Bales: 'the grandstand was actually in the north-west corner of the park', the first-base side along Michigan Avenue); Davis draws a roofed stand at the north end. Its two wings, ten rows of benches each, the shed roof and the boarded back are reconstructed, sized to seat a share of the 7,000 Project Ballpark gives."
+              },
+              {
+                "name": "the grandstand's corner room",
+                "box": [
+                  0.25,
+                  131.6,
+                  8.65,
+                  139.75
+                ],
+                "storeys": [
+                  4.4
+                ],
+                "wall": "boards",
+                "trim": "wood_trim",
+                "roof": {
+                  "kind": "flat",
+                  "covering": "shingle"
+                },
+                "faces": {
+                  "S": {
+                    "bays": {
+                      "at": [
+                        4.2
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "door_flat",
+                        "w": 1.0,
+                        "h": 2.1,
+                        "sill": 0.0,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "E": {
+                    "bays": {
+                      "at": [
+                        4.1
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "flat",
+                        "w": 1.0,
+                        "h": 0.9,
+                        "sill": 1.6,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "N": "blank",
+                  "W": "blank"
+                },
+                "confidence": "reconstructed",
+                "sources": [
+                  "chicago_tribune_1871_01_28_base_ball_grounds",
+                  "bales_wrigleyivy_ballparks",
+                  "davis_harpers_1871_birds_eye_view"
+                ],
+                "note": "The grandstand, roofed, in the north-west corner behind home plate (Bales: 'the grandstand was actually in the north-west corner of the park', the first-base side along Michigan Avenue); Davis draws a roofed stand at the north end. Its two wings, ten rows of benches each, the shed roof and the boarded back are reconstructed, sized to seat a share of the 7,000 Project Ballpark gives. Its corner, where the wings meet, is a boarded room with a door to the field (reconstructed)."
+              },
+              {
+                "name": "the club house",
+                "box": [
+                  94,
+                  124,
+                  106,
+                  133.4
+                ],
+                "storeys": [
+                  3.4
+                ],
+                "wall": "clapboard",
+                "trim": "wood_white",
+                "cornice": {
+                  "kind": "light",
+                  "proj": 0.15,
+                  "material": "wood_white"
+                },
+                "roof": {
+                  "kind": "gable",
+                  "h": 2.2,
+                  "eave": 0.35,
+                  "covering": "shingle",
+                  "ridge": "x"
+                },
+                "faces": {
+                  "S": {
+                    "bays": {
+                      "at": [
+                        2.0,
+                        4.6,
+                        7.4,
+                        10.0
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "flat",
+                        "w": 0.9,
+                        "h": 1.5,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      }
+                    ],
+                    "override": [
+                      {
+                        "bays": [
+                          2
+                        ],
+                        "storeys": [
+                          0
+                        ],
+                        "kind": "door_flat",
+                        "w": 1.1,
+                        "h": 2.3,
+                        "sill": 0.0,
+                        "hood": "cornice"
+                      }
+                    ]
+                  },
+                  "W": {
+                    "bays": {
+                      "at": [
+                        4.7
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "flat",
+                        "w": 0.9,
+                        "h": 1.5,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      }
+                    ]
+                  },
+                  "E": {
+                    "bays": {
+                      "at": [
+                        4.7
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "flat",
+                        "w": 0.9,
+                        "h": 1.5,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      }
+                    ]
+                  },
+                  "N": {
+                    "bays": {
+                      "at": [
+                        9.0
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "door_flat",
+                        "w": 1.0,
+                        "h": 2.2,
+                        "sill": 0.0,
+                        "hood": "none"
+                      }
+                    ]
+                  }
+                },
+                "confidence": "reconstructed",
+                "sources": [
+                  "davis_harpers_1871_birds_eye_view"
+                ],
+                "note": "The club's house in the north-east corner of the ground, where Davis draws a small roofed building: a one-storey frame house with a gable roof, its door and windows to the field (form reconstructed)."
+              },
+              {
+                "name": "the ticket office",
+                "box": [
+                  -1.2,
+                  86.3,
+                  2.2,
+                  89.5
+                ],
+                "storeys": [
+                  2.9
+                ],
+                "wall": "clapboard",
+                "trim": "wood_white",
+                "roof": {
+                  "kind": "hip",
+                  "h": 0.9,
+                  "eave": 0.3,
+                  "covering": "shingle"
+                },
+                "faces": {
+                  "W": {
+                    "bays": {
+                      "at": [
+                        1.6
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "flat",
+                        "w": 1.0,
+                        "h": 0.8,
+                        "sill": 1.0,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "E": {
+                    "bays": {
+                      "at": [
+                        1.6
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "door_flat",
+                        "w": 0.9,
+                        "h": 2.1,
+                        "sill": 0.0,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "N": "blank",
+                  "S": "blank"
+                },
+                "confidence": "reconstructed",
+                "sources": [],
+                "note": "The ticket office in the fence beside the main gate on Michigan Avenue, its window to the street (reconstructed)."
+              }
+            ],
+            "timbers": [
+              {
+                "line": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    108.0,
+                    0
+                  ]
+                ],
+                "z": [
+                  0,
+                  3.7600000000000002
+                ],
+                "w": 0.16,
+                "depth": 0.16,
+                "d": 0.08,
+                "every": 2.44,
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    108.0,
+                    0
+                  ]
+                ],
+                "z": [
+                  0.45,
+                  0.6
+                ],
+                "w": 0.06,
+                "depth": 0.06,
+                "d": 0.03,
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    108.0,
+                    0
+                  ]
+                ],
+                "z": [
+                  3.16,
+                  3.31
+                ],
+                "w": 0.06,
+                "depth": 0.06,
+                "d": 0.03,
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    108.0,
+                    0
+                  ]
+                ],
+                "z": [
+                  3.66,
+                  3.72
+                ],
+                "w": 0.3,
+                "depth": 0.3,
+                "d": -0.1,
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    108.0,
+                    0.2
+                  ],
+                  [
+                    108.0,
+                    139.8
+                  ]
+                ],
+                "z": [
+                  0,
+                  3.7600000000000002
+                ],
+                "w": 0.16,
+                "depth": 0.16,
+                "d": 0.08,
+                "every": 2.44,
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    108.0,
+                    0.2
+                  ],
+                  [
+                    108.0,
+                    139.8
+                  ]
+                ],
+                "z": [
+                  0.45,
+                  0.6
+                ],
+                "w": 0.06,
+                "depth": 0.06,
+                "d": 0.03,
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    108.0,
+                    0.2
+                  ],
+                  [
+                    108.0,
+                    139.8
+                  ]
+                ],
+                "z": [
+                  3.16,
+                  3.31
+                ],
+                "w": 0.06,
+                "depth": 0.06,
+                "d": 0.03,
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    108.0,
+                    0.2
+                  ],
+                  [
+                    108.0,
+                    139.8
+                  ]
+                ],
+                "z": [
+                  3.66,
+                  3.72
+                ],
+                "w": 0.3,
+                "depth": 0.3,
+                "d": -0.1,
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    0,
+                    80.8
+                  ],
+                  [
+                    0,
+                    0.2
+                  ]
+                ],
+                "z": [
+                  0,
+                  3.7600000000000002
+                ],
+                "w": 0.16,
+                "depth": 0.16,
+                "d": 0.08,
+                "every": 2.44,
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    0,
+                    80.8
+                  ],
+                  [
+                    0,
+                    0.2
+                  ]
+                ],
+                "z": [
+                  0.45,
+                  0.6
+                ],
+                "w": 0.06,
+                "depth": 0.06,
+                "d": 0.03,
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    0,
+                    80.8
+                  ],
+                  [
+                    0,
+                    0.2
+                  ]
+                ],
+                "z": [
+                  3.16,
+                  3.31
+                ],
+                "w": 0.06,
+                "depth": 0.06,
+                "d": 0.03,
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    0,
+                    80.8
+                  ],
+                  [
+                    0,
+                    0.2
+                  ]
+                ],
+                "z": [
+                  3.66,
+                  3.72
+                ],
+                "w": 0.3,
+                "depth": 0.3,
+                "d": -0.1,
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    63.4,
+                    140.0
+                  ],
+                  [
+                    62,
+                    140.0
+                  ]
+                ],
+                "z": [
+                  0,
+                  3.7600000000000002
+                ],
+                "w": 0.16,
+                "depth": 0.16,
+                "d": 0.08,
+                "every": 2.44,
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    63.4,
+                    140.0
+                  ],
+                  [
+                    62,
+                    140.0
+                  ]
+                ],
+                "z": [
+                  0.45,
+                  0.6
+                ],
+                "w": 0.06,
+                "depth": 0.06,
+                "d": 0.03,
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    63.4,
+                    140.0
+                  ],
+                  [
+                    62,
+                    140.0
+                  ]
+                ],
+                "z": [
+                  3.16,
+                  3.31
+                ],
+                "w": 0.06,
+                "depth": 0.06,
+                "d": 0.03,
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    63.4,
+                    140.0
+                  ],
+                  [
+                    62,
+                    140.0
+                  ]
+                ],
+                "z": [
+                  3.66,
+                  3.72
+                ],
+                "w": 0.3,
+                "depth": 0.3,
+                "d": -0.1,
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    100.3,
+                    140.0
+                  ],
+                  [
+                    67.6,
+                    140.0
+                  ]
+                ],
+                "z": [
+                  0,
+                  3.7600000000000002
+                ],
+                "w": 0.16,
+                "depth": 0.16,
+                "d": 0.08,
+                "every": 2.44,
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    100.3,
+                    140.0
+                  ],
+                  [
+                    67.6,
+                    140.0
+                  ]
+                ],
+                "z": [
+                  0.45,
+                  0.6
+                ],
+                "w": 0.06,
+                "depth": 0.06,
+                "d": 0.03,
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    100.3,
+                    140.0
+                  ],
+                  [
+                    67.6,
+                    140.0
+                  ]
+                ],
+                "z": [
+                  3.16,
+                  3.31
+                ],
+                "w": 0.06,
+                "depth": 0.06,
+                "d": 0.03,
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    100.3,
+                    140.0
+                  ],
+                  [
+                    67.6,
+                    140.0
+                  ]
+                ],
+                "z": [
+                  3.66,
+                  3.72
+                ],
+                "w": 0.3,
+                "depth": 0.3,
+                "d": -0.1,
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    108.0,
+                    140.0
+                  ],
+                  [
+                    103.4,
+                    140.0
+                  ]
+                ],
+                "z": [
+                  0,
+                  3.7600000000000002
+                ],
+                "w": 0.16,
+                "depth": 0.16,
+                "d": 0.08,
+                "every": 2.44,
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    108.0,
+                    140.0
+                  ],
+                  [
+                    103.4,
+                    140.0
+                  ]
+                ],
+                "z": [
+                  0.45,
+                  0.6
+                ],
+                "w": 0.06,
+                "depth": 0.06,
+                "d": 0.03,
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    108.0,
+                    140.0
+                  ],
+                  [
+                    103.4,
+                    140.0
+                  ]
+                ],
+                "z": [
+                  3.16,
+                  3.31
+                ],
+                "w": 0.06,
+                "depth": 0.06,
+                "d": 0.03,
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    108.0,
+                    140.0
+                  ],
+                  [
+                    103.4,
+                    140.0
+                  ]
+                ],
+                "z": [
+                  3.66,
+                  3.72
+                ],
+                "w": 0.3,
+                "depth": 0.3,
+                "d": -0.1,
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    0,
+                    139.75
+                  ],
+                  [
+                    0,
+                    89.5
+                  ]
+                ],
+                "z": [
+                  0,
+                  8.4
+                ],
+                "w": 0.16,
+                "depth": 0.16,
+                "d": 0.08,
+                "every": 2.44,
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    62,
+                    140.0
+                  ],
+                  [
+                    0,
+                    140.0
+                  ]
+                ],
+                "z": [
+                  0,
+                  8.4
+                ],
+                "w": 0.16,
+                "depth": 0.16,
+                "d": 0.08,
+                "every": 2.44,
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "box": [
+                  -0.2,
+                  80.6,
+                  0.25,
+                  81.0
+                ],
+                "z": [
+                  0,
+                  4.9
+                ],
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "box": [
+                  -0.2,
+                  85.0,
+                  0.25,
+                  85.4
+                ],
+                "z": [
+                  0,
+                  4.9
+                ],
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "box": [
+                  -0.12,
+                  80.65,
+                  0.12,
+                  85.35
+                ],
+                "z": [
+                  3.75,
+                  3.95
+                ],
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "box": [
+                  0.2,
+                  77.0,
+                  0.28,
+                  80.9
+                ],
+                "z": [
+                  0.1,
+                  3.3
+                ],
+                "material": "boards",
+                "confidence": "reconstructed"
+              },
+              {
+                "box": [
+                  63.2,
+                  139.75,
+                  63.6,
+                  140.2
+                ],
+                "z": [
+                  0,
+                  4.9
+                ],
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "box": [
+                  67.4,
+                  139.75,
+                  67.8,
+                  140.2
+                ],
+                "z": [
+                  0,
+                  4.9
+                ],
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "box": [
+                  100.1,
+                  139.75,
+                  100.5,
+                  140.2
+                ],
+                "z": [
+                  0,
+                  4.0
+                ],
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "box": [
+                  103.2,
+                  139.75,
+                  103.60000000000001,
+                  140.2
+                ],
+                "z": [
+                  0,
+                  4.0
+                ],
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "box": [
+                  63.25,
+                  139.88,
+                  67.75,
+                  140.12
+                ],
+                "z": [
+                  3.75,
+                  3.95
+                ],
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "box": [
+                  63.6,
+                  137.9,
+                  63.68,
+                  139.8
+                ],
+                "z": [
+                  0.1,
+                  3.3
+                ],
+                "material": "boards",
+                "confidence": "reconstructed"
+              },
+              {
+                "box": [
+                  67.32,
+                  137.9,
+                  67.4,
+                  139.8
+                ],
+                "z": [
+                  0.1,
+                  3.3
+                ],
+                "material": "boards",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    8.65,
+                    131.75
+                  ],
+                  [
+                    62,
+                    131.75
+                  ]
+                ],
+                "z": [
+                  0.5,
+                  7.27
+                ],
+                "w": 0.2,
+                "every": 4.4,
+                "material": "wood_white",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    8.5,
+                    90.0
+                  ],
+                  [
+                    8.5,
+                    131.6
+                  ]
+                ],
+                "z": [
+                  0.5,
+                  7.27
+                ],
+                "w": 0.2,
+                "every": 4.16,
+                "material": "wood_white",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    8.65,
+                    131.6
+                  ],
+                  [
+                    62,
+                    131.6
+                  ]
+                ],
+                "z": [
+                  1.35,
+                  1.45
+                ],
+                "w": 0.08,
+                "material": "wood_white",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    8.65,
+                    90.0
+                  ],
+                  [
+                    8.65,
+                    131.6
+                  ]
+                ],
+                "z": [
+                  1.35,
+                  1.45
+                ],
+                "w": 0.08,
+                "material": "wood_white",
+                "confidence": "reconstructed"
+              },
+              {
+                "box": [
+                  40.0,
+                  131.64,
+                  40.08,
+                  139.75
+                ],
+                "z": [
+                  0,
+                  7.2
+                ],
+                "material": "boards",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    0.25,
+                    130.55
+                  ],
+                  [
+                    62,
+                    130.55
+                  ]
+                ],
+                "z": [
+                  6.7,
+                  7.25
+                ],
+                "w": 0.05,
+                "material": "wood_white",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    9.7,
+                    89.5
+                  ],
+                  [
+                    9.7,
+                    139.75
+                  ]
+                ],
+                "z": [
+                  6.7,
+                  7.25
+                ],
+                "w": 0.05,
+                "material": "wood_white",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    107.5,
+                    104
+                  ],
+                  [
+                    107.5,
+                    92
+                  ]
+                ],
+                "z": [
+                  0,
+                  6.9
+                ],
+                "w": 0.25,
+                "every": 3.0,
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "box": [
+                  107.25,
+                  91.8,
+                  107.45,
+                  104.2
+                ],
+                "z": [
+                  3.1,
+                  6.7
+                ],
+                "material": "boards",
+                "confidence": "reconstructed"
+              },
+              {
+                "box": [
+                  106.4,
+                  91.8,
+                  107.25,
+                  104.2
+                ],
+                "z": [
+                  3.05,
+                  3.15
+                ],
+                "material": "wood_trim",
+                "confidence": "reconstructed"
+              },
+              {
+                "box": [
+                  51.24,
+                  115.81,
+                  51.62,
+                  116.19
+                ],
+                "z": [
+                  0,
+                  0.1
+                ],
+                "material": "canvas",
+                "confidence": "reconstructed"
+              },
+              {
+                "box": [
+                  51.24,
+                  88.38,
+                  51.62,
+                  88.75999999999999
+                ],
+                "z": [
+                  0,
+                  0.1
+                ],
+                "material": "canvas",
+                "confidence": "reconstructed"
+              },
+              {
+                "box": [
+                  23.81,
+                  88.38,
+                  24.19,
+                  88.75999999999999
+                ],
+                "z": [
+                  0,
+                  0.1
+                ],
+                "material": "canvas",
+                "confidence": "reconstructed"
+              },
+              {
+                "box": [
+                  23.85,
+                  115.85,
+                  24.15,
+                  116.15
+                ],
+                "z": [
+                  0,
+                  0.03
+                ],
+                "material": "wood_white",
+                "confidence": "reconstructed"
+              },
+              {
+                "line": [
+                  [
+                    33.646,
+                    106.248
+                  ],
+                  [
+                    33.752,
+                    106.354
+                  ]
+                ],
+                "z": [
+                  0,
+                  0.015
+                ],
+                "w": 0.15,
+                "material": "wood_white",
+                "confidence": "attested",
+                "sources": [
+                  "base_ball_guide_1871"
+                ],
+                "note": "A pitcher's point: The 1871 rules (the Base-Ball Guide for 1871, as re-adopted by the professional and amateur associations in March 1871): 'The pitcher's position shall be designated by two lines, two yards in length, drawn at right angles to the line from home to the second base, having their centres upon that line at two fixed iron plates, placed at points fifteen and seventeen yards distant from the home base'; 'the home base and pitcher's points to be each marked by a flat plate, painted white'. The pitcher threw from level ground; there was no mound."
+              },
+              {
+                "line": [
+                  [
+                    34.939,
+                    104.955
+                  ],
+                  [
+                    35.045,
+                    105.061
+                  ]
+                ],
+                "z": [
+                  0,
+                  0.015
+                ],
+                "w": 0.15,
+                "material": "wood_white",
+                "confidence": "attested",
+                "sources": [
+                  "base_ball_guide_1871"
+                ],
+                "note": "A pitcher's point: The 1871 rules (the Base-Ball Guide for 1871, as re-adopted by the professional and amateur associations in March 1871): 'The pitcher's position shall be designated by two lines, two yards in length, drawn at right angles to the line from home to the second base, having their centres upon that line at two fixed iron plates, placed at points fifteen and seventeen yards distant from the home base'; 'the home base and pitcher's points to be each marked by a flat plate, painted white'. The pitcher threw from level ground; there was no mound."
+              }
+            ],
+            "slabs": [
+              {
+                "pts": [
+                  [
+                    0.25,
+                    139.75,
+                    8.4
+                  ],
+                  [
+                    62.2,
+                    139.75,
+                    8.4
+                  ],
+                  [
+                    62.2,
+                    130.55,
+                    7.2
+                  ],
+                  [
+                    9.7,
+                    130.55,
+                    7.2
+                  ]
+                ],
+                "t": 0.1,
+                "material": "shingle",
+                "confidence": "reconstructed"
+              },
+              {
+                "pts": [
+                  [
+                    0.25,
+                    89.3,
+                    8.4
+                  ],
+                  [
+                    0.25,
+                    139.75,
+                    8.4
+                  ],
+                  [
+                    9.7,
+                    130.55,
+                    7.2
+                  ],
+                  [
+                    9.7,
+                    89.3,
+                    7.2
+                  ]
+                ],
+                "t": 0.1,
+                "material": "shingle",
+                "confidence": "reconstructed"
+              },
+              {
+                "pts": [
+                  [
+                    107.6,
+                    91.6,
+                    7.0
+                  ],
+                  [
+                    107.6,
+                    104.4,
+                    7.0
+                  ],
+                  [
+                    106.4,
+                    104.4,
+                    6.75
+                  ],
+                  [
+                    106.4,
+                    91.6,
+                    6.75
+                  ]
+                ],
+                "t": 0.06,
+                "material": "shingle",
+                "confidence": "reconstructed"
+              }
+            ],
+            "tiers": [
+              {
+                "line": [
+                  [
+                    8.65,
+                    131.6
+                  ],
+                  [
+                    62,
+                    131.6
+                  ]
+                ],
+                "n": 10,
+                "rise": 0.42,
+                "tread": 0.78,
+                "z0": 0.5,
+                "material": "plank",
+                "bench": "plank_fresh",
+                "confidence": "reconstructed",
+                "legs": 1.83,
+                "aisles": [
+                  15.0,
+                  41.0
+                ]
+              },
+              {
+                "line": [
+                  [
+                    8.65,
+                    90.0
+                  ],
+                  [
+                    8.65,
+                    131.6
+                  ]
+                ],
+                "n": 10,
+                "rise": 0.42,
+                "tread": 0.78,
+                "z0": 0.5,
+                "material": "plank",
+                "bench": "plank_fresh",
+                "confidence": "reconstructed",
+                "legs": 1.83,
+                "aisles": [
+                  14.0,
+                  28.0
+                ]
+              },
+              {
+                "line": [
+                  [
+                    5.6,
+                    28.0
+                  ],
+                  [
+                    5.6,
+                    76.0
+                  ]
+                ],
+                "n": 7,
+                "rise": 0.38,
+                "tread": 0.75,
+                "z0": 0.4,
+                "material": "plank",
+                "bench": "plank_fresh",
+                "confidence": "reconstructed",
+                "legs": 1.83,
+                "aisles": [
+                  16.0,
+                  32.0
+                ]
+              },
+              {
+                "line": [
+                  [
+                    69.0,
+                    134.2
+                  ],
+                  [
+                    92.0,
+                    134.2
+                  ]
+                ],
+                "n": 7,
+                "rise": 0.38,
+                "tread": 0.75,
+                "z0": 0.4,
+                "material": "plank",
+                "bench": "plank_fresh",
+                "confidence": "reconstructed",
+                "legs": 1.83,
+                "aisles": [
+                  11.5
+                ]
+              }
+            ],
+            "lettered": [
+              {
+                "board": "folsom",
+                "line": [
+                  [
+                    107.8,
+                    18
+                  ],
+                  [
+                    107.8,
+                    6
+                  ]
+                ],
+                "z": [
+                  0.5,
+                  3.0
+                ],
+                "d": 0.02,
+                "confidence": "reconstructed"
+              },
+              {
+                "board": "foster",
+                "line": [
+                  [
+                    107.8,
+                    34
+                  ],
+                  [
+                    107.8,
+                    22
+                  ]
+                ],
+                "z": [
+                  0.5,
+                  3.0
+                ],
+                "d": 0.02,
+                "confidence": "reconstructed"
+              },
+              {
+                "board": "foote",
+                "line": [
+                  [
+                    107.8,
+                    50
+                  ],
+                  [
+                    107.8,
+                    38
+                  ]
+                ],
+                "z": [
+                  0.5,
+                  3.0
+                ],
+                "d": 0.02,
+                "confidence": "reconstructed"
+              },
+              {
+                "board": "klokke",
+                "line": [
+                  [
+                    107.8,
+                    66
+                  ],
+                  [
+                    107.8,
+                    54
+                  ]
+                ],
+                "z": [
+                  0.5,
+                  3.0
+                ],
+                "d": 0.02,
+                "confidence": "reconstructed"
+              },
+              {
+                "board": "florsheim",
+                "line": [
+                  [
+                    107.8,
+                    82
+                  ],
+                  [
+                    107.8,
+                    70
+                  ]
+                ],
+                "z": [
+                  0.5,
+                  3.0
+                ],
+                "d": 0.02,
+                "confidence": "reconstructed"
+              },
+              {
+                "board": "partridge",
+                "line": [
+                  [
+                    107.8,
+                    122
+                  ],
+                  [
+                    107.8,
+                    110
+                  ]
+                ],
+                "z": [
+                  0.5,
+                  3.0
+                ],
+                "d": 0.02,
+                "confidence": "reconstructed"
+              },
+              {
+                "board": "adams",
+                "line": [
+                  [
+                    96,
+                    0.2
+                  ],
+                  [
+                    84,
+                    0.2
+                  ]
+                ],
+                "z": [
+                  0.5,
+                  3.0
+                ],
+                "d": 0.02,
+                "confidence": "reconstructed"
+              },
+              {
+                "board": "bassett",
+                "line": [
+                  [
+                    74,
+                    0.2
+                  ],
+                  [
+                    62,
+                    0.2
+                  ]
+                ],
+                "z": [
+                  0.5,
+                  3.0
+                ],
+                "d": 0.02,
+                "confidence": "reconstructed"
+              },
+              {
+                "board": "green",
+                "line": [
+                  [
+                    48,
+                    0.2
+                  ],
+                  [
+                    36,
+                    0.2
+                  ]
+                ],
+                "z": [
+                  0.5,
+                  3.0
+                ],
+                "d": 0.02,
+                "confidence": "reconstructed"
+              },
+              {
+                "board": "godfrey",
+                "line": [
+                  [
+                    24,
+                    0.2
+                  ],
+                  [
+                    12,
+                    0.2
+                  ]
+                ],
+                "z": [
+                  0.5,
+                  3.0
+                ],
+                "d": 0.02,
+                "confidence": "reconstructed"
+              },
+              {
+                "board": "scoreboard",
+                "line": [
+                  [
+                    107.25,
+                    103.0
+                  ],
+                  [
+                    107.25,
+                    93.0
+                  ]
+                ],
+                "z": [
+                  3.4,
+                  6.4
+                ],
+                "d": 0.02,
+                "confidence": "reconstructed"
+              },
+              {
+                "board": "club_w",
+                "line": [
+                  [
+                    0,
+                    133.0
+                  ],
+                  [
+                    0,
+                    91.0
+                  ]
+                ],
+                "z": [
+                  4.8,
+                  7.6
+                ],
+                "d": 0.2,
+                "confidence": "reconstructed",
+                "back": "wood_trim"
+              },
+              {
+                "board": "club_n",
+                "line": [
+                  [
+                    54.0,
+                    140.0
+                  ],
+                  [
+                    6.0,
+                    140.0
+                  ]
+                ],
+                "z": [
+                  4.8,
+                  7.6
+                ],
+                "d": 0.2,
+                "confidence": "reconstructed",
+                "back": "wood_trim"
+              },
+              {
+                "board": "entrance",
+                "line": [
+                  [
+                    -0.25,
+                    85.6
+                  ],
+                  [
+                    -0.25,
+                    80.4
+                  ]
+                ],
+                "z": [
+                  3.95,
+                  4.75
+                ],
+                "d": 0.0,
+                "confidence": "reconstructed",
+                "back": "wood_trim"
+              },
+              {
+                "board": "ladies_entrance",
+                "line": [
+                  [
+                    67.6,
+                    140.25
+                  ],
+                  [
+                    63.4,
+                    140.25
+                  ]
+                ],
+                "z": [
+                  3.95,
+                  4.75
+                ],
+                "d": 0.0,
+                "confidence": "reconstructed",
+                "back": "wood_trim"
+              },
+              {
+                "board": "tickets",
+                "line": [
+                  [
+                    -1.2,
+                    89.2
+                  ],
+                  [
+                    -1.2,
+                    86.6
+                  ]
+                ],
+                "z": [
+                  2.0,
+                  2.5
+                ],
+                "d": 0.05,
+                "confidence": "reconstructed",
+                "back": "wood_trim"
+              },
+              {
+                "board": "fascia_club",
+                "line": [
+                  [
+                    9.0,
+                    130.5
+                  ],
+                  [
+                    39.0,
+                    130.5
+                  ]
+                ],
+                "z": [
+                  6.6,
+                  7.2
+                ],
+                "d": 0.03,
+                "confidence": "reconstructed"
+              },
+              {
+                "board": "fascia_ladies",
+                "line": [
+                  [
+                    42.0,
+                    130.5
+                  ],
+                  [
+                    60.0,
+                    130.5
+                  ]
+                ],
+                "z": [
+                  6.6,
+                  7.2
+                ],
+                "d": 0.03,
+                "confidence": "reconstructed"
+              }
+            ],
+            "flagpoles": [
+              {
+                "at": [
+                  4.4,
+                  135.5,
+                  8.3
+                ],
+                "h": 9.0,
+                "material": "wood_white",
+                "flag": [
+                  2.4,
+                  1.4
+                ],
+                "board": "us_flag",
+                "toward": [
+                  0.92,
+                  -0.38
+                ],
+                "wave": "us_flag_37_star"
+              },
+              {
+                "at": [
+                  100.0,
+                  128.7,
+                  5.6
+                ],
+                "h": 6.0,
+                "material": "wood_white",
+                "flag": [
+                  3.0,
+                  0.9
+                ],
+                "board": "pennant",
+                "toward": [
+                  0.92,
+                  -0.38
+                ],
+                "wave": "club_pennant_chicago"
+              },
+              {
+                "at": [
+                  24.0,
+                  2.0,
+                  0.0
+                ],
+                "h": 5.0,
+                "material": "wood_white",
+                "flag": [
+                  1.2,
+                  0.75
+                ],
+                "wave": "foul_ball_chicago",
+                "confidence": "inferred",
+                "sources": [
+                  "base_ball_guide_1871"
+                ],
+                "note": "'The captain of the nine on whose ground a game is played, should see to it that the chalk lines from the home-base to the foul-ball posts are laid down. Each club should have its own set of foul-ball colors, and always fly them on their own ground' (the Base-Ball Guide for 1871). The posts stand at the ends of the foul lines by the fences; the flags' blue and white, their size and cut are reconstructed."
+              },
+              {
+                "at": [
+                  106.0,
+                  116.0,
+                  0.0
+                ],
+                "h": 5.0,
+                "material": "wood_white",
+                "flag": [
+                  1.2,
+                  0.75
+                ],
+                "wave": "foul_ball_chicago",
+                "confidence": "inferred",
+                "sources": [
+                  "base_ball_guide_1871"
+                ],
+                "note": "'The captain of the nine on whose ground a game is played, should see to it that the chalk lines from the home-base to the foul-ball posts are laid down. Each club should have its own set of foul-ball colors, and always fly them on their own ground' (the Base-Ball Guide for 1871). The posts stand at the ends of the foul lines by the fences; the flags' blue and white, their size and cut are reconstructed."
+              }
+            ],
+            "fire": {
+              "fate": "burned",
+              "left": "nothing",
+              "sources": [
+                "bales_wrigleyivy_ballparks",
+                "projectballpark_lake_park_1871"
+              ],
+              "note": "'The Chicago Fire incinerated the stadium and grounds' (Bales); Project Ballpark: destroyed in the fire. Its hour is the fire map's on the lake front."
+            },
+            "note": "The Chicago Base Ball Club's grounds in Lake Park, 1871: a board-fenced field between Michigan Avenue and the railway, Randolph Street to the north, with the roofed grandstand in the north-west corner behind home, open seats along the first- and third-base sides, the club's house in the north-east corner, the scoreboard on the left-field fence and the advertisers' boards round the outfield. Only the place, the width and the stand's corner are read from sources; the rest is reconstructed (L-1871-birdseye-edges-3888). The pitcher's points, the chalk lines to the foul-ball posts and the posts' flags are the 1871 rules' (base_ball_guide_1871); there was no pitcher's mound.",
+            "benches": [
+              {
+                "line": [
+                  [
+                    13.25,
+                    98.0
+                  ],
+                  [
+                    13.25,
+                    106.0
+                  ]
+                ],
+                "h": 0.45,
+                "depth": 0.32,
+                "every": 1.8,
+                "material": "plank_fresh",
+                "confidence": "reconstructed",
+                "sources": [
+                  "chicago_tribune_1871_01_28_base_ball_grounds",
+                  "bales_wrigleyivy_ballparks",
+                  "davis_harpers_1871_birds_eye_view"
+                ],
+                "note": "The players' bench on the first-base side, a plank on legs (reconstructed)."
+              },
+              {
+                "line": [
+                  [
+                    32.0,
+                    126.25
+                  ],
+                  [
+                    40.0,
+                    126.25
+                  ]
+                ],
+                "h": 0.45,
+                "depth": 0.32,
+                "every": 1.8,
+                "material": "plank_fresh",
+                "confidence": "reconstructed",
+                "sources": [
+                  "chicago_tribune_1871_01_28_base_ball_grounds",
+                  "bales_wrigleyivy_ballparks",
+                  "davis_harpers_1871_birds_eye_view"
+                ],
+                "note": "The visitors' bench before the stand (reconstructed)."
+              }
+            ],
+            "barrels": [
+              {
+                "at": [
+                  92.3,
+                  121.3
+                ],
+                "r": 0.3,
+                "h": 0.9,
+                "material": "staves",
+                "hoops": "iron",
+                "confidence": "reconstructed",
+                "sources": [
+                  "chicago_tribune_1871_01_28_base_ball_grounds",
+                  "bales_wrigleyivy_ballparks",
+                  "davis_harpers_1871_birds_eye_view"
+                ],
+                "note": "A water barrel by the club house (reconstructed)."
+              }
+            ],
+            "crates": [
+              {
+                "box": [
+                  88.0,
+                  121.0,
+                  89.6,
+                  121.7
+                ],
+                "z": [
+                  0,
+                  0.7
+                ],
+                "material": "plank_fresh",
+                "straps": "iron",
+                "confidence": "reconstructed",
+                "sources": [
+                  "chicago_tribune_1871_01_28_base_ball_grounds",
+                  "bales_wrigleyivy_ballparks",
+                  "davis_harpers_1871_birds_eye_view"
+                ],
+                "note": "The club's chest of bats and balls by its house (reconstructed)."
+              }
+            ]
+          },
+          "confidence": "reconstructed",
+          "sources": [
+            "chicago_tribune_1871_01_28_base_ball_grounds",
+            "bales_wrigleyivy_ballparks",
+            "davis_harpers_1871_birds_eye_view",
+            "projectballpark_lake_park_1871"
+          ],
+          "note": "Reconstructed throughout but for the place, the width and the grandstand's corner (see the research note)."
+        },
+        "kind": {
+          "value": "open_ground",
+          "confidence": "attested",
+          "sources": [
+            "chicago_tribune_1871_01_28_base_ball_grounds"
+          ],
+          "note": "A ball field: the walker lets the visitor walk in it, and the context city's houses stand off it.",
+          "geometry": "record_only"
+        },
+        "wall_material": {
+          "value": "Sawn boards, unpainted, with painted advertisers' boards inside",
+          "confidence": "reconstructed",
+          "sources": [],
+          "note": "No picture of the 1871 grounds' boards is known; the 1835 kit's vertical sawn boards.",
+          "geometry": "simplified"
+        }
+      },
+      "change_note": "The White Stockings' base ball grounds, opened on 8 May 1871 in Lake Park and burned in the fire that October.",
+      "build_note": "Built T-3888 (2026-11-30), on Kevin's ruling that the ball ground read as a real ballpark: fence, stands, seats, scoreboard, painted boards and flags. Then round 5 (2026-12-01), on Kevin's report from the dev preview: the faces that flickered (gate posts and fence ends, the stand's posts in its back wall, the signs on their boards) parted; plank stands with open seats and gangways; benches, barrel and chest; the flags flying; the pitcher's lines, plates and foul-ball posts of the 1871 rules."
+    }
+  ],
+  "land_owner": {
+    "value": "The ground was entered by John Baptist Baubian, 28 May 1835",
+    "confidence": "reconstructed",
+    "sources": [
+      "isa_public_domain_land_tract_sales"
+    ],
+    "note": "THE UNITED STATES RESERVATION. This is the same tract L108 already derives for `1835_no_build_ground.json` — from G1, Madison's line and the traced waterline — so the polygon is inherited rather than built again, and `check.sh` already re-derives it. The register's own row is the second, independent witness to the date L108 quotes from Andreas: Beaubien's pre-emption, 28 May 1835, five weeks before the scene date. The derived polygon is short of the documented 75.69 acres for the reasons L108 states, and is a floor rather than the reservation. WHETHER THE ENTRY HELD IS NOT READ HERE: it was disputed, and this row records the entry the register carries and nothing about its outcome. THE MARGIN IS ONLY 30 m, which is inside the working horizontal uncertainty of the georeference (about 20 m) doubled, so the grade drops a tier: the tract is right if the constructed line is, and nothing here proves the line to better than that. WHAT THIS ROW CLAIMS AND WHAT IT DOES NOT. It claims that the tract the Illinois State Archives' land-sale register describes contains this structure's committed position — the patent for this ground was ENTERED by this man on this date. It does not claim he still held the ground on 1 July 1835, that he lived here, or that he ever stood on it: a sale is a transaction, and the register's only column about residence names a county. THE SECTION LINES ARE CONSTRUCTED, NOT TRACED (L219): the grid is carried from the single PLSS corner at State & Madison, on the plat's own east-west bearing, in nominal one-mile squares.",
+    "tract": "the south-west fractional quarter of section 10",
+    "entries": [
+      "ls0057"
+    ],
+    "date_purchased": "1835-05-28",
+    "type_of_sale": "federal land sale (cash entry)",
+    "margin_m": 29.8,
+    "generated_by": "tools/resolve_land_tracts.py --build"
+  }
+}

@@ -6,6 +6,8 @@ import { formatEstimate } from './travel-estimate.js';
 import { GROUPS, groupIcon, groupOf, groupSlot, icon } from './menu-icons.js';
 import { TIME_NAMES } from './time-of-day.js';
 import { readingChoice, levelOfGrade, gradeOfLevel, levelLabel, LEVEL_IDS, WRITTEN } from './reading-level.js';
+import { t as str } from './strings/index.js';
+import './strings/settings.js';
 
 export const WINDOW_SIZE = 30;
 /** A title as it sorts: without a leading A, An or The, so "A Letter Home" sits under L. */
@@ -121,7 +123,10 @@ export const bandOfAge = (age) => (age === WRITTEN ? ADULTS : gradeOfLevel(age))
 
 // T-2631: `plateFor(row)` gives a credited picture of the route's stops, or null; `kept(row)`
 // says the visitor holds this outing's keepsake.
-export function createJauntMenu({ root, estimate, onStart, onPreview, plateFor = () => null, kept = () => false, preferredMode = () => null, modeNote = () => '', choice = readingChoice() }) {
+// The owner, 2026-11-30 ("if you're 18+ in settings you see and can do the 18+ jaunt"): `allowed(row)`
+// says whether a telling may be listed now. It is asked on every redraw, so picking the 18+ age
+// lists the 18+ tellings at once, without the catalog being shown again.
+export function createJauntMenu({ root, estimate, onStart, onPreview, plateFor = () => null, kept = () => false, preferredMode = () => null, modeNote = () => '', choice = readingChoice(), allowed = () => true }) {
   const scroll = root.closest('.welcome-region') || root;
   const modes = new Map(), estimates = new Map(), open = new Set();
   let query = '', family = '', offset = 0, savedScroll = 0, focusKey = null;
@@ -130,6 +135,7 @@ export function createJauntMenu({ root, estimate, onStart, onPreview, plateFor =
   const picked = () => choice.get().map(bandOfAge).filter(Boolean);
   choice.subscribe(() => { if (list?.isConnected !== false && grades) { offset = 0; windowRows(); } });
   let rows = [], list, search, pills, grades, listens, clear, previous, more;
+  const seen = () => rows.filter((row) => allowed(row));
   const node = (tag, text = '', cls = '') => {
     const el = document.createElement(tag); el.textContent = text; el.className = cls; return el;
   };
@@ -260,17 +266,25 @@ export function createJauntMenu({ root, estimate, onStart, onPreview, plateFor =
     // T-2944/T-3584: ranked first, then by group, featured first within each (jauntOrder); no second sort here.
     // T-3629: one telling of each jaunt, the picked grade's where it has one.
     // T-3735: the Listen picks judge the telling for the reader's ages, not one in its place.
-    const matches = listTellings(rows, { query, group: family, bands: picked(), listen: [...listen] });
+    const matches = listTellings(seen(), { query, group: family, bands: picked(), listen: [...listen] });
     offset = Math.min(offset, Math.max(0, Math.floor((matches.length - 1) / WINDOW_SIZE) * WINDOW_SIZE));
     list.replaceChildren(...matches.slice(offset, offset + WINDOW_SIZE).map(row => card(row, 'all')));
-    if (!matches.length) list.append(node('p', rows.length ? 'No matching outings.' : 'No jaunts are available yet. You can explore on your own.', 'jaunt-empty'));
+    if (!matches.length) list.append(node('p', seen().length ? 'No matching outings.' : 'No jaunts are available yet. You can explore on your own.', 'jaunt-empty'));
     list.querySelector('.jaunt-empty')?.setAttribute('role', 'listitem');
     previous.hidden = offset === 0; more.hidden = offset + WINDOW_SIZE >= matches.length;
     clear.hidden = !query.trim() && !family && !listen.size;
     for (const pill of pills.children) if (pill.dataset.family !== undefined) pill.setAttribute('aria-pressed', String(pill.dataset.family === family));
     for (const pill of listens.children) if (pill.dataset.listen !== undefined) pill.setAttribute('aria-pressed', String(listen.has(pill.dataset.listen)));
     const ages = choice.get();
-    for (const pill of grades.children) if (pill.dataset.age !== undefined) pill.setAttribute('aria-pressed', String(pill.dataset.age ? ages.includes(pill.dataset.age) : !ages.length));
+    // A class's cap (reading-level.js setCap): the ages above it, and Any, are not offered.
+    const cap = typeof choice.cap === 'function' ? choice.cap() : '';
+    const capWhy = cap ? choice.capWhy?.() ?? '' : '';
+    grades.title = !cap ? '' : capWhy ? str('settings.reading.capped', { name: capWhy, age: levelLabel(cap) }) : str('settings.reading.cappedNoName', { age: levelLabel(cap) });
+    for (const pill of grades.children) {
+      if (pill.dataset.age === undefined) continue;
+      pill.setAttribute('aria-pressed', String(pill.dataset.age ? ages.includes(pill.dataset.age) : !ages.length));
+      pill.hidden = !!cap && (!pill.dataset.age || (typeof choice.allows === 'function' && !choice.allows(pill.dataset.age)));
+    }
     if (focus) {
       const target = list.querySelector('button, h3') || list;
       if (!target.matches('button')) target.tabIndex = -1;

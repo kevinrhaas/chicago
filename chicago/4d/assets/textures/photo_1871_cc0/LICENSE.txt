@@ -1,0 +1,15 @@
+1871 photographed surfaces (assets/textures/photo_1871_cc0), T-3951
+
+Every photograph these maps are derived from is released under CC0 1.0 Universal (public
+domain dedication) by its publisher:
+
+  Poly Haven   https://polyhaven.com/license         (CC0 1.0)
+  ambientCG    https://docs.ambientcg.com/license/   (CC0 1.0)
+
+The derived maps (re-sized, desaturated, toned, high-passed and stacked by
+tools/photo_1871_textures.py) are offered under the same CC0 1.0 dedication. Three layers of
+detail/surfaces_strip.jpg are high-passed from the project's own procedural rail library
+(assets/textures/prairie_1904_rail, see its LICENSE.txt). No attribution is required;
+material.json in each folder names the source asset, its page and its authors as a courtesy.
+
+https://creativecommons.org/publicdomain/zero/1.0/

@@ -22,7 +22,7 @@
     ],
     "note": "From the works' beginning (March 1867) to the fire; the railing still stands in Greene's stereograph after it."
   },
-  "change_note": "Built T-3689 (2026-11-21): the pumping works' grounds, open ground that clears the context city's houses from before the works (the owner, 2026-11-21: remove the house in front of the works if it is unlikely).",
+  "change_note": "",
   "placement": {
     "local_e": 1157.2,
     "local_n": 1115.6,
@@ -1185,9 +1185,10 @@
       "confidence": "inferred",
       "sources": [
         "chm_kurz_1866_chicago_water_works_lithograph",
-        "loc_stereo_1s12374_water_works"
+        "loc_stereo_1s12374_water_works",
+        "newberry_clark_c1869_water_works"
       ],
-      "note": "The city's open ground before the pumping works (Kurz's lithograph, 1866-67; Greene's stereograph of the works, 1871)."
+      "note": "The city's open ground before the pumping works (Kurz's lithograph, 1866-67; Greene's stereograph of the works, 1871). In about 1869 the ground itself was bare graded earth, not yet lawn (C. R. Clark's photograph)."
     },
     "built": {
       "value": 1867,
@@ -1261,9 +1262,25 @@
         "the roof (burned)",
         "colour"
       ]
+    },
+    {
+      "source_id": "newberry_clark_c1869_water_works",
+      "citation": "Clark, C. R. (Charles R.). Chicago pre-fire, Water Works. Photograph (stereo half on a card), about 1869. The Newberry Library, Chicago and the Midwest collection, NBY 1382.",
+      "url": "https://collections.carli.illinois.edu/cdm/singleitem/collection/nby_chicago/id/1382",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "that the Water Works' ground was bare graded earth, not lawn, in about 1869-71",
+        "the stone kerb, the dressed blocks lying at it, the steps to the doors and the young trees"
+      ],
+      "what_it_does_not_supply": [
+        "the walks' lines inside the grounds, which the view sees edge-on",
+        "the ground east of the works and north of the tower"
+      ]
     }
   ],
-  "research_note": "THE PUMPING WORKS' GROUNDS, built by T-3689 for the 1871 scene: the open ground before the works, east of Pine Street between Chicago Avenue and Pearson Street. Kurz's lithograph of the works (Jevne & Almini, 1866-67) shows the engine house standing back from Pine Street and Chicago Avenue across open ground and walks, with no house before it; Greene's stereograph of the works after the fire shows its south and west fronts meeting at the corner turret across an open yard, behind an iron railing on a stone kerb along the street; a photograph of about 1890 shows lawn and trees before it. How far the grounds reach east toward the shore is reconstructed.",
+  "research_note": "THE PUMPING WORKS' GROUNDS, built by T-3689 for the 1871 scene: the open ground before the works, east of Pine Street between Chicago Avenue and Pearson Street. Kurz's lithograph of the works (Jevne & Almini, 1866-67) shows the engine house standing back from Pine Street and Chicago Avenue across open ground and walks, with no house before it; Greene's stereograph of the works after the fire shows its south and west fronts meeting at the corner turret across an open yard, behind an iron railing on a stone kerb along the street; a photograph of about 1890 shows lawn and trees before it. How far the grounds reach east toward the shore is reconstructed. T-3870: C. R. Clark's photograph of the works and the tower from Chicago Avenue (the Newberry Library, about 1869; newberry_clark_c1869_water_works), the one picture of the ground from before the fire that has been read, shows it graded and bare, not grassed: flat made ground behind the stone kerb, dressed stone blocks lying at the kerb, steps to the doors and a few young trees. Kurz's lithograph showed the grounds as planned, and the photograph of about 1890 a later lawn; the scene now draws the ground as Clark's photograph shows it (street-surfaces-1871.js WORKS_GROUND; L-1871-water-works-ground-3870).",
   "research_doc": "",
   "review_required": false
 }

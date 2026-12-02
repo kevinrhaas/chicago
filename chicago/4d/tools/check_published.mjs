@@ -104,6 +104,8 @@ const COPIES = [
   ['data/transport/riding/', 'data/transport/riding/'],
   // T-3806: the 1871 horse railways' tracks and runs (horse-railway-1871.js).
   ['data/transport/horse_railways_1871.json', 'data/transport/horse_railways_1871.json'],
+  // T-3945: the 1871 trains (trains-1871.js).
+  ['data/transport/trains_1871.json', 'data/transport/trains_1871.json'],
   ['data/wharves/', 'data/wharves/'],
   ['data/boats/', 'data/boats/'],
   ['data/wells/', 'data/wells/'],
@@ -114,10 +116,13 @@ const COPIES = [
   // T-3859: the context cities' placed landmarks (research.json, their authored list, stays home).
   ['data/landmarks/1871.json', 'data/landmarks/1871.json'],
   ['data/landmarks/1904.json', 'data/landmarks/1904.json'],
+  // T-3887: the 1871 river tunnels, the Lake Tunnel and the crib (tunnels-1871.js).
+  ['data/tunnels/1871.json', 'data/tunnels/1871.json'],
   ['data/street_surfaces/', 'data/street_surfaces/'],
   ['data/street_section/', 'data/street_section/'],
   ['data/street_trees/', 'data/street_trees/'],
   ['data/street_furniture/', 'data/street_furniture/'],
+  ['data/lots/', 'data/lots/'],
   ['data/front_yards/', 'data/front_yards/'],
   ['data/back_yards/', 'data/back_yards/'],
   ['data/gardens/', 'data/gardens/'],
@@ -470,7 +475,7 @@ if (existsSync(path.join(REPO, coatRecipe)) && !existsSync(path.join(SITE, coatR
 for (const rel of ['data/transport/driven/loops.json', 'data/transport/driven/hitch-bindings-v2.json',
   'data/transport/driven/current26-hoof-support-domain.json',
   'data/transport/driven/current26-walk-v2-hoof-domain.json', 'data/transport/riding/saddle_horses.json',
-  'data/transport/horse_railways_1871.json']) {
+  'data/transport/horse_railways_1871.json', 'data/transport/trains_1871.json']) {
   if (existsSync(path.join(REPO, rel)) && !existsSync(path.join(SITE, rel))) {
     problems.push(`${rel} is missing from the published mirror; publish.sh must copy the driven runtime data.`);
   }

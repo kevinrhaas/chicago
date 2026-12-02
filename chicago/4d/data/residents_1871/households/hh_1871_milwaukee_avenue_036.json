@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Jeweller",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A fancy goods store on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1814 in Hanover and came to Chicago about 1867. He works as a jeweller, and the household lives on the West Side near Milwaukee Avenue. The family's church is St. Michael's."
+     "He was born about 1814 in Hanover and came to Chicago about 1867. He works as a jeweller, and the household lives on the West Side near Milwaukee Avenue. On a working day he goes down town to a fancy goods store on State Street. The family's church is St. Michael's."
     ]
    }
   },
@@ -259,7 +264,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1854 in Hanover and came to Chicago about 1867."
+     "She was born about 1854 in Hanover and came to Chicago about 1867. On a weekday afternoon she goes down town to the stores, to a dry goods store on State Street and along the street."
     ]
    }
   },

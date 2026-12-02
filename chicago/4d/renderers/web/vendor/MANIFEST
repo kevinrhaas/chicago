@@ -60,3 +60,15 @@ b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f  three-0.185.1/
 5ac7095fd566bc9ae48376055fd66edf27cb9ebbf9e1269dc206bfd4933ae9eb  three-0.185.1/addons/utils/WorkerPool.js
 3718df126d69c125362a03340913204470d8c50238605150e57f808840fb7759  three-0.185.1/three.core.js
 bbf5ed13fe4373f5bd38b14ea8e62e9f157327da5638edc6d3863e08b167c9c7  three-0.185.1/three.module.js
+
+package     polecat-shell
+version     0.6.3
+license     the owner's own (kevinrhaas/polecat-platform)
+source      kevinrhaas/polecat-platform lib/ at 0.6.3 (MANIFEST.json hashes match the platform's)
+vendored_on 2026-11-30
+
+The management console (visitors.html, js/console.js) runs on the fleet's shared UI frame,
+as Manager does. Read-only: only shell.js, shell.css, tokens.css, ui.js, icons.js, theme.js,
+catalog.js and VERSION are copied; the Hanken Grotesk fonts are left out (the system face
+stands in). tools/test_console.mjs checks each file against polecat-shell-0.6.3/MANIFEST.json.
+A newer shell arrives as a new versioned folder, never as an edit here.

@@ -2,9 +2,11 @@
 // Execute the native shared clock/latches, actor update and route; no browser or copied clock implementation.
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import { THREE, createHumanExpression, expressionTestScope } from './human_expression_test_scope.mjs';
 
 const main = await readFile(new URL('../renderers/web/js/main.js', import.meta.url), 'utf8');
 const engine = await readFile(new URL('../renderers/web/js/humans.js', import.meta.url), 'utf8');
+const { standaloneExpressionPool } = expressionTestScope(engine, THREE);
 const standing = await readFile(new URL('../renderers/web/js/standing-horses.js', import.meta.url), 'utf8');
 function required(match, label) { assert(match, `Actual native ${label} must resolve`); return match; }
 const clockSource = required(main.match(/function tick\([^\n]*\) \{([\s\S]*?)\n    if \(!gateOpen\)/), 'tick clock')[1];
@@ -78,17 +80,18 @@ const dispose = required(engine.match(/\n  dispose\(\) \{([\s\S]*?)\n  \}\n\}/),
 const skin = await readFile(new URL('../renderers/web/js/human-skin.js', import.meta.url), 'utf8');
 const lid = required(skin.match(/export const AGE = [^;]+;/), 'face age constants')[0].replace(/^export /,'')
   + '\n' + required(skin.match(/export function restingLid\([\s\S]*?\n\}/), 'resting lid')[0].replace(/^export /,'');
-const actorUpdate = new Function('dt','cameraPosition','visualDt = dt',`${constants}\n${lid}\n${choose}\n${update}`);
+const actorUpdate = new Function('THREE', 'standaloneExpressionPool', `return function(dt, cameraPosition, visualDt = dt) {${constants}\n${lid}\n${choose}\n${update}}`)(THREE, standaloneExpressionPool);
 const actorDispose = new Function(dispose);
-function body() { const values = []; return {values,faces:[{}],mixer:{update(dt) { values.push(dt); }}}; }
+function body() { const values = []; return {values,scene:new THREE.Group(),faces:[{}],mixer:{update(dt) { values.push(dt); }}}; }
 function actor() {
-  const a = {disposed:false,recheck:0,inRange:true,tier:'full',lod:0,wanted:0,instance:{lod:{}},root:{position:{},visible:true,removeFromParent(){}},
+  const a = {disposed:false,recheck:0,inRange:true,tier:'full',lod:0,wanted:0,instance:{lod:{}},root:new THREE.Group(),
     counters:{updates:0,animated:0,faced:0},body:body(),visualIdleBody:null,state:'standing',clipName:'idle_natural_v1',
     blinkClock:0,expression:{},walks:[],walk(dt) { this.walks.push(dt); },setLod(lod) { this.wanted=lod; return Promise.resolve(); },applyFace(){},applyCosts(){},teardown(){},
     // T-3439: parked levels, pruned when the figure leaves range.
     parked:new Map(),clock:0,pruned:[],prune(all=false) { this.pruned.push(all); if (all) this.parked.clear(); },
     // T-3553: work at a task (human-tasks.js) eases its posture in on the bounded dt.
     stepTask(){},dropTaskThings(){}};
+  a.emotion = createHumanExpression({ id: 'clock-fixture', scene: a.root, pool: standaloneExpressionPool('full') });
   a.distanceForTest = 2;
   a.step = (dt, visualDt) => actorUpdate.call(a,dt,{distanceTo() { return a.distanceForTest; }},visualDt);
   return a;
@@ -128,10 +131,14 @@ actorDispose.call(a); const disposedCount=a.body; assert.equal(a.step(.05,50),fa
 const layerUpdate = required(engine.match(/\n    update\(dt, camera, visitor = null, visualDt = dt\) \{([\s\S]*?)\n    \},/), 'human layer update')[1];
 // T-3495: `kept` is the jaunt's hold on the everyday people; a held figure is not updated either.
 // T-3553: `hide` takes a figure a stop's neighbourhood no longer keeps out of sight.
-const layerOf = (shown, kept = () => true) => {
-  const actors = new Map([['one',{inRange:true,instance:{},root:{visible:true},update(...args){forwarded.push(args);}}]]);
+// T-3553: `inSight` (drawn, out of doors) is what lets a figure a hold falls on walk on (`stay`).
+const inSight = (a) => !!a.root?.visible && !!a.inRange && !a.indoors && !a.disposed;
+const layerOf = (shown, kept = () => true, one = {}) => {
+  const actors = new Map([['one',{inRange:true,instance:{},root:{visible:true},update(...args){forwarded.push(args);},...one}]]);
   const hairBudget = {actors,update(...args){hairFrames.push(args);}};
-  return new Function('actors','near','emit','THREE','shown','kept','hide','hairBudget','tier',`return function(dt,camera,visitor=null,visualDt=dt){${layerUpdate}}`)(actors,new Set(),()=>{},{},shown,kept,(a)=>{a.root.visible=false;},hairBudget,'full');
+  const fn = new Function('actors','near','emit','THREE','shown','kept','hide','hairBudget','tier','inSight','keep',`return function(dt,camera,visitor=null,visualDt=dt){${layerUpdate}}`)(actors,new Set(),()=>{},{},shown,(a) => !!a.stay || kept(a),(a)=>{a.root.visible=false;},hairBudget,'full',inSight,new Set());
+  fn.one = actors.get('one');
+  return fn;
 };
 const forwarded=[], hairFrames=[]; const layer = layerOf(true);
 const eye={}; layer(.05,{position:eye},{e:1,n:2},3); assert.deepEqual(forwarded.at(-1),[.05,eye,3]);
@@ -140,7 +147,12 @@ assert.deepEqual(hairFrames.at(-1),[null,.05,'full'],'The native layer forwards 
 const beforeHiddenHair = hairFrames.length;
 const beforeHidden = forwarded.length; layerOf(false)(.05,{position:eye}); assert.equal(forwarded.length,beforeHidden,'People hidden (T-3439): no figure is updated or loaded');
 assert.equal(hairFrames.length,beforeHiddenHair,'People hidden also stops the native hair-budget tick');
-layerOf(true, () => false)(.05,{position:eye}); assert.equal(forwarded.length,beforeHidden,'Held by a jaunt (T-3495): the figure is not updated or loaded');
+layerOf(true, () => false, { areaHeld: true, root: { visible: false } })(.05,{position:eye}); assert.equal(forwarded.length,beforeHidden,'Held by a jaunt (T-3495): the figure is not updated or loaded');
+layerOf(true, () => false, { root: { visible: false }, inRange: false })(.05,{position:eye}); assert.equal(forwarded.length,beforeHidden,'Held by a jaunt (T-3495): a figure out of sight is held at once');
+{ // T-3553: a hold falling on a figure in sight never takes it out of sight; it walks on (stay).
+  const walking = layerOf(true, () => false); walking(.05,{position:eye});
+  assert.equal(forwarded.length,beforeHidden + 1,'a figure in sight when a hold falls on it walks on');
+  assert.equal(walking.one.stay,true); assert.equal(walking.one.root.visible,true,'and is not taken out of sight'); }
 
 // Actual shared horse-layer activation: reduced motion, ancestor/range visibility and tier changes cannot bank unseen time.
 const horseUpdate = required(standing.match(/    update\(camera, dt = 0, ([\s\S]*?)\n    \},\n    async setTier/), 'horse update');

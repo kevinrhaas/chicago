@@ -379,6 +379,15 @@ def _attr(value, confidence, note, sources=None, geometry=None):
     return a
 
 
+def _history(sid: str) -> dict:
+    """The short history a drafted building's Overview opens on (the owner, 2026-12-01: "for
+    buldings you know of you should have at least some history"), from the rules' `histories`
+    map, keyed by id. The draft rules build the model; this is the one visitor sentence or three
+    the record carries beside it, and it is copied as written."""
+    text = json.loads(RULES.read_text()).get("histories", {}).get(sid)
+    return {"history": text} if text else {}
+
+
 def build_records(rules=None) -> dict:
     rules = rules or json.loads(RULES.read_text())
     datum = json.loads(DATUM.read_text())
@@ -519,6 +528,8 @@ def site_record(rules, site, datum, grid) -> dict:
     mu0, mv0, mu1, mv1 = parts_m[0]["rect_m"]
     parts = [{"id": f"r{n + 1}", "role": q["role"], "storeys": q["storeys"], "roof": q["roof"],
               **({"pitch_deg": q["pitch_deg"]} if "pitch_deg" in q else {}),
+              # an eave read off a measured elevation (T-3838: the church's aisle and hall)
+              **({"eave_m": q["eave_m"]} if "eave_m" in q else {}),
               "rect": [round(q["rect_m"][0] - mu0, 3) + 0.0, round(q["rect_m"][1] - mv0, 3) + 0.0,
                        round(q["rect_m"][2] - mu0, 3) + 0.0, round(q["rect_m"][3] - mv0, 3) + 0.0],
               "from": q["from"]} for n, q in enumerate(parts_m)]
@@ -608,6 +619,7 @@ def site_record(rules, site, datum, grid) -> dict:
                                "tickets that replace it attribute by attribute under this id.",
                                geometry="record_only"),
             },
+            **_history(sid),
         }],
     }
 
@@ -999,6 +1011,10 @@ def draft_record(rules, block, sheet, parcel, b, kind, f, cp, fid, frow, row, fr
         function["note"] += f" {frow['works']['note']}"
     if kind == "house" and frow.get("household"):
         function["note"] += f" {frow['household']['note']}"
+        # T-3842: a household read off a directory cites it beside the sheet (the Calumet
+        # drafts' Blue Book households); a row without `sources` writes what it always did
+        function["sources"] = function.get("sources", []) + [
+            s_ for s_ in frow["household"].get("sources", []) if s_ not in function.get("sources", [])]
     drawn = "; ".join(p["from"] for p in parts)
     rec = {
         "id": sid,
@@ -1085,6 +1101,7 @@ def draft_record(rules, block, sheet, parcel, b, kind, f, cp, fid, frow, row, fr
                                "tickets that replace it attribute by attribute under this id.",
                                geometry="record_only"),
             },
+            **_history(sid),
         }],
     }
     return rec

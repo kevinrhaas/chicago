@@ -1,0 +1,340 @@
+{
+  "id": "dearborn_randolph_corner_1871",
+  "phase": "block_1866_1871",
+  "name": "Corner block, Dearborn and Randolph Streets (57 to 63 Dearborn)",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/dearborn_randolph_corner_1871__block_1866_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "loc_stereo_1s47905_tremont_house"
+    ]
+  },
+  "documented_range": {
+    "from": "1866-01-01",
+    "to": "1871-10-09",
+    "confidence": "reconstructed",
+    "sources": [
+      "loc_stereo_1s47905_tremont_house",
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "Standing when Carbutt photographed the Tremont House (the Library dates the card between 1860 and 1870) and, by its numbers, in the 1871 directory; its building date is not found, and the range opens at the card's later years, which is reconstructed. Burned 9 October 1871."
+  },
+  "change_note": "",
+  "history": "The pale four-storey corner block at Dearborn and Randolph Streets, with shops under awnings, shown in Carbutt's stereograph of the Tremont House. In 1871 Charles Morris made and sold fireworks at No. 57.",
+  "placement": {
+    "local_e": 711.627,
+    "local_n": -241.577,
+    "rotation_deg": 359.4,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "loc_stereo_1s47905_tremont_house",
+      "edwards_chicago_directory_1871",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "Its front on the east building line of Dearborn Street from 39.2 m south of the Tremont House's south wall, where its north edge falls on that line through the stereograph's solved camera, to Randolph Street's north building line on the 1871 plan, where the picture puts its south edge within a metre and a half. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 711.63 N -241.58.",
+    "symbolic_location": "North-east corner of Dearborn and Randolph Streets, Nos. 57 to 63 Dearborn.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        24.0,
+        0
+      ],
+      [
+        24.0,
+        21.65
+      ],
+      [
+        0,
+        21.65
+      ]
+    ],
+    "confidence": "inferred",
+    "sources": [
+      "loc_stereo_1s47905_tremont_house",
+      "mitchell_1870_chicago_map"
+    ],
+    "note": "The front's 21.7 m from the stereograph and the Randolph Street line; the 24 m depth on Randolph is reconstructed."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "inferred",
+        "fire": {
+          "fate": "walls_stand",
+          "left": "walls",
+          "confidence": "inferred",
+          "sources": [
+            "andreas_1885_v2_buildings"
+          ],
+          "note": "The whole of Dearborn Street between Lake and Randolph burned in the small hours of 9 October, with the Tremont House beside it (Andreas vol. 2, p. 739). A masonry front of this kind left its walls standing; that this one did is inferred, not pictured."
+        },
+        "blocks": [
+          {
+            "name": "the corner block",
+            "box": [
+              0,
+              0,
+              24.0,
+              21.65
+            ],
+            "storeys": [
+              4.9,
+              3.0,
+              3.1,
+              3.95
+            ],
+            "wall": "limestone_pale",
+            "belts": [
+              1
+            ],
+            "water_table": 0.3,
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.7,
+              "brackets": 0.8
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "W": {
+                "bays": {
+                  "n": 8,
+                  "margin": [
+                    0.75,
+                    1.0
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "store",
+                    "w": 2.0,
+                    "h": 4.0,
+                    "sill": 0.2,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.1,
+                    "h": 2.0,
+                    "sill": 0.4,
+                    "hood": "cornice",
+                    "depth": 0.1
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.1,
+                    "h": 2.3,
+                    "sill": 0.5,
+                    "hood": "cornice",
+                    "depth": 0.1
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.1,
+                    "h": 2.0,
+                    "sill": 0.5,
+                    "hood": "cornice",
+                    "depth": 0.1
+                  }
+                ],
+                "awnings": [
+                  0,
+                  1,
+                  2,
+                  3
+                ]
+              },
+              "S": {
+                "bays": {
+                  "n": 7,
+                  "margin": 1.8
+                },
+                "storeys": [
+                  {
+                    "kind": "store",
+                    "w": 2.0,
+                    "h": 4.0,
+                    "sill": 0.2,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.1,
+                    "h": 2.0,
+                    "sill": 0.4,
+                    "hood": "cornice",
+                    "depth": 0.1
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.1,
+                    "h": 2.3,
+                    "sill": 0.5,
+                    "hood": "cornice",
+                    "depth": 0.1
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.1,
+                    "h": 2.0,
+                    "sill": 0.5,
+                    "hood": "cornice",
+                    "depth": 0.1
+                  }
+                ],
+                "confidence": "reconstructed"
+              },
+              "N": "blank",
+              "E": "blank"
+            },
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47905_tremont_house"
+            ],
+            "note": "The pale four-storey front Carbutt's stereograph shows at the Randolph Street end of the block: shops under awnings, three storeys of eight plain windows, a bracketed cornice at 15.0 m; heights and bays through the stereograph's camera. Its Randolph Street side is not pictured and repeats the front."
+          }
+        ],
+        "timbers": [
+          {
+            "box": [
+              0.0,
+              3.3,
+              0.5,
+              9.3
+            ],
+            "z": [
+              15.0,
+              15.65
+            ],
+            "material": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47905_tremont_house"
+            ],
+            "note": "The raised panel on the cornice near the corner, as the stereograph shows it."
+          }
+        ],
+        "note": "The corner block at Dearborn and Randolph, 57 to 63 Dearborn (Edwards 1871: Charles Morris, fireworks maker and dealer, 57), the pale front at the end of the row in Carbutt's stereograph of the Tremont House."
+      },
+      "confidence": "inferred",
+      "sources": [
+        "loc_stereo_1s47905_tremont_house",
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "The front from Carbutt's stereograph through its solved camera; the Randolph side and the depth reconstructed."
+    },
+    "wall_material": {
+      "value": "Pale stone or painted front",
+      "confidence": "inferred",
+      "sources": [
+        "loc_stereo_1s47905_tremont_house"
+      ],
+      "note": "A pale plain front in the monochrome stereograph, built as pale stone; the material is not named.",
+      "geometry": "simplified"
+    },
+    "function": {
+      "value": "store",
+      "confidence": "inferred",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "loc_stereo_1s47905_tremont_house"
+      ],
+      "note": "Shops on the ground storey under awnings in the stereograph; 'Morris Charles, fireworks mnfr. and dealer, 57 Dearborn' (Edwards 1871). The upper floors' use is not found."
+    },
+    "built": {
+      "value": 1866,
+      "confidence": "reconstructed",
+      "sources": [
+        "loc_stereo_1s47905_tremont_house"
+      ],
+      "note": "Standing in Carbutt's stereograph of the Tremont House (between 1860 and 1870); its building date is not found."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2_buildings",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "the size, storeys, stone, architect, cost and date of the 1871 scene's landmark buildings",
+        "when and how each burned on 8-9 October 1871"
+      ],
+      "what_it_does_not_supply": [
+        "measured drawings or surveyed positions: street corners only",
+        "the walls no writer describes"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "loc_stereo_1s47905_tremont_house",
+      "citation": "John Carbutt, '55.—Tremont House, cor. Lake and Dearborn Streets', stereograph (Chicago: J. Carbutt, 131 Lake Street, [between 1860 and 1870]). Library of Congress Prints and Photographs Division, LC-DIG-stereo-1s47905.",
+      "url": "https://www.loc.gov/item/2023636832/",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the Tremont House's massing, storeys and bays on Lake and Dearborn Streets",
+        "its shop fronts, porch, cornice and belvedere"
+      ],
+      "what_it_does_not_supply": [
+        "the south and east walls",
+        "measured storey heights",
+        "colour"
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    }
+  ],
+  "research_note": "THE CORNER BLOCK AT DEARBORN AND RANDOLPH, built by T-3927 for the 1871 scene: the pale four-storey front at the south end of the row on the east side of Dearborn Street that Carbutt's stereograph of the Tremont House shows, reaching the north-east corner of Randolph Street. By the directory's numbering it holds Nos. 57 to 63; Edwards' 1871 directory has Charles Morris, fireworks maker and dealer, at 57.",
+  "research_doc": "",
+  "review_required": false
+}

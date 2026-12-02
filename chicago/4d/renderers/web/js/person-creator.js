@@ -18,7 +18,7 @@
  * built one at a time after the person is drawn, only for the category open, each kept until the
  * choice it shows changes. Opened from the You tab (person-settings.js) and loaded on that click.
  */
-import { faceGroups, faceGroupOf, wardrobe, patchedChoice, randomChoice, personRecord, personAsset, outfitLooks } from './visitor-person.js';
+import { faceGroups, faceGroupOf, wardrobe, patchedChoice, randomChoice, personRecord, personAsset, outfitLooks, photoTemplateCompatibility } from './visitor-person.js';
 import { HAIR_COLOURS } from './human-hair-styles.js';
 
 /* ------------------------------------------------------------ the pieces */
@@ -89,17 +89,18 @@ export function hairSwatch(id) {
 export const eyeSwatch = (lin) => rgb(lin, 1.9);
 
 /** One line of what the person is: style, age, complexion, eyes, hair, dress. */
-export function summaryOf(catalog, choice, yc) {
+export function summaryOf(catalog, choice, yc, photo = null) {
   const lab = (list, id) => (list ?? []).find((o) => o.id === id)?.label ?? null;
-  return [lab(catalog.sexes, choice.sex), lab(catalog.ages, choice.age), lab(catalog.complexions, choice.complexion),
-    lab(catalog.eyes, choice.eyes) && `${lab(catalog.eyes, choice.eyes).toLowerCase()} eyes`,
+  return [lab(catalog.sexes, choice.sex), ...(choice.photo_template ? [photo?.label ?? 'Your saved face'] : [
+    lab(catalog.ages, choice.age), lab(catalog.complexions, choice.complexion),
+    lab(catalog.eyes, choice.eyes) && `${lab(catalog.eyes, choice.eyes).toLowerCase()} eyes`]),
     lab(catalog.hair_colours, choice.hair_colour) && `${lab(catalog.hair_colours, choice.hair_colour).toLowerCase()} hair`,
     yc?.outfit?.label && (yc.look ? `${yc.outfit.label}, ${yc.look.label.toLowerCase()}` : yc.outfit.label)].filter(Boolean).join(' · ');
 }
 
 /** A choice's key for its pictures in `year`: what is drawn (the body and the people layer's row),
  * so two choices drawn alike share it (an outfit's first colouring, named or not). */
-export const choiceKey = (choice, year, catalog) => JSON.stringify([personAsset(choice, year, catalog), personRecord(choice, year, catalog)]);
+export const choiceKey = (choice, year, catalog) => JSON.stringify([personAsset(choice, year, catalog), personRecord(choice, year, catalog), choice.photo_template ?? null]);
 
 /* ------------------------------------------------------------ the creator */
 
@@ -189,7 +190,7 @@ export function createPersonCreator({ doc = globalThis.document, person, year, p
   };
   const rollBtn = footBtn('pc-roll', 'dice', 'Randomize', () => commit(randomChoice(person.choice, Y, C)));
   const undoBtn = footBtn('pc-undo', 'undo', 'Undo', undo);
-  const resetBtn = footBtn('pc-reset', 'restart', 'Start again', () => { remember(); person.reset(); });
+  const resetBtn = footBtn('pc-reset', 'restart', 'Start again', () => change(() => person.reset()));
   const doneBtn = footBtn('pc-done', 'check', 'Done', () => hide());
   const foot = el(doc, 'footer', { class: 'pc-foot' }, [rollBtn, undoBtn, resetBtn, doneBtn]);
   const note = el(doc, 'p', { class: 'pc-liberty', text: 'Liberty: nobody of the town. Dress and looks are drawn from the year\'s own people.' });
@@ -203,12 +204,18 @@ export function createPersonCreator({ doc = globalThis.document, person, year, p
   /* ---- choosing */
 
   const history = [];
-  const remember = () => { history.push(structuredClone(person.choice)); if (history.length > 40) history.shift(); undoBtn.disabled = false; };
-  const apply = (patch) => { remember(); person.set(patch, Y); };
-  const commit = (whole) => { remember(); person.replace(whole); };
+  const remember = (before) => { history.push(before); if (history.length > 40) history.shift(); undoBtn.disabled = false; };
+  function change(fn) {
+    const before = structuredClone(person.choice), old = person.choice;
+    const result = fn();
+    if (person.choice !== old) remember(before);
+    return result;
+  }
+  const apply = (patch) => change(() => person.set(patch, Y));
+  const commit = (whole) => change(() => person.replace(whole));
   function undo() {
     const prev = history.pop();
-    if (prev) person.replace(prev);
+    if (prev) { const old = person.choice; person.replace(prev); if (person.choice === old) history.push(prev); }
     undoBtn.disabled = !history.length;
   }
   undoBtn.disabled = true;
@@ -217,6 +224,8 @@ export function createPersonCreator({ doc = globalThis.document, person, year, p
 
   let frame = 'whole', turn = 0, shown = false, tab = 'body';
   let mainKey = '', mainBusy = null, drawTimer = 0;
+  let photoRows = [], draftId = null, draft = null, photoBusy = false, photoMessage = '', photoLoaded = false;
+  let photoSerial = 0, draftWanted = null, draftPainting = null, closed = false;
   function setFrame(id) {
     frame = id;
     for (const b of zoom.children) b.setAttribute('aria-checked', String(b.dataset.frame === id));
@@ -228,6 +237,7 @@ export function createPersonCreator({ doc = globalThis.document, person, year, p
   }
   function drawMain() {
     if (!portrait || !shown) return Promise.resolve(false);
+    if (draft) return drawDraft();
     const key = choiceKey(person.choice, Y, C);
     const rebuild = key !== mainKey;
     if (rebuild) busy.hidden = false;
@@ -240,8 +250,11 @@ export function createPersonCreator({ doc = globalThis.document, person, year, p
     return run;
   }
   // A change is drawn once the clicking stops; a turn at once, on the figure already built.
-  const drawSoon = () => { win.clearTimeout(drawTimer); busy.hidden = !portrait; drawTimer = win.setTimeout(() => void drawMain(), 140); };
-  const turnNow = () => { if (portrait && shown) void portrait.turnTo(view, { year: Y, turn, frame }); };
+  const drawSoon = () => {
+    win.clearTimeout(drawTimer); busy.hidden = !portrait;
+    drawTimer = win.setTimeout(() => { drawTimer = 0; void drawMain(); }, 140);
+  };
+  const turnNow = () => { if (portrait && shown) { if (draft) void drawDraft(); else void portrait.turnTo(view, { year: Y, turn, frame }); } };
   let spinning = 0;
   function spinTo(deg) {
     const from = turn, to = from + ((((deg - from) % 360) + 540) % 360) - 180, t0 = win.performance?.now?.() ?? Date.now();
@@ -289,7 +302,7 @@ export function createPersonCreator({ doc = globalThis.document, person, year, p
     }
     if (!portrait) return canvas;
     const choice = patchedChoice(person.choice, patch, Y, C);
-    const key = `${choiceKey(choice, Y, C)}|${f}|${t}`;
+    const key = `${choiceKey(choice, Y, C)}|${f}|${t}|${choice.photo_template ? person.photoTier : ''}`;
     if (canvas.dataset.key !== key) {
       canvas.classList.toggle('is-stale', !!canvas.dataset.key);
       canvas.classList.toggle('is-empty', !canvas.dataset.key);
@@ -313,7 +326,8 @@ export function createPersonCreator({ doc = globalThis.document, person, year, p
         // The person as they are: their own figure, already built. Anyone else: a figure of its own.
         const own = choiceKey(job.choice, Y, C) === choiceKey(person.choice, Y, C);
         const ok = await (own ? portrait.draw(job.canvas, { year: Y, frame: job.frame, turn: job.turn })
-          : portrait.preview(job.canvas, { catalog: C, record: (y) => personRecord(job.choice, y, C), asset: (y) => personAsset(job.choice, y, C) },
+          : portrait.preview(job.canvas, { catalog: C, record: (y) => personRecord(job.choice, y, C), asset: (y) => personAsset(job.choice, y, C),
+            acquirePhotoTemplate: (tier, y) => person.acquirePhotoTemplate?.(tier, y, { choice: job.choice }) },
             { year: Y, frame: job.frame, turn: job.turn })).catch(() => false);
         if (ok) { job.canvas.dataset.key = job.key; job.canvas.classList.remove('is-stale', 'is-empty'); }
       }
@@ -348,13 +362,15 @@ export function createPersonCreator({ doc = globalThis.document, person, year, p
         section(C.body_label ?? 'Body style', [radios('Body style', 'pc-grid-tall', C.sexes.map((s) => tile({
           label: s.label, pressed: s.id === choice.sex, onPick: () => apply({ sex: s.id }),
           media: picture(`sex:${s.id}`, { sex: s.id }, { w: 96, h: 144 }) })))]),
-        section('Age', [radios('Age', 'pc-grid-face', C.ages.map((a) => tile({
+        choice.photo_template ? section('Fitted face', [el(doc, 'p', { class: 'pc-note', text: 'The face keeps its reference age. Choose a library face to change age or colouring.' })])
+          : section('Age', [radios('Age', 'pc-grid-face', C.ages.map((a) => tile({
           label: a.label, sub: Number.isFinite(a.years) ? `about ${a.years}` : null, pressed: a.id === choice.age, onPick: () => apply({ age: a.id }),
           media: picture(`age:${a.id}`, { age: a.id }, { frame: 'face', turn: 20, w: 96, h: 96 }) })))]),
       ];
     },
-    face(choice) { return [faceLibrary(choice)]; },
+    face(choice) { return [photoFiles(choice), faceLibrary(choice)]; },
     skin(choice) {
+      if (choice.photo_template) return [section('Fitted face', [el(doc, 'p', { class: 'pc-note', text: 'Your face file keeps its photographic skin and eyes. Choose a library face to use these colours again.' })])];
       return [
         section('Complexion', [radios('Complexion', 'pc-swatches', C.complexions.map((c) => swatch({
           label: c.label, colour: skin(tints[c.id]), pressed: c.id === choice.complexion, onPick: () => apply({ complexion: c.id }) })))]),
@@ -389,18 +405,144 @@ export function createPersonCreator({ doc = globalThis.document, person, year, p
     },
   };
 
+  /* ---- prepared photographic faces, kept on this device */
+
+  async function cancelDraft() {
+    photoSerial++; draftWanted = null;
+    const old = draft; draft = null;
+    if (!old) return;
+    await draftPainting?.catch(() => {});
+    await old.activation.release();
+  }
+  function drawDraft() {
+    if (!draft || !shown || !portrait) return Promise.resolve(false);
+    draftWanted = { who: draft, turn, frame };
+    if (draftPainting) return draftPainting;
+    busy.hidden = false;
+    const run = (async () => {
+      let result = false;
+      while (draftWanted && shown) {
+        const job = draftWanted; draftWanted = null;
+        if (draft !== job.who) continue;
+        result = await portrait.preview(view, job.who.person, { year: Y, turn: job.turn, frame: job.frame,
+          isCurrent: () => shown && draft === job.who }).catch(() => false);
+        if (result) view.dataset.drawn = String(Date.now());
+      }
+      return result;
+    })().finally(() => {
+      if (draftPainting === run) draftPainting = null;
+      if (mainBusy === run) mainBusy = null;
+      busy.hidden = true; void pump();
+    });
+    draftPainting = mainBusy = run;
+    return run;
+  }
+  async function loadPhotoFiles() {
+    if (!person.getPhotoVault) return;
+    try {
+      const vault = await person.getPhotoVault();
+      photoRows = await vault.list(); photoLoaded = true;
+      if (!photoRows.some(r => r.id === draftId)) draftId = photoRows.find(r => r.id === person.choice.photo_template)?.id ?? photoRows[0]?.id ?? null;
+    } catch (error) { photoLoaded = true; photoMessage = error.message; }
+    if (shown && !closed) render();
+  }
+  async function photoAction(action) {
+    if (photoBusy) return;
+    photoBusy = true; photoMessage = ''; render();
+    try { await action(); }
+    catch (error) { photoMessage = error.message || 'This face file could not be opened.'; }
+    finally { photoBusy = false; if (shown && !closed) render(); }
+  }
+  async function previewFile() {
+    const id = draftId;
+    if (!id || !portrait) return;
+    await cancelDraft();
+    const serial = photoSerial;
+    const vault = await person.getPhotoVault(), activation = await vault.activate(id, person.photoTier);
+    try {
+      if (closed || !shown || serial !== photoSerial || id !== draftId) return;
+      const match = photoTemplateCompatibility(person.choice, activation, C);
+      if (!match.ok) throw new Error(match.message);
+      const choice = { ...structuredClone(person.choice), photo_template: id };
+      const who = { catalog: C, record: y => personRecord(choice, y, C, activation), asset: y => personAsset(choice, y, C) };
+      draft = { id, label: activation.label, activation, person: who };
+      photoMessage = 'Preview only. Choose Use face to keep it.';
+      frame = 'face'; turn = 0;
+      for (const b of zoom.children) b.setAttribute('aria-checked', String(b.dataset.frame === frame));
+      stage.dataset.frame = frame; render();
+      await drawDraft();
+    } finally { if (draft?.activation !== activation) await activation.release(); }
+  }
+  function photoFiles(choice) {
+    const selected = photoRows.find(r => r.id === draftId), active = person.photoTemplate;
+    const fit = selected ? photoTemplateCompatibility(choice, selected, C) : { ok: false };
+    const input = el(doc, 'input', { type: 'file', accept: '.chicagoface.json,application/json', 'aria-label': 'Import prepared face file' });
+    input.hidden = true;
+    input.addEventListener('change', () => {
+      const file = input.files?.[0]; if (!file) return;
+      void photoAction(async () => {
+        await cancelDraft();
+        const meta = await person.importPhotoTemplate(file);
+        draftId = meta.id; await loadPhotoFiles();
+        photoMessage = 'Face file imported. Preview it before choosing Use face.';
+      });
+    });
+    const button = (text, action, disabled = false, name = '') => {
+      const b = el(doc, 'button', { type: 'button', class: 'pc-chip', text, disabled: photoBusy || disabled, 'data-photo-action': name });
+      b.style.minHeight = '44px'; b.addEventListener('click', () => void photoAction(action)); return b;
+    };
+    const importButton = el(doc, 'button', { type: 'button', class: 'pc-chip', text: 'Import face file',
+      disabled: photoBusy, 'data-photo-action': 'import' });
+    importButton.style.minHeight = '44px';
+    importButton.addEventListener('click', () => input.click());
+    const list = el(doc, 'div', { class: 'pc-chips', role: 'radiogroup', 'aria-label': 'Saved face files' }, photoRows.map(row => {
+      const b = el(doc, 'button', { type: 'button', class: 'pc-chip', role: 'radio', text: row.label,
+        'aria-checked': String(draftId === row.id), disabled: photoBusy, 'data-photo-id': row.id });
+      b.style.minHeight = '44px';
+      b.addEventListener('click', () => { void cancelDraft(); draftId = row.id; photoMessage = ''; render(); void drawMain(); });
+      return b;
+    }));
+    const actions = el(doc, 'div', { class: 'pc-chips' }, [
+      button('Preview', previewFile, !selected || !fit.ok || !portrait, 'preview'),
+      button('Use face', async () => {
+        const before = structuredClone(person.choice), old = person.choice;
+        await cancelDraft(); await person.usePhotoTemplate(draftId);
+        if (person.choice !== old) remember(before);
+        photoMessage = 'Your fitted face is in use.';
+      }, !selected || !fit.ok, 'use'),
+      button('Remove', async () => {
+        const id = draftId; await cancelDraft();
+        await person.removePhotoTemplate(id); draftId = null; await loadPhotoFiles();
+        photoMessage = 'Face file removed from this device.';
+      }, !selected, 'remove'),
+    ]);
+    const storage = person.photoVault?.persistent === false ? 'For this visit only. Re-import the file next time.'
+      : 'Saved on this device. Import the file again on another device.';
+    const help = el(doc, 'details', {}, [el(doc, 'summary', { text: 'Preparing a face file' }),
+      el(doc, 'p', { class: 'pc-note', text: 'Use the local photo tool to prepare a .chicagoface.json file from your pictures. This page imports the finished file; your original pictures stay with you.' }),
+      el(doc, 'code', { text: 'python3 tools/photo_template.py --help' })]);
+    const details = selected ? `${selected.label} · reference age ${selected.reference_age}` : 'Import a prepared .chicagoface.json file to try your own face.';
+    const message = photoMessage || person.photoStatus?.message || (selected && !fit.ok ? fit.message : '');
+    return section('Your face file', [el(doc, 'p', { class: 'pc-note', text: details }), input,
+      el(doc, 'div', { class: 'pc-chips' }, [importButton]), list,
+      selected && !fit.ok ? el(doc, 'p', { class: 'pc-note', text: fit.message }) : null, actions,
+      active?.state === 'ready' ? el(doc, 'p', { class: 'pc-note', text: `In use: ${active.label}` }) : null,
+      message ? el(doc, 'p', { class: 'pc-note', role: 'status', text: message, 'data-photo-status': '' }) : null,
+      el(doc, 'p', { class: 'pc-note', text: storage }), help].filter(Boolean));
+  }
+
   // The face library (T-3553): Auto, then a tab for each type (photographed faces by age, the
   // painted ones), and that type's faces in bands of tone. As the You tab had it, larger.
   let faceTab = null;
   function faceLibrary(choice) {
     const groups = faceGroups(C, choice.sex, choice.complexion);
-    const autoId = choice.face === 'auto' ? person.record(Y).looks.face_pick : null;
+    const autoId = !choice.photo_template && choice.face === 'auto' ? person.record(Y).looks.face_pick : null;
     if (!groups.some((g) => g.id === faceTab)) faceTab = null;
     faceTab ??= faceGroupOf(groups, autoId ?? choice.face, choice.age);
-    const auto = el(doc, 'button', { type: 'button', class: 'pc-auto', role: 'radio', 'aria-checked': String(choice.face === 'auto'),
+    const auto = el(doc, 'button', { type: 'button', class: 'pc-auto', role: 'radio', 'aria-checked': String(!choice.photo_template && choice.face === 'auto'),
       'data-id': 'auto' }, [svg(doc, 'face', 22), el(doc, 'span', { class: 'pc-auto-text' }, [
         el(doc, 'strong', { text: 'Auto' }), el(doc, 'span', { text: 'A face of your age nearest your complexion' })])]);
-    auto.addEventListener('click', () => { if (choice.face !== 'auto') apply({ face: 'auto' }); });
+    auto.addEventListener('click', () => { if (choice.photo_template || choice.face !== 'auto') apply({ face: 'auto' }); });
     const bar = el(doc, 'div', { class: 'pc-chips', role: 'tablist', 'aria-label': 'Face library' }, groups.map((g) => {
       const t = el(doc, 'button', { type: 'button', class: 'pc-chip', role: 'tab', 'aria-selected': String(g.id === faceTab), 'data-group': g.id,
         title: `${g.label} faces (${g.count})` }, [el(doc, 'span', { text: g.label }), el(doc, 'span', { class: 'pc-chip-n', text: String(g.count) })]);
@@ -416,13 +558,13 @@ export function createPersonCreator({ doc = globalThis.document, person, year, p
       el(doc, 'div', { class: 'pc-faces', role: 'radiogroup', 'aria-label': band.label || group.label }, band.faces.map((f) => {
         n++;
         const label = group.kind === 'photo' ? `${group.label} face ${n}, ${band.label.toLowerCase()}` : `Painted face ${n}`;
-        const b = el(doc, 'button', { type: 'button', class: 'pc-face', role: 'radio', 'aria-checked': String(f.id === choice.face),
+        const b = el(doc, 'button', { type: 'button', class: 'pc-face', role: 'radio', 'aria-checked': String(!choice.photo_template && f.id === choice.face),
           'aria-label': label, title: label, 'data-id': f.id }, [faceThumb(f, group.kind)]);
         if (f.id === autoId) b.classList.add('is-auto');
-        b.addEventListener('click', () => { if (f.id !== choice.face) apply({ face: f.id }); });
+        b.addEventListener('click', () => { if (choice.photo_template || f.id !== choice.face) apply({ face: f.id }); });
         return b;
       }))]));
-    const words = choice.face === 'auto' ? `Auto: the ${autoId ? 'ringed ' : ''}face. Pick any face to keep it.`
+    const words = choice.photo_template ? 'Choose a library face to return to its age and colours.' : choice.face === 'auto' ? `Auto: the ${autoId ? 'ringed ' : ''}face. Pick any face to keep it.`
       : group?.kind === 'photo' ? 'Your complexion, eyes and hair are worn with the face you pick.' : '';
     return el(doc, 'div', { class: 'pc-section pc-library' }, [el(doc, 'h3', { class: 'pc-h', text: 'Face' }), auto, bar,
       el(doc, 'div', { class: 'pc-bands' }, bands), words ? el(doc, 'p', { class: 'pc-note', text: words }) : null]);
@@ -456,7 +598,9 @@ export function createPersonCreator({ doc = globalThis.document, person, year, p
     const scroll = panel.scrollTop;
     panel.replaceChildren(...panels[tab](choice));
     panel.scrollTop = scroll;
-    summary.textContent = summaryOf(C, choice, person.year(Y));
+    summary.textContent = draft ? `Preview · ${draft.label}` : summaryOf(C, choice, person.year(Y), person.photoTemplate);
+    const notice = person.photoStatus?.message;
+    if (notice && tab !== 'face') panel.prepend(el(doc, 'p', { class: 'pc-note', role: 'status', text: notice }));
   }
 
   function showTab(id) {
@@ -465,20 +609,25 @@ export function createPersonCreator({ doc = globalThis.document, person, year, p
     for (const [k, b] of tabBtns) b.setAttribute('aria-selected', String(k === id));
     panel.setAttribute('aria-labelledby', `pc-tab-${id}`);
     dialog.dataset.tab = id;
+    if (id === 'face' && !photoLoaded) void loadPhotoFiles();
     panel.scrollTop = 0;
     render();
   }
 
   const off = person.onChange(() => {
     if (!shown) return;
+    void cancelDraft();
     portrait?.forget?.();
     render();
     drawSoon();
   });
 
+  const offPhoto = person.onPhotoChange?.(() => { if (shown) render(); });
+
   /* ---- open and close */
 
   function show(at = tab) {
+    if (closed) return;
     if (shown) { showTab(at); return; }
     shown = true;
     onOpen();
@@ -493,8 +642,10 @@ export function createPersonCreator({ doc = globalThis.document, person, year, p
   function hide() {
     if (!shown) return;
     shown = false;
+    void cancelDraft();
     spinning++;
     win.clearTimeout(drawTimer);
+    drawTimer = 0;
     queue.length = 0;
     if (dialog.open && typeof dialog.close === 'function') dialog.close(); else dialog.removeAttribute('open');
     dialog.hidden = true;
@@ -508,7 +659,14 @@ export function createPersonCreator({ doc = globalThis.document, person, year, p
     get isOpen() { return shown; },
     get tab() { return tab; },
     /** Settle: the person drawn and every picture of the open panel (the screenshots wait on it). */
-    async settle() { await mainBusy; while (queue.length || working) await new Promise((d) => win.setTimeout(d, 50)); return true; },
-    dispose() { hide(); off(); dialog.remove(); },
+    async settle() {
+      while (drawTimer || mainBusy || queue.length || working) {
+        if (drawTimer) { win.clearTimeout(drawTimer); drawTimer = 0; await drawMain(); }
+        else if (mainBusy) await mainBusy;
+        else await new Promise((d) => win.setTimeout(d, 50));
+      }
+      return true;
+    },
+    dispose() { closed = true; hide(); off(); offPhoto?.(); void cancelDraft(); dialog.remove(); },
   };
 }

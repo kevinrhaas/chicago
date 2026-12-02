@@ -1,0 +1,12 @@
+{
+ "structure_id": "galena_elevator_1871",
+ "source_id": "loc_stereo_1s47911_carbutt_cnw_elevator",
+ "photo": "../../sources/assets/landmarks_1871_t3946/carbutt_195_cnw_elevator_left.jpg",
+ "image_px": [1400, 1400],
+ "principal_px": [700.0, 930.2],
+ "focal_px": 2609.2,
+ "eye": [72.54, -55.07, 1.74],
+ "yaw_deg": 334.18,
+ "sky": "overcast",
+ "solve": "Fitted by T-3946 to the left half of John Carbutt's stereograph No. 195, 'Directors Car, Elevator and Depot, C. & N. W. R. R.' (Library of Congress LC-DIG-stereo-1s47911, cropped from the master TIFF and re-saved at 1400 x 1400 px). A level camera with its principal point at the crop's centre column, solved by least squares on the brick body's far end at its eave (711, 487), the cupola's far end at its eave (546, 238) and at its foot on the body's roof (543, 403), the body's eave and the cupola's eave at the left edge (35, 245) and (210, 70) (their places along the wall free), the end face of the 'C. & N.W.R.' box car at the left edge (its foot at y 1110 and its roof at y 721 across x 5-232, taken 3.8 m tall over the rail and 2.75 m wide), the wall's vanishing point at x 1938 and the horizon near y 960. With the car's height for scale it returns the body's eave at 21.1 m and the cupola's at 28.6 m (built 21.0 and 28.5) and the camera 48 m out from the wall across the North-Western's yard, 55 m east of the house's east end, 1.7 m up, looking west 26 degrees off the wall's line; residuals under 23 px (the cupola's foot, hidden behind the eave's moulding). The house's length and its east end are out of the frame, so the photograph fixes the cupola's stopping short of the far end, not where either begins. Light: high overcast; the wall is evenly lit, the cars throw no hard shadow."
+}

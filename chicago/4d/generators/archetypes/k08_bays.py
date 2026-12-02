@@ -420,6 +420,7 @@ def plan_of(v: dict):
         R, c, k = p["radius_m"], (float(p.get("centre_x_m", 0.0)), p["centre_proud_m"]), p["across_corner"]
         run = Run("arc", "wall" if k == "right" else "side", "side" if k == "right" else "wall", c=c, R=R)
         run.across = k
+        run.quadrant = v.get("kind") == "oriel"   # T-3783: an oriel's slabs trimmed exactly
         return [run], {"centre": c, "kind": "arc", "R": R, "across_corner": k}
     if p["kind"] == "circle":
         R, c = p["radius_m"], (0.0, p["centre_proud_m"])
@@ -611,6 +612,7 @@ def bend(run: Run, flat: dict, out: dict, step, join_quads=False, keep_behind=()
                 # (T-3047: but a shallow bay's window recesses, which run back through it).
                 # T-3048: a chamfer's run stands behind it to the side wall, whose plane trims it
                 across = getattr(run, "across", None)
+                subs = None
                 if getattr(run, "whole", False):
                     pass   # T-3370: a whole ring's stage stands clear of the wall plane
                 elif across is not None:
@@ -618,7 +620,18 @@ def bend(run: Run, flat: dict, out: dict, step, join_quads=False, keep_behind=()
                     # wall's side of the corner (trimmed by the wall's plane) or past the end wall
                     # (trimmed by the end wall's plane), whichever side this run stands on
                     k = 1.0 if across == "right" else -1.0
-                    if run.kind == "arc":
+                    if run.kind == "arc" and getattr(run, "quadrant", False):
+                        # T-3783: a round ORIEL across its corner (217 East Twentieth's) whose ring
+                        # crosses the end wall's plane again just in front of the face, so half
+                        # its arc is no guide to which plane trims a slab: each slab keeps exactly
+                        # what stands outside the house, past the end wall's plane, and what
+                        # stands in front of the face (the house's corner quadrant is the only
+                        # thing taken out), as two pieces
+                        X = lambda q: k * run.world(q[0], q[1], q[2])[0]
+                        subs = [clip_half(piece, lambda q: X(q) + 1e-9),
+                                clip_half(clip_half(piece, lambda q: -X(q)),
+                                          lambda q: run.world(q[0], q[1], q[2])[2] + 1e-9)]
+                    elif run.kind == "arc":
                         # T-3800: a round tower's one arc stands on both sides of the corner: a
                         # slab is trimmed by the plane its own end of the arc meets (the wall's
                         # face at its "wall" junction, the end wall's at its "side" junction)
@@ -640,24 +653,25 @@ def bend(run: Run, flat: dict, out: dict, step, join_quads=False, keep_behind=()
                     piece = clip_half(piece, lambda q: run.world(q[0], q[1], q[2])[0] - xs + 1e-9)
                 elif role not in keep_behind:
                     piece = clip_half(piece, lambda q: run.world(q[0], q[1], q[2])[2] + 1e-9)
-                if len(piece) < 3:
-                    continue
-                pts, nrms, uvs = [], [], []
-                for q in piece:
-                    s, y, z = q[0], q[1], q[2]
-                    al, ou = run.frame(s)
-                    p = run.world(s, y, z)
-                    if -0.01 < p[2] < 0.0 and "side" not in (run.start, run.end) and across is None \
-                            and not getattr(run, "whole", False):     # a mitre's end bent onto the curve: onto the wall plane
-                        p = (p[0], p[1], 0.0)
-                    pts.append(p)
-                    nrms.append(_unit((q[3] * al[0] + q[5] * ou[0], q[4], q[3] * al[2] + q[5] * ou[2])))
-                    uvs.append((q[6], q[7]))
-                n = (0.0, 0.0, 0.0)
-                for j in range(1, len(pts) - 1):
-                    n = _add(n, _cross(_sub(pts[j], pts[0]), _sub(pts[j + 1], pts[0])))
-                if _dot(n, n) > 4e-14:      # a sliver the wall plane left: nothing to draw
-                    add_poly(dst, pts, nrms, uvs)
+                for piece in (subs if subs is not None else [piece]):
+                    if len(piece) < 3:
+                        continue
+                    pts, nrms, uvs = [], [], []
+                    for q in piece:
+                        s, y, z = q[0], q[1], q[2]
+                        al, ou = run.frame(s)
+                        p = run.world(s, y, z)
+                        if -0.01 < p[2] < 0.0 and "side" not in (run.start, run.end) and across is None \
+                                and not getattr(run, "whole", False):     # a mitre's end bent onto the curve: onto the wall plane
+                            p = (p[0], p[1], 0.0)
+                        pts.append(p)
+                        nrms.append(_unit((q[3] * al[0] + q[5] * ou[0], q[4], q[3] * al[2] + q[5] * ou[2])))
+                        uvs.append((q[6], q[7]))
+                    n = (0.0, 0.0, 0.0)
+                    for j in range(1, len(pts) - 1):
+                        n = _add(n, _cross(_sub(pts[j], pts[0]), _sub(pts[j + 1], pts[0])))
+                    if _dot(n, n) > 4e-14:      # a sliver the wall plane left: nothing to draw
+                        add_poly(dst, pts, nrms, uvs)
 
 
 def wall_cells(o: K6.Opening, role, holes, s_lo, s_hi, y_lo, y_hi, d=0.0, hint=(0.0, 0.0, 1.0)):
@@ -4073,6 +4087,8 @@ class Bay:
         behind the wall's face) is not cut at all: it stands whole over the wing's roof."""
         if self.v["roof"].get("upper") is not None:
             return self._two_stage_cone(world, y_e, ov, pitch, cv, tower)
+        if self.v["roof"].get("profile") is not None:
+            return self._profile_cap(world, y_e, ov, cv)
         c, R = self.plan["centre"], self.plan["R"]
         whole = bool(self.v.get("cap_whole")) or bool(self.plan.get("across_corner"))   # T-3800
         Re = R + ov
@@ -4253,6 +4269,105 @@ class Bay:
                              "upper": {"from_m": rise, "out_m": out, "ledge_m": lip, "pitch": p2,
                                        "ledge_y_m": round(y1, 4), "eave_radius_m": round(r2, 4), "whole": whole}}
 
+    def _profile_cap(self, world, y_e, ov, cv):
+        """T-3801: a round tower's cap LATHED from a measured profile (2140 Prairie's corner
+        tower in all four pictures that show its 1904 state: a tall concave slated cap rising
+        from inside the drum's cornice, flared at its foot and nearly upright toward its neck,
+        to a moulded ring and a flat deck ringed with iron cresting). `profile.points` are
+        (radius from the axis, rise over the eaves) from the cap's foot upward; the eaves' ring
+        at the cornice's top is closed in to the first point, and the last point is closed
+        flat to the axis as the deck. Only a whole cap (a tower set across its corner, or a
+        corner turret's) takes one: it stands into no wall, so no slice is cut at the wall."""
+        whole = bool(self.v.get("cap_whole")) or bool(self.plan.get("across_corner"))
+        if not whole:
+            raise ValueError(f"{self.v['id']}: only a whole round cap (across its corner, or cap_whole) is lathed "
+                             f"from a profile")
+        pf = self.v["roof"]["profile"]
+        c, R = self.plan["centre"], self.plan["R"]
+        Re = R + ov
+        cz = 0.0 if abs(c[1]) < 1e-6 else c[1]
+        pts = [(float(r), float(y)) for r, y in pf["points"]]
+        if pts[0][1] != 0.0 or pts[0][0] > Re + 1e-9 or any(b[1] < a[1] for a, b in zip(pts, pts[1:])) \
+                or any(not 0.0 < r <= Re + 1e-9 for r, _ in pts):
+            raise ValueError(f"{self.v['id']}: a cap's profile starts at the eaves within their ring and rises")
+        prof = ([(Re, 0.0)] if pts[0][0] < Re - 1e-9 else []) + pts + [(0.0, pts[-1][1])]
+        k = math.ceil(360.0 / cv["max_seg_deg"])
+        ring = lambda r, y: [(c[0] + r * math.cos(2 * math.pi * j / k), y_e + y,
+                              cz + r * math.sin(2 * math.pi * j / k)) for j in range(k)]
+        rings = [ring(r, y) for r, y in prof]
+        pr = world.prims.setdefault("roof", Prim("roof"))
+        for (r1, y1), (r2, y2), a, b in zip(prof, prof[1:], rings, rings[1:]):
+            dr, dy = r2 - r1, y2 - y1
+            ln = math.hypot(dr, dy)
+            if ln < 1e-9:
+                continue
+            # each vertex is shaded as its band of the profile at its OWN angle round the axis
+            # (the cone's way), so the lathed slabs read as one smooth curve, not as facets
+            N = lambda f: (math.cos(f) * dy / ln, -dr / ln, math.sin(f) * dy / ln)
+            for j in range(k):
+                jj = (j + 1) % k
+                fa, fb = 2 * math.pi * j / k, 2 * math.pi * jj / k
+                q = [(a[j], N(fa)), (a[jj], N(fb)), (b[jj], N(fb)), (b[j], N(fa))]
+                q = [e for i, e in enumerate(q) if math.dist(e[0], q[i - 1][0]) > 1e-9]
+                if len(q) < 3:
+                    continue
+                # T-3783: the quad's corners under a name of their own. Until this they were
+                # `pts`, the profile's, so the deck, the meta and the cresting below read the last
+                # quad's world corner as the profile's last point: 2140's cresting stood at 27.9 m
+                poly = [e[0] for e in q]
+                g = (0.0, 0.0, 0.0)
+                for i in range(1, len(poly) - 1):
+                    g = _add(g, _cross(_sub(poly[i], poly[0]), _sub(poly[i + 1], poly[0])))
+                if _dot(g, N(2 * math.pi * (j + 0.5) / k)) < 0:
+                    q = q[::-1]
+                add_poly(pr, [e[0] for e in q], [e[1] for e in q], [(e[0][0], e[0][2]) for e in q])
+        y_d = y_e + pts[-1][1]
+        self.meta["roof"] = {"kind": "cone", "pitch": self.v["roof"]["pitch"], "eave_radius_m": round(Re, 4),
+                             "segments": k, "apex": [round(c[0], 4), round(y_d, 4), round(cz, 4)],
+                             "profile": {"points": len(pts), "top_m": round(y_d, 4),
+                                         "deck_radius_m": round(pts[-1][0], 4), "whole": True}}
+        cr = pf.get("cresting")
+        if cr:
+            self._round_cresting(world, (c[0], cz), pts[-1][0], y_d, cr, k)
+
+    def _round_cresting(self, world, c, rc, y_d, cr, k):
+        """T-3801: a round deck's cresting as OPEN ironwork, as every picture of 2140's corner
+        tower draws it (the sky through it): a low rail on the deck's edge, a top rail, and
+        upright bars between them about 0.2 m apart rising past the top rail to points. A
+        solid band `height_m` tall (the hip deck's, `_deck_cresting`) read from the street as
+        a black drum on the cap."""
+        h, t = float(cr["height_m"]), float(cr["thickness_m"])
+        if not (0.2 <= h <= 1.2 and 0.02 <= t <= 0.2):
+            raise ValueError(f"{self.v['id']}: a deck's cresting is 0.2-1.2 m tall and 0.02-0.2 m thick")
+        ring = lambda r, y, j: (c[0] + r * math.cos(2 * math.pi * j / k), y, c[1] + r * math.sin(2 * math.pi * j / k))
+        rail = min(0.08, h / 8)
+        top_y = y_d + h * 0.7   # the top rail; the bars' points rise past it
+        for y0, y1 in ((y_d, y_d + rail), (top_y - rail / 2, top_y + rail / 2)):
+            for j in range(k):
+                a, b = j, (j + 1) % k
+                tt = 2 * math.pi * (j + 0.5) / k
+                out = (math.cos(tt), 0.0, math.sin(tt))
+                world.face("iron", [ring(rc, y0, a), ring(rc, y0, b), ring(rc, y1, b), ring(rc, y1, a)], out)
+                world.face("iron", [ring(rc - t, y0, a), ring(rc - t, y0, b), ring(rc - t, y1, b),
+                                    ring(rc - t, y1, a)], (-out[0], 0.0, -out[2]))
+                world.face("iron", [ring(rc, y1, a), ring(rc, y1, b), ring(rc - t, y1, b), ring(rc - t, y1, a)], Y)
+        n = max(8, round(2 * math.pi * rc / 0.2))
+        w = t / 2
+        for i in range(n):
+            f = 2 * math.pi * (i + 0.5) / n
+            ux, uz = math.cos(f), math.sin(f)        # out
+            vx, vz = -uz, ux                         # along the rail
+            mx, mz = c[0] + (rc - t / 2) * ux, c[1] + (rc - t / 2) * uz
+            corner = lambda su, sv, y: (mx + su * w * ux + sv * w * vx, y, mz + su * w * uz + sv * w * vz)
+            y0, y1 = y_d + rail, y_d + h - 0.12
+            for (su0, sv0), (su1, sv1), nn in (((1, -1), (1, 1), (ux, 0.0, uz)), ((-1, 1), (-1, -1), (-ux, 0.0, -uz)),
+                                               ((1, 1), (-1, 1), (vx, 0.0, vz)), ((-1, -1), (1, -1), (-vx, 0.0, -vz))):
+                world.face("iron", [corner(su0, sv0, y0), corner(su1, sv1, y0), corner(su1, sv1, y1),
+                                    corner(su0, sv0, y1)], nn)
+                # its point: the bar's face drawn in to the bar's axis 0.12 m over its top
+                world.face("iron", [corner(su0, sv0, y1), corner(su1, sv1, y1), (mx, y_d + h, mz)], nn)
+        self.meta["roof"]["cresting"] = {"height_m": h, "thickness_m": t, "bars": n, "open": True}
+
     def _deck_cresting(self, world, top, y_d, cr):
         """T-3176: the deck's cresting, an iron band `height_m` tall and `thickness_m` thick
         standing on the deck's edge all round (1827's tower, the Doane photograph), and a post
@@ -4347,7 +4462,8 @@ class Bay:
         # T-3293: a turning may be lathed in fewer `segments` (1912's tower: 6, inside its budget)
         r0, H, k = f["radius_m"], f["height_m"], int(f.get("segments", self.TURNED_SEGS))
         # T-3616: and so does a two-stage cap whose axis stands behind its wall's face (2011's)
-        clip = not (self.v.get("cap_whole") or self.meta["roof"].get("upper", {}).get("whole"))
+        clip = not (self.v.get("cap_whole") or self.meta["roof"].get("upper", {}).get("whole")
+                    or self.meta["roof"].get("profile", {}).get("whole"))
         # T-3634: a half round's turnings stand ON the wall plane (their axis is on it), so a
         # flattened back would be half of every ring laid on one plane, the collar's and the
         # finial's over each other; there the back halves are left out, as the cone's is

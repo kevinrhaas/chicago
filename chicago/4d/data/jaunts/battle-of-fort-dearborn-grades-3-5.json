@@ -1832,7 +1832,7 @@
         "council"
       ],
       "stage": {
-        "caption": "Watch the council: Heald alone before the leaders, the gathering standing round, the blockhouse guns above.",
+        "caption": "Watch the council: Heald alone before the leaders, the gathering standing round, and the blockhouse guns run out and pointed at them.",
         "liberty": "L-1812-staged-jaunts-3553",
         "cast": [
           {
@@ -2282,6 +2282,38 @@
               212.94
             ],
             "heading": 335.0
+          }
+        ],
+        "guns": [
+          {
+            "structure": "first_fort_dearborn_blockhouse_nw",
+            "face": "w",
+            "along": 2.1,
+            "aim": [
+              1119.5,
+              226.0
+            ],
+            "t": 3.0
+          },
+          {
+            "structure": "first_fort_dearborn_blockhouse_nw",
+            "face": "w",
+            "along": 4.6,
+            "aim": [
+              1121.0,
+              231.0
+            ],
+            "t": 4.5
+          },
+          {
+            "structure": "first_fort_dearborn_blockhouse_se",
+            "face": "w",
+            "along": 0.75,
+            "aim": [
+              1112.0,
+              201.0
+            ],
+            "t": 6.0
           }
         ]
       }
@@ -6052,7 +6084,8 @@
                 ],
                 "pace": 1.3
               }
-            ]
+            ],
+            "paint": "black"
           },
           {
             "person": "miami_escort_1812_01",
@@ -13897,7 +13930,8 @@
                 "t": 40,
                 "heading": 257.3
               }
-            ]
+            ],
+            "paint": "black"
           },
           {
             "person": "miami_escort_1812_01",
@@ -16510,7 +16544,8 @@
             ],
             "heading": 134,
             "pose": "lie",
-            "tier": "desktop"
+            "tier": "desktop",
+            "paint": "black"
           },
           {
             "person": "hays_otho",
@@ -18088,7 +18123,8 @@
                 "pace": 1.0,
                 "hide": true
               }
-            ]
+            ],
+            "paint": "black"
           },
           {
             "extra": "wabash_party_2",
@@ -18168,7 +18204,8 @@
                 "pace": 1.0,
                 "hide": true
               }
-            ]
+            ],
+            "paint": "black_streaked"
           },
           {
             "extra": "wabash_party_3",
@@ -18248,7 +18285,8 @@
                 "pace": 1.0,
                 "hide": true
               }
-            ]
+            ],
+            "paint": "black_red_eyes"
           },
           {
             "extra": "wabash_party_4",
@@ -18328,7 +18366,8 @@
                 "pace": 1.0,
                 "hide": true
               }
-            ]
+            ],
+            "paint": "black_above_mouth"
           },
           {
             "extra": "wabash_party_5",
@@ -18409,7 +18448,8 @@
                 "pace": 1.0,
                 "hide": true
               }
-            ]
+            ],
+            "paint": "black_red_brow"
           },
           {
             "extra": "wabash_party_6",
@@ -18489,7 +18529,8 @@
                 "pace": 1.0,
                 "hide": true
               }
-            ]
+            ],
+            "paint": "black_streaked"
           },
           {
             "extra": "wabash_party_7",
@@ -18570,7 +18611,8 @@
                 "pace": 1.0,
                 "hide": true
               }
-            ]
+            ],
+            "paint": "black"
           },
           {
             "extra": "billy_caldwell",
@@ -18811,7 +18853,8 @@
                 ],
                 "hide": true
               }
-            ]
+            ],
+            "paint": "black_above_mouth"
           },
           {
             "extra": "wabash_searcher_2",
@@ -18872,7 +18915,8 @@
                 ],
                 "hide": true
               }
-            ]
+            ],
+            "paint": "black_red_brow"
           },
           {
             "extra": "wabash_searcher_3",
@@ -18933,7 +18977,8 @@
                 ],
                 "hide": true
               }
-            ]
+            ],
+            "paint": "black_streaked"
           },
           {
             "extra": "wabash_searcher_4",
@@ -18971,7 +19016,8 @@
                 ],
                 "hide": true
               }
-            ]
+            ],
+            "paint": "black"
           },
           {
             "extra": "wabash_searcher_5",
@@ -19009,7 +19055,8 @@
                 ],
                 "hide": true
               }
-            ]
+            ],
+            "paint": "black"
           },
           {
             "extra": "wabash_searcher_6",
@@ -19047,7 +19094,8 @@
                 ],
                 "hide": true
               }
-            ]
+            ],
+            "paint": "black_streaked"
           }
         ],
         "fire": {
@@ -19267,8 +19315,8 @@
       "id": "burning",
       "default": true,
       "completion_eligible": true,
-      "read_s": 31,
-      "text": "It is still 16 August 1812. The fort you saw them set on fire is burning down. Heald wrote that the warriors set the fort on fire and left, taking the prisoners with them. Only the brick gunpowder house did not burn. On the third day after the battle, the Kinzies were put into a boat to St. Joseph. Heald and his wife were taken there too. Other prisoners were kept in nearby villages until the next spring. Then most of them were taken to Detroit and set free. The army came back in 1816 and built a second Fort Dearborn on the same ground. One historian warned that the Kinzie family's book, which shaped this story for a hundred years, was very unfair to Captain Heald."
+      "read_s": 25,
+      "text": "It is still 16 August 1812. The fort you saw them set on fire is burning down. Heald wrote that the warriors set the fort on fire and left, taking the prisoners with them. Only the brick gunpowder house did not burn. On the third day after the battle, the Kinzies were put into a boat to St. Joseph. Heald and his wife were taken there too. Other prisoners were kept in nearby villages until the next spring. Then most of them were taken to Detroit and set free. The army came back in 1816 and built a second Fort Dearborn on the same ground."
     }
   ],
   "keepsake": {
@@ -19689,7 +19737,9 @@
   "liberties": [
     "L-1812-staged-jaunts-3553",
     "L-1812-burning-of-the-fort",
-    "L-1812-names-3553"
+    "L-1812-names-3553",
+    "L-1812-fort-guns",
+    "L-1812-face-paint"
   ],
   "long_form": true,
   "version_of": "battle-of-fort-dearborn"

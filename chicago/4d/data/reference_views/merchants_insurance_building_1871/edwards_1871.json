@@ -1,0 +1,13 @@
+{
+ "structure_id": "merchants_insurance_building_1871",
+ "scene": "1871",
+ "source_id": "edwards_1871_merchants_insurance_advertisement",
+ "photo": "../../sources/assets/landmarks_1871_t3886/edwards_1871_merchants_insurance_building.jpg",
+ "image_px": [1447, 1301],
+ "principal_px": [723.5, 1073.6],
+ "focal_px": 4696.9,
+ "eye": [172.66, -154.17, 1.6],
+ "yaw_deg": 316.98,
+ "sky": "overcast",
+ "solve": "T-3953 (2026-12-01): fitted to the Merchants' Insurance Company's advertisement opposite the title page of Edwards's Annual Directory of Chicago, 1871 (the committed copy, 1447 x 1301 px, the whole leaf with the heading). The engraver drew the building from across the crossing of LaSalle and Washington Streets, south-east of it: Washington Street's front at left, LaSalle Street's at right. A level camera, its principal point on the leaf's centre column and its eye held at 1.6 m, was solved by least squares on six points with the record's square plan (30.5 m each way) and its cornice at 18.7 m held: the corner's cornice (752, 690) and the top of its basement (752, 1085), the Washington Street front's far end at the cornice (298, 733) and basement (298, 1080), and the LaSalle Street front's far end at the cornice (1165, 707) and basement (1165, 1075). The engraving's perspective is loose: the fit runs to a long lens from far off (4697 px, about 230 m) at 10.5 px rms, the largest residual 20 px at the LaSalle front's far cornice, and freeing the two fronts' lengths runs off to a 40 by 22 m plan the eight equal bays on each front refuse, so the square plan is kept. A closer camera (2200 px) fits at 20 px. UNCERTAINTY: large for any dimension; good for the storeys, the bays and the order of the openings. LIGHT: drawn, no shadows; rendered overcast."
+}

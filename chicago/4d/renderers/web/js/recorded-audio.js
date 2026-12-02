@@ -3,6 +3,7 @@
 import { createHabitatAudio } from './habitat-audio.js';
 import { createTransportAudio } from './transport-audio.js';
 import { createWorkAudio } from './work-audio.js';
+import { createCityAudio } from './city-audio.js';
 import { gustAtScene, windGustGain } from './wind-gust.js';
 
 export const AUDIO_BASE = new URL('../audio/', import.meta.url);
@@ -40,7 +41,12 @@ export function musicFor(catalog, year) {
  * flight to the first stop, then loops its bed, or the cue its current stop names (the
  * battle's four movements); its closing cue plays once over the closing scene and the
  * Outing complete card, then the music rests until the jaunt is over. `played` holds the
- * one-shot cues already heard in this outing. null: no score, the era's playlist plays. */
+ * one-shot cues already heard in this outing. null: no score, the era's playlist plays.
+ * The owner, 2026-11-30 ("music coming in and then fading out towards the end"): a closing
+ * that is a statement (`score_statement`, an era overture's finale) waits under the bed while
+ * the closing scene's last words are spoken and swells in on Outing complete. T-3923: it comes in
+ * `under` them for their last STATEMENT.under_s (`jaunt.left`, seconds they have left) and swells
+ * as they end. */
 export function scoreCueFor(catalog, jaunt, played = new Set()) {
   const score = catalog?.jaunt_score; if (!score || !jaunt?.id) return null;
   const plan = score.jaunts?.[jaunt.id] ?? (jaunt.version_of ? score.jaunts?.[jaunt.version_of] : null);
@@ -53,9 +59,27 @@ export function scoreCueFor(catalog, jaunt, played = new Set()) {
   }
   if (['closing', 'outcome'].includes(jaunt.phase)) {
     const a = asset(plan.closing);
+    if (a?.score_statement && jaunt.phase === 'closing' && !played.has(a.id)) {
+      // T-3923: under the last words for their final STATEMENT.under_s, swelling once they are done.
+      const left = Number.isFinite(jaunt.left) ? jaunt.left : null;
+      return left != null && left <= STATEMENT.under_s ? { asset: a, loop: false, role: 'closing', under: left > 0 } : bed();
+    }
     return a && !played.has(a.id) ? { asset: a, loop: false, role: 'closing' } : { quiet: true };
   }
   return bed();
+}
+
+/** T-3865: the bed a roam wants when no jaunt plays its own, from catalog.roam_score: `roam` is
+ * { kind, at } (kind 'city', 'fire' or 'ruins'; `at` the fire clock 'YYYY-MM-DDTHH:MM' or null).
+ * A roam with phases plays the first whose `until` is later than `at` (none: the last). null: no
+ * bed for this roam, and the era's playlist plays if it has one. */
+export function roamCueFor(catalog, year, roam) {
+  const phases = roam?.kind ? catalog?.roam_score?.roams?.[String(year)]?.[roam.kind] : null;
+  if (!Array.isArray(phases) || !phases.length) return null;
+  const at = typeof roam.at === 'string' ? roam.at : '';
+  const row = phases.find((p) => p.until && at && at < p.until) ?? phases.findLast((p) => !p.until) ?? phases.at(-1);
+  const asset = catalog.assets.find((a) => a.id === row.cue && a.kind === 'music' && a.runtime_enabled !== false);
+  return asset ? { asset, loop: true, role: 'roam' } : null;
 }
 
 /** T-3569: shuffled eras (catalog.music_shuffle_eras) start at a random track and
@@ -79,7 +103,8 @@ export function playlistOrder(n, shuffle, random = Math.random, avoid = -1) {
  * a bounded increase beside the scene's classified lake shore. */
 export function windGain(year, season, water, distance = Infinity) {
   if (season === 'winter') return 0;
-  const town = { '1812': .03, '1835': .022, '1904': .012 }[String(year)] ?? .012;
+  // T-3865: 1871's wooden city sits between 1835's town and 1904's paved avenue.
+  const town = { '1812': .03, '1835': .022, '1871': .016, '1904': .012 }[String(year)] ?? .012;
   const shore = water === 'lake' && Number.isFinite(distance)
     ? Math.max(0, 1 - Math.max(0, distance) / 56) ** 2 : 0;
   return (town + (.055 - town) * shore) * (season === 'fall' ? .5 : 1);
@@ -110,11 +135,38 @@ export function waterKind(wet, terrain, zone) {
     const shore=line.e[i]*(1-(t-i))+line.e[i+1]*(t-i);
     if (x>shore+6) return 'lake';
   }
+  // T-3865: 1871's river is centre lines with widths (its epoch's river.geojson), not polygons.
+  for (const f of zone.features.filter(f=>f.kind==='river_line')) {
+    for (let i=1;i<f.line.length;i++) {
+      const a=f.line[i-1],b=f.line[i],dx=b[0]-a[0],dn=b[1]-a[1];
+      const t=Math.max(0,Math.min(1,((x-a[0])*dx+(n-a[1])*dn)/(dx*dx+dn*dn||1)));
+      if (Math.hypot(x-a[0]-t*dx,n-a[1]-t*dn)<=f.width_m/2+8) return 'river';
+    }
+  }
   for (const f of zone.features.filter(f=>f.kind==='river')) {
     if (insideRing(x,n,f.polygon[0]) && !f.polygon.slice(1).some(r=>insideRing(x,n,r))) return 'river';
   }
   return null; // Unknown water remains quiet until classified, never generic surf.
 }
+
+/** The owner, 2026-11-30: an opening or closing statement and the bed overlap for `xfade_s`; a
+ *  closing swells in over `rise_s`. A statement leads rather than sits under a voice, so it plays
+ *  at `lead` times the bed's level on the music bus (+10 dB: at the default Music level a bed sits
+ *  some 27 dB under the narrator, too far down for a close to be heard swelling in); narration
+ *  still ducks it. A decoded statement may hold at most `max_bytes` (a minute of 48 kHz stereo is
+ *  23 MB), else it streams on the element as before. */
+export const STATEMENT = Object.freeze({ xfade_s: 6, rise_s: 3, lead: 3.2, max_bytes: 24 * 1024 * 1024,
+  // The owner, 2026-11-30 (T-3923, round 2): "have the music start toward the end faded under as a
+  // bed during the closing maybe 20 seconds ... then the closing themes can continue at full
+  // background volume". A closing statement begins `under_s` before the closing scene's last words
+  // are done, rising over `under_rise_s` to `under` (a bed's level: statements are cut at -19 LUFS, beds at -23) beneath them, and swells to
+  // `lead` when they are; a visitor who ends the jaunt before then hears it fade over `end_s`.
+  under_s: 20, under_rise_s: 8, under: .63, end_s: 4 });
+
+/** The owner, 2026-11-30: "music should always fade in and out". The streamed element never
+ *  starts at full or stops dead: a cue or track change fades out over `out_s` and the next rises
+ *  over `in_s`; music turned off, a new year, or the jaunt's End fade it away over `out_s`. */
+export const MUSIC_FADE = Object.freeze({ out_s: 3, in_s: 3 });
 
 export function createRecordedAudio({ ctx, ambience, effects, music, environment = () => ({}), workEnvironment = () => ({}),
   fetcher = globalThis.fetch?.bind(globalThis), media = () => new Audio(),
@@ -123,6 +175,9 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
   let disposed = false, enabled = false, effectsOn = false, musicOn = false, catalog = null, pending = null;
   let year = '', generation = 0, controller = null, musicFailed = false;
   let player = null, mediaNode = null, track = null, trackIndex = 0, order = null, fallback = false;
+  // T-3922: a play the browser refused (no tap behind it: the page came back from another app)
+  // waits for the next tap (`unblock`) rather than giving up on music for the visit.
+  let blocked = false;
   let decoder = null;
   const buffers = new Map(), loads = new Map(), voices = new Map(), failed = new Set();
   const errors = new Set();
@@ -131,16 +186,27 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
   // T-3710: what the one streamed player is playing ({ kind: 'era' } or a jaunt's score cue),
   // the fader it plays through (a cue change dips it rather than cutting), and the jaunt.
   let current = null, fader = null, switching = false, attemptId = 0;
-  let jaunt = null, session = null, played = new Set();
+  let jaunt = null, session = null, played = new Set(), roam = null;
+  // The owner, 2026-11-30: "opening and closing music that is more engaging and cross fades into
+  // background jaunt music". A statement (an opening or closing cue marked score_statement: an era
+  // overture's head or finale, Remembrance) plays from a decoded buffer on the music bus beside
+  // the streamed element, so the two truly overlap: the bed rises under an opening's last
+  // STATEMENT.xfade_s, and fades out as a closing swells in. Only one at a time; it is freed when
+  // it ends. A statement that cannot be had (too big, undecodable) plays on the element instead.
+  let statement = null, opusOk = null;
+  const unbuffered = new Set();
   const habitat = createHabitatAudio({ ctx, output: ambience, catalog: () => catalog, environment,
     fetcher, base, now, decodeAudio: decode, onError: message => report(message) });
   const transport = createTransportAudio({ ctx, output: effects, catalog: () => catalog, environment,
     fetcher, base, now, decodeAudio: decode, onError: message => report(message) });
   const work = createWorkAudio({ ctx, output: effects, catalog: () => catalog,
     fetcher, base, decodeAudio: decode, onError: message => report(message) });
+  // T-3865: 1871's fire, crowd and Court House bell, on the ambience bus.
+  const city = createCityAudio({ ctx, output: ambience, catalog: () => catalog, environment,
+    fetcher, base, decodeAudio: decode, onError: message => report(message) });
   function report(message) { if (message) errors.add(message); onStatus(state()); }
-  function state() { return { year, voices: [...voices.keys(), ...habitat.state.voices, ...transport.state.voices, ...work.state.voices], decodedBytes: [...buffers.values()].reduce((n, b) => n + b.length * b.numberOfChannels * 4, 0) + habitat.state.decodedBytes + transport.state.decodedBytes + work.state.decodedBytes,
-    track: track?.title ?? null, playing: !!player && !player.paused, score: current?.kind === 'cue' ? current.asset.id : null, errors: [...errors], loading: loads.size + (pending ? 1 : 0) + habitat.state.loading + transport.state.loading + work.state.loading, habitat: habitat.state, transport: transport.state, work: work.state }; }
+  function state() { return { year, voices: [...voices.keys(), ...habitat.state.voices, ...transport.state.voices, ...work.state.voices, ...city.state.voices], decodedBytes: [...buffers.values()].reduce((n, b) => n + b.length * b.numberOfChannels * 4, 0) + habitat.state.decodedBytes + transport.state.decodedBytes + work.state.decodedBytes + city.state.decodedBytes,
+    track: track?.title ?? null, playing: !!player && !player.paused, blocked, score: current?.kind === 'cue' ? current.asset.id : null, statement: statement?.asset.id ?? null, statementSounding: !!statement?.source, statementUnder: !!statement?.under, errors: [...errors], loading: loads.size + (pending ? 1 : 0) + habitat.state.loading + transport.state.loading + work.state.loading + city.state.loading, habitat: habitat.state, transport: transport.state, work: work.state, city: city.state }; }
   function fade(param, value) { param.setTargetAtTime(value, ctx.currentTime, 0.3); }
   function stopVoice(id) {
     const v = voices.get(id); if (!v) return;
@@ -148,18 +214,83 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
     v.source.onended = () => { v.source.disconnect(); v.gain.disconnect(); v.pan?.disconnect(); };
     v.source.stop(ctx.currentTime + 1.5);
   }
-  function stopMusic() {
-    if (player) { player.pause(); player.onended = null; player.onerror = null; player.removeAttribute('src'); player.load(); }
-    mediaNode?.disconnect(); fader?.disconnect(); player = null; mediaNode = null; fader = null; track = null;
-    current = null; switching = false;
+  function statementUrl(asset) {
+    // Asked of the music element, or a bare one (never the factory's: one element plays the music).
+    if (opusOk == null) { try { opusOk = !!(player ?? new globalThis.Audio()).canPlayType?.('audio/ogg; codecs="opus"'); } catch { opusOk = false; } }
+    return new URL(opusOk ? asset.opus : asset.aac, base);
+  }
+  /** Start a statement (idempotent for the one already under way). */
+  function beginStatement(asset, role, under = false) {
+    if (statement?.asset.id === asset.id) return;
+    stopStatement(1.5);
+    const own = generation, s = statement = { asset, role, session, under, source: null, gain: null, handed: false };
+    controller ??= new AbortController();
+    (async () => {
+      const r = await fetcher(statementUrl(asset), { signal: controller.signal });
+      if (!r.ok) throw Error(`HTTP ${r.status}`);
+      const bytes = await r.arrayBuffer();
+      if (disposed || own !== generation || statement !== s) return null;
+      const buffer = await decode(bytes);
+      if (buffer.length * buffer.numberOfChannels * 4 > STATEMENT.max_bytes) throw Error('statement exceeds its audio memory budget');
+      return buffer;
+    })().then(buffer => {
+      if (!buffer || disposed || own !== generation || statement !== s || !musicOn) return;
+      const source = ctx.createBufferSource(), gain = ctx.createGain(), at = ctx.currentTime;
+      source.buffer = buffer; source.connect(gain); gain.connect(music);
+      gain.gain.setValueAtTime(0, at);
+      if (s.under) gain.gain.linearRampToValueAtTime(STATEMENT.under, at + STATEMENT.under_rise_s);
+      else gain.gain.linearRampToValueAtTime(STATEMENT.lead, at + (role === 'closing' ? STATEMENT.rise_s : .05));
+      s.source = source; s.gain = gain;
+      source.onended = () => {
+        source.disconnect(); gain.disconnect();
+        if (statement !== s) return;
+        statement = null; played.add(asset.id); steer();
+      };
+      source.start(at);
+      // An opening hands over to the bed for its last seconds, where its own fade lies.
+      if (role === 'opening') later(() => { if (statement === s) { s.handed = true; steer(); } }, Math.max(0, buffer.duration - STATEMENT.xfade_s) * 1000);
+      report(); steer();
+    }).catch(e => {
+      if (e?.name === 'AbortError' || statement !== s) return;
+      statement = null; unbuffered.add(asset.id); report(`${asset.id}: ${e.message}`); steer();
+    });
+  }
+  /** T-3923: a closing under the last words swells to its lead once they are done. */
+  function swellStatement() {
+    const s = statement; if (!s?.under) return;
+    s.under = false; if (!s.gain) return; // not decoded yet: it begins at its lead
+    const at = ctx.currentTime;
+    s.gain.gain.cancelScheduledValues(at); s.gain.gain.setValueAtTime(s.gain.gain.value, at);
+    s.gain.gain.linearRampToValueAtTime(STATEMENT.lead, at + STATEMENT.rise_s);
+  }
+  function stopStatement(fade_s = .5) {
+    const s = statement; statement = null;
+    if (!s?.source) return;
+    const at = ctx.currentTime;
+    s.gain.gain.cancelScheduledValues(at); s.gain.gain.setTargetAtTime(0, at, fade_s / 4);
+    s.source.onended = () => { s.source.disconnect(); s.gain.disconnect(); };
+    try { s.source.stop(at + fade_s); } catch { /* already stopped */ }
+  }
+  /** Stop the element: at once, or (fade_s) fading it away first, its graph freed after. */
+  function stopMusic(fade_s = 0) {
+    const element = player, node = mediaNode, gain = fader;
+    player = null; mediaNode = null; fader = null; track = null; current = null; switching = false;
+    if (!element) return;
+    element.onended = null; element.onerror = null;
+    const free = () => { element.pause(); element.removeAttribute('src'); element.load(); node?.disconnect(); gain?.disconnect(); };
+    if (!(fade_s > 0) || element.paused || !gain) { free(); return; }
+    gain.gain.cancelScheduledValues(ctx.currentTime); gain.gain.setValueAtTime(gain.gain.value, ctx.currentTime);
+    gain.gain.setTargetAtTime(0, ctx.currentTime, fade_s / 4);
+    later(free, fade_s * 1000);
   }
   function reset() {
-    habitat.reset(); transport.reset(); work.reset();
+    habitat.reset(); transport.reset(); work.reset(); city.reset();
     generation++; controller?.abort(); controller = null; pending = null;
     loads.clear(); targets.clear(); failed.clear(); buffers.clear();
     decoder = null;
     for (const id of [...voices.keys()]) stopVoice(id);
-    stopMusic(); trackIndex = 0; order = null; musicFailed = false;
+    stopStatement(disposed ? .3 : MUSIC_FADE.out_s); unbuffered.clear();
+    stopMusic(disposed ? 0 : MUSIC_FADE.out_s); trackIndex = 0; order = null; musicFailed = false;
   }
   async function readCatalog() {
     if (catalog || pending || disposed || (!enabled && !musicOn && !effectsOn) || failed.has('catalog')) return;
@@ -239,6 +370,7 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
       // The rejected Opus play promise can arrive after onerror has already
       // started AAC. Only the current attempt may stop or replace playback.
       if (e.name === 'NotSupportedError') fail(e);
+      else if (e.name === 'NotAllowedError') { stopMusic(); blocked = true; report(); }
       else { report(`Music playback: ${e.message}`); stopMusic(); musicFailed = true; }
     });
   }
@@ -277,15 +409,27 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
     };
   }
   function wanted() {
-    const cue = scoreCueFor(catalog, jaunt, played);
+    // A statement sounding keeps the element quiet under it, but for an opening's last seconds,
+    // when the bed comes up beneath it (heard: the plan moves on past it).
+    if (statement && !statement.handed) return { kind: 'quiet', under: statement.role };
+    const heard = statement?.handed ? new Set([...played, statement.asset.id]) : played;
+    const cue = scoreCueFor(catalog, jaunt, heard);
     if (cue?.quiet) return { kind: 'quiet' };
-    if (cue) return { kind: 'cue', asset: cue.asset, loop: cue.loop, role: cue.role };
+    if (cue?.asset.score_statement && !unbuffered.has(cue.asset.id)) return { kind: 'quiet', under: cue.role };
+    if (cue) return { kind: 'cue', asset: cue.asset, loop: cue.loop, role: cue.role, rise: !!statement?.handed };
+    // T-3865: no jaunt cue: the roam's own bed, where the year gives its roams one.
+    const bed = jaunt ? null : roamCueFor(catalog, year, roam);
+    if (bed) return { kind: 'cue', asset: bed.asset, loop: true, role: 'roam' };
     return musicFor(catalog, year).length ? { kind: 'era' } : { kind: 'quiet' };
   }
   function start(want) {
     current = want;
     if (want.kind === 'quiet') { if (player && !player.paused) player.pause(); report(); return; }
     ensurePlayer();
+    // Everything the element starts rises from silence: under an opening's last seconds over its
+    // crossfade, otherwise over MUSIC_FADE.in_s.
+    fader.gain.cancelScheduledValues(ctx.currentTime); fader.gain.setValueAtTime(0, ctx.currentTime);
+    fader.gain.setTargetAtTime(1, ctx.currentTime, (want.rise ? STATEMENT.xfade_s : MUSIC_FADE.in_s) / 4);
     if (want.kind === 'cue') { begin(want.asset, want.loop); return; }
     const list = musicFor(catalog, year), shuffle = (catalog.music_shuffle_eras ?? []).includes(String(year));
     if (order?.length !== list.length) { order = playlistOrder(list.length, shuffle, random); trackIndex = 0; }
@@ -295,7 +439,16 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
    * a second and starts the next one rising, never a cut; a closing cue is never cut short, so
    * its cadence lands even when the visitor closes the card. */
   function steer() {
-    if (disposed || !musicOn || !catalog || musicFailed || switching) return;
+    if (disposed || !musicOn || !catalog) return;
+    // A statement the jaunt wants now begins (an opening at the start, a closing on Outing
+    // complete); an opening still sounding ends with its outing, a closing never is cut.
+    const cue = scoreCueFor(catalog, jaunt, played);
+    if (cue?.asset?.score_statement && !unbuffered.has(cue.asset.id) && !played.has(cue.asset.id)
+      && !(statement?.role === 'closing')) beginStatement(cue.asset, cue.role, !!cue.under);
+    // T-3923: an opening, or a closing still under the last words, ends with its outing, fading.
+    else if (statement && statement.session !== session && (statement.role === 'opening' || statement.under)) stopStatement(STATEMENT.end_s);
+    else if (statement?.role === 'closing' && statement.under && cue?.asset?.id === statement.asset.id && !cue.under) swellStatement();
+    if (musicFailed || switching || blocked) return;
     const want = wanted();
     if (current && current.kind === want.kind && (want.kind !== 'cue' || current.asset.id === want.asset.id)) return;
     if (!player) { if (want.kind !== 'quiet') start(want); return; }
@@ -304,20 +457,24 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
     if (!sounding) { start(want); return; }
     switching = true;
     const own = generation, element = player;
-    fader.gain.setTargetAtTime(0, ctx.currentTime, .3);
+    // Under a statement the bed goes slowly, a crossfade rather than a dip.
+    const slow = want.kind === 'quiet' && want.under, out_s = slow ? STATEMENT.xfade_s : MUSIC_FADE.out_s;
+    fader.gain.cancelScheduledValues(ctx.currentTime); fader.gain.setValueAtTime(fader.gain.value, ctx.currentTime);
+    fader.gain.setTargetAtTime(0, ctx.currentTime, out_s / 4);
     later(() => {
       if (disposed || own !== generation || player !== element) return;
       switching = false;
-      fader.gain.setTargetAtTime(1, ctx.currentTime, .25);
       const next = wanted();
-      if (current && current.kind === next.kind && (next.kind !== 'cue' || current.asset.id === next.asset.id)) return;
+      if (current && current.kind === next.kind && (next.kind !== 'cue' || current.asset.id === next.asset.id)) {
+        fader.gain.setTargetAtTime(1, ctx.currentTime, MUSIC_FADE.in_s / 4); return;
+      }
       start(next);
-    }, 1200);
+    }, out_s * 1000);
   }
   function playMusic() { steer(); }
   function update() {
     if (disposed || (!enabled && !musicOn && !effectsOn)) {
-      habitat.sync({ enabled: false, year, duck }); transport.sync({ enabled: false, year, duck }); return;
+      habitat.sync({ enabled: false, year, duck }); transport.sync({ enabled: false, year, duck }); city.sync({ enabled: false, year, duck }); return;
     }
     if (!catalog) { void readCatalog(); return; }
     const env = environment() ?? {}, camera = env.camera;
@@ -354,12 +511,15 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
       for (const id of [...voices.keys()]) stopVoice(id);
     }
     habitat.sync({ enabled, year, duck });
+    city.sync({ enabled, year, duck });
     transport.sync({ enabled: effectsOn, year, duck });
     playMusic();
   }
   return {
-    sync({ active, ambienceOn, effectsOn: wantsEffects, musicOn: wantsMusic, year: nextYear, musicLevel: level = .4, jaunt: nextJaunt = null } = {}) {
+    sync({ active, ambienceOn, effectsOn: wantsEffects, musicOn: wantsMusic, year: nextYear, musicLevel: level = .4, jaunt: nextJaunt = null, roam: nextRoam = null } = {}) {
       if (disposed) return;
+      // T-3865: the roam under way ({ kind, at }), for its bed when no jaunt plays.
+      roam = nextRoam?.kind ? nextRoam : null;
       // T-3710: the jaunt under way, if any ({ id, version_of, phase, stop, session }).
       jaunt = nextJaunt?.id ? nextJaunt : null;
       const outing = jaunt ? `${jaunt.id}#${jaunt.session ?? ''}` : null;
@@ -373,7 +533,7 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
       if (!effectsOn) work.reset();
       fade(music.gain, Math.min(1, Math.max(0, level)) ** 2 * .5 * duck);
       if (!enabled) { targets.clear(); for (const id of [...voices.keys()]) stopVoice(id); }
-      if (!musicOn) { stopMusic(); musicFailed = false; }
+      if (!musicOn) { stopMusic(MUSIC_FADE.out_s); stopStatement(MUSIC_FADE.out_s); musicFailed = false; blocked = false; }
       update();
     },
     update,
@@ -385,8 +545,10 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
       work.frame({ ...workEnvironment(), enabled: true });
     },
     // Future narration can duck both buses without coupling to a voice provider.
-    setSpeechActive(on) { duck = on ? .3 : 1; habitat.setDuck(duck); transport.setDuck(duck); work.setDuck(duck); fade(music.gain, musicLevel ** 2 * .5 * duck); for (const id of voices.keys()) applyVoice(id); },
+    setSpeechActive(on) { duck = on ? .3 : 1; habitat.setDuck(duck); transport.setDuck(duck); work.setDuck(duck); city.setDuck(duck); fade(music.gain, musicLevel ** 2 * .5 * duck); for (const id of voices.keys()) applyVoice(id); },
+    /** T-3922: inside a tap, music a refused play left waiting starts again. */
+    unblock() { if (!blocked || disposed) return; blocked = false; steer(); },
     get state() { return state(); },
-    dispose() { disposed = true; enabled = false; musicOn = false; effectsOn = false; reset(); habitat.dispose(); transport.dispose(); work.dispose(); },
+    dispose() { disposed = true; enabled = false; musicOn = false; effectsOn = false; reset(); habitat.dispose(); transport.dispose(); work.dispose(); city.dispose(); },
   };
 }

@@ -172,7 +172,7 @@ BOOT PAYLOAD — first visit stands in the 1835 street
 Three consecutive runs produced byte-identical totals — the measurement is a
 property of the tree, not of the run.
 
-**The boot payload budget is 49.9 MB**, consciously re-budgeted on 2026-11-26 by T-3775 for the owner's photographic faces, which every person in the first view now wears (T-3767, T-3768), after a cut that took their review records out of the boot, and for a day of the people's code past § 4s's room (§ 4t). It had been set at 49.6 MB on 2026-11-18 by T-3651 for three owner-requested parcels that now stand in the first view: the photographic farm-box wagon (T-3558), the riding horse and its levels (T-3559, T-3560) and a townsperson's figure with its cloth sheets (the people work of T-3553, T-3555 and T-3644), plus the people's code past § 4q's room (§ 4r). It had been set at 46.6 MB on 2026-11-16 by T-3624 for the 1835 commercial core's row of stores and the ground behind them (T-3605) and a day of the walk's code past § 4o's room (§ 4p). It had been set at 45.7 MB earlier the same day by T-3609 for the 1835 townspeople's comings and goings (T-3556) and two days of the people's code past § 4n's room (§ 4o). It had been set at 45.2 MB on 2026-11-14 by T-3599 for four days of the owner's people and town code past § 18's room (§ 4n), and before that at 44.9 MB on 2026-11-10 for the early masonry maps (§ 18), after the measured retained street (§ 4m). It was re-set to 40.2 MB on 2026-11-06 by T-3425 for five days of the
+**The boot payload budget is 50.3 MB**, consciously re-budgeted on 2026-11-29 by T-3872 for three days of the owner's people, fire-night and classroom work past § 4t's room, after a cut that took the residents' portrait review out of the boot (§ 4u); on 2026-11-30 T-3873 cut 1812's and 1904's people out of the 1835 boot and left it at 50.009 MB (§ 4v). It had been set at 49.9 MB on 2026-11-26 by T-3775 for the owner's photographic faces, which every person in the first view now wears (T-3767, T-3768), after a cut that took their review records out of the boot, and for a day of the people's code past § 4s's room (§ 4t). It had been set at 49.6 MB on 2026-11-18 by T-3651 for three owner-requested parcels that now stand in the first view: the photographic farm-box wagon (T-3558), the riding horse and its levels (T-3559, T-3560) and a townsperson's figure with its cloth sheets (the people work of T-3553, T-3555 and T-3644), plus the people's code past § 4q's room (§ 4r). It had been set at 46.6 MB on 2026-11-16 by T-3624 for the 1835 commercial core's row of stores and the ground behind them (T-3605) and a day of the walk's code past § 4o's room (§ 4p). It had been set at 45.7 MB earlier the same day by T-3609 for the 1835 townspeople's comings and goings (T-3556) and two days of the people's code past § 4n's room (§ 4o). It had been set at 45.2 MB on 2026-11-14 by T-3599 for four days of the owner's people and town code past § 18's room (§ 4n), and before that at 44.9 MB on 2026-11-10 for the early masonry maps (§ 18), after the measured retained street (§ 4m). It was re-set to 40.2 MB on 2026-11-06 by T-3425 for five days of the
 owner's town past T-3300's room (§ 4l). T-3300 had set it at 39.6 MB on 2026-11-01 for two weeks of the
 owner's town landing unmeasured (§ 4k). T-2711 had set it at 36.2 MB on 2026-10-17 for the prebuilt
 yards (§ 4j). T-2710 had set it at 33.7 MB the same day for the prebuilt streets (§ 4i), and
@@ -188,7 +188,7 @@ Re-measure and check with:
 ```
 bash tools/publish.sh                      # build the mirror the visitor gets
 node tools/measure_boot_payload.mjs        # the report above
-node tools/measure_boot_payload.mjs --check  # exit 1 past the 49.9 MB budget
+node tools/measure_boot_payload.mjs --check  # exit 1 past the 50.3 MB budget
 node tools/measure_boot_payload.mjs --against docs/measurements/T-3732-boot-payload-entries.json
                                            # what grew since § 4s's reading, file by file
 ```
@@ -1091,10 +1091,114 @@ load on `gamepadconnected`; `bug-report.js` is made early on purpose, to catch a
 The next reading to beat:
 `node tools/measure_boot_payload.mjs --against docs/measurements/T-3775-boot-payload-entries.json`.
 
+### 4u. The portraits' review left the boot too, and three days of owner work stayed: re-measured 2026-11-29 (T-3872), and the budget is 50.3 MB
+
+Every PR's desktop `1-2` leg went red at **Enforce the first-visit boot payload budget** on dev
+`7dae3b235` (job 141377384466) and on the open loop PRs behind it (#2482, job 141394171042):
+`BOOT PAYLOAD OVER BUDGET: 50.121 MB > 49.900 MB`. Re-read on dev `8b2ca2a1b`, published by
+`publish.sh` and measured `--against` § 4t's committed entries, it is **50.122 MB across 1,426
+requests: +0.449 MB since § 4t**. What arrived and grew:
+
+| on the wire | what | where it came from |
+|---|---|---|
+| 0.033 MB | `photo_faces/historical/review.json` | the residents' own portraits (T-3762, owner), fetched as the whole review by `loadVariationKit` — the class of file § 4t cut |
+| 0.246 MB | the people's sheets and two 1835 figures' detailed level (`peck_philip_1835.lod3.glb`, `mahoney_patrick_1835.lod3.glb`, `sheets/1a97032aa482aeea.png` and seven small sheets) | the people's work (T-3553 people at work, the photo-face follow-ups T-3839, T-3860; all owner-requested) |
+| 0.065 MB | 15 new boot modules | `human-tasks`, `task-props`, `human-motions`, `human-wear`, `human-hair-dynamics` (T-3553); `cloud-save`, `classes`, `classes-view`, `student-data`, `strings/classes` (T-3777, T-3778); `fire-crowd` (T-3816); `leaf-light`, `tree-phenology`, `rough-surface-lighting`, `strings/whatsnew` |
+| 0.106 MB | 65 existing files grew | led by the pilot and children faces' `runtime.json` (+0.042 MB, the faces regenerated), `main.js`, `human-skin`, `humans`, `crowd` |
+
+**The cut.** The portraits' library is the third photo-face library, and it came to the boot as
+its review record: every face's `before_*` readings, texture and fit controls, limits, cameras and
+sources. `tools/photo_face_runtime.mjs` now writes its `runtime.json` too, keeping the face fields
+the other two keep plus `synthetic` and the part of each face's `historical` block the walk reads
+(person and scene, identity basis, a stand-in's label, shape mode, monochrome, spectacles,
+hair_style), every float verbatim because a portrait is one person's fit read value for value.
+`loadVariationKit` fetches it; a person's card still opens the review for the Looks section's
+basis and reference. The `check.sh` step (`photo_face_runtime.mjs --check`) now also refuses a
+stale portrait file and checks that all 27 bindings find the same face with the same fields, and
+`test_historical_photo_faces.mjs` still passes against the walk's loader.
+
+| | before | after |
+|---|---|---|
+| `photo_faces/historical` (27 portraits) | `review.json`, 0.033 MB | `runtime.json`, 0.012 MB |
+
+Measured on the same machine one after the other, dev reads 50.122 MB and this change reads
+**50.101 MB across 1,426 requests: −0.021 MB**, every byte of it the portraits' review. The
+reading is committed as `docs/measurements/T-3872-boot-payload-entries.json`.
+
+**Why the number moves as well.** The cut leaves the first visit 0.201 MB past 49.9 MB, and what
+fills that is the owner's own parcels: people doing their work in the first view, the photo faces
+he asked to see in every year, cloud save and classes, and the 1871 fire night's crowd, whose
+code the walk imports at boot. Under AGENTS.md's standing ruling on budgets (when a parcel the
+owner asked for needs more room, the number moves and the parcel stays whole) this re-argues the
+number the way § 4t did: **50.101 MB measured plus 0.199 MB of room, 50.3 MB.** This is a
+conscious re-budget, not an assertion weakened to clear a red. The check, its unit (MiB, read off
+the line above) and the measurement method are unchanged.
+
+**Said plainly, what 50.3 surrenders.** At this window's pace (0.449 MB in three days) the room
+lasts about a day and a half. The next levers, measured and not pulled here: the wagon's far level
+(0.963 MB, `farm-box-far.glb`) and the people's shared alpha sheet (0.801 MB; Pillow's optimiser
+reads it already tight, 0.822 MB re-encoded against 0.802 MB held, so it wants a format, not a
+re-save); and the code that does nothing in an 1835 first visit — `fire-crowd` (1871 only, though
+`fire-scenes` and `fire-clock` import its street helpers), the classroom modules before a sign-in,
+`controls/gamepad` before a controller — which § 4q's pattern (load on first use) would take out
+for about 0.04 MB. The next reading to beat:
+`node tools/measure_boot_payload.mjs --against docs/measurements/T-3872-boot-payload-entries.json`.
+
+### 4v. 1812's and 1904's people left the 1835 boot: a cut, not a re-budget (T-3873, 2026-11-30)
+
+T-3873 was filed on the same breach as § 4u (50.121 MB over 49.9 MB on dev `465e548de4`), and
+§ 4u's re-budget had already cleared it. But re-read on dev `8a9588f10`, published by
+`publish.sh` and measured `--against` § 4u's committed entries, the first visit is **50.262 MB
+across 1,441 requests, 0.038 MB under 50.3 MB**: § 4u's day and a half of room was a day, and the
+next PR to add a module would have turned every desktop `1-2` leg red again. What arrived is the
+walk's code (15 modules, 0.059 MB, led by `human-menswear`, `sky-clouds` and `fire-map`) and growth
+in 72 files (0.102 MB, led by `data/modern/streets.json`, +0.035 MB with T-3896's 1871 streets).
+
+**The cut.** The 1835 boot fetched two persons tables: its own (`hm08_variation_persons_1835.json`,
+the town's 2,821 townspeople, T-3556) and the main one (`hm08_variation_persons.json`, 0.254 MB on
+the wire). The main table is everyone else drawn in any year: 804 rows filed under 1812, 427 under
+1904, 13 under 1871 and 13 under 1835 (Thomas Cook, Philip Peck, Patrick Mahoney and the ten other
+named drivers and residents). An 1835 visitor draws 13 of its 1,257 rows. Every row says which
+year it is drawn in, and no person id is drawn in two years, so the cut needs no judgement about
+who belongs where. `tools/human_variation_kit.py` now writes each own-table year's main-table
+rows into that year's own table too, row for row, and refuses to build if a person is ever drawn
+in one own-table year while filed under another. `humans.js variation()` fetches only the year's
+own table, and the main table in its place only if the own table cannot be read. 1812 and 1904
+fetch the main table as before, and the main table is unchanged: it is still the record a
+person's card reads (`main.js personFace`, on first use) and every tool reads.
+`tools/test_scene_persons_table.mjs` (a `check.sh` step) holds every copied row equal to its
+main-table row and holds the store to one fetch in an own-table year. The same cut takes the main
+table out of 1871's boot as well, unmeasured here.
+
+**This is a real saving, not a meter trick** (§ 4q's test): a first visit to 1835 now never
+downloads 1812's and 1904's people, at boot or later, unless the visitor opens a person's card.
+
+| | before | after |
+|---|---|---|
+| `hm08_variation_persons.json` | 0.254 MB | not fetched |
+| `hm08_variation_persons_1835.json` | 0.130 MB (2,821 rows) | 0.131 MB (2,834 rows) |
+
+Measured on the same machine one after the other, dev `8a9588f10` reads 50.262 MB across 1,441
+requests and this change reads **50.009 MB across 1,440 requests: −0.253 MB and one request
+fewer**. The reading is committed as `docs/measurements/T-3873-boot-payload-entries.json`.
+
+**The budget stays 50.3 MB.** The room goes from 0.038 MB to 0.291 MB, about two days at § 4u's
+pace. The levers § 4u named are still the next ones and still unpulled: the wagon's far level
+(0.963 MB; its checker, `tools/check_farm_box_master.py`, holds every level's decoded attributes
+exact to the precompressed Float32, so quantizing it means relaxing that qualification, which is
+a decision about the asset rather than a cut), the people's shared alpha sheet (0.801 MB), and
+walk code an 1835 first visit downloads and never calls. Chromium's coverage of this boot (ready
+plus the 3 s settle) finds more than 80 walk modules with no function run, but most are the
+people's dressers, which build the first figures right after ready (§ 4s), and those are not a
+cut. The ones that look like one are UI opened on first use (`person-card` 0.013 MB,
+`inspect-sources`, `census`, `photos-tab`, `pictures`, `liberties`, `photo-hunt`) and 1871's
+`fire-map`. The next reading to beat:
+`node tools/measure_boot_payload.mjs --against docs/measurements/T-3873-boot-payload-entries.json`.
+
 ## 5. What the gate does now
 
 - **Refuses** over 416 MiB (T-3170; measured re-budgets in §8, §9, §11 and §13) — the repository-hygiene guard, not the visitor-cost
-  budget; the visitor-cost budget is the 49.9 MB boot payload budget in § 4,
+  budget; the visitor-cost budget is the 50.3 MB boot payload budget in § 4,
   enforced by `tools/measure_boot_payload.mjs --check`. The gate names
   `tools/site_budget.py` in the message so the next run does not have to invent
   the report again.

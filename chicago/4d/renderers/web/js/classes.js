@@ -16,6 +16,8 @@
  *                                         name only, never listed)
  *   users/<uid>/classes/<classId>         the student's own note of the class they are in,
  *                                         so another device finds it (cloud save's shape)
+ *   classes/<classId>/live/lead           T-3780: where the teacher is leading the class (a
+ *                                         year and a stand in the street), read by its members
  *
  * The rules check every one of those: only the class's teacher reads its roster and
  * hand-ins, a student reads only their own, a member row is written only with a live code
@@ -28,6 +30,8 @@
  */
 
 import { cloudFeaturesOn } from './student-data.js';
+import { normalRoute, packRoute, unpackRoute } from './teacher-route.js';
+import { leadStopOf } from './class-together.js';
 
 /** Join-code letters: no vowels (so no words), and none that read alike (0 O 1 I L S 5 U). */
 export const CODE_ALPHABET = 'BCDFGHJKMNPQRTVWXYZ2346789';
@@ -41,6 +45,8 @@ export const CLASS_LIMITS = Object.freeze({ name: 80, group: 40, teacherName: 80
 export const YEAR_GROUPS = Object.freeze(['3', '4', '5', '6', '7', '8', '9', '10', '11', '12', 'adult']);
 /** What a hand-in is: a notebook entry, and whether it is a reflection (topic). */
 export const REFLECTION_TOPICS = Object.freeze(['reflection', 'case']);
+/** T-3779: a teacher keeps up to this many routes, and a class holds up to this many assigned. */
+export const ROUTE_KEEP = Object.freeze({ saved: 50, assigned: 20, packed: 8000 });
 
 // ---------------------------------------------------------------------------------------
 // Codes (pure)
@@ -293,9 +299,11 @@ export async function closeClass({ projectId, account, fetchFn, cls }) {
   const c = client({ projectId, account, fetchFn });
   const roster = await classRoster({ projectId, account, fetchFn, cls });
   if (!roster.ok) return roster;
+  const assigned = await c.query(`classes/${cls.id}`, { from: [{ collectionId: 'routes' }], limit: ROUTE_KEEP.assigned * 2 });
+  if (!assigned.ok) return assigned;
   const names = [
-    ...roster.handins.map((h) => h.path), ...roster.members.map((m) => m.path),
-    ...(cls.code ? [c.name(`codes/${cls.code}`)] : []), c.name(`classes/${cls.id}`),
+    ...roster.handins.map((h) => h.path), ...roster.members.map((m) => m.path), ...assigned.docs.map((r) => r.path),
+    ...(cls.code ? [c.name(`codes/${cls.code}`)] : []), c.name(`classes/${cls.id}/live/lead`), c.name(`classes/${cls.id}`),
   ];
   const deleted = await deleteNames(c, names);
   return deleted.ok ? { ok: true, deleted: names.length } : deleted;
@@ -370,7 +378,11 @@ export async function myClass({ projectId, account, fetchFn, touch = true }) {
   const handins = await c.query(`classes/${mine.classId}`, { from: [{ collectionId: 'handins' }], where: where('uid', account.uid), limit: 200 });
   const handed = new Map((handins.ok ? handins.docs : []).map((h) => [h.entryId, { at: h.at, h: h.v }]));
   const out = { ...mine, name: plain(member.body?.fields).name ?? mine.name, closed: clsData.open === false,
-    className: clsData.name || mine.className, teacherName: clsData.teacherName || mine.teacherName };
+    className: clsData.name || mine.className, teacherName: clsData.teacherName || mine.teacherName,
+    // T-3780: whose room the class's town is (class-together.js roomPath).
+    teacher: typeof clsData.teacher === 'string' ? clsData.teacher : '',
+    // The class's year group: it holds the student's reading age (reading-level.js levelOfGroup).
+    group: clsData.group || '' };
   if (touch && !out.closed) {
     const last = plain(member.body?.fields).lastIn ?? '';
     if (!last || Date.now() - Date.parse(last) > 30 * 60000) await c.commit([lastInWrite(c.root, mine.classId, account.uid)]);
@@ -437,6 +449,136 @@ export async function deleteClassData({ projectId, account, fetchFn }) {
 }
 
 // ---------------------------------------------------------------------------------------
+// T-3779: a teacher's routes, kept on their account and assigned to a class
+// ---------------------------------------------------------------------------------------
+//
+//   users/<uid>/routes/<id>          one saved route: { v: JSON { title, year, route, made }, deleted, at }
+//                                    (cloud save's shape; the teacher's alone)
+//   classes/<classId>/routes/<id>    a route assigned to the class: { title, year, v (the packed
+//                                    route, as its link carries it), teacherName, at }; the
+//                                    teacher writes it, the class's members read it
+//
+// The route is always the same bounded object the `?route=` link carries (teacher-route.js):
+// it is normalized on the way in and again on the way out, so a stored row can never hold
+// more than a link could.
+
+/** A saved route's document (made new or changed). */
+export function savedRouteWrite(root, uid, id, saved) {
+  return {
+    update: { name: `${root}/users/${uid}/routes/${id}`, fields: { v: S(JSON.stringify(saved)), deleted: B(false) } },
+    updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }],
+  };
+}
+/** A route assigned to a class. */
+export function assignedRouteWrite(root, classId, id, route, teacherName) {
+  const r = normalRoute(route);
+  return {
+    update: {
+      name: `${root}/classes/${classId}/routes/${id}`,
+      fields: { title: S(r.title), year: S(r.year), v: S(JSON.stringify(packRoute(r))), teacherName: S(clip(teacherName, CLASS_LIMITS.teacherName)) },
+    },
+    updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }],
+  };
+}
+/** A stored saved-route row back to { id, title, year, route, made, at }, or null. */
+export function savedRouteOf(doc) {
+  if (!doc || doc.deleted) return null;
+  let v = null;
+  try { v = JSON.parse(doc.v); } catch { return null; }
+  const route = normalRoute(v?.route);
+  if (!route) return null;
+  return { id: doc.id, title: route.title, year: route.year, route, made: typeof v.made === 'string' ? v.made : '', at: doc.at ?? '' };
+}
+/** A stored assigned-route row back to { id, title, year, route, teacherName, at }, or null. */
+export function assignedRouteOf(doc) {
+  if (!doc || typeof doc.v !== 'string' || doc.v.length > ROUTE_KEEP.packed) return null;
+  let packed = null;
+  try { packed = JSON.parse(doc.v); } catch { return null; }
+  const route = unpackRoute(packed);
+  if (!route) return null;
+  return { id: doc.id, title: route.title, year: route.year, route, teacherName: doc.teacherName ?? '', at: doc.at ?? '' };
+}
+const byNewest = (a, b) => String(b.at).localeCompare(String(a.at));
+
+/** The routes this teacher keeps, newest first. */
+export async function myRoutes({ projectId, account, fetchFn }) {
+  const c = client({ projectId, account, fetchFn });
+  const r = await c.query(`users/${account.uid}`, { from: [{ collectionId: 'routes' }], limit: ROUTE_KEEP.saved * 2 });
+  if (!r.ok) return r;
+  return { ok: true, routes: r.docs.map(savedRouteOf).filter(Boolean).sort(byNewest) };
+}
+/** Keep a route on the account: a new one (no id), or a change to one kept (its id). */
+export async function saveRoute({ projectId, account, fetchFn, id = null, route, made = null, random = cryptoRandom, now = () => new Date().toISOString() }) {
+  const r = normalRoute(route);
+  if (!r) return { ok: false, why: 'not a route' };
+  if (!(JSON.stringify(packRoute(r)).length <= ROUTE_KEEP.packed)) return { ok: false, why: 'too big' };
+  const c = client({ projectId, account, fetchFn });
+  const key = id ?? makeId(random);
+  const saved = { title: r.title, year: r.year, route: r, made: made ?? now() };
+  const w = await c.commit([savedRouteWrite(c.root, account.uid, key, saved)]);
+  return w.ok ? { ok: true, saved: { id: key, title: r.title, year: r.year, route: r, made: saved.made, at: now() } } : w;
+}
+/** Delete a kept route (its assignments stay with their classes until the teacher takes them back). */
+export async function deleteRoute({ projectId, account, fetchFn, id }) {
+  const c = client({ projectId, account, fetchFn });
+  const r = await c.commit([{ delete: c.name(`users/${account.uid}/routes/${id}`) }]);
+  return r.ok ? { ok: true } : r;
+}
+/** The routes assigned to one class, newest first (the teacher's card, a member's Jaunts). */
+export async function classRoutes({ projectId, account, fetchFn, classId }) {
+  const c = client({ projectId, account, fetchFn });
+  const r = await c.query(`classes/${classId}`, { from: [{ collectionId: 'routes' }], limit: ROUTE_KEEP.assigned * 2 });
+  if (!r.ok) return r;
+  return { ok: true, routes: r.docs.map(assignedRouteOf).filter(Boolean).sort(byNewest) };
+}
+/** Assign a route to a class under its kept id (assigning again replaces it). */
+export async function assignRoute({ projectId, account, fetchFn, cls, id, route, teacherName = '' }) {
+  const r = normalRoute(route);
+  if (!r || !id) return { ok: false, why: 'not a route' };
+  if (!(JSON.stringify(packRoute(r)).length <= ROUTE_KEEP.packed)) return { ok: false, why: 'too big' };
+  const c = client({ projectId, account, fetchFn });
+  const w = await c.commit([assignedRouteWrite(c.root, cls.id, id, r, teacherName || cls.teacherName)]);
+  return w.ok ? { ok: true } : w;
+}
+/** Take a route back from a class. What students handed in for it stays until the class closes. */
+export async function unassignRoute({ projectId, account, fetchFn, cls, id }) {
+  const c = client({ projectId, account, fetchFn });
+  const r = await c.commit([{ delete: c.name(`classes/${cls.id}/routes/${id}`) }]);
+  return r.ok ? { ok: true } : r;
+}
+
+/**
+ * A class's route answers, per route and per stop, for the teacher's page: one row per
+ * assigned route, each stop with its question and every student's latest answer to it.
+ * An answer is a hand-in whose entry carries `routeRef` { id, stop } (teacher-route.js §
+ * answerEntry); a hand-in for a route no longer assigned is listed under its own title.
+ */
+export function routeAnswers(routes, members, handins) {
+  const name = new Map(members.map((m) => [m.uid, m.name]));
+  const out = routes.map((r) => ({ id: r.id, title: r.title, year: r.year,
+    stops: r.route.stops.map((s, i) => ({ n: i + 1, kind: s.kind, id: s.id, question: s.question, answers: [] })) }));
+  const byId = new Map(out.map((r) => [r.id, r]));
+  for (const h of handins) {
+    const e = h.entry ?? {};
+    const ref = e.routeRef;
+    if ((h.topic ?? e.topic) !== 'route' || !ref?.id) continue;
+    let row = byId.get(ref.id);
+    if (!row) {
+      row = { id: ref.id, title: String(e.title ?? '').replace(/^Route: /, '').replace(/ · Stop \d+:.*$/, ''), year: e.year ?? '', stops: [], gone: true };
+      byId.set(ref.id, row); out.push(row);
+    }
+    let stop = row.stops.find((s) => s.n === ref.stop);
+    if (!stop) { stop = { n: ref.stop, kind: '', id: '', question: '', answers: [] }; row.stops.push(stop); row.stops.sort((a, b) => a.n - b.n); }
+    const text = String(e.text ?? '');
+    const at = text.indexOf('My answer: ');
+    stop.label ??= e.place ?? '';
+    stop.answers.push({ uid: h.uid, name: name.get(h.uid) ?? h.name ?? '', answer: at >= 0 ? text.slice(at + 11) : text, at: h.at ?? '' });
+  }
+  for (const r of out) for (const s of r.stops) s.answers.sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------
 // The teacher's sheet: CSV and print (pure)
 // ---------------------------------------------------------------------------------------
 
@@ -489,4 +631,44 @@ export function classSheetHTML(cls, members, handins, { words, clock = (iso) => 
         e.excerpt ? `<p class="note">${esc(e.excerpt)}</p>` : ''}${e.text ? `<p class="note">${esc(e.text)}</p>` : ''}</article>`;
     }).join('')}</section>`).join('');
   return `<!doctype html><html lang="${esc(words.lang || 'en')}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(cls.name)}</title><style>body{max-width:52rem;margin:2rem auto;padding:0 1rem;color:#172127;font:15px/1.45 system-ui,sans-serif}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #87959c;padding:.35rem .5rem;text-align:left;vertical-align:top}section{border-top:2px solid #172127;margin-top:1.5rem}article{border-top:1px solid #c3ccd0;padding:.6rem 0;break-inside:avoid}.meta{color:#4a5a62;margin:.1rem 0}.note{white-space:pre-wrap}img{max-width:100%;height:auto;max-height:90mm}@media print{body{margin:0;font-size:10.5pt}}</style><body><h1>4D Chicago · ${esc(cls.name)}</h1><p>${esc([cls.group ? words.group : '', words.printed].filter(Boolean).join(' · '))}</p>${table}${work || `<p>${esc(words.none)}</p>`}</body></html>`;
+}
+
+// ---- T-3780: lead the class ------------------------------------------------------------------
+//
+// One document per class, `classes/<id>/live/lead`: on or off, the year, and the stop (where
+// the teacher stood when they said "Bring the class here": e, n, which way they faced, the
+// place's name) as text. The teacher writes it; the class's members read it every 10 seconds
+// while they have Go with my teacher on (class-together.js createLeadFollower).
+
+export const LEAD_KEEP = 400;
+
+/** The lead's write: `stop` checked by leadStopOf, or null to stop leading. */
+export function leadWrite(root, classId, stop) {
+  const s = stop ? leadStopOf(stop) : null;
+  return {
+    update: { name: `${root}/classes/${classId}/live/lead`, fields: { on: B(!!s), year: S(s?.year ?? ''), v: S(s ? JSON.stringify(s) : '') } },
+    updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }],
+  };
+}
+/** A stored lead back to { on, stop, at } (stop null when off or unreadable). */
+export function leadOf(doc) {
+  if (!doc) return { on: false, stop: null, at: '' };
+  let stop = null;
+  if (doc.on && typeof doc.v === 'string' && doc.v.length <= LEAD_KEEP) { try { stop = leadStopOf(JSON.parse(doc.v)); } catch { stop = null; } }
+  return { on: !!(doc.on && stop), stop, at: doc.at ?? '' };
+}
+/** Lead the class to `stop` (the teacher's own stand), or stop leading (`stop` null). */
+export async function setLead({ projectId, account, fetchFn, cls, stop }) {
+  if (stop && !leadStopOf(stop)) return { ok: false, why: 'not a place' };
+  const c = client({ projectId, account, fetchFn });
+  const w = leadWrite(c.root, cls.id, stop);
+  const r = await c.commit([w]);
+  return r.ok ? { ok: true, lead: leadOf({ on: !!stop, v: w.update.fields.v.stringValue, at: new Date().toISOString() }) } : r;
+}
+/** Read the lead (a member, or the teacher): { ok, lead: { on, stop, at } }; none yet is off. */
+export async function readLead({ projectId, account, fetchFn, classId }) {
+  const c = client({ projectId, account, fetchFn });
+  const r = await c.get(`classes/${classId}/live/lead`);
+  if (!r.ok) return r.why === 'missing' ? { ok: true, lead: leadOf(null) } : r;
+  return { ok: true, lead: leadOf(plain(r.body?.fields)) };
 }

@@ -151,7 +151,7 @@
       "roof_m": 0.25,
       "overhang_m": 0.1,
       "confidence": "reconstructed",
-      "note": "A one-storey connecting wing from the coach house to the house, flat-roofed, its walls and roof dying into the coach house at one end and the house's rear wall at the other: the kit's 'connecting wing' and the 'believable workyard connection' K12 asks for."
+      "note": "A one-storey connecting wing from the coach house to the house, flat-roofed, its walls and roof dying into the coach house at one end and the house's rear wall at the other: the kit's 'connecting wing' and the 'believable workyard connection' K12 asks for. T-1938: or a wing that is a building in its own right, for a building the sheet draws as a range between the coach house and the house (2035 Prairie's, 'BRICK 1ST'): `end: wall` closes it toward the house with an end wall on the house's rear wall line, and `upper: frame` builds each of its walls brick to `brick_m` and painted clapboard above (walls `<wall>_upper` for the frame storey's openings, which take the frame's timber trim). Such a wing may be as wide as the building, its side walls on the building's end lines: on the party line it begins at the party wall's return and its roof steps round the return; its flat roof stays clear under the coach house's eave. The heights are the record's and reconstructed."
     },
     "range": {
       "height_m": 3.2,
@@ -163,6 +163,10 @@
     "gable_upper": {
       "confidence": "reconstructed",
       "note": "T-1938: the open gable over a range, from the range's roof up, built as a second wall on the gable's plane in painted sheet tin (`gable_upper: tin`), for 2021 Prairie's garage, whose 1911 sheet draws the wall between its two-storey body and its one-storey south end in the yellow of frame and letters it 'TIN CL. 2ND' (the second storey of that wall tin-clad). What the sheet gives is the material of that part of the wall; its thickness (the brick gable's, so the two parts stand flush), its dull painted grey and its plain face (no seams or laps modelled) are reconstructed. The lower part, inside the range, stays brick."
+    },
+    "yard_face": {
+      "confidence": "reconstructed",
+      "note": "T-1937: a stone front on the yard wall (`yard_face: stone`), for 2120 Prairie's alley building, whose 1911 sheet draws its brick body with the key's blue strip along the face toward the house (the key's 'Brick building with stone front'). What the sheet gives is that the face toward the house is stone; the strip's width is the key's convention, not a depth, so the wall keeps the kit's brick thickness and stands on the building's outline. The stone is laid in the kit's own dressed stone (the colour of its sills and lintels), plain-faced with no coursing modelled; its kind and tone are reconstructed. The alley wall, the party walls and the gable stay brick."
     },
     "ventilator": {
       "evidence": null,
@@ -183,7 +187,7 @@
       "coach_house": 9000
     }
   },
-  "_variants_doc": "kind picks the builder; class picks the triangle budget. width_m runs along the alley (party wall included), depth_m back from it. Openings are on a wall (alley, yard, gable, lean_to, wing_east, wing_west, range_alley, range_yard, range_end), at s0..s1 along it from its start, sill to head in metres from grade; a carriage opening's head is its springing line. T-1938: `construction` is 'brick' (the default) or 'frame'; `west_end` is 'party' (the default) or 'gable', a second open gable for a building the sheet draws clear of both neighbours, whose openings (wall gable_west) count back from the yard face. A frame building takes west_end 'gable': it stands free. T-1938: a brick variant with `west_end` 'gable' may carry a `range` on past its east gable, and `gable_upper` 'tin' builds that gable from the range's roof up as a tin-clad wall (wall gable_upper).",
+  "_variants_doc": "kind picks the builder; class picks the triangle budget. width_m runs along the alley (party wall included), depth_m back from it. Openings are on a wall (alley, yard, gable, lean_to, wing_east, wing_west, range_alley, range_yard, range_end), at s0..s1 along it from its start, sill to head in metres from grade; a carriage opening's head is its springing line. T-1938: `construction` is 'brick' (the default) or 'frame'; `west_end` is 'party' (the default) or 'gable', a second open gable for a building the sheet draws clear of both neighbours, whose openings (wall gable_west) count back from the yard face. A frame building takes west_end 'gable': it stands free. T-1938: a brick variant with `west_end` 'gable' may carry a `range` on past its east gable, and `gable_upper` 'tin' builds that gable from the range's roof up as a tin-clad wall (wall gable_upper). T-1938: a wing may take `end` 'wall' (an end wall toward the house, wall wing_end) and with it `upper` 'frame' and `brick_m` (walls wing_east_upper, wing_west_upper and wing_end_upper for the frame storey).",
   "variants": [
     {
       "id": "k12.coach_house.two_storey_brick",

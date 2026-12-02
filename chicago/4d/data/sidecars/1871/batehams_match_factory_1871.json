@@ -22,7 +22,8 @@
     ],
     "note": "Standing on the night of the fire, which destroyed it (Andreas vol. 2, pp. 406, 712-718)."
   },
-  "change_note": "Built T-3831 (2026-11-28): drawn in the 1871 scene on the landmark_1871 archetype, in place of the generic context fill that stood on its lot.",
+  "change_note": "",
+  "history": "'A match factory stood at the rear of the shingle mill,' Fire Marshal Williams said. On the night of 8 October 1871 the firemen laid hose between the mill, the church and the match factory, and lost all three.",
   "placement": {
     "local_e": -229.002,
     "local_n": -1487.998,
@@ -300,7 +301,9 @@
       "tier": 1,
       "tier_label": "period/eyewitness",
       "what_it_supplies": [
-        "the authors' count of the people made homeless by the fire of October 1871: 98,860"
+        "the authors' count of the people made homeless by the fire of October 1871: 98,860",
+        "the tunnels' passages and the lake tunnel's size and railway",
+        "the crowd through the LaSalle Street tunnel at two in the morning of 9 October, and the dark when the gas gave out"
       ],
       "what_it_does_not_supply": [
         "anything about the buildings of 1812 or 1835: the town those scenes show was gone long before 1871"

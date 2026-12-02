@@ -157,8 +157,15 @@ export function structureOutlines(registry) {
 /** T-2741: today's streets on the maps — a cool blue under the period ground's browns. */
 const MODERN_STROKE = 'rgba(96, 205, 235, .78)';
 const MODERN_LABEL = '#bfefff';
+const MODERN_STROKE_UNDER = 'rgba(96, 205, 235, .42)';
+/** T-3896: a scene whose streets are its context city's (1871) draws them, and its blocks' houses. */
+const CONTEXT_ROAD = 'rgba(201, 184, 146, .92)';
+const CONTEXT_HOUSE = 'rgba(122, 98, 70, .9)';
+const CONTEXT_HOUSE_EDGE = 'rgba(52, 40, 26, .75)';
+const HOUSES_PER_PATH = 100;
+const CONTEXT_LABEL = '#f6e7c4';
 
-export function createNavigation({ root, terrain, registry, streets, year = '', where = null, onOpen = null } = {}) {
+export function createNavigation({ root, terrain, registry, streets, year = '', where = null, onOpen = null, context = null } = {}) {
   const compass = root?.querySelector('#compass');
   const needle = root?.querySelector('#compass-needle');
   const direction = root?.querySelector('#compass-direction');
@@ -181,6 +188,17 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
   const bg = background.getContext('2d');
   const hf = terrain?.heightfield;
   const outlines = structureOutlines(registry);
+  // T-3896 (the owner, 2026-11-29, on North Clark Street: "i see no map of the city in the
+  // upper right"): a scene with no street records of its own hands its context city's
+  // streets ({ a, b, width_m, name }) and houses (corner lists) to the maps, drawn as
+  // roadways at their widths under the placed structures' outlines.
+  const contextRoads = (context?.streets ?? []).filter((r) => Array.isArray(r?.a) && Array.isArray(r?.b) && r.width_m > 0)
+    .map((r) => ({ name: r.name ?? null, w: r.width_m, pts: [r.a[0], r.a[1], r.b[0], r.b[1]],
+      box: [Math.min(r.a[0], r.b[0]), Math.min(r.a[1], r.b[1]), Math.max(r.a[0], r.b[0]), Math.max(r.a[1], r.b[1])] }));
+  const contextHouses = (context?.footprints ?? []).filter((pts) => pts?.length >= 3).map((pts) => ({ pts, box: boxOf(pts) }));
+  // T-3898 (the owner, 2026-11-29: "where all the horse car lines are and what they were called and
+  // colors"): the 1871 transit network, handed in when the horse railways have loaded (setTransit).
+  let transit = null;
 
   const bounds = hf?.loaded ? {
     eMin: hf.originE,
@@ -258,9 +276,114 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
     // Widths are in BACKGROUND pixels, so they carry the SUPER factor: the
     // inset downsamples 2:1 and a 1.8px line lands as the 0.9px it always was.
     const toBg = (e, n) => { const p = point(e, n); return [p.x, p.y]; };
+    drawContext(bg, toBg, bgScale);
     strokeStreets(bg, toBg, 0.9 * SUPER);
     // Every compiled footprint, including water-anchored bridges and piers.
     fillOutlines(bg, toBg, 0.7 * SUPER);
+    drawTransit(bg, toBg, bgScale);
+  }
+
+  /** T-3898: the transit lines in their companies' colours, the omnibus runs dashed, the departure points. */
+  function drawTransit(dest, toPx, k, view = null) {
+    if (!transit) return;
+    dest.save();
+    dest.lineCap = 'round';
+    dest.lineJoin = 'round';
+    const base = Math.max(SUPER * .9, Math.min(4.5, 2.2 * k));
+    for (const line of transit.lines) {
+      if (view && outsideView(line.box, view)) continue;
+      dest.beginPath();
+      line.pts.forEach(([e, n], i) => { const [x, y] = toPx(e, n); if (i === 0) dest.moveTo(x, y); else dest.lineTo(x, y); });
+      // a dark edge under each line, so it reads on the brown ground and the tan streets
+      dest.setLineDash([]);
+      dest.strokeStyle = 'rgba(22, 16, 8, .7)';
+      dest.lineWidth = base * line.weight + Math.max(1, base * .7);
+      if (!line.dash) dest.stroke();
+      dest.setLineDash(line.dash ? line.dash.map((d) => d * Math.max(1, base)) : []);
+      dest.strokeStyle = line.colour;
+      dest.lineWidth = base * line.weight;
+      dest.stroke();
+    }
+    dest.setLineDash([]);
+    const r = Math.max(SUPER * 1.1, Math.min(5, 2.6 * k));
+    for (const stop of transit.stops) {
+      const [x, y] = toPx(stop.at[0], stop.at[1]);
+      dest.beginPath();
+      dest.arc(x, y, r, 0, Math.PI * 2);
+      dest.fillStyle = '#f4ebd0';
+      dest.fill();
+      dest.lineWidth = Math.max(1, r * .45);
+      dest.strokeStyle = stop.colour;
+      dest.stroke();
+    }
+    dest.restore();
+  }
+
+  /** T-3898: close up, each line's route board along it and each departure point's name. */
+  function labelTransit(dest, view, w, h) {
+    if (!transit) return;
+    const k = w / (view.eMax - view.eMin);
+    if (k < 0.35) return;
+    const segments = transit.lines.map((l) => ({ name: l.name, box: l.box, pts: l.pts.flat() }));
+    labelSegments(dest, view, w, h, segments, null, 'rgba(22, 16, 8, .9)', new Map(transit.lines.map((l) => [l.name, l.colour])));
+    if (k < 0.6) return;
+    const toPx = (e, n) => [(e - view.eMin) * k, (view.nMax - n) * k];
+    dest.save();
+    dest.font = '600 10px ui-sans-serif, system-ui, sans-serif';
+    dest.textAlign = 'left';
+    dest.textBaseline = 'middle';
+    dest.lineJoin = 'round';
+    for (const stop of transit.stops) {
+      const [x, y] = toPx(stop.at[0], stop.at[1]);
+      if (x < 0 || x > w || y < 0 || y > h) continue;
+      dest.lineWidth = 3; dest.strokeStyle = 'rgba(22, 16, 8, .9)';
+      dest.strokeText(stop.name, x + 7, y - 7);
+      dest.fillStyle = '#f4ebd0'; dest.fillText(stop.name, x + 7, y - 7);
+    }
+    dest.restore();
+  }
+
+  /** T-3898: the key to the transit lines, in the corner of the Map. */
+  function drawTransitKey(dest, w, h) {
+    if (!transit?.key?.length) return;
+    dest.save();
+    dest.font = '600 10px ui-sans-serif, system-ui, sans-serif';
+    dest.textBaseline = 'middle';
+    const row = 14, pad = 7, sw = 18;
+    const width = Math.min(w - 16, pad * 2 + sw + 6 + Math.max(...transit.key.map((k) => dest.measureText(k.label).width)));
+    const height = pad * 2 + row * transit.key.length;
+    const x0 = 8, y0 = h - height - 8;
+    dest.fillStyle = 'rgba(22, 18, 12, .82)';
+    dest.fillRect(x0, y0, width, height);
+    transit.key.forEach((k, i) => {
+      const y = y0 + pad + row * i + row / 2;
+      if (k.stop) {
+        dest.beginPath(); dest.arc(x0 + pad + sw / 2, y, 3.4, 0, Math.PI * 2);
+        dest.fillStyle = k.colour; dest.fill(); dest.lineWidth = 1.4; dest.strokeStyle = '#e6bb52'; dest.stroke();
+      } else {
+        dest.setLineDash(k.dash ?? []);
+        dest.strokeStyle = k.colour; dest.lineWidth = 3; dest.lineCap = 'butt';
+        dest.beginPath(); dest.moveTo(x0 + pad, y); dest.lineTo(x0 + pad + sw, y); dest.stroke();
+        dest.setLineDash([]);
+      }
+      dest.fillStyle = '#f4ebd0';
+      dest.fillText(k.label, x0 + pad + sw + 6, y, width - pad * 2 - sw - 6);
+    });
+    dest.restore();
+  }
+
+  function setTransit(next) {
+    transit = next?.lines?.length ? {
+      lines: next.lines.filter((l) => l.pts?.length > 1).map((l) => ({ ...l, box: boxOf(l.pts) })),
+      stops: next.stops ?? [], key: next.key ?? [],
+    } : null;
+    if (bgPainted && transit) {
+      const toBg = (e, n) => { const p = point(e, n); return [p.x, p.y]; };
+      drawTransit(bg, toBg, bgScale);
+    }
+    lastPaint = { e: Infinity, n: Infinity, bearingDeg: Infinity };
+    paintMap();
+    if (fullOpen) paintFull();
   }
 
   const STREET_STROKE = 'rgba(77, 61, 36, .78)';
@@ -286,6 +409,60 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
       });
       dest.stroke();
     });
+    dest.restore();
+  }
+
+  /** T-3896: the context city's roadways at their widths and its houses, through `toPx` at `k` px/m. */
+  function drawContext(dest, toPx, k, view = null) {
+    if (!contextRoads.length && !contextHouses.length) return;
+    dest.save();
+    dest.strokeStyle = CONTEXT_ROAD;
+    dest.lineCap = 'round';
+    dest.lineJoin = 'round';
+    // One path per width, so forty thousand pieces are a handful of strokes.
+    const byWidth = new Map();
+    for (const r of contextRoads) {
+      if (view && outsideView(r.box, view)) continue;
+      const w = Math.max(SUPER * 0.6, Math.round(r.w * k * 4) / 4);
+      if (!byWidth.has(w)) byWidth.set(w, []);
+      byWidth.get(w).push(r);
+    }
+    for (const [w, rows] of byWidth) {
+      dest.lineWidth = w;
+      dest.beginPath();
+      for (const r of rows) {
+        const [ax, ay] = toPx(r.pts[0], r.pts[1]);
+        const [bx, by] = toPx(r.pts[2], r.pts[3]);
+        dest.moveTo(ax, ay);
+        dest.lineTo(bx, by);
+      }
+      dest.stroke();
+    }
+    // The houses go in paths of HOUSES_PER_PATH: one path of 39,000 houses took 6 s to fill
+    // in Chromium (15 s on a UHD 630 PC while 1871 loaded), a hundred at a time under 0.1 s.
+    // Every fill goes down before any edge, as when it was one path.
+    const shown = view ? contextHouses.filter((house) => !outsideView(house.box, view)) : contextHouses;
+    const tracePaths = (paint) => {
+      for (let start = 0; start < shown.length; start += HOUSES_PER_PATH) {
+        dest.beginPath();
+        for (const house of shown.slice(start, start + HOUSES_PER_PATH)) {
+          house.pts.forEach(([e, n], i) => {
+            const [x, y] = toPx(e, n);
+            if (i === 0) dest.moveTo(x, y); else dest.lineTo(x, y);
+          });
+          dest.closePath();
+        }
+        paint();
+      }
+    };
+    dest.fillStyle = CONTEXT_HOUSE;
+    tracePaths(() => dest.fill());
+    // Close up, each house is edged, so a row reads as its houses.
+    if (k >= 1.5) {
+      dest.strokeStyle = CONTEXT_HOUSE_EDGE;
+      dest.lineWidth = Math.min(1, 0.25 * k);
+      tracePaths(() => dest.stroke());
+    }
     dest.restore();
   }
 
@@ -383,8 +560,9 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
   /** Stroke every modern centreline through `toPx` (and, given a `view`, only those in it). */
   function strokeModern(dest, toPx, width, view = null) {
     dest.save();
-    dest.strokeStyle = MODERN_STROKE;
-    dest.lineWidth = width;
+    // T-3896: over a period street map today's lines step back, so the period's read first.
+    dest.strokeStyle = contextRoads.length ? MODERN_STROKE_UNDER : MODERN_STROKE;
+    dest.lineWidth = contextRoads.length ? width * 0.7 : width;
     dest.lineCap = 'round';
     dest.lineJoin = 'round';
     dest.beginPath();
@@ -404,11 +582,17 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
    * on its longest piece in the window, turned along it and kept upright.
    */
   function labelModern(dest, view, w, h) {
+    if (modern) labelSegments(dest, view, w, h, modern.segments, MODERN_LABEL, 'rgba(10, 22, 28, .85)');
+  }
+
+  /** One label per named street, on its longest piece in the window (T-2741; T-3896 the period's too). */
+  function labelSegments(dest, view, w, h, segments, fill, halo, fills = null) {
     const k = w / (view.eMax - view.eMin);
-    if (k < 0.5 || !modern) return;
+    if (k < 0.5 || !segments?.length) return;
     const toPx = (e, n) => [(e - view.eMin) * k, (view.nMax - n) * k];
     const best = new Map();
-    for (const s of modern.segments) {
+    for (const s of segments) {
+      if (!s.name) continue;
       if (s.box[2] < view.eMin || s.box[0] > view.eMax || s.box[3] < view.nMin || s.box[1] > view.nMax) continue;
       for (let i = 0; i + 3 < s.pts.length; i += 2) {
         const [ax, ay] = toPx(s.pts[i], s.pts[i + 1]);
@@ -435,9 +619,9 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
       dest.translate(b.mx, b.my);
       dest.rotate(ang);
       dest.lineWidth = 3;
-      dest.strokeStyle = 'rgba(10, 22, 28, .85)';
+      dest.strokeStyle = halo;
       dest.strokeText(label, 0, 0);
-      dest.fillStyle = MODERN_LABEL;
+      dest.fillStyle = fills?.get(name) ?? fill;
       dest.fillText(label, 0, 0);
       dest.restore();
     }
@@ -796,15 +980,22 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
       if (k > bgScale * CRISP_OVER) {
         const toPx = (e, n) => [(e - view.eMin) * k, (view.nMax - n) * k];
         drawGround(dest, view, k);
+        drawContext(dest, toPx, k, view);
         strokeStreets(dest, toPx, Math.min(2.4, Math.max(0.9, 1.1 * k)), view);
         fillOutlines(dest, toPx, Math.min(1.2, Math.max(0.6, 0.8 * k)), view);
       } else {
         blit(dest, view, 0, 0, w, h);
       }
+      if (streetVisible) labelSegments(dest, view, w, h, contextRoads, CONTEXT_LABEL, 'rgba(36, 26, 14, .88)');
       if (streetVisible && modern) {
         strokeModern(dest, (e, n) => [(e - view.eMin) * k, (view.nMax - n) * k], 1.2, view);
         labelModern(dest, view, w, h);
       }
+      // T-3898: the lines at the screen's own scale, over today's streets (blown up from the
+      // background they would be a fraction of a pixel wide on the whole field).
+      drawTransit(dest, (e, n) => [(e - view.eMin) * k, (view.nMax - n) * k], k, view);
+      if (streetVisible) labelTransit(dest, view, w, h);
+      if (streetVisible) drawTransitKey(dest, w, h);
     },
     drawMarker(dest, x, y) { marker(dest, x, y); },
     setCompassVisible,
@@ -812,6 +1003,8 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
     setStreetVisible,
     setModern,
     setWhere,
+    setTransit,
+    get transitLines() { return transit?.lines.length ?? 0; },
     setFullVisible,
     setUnits,
     get compassVisible() { return compassVisible; },

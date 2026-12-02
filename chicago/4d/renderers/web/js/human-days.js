@@ -168,6 +168,8 @@ export const RING = Object.freeze({ gap_m: 0.95, min_r_m: 0.6, spread_m: 0.7 });
 export const GROUP_M = 6;
 /** One person standing alone, not at a post, works about two spots this far off their place. */
 export const POTTER = Object.freeze({ off_m: [1.4, 3.0], spots: 2 });
+/** T-3553: a job's haul to a named spot further than this (m) is, for the crowd, a walk to and fro. */
+export const HAUL_WALK_M = 4;
 /** What a post is: the span's own words say the person keeps a watch there. */
 export const POST_RE = /\b(sentry|sentinel|sentries|guard|watch|post|picket|lookout)\b/i;
 /** T-3505: a gathering's beat (each knot its own, seconds), how long it lasts, the chance each of
@@ -304,6 +306,12 @@ function dayOfTemplate(variants, entry) {
       const far = end(key === 'work' ? 'work_end' : sp.to_point);
       if (far) out.to_point = far;
       else { delete out.to_point; if (out.activity === 'walk') out.activity = 'work'; }
+    }
+    // T-3553: a job's other places named among the person's points (a stevedore's haul from the
+    // gangway to the pile on the quay); one they lack is left out.
+    if (Array.isArray(sp.spots)) {
+      const spots = sp.spots.map((k) => (typeof k === 'string' ? end(k) : k)).filter(Boolean);
+      if (spots.length) out.spots = spots; else delete out.spots;
     }
     return out;
   }) }));
@@ -757,7 +765,7 @@ export function createDayRouter({ router, clear, buildWhenBlocked = false }) {
 export function createHumanDays({ humans, three = null, hour = () => null, date = () => null, doors = null,
   interactions = null, visitor = () => null, eye = () => null, router = null, hostRouter = null, problems = [],
   inside = null, spawn = null, despawn = null, openCard = () => {}, openResident = () => {}, clear = () => true, held = () => false, passages = null, followed = () => false,
-  standClear = null, residentsNear = 3, prefer = null, crowdNear = 8, tasks = null } = {}) {
+  standClear = null, residentsNear = 3, prefer = null, crowdNear = 8, tasks = null, drawnAt = null } = {}) {
   // T-3553: the kinds of work and how a span's words name them (human-tasks.js), handed in by
   // main.js so this module still imports nothing; without them nobody is given a task.
   const TASKS = tasks?.TASKS ?? {};
@@ -797,6 +805,27 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     return span?.indoors && !span.away && span.where === x.work ? x.work : x.home;
   };
   const isTheirs = (x, structure) => (x.home === structure || x.work === structure) && placeNow(x) === structure;
+  /**
+   * T-3553 (the owner, 2026-11-29, the flowers jaunt at 1801 Prairie: people "disappearing and
+   * reappearing ... pixely apparitions and sometimes people just appear. if they are from the
+   * house they should walk out the front door or from the rear door and around the house instead
+   * of just appearing on scene"): ONE PERSON, DRAWN ONCE. An inside-only person whose hour has
+   * them out of doors is the crowd's to draw where their day stands them (crowd.js, by
+   * `outdoors`), so they are not at home: nobody calls them out of their door while the crowd
+   * shows them in the street (that drew them twice, and took the street one away), and a figure
+   * built for them is built where the crowd has them (`summon`).
+   */
+  const outNow = (x) => {
+    const span = spanAt(dayOn(x, date(), x.person), hour());
+    return !!span && !span.indoors && !span.away && !!span.at && !restedIn(x.person, span);
+  };
+  /** T-3553: out of doors by their hour where a crowd draws the town's people out (main.js). */
+  const crowdOut = (x) => !!drawnAt && outNow(x);
+  /** Whether `person` went in during `span` (goIn): in for the rest of it, not drawn out again. */
+  const restedIn = (person, span) => {
+    const last = rested.get(person);
+    return !!last && last.date === date() && !!last.span && (last.span === span || (last.span.from === span.from && last.span.to === span.to));
+  };
   /** T-3495/T-3553: whether a jaunt lets `id` be about at `at` ({e, n}, or a door's step). */
   const allows = (id, at = null) => {
     const q = at ? pt(at) : null;
@@ -1094,12 +1123,18 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     const step = here.find((t) => t.door.id === doorId)?.door.step ?? null;
     return [...insideOnly, ...householdCare].filter((x) => isTheirs(x, structure) && onDate(today, x.presence)
       && allows(x.person, step)
-      && !spanAt(dayOn(x, today, x.person), hour())?.away
+      && !spanAt(dayOn(x, today, x.person), hour())?.away && !crowdOut(x)
       && !spawned.some((q) => q.entry === x) && doorOf(x, here) === doorId);
   }
   /** An inside-only person's figure, built at the door they were asked for at. */
   function summon(entry, door) {
     if (entry.care_only) return null; // infants never acquire an independent walking actor
+    // T-3553: one the crowd draws out of doors now is built where it draws them, already out,
+    // never at their door while the street one is taken away (one person, drawn once).
+    const there = door?.structure && outNow(entry) ? drawnAt?.(entry.person) ?? null : null;
+    if (there && Number.isFinite(there.e) && Number.isFinite(there.n)) {
+      door = { structure: null, id: null, leaf: { local_e: there.e, local_n: there.n }, outward_deg: there.heading_deg ?? 0 };
+    }
     let actor = null;
     try { actor = spawn?.(entry, door) ?? null; } catch (err) { problems.push(`human-days: ${entry.person} could not be built: ${err?.message ?? err}`); }
     if (!actor) return null;
@@ -1113,8 +1148,27 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     spawned.push(p);
     people.push(p);
     registerPerson(p);
+    if (!door.structure && there) {
+      // Out where the crowd drew them, facing as they faced: whoever asked takes them on from here.
+      p.fromCrowd = true; p.inside = null; p.mode = 'out';
+      actor.e = there.e; actor.n = there.n; actor.heading = there.heading_deg ?? actor.heading; actor.standY = null;
+      actor.setIndoors?.(false);
+      actor.place?.();
+    }
     return p;
   }
+  /**
+   * T-3553: where a figure let go out of doors last stood ({ e, n, heading_deg, at: clock }), by
+   * person, so the crowd draws them on from that very spot (crowd.js `lastOut`), not dissolved
+   * in again where their hour stands them.
+   */
+  const lastOutAt = new Map();
+  /** T-3553: figures let go out of doors, taken away on the next frame (`settle`), once the crowd has drawn them. */
+  const letGo = [];
+  const dropFigure = (p) => {
+    try { despawn?.(p.actor); p.actor.dispose?.(); } catch (err) { problems.push(`human-days: ${p.entry.person} could not be taken away: ${err?.message ?? err}`); }
+    p.actor.disposed = true;
+  };
   /** Back in: the figure goes. */
   function retire(p) {
     offWay(p);
@@ -1123,10 +1177,18 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     const i = people.indexOf(p);
     if (i >= 0) people.splice(i, 1);
     interactions?.remove?.(`person:${p.id}`);
+    const a = p.actor;
+    // T-3553: one let go out of doors (handed back to the crowd) is drawn by the crowd from
+    // where they stand, and their figure stays one frame more, so for no frame is nobody there.
+    if (!a.indoors && !a.disposed && p.entry?.person && Number.isFinite(a.e) && Number.isFinite(a.n)) {
+      lastOutAt.set(p.entry.person, { e: a.e, n: a.n, heading_deg: a.heading ?? 0, at: clock });
+      letGo.push(p);
+      handedBack++;
+      return;
+    }
     // Let HumanActor.dispose release its body, cached rigs and scene root first.
     // Marking it disposed before remove() makes that cleanup an early return.
-    try { despawn?.(p.actor); p.actor.dispose?.(); } catch (err) { problems.push(`human-days: ${p.entry.person} could not be taken away: ${err?.message ?? err}`); }
-    p.actor.disposed = true;
+    dropFigure(p);
   }
 
   const homeDoor = (p, structure, e, n) => (p.entry?.door && doorsOf(structure).find(d => d.id === p.entry.door)) || doorNear(structure, e, n);
@@ -1175,7 +1237,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
 
   function startActivity(p, span) {
     const a = p.actor;
-    const act = span.activity ?? 'stand';
+    let act = span.activity ?? 'stand';
     if (!p.hosted) p.safeHostTravel = false; // returned to the everyday post
     p.visitorReturn = false;
     p.safeRoutineTravel = false;
@@ -1193,6 +1255,9 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     // The hour and the season choose among them: nobody weeds after dark or in January (owner,
     // 2026-11-29); the job keeps the span's kind and syncTasks re-fits it as the light goes.
     const task = spanTask && taskNow(spanTask, { ...p.taskWho, hour: hour() });
+    // A haul (a box, the wood, the water) goes between places even where the span only names one
+    // (human-tasks.js `haul`, owner 2026-11-29: "carrying it between places").
+    if (act === 'stand' && spanTask && TASKS[spanTask]?.haul) { act = 'work'; a.setState?.('working'); }
     if (act === 'stand' && spanTask) {
       a.setState?.('working');
       p.job = { kind: 'work', spots: [pt(span.at)], at: 0, until: Infinity, moving: false, face: span.at.heading_deg, task: spanTask };
@@ -1210,7 +1275,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       const route = [pt(span.at), ...(span.via ?? []).map(pt), pt(span.to_point)];
       p.job = { kind: 'walk', route, at: 0, dir: 1, once: !!span.once, until: clock + (span.once ? 0 : between(p, WALK.pause_s)),
         moving: false, face: span.at.heading_deg, task: spanTask };
-      if (task && !TASKS[task]?.carry) a.setState?.('working');
+      if (task) a.setState?.('working');
     }
   }
 
@@ -1260,7 +1325,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       // its end, turned the way they came in.
       const last = j.route.length - 1;
       if (j.once && j.at === last) {
-        if (!j.task || TASKS[j.task]?.carry) { p.job = null; p.actor.setState?.('standing'); } else { j.moving = false; j.until = Infinity; }
+        if (!j.task) { p.job = null; p.actor.setState?.('standing'); } else { j.moving = false; j.until = Infinity; }
         return;
       }
       if (j.at === last) j.dir = -1;
@@ -1270,9 +1335,12 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       face = bearing(to.e - other.e, to.n - other.n);
       const end = next === 0 || next === last;
       go(p, to, Number.isFinite(j.face) && next === 0 && !j.once ? j.face : face, () => {
-        j.at = next; j.moving = false; j.until = clock + (end && !j.once ? between(p, WALK.pause_s) : 0);
-        // T-3553: at each end of the way, the work the walk is for (sweeping the entrance) is done.
-        if (end && j.task && !TASKS[j.task]?.carry) p.actor.setState?.('working');
+        // A haul waits at each end for the thing to be taken up or set down (human-tasks.js).
+        const pause = TASKS[j.task]?.haul ? [Math.max(4, WALK.pause_s[0]), WALK.pause_s[1]] : WALK.pause_s;
+        j.at = next; j.moving = false; j.until = clock + (end && !j.once ? between(p, pause) : 0);
+        // T-3553: at each end of the way, the work the walk is for (sweeping the entrance, a box
+        // carried in) is done.
+        if (end && j.task) p.actor.setState?.('working');
       });
     }
   }
@@ -1821,14 +1889,17 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     // step out only while the visitor is there.
     const about = humans.crowdKept != null ? (humans.crowdArea ?? null) : null;
     if (humans.shown === false || (humans.crowdKept != null && !about) || !visitor()) return;
-    if (about && dist(visitor(), about) > about.r) return;
-    if (about) stepLocals(about);
+    // T-3553: a plain stop's town is open (`about.open`): its people live on about the visitor
+    // wherever they walk; only the call out of doors is the stand's.
+    const atStand = !about || dist(visitor(), about) <= about.r;
+    if (about && !atStand && !about.open) return;
+    if (about && atStand) stepLocals(about);
     if (!spawn || clock < residentsAt) return;
     residentsAt = clock + 5;
     for (const p of spawned) {
       if (p.autonomousUntil && clock >= p.autonomousUntil && !p.called && !p.social && !p.hosted && !p.override && !p.attending) restAfterTalk(p);
       // Out beyond the stop's neighbourhood (where the jaunt holds them), they go home.
-      else if (about && !p.actor.indoors && !p.hosted && !p.social && !p.called && dist(p.actor, about) > about.r) restAfterTalk(p);
+      else if (about && !about.open && !p.actor.indoors && !p.hosted && !p.social && !p.called && dist(p.actor, about) > about.r) restAfterTalk(p);
     }
     const residents = spawned.filter((p) => !p.fromCrowd).length;
     if (residents >= residentsNear) return;
@@ -1842,7 +1913,10 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       const span = spanAt(dayOn(entry, date(), entry.person), hour());
       const last = rested.get(entry.person);
       if (!span || span.indoors || span.away || !span.at || (last?.date === date() && last.span === span)) return false;
-      return dist(pt(span.at), v) < 45 && (!about || dist(pt(span.at), about) <= about.r);
+      // T-3553: one the crowd draws out here already is the crowd's: it builds them where it
+      // draws them as the visitor comes up (`materialize`), never a second of them from the door.
+      if (drawnAt?.(entry.person)) return false;
+      return dist(pt(span.at), v) < 45 && (!about || about.open || dist(pt(span.at), about) <= about.r);
     });
     // Stable per-person staggering, rotating among everyone eligible this hour.
     // T-3555: someone the crowd already draws out here (crowd.js `prefer`) first, so the
@@ -1871,6 +1945,9 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       if (a.disposed || a.indoors || humans.isHeld?.(a) || held(a) || a.jauntStage) continue;
       if (dist(a, about) <= about.r) n++;
     }
+    // T-3553: and those the crowd draws out about it (their hour has them out of doors): a
+    // stand with the town about it calls nobody out of a door.
+    if (drawnAt) n += api.outdoors(about, about.r, 12).filter((o) => drawnAt(o.person)).length;
     return n;
   }
   /** Someone at home near the stand (the stop's own building first): an adult, free, in town. */
@@ -1888,7 +1965,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
         ...people.filter((p) => p.actor.indoors && !CHILD_RE.test(p.actor.instance?.appearance?.asset_id ?? '')
           && (p.inside === structure || home(p) === structure)).map(keyOf),
         ...insideOnly.filter((x) => !x.care_only && !x.supervised && !CHILD_RE.test(x.asset_id ?? '') && placeNow(x) === structure
-          && !spawned.some((q) => q.entry === x)).map((x) => x.person),
+          && !crowdOut(x) && !spawned.some((q) => q.entry === x)).map((x) => x.person),
       ];
       ids.sort((a, b) => seededRandom(`local:${date()}:${a}`)() - seededRandom(`local:${date()}:${b}`)());
       for (const id of ids) if (!localsTried.has(`${date()}:${id}`) && atHomeOf(id).ok) return { id, structure };
@@ -2048,7 +2125,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       // plain stop the town's people about its stand, T-3553): those are built as anywhere.
       if (!allows(person, at)) return null;
       const entry = insideOnly.find((x) => x.person === person);
-      if (!entry?.asset_id || entry.care_only || spawned.some((p) => p.entry === entry)) return null;
+      if (!entry?.asset_id || entry.care_only || spawned.some((p) => p.entry === entry) || humans.transferred?.(person)) return null;
       const today = date();
       if (!onDate(today, entry.presence)) return null;
       const span = spanAt(dayOn(entry, today, entry.person), hour());
@@ -2077,6 +2154,36 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     },
     /** T-3555: how many handed-over figures have gone back to the crowd (it reads again on a change). */
     get handedBack() { return handedBack; },
+    /** T-3553: the day's date and hour now (the crowd reads a jump in either as a cut). */
+    get when() { return { date: date(), hour: hour() }; },
+    /**
+     * T-3553: where `person`'s figure stood when it was let go out of doors, within the last
+     * `within_s` seconds ({ e, n, heading_deg }), else null: the crowd draws them on from there.
+     */
+    lastOut(person, within_s = 5) {
+      const q = lastOutAt.get(person);
+      return q && clock - q.at <= within_s ? { e: q.e, n: q.n, heading_deg: q.heading_deg } : null;
+    },
+    /**
+     * T-3553: the door `person` goes in and comes out by ({ e, n } of its step and of its leaf,
+     * and the bearing out of it), the one of their own house (or place of business) nearest
+     * `near` ({ e, n }); null for one with no door known. The crowd walks them to it.
+     */
+    doorFor(person, near = null) {
+      const entry = insideOnly.find((x) => x.person === person);
+      if (!entry) return null;
+      let best = null;
+      for (const structure of [entry.home, entry.work].filter(Boolean)) {
+        for (const d of doorsOf(structure)) {
+          if (!d.step) continue;
+          const step = pt(d.step), k = near ? dist(step, near) + (d.id === entry.door || d.id === entry.work_door ? -2 : 0) : (d.id === entry.door ? -1 : 0);
+          if (!best || k < best.k) best = { k, d, step };
+        }
+      }
+      if (!best) return null;
+      const leaf = best.d.leaf ? pt(best.d.leaf) : best.step;
+      return { id: best.d.id ?? null, step: best.step, leaf, outward_deg: Number.isFinite(best.d.outward_deg) ? best.d.outward_deg : null };
+    },
     /**
      * T-3555: the town's carded people who are out of doors now and not built (no figure of
      * theirs stands): [{ person, asset_id, at: {e, n, heading_deg}, to: {e, n} | null, activity }],
@@ -2091,6 +2198,9 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       const routines = inside?.routines ?? null;
       for (const entry of insideOnly) {
         if (!entry.asset_id || entry.care_only || built.has(entry.person)) continue;
+        // T-3553 (owner, 2026-11-30, 1729 Prairie): a coachman driving (handed to his vehicle) is
+        // drawn on its box, not also at his day's place, where he could never be built.
+        if (humans.transferred?.(entry.person)) continue;
         if (entry.points) {
           let close = false;
           for (const q of Object.values(entry.points)) if (Math.abs(q[0] - v.e) < within + 40 && Math.abs(q[1] - v.n) < within + 40) { close = true; break; }
@@ -2099,12 +2209,17 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
         if (!onDate(today, entry.presence)) continue;
         const span = entry.routine && routines ? templateSpanAt(routines[entry.routine], entry, today, now)
           : spanAt(dayOn(entry, today, entry.person), now);
-        if (!span || span.indoors || span.away || !span.at) continue;
+        if (!span || span.indoors || span.away || !span.at || restedIn(entry.person, span)) continue;
         const at = { e: span.at.local_e, n: span.at.local_n, heading_deg: span.at.heading_deg ?? 0 };
         const d = Math.hypot(at.e - v.e, at.n - v.n);
         if (d > within || !allows(entry.person, at)) continue;
-        out.push({ person: entry.person, asset_id: entry.asset_id, at, d, activity: span.activity ?? 'stand',
-          to: span.to_point ? { e: span.to_point.local_e, n: span.to_point.local_n } : null });
+        // T-3553: a haul between named places some way apart (goods over a gangway to the pile,
+        // trucked up the dock to the warehouse door) is drawn afar as the walk to and fro it is.
+        const haul = !span.to_point && span.activity === 'work' && span.spots?.[0];
+        const far = haul && Math.hypot(haul.local_e - at.e, haul.local_n - at.n) > HAUL_WALK_M ? haul : null;
+        const to = span.to_point ?? far;
+        out.push({ person: entry.person, asset_id: entry.asset_id, at, d, activity: far ? 'walk' : (span.activity ?? 'stand'),
+          to: to ? { e: to.local_e, n: to.local_n } : null });
       }
       out.sort((a, b) => a.d - b.d);
       if (out.length > limit) out.length = limit;
@@ -2288,6 +2403,8 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     /** One frame, after humans.update and the duties. */
     update(dt) {
       if (!humans || !(dt > 0)) return;
+      // T-3553: figures let go out of doors last frame go now: the crowd has drawn them since.
+      while (letGo.length) dropFigure(letGo.shift());
       roster();
       dt = Math.min(dt, 0.25);
       clock += dt;
@@ -2378,7 +2495,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       const entry = !p && spawn ? insideOnly.find((x) => x.person === personOrInstance) : null;
       if (entry) {
         if (!onDate(date(), entry.presence) || spanAt(dayOn(entry, date(), entry.person), hour())?.away) return { ok: false, why: 'not here on this date' };
-        if (spawned.some((q) => q.entry === entry)) return { ok: false, why: 'not indoors' };
+        if (spawned.some((q) => q.entry === entry) || crowdOut(entry)) return { ok: false, why: 'not indoors' };
         const structure = placeNow(entry);
         const here = doorThings.filter((t) => t.structure === structure);
         const id = doorOf(entry, here);

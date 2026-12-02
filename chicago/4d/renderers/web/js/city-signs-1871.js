@@ -70,10 +70,18 @@ const BARE = [
   { letter: 'gilt', shade: '#2a1a08' }, { letter: '#f3efe4', shade: '#1a1a1a' },
   { letter: '#141414', shade: null }, { letter: '#efe8d6', shade: '#5a1a12' },
 ];
+// T-3870: the painted wall advertisements, as Carbutt's Lake Street view shows two: black
+// letters on a whitewashed ground, and white letters on a dark one (reconstructed colours).
+const WALLS = [
+  { ground: '#e6dcc4', letter: '#1c1915', shade: null },
+  { ground: '#e9e1cb', letter: '#1c1915', shade: '#7c2a1e' },
+  { ground: '#2b2622', letter: '#ece3cc', shade: null },
+  { ground: '#3a1d17', letter: '#eee5cf', shade: null },
+];
 const TIER = {
-  full: { pages: 2, w: 2048, h: 2048, density: 110, secondaries: true },
-  balanced: { pages: 2, w: 2048, h: 2048, density: 90, secondaries: true },
-  light: { pages: 1, w: 2048, h: 1024, density: 64, secondaries: false },
+  full: { pages: 2, w: 2048, h: 2048, density: 110, secondaries: true, wallAds: 18 },
+  balanced: { pages: 2, w: 2048, h: 2048, density: 90, secondaries: true, wallAds: 14 },
+  light: { pages: 1, w: 2048, h: 1024, density: 64, secondaries: false, wallAds: 8 },
 };
 
 /** T-3843: the light tier's deeper name board over a stop's storefront, its foot just clear of
@@ -145,8 +153,47 @@ function faceOf(faces, fe, fn, out) {
  * carries, with their sizes in metres. `fronts` are buildFronts' own shop frames:
  * { r, w, h, gf, storeys, bays, bw, awning, out:[e,n], centre:[e,n], focus }.
  */
-export function planSigns(doc, fronts, detail) {
+export function planSigns(doc, fronts, detail, { matched = false } = {}) {
   const tier = TIER[detail] ?? TIER.full;
+  // T-3885: the city's own signs outside the rings (planFasciae) are matched in one pass with
+  // these, so a firm is lettered on one front of its block face, never on two.
+  const unplacedCount = matched ? fronts.filter(fr => !fr.face).length : matchFronts(doc, fronts);
+  const plans = new Map();
+  const census = { fronts: fronts.length, firms: 0, upstairs: 0, trades: 0, unplaced: unplacedCount, signs: 0, wallAds: 0 };
+  const firmsByFace = new Map();
+  for (const firm of doc.firms) {
+    if (!firmsByFace.has(firm.face)) firmsByFace.set(firm.face, []);
+    firmsByFace.get(firm.face).push(firm);
+  }
+  // T-3870: the walls lettered are the stops' own, nearest first, so many to a tier: the
+  // painters' walls stood among bare ones, and the atlas spends no more than it must on them.
+  // The advertisement painted on a front's bare party wall (city-fronts.js partyWallAd) is for
+  // the firm on the front or, where the front has none, the listed street-floor firm nearest it
+  // on the same block face that no other wall carries. A wall no listed firm reaches stays bare:
+  // no name is made up. A name the OCR has cut short ("Machine Co.", "Stand") is not lettered.
+  const adFirm = new Map(), adFirms = new Set(), perCell = new Map();
+  const whole = f => f && !adFirms.has(f.id) && f.name.split(/\s+/).length >= 2 && !/^(machine|stand)\b/i.test(f.name);
+  for (const fr of fronts.filter(f => f.wallAd && f.face).sort((p, q) => (p.near ?? 99) - (q.near ?? 99))) {
+    if (adFirm.size >= tier.wallAds || (perCell.get(fr.cell) ?? 0) >= 2) continue; // spread over the stops
+    const firm = whole(fr.firm) ? fr.firm
+      : (firmsByFace.get(fr.face.id) ?? []).filter(f => f.floor === 'street' && whole(f))
+        .sort((p, q) => Math.abs(p.along - fr.t) - Math.abs(q.along - fr.t))[0];
+    if (!firm || Math.abs(firm.along - fr.t) >= 0.35) continue;
+    adFirm.set(fr, firm); adFirms.add(firm.id); perCell.set(fr.cell, (perCell.get(fr.cell) ?? 0) + 1);
+  }
+  return planForms(fronts, tier, plans, census, adFirm);
+}
+
+/**
+ * Match every front to its block face, the firm whose number falls on it, an upstairs office at
+ * that number, and, where no listed number reaches, a trade of its street (never a neighbour's).
+ * Writes fr.face, fr.t, fr.t0, fr.t1, fr.firm, fr.upper and fr.tradeOnly; returns how many fronts
+ * stand on no listed face.
+ */
+/** How far along its face (a fraction) a firm may stand from its listed number when no front stands on it. */
+const LOOSE_FIRM_SLACK = 0.2;
+
+export function matchFronts(doc, fronts) {
   const byFace = new Map();
   const unplaced = [];
   for (const fr of fronts) {
@@ -163,8 +210,6 @@ export function planSigns(doc, fronts, detail) {
     if (!firmsByFace.has(firm.face)) firmsByFace.set(firm.face, []);
     firmsByFace.get(firm.face).push(firm);
   }
-  const plans = new Map();
-  const census = { fronts: fronts.length, firms: 0, upstairs: 0, trades: 0, unplaced: unplaced.length, signs: 0 };
   const assign = (list, frs, key) => {
     const used = new Set();
     for (const fr of frs) {
@@ -182,6 +227,20 @@ export function planSigns(doc, fronts, detail) {
     frs.sort((p, q) => p.t - q.t);
     const firms = firmsByFace.get(fid) ?? [];
     assign(firms.filter(f => f.floor === 'street'), frs, 'firm');
+    // T-3885: a listed firm whose number fell between the fronts (the fronts are generated, the
+    // numbers are the directory's) takes the nearest front on its face no number reached, within
+    // LOOSE_FIRM_SLACK of the face, rather than leaving its name off the block.
+    const placed = new Set(frs.map(fr => fr.firm?.id).filter(Boolean));
+    for (const firm of firms) {
+      if (firm.floor !== 'street' || placed.has(firm.id)) continue;
+      let best = null, bd = Infinity;
+      for (const fr of frs) {
+        if (fr.firm) continue;
+        const d = firm.along < fr.t0 ? fr.t0 - firm.along : firm.along > fr.t1 ? firm.along - fr.t1 : 0;
+        if (d <= LOOSE_FIRM_SLACK && d < bd) { best = fr; bd = d; }
+      }
+      if (best) { best.firm = firm; placed.add(firm.id); }
+    }
     assign(firms.filter(f => f.floor === 'upstairs'), frs, 'upper');
     // A front no number reaches keeps a trade of its street, never its neighbours'.
     const trades = doc.street_trades?.[frs[0].face.street] ?? [];
@@ -198,7 +257,18 @@ export function planSigns(doc, fronts, detail) {
   // trade from the whole list, still never their neighbours'.
   const all = [...new Set(Object.values(doc.street_trades ?? {}).flat())];
   for (const fr of unplaced) if (all.length) fr.tradeOnly = tradeSign(all[hash(fr.r.id) % all.length]);
+  return unplaced.length;
+}
 
+/** A board as long as its lettering wants, never longer than the front (the painters' boards ran
+ * to the words, and the atlas holds no blank board). */
+function fitBoard(full, hM, ls, pad = 0.6) {
+  const total = ls.reduce((a, l) => a + l.size, 0);
+  const want = Math.max(...ls.map(l => l.text.length * l.size / total)) * hM * 0.46 + pad;
+  return Math.max(Math.min(full, 1.6), Math.min(full, want));
+}
+
+function planForms(fronts, tier, plans, census, adFirm = new Map()) {
   for (const fr of fronts) {
     const h0 = hash(String(fr.r.id));
     const pick = (n, salt) => (hash(`${fr.r.id}:${salt}`) % n);
@@ -211,11 +281,7 @@ export function planSigns(doc, fronts, detail) {
     const signs = [];
     // A board is as long as its lettering wants, never longer than the front: the
     // painters' boards ran to the words, and the atlas holds no blank board.
-    const fit = (full, hM, ls, pad = 0.6) => {
-      const total = ls.reduce((a, l) => a + l.size, 0);
-      const want = Math.max(...ls.map(l => l.text.length * l.size / total)) * hM * 0.46 + pad;
-      return Math.max(Math.min(full, 1.6), Math.min(full, want));
-    };
+    const fit = fitBoard;
     const add = (kind, wM, hM, spec) => signs.push({ kind, wM: ['fascia', 'band', 'frieze', 'valance', 'upper'].includes(kind) ? fit(wM, hM, spec.lines) : wM, hM, ...spec });
     const lines = name ? [{ text: name, face, size: 1 }, ...(trade ? [{ text: trade, face: 'trade', size: 0.5 }] : [])]
       : [{ text: trade, face, size: 1 }];
@@ -267,6 +333,15 @@ export function planSigns(doc, fronts, detail) {
     if (bld?.lettering && fr.storeys >= 2 && (fr.r.id === bld.rows?.[0] || String(fr.r.id).endsWith('_wing'))) {
       for (let i = signs.length - 1; i >= 0; i--) if (signs[i].kind === 'frieze') signs.splice(i, 1);
       add('frieze', fr.w - 0.6, 0.46, { lines: [{ text: bld.lettering, face: 'roman', size: 1 }], bare: BARE[0] });
+    }
+    // T-3870: the front's party-wall advertisement, its firm chosen above.
+    const firm = adFirm.get(fr);
+    if (firm) {
+      const where = `${firm.numbers.join(' & ')} ${String(fr.face.street ?? '').toUpperCase()}`.trim();
+      signs.push({ kind: 'wall', wM: fr.wallAd.wM, hM: fr.wallAd.hM, firm: firm.id, board: WALLS[pick(WALLS.length, 'wall')], wall: true,
+        lines: [{ text: firm.name.toUpperCase(), face: ['egyptian', 'roman', 'fat', 'condensed'][pick(4, 'wallface')], size: 1 },
+          ...(firm.trade ? [{ text: tradeWords(firm.trade), face: 'trade', size: 0.62 }] : []), { text: where, face: 'roman', size: 0.42 }] });
+      census.wallAds++;
     }
     census.signs += signs.length;
     plans.set(fr.r.id, { firm: fr.firm ?? null, upper: fr.upper ?? null, trade, face: fr.face?.id ?? null, signs, focus: fr.focus, near: fr.near ?? null });
@@ -322,7 +397,41 @@ function drawLine(ctx, f, px, text, cx, base, maxW, letter, shade, inline) {
   }
 }
 
+/** T-3870: a sign painted on brick, after the lettering: the paint thinned and flaked off
+ * the wall in a few years' weather (holes the brick shows through, by the sign material's
+ * alpha test), streaked down by rain, the mortar courses reading through the ground. */
+function weatherWall(ctx, s, x, y, w, h) {
+  let seed = hash(`${s.firm}:${w}x${h}`);
+  const R = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const course = Math.max(2, h / (s.hM / 0.075)); // a brick course is 75 mm
+  ctx.save();
+  ctx.globalAlpha = 0.16; ctx.fillStyle = '#5b4434';
+  for (let yy = y + course * R(); yy < y + h; yy += course * 4) ctx.fillRect(x, yy, w, Math.max(1, course * 0.18));
+  ctx.globalAlpha = 0.14; ctx.fillStyle = '#3d3029';
+  for (let k = 0; k < Math.round(w / 9); k++) { const sx = x + R() * w; ctx.fillRect(sx, y + R() * h * 0.3, Math.max(1, w * 0.004), h * (0.3 + R() * 0.7)); }
+  // flaked off: cut through to the brick (alpha below the material's test)
+  ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = 1;
+  const flakes = Math.round(w * h / 260);
+  for (let k = 0; k < flakes; k++) {
+    const edge = R() < 0.55, fx = x + R() * w, fy = edge ? (R() < 0.5 ? y + R() * h * 0.12 : y + h - R() * h * 0.12) : y + R() * h;
+    const r = (edge ? 0.6 + R() * 2.2 : 0.4 + R() * 1.2) * Math.max(1, course * 0.6);
+    ctx.beginPath(); ctx.ellipse(fx, fy, r * (1 + R()), r, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
 function paintSign(ctx, s, x, y, w, h) {
+  if (s.wall) {
+    // the ground stops short of a ragged edge; the lettering wants the whole board
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    ctx.fillStyle = s.board.ground; ctx.fillRect(x, y, w, h);
+    ctx.restore();
+    paintSign(ctx, { ...s, wall: false, board: { ...s.board, ground: 'transparent' }, framed: false }, x, y, w, h);
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    weatherWall(ctx, s, x, y, w, h);
+    ctx.restore();
+    return;
+  }
   ctx.save();
   ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
   const bare = !!s.bare;
@@ -445,7 +554,8 @@ function pack(order, cells, tier, density) {
       // spent by distance from the stop's line: the fronts a phone can read (within 30 m) at
       // over twice the texels of those past 60 m, which it cannot read at any density.
       const share = !tier.secondaries && Number.isFinite(near) ? (near < 30 ? 2.2 : near < 60 ? 1 : 0.3) : focus ? 1.25 : 0.7;
-      const d = density * share * (s.kind === 'pier' || s.kind === 'hanging' ? 0.9 : 1);
+      // T-3870: a wall's letters are a metre high, read from across the street: a third the texels
+      const d = density * share * (s.kind === 'pier' || s.kind === 'hanging' ? 0.9 : s.kind === 'wall' ? (tier.secondaries ? 0.2 : 0.16) : 1);
       const w = Math.max(8, Math.round(s.wM * d)), h = Math.max(6, Math.round(s.hM * d));
       return { s, w: Math.min(w, tier.w - gap), h };
     }).sort((a, b) => b.h - a.h);
@@ -462,4 +572,167 @@ function pack(order, cells, tier, density) {
     }
   }
   return { items, pages: page + 1 };
+}
+
+// ---------------------------------------------------------------------------
+// T-3885: the city's own signs, outside the rings.
+//
+// The owner, 2026-11-29, against Davis's and Ruger's bird's-eye views: the business district's
+// fronts outside the stops' rings carried no sign, so the directory's firms were lettered only
+// round the nine stops. Each downtown shop front outside the rings now carries one flat name
+// board over its storefront: the firm whose number falls on it (matched with the rings' fronts
+// in one pass, matchFronts), else a trade of its street. One line, one atlas page at a modest
+// density, one draw a cell: lettering a passer-by sees from the street, not the stops' detail.
+
+/** The far boards' one page and texel density by tier (the packer lowers the density to fit). */
+const FAR_TIER = {
+  full: { pages: 1, w: 2048, h: 2048, density: 72, secondaries: true },
+  balanced: { pages: 1, w: 2048, h: 2048, density: 56, secondaries: true },
+  light: { pages: 1, w: 2048, h: 1024, density: 44, secondaries: true },
+};
+/** The board's depth and where it hangs: as the rings' fascia, from just under the storefront's head. */
+export const FAR_FASCIA_M = 0.61;
+/** How far a cell's boards are drawn from the eye, and the cell side, metres. */
+export const FAR_SHOW_M = { full: 520, balanced: 400, light: 260 };
+export const FAR_CELL_M = 250;
+
+/** One name board a front: { plans: Map(rowId -> plan), census }. */
+export function planFasciae(fronts) {
+  const plans = new Map();
+  const census = { fronts: fronts.length, firms: 0, trades: 0, signs: 0 };
+  for (const fr of fronts) {
+    const text = fr.firm ? fr.firm.name.toUpperCase() : fr.tradeOnly;
+    if (!text) continue;
+    const pick = (n, salt) => (hash(`${fr.r.id}:${salt}`) % n);
+    const lines = [{ text, face: FACE_KEYS[pick(FACE_KEYS.length, 'face')], size: 1 }];
+    const sign = { kind: 'fascia', wM: fitBoard(fr.w - 0.4, FAR_FASCIA_M, lines), hM: FAR_FASCIA_M, lines,
+      board: BOARDS[pick(BOARDS.length, 'board')], framed: true };
+    if (fr.firm) census.firms++; else census.trades++;
+    census.signs++;
+    plans.set(fr.r.id, { firm: fr.firm ?? null, upper: null, trade: fr.firm ? tradeWords(fr.firm.trade) : fr.tradeOnly,
+      face: fr.face?.id ?? null, signs: [sign], focus: false, near: null, far: true });
+  }
+  return { plans, census };
+}
+
+/** Paint the far boards into one page; writes each sign's `uv` and `page`. */
+export async function paintFasciae(plans, cellOf, detail, problems = []) {
+  const tier = FAR_TIER[detail] ?? FAR_TIER.full;
+  await loadFonts(problems);
+  const cells = new Map();
+  for (const [rowId, plan] of plans) {
+    const key = cellOf(rowId);
+    if (!cells.has(key)) cells.set(key, []);
+    for (const s of plan.signs) cells.get(key).push({ s, focus: false, near: null });
+  }
+  const order = [...cells.keys()].sort();
+  let density = tier.density, placed = null;
+  for (let tries = 0; tries < 14 && !placed; tries++) {
+    placed = pack(order, cells, tier, density);
+    if (!placed) density *= 0.88;
+  }
+  if (!placed) { problems.push('1871 far signs: the boards did not fit the atlas'); return { textures: [], pages: 0, density: 0, bytes: 0 }; }
+  const canvas = document.createElement('canvas');
+  canvas.width = tier.w; canvas.height = tier.h;
+  const ctx = canvas.getContext('2d');
+  let n = 0;
+  for (const it of placed.items) {
+    paintSign(ctx, it.s, it.x, it.y, it.w, it.h);
+    it.s.page = 0;
+    it.s.uv = [(it.x + 0.5) / tier.w, 1 - (it.y + 0.5) / tier.h, (it.x + it.w - 0.5) / tier.w, 1 - (it.y + it.h - 0.5) / tier.h];
+    // Give the page back to the frame now and then: a phone paints a thousand and more boards.
+    if (++n % 250 === 0) await new Promise((r) => setTimeout(r, 0));
+  }
+  const t = new THREE.CanvasTexture(canvas);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true;
+  t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
+  t.needsUpdate = true;
+  return { textures: [t], pages: 1, density: Math.round(density), bytes: tier.w * tier.h * 4 * 4 / 3 };
+}
+
+/**
+ * The far boards as one mesh a cell, each board a quad just proud of its stand-in's front, its
+ * foot just under the storefront's head. `frames` are farShopFrames' (city-fronts.js).
+ * Returns { cells: [{ e, n, mesh }], meshes, setBurnt(test) }.
+ */
+export function buildFasciae(frames, plans, material) {
+  const byCell = new Map();
+  for (const fr of frames) {
+    const plan = plans.get(fr.r.id);
+    const s = plan?.signs?.[0];
+    if (!s?.uv) continue;
+    if (!byCell.has(fr.cell)) byCell.set(fr.cell, []);
+    byCell.get(fr.cell).push({ fr, s });
+  }
+  const cells = [], meshes = [];
+  for (const [key, list] of byCell) {
+    const p = new Float32Array(list.length * 12), nrm = new Float32Array(list.length * 12);
+    const uv = new Float32Array(list.length * 8), idx = [];
+    const boards = [];
+    let ce = 0, cn = 0;
+    list.forEach(({ fr, s }, i) => {
+      const r = fr.r, c = r.cos, sn = r.sin, w = r.w, d = r.d;
+      // The front frame (city-fronts.js buildFronts): a runs left to right as the street sees
+      // the front, o out of the stand-in's face.
+      const oe = r.e + c * w / 2 - sn * d / 2, on = r.n + sn * w / 2 + c * d / 2;
+      const A = [-c, -sn], N = [-sn, c];
+      const P = (a, y, o) => [oe + A[0] * a + N[0] * o, r.base + y, -(on + A[1] * a + N[1] * o)];
+      const wM = Math.min(s.wM, w - 0.4), a0 = w / 2 - wM / 2, a1 = w / 2 + wM / 2;
+      // T-3947-fronts: the kit's storefront now carries its own cornice (0.28 m out, to the
+      // ground storey's top), so the board hangs on the wall just above it, under the first
+      // floor's sills, where the detail fronts hang their band boards.
+      const y0 = fr.gf + 0.06, y1 = y0 + s.hM, o = 0.1;
+      const pts = [P(a0, y0, o), P(a1, y0, o), P(a1, y1, o), P(a0, y1, o)];
+      const uvs = [[s.uv[0], s.uv[3]], [s.uv[2], s.uv[3]], [s.uv[2], s.uv[1]], [s.uv[0], s.uv[1]]];
+      pts.forEach((q, k) => {
+        p.set(q, (i * 4 + k) * 3);
+        nrm.set([N[0], 0, -N[1]], (i * 4 + k) * 3);
+        uv.set(uvs[k], (i * 4 + k) * 2);
+      });
+      // Wind the quad to face out of the front.
+      const ux = pts[1][0] - pts[0][0], uz = pts[1][2] - pts[0][2], vx = pts[2][0] - pts[0][0], vy = pts[2][1] - pts[0][1], vz = pts[2][2] - pts[0][2];
+      const nx = 0 * vz - uz * vy, nz = ux * vy - 0 * vx;
+      const b = i * 4;
+      if (nx * N[0] + nz * -N[1] >= 0) idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+      else idx.push(b, b + 2, b + 1, b, b + 3, b + 2);
+      boards.push({ e: fr.centre[0], n: fr.centre[1], v0: i * 4, burnt: false });
+      ce += fr.centre[0]; cn += fr.centre[1];
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    g.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(list.length * 4).fill(1), 1));
+    g.setIndex(idx);
+    g.computeBoundingSphere(); g.computeBoundingBox();
+    const mesh = new THREE.Mesh(g, material);
+    mesh.name = `context:1871:far-signs:${key}`;
+    mesh.receiveShadow = true; mesh.castShadow = false;
+    mesh.userData = { layer: 'signs', confidence: 'reconstructed', triangles: list.length * 2, boards: list.length };
+    meshes.push(mesh);
+    cells.push({ key, e: ce / list.length, n: cn / list.length, mesh, boards, rest: p.slice() });
+  }
+  /** T-3885: a board the fire has been through is gone (`test(e, n)`; null: every board up). */
+  const setBurnt = (test) => {
+    let gone = 0;
+    for (const cell of cells) {
+      const pos = cell.mesh.geometry.attributes.position;
+      let changed = false;
+      for (const b of cell.boards) {
+        const now = !!(test && test(b.e, b.n));
+        if (now) gone++;
+        if (now === b.burnt) continue;
+        b.burnt = now; changed = true;
+        for (let k = 0; k < 4; k++) {
+          const from = now ? b.v0 * 3 : (b.v0 + k) * 3;
+          pos.array[(b.v0 + k) * 3] = cell.rest[from];
+          pos.array[(b.v0 + k) * 3 + 1] = cell.rest[from + 1];
+          pos.array[(b.v0 + k) * 3 + 2] = cell.rest[from + 2];
+        }
+      }
+      if (changed) pos.needsUpdate = true;
+    }
+    return gone;
+  };
+  return { cells, meshes, setBurnt };
 }

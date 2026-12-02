@@ -7,9 +7,10 @@
   "confidence": "inferred",
   "sources": [
    "chm_kurz_1866_chicago_water_works_lithograph",
-   "loc_stereo_1s12374_water_works"
+   "loc_stereo_1s12374_water_works",
+   "newberry_clark_c1869_water_works"
   ],
-  "note": "The city's open ground before the pumping works (Kurz's lithograph, 1866-67; Greene's stereograph of the works, 1871)."
+  "note": "The city's open ground before the pumping works (Kurz's lithograph, 1866-67; Greene's stereograph of the works, 1871). In about 1869 the ground itself was bare graded earth, not yet lawn (C. R. Clark's photograph)."
  },
  "built": {
   "value": 1867,
@@ -19,7 +20,7 @@
   ],
   "note": "Laid out with the works, begun in 1867; the lithograph of 1866-67 shows the grounds as planned."
  },
- "research_note": "THE PUMPING WORKS' GROUNDS, built by T-3689 for the 1871 scene: the open ground before the works, east of Pine Street between Chicago Avenue and Pearson Street. Kurz's lithograph of the works (Jevne & Almini, 1866-67) shows the engine house standing back from Pine Street and Chicago Avenue across open ground and walks, with no house before it; Greene's stereograph of the works after the fire shows its south and west fronts meeting at the corner turret across an open yard, behind an iron railing on a stone kerb along the street; a photograph of about 1890 shows lawn and trees before it. How far the grounds reach east toward the shore is reconstructed.",
+ "research_note": "THE PUMPING WORKS' GROUNDS, built by T-3689 for the 1871 scene: the open ground before the works, east of Pine Street between Chicago Avenue and Pearson Street. Kurz's lithograph of the works (Jevne & Almini, 1866-67) shows the engine house standing back from Pine Street and Chicago Avenue across open ground and walks, with no house before it; Greene's stereograph of the works after the fire shows its south and west fronts meeting at the corner turret across an open yard, behind an iron railing on a stone kerb along the street; a photograph of about 1890 shows lawn and trees before it. How far the grounds reach east toward the shore is reconstructed. T-3870: C. R. Clark's photograph of the works and the tower from Chicago Avenue (the Newberry Library, about 1869; newberry_clark_c1869_water_works), the one picture of the ground from before the fire that has been read, shows it graded and bare, not grassed: flat made ground behind the stone kerb, dressed stone blocks lying at the kerb, steps to the doors and a few young trees. Kurz's lithograph showed the grounds as planned, and the photograph of about 1890 a later lawn; the scene now draws the ground as Clark's photograph shows it (street-surfaces-1871.js WORKS_GROUND; L-1871-water-works-ground-3870).",
  "phases": [
   {
    "id": "grounds_1867_1871",
@@ -1191,7 +1192,7 @@
      "geometry": "simplified"
     }
    },
-   "change_note": "Built T-3689 (2026-11-21): the pumping works' grounds, open ground that clears the context city's houses from before the works (the owner, 2026-11-21: remove the house in front of the works if it is unlikely)."
+   "build_note": "Built T-3689 (2026-11-21): the pumping works' grounds, open ground that clears the context city's houses from before the works (the owner, 2026-11-21: remove the house in front of the works if it is unlikely)."
   }
  ]
 }

@@ -1,0 +1,30 @@
+{
+ "_doc": "T-3949. The Tribune building's name board: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/tribune_building_1871.jpg (and its layout .json), which the landmark generator maps onto the cut corner over the entrance by the board's id.",
+ "structure_id": "tribune_building_1871",
+ "px_per_m": 110,
+ "sheet_px": [
+  1024,
+  128
+ ],
+ "grade": "inferred",
+ "liberty": "L-1871-detail-pass-3949",
+ "note": "The board over the corner entrance lettered CHICAGO TRIBUNE, where Andreas's engraving of the building (vol. 2, p. 492) draws and letters it. The face and colours are reconstructed.",
+ "boards": {
+  "tribune": {
+   "w_m": 4.4,
+   "h_m": 0.6,
+   "ground": "#1a1816",
+   "letter": "#efe7d2",
+   "shade": "#1a1816",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "CHICAGO TRIBUNE",
+     "face": "roman",
+     "size": 0.9
+    }
+   ],
+   "margin_m": 0.03
+  }
+ }
+}
