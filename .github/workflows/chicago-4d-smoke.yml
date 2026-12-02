@@ -37,8 +37,11 @@ jobs:
       - name: Check PR-only changelog and ticket ID preflight
         working-directory: chicago/4d
         run: |
-          node tools/check-changelog-entry.mjs dda0c11467400fbc1d2acf008245e8084e52d408 94ce1bb8f966daff365b5cd505936668d1a07b8f
-          node tools/resolve_id_collisions.mjs --check --base dda0c11467400fbc1d2acf008245e8084e52d408
+          source_head=$(git rev-parse origin/steward/t-3961-1871-rooftop-flags)
+          source_base=$(git merge-base origin/dev "$source_head")
+          echo "PR-only preflight: base $source_base head $source_head"
+          node tools/check-changelog-entry.mjs "$source_base" "$source_head"
+          node tools/resolve_id_collisions.mjs --check --base "$source_base"
       - name: Render real compressed rooftop GLBs and compare moving frames
         run: node chicago/4d/tools/validate_rooftop_flags.mjs
       - name: Save before and after frames
