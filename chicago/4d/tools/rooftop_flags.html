@@ -1,0 +1,40 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>1871 rooftop flag check</title>
+<style>body{margin:0;background:#d4e2ea;font:14px system-ui}canvas{display:block}aside{position:fixed;top:12px;left:12px;padding:10px;background:#fffD;border-radius:6px}button{margin-left:8px}#status{display:block;margin-top:5px}</style>
+<script type="importmap">{"imports":{"three":"./renderers/web/vendor/three-0.185.1/three.module.js","three/addons/":"./renderers/web/vendor/three-0.185.1/addons/"}}</script>
+<aside><select id="building"></select><button id="hold">Pause</button><span id="status">Loading</span></aside>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {createFlags, PATTERNS} from './renderers/web/js/flags.js';
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1); renderer.setSize(innerWidth,innerHeight);document.body.append(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#c8dfed');scene.add(new THREE.HemisphereLight(0xffffff,0x68747f,2));
+const sun=new THREE.DirectionalLight(0xfff4df,3);sun.position.set(20,60,30);scene.add(sun);
+const camera=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.1,2000);
+const ktx=new KTX2Loader().setTranscoderPath('./renderers/web/vendor/three-0.185.1/addons/libs/basis/').detectSupport(renderer);
+const loader=new GLTFLoader().setKTX2Loader(ktx).setMeshoptDecoder(MeshoptDecoder);
+const models=[['mcvickers_theatre_1871','theatre_1857_1871','McVicker’s Theatre'],['crosbys_opera_house_1871','opera_house_1865_1871','Crosby’s Opera House'],['tremont_house_1871','hotel_1850_1871','Tremont House'],['merchants_insurance_building_1871','office_1870_1871','Merchants’ Insurance Building']];
+const select=document.querySelector('#building');models.forEach((m,i)=>select.add(new Option(m[2],i)));
+let flags=null,model=null,paused=true,ready=false;
+const draw=()=>renderer.render(scene,camera);
+async function load(index=0){
+ ready=false;if(flags){scene.remove(flags.group);flags.dispose();}if(model)scene.remove(model);
+ const [id,phase,label]=models[index];const gltf=await loader.loadAsync(`./assets/web/${id}__${phase}.glb`);
+ model=gltf.scene;scene.add(model);let node;model.traverse(o=>{if(o.userData.structure_id===id)node=o;});
+ if(!node)throw Error('Missing structure node');const registry=new Map([[id,{id,node,sidecar:{},gltf}]]);
+ const box=new THREE.Box3().setFromObject(model),matrix=new THREE.Matrix4();const problems=[];
+ flags=createFlags({registry,buildings:{matrixOf:()=>matrix,instanceBounds:()=>({[id]:{min:box.min.toArray(),max:box.max.toArray()}})},problems});
+ if(problems.length||flags.drawn.length!==1)throw Error(JSON.stringify({problems,drawn:flags.drawn}));scene.add(flags.group);
+ const head=node.userData.flags[0].head,p=new THREE.Vector3(head[0]+1.2,head[2]-.8,-head[1]);
+ camera.position.copy(p).add(new THREE.Vector3(9,3,13));camera.lookAt(p);paused=true;select.value=String(index);
+ document.querySelector('#status').textContent=label+' · 37 stars / 13 stripes';document.querySelector('#hold').textContent='Resume';draw();ready=true;
+}
+select.onchange=()=>load(+select.value);document.querySelector('#hold').onclick=()=>{paused=!paused;document.querySelector('#hold').textContent=paused?'Resume':'Pause';};
+const clock=new THREE.Clock();function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.05);if(flags&&!paused)flags.update(dt);draw();}tick();
+window.flagCheck={load,get ready(){return ready},step(dt){flags.update(dt);draw();},get state(){const mesh=flags.group.getObjectByName('flag:'+models[+select.value][0]+'#0');return {drawn:flags.drawn,positionVersion:mesh.geometry.attributes.position.version,pattern:PATTERNS.us_flag_37_star,drawCalls:renderer.info.render.calls};}};
+await load();
+</script>

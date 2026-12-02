@@ -1,62 +1,29 @@
 name: Chicago 4D — full smoke
 
-# The renderer smoke on a runner WITHOUT the per-command ceiling.
-#
-# ROADMAP § THE RUN BUDGET, and T-0060: a steward run's single foreground
-# command is capped at ten minutes, and by 2026-08-18 neither viewport's full
-# unfiltered pass fit inside it. Steward runs verify with SMOKE_STAGE parts
-# (each fits a command); THIS workflow is where an unfiltered pass lives — the
-# reference measurement the halves are audited against, and the only place the
-# whole gate runs as one process. Dispatch it on any ref, e.g.:
-#
-#   gh workflow run chicago-4d-smoke.yml --ref <branch> -f viewport=mobile
-#
-# It is dispatch-plus-one-path on purpose. The dev gate (chicago-4d-check.yml)
-# stays ~90 s and advisory speed matters there; a ~25-minute-per-viewport
-# Playwright crawl on every push would be a queue, not a gate (one path is not
-# a queue). The nightly bake already smokes the mirror it publishes.
-# The single push path self-tests workflow edits once they land on dev (T-3121).
-# Merging that edit into a PR branch must not launch another full measurement on
-# its head and leave its normal gate waiting for the 150-minute timeout.
-# Explicit dispatch is unchanged; GitHub requires the workflow to be registered
-# on the default branch. Empty inputs still run both viewports and every part.
-
+# Validation-only ref for PR #2626. Runtime and four compressed GLBs are exact
+# source inputs from 5a2722266d5b5195214e7cf68cc2af1b22d1ebb0.
+# This draft PR is closed after recording evidence, never merged.
 on:
-  push:
-    branches: [dev]
-    paths:
-      - '.github/workflows/chicago-4d-smoke.yml'
   workflow_dispatch:
     inputs:
       viewport:
-        description: 'SMOKE_VIEWPORT — empty for both, or mobile / desktop'
+        description: 'Retained dispatch input; this probe always checks desktop and phone'
         required: false
         default: ''
       stage:
-        description: 'SMOKE_STAGE — empty for the full body, or a part 1..15 / a range like 3-4'
+        description: 'Retained dispatch input; this probe checks all four flags'
         required: false
         default: ''
 
 jobs:
-  smoke:
+  rooftop-flags:
     runs-on: ubuntu-24.04
-    # Both viewports, unfiltered, measured ~26 min in 2026-08-14 and the suite
-    # has grown since; leave room rather than killing the measurement run.
-    # 2026-10-19: desktop part 13 alone ran 85 min (#1054) and three runs were cut off
-    # at 90 min mid-suite with no failure (#1061, #1063, #1064): a desktop frame costs
-    # ~10 s on these runners (T-2412). 150 lets the part finish and report.
-    timeout-minutes: 150
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-
-      # Installed GLOBALLY on purpose: smoke_renderer.mjs resolves it through
-      # `npm root -g` (ESM does not honour NODE_PATH), same as the bake and
-      # every other repo in the fleet. Chromium alone — the smoke drives
-      # nothing else.
       - name: Install Playwright
         run: |
           set -e
@@ -64,20 +31,12 @@ jobs:
           python3 .github/prepare-ubuntu-browser-mirrors.py
           npm install -g playwright@1.56.1
           node "$(npm root -g)/playwright/cli.js" install --with-deps chromium
-
-      # THE MIRROR IS GENERATED (T-0938), so it has to be built here before the smoke
-      # can serve it. Without this step every run died in its first second with "no
-      # published mirror at …/site/4d — run tools/publish.sh first" (first seen on
-      # kevinrhaas/chicago's import push, 2026-09-23; the same gap was latent in custom).
-      - name: Publish the mirror the smoke serves (site/4d/ is generated)
-        working-directory: chicago/4d
-        run: bash tools/publish.sh
-
-      # --published: the gate that matters runs against the mirror that ships,
-      # compressed derivatives and visitor layout, not the source masters.
-      - name: Run the smoke against the published mirror
-        working-directory: chicago/4d
-        env:
-          SMOKE_VIEWPORT: ${{ inputs.viewport }}
-          SMOKE_STAGE: ${{ inputs.stage }}
-        run: node tools/smoke_renderer.mjs --published
+      - name: Render real compressed rooftop GLBs and compare moving frames
+        run: node chicago/4d/tools/validate_rooftop_flags.mjs
+      - name: Save before and after frames
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: T-3961-rooftop-flag-frames
+          path: chicago/4d/evidence/*.png
+          if-no-files-found: error
