@@ -21,7 +21,7 @@ export const BUTTON_ACTIONS = ['Inspect / Select', 'Back', 'Interact / Nearby', 
 export function detectLayout(pad) {
   const id = pad?.id ?? '';
   if (/dualsense|playstation\s*5|0ce6|0df2/i.test(id)) return 'ps5';
-  if (/dualshock|playstation|sony|054c|wireless controller/i.test(id) && !/xbox|switch|nintendo/i.test(id)) return 'ps4';
+  if (/dualshock|playstation|sony|054c/i.test(id) || /^wireless controller$/i.test(id.trim())) return 'ps4';
   if (/nintendo|switch|057e/i.test(id)) return 'switch';
   if (/xbox|xinput|x-box|045e/i.test(id)) return 'xbox';
   return 'generic';

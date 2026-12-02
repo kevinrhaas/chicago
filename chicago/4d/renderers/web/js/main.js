@@ -6092,6 +6092,14 @@ async function boot() {
     if (!pointerlock.isLocked) pointerlock.lock();
   });
 
+  // A person record may be hosted by People or Inspect. Back from either reader
+  // belongs to the Nearby visit before the older drawer handlers close the device.
+  document.addEventListener('keydown', (event) => {
+    if (!nearbyMenu?.active || event.defaultPrevented || event.key !== 'Escape' || isTyping(event.target)
+        || document.querySelector('dialog[open], .pic-viewer:not([hidden])')) return;
+    event.preventDefault(); event.stopPropagation(); nearbyMenu.back();
+  }, true);
+
   // Escape closes an open inspection card (T-0108). Escape is ALSO the
   // browser's own pointer-lock release, which no page may intercept — so this
   // cooperates rather than fights: while the pointer is locked the browser
@@ -6100,7 +6108,6 @@ async function boot() {
   // meaning everywhere else untouched.
   window.addEventListener('keydown', (e) => {
     if (e.defaultPrevented || e.code !== 'Escape' || isTyping(e.target) || document.querySelector('dialog[open], .pic-viewer:not([hidden])')) return;
-    if (nearbyMenu?.active) { e.preventDefault(); nearbyMenu.back(); return; }
     if (popup.openId) popup.close();
     // T-3022: Inspect opened on a building is let go to where the Navigator was, rather than
     // the Navigator closing whole (its own Escape, which this press is kept from).
@@ -8521,7 +8528,7 @@ async function boot() {
             return result.ok;
           },
         }));
-        if (thing.kind === 'person' && thing.actor) rows.unshift({
+        if (thing.kind === 'person' && ['role_card', 'resident_card'].includes(thing.actor?.instance?.interaction?.opens)) rows.unshift({
           id: 'examine', title: 'Examine', read: () => api.humans.select({ actor: thing.actor }),
         });
         return rows;

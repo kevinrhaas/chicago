@@ -449,10 +449,10 @@ export function createGamepadBackend({
       try { pad = pickPad(nav?.getGamepads?.(), lastIndex); } catch { pad = null; }
       if (!pad) { prev = []; if (enabled) still(); return; }
       if (pad.index !== lastIndex || pad.id !== profile.device?.id) {
-        lastIndex = pad.index; prev = []; rawPrev = []; profile.observe(pad);
+        lastIndex = pad.index; prev = []; rawPrev = []; waitRelease = false; profile.observe(pad);
       }
       const raw = Array.from(pad.buttons, b => typeof b === 'number' ? b > 0.5 : !!b?.pressed || b?.value > 0.5);
-      if (profile.capture !== null && !doc.querySelector?.('[data-controller-setup] details[open]')) profile.cancel();
+      if (profile.capture !== null && !visible(doc.querySelector?.('[data-controller-setup] details[open]'))) profile.cancel();
       if (profile.capture !== null || waitRelease) {
         const pressed = raw.findIndex((on, i) => on && !rawPrev[i]);
         if (profile.capture !== null && pressed >= 0) { profile.assign(pressed); waitRelease = true; }
