@@ -7,7 +7,7 @@
 .pad-prompt { font:600 12px/1.4 var(--mono,monospace); padding:0 5px; border:1px solid currentColor; border-radius:4px; }
 .pad-help { position:fixed; right:max(12px,env(safe-area-inset-right)); bottom:calc(52px + env(safe-area-inset-bottom)); z-index:12; width:210px; box-sizing:border-box;
   color:var(--ink,#e4ebf3); background:var(--panel-solid,#162132); border:1px solid var(--edge,#748591); border-radius:12px; padding:8px 12px; pointer-events:none; }
-.pad-help[hidden], .pad-prompt[hidden] { display:none; }
+.pad-help[hidden], .pad-prompt[hidden], html[data-input="gamepad"] #look-tag { display:none; }
 .pad-help-head { display:flex; gap:6px; align-items:center; font-size:12px; }
 .pad-diagram { width:82px; position:relative; flex:none; color:var(--accent,currentColor); }
 .pad-diagram svg { display:block; width:100%; }
