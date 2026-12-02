@@ -1,3 +1,7 @@
+## T-3965 - Visitor history in the console (2 December 2026)
+
+Cloud Play could replace successful Firestore reads with an earlier site view. The console now keeps its Firestore and starter results available to all three site views. The existing visit history is read in place. Launch-page sign-ins update the visitor profile and year entries update the profile and log together.
+
 ## T-3964 — 1871 omnibus clearance (2 December 2026)
 
 Rounding the Great Central Depot return turn took the Tremont omnibus south of the Water

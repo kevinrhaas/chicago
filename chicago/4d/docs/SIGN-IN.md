@@ -22,18 +22,19 @@ with some usage numbers.
 - **Once.** Firebase keeps the sign-in in the browser for the whole site, so the next
   year and the next visit pass straight through. An email visitor's address is kept in
   `localStorage` (`chicago4d.signin.email`) beside it.
-- **The list.** Each entry into a year writes, over Firestore REST
-  (`js/visitor-store.js`), `visitors/<uid>` (email, name, method, first and last seen,
-  years entered, a count) and one `visits/<id>` row (who, year, device, site, time). The
-  owner reads them at **`/4d/walk/visitors.html`** (sign in with his Google account),
-  which also counts entries by year, device and day, and downloads a CSV.
+- **The list.** A signed-in arrival at the launch page or a year updates `visitors/<uid>`
+  over Firestore REST (`js/visitor-store.js`). The profile records the sign-in method, first
+  and last seen, and sites visited. Each year entry also writes one `visits/<id>` row and
+  increments the profile's year-entry count in the same commit. People shows visitors with
+  zero entries as soon as they have signed in on the launch page. Cloud play has its own
+  access grants. Older profiles use available year entries to identify the site.
 - **The console (2026-11-30).** `visitors.html` is the management console, phase 1: one
   admin app on the vendored Polecat Shell (`js/console.js`, data in `js/visitors.js`) with
   Overview, Health, People (visitors merged with `access` rights and the `waitlist`), Inbox
   (messages and bugs), Cloud play (the starter's `/sessions`, `/stop`, `/resume`, and
-  `launch/cloud`), Export (CSV/JSON made in the browser) and Settings. It uses only the
-  rules below: an admin who is not the owner sees rights, the waitlist and cloud play, and
-  is told the visitor list, messages and bugs are the owner's. Every change asks first.
+  `launch/cloud`), Export (CSV/JSON made in the browser) and Settings. The owner and staff
+  can read the visitor list under the rules below. The console keeps the unfiltered Firestore
+  results available to all three site views as the other services load.
 - **Archive and reports (phase 4, 2026-11-30).** `js/console-archive.js` (numbers in
   `js/console-report.js`). **Backups:** every night at 08:30 UTC the workflow
   `.github/workflows/chicago-4d-firestore-backup.yml` runs `tools/firestore_backup.mjs` as the
@@ -288,9 +289,11 @@ service cloud.firestore {
         && request.auth.token.email_verified == true;
     }
     function visitorFields() {
-      return request.resource.data.keys().hasOnly(['email', 'name', 'method', 'firstSeen', 'firstYear', 'lastSeen', 'lastYear', 'lastDevice', 'visits', 'years'])
-        && request.resource.data.email is string && request.resource.data.email.size() <= 254
-        && request.resource.data.name is string && request.resource.data.name.size() <= 200;
+      let d = request.resource.data;
+      return d.keys().hasOnly(['email', 'name', 'method', 'firstSeen', 'firstYear', 'lastSeen', 'lastYear', 'lastDevice', 'visits', 'years', 'sites'])
+        && d.email is string && d.email.size() <= 254
+        && d.name is string && d.name.size() <= 200
+        && (!('sites' in d) || (d.sites is list && d.sites.size() <= 3 && d.sites.hasOnly(['live', 'dev', 'local'])));
     }
     function bugFields(d) {
       return d.keys().hasOnly(['uid', 'email', 'kind', 'comment', 'year', 'site', 'build', 'device', 'gpu', 'place', 'link', 'page', 'env', 'errors', 'steps', 'shot', 'at'])

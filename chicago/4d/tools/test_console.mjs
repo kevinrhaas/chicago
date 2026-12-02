@@ -30,6 +30,8 @@ const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
   ok(people.some(p => p.key === 'uid:u2'), 'a visitor with no address keeps their account id');
   ok(v.filterPeople(people, { filter: 'invited' }).map(p => p.email).sort().join() === 'new@example.org,w@example.com', 'Not in yet: rights or a waitlist row, never signed in');
   ok(v.filterPeople(people, { filter: 'waiting' }).length === 1 && v.filterPeople(people, { q: 'TESTER' }).length === 1, 'the waitlist pill and the search');
+  const [launchVisitor] = v.mergePeople({ visitors: [{ id: 'launch', email: 'guest@example.org', method: 'email', firstSeen: '2026-12-02T17:15:00Z' }] });
+  ok(launchVisitor.visitor && launchVisitor.visits === 0 && launchVisitor.rights.length === 0 && launchVisitor.lastSeen === launchVisitor.firstSeen, 'a launch visitor with no cloud rights is visible with zero entries');
 }
 
 // ---- overview ----------------------------------------------------------------------------
@@ -71,14 +73,15 @@ const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
 // ---- Live / Dev / Both (the owner, 2026-11-30) ------------------------------------------------
 {
   const raw = {
-    visitors: [{ id: 'a' }, { id: 'b' }, { id: 'c' }],
+    visitors: [{ id: 'a', sites: ['live'] }, { id: 'b' }, { id: 'c' }, { id: 'launched-live', sites: ['live'] }, { id: 'launched-dev', sites: ['dev'] }],
     visits: [{ uid: 'a', site: 'live' }, { uid: 'b', site: 'dev' }, { uid: 'a', site: 'dev' }, { uid: 'x' }],
     bugs: [{ site: 'live' }, { site: 'dev' }, { site: 'local' }, {}],
     sessions: { totals: { dollars: 9 }, rows: [{ site: 'live' }, { site: 'dev' }, { site: '' }] },
   };
   const live = v.scopeToSite(raw, 'live'); const dev = v.scopeToSite(raw, 'dev'); const both = v.scopeToSite(raw, 'both');
   ok(live.visits.length === 2 && dev.visits.length === 2 && both.visits === raw.visits, 'visits split by site; one with no site counts as live');
-  ok(live.visitors.map((p) => p.id).join() === 'a,c' && dev.visitors.map((p) => p.id).join() === 'a,b', 'a person is on each site they entered; one with no recent visit counts as live');
+  ok(live.visitors.map((p) => p.id).join() === 'a,c,launched-live' && dev.visitors.map((p) => p.id).join() === 'a,b,launched-dev', 'site views use launch arrivals and year entries and retain legacy Live profiles');
+  ok(both.visitors.length === 5, 'Both keeps every visitor profile');
   ok(live.bugs.length === 2 && dev.bugs.length === 1 && both.bugs.length === 4, 'reports split; local ones only under Both');
   ok(live.sessions.rows.length === 2 && dev.sessions.rows.length === 2 && live.sessions.totals.dollars === 9, 'cloud sessions split (unknown ones on both) but the spend stays whole');
   ok(v.scopeToSite({ visits: null, bugs: null }, 'dev').visits === null && v.scopeToSite({}, 'live').visitors === null, 'a list this account cannot read stays null');

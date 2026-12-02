@@ -57,7 +57,6 @@ const S = {
 function readSite() { try { const v = localStorage.getItem('chicago4d.console.site'); return SITES.some(([k]) => k === v) ? v : 'live'; } catch { return 'live'; } }
 /** Keep what was read whole in S.raw, and show one site's share of it. */
 function scope() { Object.assign(S, scopeToSite(S.raw, S.site)); }
-function keepRaw() { S.raw = { visitors: S.visitors, visits: S.visits, bugs: S.bugs, sessions: S.sessions }; scope(); }
 const token = () => S.account?.idToken();
 
 // ---- sections -----------------------------------------------------------------------------
@@ -100,27 +99,28 @@ const ctx = {
 };
 
 // ---- loading ------------------------------------------------------------------------------
-async function attempt(key, fn) {
-  try { S[key] = await fn(); delete S.why[key]; }
-  catch (err) { S[key] = null; S.why[key] = err?.code === 'denied' || /denied|PERMISSION/.test(err?.message || '') ? 'denied' : (err?.message || 'failed'); }
+async function attempt(key, fn, target = S) {
+  try { target[key] = await fn(); delete S.why[key]; }
+  catch (err) { target[key] = null; S.why[key] = err?.code === 'denied' || /denied|PERMISSION/.test(err?.message || '') ? 'denied' : (err?.message || 'failed'); }
 }
 async function loadAll() {
   if (DEMO) {
     const { visitors, visits } = demoRows();
     const a = demoAdmin();
-    Object.assign(S, { visitors, visits, access: a.access, waitlist: a.waitlist, messages: a.messages, bugs: a.bugs, cloud: a.cloud, sessions: demoSessions(), health: a.health, loadedAt: Date.now() });
+    S.raw = { visitors, visits, bugs: a.bugs, sessions: demoSessions() };
+    Object.assign(S, { access: a.access, waitlist: a.waitlist, messages: a.messages, cloud: a.cloud, health: a.health, loadedAt: Date.now() });
     for (const ph of PHASES) await ph.demo?.(ctx);
-    keepRaw();
+    scope();
     return;
   }
   const { projectId } = S;
   const idToken = await token();
   const t0 = performance.now();
   await Promise.all([
-    attempt('visitors', () => listVisitors({ projectId, idToken })),
-    attempt('visits', () => listVisits({ projectId, idToken, since: new Date(Date.now() - 30 * DAY) })),
+    attempt('visitors', () => listVisitors({ projectId, idToken }), S.raw),
+    attempt('visits', () => listVisits({ projectId, idToken, since: new Date(Date.now() - 30 * DAY) }), S.raw),
     attempt('messages', () => listMessages({ projectId, idToken })),
-    attempt('bugs', () => listBugs({ projectId, idToken })),
+    attempt('bugs', () => listBugs({ projectId, idToken }), S.raw),
     attempt('access', async () => { const r = await listPeople({ projectId, account: S.account }); if (!r.ok) throw Object.assign(new Error(r.why), { code: r.why === 'refused' ? 'denied' : '' }); return r.people; }),
     attempt('waitlist', async () => { const r = await listWaitlist({ projectId, account: S.account }); if (!r.ok) throw Object.assign(new Error(r.why), { code: r.why === 'refused' ? 'denied' : '' }); return r.waiting; }),
     attempt('cloud', () => cloudState({ projectId, account: S.account })),
@@ -129,15 +129,17 @@ async function loadAll() {
   ]);
   S.firestoreMs = Math.round(performance.now() - t0);
   S.loadedAt = Date.now();
-  keepRaw();
+  scope();
   void runHealth();
 }
 async function loadSessions(month = '') {
   S.month = month;
-  if (DEMO) { S.sessions = demoSessions(); S.raw.sessions = S.sessions; scope(); return; }
-  S.sessions = await fetchSessions({ base: S.base, idToken: await token(), month }).catch(() => null);
-  if (!S.sessions) S.why.sessions = S.base ? 'the starter answers admins only' : 'no cloud starter set';
-  S.raw.sessions = S.sessions; scope();
+  const sessions = DEMO ? demoSessions() : await fetchSessions({ base: S.base, idToken: await token(), month }).catch(() => null);
+  if (month !== S.month) return;
+  if (sessions) delete S.why.sessions;
+  else S.why.sessions = S.base ? 'the starter answers admins only' : 'no cloud starter set';
+  S.raw.sessions = sessions;
+  scope();
 }
 async function runHealth() {
   if (DEMO) { S.health = demoAdmin().health; paintBadges(); if (current === 'health' || current === 'overview') render(); return; }
@@ -158,8 +160,8 @@ const VIEWS = {
     const o = overview(S);
     const go = (k, q) => () => nav(k, q);
     const tiles = el('div', { class: 'grid stats ov' }, [
-      stat({ k: 'People', v: o.people ?? '—', d: o.people == null ? 'owner only' : `${o.newWeek} new this week`, go: go('people') }),
-      stat({ k: 'In today', v: o.today ?? '—', d: o.entriesMonth == null ? '' : `${o.week} this week · ${o.month} in 30 days`, go: go('people') }),
+      stat({ k: 'People', v: o.people ?? '—', d: o.people == null ? 'visitor list unavailable' : `${o.newWeek} new this week`, go: go('people') }),
+      stat({ k: 'Entered a year today', v: o.today ?? '—', d: o.entriesMonth == null ? '' : `${o.week} this week · ${o.month} in 30 days`, go: go('people') }),
       stat({ k: 'Cloud spend', v: o.cloud ? dollars(o.cloud.dollars) : '—', d: o.cloud ? `of $${o.cloud.cap} this month · ${o.cloud.live} live` : 'starter not read', go: go('cloud'), meter: o.cloud ? o.cloud.dollars / o.cloud.cap : null, tone: o.cloud?.stopped ? 'tone-bad' : o.cloud && o.cloud.dollars / o.cloud.cap > 0.75 ? 'tone-warn' : '' }),
       stat({ k: 'Waitlist', v: o.waiting ?? '—', d: 'asked for cloud play', go: go('people', 'waiting'), tone: o.waiting ? 'tone-warn' : '' }),
       stat({ k: 'Reports this week', v: o.bugsWeek ?? '—', d: o.bugsWeek == null ? 'owner only' : `${o.crashesWeek} crash${o.crashesWeek === 1 ? '' : 'es'} · ${o.messagesWeek ?? 0} message${o.messagesWeek === 1 ? '' : 's'}`, go: go('inbox'), tone: o.crashesWeek ? 'tone-bad' : '' }),
@@ -222,14 +224,15 @@ const VIEWS = {
     const tools = el('div', { class: 'toolbar' }, [search, btn('Add person', { kind: 'primary', ic: 'plus', onclick: () => addPerson() }), btn('CSV', { ic: 'download', onclick: () => exportList('people', shown) })]);
     const rows = shown.map(p => {
       const tr = el('tr', { class: 'clickable', tabindex: '0' });
-      const who = el('td', { class: 'who' }, [h('b', null, p.email || p.name || p.uid), p.name && p.email ? h('small', 'muted', p.name) : null, h('small', 'muted sm-only', p.lastSeen ? `last in ${when(p.lastSeen)} · ${p.visits} ${p.visits === 1 ? "entry" : "entries"}` : 'not signed in yet')]);
+      const who = el('td', { class: 'who' }, [h('b', null, p.email || p.name || p.uid), p.name && p.email ? h('small', 'muted', p.name) : null, h('small', 'muted sm-only', p.lastSeen ? `last seen ${when(p.lastSeen)} · ${p.visits} ${p.visits === 1 ? "entry" : "entries"}` : 'not signed in yet')]);
       tr.append(who, el('td', { class: 'rights' }, rightChips(p)), h('td', 'hide-sm', methodLabel(p.method)), h('td', 'hide-sm', p.lastSeen ? when(p.lastSeen) : '—'), h('td', 'num hide-sm', p.visitor ? String(p.visits) : '—'), h('td', 'hide-sm', p.years.join(', ') || '—'));
       tr.onclick = () => personPanel(p); tr.onkeydown = e => { if (e.key === 'Enter') personPanel(p); };
       return tr;
     });
-    const head = [{ label: 'Person' }, { label: 'Rights' }, { label: 'Signed in with', cls: 'hide-sm' }, { label: 'Last in', cls: 'hide-sm' }, { label: 'Entries', cls: 'num hide-sm' }, { label: 'Years', cls: 'hide-sm' }];
+    const head = [{ label: 'Person' }, { label: 'Rights' }, { label: 'Signed in with', cls: 'hide-sm' }, { label: 'Last seen', cls: 'hide-sm' }, { label: 'Entries', cls: 'num hide-sm' }, { label: 'Years', cls: 'hide-sm' }];
     const notes = [];
-    if (S.why.visitors) notes.push(h('p', 'note', 'Only the owner’s account reads the visitor list; this shows rights and the waitlist only.'));
+    if (S.why.visitors === 'denied') notes.push(h('p', 'note', 'This account cannot read visitor records. Rights and waitlist records are shown.'));
+    else if (S.why.visitors) notes.push(h('p', 'note', 'Visitor records failed to load. Use the refresh button to try again.'));
     if (S.why.access) notes.push(h('p', 'note', 'This account cannot read rights (admins only).'));
     return [card(null, [pills, tools, ...notes, table(head, rows, { empty: 'Nobody matches.' })])];
   },
@@ -374,7 +377,7 @@ function personPanel(p) {
   const body = el('div', { class: 'person' });
   const facts = [
     ['Name', p.name || '—'], ['Signed in with', p.visitor ? methodLabel(p.method) : 'Not signed in yet'],
-    ['First in', when(p.firstSeen)], ['Last in', when(p.lastSeen)], ['Entries', p.visitor ? String(p.visits) : '—'],
+    ['First seen', when(p.firstSeen)], ['Last seen', when(p.lastSeen)], ['Entries', p.visitor ? String(p.visits) : '—'],
     ['Years', p.years.join(', ') || '—'], ['Last device', p.device || '—'],
   ];
   if (p.rights.length) facts.push(['Rights', `${p.rights.map(r => RIGHT_WORD[r]).join(' and ')}${p.note ? ` · ${p.note}` : ''}${p.grantedBy ? ` · by ${p.grantedBy}` : ''}`]);

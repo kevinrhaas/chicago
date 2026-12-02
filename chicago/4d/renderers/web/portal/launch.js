@@ -565,7 +565,11 @@ function paintAccount() {
   $('#account-note').hidden = !!a;
 }
 async function afterSignIn(account) {
+  const arrived = account?.uid && state.account?.uid !== account.uid;
   state.account = account || null;
+  if (arrived && gateModeHere() === 'on') {
+    void signIn.recordSignedInVisitor(account, { projectId: config.firebase.projectId });
+  }
   const access = account ? await loadAccess() : null;
   const r = access?.myRights ? await access.myRights({ account, config }).catch(() => null) : null;
   state.rights = r?.rights ?? [];
@@ -616,11 +620,7 @@ $('#account-sign-out').addEventListener('click', async () => {
     await loadSignIn();
     if (gateModeHere() !== 'on') return;
     const r = await signIn.signedInUser(config);
-    const u = r?.user;
-    if (u && !u.isAnonymous) {
-      await afterSignIn({ uid: u.uid, email: u.email || u.providerData?.find((p) => p.email)?.email || '', name: u.displayName || '', method: signIn.methodOf(u),
-        idToken: () => u.getIdToken(), signOut: async () => { await r.authMod.signOut(r.auth); } });
-    }
+    if (r?.account) await afterSignIn(r.account);
   } catch (err) { console.warn('[launch] account', err); }
   // T-3934: /4d/#teach, once the page knows who is signed in.
   if (teachAsked) $('#account-open').click();

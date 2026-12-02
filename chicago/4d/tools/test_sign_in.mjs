@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { authDomainFor, configured, gateMode, validEmail, signInGate, cloudPass, offered, manualLabel, methodOf, AUTH_ERRORS, showAccount } from '../renderers/web/js/sign-in.js';
-import { entryWrites, fromFields, deviceClass, autoId, MESSAGE_FIELDS } from '../renderers/web/js/visitor-store.js';
+import { entryWrites, recordEntry, fromFields, deviceClass, autoId, MESSAGE_FIELDS } from '../renderers/web/js/visitor-store.js';
 import { SIGN_IN } from '../renderers/web/js/sign-in-config.js';
 import { ACCOUNT_DOCS, ACCOUNT_ROWS, ACCOUNT_TREES, ACCOUNT_CLASSES, ACCOUNT_BY_EMAIL, cloudFeaturesOn, deleteMyData, rowsQuery, showSavedData } from '../renderers/web/js/student-data.js';
 import { rulesFromDoc, collectionsOf, ownerEmailOf } from './publish_firestore_rules.mjs';
@@ -119,7 +119,8 @@ const lists = [...doc.matchAll(/hasOnly\(\[([^\]]*)\]\)/g)].map(m => m[1].match(
 // Console phase 3: register/<id> and costs/<month>, the register and the bills (tools/test_console_costs.mjs holds their writes).
 // Console phase 2: blocks/<email>, erasures/<id>, settings/retention and audit/<id> (tools/test_console_control.mjs holds their writes).
 // T-3956: previewlist/<email>, the Mac and PC preview's waitlist (tools/test_preview.mjs holds its write).
-assert.equal(lists.length, 28, 'docs/SIGN-IN.md holds the visitors, readers, visits, messages, bugs, people, users, classes, members (and what a member may change), assigned routes, the class lead, handins, codes, access (and its rights), teaching, waitlist, previewlist, invites, launch, imports, register, costs, blocks, erasures, retention and audit hasOnly lists');
+assert.equal(lists.length, 29, 'docs/SIGN-IN.md holds the supported field and value lists, including visitor sites');
+assert.ok(lists.some(fields => fields.join() === 'dev,live,local'), 'visitor sites are restricted to the same site values as year entries');
 const visitorRule = lists.find((l) => l.includes('firstSeen'));
 const visitRule = lists.find((l) => l.includes('uid') && !l.includes('kind'));
 assert.deepEqual(lists.find((l) => l.includes('deleted')), ['at', 'deleted', 'v'], 'users/<uid>/<part>/<id> holds v, deleted and when');
@@ -132,8 +133,28 @@ assert.deepEqual(fieldsOf(w.every[1]).sort(), visitRule, 'visits/<id> writes exa
 assert.match(w.first[0].update.name, /\/documents\/visitors\/u1$/);
 assert.match(w.every[1].update.name, /\/documents\/visits\/v1$/);
 assert.deepEqual(w.first[0].currentDocument, { exists: false }, 'first-seen lands only once');
+assert.deepEqual(w.every[0].currentDocument, { exists: true }, 'an update cannot create a partial profile');
 assert.deepEqual(w.every[0].updateMask.fieldPaths.sort(), Object.keys(w.every[0].update.fields).sort(), 'the update touches only what it sends');
 assert.equal(w.every[1].update.fields.uid.stringValue, 'u1', 'a visit names its own visitor (the rule checks it)');
+assert.deepEqual(w.first[1], w.every[1], 'both commits use the same year entry to prevent duplicate counting');
+
+const launchArrival = { projectId: 'p', uid: 'u1', email: 'a@b.co', method: 'email', device: 'phone', site: 'dev' };
+const arrival = entryWrites(launchArrival);
+assert.deepEqual(fieldsOf(arrival.every[0]).sort(), ['email', 'lastDevice', 'lastSeen', 'method', 'name', 'sites'], 'a launch arrival updates the profile without altering years or counts');
+assert.equal(arrival.first.length, 1, 'a new launch visitor is written without an entry');
+assert.equal(arrival.every.length, 1, 'a returning launch visitor is written without an entry');
+for (const priorVisitor of [false, true]) {
+  const writes = [];
+  const recorded = await recordEntry({
+    ...launchArrival, idToken: 'test',
+    fetchFn: async (_url, request) => {
+      writes.push(JSON.parse(request.body).writes);
+      return { ok: !priorVisitor || writes.length === 2 };
+    },
+  });
+  assert.equal(recorded, true);
+  assert.deepEqual(writes, priorVisitor ? [arrival.first, arrival.every] : [arrival.first], 'the successful profile creation needs only one request');
+}
 
 // T-3741: the contact page writes exactly the messages rule's fields, to the same project.
 const messageRule = lists.find((l) => l.includes('message'));
