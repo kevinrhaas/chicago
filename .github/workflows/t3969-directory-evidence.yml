@@ -117,8 +117,8 @@ jobs:
           assert s.count(old)==1
           s=s.replace(old,old+'''
                 out.__tradeEvidence={
-                  near:frames.map(f=>({id:f.r.id,centre:f.centre,firm:f.firm?.id??null,upper:f.upper?.id??null,trade:f.tradeOnly??null})),
-                  far:far.map(f=>({id:f.r.id,centre:f.centre,firm:f.firm?.id??null,upper:f.upper?.id??null,trade:f.tradeOnly??null}))
+                  near:frames.map(f=>({id:f.r.id,centre:f.centre,out:f.out,firm:f.firm?.id??null,upper:f.upper?.id??null,trade:f.tradeOnly??null})),
+                  far:far.map(f=>({id:f.r.id,centre:f.centre,out:f.out,firm:f.firm?.id??null,upper:f.upper?.id??null,trade:f.tradeOnly??null}))
                 };
           ''')
           p.write_text(s)
@@ -167,15 +167,17 @@ jobs:
                   const shots=[];
                   // Use actual resolved front centres, fixed selection by row ID.
                   for(const k of ['near','far']){
-                    const r=plans[k].slice().sort((x,y)=>x.id.localeCompare(y.id)).find(r=>Array.isArray(r.centre)&&!a.terrain.isWater(r.centre[0],r.centre[1]-12));
-                    if(!r)throw Error('no representative '+k+' front');
-                    shots.push({kind:k,e:r.centre[0],n:r.centre[1]-12});
+                    const choices=plans[k].slice().sort((x,y)=>String(x.id).localeCompare(String(y.id))).filter(r=>Array.isArray(r.centre)&&Array.isArray(r.out));
+                    const stands=choices.flatMap(r=>[9,12,18].map(d=>({kind:k,id:r.id,e:r.centre[0]+r.out[0]*d,n:r.centre[1]+r.out[1]*d,yaw:Math.atan2(-r.out[0],-r.out[1])*180/Math.PI})));
+                    const stand=stands.find(s=>!a.terrain.isWater(s.e,s.n)&&!c.containsBuilding(s.e,s.n,0.5));
+                    if(!stand)throw Error('no representative '+k+' front');
+                    shots.push(stand);
                   }
                   return {counts,meshes,shots,census:c.census};
                 });
                 const views=[];
                 for(const shot of result.shots){
-                  const stats=await page.evaluate(s=>{const a=window.__chicago4d;a.setFly(false);a.walker.teleport({local_e:s.e,local_n:s.n,yaw_deg:0,pitch_deg:8});a.step();return a.stats();},shot);
+                  const stats=await page.evaluate(s=>{const a=window.__chicago4d;a.setFly(false);a.walker.teleport({local_e:s.e,local_n:s.n,yaw_deg:s.yaw,pitch_deg:8});a.step();return a.stats();},shot);
                   views.push({shot,stats});
                   await page.screenshot({path:out+'/'+tier+'-'+shot.kind+'.png'});
                 }
