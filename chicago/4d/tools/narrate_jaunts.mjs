@@ -421,11 +421,11 @@ export async function listVoices(key, fetcher = fetch) {
 }
 
 /**
- * The owner, 2026-12-03 ("children conversations and voices were missing"): the stock voices hold
- * no child's voice, so the children's voices are designed (ElevenLabs Voice Design) from a written
- * description, voices.json `designs` {"<voice name>": {description, text}}, and saved to the
- * account under that name, which voices.json then names (`street:boy`: "Street - Boy"). A name
- * the account already has is left alone, so a design is made once. Returns a line per design.
+ * Voices designed (ElevenLabs Voice Design) from a written description, voices.json `designs`
+ * {"<voice name>": {description, text}}, and saved to the account under that name, which voices.json
+ * may then name. A name the account already has is left alone, so a design is made once. Returns a
+ * line per design. (2026-12-03: Voice Design refuses a child's voice, so the children speak in
+ * the youngest stock voices.)
  */
 export async function designVoices(key, designs, fetcher = fetch) {
   const have = new Set((await listVoices(key, fetcher)).map(v => v.name.trim().toLowerCase()));
@@ -445,6 +445,20 @@ export async function designVoices(key, designs, fetcher = fetch) {
     } catch (e) { out.push(`  ${name}: FAILED ${e.message}`); }
   }
   return out;
+}
+
+/** The shared Voice Library, searched (the owner, 2026-12-03: "help me find the children voices"):
+ *  each term once, the voices found, most used first, with what the library says of them. */
+export async function searchLibrary(key, terms, fetcher = fetch) {
+  const seen = new Map();
+  for (const term of terms) {
+    const u = new URL(`${API}/v1/shared-voices`);
+    u.searchParams.set('page_size', '100'); u.searchParams.set('search', term);
+    const r = await fetcher(u, { headers: { 'xi-api-key': key } });
+    if (!r.ok) throw Error(`shared voices "${term}": HTTP ${r.status} ${(await r.text().catch(() => '')).slice(0, 300)}`);
+    for (const v of (await r.json()).voices ?? []) if (!seen.has(v.voice_id)) seen.set(v.voice_id, { ...v, term });
+  }
+  return [...seen.values()].sort((a, b) => (b.cloned_by_count ?? 0) - (a.cloned_by_count ?? 0));
 }
 
 /** The account's ElevenLabs quota (T-3696): credits used this billing period, its limit and when it
@@ -522,7 +536,18 @@ export async function voice(work, index, out, key, { fetcher = fetch, now = () =
 }
 
 /** After upload: every made clip and the index are served, whole, from the public host. */
-export async function verify(out, base = publicBase(), fetcher = fetch) {
+/** The public host turns a burst away with 429 now and then (2026-12-03: the index, after 1,940
+ *  clips): a fetch that meets 429 or a 5xx waits and asks again, four more times. */
+export const patient = (fetcher, waits = [2000, 5000, 15000, 30000]) => async (url, o) => {
+  for (let i = 0; ; i++) {
+    const r = await fetcher(url, o);
+    if (!(r.status === 429 || r.status >= 500) || i >= waits.length) return r;
+    await new Promise(res => setTimeout(res, waits[i]));
+  }
+};
+
+export async function verify(out, base = publicBase(), fetch0 = fetch) {
+  const fetcher = patient(fetch0);
   const made = read(path.join(out, 'made.json')), local = read(path.join(out, INDEX_PATH)), errors = [];
   // T-3553: sixteen fetched at once (one at a time took 9 minutes for 2,027 clips).
   let at = 0;
@@ -556,7 +581,8 @@ function report(p, scripts, config) {
 async function main(argv) {
   const has = f => argv.includes(f), arg = f => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] : null; };
   const key = process.env.ELEVENLABS_API_KEY || null, summary = process.env.GITHUB_STEP_SUMMARY;
-  const note = text => { console.log(text); if (summary) fs.appendFileSync(summary, '```\n' + text + '\n```\n'); };
+  // The step summary holds 1 MB: a long plan is cut there (the log keeps it whole).
+  const note = text => { console.log(text); if (summary) fs.appendFileSync(summary, '```\n' + (text.length > 60000 ? `${text.slice(0, 60000)}\n… (cut; the run log has it all)` : text) + '\n```\n'); };
   if (has('--list-voices')) {
     if (!key) throw Error('--list-voices needs ELEVENLABS_API_KEY');
     const voices = await listVoices(key);
@@ -568,6 +594,15 @@ async function main(argv) {
     const lines = await designVoices(key, loadConfig().designs);
     note(['Designed voices:', ...lines].join('\n'));
     if (lines.some(l => l.includes('FAILED'))) throw Error('a voice design failed (above)');
+    return;
+  }
+  if (has('--search-voices')) {
+    if (!key) throw Error('--search-voices needs ELEVENLABS_API_KEY');
+    const terms = (arg('--search-voices') ?? 'child').split(',').map(t => t.trim()).filter(Boolean);
+    const found = await searchLibrary(key, terms);
+    const row = v => [`  ${v.name} · ${v.voice_id} · owner ${v.public_owner_id} · ${v.gender ?? '?'}/${v.age ?? '?'}/${v.accent ?? '?'} · ${v.language ?? ''} · ${v.descriptive ?? ''} · ${v.use_case ?? ''} · ${v.category ?? ''} · used by ${v.cloned_by_count ?? 0} · free ${v.free_users_allowed} · term "${v.term}"`,
+      `      ${String(v.description ?? '').replace(/\s+/g, ' ').slice(0, 300)}`, `      preview ${v.preview_url ?? ''}`].join('\n');
+    note([`Voice Library (${found.length} voices for ${terms.join(', ')}):`, ...found.map(row)].join('\n'));
     return;
   }
   if (has('--quota')) {

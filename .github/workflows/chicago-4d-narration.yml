@@ -33,9 +33,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'plan (what it would voice), voice (voice and upload), list-voices, or design-voices (voices.json designs)'
+        description: 'plan (what it would voice), voice (voice and upload), list-voices, design-voices (voices.json designs), or search-voices (the shared Voice Library, for the terms in jaunt)'
         type: choice
-        options: [plan, voice, list-voices, design-voices]
+        options: [plan, voice, list-voices, design-voices, search-voices]
         default: plan
       jaunt:
         description: 'Only this jaunt id (blank: every jaunt in data/narration/voices.json)'
@@ -46,8 +46,9 @@ on:
         required: false
         default: ''
 
+# Looking voices up (list, design, search) touches no clip or index, so it need not wait for a voicing run.
 concurrency:
-  group: chicago-4d-narration
+  group: ${{ (github.event_name == 'workflow_dispatch' && contains(fromJSON('["list-voices","design-voices","search-voices"]'), inputs.mode)) && format('chicago-4d-voices-{0}', github.run_id) || 'chicago-4d-narration' }}
   cancel-in-progress: false
 
 permissions:
@@ -99,6 +100,10 @@ jobs:
         if: steps.secrets.outputs.ok == 'true' && env.MODE == 'list-voices'
         working-directory: chicago/4d
         run: node tools/narrate_jaunts.mjs --list-voices
+      - name: Search the Voice Library
+        if: steps.secrets.outputs.ok == 'true' && env.MODE == 'search-voices'
+        working-directory: chicago/4d
+        run: node tools/narrate_jaunts.mjs --search-voices "${JAUNT:-child}"
       - name: Design voices
         if: steps.secrets.outputs.ok == 'true' && env.MODE == 'design-voices'
         working-directory: chicago/4d

@@ -268,7 +268,8 @@ export function build(scene, root = ROOT) {
   // Every voice a line is said in has its recording voice (an other voice, `maid2`, too).
   const recorded = read(path.join(root, 'data/narration/voices.json')).voices ?? {};
   for (const v of new Set([...lines.map((l) => l.voice), ...(talesOnly ? Object.values(people).map((p) => p.split('/')[0]) : [])]))
-    if (!recorded[`street:${v}`]) problems.push(`${scene}: no voice id for street:${v} in data/narration/voices.json`);
+    // A kind listed with null waits for its voice to be chosen (its lines are skipped until then).
+    if (!(`street:${v}` in recorded)) problems.push(`${scene}: no voice id for street:${v} in data/narration/voices.json`);
   return { problems, doc: { version: 1, scene,
     about: (talesOnly ? `T-3553: who tells ${scene}'s stories and answers aloud, in which voice, written by tools/build_street_talk.mjs (no street lines: this scene's people are cast for their stories only). ` : '') +
       `T-3812: street talk, written by tools/build_street_talk.mjs from docs/RESEARCH/street-talk-3812/${scene}.txt. ` +
