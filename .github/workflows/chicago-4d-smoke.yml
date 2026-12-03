@@ -1,4 +1,4 @@
-name: Chicago 4D — full smoke
+name: Chicago 4D — immutable smoke #2592
 
 # The renderer smoke on a runner WITHOUT the per-command ceiling.
 #
@@ -23,7 +23,7 @@ name: Chicago 4D — full smoke
 
 on:
   push:
-    branches: [dev]
+    branches: [codex/smoke-2592-20261202]
     paths:
       - '.github/workflows/chicago-4d-smoke.yml'
   workflow_dispatch:
@@ -48,6 +48,8 @@ jobs:
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 875c0708b66f7c1ba0e355a7ef1b2b3773260fc4
 
       - uses: actions/setup-node@v4
         with:
