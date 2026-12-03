@@ -4,10 +4,13 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import { THREE, createHumanExpression, expressionTestScope } from './human_expression_test_scope.mjs';
 
-const main = await readFile(new URL('../renderers/web/js/main.js', import.meta.url), 'utf8');
-const engine = await readFile(new URL('../renderers/web/js/humans.js', import.meta.url), 'utf8');
+// Match native source blocks in both LF and CRLF checkouts.
+const readSource = async (name) => (await readFile(new URL(`../renderers/web/js/${name}`, import.meta.url), 'utf8'))
+  .replaceAll('\r\n', '\n');
+const main = await readSource('main.js');
+const engine = await readSource('humans.js');
 const { standaloneExpressionPool } = expressionTestScope(engine, THREE);
-const standing = await readFile(new URL('../renderers/web/js/standing-horses.js', import.meta.url), 'utf8');
+const standing = await readSource('standing-horses.js');
 function required(match, label) { assert(match, `Actual native ${label} must resolve`); return match; }
 const clockSource = required(main.match(/function tick\([^\n]*\) \{([\s\S]*?)\n    if \(!gateOpen\)/), 'tick clock')[1];
 const call = required(main.match(/api\.humans\?\.update\([^;]+;/g)?.filter(s => s.includes('walker.state')), 'human update calls');
@@ -77,7 +80,7 @@ const choose = required(engine.match(/export function chooseHumanLod\([\s\S]*?\n
 const update = required(engine.match(/\n  update\(dt, cameraPosition, visualDt = dt\) \{([\s\S]*?)\n  \}\n\n  dispose/), 'human update')[1];
 const dispose = required(engine.match(/\n  dispose\(\) \{([\s\S]*?)\n  \}\n\}/), 'human disposal')[1];
 // T-3493: update() rests older faces' lids via human-skin.js restingLid; lift the real one.
-const skin = await readFile(new URL('../renderers/web/js/human-skin.js', import.meta.url), 'utf8');
+const skin = await readSource('human-skin.js');
 const lid = required(skin.match(/export const AGE = [^;]+;/), 'face age constants')[0].replace(/^export /,'')
   + '\n' + required(skin.match(/export function restingLid\([\s\S]*?\n\}/), 'resting lid')[0].replace(/^export /,'');
 const actorUpdate = new Function('THREE', 'standaloneExpressionPool', `return function(dt, cameraPosition, visualDt = dt) {${constants}\n${lid}\n${choose}\n${update}}`)(THREE, standaloneExpressionPool);

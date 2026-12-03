@@ -46,6 +46,7 @@ const RUN = async ({ script, fail, year }) => {
   const access = await import('/walk/portal/launch-access.js');
   window.__seen = [];
   window.__hold = false;
+  window.__readyMeter = null;
   let poll = 0;
   const fetchFn = async (url) => {
     const u = String(url);
@@ -64,6 +65,12 @@ const RUN = async ({ script, fail, year }) => {
   };
   const account = { idToken: async () => 'T' };
   window.__result = await access.startCloud({ year, account, config: { streamStarter: 'https://starter.example' }, fetchFn, wait });
+  if (window.__result.ok) {
+    window.__readyMeter = {
+      text: document.querySelector('.cboot-pct').textContent,
+      value: document.querySelector('.cboot [role="progressbar"]').getAttribute('aria-valuenow'),
+    };
+  }
   return window.__result;
 };
 const LINK = `https://34-1-2-3.sslip.io/?k=${'ab'.repeat(24)}`;
@@ -88,6 +95,8 @@ try {
 
     // The whole start-up, with pictures on the way.
     const run = page.evaluate(RUN, { script: FULL, year: '1904' });
+    // If a UI assertion fails first, closing the browser must leave that error visible.
+    void run.catch(() => {});
     await page.waitForSelector('.cboot', { timeout: 5000 });
     const shot = async (tag, at) => {
       if (at) await page.waitForFunction((n) => document.querySelectorAll('.cboot-steps li[data-state="done"]').length >= n, at, { timeout: 15000 });
@@ -112,6 +121,8 @@ try {
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}-4-ready.jpg`), quality: 86, type: 'jpeg' });
     const r = await run;
     ok(r.ok && r.link === LINK, `${name}: startCloud did not hand back the link`);
+    assert.deepEqual(await page.evaluate(() => window.__readyMeter), { text: '100%', value: '100' },
+      `${name}: the accessible meter must be complete when startCloud returns`);
     const seen = await page.evaluate(() => window.__seen);
     ok(seen.every((s, i) => i === 0 || (s.pct >= seen[i - 1].pct && s.live >= seen[i - 1].live)), `${name}: the meter or the ticks went backwards ${JSON.stringify(seen)}`);
     ok(seen.every((s) => s.pct < 100), `${name}: the meter said 100 % before ready`);
@@ -129,6 +140,7 @@ try {
 
     // A refusal fails its step, then the screen goes and the launch page says why.
     const failing = page.evaluate(RUN, { script: FULL, fail: true, year: '1835' });
+    void failing.catch(() => {});
     await page.waitForSelector('.cboot.is-failed', { timeout: 5000 });
     if (SHOTS && !phone) await page.screenshot({ path: path.join(SHOTS, `${name}-5-busy.jpg`), quality: 86, type: 'jpeg' });
     ok(await page.evaluate(() => /FAIL/.test(document.querySelector('.cboot-steps li[data-state="fail"] .cboot-tag')?.textContent || '')), `${name}: the refused step does not say FAIL`);

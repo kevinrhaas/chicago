@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1372,
+  "count": 1373,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -83037,12 +83037,6 @@
           "domain": "structure",
           "structure": "hanford_house_2008_calumet",
           "phase": "as_mapped_1904",
-          "aspect": "form.stoop_width_m"
-        },
-        {
-          "domain": "structure",
-          "structure": "hanford_house_2008_calumet",
-          "phase": "as_mapped_1904",
           "aspect": "form.wall_thickness_front_m"
         },
         {
@@ -83065,7 +83059,7 @@
         }
       ],
       "recorded": "2026-11-27",
-      "revised": null,
+      "revised": "2026-12-02",
       "fields": [
         {
           "label": "Decision",
@@ -83084,8 +83078,12 @@
           "text": "their sash widths (1.0 m and 0.9 m) and surrounds, the street pediment's 60-degree pitch (K01's steepest for a dormer; the plate's reads steeper and broader), and the south one's place held 0.3 m clear of the crown's south-east hip, about 12 px west of where the plate draws it (the crown's mass, still open above, stands its hips where the plate's do not)."
         },
         {
+          "label": "Revised",
+          "text": "2026-12-02 (T-3791). The window group, pavilion and roof have been re-read through the fitted camera. The 4.05 m pavilion stands 0.45 m forward of the middle wall. Its crown spans both bays, up to v 6.9 m, and its apex falls within the camera's residual. The plate shows the stair risers facing the observer and its tread edges running with the street front. The 2.1 m flight runs out to Calumet Avenue, with sloping stone cheeks and capped newels. The pitches, widths, cheek profiles and trim dimensions are estimates. The opening under the porch landing's south face still needs to be reconstructed."
+        },
+        {
           "label": "Covers",
-          "text": "`hanford_house_2008_calumet.as_mapped_1904.form.wall_thickness_front_m`, `hanford_house_2008_calumet.as_mapped_1904.form.wall_thickness_side_m`, `hanford_house_2008_calumet.as_mapped_1904.form.service_wall_brick`, `hanford_house_2008_calumet.as_mapped_1904.form.roof_pitch_deg`, `hanford_house_2008_calumet.as_mapped_1904.form.eave_overhang_m`, `hanford_house_2008_calumet.as_mapped_1904.form.stair_tread_m`, `hanford_house_2008_calumet.as_mapped_1904.form.stair_landing_depth_m`, `hanford_house_2008_calumet.as_mapped_1904.form.stoop_width_m`, `hanford_house_2008_calumet.as_mapped_1904.form.north_bays`, `hanford_house_2008_calumet.as_mapped_1904.form.rear_bays`, `hanford_house_2008_calumet.as_mapped_1904.form.rainwater`, `hanford_house_2008_calumet.as_mapped_1904.form.window_kit`, `hanford_house_2008_calumet.as_mapped_1904.form.yard`"
+          "text": "`hanford_house_2008_calumet.as_mapped_1904.form.wall_thickness_front_m`, `hanford_house_2008_calumet.as_mapped_1904.form.wall_thickness_side_m`, `hanford_house_2008_calumet.as_mapped_1904.form.service_wall_brick`, `hanford_house_2008_calumet.as_mapped_1904.form.roof_pitch_deg`, `hanford_house_2008_calumet.as_mapped_1904.form.eave_overhang_m`, `hanford_house_2008_calumet.as_mapped_1904.form.stair_tread_m`, `hanford_house_2008_calumet.as_mapped_1904.form.stair_landing_depth_m`, `hanford_house_2008_calumet.as_mapped_1904.form.north_bays`, `hanford_house_2008_calumet.as_mapped_1904.form.rear_bays`, `hanford_house_2008_calumet.as_mapped_1904.form.rainwater`, `hanford_house_2008_calumet.as_mapped_1904.form.window_kit`, `hanford_house_2008_calumet.as_mapped_1904.form.yard`"
         },
         {
           "label": "Review",
@@ -88557,6 +88555,49 @@
       "work_refs": [
         "T-3688",
         "T-3949"
+      ]
+    },
+    {
+      "id": "L-2021-prairie-masonry-bands-3634",
+      "title": "Masonry bands at 2021 Prairie",
+      "section": "per_subject",
+      "subjects": [
+        "high_house_2021_prairie"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "high_house_2021_prairie",
+          "phase": "as_mapped_1904",
+          "aspect": "form.side_belts"
+        }
+      ],
+      "recorded": "2026-12-02",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Continue the limestone bands from the south flank onto the wing at the existing floor levels of 2.2 and 6.0 m. Carry the middle band around the angled corner and add a band on the cut and south wall at the wing’s next floor, 9.0 m. The pale stone, rectangular profile, band heights, 50 mm projection and endpoints are reconstructed."
+        },
+        {
+          "label": "Evidence",
+          "text": "The house and wing floor datums in the record of 2021 Prairie Avenue — the Adams/High house, brick under a steep front gable with a round corner turret. The halftone in Shirley T. High Residence, 2021 Prairie Avenue is the visual cross-check."
+        },
+        {
+          "label": "Covers",
+          "text": "`high_house_2021_prairie.as_mapped_1904.form.side_belts`."
+        },
+        {
+          "label": "Review",
+          "text": "an image in the research notes on photo match."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-02 (T-3634)."
+        }
+      ],
+      "work_refs": [
+        "T-3634"
       ]
     },
     {

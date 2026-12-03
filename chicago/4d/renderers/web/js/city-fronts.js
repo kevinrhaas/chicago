@@ -323,6 +323,8 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
   const radius = rings.radius_m?.[detail] ?? 200;
   const cellM = 100;
   const cells = new Map();
+  // T-3968: keep only references and vertex ranges for signs that actually draw.
+  const renderedKinds = new Map();
   const census = { buildings: 0, houses: 0, shops: 0, fences: 0, gates: 0, triangles: 0, cells: 0, cornerSides: 0, partySides: 0, wallAds: 0 };
   const atlasCells = fronts.atlas_cells ?? 4;
   const inset = 1.5 / 1024;
@@ -345,7 +347,7 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
     // T-3843: the light tier's economies for a front more than 60 m from its stop's ring.
     const thin = lite && k.near > 60;
     const key = cellKeyOf(r.e, r.n, cellM);
-    if (!cells.has(key)) cells.set(key, { e: (Math.floor(r.e / cellM) + .5) * cellM, n: (Math.floor(r.n / cellM) + .5) * cellM, buffers: {}, ranges: {} });
+    if (!cells.has(key)) cells.set(key, { e: (Math.floor(r.e / cellM) + .5) * cellM, n: (Math.floor(r.n / cellM) + .5) * cellM, buffers: {}, ranges: {}, signRanges: {} });
     const cell = cells.get(key);
     const buf = name => cell.buffers[name] ??= new Buffer();
     // T-3869: where each front's vertices start in its cell's buffers, so the fire (city-fire.js)
@@ -539,9 +541,17 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
       const O = .16;
       const plan = signs?.plans.get(r.id);
       // T-3803: a lettered sign: a quad on its atlas page, `uv` [u0, vTop, u1, vBottom].
+      const markSign = (sg, emit) => {
+        const name = `sign${sg.page}`, b = buf(name), v0 = b.vertices;
+        emit();
+        if (b.vertices <= v0) return;
+        (cell.signRanges[name] ??= []).push({ row:r, kind:sg.landmark ? 'landmark' : sg.kind, v0, v1:b.vertices-1 });
+        if (!renderedKinds.has(r.id)) renderedKinds.set(r.id,new Set());
+        renderedKinds.get(r.id).add(sg.kind);
+      };
       const sign = (sg, a0, a1, y0, y1, o) => {
         if (!sg?.uv) return;
-        part(`sign${sg.page}`, a0, a1, y0, y1, o, WHITE, sg.uv);
+        markSign(sg,()=>part(`sign${sg.page}`, a0, a1, y0, y1, o, WHITE, sg.uv));
       };
       const signOf = kind => plan?.signs.find(sg => sg.kind === kind && sg.uv);
       const doorBay = bays >= 3 ? Math.floor(bays / 2) : 0;
@@ -723,8 +733,10 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
       if (hanging && storeys > 1 && !st.balcony && ground !== 'porch') {
         const a = hanging.at ? w - .35 : .35, y0 = gf + .35, y1 = y0 + hanging.hM, o0 = O + .3, o1 = o0 + hanging.wM;
         const [u0, vt, u1, vb] = hanging.uv, b = buf(`sign${hanging.page}`);
-        b.poly([P(a, y0, o1), P(a, y0, o0), P(a, y1, o0), P(a, y1, o1)], [[u0, vb], [u1, vb], [u1, vt], [u0, vt]], RIGHT, WHITE);
-        b.poly([P(a, y0, o0), P(a, y0, o1), P(a, y1, o1), P(a, y1, o0)], [[u0, vb], [u1, vb], [u1, vt], [u0, vt]], neg(RIGHT), WHITE);
+        markSign(hanging,()=>{
+          b.poly([P(a, y0, o1), P(a, y0, o0), P(a, y1, o0), P(a, y1, o1)], [[u0, vb], [u1, vb], [u1, vt], [u0, vt]], RIGHT, WHITE);
+          b.poly([P(a, y0, o0), P(a, y0, o1), P(a, y1, o1), P(a, y1, o0)], [[u0, vb], [u1, vb], [u1, vt], [u0, vt]], neg(RIGHT), WHITE);
+        });
         box('iron', a - .025, a + .025, y1 + .04, y1 + .1, O, o1 + .08, [.22, .22, .22], 'ftblr');
         box('iron', a - .02, a + .02, y0 - .02, y1 + .06, O, O + .08, [.22, .22, .22], 'flr');
       }
@@ -929,13 +941,14 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
       mesh.name = `context:1871:fronts:${cell.e},${cell.n}:${name}`;
       mesh.receiveShadow = true; mesh.castShadow = false; mesh.visible = false;
       mesh.userData = { contextTier: 'detail', triangles: b.i.length / 3, confidence: 'reconstructed', ranges: cell.ranges[name] ?? [], part: name };
+      if (cell.signRanges[name]?.length) mesh.userData.signRanges=cell.signRanges[name];
       census.triangles += b.i.length / 3;
       cell.meshes.push(mesh); meshes.push(mesh);
     }
-    delete cell.buffers; delete cell.ranges;
+    delete cell.buffers; delete cell.ranges; delete cell.signRanges;
   }
   census.cells = cells.size;
-  return { cells: [...cells.values()], meshes, census, showM: rings.show_m?.[detail] ?? 300, signPlans: signs?.plans ?? null };
+  return { cells: [...cells.values()], meshes, census, showM: rings.show_m?.[detail] ?? 300, signPlans: signs?.plans ?? null, renderedKinds };
 }
 
 /** One gates.js box (world centre, horizontal axis u, half sizes) as six faces. */

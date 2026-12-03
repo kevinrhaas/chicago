@@ -66,6 +66,9 @@ p = KP.from_phase(phase, st)
 cr = p.mansard["crown"]
 ds = cr.get("dormers") or []
 check(cr.get("form") == "hip" and cr.get("point") is True, "2008's crown is a hip closed to a point")
+pavilion = next(b for b in p.bays if b["id"] == "pavilion")
+check(pavilion["span_m"] == (0.0, 4.05) and (cr["z0"], cr["z1"]) == (-6.9, 0.0),
+      "the crown covers the recessed bay beside the 4.05 m pavilion")
 check([(d["face"], d["along_m"], d["head"]) for d in ds] == [("street", 3.65, "gable"), ("south", 23.4, "gable")],
       "with the plate's two gabled dormers, on its street end and its south side")
 check(all(d["back_m"] > d["face_setback_m"] and d["foot_m"] < 0.2 for d in ds),
@@ -75,6 +78,8 @@ check(not any(d["face"] == "street" and abs(d["along_m"] - 3.65) < 1.0 for d in 
 check(K1.build(p, SID) is not None, "2008 builds")
 
 dorms = phase["form"]["mansard"]["value"]["crown"]["dormers"]
+refused(with_crown(front_span_m=[0.0, 4.0]), "a roof span that stops on the pavilion")
+refused(with_crown(front_span_m=[0.0, 10.6]), "a roof span past the street front")
 refused(with_crown(dormers=[dict(dorms[0], face="rear")]), "a dormer on a face the crown has none of")
 refused(with_crown(dormers=[dict(dorms[0], along_m=5.3)]), "a street dormer across the crown's north hip")
 refused(with_crown(dormers=[dict(dorms[1], along_m=24.0)]), "a south dormer across the crown's street hip")

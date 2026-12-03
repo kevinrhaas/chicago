@@ -112,14 +112,16 @@ assert.deepEqual(stepDown({ detail: 'light', quality: 1 }, ORDER), { detail: 'li
 
   const g2 = guard(t, { reload: () => { reloads += 1; } });
   const b2 = g2.boot({ detail: 'full', quality: 1.5 });
-  assert.equal(b2.detail, 'full', 'our own reload is not a crash');
+  assert.equal(b2.detail, 'balanced', 'an automatic reload uses one lighter tier');
+  assert.equal(b2.quality, 1, 'an automatic reload uses Low sharpness');
+  assert.equal(g2.state.found, null, 'our own reload is not a second crash');
   const c2 = new EventTarget();
   g2.watchContext(c2, { needsReload: () => true });
   lose(c2);
   restore(c2);
   assert.equal(reloads, 1, 'a second loss in the session does not reload by itself');
-  assert.deepEqual(g2.state.lowered, { why: 'context', from: { detail: 'full', quality: 1.5 }, to: { detail: 'balanced', quality: 1 } });
-  assert.equal(g2.state.notice, NOTICE.contextLowered('Balanced'));
+  assert.deepEqual(g2.state.lowered, { why: 'context', from: { detail: 'balanced', quality: 1 }, to: { detail: 'light', quality: 1 } });
+  assert.equal(g2.state.notice, NOTICE.contextLowered('Light'));
   lose(c2); restore(c2);
   assert.equal(reloads, 1, 'nor a third');
   assert.equal(g2.state.lowered.to.detail, 'light', 'each further loss lowers the next boot one more tier');
@@ -139,6 +141,28 @@ assert.deepEqual(stepDown({ detail: 'light', quality: 1 }, ORDER), { detail: 'li
   lose(c3);
   assert.equal(g3.state.notice, NOTICE.contextFloor, 'at the floor there is nothing to lower; the card offers Reload');
   hide(fresh);
+}
+
+// The initial device guess can differ from the actual boot tier and the live tier.
+{
+  const t = tab();
+  let reloads = 0;
+  const g = guard(t, { reload: () => { reloads += 1; } });
+  g.boot({ detail: 'full', quality: 1.5 });
+  g.resolveGraphics({ detail: 'balanced', quality: 1 });
+  assert.equal(JSON.parse(t.session.getItem(MARKER_KEY)).detail, 'balanced');
+  const canvas = new EventTarget();
+  g.watchContext(canvas, {
+    needsReload: () => true,
+    graphics: () => ({ detail: 'light', quality: 1 }),
+    onReload: (tier) => assert.deepEqual(tier, { detail: 'light', quality: 1 }),
+  });
+  canvas.dispatchEvent(new Event('webglcontextlost', { cancelable: true }));
+  canvas.dispatchEvent(new Event('webglcontextrestored'));
+  assert.equal(reloads, 1);
+  assert.equal(guard(t).boot({ detail: 'full', quality: 1.5 }).detail, 'light',
+    'recovery never raises the detail above the current tier');
+  hide(t);
 }
 
 // Storage that refuses every call never throws out of the boot.

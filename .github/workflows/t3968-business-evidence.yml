@@ -1,0 +1,55 @@
+name: T-3968 temporary business Inspect evidence
+# Draft-only browser evidence; remove this temporary workflow before readiness.
+on:
+  pull_request:
+    branches: [dev]
+    paths:
+      - '.github/workflows/t3968-business-evidence.yml'
+      - 'chicago/4d/tools/smoke_1871_business_inspect.mjs'
+      - 'chicago/4d/renderers/web/js/city-context.js'
+      - 'chicago/4d/renderers/web/js/city-fronts.js'
+      - 'chicago/4d/renderers/web/js/city-signs-1871.js'
+permissions:
+  contents: read
+concurrency:
+  group: t3968-business-evidence-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  business:
+    if: github.event.pull_request.number == 2632
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: [desktop, mobile]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Playwright
+        run: |
+          set -e
+          python3 .github/prepare-ubuntu-browser-mirrors.py --self-test
+          python3 .github/prepare-ubuntu-browser-mirrors.py
+          npm install -g playwright@1.56.1
+          node "$(npm root -g)/playwright/cli.js" install --with-deps chromium
+      - name: Publish native mirror
+        working-directory: chicago/4d
+        run: bash tools/publish.sh
+      - name: Inspect actual 1871 signboards through visitor inputs and all tiers
+        working-directory: chicago/4d
+        run: |
+          export NODE_PATH="$(npm root -g)"
+          node tools/smoke_1871_business_inspect.mjs "${{ matrix.viewport }}" /tmp/business-inspect
+      - name: Preserve actual screenshots and measurements
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: business-inspect-${{ matrix.viewport }}
+          path: /tmp/business-inspect
+          if-no-files-found: warn
+          retention-days: 7

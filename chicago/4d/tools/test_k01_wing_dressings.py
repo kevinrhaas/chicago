@@ -67,7 +67,8 @@ for wid in ("middle_range", "rear_range"):
     dr = w.get("dressings") or {}
     q = dr.get("quoins")
     check(bool(q) and q["corners"] == ("south_front",), f"{wid} names its quoins at its north-east corner")
-    check(set(dr.get("belt_sides", ())) == {"south", "front"} and len(dr.get("belts", ())) == 3,
+    by_side = dr.get("belts_by_side", {})
+    check(by_side.keys() == {"south", "front"} and len(by_side["south"]) == 3 and by_side["south"] == by_side["front"],
           f"{wid} carries three stone belts on its north wall and stepped-out face")
     c = a.components.get(f"k01.wall.wing.{wid}.quoins")
     ok = c is not None and len(c["instances"]) == 1

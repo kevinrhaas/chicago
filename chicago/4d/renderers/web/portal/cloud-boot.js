@@ -143,6 +143,12 @@ export async function openCloudBoot({ year = '', doc = globalThis.document } = {
   };
 
   let raf = 0;
+  const paintMeter = () => {
+    const p = Math.round(shown * 100);
+    fill.style.transform = `scaleX(${shown.toFixed(4)})`;
+    pct.textContent = `${p}%`;
+    meter.setAttribute('aria-valuenow', String(p));
+  };
   const tick = () => {
     const s = secs();
     clock.textContent = fmt(s);
@@ -150,10 +156,7 @@ export async function openCloudBoot({ year = '', doc = globalThis.document } = {
     if (!folded && runningAt >= 0 && frontier === BOOT && !last.stage && s - runningAt > 8) { folded = true; rows[BOOT].li.querySelector('.cboot-words').textContent = 'BOOTING · STARTING THE STREAM'; paintRows(); }
     const target = finished ? 1 : meterOf(frontier, s - stepAt, { folded });
     shown = Math.max(shown, shown + (target - shown) * 0.12);
-    const p = Math.round(shown * 100);
-    fill.style.transform = `scaleX(${shown.toFixed(4)})`;
-    pct.textContent = `${p}%`;
-    meter.setAttribute('aria-valuenow', String(p));
+    paintMeter();
     if (rows[frontier] && !finished && !failed) rows[frontier].tag.textContent = `[ ${'>-<-'[Math.floor(s * 4) % 4]}${'>-<-'[(Math.floor(s * 4) + 2) % 4]} ]`;
     raf = requestAnimationFrame(tick);
   };
@@ -188,6 +191,9 @@ export async function openCloudBoot({ year = '', doc = globalThis.document } = {
       if (failed) return;
       toFrontier(STEPS.length);
       finished = true; paintRows();
+      // The caller can open the stream immediately, before another frame is drawn.
+      shown = 1;
+      paintMeter();
       rows[STEPS.length - 1].note.textContent = machine.split(' · ')[0].replace(/ GRAPHICS$/, '');
       say(`READY · ${machine}`.replace(/ · $/, ''));
       title.textContent = 'CHICAGO-STREAM // READY';

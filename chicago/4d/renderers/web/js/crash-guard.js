@@ -23,7 +23,7 @@
  *
  * THE CONTEXT. A lost context is `preventDefault`ed (so it may be restored)
  * and said on the card. The first loss in a session reloads once on restore,
- * when the page has let go of the arrays a restored context would need. Any
+ * at a lighter profile when the page has let go of arrays the restored context would need. Any
  * later loss lowers the tier for the next boot and does NOT reload by itself:
  * the card offers a Reload the visitor taps. So a session reloads itself at
  * most once, and a device that keeps losing its context cannot loop.
@@ -45,7 +45,7 @@ export const LOW_QUALITY = 1;
 
 export const NOTICE = {
   memory: 'Detail lowered: this device ran out of memory last time. Settings can raise it again.',
-  contextReset: 'The display was reset: this device ran short of graphics memory. Reloading once…',
+  contextReset: 'The display was interrupted. Waiting for it to recover…',
   contextLowered: (tier) => `Detail lowered to ${tier}: this device ran short of graphics memory again. Reload to continue; Settings can raise it again.`,
   contextFloor: 'This device ran short of graphics memory again. Reload to continue.',
 };
@@ -233,6 +233,12 @@ export function createCrashGuard({
     if (e.persisted && !state.cleared && state.boot) { writeMarker(); startBeat(); }
   }
 
+  /** Replace the early device guess with the settings that actually loaded the scene. */
+  function resolveGraphics({ detail, quality }) {
+    state.boot = { detail, quality: Number(quality) };
+    if (!state.cleared) writeMarker();
+  }
+
   /** The walk is up: a session that lives `LIVE_MS` past this did not die loading. */
   function live() {
     if (liveTimer || state.cleared) return;
@@ -253,7 +259,9 @@ export function createCrashGuard({
    * let go of what a restored context would need (upload-release.js), which is
    * the only case a reload is for; otherwise three re-uploads on its own.
    */
-  function watchContext(canvas, { needsReload = () => true } = {}) {
+  function watchContext(canvas, {
+    needsReload = () => true, graphics = () => state.boot, onReload = () => {},
+  } = {}) {
     if (!canvas) return;
     state.watching = true;
     let reloadOnRestore = false;
@@ -269,7 +277,7 @@ export function createCrashGuard({
       }
       // Lost again: lower the next boot, and leave the reload to the visitor.
       reloadOnRestore = false;
-      const from = state.lowered?.to ?? state.boot;
+      const from = state.lowered?.to ?? graphics();
       const to = stepDown(from, order);
       if (to.lowered) {
         writeStepdown('context', { detail: from.detail, quality: from.quality }, to);
@@ -282,11 +290,17 @@ export function createCrashGuard({
       if (!reloadOnRestore) return;
       reloadOnRestore = false;
       if (!needsReload()) { dismiss(); return; }
+      // Restart below the profile that lost its context, even on the first loss.
+      const from = graphics();
+      const to = stepDown(from, order);
+      writeStepdown('context', { detail: from.detail, quality: from.quality }, to);
+      clearMarker();
       state.reloads += 1;
       ss.set(RELOADS_KEY, state.reloads);
+      onReload({ detail: to.detail, quality: to.quality });
       reload();
     });
   }
 
-  return { state, boot, live, chosen, watchContext, dismiss, show };
+  return { state, boot, resolveGraphics, live, chosen, watchContext, dismiss, show };
 }
