@@ -39,5 +39,8 @@
 [data-places="viewer"] #gate-sub { margin: 1rem 0; }
 [data-places="viewer"] #gate:not([data-signin]) .gate-btn[disabled] { display: none; }
 [data-places="viewer"] .nav-choice:is(a) { text-decoration: none; }
+[data-places="viewer"] .nav-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#place-exit { width: min(360px, calc(100% - 32px)); }
+#place-exit::backdrop { background: color-mix(in srgb, var(--page, #05070d) 62%, transparent); backdrop-filter: blur(3px); }
 [data-places="viewer"] #gate[data-signin="open"] #gate-sub { display: none; }
 [data-places="viewer"] #gate-btn:not(:disabled) { display: inline-flex; align-items: center; justify-content: center; }

@@ -43,7 +43,15 @@ function placePage(walk, record, walkBase, files, back) {
     .replace('href="../" hidden data-str="arrival.observatory">Back to the Observatory', 'href="' + back + '">Places')
     .replace(/(<div class="nav-choices"[^>]*>)[\s\S]*?<\/div>/, '$1'
       + '<button class="nav-choice" type="button" id="place-reset"><strong>Return to entry</strong></button>'
-      + '<a class="nav-choice" href="' + back + '"><strong>All places</strong></a></div>')
+      + '<a class="nav-choice" id="place-all" href="' + back + '"><strong>All places</strong></a></div>')
+    .replace('</body>', `<dialog id="place-exit" class="recall-card" aria-labelledby="place-exit-title" aria-describedby="place-exit-body">
+      <h2 class="recall-title" id="place-exit-title">Leave this place?</h2>
+      <p class="recall-body" id="place-exit-body"></p>
+      <form method="dialog" class="recall-actions">
+        <button type="submit" class="recall-cancel" id="place-exit-stay" value="stay" autofocus>Stay here</button>
+        <button type="submit" class="recall-go" id="place-exit-go" value="leave">All places</button>
+      </form>
+    </dialog>\n</body>`)
     .replace(/(<canvas id="view" aria-label=")[^"]*/, '$1' + name)
     .replace('role="main" aria-label="Town"', 'role="main" aria-label="Walkthrough"')
     .replace(/(<dl class="keys" id="keys-desktop"[^>]*>)[\s\S]*?<\/dl>/, '$1'
@@ -88,7 +96,10 @@ function catalogPage(source, base, items, links, preview) {
     .replace(/<div class="year-rail" id="year-rail"[^>]*>[\s\S]*?(?=    <!-- Early access)/,
       '<div class="year-rail place-rail" id="year-rail">' + (cards.join('\n')
         || '<p class="place-empty">No scans are available yet.</p>') + '</div>\n')
-    .replace('class="preview-strip" id="preview"', 'class="preview-strip" id="preview" hidden')
+    .replace(/    <!-- Early access[\s\S]*?<p class="preview-note" id="preview-note"[^>]*><\/p>\s*<\/div>\n/, '')
+    .replace('Sound in the town', 'Sound in Places')
+    .replace('id="set-town">In the town', 'id="set-town">In Places')
+    .replace('These carry into every year. You can change them again in the town\'s own Settings.', 'You can change these again in Settings while exploring a place.')
     .replace(/<footer class="foot">.*?<\/footer>/, '<footer class="foot"><p class="foot-links">'
       + '<a href="./">Chicago 4D</a><a href="walk/privacy.html">Privacy</a></p></footer>');
   return door(html, base);
