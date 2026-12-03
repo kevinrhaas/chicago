@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3529, ts: '2026-12-03T21:55:47.419Z', date: 'Dec 3, 2026, 3:55 PM CT', title: 'Play here leads the launch page', kind: 'change',
+    items: [
+      'Each year\'s Play here button is bigger, and the cloud waitlist is a small link under it.',
+      'Early access is one quiet line of links under the years.',
+    ] },
   { v: 3528, ts: '2026-12-03T20:55:27.104Z', date: 'Dec 3, 2026, 2:55 PM CT', title: 'Explore the cleaned Wine Store and its back rooms', kind: 'feature',
     items: [
       'Walk past checkout into the mapped rear rooms. Inspect the monitor, furniture and other objects to read about them.',
