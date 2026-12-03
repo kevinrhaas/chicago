@@ -2,7 +2,7 @@
   "structure_id": "house_2017_prairie",
   "view": "chicagology_photo",
   "glb": "assets/gltf/house_2017_prairie__as_mapped_1904.glb",
-  "glb_sha256": "b41b8816b9366ae14ad0032d9696e6ab1a94522b0a655766df8b1752f7f56e0a",
+  "glb_sha256": "68d250e93812142a603c26a8ea582a0ac4dedb24fafa60c406190f51a2dfbd3b",
   "camera_sha256": "20eacc6a7d22952ef195d0172a210ff5058e5b6bb0df3e7d5447ee8f935f49dd",
   "photo_sha256": "0586ba59683607672112e12b5c3429e8a139820061ffc9189c90826302e2b226",
   "rendered_flora": {
@@ -38,34 +38,34 @@
     },
     {
       "file": "renderers/web/js/front-yards.js",
-      "sha256": "5cf6c35af8ed24b83036b24c9b4ca32864aea408c63b0624a35bed88e3ddb52c"
+      "sha256": "3fe30f85104a97a5a3a9527c4acdb5bf6580af984468bb32b2f4e5b3d0f92fe5"
     },
     {
       "file": "renderers/web/js/street-trees.js",
-      "sha256": "073a45f12f88f9099b245d0608c91c3deeb6e09ee440390c1f4f6ac424333e3c"
+      "sha256": "80dd089ef20621c59f86d02e968a831721f9f4dd333bce61d631d51f6ac9a562"
     },
     {
       "file": "renderers/web/js/tree-instances.js",
-      "sha256": "a103f17c2d5a18b12a39126c62c539dd69ad9a118939254589b0b579d4cb9c61"
+      "sha256": "7384c87f1386ddc7e2e04595faf2382923035846a7c845b87cb3f7e1e1e2082c"
     },
     {
       "file": "renderers/web/js/tree-model.js",
-      "sha256": "1ec46dc2bfb15d13dab2260c022b31d4ee88b7302aab5be62069b2eaf5e198e2"
+      "sha256": "616b555cc3e5aae40595ba13e9b7d87735641dac06b217ed79ea11ef673422a8"
     },
     {
       "file": "renderers/web/js/tree-surface.js",
-      "sha256": "90a8598a636582d098a0161609b227cd5db06c7cd25d77a330664a226bcceb40"
+      "sha256": "fd53609101124d960060915df83907ec90609fd135da751a5b389eedeb08bedf"
     },
     {
       "file": "renderers/web/js/season.js",
-      "sha256": "8407ba119eef8e26e1bfb4bf1d9dd2c4786d2981165f2d232fe53d2347a9bda7"
+      "sha256": "f913c23f1af6827f855b9714ea03c85ab0c7346c6d90ce3a1e3d37c12928864b"
     },
     {
       "file": "renderers/web/js/trees.js",
-      "sha256": "7429b5e761fd94cc348bcea6b781637f13f202da3111b102ffac8d9c3f7283fd"
+      "sha256": "077749c4b3e5efb3fb61ad6f6442159f1ca99e9d3a71a4e655b42ca5a3600651"
     }
   ],
-  "flora_sha256": "a9a64eaec1d2561de23821420e0ac7ff1afea9208da379bf62e02649ad12dd52",
+  "flora_sha256": "e39578faef1f2d550d8ca4fc2f10761d8ad28b83af4757c11a6208590a0e061f",
   "side_by_side": "docs/RESEARCH/photo-match/house_2017_prairie/chicagology_photo-side-by-side.jpg",
   "verdict": "matches",
   "differences": [

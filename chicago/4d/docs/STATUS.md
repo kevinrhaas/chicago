@@ -28648,3 +28648,8 @@ Kevin approved GitHub CI for the full gate and a dev merge only after checks pas
 The local sandbox cannot launch the browser; no local screenshot pass is claimed.
 See [the validation notes](RESEARCH/T-3961-rooftop-flags.md).
 
+
+## T-3634 — Masonry bands at 2021 Prairie (2 December 2026)
+
+The 2021 Prairie render now shows low and middle masonry bands on the south flank and wing and the upper band wrapping the angled corner. The side yard and pickets still stand about half a metre too high in the photo comparison. The refreshed 2017 Prairie comparison still matches.
+

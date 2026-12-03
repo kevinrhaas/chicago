@@ -49116,3 +49116,12 @@ State Street viaduct's walkable underside (`renderers/web/js/viaduct-1871.js`).
 **Covers:** `tucker_smith_house_2140_prairie_coach_house.as_standing_1904.form.coach_house`, `tucker_smith_house_2140_prairie_coach_house.as_standing_1904.form.stories`, `tucker_smith_house_2140_prairie_coach_house.as_standing_1904.form.construction`
 **Ticket:** T-1937.
 **Recorded:** 2026-12-03 (T-1937).
+
+### L-2021-prairie-masonry-bands-3634 — Masonry bands at 2021 Prairie
+
+**Decision:** Continue the limestone bands from the south flank onto the wing at the existing floor levels of 2.2 and 6.0 m. Carry the middle band around the angled corner and add a band on the cut and south wall at the wing’s next floor, 9.0 m. The pale stone, rectangular profile, band heights, 50 mm projection and endpoints are reconstructed.
+**Evidence:** The house and wing floor datums in `data/structures/high_house_2021_prairie.json`. The halftone in `chicagology_2021_high_photo` is the visual cross-check.
+**Covers:** `high_house_2021_prairie.as_mapped_1904.form.side_belts`.
+**Review:** `docs/RESEARCH/photo-match/high_house_2021_prairie/chicagology_photo-side-by-side.jpg`.
+**Ticket:** T-3634.
+**Recorded:** 2026-12-02 (T-3634).

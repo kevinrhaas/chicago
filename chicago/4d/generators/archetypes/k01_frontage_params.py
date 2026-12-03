@@ -6874,7 +6874,7 @@ def _wing_cut_corner(wid, cc, rect, past, kind, cornice, e):
     (windows.cut); the roof is carried on over it square, closed under on the wall top.
 
     Refused on a corner the wing has no front at, past what its walls can give, on a flat
-    deck with a cornice round it (K10's run is square-cornered) and under stone dressings."""
+    deck with a cornice round it (K10's run is square-cornered) and under corner quoins."""
     if cc is None:
         return None
     u0, u1, v0, v1 = rect
@@ -6895,9 +6895,8 @@ def _wing_cut_corner(wid, cc, rect, past, kind, cornice, e):
     if a > run - WING_CUT_LEAVES_M + 1e-9 or b > (u1 - u0) - WING_CUT_LEAVES_M + 1e-9:
         raise ParamError(f"rear_wings: {wid}'s cut_corner leaves under {WING_CUT_LEAVES_M} m of its front past "
                          f"the host ({run:.2f} m) or of its north wall ({u1 - u0:.2f} m)")
-    if cornice or e.get("dressings") is not None:
-        raise ParamError(f"rear_wings: {wid}'s cut_corner is laid in plain walling: no cornice run round the "
-                         f"deck and no stone dressings")
+    if cornice or "quoins" in (e.get("dressings") or {}):
+        raise ParamError(f"rear_wings: {wid}'s cut_corner supports stone belts, with no deck cornice or quoins")
     return {"corner": "north", "front_m": a, "side_m": b}
 
 
@@ -6912,7 +6911,8 @@ WING_CORNERS = {"south_front": (("south", True), ("front", False)),
 def _wing_dressings(wid, d, walls, ops, top) -> dict:
     """T-3353: a brick wing's stone dressings (1919 Prairie's rear ranges, the 1919 programme
     plate's pale courses and corners across their north flank). `belts` are stone courses
-    (`from_m`/`to_m` over grade, `proud_m` out) laid on each wall `belt_sides` names, in place
+    (`from_m`/`to_m` over grade, `proud_m` out) laid on the walls named by their own `sides`
+    or the shared `belt_sides`, in place
     of K03's brick string course there, stopped against what stands on the wall as a main
     wall's belts are; `quoins` stands dressed stones up each corner `corners` names, from
     `from_m` to the wall top in courses `course_m` high, `long_m` and `short_m` along the
@@ -6921,13 +6921,19 @@ def _wing_dressings(wid, d, walls, ops, top) -> dict:
     if not set(d) <= {"belts", "belt_sides", "quoins"} or not (d.get("belts") or d.get("quoins")):
         raise ParamError(f"rear_wings: {wid}'s dressings take belts (with belt_sides) and/or quoins")
     out = {}
-    belts, sides = d.get("belts") or (), tuple(d.get("belt_sides") or ())
-    if bool(belts) != bool(sides) or any(x not in walls for x in sides) or len(set(sides)) != len(sides):
+    belts, shared_sides = d.get("belts") or (), tuple(d.get("belt_sides") or ())
+    if (shared_sides and not belts) or any(s not in walls for s in shared_sides) or len(set(shared_sides)) != len(shared_sides):
         raise ParamError(f"rear_wings: {wid}'s belts name the walls they run on ({', '.join(walls)})")
-    rows = []
+    by_side = {}
     for j, b in enumerate(belts):
-        if set(b) != {"from_m", "to_m", "proud_m"}:
-            raise ParamError(f"rear_wings: {wid}'s belts[{j}] takes from_m, to_m and proud_m")
+        keys = {"from_m", "to_m", "proud_m"}
+        if not keys <= set(b) <= keys | {"sides"}:
+            raise ParamError(f"rear_wings: {wid}'s belts[{j}] takes from_m, to_m, proud_m and optional sides")
+        sides = b.get("sides", shared_sides)
+        if not isinstance(sides, (tuple, list)) or not sides or any(
+            not isinstance(s, str) or s not in walls for s in sides
+        ) or len(set(sides)) != len(sides):
+            raise ParamError(f"rear_wings: {wid}'s belts[{j}] name the walls they run on ({', '.join(walls)})")
         y0, y1, pr = float(b["from_m"]), float(b["to_m"]), float(b["proud_m"])
         if not (0.3 <= y0 and 0.08 <= y1 - y0 <= 0.4 and y1 <= top - 0.5 and 0.01 <= pr <= 0.08):
             raise ParamError(f"rear_wings: {wid}'s belts[{j}] runs {y0}-{y1} m, {pr} m proud: a course "
@@ -6935,9 +6941,14 @@ def _wing_dressings(wid, d, walls, ops, top) -> dict:
         for o in ops:
             if o.wall.rsplit(".", 1)[1] in sides and o.sill_m < y1 and y0 < o.sill_m + o.height_m:
                 raise ParamError(f"rear_wings: {wid}'s belts[{j}] runs through the light at s {o.s_m} on {o.wall}")
-        rows.append((round(y0, 4), round(y1, 4), round(pr, 4)))
-    if rows:
-        out["belts"], out["belt_sides"] = tuple(rows), sides
+        band = (round(y0, 4), round(y1, 4), round(pr, 4))
+        for side in sides:
+            courses = by_side.setdefault(side, [])
+            if any(band[0] < top and bed < band[1] for bed, top, _ in courses):
+                raise ParamError(f"rear_wings: {wid}'s belts[{j}] overlaps another course on {side}")
+            courses.append(band)
+    if by_side:
+        out["belts_by_side"] = {side: tuple(courses) for side, courses in by_side.items()}
     q = d.get("quoins")
     if q is not None:
         keys = {"corners", "from_m", "course_m", "long_m", "short_m", "proud_m"}
