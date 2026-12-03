@@ -26,34 +26,11 @@ jobs:
         env:
           VARIANT: ${{ matrix.variant }}
         run: |
-          python3 - <<'PY'
-          import os
-          from pathlib import Path
-          root = Path("chicago/4d/renderers/web/js")
-          variant = os.environ["VARIANT"]
-          if variant == "old-main":
-              path = root / "main.js"
-              text = path.read_text()
-              old = """  function applyGovernor() {
-    applySharpness();
-    renderer.shadowMap.autoUpdate = governor.shadowFresh;
-  }"""
-              new = """  function applyGovernor() {
-    applySharpness();
-    const shadow = renderer.shadowMap;
-    shadow.autoUpdate = governor.shadowFresh;
-    if (!governor.shadowFresh) shadow.needsUpdate = false;
-  }"""
-          else:
-              path = root / "world.js"
-              text = path.read_text()
-              old = """        renderer.shadowMap.needsUpdate = true;
-"""
-              new = ""
-          assert old in text, (variant, path)
-          path.write_text(text.replace(old, new, 1))
-          print(f"diagnostic {variant}: patched {path}")
-          PY
+          if [ "$VARIANT" = old-main ]; then
+            python3 -c 'from pathlib import Path; p=Path("chicago/4d/renderers/web/js/main.js"); s=p.read_text(); old="  function applyGovernor() {\n    applySharpness();\n    renderer.shadowMap.autoUpdate = governor.shadowFresh;\n  }"; new="  function applyGovernor() {\n    applySharpness();\n    const shadow = renderer.shadowMap;\n    shadow.autoUpdate = governor.shadowFresh;\n    if (!governor.shadowFresh) shadow.needsUpdate = false;\n  }"; assert old in s; p.write_text(s.replace(old,new,1))'
+          else
+            sed -i '/renderer.shadowMap.needsUpdate = true;/d' chicago/4d/renderers/web/js/world.js
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
