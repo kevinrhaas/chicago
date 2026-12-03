@@ -26,8 +26,11 @@ import { createIntent, createBackendSwitch } from './controls/intent.js';
 import { createPointerLockBackend, isTyping } from './controls/pointerlock.js';
 import { createTouchBackend, prefersTouch } from './controls/touch.js';
 import { createGamepadBackend } from './controls/gamepad.js';
-import { controller } from './controls/controller-profile.js';
+import { BUTTON, controller } from './controls/controller-profile.js';
 import { mountControllerSetup, mountControllerHud } from './controls/controller-ui.js';
+import { createWindowMode } from './controls/window.js';
+import { isStandaloneHeadset, vrScale } from './controls/xr-detect.js';
+import { createTourOverlay } from './tour-overlay.js';
 import { LANG } from './strings/index.js';
 
 const $ = (id) => document.getElementById(id);
@@ -41,6 +44,7 @@ canvas.tabIndex = -1;
 const params = new URLSearchParams(location.search);
 const config = document.querySelector('meta[name="c4d-place"]');
 const coarse = prefersTouch();
+const headset = isStandaloneHeadset(navigator.userAgent);
 const api = window.__chicago4d = { ready: false };
 
 const intent = createIntent();
@@ -49,20 +53,26 @@ let started = false;
 let time = performance.now();
 let draw = () => {};
 let panelOpen = () => false;
+let windowMode;
+let xrMode;
 const gamepad = createGamepadBackend({
   intent, backends, lookSpeed: () => api.hud?.settings.lookSpeed,
   gateOpen: () => !started, menuOpen: () => panelOpen(),
+  paused: () => !!(windowMode?.on || xrMode?.presenting),
   signature: () => [started, panelOpen(), api.navigator?.detent, api.navigator?.app, gate.dataset.signin].join('|'),
   say: (message) => api.hud?.say(message),
 });
 mountControllerSetup(document.querySelector('[data-controller-setup]'));
 mountControllerHud(document);
-requestAnimationFrame(function frame(now) {
-  requestAnimationFrame(frame);
+function frame(now) {
   const dt = Math.min(0.05, (now - time) / 1000);
   time = now;
   gamepad.poll(dt);
   draw(dt);
+}
+let flatFrame = requestAnimationFrame(function tick(now) {
+  flatFrame = requestAnimationFrame(tick);
+  frame(now);
 });
 
 function loading(message, fraction = null) {
@@ -75,6 +85,56 @@ function loading(message, fraction = null) {
     bar.setAttribute('aria-valuenow', String(percent));
     bar.firstElementChild.style.width = percent + '%';
   }
+}
+
+function placesTour({ record, walker, navigatorUi, say }) {
+  const overlay = createTourOverlay({ onSkip: finish });
+  const point = () => ({ ...walker.enu, yaw: walker.bearingDeg });
+  const gamepad = () => backends.name === 'gamepad';
+  const steps = [
+    { task: 'Look around', say: () => gamepad() ? 'Turn with the right stick.'
+      : coarse ? 'Drag the right side of the screen to look around.' : 'Click the scene and move your mouse to look around.',
+    done: (start, here) => Math.abs((here.yaw - start.yaw + 540) % 360 - 180) >= 12 },
+    { task: 'Walk', say: () => gamepad() ? 'Use the left stick to walk a short way.'
+      : coarse ? 'Use the left thumb stick to take a few steps.' : 'Take a few steps with W, A, S, or D.',
+    done: (start, here) => Math.hypot(here.e - start.e, here.n - start.n) >= 0.35 },
+    ...(record.objects?.length ? [{ task: 'Inspect an object',
+      say: () => gamepad() ? `Aim at a nearby object and press ${controller.label(BUTTON.A)}.`
+        : coarse ? 'Tap a nearby object to read about it.' : 'Click a nearby object, or look at it and press E.',
+      done: (start) => (api.inspectCount || 0) > start.inspectCount }] : []),
+    { task: 'Open the Navigator', target: '#year-badge',
+      say: () => gamepad() ? `Press ${controller.label(BUTTON.MENU)} for the Navigator.`
+        : coarse ? 'Tap the place name to open the Navigator.' : 'Click the place name or press N for the Navigator.',
+      done: () => navigatorUi.level > 0 },
+  ];
+  let step = -1;
+  let start;
+  let copy;
+  function show(index) {
+    step = index;
+    start = { ...point(), inspectCount: api.inspectCount || 0 };
+    paint();
+  }
+  function paint() {
+    const lesson = steps[step];
+    copy = lesson.say();
+    overlay.paint({ step, n: step + 1, of: steps.length, task: lesson.task, bubble: copy,
+      target: lesson.target, waiting: true });
+  }
+  function finish() { step = -1; overlay.paint(null); }
+  return {
+    start() { navigatorUi.dock(); canvas.focus({ preventScroll: true }); show(0); },
+    escape() { if (step >= 0) finish(); },
+    tick() {
+      if (step < 0) return;
+      const lesson = steps[step];
+      if (lesson.done(start, point())) {
+        if (step + 1 < steps.length) show(step + 1);
+        else { finish(); say('Tour complete. Explore the place at your own pace.'); }
+      } else if (lesson.say() !== copy) paint();
+      else if (lesson.target) overlay.place();
+    },
+  };
 }
 
 async function account() {
@@ -155,6 +215,8 @@ async function boot() {
   $('s-detail').closest('label').querySelector('span').textContent = 'Texture detail';
   $('set-tab-research').hidden = true;
   renderer = new THREE.WebGLRenderer({ canvas, antialias: resolveAntialias(hud.settings, true, params) });
+  cancelAnimationFrame(flatFrame);
+  renderer.setAnimationLoop(frame);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.LinearToneMapping;
   renderer.setClearColor(0x16150f);
@@ -163,7 +225,7 @@ async function boot() {
   const gpu = gl.getParameter(debug?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER);
   software = isSoftwareRenderer(gpu);
   const lowDetail = hud.settings.detail === 'light' || hud.settings.detail === 'balanced'
-    || (coarse && hud.settings.detail !== 'full') || software
+    || (coarse && hud.settings.detail !== 'full') || headset || software
     || params.get('textures') === 'compatible';
   const compressed = record.browserCompression === 'ktx2' && !lowDetail && initKTX2(renderer);
   compressed?.setWorkerLimit?.(2);
@@ -226,8 +288,69 @@ async function boot() {
     snapTurn: () => hud.settings.snapTurn, onViewport: resize,
     ui: { layer: $('touch-layer'), stick: $('stick'), knob: $('stick-knob') },
   });
+  const normalControls = () => started ? (coarse ? touch : mouse) : null;
+  const tour = placesTour({ record, walker, navigatorUi, say: (line) => hud.say(line) });
+  $('guide-tour-title').textContent = 'Explore a place';
+  $('guide-tour').querySelector('.nav-sub').textContent = 'Try the controls one step at a time. Skip whenever you like.';
+  $('tour-start').addEventListener('click', () => { hud.setPanel(false); tour.start(); });
+  const windowKey = $('btn-window');
+  const recenterKey = $('btn-window-recenter');
+  const vrKey = $('btn-vr');
+  windowMode = createWindowMode({
+    THREE, walker, intent, backends, surface: canvas, atCurrentPosition: true,
+    fallback: normalControls, say: (line) => hud.say(line),
+    onChange: (on) => {
+      if (on) {
+        navigatorUi.dock();
+        if (document.pointerLockElement) document.exitPointerLock();
+      }
+      windowKey.setAttribute('aria-pressed', String(on));
+      windowKey.setAttribute('aria-label', on ? 'Close Window view' : 'Open Window view');
+      recenterKey.hidden = !on;
+    },
+  });
+  windowKey.hidden = !coarse || !windowMode.supported();
+  windowKey.setAttribute('aria-label', 'Open Window view');
+  windowKey.addEventListener('click', async () => {
+    if (!started || xrMode?.presenting) return;
+    if (windowMode.on) { windowMode.stop(); return; }
+    windowKey.disabled = vrKey.disabled = true;
+    try { await windowMode.start(); }
+    finally { windowKey.disabled = vrKey.disabled = false; }
+  });
+  recenterKey.title = 'Recenter at your current view';
+  recenterKey.addEventListener('click', () => windowMode.recenter());
+  api.window = windowMode;
+
+  async function offerVR() {
+    try {
+      if (!await navigator.xr?.isSessionSupported('immersive-vr')) return;
+      const { createXRMode } = await import('./controls/xr.js');
+      xrMode = createXRMode({
+        THREE, renderer, walker, intent, backends, fallback: normalControls,
+        setFly: () => {}, scale: vrScale({ headset, search: location.search }),
+        onChange: (on) => {
+          time = performance.now();
+          vrKey.setAttribute('aria-pressed', String(on));
+          vrKey.setAttribute('aria-label', on ? 'Exit VR' : 'Enter VR');
+          vrKey.textContent = on ? 'Exit VR' : 'VR';
+          if (!on) { resize(); canvas.focus({ preventScroll: true }); }
+        },
+      });
+      api.xr = xrMode;
+      vrKey.hidden = false;
+    } catch { /* The walkthrough remains available without WebXR. */ }
+  }
+  vrKey.addEventListener('click', () => {
+    if (!started || !xrMode) return;
+    if (xrMode.presenting) { void xrMode.exit(); return; }
+    windowMode.stop();
+    navigatorUi.dock();
+    void xrMode.enter().then((ok) => { if (!ok) hud.say('The headset could not start VR here'); });
+  });
+  void offerVR();
   canvas.addEventListener('pointerdown', (event) => {
-    if (!started || panelOpen()) return;
+    if (!started || panelOpen() || xrMode?.presenting || windowMode.on) return;
     if (event.pointerType === 'touch') backends.activate(touch);
     else if (event.pointerType === 'mouse') backends.activate(mouse);
   }, { capture: true });
@@ -236,6 +359,8 @@ async function boot() {
   });
   canvas.addEventListener('webglcontextlost', () => {
     started = false;
+    windowMode.stop();
+    void xrMode?.exit();
     backends.activate(null);
     hud.setPanel(false);
     $('hud').hidden = true;
@@ -251,6 +376,7 @@ async function boot() {
     };
   });
   addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !panelOpen()) tour.escape();
     if (started && event.code === 'KeyK' && !event.repeat && !event.altKey && !event.metaKey
         && !event.ctrlKey && !isTyping(event.target)) controller.set('help', !controller.prefs.help);
   });
@@ -283,15 +409,28 @@ async function boot() {
   enter.disabled = false;
   enter.textContent = 'Enter ' + record.title;
   loading('Scan by ' + record.source.credit);
-  enter.onclick = () => {
+  const offer = document.createElement('button');
+  offer.type = 'button';
+  offer.id = 'place-tour-offer';
+  offer.className = 'gate-btn gate-btn-secondary';
+  offer.textContent = 'First time? Take the tour';
+  const tourKey = `chicago4d.place-tour-offer.${record.slug}`;
+  try { offer.hidden = !!localStorage.getItem(tourKey); } catch { /* offer the tour for this visit */ }
+  enter.after(offer);
+  function explore(withTour) {
+    try { localStorage.setItem(tourKey, 'seen'); } catch { /* this visit still works */ }
+    offer.hidden = true;
     gate.hidden = true;
     hud.show();
     started = true;
     backends.activate(coarse ? touch : mouse);
     canvas.focus({ preventScroll: true });
-    if (!coarse && !mouse.dragLook) mouse.lock();
+    if (withTour) tour.start();
+    if (!coarse && !mouse.dragLook && backends.active === mouse) mouse.lock();
     if (coarse) hud.say('Drag to look. Use the stick to walk.');
-  };
+  }
+  enter.onclick = () => explore(false);
+  offer.onclick = () => explore(true);
   const lastPosition = camera.position.clone();
   const lastRotation = camera.quaternion.clone();
   let elapsed = 0;
@@ -303,8 +442,10 @@ async function boot() {
     else intent.clearLook();
     navigation.update(pose());
     navigatorUi.update();
-    if (software && elapsed < 1 / 24) return;
-    if (!dirty && camera.position.equals(lastPosition) && camera.quaternion.equals(lastRotation)) return;
+    tour.tick();
+    if (xrMode?.presenting) xrMode.sync();
+    else if ((software && elapsed < 1 / 24)
+        || (!dirty && camera.position.equals(lastPosition) && camera.quaternion.equals(lastRotation))) return;
     lastPosition.copy(camera.position);
     lastRotation.copy(camera.quaternion);
     dirty = false;

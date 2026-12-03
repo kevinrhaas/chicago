@@ -42,6 +42,12 @@ try {
     ['phone', { width: 390, height: 780 }, true, '/4d/places/'],
   ]) {
     const ctx = await browser.newContext({ viewport, isMobile: phone, hasTouch: phone });
+    await ctx.addInitScript(() => {
+      const pad = { index: 0, id: 'Wireless Controller', mapping: 'standard', connected: true,
+        axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+      window.testPad = pad;
+      Object.defineProperty(navigator, 'getGamepads', { value: () => [pad] });
+    });
     const page = await ctx.newPage();
     const errors = [];
     try {
@@ -60,6 +66,7 @@ try {
       await signIn.waitFor();
       assert.deepEqual(models, []);
       await signIn.click();
+      await page.getByRole('button', { name: 'First time? Take the tour' }).waitFor();
       await page.getByRole('button', { name: 'Enter Wine Store' }).click({ timeout: 90000 });
       assert.equal(await page.evaluate(() => document.activeElement?.id), 'view');
       const snapshot = () => page.evaluate(() => ({ pose: window.__chicago4d.walker.enu, fov: window.__chicago4d.hud.settings.fov }));
@@ -76,6 +83,22 @@ try {
         await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - 40 }] });
         await page.waitForFunction((e) => Math.abs(window.__chicago4d.walker.enu.e - e) > 0.1, initial.pose.e);
         await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        const beforeWindow = await snapshot();
+        await page.getByRole('button', { name: 'Open Window view' }).tap();
+        await page.getByRole('button', { name: 'Close Window view' }).waitFor();
+        const beforeLook = await page.evaluate(() => window.__chicago4d.walker.state.yaw);
+        await page.evaluate(() => {
+          for (const alpha of [30, 60]) {
+            dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha, beta: 90, gamma: 0 }));
+          }
+        });
+        await page.waitForFunction((yaw) => Math.abs(window.__chicago4d.walker.state.yaw - yaw) > 0.2, beforeLook);
+        const afterWindow = await snapshot();
+        assert.equal(afterWindow.pose.e, beforeWindow.pose.e);
+        assert.equal(afterWindow.pose.n, beforeWindow.pose.n);
+        await page.getByRole('button', { name: 'Recenter the window' }).tap();
+        await page.getByRole('button', { name: 'Close Window view' }).tap();
+        await page.getByRole('button', { name: 'Open Window view' }).waitFor();
       } else {
         await page.keyboard.down('w');
         await page.waitForFunction((e) => Math.abs(window.__chicago4d.walker.enu.e - e) > 0.1, initial.pose.e);
@@ -111,6 +134,15 @@ try {
         }
         await page.setViewportSize(viewport);
       }
+      await page.locator('#year-badge').click();
+      await page.getByRole('tab', { name: 'Guide', exact: true }).click();
+      await page.getByRole('button', { name: 'Take the tour' }).click();
+      await page.getByText('Task · Look around', { exact: true }).waitFor();
+      await page.evaluate(() => { window.testPad.axes[2] = 0.8; });
+      await page.getByText('Task · Walk', { exact: true }).waitFor();
+      await page.evaluate(() => { window.testPad.axes[2] = 0; });
+      await page.getByRole('button', { name: 'Skip', exact: true }).click();
+      assert.equal(await page.locator('#tour').isVisible(), false);
       const askToLeave = async () => {
         await page.locator('#year-badge').click();
         await page.getByRole('tab', { name: 'Home', exact: true }).click();

@@ -19,7 +19,7 @@
 .place-card-text span, .place-empty { color: var(--ink-dim); }
 
 [data-places="viewer"] :is(.arrival-instrument, #gate-wig, .gate-keys, #btn-fly, #btn-confidence,
-  #street-readout, #street-toggle, #today-view, #btn-bug, #guide-tour, .badge-dot, .arrival-sound,
+  #street-readout, #street-toggle, #today-view, #btn-bug, .badge-dot, .arrival-sound,
   #nav-front, #nav-jaunt, #nav-tile-confidence, #nav-mute-all, #nav-mute-music, #nav-mute-narration,
   #s-town, #s-research, #set-tab-research, #s-field-log, #pacing-readout, #arrive-note, #gate-details) {
   display: none;
