@@ -329,7 +329,9 @@ ok(phone.choice.complexion === 'brown' && phone.choice.sex === 'male', 'and come
 // --- the Settings card
 ok(SETTINGS_TABS.includes('you') && SETTINGS_TABS.indexOf('you') === 1, 'the Settings card has a You tab, second');
 const html = read('renderers/web/index.html');
-ok(!/data-set-pane="you"/.test(html) && !html.includes('id="s-person"'), 'its group is not in the page (person-settings.js personHost makes it: the page is at the 64 KB duplicate floor)');
+const you = html.split('data-set-pane="you"')[1]?.split('data-set-pane="show"')[0];
+ok(you?.includes('id="s-account" hidden') && you.includes('id="s-sign-out"') && !html.includes('id="s-person"'),
+  'the You tab holds the account controls before personHost mounts the character editor');
 {
   // personHost on a small stand-in page: the group goes before Show's first, hidden unless You is open.
   const made = [];

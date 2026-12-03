@@ -1,4 +1,54 @@
 export const CHANGELOG = [ // newest first
+  { v: 3517, ts: '2026-12-03T05:22:14.377Z', date: 'Dec 2, 2026, 11:22 PM CT', title: '2140 Prairie\'s round tower: its deep entablature, and its cap re-read from the pictures', kind: 'improvement',
+    items: [
+      'The round tower at 2140 Prairie now wears the deep cornice its photographs show, on a stone frieze with a row of small corbels.',
+      'Its slated cap, measured again from the 1890s print, is fuller at the foot under one moulded ring.',
+      'Fixed: the cap\'s iron cresting was floating about 11 m above the tower. It now stands on the deck.',
+    ] },
+  { v: 3516, ts: '2026-12-03T04:38:33.285Z', date: 'Dec 2, 2026, 10:38 PM CT', title: 'The roofline at 217 East Twentieth', kind: 'fix',
+    items: [
+      'The 1904 rowhouse now has a taller brick wall behind its copper bay and a taller third-floor window on the alley side.',
+    ] },
+  { v: 3515, ts: '2026-12-03T04:38:33.285Z', date: 'Dec 2, 2026, 10:38 PM CT', title: 'Fixed clothing clipping in 1871 and 1904', kind: 'fix',
+    items: [
+      'The 1871 horsecar conductor\'s jacket covers his skin when viewed from behind.',
+      'Mrs. Glessner\'s skirt covers her knees as she weeds and stands back up in 1904.',
+    ] },
+  { v: 3514, ts: '2026-12-03T03:18:53.161Z', date: 'Dec 2, 2026, 9:18 PM CT', title: 'Hanford House’s south windows follow the 1883 engraving', kind: 'fix',
+    items: [
+      'Look for one upper window, three tall windows below it, and three basement windows near the Calumet Avenue corner.',
+    ] },
+  { v: 3513, ts: '2026-12-02T23:56:26.344Z', date: 'Dec 2, 2026, 5:56 PM CT', title: 'A rear yard at 2013 Prairie', kind: 'fix',
+    items: [
+      'The 1904 scene shows a reconstructed rear yard behind the Reid residence. The coach house was built in 1910.',
+    ] },
+  { v: 3512, ts: '2026-12-02T21:29:14.739Z', date: 'Dec 2, 2026, 3:29 PM CT', title: 'Controller help and quieter walks', kind: 'feature',
+    items: [
+      'Set up your controller from launch or Settings. Click the right stick to see its buttons while walking.',
+      'In Nearby, choose Open or Close beside a gate or door. Use a controller, press a numbered key, or tap or click the action.',
+      'Walking past someone shows a prompt. You choose when to open their card.',
+    ] },
+  { v: 3511, ts: '2026-12-02T19:26:03.119Z', date: 'Dec 2, 2026, 1:26 PM CT', title: 'Visitor history returns to the People console', kind: 'fix',
+    items: [
+      'People shows signed-in visitors from the launch page and the town.',
+      'Saved visitor history stays visible while Cloud Play loads.',
+    ] },
+  { v: 3510, ts: '2026-12-02T19:26:03.119Z', date: 'Dec 2, 2026, 1:26 PM CT', title: '1871 rooftop flags flutter in the breeze', kind: 'fix',
+    items: [
+      'Period 37-star flags flutter above McVicker’s, Crosby’s Opera House, Tremont House, and the Merchants’ Insurance Building.',
+    ] },
+  { v: 3509, ts: '2026-12-02T18:25:46.424Z', date: 'Dec 2, 2026, 12:25 PM CT', title: 'Sign out from your profile', kind: 'improvement',
+    items: [
+      'In the Navigator, open Settings and choose You. Sign out beside your account to return to the same year\'s sign-in screen.',
+    ] },
+  { v: 3508, ts: '2026-12-02T18:25:46.424Z', date: 'Dec 2, 2026, 12:25 PM CT', title: '1871 omnibuses clear depot gates and building walls', kind: 'fix',
+    items: [
+      'The Tremont omnibus uses the Great Central Depot gates. The Sherman omnibus stops on Clark Street and turns west at Washington.',
+    ] },
+  { v: 3507, ts: '2026-12-02T17:10:04.763Z', date: 'Dec 2, 2026, 11:10 AM CT', title: '1871 tunnel entrances no longer flicker', kind: 'fix',
+    items: [
+      'Stone and brick meet cleanly at both ends of the LaSalle and Washington Street tunnels.',
+    ] },
   { v: 3506, ts: '2026-12-02T11:45:58.271Z', date: 'Dec 2, 2026, 5:45 AM CT', title: '1871 on phones: pictures held once', kind: 'fix',
     items: [
       'On Light, 1871\'s facade, sign and railway pictures leave page memory once the graphics chip holds them: about 80 MB a phone kept twice.',

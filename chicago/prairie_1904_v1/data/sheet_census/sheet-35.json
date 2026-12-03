@@ -838,7 +838,8 @@
      "id": "s35-2013-rear",
      "kind": "detached_service",
      "reading_1911": "2-storey brick building on the alley lettered GARAGE",
-     "note_1904": "1911 labels it a garage or barn; for 1904 the envelope is backcast and its use reconstructed as a stable/coach house."
+     "decision_1904": "not_1904",
+     "note_1904": "The Reid House National Register nomination dates the coach house to 1910 (section 7, page 1). This polygon records the 1911 building and is excluded from July 1904 under T-1938."
     }
    ],
    "decision_1904": "present_as_mapped",
@@ -859,7 +860,7 @@
    "directory_1904": "civic-bluebook-1904",
    "front_package": "T-1916",
    "rear_package": "T-1938",
-   "phase_1904": "Standing in 1904 as built in 1894, with a two-storey stable on the alley (a garage by 1911)."
+   "phase_1904": "The 1894 residence and attached rear range stand in July 1904. The detached coach house dates to 1910."
   },
   {
    "frontage_id": "frontage-35-078",

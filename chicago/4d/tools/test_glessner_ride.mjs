@@ -442,6 +442,13 @@ const hitAlong = (from, dir, far = 3) => { ray.set(from, dir.clone().normalize()
     cab: { via: row.cab_via_local_m, stand: row.cab_stand_local_xz_m, with: row.passengers[0].short_name } });
   const run = (seconds, dt = 1 / 30) => { for (let s = 0; s < seconds; s += dt) { a.update(dt, { reducedMotion: reduced }); doorMock.update(dt, { reducedMotion: reduced }); ix.update(dt); } };
   const ids = () => ix.actionsOf(handle.thing).map(x => x.id);
+  ok(ids().includes('open-cab') && ix.act(handle.thing.id, 'open-cab').ok, 'the stopped carriage offers its own door');
+  run(RIDE_S.door + .1);
+  ok(doorMock.state === 'open' && ids().includes('get-in') && ids().includes('close-cab')
+    && !ids().includes('climb-up') && !ids().includes('continue'), 'the open cab can be boarded or shut before setting off');
+  ok(ix.act(handle.thing.id, 'close-cab').ok, 'Close carriage door is available');
+  run(RIDE_S.door + .1);
+  ok(doorMock.state === 'shut' && ids().includes('open-cab'), 'the manual control and boarding use the same leaf');
   run(.1);
   ok(ids()[0] === 'get-in' && ids().includes('climb-up'), `at the door: ${ix.actionsOf(handle.thing).map(x => x.label).join(' / ')}`);
   ok(ix.actionsOf(handle.thing)[0].label === 'Get in beside Mr. Glessner', 'Get in beside Mr. Glessner');
@@ -452,6 +459,7 @@ const hitAlong = (from, dir, far = 3) => { ray.set(from, dir.clone().normalize()
   ok(ride.phase === 'seated' && ride.inCab && ride.seatKind === 'cab', 'seated inside the cab');
   ok(doorMock.state === 'shut', 'the door shut behind');
   ok(a.state === 'moving' && a.mode === 'route', 'and the round begins');
+  ok(!ids().includes('open-cab'), 'the passenger door stays shut while the carriage moves');
   const seatNow = ride.seatOf(a);
   ok(near(seatNow.y, row.cab_seat_local_m[1] + row.cab_eye_m, 1e-6), 'the eye held on the cab seat');
   ok(ids().includes('stop') && ids().includes('get-down') && !ids().includes('take-reins'), `inside: ${ix.actionsOf(handle.thing).map(x => x.label).join(' / ')}`);

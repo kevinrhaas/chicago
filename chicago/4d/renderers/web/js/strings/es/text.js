@@ -1,6 +1,17 @@
 /** Spanish for whole English strings of the page and the modules (js/i18n-dom.js swaps a text
  * node, title, aria-label or placeholder only when its whole trimmed text is a key here). */
 export default {
+ "Nearby": "Cerca",
+ "Nearby actions": "Acciones cercanas",
+ "Out of reach": "Fuera de alcance",
+ "Someone is using this door": "Alguien está usando esta puerta",
+ "Open carriage door": "Abrir la puerta del carruaje",
+ "Close carriage door": "Cerrar la puerta del carruaje",
+ "Carriage door open": "Puerta del carruaje abierta",
+ "Carriage door closed": "Puerta del carruaje cerrada",
+ "Tap an action.": "Toca una acción.",
+ "tap to choose a nearby action, such as Open gate or Close door": "toca para elegir una acción cercana, como abrir un portón o cerrar una puerta",
+ "choose a nearby action, such as Open gate or Close door": "elige una acción cercana, como abrir un portón o cerrar una puerta",
  "Enable audio": "Activar audio",
  "Close and return to the town": "Cerrar y volver al pueblo",
  "Approaching Chicago, 1835": "Llegando a Chicago, 1835",
@@ -187,6 +198,8 @@ export default {
  "Cultivated Essayist": "Ensayista culto",
  "Midwestern Storyteller": "Narrador del Medio Oeste",
  "Audio credits and liberties": "Créditos y licencias del audio",
+ "Account": "Cuenta",
+ "Could not sign out. Try again.": "No se pudo cerrar la sesión. Inténtalo de nuevo.",
  "Signed in as": "Sesión iniciada como",
  "Sign out": "Cerrar sesión",
  "Tour": "Recorrido guiado",

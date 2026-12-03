@@ -750,8 +750,10 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # 1204 -> 1215 on 2026-12-01 (T-3944, T-3946): the ten grain elevators of Andreas's tables
 # and the Great Central depot, on the same landmark_1871 archetype, restaling on none of
 # the shared rows.
+# 1215 -> 1214 on 2026-12-02 (T-1938): the Reid coach house draft is excluded from the
+# 1904 scene because the National Register nomination dates it to 1910.
 STATED = {
-    "assets": 1215,
+    "assets": 1214,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,

@@ -20,6 +20,9 @@
  * Settings write the keys the town already reads: the skin (skin.js), the language
  * (chicago.lang), and Scene detail and town sound inside chicago4d.settings.
  */
+import { createGamepadBackend } from '../js/controls/gamepad.js';
+import { controller } from '../js/controls/controller-profile.js';
+import { mountControllerSetup } from '../js/controls/controller-ui.js';
 import { verdictFor, checkRows, DETAIL_WORD } from './launch-check.js';
 import { askCloud, hereNote, langHere } from './cloud-ask.js';
 
@@ -565,7 +568,11 @@ function paintAccount() {
   $('#account-note').hidden = !!a;
 }
 async function afterSignIn(account) {
+  const arrived = account?.uid && state.account?.uid !== account.uid;
   state.account = account || null;
+  if (arrived && gateModeHere() === 'on') {
+    void signIn.recordSignedInVisitor(account, { projectId: config.firebase.projectId });
+  }
   const access = account ? await loadAccess() : null;
   const r = access?.myRights ? await access.myRights({ account, config }).catch(() => null) : null;
   state.rights = r?.rights ?? [];
@@ -605,7 +612,13 @@ $('#account-open').addEventListener('click', async () => {
   if (r.account) { await afterSignIn(r.account); if (!teachAsked) accountDialog.close(); }
 });
 $('#account-sign-out').addEventListener('click', async () => {
-  await state.account?.signOut?.();
+  try { await state.account?.signOut?.(); }
+  catch {
+    const note = $('#account-note');
+    note.textContent = 'Could not sign out. Try again.';
+    note.hidden = false;
+    return;
+  }
   state.account = null; state.rights = []; state.cloud = { offered: false, ready: false }; state.waiting = false; state.preview = { waiting: false, latest: null }; paintCloud(); paintPreview();
   paintAccount(); paintVerdict();
   accountDialog.close();
@@ -616,13 +629,27 @@ $('#account-sign-out').addEventListener('click', async () => {
     await loadSignIn();
     if (gateModeHere() !== 'on') return;
     const r = await signIn.signedInUser(config);
-    const u = r?.user;
-    if (u && !u.isAnonymous) {
-      await afterSignIn({ uid: u.uid, email: u.email || u.providerData?.find((p) => p.email)?.email || '', name: u.displayName || '', method: signIn.methodOf(u),
-        idToken: () => u.getIdToken(), signOut: async () => { await r.authMod.signOut(r.auth); } });
-    }
+    if (r?.account) await afterSignIn(r.account);
   } catch (err) { console.warn('[launch] account', err); }
   // T-3934: /4d/#teach, once the page knows who is signed in.
   if (teachAsked) $('#account-open').click();
 });
 paintAccount();
+
+// The launch page uses the same focus, Back and assignment handling as a year.
+mountControllerSetup($('[data-controller-setup]'));
+const launchPad = createGamepadBackend({ gateOpen: () => true });
+let padFrame = 0, lastPadTime = 0;
+function pollLaunchPad(time) {
+  padFrame = 0;
+  if (!launchPad.connected || document.hidden) return;
+  launchPad.poll(Math.min(0.1, (time - lastPadTime) / 1000));
+  lastPadTime = time; padFrame = requestAnimationFrame(pollLaunchPad);
+}
+function wakePad() {
+  if (!padFrame && launchPad.connected && !document.hidden) padFrame = requestAnimationFrame(pollLaunchPad);
+}
+addEventListener('gamepadconnected', wakePad);
+document.addEventListener('visibilitychange', wakePad);
+$('#settings').addEventListener('close', () => controller.cancel());
+wakePad();

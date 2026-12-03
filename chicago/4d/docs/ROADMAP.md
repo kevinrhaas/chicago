@@ -1,3 +1,23 @@
+## T-3791 - Hanford House south elevation (2 December 2026)
+
+The 1883 plate's south window arrangement is reflected in the model. Continue the image comparison at the pointed roof apex, the setback north of the pavilion, and the direction of the porch steps. The image-gate sign-off remains with T-1940.
+
+
+## T-1938 — South-east Prairie service buildings (2 December 2026)
+
+Resolve the last east-alley draft at 2013 Prairie against the July 1904 target.
+The National Register nomination dates the coach house to 1910, so the scene
+uses the dated exclusion and a reconstructed rear yard.
+
+## T-3965 - Visitor records in People (2 December 2026)
+
+Keep the visitor list and year entries available while Cloud Play loads. Include signed-in launch visitors in People and count entries when a year opens.
+
+
+## T-3966 — Sign out from your profile (2 December 2026)
+
+Move the in-year sign-out control to Settings → You so visitors can find it beside their profile. Reuse the year's entry screen after sign-out and offer a retry if the session cannot be ended.
+
 ## T-3860, T-3861 — Photographic likeness follow-up (28 November 2026)
 
 The shared pass corrects the varying blink surface's normal field within the
@@ -147,6 +167,10 @@ directory and public-works notebook supply candidates for businesses, inhabitant
 transport and actions; their totals are not allocations to generated lots.
 Photographic street scenes require researched facades, detailed surfaces, planting
 and activity in addition to this citywide baseline.
+
+The 1871 omnibus routes now check the full turnout against structure footprints, landmark
+walls and open tunnel approaches. At Great Central Depot the Tremont route enters through
+the Lake Street gate and returns through the Water Street gate (T-3964).
 
 ## T-3677 — Where and when? in more years (19 November 2026)
 
@@ -7019,6 +7043,12 @@ from hardware FPS acceptance.
 
 Owner review of Alice’s app render identified pointed chest detail beneath the bodice. A local, bounded relaxation of the covered upper torso preserves the fitted cut and its openings; the broad fairing exemption remains. Verify actual app views and skin clearance at every level, retaining topology and low-power budgets. Grouped with T-3836/T-3839 for one release qualification. The six-view face input template in docs/PHOTO-FACE-REFERENCES.md records Sarah Grey as the visual benchmark; generated unseen angles remain reconstructed. T-3553’s input command/page and physical-GPU crowd timing remain outstanding.
 
+### T-3553 — Keep Mrs. Glessner's knees inside her skirt
+
+The 1904 gardening pose can bring exposed knee skin through the gored skirt. The shared
+clothing pass removes knee faces only on the matching body with its opaque skirt present.
+Keep the broader clothing ticket open for other poses and outfits.
+
 ### T-3848 — Revised six-view Stirling references (28 November 2026)
 
 Apply the owner's improved Dorothy and Alice models as fitted full-head skins and period reference cards, using Sarah Grey as the visual benchmark. Preserve the earlier atlas references as explicit archives, exact 1904 person bindings, recorded ages and household roles. Validate front, profiles, hair, eyes, skin/neck blending and the shared bodice fix in the actual app, including the Light tier and mobile. Generated unseen angles and period styling remain reconstructed. Grouped with T-3836, T-3839 and T-3847 for one release qualification.
@@ -7052,6 +7082,10 @@ Owner-requested garden, wind and seasonal-vine implementation, continuing merged
 The owner-authorized group adds restrained greeting smiles and coordinated expression controls; carrying-thumb and seated-finger contacts; planted-shoe direction through turns; and consistent scalp/strand pigment. Keep exact neutral likeness, full blinks, existing identities and the low-power floor. Additional expression memory is lazy and bounded per layer; Light allocates no new expression shapes. Record invented poses and pigment responses as reconstruction, with actual CPU/GPU residency accounting and matched runtime evidence. The grouped PR carries full project and published desktop/phone validation. Further anatomical refinement, reference-calibrated expression shapes and physical-GPU crowd timing remain distinct from this bounded pass.
 
 
+## T-3962 — 1871 horsecar jacket clipping (2 December 2026)
+
+The 1871 horsecar conductor uses a sack-coat adaptation of the Glessner model. Keep its rear sleeve and upper back covered through idle poses and changes in crew detail.
+
 ## T-3930 — Natural clipped-shrub branching and current Water Tower evidence (2026-11-30)
 
 The next bounded appearance pass replaces the outer supporting-branch cage with joined, tapering shoots inside clipped foliage, preserves small-plant scale and the standard's clear stem, and retains irregular masked foliage at Full/Balanced/Light. The two actual Cunningham shrubs are the walking-height review targets across seasons; original Native, preflight, published desktop/mobile and applicable movement/upload policies remain the delivery bar. T-3930's PR records the results. The dated addendum in the flora coverage dossier supersedes the older Water Tower shrub-bed follow-up: T-3870 already read Clark's pre-fire photograph and corrected the grounds to bare made ground. No new planting or unsupported removal follows from that picture. T-3895 has since added seasonal city-lot plants through a separate renderer route, which needs its own finer wind/detail review.
@@ -7061,3 +7095,10 @@ The next bounded appearance pass replaces the outer supporting-branch cage with 
 The reusable adult path now separates costly reference preparation from runtime rendering: supplied six-view originals or explicitly cropped sheets go through the existing head model/baker once, then a bounded fitted file is reviewed and applied in the character creator. The visitor's period wardrobe works in all four years. An anonymous town preview is an exact local-instance overlay or a deliberate local extra; historical people and global ownership remain separate. PHOTO-TEMPLATES.md records the command, page, file contract, source/lineage requirements, resource bounds and measured preparation cost.
 
 The next fidelity questions remain natural gaze and lid edges/blinks, consistent face/ear/neck/hand colour, and depth constrained by real front/profile observations. Six textures alone are not a verified profile fit. Future shared claims need atomic account ownership and a separate storage policy; this local visitor preview does not supply that service. These are limitations and the reasoning archive, not new queue rankings.
+
+
+## T-3961 - 1871 rooftop flags (2 December 2026)
+
+Four existing rooftop flags use the Fort Dearborn cloth path with 37 stars and 13 stripes.
+PR #2626 carries the source, generated masters and compressed derivatives. CI results and
+published desktop/mobile validation are recorded on the PR and T-3961 before the dev merge.

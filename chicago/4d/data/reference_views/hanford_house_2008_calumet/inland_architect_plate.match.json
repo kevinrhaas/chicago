@@ -2,7 +2,7 @@
   "structure_id": "hanford_house_2008_calumet",
   "view": "inland_architect_plate",
   "glb": "assets/gltf/hanford_house_2008_calumet__as_mapped_1904.glb",
-  "glb_sha256": "bb3d5277a3d0f09e09062e8438b45d4b864e61f0f2346dd5ae9dce27e1cf8309",
+  "glb_sha256": "3ee4c162efc4b6e7543b95b563c2b02a481cbe50445912f49fd5162364296a15",
   "camera_sha256": "a16bbe2f494d98edde080f82f3880a68d5bf0f2696c32279458368b46f20a59b",
   "photo_sha256": "342efa2d6fe8dec844f726a69e558c26e26ab9053cd93cd6b232049c34842847",
   "side_by_side": "docs/RESEARCH/photo-match/hanford_house_2008_calumet/inland_architect_plate-side-by-side.jpg",
@@ -17,12 +17,12 @@
       "status": "fixed"
     },
     {
-      "what": "the flank's principal lights east of the oriel (T-3791): T-3790 ran three lights at u 17.0-20.6, under where the oriel stands; the plate's three narrow principal lights stand at u 20.75-23.8 (x 1020-1130 px). Now at u 21.15, 22.2 and 23.25",
+      "what": "The south wall between the oriel and Calumet has three tall principal windows, separated by stone piers, over three shorter basement openings. The rebuilt views show both rows at u 21.15, 22.2 and 23.25 m. The principal windows are 0.7 m wide and the basement windows 0.6 m. The engraving fixes the counts and its perspective gives the approximate sizes.",
       "status": "fixed"
     },
     {
-      "what": "the chamber storey over them: the plate draws one light (x 1045-1085 px, u about 21.5-22.6); the record repeats the principal storey's three, because K01's side bays run one set of centres up every storey (a 0.15-0.3 m K08 projection carrying them per storey was tried, and the bay kit refuses its recesses as open to the wall behind)",
-      "status": "open"
+      "what": "The chamber storey above the three principal windows has one central window on the 1883 plate. Individual K01 side openings put a single 1.0 m wide sash at u 22.1 m, from 6.0 to 8.0 m above grade. The same camera shows one upper window with uninterrupted masonry on each side.",
+      "status": "fixed"
     },
     {
       "what": "the south roof dormer (T-3791): T-3790 stood it over the projecting bay (u 10.7); the plate's stands between the bay and the oriel (x 830-920 px). Now at u 15.3, rendering at x 825-880 px",

@@ -590,8 +590,14 @@ def for_1904(b: dict, crow: list) -> str:
     Robbins, building or rebuilding about then), so the draft declares one.
     `replaced_after_1904` reads as `not_1904` too: a directory or a dated advertisement puts
     another use on the lot in 1904 (sheet 35w's 2001-2003, 2101-2105 and 215-217, T-3013), so
-    the 1911 front outline is the later building, and the 1904 one is unread, not drawn."""
-    rows = [f for f in crow if set(b.get("census_ids", [])) & {p["id"] for p in f["polygons"]}]
+    the 1911 front outline is the later building, and the 1904 one is unread, not drawn.
+    An explicit polygon decision can also date a building later than 1904, independently
+    of the other buildings on the same frontage."""
+    census_ids = set(b.get("census_ids", []))
+    rows = [f for f in crow if census_ids & {p["id"] for p in f["polygons"]}]
+    polygons = [p for f in rows for p in f["polygons"] if p["id"] in census_ids]
+    if polygons and all(p.get("decision_1904") == "not_1904" for p in polygons):
+        return "not_1904"
     if any(f["decision_1904"] in ("backcast_1886", "replaced_after_1904") for f in rows) \
             and b.get("kind") in ("front", "non_building_use"):
         return "not_1904"
@@ -814,7 +820,10 @@ def build(sheet: str) -> dict:
                          + ("; a front on a frontage ruled replaced_after_1904 is not_1904 as well (a dated "
                             "record puts another use on the lot in 1904, so the 1911 outline is the later "
                             "building and the 1904 one is unread)"
-                            if any(f["decision_1904"] == "replaced_after_1904" for f in census["frontages"]) else "")),
+                            if any(f["decision_1904"] == "replaced_after_1904" for f in census["frontages"]) else "")
+                         + ("; a polygon explicitly ruled outside the scene date is retained as not_1904"
+                            if any(p.get("decision_1904") == "not_1904"
+                                   for f in census["frontages"] for p in f["polygons"]) else "")),
         },
         "accuracy": accuracy(gcp),
         "counts": {"parcels": len(rows), "buildings": n_b,
@@ -929,6 +938,12 @@ def self_test() -> int:
     missing = assign([b2, b1], rows, [], 54.0)
     ok("assign: street building takes front and attached", b1["census_ids"] == ["f", "w"])
     ok("assign: alley building takes the rear", b2["census_ids"] == ["r"] and not missing)
+    dated_frontage = {"decision_1904": "present_as_mapped", "polygons": [
+        {"id": "f", "kind": "front"}, {"id": "w", "kind": "attached"},
+        {"id": "r", "kind": "detached_service", "decision_1904": "not_1904"},
+    ]}
+    ok("date ruling: a later rear polygon leaves the street building as mapped",
+       for_1904(b2, [dated_frontage]) == "not_1904" and for_1904(b1, [dated_frontage]) == "as_mapped")
     b3 = {"from_street_m": [2.0, 20.0]}
     ok("assign: an untraced census id is reported", assign([b3], rows, [], 54.0) == ["r"])
     st = {"from_street_m": [1.0, 20.0]}

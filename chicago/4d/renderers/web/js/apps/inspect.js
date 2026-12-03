@@ -16,6 +16,7 @@ export default {
   // the target is lost, so a glance away does not make it flicker (QA-07).
   // §14: the first time a target appears, the scene's summaries are fetched, once (T-2638).
   when: (ctx) => {
+    if (ctx.nearby?.view) return true;
     const on = !!(ctx.selected || ctx.target);
     if (on) void ctx.actions?.inspectSummaries?.();
     return on;
