@@ -29,6 +29,21 @@ export function walkGrid({ east, north, cell, columns, rows, floor_mm: heights }
   };
 }
 
+function validateObjects(objects) {
+  if (!Array.isArray(objects) || objects.length > 128) throw new Error('Invalid Places object catalog');
+  const seen = new Set();
+  for (const object of objects) {
+    const { id, name, description, bounds } = object ?? {};
+    const text = (value, max) => typeof value === 'string' && !!value.trim() && value.length <= max;
+    const point = (value) => Array.isArray(value) && value.length === 3 && value.every(Number.isFinite);
+    if (!validSlug(id) || id.length > 64 || seen.has(id) || !text(name, 80) || !text(description, 550)
+        || !point(bounds?.min) || !point(bounds?.max) || bounds.min.some((lo, axis) => lo >= bounds.max[axis])) {
+      throw new Error('Invalid Places object or bounds');
+    }
+    seen.add(id);
+  }
+}
+
 export function placeRecord(record, slug) {
   const { version, title, model, mobileModel, spawn, walk, source } = record ?? {};
   const text = (value) => typeof value === 'string' && !!value.trim();
@@ -48,5 +63,6 @@ export function placeRecord(record, slug) {
       || !Number.isFinite(walkGrid(walk).walkHeight(spawn.local_e, spawn.local_n))) {
     throw new Error('The place entry is outside the walkable floor');
   }
+  if ('objects' in record) validateObjects(record.objects);
   return record;
 }

@@ -18,6 +18,9 @@
 .place-card-text strong { font-size: clamp(1.22rem, 2.2vw, 1.6rem); }
 .place-card-text span, .place-empty { color: var(--ink-dim); }
 
+#place-object-card { width: min(360px, calc(100% - 32px)); }
+#place-object-card::backdrop { background: color-mix(in srgb, var(--page, #05070d) 55%, transparent); }
+
 [data-places="viewer"] :is(.arrival-instrument, #gate-wig, .gate-keys, #btn-fly, #btn-confidence,
   #street-readout, #street-toggle, #today-view, #btn-bug, #guide-tour, .badge-dot, .arrival-sound,
   #nav-front, #nav-jaunt, #nav-tile-confidence, #nav-mute-all, #nav-mute-music, #nav-mute-narration,
