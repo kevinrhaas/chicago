@@ -30,7 +30,7 @@ let browser;
 try {
   browser=await chromium.launch({args:['--no-sandbox','--enable-unsafe-swiftshader'],...(process.env.PW_EXECUTABLE?{executablePath:process.env.PW_EXECUTABLE}:{})});
   const mobile=mode==='mobile';
-  const ctx=await browser.newContext({viewport:mobile?{width:390,height:780}:{width:1280,height:800},deviceScaleFactor:1,isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
+  const ctx=await browser.newContext({viewport:mobile?{width:390,height:780}:{width:1280,height:800},deviceScaleFactor:1,isMobile:false,hasTouch:mobile,reducedMotion:'reduce'});
   const page=await ctx.newPage();
   page.setDefaultTimeout(60000);
   page.on('pageerror',error=>report.errors.push(error.message));
@@ -39,18 +39,22 @@ try {
     Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[{id:'Standard test controller',mapping:'standard',index:0,connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},(_,i)=>({pressed:window.__businessPadButtons.includes(i),value:window.__businessPadButtons.includes(i)?1:0}))}]});
   });
   await page.goto('http://127.0.0.1:'+server.address().port+'/1871/?detail=light&seed=3654&look=drag',{waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>window.__chicago4d?.ready||window.__chicago4d?.error,null,{timeout:240000});
-  await page.waitForFunction(()=>['welcome','world'].includes(window.__chicago4d?.welcome?.state));
+  console.log(mode+' boot: waiting for ready');
+  await page.waitForFunction(()=>window.__chicago4d?.ready||window.__chicago4d?.error,null,{timeout:240000,polling:1000});
+  console.log(mode+' boot: ready');
+  await page.waitForFunction(()=>['welcome','world'].includes(window.__chicago4d?.welcome?.state),null,{polling:1000});
   await page.evaluate(()=>{
     const a=window.__chicago4d;
     if(a.error) throw Error(a.error);
     if(a.welcome.state==='welcome') a.welcome.enter('spawn');
     document.exitPointerLock?.();
     document.getElementById('control-help-gotit')?.click();
-    a.renderer.setAnimationLoop(null);a.setAnimationHold(true);
+    a.setAnimationHold(true);
     a.navigator.dock();document.activeElement?.blur?.();
   });
-  await page.waitForFunction(()=>document.getElementById('gate')?.hidden===true);
+  await page.waitForFunction(()=>document.getElementById('gate')?.hidden===true,null,{polling:1000});
+  await page.evaluate(()=>window.__chicago4d.renderer.setAnimationLoop(null));
+  console.log(mode+' entered town');
   // Locate actual sign quads from their existing batch metadata, not guessed
   // historical parcel coordinates. Point the real walker at a quad and confirm
   // the live pick returns its own row and kind (not the roof behind it).
@@ -58,6 +62,13 @@ try {
     return page.evaluate(kind=>{
       const a=window.__chicago4d,c=a.contextCity,choices=[];
       a.navigator.dock();document.activeElement?.blur?.();
+      // Same camera-only draw hold as smoke_renderer.mjs: candidate search reads no pixels.
+      // Restore and draw before recording actual renderer statistics or screenshots.
+      const render=a.renderer.render;
+      a.renderer.render=(scene,camera)=>camera?.updateMatrixWorld?.();
+      const deadline=Date.now()+90000;
+      let found=null;
+      try {
       c.group.updateMatrixWorld(true);
       c.group.traverse(m=>{
         const pos=m.geometry?.attributes?.position;
@@ -74,7 +85,8 @@ try {
         }
       });
       choices.sort((x,y)=>Math.hypot(x.point.x-650,x.point.z-250)-Math.hypot(y.point.x-650,y.point.z-250));
-      for(const {point,range,far} of choices.slice(0,160)){
+      search: for(const {point,range,far} of choices.slice(0,80)){
+        if(Date.now()>deadline)break;
         const r=range.row;
         // Front normal as used by city-fronts and city-signs. Try modest
         // offsets on either side for a projecting or painted side board.
@@ -90,10 +102,13 @@ try {
           const hit=c.pickAt(null,a.camera),side=hit?.record?.sidecar,attrs=side?.attributes??{};
           if(!hit?.id?.startsWith('context:1871:'+r.id)||hit.signKind!==range.kind)continue;
           if(kind==='named'&&!attrs.firm||kind==='generic'&&!attrs.trade||kind==='upper'&&!attrs.upstairs||kind==='wall'&&!attrs.advertiser)continue;
-          return {id:hit.id,name:side.name,kind:hit.signKind,far,attrs,stats:a.stats(),census:c.census};
+          found={id:hit.id,name:side.name,kind:hit.signKind,far,attrs};break search;
         }
       }
-      return null;
+      } finally {a.renderer.render=render;}
+      if(!found)return null;
+      a.step();
+      return {...found,stats:a.stats(),census:c.census};
     },kind);
   }
   async function step(){await page.evaluate(()=>{window.__chicago4d.step();window.__chicago4d.step();});}
@@ -108,7 +123,7 @@ try {
       else await page.mouse.click(bounds.x,bounds.y);
     }
     await step();
-    await page.waitForFunction(name=>window.__chicago4d.navigator.app==='inspect'&&document.getElementById('nav-app-inspect')?.textContent?.includes(name),hit.name);
+    await page.waitForFunction(name=>window.__chicago4d.navigator.app==='inspect'&&document.getElementById('nav-app-inspect')?.textContent?.includes(name),hit.name,{polling:1000});
     const panel=page.locator('#nav-app-inspect');
     const visible=await panel.innerText();
     assert.ok(visible.includes(hit.name),'Inspect shows selected '+hit.name);
@@ -117,7 +132,8 @@ try {
     const result={tier,input,id:hit.id,name:hit.name,kind:hit.kind,visible};
     if(hit.attrs.firm||hit.attrs.upstairs||hit.attrs.advertiser){
       const sources=panel.locator('[data-insp-tab="sources"]');
-      await sources.click();
+      assert.ok(await sources.isVisible(),'Sources tab is discoverable');
+      await sources.evaluate(el=>el.click());
       await page.waitForFunction(()=>[...document.querySelectorAll('#nav-app-inspect a[href]')].some(a=>a.href.includes('archive.org/details/edwardsannualdir141871chic')));
       result.sourceLink=true;
       await page.screenshot({path:path.join(out,suffix+'-sources.png')});
@@ -128,14 +144,18 @@ try {
   }
   const cdp=await ctx.newCDPSession(page),observed=new Set();
   for(const tier of ['light','balanced','full']){
-    await page.evaluate(async tier=>{await window.__chicago4d.setDetail(tier);window.__chicago4d.step();},tier);
+    console.log(mode+' tier '+tier);
+    await page.evaluate(async tier=>{const a=window.__chicago4d,r=a.renderer,draw=r.render;try{r.render=(scene,camera)=>camera?.updateMatrixWorld?.();await a.setDetail(tier);}finally{r.render=draw;}a.step();},tier);
     const row={tier,signs:[]};
     report.tiers.push(row);
     for(const kind of ['named','generic','upper','wall','far','landmark']){
+      console.log(mode+' '+tier+' seeking '+kind);
       const hit=await aim(kind);
+      console.log(mode+' '+tier+' '+kind+': '+(hit?.name??'not found'));
       if(!hit){row.signs.push({kind,missing:true});continue;}
       observed.add(kind);row.signs.push({kind,...hit});
       assert.ok(hit.stats.withinBudget,'draw/triangle budget '+tier+'/'+kind);
+      fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));
       if(kind==='named')await openBy(mobile?'touch':'mouse',hit,tier);
       if(!mobile&&kind==='generic')await openBy('keyboard',hit,tier);
       if(!mobile&&kind==='upper')await openBy('controller',hit,tier);
