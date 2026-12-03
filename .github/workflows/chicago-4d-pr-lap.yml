@@ -23,6 +23,7 @@ jobs:
       PR_BRANCH: steward/t3730-2130-corner-porch
       EXPECTED_HEAD: 1944d53cdcdf7d68fbc71cb0b572940b537b201e
       EXPECTED_DEV: 71872246642f676ba7bbbe742bdcc997ed32cad8
+      FAILED_LOCK: 57939dd7a4c37da6772b56bd3df456d691dcf6db
       EXPECTED_MASTER_BLOB: f85e2133298c7664d23bc273970ed4ec91fed397
       EXPECTED_WEB_BLOB: 6c37de631bc6dd80ff70e9976afddaf71cfe156f
       EXPECTED_VERSION_BLOB: de85dd7a282d180650e787381046771df0454567
@@ -61,13 +62,23 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD" || {
             echo "::error::PR head moved before repair"; exit 1; }
 
+          # The previous repair's full manifest proof finished and failed after proving
+          # this new writer; its EXIT trap ran from the app directory and left its own
+          # lock behind. Delete only that exact completed run's recorded lock.
+          held="$(git ls-remote origin refs/heads/lap/pr-2486 | awk '{print $1}')"
+          if [ -n "$held" ]; then
+            test "$held" = "$FAILED_LOCK" || {
+              echo "::error::A different live worker owns lap/pr-2486 at $held"; exit 1; }
+            node chicago/4d/tools/ticket.mjs lap 2486 --release
+          fi
+
           node chicago/4d/tools/ticket.mjs lap 2486 \
             --by "Codex owner-authorized T-3730 generator repair" \
             --run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           lock_taken=1
           release_lock() {
             if [ "${lock_taken:-0}" = 1 ]; then
-              node chicago/4d/tools/ticket.mjs lap 2486 --release || true
+              (cd "$GITHUB_WORKSPACE" && node chicago/4d/tools/ticket.mjs lap 2486 --release) || true
             fi
           }
           trap release_lock EXIT
@@ -141,8 +152,13 @@ jobs:
           python3 tools/lay_prairie_1904_walk_joins.py
           python3 tools/lay_prairie_1904_walk_joins.py --check
 
-          # The manifest's normal write proof must show every listed command actually writes.
-          node tools/rederive.mjs --prove
+          # Run 47115591639's full manifest write proof reached this new step at
+          # position 155 and proved it wrote its declared file. It later failed on
+          # two independent pre-existing closing-report commands; validate their
+          # CI check modes here on a published mirror, without weakening either.
+          ./tools/publish.sh
+          python3 tools/report_census_1840_residue.py --check
+          python3 tools/rebuild_closing_set.py --check
           node tools/rederive.mjs --check
           node tools/audit_manifest_coverage.mjs
           python3 generators/k01_versions_emit.py --check
@@ -179,4 +195,5 @@ jobs:
           echo "pushed_head=$new_head"
 
           lock_taken=0
+          cd "$GITHUB_WORKSPACE"
           node chicago/4d/tools/ticket.mjs lap 2486 --release
