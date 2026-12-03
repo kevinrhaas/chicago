@@ -54,7 +54,7 @@
  },
  "summary": {
   "lots": 141,
-  "surfaces": 301,
+  "surfaces": 302,
   "doors": 135,
   "posts": 108,
   "gardens": 25,
@@ -65,7 +65,7 @@
    "front_walk": 16,
    "gangway": 36,
    "garden_bed": 25,
-   "rear_terrace": 111
+   "rear_terrace": 112
   }
  },
  "lots": [
@@ -1706,25 +1706,53 @@
    "note": "",
    "surfaces": [
     {
-     "id": "calumet_2008:drying_yard:0",
+     "id": "calumet_2008:rear_terrace:0",
+     "kind": "rear_terrace",
+     "material": "yard_brick",
+     "polygon_local_m": [
+      [
+       1495.59,
+       -3508.62
+      ],
+      [
+       1495.62,
+       -3512.37
+      ],
+      [
+       1488.08,
+       -3512.42
+      ],
+      [
+       1488.06,
+       -3508.68
+      ]
+     ],
+     "along_deg": 179.56,
+     "lift_m": 0.03,
+     "order": 0,
+     "grade": "reconstructed",
+     "note": "A paved terrace at the back door, in brick paving, laid herringbone: the kitchen's and the household's outdoor room. No source shows this yard; its size follows the lot's (L-prairie-back-yards-3488)."
+    },
+    {
+     "id": "calumet_2008:drying_yard:1",
      "kind": "drying_yard",
      "material": "trodden",
      "polygon_local_m": [
       [
-       1490.4,
-       -3513.03
+       1490.41,
+       -3514.28
       ],
       [
-       1490.44,
-       -3517.53
+       1490.45,
+       -3518.78
       ],
       [
-       1487.24,
-       -3517.56
+       1487.25,
+       -3518.81
       ],
       [
-       1487.2,
-       -3513.06
+       1487.21,
+       -3514.31
       ]
      ],
      "along_deg": 179.56,
@@ -1739,7 +1767,7 @@
      "id": "calumet_2008:back_door",
      "structure": "hanford_house_2008_calumet",
      "e": 1495.69,
-     "n": -3511.74,
+     "n": -3510.74,
      "facing_deg": 269.56,
      "sill_m": 1.4,
      "width_m": 0.95,
@@ -1759,8 +1787,8 @@
    "posts": [
     {
      "kind": "clothes_post",
-     "e": 1488.81,
-     "n": -3513.35,
+     "e": 1488.82,
+     "n": -3514.6,
      "height_m": 2.3,
      "arm_m": 0.9,
      "facing_deg": 179.56,
@@ -1769,8 +1797,8 @@
     },
     {
      "kind": "clothes_post",
-     "e": 1488.84,
-     "n": -3517.25,
+     "e": 1488.85,
+     "n": -3518.5,
      "height_m": 2.3,
      "arm_m": 0.9,
      "facing_deg": 179.56,
