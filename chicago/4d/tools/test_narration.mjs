@@ -761,6 +761,25 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
     assert.deepEqual(calls, ['/voices', '/text-to-voice/design', '/text-to-voice']);
     assert.match(lines[0], /Street - Boy: designed and saved as newboy/); assert.match(lines[1], /already in the account/);
     for (const [name, d] of Object.entries(loadConfig().designs ?? {})) assert.ok(d.description && d.text.length >= 100, `${name}: a description and enough words to hear it by`);
+    const { addLibraryVoices } = await import('./narrate_jaunts.mjs');
+    const asked = [];
+    const lib = await addLibraryVoices('k', { 'Street - Boy': { owner: 'o1', voice_id: 'v1' }, 'Street - Girl': { owner: 'o2', voice_id: 'v2' } },
+      async (url, o = {}) => { asked.push(new URL(url).pathname.replace(/^\/v1/, '') + (o.body ? ` ${o.body}` : ''));
+        return new Response(JSON.stringify(String(url).endsWith('/v1/voices') ? { voices: [{ name: 'Street - Girl', voice_id: 'g' }] } : { voice_id: 'acct1' })); });
+    assert.deepEqual(asked, ['/voices', '/voices/add/o1/v1 {"new_name":"Street - Boy"}']); assert.match(lib[0], /added as acct1/);
+    // Samples: every voice says its kind's lines in every direction, the tag said first.
+    const { sampleVoices } = await import('./narrate_jaunts.mjs');
+    const sampleDir = fs.mkdtempSync(path.join(os.tmpdir(), 'samples-'));
+    const sent = [];
+    const smp = await sampleVoices('k', loadConfig(), { voices: { boy: { voice: 'Street - Boy', kind: 'boy' } },
+      directions: [{ label: 'a' }, { label: 'b', tag: '[old-fashioned]', voice_settings: { stability: 1 } }], lines: { boy: ['Hello.', 'Good day.'] } },
+      sampleDir, { names: new Map([['street - boy', 'v1']]), fetcher: async (url, o) => { sent.push(JSON.parse(o.body)); return new Response(Buffer.alloc(2000)); } });
+    assert.equal(fs.readdirSync(sampleDir).length, 4);
+    assert.deepEqual(sent.map(b => b.text), ['Hello.', 'Good day.', '[old-fashioned] Hello.', '[old-fashioned] Good day.']);
+    assert.equal(sent[2].voice_settings.stability, 1); assert.equal(sent[0].voice_settings.stability, loadConfig().voice_settings.stability);
+    assert.equal(smp.chars, 'Hello.Good day.'.length * 1 + '[old-fashioned] Hello.[old-fashioned] Good day.'.length);
+    const samplesFile = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/narration/samples.json'), 'utf8'));
+    for (const v of Object.values(samplesFile.voices)) assert.ok(loadConfig().library[v.voice], `${v.voice} is taken from the library`);
     const { patient } = await import('./narrate_jaunts.mjs');
     let tries = 0;
     const busy = patient(async () => new Response('', { status: ++tries < 3 ? 429 : 200 }), [1, 1, 1]);

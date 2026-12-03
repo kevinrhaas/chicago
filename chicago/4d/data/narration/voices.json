@@ -7,6 +7,12 @@
     "stability": 0.5,
     "similarity_boost": 0.75
   },
+  "library": {
+    "Street - Boy": { "owner": "b5373c4878a2f83618999d6b84063960545c52f4ac5743deca70f1b062bf7552", "voice_id": "tJHJUEHzOkMoPmJJ5jo2", "from": "Ryan Quin" },
+    "Street - Boy 2": { "owner": "d52552c53e990f11decbf9ca48096d517bf50e6db39def3145e0018ada461e85", "voice_id": "Ke48uAiVVsH3M4p3eph9", "from": "Mark - Eager & Bright" },
+    "Street - Girl": { "owner": "9bedef7fd7bf7e3ee3d6e722b857291c79bbfc7123498add7c2672d2cc106c6c", "voice_id": "Xn6GqAFT1vo7SexgOVmn", "from": "Eva" },
+    "Street - Girl 2": { "owner": "f088f9c6753bff80ac311af855f76e4d70011fc3e8417e33ec2ea35e09186ce7", "voice_id": "RVdyKCVrUbml5wWND689", "from": "Emma - Social media tween" }
+  },
   "bucket": "chicago-4d-media",
   "max_chars_per_run": 250000,
   "concurrency": 4,

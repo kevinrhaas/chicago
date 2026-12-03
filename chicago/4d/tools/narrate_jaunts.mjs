@@ -5,6 +5,9 @@
  *   node tools/narrate_jaunts.mjs --plan                 what would be voiced, and its characters
  *   node tools/narrate_jaunts.mjs --list-voices          the owner's ElevenLabs voices and their ids
  *   node tools/narrate_jaunts.mjs --design-voices        design and save voices.json `designs` not yet in the account
+ *   node tools/narrate_jaunts.mjs --add-voices           take voices.json `library` voices into the account
+ *   node tools/narrate_jaunts.mjs --sample-voices --out DIR   voice data/narration/samples.json's lines in each
+ *                                                        of its directions into DIR, to hear before choosing
  *   node tools/narrate_jaunts.mjs --voice --out DIR      voice what changed into DIR/narration/
  *   node tools/narrate_jaunts.mjs --verify DIR           check DIR's upload on the public media host
  *   node tools/narrate_jaunts.mjs --quota                the account's ElevenLabs credits used, limit, reset
@@ -461,6 +464,47 @@ export async function searchLibrary(key, terms, fetcher = fetch) {
   return [...seen.values()].sort((a, b) => (b.cloned_by_count ?? 0) - (a.cloned_by_count ?? 0));
 }
 
+/** Voices taken from the shared Voice Library into the account (voices.json `library`:
+ *  {"<name in the account>": {owner, voice_id}}), once each: a name the account has is left. */
+export async function addLibraryVoices(key, library, fetcher = fetch) {
+  const have = new Set((await listVoices(key, fetcher)).map(v => v.name.trim().toLowerCase()));
+  const out = [];
+  for (const [name, v] of Object.entries(library ?? {})) {
+    if (have.has(name.trim().toLowerCase())) { out.push(`  ${name}: already in the account`); continue; }
+    const r = await fetcher(`${API}/v1/voices/add/${encodeURIComponent(v.owner)}/${encodeURIComponent(v.voice_id)}`, { method: 'POST',
+      headers: { 'xi-api-key': key, 'Content-Type': 'application/json' }, body: JSON.stringify({ new_name: name }) });
+    out.push(r.ok ? `  ${name}: added as ${(await r.json()).voice_id}` : `  ${name}: FAILED HTTP ${r.status} ${(await r.text().catch(() => '')).slice(0, 300)}`);
+  }
+  return out;
+}
+
+/** Samples to hear before choosing a direction (data/narration/samples.json; the owner, 2026-12-03:
+ *  "is there anything we can do in direction etc to make them sound less modern"): each voice says
+ *  its kind's lines once in every direction ({label, tag?, voice_settings?}), written as
+ *  <voice>-<direction>-<n>.mp3 into `out`. Nothing is indexed or uploaded to the media host. */
+export async function sampleVoices(key, config, samples, out, { fetcher = fetch, names = null } = {}) {
+  fs.mkdirSync(out, { recursive: true });
+  const made = [];
+  let chars = 0;
+  for (const [label, v] of Object.entries(samples.voices ?? {})) {
+    for (const d of samples.directions ?? [{ label: 'plain' }]) {
+      const entry = { voice: v.voice, voice_settings: d.voice_settings };
+      const resolved = voiceFor({ ...config, voices: { sample: entry } }, 'sample', names);
+      if (resolved.missing) { made.push(`  ${label} ${d.label}: skipped, ${resolved.missing}`); continue; }
+      const lines = samples.lines?.[v.kind] ?? [];
+      for (const [i, line] of lines.entries()) {
+        const spoken = d.tag ? `${d.tag} ${line}` : line;
+        const bytes = await synthesize(key, { jaunt: 'sample', id: `${label}-${d.label}-${i + 1}`, voice: resolved, spoken }, fetcher);
+        const file = `${label}-${d.label}-${i + 1}.mp3`;
+        fs.writeFileSync(path.join(out, file), bytes);
+        chars += spoken.length;
+        made.push(`  ${file} · ${d.tag ?? '(no tag)'} · ${JSON.stringify(d.voice_settings ?? {})} · "${line}"`);
+      }
+    }
+  }
+  return { made, chars };
+}
+
 /** The account's ElevenLabs quota (T-3696): credits used this billing period, its limit and when it
  *  resets. A key without the user_read permission gets null, and the run says so; it never fails a
  *  run, which still voices. Asked before and after voicing, the difference is what the run spent. */
@@ -594,6 +638,23 @@ async function main(argv) {
     const lines = await designVoices(key, loadConfig().designs);
     note(['Designed voices:', ...lines].join('\n'));
     if (lines.some(l => l.includes('FAILED'))) throw Error('a voice design failed (above)');
+    return;
+  }
+  if (has('--add-voices')) {
+    if (!key) throw Error('--add-voices needs ELEVENLABS_API_KEY');
+    const lines = await addLibraryVoices(key, loadConfig().library);
+    note(['Voices from the library:', ...lines].join('\n'));
+    if (lines.some(l => l.includes('FAILED'))) throw Error('a library voice was not added (above)');
+    return;
+  }
+  if (has('--sample-voices')) {
+    if (!key) throw Error('--sample-voices needs ELEVENLABS_API_KEY');
+    const out = arg('--out'); if (!out) throw Error('--sample-voices needs --out DIR');
+    const config = loadConfig();
+    note(['Voices from the library:', ...await addLibraryVoices(key, config.library)].join('\n'));
+    const names = new Map((await listVoices(key)).map(v => [v.name.replace(/\s+/g, ' ').trim().toLowerCase(), v.id]));
+    const { made, chars } = await sampleVoices(key, config, read(path.join(ROOT, 'data/narration/samples.json')), out, { names });
+    note([`Samples (${chars} characters):`, ...made].join('\n'));
     return;
   }
   if (has('--search-voices')) {
