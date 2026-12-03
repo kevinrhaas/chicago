@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3525, ts: '2026-12-03T16:30:40.427Z', date: 'Dec 3, 2026, 10:30 AM CT', title: 'More historically varied 1871 storefront trades', kind: 'improvement',
+    items: [
+      'Generic storefronts reflect classified directory trade frequencies rather than equal odds.',
+      'Documented businesses retain their historical address matching.',
+    ] },
   { v: 3524, ts: '2026-12-03T15:45:56.807Z', date: 'Dec 3, 2026, 9:45 AM CT', title: '2130 Prairie\'s corner porch', kind: 'improvement',
     items: [
       '2130 Prairie\'s door now sits back in a stone corner porch between square posts, as both old photographs show.',
