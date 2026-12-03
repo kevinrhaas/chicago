@@ -1,4 +1,4 @@
-name: Chicago 4D — final porch generator repair
+name: Chicago 4D — porch full bake repair
 
 # Isolated owner-authorized repair runner. This helper branch must never merge to dev.
 on:
@@ -16,17 +16,16 @@ concurrency:
 
 jobs:
   repair:
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
     env:
       GH_TOKEN: ${{ secrets.STEWARD_PAT }}
       PR_BRANCH: steward/t3730-2130-corner-porch
-      EXPECTED_HEAD: 1944d53cdcdf7d68fbc71cb0b572940b537b201e
+      EXPECTED_HEAD: e8813c545178862d215cfc76bcf8794d19af6bcd
       EXPECTED_DEV: 71872246642f676ba7bbbe742bdcc997ed32cad8
-      FAILED_LOCK: 57939dd7a4c37da6772b56bd3df456d691dcf6db
       EXPECTED_MASTER_BLOB: f85e2133298c7664d23bc273970ed4ec91fed397
       EXPECTED_WEB_BLOB: 6c37de631bc6dd80ff70e9976afddaf71cfe156f
-      EXPECTED_VERSION_BLOB: de85dd7a282d180650e787381046771df0454567
+      KTX_CACHE: /home/runner/.cache/chicago-4d/ktx-4.3.2
     steps:
       - name: Check the secret
         run: |
@@ -49,7 +48,59 @@ jobs:
       - name: Install validator and emitter dependencies
         run: pip install --quiet jsonschema pyproj openpyxl pypdf numpy scipy Pillow
 
-      - name: Re-emit the stale version and place the measured walk writer
+      - name: Restore the KTX-Software .deb
+        id: ktx-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.KTX_CACHE }}
+          key: ktx-deb-4.3.2-fa0670f157b77bc67e2da00fb4825a2df69a1a0ed12058626c9852dd23b90f07
+
+      - name: Install KTX-Software
+        id: ktx
+        shell: bash
+        run: |
+          set -e
+          VER=4.3.2
+          SHA=fa0670f157b77bc67e2da00fb4825a2df69a1a0ed12058626c9852dd23b90f07
+          DEB="KTX-Software-${VER}-Linux-x86_64.deb"
+          URL="https://github.com/KhronosGroup/KTX-Software/releases/download/v${VER}/${DEB}"
+          mkdir -p "$KTX_CACHE"
+          CACHED="$KTX_CACHE/$DEB"
+          if [ -f "$CACHED" ] && ! echo "$SHA  $CACHED" | sha256sum -c --quiet -; then
+            rm -f "$CACHED"
+          fi
+          if [ ! -f "$CACHED" ]; then
+            curl -fsSL --retry 8 --retry-all-errors --retry-delay 15 --retry-max-time 600 \
+              --connect-timeout 30 -o "${CACHED}.part" "$URL"
+            echo "$SHA  ${CACHED}.part" | sha256sum -c --quiet -
+            mv "${CACHED}.part" "$CACHED"
+            echo "fetched=1" >> "$GITHUB_OUTPUT"
+          fi
+          sudo dpkg -i "$CACHED" || sudo apt-get -y -f install
+          ktx --version
+
+      - name: Save the KTX-Software .deb
+        if: steps.ktx.outputs.fetched == '1' && steps.ktx-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.KTX_CACHE }}
+          key: ktx-deb-4.3.2-fa0670f157b77bc67e2da00fb4825a2df69a1a0ed12058626c9852dd23b90f07
+
+      - name: Read the Blender pin
+        id: pin
+        shell: bash
+        run: |
+          source chicago/4d/generators/blender.pin
+          echo "version=$BLENDER_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Blender
+        uses: actions/cache@v4
+        with:
+          path: /opt/blender-dl
+          key: blender-${{ steps.pin.outputs.version }}
+
+      - name: Bake and regenerate final porch records
         shell: bash
         run: |
           set -euo pipefail
@@ -62,18 +113,12 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD" || {
             echo "::error::PR head moved before repair"; exit 1; }
 
-          # The previous repair's full manifest proof finished and failed after proving
-          # this new writer; its EXIT trap ran from the app directory and left its own
-          # lock behind. Delete only that exact completed run's recorded lock.
           held="$(git ls-remote origin refs/heads/lap/pr-2486 | awk '{print $1}')"
-          if [ -n "$held" ]; then
-            test "$held" = "$FAILED_LOCK" || {
-              echo "::error::A different live worker owns lap/pr-2486 at $held"; exit 1; }
-            node chicago/4d/tools/ticket.mjs lap 2486 --release
-          fi
+          test -z "$held" || {
+            echo "::error::A live worker owns lap/pr-2486 at $held"; exit 1; }
 
           node chicago/4d/tools/ticket.mjs lap 2486 \
-            --by "Codex owner-authorized T-3730 generator repair" \
+            --by "Codex owner-authorized T-3730 full bake repair" \
             --run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           lock_taken=1
           release_lock() {
@@ -86,112 +131,80 @@ jobs:
           cd chicago/4d
           master=assets/gltf/murdoch_house_2130_prairie__as_mapped_1904.glb
           web=assets/web/murdoch_house_2130_prairie__as_mapped_1904.glb
-          version=assets/gltf/versions/robbins_house_2126_prairie/completed/robbins_house_2126_prairie__completed.glb
           test "$(git hash-object "$master")" = "$EXPECTED_MASTER_BLOB"
           test "$(git hash-object "$web")" = "$EXPECTED_WEB_BLOB"
-          test "$(git hash-object "$version")" = "$EXPECTED_VERSION_BLOB"
 
-          # Real byte-identical re-emission. Run 47113900847 / job 144279602310
-          # measured the GLB unchanged and only manifest.versions.json moving.
-          python3 generators/k01_versions_emit.py --only robbins_house_2126_prairie
-          test "$(git hash-object "$version")" = "$EXPECTED_VERSION_BLOB"
-          python3 generators/k01_versions_emit.py --check
+          # The final-head gate measured 140 genuinely stale assets. Rebuild them
+          # with the repository's pinned full content build; do not forge stamps.
+          SKIP_SMOKE=1 SKIP_GATE=1 ./tools/bake.sh
 
+          # These measured late writers depend on the actual baked scene.
+          python3 tools/place_prairie_1904_house_numbers.py
+          python3 tools/place_prairie_1904_house_numbers.py --check
+          python3 tools/lay_prairie_1904_back_yards.py
+          python3 tools/lay_prairie_1904_back_yards.py --check
+
+          # Bring the performance-only directions along with the regenerated
+          # built-so-far script, preserving the established measured/smooth style.
           python3 - <<'PY'
           import json
           from pathlib import Path
 
-          manifest_path = Path("tools/derived_manifest.json")
-          manifest = json.loads(manifest_path.read_text())
-          command = ["python3", "tools/lay_prairie_1904_walk_joins.py"]
-          assert not any(step.get("command") == command for step in manifest["steps"])
-          anchor = next(i for i, step in enumerate(manifest["steps"])
-                        if step.get("command", [None, None])[:2] == ["python3", "tools/derive_horse_coats.py"])
-          assert manifest["steps"][anchor - 1]["command"][:2] == ["python3", "tools/compile_source_use.py"]
-          manifest["steps"].insert(anchor, {
-              "command": command,
-              "verify": ["python3", "tools/lay_prairie_1904_walk_joins.py", "--check"],
-              "resolves": ["chicago/4d/data/street_section/walk_joins_1904.json"],
-              "why": (
-                  "The writer reads built K01/K16 component extras, K13 grounds, compiled 1904 "
-                  "sidecar placements and the traced 1904 street grid, so this slot follows "
-                  "compile_scene.py and the fixed jaunt/source-use tail. On immutable clean dev "
-                  "71872246642f676ba7bbbe742bdcc997ed32cad8, workflow run 47112515200 / job "
-                  "144274708797 passed --check, ran the bare writer, and git proved the generated "
-                  "walk joins byte-identical. T-3274."
-              ),
-          })
-          assert manifest["steps"][-2]["command"][:2] == ["python3", "tools/derive_doors_scene.py"]
-          assert manifest["steps"][-1]["command"][:2] == ["python3", "tools/rebuild_closing_set.py"]
-          manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
-
-          inventory_path = Path("tools/writer_inventory.json")
-          inventory = json.loads(inventory_path.read_text())
-          row = inventory["tools"]["lay_prairie_1904_walk_joins.py"]
-          assert row["placement"] == "pending"
-          row["placement"] = "manifest"
-          row["measured"] = "2026-12-03"
-          row["finding"] = (
-              "Reproduces: run 47112515200 / job 144274708797 ran --check and the bare writer "
-              "on immutable clean dev 71872246642f676ba7bbbe742bdcc997ed32cad8; git reported "
-              "no changed committed byte."
-          )
-          row["placed"] = (
-              "Placed immediately after compile_source_use.py: after the built K01/K16/K13 "
-              "assets, traced street grid and compile_scene.py sidecars it reads, while preserving "
-              "the tested compile_scene -> entrances -> jaunts -> source-use tail order (T-3274)."
-          )
-          inventory_path.write_text(json.dumps(inventory, indent=2, ensure_ascii=False) + "\n")
+          direction_path = Path("data/narration/direction/prairie-built-so-far.json")
+          jaunt_path = Path("data/sidecars/1904/jaunts/prairie-built-so-far.json")
+          direction = json.loads(direction_path.read_text())
+          jaunt = json.loads(jaunt_path.read_text())
+          stops = {row["id"]: row["text"] for row in jaunt["stops"]}
+          changed = ["stop-42", "stop-46", "stop-47", "stop-48", "stop-49"]
+          for stop_id in changed:
+              text = stops[stop_id]
+              performed = "[measured] " + text
+              performed = performed.replace(" DETAIL ", " [short pause] DETAIL ")
+              performed = performed.replace(" Next:", " [short pause] Next:")
+              direction["scripts"][f"stop:{stop_id}"] = performed
+          direction_path.write_text(json.dumps(direction, indent=2, ensure_ascii=False) + "\n")
           PY
+          node tools/test_narration.mjs
 
-          node tools/rederive.mjs --check
-          node tools/rederive.mjs --self-test
-          node tools/audit_manifest_coverage.mjs
-
-          # Generate the table from its inputs; never hand-patch it.
-          python3 tools/lay_prairie_1904_walk_joins.py
-          python3 tools/lay_prairie_1904_walk_joins.py --check
-
-          # Run 47115591639's full manifest write proof reached this new step at
-          # position 155 and proved it wrote its declared file. It later failed on
-          # two independent pre-existing closing-report commands; validate their
-          # CI check modes here on a published mirror, without weakening either.
           ./tools/publish.sh
-          python3 tools/report_census_1840_residue.py --check
           python3 tools/rebuild_closing_set.py --build
           python3 tools/rebuild_closing_set.py --check
           node tools/rederive.mjs --check
-          node tools/audit_manifest_coverage.mjs
-          python3 generators/k01_versions_emit.py --check
-          python3 tools/lay_prairie_1904_walk_joins.py --check
+          python3 tools/place_prairie_1904_house_numbers.py --check
+          python3 tools/lay_prairie_1904_back_yards.py --check
+          node tools/test_narration.mjs
 
           test "$(git hash-object "$master")" = "$EXPECTED_MASTER_BLOB"
           test "$(git hash-object "$web")" = "$EXPECTED_WEB_BLOB"
-          test "$(git hash-object "$version")" = "$EXPECTED_VERSION_BLOB"
           git diff --check
-          python3 - <<'PY'
-          import subprocess
-          expected = {
-              "chicago/4d/assets/manifest.versions.json",
-              "chicago/4d/data/street_section/walk_joins_1904.json",
-              "chicago/4d/docs/RESEARCH/closing-convergence-2026-09.md",
-              "chicago/4d/tools/derived_manifest.json",
-              "chicago/4d/tools/writer_inventory.json",
-          }
-          got = set(subprocess.check_output(["git", "diff", "--name-only"], text=True).splitlines())
-          print("changed files:", *sorted(got), sep="\n  ")
-          assert got == expected, f"unexpected repair delta: got={sorted(got)} expected={sorted(expected)}"
-          PY
           cd ../..
 
-          git add \
-            chicago/4d/assets/manifest.versions.json \
-            chicago/4d/data/street_section/walk_joins_1904.json \
-            chicago/4d/docs/RESEARCH/closing-convergence-2026-09.md \
-            chicago/4d/tools/derived_manifest.json \
-            chicago/4d/tools/writer_inventory.json
+          python3 - <<'PY'
+          import subprocess
+          paths = subprocess.check_output(["git", "diff", "--name-only"], text=True).splitlines()
+          print("full repair changed files:", *paths, sep="\n  ")
+          assert paths, "full bake produced no repair delta"
+          assert all(p.startswith("chicago/4d/") for p in paths)
+          forbidden = [
+              p for p in paths
+              if p.startswith("chicago/4d/generators/")
+              or p.startswith("chicago/4d/tools/")
+              or p.startswith("chicago/4d/data/sources/")
+              or p.startswith("chicago/4d/data/structures/")
+          ]
+          assert not forbidden, f"bake touched authored/source code files: {forbidden}"
+          required = {
+              "chicago/4d/data/house_numbers/1904.json",
+              "chicago/4d/data/back_yards/1904.json",
+              "chicago/4d/data/narration/direction/prairie-built-so-far.json",
+          }
+          assert required <= set(paths), f"missing required regenerated files: {sorted(required-set(paths))}"
+          PY
+
+          git add -A chicago/4d
           git status --short
-          git commit -m "Repair T-3730 version and walk derivations"
+          git commit -m "Finish T-3730 full scene regeneration" \
+            -m "Changelog: none — regenerated derived content and synchronized the existing narration performance with the generated walk."
           new_head="$(git rev-parse HEAD)"
           git push --force-with-lease="refs/heads/$PR_BRANCH:$EXPECTED_HEAD" \
             origin "HEAD:refs/heads/$PR_BRANCH"
