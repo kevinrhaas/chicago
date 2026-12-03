@@ -1,6 +1,6 @@
-name: Chicago 4D — diagnose final porch gate
+name: Chicago 4D — porch repair proofs
 
-# Isolated read-only diagnostic helper. This branch must never merge to dev.
+# Isolated read-only proof helper. This branch must never merge to dev.
 on:
   push:
     branches: [codex/pr-lap-2486-20261202]
@@ -8,26 +8,41 @@ on:
       - '.github/workflows/chicago-4d-pr-lap.yml'
 
 jobs:
-  diagnose:
+  walk-clean-dev:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 71872246642f676ba7bbbe742bdcc997ed32cad8
+          filter: blob:none
+      - name: Prove the walk-join writer reproduces clean dev
+        working-directory: chicago/4d
+        run: |
+          set -euo pipefail
+          python3 tools/lay_prairie_1904_walk_joins.py --check
+          python3 tools/lay_prairie_1904_walk_joins.py
+          git diff --exit-code -- data/street_section/walk_joins_1904.json
+
+  version-reemission:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           ref: 1944d53cdcdf7d68fbc71cb0b572940b537b201e
           filter: blob:none
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Install validator dependencies
-        run: pip install --quiet jsonschema pyproj openpyxl pypdf numpy scipy Pillow
-      - name: Reproduce the two gate failures
+      - name: Prove the current Robbins version re-emits byte-identically
         working-directory: chicago/4d
         run: |
-          set +e
-          python3 tools/test_structure_versions.py --self-test 2>&1 | tee /tmp/versions.log
-          versions_rc=${PIPESTATUS[0]}
-          python3 tools/lay_prairie_1904_walk_joins.py --check 2>&1 | tee /tmp/walks.log
-          walks_rc=${PIPESTATUS[0]}
-          echo "versions_rc=$versions_rc walks_rc=$walks_rc"
-          exit $(( versions_rc != 0 || walks_rc != 0 ))
+          set -euo pipefail
+          asset=assets/gltf/versions/robbins_house_2126_prairie/completed/robbins_house_2126_prairie__completed.glb
+          before="$(git hash-object "$asset")"
+          python3 generators/k01_versions_emit.py --only robbins_house_2126_prairie
+          after="$(git hash-object "$asset")"
+          echo "before=$before after=$after"
+          test "$before" = "$after"
+          python3 generators/k01_versions_emit.py --check
+          changed="$(git diff --name-only)"
+          echo "changed=$changed"
+          test "$changed" = "chicago/4d/assets/manifest.versions.json"
