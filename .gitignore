@@ -83,6 +83,7 @@ chicago/reference/ipums/nhgis0001_shape.zip
 # that is the point: a ticket or queue edit can no longer ride, or conflict on, a code PR.
 chicago/4d/tickets/
 site/4d/
+site/places/
 
 # T-3850: the mail function's dependencies (npm install in chicago/4d/firebase/functions before a deploy).
 chicago/4d/firebase/functions/node_modules/

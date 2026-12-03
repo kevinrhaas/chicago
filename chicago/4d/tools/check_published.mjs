@@ -27,8 +27,9 @@
  * invitation to ask whether the gate downstream of it measures the shipped form
  * or the source form. That question is what nobody asked about the terrain.
  */
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
@@ -165,6 +166,9 @@ for (const scene of existsSync(path.join(REPO, 'data/sidecars')) ? readdirSync(p
 
 let photoFaceSheetProof;
 const TRANSFORMED = [
+  { re: /^places\//,
+    what: 'tools/write_places.mjs generates the Places catalogue and walkthrough doors, checks source permissions and assembles split desktop GLBs (T-3970)',
+    gate: 'checked here: rebuild both Places routes in a temporary directory and verify the complete published file lists and bytes' },
   { re: /^data\/liberties\.json$/,
     what: 'publish.sh removes JSON indentation from the liberty index; every parsed field and entry is retained',
     gate: 'check_published.mjs compares the complete parsed source and published index, including every evidence note',
@@ -401,6 +405,36 @@ const sha = (p) => createHash('sha1').update(readFileSync(p)).digest('hex');
 const problems = [];
 if (existsSync(path.join(REPO,'tools/audio-hosting.json')) && !existsSync(path.join(SITE,'walk/audio/catalog.json')))
   problems.push('Published audio catalogue is missing');
+
+if (existsSync(path.join(HERE, 'write_places.mjs'))) {
+  const scratch = mkdtempSync(path.join(tmpdir(), 'c4d-check-places-'));
+  try {
+    const expectedSite = path.join(scratch, path.basename(SITE));
+    const template = 'walk/index.html';
+    mkdirSync(path.join(expectedSite, 'walk'), { recursive: true });
+    copyFileSync(path.join(SITE, template), path.join(expectedSite, template));
+    const { writePlaces } = await import('./write_places.mjs');
+    writePlaces(expectedSite);
+    for (const scope of ['places', '../places']) {
+      const expected = path.join(expectedSite, scope);
+      const published = path.join(SITE, scope);
+      const expectedFiles = walk(expected);
+      const publishedFiles = new Set(walk(published));
+      const describe = (rel) => path.relative(path.dirname(SITE), path.join(published, rel));
+      for (const rel of expectedFiles) {
+        if (!publishedFiles.delete(rel)) problems.push(`Places file missing: ${describe(rel)}`);
+        else if (sha(path.join(expected, rel)) !== sha(path.join(published, rel))) {
+          problems.push(`Places file differs from the generated package: ${describe(rel)}`);
+        }
+      }
+      for (const rel of publishedFiles) problems.push(`Unexpected Places file: ${describe(rel)}`);
+    }
+  } catch (error) {
+    problems.push('Could not verify Places publication: ' + error.message);
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+}
 const transformed = [];
 let identical = 0;
 const unmapped = [];

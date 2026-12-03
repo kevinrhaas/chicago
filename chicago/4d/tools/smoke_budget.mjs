@@ -199,6 +199,11 @@ const COVERAGE = [
   ['renderers/web/vendor/MANIFEST.sha256', NONE, 'the vendored files\' hashes for sha256sum -c, never fetched'],
   ['renderers/web/vendor/polecat-shell-0.6.3/', NONE, 'the shell the admin console alone loads: test_console.mjs checks its hashes'],
   // T-2685: the Observatory home page is not the walk; no smoke part loads it.
+  ['renderers/web/js/settings-app.js', [12, 13], 'the Settings tabs, units, controls help and display choices'],
+  ['renderers/web/js/places-viewer.js', NONE, 'the scan entry: test_places.mjs --browser'],
+  ['renderers/web/js/places.js', NONE, 'the scan record and collision grid: test_places.mjs --browser'],
+  ['renderers/web/css/places.css', NONE, 'the scan launcher and walkthrough chrome: test_places.mjs --browser'],
+  ['places/packages/', NONE, 'the scan packages: test_places.mjs --browser'],
   ['renderers/web/portal/', NONE, 'the Observatory home page: test_portal_clips.mjs --browser, write_entry_pages --self-test'],
   ['data/comparisons/glessner/', NONE, 'isolated comparison data: qa_glessner_t2200.mjs'],
   // T-2265: the K01 component contract and the Glessner baseline measured against it.
