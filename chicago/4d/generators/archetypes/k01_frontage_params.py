@@ -969,7 +969,8 @@ def _mansard_crown(c: dict, m: dict, bays: tuple, depth: float, width: float, ea
     stands on the K08 projection it names, its front on that pavilion's face and its sides
     on the pavilion's junctions, and runs `depth_m` back into the main roof, which the
     union swallows it into. Its cornice projects `overhang_m` past the pavilion's face.
-    T-3283: or over a stretch of the street front itself (`over_front`, _front_crown)."""
+    A hipped crown at the main eave can also span the wall beside the pavilion
+    (`front_span_m`). T-3283's crown over a flat street front uses `over_front`."""
     if "over_front" in c:
         return _front_crown(c, m, depth, width, eave, pitch, overhang, cant, chimneys)
     bay = next((b for b in bays if b["id"] == c.get("over_bay")), None)
@@ -978,24 +979,37 @@ def _mansard_crown(c: dict, m: dict, bays: tuple, depth: float, width: float, ea
     pts = bay["variant"]["plan"]["points"]
     proud = max(float(q[1]) for q in pts)
     a, b = bay["span_m"]
+    form = c.get("form", "mansard")
+    if "front_span_m" in c:
+        if form != "hip" or cant or c.get("attic_m") or c.get("cheek_inset_m"):
+            raise ParamError("mansard.crown.front_span_m spans a straight street front at the main eave "
+                             "under a hipped crown")
+        try:
+            start, end = (float(x) for x in c["front_span_m"])
+        except (TypeError, ValueError):
+            raise ParamError("mansard.crown.front_span_m takes [start, end] along the street front")
+        if not 0 <= start <= a < b <= end <= width:
+            raise ParamError(f"mansard.crown.front_span_m must cover the pavilion ({a}-{b} m) "
+                             f"inside the {width} m street front")
+        a, b = start, end
     cd = float(c["depth_m"])
     if not 1.5 <= cd <= depth / 2:
         raise ParamError(f"mansard.crown.depth_m {cd}: 1.5 m to half the house's depth")
     up = float(c.get("rise_above_curb_m", 0.0))
-    if c.get("form", "mansard") == "mansard" and not 0.3 <= up <= 2.0:
+    if form == "mansard" and not 0.3 <= up <= 2.0:
         raise ParamError(f"mansard.crown.rise_above_curb_m {up}: a crown stands 0.3-2.0 m over the main curb")
     co = float(c.get("overhang_m", overhang))
     # T-3197: a hipped crown over an attic has its eave a storey over the main one, so the
     # two fascias never meet on a corner, and it stands as little past the pavilion as its
     # picture draws (1827's, about at the pavilion's sides in the Doane photograph)
-    if c.get("form") == "hip" and float(c.get("attic_m", 0.0)) and 0.1 <= co <= overhang + 0.5:
+    if form == "hip" and float(c.get("attic_m", 0.0)) and 0.1 <= co <= overhang + 0.5:
         pass
     elif not overhang < co <= overhang + 0.5:
         raise ParamError(f"mansard.crown.overhang_m {co}: past the main cornice's {overhang} m, by at most 0.5 m "
                          f"(an equal one would lay the two fascias in one plane on the corner)")
-    if c.get("form", "mansard") == "hip":
+    if form == "hip":
         return _hip_crown(c, m, bay, proud, a, b, cd, co, depth, eave, overhang, chimneys)
-    if c.get("form", "mansard") != "mansard":
+    if form != "mansard":
         raise ParamError(f"mansard.crown.form {c.get('form')!r}: mansard or hip")
     bulge = float(c.get("bulge", m["bulge"]))
     if not 0.0 <= bulge <= 0.2:

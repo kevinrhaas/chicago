@@ -1,3 +1,7 @@
+## T-3791 — Hanford House roof, pavilion and stairs (2 December 2026)
+
+Refine the Hanford House crown, pavilion and stone stair against the 1883 plate. The south side of the porch landing still needs its square-headed opening before the photograph comparison can be signed off.
+
 ## T-3791 - Hanford House south elevation (2 December 2026)
 
 The 1883 plate's south window arrangement is reflected in the model. Continue the image comparison at the pointed roof apex, the setback north of the pavilion, and the direction of the porch steps. The image-gate sign-off remains with T-1940.
