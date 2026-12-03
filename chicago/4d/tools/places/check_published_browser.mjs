@@ -79,6 +79,36 @@ try {
         await page.keyboard.down('w');
         await page.waitForFunction((e) => Math.abs(window.__chicago4d.walker.enu.e - e) > 0.1, initial.pose.e);
         await page.keyboard.up('w');
+        // T-3972: these are the two reported layouts. The real Home panel uses the whole
+        // content pane, its two actions use both columns, and Settings has no sideways overflow.
+        for (const viewport of [{ width: 630, height: 412 }, { width: 760, height: 1024 }]) {
+          await page.setViewportSize(viewport);
+          await page.locator('#year-badge').click();
+          await page.getByRole('tab', { name: 'Home', exact: true }).click();
+          await page.waitForTimeout(400);
+          const layout = await page.evaluate(() => {
+            const width = (selector) => document.querySelector(selector)?.getBoundingClientRect().width;
+            return { innerWidth, compact: matchMedia('(min-width: 621px) and (max-width: 900px)').matches,
+              place: document.documentElement.dataset.places, navigator: width('#navigator'), body: width('#navigator .nav-body'),
+              rail: width('#navigator .nav-rail'), home: width('#nav-home'), choices: width('#nav-home .nav-choices'),
+              detent: document.querySelector('#navigator').dataset.detent };
+          });
+          const widths = await page.locator('#nav-home .nav-choice').evaluateAll((items) => items.map((item) => item.getBoundingClientRect().width));
+          assert.equal(widths.length, 2);
+          assert.ok(layout.home >= 300 && widths.every((width) => width >= 145),
+            `${viewport.width}px Home actions stay readable: ${widths.join(', ')} ${JSON.stringify(layout)}`);
+          await page.getByRole('tab', { name: 'Settings', exact: true }).first().click();
+          const fit = await page.locator('.nav-screen:not([hidden])').evaluate((item) => ({ client: item.clientWidth, scroll: item.scrollWidth }));
+          assert.ok(fit.client >= 300 && fit.scroll <= fit.client + 1,
+            `${viewport.width}px Settings fits its panel: ${JSON.stringify(fit)}`);
+          await page.getByRole('tab', { name: 'Home', exact: true }).click();
+          const before = page.url();
+          await page.getByRole('link', { name: 'All places', exact: true }).click();
+          await page.getByRole('heading', { name: 'Leave this place?' }).waitFor();
+          await page.getByRole('button', { name: 'Stay here', exact: true }).click();
+          assert.equal(page.url(), before, 'Stay here keeps the active walkthrough');
+        }
+        await page.setViewportSize(viewport);
       }
       await page.locator('#year-badge').click();
       await page.getByRole('tab', { name: 'Settings', exact: true }).first().click();

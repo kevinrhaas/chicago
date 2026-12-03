@@ -15,6 +15,16 @@ export const CLOUD_MIN_MBPS = 10;
 /** Below this the first load of a year is slow enough to say so. */
 export const SLOW_MBPS = 5;
 
+/** The shared launcher still speaks about the historical town. Places has its own name
+ * and is explored rather than played; keep that vocabulary scoped to the Places catalog. */
+export function placesWords(text) {
+  return String(text)
+    .replace(/This computer runs the town at its best\. Play here\./g, 'This computer runs Places at its best. Explore here.')
+    .replace(/This computer runs the town well\. Play here\./g, 'This computer runs Places well. Explore here.')
+    .replace(/before you play\./g, 'before you explore.')
+    .replace(/the town/g, 'Places');
+}
+
 /** "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00009BC5) Direct3D11 …)" → "Intel UHD Graphics 630". */
 export function gpuWords(renderer) {
   let s = String(renderer || '');

@@ -243,6 +243,23 @@ assert.equal(pageYear({ pathname: '/4d/dev/1835/index.html', search: '' }), '183
 assert.equal(pageYear({ pathname: '/4d/walk/', search: '?year=1812' }), '1812');
 assert.equal(pageYear({ pathname: '/4d/walk/', search: '' }), null);
 
+// ---- Places asks before leaving its walkthrough for the catalog -------------------------
+{
+  const h = harness({ year: null });
+  assert.equal(h.r.askPlace('Wine Store', '../../places/'), true);
+  const shade = find(h.doc, 'recall-confirm');
+  assert.match(text(shade), /Leave this place\?/);
+  assert.match(text(shade), /Your position in Wine Store will be left behind\./);
+  const no = find(h.doc, 'recall-cancel'), yes = find(h.doc, 'recall-go');
+  assert.equal(no.textContent, 'Stay here');
+  assert.equal(yes.textContent, 'All places');
+  no.click();
+  assert.deepEqual(h.went, [], 'staying leaves the walkthrough in place');
+  h.r.askPlace('Wine Store', '../../places/');
+  find(h.doc, 'recall-go').click();
+  assert.deepEqual(h.went, ['../../places/']);
+}
+
 // ---- the owner, 2026-11-27: End on a jaunt asks first: CANCEL / END ----------------------
 {
   const h = harness();

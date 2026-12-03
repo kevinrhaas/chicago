@@ -43,7 +43,7 @@ function placePage(walk, record, walkBase, files, back) {
     .replace('href="../" hidden data-str="arrival.observatory">Back to the Observatory', 'href="' + back + '">Places')
     .replace(/(<div class="nav-choices"[^>]*>)[\s\S]*?<\/div>/, '$1'
       + '<button class="nav-choice" type="button" id="place-reset"><strong>Return to entry</strong></button>'
-      + '<a class="nav-choice" href="' + back + '"><strong>All places</strong></a></div>')
+      + '<a class="nav-choice" id="place-all" href="' + back + '"><strong>All places</strong></a></div>')
     .replace(/(<canvas id="view" aria-label=")[^"]*/, '$1' + name)
     .replace('role="main" aria-label="Town"', 'role="main" aria-label="Walkthrough"')
     .replace(/(<dl class="keys" id="keys-desktop"[^>]*>)[\s\S]*?<\/dl>/, '$1'

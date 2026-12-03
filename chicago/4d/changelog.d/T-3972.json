@@ -1,0 +1,8 @@
+{
+  "title": "Places Navigator fits smaller screens",
+  "kind": "fix",
+  "items": [
+    "Home and Settings stay readable on landscape phones and tablets.",
+    "All places asks before leaving, and the launcher says Explore."
+  ]
+}

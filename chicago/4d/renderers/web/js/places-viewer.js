@@ -28,6 +28,7 @@ import { createTouchBackend, prefersTouch } from './controls/touch.js';
 import { createGamepadBackend } from './controls/gamepad.js';
 import { controller } from './controls/controller-profile.js';
 import { mountControllerSetup, mountControllerHud } from './controls/controller-ui.js';
+import { recall } from './recall.js';
 
 const $ = (id) => document.getElementById(id);
 const title = $('gate-title');
@@ -176,7 +177,7 @@ async function boot() {
 
   hud.omitTabs(['evidence', 'people', 'businesses']);
   const help = { ...guideApp, load: () => sectionScreen('guide') };
-  const apps = [{ id: 'home', label: 'Home', code: 'HOME', order: 0, load: () => ({}) }, moveApp, help, settingsApp];
+  const apps = [{ id: 'home', label: 'Home', code: 'HOME', order: 0, panel: 'nav-home' }, moveApp, help, settingsApp];
   navigatorUi = createNavigator({
     root: $('navigator'), scene, pose, where, move: () => ({ pace: hud.moveMode }),
     units: () => hud.settings.units, keysActive: () => started, escFree: () => !panelOpen(),
@@ -189,6 +190,11 @@ async function boot() {
   });
   installDrawerHost({ hud, navigator: navigatorUi, openGoTo: snapBack });
   $('place-reset').addEventListener('click', () => { snapBack(); navigatorUi.dock(); });
+  $('place-all').addEventListener('click', (event) => {
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    recall?.askPlace(record.title, event.currentTarget.href);
+  });
   $('year-badge').addEventListener('click', () => navigatorUi.select('home'));
   $('year-badge').setAttribute('aria-label', 'Open the Navigator');
   $('year-badge').setAttribute('aria-controls', 'navigator');
