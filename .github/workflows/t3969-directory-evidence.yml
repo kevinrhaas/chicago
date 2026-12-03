@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/t3969-directory-evidence.yml'
       - 'chicago/4d/tools/build_1871_directory_fronts.py'
+      - 'chicago/4d/data/context/1871/directory_fronts.json'
 permissions:
   contents: read
 jobs:
@@ -68,6 +69,11 @@ jobs:
           PY
           test "$extract_status" -eq 0
           python3 -I tools/build_1871_directory_fronts.py --check
+          # Candidate was recovered from the exact generator output fields in run 46994366689.
+          # Prove the checked-in bytes reproduce without manual adjustments.
+          sha256sum /tmp/before.json data/context/1871/directory_fronts.json
+          cmp /tmp/before.json data/context/1871/directory_fronts.json
+          echo 'T3969_REGEN_BYTE_IDENTICAL'
       - name: Retain regenerated dataset
         if: always() && !cancelled()
         uses: actions/upload-artifact@v4
