@@ -137,6 +137,20 @@ try {
     await step();
     await page.waitForFunction(name=>window.__chicago4d.navigator.app==='inspect'&&document.getElementById('nav-app-inspect')?.textContent?.includes(name),hit.name,{polling:1000});
     const panel=page.locator('#nav-app-inspect');
+    assert.ok(await panel.isVisible(),'Inspect panel actually visible');
+    // Inspect deliberately remembers the last tab for the same building/record
+    // (inspect-view.js). The named mobile sign repeats across tiers, so the
+    // Sources tab from the preceding check may be active. Return via the real
+    // visible Overview control, never by opening Inspect programmatically.
+    const overview=panel.locator('[data-insp-tab="overview"]');
+    assert.ok(await overview.isVisible(),'Overview tab is discoverable');
+    if(await overview.getAttribute('aria-selected')!=='true'){
+      if(input==='touch')await overview.tap();else await overview.click();
+    }
+    await page.waitForFunction(name=>{
+      const p=document.getElementById('nav-app-inspect');
+      return p?.querySelector('[data-insp-tab="overview"]')?.getAttribute('aria-selected')==='true'&&p.innerText.includes(name);
+    },hit.name,{polling:1000});
     const visible=await panel.innerText();
     assert.ok(visible.includes(hit.name),'Inspect shows selected '+hit.name);
     const suffix=tier+'-'+input+'-'+hit.kind;
@@ -145,7 +159,7 @@ try {
     if(hit.attrs.firm||hit.attrs.upstairs||hit.attrs.advertiser){
       const sources=panel.locator('[data-insp-tab="sources"]');
       assert.ok(await sources.isVisible(),'Sources tab is discoverable');
-      await sources.evaluate(el=>el.click());
+      if(input==='touch')await sources.tap();else await sources.click();
       await page.waitForFunction(()=>[...document.querySelectorAll('#nav-app-inspect a[href]')].some(a=>a.href.includes('archive.org/details/edwardsannualdir141871chic')));
       result.sourceLink=true;
       await page.screenshot({path:path.join(out,suffix+'-sources.png')});
@@ -184,7 +198,7 @@ try {
     fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));
   }
   for(const kind of ['named','generic','upper','wall','far','landmark'])assert.ok(observed.has(kind),'No real visible '+kind+' sign inspected in any tier');
-  for(const input of mobile?['touch']:['mouse','keyboard','controller'])assert.ok(report.inputs.some(x=>x.input===input),'Missing visitor input: '+input);
+  for(const tier of ['light','balanced','full']) for(const input of mobile?['touch']:['mouse','keyboard','controller'])assert.ok(report.inputs.some(x=>x.input===input&&x.tier===tier),'Missing visitor input: '+tier+'/'+input);
   assert.equal(report.errors.length,0,'Browser page errors: '+report.errors.join('; '));
   await ctx.close();
   assert.equal(report.failures.length,0,report.failures.join('\n'));
