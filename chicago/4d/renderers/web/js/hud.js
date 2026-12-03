@@ -157,7 +157,7 @@ function store(key, value) {
 export function createHud({
   root, destinations, scene, registry, intersections = [], people = null, positionOf = null, visitor = null,
   onConfidence, onConfidenceKey = null, onFly, onHelp, onSetting, onGoTo, onHideLevel, onTravelStop, onShowGuide,
-  isTouch, resolvedDetail = 'full', resolvedQuality = 1.5, resolvedSeason = null, lowered = null, device = null, structureVersion = null,
+  isTouch, indoor = false, resolvedDetail = 'full', resolvedQuality = 1.5, resolvedSeason = null, lowered = null, device = null, structureVersion = null,
 }) {
   // T-2620: the drawer's sections live inside the Navigator now (a sibling of #hud), so
   // lookups by id and of the sections' own parts are made in the document, not under #hud.
@@ -309,6 +309,7 @@ export function createHud({
   // Move's picker shows Fly while flying (T-2651); it is wired further down.
   let paintMoveHook = null;
   function setFly(on, { announce = true } = {}) {
+    if (indoor) return false;
     flying = !!on;
     btnFly?.setAttribute('aria-pressed', String(flying));
     if (flyLabel) flyLabel.textContent = str(flying ? 'hud.fly.walk' : 'hud.fly.fly');
@@ -548,7 +549,7 @@ export function createHud({
   // The readout names the researched default rather than only the number, so
   // moving off it is a visible choice instead of a silent drift.
   const paintEye = wireRange('s-eye', 'v-eye', 'eyeHeight',
-    (v) => `${formatStature(v, settings.units)}${Math.abs(v - 1.68) < 0.01 ? ' · 1830s average' : ''}`);
+    (v) => `${formatStature(v, settings.units)}${!indoor && Math.abs(v - 1.68) < 0.01 ? ' · 1830s average' : ''}`);
   wireRange('s-fov', 'v-fov', 'fov', (v) => `${Math.round(v)}°`);
   // R-A1, and it copies the eye-height precedent for the same reason: the
   // default position is the one the evidence and R-BUG3's measurement put
@@ -795,7 +796,8 @@ export function createHud({
     openWhatsNew: () => selectTab('whatsnew'),
     isTouch: !!isTouch,
   });
-  settingsTabs = wireSettingsTabs({ doc, selectSection: (tab) => selectTab(tab), section: () => currentTab });
+  settingsTabs = wireSettingsTabs({ doc, selectSection: (tab) => selectTab(tab), section: () => currentTab,
+    expertTabs: indoor ? [] : undefined });
   // The dot may have been painted before the bar drew its tab.
   void paintUnseen();
 
@@ -811,7 +813,7 @@ export function createHud({
   // this only paints them. The pace chip in the top bar cycles the ground modes.
   const btnPace = $('btn-pace');
   const paceLabel = $('pace-label');
-  const PACE_CYCLE = GROUND_MODES;
+  const PACE_CYCLE = indoor ? ['walk', 'run'] : GROUND_MODES;
   // Single-colour stroke glyphs, the rail's icon family at chip size. A walker, a
   // runner, a cart, a horseshoe: the horseshoe rather than a horse because a horse's
   // head does not survive sixteen pixels of stroke and a shoe does.
@@ -827,20 +829,21 @@ export function createHud({
     horse: svg('<path d="M6.5 19.5v-8a5.5 5.5 0 0 1 11 0v8"/><path d="M4.5 19.5h4M15.5 19.5h4"/>'
       + '<path d="M8.5 9h.01M15.5 9h.01M7 13h.01M17 13h.01M7 16.5h.01M17 16.5h.01"/>'),
   };
-  const groundPace = () => groundOf(settings.pace);
+  const groundPace = () => PACE_CYCLE.includes(settings.pace) ? settings.pace : groundOf();
+  const paceAfter = (pace) => indoor ? PACE_CYCLE[(PACE_CYCLE.indexOf(pace) + 1) % PACE_CYCLE.length] : nextPace(pace);
   const moveSlider = $('s-speed');
   const moveReadout = $('v-speed');
   const moveLabel = $('move-speed-label');
   const moveField = $('move-speed-field');
   function paintMove() {
-    const view = moveView(settings, { flying });
+    const view = moveView({ ...settings, pace: groundPace() }, { flying });
     const { pace, mode, slider } = view;
     if (paceLabel) paceLabel.textContent = PACES[pace]?.label ?? pace;
     if (btnPace) {
       btnPace.dataset.pace = pace;
       const glyph = btnPace.querySelector('.pace-glyph');
       if (glyph) glyph.innerHTML = PACE_GLYPH[pace] ?? '';
-      btnPace.title = `Your pace — ${PACES[pace]?.label ?? pace}. Tap for ${PACES[nextPace(pace)]?.label} (P)`;
+      btnPace.title = `Your pace — ${PACES[pace]?.label ?? pace}. Tap for ${PACES[paceAfter(pace)]?.label} (P)`;
     }
     doc.querySelectorAll('#s-move .seg-btn').forEach((b) => {
       b.setAttribute('aria-checked', String(b.dataset.mode === mode));
@@ -879,7 +882,7 @@ export function createHud({
     settings.pace = pace;
     store(SET_KEY, JSON.stringify(settings));
     // Ride there rides at the mode you move at, so it follows a new one.
-    if (arriveOf(settings.travelMode) === 'ride' && settings.travelMode !== pace) setTravelMode(pace);
+    if (!indoor && arriveOf(settings.travelMode) === 'ride' && settings.travelMode !== pace) setTravelMode(pace);
     paintMove();
     onSetting?.('pace', pace);
     if (announce) say(`${PACES[pace]?.label ?? pace} — ${PACES[pace]?.hint ?? ''}`.replace(/ — $/, ''));
@@ -887,7 +890,7 @@ export function createHud({
   }
   /** The picker: a ground mode lands you if you were flying; Fly takes off. */
   function setMoveMode(mode) {
-    if (mode === 'fly') { if (!flying) setFly(true); return 'fly'; }
+    if (mode === 'fly' && !indoor) { if (!flying) setFly(true); return 'fly'; }
     if (!PACE_CYCLE.includes(mode)) return flying ? 'fly' : groundPace();
     if (flying) setFly(false, { announce: false });
     if (settings.pace !== mode) setPace(mode); else paintMove();
@@ -896,10 +899,10 @@ export function createHud({
   // A Ride there stored before Run and the one picker (a ride by horse while the
   // pace was the wagon) rides at the pace now, as the choice says. Not stored: the
   // next choice the visitor makes stores it.
-  if (arriveOf(settings.travelMode) === 'ride' && settings.travelMode !== groundPace()) {
+  if (!indoor && arriveOf(settings.travelMode) === 'ride' && settings.travelMode !== groundPace()) {
     settings.travelMode = groundPace();
   }
-  btnPace?.addEventListener('click', () => setPace(nextPace(groundPace())));
+  btnPace?.addEventListener('click', () => setPace(paceAfter(groundPace())));
   doc.querySelectorAll('#s-move .seg-btn').forEach((b) => {
     b.addEventListener('click', () => setMoveMode(b.dataset.mode));
   });
@@ -921,7 +924,7 @@ export function createHud({
   moveSlider?.addEventListener('input', () => {
     const key = PACES[groundPace()].settingKey;
     settings[key] = Number(moveSlider.value);
-    if (moveReadout) moveReadout.textContent = moveView(settings, { flying }).slider.readout;
+    if (moveReadout) moveReadout.textContent = moveView({ ...settings, pace: groundPace() }, { flying }).slider.readout;
     onSetting?.(key, settings[key]);
     store(SET_KEY, JSON.stringify(settings));
   });
@@ -982,7 +985,7 @@ export function createHud({
     // T-2622: N is the Navigator's now (navigator.js); What's new is under Settings and H.
     else if (k === 'g') { e.preventDefault(); openGoTo(); }
     else if (k === 'f') { e.preventDefault(); setFly(!flying); }
-    else if (k === 'p') { e.preventDefault(); setPace(nextPace(groundPace())); }
+    else if (k === 'p') { e.preventDefault(); setPace(paceAfter(groundPace())); }
     else if (e.key === 'Escape' && panelOpen()) setPanel(false);
   });
 

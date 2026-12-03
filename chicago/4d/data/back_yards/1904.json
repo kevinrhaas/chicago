@@ -54,13 +54,13 @@
  },
  "summary": {
   "lots": 141,
-  "surfaces": 302,
+  "surfaces": 299,
   "doors": 135,
   "posts": 108,
   "gardens": 25,
   "by_kind": {
    "alley_walk": 24,
-   "coach_walk": 35,
+   "coach_walk": 32,
    "drying_yard": 54,
    "front_walk": 16,
    "gangway": 36,
@@ -17595,8 +17595,8 @@
      "material": "cement",
      "polygon_local_m": [
       [
-       1395.33,
-       -3712.81
+       1395.34,
+       -3713.06
       ],
       [
        1395.38,
@@ -17607,8 +17607,8 @@
        -3717.21
       ],
       [
-       1394.13,
-       -3712.82
+       1394.14,
+       -3713.07
       ]
      ],
      "along_deg": 179.45,
@@ -17691,90 +17691,6 @@
      "order": 0,
      "grade": "reconstructed",
      "note": "A paved terrace at the back door, in stone flagging: the kitchen's and the household's outdoor room. No source shows this yard; its size follows the lot's (L-prairie-back-yards-3488)."
-    },
-    {
-     "id": "prairie_2140:coach_walk:1",
-     "kind": "coach_walk",
-     "material": "cement",
-     "polygon_local_m": [
-      [
-       1367.17,
-       -3722.47
-      ],
-      [
-       1367.24,
-       -3730.17
-      ],
-      [
-       1366.04,
-       -3730.19
-      ],
-      [
-       1365.97,
-       -3722.49
-      ]
-     ],
-     "along_deg": 179.48,
-     "lift_m": 0.03,
-     "order": 1,
-     "grade": "reconstructed",
-     "note": "The walk from the back door to the coach house, in Portland cement walk (L-prairie-back-yards-3488)."
-    },
-    {
-     "id": "prairie_2140:coach_walk:2",
-     "kind": "coach_walk",
-     "material": "cement",
-     "polygon_local_m": [
-      [
-       1367.17,
-       -3722.47
-      ],
-      [
-       1367.18,
-       -3723.67
-      ],
-      [
-       1355.48,
-       -3723.78
-      ],
-      [
-       1355.47,
-       -3722.58
-      ]
-     ],
-     "along_deg": 179.48,
-     "lift_m": 0.03,
-     "order": 1,
-     "grade": "reconstructed",
-     "note": "The walk from the back door to the coach house, in Portland cement walk (L-prairie-back-yards-3488)."
-    },
-    {
-     "id": "prairie_2140:coach_walk:3",
-     "kind": "coach_walk",
-     "material": "cement",
-     "polygon_local_m": [
-      [
-       1356.67,
-       -3722.57
-      ],
-      [
-       1356.75,
-       -3731.52
-      ],
-      [
-       1355.55,
-       -3731.53
-      ],
-      [
-       1355.47,
-       -3722.58
-      ]
-     ],
-     "along_deg": 179.48,
-     "lift_m": 0.03,
-     "order": 1,
-     "grade": "reconstructed",
-     "note": "The walk from the back door to the coach house, in Portland cement walk (L-prairie-back-yards-3488)."
     }
    ],
    "doors": [

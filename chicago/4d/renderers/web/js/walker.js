@@ -592,12 +592,14 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     // T-3319: and never through an enclosure's wall, or a gate that is shut.
     if (de !== 0) {
       const cand = { e: e + de, n };
-      if (surfaceAt(cand.e, cand.n) - here <= WALK.stepUp && !crossesWall(e, n, cand.e, cand.n)) next = cand;
+      if (surfaceAt(cand.e, cand.n) - here <= WALK.stepUp && !crossesWall(e, n, cand.e, cand.n)
+          && (terrain.walkSegment?.(e, n, cand.e, cand.n, WALK.stepUp) ?? true)) next = cand;
       else ok = false;
     }
     if (dn !== 0) {
       const cand = { e: next.e, n: n + dn };
-      if (surfaceAt(cand.e, cand.n) - here <= WALK.stepUp && !crossesWall(next.e, n, cand.e, cand.n)) next = cand;
+      if (surfaceAt(cand.e, cand.n) - here <= WALK.stepUp && !crossesWall(next.e, n, cand.e, cand.n)
+          && (terrain.walkSegment?.(next.e, n, cand.e, cand.n, WALK.stepUp) ?? true)) next = cand;
       else ok = false;
     }
     return { ...next, ok };

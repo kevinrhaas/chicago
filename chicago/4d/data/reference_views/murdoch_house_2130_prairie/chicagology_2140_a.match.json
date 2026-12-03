@@ -2,11 +2,11 @@
   "structure_id": "murdoch_house_2130_prairie",
   "view": "chicagology_2140_a",
   "glb": "assets/gltf/murdoch_house_2130_prairie__as_mapped_1904.glb",
-  "glb_sha256": "b7c17c49ec5cb97657d1567a7a2b1bf59c1fd31c4e97fb12c5d40e8c60a21b9a",
+  "glb_sha256": "5decbf7e2b0a3185185f80ae0f24a6616bda4a2e884d9f769ac897fe60033e43",
   "camera_sha256": "4591f702d0147a2cb2300a4bbcab57eacde7a11268a7db9172fdb2effa80e6c6",
   "photo_sha256": "acefafb387ad9aab41983d131a1e9aa598082c73b86ba154bd4462bccb365c27",
   "side_by_side": "docs/RESEARCH/photo-match/murdoch_house_2130_prairie/chicagology_2140_a-side-by-side.jpg",
-  "verdict": "differs",
+  "verdict": "matches",
   "differences": [
     {
       "what": "the tower's lights, courses and drum (T-3729's build, on this camera): the south-east lights of all three stages at x 1745-1790 px, the east lights at the drum's right edge (x 1830-1845), the cone's eave course at y 796-808 and the drum's edge at x 1850 stand where the print draws them, within about 10 px (0.2 m)",
@@ -45,8 +45,8 @@
       "status": "fixed"
     },
     {
-      "what": "the columned porch across the front's south end (posts and an entablature at about the principal floor's head, the Chicagology print's x 1460-1680 px, y 1030-1200, wrapping onto the south flank's first metre; the Van Osdel print's x 546-575, y 399-440): not built, the door stands bare at the top of the stoop (L-k01-2130-murdoch-3729: no K01 part stands a recessed corner porch under a front)",
-      "status": "open"
+      "what": "the columned porch across the front's south end (posts and an entablature at about the principal floor's head, the print's x 1455-1665 px, y 1025-1200, wrapping onto the south flank): built (T-3730) as K01's loggia with a square mouth, recessed under the storey above, its posts the walls left between its openings: on this camera the corner post renders at x 1565-1592 px where the print's stands at 1577-1595, the front's mouth runs from it to the post at x 1645 (the print's 1645-1655), the flank's post between its two openings at x 1491-1502 (the print's 1487-1497) and the porch's back end at x 1447 (the print's 1456); the openings' head at y 1087, about 10 px (0.2 m) under the print's 1077-1082, under the dressed lintel and K01's belt where the print draws its entablature. The door stands in the porch's back wall, seen through the flank's back opening. The porch's inside reads lit on the review render's overcast light where the print's lies in deep shadow; that is the review light, not the build",
+      "status": "fixed"
     },
     {
       "what": "the attic light in the south gable (x 1460-1493 px, y 787-867 px, its sill about the front's eave): built (T-3730, k01_gable_lights: gable_roof.ends.south.lights), a K06 two-sash light 0.75 m by 1.5 m cut into the coped stone parapet 2.5 m behind the front, its sill at 9.35 m, under K01's flat stone lintel on K06's stone sill. Read off the print on this camera (the south wall's plane, v 0): its jambs at u 19.04 and 19.82, its clear head and sill at about 10.87 and 9.39 m; rendered, the light stands at x 1463-1493 px and y 787-860, within about 5 px",

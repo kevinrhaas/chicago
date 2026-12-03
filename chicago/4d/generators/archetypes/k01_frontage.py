@@ -4169,7 +4169,8 @@ class Assembly:
             sa = lg.get("side_arch")
             if sa:
                 v["loggia"]["side_arch"] = {k: sa[k] for k in ("side", "centre_m", "clear_width_m", "clear_height_m",
-                                                                "wall_m", "balcony") if k in sa}
+                                                                "wall_m", "balcony", "head", "sill_m", "spans_m")
+                                               if k in sa}
             v["reveal_depth_m"] = lg["depth_m"]
         if p.entrance_kit.get("cheek_form"):
             cf = p.entrance_kit["cheek_form"]
@@ -7360,9 +7361,17 @@ def loggia_side_arch(p):
     sa = ((p.entrance_kit or {}).get("loggia") or {}).get("side_arch")
     if not sa:
         return None
+    floor = p.door_floor_m
+    if sa.get("head") == "flat":
+        # T-3730: a loggia's square side opening (2130's): its hole from the parapet's top to the
+        # head, and the dressed lintel over it, which `k01_arched_front.side_lintel` lays
+        south = sa["wall"] == "k01.wall.side.south"
+        spans = sorted(tuple(sorted(round(p.depth_m - d if south else d, 5) for d in sp)) for sp in sa["spans_m"])
+        return {"wall": sa["wall"], "flat": {"spans": spans, "sill_m": round(floor + sa["sill_m"], 5),
+                                             "head_m": round(floor + sa["clear_height_m"], 5),
+                                             "lintel_m": sa["lintel_m"]}}
     c = p.depth_m - sa["centre_m"] if sa["wall"] == "k01.wall.side.south" else sa["centre_m"]
     w, h, ring = sa["clear_width_m"], sa["clear_height_m"], sa["ring_m"]
-    floor = p.door_floor_m
     spring = round(floor + h - w / 2, 5)
     s0, s1 = round(c - w / 2, 5), round(c + w / 2, 5)
     top = round(spring + w / 2 + ring, 5)
@@ -7424,7 +7433,11 @@ def build(params, structure_id: str):
         # T-2343: where a rear wing stands on this wall, the wall is behind it and not drawn
         finish_gap = [(0., p.stone_finish["stone_return_m"], p.floors_m[2]+.1, E)] if p.stone_finish and wall_id == "k01.wall.side.north" else []
         # T-2820: and where the rear section stands beside it, to the wall head
-        if side_arch and side_arch["wall"] == wall_id:
+        if side_arch and side_arch["wall"] == wall_id and "flat" in side_arch:
+            # T-3730: a square side opening: its hole through the wall, from the parapet to the head
+            fl = side_arch["flat"]
+            finish_gap = finish_gap + [(s0, s1, fl["sill_m"], fl["head_m"]) for s0, s1 in fl["spans"]]
+        elif side_arch and side_arch["wall"] == wall_id:
             g = side_arch["group"]
             finish_gap = finish_gap + [(g["lights"][0][0], g["lights"][0][1], g["sill_m"], g["spring_m"]),
                                        (g["cuts"][0], g["cuts"][-1], g["spring_m"], g["top_m"])]
@@ -7583,7 +7596,9 @@ def build(params, structure_id: str):
                                                           and h[1] <= split[0][1] + 1e-6)]
                            + [(*split[0], 0.0, E)],
                            breaks, bands, gaps[cid], cols)
-                if side_arch and side_arch["wall"] == cid:
+                if side_arch and side_arch["wall"] == cid and "flat" in side_arch:
+                    k01_arched_front.side_lintel(a, frames[cid][0][0], side_arch["flat"])   # T-3730
+                elif side_arch and side_arch["wall"] == cid:
                     k01_arched_front.side_arch(a, frames[cid][0][0], side_arch["group"])
                 continue
             breaks, cols = breaks_of(cid, mat)

@@ -165,7 +165,7 @@ const CONTEXT_HOUSE_EDGE = 'rgba(52, 40, 26, .75)';
 const HOUSES_PER_PATH = 100;
 const CONTEXT_LABEL = '#f6e7c4';
 
-export function createNavigation({ root, terrain, registry, streets, year = '', where = null, onOpen = null, context = null } = {}) {
+export function createNavigation({ root, terrain, registry, streets, year = '', where = null, onOpen = null, context = null, floorPlan = null } = {}) {
   const compass = root?.querySelector('#compass');
   const needle = root?.querySelector('#compass-needle');
   const direction = root?.querySelector('#compass-direction');
@@ -200,7 +200,12 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
   // colors"): the 1871 transit network, handed in when the horse railways have loaded (setTransit).
   let transit = null;
 
-  const bounds = hf?.loaded ? {
+  const bounds = floorPlan ? {
+    eMin: floorPlan.east,
+    eMax: floorPlan.east + floorPlan.columns * floorPlan.cell,
+    nMin: floorPlan.north,
+    nMax: floorPlan.north + floorPlan.rows * floorPlan.cell,
+  } : hf?.loaded ? {
     eMin: hf.originE,
     eMax: hf.originE + hf.widthM,
     nMin: hf.originN,
@@ -210,7 +215,8 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
   const fieldN = bounds.nMax - bounds.nMin;
 
   // Background pixels per metre. Fixed for the life of the page — see SUPER.
-  const bgScale = SUPER / M_PER_PX;
+  const metresPerPixel = floorPlan ? Math.max(fieldE, fieldN) / 85 : M_PER_PX;
+  const bgScale = floorPlan ? 1 / floorPlan.cell : SUPER / metresPerPixel;
 
   let insetW = 0;
   let insetH = 0;
@@ -259,7 +265,14 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
         const gx = hf?.loaded
           ? Math.min(hf.cols - 1, Math.round(x * (hf.cols - 1)
             / Math.max(1, w - 1))) : 0;
-        groundRGB(hf?.loaded ? hf.data[gy * hf.cols + gx] : 1, rgb);
+        if (floorPlan) {
+          const open = floorPlan.floor_mm[(h - 1 - y) * w + x] !== null;
+          rgb[0] = open ? 125 : 26;
+          rgb[1] = open ? 109 : 28;
+          rgb[2] = open ? 84 : 29;
+        } else {
+          groundRGB(hf?.loaded ? hf.data[gy * hf.cols + gx] : 1, rgb);
+        }
         const i = (y * w + x) * 4;
         data[i] = rgb[0];
         data[i + 1] = rgb[1];
@@ -673,8 +686,8 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
    * stretching the field to fill it.
    */
   function viewport() {
-    const spanE = insetW * M_PER_PX;
-    const spanN = insetH * M_PER_PX;
+    const spanE = insetW * metresPerPixel;
+    const spanN = insetH * metresPerPixel;
     const centre = (min, max, at, span) => (span >= max - min
       ? (min + max) / 2
       : Math.min(Math.max(at, min + span / 2), max - span / 2));
@@ -737,8 +750,8 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
     blit(ctx, view, 0, 0, insetW, insetH);
     blitModern(ctx, view, 0, 0, insetW, insetH);
     marker(ctx,
-      (player.e - view.eMin) / M_PER_PX,
-      (view.nMax - player.n) / M_PER_PX);
+      (player.e - view.eMin) / metresPerPixel,
+      (view.nMax - player.n) / metresPerPixel);
   }
 
   // ---- the pop-out: the whole field at once --------------------------------
@@ -977,7 +990,7 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
       dest.fillRect(0, 0, w, h);
       const k = w / (view.eMax - view.eMin);
       // T-3391: past the background's own detail the window is drawn, not blown up.
-      if (k > bgScale * CRISP_OVER) {
+      if (!floorPlan && k > bgScale * CRISP_OVER) {
         const toPx = (e, n) => [(e - view.eMin) * k, (view.nMax - n) * k];
         drawGround(dest, view, k);
         drawContext(dest, toPx, k, view);

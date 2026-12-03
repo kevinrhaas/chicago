@@ -41,6 +41,7 @@ evenly spread numbers: that is an inference, and each firm says so.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import re
@@ -421,6 +422,207 @@ def face_for(faces, key, num):
     return None
 
 
+# T-3969: conservative commercial headings reviewed from the original OCR
+# extraction (CI run 46975684815). Exclude ad slogans, geographic headings,
+# public bodies, office-only and heavy industrial operations. Counts are
+# derived again from the source, not from this list.
+SHOP_HEADINGS = """Agricultural Implements
+Artificial Limbs
+Auction and Commission
+Baking Powder
+Bankers
+Banks
+Barbers
+Base Ball Goods
+Baths
+Billiard Halls
+Blacksmiths
+Booksellers and Stationers
+Booksellers, German
+Booksellers, Law
+Boots and Shoes
+Cheese
+China and Bohemian Glass Ware
+China, Glass and Queensware
+Cigars and Tobacco
+Clears and Tobacco
+Clock Warehouses
+Clocks, Wholesale
+Clothing, Retail
+Clothing, Wholesale
+Clothing, Wholesale and Retail
+Coal Dealers
+Confectionery and Fruit
+Crockery, Lamps and Glassware
+Cutlery, Wholesale
+Dining Rooms
+Draper and Tailor
+Druggists
+Dry Goods
+Dry Goods, Fancy
+Fancy Goods
+Fancy Goods, Glassware and China
+Fancy and Variety Stores
+Feathers
+Fishing Tackle
+Florists
+Flour and Feed
+Fruits, Foreign and Domestic
+Furniture, Wholesale
+Furniture, Wholesale and Retail
+Furriers
+Gas Fixtures
+Glassware, Wholesale
+Grocers
+Guns and Pistols
+Hardware
+Hardware and Cutlery
+Hat and Bonnet Frames
+Hats and Caps
+Hats and Caps, Cloth
+Hats, Caps and Furs
+Hotels
+Ice Dealers
+Lamps, Crockery and Glassware
+Lamps, Gasoline
+Lanterns and Kerosene Goods
+Leather Dealers
+Liquors, Wholesale
+Looking Glasses and Picture Frames
+Meat Markets
+Millinery and Millinery Goods
+Millinery and Straw Goods
+Musical Instruments
+Neck Ties
+News Depots
+Oil Cloths
+Oysters
+Paper Dealers
+Paper Hangings
+Paper Warehouses
+Pictures and Picture Frames
+Plated Ware
+Plumbers, Gas and Steam Pipe Fitters
+Provision Dealers
+Restaurants
+Rubber Boots and Shoes
+Rubber Goods
+Saddle and Harness Makers
+Safes, Fire and Burglar Proof
+Saloons
+Savings Institutions
+Second Hand Stores
+Seed Stores
+Sewing Machine Furniture
+Sheet Music
+Silver and Plated Ware
+Spring Beds
+Stained Glass
+Stationers
+Stoves and Furnaces
+Straw Goods
+Surgical Instruments
+Teas, Coffee and Spices
+Tobacco, Wholesale
+Tools, Mechanics
+Toys, Wholesale
+Trunks
+Watches and Jewelry
+Willow Furniture
+Willow Ware
+Window Glass
+Window Shades
+Wines
+Wines and Liquors
+Wines, Rhine
+Wood and Coal
+Worsted Goods
+Wrapping Paper""".splitlines()
+SHOP_NORMALIZE = {
+    "Clears and Tobacco": "Cigars and Tobacco",
+    "China and Bohemian Glass Ware": "China, Glass and Queensware",
+    "Lamps, Crockery and Glassware": "Crockery, Lamps and Glassware",
+    "Clothing, Wholesale and Retail": "Clothing, Retail",
+    "Dry Goods, Fancy": "Dry Goods",
+    "Hats and Caps, Cloth": "Hats and Caps",
+    "Hardware and Cutlery": "Hardware",
+    "Dining Rooms": "Restaurants",
+    "Wines, Rhine": "Wines",
+    "Millinery and Straw Goods": "Millinery and Millinery Goods",
+    "Clock Warehouses": "Clocks, Wholesale",
+    "Pictures and Picture Frames": "Looking Glasses and Picture Frames",
+}
+
+
+def observed_shop_trade(heading):
+    if not heading:
+        return None
+    raw = heading.split(" (")[0].strip()
+    return SHOP_NORMALIZE.get(raw, raw) if raw in SHOP_HEADINGS else None
+
+
+def shop_observation_name(name, prefix, vocab):
+    """Conservative storefront-count filter; never affects named firm extraction.
+
+    Reject office/room addresses, obvious advertising fragments and corrupt
+    OCR prefixes. The 2026-12-02 original-OCR audit (run 46990073553)
+    found e.g. "DEALERS IX OFFICE" and "Soup Stamps" under Ice Dealers,
+    and a bare "Co. agts." under Wines and Liquors. Do not count such
+    fragments as establishments just because a street number follows.
+    """
+    if not (4 <= len(name) <= 60) or not plausible(name, vocab):
+        return False
+    if not re.match(r"^[A-Z]", name) or re.search(r"[^A-Za-z0-9 .,'’&()\-]", name):
+        return False
+    if re.search(r"\b(?:room|rooms|up stairs|office|orders|advertisement|residence|stamps)\b", prefix, re.I):
+        return False
+    if re.match(r"^(?:dealers?\b|co\.?\s+agts?\.?$|manufacturers?\b|agents?\b|for sale\b)", name, re.I):
+        return False
+    return True
+
+
+def citywide_address_re(ctx):
+    # Numbered addresses on any named scene street, and explicit street/
+    # avenue abbreviations elsewhere. This is an OCR sample, not geocoding.
+    names = set()
+    for street in ctx["streets"]:
+        name = street.get("name") or ""
+        name = re.sub(r"\s+(?:Street|Avenue|Road|Place|Boulevard|Court|Drive)$", "", name, flags=re.I)
+        if re.fullmatch(r"[A-Za-z][A-Za-z .'-]{1,35}", name):
+            names.add(name)
+    names.update(("Lake", "Randolph", "Washington", "Madison", "Clark", "La Salle", "LaSalle", "Dearborn", "State"))
+    known = "|".join(re.escape(n) for n in sorted(names, key=lambda n: (-len(n), n)))
+    num = r"(?P<num>\d{1,4}(?:(?:\s*,\s*\d{1,4})*\s*(?:and|&|to)\s*\d{1,4})?)"
+    road = r"(?P<road>(?:[NSEW]\.?\s+)?(?:" + known + r")(?:\s+(?:st\.?|street|av\.?|ave\.?|avenue))?|(?:[NSEW]\.?\s+)?[A-Z][A-Za-z'-]*(?:\s+[A-Z][A-Za-z'-]*){0,2}\s+(?:st\.?|street|av\.?|ave\.?|avenue))"
+    return re.compile(r"(?<![\w.])" + num + r"\s+" + road + r"(?![\w])")
+
+
+def observed_citywide_shops(lines, start, pages, ctx, vocab):
+    rx = citywide_address_re(ctx)
+    observations = set()
+    examples = defaultdict(list)
+    for heading, text, line, page in classified(lines, start, pages):
+        trade = observed_shop_trade(heading)
+        if not trade:
+            continue
+        for m in rx.finditer(text):
+            name = re.sub(r",?\s*(?:room|rooms)\s*[\d\s,and]*$", "", text[:m.start()], flags=re.I).strip(" ,.")
+            if not shop_observation_name(name, text[:m.start()], vocab):
+                continue
+            nums = tuple(sorted(int(x) for x in re.findall(r"\d+", m.group("num"))))
+            if nums[-1] - nums[0] > 8:
+                continue
+            road = re.sub(r"\s+(?:st\.?|street|av\.?|ave\.?|avenue)$", "", m.group("road"), flags=re.I)
+            road = re.sub(r"[^a-z0-9]+", "", road.casefold())
+            who = re.sub(r"[^a-z0-9]+", "", name.casefold())
+            key = (trade, road, nums, who)
+            if key not in observations:
+                observations.add(key)
+                if len(examples[trade]) < 8:
+                    examples[trade].append({"page": page, "line": line + 1, "heading": heading, "text": text[:160]})
+    return Counter(k[0] for k in observations), examples, len({k[1] for k in observations})
+
+
 def extract(ocr):
     raw = Path(ocr).read_text(encoding="utf-8", errors="replace")
     lines = [re.sub(r"[ \t]+", " ", l) for l in raw.split("\n")]
@@ -431,6 +633,7 @@ def extract(ocr):
     faces = build_faces(ctx)
     firms = {}
     street_trades = defaultdict(Counter)
+    trade_observations = set()
 
     def good_trade(t):
         if not t:
@@ -538,7 +741,13 @@ def extract(ocr):
             upstairs = bool(re.search(r"\b(room|rooms)\b", text[:m.start()], re.I)) or bool(UPSTAIRS_TRADE.search(heading))
             f = face_for(faces, key, nums[0])
             if f:
-                street_trades[f["street"]][heading.split(" (")[0]] += 1
+                trade = observed_shop_trade(heading)
+                # Count a classified establishment once per trade and historic address,
+                # even if wrapped OCR lines repeat the same listing.
+                identity = (f["street"], tuple(nums), re.sub(r"[^a-z0-9]+", "", name.lower()), trade)
+                if trade and not upstairs and shop_observation_name(name, text[:m.start()], vocab) and identity not in trade_observations:
+                    trade_observations.add(identity)
+                    street_trades[f["street"]][trade] += 1
             add(key, nums, name, heading, "classified", line, page, text, upstairs)
     # One firm a number at street level, the best-attested; upstairs offices kept beside it.
     byface = {f["id"]: f for f in faces}
@@ -583,11 +792,11 @@ def extract(ocr):
     out.sort(key=lambda r: (r["face"], r["numbers"][0], r["floor"]))
     out = [{k: r[k] for k in ("id", "face", "name", "trade", "heading", "address", "numbers", "floor", "along", "listings") if k in r}
            for r in out]
-    NOT_A_SHOP = re.compile(r"Inspectors|Consuls|Wholesale Dealers|Companies|Offices|Agents|Brokers|Publications|"
-                            r"Justices|Builders|Manufacturers|Printed|Engineers", re.I)
-    trades = {k: [t for t, _ in v.most_common(60) if good_trade(t) and not UPSTAIRS_TRADE.search(t)
-                  and not NOT_A_SHOP.search(t)][:16] for k, v in sorted(street_trades.items())}
-    return faces, out, trades
+    weights = {street: dict(sorted(counts.items(), key=lambda x: (-x[1], x[0])))
+               for street, counts in sorted(street_trades.items()) if counts}
+    trades = {street: list(counts) for street, counts in weights.items()}
+    fallback, examples, streets_seen = observed_citywide_shops(lines, cls_start, pages, ctx, vocab)
+    return faces, out, trades, weights, dict(sorted(fallback.items())), dict(sorted(examples.items())), streets_seen
 
 
 DOC = ("T-3803. The firms Edwards' 1871 directory lists at numbered addresses on the shop faces round the 1871 jaunt "
@@ -604,8 +813,21 @@ DOC = ("T-3803. The firms Edwards' 1871 directory lists at numbered addresses on
        "with a word the book prints only once is left out as a likely misreading.")
 
 
-def write(ocr):
-    faces, firms, trades = extract(ocr)
+def write(ocr, preserve_face_geometry=False):
+    faces, firms, trades, weights, fallback, examples, streets_seen = extract(ocr)
+    if preserve_face_geometry:
+        # T-3969 is a trade-frequency refresh, not a re-georeferencing pass.
+        # Keep the established face endpoints so this change cannot move named
+        # tenants between generated fronts. Still independently re-read all
+        # firms, numbering and face attributes other than the endpoints.
+        previous = json.loads(OUT.read_text())
+        def without_endpoints(rows):
+            return [{k: v for k, v in row.items() if k not in ("a", "b")} for row in rows]
+        if (previous["firms"] != firms
+                or previous["numbering"]["streets"] != NUMBERING
+                or without_endpoints(previous["faces"]) != without_endpoints(faces)):
+            raise ValueError("Historical firms, numbering or face attributes changed; use full rebuild and review")
+        faces = previous["faces"]
     doc = {
         "_doc": DOC,
         "schema": "chicago-1871-directory-fronts-v1",
@@ -622,6 +844,10 @@ def write(ocr):
         },
         "faces": faces,
         "street_trades": trades,
+        "street_trade_weights": weights,
+        "fallback_trade_weights": fallback,
+        "trade_weight_note": "Observed commercial classified listings at numbered addresses; local weights use researched block faces, fallback samples numbered addresses throughout the classified section using scene street names and explicit street/avenue abbreviations. Deduplicated by normalized trade, name and address; room/office and obvious advertising or malformed OCR prefixes omitted; conservative headings, not a census.",
+        "trade_weight_audit": {"ocr_sha256": hashlib.sha256(Path(ocr).read_bytes()).hexdigest(), "distinct_street_spellings": streets_seen, "examples": examples},
         "firms": firms,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -665,6 +891,22 @@ def check():
             said = " " + " ".join(re.findall(r"[a-z']+", x["text"].lower())) + " "
             if any(f" {w} " not in said for w in words):
                 errs.append(f"{r['id']}: name not in its listing on p. {x['page']}")
+    weights = doc.get("street_trade_weights")
+    if weights is not None:
+        pooled = Counter()
+        for street, counts in weights.items():
+            if set(counts) != set(doc["street_trades"].get(street, [])):
+                errs.append(f"{street}: trade weights and headings disagree")
+            if not counts or any(type(n) is not int or n < 1 for n in counts.values()):
+                errs.append(f"{street}: invalid classified counts")
+            pooled.update(counts)
+        fallback = doc.get("fallback_trade_weights", {})
+        if not fallback or any(type(n) is not int or n < 1 for n in fallback.values()):
+            errs.append("invalid classified fallback counts")
+        if not set(pooled).issubset(fallback):
+            errs.append("local headings absent from citywide classified sample")
+        if doc.get("trade_weight_audit", {}).get("distinct_street_spellings", 0) <= len(weights):
+            errs.append("fallback does not extend beyond researched streets")
     if errs:
         print("DIRECTORY FRONTS FAIL —", "; ".join(errs[:12]))
         return 1
@@ -677,10 +919,12 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--ocr")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--preserve-face-geometry", action="store_true",
+                    help="Refresh OCR trades without moving established face endpoints; requires existing dataset")
     a = ap.parse_args()
     if a.check:
         sys.exit(check())
     if not a.ocr:
         ap.error("--ocr <djvu.txt> or --check")
-    write(a.ocr)
+    write(a.ocr, preserve_face_geometry=a.preserve_face_geometry)
     sys.exit(check())
