@@ -166,11 +166,17 @@ try {
       console.log(mode+' '+tier+' '+kind+': '+(hit?.name??'not found'));
       if(!hit||hit.missing){console.log('search diagnostics '+JSON.stringify(hit?.diagnostics));row.signs.push({kind,missing:true,diagnostics:hit?.diagnostics});continue;}
       observed.add(kind);row.signs.push({kind,...hit});
-      assert.ok(hit.stats.withinBudget,'draw/triangle budget '+tier+'/'+kind);
+      // Keep the absolute budget failure red, but collect independent input
+      // and memory evidence before ending the job. Dev also exceeds the
+      // light triangle ceiling at some storefront stands (T-3969 comparison).
+      if(!hit.stats.withinBudget)report.failures.push('draw/triangle budget '+tier+'/'+kind+' '+JSON.stringify(hit.stats));
       fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));
-      if(kind==='named')await openBy(mobile?'touch':'mouse',hit,tier);
-      if(!mobile&&kind==='generic')await openBy('keyboard',hit,tier);
-      if(!mobile&&kind==='upper')await openBy('controller',hit,tier);
+      const input=kind==='named'?(mobile?'touch':'mouse'):!mobile&&kind==='generic'?'keyboard':!mobile&&kind==='upper'?'controller':null;
+      if(input)try{await openBy(input,hit,tier);}catch(error){
+        report.failures.push(tier+'/'+input+'/'+kind+': '+String(error.stack??error));
+        await page.screenshot({path:path.join(out,tier+'-'+input+'-failure.png')}).catch(()=>{});
+        await page.evaluate(()=>{window.__businessPadButtons=[];window.__chicago4d.navigator.dock();document.activeElement?.blur?.();});
+      }
     }
     await cdp.send('HeapProfiler.collectGarbage');
     row.heap=await cdp.send('Runtime.getHeapUsage');
@@ -181,6 +187,7 @@ try {
   for(const input of mobile?['touch']:['mouse','keyboard','controller'])assert.ok(report.inputs.some(x=>x.input===input),'Missing visitor input: '+input);
   assert.equal(report.errors.length,0,'Browser page errors: '+report.errors.join('; '));
   await ctx.close();
+  assert.equal(report.failures.length,0,report.failures.join('\n'));
 } catch(error) {report.failures.push(String(error.stack??error));console.error(error);process.exitCode=1;}
 finally {if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));}
 console.log('T-3968 '+mode+' evidence: '+JSON.stringify({inputs:report.inputs.map(x=>[x.tier,x.input,x.name]),tiers:report.tiers.map(x=>({tier:x.tier,heap:x.heap,signs:x.signs.map(y=>[y.kind,y.name??'missing'])})),failures:report.failures,errors:report.errors}));
