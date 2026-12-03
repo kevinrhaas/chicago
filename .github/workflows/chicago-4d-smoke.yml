@@ -1,4 +1,4 @@
-name: Chicago 4D — full smoke
+name: Chicago 4D — post-merge matrix smoke #2592
 
 # The renderer smoke on a runner WITHOUT the per-command ceiling.
 #
@@ -23,7 +23,7 @@ name: Chicago 4D — full smoke
 
 on:
   push:
-    branches: [dev]
+    branches: [codex/postmerge-smoke-2592-20261202]
     paths:
       - '.github/workflows/chicago-4d-smoke.yml'
   workflow_dispatch:
@@ -39,6 +39,12 @@ on:
 
 jobs:
   smoke:
+    name: smoke (${{ matrix.viewport }}, part ${{ matrix.stage }}/15)
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: [desktop, mobile]
+        stage: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     runs-on: ubuntu-24.04
     # Both viewports, unfiltered, measured ~26 min in 2026-08-14 and the suite
     # has grown since; leave room rather than killing the measurement run.
@@ -48,6 +54,8 @@ jobs:
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 44e6be67f88c1d694174109e231ad5b68f59fd62
 
       - uses: actions/setup-node@v4
         with:
@@ -78,6 +86,6 @@ jobs:
       - name: Run the smoke against the published mirror
         working-directory: chicago/4d
         env:
-          SMOKE_VIEWPORT: ${{ inputs.viewport }}
-          SMOKE_STAGE: ${{ inputs.stage }}
+          SMOKE_VIEWPORT: ${{ matrix.viewport }}
+          SMOKE_STAGE: "${{ matrix.stage }}/15"
         run: node tools/smoke_renderer.mjs --published
