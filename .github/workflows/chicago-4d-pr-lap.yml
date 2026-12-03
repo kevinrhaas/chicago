@@ -1,156 +1,33 @@
-name: Chicago 4D — repair lap 2486
+name: Chicago 4D — diagnose final porch gate
 
-# Isolated owner-authorized repair runner. This helper branch must never merge to dev.
+# Isolated read-only diagnostic helper. This branch must never merge to dev.
 on:
   push:
     branches: [codex/pr-lap-2486-20261202]
     paths:
       - '.github/workflows/chicago-4d-pr-lap.yml'
 
-permissions:
-  contents: read
-
-concurrency:
-  group: chicago-4d-pr-lap
-  cancel-in-progress: false
-
 jobs:
-  repair:
+  diagnose:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-    env:
-      GH_TOKEN: ${{ secrets.STEWARD_PAT }}
-      PR_BRANCH: steward/t3730-2130-corner-porch
-      EXPECTED_HEAD: 798009a1a2a2b3e3f8638b864e0e2a951f9b561c
-      EXPECTED_MASTER_BLOB: f85e2133298c7664d23bc273970ed4ec91fed397
-      EXPECTED_WEB_BLOB: 6c37de631bc6dd80ff70e9976afddaf71cfe156f
+    timeout-minutes: 30
     steps:
-      - name: Check the secret
-        run: |
-          [ -n "$GH_TOKEN" ] || { echo "::error::STEWARD_PAT is missing"; exit 1; }
-
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          ref: 1944d53cdcdf7d68fbc71cb0b572940b537b201e
           filter: blob:none
-          token: ${{ secrets.STEWARD_PAT }}
-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-
       - name: Install validator dependencies
         run: pip install --quiet jsonschema pyproj openpyxl pypdf numpy scipy Pillow
-
-      - name: Merge current dev, preserve the photographed 2130 emission, and rederive
-        shell: bash
+      - name: Reproduce the two gate failures
+        working-directory: chicago/4d
         run: |
-          set -euo pipefail
-          git config user.name polecat-steward
-          git config user.email steward@polecat.live
-          git fetch origin dev "$PR_BRANCH" --force
-          git checkout -B repair-2486 "origin/$PR_BRANCH"
-          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD" || {
-            echo "::error::PR head moved before repair"; exit 1; }
-
-          bash chicago/4d/tools/setup-merge-drivers.sh
-          node chicago/4d/tools/ticket.mjs lap 2486             --by "Codex owner-authorized T-3730 repair"             --run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          lock_taken=1
-          release_lock() {
-            if [ "${lock_taken:-0}" = 1 ]; then
-              node chicago/4d/tools/ticket.mjs lap 2486 --release || true
-            fi
-          }
-          trap release_lock EXIT
-
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          target = "murdoch_house_2130_prairie__as_mapped_1904.glb"
-          paths = [
-              Path("chicago/4d/assets/manifest.json"),
-              Path("chicago/4d/assets/manifest.web.json"),
-          ]
-          saved = {}
-          def collect(node, trail=()):
-              if isinstance(node, dict):
-                  for key, value in node.items():
-                      if key == target:
-                          saved.setdefault(str(path), []).append((trail + (key,), value))
-                      collect(value, trail + (key,))
-              elif isinstance(node, list):
-                  for i, value in enumerate(node):
-                      collect(value, trail + (i,))
-          for path in paths:
-              data = json.loads(path.read_text())
-              collect(data)
-          Path("/tmp/t3730_registry_entries.json").write_text(
-              json.dumps(saved, indent=2) + "\n")
-          print(json.dumps(saved, indent=2))
-          PY
-
           set +e
-          git merge --no-ff --no-commit origin/dev
-          merge_rc=$?
-          set -e
-
-          # The general lap measured two non-derived registry conflicts. Current
-          # dev owns every unrelated registry row; the only PR-owned row is the
-          # already emitted and photographed 2130 Prairie master/web pair.
-          git checkout --theirs --             chicago/4d/assets/manifest.json             chicago/4d/assets/manifest.versions.json
-          if git ls-files -u -- chicago/4d/assets/manifest.web.json | grep -q .; then
-            git checkout --theirs -- chicago/4d/assets/manifest.web.json
-          fi
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          saved = json.loads(Path("/tmp/t3730_registry_entries.json").read_text())
-          for filename, rows in saved.items():
-              path = Path(filename)
-              data = json.loads(path.read_text())
-              for trail, value in rows:
-                  node = data
-                  for key in trail[:-1]:
-                      node = node[key]
-                  node[trail[-1]] = value
-              path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
-              print(f"restored {len(rows)} measured T-3730 row(s) in {filename}")
-          PY
-          git add             chicago/4d/assets/manifest.json             chicago/4d/assets/manifest.versions.json             chicago/4d/assets/manifest.web.json
-
-          unresolved="$(git diff --name-only --diff-filter=U)"
-          if [ -n "$unresolved" ]; then
-            echo "::error::Unresolved authored conflicts remain:"
-            printf '%s\n' "$unresolved"
-            exit 1
-          fi
-          [ "$merge_rc" -eq 0 ] || echo "All measured merge conflicts resolved."
-
-          cd chicago/4d
-          node tools/rederive.mjs --check
-          ./tools/publish.sh
-          node tools/rederive.mjs --run
-          node tools/stamp-changelog.mjs
-          bash tools/tickets.sh
-          node tools/ticket.mjs reconcile --base origin/dev
-          node tools/ticket.mjs prune
-          node tools/ticket.mjs board
-          node tools/rederive.mjs --tail tools/compile_scene.py
-          ./tools/publish.sh
-          cd ../..
-
-          test "$(git hash-object chicago/4d/assets/gltf/murdoch_house_2130_prairie__as_mapped_1904.glb)" = "$EXPECTED_MASTER_BLOB"
-          test "$(git hash-object chicago/4d/assets/web/murdoch_house_2130_prairie__as_mapped_1904.glb)" = "$EXPECTED_WEB_BLOB"
-
-          git add -A
-          git status --short
-          git commit -m "Merge current dev and rederive T-3730 porch"
-          new_head="$(git rev-parse HEAD)"
-          git push --force-with-lease="refs/heads/$PR_BRANCH:$EXPECTED_HEAD"             origin "HEAD:refs/heads/$PR_BRANCH"
-          echo "pushed_head=$new_head"
-          lock_taken=0
-          node chicago/4d/tools/ticket.mjs lap 2486 --release
+          python3 tools/test_structure_versions.py --self-test 2>&1 | tee /tmp/versions.log
+          versions_rc=${PIPESTATUS[0]}
+          python3 tools/lay_prairie_1904_walk_joins.py --check 2>&1 | tee /tmp/walks.log
+          walks_rc=${PIPESTATUS[0]}
+          echo "versions_rc=$versions_rc walks_rc=$walks_rc"
+          exit $(( versions_rc != 0 || walks_rc != 0 ))
