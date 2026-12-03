@@ -153,6 +153,89 @@ export const ONWARD_LINES = Object.freeze({
     ],
   },
 });
+/**
+ * T-3755 round 2 (the owner, 2026-12-03: "introduce that at the beginning of the jaunt that if
+ * they want to look around they can, because honestly sometimes there is not a lot to see so once
+ * you have said that at the first one or two jaunt steps then after that you can be more direct
+ * about when you're ready ... at certain stops that there are things to explore more interesting
+ * things like the fort, maybe you could say that and or point that out in the narration ... avoid
+ * re-recording everything"). So the narrator says once, straight after the opening, that every
+ * stop may be explored (`INVITE_LINES`, part `invite`); the first `INVITING_STOPS` stops keep
+ * their closing lines as they were (the same words, so the same recordings); after them a stop
+ * closes with a short, direct line (`DIRECT_LINES`), and a stop that already ends by sending the
+ * visitor on says nothing more. A stop at a place with more to do than look (`EXPLORE_SPOTS`: the
+ * fort's gates and parade, a boat to take out, a tunnel to walk) names it instead, at the first
+ * such stop of the place in a jaunt. Each new line is voiced once and shared, as the others are.
+ */
+export const INVITING_STOPS = 2;
+export const INVITE_LINES = Object.freeze({
+  general: [
+    ['At every stop, the place is yours to explore. Look around as long as you like, and go on whenever you are ready.', 'En cada parada, el lugar es tuyo para explorarlo. Mira a tu alrededor todo lo que quieras y sigue cuando estés listo.'],
+    ['Wherever we stop, you are free to wander and look around. The story will wait for you.', 'Dondequiera que paremos, puedes pasear y mirar a tu alrededor. La historia te esperará.'],
+    ['At each stop, take as long as you like. Walk about, look closely, and go on when you are ready.', 'En cada parada, tómate el tiempo que quieras. Camina, mira con atención y sigue cuando estés listo.'],
+  ],
+  young: [
+    ['At every stop, you can look around as long as you like. Then go on when you are ready.', 'En cada parada, puedes mirar a tu alrededor todo lo que quieras. Luego sigue cuando estés listo.'],
+    ['You can explore at every stop. Walk around, look closely, and go on when you are ready.', 'Puedes explorar en cada parada. Camina, mira bien y sigue cuando estés listo.'],
+  ],
+});
+export const DIRECT_LINES = Object.freeze({
+  general: {
+    onward: [
+      ['When you are ready, go on to the next stop.', 'Cuando estés listo, sigue a la siguiente parada.'],
+      ['On to the next stop, whenever you are ready.', 'A la siguiente parada, cuando quieras.'],
+      ['Ready? The next stop is waiting.', '¿Listo? La siguiente parada te espera.'],
+      ['The story goes on at the next stop.', 'La historia sigue en la siguiente parada.'],
+      ['Go on when you are ready.', 'Sigue cuando estés listo.'],
+      ['When you are ready, we go on.', 'Cuando estés listo, seguimos.'],
+      ['Next stop, when you are ready.', 'Siguiente parada, cuando estés listo.'],
+      ['Let us go on to the next part of the story.', 'Sigamos con la siguiente parte de la historia.'],
+    ],
+    choice: [
+      ['Make your choice when you are ready.', 'Elige cuando estés listo.'],
+      ['The choice is yours. Choose when you are ready.', 'La decisión es tuya. Elige cuando quieras.'],
+      ['Now, decide how the story goes on.', 'Ahora, decide cómo sigue la historia.'],
+    ],
+  },
+  young: {
+    onward: [
+      ['Ready? On to the next stop!', '¿Listo? ¡A la siguiente parada!'],
+      ['When you are ready, go to the next stop.', 'Cuando estés listo, ve a la siguiente parada.'],
+      ['Time for the next stop!', '¡Hora de la siguiente parada!'],
+      ['Let us go on. The story is not over yet!', 'Sigamos. ¡La historia todavía no termina!'],
+      ['Go on when you are ready.', 'Sigue cuando estés listo.'],
+    ],
+    choice: [
+      ['Now it is your turn to choose!', '¡Ahora te toca elegir!'],
+      ['Pick what happens next when you are ready.', 'Elige qué pasa después cuando estés listo.'],
+    ],
+  },
+});
+/** Places with more to do than look, by scene and the stop destinations at them (each checked
+ *  against what the town holds there: fort-gates.js FORT_GATES, data/boats/vessels_<scene>.json
+ *  berths within about 60 m, data/tunnels/1871.json's LaSalle Street tunnel end and Lake Tunnel
+ *  shore shaft within about 200 m). */
+export const EXPLORE_SPOTS = Object.freeze([
+  { id: 'fort-1812', scene: '1812',
+    at: ['first_fort_gate', 'first_fort_inside_gate', 'first_fort_parade', 'first_fort_dearborn', 'first_fort_officers_quarters', 'first_fort_covered_way', 'first_fort_north_side', 'first_fort_south_east'],
+    general: ['The whole fort is yours to explore. Its gates open, and you can walk the parade ground and all around inside the pickets.', 'Todo el fuerte es tuyo para explorarlo. Sus puertas se abren, y puedes recorrer la plaza de armas y todo el interior de la empalizada.'],
+    young: ['You can explore the whole fort! Open a gate and walk all around inside.', '¡Puedes explorar todo el fuerte! Abre una puerta y camina por dentro.'] },
+  { id: 'boats-1812', scene: '1812', at: ['first_fort_wharf', 'kinzie_house_front', 'kinzie_house_across_river'],
+    general: ['A boat lies at the river bank close by. You can step aboard and take her out on the water, if you like.', 'Cerca, en la orilla del río, hay un bote. Si quieres, puedes subir a bordo y sacarlo al agua.'],
+    young: ['There is a boat at the river bank nearby. You can climb in and steer it!', 'Cerca, en la orilla del río, hay un bote. ¡Puedes subir y manejarlo!'] },
+  { id: 'fort-1835', scene: '1835', at: ['fort_dearborn', 'fort_dearborn_guard_house', 'fort_dearborn_sutlers_store', 'fort_dearborn_store_house', 'fort_dearborn_shop'],
+    general: ["Fort Dearborn's gates open, so you can walk in and explore the stockade, its parade ground and its buildings.", 'Las puertas de Fort Dearborn se abren, así que puedes entrar y explorar la empalizada, su plaza de armas y sus edificios.'],
+    young: ['The fort gates open! You can walk inside and explore.', '¡Las puertas del fuerte se abren! Puedes entrar y explorar.'] },
+  { id: 'schooners-1835', scene: '1835', at: ['dearborn_street_drawbridge'],
+    general: ['Schooners lie moored along the river below the bridge. You can go aboard one and take her helm, if you like.', 'Junto al río, más abajo del puente, hay goletas amarradas. Si quieres, puedes subir a una y tomar su timón.'],
+    young: ['Big sailing ships are tied up along the river here. You can climb aboard one and steer it!', 'Aquí hay grandes veleros amarrados en el río. ¡Puedes subir a uno y manejarlo!'] },
+  { id: 'lasalle-tunnel-1871', scene: '1871', at: ['sunday_chamber', 'sunday_court_house', 'sunday_sherman_house', 'fire_court_house', 'fire_sherman_house'],
+    general: ['Close by, the LaSalle Street tunnel slopes down under the river. You can walk it all the way through to the North Side.', 'Muy cerca, el túnel de la calle LaSalle baja por debajo del río. Puedes recorrerlo a pie hasta el North Side.'],
+    young: ['Close by, a tunnel goes down under the river! You can walk all the way through it.', '¡Muy cerca, un túnel pasa por debajo del río! Puedes cruzarlo caminando.'] },
+  { id: 'lake-tunnel-1871', scene: '1871', at: ['sunday_water_tower', 'fire_water_works'],
+    general: ['At the pumping works by the lake, a shaft goes down to the Lake Tunnel. You can walk or ride it two miles out under the lake to the water crib.', 'En la casa de bombas junto al lago, un pozo baja al Túnel del Lago. Puedes recorrerlo a pie o en vagoneta, dos millas bajo el lago, hasta la toma de agua.'],
+    young: ['Near here, a tunnel runs two miles under the lake! You can ride out through it to the water crib.', '¡Cerca de aquí, un túnel corre dos millas bajo el lago! Puedes ir por él hasta la toma de agua.'] },
+]);
 /** T-3755: a stop's last sentence already sends the visitor on ("Walk north to the brother's
  *  house next door.", "To find her, walk through the tunnel", "Go and meet her."). */
 const SENDS_ON = /^(?:["'‘“¡]*)(?:(?:to|then|now|next|first|so|and|para|luego|ahora)\b[^,.!?]{0,60},\s*)?(?:walk|step|go|keep|look|take|follow|cross|head|turn|come|find|meet|stand|listen|watch|wait|climb|pick|ride|put|sit|join|hear|see|try|let's|let us|carry|run|board|enter|visit|ask|read|light|hold|pass|leave|stay|choose|decide|camina|ve|sigue|mira|toma|cruza|entra|ven|vamos|busca|escucha|espera|sube|pasa|acompaña|quédate|elige|decide)\b/i;
@@ -172,15 +255,28 @@ const fnv = s => { let h = 0x811c9dc5; for (const c of String(s)) { h ^= c.codeP
  *  the jaunt's id, so neighbouring stops never share a line and no line comes twice in a jaunt
  *  until its list has run out. Pure: the voicer and the app pick the same line. */
 export function onwardLines(jaunt, lang = jaunt?.lang) {
-  const register = ONWARD_LINES[jaunt?.grade_band === '3-5' ? 'young' : 'general'], es = lang === 'es';
-  const last = finalStops(jaunt), used = {}, out = new Map();
+  const band = jaunt?.grade_band === '3-5' ? 'young' : 'general', es = lang === 'es';
+  const register = ONWARD_LINES[band], direct = DIRECT_LINES[band];
+  const last = finalStops(jaunt), used = {}, out = new Map(), named = new Set();
+  const pick = (list, kind) => { const n = used[kind] = (used[kind] ?? -1) + 1; return list[(fnv(`${jaunt.id}:${kind}`) + n) % list.length][es ? 1 : 0]; };
+  let told = 0;
   for (const stop of jaunt?.stops ?? []) {
     if (!String(stop.text ?? '').trim()) continue;
     const kind = last.has(stop.id) ? 'final' : stop.choices?.length ? 'choice' : sendsOn(stop.text) ? 'linger' : 'onward';
-    const list = register[kind], n = used[kind] = (used[kind] ?? -1) + 1;
-    out.set(stop.id, list[(fnv(`${jaunt.id}:${kind}`) + n) % list.length][es ? 1 : 0]);
+    const early = told++ < INVITING_STOPS;
+    // Round 2: a place with more to do names it, the first time a jaunt stops there.
+    const spot = (kind === 'onward' || kind === 'linger')
+      ? EXPLORE_SPOTS.find(s => s.scene === jaunt.scene && s.at.includes(stop.destination?.id) && !named.has(s.id)) : null;
+    if (spot) { named.add(spot.id); out.set(stop.id, spot[band][es ? 1 : 0]); continue; }
+    if (early || kind === 'final') out.set(stop.id, pick(register[kind], kind));
+    else if (kind !== 'linger') out.set(stop.id, pick(direct[kind], `direct-${kind}`));
   }
   return out;
+}
+/** Round 2: the line after a jaunt's opening that says every stop may be explored. */
+export function inviteLine(jaunt, lang = jaunt?.lang) {
+  const list = INVITE_LINES[jaunt?.grade_band === '3-5' ? 'young' : 'general'];
+  return list[fnv(`${jaunt?.id}:invite`) % list.length][lang === 'es' ? 1 : 0];
 }
 
 /** Every script of a jaunt, in the order an outing meets them. A stop is read by its first
@@ -196,10 +292,15 @@ export function narrationScripts(jaunt) {
   }
   for (const ending of jaunt?.endings ?? []) add('ending', ending.id, NARRATOR, ending.text);
   for (const [id, text] of onwardLines(jaunt)) add('onward', id, NARRATOR, text);
+  // Round 2: the invitation to explore follows the opening (after every other part, so each keeps its place).
+  if (out[0]?.part === 'opening') add('invite', 'opening', NARRATOR, inviteLine(jaunt));
   return out;
 }
-/** T-3755: the closing line that follows a stop's voice: `${jaunt}:stop:${id}` → `${jaunt}:onward:${id}`. */
-const onwardSlot = key => (typeof key === 'string' && key.includes(':stop:') ? key.replace(':stop:', ':onward:') : null);
+/** T-3755: the closing line that follows a stop's voice: `${jaunt}:stop:${id}` → `${jaunt}:onward:${id}`;
+ *  round 2, and the invitation that follows the opening: `${jaunt}:opening:opening` → `${jaunt}:invite:opening`. */
+const onwardSlot = key => (typeof key !== 'string' ? null : key.includes(':stop:') ? key.replace(':stop:', ':onward:')
+  : key.endsWith(':opening:opening') ? key.replace(/:opening:opening$/, ':invite:opening') : null);
+const follows = key => typeof key === 'string' && (key.includes(':onward:') || key.includes(':invite:'));
 
 const hex = buffer => [...new Uint8Array(buffer)].map(b => b.toString(16).padStart(2, '0')).join('');
 /** The clip key for some spoken words: SHA-256 of their UTF-8 bytes, as hex. Null where the
@@ -410,7 +511,7 @@ export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), 
     // T-3922: an element left behind on an old context (`route`) says nothing more.
     const mine = fn => (...args) => { if (a === el) fn(...args); };
     // T-3755: a stop's closing line ending leaves the stop's own voice the one heard to its end (the meter).
-    a.addEventListener?.('ended', mine(() => { const was = playing; if (!was?.includes(':onward:')) ended = was; finish(true, was); }));
+    a.addEventListener?.('ended', mine(() => { const was = playing; if (!follows(was)) ended = was; finish(true, was); }));
     a.addEventListener?.('error', mine(() => { if (playing) { error = 'Narration could not play.'; finish(false); } }));
     // Muting Narration or all sound ends the voice rather than leaving it speaking silently.
     // T-3922: leaving the page (another app, the lock screen) holds it instead (`held`).
@@ -485,6 +586,12 @@ export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), 
     let then = next ? queued : null; queued = null;
     // T-3755: a stop's voice heard to its end, with the visitor still there, goes on into its closing line.
     if (next && !then && was && at === was && clipAt(onwardSlot(was))) then = onwardSlot(was);
+    // Round 2: an opening heard to its end goes on into its invitation, even when the first
+    // stop's voice is queued behind it (a short flight); that voice follows the invitation.
+    else if (next && then && was?.endsWith(':opening:opening') && clipAt(onwardSlot(was))) {
+      const after = then;
+      if (start(onwardSlot(was))) { queued = after; changed(); return; }
+    }
     if (!(then && start(then))) changed();
   }
   function stop() {
