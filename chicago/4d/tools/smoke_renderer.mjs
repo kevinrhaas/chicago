@@ -12647,12 +12647,17 @@ for (const [label, viewport, touch] of [
       const ring = api.navigation.outlines.find((r) => r.id === sel);
       const sc = ring ? centre(ring) : [ce, cn];
       return { chosen: chosen.r.id, selected: sel, shown: !preview.hidden, name: preview.querySelector('.nav-place')?.textContent ?? '',
-        sub: preview.querySelector('.nav-sub')?.textContent ?? '', centre: sc, before: Math.round(Math.hypot(sc[0] - p.e, sc[1] - p.n)) };
+        sub: preview.querySelector('.nav-sub')?.textContent ?? '', centre: sc, start: [p.e, p.n], before: Math.round(Math.hypot(sc[0] - p.e, sc[1] - p.n)) };
     });
     if (mapGo.shown) await clickChrome('#nav-app-map .nav-map-go');
-    const went = await page.evaluate(async (centre) => {
+    const went = await page.evaluate(async ({ centre, start, shown }) => {
       const api = window.__chicago4d;
-      await new Promise((r) => setTimeout(r, 400));
+      // Go may still be resolving the destination when a software-rendered frame finishes.
+      // Wait for travel to start or for instant travel to move the visitor before sampling.
+      const deadline = performance.now() + 60_000;
+      while (shown && api.travel.state.phase === 'idle' && api.player.e === start[0] && api.player.n === start[1] && performance.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
       const t = api.travel.state;
       const out = { phase: t.phase, dest: t.dest_id, after: centre ? Math.round(Math.hypot(api.player.e - centre[0], api.player.n - centre[1])) : null,
         detent: api.navigator.detent };
@@ -12665,7 +12670,7 @@ for (const [label, viewport, touch] of [
       api.walker.teleport({ local_e: 180, local_n: 90, yaw_deg: 225 });
       api.step();
       return out;
-    }, mapGo.centre ?? null);
+    }, mapGo);
     check(`${label}: a tap on a building in the Map previews it, and Go travels there (T-2654)`,
       !!mapGo.selected && mapGo.shown && mapGo.name.length > 0 && !/_/.test(mapGo.name) && /(ft|yd|mi|m) away$/.test(mapGo.sub)
       && (went.dest === mapGo.selected || (went.after !== null && went.after <= mapGo.before - 20)),
@@ -12697,7 +12702,8 @@ for (const [label, viewport, touch] of [
       JSON.stringify(instrument));
     // T-3893: the chip opens the time window, docked at the bottom right; its Other years opens Jump.
     await clickChrome('#year-badge');
-    await page.waitForSelector('#time-nav:not([hidden])', { timeout: 20_000 }).catch(() => {});
+    // The first tap imports the panel. On software GL, that can span a long render frame.
+    await page.waitForSelector('#time-nav[data-mode="town"]:not([hidden])', { timeout: 90_000 });
     const timeNav = await page.evaluate(() => {
       const nav = document.getElementById('time-nav'), chip = document.getElementById('year-badge');
       const b = nav?.getBoundingClientRect();
