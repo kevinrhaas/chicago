@@ -87,5 +87,5 @@ jobs:
         working-directory: chicago/4d
         env:
           SMOKE_VIEWPORT: ${{ matrix.viewport }}
-          SMOKE_STAGE: "${{ matrix.stage }}/15"
+          SMOKE_STAGE: "${{ matrix.stage }}"
         run: node tools/smoke_renderer.mjs --published
