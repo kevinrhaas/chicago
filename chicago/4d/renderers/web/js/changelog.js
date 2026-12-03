@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3526, ts: '2026-12-03T17:23:09.361Z', date: 'Dec 3, 2026, 11:23 AM CT', title: 'Walk scanned interiors through Chicago 4D Places', kind: 'feature',
+    items: [
+      'Walk the Wine Store in Places using Chicago 4D sign-in, settings, the Navigator and a floor map.',
+    ] },
   { v: 3525, ts: '2026-12-03T16:30:40.427Z', date: 'Dec 3, 2026, 10:30 AM CT', title: 'More historically varied 1871 storefront trades', kind: 'improvement',
     items: [
       'Generic storefronts reflect classified directory trade frequencies rather than equal odds.',
