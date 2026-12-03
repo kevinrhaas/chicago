@@ -111,7 +111,7 @@ const preview = (year) => { clearTimeout(hoverTimer); hoverTimer = setTimeout(()
 // With nothing chosen and nothing under the mouse, the backdrop drifts from year to year.
 let hovering = false;
 let drift = 0;
-if (!reduced.matches) {
+if (tiles.length && !reduced.matches) {
   setInterval(() => {
     if (chosen || hovering || document.hidden) return;
     drift = (drift + 1) % tiles.length;
@@ -189,6 +189,14 @@ let teachAsked = false;
     try { history.replaceState(history.state, '', location.pathname + location.search); } catch { /* sandboxed */ }
     teachAsked = true;
   }
+}
+for (const link of $$('[data-place-entry]')) {
+  const query = new URLSearchParams(location.search);
+  const href = new URL(link.href);
+  for (const key of ['skin', 'signin', 'utm_source', 'utm_medium', 'utm_campaign']) {
+    if (query.has(key)) href.searchParams.set(key, query.get(key));
+  }
+  link.href = href.href;
 }
 $('#year-rail').addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hovering = false; preview(''); } });
 addEventListener('keydown', (e) => {

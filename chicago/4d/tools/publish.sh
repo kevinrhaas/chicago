@@ -1031,6 +1031,7 @@ fi
 # marking; the loaded page carries its own DEV stamp, noindex and banner.
 rm -f "$SITE/index.html"
 node tools/write_entry_pages.mjs "$SITE"
+node tools/write_places.mjs "$SITE"
 
 # build.json — the machine-readable twin of the stamp above. It was written ONCE,
 # by hand, and then never again: the gate added in R-BUG3c-b's wake found it
