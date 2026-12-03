@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3527, ts: '2026-12-03T20:29:33.693Z', date: 'Dec 3, 2026, 2:29 PM CT', title: 'Places Navigator fits smaller screens', kind: 'fix',
+    items: [
+      'Home and Settings stay readable on landscape phones and tablets.',
+      'All places asks before leaving, and the launcher says Explore without showing Early Access downloads.',
+    ] },
   { v: 3526, ts: '2026-12-03T17:23:09.361Z', date: 'Dec 3, 2026, 11:23 AM CT', title: 'Walk scanned interiors through Chicago 4D Places', kind: 'feature',
     items: [
       'Walk the Wine Store in Places using Chicago 4D sign-in, settings, the Navigator and a floor map.',
