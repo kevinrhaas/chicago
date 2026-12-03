@@ -212,7 +212,7 @@ import { createRegistration } from './today-register.js';
 import { announce } from './a11y-announce.js'; // T-3671: the screen reader's status line
 import { withStory } from './tale-actions.js'; // T-3627: the teller itself (tale-teller.js) loads when first asked
 import { reducedMotion, motionQuery } from './motion.js'; // T-3671: the one motion choice
-import { warmBeforeDraw } from './program-warm.js'; // T-3728: nothing drawn before its program is built
+import { installDisposalSafeCompilation, warmBeforeDraw } from './program-warm.js';
 import { createFreezeSpinner } from './freeze-spinner.js'; // a ring under the crosshair while a frame runs long
 // T-3732 (docs/SITE-BUDGET.md § 4s): a layer the scene does not list is never downloaded. Each
 // of these factories, handed no data base, returns its empty layer and nothing else, so until
@@ -2339,6 +2339,7 @@ async function boot() {
     powerPreference: 'high-performance',
     stencil: false,
   });
+  installDisposalSafeCompilation(renderer);
   /**
    * T-2716. The renderer's own `render`, taken before anything can swap it: the
    * flora's near deal pass is PLACEMENT, not a frame, and harnesses that hold or

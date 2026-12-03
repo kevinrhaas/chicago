@@ -11649,22 +11649,27 @@ for (const [label, viewport, touch] of [
           // drawing what the frustum used to skip would be a ceiling breach
           // wearing a saving's clothes.
           if (st.id === 'lake_at_canal' && level === 'full') {
-            // Fresh frames in one evaluation; step drains synchronous flora work.
-            // The reverse comparison proves the instrument restored its baseline.
-            a.step();
-            const on = a.stats();
-            row.mergeClusters = a.farMerge.clusters;
-            row.mergeMerged = a.farMerge.merged;
-            a.setFarMerge(false);
-            a.step();
-            const off = a.stats();
-            a.setFarMerge(true);
-            a.step();
-            const again = a.stats();
-            row.mergeTris = off.triangles - on.triangles;
-            row.mergeCalls = off.drawCalls - on.drawCalls;
-            row.mergeResidualTris = again.triangles - on.triangles;
-            row.mergeResidualCalls = again.drawCalls - on.drawCalls;
+            // Compare the same scene state across all three forced draws.
+            a.setAnimationHold(true);
+            try {
+              a.step();
+              const on = a.stats();
+              row.mergeClusters = a.farMerge.clusters;
+              row.mergeMerged = a.farMerge.merged;
+              a.setFarMerge(false);
+              a.step();
+              const off = a.stats();
+              a.setFarMerge(true);
+              a.step();
+              const again = a.stats();
+              row.mergeTris = off.triangles - on.triangles;
+              row.mergeCalls = off.drawCalls - on.drawCalls;
+              row.mergeResidualTris = again.triangles - on.triangles;
+              row.mergeResidualCalls = again.drawCalls - on.drawCalls;
+            } finally {
+              a.setFarMerge(true);
+              a.setAnimationHold(false);
+            }
           }
           atStands.push(row);
         }

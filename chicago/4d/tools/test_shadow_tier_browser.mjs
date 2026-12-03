@@ -86,7 +86,9 @@ try {
   try {
     await page.evaluate(async () => {
       const THREE = await import('three');
+      const { installDisposalSafeCompilation } = await import('/js/program-warm.js');
       const renderer = new THREE.WebGLRenderer();
+      installDisposalSafeCompilation(renderer);
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
       const geometry = new THREE.BoxGeometry();
