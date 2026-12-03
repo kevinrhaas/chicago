@@ -17,6 +17,7 @@ on:
   push:
     branches: [codex/pr-lap-2486-20261202]
     paths:
+      - '.github/workflows/chicago-4d-pr-lap.yml'
       - 'chicago/4d/**'
       - 'site/4d/**'
   workflow_dispatch:
