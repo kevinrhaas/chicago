@@ -203,6 +203,43 @@ try {
       // and memory evidence before ending the job. Dev also exceeds the
       // light triangle ceiling at some storefront stands (T-3969 comparison).
       if(!hit.stats.withinBudget)report.failures.push('draw/triangle budget '+tier+'/'+kind+' '+JSON.stringify(hit.stats));
+      // Diagnose one actually failing stand per tier without hiding objects or
+      // changing the camera, tier, threshold or original measurement. Charge
+      // renderer.info deltas to top-level scene layers, following the actual
+      // renderBufferDirect accounting in qa_t3312_alley_corner.mjs.
+      if(!hit.stats.withinBudget&&!row.layerDiagnostic){
+        try {
+          row.layerDiagnostic=await page.evaluate(()=>{
+            const a=window.__chicago4d,R=a.renderer,original=R.renderBufferDirect,by=new Map();
+            const before=a.stats();
+            R.renderBufferDirect=function(camera,scene,geometry,material,object,group){
+              const start=R.info.render.triangles;
+              const result=original.call(this,camera,scene,geometry,material,object,group);
+              const delta=R.info.render.triangles-start;
+              if(delta>0){
+                let top=object;
+                while(top.parent&&top.parent!==a.scene3d)top=top.parent;
+                const key=top.name||top.type;
+                const charge=by.get(key)||{layer:key,view:0,other:0};
+                charge[camera===a.camera?'view':'other']+=delta;
+                by.set(key,charge);
+              }
+              return result;
+            };
+            try{R.render(a.scene3d,a.camera);}finally{R.renderBufferDirect=original;}
+            const after=a.stats();
+            const layers=[...by.values()].sort((x,y)=>(y.view+y.other)-(x.view+x.other));
+            const accounted=layers.reduce((sum,x)=>sum+x.view+x.other,0);
+            return {camera:a.camera.position.toArray(),before:before.triangles,after:after.triangles,
+              budget:after.budget,accounted,unaccounted:after.triangles-accounted,layers};
+          });
+          row.layerDiagnostic.caseKind=kind;
+          console.log('T3968_LAYER_DIAGNOSTIC '+mode+' '+tier+' '+JSON.stringify(row.layerDiagnostic));
+        }catch(error){
+          row.layerDiagnostic={caseKind:kind,error:String(error)};
+          console.log('T3968_LAYER_DIAGNOSTIC unavailable '+mode+' '+tier+' '+String(error));
+        }
+      }
       fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));
       const input=kind==='named'?(mobile?'touch':'mouse'):!mobile&&kind==='generic'?'keyboard':!mobile&&kind==='upper'?'controller':tier==='light'?(mobile?'touch':'mouse'):null;
       if(input)try{await openBy(input,hit,tier);}catch(error){
