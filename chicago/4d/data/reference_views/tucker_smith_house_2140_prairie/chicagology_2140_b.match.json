@@ -2,7 +2,7 @@
  "structure_id": "tucker_smith_house_2140_prairie",
  "view": "chicagology_2140_b",
  "glb": "assets/gltf/tucker_smith_house_2140_prairie__as_mapped_1904.glb",
- "glb_sha256": "6d7705f9458887fb415e687128e156e57202b2d3690a55bf5a0b582df06475d8",
+ "glb_sha256": "81abd29ffeb00dcf5d61dd3d1b1e6c56a44db3f757d0cbbbb97ccc950d296a0a",
  "camera_sha256": "2e6c4aef5fb9cce42f081231787bc0455edea9a9917593f7fc7ab0ce9631769d",
  "photo_sha256": "82a1c262be3efdd70d62b4a0cd66d346946ac964e989964063e29f355febd249",
  "side_by_side": "docs/RESEARCH/photo-match/tucker_smith_house_2140_prairie/chicagology_2140_b-side-by-side.jpg",
@@ -13,12 +13,12 @@
    "status": "within tolerance"
   },
   {
-   "what": "the round tower's cap (T-3801): it was a cone about 2 m low to a plain, uncrested top. Now lathed from the pictures (K08's profile cap), read on this print through its camera (80.5 px/m at the axis): the moulded ring prints at x 765-985 px, y about 150-215 against the print's x 765-980, y 155-210; the open cresting's top at y about 85 against 90-95; the body's edge within about 15 px (0.2 m) of the print's from the foot to the neck. The gabled dormer in the cap is not built (see the dormers)",
+   "what": "the round tower's cap (T-3801): lathed (K08's profile cap) and now read again from the raised foot, on this print's silhouette (80.5 px/m at the axis x 879): about 1.79 m across its foot's radius, 1.63 m at 1.2 m up, 1.51 m at 1.8 m, 1.32 m at 3.0 m and a 1.22 m neck at 4.0 m, then one moulded ring flaring to a lip and the deck at 4.77 m, the cresting set in from the lip at about 1.25 m. The cap's foot-to-deck is the 1898 plate's within about 0.1 m. The body's left edge within about 5 px of the print's from the foot to the neck; the deck at y about 167 px against 153 and the cresting's top at about 107 against 87 (about 0.2 m low, as the entablature); and its iron cresting, which stood about 11 m over the deck (a quad's corner read as the deck, so the ring of bars hung at about 28 m), now stands on it. The gabled dormer in the cap is not built (see the dormers)",
    "status": "fixed"
   },
   {
-   "what": "the round tower's drum cornice (found in T-3801): the picture draws a deep bracketed entablature on the drum, its top (the cap's foot) at y about 530 px; the build's moulded cornice is about 0.4 m deep and its top prints about 80 px (1.0 m) lower. The cap is built to the pictures' ring and deck heights, so its slated body stands that much taller than theirs. K01 carries an across-corner tower's cornice as the main cornice's (cap_at_eave), so the entablature wants a drum-cornice option of its own",
-   "status": "open"
+   "what": "the round tower's drum entablature (T-3801): the picture draws a corona over a row of small stone corbels on a band, about 0.85 m deep, its top a good metre over the wall head; the build carried only the 0.36 m moulding. Now built (K01's eaves.frieze): the moulding raised 0.8 m on a plain stone frieze, a band 0.42-0.54 m up and a corbel row (0.16 m blocks at 0.45 m) hung from the moulding's foot; its top prints at y about 553 px against the print's 530-535, about 0.2 m low on this camera, where the 1898 plate puts it about 0.2 m high: the two cameras disagree by about 0.4 m here, and the build splits them. The corbels' spacing within about 5 px of the print's",
+   "status": "within tolerance"
   },
   {
    "what": "the square tower on the Prairie front's north part (T-3801): its crown now stands 1.0 m over the main curb (it was 0.4 m), its deck at y about 445 px against the print's 420-430 (about 0.25 m), its cresting over it; the print's moulded band under the crown's deck (about 0.25 m deep) is built as the crown's plain eaves",
@@ -43,6 +43,10 @@
   {
    "what": "the tone of the brick and stone: a monochrome copy",
    "status": "not shown"
+  },
+  {
+   "what": "the round tower's upper storey (found in T-3801): the print draws engaged colonnettes with capitals under the corbel row and moulded string courses round the drum at about y 630 and 700 px; the build's drum is plain brick between its lights",
+   "status": "open"
   }
  ],
  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."

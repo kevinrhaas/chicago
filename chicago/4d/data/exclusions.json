@@ -354,6 +354,18 @@
         "whistler_1808_fort_dearborn_draught",
         "quaife_1913"
       ]
+    },
+    {
+      "id": "reid_house_2013_prairie_coach_house",
+      "name": "Reid coach house at 2013 South Prairie Avenue",
+      "scenes": ["1904"],
+      "reason": "The National Register nomination dates its construction to 1910, six years after the scene.",
+      "detail": "T-1938: section 7, page 1 of the Reid House nomination describes the brick coach house or garage with second-floor living quarters and gives 1910 as its construction year. The 1911 Sanborn sheet 35 shows the garage at the rear lot line (s35-2013-rear). The January 2003 photograph 23 documents the garage’s west wall. February 2003 photograph 9 depicts the residence. The July 1904 rear-yard layout remains uncertain.",
+      "earliest_scene": "1910",
+      "sources": [
+        "nrhp_2003_reid_house_nomination",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ]
     }
   ],
   "watch_list_doc": "Structures whose 1835 status is genuinely uncertain rather than excluded — the third category, between a building that stands and one that was researched and left out. They belong in the dataset with honest confidence, and they are listed here so nobody promotes them to documented without new evidence. That last sentence was unenforced prose until 2026-08-10: `original` on each entry is the free-text line it was written as, kept verbatim because this file's rule is that a finding is added to and not rewritten. Entries opened since carry `opened` instead, because there is no scaffold line to keep.",

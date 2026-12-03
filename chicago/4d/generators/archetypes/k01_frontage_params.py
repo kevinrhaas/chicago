@@ -969,7 +969,8 @@ def _mansard_crown(c: dict, m: dict, bays: tuple, depth: float, width: float, ea
     stands on the K08 projection it names, its front on that pavilion's face and its sides
     on the pavilion's junctions, and runs `depth_m` back into the main roof, which the
     union swallows it into. Its cornice projects `overhang_m` past the pavilion's face.
-    T-3283: or over a stretch of the street front itself (`over_front`, _front_crown)."""
+    A hipped crown at the main eave can also span the wall beside the pavilion
+    (`front_span_m`). T-3283's crown over a flat street front uses `over_front`."""
     if "over_front" in c:
         return _front_crown(c, m, depth, width, eave, pitch, overhang, cant, chimneys)
     bay = next((b for b in bays if b["id"] == c.get("over_bay")), None)
@@ -978,24 +979,37 @@ def _mansard_crown(c: dict, m: dict, bays: tuple, depth: float, width: float, ea
     pts = bay["variant"]["plan"]["points"]
     proud = max(float(q[1]) for q in pts)
     a, b = bay["span_m"]
+    form = c.get("form", "mansard")
+    if "front_span_m" in c:
+        if form != "hip" or cant or c.get("attic_m") or c.get("cheek_inset_m"):
+            raise ParamError("mansard.crown.front_span_m spans a straight street front at the main eave "
+                             "under a hipped crown")
+        try:
+            start, end = (float(x) for x in c["front_span_m"])
+        except (TypeError, ValueError):
+            raise ParamError("mansard.crown.front_span_m takes [start, end] along the street front")
+        if not 0 <= start <= a < b <= end <= width:
+            raise ParamError(f"mansard.crown.front_span_m must cover the pavilion ({a}-{b} m) "
+                             f"inside the {width} m street front")
+        a, b = start, end
     cd = float(c["depth_m"])
     if not 1.5 <= cd <= depth / 2:
         raise ParamError(f"mansard.crown.depth_m {cd}: 1.5 m to half the house's depth")
     up = float(c.get("rise_above_curb_m", 0.0))
-    if c.get("form", "mansard") == "mansard" and not 0.3 <= up <= 2.0:
+    if form == "mansard" and not 0.3 <= up <= 2.0:
         raise ParamError(f"mansard.crown.rise_above_curb_m {up}: a crown stands 0.3-2.0 m over the main curb")
     co = float(c.get("overhang_m", overhang))
     # T-3197: a hipped crown over an attic has its eave a storey over the main one, so the
     # two fascias never meet on a corner, and it stands as little past the pavilion as its
     # picture draws (1827's, about at the pavilion's sides in the Doane photograph)
-    if c.get("form") == "hip" and float(c.get("attic_m", 0.0)) and 0.1 <= co <= overhang + 0.5:
+    if form == "hip" and float(c.get("attic_m", 0.0)) and 0.1 <= co <= overhang + 0.5:
         pass
     elif not overhang < co <= overhang + 0.5:
         raise ParamError(f"mansard.crown.overhang_m {co}: past the main cornice's {overhang} m, by at most 0.5 m "
                          f"(an equal one would lay the two fascias in one plane on the corner)")
-    if c.get("form", "mansard") == "hip":
+    if form == "hip":
         return _hip_crown(c, m, bay, proud, a, b, cd, co, depth, eave, overhang, chimneys)
-    if c.get("form", "mansard") != "mansard":
+    if form != "mansard":
         raise ParamError(f"mansard.crown.form {c.get('form')!r}: mansard or hip")
     bulge = float(c.get("bulge", m["bulge"]))
     if not 0.0 <= bulge <= 0.2:
@@ -4485,12 +4499,43 @@ def _bays(entries, wall_len: dict, openings: list, structure_id: str, front_ston
                     # soffit out `eave_overhang_m` to a fascia), in the eave's painted timber
                     v["overrides"]["eaves"]["profile"] = bracketed_section(k10, overhang)
                     v["overrides"]["eaves"]["role"] = "fascia"
-                elif cv is None or cv["kind"] != "moulded" or set(ev) - {"cornice", "in_cap_covering"} \
+                elif cv is None or cv["kind"] != "moulded" or set(ev) - {"cornice", "in_cap_covering", "frieze"} \
                         or ev.get("in_cap_covering", True) is not True:
                     raise ParamError(f"bays: {e['id']}'s eaves name a K10 moulded cornice, or "
                                      f"{BRACKETED_CORNICE}, and nothing else, not {ev}")
                 else:
                     v["overrides"]["eaves"]["profile"] = k10["parts"]["profiles"][cv["profile"]]["points"]
+                    if "frieze" in ev:
+                        # T-3801: a round tower's deep entablature over its wall head (2140 Prairie's
+                        # drum in print B and the 1898 plate: a corona over a row of stone corbels on a
+                        # band, its top about 1.4 m over the wall head where the moulding alone stands
+                        # 0.36 m): the moulded section raised `height_m` on a plain stone frieze in its
+                        # own first fillet's plane, a `band` course round it `at_m` up, and the corbel
+                        # table hung from the moulding's foot, not the wall head. Its cap springs from
+                        # the raised top, so a lathed cap's profile is read from there (k08_bays)
+                        fr, fk = ev["frieze"], {"height_m", "band"}
+                        bk = {"at_m", "height_m", "proud_m"}
+                        if v["kind"] != "tower" or v["plan"].get("kind") != "circle" \
+                                or not v["plan"].get("across_corner") or ev.get("in_cap_covering") \
+                                or not isinstance(fr, dict) or set(fr) - fk or "height_m" not in fr \
+                                or not isinstance(fr.get("band", {}), dict) or set(fr.get("band", {})) - bk \
+                                or ("band" in fr and set(fr["band"]) != bk):
+                            raise ParamError(f"bays: {e['id']}'s eaves.frieze raises a round tower's moulded "
+                                             f"cornice across its corner, taking height_m and a band of "
+                                             f"{sorted(bk)}, not {ev}")
+                        sec = [list(q) for q in v["overrides"]["eaves"]["profile"]]
+                        H, face = float(fr["height_m"]), sec[1][0]
+                        prof = [[0.0, 0.0], [face, 0.0]]
+                        if "band" in fr:
+                            b0, bh, bp = (float(fr["band"][k]) for k in ("at_m", "height_m", "proud_m"))
+                            if not (0.0 < b0 and 0.05 <= bh <= 0.3 and b0 + bh < H and face < bp <= 0.2):
+                                raise ParamError(f"bays: {e['id']}'s frieze band {fr['band']}: 0.05-0.3 m "
+                                                 f"high, inside the frieze ({H} m), {face}-0.2 m proud")
+                            prof += [[face, b0], [bp, b0], [bp, b0 + bh], [face, b0 + bh]]
+                        if not 0.2 <= H <= 1.5 or sec[0] != [0.0, 0.0] or sec[2][0] != face:
+                            raise ParamError(f"bays: {e['id']}'s frieze height_m {H}: 0.2-1.5 m")
+                        v["overrides"]["eaves"]["profile"] = prof + [[n, u + H] for n, u in sec[2:]]
+                        v["overrides"]["eaves"]["corbels_at_m"] = H
                     if ev.get("in_cap_covering"):
                         # T-3714: the moulded section run in the cap's own sheet metal (2110 Prairie's
                         # bow, its copper cornice green with age in the 2012 detail and dark in the
