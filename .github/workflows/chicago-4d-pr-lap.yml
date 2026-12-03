@@ -1,37 +1,182 @@
-name: Chicago 4D — porch version re-emission proof
+name: Chicago 4D — final porch generator repair
 
-# Isolated read-only proof helper. This branch must never merge to dev.
+# Isolated owner-authorized repair runner. This helper branch must never merge to dev.
 on:
   push:
     branches: [codex/pr-lap-2486-20261202]
     paths:
       - '.github/workflows/chicago-4d-pr-lap.yml'
 
+permissions:
+  contents: read
+
+concurrency:
+  group: chicago-4d-pr-lap
+  cancel-in-progress: false
+
 jobs:
-  version-reemission:
+  repair:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ secrets.STEWARD_PAT }}
+      PR_BRANCH: steward/t3730-2130-corner-porch
+      EXPECTED_HEAD: 1944d53cdcdf7d68fbc71cb0b572940b537b201e
+      EXPECTED_DEV: 71872246642f676ba7bbbe742bdcc997ed32cad8
+      EXPECTED_MASTER_BLOB: f85e2133298c7664d23bc273970ed4ec91fed397
+      EXPECTED_WEB_BLOB: 6c37de631bc6dd80ff70e9976afddaf71cfe156f
+      EXPECTED_VERSION_BLOB: de85dd7a282d180650e787381046771df0454567
     steps:
+      - name: Check the secret
+        run: |
+          [ -n "$GH_TOKEN" ] || { echo "::error::STEWARD_PAT is missing"; exit 1; }
+
       - uses: actions/checkout@v4
         with:
-          ref: 1944d53cdcdf7d68fbc71cb0b572940b537b201e
+          fetch-depth: 0
           filter: blob:none
+          token: ${{ secrets.STEWARD_PAT }}
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Install the emitter dependency
-        run: pip install --quiet numpy
-      - name: Prove the current Robbins version re-emits byte-identically
-        working-directory: chicago/4d
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install validator and emitter dependencies
+        run: pip install --quiet jsonschema pyproj openpyxl pypdf numpy scipy Pillow
+
+      - name: Re-emit the stale version and place the measured walk writer
+        shell: bash
         run: |
           set -euo pipefail
-          asset=assets/gltf/versions/robbins_house_2126_prairie/completed/robbins_house_2126_prairie__completed.glb
-          before="$(git hash-object "$asset")"
+          git config user.name polecat-steward
+          git config user.email steward@polecat.live
+          git fetch origin dev "$PR_BRANCH" --force
+          test "$(git rev-parse origin/dev)" = "$EXPECTED_DEV" || {
+            echo "::error::dev moved; re-lap before repairing"; exit 1; }
+          git checkout -B repair-2486 "origin/$PR_BRANCH"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD" || {
+            echo "::error::PR head moved before repair"; exit 1; }
+
+          node chicago/4d/tools/ticket.mjs lap 2486 \
+            --by "Codex owner-authorized T-3730 generator repair" \
+            --run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          lock_taken=1
+          release_lock() {
+            if [ "${lock_taken:-0}" = 1 ]; then
+              node chicago/4d/tools/ticket.mjs lap 2486 --release || true
+            fi
+          }
+          trap release_lock EXIT
+
+          cd chicago/4d
+          master=assets/gltf/murdoch_house_2130_prairie__as_mapped_1904.glb
+          web=assets/web/murdoch_house_2130_prairie__as_mapped_1904.glb
+          version=assets/gltf/versions/robbins_house_2126_prairie/completed/robbins_house_2126_prairie__completed.glb
+          test "$(git hash-object "$master")" = "$EXPECTED_MASTER_BLOB"
+          test "$(git hash-object "$web")" = "$EXPECTED_WEB_BLOB"
+          test "$(git hash-object "$version")" = "$EXPECTED_VERSION_BLOB"
+
+          # Real byte-identical re-emission. Run 47113900847 / job 144279602310
+          # measured the GLB unchanged and only manifest.versions.json moving.
           python3 generators/k01_versions_emit.py --only robbins_house_2126_prairie
-          after="$(git hash-object "$asset")"
-          echo "before=$before after=$after"
-          test "$before" = "$after"
+          test "$(git hash-object "$version")" = "$EXPECTED_VERSION_BLOB"
           python3 generators/k01_versions_emit.py --check
-          changed="$(git diff --name-only)"
-          echo "changed=$changed"
-          test "$changed" = "chicago/4d/assets/manifest.versions.json"
+
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          manifest_path = Path("tools/derived_manifest.json")
+          manifest = json.loads(manifest_path.read_text())
+          command = ["python3", "tools/lay_prairie_1904_walk_joins.py"]
+          assert not any(step.get("command") == command for step in manifest["steps"])
+          anchor = next(i for i, step in enumerate(manifest["steps"])
+                        if step.get("command", [None, None])[:2] == ["python3", "tools/derive_horse_coats.py"])
+          assert manifest["steps"][anchor - 1]["command"][:2] == ["python3", "tools/compile_source_use.py"]
+          manifest["steps"].insert(anchor, {
+              "command": command,
+              "verify": ["python3", "tools/lay_prairie_1904_walk_joins.py", "--check"],
+              "resolves": ["chicago/4d/data/street_section/walk_joins_1904.json"],
+              "why": (
+                  "The writer reads built K01/K16 component extras, K13 grounds, compiled 1904 "
+                  "sidecar placements and the traced 1904 street grid, so this slot follows "
+                  "compile_scene.py and the fixed jaunt/source-use tail. On immutable clean dev "
+                  "71872246642f676ba7bbbe742bdcc997ed32cad8, workflow run 47112515200 / job "
+                  "144274708797 passed --check, ran the bare writer, and git proved the generated "
+                  "walk joins byte-identical. T-3274."
+              ),
+          })
+          assert manifest["steps"][-2]["command"][:2] == ["python3", "tools/derive_doors_scene.py"]
+          assert manifest["steps"][-1]["command"][:2] == ["python3", "tools/rebuild_closing_set.py"]
+          manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
+
+          inventory_path = Path("tools/writer_inventory.json")
+          inventory = json.loads(inventory_path.read_text())
+          row = inventory["tools"]["lay_prairie_1904_walk_joins.py"]
+          assert row["placement"] == "pending"
+          row["placement"] = "manifest"
+          row["measured"] = "2026-12-03"
+          row["finding"] = (
+              "Reproduces: run 47112515200 / job 144274708797 ran --check and the bare writer "
+              "on immutable clean dev 71872246642f676ba7bbbe742bdcc997ed32cad8; git reported "
+              "no changed committed byte."
+          )
+          row["placed"] = (
+              "Placed immediately after compile_source_use.py: after the built K01/K16/K13 "
+              "assets, traced street grid and compile_scene.py sidecars it reads, while preserving "
+              "the tested compile_scene -> entrances -> jaunts -> source-use tail order (T-3274)."
+          )
+          inventory_path.write_text(json.dumps(inventory, indent=2, ensure_ascii=False) + "\n")
+          PY
+
+          node tools/rederive.mjs --check
+          node tools/rederive.mjs --self-test
+          node tools/audit_manifest_coverage.mjs
+
+          # Generate the table from its inputs; never hand-patch it.
+          python3 tools/lay_prairie_1904_walk_joins.py
+          python3 tools/lay_prairie_1904_walk_joins.py --check
+
+          # The manifest's normal write proof must show every listed command actually writes.
+          node tools/rederive.mjs --prove
+          node tools/rederive.mjs --check
+          node tools/audit_manifest_coverage.mjs
+          python3 generators/k01_versions_emit.py --check
+          python3 tools/lay_prairie_1904_walk_joins.py --check
+
+          test "$(git hash-object "$master")" = "$EXPECTED_MASTER_BLOB"
+          test "$(git hash-object "$web")" = "$EXPECTED_WEB_BLOB"
+          test "$(git hash-object "$version")" = "$EXPECTED_VERSION_BLOB"
+          git diff --check
+          python3 - <<'PY'
+          import subprocess
+          expected = {
+              "chicago/4d/assets/manifest.versions.json",
+              "chicago/4d/data/street_section/walk_joins_1904.json",
+              "chicago/4d/tools/derived_manifest.json",
+              "chicago/4d/tools/writer_inventory.json",
+          }
+          got = set(subprocess.check_output(["git", "diff", "--name-only"], text=True).splitlines())
+          print("changed files:", *sorted(got), sep="\n  ")
+          assert got == expected, f"unexpected repair delta: got={sorted(got)} expected={sorted(expected)}"
+          PY
+          cd ../..
+
+          git add \
+            chicago/4d/assets/manifest.versions.json \
+            chicago/4d/data/street_section/walk_joins_1904.json \
+            chicago/4d/tools/derived_manifest.json \
+            chicago/4d/tools/writer_inventory.json
+          git status --short
+          git commit -m "Repair T-3730 version and walk derivations"
+          new_head="$(git rev-parse HEAD)"
+          git push --force-with-lease="refs/heads/$PR_BRANCH:$EXPECTED_HEAD" \
+            origin "HEAD:refs/heads/$PR_BRANCH"
+          echo "pushed_head=$new_head"
+
+          lock_taken=0
+          node chicago/4d/tools/ticket.mjs lap 2486 --release
