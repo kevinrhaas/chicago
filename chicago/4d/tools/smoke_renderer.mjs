@@ -21274,8 +21274,8 @@ for (const [label, viewport, touch] of [
           'mayer_house_2009_prairie_coach_house',
           'otis_house_2033_prairie',
           'otis_house_2033_prairie_coach_house',
+          // T-1938: the Reid coach house was built in 1910 and is excluded from the scene.
           'reid_house_2013_prairie',
-          'reid_house_2013_prairie_coach_house',
           'roloson_house_2109_prairie',
           'roloson_house_2109_prairie_coach_house',
           'stone_house_2035_prairie',

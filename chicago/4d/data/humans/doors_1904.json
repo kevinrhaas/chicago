@@ -16430,22 +16430,6 @@
    }
   },
   {
-   "structure": "reid_house_2013_prairie_coach_house",
-   "placement": {
-    "local_e": 1468.736,
-    "local_n": -3521.526,
-    "rotation_deg": 179.383
-   },
-   "barrier": {
-    "key": "e7226a9d03c16161",
-    "cell": 0.1,
-    "u0": -0.2,
-    "v0": -0.2,
-    "count": 8,
-    "rects": "1 2 8 39 16 27 1 2 16 27 45 46 41 52 1 2 41 52 45 46 65 76 1 2 65 76 45 46 90 91 18 29"
-   }
-  },
-  {
    "structure": "robbins_house_2126_prairie_coach_house",
    "placement": {
     "local_e": 1342.972,
@@ -16652,17 +16636,17 @@
   {
    "structure": "tucker_smith_house_2140_prairie_coach_house",
    "placement": {
-    "local_e": 1355.849,
-    "local_n": -3733.078,
+    "local_e": 1357.7,
+    "local_n": -3741.503,
     "rotation_deg": -0.751
    },
    "barrier": {
-    "key": "a2e52d100f5c4c52",
+    "key": "cf757ebc6894b951",
     "cell": 0.1,
     "u0": -0.2,
-    "v0": -9.4,
-    "count": 8,
-    "rects": "1 2 30 42 1 2 60 72 1 2 90 102 2 104 1 2 2 104 187 188 104 105 17 29 104 105 90 102 104 105 160 172"
+    "v0": -0.2,
+    "count": 10,
+    "rects": "1 2 17 28 1 2 44 54 1 2 73 104 1 2 123 134 1 2 149 160 20 31 1 2 20 31 175 176 52 62 1 2 52 62 175 176 80 81 2 175"
    }
   },
   {

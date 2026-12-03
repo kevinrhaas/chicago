@@ -10455,16 +10455,6 @@
       "phase_id": "as_mapped_1904",
       "structure_id": "reid_house_2013_prairie"
     },
-    "reid_house_2013_prairie_coach_house__draft_1904.glb": {
-      "archetype": "prairie_draft",
-      "baked_ao": false,
-      "bytes": 63584,
-      "generator": "generators/draft_emit.py",
-      "inputs_sha256": "4d9cb0a764370d6321c3518e345b7e564caf77df2b935d04114e792523e8a210",
-      "kind": "generated",
-      "phase_id": "draft_1904",
-      "structure_id": "reid_house_2013_prairie_coach_house"
-    },
     "robbins_house_2126_prairie__draft_1904.glb": {
       "archetype": "prairie_draft",
       "baked_ao": false,
@@ -11055,14 +11045,14 @@
       "phase_id": "draft_1904",
       "structure_id": "tucker_smith_house_2140_prairie_alley_building"
     },
-    "tucker_smith_house_2140_prairie_coach_house__as_standing_1904.glb": {
-      "archetype": "k12_coach_house",
+    "tucker_smith_house_2140_prairie_coach_house__draft_1904.glb": {
+      "archetype": "prairie_draft",
       "baked_ao": false,
-      "bytes": 152204,
-      "generator": "generators/k12_emit.py",
-      "inputs_sha256": "19f808991f356e1047c2a1e096bce573d83bea8418eae0d495026fff6d1c7e78",
+      "bytes": 116048,
+      "generator": "generators/draft_emit.py",
+      "inputs_sha256": "d5bdcf1e0d89f30b166fc3a7e91315ebdbb888fc86e5a0bd97eb8bd242c84c57",
       "kind": "generated",
-      "phase_id": "as_standing_1904",
+      "phase_id": "draft_1904",
       "structure_id": "tucker_smith_house_2140_prairie_coach_house"
     },
     "university_grounds_1871__grounds_1866_1871.glb": {
