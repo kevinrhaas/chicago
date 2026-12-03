@@ -491,6 +491,13 @@ export function createJauntPanel({ destinations, actions, catalogRow = () => nul
     story.append(...told);
     // Gap analysis item 15: a translated jaunt says once that its quotations are translated.
     if (state.jaunt.quotesNote) story.append(node('p', state.jaunt.quotesNote, 'jaunt-meta'));
+    // T-3755 round 2: the narrator's word that every stop may be explored (narration.js inviteLine).
+    const invite = scriptFor(state.jaunt, 'invite', 'opening');
+    if (invite) {
+      const line = node('p', invite, 'jaunt-onward'); line.dataset.readingSkip = ''; line.dataset.voiced = 'invite';
+      line.classList.toggle('jaunt-voicing', !!narration?.isPlaying(state.jaunt, 'invite', 'opening'));
+      story.append(line);
+    }
     body.append(story);
     transcript('opening', 'opening', [named, ...told], hear);
   }

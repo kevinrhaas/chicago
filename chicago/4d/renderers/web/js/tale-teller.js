@@ -52,7 +52,7 @@ export function createTaleTeller({ interactions, scene, base, date = () => null,
   voice = () => null } = {}) {
   const tales = createTales({ scene, base, date, fetchJson, ...(storage !== undefined ? { storage } : {}) });
   let talking = null, quiet = 0;
-  const said = (personId, texts) => { void Promise.resolve(voice()?.speak?.(personId, texts)).catch(() => {}); };
+  const said = (personId, texts, o) => { void Promise.resolve(voice()?.speak?.(personId, texts, o)).catch(() => {}); };
   const hush = () => {
     try { voice()?.stop?.(); } catch { /* nothing was being said */ }
     clearTimeout(quiet);
