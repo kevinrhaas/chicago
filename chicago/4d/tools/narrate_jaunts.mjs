@@ -4,6 +4,7 @@
  *
  *   node tools/narrate_jaunts.mjs --plan                 what would be voiced, and its characters
  *   node tools/narrate_jaunts.mjs --list-voices          the owner's ElevenLabs voices and their ids
+ *   node tools/narrate_jaunts.mjs --design-voices        design and save voices.json `designs` not yet in the account
  *   node tools/narrate_jaunts.mjs --voice --out DIR      voice what changed into DIR/narration/
  *   node tools/narrate_jaunts.mjs --verify DIR           check DIR's upload on the public media host
  *   node tools/narrate_jaunts.mjs --quota                the account's ElevenLabs credits used, limit, reset
@@ -419,6 +420,33 @@ export async function listVoices(key, fetcher = fetch) {
   return (await r.json()).voices.map(v => ({ name: v.name, id: v.voice_id, category: v.category }));
 }
 
+/**
+ * The owner, 2026-12-03 ("children conversations and voices were missing"): the stock voices hold
+ * no child's voice, so the children's voices are designed (ElevenLabs Voice Design) from a written
+ * description, voices.json `designs` {"<voice name>": {description, text}}, and saved to the
+ * account under that name, which voices.json then names (`street:boy`: "Street - Boy"). A name
+ * the account already has is left alone, so a design is made once. Returns a line per design.
+ */
+export async function designVoices(key, designs, fetcher = fetch) {
+  const have = new Set((await listVoices(key, fetcher)).map(v => v.name.trim().toLowerCase()));
+  const out = [];
+  for (const [name, d] of Object.entries(designs ?? {})) {
+    if (have.has(name.trim().toLowerCase())) { out.push(`  ${name}: already in the account`); continue; }
+    try {
+      const r = await fetcher(`${API}/v1/text-to-voice/design`, { method: 'POST', headers: { 'xi-api-key': key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ voice_description: d.description, text: d.text, model_id: d.model_id ?? 'eleven_multilingual_ttv_v2' }) });
+      if (!r.ok) throw Error(`design HTTP ${r.status} ${(await r.text().catch(() => '')).slice(0, 400)}`);
+      const preview = (await r.json()).previews?.[0];
+      if (!preview?.generated_voice_id) throw Error('design: no preview came back');
+      const c = await fetcher(`${API}/v1/text-to-voice`, { method: 'POST', headers: { 'xi-api-key': key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ voice_name: name, voice_description: d.description, generated_voice_id: preview.generated_voice_id }) });
+      if (!c.ok) throw Error(`save HTTP ${c.status} ${(await c.text().catch(() => '')).slice(0, 400)}`);
+      out.push(`  ${name}: designed and saved as ${(await c.json()).voice_id}`);
+    } catch (e) { out.push(`  ${name}: FAILED ${e.message}`); }
+  }
+  return out;
+}
+
 /** The account's ElevenLabs quota (T-3696): credits used this billing period, its limit and when it
  *  resets. A key without the user_read permission gets null, and the run says so; it never fails a
  *  run, which still voices. Asked before and after voicing, the difference is what the run spent. */
@@ -533,6 +561,13 @@ async function main(argv) {
     if (!key) throw Error('--list-voices needs ELEVENLABS_API_KEY');
     const voices = await listVoices(key);
     note(['Your ElevenLabs voices (name · id · kind):', ...voices.map(v => `  ${v.name} · ${v.id} · ${v.category}`)].join('\n'));
+    return;
+  }
+  if (has('--design-voices')) {
+    if (!key) throw Error('--design-voices needs ELEVENLABS_API_KEY');
+    const lines = await designVoices(key, loadConfig().designs);
+    note(['Designed voices:', ...lines].join('\n'));
+    if (lines.some(l => l.includes('FAILED'))) throw Error('a voice design failed (above)');
     return;
   }
   if (has('--quota')) {

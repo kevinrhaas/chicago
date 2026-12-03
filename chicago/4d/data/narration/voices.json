@@ -314,6 +314,12 @@
   "street": ["1904", "1871"],
   "street_variants": ["1904"],
   "tales": ["1904", "1812", "1871", "1835"],
+  "designs": {
+    "Street - Boy": { "description": "An American boy about ten years old, from a well-to-do Chicago family around 1900. Bright, eager and quick, a clear child's voice, plain Midwestern speech, natural and unaffected, recorded close in a quiet room.", "text": "Good morning! Have you seen our pony? His name is Biscuit, and he is fat and brown and very naughty. He bites the coachman when nobody is looking, but he never bites me. The coachman lets me hold the reins all the way down the alley." },
+    "Street - Boy 2": { "description": "An American boy about thirteen years old, before his voice has broken, from a Chicago family around 1900. Confident and a little cheeky, a clear young voice, plain Midwestern speech, natural, recorded close in a quiet room.", "text": "Three more days to the Fourth of July, and Father bought a whole box of firecrackers, and Roman candles, and pinwheels. Last year my brother lit one inside the stable and the pony ran clear across the yard. Father was furious, but it was worth it." },
+    "Street - Girl": { "description": "An American girl about nine years old, from a well-to-do Chicago family around 1900. Lively, curious and a little proud, a clear child's voice, plain Midwestern speech, natural and unaffected, recorded close in a quiet room.", "text": "We have a new baby in our house. She came in the night, and in the morning my nurse took me in to see her. She is very small and very red, and she does not do anything but sleep and cry. Everybody says she is beautiful. I do not think so at all." },
+    "Street - Girl 2": { "description": "An American girl about thirteen years old, from a Chicago family around 1900. Thoughtful and composed, a clear young voice, plain Midwestern speech, natural, recorded close in a quiet room.", "text": "On Saturday mornings we go to dancing school, in a hall downtown, with a master in a tail coat who plays the violin and counts out loud. One, two, three. One, two, three. Point your toe. The boys have to wear white gloves, and they hate it." }
+  },
   "narrators": {
     "essayist": {
       "voice": "Narrator, Cultivated Essayist",
@@ -370,8 +376,10 @@
     "street:manservant@british": "JBFqnCBsd6RMkjVDRZzb",
     "street:gent@b": "CwhRBWXzGAHq8TQ4Fs17",
     "street:lady@b": "cgSgspJ2msm6clMCkdW9",
-    "street:boy": "TX3LPaxmHKxFdv7VOQHJ",
-    "street:girl": "cgSgspJ2msm6clMCkdW9",
+    "street:boy": "Street - Boy",
+    "street:boy2": "Street - Boy 2",
+    "street:girl": "Street - Girl",
+    "street:girl2": "Street - Girl 2",
     "street:native_elder": "pqHfZKP75CvOlQylNhV4",
     "street:native_man": "pNInz6obpgDQGcFmaJgB",
     "street:native_man@b": "iP95p4xoKVk53GoZ742B",
@@ -433,8 +441,10 @@
     "street:manservant@british": "an English coachman (street talk)",
     "street:gent@b": "a gentleman (street talk)",
     "street:lady@b": "a lady (street talk)",
-    "street:boy": "a boy (stories)",
-    "street:girl": "a girl (stories)",
+    "street:boy": "a boy",
+    "street:boy2": "a boy",
+    "street:girl": "a girl",
+    "street:girl2": "a girl",
     "street:native_elder": "an elder (stories)",
     "street:native_man": "a Potawatomi or Miami man (stories)",
     "street:native_man@b": "a Potawatomi or Miami man (stories)",

@@ -12,7 +12,7 @@
  *
  * Who says what: the people of the scene, by the roles, sex, age and origin the tales library
  * already holds for them (data/tales/<scene>.json `tellers`, tools/build_tales.py), sorted into
- * one of seven voices by VOICES (first rule that fits). Children are not voiced. Someone with a
+ * one of the voices of VOICES (first rule that fits). Children are voiced (since 2026-12-03), toddlers not. Someone with a
  * voice of their own (data/narration/voices.json `voices`, the Glessner household) is left out:
  * their own voice is the one they speak in.
  */
@@ -45,6 +45,10 @@ export const SEASONS = ['spring', 'summer', 'fall', 'winter'];
 export const MAX_CHARS = 140;
 /** First fit wins. `roles`: any of the teller's roles; `min_age`: at least that old. */
 export const VOICES = [
+  // The owner, 2026-12-03: "children conversations and voices were missing from 1904": the
+  // Avenue's children (4 to 15) speak in a boy's or a girl's voice; toddlers never.
+  { voice: 'boy', sex: 'm', child: true },
+  { voice: 'girl', sex: 'f', child: true },
   { voice: 'cook', sex: 'f', roles: ['cook', 'housekeeper', 'governess', 'companion'] },
   { voice: 'cook', sex: 'f', roles: ['maid', 'laundress', 'nurse', 'nursemaid', 'ladies_maid'], min_age: 45 },
   { voice: 'maid', sex: 'f', roles: ['maid', 'laundress', 'nurse', 'nursemaid', 'ladies_maid'] },
@@ -157,7 +161,7 @@ export function voiceOf(teller, rules = VOICES) {
   const child = teller.roles.some((r) => CHILD.includes(r)) || (teller.age != null && teller.age < 16);
   for (const v of rules) {
     if (!!v.child !== child) continue;
-    if (v.sex !== teller.sex || !teller.roles.some((r) => v.roles.includes(r))) continue;
+    if (v.sex !== teller.sex || (v.roles && !teller.roles.some((r) => v.roles.includes(r)))) continue;
     if (v.min_age && !(teller.age >= v.min_age)) continue;
     if (v.origins && !v.origins.includes(teller.origin)) continue;
     return v.voice;

@@ -659,8 +659,9 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
     for (const id of Object.keys(loadConfig().voices)) assert.ok(!doc.people[id], `${id} speaks in their own voice, never a stock one`);
     for (const l of doc.lines) assert.ok(l.text.length <= B.MAX_CHARS && !/\[/.test(l.text), `${l.id}: short, plain words`);
   }
-  assert.equal(B.voiceOf(B.readTeller('child/m/a9')), null, 'children are not voiced');
-  assert.equal(B.voiceOf(B.readTeller('young_lady,child/f/a17')), null);
+  assert.equal(B.voiceOf(B.readTeller('child/m/a9')), 'boy', '2026-12-03: the Avenue\'s children are voiced');
+  assert.equal(B.voiceOf(B.readTeller('young_lady,child/f/a13')), 'girl');
+  assert.equal(B.voiceOf(B.readTeller('toddler/f/a3')), null, 'toddlers are not');
   assert.equal(B.voiceOf(B.readTeller('cook,maid/f/a45/oirish')), 'cook');
   assert.equal(B.voiceOf(B.readTeller('maid/f/a50')), 'cook', 'an older maid speaks in the older voice');
   assert.equal(B.voiceOf(B.readTeller('maid/f/a21/oirish')), 'maid');
@@ -738,12 +739,27 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
     assert.equal(B.voiceOf(B.readTeller('irish,townsman,labourer/m/a30'), V35), 'irish_man');
     assert.equal(B.voiceOf(B.readTeller('mechanic,canadien/m'), V35), 'canadien_man');
     assert.equal(B.voiceOf(B.readTeller('townsman,labourer/m/a40'), V35), 'townsman');
-    assert.equal(B.voiceOf(B.readTeller('child/m/a9')), null, '1904 still voices no children');
+    assert.equal(B.voiceOf(B.readTeller('child/m/a9'), B.VOICES_1871), null, '1871 voices no children yet');
     const cv = loadConfig();
     assert.equal(streetTag(cv, 'native_man'), null, 'no accent is put on a Potawatomi or Miami voice');
     assert.equal(streetTag(cv, 'canadien_man'), '[French accent]');
     const men = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map(id => B.variantOf('1812', id, 'native_man', null, cv.voices));
     assert.ok(men.includes('b') && men.includes(null), 'the commonest kinds are dealt one of two voices');
+  }
+  // Voice Design (2026-12-03): a design the account lacks is designed and saved under its name; one it has is left.
+  {
+    const { designVoices } = await import('./narrate_jaunts.mjs');
+    const calls = [];
+    const fetcher = async (url, o = {}) => {
+      calls.push(String(url).replace(/^.*\/v1/, ''));
+      if (String(url).endsWith('/v1/voices')) return new Response(JSON.stringify({ voices: [{ name: 'Street - Girl', voice_id: 'g', category: 'generated' }] }));
+      if (String(url).endsWith('/design')) return new Response(JSON.stringify({ previews: [{ generated_voice_id: 'tmp1' }] }));
+      return new Response(JSON.stringify({ voice_id: 'newboy' }));
+    };
+    const lines = await designVoices('k', { 'Street - Boy': { description: 'a boy', text: 'Hello.' }, 'Street - Girl': { description: 'a girl', text: 'Hi.' } }, fetcher);
+    assert.deepEqual(calls, ['/voices', '/text-to-voice/design', '/text-to-voice']);
+    assert.match(lines[0], /Street - Boy: designed and saved as newboy/); assert.match(lines[1], /already in the account/);
+    for (const [name, d] of Object.entries(loadConfig().designs)) assert.ok(d.description && d.text.length >= 100, `${name}: a description and enough words to hear it by`);
   }
   // The echo: a question said back gently, in the teller's person, then a breath.
   {
