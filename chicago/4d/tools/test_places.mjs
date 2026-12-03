@@ -46,11 +46,20 @@ try {
   assert.match(catalog, /href="\.\.\/places\/scan-test\/" data-place-entry/);
   assert.match(catalog, /src="\.\.\/4d\/places\/scan-test\/thumbnail.webp"/);
   assert.match(catalog, /Scan &amp; room/);
+  for (const markup of [catalog, read('4d', 'places', 'index.html')]) {
+    assert.doesNotMatch(markup, /id="(?:preview|early-cloud|preview-mac|preview-pc)"/);
+  }
   const page = read('places', slug, 'index.html');
   assert.match(page, /<base href="\.\.\/\.\.\/4d\/walk\/">/);
   assert.match(page, /\.\/js\/places-viewer\.js/);
   assert.doesNotMatch(page, /src="\.\/js\/main\.js"/);
-  assert.match(page, /href="\.\.\/\.\.\/places\/"><strong>All places/);
+  assert.match(page, /id="place-all" href="\.\.\/\.\.\/places\/"><strong>All places/);
+  const placesCss = readFileSync(new URL('../renderers/web/css/places.css', import.meta.url), 'utf8');
+  assert.match(placesCss, /\.nav-choices \{ grid-template-columns: repeat\(2,/,
+    'Places Home gives its two actions the full row');
+  const viewer = readFileSync(new URL('../renderers/web/js/places-viewer.js', import.meta.url), 'utf8');
+  assert.match(viewer, /id: 'home'[^\n]*panel: 'nav-home'/,
+    'Places registers the real Home panel instead of creating an empty second screen');
   assert.match(read('4d', 'places', slug, 'index.html'), /<base href="\.\.\/\.\.\/walk\/">/);
   assert.equal(read('4d', 'places', slug, 'place-mobile.glb'), 'phone');
   assert.ok(!existsSync(path.join(site, 'places', slug, 'place.blend')));
