@@ -35,9 +35,10 @@
 // renderer copies or developer notes either.
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdtempSync, mkdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT4D = path.resolve(HERE, '..');
 
 const PLACEHOLDER = /^<!--[A-Z0-9_]+-->$/;
@@ -272,7 +273,7 @@ async function selfTest() {
   return fail.length ? 1 : 0;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const arg = process.argv[2];
   if (arg === '--self-test') {
     process.exitCode = await selfTest();

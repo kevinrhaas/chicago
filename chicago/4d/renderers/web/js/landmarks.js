@@ -27,6 +27,7 @@ import { buildDress } from './landmark-dress.js';
 import { buildDockHeaps } from './dock-heaps-1871.js';
 import { patchPhotoSurface, PHOTO_LAYER } from './photo-surfaces-1871.js';
 import { resolveBases } from './scene-loader.js';
+import { createCheckpoint } from './boot-phases.js';
 
 const CYL_SEGMENTS = { full: 12, balanced: 10, light: 8 };
 
@@ -141,6 +142,7 @@ const GROUND_RISE_FINE_M = 4;
 const SHORE_EDGE_REACH_M = 3;
 // T-3951: how far off a ground's edge another ground must lie for the edge to be covered, not frayed
 const COVER_REACH_M = 1.5;
+const COVER_CELL_M = 64;
 /** T-3951: how far under the streets' top a ground is held, and the finest it is cut to get there.
  *  A triangle reaching further than GROUND_CEILING_SPAN_M below the streets' top is on a bank,
  *  and is cut finer, to GROUND_CEILING_BANK_M, before it is held (held larger, it would tip under
@@ -183,7 +185,7 @@ function partSolids(L) {
 }
 
 /** The ground of one scene as plain triangle soup: [positions, colours, ranges]. */
-function groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
+function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
   const pos = []; const col = []; const ranges = [];
   const wpos = []; const wcol = [];   // the ways over the ground: frontages, lanes, ruts, tracks
   const lay = [];                     // T-3951: each ground vertex's photographed surface
@@ -323,11 +325,20 @@ function groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
   // both frayed toward each other and the terrain's grass showed between them in long strips. An
   // edge with another drawn polygon on its outer side along most of its length is covered there
   // and does not fray.
-  const coverPolys = [];
+  const coverCells = new Map();
   for (const g of doc.grounds ?? []) for (const poly of g.polys ?? []) {
     if ((kinds[poly.kind] ?? {}).draw === false || !(poly.pts?.length >= 3)) continue;
     const xs = poly.pts.map(p => p[0]), ys = poly.pts.map(p => p[1]);
-    coverPolys.push({ poly, pts: poly.pts, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] });
+    const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    const entry = { poly, box };
+    for (let i = Math.floor(box[0] / COVER_CELL_M); i <= Math.floor(box[2] / COVER_CELL_M); i++) {
+      for (let j = Math.floor(box[1] / COVER_CELL_M); j <= Math.floor(box[3] / COVER_CELL_M); j++) {
+        const key = i * 1048576 + j;
+        let cell = coverCells.get(key);
+        if (!cell) coverCells.set(key, cell = []);
+        cell.push(entry);
+      }
+    }
   }
   const insidePts = (pts, e, n) => {
     let c = false;
@@ -337,8 +348,11 @@ function groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
     }
     return c;
   };
-  const coveredBy = (self, e, n) => coverPolys.some(c => c.poly !== self && e >= c.box[0] && e <= c.box[2]
-    && n >= c.box[1] && n <= c.box[3] && insidePts(c.pts, e, n));
+  const coveredBy = (self, e, n) => {
+    const key = Math.floor(e / COVER_CELL_M) * 1048576 + Math.floor(n / COVER_CELL_M);
+    return coverCells.get(key)?.some(c => c.poly !== self && e >= c.box[0] && e <= c.box[2]
+      && n >= c.box[1] && n <= c.box[3] && insidePts(c.poly.pts, e, n)) ?? false;
+  };
   const covered = (self, pts, a, b) => {
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
     if (!(L > 0)) return false;
@@ -466,6 +480,7 @@ function groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
         const A = pts[i]; let B = pts[j]; let C = pts[k];
         if ((B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) < 0) [B, C] = [C, B];
         refine(A, B, C, rgb, kind.jitter ?? 0.08, 0);
+        yield;
       }
     }
     if (pos.length / 9 > first) ranges.push({ first, count: pos.length / 9 - first, ground: g });
@@ -716,7 +731,7 @@ export function landmarkCard(r, doc) {
  * @param {object} [o.dressSheets] the K02 fabrics a dressed landmark names (landmark-dress.js
  *   loadDressSheets); given, a landmark carrying `dress` is built from it in place of its parts
  */
-export function createLandmarks({ doc, terrain, footprints = [], confidence = null, fade = null, detail = 'full', fireTier = false, dressSheets = null, streetTopY = null }) {
+function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fade = null, detail = 'full', fireTier = false, dressSheets = null, streetTopY = null }) {
   const group = new THREE.Group();
   group.name = `landmarks:${doc.scene}`;
   const placed = (footprints ?? []).filter((f) => f.pts?.length >= 3);
@@ -794,10 +809,11 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
     };
     rows.push(row);
     ranges.push({ first, count: idx.length / 3 - first, row });
+    yield;
   }
   // the working ground (T-3871): one mesh of its own, under everything
   const colourOfHex = (hex, keep = false) => (doc.fade && fade && !keep ? fade(hex, 0) : hexRGB(hex));
-  const soup = groundSoup(doc, terrain, colourOfHex, GROUND_EDGE_M[detail] ?? GROUND_EDGE_M.full, streetTopY);
+  const soup = yield* groundSoup(doc, terrain, colourOfHex, GROUND_EDGE_M[detail] ?? GROUND_EDGE_M.full, streetTopY);
   // The ground in GROUND_CELL_M cells, one mesh each (the owner's phone, 2026-12-01: 1871 drew all
   // ~900k ground triangles every frame, behind the eye too). Each cell's triangles keep their order and
   // carry their ground (`groundOf`), so a pick finds its record as before; the picture is unchanged.
@@ -813,6 +829,7 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
       const key = `${Math.floor((soup.pos[o] + soup.pos[o + 3] + soup.pos[o + 6]) / 3 / GROUND_CELL_M)},${Math.floor((soup.pos[o + 2] + soup.pos[o + 5] + soup.pos[o + 8]) / 3 / GROUND_CELL_M)}`;
       let list = cells.get(key); if (!list) cells.set(key, list = []);
       list.push(t);
+      if ((t & 4095) === 4095) yield;
     }
     for (const [key, list] of cells) {
       const n = list.length, pos = new Float32Array(n * 9), col = new Uint8Array(n * 12), lay = new Float32Array(n * 3), groundOf = new Uint16Array(n);
@@ -829,6 +846,7 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
       mesh.castShadow = false; mesh.receiveShadow = true;
       mesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: n, groundOf };
       groundGeos.push(geo); groundMeshes.push(mesh); group.add(mesh);
+      yield;
     }
   }
   const groundGeo = { dispose: () => { for (const g of groundGeos) g.dispose(); } };
@@ -929,4 +947,23 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
   };
   out.dispose = () => { disposeDress(); heaps?.dispose(); geometry.dispose(); material.dispose(); groundGeo?.dispose(); groundMat?.dispose(); waysGeo?.dispose(); waysMat?.dispose(); group.clear(); };
   return out;
+}
+
+export function createLandmarks(options) {
+  const work = buildLandmarks(options);
+  let step = work.next();
+  while (!step.done) step = work.next();
+  return step.value;
+}
+
+/** The renderer yields between source triangles while building the same meshes. */
+export async function createLandmarksSliced(options, checkpoint = createCheckpoint({ budgetMs: 24 })) {
+  const work = buildLandmarks(options);
+  let step = work.next();
+  while (!step.done) {
+    const pause = checkpoint();
+    if (pause) await pause;
+    step = work.next();
+  }
+  return step.value;
 }

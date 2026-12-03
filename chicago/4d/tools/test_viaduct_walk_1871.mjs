@@ -24,9 +24,10 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s, 
   return next(s, c);
 }`)}`, import.meta.url);
 const THREE = await import('three');
+const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
 const { createWalker } = await import('../renderers/web/js/walker.js');
 const { createIntent } = await import('../renderers/web/js/controls/intent.js');
-const { createContextFloorIndex } = await import('../renderers/web/js/city-context.js');
+const { createCityContext, createContextFloorIndex } = await import('../renderers/web/js/city-context.js');
 const { buildViaducts } = await import('../renderers/web/js/viaduct-1871.js');
 
 const doc = JSON.parse(fs.readFileSync(new URL('../data/context/1871/viaducts_1871.json', import.meta.url), 'utf8'));
@@ -41,6 +42,46 @@ assert.equal(built.meshes.filter((m) => m.name.endsWith(':iron')).length, 0,
 const floors = createContextFloorIndex([...built.floors]);
 const ground = { walkHeight: () => ROAD, surfaceHeight: () => ROAD, isWater: () => false };
 const postRows = built.posts.map((p) => ({ id: 'post', pts: [[p.e - p.half, p.n - p.half], [p.e + p.half, p.n - p.half], [p.e + p.half, p.n + p.half], [p.e - p.half, p.n + p.half]] }));
+
+// Exercise the city loader that actually adds those posts to the walker's index.
+const urls = new Map([
+  ['kit.json', { templates: [{ id: 'fixture', nodes: { far: 'far' } }], fronts: true }],
+  ['rings.json', { viaducts: 'viaducts.json' }],
+  ['viaducts.json', doc],
+]);
+const base = 'https://viaduct-test.invalid/';
+const realFetch = globalThis.fetch;
+const realLoad = GLTFLoader.prototype.loadAsync;
+globalThis.fetch = (url) => {
+  const response = urls.get(new URL(url).pathname.slice(1));
+  return Promise.resolve(response ? Response.json(response) : new Response(null, { status: 404 }));
+};
+GLTFLoader.prototype.loadAsync = async () => {
+  const scene = new THREE.Group();
+  const geometry = new THREE.BoxGeometry();
+  geometry.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(geometry.attributes.position.count), 1));
+  const far = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial());
+  far.name = 'far';
+  scene.add(far);
+  return { scene };
+};
+try {
+  const problems = [];
+  const city = await createCityContext({ doc: { kit_definition: 'kit.json',
+    detail_rings: 'rings.json', surface_heights_m: { road: ROAD } },
+    dataBase: base, terrain: ground, detail: 'light', problems, trackLaid: true });
+  assert.deepEqual(problems, [], 'the assembled city loads the viaduct without an initialization error');
+  assert.equal(city.census.viaducts.tracks, 1);
+  for (const { e, n, half } of built.posts) {
+    assert.ok(city.footprintsNear(e, n).some(r => r.viaductPost && r.e === e && r.n === n));
+    assert.ok(city.routeFeatures({ e0: e - half, e1: e + half, n0: n - half, n1: n + half })
+      .footprints.some(r => r.id === 'viaduct-post'), 'the route planner sees each solid post');
+  }
+  city.dispose();
+} finally {
+  globalThis.fetch = realFetch;
+  GLTFLoader.prototype.loadAsync = realLoad;
+}
 
 function walk(from, yawDeg, seconds) {
   const w = createWalker({ camera: new THREE.PerspectiveCamera(), terrain: ground, spawn: { local_e: from[0], local_n: from[1], yaw_deg: yawDeg } });

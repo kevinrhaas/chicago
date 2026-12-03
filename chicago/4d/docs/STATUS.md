@@ -1,3 +1,11 @@
+## Windows renderer stability (2 December 2026)
+
+A graphics detail change can replace the directional shadow target between paced frames. The renderer now keeps the one-shot rebuild request until Three.js draws a fresh target. An Edge regression reproduces the missing target on the previous code and passes repeated resizes with zero WebGL errors. When a WebGL context loss requires a reload, the app saves a lighter graphics setting before restarting and logs the actual boot and recovery profiles. Cloud Play completes its visible and accessible progress indicators before opening the stream. Windows checkouts preserve the exact bytes of the transport bindings and their measurement fixtures.
+
+The 1871 city initializes its collision cells before registering the viaduct posts. The assembled-city test confirms that walking and route planning both see the posts and can use the passage beneath the deck.
+
+Landmark ground generation now limits polygon overlap searches to neighboring cells and yields between source triangles. On the throttled Windows phone profile, the longest startup task in 1871 fell from 17.4 seconds to 5.1 seconds. The scene still took about 85 seconds to reach ready in that test.
+
 ## T-3791 — Hanford House roof, pavilion and stairs (2 December 2026)
 
 The 4.05 m pavilion steps forward of the adjacent window bay beneath a crown spanning both. The fitted 1883 view places the rebuilt apex within 17 px of the engraving. Visible risers and the tread edges support an outward flight. The rebuilt stair has sloping stone cheeks and capped newels. Both reference views retain an open difference for the opening beneath the south side of the porch landing.
