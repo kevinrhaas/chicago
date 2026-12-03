@@ -1,4 +1,4 @@
-name: Chicago 4D — final-head X-RAY repeat
+name: Chicago 4D — final-head Story-card repeat
 
 # Isolated read-only diagnostic helper. This branch must never merge to dev.
 
@@ -10,7 +10,7 @@ on:
 
 jobs:
   smoke:
-    name: smoke (desktop, part 2/15)
+    name: smoke (desktop, part 14/15)
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
@@ -34,5 +34,5 @@ jobs:
         working-directory: chicago/4d
         env:
           SMOKE_VIEWPORT: desktop
-          SMOKE_STAGE: "2"
+          SMOKE_STAGE: "14"
         run: node tools/smoke_renderer.mjs --published
