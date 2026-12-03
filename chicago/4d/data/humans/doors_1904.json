@@ -16813,7 +16813,7 @@
    "structure": "calumet_2008:back_door:stoop",
    "placement": {
     "local_e": 1495.69,
-    "local_n": -3511.74,
+    "local_n": -3510.74,
     "rotation_deg": 179.56
    },
    "barrier": {
