@@ -83037,12 +83037,6 @@
           "domain": "structure",
           "structure": "hanford_house_2008_calumet",
           "phase": "as_mapped_1904",
-          "aspect": "form.stoop_width_m"
-        },
-        {
-          "domain": "structure",
-          "structure": "hanford_house_2008_calumet",
-          "phase": "as_mapped_1904",
           "aspect": "form.wall_thickness_front_m"
         },
         {
@@ -83065,7 +83059,7 @@
         }
       ],
       "recorded": "2026-11-27",
-      "revised": null,
+      "revised": "2026-12-02",
       "fields": [
         {
           "label": "Decision",
@@ -83084,8 +83078,12 @@
           "text": "their sash widths (1.0 m and 0.9 m) and surrounds, the street pediment's 60-degree pitch (K01's steepest for a dormer; the plate's reads steeper and broader), and the south one's place held 0.3 m clear of the crown's south-east hip, about 12 px west of where the plate draws it (the crown's mass, still open above, stands its hips where the plate's do not)."
         },
         {
+          "label": "Revised",
+          "text": "2026-12-02 (T-3791). The window group, pavilion and roof have been re-read through the fitted camera. The 4.05 m pavilion stands 0.45 m forward of the middle wall. Its crown spans both bays, up to v 6.9 m, and its apex falls within the camera's residual. The plate shows the stair risers facing the observer and its tread edges running with the street front. The 2.1 m flight runs out to Calumet Avenue, with sloping stone cheeks and capped newels. The pitches, widths, cheek profiles and trim dimensions are estimates. The opening under the porch landing's south face still needs to be reconstructed."
+        },
+        {
           "label": "Covers",
-          "text": "`hanford_house_2008_calumet.as_mapped_1904.form.wall_thickness_front_m`, `hanford_house_2008_calumet.as_mapped_1904.form.wall_thickness_side_m`, `hanford_house_2008_calumet.as_mapped_1904.form.service_wall_brick`, `hanford_house_2008_calumet.as_mapped_1904.form.roof_pitch_deg`, `hanford_house_2008_calumet.as_mapped_1904.form.eave_overhang_m`, `hanford_house_2008_calumet.as_mapped_1904.form.stair_tread_m`, `hanford_house_2008_calumet.as_mapped_1904.form.stair_landing_depth_m`, `hanford_house_2008_calumet.as_mapped_1904.form.stoop_width_m`, `hanford_house_2008_calumet.as_mapped_1904.form.north_bays`, `hanford_house_2008_calumet.as_mapped_1904.form.rear_bays`, `hanford_house_2008_calumet.as_mapped_1904.form.rainwater`, `hanford_house_2008_calumet.as_mapped_1904.form.window_kit`, `hanford_house_2008_calumet.as_mapped_1904.form.yard`"
+          "text": "`hanford_house_2008_calumet.as_mapped_1904.form.wall_thickness_front_m`, `hanford_house_2008_calumet.as_mapped_1904.form.wall_thickness_side_m`, `hanford_house_2008_calumet.as_mapped_1904.form.service_wall_brick`, `hanford_house_2008_calumet.as_mapped_1904.form.roof_pitch_deg`, `hanford_house_2008_calumet.as_mapped_1904.form.eave_overhang_m`, `hanford_house_2008_calumet.as_mapped_1904.form.stair_tread_m`, `hanford_house_2008_calumet.as_mapped_1904.form.stair_landing_depth_m`, `hanford_house_2008_calumet.as_mapped_1904.form.north_bays`, `hanford_house_2008_calumet.as_mapped_1904.form.rear_bays`, `hanford_house_2008_calumet.as_mapped_1904.form.rainwater`, `hanford_house_2008_calumet.as_mapped_1904.form.window_kit`, `hanford_house_2008_calumet.as_mapped_1904.form.yard`"
         },
         {
           "label": "Review",

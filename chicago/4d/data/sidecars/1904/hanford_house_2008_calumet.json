@@ -195,7 +195,7 @@
         "dormers": [
           {
             "face": "street",
-            "along_m": 8.6,
+            "along_m": 8.85,
             "head": "gable",
             "gable_pitch_deg": 50,
             "sash": {
@@ -240,10 +240,14 @@
         "crown": {
           "form": "hip",
           "over_bay": "pavilion",
+          "front_span_m": [
+            0.0,
+            6.9
+          ],
           "depth_m": 4.2,
-          "overhang_m": 0.9,
+          "overhang_m": 1.1,
           "point": true,
-          "pitch_deg": 55,
+          "pitch_deg": 53.0,
           "end_pitch_deg": 65,
           "finial": {
             "height_m": 1.6,
@@ -285,7 +289,7 @@
       "sources": [
         "inland_architect_1883_12_hanford_plate"
       ],
-      "note": "Off the plate: the roof's steep faces about 3.2 m high over the cornice; a gabled dormer over the entrance bay on the street face and two on the south face (one over the flank's projecting bay, one near the rear), each a pedimented stone face with one light; and over the corner pavilion a tall pointed hip roof carried up past the deck to an iron finial. Heights, pitches and the sash are read at the front's scale; the deck and the north and rear faces, which the plate does not see, are the kit's. T-3791, through the plate's solved camera: the street face has two gabled dormers, over the window bay (x 1370-1475 px) and over the entrance bay; the south face's dormer stands between the projecting bay and the oriel (x 830-920 px, u about 15.3), not over the bay, which carries its own gable. The pointed roof's own two gabled dormers (T-3791, through the plate's camera): on its street end over the window bay, its light at x 1362-1405 px (v about 3.65) and its pediment's apex at about y 493, the broadest dormer the plate draws; and on its south face beside the stack, its light at x 1063-1103 px (u about 23.4, as far east as the crown's south-east hip leaves it 0.3 m clear), standing on the cornice, its apex at about y 503. Each is read at the face's scale: sash and pediment heights from the plate's pixels, the street one's pediment held at the 60 degrees K01 allows a dormer's, where the plate's reads steeper."
+      "note": "Off the plate: the roof's steep faces about 3.2 m high over the cornice; a gabled dormer over the entrance bay on the street face and two on the south face (one over the flank's projecting bay, one near the rear), each a pedimented stone face with one light; and over the corner pavilion a tall pointed hip roof carried up past the deck to an iron finial. Heights, pitches and the sash are read at the front's scale; the deck and the north and rear faces, which the plate does not see, are the kit's. T-3791, through the plate's solved camera: the street face has two gabled dormers, over the window bay (x 1370-1475 px) and over the entrance bay; the south face's dormer stands between the projecting bay and the oriel (x 830-920 px, u about 15.3), not over the bay, which carries its own gable. The pointed roof's own two gabled dormers (T-3791, through the plate's camera): on its street end over the window bay, its light at x 1362-1405 px (v about 3.65) and its pediment's apex at about y 493, the broadest dormer the plate draws; and on its south face beside the stack, its light at x 1063-1103 px (u about 23.4, as far east as the crown's south-east hip leaves it 0.3 m clear), standing on the cornice, its apex at about y 503. Each is read at the face's scale: sash and pediment heights from the plate's pixels, the street one's pediment held at the 60 degrees K01 allows a dormer's, where the plate's reads steeper. The roof spans the pavilion and recessed window bay together, from v 0.0 to 6.9 m, above the stepped front. The pointed apex comes close to x 1280, y 365 on the original engraving when this footprint is read through the fitted camera. The pitches and cornice projection are approximate. The entrance dormer sits at v 8.85 m, clear of the crown's cornice."
     },
     "roof_covering": {
       "value": {
@@ -311,9 +315,12 @@
       "note": "RECONSTRUCTED: the porch's floor."
     },
     "stoop_width_m": {
-      "value": 1.8,
-      "confidence": "reconstructed",
-      "note": "RECONSTRUCTED: K07's flight."
+      "value": 2.1,
+      "confidence": "inferred",
+      "note": "The 1883 plate places the stair's upper cheeks near x 1604 and 1695 px. Read through the fitted camera at the porch's outer edge this is about 2.1 m across.",
+      "sources": [
+        "inland_architect_1883_12_hanford_plate"
+      ]
     },
     "entrance_bay": {
       "value": "north",
@@ -325,6 +332,7 @@
     },
     "front_bays": {
       "value": [
+        5.9,
         8.7
       ],
       "confidence": "inferred",
@@ -332,7 +340,7 @@
         "inland_architect_1883_12_hanford_plate",
         "sanborn_1911_chicago_v3_sheet_35"
       ],
-      "note": "The entrance bay under its porch (s 6.9-10.5), north of the corner block. T-3791: the plate's window bay (s 4.05-6.9) is carried in the corner block with the pavilion, because the pointed roof the plate draws over them covers both: through the plate's solved camera its apex stands over v about 3.45 m, the middle of s 0-6.9, not of the pavilion's 4.05 m."
+      "note": "The 1883 plate shows a window bay on the recessed wall north of the pavilion and the entrance bay under the porch. On the fitted camera the middle bay's principal light spans approximately x 1420–1470 px. Its centre is on the wall behind the pavilion's 0.45 m return."
     },
     "side_bays": {
       "value": [
@@ -544,24 +552,53 @@
             },
             "fabric": "stone"
           },
-          "stoop_v_m": 8.7,
+          "stoop_v_m": 8.09,
           "terrace": [
             {
-              "side": "left",
-              "to_v_m": 7.0
-            },
-            {
               "side": "right",
-              "to_v_m": 10.4
+              "to_v_m": 10.4,
+              "parapet": {
+                "height_m": 0.3,
+                "thickness_m": 0.13,
+                "holes": [
+                  0,
+                  0
+                ]
+              }
             }
-          ]
+          ],
+          "cheek_form": {
+            "kind": "swept",
+            "fall": "straight",
+            "head_m": 0.34,
+            "foot_m": 0.64,
+            "block_m": 0.42,
+            "flare": [
+              {
+                "side": "left",
+                "out_m": 0.22
+              },
+              {
+                "side": "right",
+                "out_m": 0.14
+              }
+            ],
+            "newel": {
+              "width_m": 0.35,
+              "cap_m": [
+                0.08,
+                0.05
+              ],
+              "knob_m": 0.14
+            }
+          }
         }
       },
       "confidence": "inferred",
       "sources": [
         "inland_architect_1883_12_hanford_plate"
       ],
-      "note": "The plate's entrance porch at the front's north end: round stone columns carrying an entablature and a balustraded balcony before the chamber window, over a stone stoop. K07's hooded porch on columns with its rail. The plate's flight runs down northward along the front; K07's runs straight out to the walk, a liberty (L-k01-2008-calumet-3790). T-3791: the porch's columns re-read through the plate's solved camera at v 7.2, 8.5 and 9.6-9.8 m (x 1595-1610, 1650-1665 and 1700-1710 px on the porch's front), the hood kept at 3.4 m (its north end about 0.5 m past the plate's, within the fit)."
+      "note": "The December 1883 engraving shows the columned porch, a balcony with a stone rail, and the flight's riser faces. The treads widen toward the camera and their edges converge along the street front, so the stair descends outward toward Calumet Avenue. The upper cheeks start between the porch columns. The broad flight has sloping stone cheeks flared at the bottom and capped stone newels. The fitted camera gives an approximate width and centre. The cheek and newel dimensions are estimates."
     },
     "boundary": {
       "value": {
@@ -602,10 +639,10 @@
           "id": "pavilion",
           "variant": "k08.projection.full_height",
           "wall": "k01.wall.street_front",
-          "s_m": 3.0,
+          "s_m": 2.025,
           "fabric": "front_stone",
           "plan": {
-            "width_m": 6.0,
+            "width_m": 4.05,
             "proud_m": 0.45
           },
           "storeys": [
@@ -618,21 +655,10 @@
                   "clear_height_m": 0.8,
                   "sill_m": 0.2,
                   "at": [
-                    0.3587
+                    0.53
                   ],
                   "recess_m": 0.4,
                   "why_not_ordinary": "the pavilion's basement light, read off the 1883 plate: one square opening under its wide principal light in the rusticated base, about as wide as the light above it is narrowed by its reveals"
-                },
-                {
-                  "opening": "k06.opening.sash_2over2_flat",
-                  "clear_width_m": 1.0,
-                  "clear_height_m": 0.8,
-                  "sill_m": 0.2,
-                  "at": [
-                    0.8261
-                  ],
-                  "recess_m": 0.4,
-                  "why_not_ordinary": "the window bay's basement light, under its principal light in the rusticated base (the 1883 plate's x 1420-1460 px)"
                 }
               ]
             },
@@ -645,27 +671,10 @@
                   "clear_height_m": 2.7,
                   "sill_m": 0.4,
                   "at": [
-                    0.3587
+                    0.53
                   ],
                   "recess_m": 0.4,
                   "why_not_ordinary": "the pavilion's one wide principal light a storey, as the 1883 plate draws it: about 0.4 of the pavilion's width (about 80 of 200 px on the rotated crop) and taller than the bays' lights beside it",
-                  "surround": {
-                    "band_m": 0.12,
-                    "proud_m": 0.03,
-                    "head_m": 0.15,
-                    "head_proud_m": 0.12
-                  }
-                },
-                {
-                  "opening": "k06.opening.sash_2over2_flat",
-                  "clear_width_m": 1.1,
-                  "clear_height_m": 2.6,
-                  "sill_m": 0.4,
-                  "at": [
-                    0.8261
-                  ],
-                  "recess_m": 0.4,
-                  "why_not_ordinary": "the window bay's principal light, now inside the corner block under the pointed roof; read off the 1883 plate through its solved camera at v 5.5-6.6 m (x 1420-1470 px)",
                   "surround": {
                     "band_m": 0.12,
                     "proud_m": 0.03,
@@ -684,27 +693,10 @@
                   "clear_height_m": 2.3,
                   "sill_m": 0.4,
                   "at": [
-                    0.3587
+                    0.53
                   ],
                   "recess_m": 0.4,
                   "why_not_ordinary": "the pavilion's wide chamber light, as the 1883 plate draws it over the principal one, a little narrower and shorter",
-                  "surround": {
-                    "band_m": 0.12,
-                    "proud_m": 0.03,
-                    "head_m": 0.15,
-                    "head_proud_m": 0.12
-                  }
-                },
-                {
-                  "opening": "k06.opening.sash_2over2_flat",
-                  "clear_width_m": 1.0,
-                  "clear_height_m": 2.3,
-                  "sill_m": 0.4,
-                  "at": [
-                    0.8261
-                  ],
-                  "recess_m": 0.4,
-                  "why_not_ordinary": "the window bay's chamber light, over its principal one, as the 1883 plate draws it",
                   "surround": {
                     "band_m": 0.12,
                     "proud_m": 0.03,
@@ -869,7 +861,7 @@
         "inland_architect_1883_12_hanford_plate",
         "sanborn_1911_chicago_v3_sheet_35"
       ],
-      "note": "The corner pavilion: the plate's south end of the front, about 4.05 m wide, stepped forward of the bays north of it and carried up as its own block under the pointed roof, one wide light a storey over a basement light; 0.45 m proud (the plate's shadowed return). The south flank's projecting bay: the 1911 sheet's stone projection (s35xfp-calumet_2008-b1 p4, u 7.6-11.9, about 1.2-1.7 m out, its corners canted), which the plate draws two storeys high under a gabled dormer and the flank's west stack; built square (the sheet's canted corners not built). T-3791, through the plate's solved camera: the projecting bay carries three lights a storey and rises past the main cornice into an attic of three short lights under a coped stone gable (the plate's x 622-752 px), where it had one light a storey under a flat top and a roof dormer; and the south flank's round oriel on corbels at the chamber storey (x 920-1000 px, u about 17.5-20.1 m), which T-3790 left unbuilt, is built as K08's bowed oriel under the main cornice."
+      "note": "The corner pavilion: the plate's south end of the front, 4.05 m wide, stepped forward of the main wall that carries the window and entrance bays. Its pointed roof covers the window bay as well, one wide light a storey over a basement light; 0.45 m proud (the plate's shadowed return). The south flank's projecting bay: the 1911 sheet's stone projection (s35xfp-calumet_2008-b1 p4, u 7.6-11.9, about 1.2-1.7 m out, its corners canted), which the plate draws two storeys high under a gabled dormer and the flank's west stack; built square (the sheet's canted corners not built). T-3791, through the plate's solved camera: the projecting bay carries three lights a storey and rises past the main cornice into an attic of three short lights under a coped stone gable (the plate's x 622-752 px), where it had one light a storey under a flat top and a roof dormer; and the south flank's round oriel on corbels at the chamber storey (x 920-1000 px, u about 17.5-20.1 m), which T-3790 left unbuilt, is built as K08's bowed oriel under the main cornice."
     },
     "rear_wings": {
       "value": [

@@ -1,3 +1,7 @@
+## T-3791 — Hanford House roof, pavilion and stairs (2 December 2026)
+
+The 4.05 m pavilion steps forward of the adjacent window bay beneath a crown spanning both. The fitted 1883 view places the rebuilt apex within 17 px of the engraving. Visible risers and the tread edges support an outward flight. The rebuilt stair has sloping stone cheeks and capped newels. Both reference views retain an open difference for the opening beneath the south side of the porch landing.
+
 ## T-3791 — Hanford House’s south windows (2 December 2026)
 
 The December 1883 engraving shows one chamber window above three tall principal-floor windows and three short basement windows on the south wall near Calumet Avenue. The K01 structure record now places those openings individually. The master rebuilt byte-for-byte, and Chromium rendered the compressed model at desktop and phone widths. Both reference views still differ at the roof apex, the front pavilion’s setback, and the direction of the porch stairs.
