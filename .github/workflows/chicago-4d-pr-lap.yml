@@ -158,6 +158,7 @@ jobs:
           # CI check modes here on a published mirror, without weakening either.
           ./tools/publish.sh
           python3 tools/report_census_1840_residue.py --check
+          python3 tools/rebuild_closing_set.py --build
           python3 tools/rebuild_closing_set.py --check
           node tools/rederive.mjs --check
           node tools/audit_manifest_coverage.mjs
@@ -173,6 +174,7 @@ jobs:
           expected = {
               "chicago/4d/assets/manifest.versions.json",
               "chicago/4d/data/street_section/walk_joins_1904.json",
+              "chicago/4d/docs/RESEARCH/closing-convergence-2026-09.md",
               "chicago/4d/tools/derived_manifest.json",
               "chicago/4d/tools/writer_inventory.json",
           }
@@ -185,6 +187,7 @@ jobs:
           git add \
             chicago/4d/assets/manifest.versions.json \
             chicago/4d/data/street_section/walk_joins_1904.json \
+            chicago/4d/docs/RESEARCH/closing-convergence-2026-09.md \
             chicago/4d/tools/derived_manifest.json \
             chicago/4d/tools/writer_inventory.json
           git status --short
