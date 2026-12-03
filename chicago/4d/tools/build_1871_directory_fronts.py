@@ -813,8 +813,21 @@ DOC = ("T-3803. The firms Edwards' 1871 directory lists at numbered addresses on
        "with a word the book prints only once is left out as a likely misreading.")
 
 
-def write(ocr):
+def write(ocr, preserve_face_geometry=False):
     faces, firms, trades, weights, fallback, examples, streets_seen = extract(ocr)
+    if preserve_face_geometry:
+        # T-3969 is a trade-frequency refresh, not a re-georeferencing pass.
+        # Keep the established face endpoints so this change cannot move named
+        # tenants between generated fronts. Still independently re-read all
+        # firms, numbering and face attributes other than the endpoints.
+        previous = json.loads(OUT.read_text())
+        def without_endpoints(rows):
+            return [{k: v for k, v in row.items() if k not in ("a", "b")} for row in rows]
+        if (previous["firms"] != firms
+                or previous["numbering"]["streets"] != NUMBERING
+                or without_endpoints(previous["faces"]) != without_endpoints(faces)):
+            raise ValueError("Historical firms, numbering or face attributes changed; use full rebuild and review")
+        faces = previous["faces"]
     doc = {
         "_doc": DOC,
         "schema": "chicago-1871-directory-fronts-v1",
@@ -906,10 +919,12 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--ocr")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--preserve-face-geometry", action="store_true",
+                    help="Refresh OCR trades without moving established face endpoints; requires existing dataset")
     a = ap.parse_args()
     if a.check:
         sys.exit(check())
     if not a.ocr:
         ap.error("--ocr <djvu.txt> or --check")
-    write(a.ocr)
+    write(a.ocr, preserve_face_geometry=a.preserve_face_geometry)
     sys.exit(check())
