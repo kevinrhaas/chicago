@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3520, ts: '2026-12-03T07:31:30.404Z', date: 'Dec 3, 2026, 1:31 AM CT', title: 'Masonry bands return to 2021 Prairie', kind: 'improvement',
+    items: [
+      'The horizontal bands in the historic photograph now run along the south wall and turn the angled corner of the wing.',
+    ] },
   { v: 3519, ts: '2026-12-03T06:23:32.833Z', date: 'Dec 3, 2026, 12:23 AM CT', title: '1871 business Inspect records explain historical confidence', kind: 'improvement',
     items: [
       'See original business addresses and directory entries.',
