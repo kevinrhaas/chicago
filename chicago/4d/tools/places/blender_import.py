@@ -50,26 +50,26 @@ def floor_height(vertices, faces):
     return max(areas, key=areas.get) * 0.05
 
 
-def walk_grid(vertices, faces, requested_spawn):
+def walk_grid(vertices, faces, requested_spawn, *, cell=GRID_M, radius=WALK_RADIUS_M):
     """Sample floor, overhead clearance and shoulder room in the scan's local metres."""
     floor = floor_height(vertices, faces)
-    east = math.floor(min(v.x for v in vertices) / GRID_M) * GRID_M
-    north = math.floor(min(v.y for v in vertices) / GRID_M) * GRID_M
-    columns = 1 + math.ceil((max(v.x for v in vertices) - east) / GRID_M)
-    rows = 1 + math.ceil((max(v.y for v in vertices) - north) / GRID_M)
+    east = round(math.floor(min(v.x for v in vertices) / cell) * cell, 3)
+    north = round(math.floor(min(v.y for v in vertices) / cell) * cell, 3)
+    columns = 1 + math.ceil((max(v.x for v in vertices) - east) / cell)
+    rows = 1 + math.ceil((max(v.y for v in vertices) - north) / cell)
     if columns * rows > 450_000:
         raise ValueError("The scan is too wide for the interior walking grid")
     tree = BVHTree.FromPolygons(vertices, faces, all_triangles=True)
     cells = [None] * (columns * rows)
     for row in range(rows):
         for column in range(columns):
-            e, n = east + (column + 0.5) * GRID_M, north + (row + 0.5) * GRID_M
+            e, n = east + (column + 0.5) * cell, north + (row + 0.5) * cell
             point, normal, _, _ = tree.ray_cast(Vector((e, n, floor + 0.44)), DOWN, 0.92)
             if point is None or abs(normal.z) < 0.7:
                 continue
             if tree.ray_cast(Vector((e, n, point.z + 0.06)), UP, HEADROOM_M - 0.06)[0] is not None:
                 continue
-            if any(tree.ray_cast(Vector((e, n, point.z + height)), direction, WALK_RADIUS_M)[0] is not None
+            if any(tree.ray_cast(Vector((e, n, point.z + height)), direction, radius)[0] is not None
                    for height in (0.18, 0.78, 1.48) for direction in DIRECTIONS):
                 continue
             cells[row * columns + column] = round(point.z * 1000)
@@ -100,7 +100,7 @@ def walk_grid(vertices, faces, requested_spawn):
 
     if requested_spawn:
         e, n, bearing = requested_spawn
-        col, row = math.floor((e - east) / GRID_M), math.floor((n - north) / GRID_M)
+        col, row = math.floor((e - east) / cell), math.floor((n - north) / cell)
         index = row * columns + col
         if not (0 <= col < columns and 0 <= row < rows):
             raise ValueError("The requested entry is outside the scan")
@@ -125,12 +125,12 @@ def walk_grid(vertices, faces, requested_spawn):
                     key=lambda i: (min(reach(i, dx, dy) for dx, dy, _ in axes),
                                    max(reach(i, dx, dy) for dx, dy, _ in axes)))
         row, col = divmod(index, columns)
-        e, n = east + (col + 0.5) * GRID_M, north + (row + 0.5) * GRID_M
+        e, n = east + (col + 0.5) * cell, north + (row + 0.5) * cell
         _, _, bearing = max(axes, key=lambda axis: reach(index, *axis[:2]))
 
     return {
         "spawn": {"local_e": round(e, 3), "local_n": round(n, 3), "yaw_deg": bearing % 360},
-        "walk": {"east": round(east, 3), "north": round(north, 3), "cell": GRID_M,
+        "walk": {"east": east, "north": north, "cell": cell,
                  "columns": columns, "rows": rows,
                  "floor_mm": [value if i in area else None for i, value in enumerate(cells)]},
     }
@@ -143,17 +143,37 @@ def main():
     parser.add_argument("navigation", type=Path)
     parser.add_argument("--blend", type=Path)
     parser.add_argument("--spawn", nargs=3, type=float)
+    parser.add_argument("--recipe", type=Path)
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.wm.obj_import(filepath=str(args.obj), forward_axis="Y", up_axis="Z")
+    recipe = {}
+    if args.recipe:
+        # Blender executes this file as a script and has its own Python search path.
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from blender_cleanup import cleanup
+        from cleanup_recipe import load_recipe
+        recipe = load_recipe(args.recipe)
+        catalog = cleanup(recipe)
     vertices, faces = scan_geometry()
     print(f"MatterPak mesh: {len(vertices)} vertices, {len(faces)} triangles", flush=True)
-    walking = walk_grid(vertices, faces, args.spawn)
+    walking = walk_grid(vertices, faces, args.spawn, **recipe.get("navigation", {}))
+    if args.recipe:
+        grid = walking["walk"]
+        for stop in recipe.get("route", []):
+            e, n = stop["at"]
+            col = math.floor((e - grid["east"]) / grid["cell"])
+            row = math.floor((n - grid["north"]) / grid["cell"])
+            if (not (0 <= col < grid["columns"] and 0 <= row < grid["rows"])
+                    or grid["floor_mm"][row * grid["columns"] + col] is None):
+                raise ValueError(f"Cleanup route cannot reach {stop['name']} from the entry")
+        if catalog:
+            walking["objects"] = catalog
     args.navigation.write_text(json.dumps(walking))
     bpy.ops.export_scene.gltf(filepath=str(args.glb), export_format="GLB", export_keep_originals=True,
                               export_image_format="AUTO", export_normals=False,
-                              export_cameras=False, export_lights=False)
+                              export_cameras=False, export_lights=False, export_extras=bool(args.recipe))
     if args.blend:
         bpy.ops.file.pack_all()
         bpy.ops.wm.save_as_mainfile(filepath=str(args.blend))

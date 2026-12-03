@@ -28,6 +28,7 @@ import { createTouchBackend, prefersTouch } from './controls/touch.js';
 import { createGamepadBackend } from './controls/gamepad.js';
 import { controller } from './controls/controller-profile.js';
 import { mountControllerSetup, mountControllerHud } from './controls/controller-ui.js';
+import { LANG } from './strings/index.js';
 
 const $ = (id) => document.getElementById(id);
 const title = $('gate-title');
@@ -74,6 +75,47 @@ function loading(message, fraction = null) {
     bar.setAttribute('aria-valuenow', String(percent));
     bar.firstElementChild.style.width = percent + '%';
   }
+}
+
+function inspectObjects(entries, model, camera, intent) {
+  if (!entries?.length) return null;
+  const objects = new Map(entries.map((entry) => [entry.id, entry]));
+  const nodes = new Set();
+  model.traverse((node) => { if (node.userData.placeObject) nodes.add(node.userData.placeObject); });
+  for (const id of objects.keys()) if (!nodes.has(id)) throw new Error('Missing place object ' + id);
+
+  const dialog = document.createElement('dialog');
+  dialog.id = 'place-object-card';
+  dialog.className = 'recall-card';
+  dialog.setAttribute('aria-labelledby', 'place-object-name');
+  dialog.setAttribute('aria-describedby', 'place-object-description');
+  dialog.innerHTML = `<h2 class="recall-title" id="place-object-name"></h2>
+    <p class="recall-body" id="place-object-description"></p>
+    <form method="dialog" class="recall-actions"><button class="recall-cancel" autofocus>Close</button></form>`;
+  document.body.append(dialog);
+  const name = $('place-object-name');
+  const description = $('place-object-description');
+  const ray = new THREE.Raycaster();
+  ray.far = 4.5;
+  const center = new THREE.Vector2();
+
+  function open(point) {
+    camera.updateMatrixWorld();
+    ray.setFromCamera(point || center, camera);
+    const [hit] = ray.intersectObject(model, true);
+    let entry;
+    for (let node = hit?.object; node && !entry; node = node.parent) entry = objects.get(node.userData.placeObject);
+    if (!entry) return false;
+    intent.clear();
+    if (document.pointerLockElement) document.exitPointerLock();
+    name.textContent = entry.name;
+    description.textContent = entry.description;
+    dialog.showModal();
+    api.inspectCount = (api.inspectCount ?? 0) + 1;
+    return true;
+  }
+
+  return { open, get active() { return dialog.open; } };
 }
 
 async function account() {
@@ -176,7 +218,7 @@ async function boot() {
 
   hud.omitTabs(['evidence', 'people', 'businesses']);
   const help = { ...guideApp, load: () => sectionScreen('guide') };
-  const apps = [{ id: 'home', label: 'Home', code: 'HOME', order: 0, load: () => ({}) }, moveApp, help, settingsApp];
+  const apps = [{ id: 'home', label: 'Home', code: 'HOME', order: 0, panel: 'nav-home' }, moveApp, help, settingsApp];
   navigatorUi = createNavigator({
     root: $('navigator'), scene, pose, where, move: () => ({ pace: hud.moveMode }),
     units: () => hud.settings.units, keysActive: () => started, escFree: () => !panelOpen(),
@@ -189,10 +231,31 @@ async function boot() {
   });
   installDrawerHost({ hud, navigator: navigatorUi, openGoTo: snapBack });
   $('place-reset').addEventListener('click', () => { snapBack(); navigatorUi.dock(); });
+  const allPlaces = $('place-all');
+  const exit = $('place-exit');
+  if (LANG === 'es') {
+    $('place-exit-title').textContent = '¿Salir de este lugar?';
+    $('place-exit-body').textContent = `Dejarás atrás tu posición en ${record.title}.`;
+    $('place-exit-stay').textContent = 'Quedarme aquí';
+    $('place-exit-go').textContent = 'Todos los lugares';
+  } else {
+    $('place-exit-body').textContent = `Your position in ${record.title} will be left behind.`;
+  }
+  allPlaces.addEventListener('click', (event) => {
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (exit.open) return;
+    intent.clear();
+    exit.returnValue = '';
+    exit.showModal();
+  });
+  exit.addEventListener('close', () => {
+    if (exit.returnValue === 'leave') location.assign(allPlaces.href);
+  });
   $('year-badge').addEventListener('click', () => navigatorUi.select('home'));
   $('year-badge').setAttribute('aria-label', 'Open the Navigator');
   $('year-badge').setAttribute('aria-controls', 'navigator');
-  panelOpen = () => hud.panelOpen() || navigatorUi.level > 0 || navigation.fullOpen;
+  panelOpen = () => exit.open || hud.panelOpen() || navigatorUi.level > 0 || navigation.fullOpen;
   Object.assign(api, { record, walker, intent, hud, navigator: navigatorUi, navigation, gamepad });
 
   const mouse = createPointerLockBackend({
@@ -204,13 +267,20 @@ async function boot() {
     snapTurn: () => hud.settings.snapTurn, onViewport: resize,
     ui: { layer: $('touch-layer'), stick: $('stick'), knob: $('stick-knob') },
   });
+  let inspection;
+  const appPanelOpen = panelOpen;
+  panelOpen = () => !!inspection?.active || appPanelOpen();
   canvas.addEventListener('pointerdown', (event) => {
     if (!started || panelOpen()) return;
     if (event.pointerType === 'touch') backends.activate(touch);
     else if (event.pointerType === 'mouse') backends.activate(mouse);
   }, { capture: true });
-  canvas.addEventListener('click', () => {
-    if (started && !panelOpen() && backends.active === mouse) mouse.lock();
+  canvas.addEventListener('click', (event) => {
+    if (!started || panelOpen() || backends.active !== mouse || mouse.isLocked || mouse.dragged) return;
+    const rect = canvas.getBoundingClientRect();
+    const point = { x: (event.clientX - rect.left) * 2 / rect.width - 1,
+      y: 1 - (event.clientY - rect.top) * 2 / rect.height };
+    if (!inspection?.open(point)) mouse.lock();
   });
   canvas.addEventListener('webglcontextlost', () => {
     started = false;
@@ -252,6 +322,7 @@ async function boot() {
   });
   if (gl.isContextLost()) return;
   world.add(gltf.scene);
+  inspection = inspectObjects(record.objects, gltf.scene, camera, intent);
   renderer.render(world, camera);
   if (gl.isContextLost()) return;
   api.ready = true;
@@ -277,6 +348,8 @@ async function boot() {
     if (!started) return;
     elapsed += dt;
     backends.active?.update(dt);
+    const inspect = intent.takeInteract();
+    if (!panelOpen() && inspect) inspection?.open(inspect.point);
     if (!panelOpen()) walker.update(dt, intent);
     else intent.clearLook();
     navigation.update(pose());

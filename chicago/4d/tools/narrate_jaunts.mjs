@@ -35,6 +35,7 @@ import { fileURLToPath } from 'node:url';
 import { narrationScripts, textKey, clipKey, INDEX_PATH, NARRATOR, NARRATORS, DEFAULT_NARRATOR } from '../renderers/web/js/narration.js';
 import { streetKey, STREET_SPEAKER, sayKey, speakersOf } from '../renderers/web/js/street-talk.js';
 import { readTeller, suits } from '../renderers/web/js/tales.js';
+import { echoOf } from '../renderers/web/js/asks.js';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const API = 'https://api.elevenlabs.io';
@@ -91,7 +92,7 @@ export function directionProblems(scripts, directions) {
     const k = `${s.part}:${s.id}`, d = directions[s.jaunt]?.[k];
     seen.add(`${s.jaunt}/${k}`);
     if (d != null && !sameWords(d, s.text)) problems.push(`${s.jaunt}/${k}: the direction's words differ from the script's`);
-    if (d != null && s.part === 'onward') problems.push(`${s.jaunt}/${k}: a closing line is shared by every jaunt and has no direction of its own (T-3755)`);
+    if (d != null && (s.part === 'onward' || s.part === 'invite')) problems.push(`${s.jaunt}/${k}: a closing line is shared by every jaunt and has no direction of its own (T-3755)`);
   }
   for (const [jaunt, map] of Object.entries(directions))
     for (const k of Object.keys(map)) if (!seen.has(`${jaunt}/${k}`)) problems.push(`${jaunt}/${k}: direction for a part the jaunt does not have`);
@@ -164,7 +165,7 @@ async function jauntScripts(config, entries, out, { root, only }) {
       const text_sha256 = await textKey(script.text);
       // T-3755: a stop's closing line is one clip shared by every jaunt that says it, so it is
       // always read from its plain words: a jaunt's own performance of it would re-voice it per jaunt.
-      const directed = script.part === 'onward' ? null : direction[`${script.part}:${script.id}`];
+      const directed = script.part === 'onward' || script.part === 'invite' ? null : direction[`${script.part}:${script.id}`];
       const spoken = directed != null && sameWords(directed, script.text) ? directed : script.text;
       const spoken_sha256 = sha(spoken);
       for (const narrator of script.speaker === NARRATOR ? narrators : [null]) {
@@ -244,9 +245,14 @@ export function talesToVoice(lib, street) {
     if (got) got.tellers++;
     else byKey.set(k, { item, paragraph: i, speaker, text: words, tellers: 1 });
   });
+  // An answer opens on its question said back (asks.js echoOf; the owner, 2026-12-03).
   const said = (item, speaker) => {
+    if (item.q) add(`${item.id}.q`, [echoOf(item.q)], speaker);
     add(item.id, item.text ?? item.a ?? [], speaker);
-    for (const [j, m] of (item.more ?? []).entries()) add(`${item.id}.more${j}`, m.a ?? [], speaker);
+    for (const [j, m] of (item.more ?? []).entries()) {
+      if (m.q) add(`${item.id}.more${j}.q`, [echoOf(m.q)], speaker);
+      add(`${item.id}.more${j}`, m.a ?? [], speaker);
+    }
   };
   const fits = (item, roles) => item.roles?.some((r) => roles.includes(r));
   for (const personId of [...new Set([...Object.keys(street?.people ?? {}), ...(street?.own ?? [])])].sort()) {

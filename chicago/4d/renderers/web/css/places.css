@@ -18,6 +18,9 @@
 .place-card-text strong { font-size: clamp(1.22rem, 2.2vw, 1.6rem); }
 .place-card-text span, .place-empty { color: var(--ink-dim); }
 
+#place-object-card { width: min(360px, calc(100% - 32px)); }
+#place-object-card::backdrop { background: color-mix(in srgb, var(--page, #05070d) 55%, transparent); }
+
 [data-places="viewer"] :is(.arrival-instrument, #gate-wig, .gate-keys, #btn-fly, #btn-confidence,
   #street-readout, #street-toggle, #today-view, #btn-bug, #guide-tour, .badge-dot, .arrival-sound,
   #nav-front, #nav-jaunt, #nav-tile-confidence, #nav-mute-all, #nav-mute-music, #nav-mute-narration,
@@ -36,5 +39,8 @@
 [data-places="viewer"] #gate-sub { margin: 1rem 0; }
 [data-places="viewer"] #gate:not([data-signin]) .gate-btn[disabled] { display: none; }
 [data-places="viewer"] .nav-choice:is(a) { text-decoration: none; }
+[data-places="viewer"] .nav-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#place-exit { width: min(360px, calc(100% - 32px)); }
+#place-exit::backdrop { background: color-mix(in srgb, var(--page, #05070d) 62%, transparent); backdrop-filter: blur(3px); }
 [data-places="viewer"] #gate[data-signin="open"] #gate-sub { display: none; }
 [data-places="viewer"] #gate-btn:not(:disabled) { display: inline-flex; align-items: center; justify-content: center; }

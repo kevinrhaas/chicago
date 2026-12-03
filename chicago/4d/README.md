@@ -54,3 +54,45 @@ Read **`AGENTS.md`** before doing anything — it is one page and it carries a s
 constraint about Indigenous history that applies to every session.
 
 Published at `site/4d/` (walk app at `walk/?year=1835`).
+
+## MatterPak Places
+
+Scan a MatterPak before making cleanup decisions:
+
+```bash
+python3 tools/places/scan_matterpak.py Wine_Store_MatterPak.zip \
+  --output wine-store-scan.json
+```
+
+The report binds the archive SHA-256 and records every source OBJ group's name,
+face range, bounds, materials and stable evidence hash. MatterPak groups are capture
+chunks, not objects: a review or import wizard must use that evidence to propose and
+confirm semantic items such as chairs, displays or captured people. Approved splits,
+removals, repairs, moves, texture treatment and walking clearances belong in the
+versioned package cleanup recipe so a re-import can reproduce them.
+
+Run a reviewed cleanup as part of the same headless import:
+
+```bash
+python3 tools/places/import_matterpak.py Wine_Store_MatterPak.zip \
+  --output /tmp/wine-store-reviewed --slug wine-store --title 'Wine Store' \
+  --spawn 1.1 -1.7 270 --recipe places/packages/wine-store/cleanup-recipe.json \
+  --ktx-quality 128 --meshopt --split-desktop
+```
+
+The recipe's regions select faces in scan-local east, north and height in metres.
+An edit can split and keep those faces, move them, smooth them within a measured
+limit, remove them or replace them with models textured from the original atlas.
+Keep and repair operations preserve the source UVs. Replacement surfaces name a
+source material, texture rectangle and projection plane. An optional catalog
+entry follows the separated object into both browser models.
+
+Imports check the archive hash, reject overlapping or empty selections, and
+regenerate the collision grid from the edited geometry. Named route stops must
+be reachable from the entry through clear floor cells. A build that misses a
+stop fails before publication. Leave the build private while reviewing it and
+enter the source permission through the existing publishing flow.
+
+An import wizard can run these two commands in a background worker. The browser
+can show the scan and collect review decisions. Blender, mesh compression and
+texture encoding run in the worker and return the preview and saved recipe.

@@ -290,6 +290,9 @@ a.era:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 1
 .early-card .ic{position:absolute;right:18px;top:18px;width:18px;height:18px}
 .early-card:hover{border-color:var(--ink-dim);transform:translateY(-2px)}
 @media(max-width:860px){.early-cards{grid-template-columns:1fr}}
+.early-line{margin-top:14px;text-align:center;font:400 13px/1.6 var(--body);color:var(--ink-faint)}
+.early-line a{color:var(--ink-dim);text-decoration:underline;text-decoration-color:var(--edge-strong);text-underline-offset:3px}
+.early-line a:hover{color:var(--ink)}
 
 /* ---- Next page pager --------------------------------------------------------------------------------------- */
 .pager{display:grid;grid-template-columns:1fr 1fr;gap:14px}
