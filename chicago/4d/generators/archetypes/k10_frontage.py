@@ -53,6 +53,7 @@ CRESTING = "k10.cresting.iron_ridge"
 DORMER = "k10.dormer.pedimented_on_bracketed_eave"
 ROLE_MATERIAL = {"timber": "fascia", "iron": "iron",   # the eave's painted timber; the house's iron
                  "stone": "bay_stone",                  # T-2460: a bay's stone, whose band the cornice continues
+                 "limestone": "limestone_trim",
                  "dormer": "dormer_stone"}              # T-3634: a stone dormer's dressed pediment, in its face's stone
 HEAD_HORN_M = 0.12      # K01's flat lintel runs this far past each jamb; K03's soldier head less
 HEAD_RISE_M = 0.30      # K01's lintel, the deepest head a K01 opening takes

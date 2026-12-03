@@ -1,3 +1,34 @@
+## Windows renderer stability (2 December 2026)
+
+A graphics detail change can replace the directional shadow target between paced frames. The renderer now keeps the one-shot rebuild request until Three.js draws a fresh target. An Edge regression reproduces the missing target on the previous code and passes repeated resizes with zero WebGL errors. When a WebGL context loss requires a reload, the app saves a lighter graphics setting before restarting and logs the actual boot and recovery profiles. Cloud Play completes its visible and accessible progress indicators before opening the stream. Windows checkouts preserve the exact bytes of the transport bindings and their measurement fixtures.
+
+The 1871 city initializes its collision cells before registering the viaduct posts. The assembled-city test confirms that walking and route planning both see the posts and can use the passage beneath the deck.
+
+Landmark ground generation now limits polygon overlap searches to neighboring cells and yields between source triangles. On the throttled Windows phone profile, the longest startup task in 1871 fell from 17.4 seconds to 5.1 seconds. The scene still took about 85 seconds to reach ready in that test.
+
+## T-3791 — Hanford House roof, pavilion and stairs (2 December 2026)
+
+The 4.05 m pavilion steps forward of the adjacent window bay beneath a crown spanning both. The fitted 1883 view places the rebuilt apex within 17 px of the engraving. Visible risers and the tread edges support an outward flight. The rebuilt stair has sloping stone cheeks and capped newels. Both reference views retain an open difference for the opening beneath the south side of the porch landing.
+
+## T-3791 — Hanford House’s south windows (2 December 2026)
+
+The December 1883 engraving shows one chamber window above three tall principal-floor windows and three short basement windows on the south wall near Calumet Avenue. The K01 structure record now places those openings individually. The master rebuilt byte-for-byte, and Chromium rendered the compressed model at desktop and phone widths. Both reference views still differ at the roof apex, the front pavilion’s setback, and the direction of the porch stairs.
+
+## T-1938 — Reid’s rear lot in July 1904 (2 December 2026)
+
+The Reid House nomination dates the detached coach house to 1910. The 1904 scene
+uses the shared reconstruction rules for the rear yard. The 1911 Sanborn trace and the 2003 photographs remain evidence for the
+later building. The Reid residence and the adjacent alley stables still stand in
+the scene.
+
+## T-3965 - Visitor history in the console (2 December 2026)
+
+Cloud Play could replace successful Firestore reads with an earlier site view. The console now keeps its Firestore and starter results available to all three site views. The existing visit history is read in place. Launch-page sign-ins update the visitor profile and year entries update the profile and log together.
+
+## T-3966 — Sign out from your profile (2 December 2026)
+
+Settings → You shows the current account above the character editor in every year. Sign out returns to that year's sign-in screen after the session ends. If sign-out fails, the visitor can retry in place.
+
 ## T-3964 — 1871 omnibus clearance (2 December 2026)
 
 Rounding the Great Central Depot return turn took the Tremont omnibus south of the Water
@@ -343,6 +374,10 @@ draw calls rise by 13 to 221 a stop (McVicker's 295 → 516) against the 7,800 b
 The side walls add about 21k visible triangles at McVicker's on light, and some 200k across the rings on
 the full and balanced tiers (desktop, full, with a first 640 m split: every stand read 170k to 370k lower).
 
+## T-3962 — 1871 horsecar jacket clipping (2 December 2026)
+
+The shared coat preparation removes covered skin at the rear sleeve and upper back. The model comparison found no skin crossings in the measured jacket area or new silhouette gaps at LOD 1–3. The published character models passed a Chromium render test at desktop and phone detail settings.
+
 ## T-3868 — 1871 horse cars finished: crews drawn, the pole at the yoke, one car on a stub, Sedgwick and Cottage Grove (29 November 2026)
 
 T-3844's leftovers, at the owner's word ("Ok fix them then"). **Crews**: the drivers and conductors
@@ -501,6 +536,12 @@ The reusable six-view [photo-reference template](PHOTO-FACE-REFERENCES.md) speci
 front, both three-quarter views, both profiles and rear, with a separate optional smile.
 Generated unseen angles remain reconstructed; automatic six-view ingestion and physical
 GPU crowd timing remain T-3553 work.
+## T-3553 — Mrs. Glessner's gardening pose
+
+During the weeding motion, skin on the bent knees comes through the close-cut skirt. The load-time clothing pass now culls the knee band on the paired body
+and opaque gored skirt at each detail level. The existing gown and gardening motion are
+reused. The focused regression checks the covered knees against the real exported body.
+
 ## T-3806 — The 1871 horse railways: tracks and running horse cars (27 November 2026)
 
 `tools/lay_horse_railways_1871.py` lays every line the 1871 directory (Edwards, p. 53) and
@@ -28604,3 +28645,19 @@ The character creator imports, previews, applies and removes the fitted file thr
 Imported geometry and skin materials belong to their actors rather than permanent shared variant caches. Immutable actor rows, appearance generations, pending/interim build barriers and serialized portrait retirement keep old/new fits and leases separate. Borrowed source buffers are detached before disposal; image retries/cache entries are retired before Blob URLs. Light uses prepared maps up to 256 pixels without a second phone downscale. Default NPC selection and historical photo bindings are not replaced by personal imports.
 
 Measured preparation: Dorothy's genuine new five-view landmark reads plus rear texture and six-view bake completed in 287.31 seconds with 6,642,136 KiB maximum child RSS (6.33 GiB); output 2,295,397 bytes, manifest ff9bdc002eecaaa8a5fc2337ba0571a361fd03b10dc4d0b73a113952a9233edf. The right profile used a recorded tighter crop of that same image; no other-side pixels or invented landmarks were substituted. Frontal RMS 2.82 px is at native 496×470 working front resolution, not comparable to the earlier doubled-panel 5.76 px reading. This is offline processing, not app RAM or GPU timing. Automatic profile geometry and final photographic fidelity remain unverified. Physical-GPU crowd timing remains T-3857. See PHOTO-TEMPLATES.md and L-photo-template-3931.
+
+## T-3961 — 1871 rooftop flags flutter (2 December 2026)
+
+McVicker’s Theatre, Crosby’s Opera House, Tremont House and the Merchants’ Insurance
+Building select the existing 37-star cloth path instead of rigid flag panels.
+Source and compressed-model reproduction controls, input hashes, anchor selection,
+animation-uniform hold/advance and absence of CPU position uploads passed locally.
+Kevin approved GitHub CI for the full gate and a dev merge only after checks pass.
+The local sandbox cannot launch the browser; no local screenshot pass is claimed.
+See [the validation notes](RESEARCH/T-3961-rooftop-flags.md).
+
+
+## T-3634 — Masonry bands at 2021 Prairie (2 December 2026)
+
+The 2021 Prairie render now shows low and middle masonry bands on the south flank and wing and the upper band wrapping the angled corner. The side yard and pickets still stand about half a metre too high in the photo comparison. The refreshed 2017 Prairie comparison still matches.
+

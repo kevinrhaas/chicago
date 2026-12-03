@@ -2,7 +2,7 @@
   "structure_id": "hanford_house_2008_calumet",
   "view": "glessner_blog_engraving",
   "glb": "assets/gltf/hanford_house_2008_calumet__as_mapped_1904.glb",
-  "glb_sha256": "bb3d5277a3d0f09e09062e8438b45d4b864e61f0f2346dd5ae9dce27e1cf8309",
+  "glb_sha256": "bc21a7bd4d033899e71b0e7bd28cfc839046d609b3db1ae9bde163196ca22d29",
   "camera_sha256": "34efe67ac542f1df191b0d732e6d5e4b8ecdc9a5f6651700859e3da329dd2f3e",
   "photo_sha256": "75b8447705aa933e0618b56eeb8e0e67176e4c227d7c49e8ac8b09a83bac1d76",
   "side_by_side": "docs/RESEARCH/photo-match/hanford_house_2008_calumet/glessner_blog_engraving-side-by-side.jpg",
@@ -17,12 +17,12 @@
       "status": "fixed"
     },
     {
-      "what": "the flank's principal lights east of the oriel (T-3791): T-3790 ran three lights at u 17.0-20.6, under where the oriel stands; the plate's three narrow principal lights stand at u 20.75-23.8 (x 1020-1130 px). Now at u 21.15, 22.2 and 23.25 [the plate's drawing, cropped and reduced: read in the plate's record; pixel places here are the plate's]",
+      "what": "The south wall between the oriel and Calumet has three tall principal windows, separated by stone piers, over three shorter basement openings. The rebuilt views show both rows at u 21.15, 22.2 and 23.25 m. The principal windows are 0.7 m wide and the basement windows 0.6 m. The engraving fixes the counts and its perspective gives the approximate sizes. (Pixel coordinates refer to the original Inland Architect plate. The blog reproduces its drawing.)",
       "status": "fixed"
     },
     {
-      "what": "the chamber storey over them: the plate draws one light (x 1045-1085 px, u about 21.5-22.6); the record repeats the principal storey's three, because K01's side bays run one set of centres up every storey (a 0.15-0.3 m K08 projection carrying them per storey was tried, and the bay kit refuses its recesses as open to the wall behind) [the plate's drawing, cropped and reduced: read in the plate's record; pixel places here are the plate's]",
-      "status": "open"
+      "what": "The chamber storey above the three principal windows has one central window on the 1883 plate. Individual K01 side openings put a single 1.0 m wide sash at u 22.1 m, from 6.0 to 8.0 m above grade. The same camera shows one upper window with uninterrupted masonry on each side. (Pixel coordinates refer to the original Inland Architect plate. The blog reproduces its drawing.)",
+      "status": "fixed"
     },
     {
       "what": "the south roof dormer (T-3791): T-3790 stood it over the projecting bay (u 10.7); the plate's stands between the bay and the oriel (x 830-920 px). Now at u 15.3, rendering at x 825-880 px [the plate's drawing, cropped and reduced: read in the plate's record; pixel places here are the plate's]",
@@ -45,20 +45,20 @@
       "status": "fixed"
     },
     {
-      "what": "the pointed roof's apex still stands about 40 px (about 0.8 m) behind the plate's and about 25 px low: its street end is held at K05's slated maximum of 65 degrees, and the apex's place along the front is the corner block's middle. Moving it to the plate's needs a crown steeper at its end than K01 allows, or a pointed crown not centred on the bay under it [the plate's drawing, cropped and reduced: read in the plate's record; pixel places here are the plate's]",
-      "status": "open"
+      "what": "The pointed roof now spans the pavilion and the recessed middle bay from v 0.0 to 6.9 m. Its apex projects to approximately x 1270, y 366 on the original plate, compared with x 1280–1285, y 365–369 in the engraving. This is within the fitted camera's 26 px RMS. Both gabled dormers stay on its own faces.",
+      "status": "fixed"
     },
     {
       "what": "the pointed roof's two dormers (T-3791): the plate draws a gabled dormer on its street face over the window bay (light x 1365-1405 px, pediment apex about x 1390, y 490) and one on its south face beside the stack (light x 1060-1105 px, apex about x 1085, y 500); K01's hipped crown carried none. Now K01's hipped crown carries dormers on its own faces: the street one at v 3.65 (a 1.0 m light under a 60-degree pediment) renders its light at x 1365-1410 and its apex at about x 1387, y 475; the south one at u 23.4 (as far east as the south-east hip leaves it 0.3 m clear) renders its light at x 1060-1085 and its apex at about x 1072, y 485, about 12 px west of the plate's, inside the camera's 26 px rms. The street pediment reads steeper and broader in the plate than K01's 60-degree limit draws it [the plate's drawing, cropped and reduced: read in the plate's record; pixel places here are the plate's]",
       "status": "fixed"
     },
     {
-      "what": "the pavilion's face: the plate draws it 4.05 m wide (x 1150-1375 px), the front stepped back north of it under a jog in the cornice; the record carries the 0.45 m projection on to v 6.0 so that the pointed roof stands over the corner block the plate draws it over. K01 stands a pointed crown only on the full width of its own pavilion [the plate's drawing, cropped and reduced: read in the plate's record; pixel places here are the plate's]",
-      "status": "open"
+      "what": "The corner pavilion projects 0.45 m and ends at v 4.05 m. The next window bay is on the recessed street wall, with its own three openings. The roof still spans both bays, as in the engraving.",
+      "status": "fixed"
     },
     {
-      "what": "the stoop: the plate's flight runs north along the front from the porch, its foot past the house's corner (x 1600-1790 px); K01's side stoop refuses a flight whose foot passes the front's end, so it runs out to the walk (liberty L-k01-2008-calumet-3790). From this camera the two flights overlap on the picture, but the flight turns the other way [the plate's drawing, cropped and reduced: read in the plate's record; pixel places here are the plate's]",
-      "status": "open"
+      "what": "The earlier north-running reading did not reproduce the engraving. From the fitted southeast viewpoint it hides the risers. In the plate the risers face the viewer, the treads widen toward the camera and their horizontal edges follow the street front. The rebuilt 2.1 m outward flight has sloping stone cheeks and capped newels.",
+      "status": "fixed"
     },
     {
       "what": "the projecting bay's width: the plate draws its face about 1.5 m wider than the 1911 sheet's 4.3 m (u about 6.0-13.0 on its plane); the sheet, a survey of what stood, controls the plan, and the camera is fitted on its corners with residuals of 23-26 px there [the plate's drawing, cropped and reduced: read in the plate's record; pixel places here are the plate's]",
@@ -87,6 +87,10 @@
     {
       "what": "the north flank, the rear, the flank west of the projecting bay (its rear dormer and the pair of lights there) and the rear range: hidden by the house, the bay and the trees [the plate's drawing, cropped and reduced: read in the plate's record; pixel places here are the plate's]",
       "status": "not shown"
+    },
+    {
+      "what": "The south face below the porch landing has a dark, square-headed opening in the engraving (about x 1547–1583, y 1225–1305 on the full plate). The model has solid stone there. The opening reads roughly 0.6 m wide and more than 1 m tall. Its depth and use are uncertain.",
+      "status": "open"
     }
   ],
   "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."

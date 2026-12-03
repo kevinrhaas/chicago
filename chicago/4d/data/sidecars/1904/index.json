@@ -1554,12 +1554,6 @@
       "asset": "gltf/reid_house_2013_prairie__as_mapped_1904.glb"
     },
     {
-      "id": "reid_house_2013_prairie_coach_house",
-      "name": "2013 S. Prairie Avenue — the alley building of the house at 2013 (district draft; refined by T-1938)",
-      "sidecar": "sidecars/1904/reid_house_2013_prairie_coach_house.json",
-      "asset": "gltf/reid_house_2013_prairie_coach_house__draft_1904.glb"
-    },
-    {
       "id": "robbins_house_2126_prairie",
       "name": "2126 Prairie Avenue — Robbins Georgian/Federal transition (district draft; refined by T-1926)",
       "sidecar": "sidecars/1904/robbins_house_2126_prairie.json",
@@ -1693,9 +1687,9 @@
     },
     {
       "id": "tucker_smith_house_2140_prairie_coach_house",
-      "name": "2140 S. Prairie Avenue — the alley building of the house at 2140 (district draft; refined by T-1937)",
+      "name": "2140 Prairie Avenue: the brick stable standing free in the yard, K12",
       "sidecar": "sidecars/1904/tucker_smith_house_2140_prairie_coach_house.json",
-      "asset": "gltf/tucker_smith_house_2140_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/tucker_smith_house_2140_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "walker_house_1720_prairie",

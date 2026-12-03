@@ -2467,7 +2467,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
           // person walked past them), so a card the visitor picked can stay where it is.
           // T-3525: a jaunt's host is met by the stop's own text; their card waits for its link.
           if (a.instance.interaction?.opens === 'resident_card' && a.identity.kind === 'person' && !a.jauntHost) emit('open', a, { approach: true });
-          if (a.instance.interaction?.opens === 'role_card' && a.identity.kind === 'anonymous') emit('role_open', a);
+          if (a.instance.interaction?.opens === 'role_card' && a.identity.kind === 'anonymous') emit('role_open', a, { approach: true });
         } else if (!inside && near.has(a)) {
           near.delete(a);
           emit('leave', a);

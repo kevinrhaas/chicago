@@ -22,11 +22,12 @@
 // than a GitHub 404 — and when its scene lands, the same URL starts working.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 
 export const PLANNED = ['1812', '1835', '1880'];
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT4D = path.resolve(HERE, '..');
 
 export function doorYears(scenesDir = path.join(ROOT4D, 'data/scenes')) {
@@ -111,7 +112,7 @@ export function writeEntryPages(site) {
   return written;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv[2] === '--self-test') {
     const fail = (m) => { console.error(`FAIL  ${m}`); process.exitCode = 1; };
     const html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'

@@ -162,9 +162,8 @@ export function glessnerFrontPlan(sidecar) {
 // front door's is, a dark vestibule behind it, and the way up its steps — every tread the
 // generator lays, at its own height — from the ground outside to just inside the leaf.
 // human-days.js walks people along it (`passage(id).way()`), holding the door open while
-// they pass (`hold`/`release`); this layer swings it (`update`). It is not an Interact
-// thing: the doors file's own Ask for stands at the foot of each, and the visitor is not
-// walked up these stairs.
+// they pass (`hold`/`release`); this layer swings it (`update`). Visitors can work the
+// same leaf from Nearby. Ask for and Knock remain the household's own actions.
 //
 // WHAT IS THE RECORD'S, read as masonry_house_params.py frames it and the generator builds it:
 //   - the court door, `openings_court_north` "service entrance into the courtyard", W 100-104
@@ -862,6 +861,31 @@ export function createHouseDoors({ registry, buildings, footprints = [], decks =
   }
 
   const passages = [];
+  const passageKeys = new Map();
+  const visitorHold = Symbol('visitor');
+
+  function placePassageKey(key, passage) {
+    const way = passage.way();
+    key.at = way?.leaf ? [way.leaf.e, way.leaf.n] : null;
+    key.spots = way?.map(({ e, n }) => [e, n]) ?? [];
+  }
+
+  function offerPassage(passage) {
+    if (!interactions || passage.leafless) return;
+    const open = [{ id: 'open', label: 'Open door', said: () => `${passage.name} open`,
+      steps: [{ label: 'Opening', run(t) { if (t === 0) passage.hold(visitorHold); }, until: () => passage.swing === 1 }] }];
+    const otherHolder = () => passage.holders.size > Number(passage.holders.has(visitorHold));
+    const close = [{ id: 'close', label: 'Close door',
+      refuse: () => otherHolder() ? 'Someone is using this door' : null,
+      said: () => passage.swing === 0 ? `${passage.name} closed` : 'Someone is using this door',
+      steps: [{ label: 'Closing', run(t) { if (t === 0) passage.release(visitorHold); },
+        until: () => passage.swing === 0 || otherHolder() }] }];
+    const key = { id: passage.id, kind: 'door', name: passage.name, structureId: passage.structureId,
+      states: ['ready'], state: 'ready', reach: DOOR_REACH_M,
+      actions: { get ready() { return passage.holders.size ? close : open; } } };
+    placePassageKey(key, passage);
+    passageKeys.set(passage, interactions.add(key));
+  }
   /** T-3553: ways to doors built into their models (`plan.leafless`): { plan, matrix }. */
   const openWays = [];
   /**
@@ -982,6 +1006,7 @@ export function createHouseDoors({ registry, buildings, footprints = [], decks =
     entry.thing = passage;
     hung.set(plan.id, entry);
     passages.push(passage);
+    offerPassage(passage);
   }
 
   for (const id of new Set([...Object.keys(HOUSE_DOORS), ...registered.keys()])) {
@@ -1144,7 +1169,10 @@ export function createHouseDoors({ registry, buildings, footprints = [], decks =
     /** T-3554: passages another layer hangs (back-yards.js's back doors), swung and found here
      *  with these. Each needs id, swing, holders, setSwing, hold, release, isOpen and way. */
     adopt(list) {
-      for (const x of list ?? []) if (x?.id && !passages.some((y) => y.id === x.id)) passages.push(x);
+      for (const x of list ?? []) if (x?.id && !passages.some((y) => y.id === x.id)) {
+        passages.push(x);
+        offerPassage(x);
+      }
       return passages.length;
     },
     /** One frame: each passage swings toward open while anyone holds it, else shut. */
@@ -1171,10 +1199,16 @@ export function createHouseDoors({ registry, buildings, footprints = [], decks =
         entry.thing.setSwing(entry.thing.swing);
       }
       for (const entry of openWays) { const m = layer?.matrixOf?.(entry.plan.structureId); if (m) entry.matrix.copy(m); }
+      for (const [passage, key] of passageKeys) placePassageKey(key, passage);
       for (const a of attached) a.rebind?.(layer);
     },
     /** The leaf's geometry and materials are the buildings layer's, freed with it. */
     dispose() {
+      for (const [passage, key] of passageKeys) {
+        passage.release(visitorHold);
+        if (interactions.get(key.id) === key) interactions.remove(key.id);
+      }
+      passageKeys.clear();
       group.traverse((o) => { if (o.isMesh && o.name.startsWith('house-door-vestibule')) o.geometry.dispose(); });
       vestibuleMaterial.dispose();
       for (const layer of attached.splice(0)) layer.dispose?.();

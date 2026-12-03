@@ -969,7 +969,8 @@ def _mansard_crown(c: dict, m: dict, bays: tuple, depth: float, width: float, ea
     stands on the K08 projection it names, its front on that pavilion's face and its sides
     on the pavilion's junctions, and runs `depth_m` back into the main roof, which the
     union swallows it into. Its cornice projects `overhang_m` past the pavilion's face.
-    T-3283: or over a stretch of the street front itself (`over_front`, _front_crown)."""
+    A hipped crown at the main eave can also span the wall beside the pavilion
+    (`front_span_m`). T-3283's crown over a flat street front uses `over_front`."""
     if "over_front" in c:
         return _front_crown(c, m, depth, width, eave, pitch, overhang, cant, chimneys)
     bay = next((b for b in bays if b["id"] == c.get("over_bay")), None)
@@ -978,24 +979,37 @@ def _mansard_crown(c: dict, m: dict, bays: tuple, depth: float, width: float, ea
     pts = bay["variant"]["plan"]["points"]
     proud = max(float(q[1]) for q in pts)
     a, b = bay["span_m"]
+    form = c.get("form", "mansard")
+    if "front_span_m" in c:
+        if form != "hip" or cant or c.get("attic_m") or c.get("cheek_inset_m"):
+            raise ParamError("mansard.crown.front_span_m spans a straight street front at the main eave "
+                             "under a hipped crown")
+        try:
+            start, end = (float(x) for x in c["front_span_m"])
+        except (TypeError, ValueError):
+            raise ParamError("mansard.crown.front_span_m takes [start, end] along the street front")
+        if not 0 <= start <= a < b <= end <= width:
+            raise ParamError(f"mansard.crown.front_span_m must cover the pavilion ({a}-{b} m) "
+                             f"inside the {width} m street front")
+        a, b = start, end
     cd = float(c["depth_m"])
     if not 1.5 <= cd <= depth / 2:
         raise ParamError(f"mansard.crown.depth_m {cd}: 1.5 m to half the house's depth")
     up = float(c.get("rise_above_curb_m", 0.0))
-    if c.get("form", "mansard") == "mansard" and not 0.3 <= up <= 2.0:
+    if form == "mansard" and not 0.3 <= up <= 2.0:
         raise ParamError(f"mansard.crown.rise_above_curb_m {up}: a crown stands 0.3-2.0 m over the main curb")
     co = float(c.get("overhang_m", overhang))
     # T-3197: a hipped crown over an attic has its eave a storey over the main one, so the
     # two fascias never meet on a corner, and it stands as little past the pavilion as its
     # picture draws (1827's, about at the pavilion's sides in the Doane photograph)
-    if c.get("form") == "hip" and float(c.get("attic_m", 0.0)) and 0.1 <= co <= overhang + 0.5:
+    if form == "hip" and float(c.get("attic_m", 0.0)) and 0.1 <= co <= overhang + 0.5:
         pass
     elif not overhang < co <= overhang + 0.5:
         raise ParamError(f"mansard.crown.overhang_m {co}: past the main cornice's {overhang} m, by at most 0.5 m "
                          f"(an equal one would lay the two fascias in one plane on the corner)")
-    if c.get("form", "mansard") == "hip":
+    if form == "hip":
         return _hip_crown(c, m, bay, proud, a, b, cd, co, depth, eave, overhang, chimneys)
-    if c.get("form", "mansard") != "mansard":
+    if form != "mansard":
         raise ParamError(f"mansard.crown.form {c.get('form')!r}: mansard or hip")
     bulge = float(c.get("bulge", m["bulge"]))
     if not 0.0 <= bulge <= 0.2:
@@ -4485,12 +4499,43 @@ def _bays(entries, wall_len: dict, openings: list, structure_id: str, front_ston
                     # soffit out `eave_overhang_m` to a fascia), in the eave's painted timber
                     v["overrides"]["eaves"]["profile"] = bracketed_section(k10, overhang)
                     v["overrides"]["eaves"]["role"] = "fascia"
-                elif cv is None or cv["kind"] != "moulded" or set(ev) - {"cornice", "in_cap_covering"} \
+                elif cv is None or cv["kind"] != "moulded" or set(ev) - {"cornice", "in_cap_covering", "frieze"} \
                         or ev.get("in_cap_covering", True) is not True:
                     raise ParamError(f"bays: {e['id']}'s eaves name a K10 moulded cornice, or "
                                      f"{BRACKETED_CORNICE}, and nothing else, not {ev}")
                 else:
                     v["overrides"]["eaves"]["profile"] = k10["parts"]["profiles"][cv["profile"]]["points"]
+                    if "frieze" in ev:
+                        # T-3801: a round tower's deep entablature over its wall head (2140 Prairie's
+                        # drum in print B and the 1898 plate: a corona over a row of stone corbels on a
+                        # band, its top about 1.4 m over the wall head where the moulding alone stands
+                        # 0.36 m): the moulded section raised `height_m` on a plain stone frieze in its
+                        # own first fillet's plane, a `band` course round it `at_m` up, and the corbel
+                        # table hung from the moulding's foot, not the wall head. Its cap springs from
+                        # the raised top, so a lathed cap's profile is read from there (k08_bays)
+                        fr, fk = ev["frieze"], {"height_m", "band"}
+                        bk = {"at_m", "height_m", "proud_m"}
+                        if v["kind"] != "tower" or v["plan"].get("kind") != "circle" \
+                                or not v["plan"].get("across_corner") or ev.get("in_cap_covering") \
+                                or not isinstance(fr, dict) or set(fr) - fk or "height_m" not in fr \
+                                or not isinstance(fr.get("band", {}), dict) or set(fr.get("band", {})) - bk \
+                                or ("band" in fr and set(fr["band"]) != bk):
+                            raise ParamError(f"bays: {e['id']}'s eaves.frieze raises a round tower's moulded "
+                                             f"cornice across its corner, taking height_m and a band of "
+                                             f"{sorted(bk)}, not {ev}")
+                        sec = [list(q) for q in v["overrides"]["eaves"]["profile"]]
+                        H, face = float(fr["height_m"]), sec[1][0]
+                        prof = [[0.0, 0.0], [face, 0.0]]
+                        if "band" in fr:
+                            b0, bh, bp = (float(fr["band"][k]) for k in ("at_m", "height_m", "proud_m"))
+                            if not (0.0 < b0 and 0.05 <= bh <= 0.3 and b0 + bh < H and face < bp <= 0.2):
+                                raise ParamError(f"bays: {e['id']}'s frieze band {fr['band']}: 0.05-0.3 m "
+                                                 f"high, inside the frieze ({H} m), {face}-0.2 m proud")
+                            prof += [[face, b0], [bp, b0], [bp, b0 + bh], [face, b0 + bh]]
+                        if not 0.2 <= H <= 1.5 or sec[0] != [0.0, 0.0] or sec[2][0] != face:
+                            raise ParamError(f"bays: {e['id']}'s frieze height_m {H}: 0.2-1.5 m")
+                        v["overrides"]["eaves"]["profile"] = prof + [[n, u + H] for n, u in sec[2:]]
+                        v["overrides"]["eaves"]["corbels_at_m"] = H
                     if ev.get("in_cap_covering"):
                         # T-3714: the moulded section run in the cap's own sheet metal (2110 Prairie's
                         # bow, its copper cornice green with age in the 2012 detail and dark in the
@@ -6829,7 +6874,7 @@ def _wing_cut_corner(wid, cc, rect, past, kind, cornice, e):
     (windows.cut); the roof is carried on over it square, closed under on the wall top.
 
     Refused on a corner the wing has no front at, past what its walls can give, on a flat
-    deck with a cornice round it (K10's run is square-cornered) and under stone dressings."""
+    deck with a cornice round it (K10's run is square-cornered) and under corner quoins."""
     if cc is None:
         return None
     u0, u1, v0, v1 = rect
@@ -6850,9 +6895,8 @@ def _wing_cut_corner(wid, cc, rect, past, kind, cornice, e):
     if a > run - WING_CUT_LEAVES_M + 1e-9 or b > (u1 - u0) - WING_CUT_LEAVES_M + 1e-9:
         raise ParamError(f"rear_wings: {wid}'s cut_corner leaves under {WING_CUT_LEAVES_M} m of its front past "
                          f"the host ({run:.2f} m) or of its north wall ({u1 - u0:.2f} m)")
-    if cornice or e.get("dressings") is not None:
-        raise ParamError(f"rear_wings: {wid}'s cut_corner is laid in plain walling: no cornice run round the "
-                         f"deck and no stone dressings")
+    if cornice or "quoins" in (e.get("dressings") or {}):
+        raise ParamError(f"rear_wings: {wid}'s cut_corner supports stone belts, with no deck cornice or quoins")
     return {"corner": "north", "front_m": a, "side_m": b}
 
 
@@ -6867,7 +6911,8 @@ WING_CORNERS = {"south_front": (("south", True), ("front", False)),
 def _wing_dressings(wid, d, walls, ops, top) -> dict:
     """T-3353: a brick wing's stone dressings (1919 Prairie's rear ranges, the 1919 programme
     plate's pale courses and corners across their north flank). `belts` are stone courses
-    (`from_m`/`to_m` over grade, `proud_m` out) laid on each wall `belt_sides` names, in place
+    (`from_m`/`to_m` over grade, `proud_m` out) laid on the walls named by their own `sides`
+    or the shared `belt_sides`, in place
     of K03's brick string course there, stopped against what stands on the wall as a main
     wall's belts are; `quoins` stands dressed stones up each corner `corners` names, from
     `from_m` to the wall top in courses `course_m` high, `long_m` and `short_m` along the
@@ -6876,13 +6921,19 @@ def _wing_dressings(wid, d, walls, ops, top) -> dict:
     if not set(d) <= {"belts", "belt_sides", "quoins"} or not (d.get("belts") or d.get("quoins")):
         raise ParamError(f"rear_wings: {wid}'s dressings take belts (with belt_sides) and/or quoins")
     out = {}
-    belts, sides = d.get("belts") or (), tuple(d.get("belt_sides") or ())
-    if bool(belts) != bool(sides) or any(x not in walls for x in sides) or len(set(sides)) != len(sides):
+    belts, shared_sides = d.get("belts") or (), tuple(d.get("belt_sides") or ())
+    if (shared_sides and not belts) or any(s not in walls for s in shared_sides) or len(set(shared_sides)) != len(shared_sides):
         raise ParamError(f"rear_wings: {wid}'s belts name the walls they run on ({', '.join(walls)})")
-    rows = []
+    by_side = {}
     for j, b in enumerate(belts):
-        if set(b) != {"from_m", "to_m", "proud_m"}:
-            raise ParamError(f"rear_wings: {wid}'s belts[{j}] takes from_m, to_m and proud_m")
+        keys = {"from_m", "to_m", "proud_m"}
+        if not keys <= set(b) <= keys | {"sides"}:
+            raise ParamError(f"rear_wings: {wid}'s belts[{j}] takes from_m, to_m, proud_m and optional sides")
+        sides = b.get("sides", shared_sides)
+        if not isinstance(sides, (tuple, list)) or not sides or any(
+            not isinstance(s, str) or s not in walls for s in sides
+        ) or len(set(sides)) != len(sides):
+            raise ParamError(f"rear_wings: {wid}'s belts[{j}] name the walls they run on ({', '.join(walls)})")
         y0, y1, pr = float(b["from_m"]), float(b["to_m"]), float(b["proud_m"])
         if not (0.3 <= y0 and 0.08 <= y1 - y0 <= 0.4 and y1 <= top - 0.5 and 0.01 <= pr <= 0.08):
             raise ParamError(f"rear_wings: {wid}'s belts[{j}] runs {y0}-{y1} m, {pr} m proud: a course "
@@ -6890,9 +6941,14 @@ def _wing_dressings(wid, d, walls, ops, top) -> dict:
         for o in ops:
             if o.wall.rsplit(".", 1)[1] in sides and o.sill_m < y1 and y0 < o.sill_m + o.height_m:
                 raise ParamError(f"rear_wings: {wid}'s belts[{j}] runs through the light at s {o.s_m} on {o.wall}")
-        rows.append((round(y0, 4), round(y1, 4), round(pr, 4)))
-    if rows:
-        out["belts"], out["belt_sides"] = tuple(rows), sides
+        band = (round(y0, 4), round(y1, 4), round(pr, 4))
+        for side in sides:
+            courses = by_side.setdefault(side, [])
+            if any(band[0] < top and bed < band[1] for bed, top, _ in courses):
+                raise ParamError(f"rear_wings: {wid}'s belts[{j}] overlaps another course on {side}")
+            courses.append(band)
+    if by_side:
+        out["belts_by_side"] = {side: tuple(courses) for side, courses in by_side.items()}
     q = d.get("quoins")
     if q is not None:
         keys = {"corners", "from_m", "course_m", "long_m", "short_m", "proud_m"}

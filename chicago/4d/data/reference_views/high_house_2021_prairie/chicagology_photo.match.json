@@ -2,7 +2,7 @@
   "structure_id": "high_house_2021_prairie",
   "view": "chicagology_photo",
   "glb": "assets/gltf/high_house_2021_prairie__as_mapped_1904.glb",
-  "glb_sha256": "b26a128b7d4dad753d81a6339f76b452cc5231ca1a5f5168d164be7ea5b8ac19",
+  "glb_sha256": "ab40edfff306a5d5119e8c44fe640eaf5d0f2a3a1dc229f1a16e32efe965143a",
   "camera_sha256": "31f4e79f431095049899c7efa1abef58e63bd0f4ac99681ff2e6cb782fb05aa1",
   "photo_sha256": "0b34cbeac19178d9f667bca892a9bf5cc692d534ee917d89a3a18e67e3fa05be",
   "rendered_flora": {
@@ -50,7 +50,7 @@
     },
     {
       "file": "renderers/web/js/tree-model.js",
-      "sha256": "dcc4f79b1770d5ac91be7d63a58777c0fa27b90bfac7e316973d6d7f249ee483"
+      "sha256": "616b555cc3e5aae40595ba13e9b7d87735641dac06b217ed79ea11ef673422a8"
     },
     {
       "file": "renderers/web/js/tree-surface.js",
@@ -65,7 +65,7 @@
       "sha256": "077749c4b3e5efb3fb61ad6f6442159f1ca99e9d3a71a4e655b42ca5a3600651"
     }
   ],
-  "flora_sha256": "59033ec6c6e7891b4ef39097835275712227c0e3f4cbe3bd41023c4baa0b7ce2",
+  "flora_sha256": "b460116ecbebd20802123d795dd7167d65352ade978f33870b8c356cf2e1d7d4",
   "side_by_side": "docs/RESEARCH/photo-match/high_house_2021_prairie/chicagology_photo-side-by-side.jpg",
   "verdict": "differs",
   "differences": [
@@ -122,8 +122,8 @@
       "status": "not shown"
     },
     {
-      "what": "the courses at the floor lines: the photograph's snow picks out a course at about 5.9 m (y 1110-1125 px) and one at about 2.2 m (y 1440-1450) along the south flank and on across the wing's west face, and a band at about 9 m round the cut face and the wing's south face (y 775 px at the cut's arris falling to 830 at the print's edge, a level line through the camera); the render lays none of them on those faces (K01 lays its string course on the other flank and the rear, and a wing's on its far side and rear only)",
-      "status": "open"
+      "what": "The floor-line courses continue across the south flank onto the wing at 2.2 m and 6.0 m. The 6.0 m band returns across the angled face, and a third band at 9.0 m wraps from the cut onto the wing’s south wall. Compared at the solved camera, the top edges line up with the snow-picked ledges within about 0.2 m. The pale masonry and 50 mm projection are reconstructed from a monochrome halftone.",
+      "status": "fixed"
     },
     {
       "what": "the stacks: the tall stack on the south flank and the stack behind the turret print in place; the third, on the ridge about 10.4 m back (x 1010-1090 px), is now built on the south wing's ridge (rear_wings stacks, T-3634), its north edge at x 1010 px as the photograph's and its cap at y 305 against about 310; from this camera its south half stands behind the tall stack, where the photograph's meets that stack's edge (about 0.3 m in plan, under the bar)",

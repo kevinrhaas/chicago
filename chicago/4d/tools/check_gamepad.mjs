@@ -20,6 +20,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const web = path.join(root, 'renderers/web');
 const at = (p) => import(pathToFileURL(path.join(web, p)).href);
 const gp = await at('js/controls/gamepad.js');
+const { controller, createControllerProfile, controlRows } = await at('js/controls/controller-profile.js');
+const { createNearbyMenu } = await at('js/nearby-menu.js');
 const { createIntent, createBackendSwitch, controlScheme } = await at('js/controls/intent.js');
 const { createDesktopKeyCapture, padEvents } = await at('js/controls/keyboard.js');
 const { CONTROL_SHEETS, SCHEMES } = await at('js/controls/sheet.js');
@@ -300,12 +302,15 @@ check('a headset or Window mode puts the controller aside, and a lost one stops 
 check('the Guide offers a Controller sheet, chosen while the controller is the controls', () => {
   assert.deepEqual(SCHEMES, ['touch', 'keyboard', 'controller']);
   assert.equal(controlScheme('gamepad', true), 'controller');
-  const words = CONTROL_SHEETS.controller.rows.map(([k, d]) => `${k.join(' ')} ${d}`).join('\n');
-  for (const [k, re] of [['Left stick', /walk/], ['Right stick', /look/], ['A', /inspect/], ['B', /back/], ['X', /gate/],
-    ['Y', /fly/], ['RT', /run/], ['LT', /descend/], ['LB RB', /jaunt/], ['Menu', /Navigator/], ['View', /map/],
-    ['D-pad down', /go to/], ['D-pad up', /keys on screen/]]) {
-    assert.match(words, new RegExp(`^${k} [^\\n]*${re.source}`, 'm'), `the sheet's ${k} row`);
-  }
+  controller.observe({ ...pad(), id: 'DualShock 4' });
+  const sheet = new Map(CONTROL_SHEETS.controller.rows.map(([keys, action]) => [action, keys]));
+  assert.deepEqual(sheet.get('Walk'), ['Left stick', 'WASD']);
+  assert.deepEqual(sheet.get('Inspect'), ['✕', 'E']);
+  assert.deepEqual(sheet.get('Nearby'), ['□', 'R']);
+  assert.deepEqual(sheet.get('Show controls'), ['R3', 'K']);
+  for (const action of ['Look', 'Back', 'Fly / Walk', 'Run / Climb', 'Descend', 'Previous stop', 'Next stop', 'Navigator', 'Map', 'Go to', 'Quick controls'])
+    assert.ok(sheet.has(action), 'the sheet includes ' + action);
+  controller.observe(null);
 });
 
 check('main.js polls the controller before the live backend, every frame, and wires its menu and pause', () => {
@@ -323,4 +328,39 @@ check('the key the controller is on always shows a focus ring', () => {
   assert.match(css, /html\[data-input="gamepad"\] body :focus \{ outline: 3px solid var\(--accent\)/);
 });
 
+check('layout detection, button labels and per-device reassignment describe the controls that actually fire', () => {
+  const saved = new Map(), storage = { getItem: k => saved.get(k), setItem: (k,v) => saved.set(k,v) };
+  const p = createControllerProfile(storage);
+  for (const [id, layout, confirm, nearby] of [
+    ['054c:09cc Wireless Controller', 'ps4', '✕', '□'], ['DualSense', 'ps5', '✕', '□'],
+    ['Xbox Wireless Controller', 'xbox', 'A', 'X'], ['Nintendo Switch Pro Controller', 'switch', 'B', 'Y'],
+    ['USB gamepad', 'generic', 'B1', 'B3'],
+  ]) {
+    const device = { ...pad(), id }; p.observe(device);
+    assert.equal(p.layout, layout); assert.equal(p.label(0), confirm); assert.equal(p.label(2), nearby);
+  }
+  const ps = { ...pad({ down: [3], axes: [0.8, 0, 0, -1] }), id: 'DualShock 4' };
+  p.observe(ps); p.listenFor(0); p.assign(3); p.set('help', true); p.set('leftHanded', true);
+  assert.equal(p.label(0), '△'); assert.equal(p.label(3), '✕');
+  assert.equal(gp.readPad(ps, p).pressed[0], true);
+  assert.equal(gp.readPad(ps, p).pressed[3], false);
+  assert.equal(gp.readPad(ps, p).ly, -1);
+  assert.deepEqual(controlRows(p).find(r => r[2] === 'Inspect'), ['△','E','Inspect']);
+  const reloaded = createControllerProfile(storage); reloaded.observe(ps);
+  assert.equal(reloaded.prefs.help, true); assert.equal(reloaded.label(0), '△');
+  reloaded.observe({ ...ps, id: 'Xbox' }); assert.equal(reloaded.label(0), 'A');
+  reloaded.observe(ps); reloaded.reset(); assert.equal(reloaded.label(0), '✕');
+});
+
+check('Nearby keeps the selected subject and restores it one level at a time', () => {
+  let shown = 0, left = 0, read = 0, releases = 0;
+  const subject = { id: 'lamp', title: 'Street lamp', rows: () => [{ id: 'read', read: () => read++ }] };
+  const m = createNearbyMenu({ targets: () => [subject], show: () => shown++, leave: () => left++,
+    origin: () => 'street', attend: () => () => releases++ });
+  assert.equal(m.open(), true); m.choose(subject); m.choose(subject.rows()[0]);
+  assert.equal(m.view, null); assert.equal(read, 1);
+  m.back(); assert.equal(m.view.focus, 'read');
+  m.back(); assert.equal(m.view.focus, 'lamp'); assert.equal(releases, 1);
+  m.back(); assert.equal(left, 1); assert.equal(shown, 4); assert.equal(m.active, false);
+});
 console.log(`check_gamepad: ${checks.length} checks — ${checks.join('; ')}`);
