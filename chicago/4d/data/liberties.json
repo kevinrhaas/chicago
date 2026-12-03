@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1372,
+  "count": 1373,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -36332,18 +36332,6 @@
           "structure": "tucker_smith_house_2140_prairie_alley_building",
           "phase": "draft_1904",
           "aspect": "form.draft_elevation"
-        },
-        {
-          "domain": "structure",
-          "structure": "tucker_smith_house_2140_prairie_coach_house",
-          "phase": "draft_1904",
-          "aspect": "form.draft"
-        },
-        {
-          "domain": "structure",
-          "structure": "tucker_smith_house_2140_prairie_coach_house",
-          "phase": "draft_1904",
-          "aspect": "form.draft_elevation"
         }
       ],
       "recorded": "2026-10-11",
@@ -36351,7 +36339,7 @@
       "fields": [
         {
           "label": "Covers",
-          "text": "`buckingham_house_2036_prairie_coach_house.draft_1904.form.draft_elevation`, `buckingham_house_2036_prairie_coach_house.draft_1904.form.draft`, `house_2000_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2000_prairie_coach_house.draft_1904.form.draft`, `house_2010_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2010_prairie_coach_house.draft_1904.form.draft`, `house_2018_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2018_prairie_coach_house.draft_1904.form.draft`, `house_2026_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2026_prairie_coach_house.draft_1904.form.draft`, `robbins_house_2126_prairie.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie.draft_1904.form.draft`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft_elevation`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft`, `tucker_smith_house_2140_prairie_coach_house.draft_1904.form.draft_elevation`, `tucker_smith_house_2140_prairie_coach_house.draft_1904.form.draft`"
+          "text": "`buckingham_house_2036_prairie_coach_house.draft_1904.form.draft_elevation`, `buckingham_house_2036_prairie_coach_house.draft_1904.form.draft`, `house_2000_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2000_prairie_coach_house.draft_1904.form.draft`, `house_2010_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2010_prairie_coach_house.draft_1904.form.draft`, `house_2018_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2018_prairie_coach_house.draft_1904.form.draft`, `house_2026_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2026_prairie_coach_house.draft_1904.form.draft`, `robbins_house_2126_prairie.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie.draft_1904.form.draft`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft_elevation`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft`"
         },
         {
           "label": "Decision",
@@ -36408,6 +36396,10 @@
         {
           "label": "Retired in part",
           "text": "the coach house 2108 and 2110 shared, by earlier work, which refined it in place on the K12 coach-house kit under `“The coach house 2108 and 2110 Prairie shared, built from the K12 kit as one building under a flat roof, its two halves' openings the kit's”`, under the same id 2108 and 2110 Prairie Avenue: the coach house the two houses shared on the alley, as one building divided on the lot line under a flat roof; its draft attributes are gone."
+        },
+        {
+          "label": "Retired in part",
+          "text": "2140's yard stable, by earlier work, which refined it in place on the K12 coach-house kit under `“The two-storey brick stable standing free in 2140 Prairie's yard, refined from the district draft onto K12 on the plan and roof diagram the 1911 sheet draws”`, under the same id 2140 Prairie Avenue: the brick stable standing free in the yard, as the two-storey brick rectangle standing free in the yard under the hipped roof and deck the sheet draws; its draft attributes are gone."
         },
         {
           "label": "Review",
@@ -88553,6 +88545,67 @@
       "work_refs": [
         "T-3688",
         "T-3949"
+      ]
+    },
+    {
+      "id": "L-k12-2140-stable-1937",
+      "title": "The two-storey brick stable standing free in 2140 Prairie's yard, refined from the district draft onto K12 on the plan and roof diagram the 1911 sheet draws",
+      "section": "per_subject",
+      "subjects": [
+        "tucker_smith_house_2140_prairie",
+        "tucker_smith_house_2140_prairie_coach_house"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "tucker_smith_house_2140_prairie_coach_house",
+          "phase": "as_standing_1904",
+          "aspect": "form.coach_house"
+        },
+        {
+          "domain": "structure",
+          "structure": "tucker_smith_house_2140_prairie_coach_house",
+          "phase": "as_standing_1904",
+          "aspect": "form.construction"
+        },
+        {
+          "domain": "structure",
+          "structure": "tucker_smith_house_2140_prairie_coach_house",
+          "phase": "as_standing_1904",
+          "aspect": "form.stories"
+        }
+      ],
+      "recorded": "2026-12-03",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "This work refines the district draft's yard building behind 2140 Prairie in place, under its existing id 2140 Prairie Avenue: the brick stable standing free in the yard, onto the K12 coach-house kit (“The Prairie coach-house kit: every coach house, stable fitting and service wing reconstructed”). Sheet 35 of the 1911 Sanborn and the census carry one stable standing free between the house and the three-storey building on the alley into the 1904 scene. The committed raster gives a 10.15 m by 18.53 m brick rectangle, two storeys, crossed as a stable. Its dashed inner roof line runs inside the north, east and south walls but meets the west wall, and the two rings in its south-east corner mark slate or tin; this is built as the kit's hipped roof around a flat deck."
+        },
+        {
+          "label": "What is invented",
+          "text": "no picture, permit or 1904 description gives the elevation. The kit supplies the carriage-room and loft heights, 40-degree pitch, brick and trim colours, felted deck, slate hips, and every carriage door, man door, stable sash, loft sash, hatch and hoist. The sheet draws no hip on the west, where the deck line reaches the wall; K12 uses equal hips on all four sides. It labels twelve-inch east and west walls; the kit uses its thirteen-inch wall. The building's stable use in 1904 is inferred by carrying the crossed 1911 stable back with the census, and no horse, carriage or named user is claimed."
+        },
+        {
+          "label": "What is not invented",
+          "text": "the sheet supplies the rectangle's position and dimensions, brick construction, two storeys, stable mark and roof-plan evidence. Those readings and the raster measurement method remain in the structure record. This work's image gate does not name this building, and no photograph is known."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph, elevation, building permit or contemporary description of this yard stable can replace the kit's elevations, openings, heights, materials and the four-sided hip. A source dating its use can replace the carry-back inference."
+        },
+        {
+          "label": "Covers",
+          "text": "`tucker_smith_house_2140_prairie_coach_house.as_standing_1904.form.coach_house`, `tucker_smith_house_2140_prairie_coach_house.as_standing_1904.form.stories`, `tucker_smith_house_2140_prairie_coach_house.as_standing_1904.form.construction`"
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-03 (T-1937)."
+        }
+      ],
+      "work_refs": [
+        "T-1937",
+        "T-1842"
       ]
     },
     {
