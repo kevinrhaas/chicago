@@ -3373,9 +3373,9 @@
     "house_217_e20th__as_mapped_1904.glb": {
       "archetype": "k01_frontage",
       "baked_ao": false,
-      "bytes": 4821492,
+      "bytes": 4838748,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "a0b524355011ea9f0497e0cdd888efebd75a8653cc52ad2aeb8696a12e7c30e4",
+      "inputs_sha256": "a99a621f35bc4b80af819ec4fdc820a880e1b4cf9e348c58c67011b23ebc7c75",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_217_e20th"

@@ -370,6 +370,10 @@ draw calls rise by 13 to 221 a stop (McVicker's 295 → 516) against the 7,800 b
 The side walls add about 21k visible triangles at McVicker's on light, and some 200k across the rings on
 the full and balanced tiers (desktop, full, with a first 640 m split: every stand read 170k to 370k lower).
 
+## T-3962 — 1871 horsecar jacket clipping (2 December 2026)
+
+The shared coat preparation removes covered skin at the rear sleeve and upper back. The model comparison found no skin crossings in the measured jacket area or new silhouette gaps at LOD 1–3. The published character models passed a Chromium render test at desktop and phone detail settings.
+
 ## T-3868 — 1871 horse cars finished: crews drawn, the pole at the yoke, one car on a stub, Sedgwick and Cottage Grove (29 November 2026)
 
 T-3844's leftovers, at the owner's word ("Ok fix them then"). **Crews**: the drivers and conductors
@@ -528,6 +532,12 @@ The reusable six-view [photo-reference template](PHOTO-FACE-REFERENCES.md) speci
 front, both three-quarter views, both profiles and rear, with a separate optional smile.
 Generated unseen angles remain reconstructed; automatic six-view ingestion and physical
 GPU crowd timing remain T-3553 work.
+## T-3553 — Mrs. Glessner's gardening pose
+
+During the weeding motion, skin on the bent knees comes through the close-cut skirt. The load-time clothing pass now culls the knee band on the paired body
+and opaque gored skirt at each detail level. The existing gown and gardening motion are
+reused. The focused regression checks the covered knees against the real exported body.
+
 ## T-3806 — The 1871 horse railways: tracks and running horse cars (27 November 2026)
 
 `tools/lay_horse_railways_1871.py` lays every line the 1871 directory (Edwards, p. 53) and
