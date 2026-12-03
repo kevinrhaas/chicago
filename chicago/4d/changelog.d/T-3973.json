@@ -1,0 +1,7 @@
+{
+  "title": "MatterPak scans retain reviewable source evidence",
+  "kind": "chore",
+  "items": [
+    "Import work can inventory stable scan chunks before deciding which surfaces form real objects."
+  ]
+}

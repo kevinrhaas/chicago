@@ -54,3 +54,19 @@ Read **`AGENTS.md`** before doing anything — it is one page and it carries a s
 constraint about Indigenous history that applies to every session.
 
 Published at `site/4d/` (walk app at `walk/?year=1835`).
+
+## MatterPak Places
+
+Scan a MatterPak before making cleanup decisions:
+
+```bash
+python3 tools/places/scan_matterpak.py Wine_Store_MatterPak.zip \
+  --output wine-store-scan.json
+```
+
+The report binds the archive SHA-256 and records every source OBJ group's name,
+face range, bounds, materials and stable evidence hash. MatterPak groups are capture
+chunks, not objects: a review or import wizard must use that evidence to propose and
+confirm semantic items such as chairs, displays or captured people. Approved splits,
+removals, repairs, moves, texture treatment and walking clearances belong in the
+versioned package cleanup recipe so a re-import can reproduce them.
