@@ -715,7 +715,7 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
     assert.equal(B.voiceOf(B.readTeller('woman,german/f/a40/ogerman'), B.VOICES_1871), 'german_woman');
     assert.equal(B.voiceOf(B.readTeller('gentleman/m/a60/oamerican'), B.VOICES_1871), 'old_gent');
     assert.equal(B.voiceOf(B.readTeller('woman/f/a50/oamerican'), B.VOICES_1871), 'cook');
-    assert.equal(B.voiceOf(B.readTeller('youth,irish/m/a14/oirish'), B.VOICES_1871), null, 'children are not voiced');
+    assert.equal(B.voiceOf(B.readTeller('youth,irish/m/a14/oirish'), B.VOICES_1871), 'mannered_boy', 'children speak as children, not in an accent');
     assert.match(B.parseLines('irish_man greet | Hi.').problems[0], /no voice irish_man/, '1904 has no Irish voice');
     assert.deepEqual(B.parseLines('irish_man greet | Hi.', 'x', B.voiceIdsOf('1871')).problems, []);
   }
@@ -729,18 +729,18 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
       for (const p of Object.values(doc.people)) assert.ok(`street:${p.split('/')[0]}` in loadConfig().voices, `${p}: a recording voice (or one waiting to be chosen)`);
     }
     const V12 = B.VOICES_1812, V35 = B.VOICES_1835;
-    assert.equal(B.voiceOf(B.readTeller('potawatomi_child/f'), V12), 'girl');
+    assert.equal(B.voiceOf(B.readTeller('potawatomi_child/f'), V12), 'mannered_girl');
     assert.equal(B.voiceOf(B.readTeller('toddler/m'), V12), null, 'toddlers are not voiced');
     assert.equal(B.voiceOf(B.readTeller('potawatomi_elder,potawatomi_man/m'), V12), 'native_elder');
     assert.equal(B.voiceOf(B.readTeller('miami/m'), V12), 'native_man');
     assert.equal(B.voiceOf(B.readTeller('engage,settler_man/m'), V12), 'canadien_man');
     assert.equal(B.voiceOf(B.readTeller('militia,settler_man/m'), V12), 'soldier');
-    assert.equal(B.voiceOf(B.readTeller('youth,townsman/m/a14'), V35), 'boy', 'a youth under sixteen is a boy');
+    assert.equal(B.voiceOf(B.readTeller('youth,townsman/m/a14'), V35), 'mannered_boy', 'a youth under sixteen is a boy');
     assert.equal(B.voiceOf(B.readTeller('youth,townsman/m/a18'), V35), 'young_man');
     assert.equal(B.voiceOf(B.readTeller('irish,townsman,labourer/m/a30'), V35), 'irish_man');
     assert.equal(B.voiceOf(B.readTeller('mechanic,canadien/m'), V35), 'canadien_man');
     assert.equal(B.voiceOf(B.readTeller('townsman,labourer/m/a40'), V35), 'townsman');
-    assert.equal(B.voiceOf(B.readTeller('child/m/a9'), B.VOICES_1871), null, '1871 voices no children yet');
+    assert.equal(B.voiceOf(B.readTeller('child/m/a9'), B.VOICES_1871), 'mannered_boy', '2026-12-03: 1871 children as 1812\'s');
     const cv = loadConfig();
     assert.equal(streetTag(cv, 'native_man'), null, 'no accent is put on a Potawatomi or Miami voice');
     assert.equal(streetTag(cv, 'canadien_man'), '[French accent]');

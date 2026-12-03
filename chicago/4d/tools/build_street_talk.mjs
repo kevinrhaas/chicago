@@ -64,6 +64,9 @@ export const VOICES = [
  *  or a German voice of their sex, and its older American men in an old gentleman's; the rest in
  *  1904's voices. `origins`: the teller's origin must be one of these. */
 export const VOICES_1871 = [
+  // The owner, 2026-12-03: "i suppose 1871 children would be like C": voiced as 1812's and 1835's are.
+  { voice: 'mannered_boy', sex: 'm', child: true },
+  { voice: 'mannered_girl', sex: 'f', child: true },
   { voice: 'irish_woman', sex: 'f', origins: ['irish'], roles: ['servant', 'woman', 'needlewoman', 'lady', 'youth'] },
   { voice: 'irish_man', sex: 'm', origins: ['irish'], roles: ['workman', 'driver', 'tradesman', 'gentleman', 'youth'] },
   { voice: 'german_woman', sex: 'f', origins: ['german'], roles: ['servant', 'woman', 'needlewoman', 'lady', 'youth'] },
@@ -88,10 +91,13 @@ export const VOICES_1871 = [
  *  words are the tales library's English, and an imitated accent would be a caricature, not a
  *  record (AGENTS.md's standing constraint; docs/LIBERTIES.md L-street-voices-1812-1835). The
  *  engagés, French Canadians, speak in a French accent, as the 1835 Canadiens do. Children are
- *  voiced in this scene and 1835 (`child`: a rule for a child, who matches no other); toddlers never. */
+ *  voiced in this scene, 1835 and 1871 (`child`: a rule for a child, who matches no other); toddlers never.
+ *  They speak as `mannered_boy` / `mannered_girl`, not the Avenue's `boy` / `girl`: the same library
+ *  voices in another direction (the owner, 2026-12-03: Mid-Atlantic for 1904 only, plain mannered
+ *  speech for the children of 1812, 1835 and 1871). */
 export const VOICES_1812 = [
-  { voice: 'boy', sex: 'm', roles: ['child', 'potawatomi_child'], child: true },
-  { voice: 'girl', sex: 'f', roles: ['child', 'potawatomi_child'], child: true },
+  { voice: 'mannered_boy', sex: 'm', roles: ['child', 'potawatomi_child'], child: true },
+  { voice: 'mannered_girl', sex: 'f', roles: ['child', 'potawatomi_child'], child: true },
   { voice: 'native_elder', sex: 'm', roles: ['potawatomi_elder'] },
   { voice: 'native_man', sex: 'm', roles: ['potawatomi_man', 'miami'] },
   { voice: 'native_woman', sex: 'f', roles: ['potawatomi_woman', 'potawatomi_elder', 'miami'] },
@@ -106,8 +112,8 @@ export const VOICES_1812 = [
 /** T-3553, 2026-12-03: 1835's people (tools/build_tales.py roles_1835): the Irish in Irish voices,
  *  the Canadiens and Métis in French-accented ones, the rest in the town's own. */
 export const VOICES_1835 = [
-  { voice: 'boy', sex: 'm', roles: ['child', 'youth'], child: true },
-  { voice: 'girl', sex: 'f', roles: ['child', 'youth'], child: true },
+  { voice: 'mannered_boy', sex: 'm', roles: ['child', 'youth'], child: true },
+  { voice: 'mannered_girl', sex: 'f', roles: ['child', 'youth'], child: true },
   { voice: 'irish_man', sex: 'm', roles: ['irish'] },
   { voice: 'irish_woman', sex: 'f', roles: ['irish'] },
   { voice: 'canadien_man', sex: 'm', roles: ['canadien', 'metis'] },
