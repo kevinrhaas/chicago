@@ -6,6 +6,10 @@ The 1871 city initializes its collision cells before registering the viaduct pos
 
 Landmark ground generation now limits polygon overlap searches to neighboring cells and yields between source triangles. On the throttled Windows phone profile, the longest startup task in 1871 fell from 17.4 seconds to 5.1 seconds. The scene still took about 85 seconds to reach ready in that test.
 
+## T-3791 — Hanford House roof, pavilion and stairs (2 December 2026)
+
+The 4.05 m pavilion steps forward of the adjacent window bay beneath a crown spanning both. The fitted 1883 view places the rebuilt apex within 17 px of the engraving. Visible risers and the tread edges support an outward flight. The rebuilt stair has sloping stone cheeks and capped newels. Both reference views retain an open difference for the opening beneath the south side of the porch landing.
+
 ## T-3791 — Hanford House’s south windows (2 December 2026)
 
 The December 1883 engraving shows one chamber window above three tall principal-floor windows and three short basement windows on the south wall near Calumet Avenue. The K01 structure record now places those openings individually. The master rebuilt byte-for-byte, and Chromium rendered the compressed model at desktop and phone widths. Both reference views still differ at the roof apex, the front pavilion’s setback, and the direction of the porch stairs.

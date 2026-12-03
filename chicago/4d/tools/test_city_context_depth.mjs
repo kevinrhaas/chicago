@@ -15,7 +15,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
 const THREE = await import('three');
 const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
 const { createConfidenceView } = await import('../renderers/web/js/confidence.js');
-const { createCityContext } = await import('../renderers/web/js/city-context.js');
+const { createCityContext, cityContextCard, cityContextSignHit, cityContextRenderedPlan } = await import('../renderers/web/js/city-context.js');
 
 const texture = () => new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);
 const mapped = new THREE.MeshStandardMaterial({name:'mapped',map:texture(),alphaMap:texture(),alphaTest:.3,
@@ -142,3 +142,45 @@ city.dispose();city.dispose();
 assert([...disposed.values()].every(n=>n===1),'every owned depth is disposed exactly once');
 assert.equal(city.treeStems().length,0,'disposed context releases handoff records');
 console.log('PASS 1871 context: building/bridge shadow ownership, confidence/depth map isolation, tier policy and disposal; tree records handed off once with their generic cards and no portable crowns');
+
+// T-3968: the same Inspect record distinguishes a named business, an upstairs
+// office, generic trade and a wall advertisement without implying exact parcels.
+const cardRow={id:'shop',district:'fixture',t:{name:'Shop',storeys:3,roof:'flat',material:'brick'},w:8,d:12,h:9};
+const firm={name:'Bassett & Hammond',trade:'hats',address:'124 Lake',listings:[{section:'alphabetical',page:103,line:19223,text:'Bassett & Hammond, hats, caps and furs, 124 Lake'}]};
+const upper={...firm,name:'Office fixture',address:'122 Lake'};
+const named=cityContextCard(cardRow,{}, {}, {firm,upper,signs:[{kind:'fascia'},{kind:'upper'}]}).sidecar.attributes;
+assert.equal(named.firm.confidence,'attested');assert.match(named.firm.note,/p\. 103/);
+assert.equal(named.firm_place.confidence,'inferred');assert.match(named.firm_place.note,/not a surveyed parcel/);
+assert.equal(named.upstairs.confidence,'attested');assert.equal(named.upstairs_place.confidence,'inferred');
+const generic=cityContextCard(cardRow,{}, {}, {trade:'CROCKERY',upper,advertiser:firm,signs:[{kind:'fascia'},{kind:'upper'},{kind:'wall'}]}).sidecar;
+assert.equal(generic.name,'CROCKERY');assert.equal(generic.attributes.trade.confidence,'reconstructed');assert.equal(generic.attributes.firm,undefined);
+assert.match(generic.attributes.advertisement_place.note,/does not establish/);assert.equal(generic.attributes.advertiser.confidence,'attested');assert.equal(generic.attributes.upstairs.confidence,'attested');
+const farBusiness=cityContextCard(cardRow,{}, {}, {firm,upper,signs:[{kind:'fascia'}]}).sidecar.attributes;
+assert.equal(farBusiness.upstairs,undefined,'unlettered office is not shown as a visible tenant');
+console.log('PASS T-3968 business Inspect evidence grades and advertiser/occupant separation');
+
+// Actual sign triangles resolve to the row and the selected business role;
+// a collapsed/burnt far board must never intercept a click.
+const signRanges=[{row:cardRow,kind:'upper',v0:0,v1:3},{row:cardRow,kind:'wall',v0:4,v1:7},{row:cardRow,kind:'fascia',v0:8,v1:11,burnt:true}];
+const signHitAt=v=>cityContextSignHit({face:{a:v},object:{userData:{signRanges}}});
+assert.equal(signHitAt(2).kind,'upper');assert.equal(signHitAt(4).kind,'wall');assert.equal(signHitAt(8),null);assert.equal(signHitAt(20),null);
+const wallCard=cityContextCard(cardRow,{}, {}, {trade:'CROCKERY',advertiser:firm,signs:[{kind:'wall'}]},'wall').sidecar;
+assert.match(wallCard.name,/wall advertisement/);assert.equal(wallCard.attributes.firm,undefined);
+const officeCard=cityContextCard(cardRow,{}, {}, {firm,upper,signs:[{kind:'upper'}]},'upper').sidecar;
+assert.match(officeCard.name,/Office fixture — upstairs business/);
+const landmark={...cardRow,wall:{building:{name:'Named building fixture',grade:'attested',sources:[],identity:'fixture',place:'fixture',form:'fixture'}}};
+assert.equal(cityContextCard(landmark,{}, {}, {firm,signs:[{kind:'frieze'}]},'landmark').sidecar.name,'Named building fixture');
+const multiTenantPlan={firm,upper,advertiser:firm,signs:[{kind:'fascia'},{kind:'upper'},{kind:'wall'}]};
+const streetRecord=cityContextCard(cardRow,{}, {},multiTenantPlan,'fascia');
+const officeRecord=cityContextCard(cardRow,{}, {},multiTenantPlan,'upper');
+const advertRecord=cityContextCard(cardRow,{}, {},multiTenantPlan,'wall');
+assert.equal(new Set([streetRecord.id,officeRecord.id,advertRecord.id]).size,3,'Navigator must not cache different tenants under one selection ID');
+assert.equal(cityContextCard(cardRow,{}, {},multiTenantPlan,'upper').id,officeRecord.id,'repeat inspection retains its selection identity');
+console.log('PASS T-3968 actual batched sign selection, upstairs/wall titles, burnt sign exclusion and landmark identity');
+
+const planned={firm,upper,advertiser:firm,trade:'HATS',signs:[{kind:'fascia'},{kind:'upper'},{kind:'wall'},{kind:'frieze',landmark:true}]};
+assert.equal(cityContextRenderedPlan(planned,new Set()),null,'undrawn plans are not visible businesses');
+const upperOnly=cityContextRenderedPlan(planned,new Set(['upper']));assert.equal(upperOnly.firm,null);assert.equal(upperOnly.upper,upper);assert.equal(upperOnly.advertiser,null);
+const namedOnly=cityContextRenderedPlan(planned,new Set(['frieze']));assert.equal(namedOnly.firm,null);assert.equal(namedOnly.trade,null);
+assert.equal(cityContextRenderedPlan(planned,new Set(['fascia'])).firm,firm);
+console.log('PASS T-3968 undrawn businesses and landmark-only lettering are not attributed to storefronts');

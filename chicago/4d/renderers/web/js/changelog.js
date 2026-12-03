@@ -1,4 +1,14 @@
 export const CHANGELOG = [ // newest first
+  { v: 3519, ts: '2026-12-03T06:23:32.833Z', date: 'Dec 3, 2026, 12:23 AM CT', title: '1871 business Inspect records explain historical confidence', kind: 'improvement',
+    items: [
+      'See original business addresses and directory entries.',
+      'Distinguish estimated storefronts, generic trades and nearby wall advertisers.',
+    ] },
+  { v: 3518, ts: '2026-12-03T06:23:32.833Z', date: 'Dec 3, 2026, 12:23 AM CT', title: 'Hanford House’s pavilion, roof and stone stairs refined', kind: 'fix',
+    items: [
+      'The corner pavilion steps forward beneath the pointed crown.',
+      'The Calumet Avenue stairs have sloping stone cheeks and capped newels.',
+    ] },
   { v: 3517, ts: '2026-12-03T05:22:14.377Z', date: 'Dec 2, 2026, 11:22 PM CT', title: '2140 Prairie\'s round tower: its deep entablature, and its cap re-read from the pictures', kind: 'improvement',
     items: [
       'The round tower at 2140 Prairie now wears the deep cornice its photographs show, on a stone frieze with a row of small corbels.',
