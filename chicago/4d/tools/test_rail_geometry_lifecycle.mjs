@@ -7,7 +7,7 @@ if(args.some(v=>!['--self-test','--phase=legacy','--phase=cache-words'].includes
 // qualification keep the existing 269k producer controls and the new word codec.
 const phase=phases[0]?.slice('--phase='.length);
 import {createHash} from 'node:crypto';
-const root=fileURLToPath(new URL('../',import.meta.url)).replace(/\/$/,''),base=await fs.readFile(`${root}/renderers/web/js/railway.js`,'utf8'),proposed=base;
+const root=fileURLToPath(new URL('../',import.meta.url)).replace(/\/$/,''),base=(await fs.readFile(`${root}/renderers/web/js/railway.js`,'utf8')).replaceAll('\r\n','\n'),proposed=base;
 const THREE=await import(pathToFileURL(`${root}/renderers/web/vendor/three-0.185.1/three.module.js`).href);
 const {compactStreams}=await import(pathToFileURL(`${root}/renderers/web/js/compact-streams.js`).href);
 const {compactNormals}=compactStreams(THREE);

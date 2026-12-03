@@ -1,3 +1,7 @@
+## Windows renderer stability (2 December 2026)
+
+Exercise all four year entry points on low-memory graphics profiles. The focused browser regression covers the first paced draw after a shadow-target resize. Published-scene smoke covers the larger startup and detail changes.
+
 ## T-3965 - Visitor records in People (2 December 2026)
 
 Keep the visitor list and year entries available while Cloud Play loads. Include signed-in launch visitors in People and count entries when a year opens.

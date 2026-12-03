@@ -27,6 +27,7 @@ CHECK=${1:-}
 # the sheet, and shipping it would put 4.8 MiB in the tree twice.
 mapfile -t IMAGES < <(cd "$SRC" && python3 -c '
 import csv, sys
+sys.stdout.reconfigure(newline="\n")  # Bash mapfile strips LF, including on Windows.
 for r in csv.DictReader(open("maps/map_references.csv")):
     if r["local_image_path"]: print(r["local_image_path"])
 ' | sort -u)

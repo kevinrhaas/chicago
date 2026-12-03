@@ -370,6 +370,17 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     out.census.infrastructureTriangles+=mesh.userData.triangles;
   }
   out.census.streetSurfaces=surfacing.census;
+  const collisions = new Map();
+  const collisionCellM = 64;
+  function indexCollision(r) {
+    for (let i=Math.floor((r.e-r.radius)/collisionCellM);i<=Math.floor((r.e+r.radius)/collisionCellM);i++) {
+      for (let j=Math.floor((r.n-r.radius)/collisionCellM);j<=Math.floor((r.n+r.radius)/collisionCellM);j++) {
+        const cell=`${i},${j}`;
+        if (!collisions.has(cell)) collisions.set(cell,[]);
+        collisions.get(cell).push(r);
+      }
+    }
+  }
   // T-3869: the viaduct's deck is a floor (sloped ribbons), so the walker, the figures and the
   // teams go up over it; its track clears the generic rows it runs through (below).
   let viaductBuilt=null;
@@ -391,10 +402,8 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       // T-3944: the posts of the bents a walker can pass under are solid
       for (const p of viaductBuilt.posts ?? []) {
         const h=p.half, pts=[[p.e-h,p.n-h],[p.e+h,p.n-h],[p.e+h,p.n+h],[p.e-h,p.n+h]];
-        const r={id:'viaduct-post',pts,e:p.e,n:p.n,w:2*h,d:2*h,cos:1,sin:0,viaductPost:true};
-        const cell=`${Math.floor(p.e/collisionCellM)},${Math.floor(p.n/collisionCellM)}`;
-        if (!collisions.has(cell)) collisions.set(cell,[]);
-        collisions.get(cell).push(r);
+        indexCollision({id:'viaduct-post',pts,e:p.e,n:p.n,w:2*h,d:2*h,
+          radius:Math.SQRT2*h,cos:1,sin:0,viaductPost:true});
       }
       out.census.viaducts=viaductBuilt.census;
     } catch (error) { problems.push(`1871 viaducts: ${error.message}`); viaductBuilt=null; }
@@ -426,8 +435,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   const value = (row, key, fallback) => Array.isArray(row) ? (columns[key] == null ? fallback : row[columns[key]]) : (row[key] ?? fallback);
   const enumValue = (kind, v) => typeof v === 'number' ? doc.enums?.[kind]?.[v] : v;
   const tileM = doc.tile_m ?? 640;
-  const tiles = new Map(), collisions = new Map();
-  const collisionCellM = 64;
+  const tiles = new Map();
   const placed = [...footprints,...(viaductBuilt?.clears ?? [])].filter(f => f.pts?.length >= 3).map(f => ({ ...f,
     e0: Math.min(...f.pts.map(p => p[0])), e1: Math.max(...f.pts.map(p => p[0])),
     n0: Math.min(...f.pts.map(p => p[1])), n1: Math.max(...f.pts.map(p => p[1])),
@@ -486,13 +494,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     if (!tile.sets.has(setName)) tile.sets.set(setName,[]);
     tile.sets.get(setName).push(r);
     // One spatial index serves future walker collision; no per-frame city scan.
-    for (let i=Math.floor((e-r.radius)/collisionCellM);i<=Math.floor((e+r.radius)/collisionCellM);i++) {
-      for (let j=Math.floor((n-r.radius)/collisionCellM);j<=Math.floor((n+r.radius)/collisionCellM);j++) {
-        const cell=`${i},${j}`;
-        if (!collisions.has(cell)) collisions.set(cell,[]);
-        collisions.get(cell).push(r);
-      }
-    }
+    indexCollision(r);
     out.census.buildings++;
     out.census.styleCounts[name]=(out.census.styleCounts[name] ?? 0)+1;
     out.census.districtCounts[r.district]=(out.census.districtCounts[r.district] ?? 0)+1;

@@ -35,7 +35,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
   if(s.startsWith('three/addons/'))return {url:'${vendor}addons/'+s.slice(13),shortCircuit:true};
   return next(s,c);
 }`)}`, import.meta.url);
-const { createLandmarks } = await import('../renderers/web/js/landmarks.js');
+const { createLandmarks, createLandmarksSliced } = await import('../renderers/web/js/landmarks.js');
 const { flagJoined, flagNext, clearOfWalks, walkCovers, walksNear, planWalkSurfaces } = await import('../renderers/web/js/street-surfaces-1871.js');
 
 const STEP = Number(process.env.GROUND_STEP_M || 3);
@@ -114,6 +114,31 @@ const doc = json('data/landmarks/1871.json');
 const context = json('data/context/1871.json');
 const streetTop = +context.surface_heights_m.road;
 for (const k of Object.keys(doc)) if (Array.isArray(doc[k]) && k !== 'grounds') doc[k] = [];
+
+// Adjacent ground polygons cross a coverage-cell boundary. Check that yielding
+// during their build preserves the exact geometry, fade bytes and ownership.
+{
+  const fixture = { scene: '1871', ground_kinds: { dirt: { hex: '#6f6455' } },
+    grounds: [{ feather_m: 4, polys: [
+      { kind: 'dirt', pts: [[50, 50], [64, 50], [64, 78], [50, 78]] },
+      { kind: 'dirt', pts: [[64, 50], [78, 50], [78, 78], [64, 78]] },
+    ] }] };
+  const options = { doc: fixture, terrain: { surfaceHeight: () => 3, isWater: () => false }, detail: 'light' };
+  const sync = createLandmarks(options);
+  let checkpoints = 0;
+  const sliced = await createLandmarksSliced(options, () => {
+    checkpoints++;
+    return Promise.resolve();
+  });
+  const geometry = ({ group }) => group.children.filter(o => o.isMesh).map(o => ({
+    name: o.name, owner: o.userData.groundOf, index: o.geometry.index?.array,
+    attributes: Object.fromEntries(Object.entries(o.geometry.attributes).map(([key, attr]) => [key, attr.array])),
+  }));
+  assert.ok(sync.census.ground_triangles > 0 && checkpoints > 2);
+  assert.deepEqual(geometry(sliced), geometry(sync), 'slicing preserves every drawn ground byte');
+  sliced.dispose();
+  sync.dispose();
+}
 
 /** One ground's triangles as the page builds them, (e, y, n) flat. */
 function groundTriangles(d, streetTopY = streetTop) {

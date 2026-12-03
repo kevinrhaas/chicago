@@ -2254,6 +2254,8 @@ async function boot() {
   const qualityGuess = device.choice.sharpness;
   const bootQuality = crashBoot.lowered.quality ? crashBoot.quality
     : resolveSharpness(readQualityPreference(), coarse, qualityGuess);
+  crashGuard.resolveGraphics({ detail: detailLevel, quality: bootQuality });
+  blackbox.log('graphics', { to: `${detailLevel}@${bootQuality}` });
   const detailOpts = () => ({ detail: detailLevel });
   // T-3539: the loading screen's device panel — the Observatory's score, why it reads so
   // and what this boot will draw, from the settings in force (not only the profile's).
@@ -2378,6 +2380,7 @@ async function boot() {
    * — `setPixelRatio` resizes the drawing buffer even to the same size.
    */
   let sharpnessCap = renderer.getPixelRatio();
+  let graphicsQuality = bootQuality;
   const governorLine = document.getElementById('governor-line');
   // T-3728: a weak computer (Bill's integrated-graphics class) draws every moving
   // frame at a lower resolution and the sun's shadow every second moving frame,
@@ -2397,7 +2400,10 @@ async function boot() {
   const governor = createFrameGovernor({ tier: detailLevel, weak: bootPacing === 'fast',
     enabled: bootPacing !== 'fixed', onChange: (state) => paintDrawing(state) });
   function applySharpness(value) {
-    if (value !== undefined) sharpnessCap = Math.min(window.devicePixelRatio || 1, value);
+    if (value !== undefined) {
+      graphicsQuality = value;
+      sharpnessCap = Math.min(window.devicePixelRatio || 1, value);
+    }
     const ratio = sharpnessCap * governor.scale;
     if (Math.abs(ratio - renderer.getPixelRatio()) > 1e-9) renderer.setPixelRatio(ratio);
   }
@@ -2439,7 +2445,11 @@ async function boot() {
     contextPaused = contextNeedsReload();
     if (!contextPaused && frameLoop) renderer.setAnimationLoop(frameLoop);
   });
-  crashGuard.watchContext(renderer.domElement, { needsReload: contextNeedsReload });
+  crashGuard.watchContext(renderer.domElement, {
+    needsReload: contextNeedsReload,
+    graphics: () => ({ detail: detailLevel, quality: graphicsQuality }),
+    onReload: ({ detail, quality }) => blackbox.log('context-reload', { to: `${detail}@${quality}` }),
+  });
   renderer.domElement.addEventListener('webglcontextlost', () => { blackbox.log('lost'); bugs.contextLost(blackbox.box); });
   renderer.domElement.addEventListener('webglcontextrestored', () => blackbox.log('restored'));
   setPickLog((kind, data) => blackbox.log(kind, data));
@@ -9782,9 +9792,7 @@ async function boot() {
   /** The governor's decision for the frame about to be drawn, put in force. */
   function applyGovernor() {
     applySharpness();
-    const shadow = renderer.shadowMap;
-    shadow.autoUpdate = governor.shadowFresh;
-    if (!governor.shadowFresh) shadow.needsUpdate = false;
+    renderer.shadowMap.autoUpdate = governor.shadowFresh;
   }
   // T-2826: what the visitor has open, as a step in the black box when it changes.
   let seenCard = null, seenNav = null;

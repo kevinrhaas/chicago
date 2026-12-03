@@ -12218,6 +12218,7 @@ for (const [label, viewport, touch] of [
         const previous = box?.previous;
         const copy = card?.querySelector('.crash-notice-copy');
         const diagnostic = { previousLost: previous?.entries?.some(e => e.k === 'lost') === true,
+          previousReloadTo: previous?.entries?.find(e => e.k === 'context-reload')?.to ?? null,
           previousPage: previous?.page ?? null, currentPage: box?.box?.page ?? null,
           copyVisible: !!copy && !copy.hidden,
           copyMatchesPrevious: !!previous && copy?.dataset.copy === JSON.stringify(previous) };
@@ -12244,9 +12245,8 @@ for (const [label, viewport, touch] of [
       });
       // T-2826 (#1049): a load after a lost context shows the black box's line on the card,
       // "Display reset N s into the visit. Just before: …" (blackbox.js summary), by design.
-      // The guard itself still says nothing on those boots: no notice of its own, no
-      // lowering and no second reload, so its silence is what is checked; the black box's
-      // line, and only that line, may stand on the card.
+      // The boot uses the profile saved by the guard before reloading. The black box
+      // alone supplies the notice and copyable record on the new page.
       const blackboxOnly = (n) => n === null || /^Display reset [\d.]+ m?s into the visit\. Just before: /.test(n ?? '');
       const t0 = Date.now();
       await pc.goto(base, { waitUntil: 'domcontentloaded' });
@@ -12259,23 +12259,26 @@ for (const [label, viewport, touch] of [
         && await pc.evaluate(() => document.getElementById('s-detail')?.value) === 'balanced',
         JSON.stringify(died));
 
-      // The first loss: said on the card, preventDefaulted, and ONE reload on restore.
+      // The first loss: explain the interruption and reload once at a lower tier.
       const firstLoss = await loseAndRestore();
-      await pc.waitForFunction(() => window.__chicago4d?.crashGuard?.watching === true
-        && window.__chicago4d.crashGuard.reloads === 1, null, { timeout: 120_000, polling: 500 });
+      await pc.waitForFunction((lostPage) => window.__chicago4d?.crashGuard?.watching === true
+        && window.__chicago4d.crashGuard.reloads === 1
+        && window.__chicago4d.blackbox?.box?.page !== lostPage,
+      firstLoss.diagnostic.currentPage, { timeout: 120_000, polling: 500 });
       const reloaded = await guardState();
-      // The second loss, while the reloaded page is still loading — where the owner's
-      // phones die: no reload of its own; the next boot is lowered, the card offers Reload.
+      // The second loss is at the floor, while the reloaded page is still loading.
+      // The card offers a manual reload and the saved graphics profile stays in force.
       const secondLoss = await loseAndRestore();
       await pc.waitForTimeout(3000);
       const after = await guardState();
-      check(`${label}: two lost contexts reload the page once at most, then lower the next boot a tier`,
-        /reset/.test(firstLoss.notice ?? '') && loads === 2 && reloaded?.boot?.detail === 'balanced'
+      check(`${label}: the first lost context reloads at a lower tier, the second offers a manual reload`,
+        /^The display was interrupted\./.test(firstLoss.notice ?? '') && loads === 2
+        && reloaded?.boot?.detail === 'light' && reloaded.boot.quality === 1
         && reloaded.lowered === null && blackboxOnly(reloaded.notice)
+        && reloaded.diagnostic.previousReloadTo === 'light@1'
         && recoveredDisplayDiagnostic(reloaded, firstLoss.diagnostic.currentPage)
-        && after?.reloads === 1 && after.sessionLosses === 2 && after.lowered?.why === 'context'
-        && after.lowered.to.detail === 'light' && after.readable && after.reloadButton
-        && /^Detail lowered to Light/.test(secondLoss.notice ?? ''),
+        && after?.reloads === 1 && after.sessionLosses === 2 && after.lowered === null
+        && after.readable && after.reloadButton && /Reload to continue\./.test(secondLoss.notice ?? ''),
         JSON.stringify({ firstLoss, loads, reloaded, secondLoss, after }));
       // T-2826 retains the prior reset record after Reload; require its exact Copy record,
       // readable status and absence of another Reload prompt, alongside the lowered tier.
@@ -12284,10 +12287,12 @@ for (const [label, viewport, touch] of [
         return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
       });
       await pc.mouse.click(at.x, at.y);
-      await pc.waitForFunction(() => window.__chicago4d?.crashGuard?.watching === true, null, { timeout: 120_000, polling: 500 });
+      await pc.waitForFunction((lostPage) => window.__chicago4d?.crashGuard?.watching === true
+        && window.__chicago4d.blackbox?.box?.page !== lostPage,
+      after.diagnostic.currentPage, { timeout: 120_000, polling: 500 });
       const lowered = await guardState();
       check(`${label}: the boot after Reload runs at the lowered tier with only the prior-reset diagnostic`,
-        loads === 3 && lowered?.boot?.detail === 'light' && lowered.lowered === null
+        loads === 3 && lowered?.boot?.detail === 'light' && lowered.boot.quality === 1 && lowered.lowered === null
         && blackboxOnly(lowered.notice)
         && recoveredDisplayDiagnostic(lowered, after.diagnostic.currentPage) && lowered.reloads === 1
         && lowered.sessionLosses === 2 && lowered.watching === true,
