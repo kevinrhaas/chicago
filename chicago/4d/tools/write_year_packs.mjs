@@ -31,13 +31,14 @@
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { planUpdate } from '../renderers/web/js/year-pack.js';
 import { sheetsNamedBy } from './share_glb_sheets.mjs';
 import { createAssetAliasContract, validateAssetAliases, assetAliasIdInput } from '../renderers/web/js/published-assets.js';
 
 export const ASSET_ALIAS_CAPABILITY = 'c4d-published-assets/1';
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT4D = path.resolve(HERE, '..');
 export const SW_SOURCE = path.join(ROOT4D, 'offline/sw.js');
 export const SW_OFF = path.join(ROOT4D, 'offline/sw-off');
@@ -312,7 +313,7 @@ function selfTest() {
   console.log('write_year_packs self-test: ok (pack membership, the update diff, the kill switch)');
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === new URL(import.meta.url).pathname) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   if (args.includes('--asset-alias-capability')) {
     console.log(JSON.stringify({ capability: ASSET_ALIAS_CAPABILITY, schema: 1, catalogue: 'c4d-published-assets',

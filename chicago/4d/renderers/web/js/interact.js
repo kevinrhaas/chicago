@@ -329,7 +329,9 @@ export function createInteractKey({ interactions, keyEl = null, where, say = () 
     if (keyEl && onChoose) {
       keyEl.hidden = !enabled();
       const door = shown.find(action => isDoorAction(near, action));
-      const label = door?.label ?? (o && !dropdown ? o.label : 'Nearby');
+      const actionLabel = door?.label ?? (o && !dropdown ? o.label : null);
+      const label = actionLabel ?? 'Nearby';
+      keyEl.toggleAttribute('data-nearby-idle', actionLabel == null);
       if (words) words.textContent = label;
       else keyEl.textContent = label;
       keyEl.dataset.menu = 'true';

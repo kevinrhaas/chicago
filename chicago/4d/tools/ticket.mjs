@@ -42,9 +42,10 @@
 import { readFileSync, writeFileSync, readdirSync, existsSync, renameSync, mkdirSync, realpathSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';   // T-1548 reads the .json.gz ledgers when scanning for tripwires
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 /**
  * THE TICKETS LIVE IN THEIR OWN REPOSITORY (2026-09-23) — kevinrhaas/chicago-tickets,

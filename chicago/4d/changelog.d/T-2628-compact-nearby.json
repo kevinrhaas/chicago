@@ -1,0 +1,5 @@
+{
+  "title": "A smaller Nearby button on short phone screens",
+  "kind": "fix",
+  "items": ["The Nearby menu uses a hand icon on short screens. Actions such as Open gate still show their labels."]
+}
