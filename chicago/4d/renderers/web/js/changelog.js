@@ -1,4 +1,19 @@
 export const CHANGELOG = [ // newest first
+  { v: 3517, ts: '2026-12-03T05:22:14.377Z', date: 'Dec 2, 2026, 11:22 PM CT', title: '2140 Prairie\'s round tower: its deep entablature, and its cap re-read from the pictures', kind: 'improvement',
+    items: [
+      'The round tower at 2140 Prairie now wears the deep cornice its photographs show, on a stone frieze with a row of small corbels.',
+      'Its slated cap, measured again from the 1890s print, is fuller at the foot under one moulded ring.',
+      'Fixed: the cap\'s iron cresting was floating about 11 m above the tower. It now stands on the deck.',
+    ] },
+  { v: 3516, ts: '2026-12-03T04:38:33.285Z', date: 'Dec 2, 2026, 10:38 PM CT', title: 'The roofline at 217 East Twentieth', kind: 'fix',
+    items: [
+      'The 1904 rowhouse now has a taller brick wall behind its copper bay and a taller third-floor window on the alley side.',
+    ] },
+  { v: 3515, ts: '2026-12-03T04:38:33.285Z', date: 'Dec 2, 2026, 10:38 PM CT', title: 'Fixed clothing clipping in 1871 and 1904', kind: 'fix',
+    items: [
+      'The 1871 horsecar conductor\'s jacket covers his skin when viewed from behind.',
+      'Mrs. Glessner\'s skirt covers her knees as she weeds and stands back up in 1904.',
+    ] },
   { v: 3514, ts: '2026-12-03T03:18:53.161Z', date: 'Dec 2, 2026, 9:18 PM CT', title: 'Hanford House’s south windows follow the 1883 engraving', kind: 'fix',
     items: [
       'Look for one upper window, three tall windows below it, and three basement windows near the Calumet Avenue corner.',

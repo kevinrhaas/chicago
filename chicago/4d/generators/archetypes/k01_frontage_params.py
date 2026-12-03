@@ -4499,12 +4499,43 @@ def _bays(entries, wall_len: dict, openings: list, structure_id: str, front_ston
                     # soffit out `eave_overhang_m` to a fascia), in the eave's painted timber
                     v["overrides"]["eaves"]["profile"] = bracketed_section(k10, overhang)
                     v["overrides"]["eaves"]["role"] = "fascia"
-                elif cv is None or cv["kind"] != "moulded" or set(ev) - {"cornice", "in_cap_covering"} \
+                elif cv is None or cv["kind"] != "moulded" or set(ev) - {"cornice", "in_cap_covering", "frieze"} \
                         or ev.get("in_cap_covering", True) is not True:
                     raise ParamError(f"bays: {e['id']}'s eaves name a K10 moulded cornice, or "
                                      f"{BRACKETED_CORNICE}, and nothing else, not {ev}")
                 else:
                     v["overrides"]["eaves"]["profile"] = k10["parts"]["profiles"][cv["profile"]]["points"]
+                    if "frieze" in ev:
+                        # T-3801: a round tower's deep entablature over its wall head (2140 Prairie's
+                        # drum in print B and the 1898 plate: a corona over a row of stone corbels on a
+                        # band, its top about 1.4 m over the wall head where the moulding alone stands
+                        # 0.36 m): the moulded section raised `height_m` on a plain stone frieze in its
+                        # own first fillet's plane, a `band` course round it `at_m` up, and the corbel
+                        # table hung from the moulding's foot, not the wall head. Its cap springs from
+                        # the raised top, so a lathed cap's profile is read from there (k08_bays)
+                        fr, fk = ev["frieze"], {"height_m", "band"}
+                        bk = {"at_m", "height_m", "proud_m"}
+                        if v["kind"] != "tower" or v["plan"].get("kind") != "circle" \
+                                or not v["plan"].get("across_corner") or ev.get("in_cap_covering") \
+                                or not isinstance(fr, dict) or set(fr) - fk or "height_m" not in fr \
+                                or not isinstance(fr.get("band", {}), dict) or set(fr.get("band", {})) - bk \
+                                or ("band" in fr and set(fr["band"]) != bk):
+                            raise ParamError(f"bays: {e['id']}'s eaves.frieze raises a round tower's moulded "
+                                             f"cornice across its corner, taking height_m and a band of "
+                                             f"{sorted(bk)}, not {ev}")
+                        sec = [list(q) for q in v["overrides"]["eaves"]["profile"]]
+                        H, face = float(fr["height_m"]), sec[1][0]
+                        prof = [[0.0, 0.0], [face, 0.0]]
+                        if "band" in fr:
+                            b0, bh, bp = (float(fr["band"][k]) for k in ("at_m", "height_m", "proud_m"))
+                            if not (0.0 < b0 and 0.05 <= bh <= 0.3 and b0 + bh < H and face < bp <= 0.2):
+                                raise ParamError(f"bays: {e['id']}'s frieze band {fr['band']}: 0.05-0.3 m "
+                                                 f"high, inside the frieze ({H} m), {face}-0.2 m proud")
+                            prof += [[face, b0], [bp, b0], [bp, b0 + bh], [face, b0 + bh]]
+                        if not 0.2 <= H <= 1.5 or sec[0] != [0.0, 0.0] or sec[2][0] != face:
+                            raise ParamError(f"bays: {e['id']}'s frieze height_m {H}: 0.2-1.5 m")
+                        v["overrides"]["eaves"]["profile"] = prof + [[n, u + H] for n, u in sec[2:]]
+                        v["overrides"]["eaves"]["corbels_at_m"] = H
                     if ev.get("in_cap_covering"):
                         # T-3714: the moulded section run in the cap's own sheet metal (2110 Prairie's
                         # bow, its copper cornice green with age in the 2012 detail and dark in the

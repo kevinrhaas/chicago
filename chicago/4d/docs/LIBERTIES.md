@@ -25263,6 +25263,16 @@ stays unbuilt: a trial of K01's street-front shaped gable read edge-on from phot
 gable's face is the flank's, and K01 lays no gable over a side slope. Resolving the brick band (the wall head about
 1 m higher, the oriel's cornice at the lower one) would also lift the third storey's light to the photograph's.
 
+**Revised:** 2026-12-02 (T-3783). The upper wall now rises to 11.85 m, while the two-storey oriel
+still meets its own cap at 10.95 m. Photograph 106 shows the upper wall above the lower copper
+cornice. The east flank's third-storey sash head is 10.75 m. The solved camera ray through the head
+at (70, 106) reads about 10.7 m on the east wall. These are exterior dimensions, and do not establish
+the interior ceiling levels. The lower copper cornice and the dormer's setback need further work.
+The [street-facing photograph by Warren LeMay](https://www.flickr.com/photos/59081381@N03/52908293829/)
+(2022, CC BY-SA 2.0) corrects the December 1 reading. The steep gable faces the street above the
+oriel and has two arched lights. Fitting that gable and the street dormer remains open. The modern
+image is a reference for surviving form only.
+
 ### L-k01-2140-tucker-3770 — 2140 Prairie, the Tucker/Smith corner mansion, refined from the district draft onto K01: its plan off the 1911 sheet, its banded brick, mansard and three towers off the two Chicagology photographs, its towers' crested caps the state the draft declared, the rest the kits'
 
 **Decision:** 2140 Prairie Avenue (T-3770, piece 1 of T-1928, the S17A package of T-1837) is no longer a district
