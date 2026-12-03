@@ -7106,3 +7106,8 @@ The next fidelity questions remain natural gaze and lid edges/blinks, consistent
 Four existing rooftop flags use the Fort Dearborn cloth path with 37 stars and 13 stripes.
 PR #2626 carries the source, generated masters and compressed derivatives. CI results and
 published desktop/mobile validation are recorded on the PR and T-3961 before the dev merge.
+
+## T-3634 — Masonry bands at 2021 Prairie (2 December 2026)
+
+Restore the south flank and wing’s masonry bands at the existing floor levels and check them against the solved street photograph. The remaining photo-match work is to grade the south side yard and seat the pickets on that grade.
+
