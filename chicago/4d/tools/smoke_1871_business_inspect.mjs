@@ -60,7 +60,7 @@ try {
   // the live pick returns its own row and kind (not the roof behind it).
   async function aim(kind) {
     return page.evaluate(kind=>{
-      const a=window.__chicago4d,c=a.contextCity,choices=[];
+      const a=window.__chicago4d,c=a.contextCity,choices=[],diagnostics={choices:0,blocked:0,attempts:0,misses:{},examples:[]};
       a.navigator.dock();document.activeElement?.blur?.();
       // Same camera-only draw hold as smoke_renderer.mjs: candidate search reads no pixels.
       // Restore and draw before recording actual renderer statistics or screenshots.
@@ -75,40 +75,52 @@ try {
         if(!pos?.array)return;
         const far=m.name.includes(':far-signs:');
         for(const range of m.userData?.signRanges??[]){
-          if(range.burnt||range.kind!==(kind==='far'||kind==='named'||kind==='generic'?'fascia':kind))continue;
+          if(range.burnt)continue;
+          if(['far','named','generic'].includes(kind) ? ['upper','wall','landmark'].includes(range.kind) : range.kind!==kind)continue;
           if(kind==='far'?!far:far)continue;
           const point=a.camera.position.clone().set(0,0,0);
           const end=Math.min(range.v0+3,range.v1);
           for(let i=range.v0;i<=end;i++)point.add(a.camera.position.clone().fromBufferAttribute(pos,i).applyMatrix4(m.matrixWorld));
           point.divideScalar(end-range.v0+1);
-          choices.push({point,range,far});
+          const normal=m.geometry.attributes.normal;
+          const outward=normal?.array ? point.clone().fromBufferAttribute(normal,range.v0).transformDirection(m.matrixWorld) : point.clone().set(-range.row.sin,0,-range.row.cos);
+          choices.push({point,range,far,outward,mesh:m});
         }
       });
       choices.sort((x,y)=>Math.hypot(x.point.x-650,x.point.z-250)-Math.hypot(y.point.x-650,y.point.z-250));
-      search: for(const {point,range,far} of choices.slice(0,80)){
+      diagnostics.choices=choices.length;
+      search: for(const {point,range,far,outward,mesh} of choices.slice(0,120)){
         if(Date.now()>deadline)break;
         const r=range.row;
         // Front normal as used by city-fronts and city-signs. Try modest
         // offsets on either side for a projecting or painted side board.
-        for(const [along,distance] of [[0,9],[4,12],[-4,12],[0,18]]){
-          const e=point.x-r.sin*distance+r.cos*along,n=-point.z+r.cos*distance+r.sin*along;
-          if(c.containsBuilding(e,n,0.5)||a.terrain.isWater(e,n))continue;
-          a.setFly(true);
-          a.walker.teleport({local_e:e,local_n:n,altitude_m:Math.max(2,point.y-2),yaw_deg:Math.atan2(point.x-e,-point.z-n)*180/Math.PI,pitch_deg:0});
+        for(const [along,distance] of [[0,9],[4,12],[-4,12],[0,18],[0,5]]){
+          const e=point.x+outward.x*distance-outward.z*along,n=-point.z-outward.z*distance-outward.x*along;
+          if(c.containsBuilding(e,n,0.5)||a.terrain.isWater(e,n)){diagnostics.blocked++;continue;}
+          // teleport without altitude lands the walker. Keep both aim passes on foot,
+          // so the second pass uses the same eye height as the first (visitor reach).
+          a.setFly(false);
+          a.walker.teleport({local_e:e,local_n:n,yaw_deg:Math.atan2(point.x-e,-point.z-n)*180/Math.PI,pitch_deg:0});
           a.step();
-          const eye=a.camera.position;
-          a.walker.teleport({yaw_deg:Math.atan2(point.x-eye.x,-point.z+eye.z)*180/Math.PI,pitch_deg:Math.atan2(point.y-eye.y,Math.hypot(point.x-eye.x,point.z-eye.z))*180/Math.PI});
+          const eye=a.camera.position.clone();
+          a.walker.teleport({local_e:e,local_n:n,yaw_deg:Math.atan2(point.x-eye.x,-point.z+eye.z)*180/Math.PI,pitch_deg:Math.atan2(point.y-eye.y,Math.hypot(point.x-eye.x,point.z-eye.z))*180/Math.PI});
           a.step();a.step();
           const hit=c.pickAt(null,a.camera),side=hit?.record?.sidecar,attrs=side?.attributes??{};
-          if(!hit?.id?.startsWith('context:1871:'+r.id)||hit.signKind!==range.kind)continue;
+          diagnostics.attempts++;
+          if(!hit?.id?.startsWith('context:1871:'+r.id)||hit.signKind!==range.kind){
+            const why=!mesh.visible?'hidden':!hit?'no hit':hit.id.startsWith('context:1871:'+r.id)?'own hull or other sign':'other building';
+            diagnostics.misses[why]=(diagnostics.misses[why]??0)+1;
+            if(diagnostics.examples.length<4)diagnostics.examples.push({wanted:r.id,kind:range.kind,got:hit?.id,gotKind:hit?.signKind,visible:mesh.visible,point:point.toArray(),eye:a.camera.position.toArray(),ndc:point.clone().project(a.camera).toArray()});
+            continue;
+          }
           if(kind==='named'&&!attrs.firm||kind==='generic'&&!attrs.trade||kind==='upper'&&!attrs.upstairs||kind==='wall'&&!attrs.advertiser)continue;
           found={id:hit.id,name:side.name,kind:hit.signKind,far,attrs};break search;
         }
       }
       } finally {a.renderer.render=render;}
-      if(!found)return null;
+      if(!found)return {missing:true,diagnostics};
       a.step();
-      return {...found,stats:a.stats(),census:c.census};
+      return {...found,diagnostics,stats:a.stats(),census:c.census};
     },kind);
   }
   async function step(){await page.evaluate(()=>{window.__chicago4d.step();window.__chicago4d.step();});}
@@ -152,7 +164,7 @@ try {
       console.log(mode+' '+tier+' seeking '+kind);
       const hit=await aim(kind);
       console.log(mode+' '+tier+' '+kind+': '+(hit?.name??'not found'));
-      if(!hit){row.signs.push({kind,missing:true});continue;}
+      if(!hit||hit.missing){console.log('search diagnostics '+JSON.stringify(hit?.diagnostics));row.signs.push({kind,missing:true,diagnostics:hit?.diagnostics});continue;}
       observed.add(kind);row.signs.push({kind,...hit});
       assert.ok(hit.stats.withinBudget,'draw/triangle budget '+tier+'/'+kind);
       fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));
