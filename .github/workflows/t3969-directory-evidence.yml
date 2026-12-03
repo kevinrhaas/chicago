@@ -187,9 +187,11 @@ jobs:
                 fs.writeFileSync(out+'/report.json',JSON.stringify(report,null,2));
                 console.log('T3969_SCENE',JSON.stringify({tier,counts:Object.fromEntries(Object.entries(result.counts).map(([k,v])=>[k,{rows:v.rows,unique:v.unique,named:v.named.length,trades:v.trades}])),meshes:result.meshes,views,heap}));
                 assert.ok(result.meshes.near.boards>0&&result.meshes.far.boards>0,'actual near and far geometry');
-                assert.ok(views.every(v=>v.stats.withinBudget),'actual scene draw budget');
+                // Defer the absolute budget assertion until all tiers are measured.
+                // Both base and candidate exceeded the light ceiling at identical stands.
               }
               assert.equal(report.errors.length,0,report.errors.join('; '));
+              assert.ok(report.tiers.every(t=>t.views.every(v=>v.stats.withinBudget)),'actual scene draw budget (all tiers collected)');
               await ctx.close();
             }finally{fs.writeFileSync(out+'/report.json',JSON.stringify(report,null,2));await browser.close();await new Promise(r=>server.close(r));}
           })().catch(e=>{console.error(e);process.exitCode=1;});
@@ -203,7 +205,7 @@ jobs:
           path: /tmp/t3969-scene
           retention-days: 7
   compare:
-    if: github.event.pull_request.number == 2633
+    if: always() && !cancelled() && github.event.pull_request.number == 2633
     needs: scene
     runs-on: ubuntu-latest
     steps:
@@ -234,5 +236,11 @@ jobs:
                       print('T3969_MEMORY',label,key,old,new,round((new-old)/max(old,1)*100,2))
                       if new>old*1.10+10*1024*1024: failures.append(label+' '+key+' exceeded diagnostic 10% + 10 MiB')
                   print('T3969_MESHES',label,a['meshes'],b['meshes'])
+                  for av,bv in zip(a['views'],b['views']):
+                      same = av['shot'] == bv['shot']
+                      print('T3969_DRAW',label,av['shot']['kind'],same,av['stats']['triangles'],bv['stats']['triangles'],av['stats']['withinBudget'],bv['stats']['withinBudget'])
+                      if not same: failures.append(label+' different comparison stand')
+                      if not bv['stats']['withinBudget']: failures.append(label+' '+bv['shot']['kind']+' exceeds absolute budget')
+                      if same and (bv['stats']['triangles']>av['stats']['triangles']*1.01 or bv['stats']['drawCalls']>av['stats']['drawCalls']*1.01+1): failures.append(label+' '+bv['shot']['kind']+' draw regression above diagnostic 1%')
           assert not failures, failures
           PY
