@@ -1,3 +1,11 @@
+## Windows renderer stability (2 December 2026)
+
+Exercise all four year entry points on low-memory graphics profiles. The focused browser regression covers the first paced draw after a shadow-target resize. Published-scene smoke covers the larger startup and detail changes.
+
+## T-3791 — Hanford House roof, pavilion and stairs (2 December 2026)
+
+Refine the Hanford House crown, pavilion and stone stair against the 1883 plate. The south side of the porch landing still needs its square-headed opening before the photograph comparison can be signed off.
+
 ## T-3791 - Hanford House south elevation (2 December 2026)
 
 The 1883 plate's south window arrangement is reflected in the model. Continue the image comparison at the pointed roof apex, the setback north of the pavilion, and the direction of the porch steps. The image-gate sign-off remains with T-1940.
@@ -7102,3 +7110,8 @@ The next fidelity questions remain natural gaze and lid edges/blinks, consistent
 Four existing rooftop flags use the Fort Dearborn cloth path with 37 stars and 13 stripes.
 PR #2626 carries the source, generated masters and compressed derivatives. CI results and
 published desktop/mobile validation are recorded on the PR and T-3961 before the dev merge.
+
+## T-3634 — Masonry bands at 2021 Prairie (2 December 2026)
+
+Restore the south flank and wing’s masonry bands at the existing floor levels and check them against the solved street photograph. The remaining photo-match work is to grade the south side yard and seat the pickets on that grade.
+

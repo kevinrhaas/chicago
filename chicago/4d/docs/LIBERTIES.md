@@ -47711,7 +47711,10 @@ heights (1.5 m and 1.6 m) and their pediments' apex heights. **Invented:** their
 surrounds, the street pediment's 60-degree pitch (K01's steepest for a dormer; the plate's reads steeper and broader),
 and the south one's place held 0.3 m clear of the crown's south-east hip, about 12 px west of where the plate draws it
 (the crown's mass, still open above, stands its hips where the plate's do not).
-**Covers:** `hanford_house_2008_calumet.as_mapped_1904.form.wall_thickness_front_m`, `hanford_house_2008_calumet.as_mapped_1904.form.wall_thickness_side_m`, `hanford_house_2008_calumet.as_mapped_1904.form.service_wall_brick`, `hanford_house_2008_calumet.as_mapped_1904.form.roof_pitch_deg`, `hanford_house_2008_calumet.as_mapped_1904.form.eave_overhang_m`, `hanford_house_2008_calumet.as_mapped_1904.form.stair_tread_m`, `hanford_house_2008_calumet.as_mapped_1904.form.stair_landing_depth_m`, `hanford_house_2008_calumet.as_mapped_1904.form.stoop_width_m`, `hanford_house_2008_calumet.as_mapped_1904.form.north_bays`, `hanford_house_2008_calumet.as_mapped_1904.form.rear_bays`, `hanford_house_2008_calumet.as_mapped_1904.form.rainwater`, `hanford_house_2008_calumet.as_mapped_1904.form.window_kit`, `hanford_house_2008_calumet.as_mapped_1904.form.yard`
+
+**Revised:** 2026-12-02 (T-3791). The window group, pavilion and roof have been re-read through the fitted camera. The 4.05 m pavilion stands 0.45 m forward of the middle wall. Its crown spans both bays, up to v 6.9 m, and its apex falls within the camera's residual. The plate shows the stair risers facing the observer and its tread edges running with the street front. The 2.1 m flight runs out to Calumet Avenue, with sloping stone cheeks and capped newels. The pitches, widths, cheek profiles and trim dimensions are estimates. The opening under the porch landing's south face still needs to be reconstructed.
+
+**Covers:** `hanford_house_2008_calumet.as_mapped_1904.form.wall_thickness_front_m`, `hanford_house_2008_calumet.as_mapped_1904.form.wall_thickness_side_m`, `hanford_house_2008_calumet.as_mapped_1904.form.service_wall_brick`, `hanford_house_2008_calumet.as_mapped_1904.form.roof_pitch_deg`, `hanford_house_2008_calumet.as_mapped_1904.form.eave_overhang_m`, `hanford_house_2008_calumet.as_mapped_1904.form.stair_tread_m`, `hanford_house_2008_calumet.as_mapped_1904.form.stair_landing_depth_m`, `hanford_house_2008_calumet.as_mapped_1904.form.north_bays`, `hanford_house_2008_calumet.as_mapped_1904.form.rear_bays`, `hanford_house_2008_calumet.as_mapped_1904.form.rainwater`, `hanford_house_2008_calumet.as_mapped_1904.form.window_kit`, `hanford_house_2008_calumet.as_mapped_1904.form.yard`
 **Ticket:** T-3790 (piece 1 of T-1940, the X02 package of T-1837).
 **Review:** `docs/RESEARCH/k01-2008-calumet-3790/README.md`.
 **Recorded:** 2026-11-27 (T-3790).
@@ -49102,3 +49105,12 @@ State Street viaduct's walkable underside (`renderers/web/js/viaduct-1871.js`).
 **Ticket:** T-3949.
 **Review:** `python3 tools/build_landmarks.py --check`, `python3 generators/landmark_1871_emit.py --check --only court_house_square_1871`, `python3 tools/lay_1871_street_furniture.py --check`.
 **Recorded:** 2026-12-01 (T-3949).
+
+### L-2021-prairie-masonry-bands-3634 — Masonry bands at 2021 Prairie
+
+**Decision:** Continue the limestone bands from the south flank onto the wing at the existing floor levels of 2.2 and 6.0 m. Carry the middle band around the angled corner and add a band on the cut and south wall at the wing’s next floor, 9.0 m. The pale stone, rectangular profile, band heights, 50 mm projection and endpoints are reconstructed.
+**Evidence:** The house and wing floor datums in `data/structures/high_house_2021_prairie.json`. The halftone in `chicagology_2021_high_photo` is the visual cross-check.
+**Covers:** `high_house_2021_prairie.as_mapped_1904.form.side_belts`.
+**Review:** `docs/RESEARCH/photo-match/high_house_2021_prairie/chicagology_photo-side-by-side.jpg`.
+**Ticket:** T-3634.
+**Recorded:** 2026-12-02 (T-3634).

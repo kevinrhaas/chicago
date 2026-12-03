@@ -51,3 +51,10 @@
 # T-2470: split ZIP members are binary even when a compressed segment has no
 # NUL in its first 8 KiB (part02 triggered false whitespace diagnostics).
 docs/RESEARCH/glessner-v4-recovery/assets.zip.part* binary
+
+# The transport manifests bind these JSON files by the SHA-256 of their bytes.
+data/transport/driven/current26-*domain.json text eol=lf
+renderers/web/transport/driven/horse-*-v[0-9]*.json text eol=lf
+tools/transport/current26-hoof-support-domain/actual-native-1154.json text eol=lf
+tools/transport/horse_eye_smooth_normals_v1/fixtures/cpu-rest-protection.json text eol=lf
+tools/transport/horse_eye_smooth_normals_v1/fixtures/anatomy-r3-full-derivation.json text eol=lf

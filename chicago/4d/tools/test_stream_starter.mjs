@@ -208,7 +208,7 @@ for (const f of ['setup.sh', 'build-image.sh', 'machine/provision.sh', 'machine/
 const all = ['setup.sh', 'build-image.sh', 'machine/provision.sh', 'machine/session.sh', 'starter/lib.mjs', 'starter/server.mjs', 'README.md']
   .map((f) => fs.readFileSync(path.join(STREAM, f), 'utf8')).join('\n');
 ok(!/BEGIN (RSA )?PRIVATE KEY|"private_key"|AIza[0-9A-Za-z_-]{30}/.test(all), 'no key in tools/stream');
-const session = fs.readFileSync(path.join(STREAM, 'machine/session.sh'), 'utf8');
+const session = fs.readFileSync(path.join(STREAM, 'machine/session.sh'), 'utf8').replaceAll('\r\n', '\n');
 // Caddy reads a first argument starting with / as a path matcher: `redir / 302` sent players to
 // "302" (seen on the first test machine, 2026-11-27). Every redir names its matcher.
 ok(/redir \* \/ 302/.test(session) && !/redir \/ /.test(session), 'the link sends the player to / (redir names its matcher)');
@@ -507,7 +507,7 @@ ok(!r.ok && r.title === 'Every cloud machine is in use', 'busy is said plainly')
   ok(n === 2 && /:generateAccessToken$/.test(calls[0]) && sent.every((x) => x.init.headers.Authorization === 'Bearer tok' && /documents:commit$/.test(x.url)), 'reportLost files each one with a five-minute Firestore token');
   ok(await lib.reportLost(g, { sa: '', lost: [{ name: 'm1', s }], fetchFn: async () => { throw new Error('no'); } }) === 0
     && await lib.reportLost({ call: async () => { throw new Error('down'); } }, { sa: 'x', lost: [{ name: 'm1', s }] }) === 0, 'and never throws');
-  const server = fs.readFileSync(path.join(STREAM, 'starter/server.mjs'), 'utf8');
+  const server = fs.readFileSync(path.join(STREAM, 'starter/server.mjs'), 'utf8').replaceAll('\r\n', '\n');
   const sweep = server.slice(server.indexOf('async function sweep()'), server.indexOf('\n}\n', server.indexOf('async function sweep()')));
   ok(/lost = \[\];/.test(sweep) && /s\.ended === 'gone'\) lost\.push/.test(sweep) && /reportLost\(g, \{ sa: FIREBASE_SA, lost \}\)/.test(sweep), 'the sweep reports only sessions gone early, not the two-hour limit');
   ok(/'POST \/sweep': async \(req, url\) => \{\n\s+if \(!env\.BUDGET_SECRET \|\| url\.searchParams\.get\('secret'\) !== env\.BUDGET_SECRET\) return \[403/.test(server), '/sweep answers only the scheduler\'s secret');

@@ -32,6 +32,23 @@
 
 const GIVE_UP_MS = 4000;
 
+/** A detail change can dispose materials while Three's async compiler is polling. */
+export function installDisposalSafeCompilation(renderer) {
+  const waitForPoll = () => new Promise(resolve => setTimeout(resolve, 10));
+  renderer.compileAsync = async function compileAsync(object, camera, targetScene = null) {
+    const materials = this.compile(object, camera, targetScene);
+    if (!this.extensions.has('KHR_parallel_shader_compile')) await waitForPoll();
+    while (materials.size) {
+      for (const material of materials) {
+        const program = this.properties.get(material).currentProgram;
+        if (!program || program.isReady()) materials.delete(material);
+      }
+      if (materials.size) await waitForPoll();
+    }
+    return object;
+  };
+}
+
 /**
  * @param {THREE.WebGLRenderer} renderer
  * @param {{ scene: THREE.Scene, camera: THREE.Camera, enabled?: boolean }} options
