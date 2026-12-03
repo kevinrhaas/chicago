@@ -1,3 +1,8 @@
+## T-3791 - Hanford House south elevation (2 December 2026)
+
+The 1883 plate's south window arrangement is reflected in the model. Continue the image comparison at the pointed roof apex, the setback north of the pavilion, and the direction of the porch steps. The image-gate sign-off remains with T-1940.
+
+
 ## T-1938 — South-east Prairie service buildings (2 December 2026)
 
 Resolve the last east-alley draft at 2013 Prairie against the July 1904 target.
