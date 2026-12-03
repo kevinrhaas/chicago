@@ -16634,6 +16634,22 @@
    }
   },
   {
+   "structure": "tucker_smith_house_2140_prairie_coach_house",
+   "placement": {
+    "local_e": 1355.849,
+    "local_n": -3733.078,
+    "rotation_deg": -0.751
+   },
+   "barrier": {
+    "key": "a2e52d100f5c4c52",
+    "cell": 0.1,
+    "u0": -0.2,
+    "v0": -9.4,
+    "count": 8,
+    "rects": "1 2 30 42 1 2 60 72 1 2 90 102 2 104 1 2 2 104 187 188 104 105 17 29 104 105 90 102 104 105 160 172"
+   }
+  },
+  {
    "structure": "walker_house_1720_prairie_coach_house",
    "placement": {
     "local_e": 1335.616,
