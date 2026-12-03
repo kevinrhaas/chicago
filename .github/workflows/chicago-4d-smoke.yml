@@ -1,7 +1,7 @@
 name: Chicago 4D — X-RAY draw-budget bisect
 
 # Isolated diagnostic helper. This branch must never merge to dev.
-# The single leg checks out the immutable pre-recovery dev tree below.
+# The single leg checks out the immutable pre-T-1937 dev tree below.
 
 on:
   push:
@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d763f7c3ec28478815b9854cddff13c70043ab8c
+          ref: 2465c6287fcc0c284c55767f0927c8eb8557278c
 
       - uses: actions/setup-node@v4
         with:
