@@ -13,6 +13,7 @@ sys.path.insert(0, str(MODULE.parent))
 spec = importlib.util.spec_from_file_location("scan_matterpak", MODULE)
 scan = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(scan)
+from cleanup_recipe import load_recipe
 
 
 OBJ = """\
@@ -47,4 +48,14 @@ assert first["groups"][1]["materials"] == ["color_002"]
 assert first["groups"][1]["bounds"] == {"min": [0.0, 0.0, 0.0], "max": [1.0, 0.0, 2.0]}
 assert len(first["groups"][1]["sha256"]) == 64
 assert json.loads(json.dumps(first)) == first
-print("MatterPak scan inventory passed")
+
+wine_store = MODULE.parents[2] / "places/packages/wine-store/cleanup-recipe.json"
+recipe = load_recipe(wine_store)
+load_recipe(wine_store, recipe["sourceSha256"])
+try:
+    load_recipe(wine_store, "0" * 64)
+except ValueError as error:
+    assert "sourceSha256" in str(error)
+else:
+    raise AssertionError("A cleanup recipe must reject a different MatterPak")
+print("MatterPak scan inventory and source-bound cleanup recipe passed")

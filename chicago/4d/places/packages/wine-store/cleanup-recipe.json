@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "sourceSha256": "faa9f97fdcf33cac60fe050a7cce5eb00d127598923b065501a791f497e54929",
+  "navigation": { "cell": 0.05, "radius": 0.24 },
+  "objects": [
+    {
+      "id": "utility-passage-carton",
+      "action": "keep",
+      "note": "Push the carton at the utility-room turn against the side of the stack, clear of the floor passage. Restrict this move to the carton texture and height.",
+      "regions": [{ "min": [-20.50, -0.54, 0.040], "max": [-20.20, -0.23, 0.34], "materials": ["6968f1a105c44eb1b19d0605ab8eaa09_031.jpg"] }],
+      "offset": [0.105, 0.03, 0],
+      "catalog": { "name": "Utility-room carton", "description": "This cardboard carton sits by the turn into the rear utility room, among containers and supplies on open shelves. Its folded edges and pale surfaces stand out against the dark hallway. It has been tucked toward the stack to make room to walk into the back of the store." }
+    },
+    {
+      "id": "checkout-capture-south",
+      "action": "remove",
+      "note": "Isolate the suspended head, shoulders and dark fragments in the work gap at the south end of the checkout counter.",
+      "regions": [{ "min": [-2.57, -0.96, 0.92], "max": [-2.148, -0.30, 1.96] }]
+    },
+    {
+      "id": "checkout-capture-north",
+      "action": "remove",
+      "note": "Clear the upper capture artifacts between the two counters. The stool tops, the display island and the floor remain in the scan.",
+      "regions": [
+        { "min": [-2.94, -0.28, 0.67], "max": [-2.155, 0.52, 1.78] },
+        { "min": [-2.92, 0.14, 0.50], "max": [-2.39, 0.45, 0.67], "materials": ["6968f1a105c44eb1b19d0605ab8eaa09_038.jpg"] }
+      ]
+    },
+    {
+      "id": "checkout-monitor",
+      "action": "replace",
+      "note": "Fit the housing and stand to the checkout display in the source. The screen and back use the scan's blue-gray color patches. Bright glare in the scan does not resolve a legible interface.",
+      "regions": [{ "min": [-1.90, -1.07, 0.93], "max": [-1.442, -0.414, 1.38] }],
+      "parts": [
+        { "shape": "box", "center": [-1.663, -0.745, 1.138], "size": [0.069, 0.442, 0.275], "yaw": -9, "pitch": 8, "bevel": 0.011,
+          "texture": { "material": "6968f1a105c44eb1b19d0605ab8eaa09_036.jpg", "min": [0.065, 0.371], "max": [0.085, 0.375], "plane": "yz" } },
+        { "shape": "box", "center": [-1.704, -0.738, 1.144], "size": [0.008, 0.403, 0.218], "yaw": -9, "pitch": 8, "bevel": 0.002,
+          "texture": { "material": "6968f1a105c44eb1b19d0605ab8eaa09_036.jpg", "min": [0.047, 0.348], "max": [0.102, 0.379], "plane": "yz" } },
+        { "shape": "box", "center": [-1.682, -0.748, 0.966], "size": [0.08, 0.105, 0.105], "bevel": 0.009,
+          "texture": { "material": "6968f1a105c44eb1b19d0605ab8eaa09_019.jpg", "min": [0.405, 0.78], "max": [0.414, 0.793], "plane": "yz" } },
+        { "shape": "box", "center": [-1.682, -0.748, 0.899], "size": [0.22, 0.24, 0.026], "bevel": 0.007,
+          "texture": { "material": "6968f1a105c44eb1b19d0605ab8eaa09_019.jpg", "min": [0.456, 0.862], "max": [0.463, 0.87], "plane": "xy" } }
+      ],
+      "catalog": { "name": "Checkout monitor", "description": "A compact computer display stands at the service counter, facing the narrow work area behind it. A separate keyboard sits on the counter in front of it. The scan catches the display housing and some blue-gray color in its surface. Glare and the angle of the capture leave the screen content unreadable." }
+    },
+    {
+      "id": "checkout-counter-infill",
+      "action": "replace",
+      "note": "The original monitor and paperwork obscure this small piece of counter. Continue the adjacent photographed counter surface under the display.",
+      "regions": [{ "min": [-1.858, -1.055, 0.872], "max": [-1.474, -0.445, 0.93] }],
+      "parts": [{ "shape": "box", "center": [-1.666, -0.750, 0.875], "size": [0.408, 0.622, 0.028], "bevel": 0.004,
+        "texture": { "material": "6968f1a105c44eb1b19d0605ab8eaa09_019.jpg", "min": [0.427, 0.823], "max": [0.381, 0.769], "plane": "xy" } }]
+    },
+    {
+      "id": "checkout-keyboard",
+      "action": "replace",
+      "note": "Follow the original row of keys with a shallow beveled case and the keyboard's own photographed texture.",
+      "regions": [{ "min": [-2.088, -0.81, 0.87], "max": [-1.913, -0.365, 0.947] }],
+      "parts": [{ "shape": "box", "center": [-2.000, -0.585, 0.894], "size": [0.157, 0.429, 0.031], "bevel": 0.006,
+        "texture": { "material": "6968f1a105c44eb1b19d0605ab8eaa09_019.jpg", "min": [0.473, 0.916], "max": [0.447, 0.846], "plane": "xy" } }],
+      "catalog": { "name": "Checkout keyboard", "description": "This full-width keyboard sits on the working side of the service counter. Its rows of closely spaced keys are visible in the scan, along with the narrow case around them. The keyboard and monitor are separate pieces, with enough counter space around them for papers and other items used at checkout." }
+    },
+    {
+      "id": "checkout-stock-carton",
+      "action": "keep",
+      "note": "Move the loose carton at the corner of the rear checkout counter into the work area. This clears the straight approach along the public side of the island.",
+      "regions": [{ "min": [-3.418, -1.455, 0.025], "max": [-2.99, -1.005, 0.345] }],
+      "offset": [0.48, 0.27, 0],
+      "catalog": { "name": "Stock carton", "description": "A low printed cardboard carton is part of the stock gathered around the work counter. Several similar cases appear under the counter and beside the shelving. The carton has been moved into the work area in the walkthrough so the public aisle stays clear. Its printed surfaces come from the scan." }
+    },
+    {
+      "id": "lounge-banquette",
+      "action": "keep",
+      "note": "Retain the long upholstered seat and cushions along the front lounge wall, including the original photographic surfaces.",
+      "regions": [{ "min": [-0.89, 3.06, 0.035], "max": [3.54, 3.92, 1.54] }],
+      "catalog": { "name": "Red upholstered banquette", "description": "A long red banquette lines this side of the front lounge. The high back follows the wall below the patterned metal surface, and loose square pillows soften the seat. The small nearby armchairs and pedestal tables make a group of seats that can be used without moving the fixed bench." }
+    },
+    {
+      "id": "lounge-aisle-chair",
+      "action": "repair",
+      "note": "Smooth the scan ridges in the upholstered arms and back while keeping their original UVs. Tuck the chair 13 cm toward the bench to open the lounge approach.",
+      "regions": [{ "min": [1.13, 2.12, 0.038], "max": [1.874, 2.99, 0.91] }],
+      "smooth": { "passes": 5, "limit": 0.042 },
+      "offset": [-0.015, 0.13, 0],
+      "catalog": { "name": "Aisle armchair", "description": "The upholstered chair at the open end of the lounge sits at an angle to the round table. Its low seat, rounded arms and slim legs contrast with the long banquette against the wall. The scan records worn color on the fabric, especially where the seat catches light from the storefront." }
+    },
+    {
+      "id": "lounge-window-chair",
+      "action": "repair",
+      "note": "Separate the chair from the foreground scan and smooth the upper silhouette. A small move opens a gap to the easel and window tables.",
+      "regions": [{ "min": [2.81, 2.16, 0.04], "max": [3.49, 2.99, 0.91] }],
+      "smooth": { "passes": 5, "limit": 0.048 },
+      "offset": [-0.035, 0.095, 0],
+      "catalog": { "name": "Window armchair", "description": "One upholstered armchair sits nearest the storefront glass in this seating group. Its seat is low and deep, with a curved back and arms that meet the cushion at either side. The light on its surface shifts from warm brown inside the lounge to cool gray at the window-facing edge." }
+    },
+    {
+      "id": "lounge-pedestal-table",
+      "action": "replace",
+      "note": "Preserve the photographed pedestal. Fit a smooth circular edge to the tabletop and project the original wood image onto the new top.",
+      "regions": [{ "min": [1.874, 2.28, 0.035], "max": [2.64, 3.06, 0.74] }],
+      "retain": [{ "min": [1.90, 2.28, 0.035], "max": [2.64, 3.06, 0.613] }],
+      "parts": [{ "shape": "cylinder", "center": [2.231, 2.684, 0.653], "size": [0.742, 0.733, 0.054], "bevel": 0.011,
+        "texture": { "material": "6968f1a105c44eb1b19d0605ab8eaa09_026.jpg", "min": [0.675, 0.716], "max": [0.559, 0.603], "plane": "xy" } }],
+      "catalog": { "name": "Round pedestal table", "description": "A round table with a broad top stands between the banquette and the two armchairs. Its central pedestal spreads into feet at the floor, leaving more room for knees than a table with legs at the edge. The grain and variations in the top come from the surface photographed in the scan." }
+    },
+    {
+      "id": "window-capture-shards",
+      "action": "remove",
+      "note": "Clear the disconnected triangles in the gap between the armchair and the easel. The window frame and glass remain in the original scan.",
+      "regions": [{ "min": [3.14, 1.94, 0.148], "max": [3.44, 2.16, 0.89] }]
+    },
+    {
+      "id": "lounge-easel",
+      "action": "replace",
+      "note": "Keep the scanned lower legs and fit a straight wood frame and dark board over the fragmented upper sign. The stand leans back as in the capture.",
+      "regions": [{ "min": [2.99, 1.235, 0.13], "max": [3.40, 1.91, 1.19] }],
+      "retain": [{ "min": [2.99, 1.235, 0.13], "max": [3.40, 1.91, 0.55] }],
+      "parts": [
+        { "shape": "box", "center": [3.130, 1.545, 0.866], "size": [0.033, 0.518, 0.505], "pitch": 11, "bevel": 0.006,
+          "texture": { "material": "6968f1a105c44eb1b19d0605ab8eaa09_024.jpg", "min": [0.115, 0.482], "max": [0.199, 0.401], "plane": "yz" } }
+      ],
+      "catalog": { "name": "Framed easel sign", "description": "A dark rectangular board in a light wood frame stands on an easel near the storefront glass. It faces the lounge, with several low tables gathered in front. The board has faint marks in the capture, but no readable message survives, so the reconstruction preserves its shape and general appearance." }
+    },
+    {
+      "id": "window-side-table-north",
+      "action": "replace",
+      "note": "Regularize the circular tabletop next to the easel. Keep the photographed pedestal and move the table nine centimetres closer to the windows.",
+      "regions": [{ "min": [2.41, 1.40, 0.037], "max": [2.99, 1.94, 0.59] }],
+      "retain": [{ "min": [2.41, 1.40, 0.037], "max": [2.99, 1.94, 0.45] }],
+      "offset": [0.09, 0, 0],
+      "parts": [{ "shape": "cylinder", "center": [2.716, 1.665, 0.479], "size": [0.52, 0.52, 0.043], "bevel": 0.009,
+        "texture": { "material": "6968f1a105c44eb1b19d0605ab8eaa09_033.jpg", "min": [0.369, 0.723], "max": [0.315, 0.681], "plane": "xy" } }],
+      "catalog": { "name": "Low table by the easel", "description": "This small round table is the closest of the window tables to the framed easel. The top is lower than the larger table beside the banquette. A narrow central support leaves the floor open around it. Light across the wood brings out the grain that was visible in the original scan." }
+    },
+    {
+      "id": "window-side-table-aisle",
+      "action": "repair",
+      "note": "Smooth the irregular table rim and tuck the table against the grouping by the window rather than leaving it at the aisle edge.",
+      "regions": [{ "min": [2.34, 0.55, 0.038], "max": [2.866, 1.18, 0.59] }],
+      "smooth": { "passes": 5, "limit": 0.03 },
+      "offset": [0.055, -0.09, 0],
+      "catalog": { "name": "Low table at the aisle", "description": "A little round wood-topped table sits in the foreground of the window grouping. Its broad top and much narrower pedestal are easy to see against the brighter floor. It would give someone seated nearby a convenient surface for a glass or a small item without taking up the space of a full-height table." }
+    },
+    {
+      "id": "window-side-table-glass",
+      "action": "repair",
+      "note": "Soften the tabletop rim on the table next to the glass. Its photographed surface and location remain in place.",
+      "regions": [{ "min": [2.866, 0.64, 0.038], "max": [3.43, 1.235, 0.59] }],
+      "smooth": { "passes": 5, "limit": 0.03 },
+      "catalog": { "name": "Low table against the glass", "description": "The third small table sits closest to the window frame, beside the table at the aisle. Its circular wooden top catches a cooler reflection from the storefront. The repetitions in diameter and pedestal form make the small tables read as a group, though the grain and color vary across their surfaces." }
+    }
+  ],
+  "route": [
+    { "name": "the checkout approach", "at": [-1.1, -1.7] },
+    { "name": "the checkout corner beside the moved carton", "at": [-3.1, -1.7] },
+    { "name": "the aisle behind the display islands", "at": [-9.3, -1.7] },
+    { "name": "the rear sales floor", "at": [-12.7, 0.1] },
+    { "name": "the front lounge", "at": [1.5, 1.75] },
+    { "name": "the rear service corridor", "at": [-19.575, -2.875] },
+    { "name": "the rear workroom on the north side", "at": [-16.475, 2.575] },
+    { "name": "the first rear washroom", "at": [-16.575, -1.625] },
+    { "name": "the second rear washroom", "at": [-18.975, -1.625] },
+    { "name": "the rear utility room", "at": [-19.975, 2.175] }
+  ]
+}

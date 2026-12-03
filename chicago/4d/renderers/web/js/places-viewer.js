@@ -76,6 +76,47 @@ function loading(message, fraction = null) {
   }
 }
 
+function inspectObjects(entries, model, camera, intent) {
+  if (!entries?.length) return null;
+  const objects = new Map(entries.map((entry) => [entry.id, entry]));
+  const nodes = new Set();
+  model.traverse((node) => { if (node.userData.placeObject) nodes.add(node.userData.placeObject); });
+  for (const id of objects.keys()) if (!nodes.has(id)) throw new Error('Missing place object ' + id);
+
+  const dialog = document.createElement('dialog');
+  dialog.id = 'place-object-card';
+  dialog.className = 'recall-card';
+  dialog.setAttribute('aria-labelledby', 'place-object-name');
+  dialog.setAttribute('aria-describedby', 'place-object-description');
+  dialog.innerHTML = `<h2 class="recall-title" id="place-object-name"></h2>
+    <p class="recall-body" id="place-object-description"></p>
+    <form method="dialog" class="recall-actions"><button class="recall-cancel" autofocus>Close</button></form>`;
+  document.body.append(dialog);
+  const name = $('place-object-name');
+  const description = $('place-object-description');
+  const ray = new THREE.Raycaster();
+  ray.far = 4.5;
+  const center = new THREE.Vector2();
+
+  function open(point) {
+    camera.updateMatrixWorld();
+    ray.setFromCamera(point || center, camera);
+    const [hit] = ray.intersectObject(model, true);
+    let entry;
+    for (let node = hit?.object; node && !entry; node = node.parent) entry = objects.get(node.userData.placeObject);
+    if (!entry) return false;
+    intent.clear();
+    if (document.pointerLockElement) document.exitPointerLock();
+    name.textContent = entry.name;
+    description.textContent = entry.description;
+    dialog.showModal();
+    api.inspectCount = (api.inspectCount ?? 0) + 1;
+    return true;
+  }
+
+  return { open, get active() { return dialog.open; } };
+}
+
 async function account() {
   const signIn = await signInGate({ gate });
   const projectId = SIGN_IN.firebase?.projectId;
@@ -204,13 +245,20 @@ async function boot() {
     snapTurn: () => hud.settings.snapTurn, onViewport: resize,
     ui: { layer: $('touch-layer'), stick: $('stick'), knob: $('stick-knob') },
   });
+  let inspection;
+  const appPanelOpen = panelOpen;
+  panelOpen = () => !!inspection?.active || appPanelOpen();
   canvas.addEventListener('pointerdown', (event) => {
     if (!started || panelOpen()) return;
     if (event.pointerType === 'touch') backends.activate(touch);
     else if (event.pointerType === 'mouse') backends.activate(mouse);
   }, { capture: true });
-  canvas.addEventListener('click', () => {
-    if (started && !panelOpen() && backends.active === mouse) mouse.lock();
+  canvas.addEventListener('click', (event) => {
+    if (!started || panelOpen() || backends.active !== mouse || mouse.isLocked || mouse.dragged) return;
+    const rect = canvas.getBoundingClientRect();
+    const point = { x: (event.clientX - rect.left) * 2 / rect.width - 1,
+      y: 1 - (event.clientY - rect.top) * 2 / rect.height };
+    if (!inspection?.open(point)) mouse.lock();
   });
   canvas.addEventListener('webglcontextlost', () => {
     started = false;
@@ -252,6 +300,7 @@ async function boot() {
   });
   if (gl.isContextLost()) return;
   world.add(gltf.scene);
+  inspection = inspectObjects(record.objects, gltf.scene, camera, intent);
   renderer.render(world, camera);
   if (gl.isContextLost()) return;
   api.ready = true;
@@ -277,6 +326,8 @@ async function boot() {
     if (!started) return;
     elapsed += dt;
     backends.active?.update(dt);
+    const inspect = intent.takeInteract();
+    if (!panelOpen() && inspect) inspection?.open(inspect.point);
     if (!panelOpen()) walker.update(dt, intent);
     else intent.clearLook();
     navigation.update(pose());

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
@@ -20,6 +21,20 @@ assert.equal(terrain.walkSegment(-0.9, 0.1, -0.5, 0.1, 0.28), false, 'a sprint c
 assert.equal(terrain.walkSegment(-0.51, 0.1, -0.21, 0.1, 0.28), true, 'clear floor connects');
 assert.throws(() => placeRecord({ ...record, spawn: { ...record.spawn, local_e: -0.7 } }, slug), /entry/);
 assert.throws(() => placeRecord({ ...record, model: '../file.glb' }, slug), /model/);
+execFileSync('python3', ['-B', new URL('./test_matterpak_scan.py', import.meta.url).pathname], { stdio: 'inherit' });
+
+const wine = new URL('../places/packages/wine-store/', import.meta.url);
+const readWine = (name) => JSON.parse(readFileSync(new URL(name, wine), 'utf8'));
+const cleaned = placeRecord(readWine('place.json'), 'wine-store');
+const recipe = readWine('cleanup-recipe.json');
+assert.equal(cleaned.source.sha256, recipe.sourceSha256);
+assert.equal(cleaned.cleanup.sha256, createHash('sha256').update(readFileSync(new URL('cleanup-recipe.json', wine))).digest('hex'));
+assert.deepEqual(cleaned.objects.map(({ id }) => id), recipe.objects.filter((item) => item.catalog).map(({ id }) => id));
+assert.throws(() => placeRecord({ ...cleaned, objects: [cleaned.objects[0], cleaned.objects[0]] }, 'wine-store'), /object/);
+const floor = walkGrid(cleaned.walk);
+for (const stop of recipe.route) assert.ok(Number.isFinite(floor.walkHeight(...stop.at)), stop.name);
+assert.equal(floor.walkSegment(-16.575, -1.625, -18.975, -1.625, 0.28), false,
+  'the wall between rear rooms must block a straight crossing');
 
 const root = mkdtempSync(path.join(os.tmpdir(), 'chicago-places-'));
 try {
