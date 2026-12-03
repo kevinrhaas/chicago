@@ -1,3 +1,7 @@
+## T-3791 — Hanford House’s south windows (2 December 2026)
+
+The December 1883 engraving shows one chamber window above three tall principal-floor windows and three short basement windows on the south wall near Calumet Avenue. The K01 structure record now places those openings individually. The master rebuilt byte-for-byte, and Chromium rendered the compressed model at desktop and phone widths. Both reference views still differ at the roof apex, the front pavilion’s setback, and the direction of the porch stairs.
+
 ## T-1938 — Reid’s rear lot in July 1904 (2 December 2026)
 
 The Reid House nomination dates the detached coach house to 1910. The 1904 scene

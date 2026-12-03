@@ -339,15 +339,66 @@
         3.0,
         5.4,
         15.6,
-        21.15,
-        22.2,
-        23.25
+        {
+          "s_m": 21.15,
+          "sill_m": 0.35,
+          "width_m": 0.6,
+          "height_m": 1.0,
+          "head": "plain",
+          "why_not_ordinary": "The western of the plate's three small basement lights below the south flank's principal windows."
+        },
+        {
+          "s_m": 22.2,
+          "sill_m": 0.35,
+          "width_m": 0.6,
+          "height_m": 1.0,
+          "head": "plain",
+          "why_not_ordinary": "The middle basement light in the same row, separated from its neighbours by stone piers."
+        },
+        {
+          "s_m": 23.25,
+          "sill_m": 0.35,
+          "width_m": 0.6,
+          "height_m": 1.0,
+          "head": "plain",
+          "why_not_ordinary": "The eastern basement light, immediately west of the pavilion's corner."
+        },
+        {
+          "s_m": 21.15,
+          "sill_m": 2.15,
+          "width_m": 0.7,
+          "height_m": 2.4,
+          "head": "plain",
+          "why_not_ordinary": "The western opening of three tall, narrow principal lights between the oriel and the corner."
+        },
+        {
+          "s_m": 22.2,
+          "sill_m": 2.15,
+          "width_m": 0.7,
+          "height_m": 2.4,
+          "head": "plain",
+          "why_not_ordinary": "The middle opening of the principal-floor triplet, directly beneath the chamber window."
+        },
+        {
+          "s_m": 23.25,
+          "sill_m": 2.15,
+          "width_m": 0.7,
+          "height_m": 2.4,
+          "head": "plain",
+          "why_not_ordinary": "The eastern opening of the principal-floor triplet, with a stone pier before the pavilion."
+        },
+        {
+          "s_m": 22.1,
+          "sill_m": 6.0,
+          "width_m": 1.0,
+          "height_m": 2.0
+        }
       ],
       "confidence": "inferred",
       "sources": [
         "inland_architect_1883_12_hanford_plate"
       ],
-      "note": "The south flank's windows. Read through the plate's solved camera (data/reference_views/hanford_house_2008_calumet/inland_architect_plate.json, T-3791): one light a storey just east of the projecting bay (u 14.6-16.7, centre 15.6), and three narrow lights by the pavilion (u 20.75-23.8 on the principal storey). The pair near the rear (3.0, 5.4) stands behind the projecting bay, which hides it from the plate, and is the kit's. The chamber storey over the three narrow lights carries one light in the plate, not three: K01's side bays run the same centres up every storey (see the match record)."
+      "note": "The December 1883 Inland Architect plate shows three basement lights, three narrow principal windows and a single chamber window between the round oriel and the Calumet corner. On the upright plate the triplets span about x 1020–1130 px and the chamber opening spans about x 1050–1088 px. Projecting their sills and heads onto the south wall through the fitted camera gives approximate heights above grade of 0.35–1.35 m, 2.15–4.55 m and 6.0–8.0 m. The counts come directly from the drawing. Dimensions are rounded inferences from its perspective. Farther west the plate shows one window per storey at u 15.6. The rear pair at u 3.0 and 5.4 is hidden by the projecting bay and retains the kit's placement."
     },
     "north_bays": {
       "value": [
