@@ -425,10 +425,12 @@ function paintCloud() {
     btn.querySelector('b').textContent = title;
     btn.querySelector('small').textContent = note;
     btn.classList.toggle('is-recommended', cloudRecommended);
+    delete btn.dataset.said;
   }
 }
 // One line on the tile's cloud row, until the next paint.
-const tileSay = (tile, words) => { tile.querySelector('.depart-cloud small').textContent = words; };
+// (Waitlist rows show their second line only while it says something: the owner, 2026-12-03.)
+const tileSay = (tile, words) => { const btn = tile.querySelector('.depart-cloud'); btn.querySelector('small').textContent = words; btn.dataset.said = ''; };
 let joinAfterSignIn = null;
 async function joinWaitlist(tile) {
   const access = await loadAccess();
