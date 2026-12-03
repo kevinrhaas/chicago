@@ -992,8 +992,8 @@ if [ -f "$SITE/walk/index.html" ]; then
   python3 - "$SITE/walk/index.html" "$STAMP" renderers/web/js/changelog.js <<'PYEOF'
 import re, sys, pathlib
 p, stamp = pathlib.Path(sys.argv[1]), sys.argv[2]
-log = pathlib.Path(sys.argv[3]).read_text()
-s = p.read_text()
+log = pathlib.Path(sys.argv[3]).read_text(encoding='utf-8')
+s = p.read_bytes().decode('utf-8')
 s = s.replace('<p class="gate-build" id="gate-build" hidden><!--BUILD_STAMP--></p>',
               '<p class="gate-build" id="gate-build">' + stamp + '</p>')
 entries = re.findall(r'^\s*\{\s*v:\s*(\d+|null)\s*,', log, re.M)
@@ -1010,7 +1010,7 @@ if meta not in s or not vs:
     sys.exit(f'publish: cannot write the release numbers ({len(entries)} entries read, '
              f'placeholder {"present" if meta in s else "missing"})')
 s = s.replace(meta, f'<meta name="c4d-releases" content="{releases}">')
-p.write_text(s)
+p.write_bytes(s.encode('utf-8'))
 PYEOF
   # THE DEVELOPER NOTES STAY IN THE SOURCE. renderers/web/index.html carries about
   # 13 KB of HTML comments — why each line is the way it is, for the next editor —
@@ -1073,8 +1073,13 @@ echo "   build $BUILD_VERSION  $BUILD_CT"
 # lists every file it holds with its hash, build.json included.
 node tools/write_year_packs.mjs "$SITE"
 
-# PORTABLE SIZE (T-0727): `du -sb` is GNU-only and dies on the macOS stewards
-# (exit 64, whole publish marked failed after every byte landed). wc -c over
-# the same files is the exact byte count on both flavors.
-BYTES=$(find "$SITE" -type f -exec wc -c {} + | tail -1 | awk '{print $1}')
-printf 'published %s  (%.2f MB)\n' "$SITE" "$(echo "scale=4; $BYTES/1048576" | bc)"
+# The Python runtime is already required above. Read file sizes without
+# depending on platform-specific du options, find batches, or bc.
+python3 - "$SITE" <<'PYEOF'
+from pathlib import Path
+import sys
+
+site = Path(sys.argv[1])
+size = sum(file.stat().st_size for file in site.rglob('*') if file.is_file())
+print(f'published {site.as_posix()}  ({size / 1048576:.2f} MB)')
+PYEOF

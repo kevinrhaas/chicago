@@ -596,6 +596,24 @@
           "confidence": "reconstructed",
           "note": "The walk to the stoop in stone flags, as the avenue's other K01 fronts; the photograph's yard is under snow. (L-k01-2021-high-3633)"
         },
+        "side_belts": {
+          "value": [
+            {
+              "wall": "k01.wall.side.north",
+              "from_m": 2.08,
+              "to_m": 2.2,
+              "proud_m": 0.05
+            },
+            {
+              "wall": "k01.wall.side.north",
+              "from_m": 5.8,
+              "to_m": 6.0,
+              "proud_m": 0.05
+            }
+          ],
+          "confidence": "reconstructed",
+          "note": "Reconstructed limestone bands on the south flank. Set their tops to the existing principal floor and the floor of the storey above it (2.2 m and 2.2 + 3.8 = 6.0 m). The heights of the bands, 50 mm projection and limestone profile are modeled choices. See L-2021-prairie-masonry-bands-3634 for the visual comparison."
+        },
         "rear_wings": {
           "value": [
             {
@@ -607,6 +625,37 @@
                 13.4
               ],
               "past_host": true,
+              "dressings": {
+                "belts": [
+                  {
+                    "from_m": 2.08,
+                    "to_m": 2.2,
+                    "proud_m": 0.05,
+                    "sides": [
+                      "front"
+                    ]
+                  },
+                  {
+                    "from_m": 5.8,
+                    "to_m": 6.0,
+                    "proud_m": 0.05,
+                    "sides": [
+                      "front",
+                      "cut",
+                      "north"
+                    ]
+                  },
+                  {
+                    "from_m": 8.86,
+                    "to_m": 9.0,
+                    "proud_m": 0.05,
+                    "sides": [
+                      "cut",
+                      "north"
+                    ]
+                  }
+                ]
+              },
               "cut_corner": {
                 "corner": "north",
                 "front_m": 1.0,
@@ -818,7 +867,7 @@
             "sanborn_1911_chicago_v3_sheet_35",
             "chicagology_2021_high_photo"
           ],
-          "note": "Everything the 1911 sheet draws behind the front block, as K01 wings (traced parts s35fp-2021-b1 p2-p3). THE SOUTH WING: the broad side wing with a secondary gable the register names, the sheet's projection on the south flank 7.8 m behind the front, 5.2 m along the flank and 4.15 m out, seen in the photograph from x 1287 px to the picture's edge through the photograph's solved camera (data/reference_views/high_house_2021_prairie/chicagology_photo.json): a light a storey in its west face (a low broad light of small panes at 3.35-4.25 m, then 6.25-8.35 m and 9.8-10.9 m, built in the wing's one row of sizes a storey, so its lowest light is 2.8-4.3 m and its top light 9.15-10.65 m: each within about half a metre), its eave at 11.0 m (y 590 px) and its slate gable facing south to an apex at about 14.6 m (y 290 px), 54 degrees over its 2.6 m half-width; ITS CUT SOUTH-WEST CORNER (T-3634): the sheet's cut corner, built as a face of its own from grade to the wing's wall top (cut_corner), 1.0 m off the west face, where the camera's solve put that face's south end (x 1575 px, v 12.4 m), and 1.8 m off the south face, where the print's paler cut face meets the darker south face (x about 1712 px; the sheet's 'about a metre' is the west face's); the photograph's light on it a storey (x 1608-1692 px on both the ground and the principal storey, 0.62-1.75 m along the 2.06 m face, so centred 1.15 m along it) in the wing's row of sizes; the top storey's cut face stands in the gable's shadow on the print and is built blank, the south face behind it without a light (the print's x 1712-1822 px shows none); the roof and its gable are carried on square over the cut, closed under on the wall top. THE BODY BEHIND IT, 5.4 m to the rear wall and 11.2 m across, two storeys under a slate hip continuing the front's 49 degrees, its lights RECONSTRUCTED. THE '2B' AND '1B' RANGES behind that: the two-storey range 4.1 m deep and the one-storey range 3.6 m behind it, a little narrower, their floors, flat roofs and lights RECONSTRUCTED: no picture sees them. THE THIRD STACK: the photograph's short stack on the ridge about 10.4 m behind the front (x 1010-1090 px, its cap at about y 310 px), placed through the solved camera on the south wing's ridge 5.0 m south of the north flank, 0.8 x 0.7 m in plan (narrower than the front's stacks in the print), its top at 15.6 m, about a metre over the 14.6 m ridge; from this camera its south half stands behind the tall south stack, as the photograph's meets that stack's edge (T-3634)."
+          "note": "Everything the 1911 sheet draws behind the front block, as K01 wings (traced parts s35fp-2021-b1 p2-p3). THE SOUTH WING: the broad side wing with a secondary gable the register names, the sheet's projection on the south flank 7.8 m behind the front, 5.2 m along the flank and 4.15 m out, seen in the photograph from x 1287 px to the picture's edge through the photograph's solved camera (data/reference_views/high_house_2021_prairie/chicagology_photo.json): a light a storey in its west face (a low broad light of small panes at 3.35-4.25 m, then 6.25-8.35 m and 9.8-10.9 m, built in the wing's one row of sizes a storey, so its lowest light is 2.8-4.3 m and its top light 9.15-10.65 m: each within about half a metre), its eave at 11.0 m (y 590 px) and its slate gable facing south to an apex at about 14.6 m (y 290 px), 54 degrees over its 2.6 m half-width; ITS CUT SOUTH-WEST CORNER (T-3634): the sheet's cut corner, built as a face of its own from grade to the wing's wall top (cut_corner), 1.0 m off the west face, where the camera's solve put that face's south end (x 1575 px, v 12.4 m), and 1.8 m off the south face, where the print's paler cut face meets the darker south face (x about 1712 px; the sheet's 'about a metre' is the west face's); the photograph's light on it a storey (x 1608-1692 px on both the ground and the principal storey, 0.62-1.75 m along the 2.06 m face, so centred 1.15 m along it) in the wing's row of sizes; the top storey's cut face stands in the gable's shadow on the print and is built blank, the south face behind it without a light (the print's x 1712-1822 px shows none); the roof and its gable are carried on square over the cut, closed under on the wall top. THE BODY BEHIND IT, 5.4 m to the rear wall and 11.2 m across, two storeys under a slate hip continuing the front's 49 degrees, its lights RECONSTRUCTED. THE '2B' AND '1B' RANGES behind that: the two-storey range 4.1 m deep and the one-storey range 3.6 m behind it, a little narrower, their floors, flat roofs and lights RECONSTRUCTED: no picture sees them. THE THIRD STACK: the photograph's short stack on the ridge about 10.4 m behind the front (x 1010-1090 px, its cap at about y 310 px), placed through the solved camera on the south wing's ridge 5.0 m south of the north flank, 0.8 x 0.7 m in plan (narrower than the front's stacks in the print), its top at 15.6 m, about a metre over the 14.6 m ridge; from this camera its south half stands behind the tall south stack, as the photograph's meets that stack's edge (T-3634). RECONSTRUCTED MASONRY BANDS (T-3634): Continue the flank courses on the wing face toward the street, return the 6.0 m course along the cut and south wall, and carry an upper course on the same two faces at the wing’s third-storey datum, 2.2 + 3.8 + 3.0 = 9.0 m. The projection, profiles and endpoints are modeled choices (L-2021-prairie-masonry-bands-3634)."
         }
       },
       "history": "A brick house under a steep front gable with a round corner turret, the Shirley T. High residence. In 1904 Mrs. James L. High lived here."

@@ -32,10 +32,11 @@ import { mkdtempSync, mkdirSync, cpSync, rmSync, readFileSync, writeFileSync,
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { WALK_SHIM } from './changelog_shim.mjs';
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..');
 
 let failures = 0;

@@ -1312,6 +1312,8 @@ ${SKY_COMPOSITE_GLSL}
         light.shadow.mapSize.setScalar(map);
         light.shadow.map?.dispose();
         light.shadow.map = null;
+        // A paced frame still needs a new depth target before its colour pass.
+        renderer.shadowMap.needsUpdate = true;
       }
       light.shadow.needsUpdate = true;
       shadowRig.reachM = r;

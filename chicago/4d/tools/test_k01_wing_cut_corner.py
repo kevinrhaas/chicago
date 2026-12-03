@@ -122,6 +122,20 @@ def main() -> int:
     check(f"k01.wall.wing.south_wing.{KP.WING_CUT}" in a.components
           and "k01.wall.wing.south_wing.cut_soffit" in a.components, "both are registered as components")
 
+    courses = w["dressings"]["belts_by_side"]
+    check(len(courses["front"]) == 2 and courses["cut"] == courses["north"]
+          and courses["front"][-1] == courses["cut"][0] and courses["cut"][-1][1] == 9.0,
+          "the lower two bands run across the wing front; the upper band starts on the cut")
+    _, proud_top, proud = courses["cut"][-1]
+    corner = (end[0], -end[1])
+    # The exposed corner needs a vertex at the intersection of both offset planes.
+    # Separate straight boxes would leave a gap between their outer edges here.
+    stone = a.prims["limestone_trim"]
+    check(any(abs(y - proud_top) < 1e-6 and abs(z - corner[1] + proud) < 1e-6
+              and abs((x - corner[0]) * N[0] + (z - corner[1]) * N[2] - proud) < 1e-6
+              for x, y, z in stone.pos),
+          "the upper course mitres into the wing wall at full projection on both faces")
+
     # every other wing keeps its square corners
     plain = next(x for x in p.rear_wings if x["id"] == "main_rear")
     check(KP.WING_CUT not in KP.wing_walls(plain) and KP.wing_cut_plan(plain) is None,
@@ -141,8 +155,12 @@ def main() -> int:
     refused(lambda f: (wing(f)["windows"].__setitem__("cut", [0.4]),
                        wing(f)["windows_by_storey"].__setitem__("cut", [[0.4], [0.4], []])),
             "a light on the cut face within 0.30 m of its arris", "closer than 0.30 m to a corner")
-    refused(lambda f: wing(f).__setitem__("dressings", {"quoins": {}}), "a cut under stone dressings",
-            "is laid in plain walling")
+    refused(lambda f: wing(f).__setitem__("dressings", {"quoins": {}}), "a cut under corner quoins",
+            "no deck cornice or quoins")
+    refused(lambda f: wing(f)["dressings"]["belts"][-1].update(sides=["unknown"]),
+            "a course on a face the wing does not have", "name the walls")
+    refused(lambda f: wing(f)["dressings"]["belts"][-1].update(from_m=6.4, to_m=6.6),
+            "a course through the light in the cut face", "runs through the light")
 
     if failures:
         print(f"test_k01_wing_cut_corner: {len(failures)} failed")

@@ -1,4 +1,24 @@
 export const CHANGELOG = [ // newest first
+  { v: 3523, ts: '2026-12-03T10:26:43.352Z', date: 'Dec 3, 2026, 4:26 AM CT', title: 'The brick stable in 2140 Prairie\'s yard', kind: 'feature',
+    items: [
+      'Behind 2140 Prairie a two-storey brick stable now stands free in the yard, on the outline the 1911 fire-insurance map draws.',
+      'Its slate hips rise to a flat deck; a carriage door and hoist face the side court, doors and stable windows face the house.',
+    ] },
+  { v: 3522, ts: '2026-12-03T09:05:47.468Z', date: 'Dec 3, 2026, 3:05 AM CT', title: 'A smaller Nearby button on short phone screens', kind: 'fix',
+    items: [
+      'The Nearby menu uses a hand icon on short screens. Actions such as Open gate still show their labels.',
+    ] },
+  { v: 3521, ts: '2026-12-03T09:05:47.468Z', date: 'Dec 3, 2026, 3:05 AM CT', title: 'Graphics recovery, cloud startup and the 1871 viaduct', kind: 'fix',
+    items: [
+      'Graphics detail changes rebuild shadows before drawing. A required reload after losing WebGL uses lighter graphics settings.',
+      'Changing detail while shaders are loading safely discards work for materials that were replaced.',
+      'Cloud Play reaches 100% as soon as the machine is ready.',
+      '1871 builds landmark ground in shorter batches and registers its viaduct posts for walking and route planning.',
+    ] },
+  { v: 3520, ts: '2026-12-03T07:31:30.404Z', date: 'Dec 3, 2026, 1:31 AM CT', title: 'Masonry bands return to 2021 Prairie', kind: 'improvement',
+    items: [
+      'The horizontal bands in the historic photograph now run along the south wall and turn the angled corner of the wing.',
+    ] },
   { v: 3519, ts: '2026-12-03T06:23:32.833Z', date: 'Dec 3, 2026, 12:23 AM CT', title: '1871 business Inspect records explain historical confidence', kind: 'improvement',
     items: [
       'See original business addresses and directory entries.',
