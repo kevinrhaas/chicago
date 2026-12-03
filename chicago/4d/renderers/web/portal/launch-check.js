@@ -15,16 +15,6 @@ export const CLOUD_MIN_MBPS = 10;
 /** Below this the first load of a year is slow enough to say so. */
 export const SLOW_MBPS = 5;
 
-/** The shared launcher still speaks about the historical town. Places has its own name
- * and is explored rather than played; keep that vocabulary scoped to the Places catalog. */
-export function placesWords(text) {
-  return String(text)
-    .replace(/This computer runs the town at its best\. Play here\./g, 'This computer runs Places at its best. Explore here.')
-    .replace(/This computer runs the town well\. Play here\./g, 'This computer runs Places well. Explore here.')
-    .replace(/before you play\./g, 'before you explore.')
-    .replace(/the town/g, 'Places');
-}
-
 /** "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00009BC5) Direct3D11 …)" → "Intel UHD Graphics 630". */
 export function gpuWords(renderer) {
   let s = String(renderer || '');
@@ -55,15 +45,17 @@ export function networkWords(mbps) {
  *   'cloud'  cloud play is the better way      'blocked' this browser cannot draw the town
  * and `cloud` says whether to put the cloud button forward.
  */
-export function verdictFor(reading = {}, cloud = {}, chosen = '') {
+export function verdictFor(reading = {}, cloud = {}, chosen = '', { places = false } = {}) {
   const { score = 0, grade = 'fair', detail = 'full', webgl2 = true, mbps = NaN } = reading;
-  const canStream = !!cloud.offered && (!Number.isFinite(mbps) || mbps >= CLOUD_MIN_MBPS);
+  const canStream = !places && !!cloud.offered && (!Number.isFinite(mbps) || mbps >= CLOUD_MIN_MBPS);
   const streamWord = cloud.ready ? 'Play from the cloud' : 'Cloud play (opening soon)';
   const slow = Number.isFinite(mbps) && mbps < SLOW_MBPS ? ' Your connection is slow, so the first load will take a while.' : '';
   const level = DETAIL_WORD[chosen] || DETAIL_WORD[detail] || 'Full';
   const pick = chosen && DETAIL_WORD[chosen] ? ` You chose ${level} detail in Settings.` : '';
+  const scene = places ? 'Places' : 'the town';
+  const atDetail = (detail) => places ? `Explore here · ${detail} detail` : `Playable at ${detail} detail`;
   if (!webgl2) {
-    return { kind: 'blocked', detail: '', cloud: canStream, title: 'This browser cannot draw the town',
+    return { kind: 'blocked', detail: '', cloud: canStream, title: `This browser cannot draw ${scene}`,
       advice: canStream ? `${streamWord} instead, or open this page in an up-to-date Chrome, Edge, Firefox or Safari.`
         : 'Open this page in an up-to-date Chrome, Edge, Firefox or Safari.' };
   }
@@ -71,23 +63,24 @@ export function verdictFor(reading = {}, cloud = {}, chosen = '') {
   // test can still score well on a fast processor, but the town will not run smoothly.
   if (reading.software) {
     return { kind: canStream ? 'cloud' : 'lower', detail: chosen || 'light', cloud: canStream,
-      title: canStream ? 'Cloud play recommended' : `Playable at ${DETAIL_WORD[chosen] || 'Light'} detail`,
+      title: canStream ? 'Cloud play recommended' : atDetail(DETAIL_WORD[chosen] || 'Light'),
       advice: 'This browser is drawing without the graphics chip. Turn on hardware acceleration in its settings (Chrome and Edge: Settings › System), then check again.'
         + (canStream ? ` Or ${streamWord.toLowerCase()}.` : '') + pick + slow };
   }
   if (grade === 'poor' || score < 20) {
     return { kind: canStream ? 'cloud' : 'lower', detail: chosen || 'light', cloud: canStream,
-      title: canStream ? 'Cloud play recommended' : `Playable at ${DETAIL_WORD[chosen] || 'Light'} detail`,
+      title: canStream ? 'Cloud play recommended' : atDetail(DETAIL_WORD[chosen] || 'Light'),
       advice: (canStream ? `This computer will struggle with the town. ${streamWord} runs it on our machine and looks much better.`
-        : 'This computer will struggle with the town. Close other tabs and apps before you play.') + pick + slow };
+        : `This computer will struggle with ${scene}. Close other tabs and apps before you ${places ? 'explore' : 'play'}.`) + pick + slow };
   }
   if (grade === 'low' || score < 40) {
-    return { kind: 'lower', detail: chosen || detail, cloud: canStream, title: `Playable here · ${level} detail`,
-      advice: `The town opens at ${level} detail here: every street, building and person, drawn more simply.`
+    return { kind: 'lower', detail: chosen || detail, cloud: canStream, title: `${places ? 'Explore' : 'Playable'} here · ${level} detail`,
+      advice: (places ? 'Try the smaller textures in Settings if the walkthrough is slow.'
+        : `The town opens at ${level} detail here: every street, building and person, drawn more simply.`)
         + (canStream ? ` ${streamWord} would look sharper.` : '') + pick + slow };
   }
   return { kind: 'ready', detail: chosen || detail, cloud: false, title: `Ready · ${level} detail`,
-    advice: (grade === 'peak' ? 'This computer runs the town at its best. Play here.' : 'This computer runs the town well. Play here.') + pick + slow };
+    advice: `This computer runs ${scene} ${grade === 'peak' ? 'at its best' : 'well'}. ${places ? 'Explore' : 'Play'} here.` + pick + slow };
 }
 
 /** The rows of the check, as label → words. `shared`: device-profile.js sharesSystemMemory, on a computer. */

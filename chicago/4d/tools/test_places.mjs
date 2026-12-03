@@ -46,6 +46,9 @@ try {
   assert.match(catalog, /href="\.\.\/places\/scan-test\/" data-place-entry/);
   assert.match(catalog, /src="\.\.\/4d\/places\/scan-test\/thumbnail.webp"/);
   assert.match(catalog, /Scan &amp; room/);
+  for (const markup of [catalog, read('4d', 'places', 'index.html')]) {
+    assert.doesNotMatch(markup, /id="(?:preview|early-cloud|preview-mac|preview-pc)"/);
+  }
   const page = read('places', slug, 'index.html');
   assert.match(page, /<base href="\.\.\/\.\.\/4d\/walk\/">/);
   assert.match(page, /\.\/js\/places-viewer\.js/);

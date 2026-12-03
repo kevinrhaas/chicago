@@ -23,10 +23,11 @@
 import { createGamepadBackend } from '../js/controls/gamepad.js';
 import { controller } from '../js/controls/controller-profile.js';
 import { mountControllerSetup } from '../js/controls/controller-ui.js';
-import { verdictFor, checkRows, DETAIL_WORD, placesWords } from './launch-check.js';
+import { verdictFor, checkRows, DETAIL_WORD } from './launch-check.js';
 import { askCloud, hereNote, langHere } from './cloud-ask.js';
 
 const $ = (s) => document.querySelector(s);
+const placesCatalog = document.documentElement.dataset.places === 'catalog';
 const $$ = (s) => [...document.querySelectorAll(s)];
 const store = {
   get(k, d = null) { try { return localStorage.getItem(k) ?? d; } catch { return d; } },
@@ -381,11 +382,7 @@ async function runCheck() {
 function paintVerdict() {
   if (!state.reading) return;
   const chosen = DETAIL_WORD[readTown().detail] ? readTown().detail : '';
-  const v = verdictFor(state.reading, state.cloud, chosen);
-  if (document.documentElement.dataset.places === 'catalog') {
-    v.title = placesWords(v.title);
-    v.advice = placesWords(v.advice);
-  }
+  const v = verdictFor(state.reading, state.cloud, chosen, { places: placesCatalog });
   $('#verdict-title').textContent = v.title;
   $('#verdict-advice').textContent = v.advice;
   check.dataset.verdict = v.kind;
@@ -404,7 +401,8 @@ function failCheck(err) {
   check.dataset.state = 'done';
   $('#check-phase').textContent = 'NO READING';
   $('#verdict-title').textContent = 'This computer could not be read';
-  $('#verdict-advice').textContent = 'You can still play. The town picks its own detail level when it opens.';
+  $('#verdict-advice').textContent = placesCatalog ? 'You can still explore Places and change texture detail in Settings.'
+    : 'You can still play. The town picks its own detail level when it opens.';
   state.failed = true;
   paintHere();
   settle();
@@ -499,8 +497,7 @@ function paintPreview() {
   askBtn.hidden = has;
   // The same words as the cloud waitlist's (CLOUD_WORDS): join, then on the waitlist.
   askBtn.querySelector('b').textContent = mode === 'waiting' ? 'On the preview waitlist' : 'Join the preview waitlist';
-  askBtn.querySelector('small').textContent = mode === 'waiting' ? 'You get an email when you are let in'
-    : document.documentElement.dataset.places === 'catalog' ? 'Places as an app for Mac and PC' : 'The town as an app for Mac and PC';
+  askBtn.querySelector('small').textContent = mode === 'waiting' ? 'You get an email when you are let in' : 'The town as an app for Mac and PC';
   for (const [p, word] of Object.entries(PREVIEW_PLATFORMS)) {
     const b = $(`#preview-${p}`);
     const build = state.preview.latest?.[p] || null;
@@ -511,7 +508,7 @@ function paintPreview() {
   }
 }
 async function loadPreviewBuilds() {
-  if (!(state.rights.includes('preview') || state.rights.includes('admin'))) return;
+  if (!$('#preview') || !(state.rights.includes('preview') || state.rights.includes('admin'))) return;
   const access = await loadAccess();
   const r = access?.previewBuilds ? await access.previewBuilds({ account: state.account, config }).catch(() => null) : null;
   state.preview.latest = r?.ok ? r.latest : { mac: null, pc: null };

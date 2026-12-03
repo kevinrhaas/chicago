@@ -96,7 +96,10 @@ function catalogPage(source, base, items, links, preview) {
     .replace(/<div class="year-rail" id="year-rail"[^>]*>[\s\S]*?(?=    <!-- Early access)/,
       '<div class="year-rail place-rail" id="year-rail">' + (cards.join('\n')
         || '<p class="place-empty">No scans are available yet.</p>') + '</div>\n')
-    .replace('class="preview-strip" id="preview"', 'class="preview-strip" id="preview" hidden')
+    .replace(/    <!-- Early access[\s\S]*?<p class="preview-note" id="preview-note"[^>]*><\/p>\s*<\/div>\n/, '')
+    .replace('Sound in the town', 'Sound in Places')
+    .replace('id="set-town">In the town', 'id="set-town">In Places')
+    .replace('These carry into every year. You can change them again in the town\'s own Settings.', 'You can change these again in Settings while exploring a place.')
     .replace(/<footer class="foot">.*?<\/footer>/, '<footer class="foot"><p class="foot-links">'
       + '<a href="./">Chicago 4D</a><a href="walk/privacy.html">Privacy</a></p></footer>');
   return door(html, base);

@@ -51,7 +51,12 @@ let v = verdictFor(strong, noCloud);
 assert.equal(v.kind, 'ready'); assert.equal(v.title, 'Ready · Full detail'); assert.equal(v.cloud, false);
 v = verdictFor({ ...strong, grade: 'peak', score: 95 }, cloudOn);
 assert.equal(v.kind, 'ready'); assert.equal(v.cloud, false, 'a strong computer is never pushed to the cloud'); assert.match(v.advice, /at its best/);
-assert.equal(lc.placesWords(v.advice), 'This computer runs Places at its best. Explore here.');
+const places = { places: true };
+assert.equal(verdictFor({ ...strong, grade: 'peak', score: 95 }, cloudOn, '', places).advice,
+  'This computer runs Places at its best. Explore here.');
+const weakPlace = verdictFor(weak, cloudOn, '', places);
+assert.equal(weakPlace.cloud, false);
+assert.doesNotMatch(weakPlace.title + weakPlace.advice, /cloud|play|the town/i);
 v = verdictFor(weak, noCloud);
 assert.equal(v.kind, 'lower'); assert.equal(v.detail, 'balanced'); assert.match(v.title, /Balanced detail/); assert.doesNotMatch(v.advice, /cloud/i);
 v = verdictFor(weak, cloudSoon);

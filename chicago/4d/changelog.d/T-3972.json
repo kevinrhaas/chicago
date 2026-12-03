@@ -3,6 +3,6 @@
   "kind": "fix",
   "items": [
     "Home and Settings stay readable on landscape phones and tablets.",
-    "All places asks before leaving, and the launcher says Explore."
+    "All places asks before leaving, and the launcher says Explore without showing Early Access downloads."
   ]
 }

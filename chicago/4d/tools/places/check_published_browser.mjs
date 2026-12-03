@@ -49,6 +49,7 @@ try {
       page.on('pageerror', (error) => errors.push(error.message));
       page.on('request', (request) => { if (request.url().endsWith('.glb')) models.push(request.url()); });
       await page.goto(origin + route + '?signin=preview');
+      assert.equal(await page.locator('#preview, #early-cloud, #preview-mac, #preview-pc').count(), 0);
       await page.evaluate(() => localStorage.setItem('chicago4d.settings', JSON.stringify({ fov: 63, units: 'metric' })));
       const card = page.getByRole('link', { name: /Wine Store/ });
       const href = new URL(await card.evaluate((link) => link.href));
@@ -135,6 +136,7 @@ try {
         page.waitForURL(new URL(route, origin).href),
         page.getByRole('dialog').getByRole('button', { name: 'All places', exact: true }).click(),
       ]);
+      assert.equal(await page.locator('#preview, #early-cloud, #preview-mac, #preview-pc').count(), 0);
       assert.deepEqual(errors, []);
       console.log('Published Wine Store browser passed (' + name + ')');
     } catch (error) {
