@@ -1,7 +1,7 @@
-name: Chicago 4D — final-head matrix smoke #2595
+name: Chicago 4D — X-RAY draw-budget bisect
 
-# Isolated validation helper. This branch must never merge to dev.
-# Every matrix leg checks out the immutable verified PR #2595 head below.
+# Isolated diagnostic helper. This branch must never merge to dev.
+# The single leg checks out the immutable pre-recovery dev tree below.
 
 on:
   push:
@@ -11,18 +11,13 @@ on:
 
 jobs:
   smoke:
-    name: smoke (${{ matrix.viewport }}, part ${{ matrix.stage }}/15)
-    strategy:
-      fail-fast: false
-      matrix:
-        viewport: [desktop, mobile]
-        stage: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    name: smoke (desktop, part 2/15)
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 160e8c63ba2d92272fb0b4ba1a2f190fff18a66a
+          ref: d763f7c3ec28478815b9854cddff13c70043ab8c
 
       - uses: actions/setup-node@v4
         with:
@@ -43,6 +38,6 @@ jobs:
       - name: Run the smoke against the published mirror
         working-directory: chicago/4d
         env:
-          SMOKE_VIEWPORT: ${{ matrix.viewport }}
-          SMOKE_STAGE: "${{ matrix.stage }}"
+          SMOKE_VIEWPORT: desktop
+          SMOKE_STAGE: "2"
         run: node tools/smoke_renderer.mjs --published
