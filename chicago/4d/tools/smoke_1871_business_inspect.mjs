@@ -121,7 +121,7 @@ try {
       } finally {a.renderer.render=render;}
       if(!found)return {missing:true,diagnostics};
       a.step();
-      return {...found,diagnostics,stats:a.stats(),census:c.census};
+      return {...found,caseKind:kind,diagnostics,stats:a.stats(),census:c.census};
     },{kind,origin});
   }
   async function step(){await page.evaluate(()=>{window.__chicago4d.step();window.__chicago4d.step();});}
@@ -165,9 +165,9 @@ try {
     },hit.name,{polling:1000});
     const visible=await panel.innerText();
     assert.ok(visible.includes(hit.name),'Inspect shows selected '+hit.name);
-    const suffix=context+'-'+tier+'-'+input+'-'+hit.kind;
+    const suffix=context+'-'+tier+'-'+input+'-'+hit.caseKind;
     await page.screenshot({path:path.join(out,suffix+'.png')});
-    const result={context,tier,input,id:hit.id,name:hit.name,kind:hit.kind,visible};
+    const result={context,tier,input,id:hit.id,name:hit.name,kind:hit.kind,caseKind:hit.caseKind,visible};
     if(hit.attrs.firm||hit.attrs.upstairs||hit.attrs.advertiser){
       const sources=panel.locator('[data-insp-tab="sources"]');
       assert.ok(await sources.isVisible(),'Sources tab is discoverable');
@@ -238,7 +238,7 @@ try {
   finally {await page.evaluate(()=>window.__chicago4d.jaunts?.end?.()).catch(()=>{});fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));}
   for(const kind of ['named','generic','upper','wall','far','landmark'])assert.ok(observed.has(kind),'No real visible '+kind+' sign inspected in any tier');
   for(const tier of ['light','balanced','full']) for(const input of mobile?['touch']:['mouse','keyboard','controller'])assert.ok(report.inputs.some(x=>x.input===input&&x.tier===tier),'Missing visitor input: '+tier+'/'+input);
-  for(const kind of ['named','generic','upper','wall','far','landmark'])assert.ok(report.inputs.some(x=>x.context==='free'&&x.kind===kind),'Missing free exploration Inspect UI: '+kind);
+  for(const kind of ['named','generic','upper','wall','far','landmark'])assert.ok(report.inputs.some(x=>x.context==='free'&&x.caseKind===kind),'Missing free exploration Inspect UI: '+kind);
   assert.equal(report.inputs.filter(x=>x.context==='jaunt'&&x.input==='nearby'&&x.nearbyBack).length,2,'Missing named and upstairs Nearby/Back evidence during active jaunt');
   assert.equal(report.errors.length,0,'Browser page errors: '+report.errors.join('; '));
   await ctx.close();
