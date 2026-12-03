@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: e8813c545178862d215cfc76bcf8794d19af6bcd
+          ref: db0d74af5aec1b4a9215912e6c7bbf62ac61d6d4
           filter: blob:none
       - name: Publish the exact final-head mirror
         working-directory: chicago/4d
@@ -38,7 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: e8813c545178862d215cfc76bcf8794d19af6bcd
+          ref: db0d74af5aec1b4a9215912e6c7bbf62ac61d6d4
           fetch-depth: 1
           filter: blob:none
           sparse-checkout-cone-mode: false
