@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3530, ts: '2026-12-03T21:57:44.371Z', date: 'Dec 3, 2026, 3:57 PM CT', title: 'Stories told aloud in 1812 and 1835; jaunts invite exploring', kind: 'feature',
+    items: [
+      'People of 1812 and 1835 tell their stories and answers aloud, in voices fit to who they are.',
+      'Every answer first says your question back, gently, then answers it.',
+      'Jaunts say once that every stop can be explored, then send you on directly, and point out forts, boats and tunnels to explore.',
+    ] },
   { v: 3529, ts: '2026-12-03T21:55:47.419Z', date: 'Dec 3, 2026, 3:55 PM CT', title: 'Play here leads the launch page', kind: 'change',
     items: [
       'Each year\'s Play here button is bigger, and the cloud waitlist is a small link under it.',
