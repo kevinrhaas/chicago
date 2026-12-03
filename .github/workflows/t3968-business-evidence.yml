@@ -16,7 +16,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   business:
-    if: github.event.pull_request.number == 2632
+    # T-3968 landed before acceptance; continue its visitor evidence on the existing T-3969 draft.
+    if: github.event.pull_request.number == 2632 || github.event.pull_request.number == 2633
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     strategy:
