@@ -2495,12 +2495,5 @@ export default {
  "Delete": "Borrar",
  "Deleting…": "Borrando…",
  "Deleted, and signed out. Signing in again starts a new record.": "Borrado, y sesión cerrada. Al volver a entrar empieza un registro nuevo.",
- "Some of it could not be deleted just now. Try again in a minute.": "Una parte no se pudo borrar ahora. Inténtalo de nuevo en un minuto.",
- "Places navigation": "Navegación de lugares",
- "Place › Places": "Lugar › Lugares",
- "Leave this place?": "¿Salir de este lugar?",
- "Your position in {place} will be left behind.": "Dejarás atrás tu posición en {place}.",
- "this place": "este lugar",
- "Stay here": "Quedarme aquí",
- "All places": "Todos los lugares"
+ "Some of it could not be deleted just now. Try again in a minute.": "Una parte no se pudo borrar ahora. Inténtalo de nuevo en un minuto."
 };

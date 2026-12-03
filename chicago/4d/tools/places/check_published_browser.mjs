@@ -42,16 +42,16 @@ try {
     ['phone', { width: 390, height: 780 }, true, '/4d/places/'],
   ]) {
     const ctx = await browser.newContext({ viewport, isMobile: phone, hasTouch: phone });
+    const page = await ctx.newPage();
+    const errors = [];
     try {
-      const page = await ctx.newPage();
-      const errors = [];
       const models = [];
       page.on('pageerror', (error) => errors.push(error.message));
       page.on('request', (request) => { if (request.url().endsWith('.glb')) models.push(request.url()); });
       await page.goto(origin + route + '?signin=preview');
       await page.evaluate(() => localStorage.setItem('chicago4d.settings', JSON.stringify({ fov: 63, units: 'metric' })));
       const card = page.getByRole('link', { name: /Wine Store/ });
-      const href = new URL(await card.getAttribute('href'), page.url());
+      const href = new URL(await card.evaluate((link) => link.href));
       href.searchParams.set('signin', 'preview');
       href.searchParams.set('look', 'drag');
       await page.goto(href.href);
@@ -110,14 +110,36 @@ try {
         }
         await page.setViewportSize(viewport);
       }
+      const askToLeave = async () => {
+        await page.locator('#year-badge').click();
+        await page.getByRole('tab', { name: 'Home', exact: true }).click();
+        await page.getByRole('link', { name: 'All places', exact: true }).click();
+        await page.getByRole('dialog', { name: 'Leave this place?' }).waitFor();
+      };
+      const placeUrl = page.url();
+      await askToLeave();
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'place-exit-stay');
+      await page.keyboard.press('Escape');
+      await page.getByRole('dialog', { name: 'Leave this place?' }).waitFor({ state: 'hidden' });
+      assert.equal(page.url(), placeUrl);
       await page.locator('#year-badge').click();
       await page.getByRole('tab', { name: 'Settings', exact: true }).first().click();
       await page.locator('[data-set-tab="you"]').click();
       assert.match(await page.locator('#s-account-how').textContent(), /Google/i);
       await page.locator('#s-sign-out').click();
       await signIn.waitFor();
+      await signIn.click();
+      await page.getByRole('button', { name: 'Enter Wine Store' }).click({ timeout: 90000 });
+      await askToLeave();
+      await Promise.all([
+        page.waitForURL(new URL(route, origin).href),
+        page.getByRole('dialog').getByRole('button', { name: 'All places', exact: true }).click(),
+      ]);
       assert.deepEqual(errors, []);
       console.log('Published Wine Store browser passed (' + name + ')');
+    } catch (error) {
+      console.error(`Wine Store ${name} ${new URL(page.url()).pathname}:`, errors);
+      throw error;
     } finally {
       await ctx.close();
     }

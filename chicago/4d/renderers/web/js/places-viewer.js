@@ -28,7 +28,7 @@ import { createTouchBackend, prefersTouch } from './controls/touch.js';
 import { createGamepadBackend } from './controls/gamepad.js';
 import { controller } from './controls/controller-profile.js';
 import { mountControllerSetup, mountControllerHud } from './controls/controller-ui.js';
-import { recall } from './recall.js';
+import { LANG } from './strings/index.js';
 
 const $ = (id) => document.getElementById(id);
 const title = $('gate-title');
@@ -190,15 +190,31 @@ async function boot() {
   });
   installDrawerHost({ hud, navigator: navigatorUi, openGoTo: snapBack });
   $('place-reset').addEventListener('click', () => { snapBack(); navigatorUi.dock(); });
-  $('place-all').addEventListener('click', (event) => {
+  const allPlaces = $('place-all');
+  const exit = $('place-exit');
+  if (LANG === 'es') {
+    $('place-exit-title').textContent = '¿Salir de este lugar?';
+    $('place-exit-body').textContent = `Dejarás atrás tu posición en ${record.title}.`;
+    $('place-exit-stay').textContent = 'Quedarme aquí';
+    $('place-exit-go').textContent = 'Todos los lugares';
+  } else {
+    $('place-exit-body').textContent = `Your position in ${record.title} will be left behind.`;
+  }
+  allPlaces.addEventListener('click', (event) => {
     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    recall?.askPlace(record.title, event.currentTarget.href);
+    if (exit.open) return;
+    intent.clear();
+    exit.returnValue = '';
+    exit.showModal();
+  });
+  exit.addEventListener('close', () => {
+    if (exit.returnValue === 'leave') location.assign(allPlaces.href);
   });
   $('year-badge').addEventListener('click', () => navigatorUi.select('home'));
   $('year-badge').setAttribute('aria-label', 'Open the Navigator');
   $('year-badge').setAttribute('aria-controls', 'navigator');
-  panelOpen = () => hud.panelOpen() || navigatorUi.level > 0 || navigation.fullOpen;
+  panelOpen = () => exit.open || hud.panelOpen() || navigatorUi.level > 0 || navigation.fullOpen;
   Object.assign(api, { record, walker, intent, hud, navigator: navigatorUi, navigation, gamepad });
 
   const mouse = createPointerLockBackend({

@@ -96,7 +96,7 @@ export function createRecall({
 
   /** The prompt itself: a briefing card with CANCEL and a bright confirm key. Returns
    * false when a prompt or a ring is already up. `onYes` runs after the card is gone. */
-  function open({ eyebrow, code, title, body, cancel: cancelText = t('recall.cancel'), confirm, onYes }) {
+  function open({ eyebrow, code, title, body, confirm, onYes }) {
     if (prompt || ring) return false;
     const card = el('div', 'recall-card');
     const head = el('p', 'recall-head');
@@ -105,7 +105,7 @@ export function createRecall({
     h.id = 'recall-title';
     const p = el('p', 'recall-body', body);
     p.id = 'recall-body';
-    const no = button('recall-cancel', cancelText);
+    const no = button('recall-cancel', t('recall.cancel'));
     const yes = button('recall-go', confirm);
     const actions = el('div', 'recall-actions');
     actions.append(no, yes);
@@ -137,20 +137,6 @@ export function createRecall({
       body: year ? t('recall.body', { year }) : t('recall.body.plain'),
       confirm: t('recall.confirm'),
       onYes: () => depart(href),
-    });
-  }
-
-  /** A scanned Place returns to the Places catalog, not the Temporal Observatory. The
-   * safe key says exactly what it does because this link is easy to bump in Navigator. */
-  function askPlace(place, href = '../places/') {
-    return open({
-      eyebrow: t('recall.place.eyebrow'),
-      code: t('recall.place.code'),
-      title: t('recall.place.title'),
-      body: t('recall.place.body', { place: String(place || t('recall.place.fallback')) }),
-      cancel: t('recall.place.cancel'),
-      confirm: t('recall.place.confirm'),
-      onYes: () => go(href),
     });
   }
 
@@ -248,7 +234,6 @@ export function createRecall({
 
   return {
     ask,
-    askPlace,
     askJump,
     askEndJaunt,
     depart,

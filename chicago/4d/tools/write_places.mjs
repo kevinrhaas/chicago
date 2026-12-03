@@ -44,6 +44,14 @@ function placePage(walk, record, walkBase, files, back) {
     .replace(/(<div class="nav-choices"[^>]*>)[\s\S]*?<\/div>/, '$1'
       + '<button class="nav-choice" type="button" id="place-reset"><strong>Return to entry</strong></button>'
       + '<a class="nav-choice" id="place-all" href="' + back + '"><strong>All places</strong></a></div>')
+    .replace('</body>', `<dialog id="place-exit" class="recall-card" aria-labelledby="place-exit-title" aria-describedby="place-exit-body">
+      <h2 class="recall-title" id="place-exit-title">Leave this place?</h2>
+      <p class="recall-body" id="place-exit-body"></p>
+      <form method="dialog" class="recall-actions">
+        <button type="submit" class="recall-cancel" id="place-exit-stay" value="stay" autofocus>Stay here</button>
+        <button type="submit" class="recall-go" id="place-exit-go" value="leave">All places</button>
+      </form>
+    </dialog>\n</body>`)
     .replace(/(<canvas id="view" aria-label=")[^"]*/, '$1' + name)
     .replace('role="main" aria-label="Town"', 'role="main" aria-label="Walkthrough"')
     .replace(/(<dl class="keys" id="keys-desktop"[^>]*>)[\s\S]*?<\/dl>/, '$1'
