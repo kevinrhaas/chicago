@@ -3212,6 +3212,21 @@
       ]
     },
     {
+      "command": [
+        "python3",
+        "tools/lay_prairie_1904_walk_joins.py"
+      ],
+      "verify": [
+        "python3",
+        "tools/lay_prairie_1904_walk_joins.py",
+        "--check"
+      ],
+      "resolves": [
+        "chicago/4d/data/street_section/walk_joins_1904.json"
+      ],
+      "why": "The writer reads built K01/K16 component extras, K13 grounds, compiled 1904 sidecar placements and the traced 1904 street grid, so this slot follows compile_scene.py and the fixed jaunt/source-use tail. On immutable clean dev 71872246642f676ba7bbbe742bdcc997ed32cad8, workflow run 47112515200 / job 144274708797 passed --check, ran the bare writer, and git proved the generated walk joins byte-identical. T-3274."
+    },
+    {
       "why": "T-2795: the generated horse coat contract reads only the separately authored recipe, two SHA-bound portable sources and the existing bound foot reference. It owns only horse-coats.json; the recipe, source assets and reference are inputs and remain unowned. No current manifest step rebuilds these inputs. Its slot is in the settled tail immediately after source-use export. The source-use compiler has an explicit collection whitelist that does not consume this transport contract; the recipe sources contain file/SHA bindings, while model citation is already declared by the liberties above. It reads no resident-card, profile or second-pass output and stays outside the measured between-pass window. Focused two-write reproducibility and perturb/restore proof are recorded in docs/measurements/horse-coats-writer-2026-11-10.json; the complete manifest --prove remains unrun.",
       "command": [
         "python3",

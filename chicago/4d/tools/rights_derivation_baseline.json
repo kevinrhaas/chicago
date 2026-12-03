@@ -5123,6 +5123,15 @@
       "sole_support": true,
       "confidence": "inferred"
     },
+    "murdoch_house_2130_prairie/as_mapped_1904/form.entrance_kit": {
+      "kind": "structure",
+      "blocked_sources": [
+        "chicagology_2140_photo_a",
+        "glessner_blog_2015_08_2140_photo"
+      ],
+      "sole_support": true,
+      "confidence": "inferred"
+    },
     "murdoch_house_2130_prairie/as_mapped_1904/form.front_bays": {
       "kind": "structure",
       "blocked_sources": [

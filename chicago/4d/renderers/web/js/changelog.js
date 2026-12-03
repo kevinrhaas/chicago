@@ -1,4 +1,13 @@
 export const CHANGELOG = [ // newest first
+  { v: 3525, ts: '2026-12-03T16:30:40.427Z', date: 'Dec 3, 2026, 10:30 AM CT', title: 'More historically varied 1871 storefront trades', kind: 'improvement',
+    items: [
+      'Generic storefronts reflect classified directory trade frequencies rather than equal odds.',
+      'Documented businesses retain their historical address matching.',
+    ] },
+  { v: 3524, ts: '2026-12-03T15:45:56.807Z', date: 'Dec 3, 2026, 9:45 AM CT', title: '2130 Prairie\'s corner porch', kind: 'improvement',
+    items: [
+      '2130 Prairie\'s door now sits back in a stone corner porch between square posts, as both old photographs show.',
+    ] },
   { v: 3523, ts: '2026-12-03T10:26:43.352Z', date: 'Dec 3, 2026, 4:26 AM CT', title: 'The brick stable in 2140 Prairie\'s yard', kind: 'feature',
     items: [
       'Behind 2140 Prairie a two-storey brick stable now stands free in the yard, on the outline the 1911 fire-insurance map draws.',
