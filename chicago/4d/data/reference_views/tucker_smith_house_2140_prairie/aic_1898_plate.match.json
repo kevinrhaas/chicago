@@ -2,7 +2,7 @@
  "structure_id": "tucker_smith_house_2140_prairie",
  "view": "aic_1898_plate",
  "glb": "assets/gltf/tucker_smith_house_2140_prairie__as_mapped_1904.glb",
- "glb_sha256": "6d7705f9458887fb415e687128e156e57202b2d3690a55bf5a0b582df06475d8",
+ "glb_sha256": "81abd29ffeb00dcf5d61dd3d1b1e6c56a44db3f757d0cbbbb97ccc950d296a0a",
  "camera_sha256": "b34ab259665b438f92d8abc99bb59c22bfea0ae1ab0faa07aaa9dcc56327d300",
  "photo_sha256": "28e0229cae9352ee7e23f516e06c9e5c3328860341e878faa67c3d5c4f142d6a",
  "side_by_side": "docs/RESEARCH/photo-match/tucker_smith_house_2140_prairie/aic_1898_plate-side-by-side.jpg",
@@ -21,12 +21,12 @@
    "status": "open"
   },
   {
-   "what": "the round tower's cap (T-3801): it was a cone about 2 m low to a plain, uncrested top. Now lathed from the pictures (K08's profile cap): a concave slated cap flared at its foot to a neck, a moulded ring and a flat deck with open iron cresting. Its ring prints at y about 212-245 px against the plate's 212-235, its cresting's top at y about 175 against 180-185, and its body's edges within about 6 px (0.15 m) of the plate's. The gabled dormer in the cap is not built (see the dormers)",
+   "what": "the round tower's cap (T-3801): lathed (K08's profile cap), re-read from print B's silhouette with its foot on the raised entablature: a slated body flared at its foot (r about 1.79 m) to a neck, one moulded ring to a lipped deck and open iron cresting. On the plate its deck prints at y about 205 px against 212 and its cresting's top at about 176 against 180 (about 0.2 m high, as the entablature), its body's edges within about 6 px; and its iron cresting, which stood about 11 m over the deck (a quad's corner read as the deck, so the ring of bars hung at about 28 m), now stands on it. The gabled dormer in the cap is not built (see the dormers)",
    "status": "fixed"
   },
   {
-   "what": "the round tower's drum cornice (found in T-3801): the picture draws a deep bracketed entablature on the drum, its top (the cap's foot) at y about 390 px; the build's moulded cornice is about 0.4 m deep and its top prints about 22 px (0.6 m) lower. The cap is built to the pictures' ring and deck heights, so its slated body stands that much taller than theirs. K01 carries an across-corner tower's cornice as the main cornice's (cap_at_eave), so the entablature wants a drum-cornice option of its own",
-   "status": "open"
+   "what": "the round tower's drum entablature (T-3801): the picture draws a corona over a row of small stone corbels on a band, about 0.85 m deep, its top a good metre over the wall head; the build carried only the 0.36 m moulding. Now built (K01's eaves.frieze): the moulding raised 0.8 m on a plain stone frieze, a band 0.42-0.54 m up and a corbel row (0.16 m blocks at 0.45 m) hung from the moulding's foot; its top prints at y about 382 px against the plate's 390, about 0.2 m high on this camera (print B puts it about 0.2 m low; the build splits the two)",
+   "status": "within tolerance"
   },
   {
    "what": "the square tower on the Prairie front's north part: its crown now stands 1.0 m over the main curb (T-3801; it was 0.4 m), its cresting's foot at y about 300 px, on the plate's. Still open: the crown block the plate draws at about x 930-1020 px prints at about x 1000-1100 on the build, and its own moulded cornice is built as plain eaves; whether that block is the crown or the front's middle gable is not settled on this copy",
@@ -59,6 +59,10 @@
   {
    "what": "the tone of the brick and the stone: a monochrome halftone",
    "status": "not shown"
+  },
+  {
+   "what": "the round tower's upper storey (found in T-3801): the plate draws engaged colonnettes and string courses round the drum under its corbels; the build's drum is plain brick between its lights",
+   "status": "open"
   }
  ],
  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
