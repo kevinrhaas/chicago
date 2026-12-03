@@ -32,3 +32,34 @@ export function renderBudget(base, detail, ghosting) {
     triangles: Math.max(base.triangles, 3870000),
   };
 }
+
+/** T-3971 (owner decision 2026-12-03, "Raise Full/Balanced, keep Light"): a year whose
+ * town is denser than the 1835 stands every ceiling was priced at gets its own Full and
+ * Balanced ceilings. The visitor's Full/Balanced/Light choice is one setting shared by
+ * every year and means the same work everywhere; only the number the tests hold a year
+ * to moves. Light is never raised here: it is the floor phones and weak computers run,
+ * and a year over it is brought under by simplifying distant detail.
+ * 1871 readings, T-3968 business-inspect evidence across nine heads (2026-12-02/03,
+ * desktop 1280x800 and mobile 390x780; draws at most 1,301 of 7,800):
+ *   full      4,996,189 (desktop, generic storefront) + 18,059 = 5,014,248 -> 5,015,000
+ *   balanced  4,242,454 (desktop, generic storefront) + 16,806 = 4,259,260 -> 4,260,000
+ * The margins are the standing ones each tier was priced with (main.js DETAIL_DECLARED). */
+export const YEAR_DETAIL_CEILINGS = Object.freeze({
+  1871: Object.freeze({ full: 5015000, balanced: 4260000 }),
+});
+
+/** The detail table for one year: the shared table, with that year's own Full and Balanced
+ * ceilings where it has them. Only raises; never touches Light, draw calls or any other
+ * field; returns the table itself for a year with none. */
+export function yearDetailLevels(levels, year) {
+  const own = YEAR_DETAIL_CEILINGS[String(year)];
+  if (!own) return levels;
+  const out = { ...levels };
+  for (const level of ['full', 'balanced']) {
+    const rung = levels[level];
+    if (!rung || !(own[level] > rung.triangles)) continue;
+    out[level] = { ...rung, triangles: own[level], declared: own[level],
+      measured: `T-3971: ${year}'s own ceiling, priced from its own stands (render-budget.js).` };
+  }
+  return out;
+}

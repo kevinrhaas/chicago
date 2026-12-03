@@ -626,17 +626,28 @@ export function* cullHiddenSteps(root) {
     yield;
     const rank = layerRank(mesh);
     const others = skinned.filter((c) => c !== mesh && canCover(c) && layerRank(c) > rank);
-    if (!others.length) continue;
+    const skin = mesh.material?.name === 'skin';
+    // T-3553: this body always wears its opaque gored skirt. Its close cut can
+    // cross the knees in a deep kneel even though they are well above its hem.
+    const skirtName = mesh.name.replace('_body_0_', '_gored_skirt_');
+    const wearsGoredSkirt = skin && /^glessner_frances_m_1904_body_0_lod\d+$/.test(mesh.name)
+      && skinned.some((m) => m.name === skirtName && m.material?.name === 'garment_lower__lady_skirt_black' && opaque(m));
+    if (!others.length && !wearsGoredSkirt) continue;
     for (const c of others) if (!casts.has(c)) casts.set(c, castOf(c));
     const hit = (x, y, z, dx, dy, dz, reach) => { for (const c of others) if (Number.isFinite(casts.get(c)(x, y, z, dx, dy, dz, reach))) return true; return false; };
-    const skin = mesh.material?.name === 'skin';
     yield;
     const W = weldMeshes([mesh]), N = graphNormals(W.P, W.tris, W.G), covered = new Uint8Array(W.G);
     yield;
     for (let g = 0; g < W.G; g++) {
       if ((g & 511) === 511) yield;
+      const x0 = W.P[g * 3], y0 = W.P[g * 3 + 1];
+      // Bind metres: keep the ankles and the skin beside the skirt opening.
+      if (wearsGoredSkirt && y0 > -0.72 && y0 < -0.20 && Math.abs(x0) < 0.24) {
+        covered[g] = 1;
+        continue;
+      }
       const nx = N[g * 3], ny = N[g * 3 + 1], nz = N[g * 3 + 2];
-      const x = W.P[g * 3] + nx * LIFT_M, y = W.P[g * 3 + 1] + ny * LIFT_M, z = W.P[g * 3 + 2] + nz * LIFT_M;
+      const x = x0 + nx * LIFT_M, y = y0 + ny * LIFT_M, z = W.P[g * 3 + 2] + nz * LIFT_M;
       if (!hit(x, y, z, nx, ny, nz, COVERED_M)) continue;
       const tight = skin && hit(x, y, z, nx, ny, nz, TIGHT_M), cc = tight ? tCos : cos, ss = tight ? tSin : sin, ff = tight ? COVERED_M / tCos : far;
       // Tangent frame about the normal, for the cone.
@@ -657,7 +668,18 @@ export function* cullHiddenSteps(root) {
     // a waistcoat under a coat at the far levels keeps no margin: its coarse faces, kept in a
     // band under the coat's edge, came through the coat as patches (T-3553 round 7)
     const margin = rank === 3 && +(/_lod(\d+)$/.exec(mesh.name ?? '')?.[1] ?? 0) >= FAR_WAISTCOAT_LOD ? 0 : MARGIN_M;
-    const gone = (g) => covered[g] && D[g] > margin;
+    // T-3962: the coat body used by the 1871 conductors can cross skin where the
+    // rear sleeve meets the back as their arms lower. In this export's bind space,
+    // both coat cuts cover the upper arms and back inside this band. Its limits
+    // stop short of the collar, open coat front and cuffs.
+    const hasConductorCoat = skin && /^glessner_john_j_1904_body_0_lod\d+$/.test(mesh.name)
+      && others.some((m) => /^glessner_john_j_1904_frock_coat_body_lod\d+$/.test(m.name));
+    const gone = (g) => {
+      if (covered[g] && D[g] > margin) return true;
+      if (!hasConductorCoat) return false;
+      const x = Math.abs(W.P[g * 3]), y = W.P[g * 3 + 1], z = W.P[g * 3 + 2];
+      return y > 0.42 && y < 0.59 && x < 0.39 && (x > 0.16 || z < -0.04);
+    };
     for (let t = 0; t < idx.length; t += 3) {
       if (gone(part.group[idx[t]]) && gone(part.group[idx[t + 1]]) && gone(part.group[idx[t + 2]])) continue;
       out.push(idx[t], idx[t + 1], idx[t + 2]);

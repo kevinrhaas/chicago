@@ -2,7 +2,7 @@
  "structure_id": "tucker_smith_house_2140_prairie",
  "view": "nypl_stereo_tucker",
  "glb": "assets/gltf/tucker_smith_house_2140_prairie__as_mapped_1904.glb",
- "glb_sha256": "6d7705f9458887fb415e687128e156e57202b2d3690a55bf5a0b582df06475d8",
+ "glb_sha256": "81abd29ffeb00dcf5d61dd3d1b1e6c56a44db3f757d0cbbbb97ccc950d296a0a",
  "camera_sha256": "138c943963de619c0afbbea9e24f684943d49e9fff10e4b05e3d403e7173d223",
  "photo_sha256": "c2fc6b70f15d237949eb3c4e3aae042e805c387f63e39cdd92264bcaeb964436",
  "side_by_side": "docs/RESEARCH/photo-match/tucker_smith_house_2140_prairie/nypl_stereo_tucker-side-by-side.jpg",
@@ -17,7 +17,7 @@
    "status": "open"
   },
   {
-   "what": "the round tower's cap (T-3801): now the picture's form, lathed (K08's profile cap): a concave slated cap to a moulded ring and a crested deck, where it was a plain cone. On this frame its ring prints about 35 px (about 1.3 m) over the frame's ring at y about 102, while the 1898 plate and print B put the build's ring within about 0.3 m of theirs: a gap the cameras disagree about (this frame's 800 px focal length is the coarsest of the four). The gabled dormer in the cap is not built (see the dormers)",
+   "what": "the round tower's cap (T-3801): now the picture's form, lathed (K08's profile cap): a concave slated cap to a moulded ring and a crested deck, where it was a plain cone. Re-read from print B's silhouette with its foot on the raised drum entablature (T-3801; its deck 0.07 m higher than before). On this frame its ring prints about 35 px (about 1.3 m) over the frame's ring at y about 102, while the 1898 plate and print B put the build's ring within about 0.3 m of theirs: a gap the cameras disagree about (this frame's 800 px focal length is the coarsest of the four). The gabled dormer in the cap is not built (see the dormers); its iron cresting, which stood about 11 m over the deck (a quad's corner read as the deck, so the ring of bars hung at about 28 m), now stands on it",
    "status": "within tolerance"
   },
   {

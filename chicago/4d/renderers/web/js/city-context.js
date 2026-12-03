@@ -12,7 +12,7 @@ const { compactNormals } = compactStreams(THREE);
 const LIGHT_RING_M = 60;
 import { dressStreetSurfaces, STREET_DECAL_ORDER, snowKind } from './street-surfaces-1871.js';
 import { buildFronts, shopFrames, farShopFrames, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT, ringedShop } from './city-fronts.js';
-import { planSigns, paintSigns, tradeWords, matchFronts, planFasciae, paintFasciae, buildFasciae, FAR_SHOW_M, FAR_CELL_M } from './city-signs-1871.js';
+import { planSigns, paintSigns, matchFronts, planFasciae, paintFasciae, buildFasciae, FAR_SHOW_M, FAR_CELL_M } from './city-signs-1871.js';
 import { buildViaducts } from './viaduct-1871.js';
 import { buildRiverFront } from './river-front-1871.js';
 
@@ -120,8 +120,31 @@ const SIGN_WORDS={fascia:'a signboard over the shop',band:'a board on the wall a
   hanging:'a sign hung from an iron bracket',pier:'boards on the door piers',glass:'gilt letters on the window',valance:'lettering on the awning',
   upper:'an upstairs office\u2019s board between the windows'};
 
-export function cityContextCard(r, doc, definition, sign = null) {
-  const id=`context:1871:${r.id}`;
+/** Resolve a hit on a real batched sign, not a separate invisible proxy. */
+export function cityContextSignHit(hit) {
+  const v=hit?.face?.a;
+  if (!Number.isInteger(v)) return null;
+  return hit.object?.userData?.signRanges?.find(range=>!range.burnt && v>=range.v0 && v<=range.v1) ?? null;
+}
+
+/** A planned sign is not necessarily drawn (atlas capacity, a house front,
+ * upstairs clearance). Only use actual rendered signs to identify its business. */
+export function cityContextRenderedPlan(plan, kinds) {
+  if (!plan || !kinds?.size) return null;
+  const signs=plan.signs.filter(s=>kinds.has(s.kind));
+  if (!signs.length) return null;
+  const street=signs.some(s=>!s.landmark && s.kind!=='upper' && s.kind!=='wall');
+  return {...plan,signs,firm:street ? plan.firm : null,trade:street ? plan.trade : null,
+    upper:signs.some(s=>s.kind==='upper') ? plan.upper : null,
+    advertiser:signs.some(s=>s.kind==='wall') ? plan.advertiser : null};
+}
+export function cityContextCard(r, doc, definition, sign = null, selectedKind = null) {
+  // Navigator caches its selected record by ID. A wall advertisement or upstairs
+  // tenant on the same facade must not reuse the street-level dossier.
+  const role=selectedKind==='upper' && sign?.upper ? ':upper'
+    : selectedKind==='wall' && sign?.advertiser ? ':advertiser'
+    : selectedKind==='landmark' ? ':landmark' : '';
+  const id=`context:1871:${r.id}${role}`;
   const libertyIds=typeof doc.liberty==='string' && doc.liberty ? [doc.liberty] : [];
   if (r.isTree) {
     return {id,libertyIds:[...libertyIds,'L-1871-grown-context-3760'],sidecar:{name:'Reconstructed deciduous tree',phase:null,
@@ -132,19 +155,38 @@ export function cityContextCard(r, doc, definition, sign = null) {
   }
   const district=doc.districts?.[r.district] ?? {};
   const sources=[...new Set([...(definition.sources ?? []),...(district.sources ?? [])])];
-  // T-3803: a shop front round the stops carries the firm the 1871 directory lists on it.
+  // T-3968: distinguish the historical listing from the generated location and sign.
   const firmAttrs={};
+  const source='edwards_chicago_directory_1871';
+  const listed=(f, role)=>({
+    value:`${f.name}${f.trade || f.heading ? ' — '+(f.trade ?? f.heading) : ''} (${f.address})`,
+    confidence:'attested',sources:[source],
+    note:`${role} in Edwards' 1871 Chicago City Directory. ${(f.listings ?? []).map(l=>`${l.section} directory p. ${l.page} (OCR line ${l.line}): "${l.text}"`).join('; ')}. Original pre-1909 address; transcription and page may need verification.`
+  });
+  const position=(f)=>({
+    value:`${f.address} — approximate location on this block face`,
+    confidence:'inferred',sources:[source],
+    note:'The block and side are inferred from historical street numbering; the position within the block is estimated and matched to a generated storefront, not a surveyed parcel.'
+  });
   if (sign?.firm) {
-    const f=sign.firm, at=f.listings.map(l=>`${l.section} directory p. ${l.page}`).join('; ');
-    firmAttrs.firm={value:`${f.name} — ${f.trade ?? f.heading ?? 'merchant'}`,confidence:'attested',sources:['edwards_chicago_directory_1871'],
-      note:`Listed at ${f.address} in Edwards' 1871 directory (${at}): "${f.listings[0]?.text ?? ''}".`};
-    firmAttrs.firm_place={value:`${f.address}, on this block face`,confidence:'inferred',sources:['edwards_chicago_directory_1871','nypl_carbutt_lake_street_east_from_clark_stereo'],
-      note:'Placed by the city\u2019s pre-1909 street numbering, read from the directory itself (the Court House square\u2019s gaps, corner listings) and Carbutt\u2019s Lake Street view; its place along the block is its number\u2019s share of the block, not a surveyed lot. The front it is lettered on is a generated front.'};
-    if (sign.upper) firmAttrs.upstairs={value:`${sign.upper.name} — ${sign.upper.trade ?? ''} (${sign.upper.address})`,confidence:'attested',sources:['edwards_chicago_directory_1871'],
-      note:`An office upstairs, listed at ${sign.upper.address} (${sign.upper.listings.map(l=>`${l.section} directory p. ${l.page}`).join('; ')}): "${sign.upper.listings[0]?.text ?? ''}".`};
-    firmAttrs.signs={value:sign.signs.map(x=>SIGN_WORDS[x.kind] ?? x.kind).join('; '),confidence:'reconstructed',sources:[],note:'The sign forms, colours and lettering are reconstructed from the period street views (L-1871-directory-signs).'};
+    firmAttrs.firm=listed(sign.firm,'Business listed');
+    firmAttrs.firm_place=position(sign.firm);
   } else if (sign?.trade) {
-    firmAttrs.signs={value:`${sign.signs.map(x=>SIGN_WORDS[x.kind] ?? x.kind).join('; ')}: ${sign.trade}`,confidence:'reconstructed',sources:['edwards_chicago_directory_1871'],note:'No firm the 1871 directory lists falls on this front; it carries a trade the classified directory lists on this street, lettered in a reconstructed form (L-1871-directory-signs).'};
+    firmAttrs.trade={value:sign.trade,confidence:'reconstructed',sources:[source],
+      note:'A period trade selected from the classified directory. No particular proprietor, business address or occupancy is established for this storefront.'};
+  }
+  if (sign?.upper && sign.signs.some(s=>s.kind==='upper')) {
+    firmAttrs.upstairs=listed(sign.upper,'Upstairs business listed');
+    firmAttrs.upstairs_place=position(sign.upper);
+  }
+  if (sign?.advertiser && sign.signs.some(s=>s.kind==='wall')) {
+    firmAttrs.advertiser=listed(sign.advertiser,'Business named in reconstructed wall advertisement');
+    firmAttrs.advertisement_place={value:'Reconstructed advertisement',confidence:'reconstructed',sources:[source],
+      note:'The advertisement may name a nearby business. It does not establish that this business occupied this building.'};
+  }
+  if (sign?.signs?.length) {
+    firmAttrs.signs={value:sign.signs.map(x=>SIGN_WORDS[x.kind] ?? x.kind).join('; '),confidence:'reconstructed',sources:[],
+      note:'Sign forms, colours, lettering and wording beyond the listing are reconstructed from period street views (L-1871-directory-signs).'};
   }
   // T-3804: a named building of 1871 (street_walls.json), or a front restyled to its street.
   const wallAttrs={}, wb=r.wall?.building, wp=r.wall?.profile ? doc.__wallProfiles?.[r.wall.profile] : null;
@@ -158,7 +200,12 @@ export function cityContextCard(r, doc, definition, sign = null) {
   }
   const libs0=Object.keys(firmAttrs).length ? [...libertyIds,'L-1871-directory-signs'] : libertyIds;
   const libs=r.wall ? [...libs0,'L-1871-street-walls','L-1871-side-walls-3843'] : libs0;
-  return {id,libertyIds:libs,sidecar:{name:wb ? wb.name : sign?.firm ? `${sign.firm.name}, ${tradeWords(sign.firm.trade).toLowerCase() || 'merchants'}` : r.t.name,phase:null,
+  const businessTitle=sign?.firm ? sign.firm.name : sign?.trade || null;
+  const name=selectedKind==='wall' && sign?.advertiser ? `${sign.advertiser.name} — wall advertisement`
+    : selectedKind==='upper' && sign?.upper ? `${sign.upper.name} — upstairs business`
+    : selectedKind && selectedKind!=='landmark' && businessTitle ? businessTitle
+    : wb?.name ?? businessTitle ?? r.t.name;
+  return {id,libertyIds:libs,sidecar:{name,phase:null,
     change_note:`A reconstructed ${r.t.name.toLowerCase()} in ${district.name ?? r.district}. Its footprint, height, facade and exact position are context choices, not an identified historical parcel.`,
     placement:{symbolic_location:district.name ?? r.district,position_confidence:'reconstructed',position_sources:district.sources ?? [],position_note:district.note ?? doc.source_limit ?? 'District-scale reconstruction from the pre-fire city evidence.'},
     attributes:{...wallAttrs,...firmAttrs,form:{value:`${r.t.storeys} storeys; ${r.t.roof} roof; ${r.t.material}`,confidence:'reconstructed',sources,note:definition.source_limit},dimensions:{value:`${r.w.toFixed(1)} × ${r.d.toFixed(1)} m; ${r.h.toFixed(1)} m to eaves`,confidence:'reconstructed',sources:[],note:'Bounded dimensions chosen for this context building; no parcel survey is claimed.'}},
@@ -370,6 +417,17 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     out.census.infrastructureTriangles+=mesh.userData.triangles;
   }
   out.census.streetSurfaces=surfacing.census;
+  const collisions = new Map();
+  const collisionCellM = 64;
+  function indexCollision(r) {
+    for (let i=Math.floor((r.e-r.radius)/collisionCellM);i<=Math.floor((r.e+r.radius)/collisionCellM);i++) {
+      for (let j=Math.floor((r.n-r.radius)/collisionCellM);j<=Math.floor((r.n+r.radius)/collisionCellM);j++) {
+        const cell=`${i},${j}`;
+        if (!collisions.has(cell)) collisions.set(cell,[]);
+        collisions.get(cell).push(r);
+      }
+    }
+  }
   // T-3869: the viaduct's deck is a floor (sloped ribbons), so the walker, the figures and the
   // teams go up over it; its track clears the generic rows it runs through (below).
   let viaductBuilt=null;
@@ -391,10 +449,8 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       // T-3944: the posts of the bents a walker can pass under are solid
       for (const p of viaductBuilt.posts ?? []) {
         const h=p.half, pts=[[p.e-h,p.n-h],[p.e+h,p.n-h],[p.e+h,p.n+h],[p.e-h,p.n+h]];
-        const r={id:'viaduct-post',pts,e:p.e,n:p.n,w:2*h,d:2*h,cos:1,sin:0,viaductPost:true};
-        const cell=`${Math.floor(p.e/collisionCellM)},${Math.floor(p.n/collisionCellM)}`;
-        if (!collisions.has(cell)) collisions.set(cell,[]);
-        collisions.get(cell).push(r);
+        indexCollision({id:'viaduct-post',pts,e:p.e,n:p.n,w:2*h,d:2*h,
+          radius:Math.SQRT2*h,cos:1,sin:0,viaductPost:true});
       }
       out.census.viaducts=viaductBuilt.census;
     } catch (error) { problems.push(`1871 viaducts: ${error.message}`); viaductBuilt=null; }
@@ -426,8 +482,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   const value = (row, key, fallback) => Array.isArray(row) ? (columns[key] == null ? fallback : row[columns[key]]) : (row[key] ?? fallback);
   const enumValue = (kind, v) => typeof v === 'number' ? doc.enums?.[kind]?.[v] : v;
   const tileM = doc.tile_m ?? 640;
-  const tiles = new Map(), collisions = new Map();
-  const collisionCellM = 64;
+  const tiles = new Map();
   const placed = [...footprints,...(viaductBuilt?.clears ?? [])].filter(f => f.pts?.length >= 3).map(f => ({ ...f,
     e0: Math.min(...f.pts.map(p => p[0])), e1: Math.max(...f.pts.map(p => p[0])),
     n0: Math.min(...f.pts.map(p => p[1])), n1: Math.max(...f.pts.map(p => p[1])),
@@ -486,13 +541,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     if (!tile.sets.has(setName)) tile.sets.set(setName,[]);
     tile.sets.get(setName).push(r);
     // One spatial index serves future walker collision; no per-frame city scan.
-    for (let i=Math.floor((e-r.radius)/collisionCellM);i<=Math.floor((e+r.radius)/collisionCellM);i++) {
-      for (let j=Math.floor((n-r.radius)/collisionCellM);j<=Math.floor((n+r.radius)/collisionCellM);j++) {
-        const cell=`${i},${j}`;
-        if (!collisions.has(cell)) collisions.set(cell,[]);
-        collisions.get(cell).push(r);
-      }
-    }
+    indexCollision(r);
     out.census.buildings++;
     out.census.styleCounts[name]=(out.census.styleCounts[name] ?? 0)+1;
     out.census.districtCounts[r.district]=(out.census.districtCounts[r.district] ?? 0)+1;
@@ -919,13 +968,24 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     if (!camera || !group.visible || confidence?.hidden?.reconstructed) return null;
     raycaster.setFromCamera(ndc ?? new THREE.Vector2(),camera);
     raycaster.far=Math.max(600,camera.position.y*5);
-    const hit=raycaster.intersectObjects(meshes.filter(m=>m.visible),false)[0];
-    if (!hit) return null;
-    const r=hit.instanceId!=null?hit.object.userData.rows[hit.instanceId]
-      :hit.object.userData.ranges.find(range=>hit.faceIndex>=range.first&&hit.faceIndex<range.first+range.count)?.row;
-    if (!r) return null;
-    const record=cityContextCard(r,doc,definition,fronts?.signPlans?.get(r.id) ?? farSigns?.plans?.get(r.id) ?? null);
-    return {id:record.id,record,point:hit.point.clone(),distance:hit.distance};
+    // Include the visible, already-batched sign quads in the same nearest-hit
+    // test as the buildings. This catches projecting signs that miss the hull.
+    const signMeshes=[...(fronts?.meshes ?? []),...(farSigns?.meshes ?? [])].filter(m=>m.visible && m.userData.signRanges);
+    const hits=raycaster.intersectObjects([...meshes.filter(m=>m.visible),...signMeshes],false);
+    for (const hit of hits) {
+      const signHit=cityContextSignHit(hit);
+      if (hit.object.userData.signRanges && !signHit) continue;
+      const r=signHit?.row ?? (hit.instanceId!=null?hit.object.userData.rows?.[hit.instanceId]
+        :hit.object.userData.ranges?.find(range=>hit.faceIndex>=range.first&&hit.faceIndex<range.first+range.count)?.row);
+      if (!r) continue;
+      const near=fronts?.signPlans?.get(r.id), far=farSigns?.plans?.get(r.id);
+      const kinds=fronts?.renderedKinds?.get(r.id);
+      const plan=near ? cityContextRenderedPlan(near,kinds)
+        : cityContextRenderedPlan(far,new Set((far?.signs ?? []).filter(s=>s.uv).map(s=>s.kind)));
+      const record=cityContextCard(r,doc,definition,plan,signHit?.kind);
+      return {id:record.id,record,point:hit.point.clone(),distance:hit.distance,signKind:signHit?.kind ?? null};
+    }
+    return null;
   };
   let disposed=false;
   out.dispose=()=>{

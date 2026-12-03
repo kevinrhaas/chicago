@@ -11649,22 +11649,27 @@ for (const [label, viewport, touch] of [
           // drawing what the frustum used to skip would be a ceiling breach
           // wearing a saving's clothes.
           if (st.id === 'lake_at_canal' && level === 'full') {
-            // Fresh frames in one evaluation; step drains synchronous flora work.
-            // The reverse comparison proves the instrument restored its baseline.
-            a.step();
-            const on = a.stats();
-            row.mergeClusters = a.farMerge.clusters;
-            row.mergeMerged = a.farMerge.merged;
-            a.setFarMerge(false);
-            a.step();
-            const off = a.stats();
-            a.setFarMerge(true);
-            a.step();
-            const again = a.stats();
-            row.mergeTris = off.triangles - on.triangles;
-            row.mergeCalls = off.drawCalls - on.drawCalls;
-            row.mergeResidualTris = again.triangles - on.triangles;
-            row.mergeResidualCalls = again.drawCalls - on.drawCalls;
+            // Compare the same scene state across all three forced draws.
+            a.setAnimationHold(true);
+            try {
+              a.step();
+              const on = a.stats();
+              row.mergeClusters = a.farMerge.clusters;
+              row.mergeMerged = a.farMerge.merged;
+              a.setFarMerge(false);
+              a.step();
+              const off = a.stats();
+              a.setFarMerge(true);
+              a.step();
+              const again = a.stats();
+              row.mergeTris = off.triangles - on.triangles;
+              row.mergeCalls = off.drawCalls - on.drawCalls;
+              row.mergeResidualTris = again.triangles - on.triangles;
+              row.mergeResidualCalls = again.drawCalls - on.drawCalls;
+            } finally {
+              a.setFarMerge(true);
+              a.setAnimationHold(false);
+            }
           }
           atStands.push(row);
         }
@@ -12218,6 +12223,7 @@ for (const [label, viewport, touch] of [
         const previous = box?.previous;
         const copy = card?.querySelector('.crash-notice-copy');
         const diagnostic = { previousLost: previous?.entries?.some(e => e.k === 'lost') === true,
+          previousReloadTo: previous?.entries?.find(e => e.k === 'context-reload')?.to ?? null,
           previousPage: previous?.page ?? null, currentPage: box?.box?.page ?? null,
           copyVisible: !!copy && !copy.hidden,
           copyMatchesPrevious: !!previous && copy?.dataset.copy === JSON.stringify(previous) };
@@ -12244,9 +12250,8 @@ for (const [label, viewport, touch] of [
       });
       // T-2826 (#1049): a load after a lost context shows the black box's line on the card,
       // "Display reset N s into the visit. Just before: …" (blackbox.js summary), by design.
-      // The guard itself still says nothing on those boots: no notice of its own, no
-      // lowering and no second reload, so its silence is what is checked; the black box's
-      // line, and only that line, may stand on the card.
+      // The boot uses the profile saved by the guard before reloading. The black box
+      // alone supplies the notice and copyable record on the new page.
       const blackboxOnly = (n) => n === null || /^Display reset [\d.]+ m?s into the visit\. Just before: /.test(n ?? '');
       const t0 = Date.now();
       await pc.goto(base, { waitUntil: 'domcontentloaded' });
@@ -12259,23 +12264,26 @@ for (const [label, viewport, touch] of [
         && await pc.evaluate(() => document.getElementById('s-detail')?.value) === 'balanced',
         JSON.stringify(died));
 
-      // The first loss: said on the card, preventDefaulted, and ONE reload on restore.
+      // The first loss: explain the interruption and reload once at a lower tier.
       const firstLoss = await loseAndRestore();
-      await pc.waitForFunction(() => window.__chicago4d?.crashGuard?.watching === true
-        && window.__chicago4d.crashGuard.reloads === 1, null, { timeout: 120_000, polling: 500 });
+      await pc.waitForFunction((lostPage) => window.__chicago4d?.crashGuard?.watching === true
+        && window.__chicago4d.crashGuard.reloads === 1
+        && window.__chicago4d.blackbox?.box?.page !== lostPage,
+      firstLoss.diagnostic.currentPage, { timeout: 120_000, polling: 500 });
       const reloaded = await guardState();
-      // The second loss, while the reloaded page is still loading — where the owner's
-      // phones die: no reload of its own; the next boot is lowered, the card offers Reload.
+      // The second loss is at the floor, while the reloaded page is still loading.
+      // The card offers a manual reload and the saved graphics profile stays in force.
       const secondLoss = await loseAndRestore();
       await pc.waitForTimeout(3000);
       const after = await guardState();
-      check(`${label}: two lost contexts reload the page once at most, then lower the next boot a tier`,
-        /reset/.test(firstLoss.notice ?? '') && loads === 2 && reloaded?.boot?.detail === 'balanced'
+      check(`${label}: the first lost context reloads at a lower tier, the second offers a manual reload`,
+        /^The display was interrupted\./.test(firstLoss.notice ?? '') && loads === 2
+        && reloaded?.boot?.detail === 'light' && reloaded.boot.quality === 1
         && reloaded.lowered === null && blackboxOnly(reloaded.notice)
+        && reloaded.diagnostic.previousReloadTo === 'light@1'
         && recoveredDisplayDiagnostic(reloaded, firstLoss.diagnostic.currentPage)
-        && after?.reloads === 1 && after.sessionLosses === 2 && after.lowered?.why === 'context'
-        && after.lowered.to.detail === 'light' && after.readable && after.reloadButton
-        && /^Detail lowered to Light/.test(secondLoss.notice ?? ''),
+        && after?.reloads === 1 && after.sessionLosses === 2 && after.lowered === null
+        && after.readable && after.reloadButton && /Reload to continue\./.test(secondLoss.notice ?? ''),
         JSON.stringify({ firstLoss, loads, reloaded, secondLoss, after }));
       // T-2826 retains the prior reset record after Reload; require its exact Copy record,
       // readable status and absence of another Reload prompt, alongside the lowered tier.
@@ -12284,10 +12292,12 @@ for (const [label, viewport, touch] of [
         return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
       });
       await pc.mouse.click(at.x, at.y);
-      await pc.waitForFunction(() => window.__chicago4d?.crashGuard?.watching === true, null, { timeout: 120_000, polling: 500 });
+      await pc.waitForFunction((lostPage) => window.__chicago4d?.crashGuard?.watching === true
+        && window.__chicago4d.blackbox?.box?.page !== lostPage,
+      after.diagnostic.currentPage, { timeout: 120_000, polling: 500 });
       const lowered = await guardState();
       check(`${label}: the boot after Reload runs at the lowered tier with only the prior-reset diagnostic`,
-        loads === 3 && lowered?.boot?.detail === 'light' && lowered.lowered === null
+        loads === 3 && lowered?.boot?.detail === 'light' && lowered.boot.quality === 1 && lowered.lowered === null
         && blackboxOnly(lowered.notice)
         && recoveredDisplayDiagnostic(lowered, after.diagnostic.currentPage) && lowered.reloads === 1
         && lowered.sessionLosses === 2 && lowered.watching === true,
@@ -12637,12 +12647,17 @@ for (const [label, viewport, touch] of [
       const ring = api.navigation.outlines.find((r) => r.id === sel);
       const sc = ring ? centre(ring) : [ce, cn];
       return { chosen: chosen.r.id, selected: sel, shown: !preview.hidden, name: preview.querySelector('.nav-place')?.textContent ?? '',
-        sub: preview.querySelector('.nav-sub')?.textContent ?? '', centre: sc, before: Math.round(Math.hypot(sc[0] - p.e, sc[1] - p.n)) };
+        sub: preview.querySelector('.nav-sub')?.textContent ?? '', centre: sc, start: [p.e, p.n], before: Math.round(Math.hypot(sc[0] - p.e, sc[1] - p.n)) };
     });
     if (mapGo.shown) await clickChrome('#nav-app-map .nav-map-go');
-    const went = await page.evaluate(async (centre) => {
+    const went = await page.evaluate(async ({ centre, start, shown }) => {
       const api = window.__chicago4d;
-      await new Promise((r) => setTimeout(r, 400));
+      // Go may still be resolving the destination when a software-rendered frame finishes.
+      // Wait for travel to start or for instant travel to move the visitor before sampling.
+      const deadline = performance.now() + 60_000;
+      while (shown && api.travel.state.phase === 'idle' && api.player.e === start[0] && api.player.n === start[1] && performance.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
       const t = api.travel.state;
       const out = { phase: t.phase, dest: t.dest_id, after: centre ? Math.round(Math.hypot(api.player.e - centre[0], api.player.n - centre[1])) : null,
         detent: api.navigator.detent };
@@ -12655,7 +12670,7 @@ for (const [label, viewport, touch] of [
       api.walker.teleport({ local_e: 180, local_n: 90, yaw_deg: 225 });
       api.step();
       return out;
-    }, mapGo.centre ?? null);
+    }, mapGo);
     check(`${label}: a tap on a building in the Map previews it, and Go travels there (T-2654)`,
       !!mapGo.selected && mapGo.shown && mapGo.name.length > 0 && !/_/.test(mapGo.name) && /(ft|yd|mi|m) away$/.test(mapGo.sub)
       && (went.dest === mapGo.selected || (went.after !== null && went.after <= mapGo.before - 20)),
@@ -12687,7 +12702,8 @@ for (const [label, viewport, touch] of [
       JSON.stringify(instrument));
     // T-3893: the chip opens the time window, docked at the bottom right; its Other years opens Jump.
     await clickChrome('#year-badge');
-    await page.waitForSelector('#time-nav:not([hidden])', { timeout: 20_000 }).catch(() => {});
+    // The first tap imports the panel. On software GL, that can span a long render frame.
+    await page.waitForSelector('#time-nav[data-mode="town"]:not([hidden])', { timeout: 90_000 });
     const timeNav = await page.evaluate(() => {
       const nav = document.getElementById('time-nav'), chip = document.getElementById('year-badge');
       const b = nav?.getBoundingClientRect();
@@ -21274,8 +21290,8 @@ for (const [label, viewport, touch] of [
           'mayer_house_2009_prairie_coach_house',
           'otis_house_2033_prairie',
           'otis_house_2033_prairie_coach_house',
+          // T-1938: the Reid coach house was built in 1910 and is excluded from the scene.
           'reid_house_2013_prairie',
-          'reid_house_2013_prairie_coach_house',
           'roloson_house_2109_prairie',
           'roloson_house_2109_prairie_coach_house',
           'stone_house_2035_prairie',

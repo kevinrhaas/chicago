@@ -34,7 +34,7 @@ const THREE = await import('three');
 const { TreeInstances } = await import(pathToFileURL(path.join(web, 'js/tree-instances.js')).href);
 const { createStreetTrees } = await import(pathToFileURL(path.join(web, 'js/street-trees.js')).href);
 const { createFrontYards } = await import(pathToFileURL(path.join(web, 'js/front-yards.js')).href);
-const main = await readFile(path.join(web, 'js/main.js'), 'utf8');
+const main = (await readFile(path.join(web, 'js/main.js'), 'utf8')).replaceAll('\r\n', '\n');
 const treesSrc = await readFile(path.join(web, 'js/trees.js'), 'utf8');
 
 const checks = [];

@@ -54,18 +54,18 @@
  },
  "summary": {
   "lots": 141,
-  "surfaces": 300,
+  "surfaces": 299,
   "doors": 135,
   "posts": 108,
   "gardens": 25,
   "by_kind": {
-   "alley_walk": 23,
-   "coach_walk": 35,
+   "alley_walk": 24,
+   "coach_walk": 32,
    "drying_yard": 54,
    "front_walk": 16,
    "gangway": 36,
    "garden_bed": 25,
-   "rear_terrace": 111
+   "rear_terrace": 112
   }
  },
  "lots": [
@@ -1706,25 +1706,53 @@
    "note": "",
    "surfaces": [
     {
-     "id": "calumet_2008:drying_yard:0",
+     "id": "calumet_2008:rear_terrace:0",
+     "kind": "rear_terrace",
+     "material": "yard_brick",
+     "polygon_local_m": [
+      [
+       1495.59,
+       -3508.62
+      ],
+      [
+       1495.62,
+       -3512.37
+      ],
+      [
+       1488.08,
+       -3512.42
+      ],
+      [
+       1488.06,
+       -3508.68
+      ]
+     ],
+     "along_deg": 179.56,
+     "lift_m": 0.03,
+     "order": 0,
+     "grade": "reconstructed",
+     "note": "A paved terrace at the back door, in brick paving, laid herringbone: the kitchen's and the household's outdoor room. No source shows this yard; its size follows the lot's (L-prairie-back-yards-3488)."
+    },
+    {
+     "id": "calumet_2008:drying_yard:1",
      "kind": "drying_yard",
      "material": "trodden",
      "polygon_local_m": [
       [
-       1490.4,
-       -3513.03
+       1490.41,
+       -3514.28
       ],
       [
-       1490.44,
-       -3517.53
+       1490.45,
+       -3518.78
       ],
       [
-       1487.24,
-       -3517.56
+       1487.25,
+       -3518.81
       ],
       [
-       1487.2,
-       -3513.06
+       1487.21,
+       -3514.31
       ]
      ],
      "along_deg": 179.56,
@@ -1739,7 +1767,7 @@
      "id": "calumet_2008:back_door",
      "structure": "hanford_house_2008_calumet",
      "e": 1495.69,
-     "n": -3511.74,
+     "n": -3510.74,
      "facing_deg": 269.56,
      "sill_m": 1.4,
      "width_m": 0.95,
@@ -1759,8 +1787,8 @@
    "posts": [
     {
      "kind": "clothes_post",
-     "e": 1488.81,
-     "n": -3513.35,
+     "e": 1488.82,
+     "n": -3514.6,
      "height_m": 2.3,
      "arm_m": 0.9,
      "facing_deg": 179.56,
@@ -1769,8 +1797,8 @@
     },
     {
      "kind": "clothes_post",
-     "e": 1488.84,
-     "n": -3517.25,
+     "e": 1488.85,
+     "n": -3518.5,
      "height_m": 2.3,
      "arm_m": 0.9,
      "facing_deg": 179.56,
@@ -15182,8 +15210,7 @@
    "street": "prairie",
    "side": "east",
    "structures": [
-    "reid_house_2013_prairie",
-    "reid_house_2013_prairie_coach_house"
+    "reid_house_2013_prairie"
    ],
    "scheme": "service_court",
    "grade": "reconstructed",
@@ -15217,6 +15244,34 @@
      "order": 0,
      "grade": "reconstructed",
      "note": "A paved terrace at the back door, in brick paving, laid herringbone: the kitchen's and the household's outdoor room. No source shows this yard; its size follows the lot's (L-prairie-back-yards-3488)."
+    },
+    {
+     "id": "prairie_2013:alley_walk:1",
+     "kind": "alley_walk",
+     "material": "yard_brick",
+     "polygon_local_m": [
+      [
+       1443.96,
+       -3525.79
+      ],
+      [
+       1443.96,
+       -3526.79
+      ],
+      [
+       1469.54,
+       -3526.6
+      ],
+      [
+       1469.53,
+       -3525.6
+      ]
+     ],
+     "along_deg": 179.57,
+     "lift_m": 0.03,
+     "order": 1,
+     "grade": "reconstructed",
+     "note": "A walk from the back door to the alley, where the ash box and the deliveries were (L-prairie-back-yards-3488)."
     }
    ],
    "doors": [
@@ -15243,7 +15298,22 @@
    ],
    "posts": [],
    "crops": [],
-   "shrubs": [],
+   "shrubs": [
+    [
+     1468.25,
+     -3521.36,
+     "lilac",
+     2.6,
+     2.06
+    ],
+    [
+     1465.75,
+     -3521.62,
+     "lilac",
+     2.9,
+     2.21
+    ]
+   ],
    "trees": [],
    "creeper": [],
    "beds": []
@@ -17525,8 +17595,8 @@
      "material": "cement",
      "polygon_local_m": [
       [
-       1395.33,
-       -3712.81
+       1395.34,
+       -3713.06
       ],
       [
        1395.38,
@@ -17537,8 +17607,8 @@
        -3717.21
       ],
       [
-       1394.13,
-       -3712.82
+       1394.14,
+       -3713.07
       ]
      ],
      "along_deg": 179.45,
@@ -17621,90 +17691,6 @@
      "order": 0,
      "grade": "reconstructed",
      "note": "A paved terrace at the back door, in stone flagging: the kitchen's and the household's outdoor room. No source shows this yard; its size follows the lot's (L-prairie-back-yards-3488)."
-    },
-    {
-     "id": "prairie_2140:coach_walk:1",
-     "kind": "coach_walk",
-     "material": "cement",
-     "polygon_local_m": [
-      [
-       1367.17,
-       -3722.47
-      ],
-      [
-       1367.24,
-       -3730.17
-      ],
-      [
-       1366.04,
-       -3730.19
-      ],
-      [
-       1365.97,
-       -3722.49
-      ]
-     ],
-     "along_deg": 179.48,
-     "lift_m": 0.03,
-     "order": 1,
-     "grade": "reconstructed",
-     "note": "The walk from the back door to the coach house, in Portland cement walk (L-prairie-back-yards-3488)."
-    },
-    {
-     "id": "prairie_2140:coach_walk:2",
-     "kind": "coach_walk",
-     "material": "cement",
-     "polygon_local_m": [
-      [
-       1367.17,
-       -3722.47
-      ],
-      [
-       1367.18,
-       -3723.67
-      ],
-      [
-       1355.48,
-       -3723.78
-      ],
-      [
-       1355.47,
-       -3722.58
-      ]
-     ],
-     "along_deg": 179.48,
-     "lift_m": 0.03,
-     "order": 1,
-     "grade": "reconstructed",
-     "note": "The walk from the back door to the coach house, in Portland cement walk (L-prairie-back-yards-3488)."
-    },
-    {
-     "id": "prairie_2140:coach_walk:3",
-     "kind": "coach_walk",
-     "material": "cement",
-     "polygon_local_m": [
-      [
-       1356.67,
-       -3722.57
-      ],
-      [
-       1356.75,
-       -3731.52
-      ],
-      [
-       1355.55,
-       -3731.53
-      ],
-      [
-       1355.47,
-       -3722.58
-      ]
-     ],
-     "along_deg": 179.48,
-     "lift_m": 0.03,
-     "order": 1,
-     "grade": "reconstructed",
-     "note": "The walk from the back door to the coach house, in Portland cement walk (L-prairie-back-yards-3488)."
     }
    ],
    "doors": [

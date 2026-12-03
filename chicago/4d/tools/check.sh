@@ -5264,6 +5264,9 @@ step "home page destination clips: named, in both formats, inside the cap (T-268
 step "launch page: check verdicts, four year tiles and stills, tools (T-3798)" \
   node tools/test_launch_page.mjs
 
+step "Places routes, source permissions and the walking grid (T-3970)" \
+  node tools/test_places.mjs
+
 # Launch access (T-3797): rights by sign-in address, the grant against its rule, only the owner
 # gives or takes admin, no access keys. The rules run for real in test_launch_rights_emulator.mjs.
 step "launch access: rights by email, owner-only admin, the Admin panel's imports (T-3797)" \

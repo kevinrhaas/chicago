@@ -36,6 +36,7 @@
 <link rel="stylesheet" href="./css/navigator.css">
 <link rel="stylesheet" href="./css/confidence-overlays.css">
 <link rel="stylesheet" href="./css/inspect.css">
+<link rel="stylesheet" href="./css/controller.css">
 <link rel="stylesheet" href="./css/photos.css">
 <link rel="stylesheet" href="./css/tour.css">
 <link rel="stylesheet" href="./css/handout.css">
@@ -735,6 +736,10 @@
         <label class="field"><span>Road visibility <b id="v-road-aid"></b></span>
           <input type="range" id="s-road-aid" min="0" max="1" step="0.05"></label>
       </div>
+      <div class="settings-group" data-set-pane="display" data-controller-setup><h4>Controller setup</h4></div>
+      <div class="settings-group" data-set-pane="display"><h4>Nearby people</h4>
+        <label class="field row"><span>Open cards when someone approaches</span><input type="checkbox" id="s-walkup-cards"></label>
+      </div>
       <!-- T-2656: the four machines as preview tiles (js/skin.js fills them). -->
       <div class="settings-group" id="s-machine" data-set-pane="display">
         <h4 data-str="settings.machine">Appearance</h4>
@@ -748,11 +753,16 @@
             <option value="metric">Metric — m, km, km/h</option>
           </select></label>
       </div>
-      <!-- T-3644 (Kevin, 2026-11-17: "provide options for users in settings to change the gender
-           appearance dress, etc. this becomes a person builder eventually"): the You tab's group, the
-           visitor's own person, goes here. js/person-settings.js (personHost) makes all of it, the
-           group included: the published page is at validate.py's 64 KB duplicate floor (the year
-           doors are copies of it), so this page carries none of its bytes. -->
+      <div class="settings-group" data-set-pane="you" hidden>
+        <div id="s-account" hidden>
+          <h4>Account</h4>
+          <div class="field row account-row"><span class="account-who">Signed in as
+            <b id="s-account-who"></b> <span id="s-account-how"></span></span>
+            <button class="setting-button" id="s-sign-out" type="button">Sign out</button></div>
+          <p class="legend-note" id="s-sign-out-error" role="status" hidden></p>
+        </div>
+        <!-- personHost appends the visitor's character editor here when the town loads. -->
+      </div>
       <!-- T-3629: Show in two groups with one job each: what is drawn over the town, and the
            town itself (its season, hour, trees, people and carriages). -->
       <div class="settings-group" data-set-pane="show">
@@ -929,11 +939,6 @@
           <span id="s-about-build"></span></p>
         <p class="legend-note" id="s-about-dev-note" hidden><span data-str="hud.about.devNote">A preview build: not production, and not indexed.</span>
           <a href="/4d/" data-str="hud.about.production">Open production</a></p>
-        <!-- T-3603: who is signed in, and the way out (js/sign-in.js showAccount). Hidden
-             unless the sign-in gate let someone in. -->
-        <div class="field row account-row" id="s-account" hidden><span class="account-who">Signed in as
-          <b id="s-account-who"></b> <span id="s-account-how"></span></span>
-          <button class="setting-button" id="s-sign-out" type="button">Sign out</button></div>
         <!-- T-3778: the class a student is in, and the code to join one (js/classes-view.js
              mountStudentClass fills it). Hidden unless the cloud features are on and someone is signed in. -->
         <div class="saved-data class-box" id="s-class" hidden></div>
@@ -1039,10 +1044,10 @@
        Walk/Fly key moved into the instrument's heading row, so this holds one key, and it
        fades in and out (css/walk.css) rather than popping; nothing beside it moves. -->
   <div class="quick-column" id="quick-column" role="group" aria-label="Quick controls">
-    <button id="btn-inspect" class="chip quick-inspect" type="button" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> <span class="chip-label">Inspect</span><kbd class="ik-kbd" aria-hidden="true">E</kbd></button>
+    <button id="btn-inspect" class="chip quick-inspect" type="button" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> <span class="chip-label">Inspect</span><kbd class="ik-kbd" aria-hidden="true">E</kbd><kbd class="pad-prompt" data-pad-prompt="0" aria-hidden="true" hidden></kbd></button>
     <!-- T-3319: the Interact key — while something to work (a fort gate) is in reach on
          foot: what it will do ("Open gate"), and R from the keyboard (js/interact.js). -->
-    <button id="btn-interact" class="chip quick-interact" type="button" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 10.5V4a1.5 1.5 0 0 1 3 0v6.5"/><path d="M14 10.5V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 11a1.5 1.5 0 0 1 3 0v3.5a6.5 6.5 0 0 1-6.5 6.5h-1a6 6 0 0 1-4.6-2.2L4.6 15.6a1.5 1.5 0 0 1 2.3-1.9L8 15"/></svg> <span class="ik-verb">Interact ·</span> <span class="ik-what">Open gate</span><kbd class="ik-kbd" aria-hidden="true">R</kbd></button>
+    <button id="btn-interact" class="chip quick-interact" type="button" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 10.5V4a1.5 1.5 0 0 1 3 0v6.5"/><path d="M14 10.5V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 11a1.5 1.5 0 0 1 3 0v3.5a6.5 6.5 0 0 1-6.5 6.5h-1a6 6 0 0 1-4.6-2.2L4.6 15.6a1.5 1.5 0 0 1 2.3-1.9L8 15"/></svg> <span class="ik-verb">Interact ·</span> <span class="ik-what">Open gate</span><kbd class="ik-kbd" aria-hidden="true">R</kbd><kbd class="pad-prompt" data-pad-prompt="2" aria-hidden="true" hidden></kbd></button>
     <!-- T-3404: while the visitor walks alongside a person (js/follow.js): who, and a press
          stops it. Their own movement stops it too. -->
     <button id="btn-follow" class="chip quick-interact quick-follow" type="button" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg> <span class="fk-verb">Stop following</span> <span class="fk-who"></span></button>
@@ -1050,6 +1055,7 @@
          first is the Interact key above, the rest are keys here, 2, 3 … (js/interact.js). -->
     <div id="interact-more" class="interact-more" role="group" aria-label="More to do here" hidden></div>
   </div>
+  <aside id="controller-help" class="pad-help" aria-label="Controller guide" hidden></aside>
   <!-- T-2640: Show me pulses this outline on the building for 2 s. -->
   <div class="show-me-outline" id="show-me-outline" aria-hidden="true" hidden></div>
 

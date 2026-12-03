@@ -1240,6 +1240,10 @@ class Assembly:
             u1, v1 = w["rect"][1], w["rect"][3]
             walls["front"] = ((u1, 0.0, -v0), (0.0, 0.0, -1.0), v1 - v0)
             on_host = [(0.0, v1 - v0, 0.0, host_top)]
+        dr = w.get("dressings") or {}
+        wing_belts = dr.get("belts_by_side", {})
+        cut_belts = {}
+        conf = p.worst_conf("footprint", "stories", "storey_heights_m", "construction")
         for side, (O, R, length) in walls.items():
             cid = f"k01.wall.wing.{w['id']}.{side}"
             ops = [o for o in w["openings"] if o.wall == cid]
@@ -1272,21 +1276,26 @@ class Assembly:
             breaks = (w["top_m"], *k03_brick.condition_breaks(w["top_m"]))
             # T-3353: a wing's stone belts on the walls its dressings name, stopped against
             # what stands on the wall, in place of the brick string course there
-            dr = w.get("dressings") or {}
-            belted = side in dr.get("belt_sides", ())
+            bands = wing_belts.get(side, ())
+            gaps = [c[:2] for c in cover] if bands else ()
+            if bands and w.get("cut_corner") and side in ("front", "cut", "north"):
+                spans = [(_add(O, _mul(R, a)), _add(O, _mul(R, b))) for a, b in _pieces(0, length, gaps)]
+                cut_belts[side] = bands, spans
             frame, t = self.wall(cid, "brick", O, R, length, w["top_m"], p.side_thickness_m, hs, breaks,
-                                 bands=dr["belts"] if belted else (), gaps=[c[:2] for c in cover] if belted else ())
+                                 bands=() if side in cut_belts else bands, gaps=gaps)
             for o in ops:
                 self.opening(o, frame, t, "brick", "limestone_trim")
             # the string course at its second floor, on the south and rear walls as the main
             # body's: the south one stops short of the front by the course's own projection,
             # so it never doubles a course the main south wall runs out past its quoin
-            if side in ("south", "rear") and len(w["floors_m"]) > 1 and not belted:
+            if side in ("south", "rear") and len(w["floors_m"]) > 1 and not bands:
                 s_from, s_to = (-k03_brick.STRING_PROUD, length - k03_brick.STRING_PROUD) if side == "south" \
                     else (0.0, length)
                 for s0, s1 in _pieces(s_from, s_to, [c[:2] for c in cover]):
                     k03_brick.string_course(self, seed_of(self.sid, cid, 0), frame, s0, s1, w["floors_m"][1], sc_conf)
-        if (w.get("dressings") or {}).get("quoins") and not frame_wing and not p.stone.get("all_round"):
+        if cut_belts:
+            self.wing_cut_belts(w["id"], cut_belts, conf)
+        if dr.get("quoins") and not frame_wing and not p.stone.get("all_round"):
             self.wing_quoins(w, walls)
         if w.get("cut_corner"):   # T-3634: the roof carried on square over a cut corner
             self.wing_cut_soffit(w)
@@ -1299,6 +1308,31 @@ class Assembly:
             # T-3626: an open, roofed porch on the deck (2013's rear block)
             from . import k01_wing_porch
             k01_wing_porch.dress(self, w)
+
+    def wing_cut_belts(self, wing_id, bands_by_side, conf):
+        """Sweep each course through the cut corner, with mitres where its walls meet."""
+        from . import k10_frontage
+        K = k10_frontage._kit()
+        cid = f"k01.wall.wing.{wing_id}.belts"
+        paths = {}
+        for side in ("front", "cut", "north"):
+            if side not in bands_by_side:
+                continue
+            bands, spans = bands_by_side[side]
+            for band in bands:
+                runs = paths.setdefault(band, [])
+                for start, end in spans:
+                    if runs and math.dist(runs[-1][-1], start) < 1e-6:
+                        runs[-1].append(end)
+                    else:
+                        runs.append([start, end])
+        variant = K.Variant({"id": cid, "kind": "moulded", "material": "stone"}, K.load())
+        for (bed, top, proud), runs in paths.items():
+            profile = [(0, 0), (proud, 0), (proud, top - bed), (0, top - bed)]
+            for run in runs:
+                piece = variant.piece(f"course {len(variant.pieces) + 1}", "limestone", "open")
+                K.sweep(piece.mesh, [(u, bed, z) for u, _, z in run], K.Y, profile, caps=(True, True))
+        k10_frontage._lay(self, variant.pieces, conf, cid)
 
     def wing_cut_soffit(self, w):
         """T-3634: a wing's cut corner (`cut_corner`; 2021 Prairie's south wing on the
@@ -4135,7 +4169,8 @@ class Assembly:
             sa = lg.get("side_arch")
             if sa:
                 v["loggia"]["side_arch"] = {k: sa[k] for k in ("side", "centre_m", "clear_width_m", "clear_height_m",
-                                                                "wall_m", "balcony") if k in sa}
+                                                                "wall_m", "balcony", "head", "sill_m", "spans_m")
+                                               if k in sa}
             v["reveal_depth_m"] = lg["depth_m"]
         if p.entrance_kit.get("cheek_form"):
             cf = p.entrance_kit["cheek_form"]
@@ -7326,9 +7361,17 @@ def loggia_side_arch(p):
     sa = ((p.entrance_kit or {}).get("loggia") or {}).get("side_arch")
     if not sa:
         return None
+    floor = p.door_floor_m
+    if sa.get("head") == "flat":
+        # T-3730: a loggia's square side opening (2130's): its hole from the parapet's top to the
+        # head, and the dressed lintel over it, which `k01_arched_front.side_lintel` lays
+        south = sa["wall"] == "k01.wall.side.south"
+        spans = sorted(tuple(sorted(round(p.depth_m - d if south else d, 5) for d in sp)) for sp in sa["spans_m"])
+        return {"wall": sa["wall"], "flat": {"spans": spans, "sill_m": round(floor + sa["sill_m"], 5),
+                                             "head_m": round(floor + sa["clear_height_m"], 5),
+                                             "lintel_m": sa["lintel_m"]}}
     c = p.depth_m - sa["centre_m"] if sa["wall"] == "k01.wall.side.south" else sa["centre_m"]
     w, h, ring = sa["clear_width_m"], sa["clear_height_m"], sa["ring_m"]
-    floor = p.door_floor_m
     spring = round(floor + h - w / 2, 5)
     s0, s1 = round(c - w / 2, 5), round(c + w / 2, 5)
     top = round(spring + w / 2 + ring, 5)
@@ -7390,7 +7433,11 @@ def build(params, structure_id: str):
         # T-2343: where a rear wing stands on this wall, the wall is behind it and not drawn
         finish_gap = [(0., p.stone_finish["stone_return_m"], p.floors_m[2]+.1, E)] if p.stone_finish and wall_id == "k01.wall.side.north" else []
         # T-2820: and where the rear section stands beside it, to the wall head
-        if side_arch and side_arch["wall"] == wall_id:
+        if side_arch and side_arch["wall"] == wall_id and "flat" in side_arch:
+            # T-3730: a square side opening: its hole through the wall, from the parapet to the head
+            fl = side_arch["flat"]
+            finish_gap = finish_gap + [(s0, s1, fl["sill_m"], fl["head_m"]) for s0, s1 in fl["spans"]]
+        elif side_arch and side_arch["wall"] == wall_id:
             g = side_arch["group"]
             finish_gap = finish_gap + [(g["lights"][0][0], g["lights"][0][1], g["sill_m"], g["spring_m"]),
                                        (g["cuts"][0], g["cuts"][-1], g["spring_m"], g["top_m"])]
@@ -7549,7 +7596,9 @@ def build(params, structure_id: str):
                                                           and h[1] <= split[0][1] + 1e-6)]
                            + [(*split[0], 0.0, E)],
                            breaks, bands, gaps[cid], cols)
-                if side_arch and side_arch["wall"] == cid:
+                if side_arch and side_arch["wall"] == cid and "flat" in side_arch:
+                    k01_arched_front.side_lintel(a, frames[cid][0][0], side_arch["flat"])   # T-3730
+                elif side_arch and side_arch["wall"] == cid:
                     k01_arched_front.side_arch(a, frames[cid][0][0], side_arch["group"])
                 continue
             breaks, cols = breaks_of(cid, mat)

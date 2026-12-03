@@ -114,13 +114,13 @@ def pot(n: int, cap: int) -> int:
     return min(cap, lo if n - lo <= hi - n else hi)
 
 
-def encode(exe, env, data: bytes, colour: bool, cap: int, tmp: Path, i: int) -> bytes:
-    key = hashlib.sha256(json.dumps([KTX_VERSION, colour, cap, ETC1S, UASTC]).encode()
+def encode(exe, env, data: bytes, colour: bool, cap: int, tmp: Path, i: int, *, etc1s=ETC1S) -> bytes:
+    key = hashlib.sha256(json.dumps([KTX_VERSION, colour, cap, etc1s, UASTC]).encode()
                          + hashlib.sha256(data).digest()).hexdigest()
     hit = CACHE / f'{key}.ktx2'
     if hit.exists():
         return hit.read_bytes()
-    blob = _encode(exe, env, data, colour, cap, tmp, i)
+    blob = _encode(exe, env, data, colour, cap, tmp, i, etc1s=etc1s)
     CACHE.mkdir(parents=True, exist_ok=True)
     part = hit.with_suffix(f'.{os.getpid()}.part')
     part.write_bytes(blob)
@@ -128,7 +128,7 @@ def encode(exe, env, data: bytes, colour: bool, cap: int, tmp: Path, i: int) -> 
     return blob
 
 
-def _encode(exe, env, data: bytes, colour: bool, cap: int, tmp: Path, i: int) -> bytes:
+def _encode(exe, env, data: bytes, colour: bool, cap: int, tmp: Path, i: int, *, etc1s=ETC1S) -> bytes:
     im = Image.open(io.BytesIO(data))
     alpha = im.mode in ('RGBA', 'LA') or (im.mode == 'P' and 'transparency' in im.info)
     im = im.convert('RGBA' if alpha else 'RGB')
@@ -139,7 +139,7 @@ def _encode(exe, env, data: bytes, colour: bool, cap: int, tmp: Path, i: int) ->
     im.save(src)
     fmt = ('R8G8B8A8' if alpha else 'R8G8B8') + ('_SRGB' if colour else '_UNORM')
     args = [exe, 'create', '--format', fmt, '--assign-oetf', 'srgb' if colour else 'linear',
-            '--generate-mipmap', '--mipmap-wrap', 'wrap', *(ETC1S if colour else UASTC),
+            '--generate-mipmap', '--mipmap-wrap', 'wrap', *(etc1s if colour else UASTC),
             str(src), str(out)]
     subprocess.run(args, check=True, env=env, stdout=subprocess.DEVNULL)
     blob = out.read_bytes()

@@ -193,6 +193,23 @@ export function planSigns(doc, fronts, detail, { matched = false } = {}) {
 /** How far along its face (a fraction) a firm may stand from its listed number when no front stands on it. */
 const LOOSE_FIRM_SLACK = 0.2;
 
+/** Choose a reproducible weighted generic trade. Exclude neighbouring visible
+ * labels when possible; legacy data without counts remains uniformly sampled.
+ * Counts describe classified observations, not verified occupancy of this front. */
+export function chooseGenericTrade(id, trades, weights, excluded = new Set()) {
+  const eligible = trades.filter(t => !excluded.has(tradeSign(t)));
+  const pool = eligible.length ? eligible : trades;
+  if (!pool.length) return null;
+  const count = t => Number.isSafeInteger(weights?.[t]) && weights[t] > 0 ? weights[t] : 1;
+  const total = pool.reduce((sum, t) => sum + count(t), 0);
+  let draw = hash(`${id}:generic-trade`) / 4294967296 * total;
+  for (const trade of pool) {
+    draw -= count(trade);
+    if (draw < 0) return tradeSign(trade);
+  }
+  return tradeSign(pool[pool.length - 1]);
+}
+
 export function matchFronts(doc, fronts) {
   const byFace = new Map();
   const unplaced = [];
@@ -243,20 +260,49 @@ export function matchFronts(doc, fronts) {
     }
     assign(firms.filter(f => f.floor === 'upstairs'), frs, 'upper');
     // A front no number reaches keeps a trade of its street, never its neighbours'.
-    const trades = doc.street_trades?.[frs[0].face.street] ?? [];
+    const street = frs[0].face.street;
+    const local = doc.street_trades?.[street] ?? [];
+    const trades = local.length ? local : Object.keys(doc.fallback_trade_weights ?? {});
+    const weights = local.length ? doc.street_trade_weights?.[street] : doc.fallback_trade_weights;
     for (let i = 0; i < frs.length; i++) {
       const fr = frs[i];
       if (fr.firm || !trades.length) continue;
       const near = new Set([frs[i - 1], frs[i + 1]].filter(Boolean).map(x => x.firm ? tradeWords(x.firm.trade) : x.tradeOnly));
-      let k = hash(fr.r.id) % trades.length;
-      for (let n = 0; n < trades.length && near.has(tradeSign(trades[k])); n++) k = (k + 1) % trades.length;
-      fr.tradeOnly = tradeSign(trades[k]);
+      fr.tradeOnly = chooseGenericTrade(fr.r.id, trades, weights, near);
     }
   }
   // Fronts off every listed face (an alley, a cross street the rings reach) keep a
   // trade from the whole list, still never their neighbours'.
-  const all = [...new Set(Object.values(doc.street_trades ?? {}).flat())];
-  for (const fr of unplaced) if (all.length) fr.tradeOnly = tradeSign(all[hash(fr.r.id) % all.length]);
+  const all = doc.fallback_trade_weights ? Object.keys(doc.fallback_trade_weights)
+    : [...new Set(Object.values(doc.street_trades ?? {}).flat())];
+  // Off-face rows still have immediate neighbours. Index once by position,
+  // then visit in stable ID order so nearby generic labels do not depend on
+  // the input traversal order. Only same-facing, roughly collinear fronts
+  // count; the other side of the street is not a neighbouring shop.
+  if (all.length && unplaced.length) {
+    const size = 30, bins = new Map();
+    const cell = (fr) => fr.centre.map(x => Math.floor(x / size));
+    for (const fr of fronts) {
+      const key = cell(fr).join(',');
+      if (!bins.has(key)) bins.set(key, []);
+      bins.get(key).push(fr);
+    }
+    for (const fr of [...unplaced].sort((a,b) => String(a.r.id).localeCompare(String(b.r.id)))) {
+      const [x,y] = cell(fr), excluded = new Set();
+      for (let dx=-1; dx<=1; dx++) for (let dy=-1; dy<=1; dy++) {
+        for (const other of bins.get([x+dx,y+dy].join(',')) ?? []) {
+          if (other === fr) continue;
+          const de=other.centre[0]-fr.centre[0], dn=other.centre[1]-fr.centre[1];
+          const dot=fr.out[0]*other.out[0]+fr.out[1]*other.out[1];
+          if (dot<0.9 || Math.abs(de*fr.out[0]+dn*fr.out[1])>4 ||
+              Math.hypot(de,dn)>(fr.w+other.w)/2+5) continue;
+          const label=other.firm ? tradeWords(other.firm.trade) : other.tradeOnly;
+          if (label) excluded.add(label);
+        }
+      }
+      fr.tradeOnly=chooseGenericTrade(fr.r.id, all, doc.fallback_trade_weights, excluded);
+    }
+  }
   return unplaced.length;
 }
 
@@ -332,7 +378,7 @@ function planForms(fronts, tier, plans, census, adFirm = new Map()) {
     const bld = fr.r.wall?.building;
     if (bld?.lettering && fr.storeys >= 2 && (fr.r.id === bld.rows?.[0] || String(fr.r.id).endsWith('_wing'))) {
       for (let i = signs.length - 1; i >= 0; i--) if (signs[i].kind === 'frieze') signs.splice(i, 1);
-      add('frieze', fr.w - 0.6, 0.46, { lines: [{ text: bld.lettering, face: 'roman', size: 1 }], bare: BARE[0] });
+      add('frieze', fr.w - 0.6, 0.46, { lines: [{ text: bld.lettering, face: 'roman', size: 1 }], bare: BARE[0], landmark:true });
     }
     // T-3870: the front's party-wall advertisement, its firm chosen above.
     const firm = adFirm.get(fr);
@@ -344,7 +390,7 @@ function planForms(fronts, tier, plans, census, adFirm = new Map()) {
       census.wallAds++;
     }
     census.signs += signs.length;
-    plans.set(fr.r.id, { firm: fr.firm ?? null, upper: fr.upper ?? null, trade, face: fr.face?.id ?? null, signs, focus: fr.focus, near: fr.near ?? null });
+    plans.set(fr.r.id, { firm: fr.firm ?? null, upper: fr.upper ?? null, advertiser: firm ?? null, trade, face: fr.face?.id ?? null, signs, focus: fr.focus, near: fr.near ?? null });
   }
   return { plans, census };
 }
@@ -695,7 +741,7 @@ export function buildFasciae(frames, plans, material) {
       const b = i * 4;
       if (nx * N[0] + nz * -N[1] >= 0) idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
       else idx.push(b, b + 2, b + 1, b, b + 3, b + 2);
-      boards.push({ e: fr.centre[0], n: fr.centre[1], v0: i * 4, burnt: false });
+      boards.push({ e: fr.centre[0], n: fr.centre[1], row:r, kind:'fascia', v0: i * 4, v1:i * 4 + 3, burnt: false });
       ce += fr.centre[0]; cn += fr.centre[1];
     });
     const g = new THREE.BufferGeometry();
@@ -708,7 +754,7 @@ export function buildFasciae(frames, plans, material) {
     const mesh = new THREE.Mesh(g, material);
     mesh.name = `context:1871:far-signs:${key}`;
     mesh.receiveShadow = true; mesh.castShadow = false;
-    mesh.userData = { layer: 'signs', confidence: 'reconstructed', triangles: list.length * 2, boards: list.length };
+    mesh.userData = { layer: 'signs', confidence: 'reconstructed', triangles: list.length * 2, boards: list.length, signRanges:boards };
     meshes.push(mesh);
     cells.push({ key, e: ce / list.length, n: cn / list.length, mesh, boards, rest: p.slice() });
   }
