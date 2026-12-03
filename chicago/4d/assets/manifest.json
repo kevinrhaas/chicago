@@ -1497,9 +1497,9 @@
     "hanford_house_2008_calumet__as_mapped_1904.glb": {
       "archetype": "k01_frontage",
       "baked_ao": false,
-      "bytes": 7016436,
+      "bytes": 7022132,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "1c446c7cbca23a1cabeb1a2d16de24636447e672b8df464ec370334f82b247d1",
+      "inputs_sha256": "c8e2b92d041eccd0054928608c00901dc07f584dedb5aa06dab2d62381df59ad",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "hanford_house_2008_calumet"
@@ -10454,16 +10454,6 @@
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "reid_house_2013_prairie"
-    },
-    "reid_house_2013_prairie_coach_house__draft_1904.glb": {
-      "archetype": "prairie_draft",
-      "baked_ao": false,
-      "bytes": 63584,
-      "generator": "generators/draft_emit.py",
-      "inputs_sha256": "4d9cb0a764370d6321c3518e345b7e564caf77df2b935d04114e792523e8a210",
-      "kind": "generated",
-      "phase_id": "draft_1904",
-      "structure_id": "reid_house_2013_prairie_coach_house"
     },
     "robbins_house_2126_prairie__draft_1904.glb": {
       "archetype": "prairie_draft",

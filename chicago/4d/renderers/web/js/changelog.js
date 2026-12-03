@@ -1,4 +1,12 @@
 export const CHANGELOG = [ // newest first
+  { v: 3514, ts: '2026-12-03T03:18:53.161Z', date: 'Dec 2, 2026, 9:18 PM CT', title: 'Hanford House’s south windows follow the 1883 engraving', kind: 'fix',
+    items: [
+      'Look for one upper window, three tall windows below it, and three basement windows near the Calumet Avenue corner.',
+    ] },
+  { v: 3513, ts: '2026-12-02T23:56:26.344Z', date: 'Dec 2, 2026, 5:56 PM CT', title: 'A rear yard at 2013 Prairie', kind: 'fix',
+    items: [
+      'The 1904 scene shows a reconstructed rear yard behind the Reid residence. The coach house was built in 1910.',
+    ] },
   { v: 3512, ts: '2026-12-02T21:29:14.739Z', date: 'Dec 2, 2026, 3:29 PM CT', title: 'Controller help and quieter walks', kind: 'feature',
     items: [
       'Set up your controller from launch or Settings. Click the right stick to see its buttons while walking.',
