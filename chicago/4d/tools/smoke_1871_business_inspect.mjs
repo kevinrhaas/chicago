@@ -210,7 +210,21 @@ try {
       if(!hit.stats.withinBudget&&!row.layerDiagnostic){
         try {
           row.layerDiagnostic=await page.evaluate(()=>{
-            const a=window.__chicago4d,R=a.renderer,original=R.renderBufferDirect,by=new Map();
+            const a=window.__chicago4d,R=a.renderer,original=R.renderBufferDirect,by=new Map(),subgroups=new Map(),objects=new Map();
+            // Diagnostic only: classify real draw submissions, including shadow/other
+            // passes, without changing visibility, LOD, or the renderer's result.
+            const classify=(layer,o)=>{
+              const name=o.name||'';
+              if(layer==='context:1871'){
+                if(o.userData?.contextTier)return o.userData.contextTier;
+                if(name.includes(':far-signs:'))return 'far-signs';
+                if(name.endsWith(':aprons'))return 'aprons';
+                if(o.userData?.layer==='infrastructure')return 'infrastructure';
+                if(o.userData?.signRanges?.length)return 'detailed-signs';
+              }
+              // Strip cell-coordinate suffixes for the same mesh family.
+              return name.replace(/:-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?(?=:|$)/g,':cell')||o.type;
+            };
             const before=a.stats();
             R.renderBufferDirect=function(camera,scene,geometry,material,object,group){
               const start=R.info.render.triangles;
@@ -223,6 +237,13 @@ try {
                 const charge=by.get(key)||{layer:key,view:0,other:0};
                 charge[camera===a.camera?'view':'other']+=delta;
                 by.set(key,charge);
+                if(['context:1871','railway','fleet-1871','street-trees'].includes(key)){
+                  const pass=camera===a.camera?'view':'other',family=classify(key,object),subkey=key+' / '+family;
+                  const sub=subgroups.get(subkey)||{layer:key,family,view:0,other:0,viewDraws:0,otherDraws:0};
+                  sub[pass]+=delta;sub[pass+'Draws']++;subgroups.set(subkey,sub);
+                  const obj=objects.get(object)||{layer:key,family,name:object.name,type:object.type,instances:object.isInstancedMesh?object.count:null,view:0,other:0};
+                  obj[pass]+=delta;objects.set(object,obj);
+                }
               }
               return result;
             };
@@ -231,7 +252,9 @@ try {
             const layers=[...by.values()].sort((x,y)=>(y.view+y.other)-(x.view+x.other));
             const accounted=layers.reduce((sum,x)=>sum+x.view+x.other,0);
             return {camera:a.camera.position.toArray(),before:before.triangles,after:after.triangles,
-              budget:after.budget,accounted,unaccounted:after.triangles-accounted,layers};
+              budget:after.budget,accounted,unaccounted:after.triangles-accounted,layers,
+              subgroups:[...subgroups.values()].sort((x,y)=>(y.view+y.other)-(x.view+x.other)),
+              largestObjects:[...objects.values()].sort((x,y)=>(y.view+y.other)-(x.view+x.other)).slice(0,16)};
           });
           row.layerDiagnostic.caseKind=kind;
           console.log('T3968_LAYER_DIAGNOSTIC '+mode+' '+tier+' '+JSON.stringify(row.layerDiagnostic));
