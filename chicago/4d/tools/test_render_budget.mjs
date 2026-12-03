@@ -2,7 +2,7 @@
 // Independent measured pins, including actual confidence transitions; no WebGL.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { renderBudget } from '../renderers/web/js/render-budget.js';
+import { renderBudget, yearDetailLevels, YEAR_DETAIL_CEILINGS } from '../renderers/web/js/render-budget.js';
 const vendor = new URL('../renderers/web/vendor/three-0.185.1/three.module.js', import.meta.url).href;
 const confidenceSource = fs.readFileSync(new URL('../renderers/web/js/confidence.js', import.meta.url), 'utf8')
   .replace("from 'three'", `from '${vendor}'`);
@@ -122,5 +122,31 @@ check('the actual smoke pin rejects stale, inflated and public/stat-divergent al
     assert.equal(predicate(row(detail, true, { drawCalls: 7800, triangles })), true);
     assert.equal(predicate(row(detail, true, expectedGhost)), false);
   }
+});
+check('T-3971: 1871 has its own Full and Balanced ceilings, priced from its own stands; Light never moves', () => {
+  // Owner decision 2026-12-03: "Raise Full/Balanced, keep Light". Highest 1871 readings
+  // (T-3968 business-inspect evidence, nine heads) + each tier's standing margin, to 5,000.
+  assert.equal(Math.ceil((4996189 + 18059) / 5000) * 5000, 5015000);
+  assert.equal(Math.ceil((4242454 + 16806) / 5000) * 5000, 4260000);
+  assert.deepEqual(Object.keys(YEAR_DETAIL_CEILINGS), ['1871']);
+  const table = Object.freeze({
+    full: Object.freeze({ triangles: 3630000, declared: 3630000, protects: 'p-full', measured: 'm', shadowReachM: 240 }),
+    balanced: Object.freeze({ triangles: 2750000, declared: 2750000, protects: 'p-bal', measured: 'm', shadowReachM: 240 }),
+    light: Object.freeze({ triangles: 1305000, declared: 1305000, protects: 'p-light', measured: 'm', shadowReachM: 120 }),
+  });
+  for (const year of ['1812', '1835', '1904', 1835]) assert.equal(yearDetailLevels(table, year), table);
+  for (const year of ['1871', 1871]) {
+    const t = yearDetailLevels(table, year);
+    assert.equal(t.full.triangles, 5015000); assert.equal(t.full.declared, 5015000);
+    assert.equal(t.balanced.triangles, 4260000); assert.equal(t.balanced.declared, 4260000);
+    assert.equal(t.light, table.light, 'Light is the phone floor: the same object, never raised');
+    assert.equal(t.full.protects, 'p-full'); assert.equal(t.full.shadowReachM, 240);
+    assert.match(t.full.measured, /T-3971/);
+    assert.ok(t.full.declared > t.balanced.declared && t.balanced.declared > t.light.declared, 'still a ladder');
+  }
+  // Only raises: a table already above 1871's numbers (an inspection allowance) is kept.
+  const high = { ...table, full: { ...table.full, triangles: 6000000, declared: 6000000 } };
+  assert.equal(yearDetailLevels(high, '1871').full, high.full);
+  assert.deepEqual(table.full.triangles, 3630000, 'the shared table is not mutated');
 });
 console.log(`render-budget: ${checks} policy/transition checks passed`);

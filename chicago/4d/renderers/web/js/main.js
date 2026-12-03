@@ -63,7 +63,7 @@ import { setSpatialBatchPrepare } from './spatial-batch.js';
 import { readGlassRequest, glassForDetail } from './glass.js';
 import { createConfidenceView } from './confidence.js';
 import { createRoughSurfaceLighting } from './rough-surface-lighting.js';
-import { renderBudget } from './render-budget.js';
+import { renderBudget, yearDetailLevels } from './render-budget.js';
 import { toggleByGrade, restoreLooks, applyPreset } from './confidence-presets.js';
 import { createConfidenceLegend } from './confidence-legend.js';
 import { createIntent, createBackendSwitch } from './controls/intent.js';
@@ -2510,6 +2510,9 @@ async function boot() {
       declared: GLESSNER_V4_LIGHT_TRIANGLES,
       measured: 'Glessner courtyard inspection; see T-2218 at GLESSNER_V4_LIGHT_TRIANGLES.' },
   } : DETAIL;
+  // T-3971: a year with its own Full/Balanced ceilings (1871) reads them here; Light never
+  // moves. Kept apart from `detailLevels`, whose declaration T-3084's policy gate slices.
+  const sceneDetailLevels = yearDetailLevels(detailLevels, YEAR);
   // Which structure version the address asked for and what it got — the HUD chip and
   // the smoke both read it. A fallback is carried here as `notice`, NOT pushed onto
   // `problems`: an unknown label is the visitor's typo, not a defect in the build.
@@ -3777,7 +3780,7 @@ async function boot() {
     renderer.getSize(_size);
     return _size.y / (camera.fov * Math.PI / 180);
   };
-  BUDGET.triangles = detailLevels[detailLevel].triangles;
+  BUDGET.triangles = sceneDetailLevels[detailLevel].triangles;
 
   /**
    * T-0115 — the half of a detail level that is the SUN rather than the town.
@@ -4292,7 +4295,7 @@ async function boot() {
       paintDrawing();
       blackbox.log('detail', { to: level });
       residency?.setTier(level);
-      BUDGET.triangles = detailLevels[level].triangles;
+      BUDGET.triangles = sceneDetailLevels[level].triangles;
       enclosures.setDetail?.(level);
       // T-2600: the road's new cells are cut on the job pool and swapped in when
       // they land, after this commit; a phone lets go of their page arrays then.
@@ -4360,7 +4363,7 @@ async function boot() {
     contextCity.setDetail?.(level);
     blackbox.log('detail', { to: level });
     residency?.setTier(level);
-    BUDGET.triangles = detailLevels[level].triangles;
+    BUDGET.triangles = sceneDetailLevels[level].triangles;
     // The fence's half of the level, first: `light` draws a pale as a plank and
     // the other two as a prism (T-0067), and the layer rebuilds its own meshes
     // in place from records it has already loaded. It is done BEFORE the shadow
@@ -9839,7 +9842,7 @@ async function boot() {
     // record and ask whether what it says reached the renderer — rather than
     // comparing the renderer against a copy of itself.
     dataBase: bases.dataBase,
-    detailLevels,
+    detailLevels: sceneDetailLevels,
     detailOrder: DETAIL_ORDER,
     // The setter side only. `detail` and `furnitureShadows` are LIVE readings
     // and are defined with the other live ones below — FOUND BY T-0115, and it
