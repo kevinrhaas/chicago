@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3528, ts: '2026-12-03T20:55:27.104Z', date: 'Dec 3, 2026, 2:55 PM CT', title: 'Explore the cleaned Wine Store and its back rooms', kind: 'feature',
+    items: [
+      'Walk past checkout into the mapped rear rooms. Inspect the monitor, furniture and other objects to read about them.',
+      'The MatterPak importer can replay reviewed object repairs, moves and removals using the scan\'s original photographs.',
+    ] },
   { v: 3527, ts: '2026-12-03T20:29:33.693Z', date: 'Dec 3, 2026, 2:29 PM CT', title: 'Places Navigator fits smaller screens', kind: 'fix',
     items: [
       'Home and Settings stay readable on landscape phones and tablets.',
