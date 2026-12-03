@@ -31,7 +31,7 @@ jobs:
           test "$(wc -c < /tmp/edwards_1871.txt)" -gt 5000000
           sha256sum /tmp/edwards_1871.txt
           extract_status=0
-          python3 -I tools/build_1871_directory_fronts.py --ocr /tmp/edwards_1871.txt || extract_status=$?
+          python3 -I tools/build_1871_directory_fronts.py --ocr /tmp/edwards_1871.txt --preserve-face-geometry || extract_status=$?
           test -s data/context/1871/directory_fronts.json
           python3 - <<'PY'
           import json
@@ -55,22 +55,15 @@ jobs:
           print(f'Unique headings: {len(old)} -> {len(new)}; observations: {sum(after["fallback_trade_weights"].values())}')
           for key in ('street_trades','street_trade_weights','fallback_trade_weights','trade_weight_note'):
               print('T3969_EXTRACT '+key+' '+json.dumps(after[key], ensure_ascii=True, separators=(',',':')))
-          # A concurrent dev street-centreline correction moved only endpoints.
-          # Compare all non-coordinate face fields, and report bounded geometry
-          # drift separately; do not permit changes in firms or numbering.
-          assert before['firms'] == after['firms']
-          assert before['numbering'] == after['numbering']
-          assert [dict((k,v) for k,v in f.items() if k not in ('a','b')) for f in before['faces']] == [dict((k,v) for k,v in f.items() if k not in ('a','b')) for f in after['faces']]
-          import math
-          drift = max(math.dist(a[k], b[k]) for a,b in zip(before['faces'], after['faces']) for k in ('a','b'))
-          print('T3969_MAX_FACE_ENDPOINT_DRIFT_M', drift)
-          assert drift < 2, 'Unexpected face endpoint movement'
+          # This ticket refreshes trade observations only; face georeferencing
+          # is deliberately unchanged. No endpoint drift is accepted.
+          assert not changed, changed
           print('T3969_EXTRACT trade_weight_audit '+json.dumps(after['trade_weight_audit'], ensure_ascii=True, separators=(',',':')))
           PY
           test "$extract_status" -eq 0
           python3 -I tools/build_1871_directory_fronts.py --check
-          # Candidate was recovered from the exact generator output fields in run 46994366689.
-          # Prove the checked-in bytes reproduce without manual adjustments.
+          # Re-extract observations from original OCR and prove the committed
+          # dataset reproduces exactly with its established face geometry.
           sha256sum /tmp/before.json data/context/1871/directory_fronts.json
           cmp /tmp/before.json data/context/1871/directory_fronts.json
           echo 'T3969_REGEN_BYTE_IDENTICAL'
