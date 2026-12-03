@@ -379,6 +379,14 @@ for (const [asset, lods] of BODIES) for (const lod of lods) {
     // the module evens it round the neck, and the settling after may lift a point a little).
     const under = T.CHIN.clear - worst;
     assert(under >= T.CHIN.clear / 2, `${tag}: collar top ${(under * 1000).toFixed(1)} mm under the chin`);
+    // The gored skirt covers both knees during weeding. The load-time cull
+    // removes their skin triangles on the dressed source.
+    const nearKnee = (p, i, knee) => Math.hypot(p[i * 3] - knee[0], p[i * 3 + 1] - knee[1], p[i * 3 + 2] - knee[2]) < 0.12;
+    const sourceSkin = meshesOf(before).find((m) => m.name === body.name), sourceBind = bindPos(sourceSkin);
+    for (const knee of [J.calf_l, J.calf_r]) {
+      assert(sourceSkin.geometry.index.array.some(i => nearKnee(sourceBind, i, knee)), `${tag}: export has skin on the knee`);
+      assert(!body.geometry.index.array.some(i => nearKnee(B, i, knee)), `${tag}: hidden knee skin survives the cull`);
+    }
     note = `collar top ${(under * 1000).toFixed(1)} mm under the chin`;
   }
   if (/reynolds_mary_1904_maid/.test(asset)) {
