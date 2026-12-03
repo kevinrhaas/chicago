@@ -17494,9 +17494,10 @@ class WebGLRenderer {
 						const materialProperties = properties.get( material );
 						const program = materialProperties.currentProgram;
 
-						if ( program.isReady() ) {
+						// Chicago 4D: a detail change can dispose a material while this poll is pending.
+						if ( program === undefined || program.isReady() ) {
 
-							// remove any programs that report they're ready to use from the list
+							// Finished and disposed materials no longer need to be polled.
 							materials.delete( material );
 
 						}

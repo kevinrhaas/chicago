@@ -80,6 +80,47 @@ try {
     assert.ok(row.requestCleared && row.governorStillPacing, 'the forced rebuild consumes one frame');
   }
   console.log('PASS shadow tier changes: fresh depth map on the first paced frame, zero WebGL errors');
+  const compileErrors = [];
+  const onCompileError = (error) => compileErrors.push(error.message);
+  page.on('pageerror', onCompileError);
+  try {
+    await page.evaluate(async () => {
+      const THREE = await import('three');
+      const renderer = new THREE.WebGLRenderer();
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+      const geometry = new THREE.BoxGeometry();
+      const material = new THREE.MeshBasicMaterial();
+      scene.add(new THREE.Mesh(geometry, material));
+      const compile = renderer.compile.bind(renderer);
+      renderer.compile = (...args) => {
+        const materials = compile(...args);
+        if (!materials.has(material) || !renderer.properties.get(material).currentProgram) {
+          throw new Error('The test material did not compile');
+        }
+        // Replace a compiled material before the readiness poll can consume it.
+        material.dispose();
+        return materials;
+      };
+      let timer;
+      try {
+        await Promise.race([
+          renderer.compileAsync(scene, camera),
+          new Promise((_, reject) => {
+            timer = setTimeout(() => reject(new Error('Compilation did not finish after disposal')), 3000);
+          }),
+        ]);
+      } finally {
+        clearTimeout(timer);
+        geometry.dispose();
+        renderer.dispose();
+      }
+    });
+    assert.deepEqual(compileErrors, [], 'disposal during shader compilation causes no page error');
+  } finally {
+    page.off('pageerror', onCompileError);
+  }
+  console.log('PASS async shader compilation completes when a prepared material is disposed');
   const recovery = await page.evaluate(async () => {
     const THREE = await import('three');
     const { createCrashGuard } = await import('/js/crash-guard.js');

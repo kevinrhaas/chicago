@@ -3,6 +3,7 @@
   "kind": "fix",
   "items": [
     "Graphics detail changes rebuild shadows before drawing. A required reload after losing WebGL uses lighter graphics settings.",
+    "Changing detail while shaders are loading safely discards work for materials that were replaced.",
     "Cloud Play reaches 100% as soon as the machine is ready.",
     "1871 builds landmark ground in shorter batches and registers its viaduct posts for walking and route planning."
   ]
