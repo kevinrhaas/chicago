@@ -99,13 +99,13 @@
      "value": [
       3.8,
       3.4,
-      3.2
+      4.1
      ],
      "confidence": "inferred",
      "sources": [
       "jyoti_blog_2009_cullerton_rowhouses"
      ],
-     "note": "Three storeys of about 3.8, 3.4 and 3.2 m: in photograph 220 the ground storey's round heads, the oriel's two tiers of lights and the stone courses between them divide the east flank about 3.8 : 3.4 : 3.2; storey heights in the street's usual range. T-3783 holds them to the pictures."
+     "note": "Photograph 220 locates the first two floor intervals at about 3.8 and 3.4 m. The third storey includes 0.9 m of upper wall continuous behind the lower copper cornice and the separate oriel cap, read from photograph 106 with its solved camera (T-3783). The main roof begins at the upper wall, and the oriel retains its own heights. Interior ceiling heights are unread."
     },
     "wall_thickness_front_m": {
      "value": 0.45,
@@ -198,7 +198,7 @@
     "wall_head": {
      "value": {},
      "confidence": "reconstructed",
-     "note": "No cornice on the front reads in any picture; the hip's eave stands on the wall head."
+     "note": "Photograph 106 shows two lines at the wall head. The upper brickwork carries the roof and small dormer above a separate projecting copper cornice beside the oriel. The resolved roof models the upper level. The lower copper cornice is still an open difference in the match record."
     },
     "roof_form": {
      "value": "hip",
@@ -268,11 +268,11 @@
        "s_m": 12.0,
        "sill_m": 8.35,
        "width_m": 1.15,
-       "height_m": 1.9
+       "height_m": 2.4
       }
      ],
      "confidence": "reconstructed",
-     "note": "The east flank's lights. The column near the front is read off photographs 106 and 220 through their solved cameras (data/reference_views/house_217_e20th/), laid once a storey at its own place (T-3783): its centre at u 12.0 (the cameras read 12.09); lights about 1.2 m across, laid at the kit's broadest ordinary sash, 1.15 m; the ground storey's light round-headed, its sill 1.3 m and its crown 3.6 m over grade; the second storey's sill brought down to 4.5 m (220, the level camera, reads it about 0.6 m under the ordinary sash's 5.1 m; 106, pitched 22 degrees up, about 0.9 m) with its head kept at 7.1 m; the third storey's head raised from 9.95 to 10.25 m, as high as K01 lays a lintel under this hip's 10.65 m soffit (the pictures put it about 0.85 m higher, just under the wall head: the rest is left open in the match record). The flank's other two columns (3.0 and 7.5 m) stand behind the trees and the neighbour in every picture and are reconstructed, at the ordinary sash storey by storey.",
+     "note": "The east flank's front window column is read through the solved cameras of photographs 106 and 220 (T-3783), centered at u 12.0 (12.09 measured) with 1.15 m lights (about 1.2 m measured). The ground window is round-headed, from 1.3 to 3.6 m. The second window spans 4.5 to 7.1 m. The third window now reaches 10.75 m from its 8.35 m sill. Intersecting the camera ray through the photograph's head (x 70, y 106) with the east wall reads about 10.7 m. The two other columns (u 3.0 and 7.5 m) remain reconstructed, concealed in the photographs.",
      "sources": [
       "jyoti_blog_2009_cullerton_rowhouses"
      ]
@@ -591,7 +591,7 @@
      "sources": [
       "jyoti_blog_2009_cullerton_rowhouses"
      ],
-     "note": "T-3783: the small turreted dormer photograph 106 shows on the east flank's slope (K01's south face), left of the steep gable and over the flank's window column nearest the street (x 58-100 px in the 267 x 400 copy): a narrow light-faced box under a steep pyramidal hip with a point. Built as K01's slope dormer under a hipped head: its hip pitched 60 degrees, the steepest the kit lays, for the photograph's pyramid; the face 0.4 m in from the fascia's face (0.1 m inside the wall line, the least the kit allows); centred at u 10.4, as near the street as the hip's front slope lets a dormer this tall stand on the side slope (K01 refuses one past 10.5 m). The sash (0.6 by 1.1 m, the kit's two-over-two), the 0.2 m stone surround and the body run back into the hip are reconstructed: the copy is too small to count panes or read the face's finish. It stands about 1 m lower and about 1.5 m further back than the photograph's, which rises from a brick band over the flank's copper cornice: written open in the match record (jyoti_2009_106), with the reading that the flank's wall carries on about 1 m over that cornice."
+     "note": "Photograph 106 shows a narrow turreted dormer on the east slope (K01's south face) above the upper brick band, with a steep pyramidal roof. The 60-degree hip, 0.6 by 1.1 m sash, 0.2 m surround and cheeks are reconstructed from that silhouette. The new wall datum lifts the whole dormer by 0.9 m. Its face sits 0.1 m inside the wall at u 10.4 m, near the front limit of the current hip; the photograph puts it farther toward the street. The fit remains open (T-3783)."
     }
    }
   }
