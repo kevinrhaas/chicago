@@ -1,7 +1,6 @@
-name: Chicago 4D — final-head Story-card repeat
+name: Chicago 4D — final-head porch smoke
 
-# Isolated read-only diagnostic helper. This branch must never merge to dev.
-
+# Isolated final-tree validation helper. This branch must never merge to dev.
 on:
   push:
     branches: [codex/postmerge-smoke-2592-20261202]
@@ -9,30 +8,66 @@ on:
       - '.github/workflows/chicago-4d-smoke.yml'
 
 jobs:
-  smoke:
-    name: smoke (desktop, part 14/15)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 150
+  publish:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 160e8c63ba2d92272fb0b4ba1a2f190fff18a66a
+          ref: 1944d53cdcdf7d68fbc71cb0b572940b537b201e
+          filter: blob:none
+      - name: Publish the exact final-head mirror
+        working-directory: chicago/4d
+        run: bash tools/publish.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: published-mirror
+          path: site/4d
+          retention-days: 3
+          if-no-files-found: error
+
+  smoke:
+    needs: publish
+    name: smoke (${{ matrix.viewport }}, ${{ matrix.stage }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: [mobile, desktop]
+        stage: ['1-2', '3-4', '5', '6-7', '8', '9-10', '11-12', '13', '14', '15']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1944d53cdcdf7d68fbc71cb0b572940b537b201e
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /chicago/4d/tools/
+            /chicago/4d/docs/SITE-BUDGET.md
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Install Playwright
         run: |
           set -e
-          python3 .github/prepare-ubuntu-browser-mirrors.py --self-test
-          python3 .github/prepare-ubuntu-browser-mirrors.py
           npm install -g playwright@1.56.1
           node "$(npm root -g)/playwright/cli.js" install --with-deps chromium
-      - name: Publish the mirror the smoke serves (site/4d/ is generated)
+      - name: Clear the mirror directory
+        run: rm -rf site/4d && mkdir -p site/4d
+      - uses: actions/download-artifact@v4
+        with:
+          name: published-mirror
+          path: site/4d
+      - name: Enforce the first-visit boot payload budget
+        if: matrix.viewport == 'desktop' && matrix.stage == '1-2'
+        timeout-minutes: 3
         working-directory: chicago/4d
-        run: bash tools/publish.sh
-      - name: Run the smoke against the published mirror
+        run: node tools/measure_boot_payload.mjs --check
+      - name: Smoke the published mirror
         working-directory: chicago/4d
         env:
-          SMOKE_VIEWPORT: desktop
-          SMOKE_STAGE: "14"
+          SMOKE_VIEWPORT: ${{ matrix.viewport }}
+          SMOKE_STAGE: ${{ matrix.stage }}
+          SMOKE_TIMING: '1'
         run: node tools/smoke_renderer.mjs --published
