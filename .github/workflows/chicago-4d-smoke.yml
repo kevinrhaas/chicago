@@ -1,7 +1,7 @@
-name: Chicago 4D — Story-card bisect
+name: Chicago 4D — shadow-budget bisect
 
 # Isolated diagnostic helper. This branch must never merge to dev.
-# The single leg checks out the immutable pre-T-1937 dev tree below.
+# Both legs check out immutable pre-T-1937 dev and alter only that runner checkout.
 
 on:
   push:
@@ -11,13 +11,49 @@ on:
 
 jobs:
   smoke:
-    name: smoke (desktop, part 14/15)
+    name: smoke (desktop, part 2/15, ${{ matrix.variant }})
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [old-main, no-world-global]
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
         with:
           ref: 2465c6287fcc0c284c55767f0927c8eb8557278c
+      - name: Apply one diagnostic-only shadow change
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          root = Path("chicago/4d/renderers/web/js")
+          variant = os.environ["VARIANT"]
+          if variant == "old-main":
+              path = root / "main.js"
+              text = path.read_text()
+              old = """  function applyGovernor() {
+    applySharpness();
+    renderer.shadowMap.autoUpdate = governor.shadowFresh;
+  }"""
+              new = """  function applyGovernor() {
+    applySharpness();
+    const shadow = renderer.shadowMap;
+    shadow.autoUpdate = governor.shadowFresh;
+    if (!governor.shadowFresh) shadow.needsUpdate = false;
+  }"""
+          else:
+              path = root / "world.js"
+              text = path.read_text()
+              old = """        renderer.shadowMap.needsUpdate = true;
+"""
+              new = ""
+          assert old in text, (variant, path)
+          path.write_text(text.replace(old, new, 1))
+          print(f"diagnostic {variant}: patched {path}")
+          PY
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -35,5 +71,5 @@ jobs:
         working-directory: chicago/4d
         env:
           SMOKE_VIEWPORT: desktop
-          SMOKE_STAGE: "14"
+          SMOKE_STAGE: "2"
         run: node tools/smoke_renderer.mjs --published
