@@ -2,6 +2,12 @@
 
 Exercise all four year entry points on low-memory graphics profiles. The focused browser regression covers the first paced draw after a shadow-target resize. Published-scene smoke covers the larger startup and detail changes.
 
+## T-1938 — South-east Prairie service buildings (2 December 2026)
+
+Resolve the last east-alley draft at 2013 Prairie against the July 1904 target.
+The National Register nomination dates the coach house to 1910, so the scene
+uses the dated exclusion and a reconstructed rear yard.
+
 ## T-3965 - Visitor records in People (2 December 2026)
 
 Keep the visitor list and year entries available while Cloud Play loads. Include signed-in launch visitors in People and count entries when a year opens.

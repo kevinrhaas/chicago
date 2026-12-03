@@ -1032,7 +1032,7 @@
  {
   "id": "a20-reid-nrhp-2003-photo-rear",
   "kind": "photograph",
-  "title": "Reid House — nomination photograph (rear, east elevation)",
+  "title": "Reid House — nomination photograph (residence, south and east elevations)",
   "building_ids": [
    "pa-2013-29"
   ],
@@ -1041,8 +1041,8 @@
   ],
   "streetscape": false,
   "view": "rear",
-  "facing": "west",
-  "camera_position": "from the alley / rear lot to the east",
+  "facing": "northwest",
+  "camera_position": "from the rear lot southeast of the residence",
   "date": "February 2003 (photo labels \"2/03\")",
   "date_earliest": 2003,
   "date_latest": 2003,
@@ -1071,7 +1071,7 @@
   },
   "verified": "viewed",
   "found_via": "acquisition-manifest.json lead (reid-nrhp-2003.pdf), re-downloaded and read this session; 2026-11-20 (T-3626): the whole file fetched from NARA's catalog media URL (naId 28891968, 53 pp, 38.7 MB) after its S3 copy refused this runner",
-  "notes": "PDF p38. Rear of house with open top-floor terrace (roof deck) under a later frame canopy, south side notch with oriel, and the 1910 coach house with upper living quarters. NB the coach house post-dates 1904 (built 1910 per nomination text), so the 1904 rear yard differed.",
+  "notes": "PDF pp. 38–39, photograph 9. Looking northwest at the residence’s south and east walls, its oriel, and the open upper terrace beneath a canopy. The garage is documented separately by photograph 23.",
   "measurements": [],
   "reference_copy": {
    "basis": "owner, 2026-11-20: T-3626's decision answered (c), 'Clear the 2003 nomination photographs for use, bring them into the image store, and read the flanks and rear before closing' (kevinrhaas/chicago-tickets T-3626); a reference copy with attribution under the 2026-10-11 rule (T-2368)",
@@ -1082,14 +1082,14 @@
     "date": "February 2003 (photo labels \"2/03\")",
     "repository": "National Archives (NARA), RG 79 National Register files",
     "rights": "unknown — link only",
-    "title": "Reid House — nomination photograph (rear, east elevation)"
+    "title": "Reid House — nomination photograph (residence, south and east elevations)"
    }
   }
  },
  {
   "id": "a20-reid-nrhp-2003-photo-rear-garden",
   "kind": "photograph",
-  "title": "Reid House — nomination photograph (rear garden / coach house)",
+  "title": "Reid House — nomination photograph (coach house, west elevation)",
   "building_ids": [
    "pa-2013-29"
   ],
@@ -1098,9 +1098,9 @@
   ],
   "streetscape": false,
   "view": "rear",
-  "facing": null,
-  "camera_position": "in the rear garden",
-  "date": "February 2003 (photo labels \"2/03\")",
+  "facing": "east",
+  "camera_position": "in the rear garden, west of the coach house",
+  "date": "January 2003 (photo label \"1/03\")",
   "date_earliest": 2003,
   "date_latest": 2003,
   "period": "later",
@@ -1128,7 +1128,7 @@
   },
   "verified": "viewed",
   "found_via": "acquisition-manifest.json lead (reid-nrhp-2003.pdf), re-downloaded and read this session; 2026-11-20 (T-3626): the whole file fetched from NARA's catalog media URL (naId 28891968, 53 pp, 38.7 MB) after its S3 copy refused this runner",
-  "notes": "PDF p48. Ivy-covered brick wall with doors and barred windows — the 1910 coach house or rear wing seen from the garden. Not 1904 fabric if coach house.",
+  "notes": "PDF pp. 48–49, photograph 23. The nomination identifies this ivy-covered brick façade, its paneled door, barred ground-floor windows, and the upper tripartite window as the coach house’s west elevation. The building dates to 1910.",
   "measurements": [],
   "reference_copy": {
    "basis": "owner, 2026-11-20: T-3626's decision answered (c), 'Clear the 2003 nomination photographs for use, bring them into the image store, and read the flanks and rear before closing' (kevinrhaas/chicago-tickets T-3626); a reference copy with attribution under the 2026-10-11 rule (T-2368)",
@@ -1136,10 +1136,10 @@
     "catalog_url": "https://catalog.archives.gov/id/28891968",
     "collection": "National Register of Historic Places nomination: Reid House, ref. 03000783 (2003)",
     "creator": "Susan M. Baldwin (Baldwin Historic Properties)",
-    "date": "February 2003 (photo labels \"2/03\")",
+    "date": "January 2003 (photo label \"1/03\")",
     "repository": "National Archives (NARA), RG 79 National Register files",
     "rights": "unknown — link only",
-    "title": "Reid House — nomination photograph (rear garden / coach house)"
+    "title": "Reid House — nomination photograph (coach house, west elevation)"
    }
   }
  },

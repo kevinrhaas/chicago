@@ -6,6 +6,13 @@ The 1871 city initializes its collision cells before registering the viaduct pos
 
 Landmark ground generation now limits polygon overlap searches to neighboring cells and yields between source triangles. On the throttled Windows phone profile, the longest startup task in 1871 fell from 17.4 seconds to 5.1 seconds. The scene still took about 85 seconds to reach ready in that test.
 
+## T-1938 — Reid’s rear lot in July 1904 (2 December 2026)
+
+The Reid House nomination dates the detached coach house to 1910. The 1904 scene
+uses the shared reconstruction rules for the rear yard. The 1911 Sanborn trace and the 2003 photographs remain evidence for the
+later building. The Reid residence and the adjacent alley stables still stand in
+the scene.
+
 ## T-3965 - Visitor history in the console (2 December 2026)
 
 Cloud Play could replace successful Firestore reads with an earlier site view. The console now keeps its Firestore and starter results available to all three site views. The existing visit history is read in place. Launch-page sign-ins update the visitor profile and year entries update the profile and log together.
