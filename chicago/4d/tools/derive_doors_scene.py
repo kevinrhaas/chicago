@@ -939,6 +939,20 @@ def main() -> int:
         if args.check:
             if not out.exists() or out.read_text() != text:
                 print(f"FAIL doors_{scene}: {out.relative_to(ROOT)} is not what the records say; run python3 tools/derive_doors_scene.py", file=sys.stderr)
+                if scene == "1904" and out.is_file():
+                    # T-3634 validation while staging. Keep the stale-file assertion below.
+                    import base64
+                    import difflib
+                    import gzip
+                    diff = list(difflib.unified_diff(out.read_text().splitlines(), text.splitlines(), n=1))
+                    if len(diff) <= 480:
+                        print("T3634_DOOR_DIFF_BEGIN")
+                        print("\n".join(diff))
+                        print("T3634_DOOR_DIFF_END")
+                    else:
+                        encoded = base64.b64encode(gzip.compress(text.encode(), mtime=0)).decode()
+                        for offset in range(0, len(encoded), 4000):
+                            print("T3634_DOOR_DATA " + encoded[offset:offset + 4000])
                 bad = 1
                 continue
             n = sum(len(s["doors"]) for s in data["structures"])
