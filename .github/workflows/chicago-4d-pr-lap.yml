@@ -1,4 +1,4 @@
-name: Chicago 4D — PR lap
+name: Chicago 4D — targeted PR lap 2592
 
 # Brings every open PR into `dev` up to date and pushes, so auto-merge can fire.
 # It never merges a PR itself; it only removes the reason GitHub calls one
@@ -15,8 +15,9 @@ name: Chicago 4D — PR lap
 
 on:
   push:
-    branches: [dev]
+    branches: [codex/pr-lap-2592-20261202]
     paths:
+      - '.github/workflows/chicago-4d-pr-lap.yml'
       - 'chicago/4d/**'
       - 'site/4d/**'
   workflow_dispatch:
@@ -69,5 +70,5 @@ jobs:
       - name: Lap every open PR
         env:
           GH_TOKEN: ${{ secrets.STEWARD_PAT }}
-          LAP_ONLY: ${{ inputs.only }}
+          LAP_ONLY: "2592"
         run: bash .github/steward/pr-lap.sh
