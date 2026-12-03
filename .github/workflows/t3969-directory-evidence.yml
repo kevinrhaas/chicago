@@ -82,3 +82,155 @@ jobs:
           path: chicago/4d/data/context/1871/directory_fronts.json
           if-no-files-found: warn
           retention-days: 7
+
+  scene:
+    if: github.event.pull_request.number == 2633
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: [desktop, mobile]
+        version: [base, candidate]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.version == 'base' && github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Playwright
+        run: |
+          python3 .github/prepare-ubuntu-browser-mirrors.py --self-test
+          python3 .github/prepare-ubuntu-browser-mirrors.py
+          npm install -g playwright@1.56.1
+          node "$(npm root -g)/playwright/cli.js" install --with-deps chromium
+      - name: Instrument actual resolved plan for evidence only
+        working-directory: chicago/4d
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('renderers/web/js/city-context.js')
+          s=p.read_text()
+          old='matchFronts(directory,[...frames,...far]);'
+          assert s.count(old)==1
+          s=s.replace(old,old+'''
+                out.__tradeEvidence={
+                  near:frames.map(f=>({id:f.r.id,centre:f.centre,firm:f.firm?.id??null,upper:f.upper?.id??null,trade:f.tradeOnly??null})),
+                  far:far.map(f=>({id:f.r.id,centre:f.centre,firm:f.firm?.id??null,upper:f.upper?.id??null,trade:f.tradeOnly??null}))
+                };
+          ''')
+          p.write_text(s)
+          PY
+      - name: Publish native mirror
+        working-directory: chicago/4d
+        run: bash tools/publish.sh
+      - name: Read rendered scene and memory in all three tiers
+        working-directory: chicago/4d
+        env:
+          DEVICE: ${{ matrix.viewport }}
+          VERSION: ${{ matrix.version }}
+        run: |
+          export NODE_PATH="$(npm root -g)"
+          mkdir -p /tmp/t3969-scene
+          cat >/tmp/t3969-scene.cjs <<'JS'
+          const {chromium}=require('playwright'),fs=require('fs'),http=require('http'),path=require('path'),assert=require('node:assert/strict');
+          const root=path.resolve('../../site/4d'),out='/tmp/t3969-scene',mobile=process.env.DEVICE==='mobile';
+          const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.glb':'model/gltf-binary','.wasm':'application/wasm'};
+          const server=http.createServer((req,res)=>{try{let p=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://local').pathname));if(p!==root&&!p.startsWith(root+path.sep))throw Error('outside');if(fs.statSync(p).isDirectory())p=path.join(p,'index.html');res.writeHead(200,{'Content-Type':mime[path.extname(p)]||'application/octet-stream'});fs.createReadStream(p).pipe(res);}catch{res.writeHead(404);res.end('missing');}});
+          (async()=>{
+            await new Promise(r=>server.listen(0,'127.0.0.1',r));
+            const browser=await chromium.launch({args:['--no-sandbox','--enable-unsafe-swiftshader']});
+            const report={device:process.env.DEVICE,version:process.env.VERSION,tiers:[],errors:[]};
+            try{
+              const ctx=await browser.newContext({viewport:mobile?{width:390,height:780}:{width:1280,height:800},deviceScaleFactor:1,hasTouch:mobile,reducedMotion:'reduce'});
+              const page=await ctx.newPage();page.on('pageerror',e=>report.errors.push(e.message));
+              await page.goto('http://127.0.0.1:'+server.address().port+'/1871/?detail=light&seed=3654&look=drag',{waitUntil:'domcontentloaded'});
+              await page.waitForFunction(()=>window.__chicago4d?.ready||window.__chicago4d?.error,null,{timeout:240000,polling:1000});
+              await page.waitForFunction(()=>['welcome','world'].includes(window.__chicago4d?.welcome?.state),null,{timeout:120000,polling:1000});
+              await page.evaluate(()=>{const a=window.__chicago4d;if(a.error)throw Error(a.error);if(a.welcome.state==='welcome')a.welcome.enter('spawn');document.exitPointerLock?.();document.getElementById('control-help-gotit')?.click();a.navigator.dock();a.setAnimationHold(true);});
+              await page.waitForFunction(()=>document.getElementById('gate')?.hidden===true,null,{timeout:120000,polling:1000});
+              await page.evaluate(()=>window.__chicago4d.renderer.setAnimationLoop(null));
+              const cdp=await ctx.newCDPSession(page);
+              for(const tier of ['light','balanced','full']){
+                await page.evaluate(async tier=>{const a=window.__chicago4d,r=a.renderer,draw=r.render;try{r.render=(s,c)=>c?.updateMatrixWorld?.();await a.setDetail(tier);}finally{r.render=draw;}a.step();},tier);
+                const result=await page.evaluate(()=>{
+                  const a=window.__chicago4d,c=a.contextCity,plans=c.__tradeEvidence;
+                  if(!plans)throw Error('instrumented real plans absent');
+                  const counts={};for(const [k,rows] of Object.entries(plans)){
+                    const trades={};for(const r of rows)if(r.trade&&!r.firm)trades[r.trade]=(trades[r.trade]??0)+1;
+                    counts[k]={rows:rows.length,unique:Object.keys(trades).length,trades,named:rows.filter(r=>r.firm||r.upper).map(({id,firm,upper,centre})=>({id,firm,upper,centre})).sort((x,y)=>x.id.localeCompare(y.id))};
+                  }
+                  const meshes={near:{boards:0,draws:0},far:{boards:0,draws:0}};
+                  c.group.traverse(m=>{if(!m.isMesh)return;const k=m.name.includes(':far-signs:')?'far':/:fronts:.*:sign\d+$/.test(m.name)?'near':null;if(!k)return;meshes[k].boards+=(m.geometry.index?.count??0)/6;meshes[k].draws++;});
+                  const shots=[];
+                  // Use actual resolved front centres, fixed selection by row ID.
+                  for(const k of ['near','far']){
+                    const r=plans[k].slice().sort((x,y)=>x.id.localeCompare(y.id)).find(r=>Array.isArray(r.centre)&&!a.terrain.isWater(r.centre[0],r.centre[1]-12));
+                    if(!r)throw Error('no representative '+k+' front');
+                    shots.push({kind:k,e:r.centre[0],n:r.centre[1]-12});
+                  }
+                  return {counts,meshes,shots,census:c.census};
+                });
+                const views=[];
+                for(const shot of result.shots){
+                  const stats=await page.evaluate(s=>{const a=window.__chicago4d;a.setFly(false);a.walker.teleport({local_e:s.e,local_n:s.n,yaw_deg:0,pitch_deg:8});a.step();return a.stats();},shot);
+                  views.push({shot,stats});
+                  await page.screenshot({path:out+'/'+tier+'-'+shot.kind+'.png'});
+                }
+                await cdp.send('HeapProfiler.collectGarbage');
+                const heap=await cdp.send('Runtime.getHeapUsage');
+                report.tiers.push({tier,...result,views,heap});
+                fs.writeFileSync(out+'/report.json',JSON.stringify(report,null,2));
+                console.log('T3969_SCENE',JSON.stringify({tier,counts:Object.fromEntries(Object.entries(result.counts).map(([k,v])=>[k,{rows:v.rows,unique:v.unique,named:v.named.length,trades:v.trades}])),meshes:result.meshes,views,heap}));
+                assert.ok(result.meshes.near.boards>0&&result.meshes.far.boards>0,'actual near and far geometry');
+                assert.ok(views.every(v=>v.stats.withinBudget),'actual scene draw budget');
+              }
+              assert.equal(report.errors.length,0,report.errors.join('; '));
+              await ctx.close();
+            }finally{fs.writeFileSync(out+'/report.json',JSON.stringify(report,null,2));await browser.close();await new Promise(r=>server.close(r));}
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
+          node /tmp/t3969-scene.cjs
+      - name: Preserve scene evidence
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: t3969-scene-${{ matrix.version }}-${{ matrix.viewport }}
+          path: /tmp/t3969-scene
+          retention-days: 7
+  compare:
+    if: github.event.pull_request.number == 2633
+    needs: scene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: t3969-scene-*
+          path: /tmp/scene
+      - name: Compare actual named assignments, counts and memory
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          failures=[]
+          for device in ('desktop','mobile'):
+              base,candidate=[json.loads(Path(f'/tmp/scene/t3969-scene-{v}-{device}/report.json').read_text()) for v in ('base','candidate')]
+              assert len(base['tiers'])==len(candidate['tiers'])==3
+              for a,b in zip(base['tiers'],candidate['tiers']):
+                  assert a['tier']==b['tier']
+                  label=device+'/'+a['tier']
+                  for kind in ('near','far'):
+                      old,new=[{r['id']:(r['firm'],r['upper']) for r in q['counts'][kind]['named']} for q in (a,b)]
+                      diff={k:[old.get(k),new.get(k)] for k in sorted(old.keys()|new.keys()) if old.get(k)!=new.get(k)}
+                      print('T3969_ASSIGNMENTS',label,kind,json.dumps(diff))
+                      if diff: failures.append(label+' '+kind+' named assignments changed')
+                      print('T3969_DIVERSITY',label,kind,a['counts'][kind]['unique'],b['counts'][kind]['unique'])
+                  for key in ('usedSize','backingStorageSize'):
+                      old,new=a['heap'][key],b['heap'][key]
+                      print('T3969_MEMORY',label,key,old,new,round((new-old)/max(old,1)*100,2))
+                      if new>old*1.10+10*1024*1024: failures.append(label+' '+key+' exceeded diagnostic 10% + 10 MiB')
+                  print('T3969_MESHES',label,a['meshes'],b['meshes'])
+          assert not failures, failures
+          PY
