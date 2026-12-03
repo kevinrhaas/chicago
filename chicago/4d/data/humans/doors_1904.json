@@ -16634,22 +16634,6 @@
    }
   },
   {
-   "structure": "tucker_smith_house_2140_prairie_coach_house",
-   "placement": {
-    "local_e": 1357.7,
-    "local_n": -3741.503,
-    "rotation_deg": -0.751
-   },
-   "barrier": {
-    "key": "cf757ebc6894b951",
-    "cell": 0.1,
-    "u0": -0.2,
-    "v0": -0.2,
-    "count": 10,
-    "rects": "1 2 17 28 1 2 44 54 1 2 73 104 1 2 123 134 1 2 149 160 20 31 1 2 20 31 175 176 52 62 1 2 52 62 175 176 80 81 2 175"
-   }
-  },
-  {
    "structure": "walker_house_1720_prairie_coach_house",
    "placement": {
     "local_e": 1335.616,
@@ -17052,7 +17036,7 @@
   {
    "structure": "indiana_1615:back_door:stoop",
    "placement": {
-    "local_e": 1304.0,
+    "local_e": 1304,
     "local_n": -3003.98,
     "rotation_deg": 359.45
    },
@@ -17469,7 +17453,7 @@
    "structure": "indiana_2007:back_door:stoop",
    "placement": {
     "local_e": 1296.09,
-    "local_n": -3505.0,
+    "local_n": -3505,
     "rotation_deg": 359.49
    },
    "barrier": {
