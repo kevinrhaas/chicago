@@ -8106,13 +8106,19 @@ def from_phase(phase: dict, record: dict | None = None) -> K01FrontageParams:
     if om is not None:
         if form.get("door_clear_height_m"):
             raise ParamError("entrance_kit.opening_m and door_clear_height_m both size the door's hole; give one")
-        if not (door_arch_of(val("entrance_kit")) or (rh or {}).get("door")) or len(om) != 2:
+        # T-3730: or the square-headed mouth of a loggia (2130's corner porch, its posts and
+        # entablature in both 2140 photographs), the door standing in the loggia's back wall
+        flat_mouth = not door_arch_of(val("entrance_kit")) and not (rh or {}).get("door") \
+            and "loggia" in ((val("entrance_kit") or {}).get("k01.opening.door_leaf") or {})
+        if not (door_arch_of(val("entrance_kit")) or (rh or {}).get("door") or flat_mouth) or len(om) != 2:
             raise ParamError("entrance_kit.opening_m [width, height] sizes a round-arched door's hole (`arch`, "
-                             "or T-3283 street_front_round_heads.door)")
+                             "or T-3283 street_front_round_heads.door), or T-3730 a loggia's square mouth")
         door_w, door_h = float(om[0]), float(om[1])
         # T-2952: under a segmental head (`arch.rise_over_span`) the mouth may be a porch's, to 3.2 m
         ros = door_arch_of(val("entrance_kit")).get("rise_over_span")
         rise, widest = (door_w * float(ros), 3.2) if ros else (door_w / 2, 2.2)
+        if flat_mouth:   # T-3730: a square head, its jambs the whole height
+            rise, widest = 0.0, 3.2
         if not 1.0 <= door_w <= widest or not rise + 1.2 <= door_h <= 3.6:
             raise ParamError(f"entrance_kit.opening_m {om}: an arch 1.0-{widest} m across whose jambs rise at least "
                              f"1.2 m to its springing, its crown at most 3.6 m over the floor")
@@ -8806,7 +8812,8 @@ def from_phase(phase: dict, record: dict | None = None) -> K01FrontageParams:
         pd = door_kit_in["porch_door"]
         need = {"width_m", "offset_m", "height_m", "leaves", "panels", "transom_m"}
         # T-3634: or behind a brick front's round-headed door (2021's arch, its porch behind it)
-        if not (door_arch or round_door) or "reveal_depth_m" not in door_kit_in \
+        # T-3730: a square loggia mouth also has its porch door in the back wall
+        if not (door_arch or round_door or "loggia" in door_kit_in) or "reveal_depth_m" not in door_kit_in \
                 or not need <= set(pd) <= need | {"glazed_rows"}:
             raise ParamError(f"entrance_kit.porch_door takes {sorted(need)} and optionally glazed_rows, at the back "
                              f"of a round-arched door's (`arch`, or street_front_round_heads.door) deep reveal "
@@ -8939,11 +8946,15 @@ def from_phase(phase: dict, record: dict | None = None) -> K01FrontageParams:
     if "loggia" in door_kit_in:
         lg = door_kit_in["loggia"]
         need = {"v_m", "depth_m", "ceiling_m"}
-        if not (door_arch or round_door) or "porch_door" not in door_kit_in \
-                or not need <= set(lg) <= need | {"side_arch", "carving", "columns", "round_arcade", "lights"}:
+        # T-3730: square mouths take side_opening; retain T-3634 round doors and their lights
+        arched_keys = {"side_arch", "carving", "columns", "round_arcade", "lights"}
+        if "porch_door" not in door_kit_in \
+                or ("opening_m" not in door_kit_in and not (door_arch or round_door)) \
+                or not need <= set(lg) <= need | (arched_keys if door_arch or round_door else {"side_opening"}):
             raise ParamError(f"entrance_kit.loggia takes {sorted(need)} and optionally side_arch, carving, "
                              f"columns, round_arcade and lights, behind a round-arched door's (`arch`, or "
-                             f"T-3634 street_front_round_heads.door) mouth with its porch_door at the back")
+                             f"T-3634 street_front_round_heads.door) mouth with its porch_door at the back; "
+                             f"or side_opening behind a square mouth (opening_m, no arch)")
         v0, v1 = sorted(float(x) for x in lg["v_m"])
         D, Hc = float(lg["depth_m"]), float(lg["ceiling_m"])
         pd = door_kit["porch_door"]
@@ -9022,6 +9033,34 @@ def from_phase(phase: dict, record: dict | None = None) -> K01FrontageParams:
                 arch["balcony"] = {"span_m": [e0, e1], "out_m": float(bl["out_m"]),
                                    "height_m": float(bl["height_m"]), "corbel_m": float(bl["corbel_m"])}
             loggia["side_arch"] = arch
+        so = lg.get("side_opening")
+        if so is not None:
+            # T-3730: square openings through the end wall the room stands against, each span
+            # `spans_m` [from, to] behind the front, parted by the posts left between them, from a
+            # parapet `sill_m` over the floor up to their head `clear_height_m` over the floor,
+            # under one dressed lintel `lintel_m` deep run over them all (the photographs' entablature)
+            need = {"spans_m", "clear_height_m", "sill_m", "lintel_m"}
+            if set(so) != need:
+                raise ParamError(f"entrance_kit.loggia.side_opening takes {sorted(need)}")
+            if abs(v0 - st) < 1e-6:
+                side, wall = "left", "k01.wall.side.south"
+            elif abs(v1 - (width - st)) < 1e-6:
+                side, wall = "right", "k01.wall.side.north"
+            else:
+                raise ParamError("entrance_kit.loggia.side_opening opens an end wall: the room stands against one "
+                                 "(v_m from the side wall's thickness, or to the front's width less it)")
+            spans = [tuple(sorted(float(x) for x in sp)) for sp in so["spans_m"]]
+            h, sl, li = float(so["clear_height_m"]), float(so["sill_m"]), float(so["lintel_m"])
+            ok = 1 <= len(spans) <= 4 and all(0.6 <= d1 - d0 <= 3.0 for d0, d1 in spans) \
+                and all(b0 - a1 >= 0.15 for (_, a1), (b0, _) in zip(spans, spans[1:])) \
+                and ft + 0.1 <= spans[0][0] and spans[-1][1] <= D - 0.1
+            if not ok or not 0.0 <= sl <= 1.1 or not sl + 1.2 <= h <= Hc - 0.1 or not 0.15 <= li <= 0.6:
+                raise ParamError(f"entrance_kit.loggia.side_opening: spans {so['spans_m']} (one to four, 0.6-3.0 m "
+                                 f"each, a 0.15 m post between, inside the loggia's side wall {ft + 0.1:.2f}-"
+                                 f"{D - 0.1:.2f} m), from {sl} m (to 1.1) to {h} m over the floor (1.2 m clear, "
+                                 f"under the {Hc} m ceiling), under a 0.15-0.6 m lintel")
+            loggia["side_arch"] = {"side": side, "wall": wall, "spans_m": spans, "clear_height_m": h,
+                                   "wall_m": st, "head": "flat", "sill_m": sl, "lintel_m": li}
         if "carving" in lg:
             loggia["carving"] = _loggia_carving(lg["carving"], door_w, door_h, door_floor)
         if "columns" in lg:
