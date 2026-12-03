@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3523, ts: '2026-12-03T10:26:43.352Z', date: 'Dec 3, 2026, 4:26 AM CT', title: 'The brick stable in 2140 Prairie\'s yard', kind: 'feature',
+    items: [
+      'Behind 2140 Prairie a two-storey brick stable now stands free in the yard, on the outline the 1911 fire-insurance map draws.',
+      'Its slate hips rise to a flat deck; a carriage door and hoist face the side court, doors and stable windows face the house.',
+    ] },
   { v: 3522, ts: '2026-12-03T09:05:47.468Z', date: 'Dec 3, 2026, 3:05 AM CT', title: 'A smaller Nearby button on short phone screens', kind: 'fix',
     items: [
       'The Nearby menu uses a hand icon on short screens. Actions such as Open gate still show their labels.',
