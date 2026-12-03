@@ -1,3 +1,7 @@
+## T-3791 — Hanford House roof, pavilion and stairs (2 December 2026)
+
+Refine the Hanford House crown, pavilion and stone stair against the 1883 plate. The south side of the porch landing still needs its square-headed opening before the photograph comparison can be signed off.
+
 ## T-3791 - Hanford House south elevation (2 December 2026)
 
 The 1883 plate's south window arrangement is reflected in the model. Continue the image comparison at the pointed roof apex, the setback north of the pavilion, and the direction of the porch steps. The image-gate sign-off remains with T-1940.
@@ -7043,6 +7047,12 @@ from hardware FPS acceptance.
 
 Owner review of Alice’s app render identified pointed chest detail beneath the bodice. A local, bounded relaxation of the covered upper torso preserves the fitted cut and its openings; the broad fairing exemption remains. Verify actual app views and skin clearance at every level, retaining topology and low-power budgets. Grouped with T-3836/T-3839 for one release qualification. The six-view face input template in docs/PHOTO-FACE-REFERENCES.md records Sarah Grey as the visual benchmark; generated unseen angles remain reconstructed. T-3553’s input command/page and physical-GPU crowd timing remain outstanding.
 
+### T-3553 — Keep Mrs. Glessner's knees inside her skirt
+
+The 1904 gardening pose can bring exposed knee skin through the gored skirt. The shared
+clothing pass removes knee faces only on the matching body with its opaque skirt present.
+Keep the broader clothing ticket open for other poses and outfits.
+
 ### T-3848 — Revised six-view Stirling references (28 November 2026)
 
 Apply the owner's improved Dorothy and Alice models as fitted full-head skins and period reference cards, using Sarah Grey as the visual benchmark. Preserve the earlier atlas references as explicit archives, exact 1904 person bindings, recorded ages and household roles. Validate front, profiles, hair, eyes, skin/neck blending and the shared bodice fix in the actual app, including the Light tier and mobile. Generated unseen angles and period styling remain reconstructed. Grouped with T-3836, T-3839 and T-3847 for one release qualification.
@@ -7075,6 +7085,10 @@ Owner-requested garden, wind and seasonal-vine implementation, continuing merged
 
 The owner-authorized group adds restrained greeting smiles and coordinated expression controls; carrying-thumb and seated-finger contacts; planted-shoe direction through turns; and consistent scalp/strand pigment. Keep exact neutral likeness, full blinks, existing identities and the low-power floor. Additional expression memory is lazy and bounded per layer; Light allocates no new expression shapes. Record invented poses and pigment responses as reconstruction, with actual CPU/GPU residency accounting and matched runtime evidence. The grouped PR carries full project and published desktop/phone validation. Further anatomical refinement, reference-calibrated expression shapes and physical-GPU crowd timing remain distinct from this bounded pass.
 
+
+## T-3962 — 1871 horsecar jacket clipping (2 December 2026)
+
+The 1871 horsecar conductor uses a sack-coat adaptation of the Glessner model. Keep its rear sleeve and upper back covered through idle poses and changes in crew detail.
 
 ## T-3930 — Natural clipped-shrub branching and current Water Tower evidence (2026-11-30)
 

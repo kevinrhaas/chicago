@@ -25264,6 +25264,16 @@ stays unbuilt: a trial of K01's street-front shaped gable read edge-on from phot
 gable's face is the flank's, and K01 lays no gable over a side slope. Resolving the brick band (the wall head about
 1 m higher, the oriel's cornice at the lower one) would also lift the third storey's light to the photograph's.
 
+**Revised:** 2026-12-02 (T-3783). The upper wall now rises to 11.85 m, while the two-storey oriel
+still meets its own cap at 10.95 m. Photograph 106 shows the upper wall above the lower copper
+cornice. The east flank's third-storey sash head is 10.75 m. The solved camera ray through the head
+at (70, 106) reads about 10.7 m on the east wall. These are exterior dimensions, and do not establish
+the interior ceiling levels. The lower copper cornice and the dormer's setback need further work.
+The [street-facing photograph by Warren LeMay](https://www.flickr.com/photos/59081381@N03/52908293829/)
+(2022, CC BY-SA 2.0) corrects the December 1 reading. The steep gable faces the street above the
+oriel and has two arched lights. Fitting that gable and the street dormer remains open. The modern
+image is a reference for surviving form only.
+
 ### L-k01-2140-tucker-3770 — 2140 Prairie, the Tucker/Smith corner mansion, refined from the district draft onto K01: its plan off the 1911 sheet, its banded brick, mansard and three towers off the two Chicagology photographs, its towers' crested caps the state the draft declared, the rest the kits'
 
 **Decision:** 2140 Prairie Avenue (T-3770, piece 1 of T-1928, the S17A package of T-1837) is no longer a district
@@ -47702,7 +47712,10 @@ heights (1.5 m and 1.6 m) and their pediments' apex heights. **Invented:** their
 surrounds, the street pediment's 60-degree pitch (K01's steepest for a dormer; the plate's reads steeper and broader),
 and the south one's place held 0.3 m clear of the crown's south-east hip, about 12 px west of where the plate draws it
 (the crown's mass, still open above, stands its hips where the plate's do not).
-**Covers:** `hanford_house_2008_calumet.as_mapped_1904.form.wall_thickness_front_m`, `hanford_house_2008_calumet.as_mapped_1904.form.wall_thickness_side_m`, `hanford_house_2008_calumet.as_mapped_1904.form.service_wall_brick`, `hanford_house_2008_calumet.as_mapped_1904.form.roof_pitch_deg`, `hanford_house_2008_calumet.as_mapped_1904.form.eave_overhang_m`, `hanford_house_2008_calumet.as_mapped_1904.form.stair_tread_m`, `hanford_house_2008_calumet.as_mapped_1904.form.stair_landing_depth_m`, `hanford_house_2008_calumet.as_mapped_1904.form.stoop_width_m`, `hanford_house_2008_calumet.as_mapped_1904.form.north_bays`, `hanford_house_2008_calumet.as_mapped_1904.form.rear_bays`, `hanford_house_2008_calumet.as_mapped_1904.form.rainwater`, `hanford_house_2008_calumet.as_mapped_1904.form.window_kit`, `hanford_house_2008_calumet.as_mapped_1904.form.yard`
+
+**Revised:** 2026-12-02 (T-3791). The window group, pavilion and roof have been re-read through the fitted camera. The 4.05 m pavilion stands 0.45 m forward of the middle wall. Its crown spans both bays, up to v 6.9 m, and its apex falls within the camera's residual. The plate shows the stair risers facing the observer and its tread edges running with the street front. The 2.1 m flight runs out to Calumet Avenue, with sloping stone cheeks and capped newels. The pitches, widths, cheek profiles and trim dimensions are estimates. The opening under the porch landing's south face still needs to be reconstructed.
+
+**Covers:** `hanford_house_2008_calumet.as_mapped_1904.form.wall_thickness_front_m`, `hanford_house_2008_calumet.as_mapped_1904.form.wall_thickness_side_m`, `hanford_house_2008_calumet.as_mapped_1904.form.service_wall_brick`, `hanford_house_2008_calumet.as_mapped_1904.form.roof_pitch_deg`, `hanford_house_2008_calumet.as_mapped_1904.form.eave_overhang_m`, `hanford_house_2008_calumet.as_mapped_1904.form.stair_tread_m`, `hanford_house_2008_calumet.as_mapped_1904.form.stair_landing_depth_m`, `hanford_house_2008_calumet.as_mapped_1904.form.north_bays`, `hanford_house_2008_calumet.as_mapped_1904.form.rear_bays`, `hanford_house_2008_calumet.as_mapped_1904.form.rainwater`, `hanford_house_2008_calumet.as_mapped_1904.form.window_kit`, `hanford_house_2008_calumet.as_mapped_1904.form.yard`
 **Ticket:** T-3790 (piece 1 of T-1940, the X02 package of T-1837).
 **Review:** `docs/RESEARCH/k01-2008-calumet-3790/README.md`.
 **Recorded:** 2026-11-27 (T-3790).
