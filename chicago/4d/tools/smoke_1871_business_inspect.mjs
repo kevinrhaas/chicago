@@ -228,6 +228,13 @@ try {
     await page.waitForFunction(id=>window.__chicago4d.jaunts.state?.jaunt?.id===id&&window.__chicago4d.jaunts.state.phase==='atStop',outing,{polling:1000});
     const origin=await page.evaluate(()=>{const p=window.__chicago4d.camera.position;return {x:p.x,z:p.z};});
     for(const kind of ['named','upper']) {
+      // On a phone the expanded story deliberately covers the street. Use the
+      // existing visitor-facing collapse button to explore without ending the outing.
+      if(mobile) {
+        const collapse=page.getByRole('button',{name:'Collapse the outing panel'});
+        if(await collapse.isVisible())await collapse.tap();
+        await page.waitForFunction(()=>document.getElementById('jaunt-panel')?.classList.contains('jaunt-collapsed'));
+      }
       const hit=await aim(kind,origin);
       assert.ok(hit&&!hit.missing,'No actual '+kind+' sign within 100m of first jaunt stop: '+JSON.stringify(hit?.diagnostics));
       if(!hit.stats.withinBudget)report.failures.push('draw/triangle budget jaunt/'+kind+' '+JSON.stringify(hit.stats));
