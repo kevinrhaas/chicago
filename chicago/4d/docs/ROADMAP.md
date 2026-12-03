@@ -18,6 +18,10 @@ Keep the visitor list and year entries available while Cloud Play loads. Include
 
 Move the in-year sign-out control to Settings → You so visitors can find it beside their profile. Reuse the year's entry screen after sign-out and offer a retry if the session cannot be ended.
 
+## T-3970 — Places and MatterPak (2 December 2026)
+
+The first scan pilot walks the Wine Store through the existing Chicago 4D launcher and controls. The converter runs as a local or cloud CPU job. The owner confirmed public sharing of this sample, recorded in the Wine Store package metadata. Multi-floor routing can follow once the single-floor process is established. See [the import and preview instructions](PLACES.md).
+
 ## T-3860, T-3861 — Photographic likeness follow-up (28 November 2026)
 
 The shared pass corrects the varying blink surface's normal field within the

@@ -1,0 +1,40 @@
+/* The Places doors use the same launcher and walkthrough chrome as the years. */
+[data-places="catalog"] .place-rail {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 360px));
+}
+.place-card {
+  display: block;
+  min-height: 9rem;
+  overflow: hidden;
+  border: 1px solid var(--edge-strong);
+  border-radius: var(--skin-radius);
+  background: var(--panel-solid);
+  color: var(--ink);
+  text-decoration: none;
+}
+.place-card:hover, .place-card:focus-visible { border-color: var(--accent); }
+.place-card img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.place-card-text { display: grid; gap: .4rem; padding: 1.05rem 1.2rem; }
+.place-card-text strong { font-size: clamp(1.22rem, 2.2vw, 1.6rem); }
+.place-card-text span, .place-empty { color: var(--ink-dim); }
+
+[data-places="viewer"] :is(.arrival-instrument, #gate-wig, .gate-keys, #btn-fly, #btn-confidence,
+  #street-readout, #street-toggle, #today-view, #btn-bug, #guide-tour, .badge-dot, .arrival-sound,
+  #nav-front, #nav-jaunt, #nav-tile-confidence, #nav-mute-all, #nav-mute-music, #nav-mute-narration,
+  #s-town, #s-research, #set-tab-research, #s-field-log, #pacing-readout, #arrive-note, #gate-details) {
+  display: none;
+}
+[data-places="viewer"] :is(#s-pace, #s-move) [data-mode]:not([data-mode="walk"], [data-mode="run"]) {
+  display: none;
+}
+[data-places="viewer"] :is(label, .field):has(:is(#s-street-names, #s-today-view, #s-look-tag,
+  #s-look-tag-place, #s-look-tag-hold, #s-head-bob, #s-jaunts-choice, #s-arrive, #s-road-aid, #s-walkup-cards,
+  #s-governor, #s-pacing-read, #s-pacing-seconds, #s-bug-key, #s-perf-auto)) { display: none; }
+[data-places="viewer"] .nav-met:has(#nav-tile-move) { grid-template-columns: 1fr; }
+[data-places="viewer"] #year-badge { max-width: min(43vw, 260px); }
+[data-places="viewer"] .badge-year { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-places="viewer"] #gate-sub { margin: 1rem 0; }
+[data-places="viewer"] #gate:not([data-signin]) .gate-btn[disabled] { display: none; }
+[data-places="viewer"] .nav-choice:is(a) { text-decoration: none; }
+[data-places="viewer"] #gate[data-signin="open"] #gate-sub { display: none; }
+[data-places="viewer"] #gate-btn:not(:disabled) { display: inline-flex; align-items: center; justify-content: center; }
