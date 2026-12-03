@@ -1053,6 +1053,15 @@
       "phase_id": "bank_1868_1871",
       "structure_id": "first_national_bank_1871"
     },
+    "first_presbyterian_church__frame_1834.glb": {
+      "archetype": "frame_dwelling",
+      "baked_ao": false,
+      "bytes": 76292,
+      "inputs_sha256": "5b10102f6ab7c151268a0267c66a42fbe1de2f1a6efd1dd9131c01f4dec5eba8",
+      "kind": "generated",
+      "phase_id": "frame_1834",
+      "structure_id": "first_presbyterian_church"
+    },
     "first_presbyterian_church_2029_indiana__draft_1904.glb": {
       "archetype": "prairie_draft",
       "baked_ao": false,
@@ -1082,15 +1091,6 @@
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "first_presbyterian_church_2029_indiana_stable"
-    },
-    "first_presbyterian_church__frame_1834.glb": {
-      "archetype": "frame_dwelling",
-      "baked_ao": false,
-      "bytes": 76292,
-      "inputs_sha256": "5b10102f6ab7c151268a0267c66a42fbe1de2f1a6efd1dd9131c01f4dec5eba8",
-      "kind": "generated",
-      "phase_id": "frame_1834",
-      "structure_id": "first_presbyterian_church"
     },
     "flats_2127_prairie__as_mapped_1904.glb": {
       "archetype": "k01_frontage",
@@ -3210,6 +3210,16 @@
       "phase_id": "draft_1904",
       "structure_id": "house_2119_indiana"
     },
+    "house_212_e22nd__draft_1904.glb": {
+      "archetype": "prairie_draft",
+      "baked_ao": false,
+      "bytes": 82384,
+      "generator": "generators/draft_emit.py",
+      "inputs_sha256": "3a3ef9eb51a2db907176480533f3b265874770d575bc65062a8bdbe992cfb3fd",
+      "kind": "generated",
+      "phase_id": "draft_1904",
+      "structure_id": "house_212_e22nd"
+    },
     "house_2120_prairie__as_mapped_1904.glb": {
       "archetype": "k01_frontage",
       "baked_ao": false,
@@ -3299,16 +3309,6 @@
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2128_calumet_coach_house"
-    },
-    "house_212_e22nd__draft_1904.glb": {
-      "archetype": "prairie_draft",
-      "baked_ao": false,
-      "bytes": 82384,
-      "generator": "generators/draft_emit.py",
-      "inputs_sha256": "3a3ef9eb51a2db907176480533f3b265874770d575bc65062a8bdbe992cfb3fd",
-      "kind": "generated",
-      "phase_id": "draft_1904",
-      "structure_id": "house_212_e22nd"
     },
     "house_213_e18th__draft_1904.glb": {
       "archetype": "prairie_draft",
@@ -10987,16 +10987,6 @@
       "phase_id": "as_standing_1904",
       "structure_id": "tolman_house_2031_prairie_coach_house"
     },
-    "tremont_house_1871__hotel_1850_1871.glb": {
-      "archetype": "landmark_1871",
-      "baked_ao": false,
-      "bytes": 1697248,
-      "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "7e97438f60d4fbbb861462ba29c98639767f4a5cfae7c7a6349e2a1ec15199c7",
-      "kind": "generated",
-      "phase_id": "hotel_1850_1871",
-      "structure_id": "tremont_house_1871"
-    },
     "tremont_house_1__frame_1833.glb": {
       "archetype": "frame_tavern",
       "baked_ao": false,
@@ -11014,6 +11004,16 @@
       "kind": "generated",
       "phase_id": "stable_1833",
       "structure_id": "tremont_house_1_stable"
+    },
+    "tremont_house_1871__hotel_1850_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1697248,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "7e97438f60d4fbbb861462ba29c98639767f4a5cfae7c7a6349e2a1ec15199c7",
+      "kind": "generated",
+      "phase_id": "hotel_1850_1871",
+      "structure_id": "tremont_house_1871"
     },
     "tribune_building_1871__office_1869_1871.glb": {
       "archetype": "landmark_1871",
@@ -11045,14 +11045,14 @@
       "phase_id": "draft_1904",
       "structure_id": "tucker_smith_house_2140_prairie_alley_building"
     },
-    "tucker_smith_house_2140_prairie_coach_house__draft_1904.glb": {
-      "archetype": "prairie_draft",
+    "tucker_smith_house_2140_prairie_coach_house__as_standing_1904.glb": {
+      "archetype": "k12_coach_house",
       "baked_ao": false,
-      "bytes": 116048,
-      "generator": "generators/draft_emit.py",
-      "inputs_sha256": "d5bdcf1e0d89f30b166fc3a7e91315ebdbb888fc86e5a0bd97eb8bd242c84c57",
+      "bytes": 152204,
+      "generator": "generators/k12_emit.py",
+      "inputs_sha256": "19f808991f356e1047c2a1e096bce573d83bea8418eae0d495026fff6d1c7e78",
       "kind": "generated",
-      "phase_id": "draft_1904",
+      "phase_id": "as_standing_1904",
       "structure_id": "tucker_smith_house_2140_prairie_coach_house"
     },
     "university_grounds_1871__grounds_1866_1871.glb": {
