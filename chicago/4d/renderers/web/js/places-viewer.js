@@ -6,6 +6,8 @@ import { inspectObjects } from './places-objects.js';
 import { createCleanupEditor } from './places-cleanup-editor.js';
 import { createCleanupView } from './places-cleanup-view.js';
 import { installPlaceDrag } from './places-drag.js';
+import { createPlaceFurniture } from './places-furniture.js';
+import { readFurnishedPlan, readFurnitureCatalog } from './places-furniture-data.js';
 import { signInGate, showAccount } from './sign-in.js';
 import { SIGN_IN } from './sign-in-config.js';
 import { showSavedData } from './student-data.js';
@@ -160,27 +162,67 @@ async function account() {
   await Promise.race([api.cloudSave.ready.catch(() => {}), new Promise((resolve) => setTimeout(resolve, 3000))]);
 }
 
-async function loadReviewModel(loader, file, url, repositoryBase, parts) {
-  if (!repositoryBase) return (await loader.loadAsync(new URL(file, url).href)).scene;
-  const buffers = await Promise.all(Array.from({ length: parts.count }, async (_, i) => {
-    const name = file + '.part-' + String(i).padStart(2, '0');
-    const response = await fetch(new URL(name, repositoryBase));
-    if (!response.ok) throw new Error('The original scan part could not be opened: ' + name);
-    return new Uint8Array(await response.arrayBuffer());
-  }));
-  if (buffers.reduce((sum, buffer) => sum + buffer.byteLength, 0) !== parts.bytes) {
-    throw new Error('Original scan parts do not match the review package length');
+async function optionalPlaceJSON(url, validate) {
+  if (!url) return null;
+  try {
+    const response = await fetch(url);
+    return response.ok ? await validate(await response.json()) : null;
+  } catch (error) {
+    console.warn('[Chicago 4D Places] Could not read', url.pathname, error);
+    return null;
   }
-  const model = new Uint8Array(parts.bytes);
-  let offset = 0;
-  for (const buffer of buffers) {
-    model.set(buffer, offset);
-    offset += buffer.byteLength;
+}
+
+async function sha256Hex(buffer) {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', buffer));
+  return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+async function loadFurnitureModel(loader, piece, catalogURL) {
+  const response = await fetch(new URL(piece.model, catalogURL));
+  if (!response.ok) throw new Error('Furniture model could not be opened: ' + piece.id);
+  const model = await response.arrayBuffer();
+  if (model.byteLength !== piece.bytes || await sha256Hex(model) !== piece.sha256) {
+    throw new Error('Furniture model does not match its catalog entry: ' + piece.id);
   }
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', model));
-  const hash = Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
-  if (hash !== parts.sha256) throw new Error('Original scan parts do not match the review package checksum');
-  return (await loader.parseAsync(model.buffer, repositoryBase)).scene;
+  return (await loader.parseAsync(model, new URL('.', catalogURL).href)).scene;
+}
+
+async function loadPlaceModel(loader, file, placeURL, repositoryBase, integrity, onProgress) {
+  if (!repositoryBase) return loader.loadAsync(new URL(file, placeURL).href, onProgress);
+  if (!integrity) throw new Error('Missing repository model integrity for ' + file);
+  const { count = 1, bytes, sha256 } = integrity;
+  const files = new THREE.FileLoader(loader.manager).setResponseType('arraybuffer');
+  const progress = new Array(count).fill(0);
+  const report = (index, loaded) => {
+    if (!onProgress || progress[index] === loaded) return;
+    progress[index] = loaded;
+    onProgress({ loaded: progress.reduce((sum, value) => sum + value, 0), total: bytes });
+  };
+  const buffers = await Promise.all(Array.from({ length: count }, async (_, i) => {
+    const name = count === 1 ? file : file + '.part-' + String(i).padStart(2, '0');
+    const buffer = await files.loadAsync(new URL(name, repositoryBase).href, ({ loaded }) => report(i, loaded));
+    report(i, buffer.byteLength);
+    return buffer;
+  })).catch((error) => {
+    files.abort();
+    throw error;
+  });
+  if (buffers.reduce((sum, buffer) => sum + buffer.byteLength, 0) !== bytes) {
+    throw new Error('Repository model does not match its recorded length: ' + file);
+  }
+  let [model] = buffers;
+  if (count > 1) {
+    const combined = new Uint8Array(bytes);
+    let offset = 0;
+    for (const buffer of buffers) {
+      combined.set(new Uint8Array(buffer), offset);
+      offset += buffer.byteLength;
+    }
+    model = combined.buffer;
+  }
+  if (await sha256Hex(model) !== sha256) throw new Error('Repository model does not match its recorded checksum: ' + file);
+  return loader.parseAsync(model, repositoryBase);
 }
 
 async function boot() {
@@ -190,7 +232,18 @@ async function boot() {
   const response = await fetch(url);
   if (!response.ok) throw new Error('Place record returned HTTP ' + response.status);
   const record = placeRecord(await response.json(), config.dataset.slug);
+  const repositoryModels = record.assetDelivery === 'repository';
+  const modelBase = repositoryModels ? config.dataset.modelBase : null;
+  if (repositoryModels && !modelBase) throw new Error('Place model repository is not configured');
   const terrain = walkGrid(record.walk, { spawn: record.spawn });
+  const catalogURL = record.cleanupReview && record.walk.shell_mm && config.dataset.furnitureCatalog
+    ? new URL(config.dataset.furnitureCatalog, document.baseURI) : null;
+  const catalogRequest = optionalPlaceJSON(catalogURL, readFurnitureCatalog);
+  const furnishedRequest = catalogURL && config.dataset.furnishedPlan === 'furnished-plan.json'
+    ? optionalPlaceJSON(new URL(config.dataset.furnishedPlan, url), async (plan) => {
+      const catalog = await catalogRequest;
+      return catalog && readFurnishedPlan(plan, record, catalog);
+    }) : null;
   const scene = { id: record.title, layers: [],
     anchors: [{ id: 'entry', label: 'Entrance', ...record.spawn }] };
   const world = new THREE.Scene();
@@ -435,9 +488,11 @@ async function boot() {
     loader.setMeshoptDecoder(MeshoptDecoder);
   }
   if (compressed) registerKTX2(loader);
-  const load = (file) => loader.loadAsync(new URL(file, url).href, ({ loaded, total }) => {
-    if (total > 0) loading('Loading the scan…', Math.min(1, loaded / total));
-  });
+  const load = (file) => loadPlaceModel(loader, file, url, modelBase,
+    (file === record.model ? record.desktopParts : null) ?? record.modelIntegrity?.[file],
+    ({ loaded, total }) => {
+      if (file === modelFile && total > 0 && !gl.isContextLost()) loading('Loading the scan…', Math.min(1, loaded / total));
+    });
   const gltf = await load(modelFile).catch((error) => {
     if (modelFile === record.mobileModel) throw error;
     console.warn('[Chicago 4D Places] Using the compatible texture package', error);
@@ -476,12 +531,24 @@ async function boot() {
     apps.push(inspection.app);
     navigatorUi.register(inspection.app);
   }
+  const furnitureCatalog = await catalogRequest ?? [];
+  const catalogUnavailable = catalogURL && !furnitureCatalog.length;
+  const furnishedPlan = await furnishedRequest;
+  if (gl.isContextLost()) return;
+  const furniture = furnitureCatalog.length ? createPlaceFurniture({
+    world, catalog: furnitureCatalog, shellHeight: terrain.shellHeight,
+    loadModel: (piece) => loadFurnitureModel(loader, piece, catalogURL),
+  }) : null;
   cleanup = createCleanupView({ record, refinedScene: gltf.scene, world,
-    loadOriginal: (file) => loadReviewModel(loader, file, url, config.dataset.reviewBase, record.cleanupReview.parts),
+    loadOriginal: async (file) => (await loadPlaceModel(loader, file, url, config.dataset.reviewBase,
+      record.cleanupReview.parts ?? record.modelIntegrity?.[file])).scene,
     capturePose: () => ({ local_e: walker.state.e, local_n: walker.state.n,
       yaw_deg: walker.bearingDeg, pitch_deg: walker.state.pitch * 180 / Math.PI }),
     restorePose: (saved) => walker.teleport(saved),
     showEntry: snapBack,
+    furniture, furnitureCatalog,
+    shellHeight: terrain.shellHeight,
+    suggestFurniture: terrain.suggestFurniture,
     previewLayout: terrain.previewLayout,
     useDraftFloor(layout) {
       terrain.setDraftFloor(layout);
@@ -496,15 +563,17 @@ async function boot() {
     },
     redraw() { dirty = true; },
   });
-  if (cleanup) {
+  // Editor draft restoration needs the declared catalog to preserve saved placements.
+  if (cleanup && !catalogUnavailable) {
     cleanupEditor = createCleanupEditor({
-      record, replay: cleanup, prepare() {
+      record, replay: cleanup, furnitureCatalog, furnishedPlan, prepare() {
         intent.clear();
         if (document.pointerLockElement) document.exitPointerLock();
       },
       prepareWalk() {
+        windowMode.stop();
         intent.clear();
-        backends.activate(coarse ? touch : mouse);
+        if (!xrMode?.presenting) backends.activate(normalControls());
         canvas.focus({ preventScroll: true });
       },
     });
@@ -520,7 +589,10 @@ async function boot() {
   setPageTitle({ year: record.title });
   enter.disabled = false;
   enter.textContent = 'Enter ' + record.title;
-  loading('Scan by ' + record.source.credit);
+  const editStatus = catalogUnavailable ? (LANG === 'es'
+    ? 'La biblioteca de muebles no está disponible. Recarga la página para editar este lugar.'
+    : 'The furniture library is unavailable. Reload the page to edit this place.') : '';
+  loading('Scan by ' + record.source.credit + (editStatus ? ' · ' + editStatus : ''));
   const offer = document.createElement('button');
   offer.type = 'button';
   offer.id = 'place-tour-offer';
@@ -539,7 +611,8 @@ async function boot() {
     canvas.focus({ preventScroll: true });
     if (withTour) tour.start();
     if (!coarse && !mouse.dragLook && backends.active === mouse) mouse.lock();
-    if (coarse) hud.say('Drag to look. Use the stick to walk.');
+    if (editStatus) hud.say(editStatus, 7000);
+    else if (coarse) hud.say('Drag to look. Use the stick to walk.');
   }
   enter.onclick = () => explore(false);
   offer.onclick = () => explore(true);

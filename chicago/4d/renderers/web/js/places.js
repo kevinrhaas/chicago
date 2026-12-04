@@ -2,6 +2,8 @@
 const MAX_OBJECTS = 512;
 const STEP_LIMIT_MM = 280;
 const DEGREES = 180 / Math.PI;
+// Match WALK_RADIUS_M in tools/places/blender_import.py.
+const FURNITURE_WALK_CLEARANCE = 0.34;
 
 export function validSlug(slug) {
   return typeof slug === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
@@ -68,6 +70,37 @@ function movedSpans(spans, { east, north, cell, columns, rows }, { pivot, move =
   return dest;
 }
 
+/** Rasterize a floor-pivoted model's oriented footprint, expanded by the walker radius. */
+function furnitureSpans({ east, north, cell, columns, rows }, { at, footprint, rotation }, clearance) {
+  const [centerE, centerN] = at;
+  const [width, depth] = footprint;
+  const halfWidth = width / 2, halfDepth = depth / 2;
+  const cos = Math.cos(rotation / DEGREES), sin = Math.sin(rotation / DEGREES);
+  const eastRadius = halfWidth * Math.abs(cos) + halfDepth * Math.abs(sin) + clearance;
+  const northRadius = halfWidth * Math.abs(sin) + halfDepth * Math.abs(cos) + clearance;
+  const left = Math.max(0, Math.floor((centerE - eastRadius - east) / cell));
+  const right = Math.min(columns, Math.ceil((centerE + eastRadius - east) / cell));
+  const bottom = Math.max(0, Math.floor((centerN - northRadius - north) / cell));
+  const top = Math.min(rows, Math.ceil((centerN + northRadius - north) / cell));
+  const limit = clearance * clearance;
+  const spans = [];
+  for (let row = bottom; row < top; row++) {
+    const dn = north + (row + 0.5) * cell - centerN;
+    let start = -1, end = 0;
+    for (let col = left; col < right; col++) {
+      const de = east + (col + 0.5) * cell - centerE;
+      const x = Math.max(0, Math.abs(cos * de + sin * dn) - halfWidth);
+      const y = Math.max(0, Math.abs(cos * dn - sin * de) - halfDepth);
+      if (x * x + y * y > limit) continue;
+      if (start < 0) start = col;
+      end = col + 1;
+    }
+    // A rotated rectangle with rounded clearance is convex, so a row has one run.
+    if (start >= 0) spans.push(row * columns + start, end - start);
+  }
+  return spans;
+}
+
 /** The same four neighbours and step limit as the Blender bake. */
 function componentFrom(floor, columns, start) {
   const seen = new Uint8Array(floor.length);
@@ -97,6 +130,7 @@ export function walkGrid({
 }, { spawn } = {}) {
   let visitorFloor = heights;
   let draftFloor = null;
+  const frame = { east, north, cell, columns, rows };
   const cellAt = (e, n) => {
     const col = Math.floor((e - east) / cell);
     const row = Math.floor((n - north) / cell);
@@ -105,6 +139,10 @@ export function walkGrid({
   const entry = spawn ? cellAt(spawn.local_e, spawn.local_n) : heights.findIndex(Number.isFinite);
   const walkHeight = (e, n) => {
     const mm = (draftFloor ?? visitorFloor)[cellAt(e, n)];
+    return Number.isFinite(mm) ? mm / 1000 : Infinity;
+  };
+  const shellHeight = (e, n) => {
+    const mm = shell?.[cellAt(e, n)];
     return Number.isFinite(mm) ? mm / 1000 : Infinity;
   };
 
@@ -118,22 +156,82 @@ export function walkGrid({
     return true;
   }
 
-  function previewLayout({ hiddenIds = [], transforms = new Map(), stops = [] } = {}) {
-    if (!shell || !blocks) return { available: false, entryOpen: false, blocked: [] };
+  function editedFloor({ hiddenIds = [], transforms = new Map(), furniture = [] }) {
     const hidden = new Set(hiddenIds);
-    const frame = { east, north, cell, columns, rows };
     const placed = blocks.map((block) => {
       const edit = transforms.get(block.id);
       if (!edit || hidden.has(block.id)) return block;
       return { ...block, spans: movedSpans(block.spans, frame, edit) };
     });
-    const next = maskedFloor(shell, placed, hidden);
+    for (const instance of furniture) {
+      if (hidden.has(instance.id) || !Number.isFinite(shellHeight(...instance.at))) continue;
+      placed.push({ id: instance.id, spans: furnitureSpans(frame, instance, FURNITURE_WALK_CLEARANCE) });
+    }
+    return maskedFloor(shell, placed, hidden);
+  }
+
+  function previewLayout({ stops = [], ...layout } = {}) {
+    if (!shell || !blocks) return { available: false, entryOpen: false, blocked: [] };
+    const next = editedFloor(layout);
     const reachable = componentFrom(next, columns, entry);
     const blocked = stops.filter(({ at }) => !reachable[cellAt(...at)]).map(({ name }) => name);
     return {
       available: true, entryOpen: !!reachable[entry], blocked,
       floor: next.map((height, i) => reachable[i] ? height : null),
     };
+  }
+
+  function suggestFurniture(footprint, { near, from, rotation = 0, stops = [], ...layout }) {
+    if (!shell || !blocks) return null;
+    const base = editedFloor(layout);
+    const reachable = componentFrom(base, columns, entry);
+    if (!reachable[entry]) return null;
+    const keepOpen = [entry, ...stops.map(({ at }) => cellAt(...at))];
+    if (from) keepOpen.push(cellAt(...from));
+    const required = keepOpen.filter((index) => reachable[index]);
+
+    // Keep automatic drops close to the requested spot and sub-sample large scans.
+    // Drag and numeric coordinates can still use the finer walking grid.
+    const [wantedE, wantedN] = near;
+    const radius = 4;
+    const stride = Math.max(1, Math.floor(0.1 / cell));
+    const left = Math.max(0, Math.floor((wantedE - radius - east) / cell));
+    const right = Math.min(columns, Math.ceil((wantedE + radius - east) / cell));
+    const bottom = Math.max(0, Math.floor((wantedN - radius - north) / cell));
+    const top = Math.min(rows, Math.ceil((wantedN + radius - north) / cell));
+    const candidates = [];
+    for (let row = bottom; row < top; row += stride) {
+      for (let col = left; col < right; col += stride) {
+        const index = row * columns + col;
+        if (!reachable[index]) continue;
+        const at = [east + (col + 0.5) * cell, north + (row + 0.5) * cell];
+        const distance = (at[0] - wantedE) ** 2 + (at[1] - wantedN) ** 2;
+        if (distance <= radius ** 2) candidates.push({ at, distance });
+      }
+    }
+    candidates.sort((a, b) => a.distance - b.distance);
+    for (const { at } of candidates) {
+      const piece = { at, footprint, rotation };
+      const solid = furnitureSpans(frame, piece, 0);
+      const floor = shell[cellAt(...at)];
+      let fits = true;
+      for (let s = 0; s < solid.length && fits; s += 2) {
+        for (let i = solid[s]; i < solid[s] + solid[s + 1]; i++) {
+          if (!reachable[i] || Math.abs(base[i] - floor) > STEP_LIMIT_MM) {
+            fits = false;
+            break;
+          }
+        }
+      }
+      if (!fits) continue;
+      const next = base.slice();
+      const spans = furnitureSpans(frame, piece, FURNITURE_WALK_CLEARANCE);
+      for (let s = 0; s < spans.length; s += 2) next.fill(null, spans[s], spans[s] + spans[s + 1]);
+      if (required.some((index) => next[index] === null)) continue;
+      const connected = componentFrom(next, columns, entry);
+      if (required.every((index) => connected[index])) return at.map((value) => Math.round(value * 1000) / 1000);
+    }
+    return null;
   }
 
   function approachObject({ bounds }, at, eyeHeight = 1.68, sightLine) {
@@ -206,8 +304,10 @@ export function walkGrid({
 
   return {
     walkHeight,
+    shellHeight,
     applyObjectVisibility,
     previewLayout,
+    suggestFurniture,
     setDraftFloor(layout) { draftFloor = layout?.entryOpen ? layout.floor : null; },
     approachObject,
     // Sample a sprint as well as its landing cell. Each step is on a single axis.
@@ -274,6 +374,30 @@ function validateMovableFloor({ floor_mm: floor, shell_mm: shell, object_blocks:
   if (floor.some((mm, i) => mm !== null && mm !== masked[i])) throw new Error('Inconsistent Places walking grids');
 }
 
+function modelIntegrity(value) {
+  return Number.isSafeInteger(value?.bytes) && value.bytes > 0
+    && typeof value.sha256 === 'string' && /^[a-f0-9]{64}$/.test(value.sha256);
+}
+
+function modelParts(value) {
+  return modelIntegrity(value) && Number.isInteger(value.count) && value.count >= 2 && value.count <= 100;
+}
+
+function validateRepositoryAssets(record) {
+  if (record.assetDelivery === undefined) return;
+  if (record.assetDelivery !== 'repository' || (record.desktopParts !== undefined && !modelParts(record.desktopParts))) {
+    throw new Error('Invalid Places asset delivery');
+  }
+  const singles = new Set([record.mobileModel]);
+  if (!record.desktopParts) singles.add(record.model);
+  if (record.cleanupReview && !record.cleanupReview.parts) singles.add(record.cleanupReview.model);
+  const entries = Object.entries(record.modelIntegrity ?? {});
+  if (entries.length !== singles.size || entries.some(([name, integrity]) =>
+    !singles.has(name) || !modelIntegrity(integrity))) {
+    throw new Error('Invalid Places repository model integrity');
+  }
+}
+
 export function placeRecord(record, slug) {
   const { version, title, model, mobileModel, spawn, walk, source } = record ?? {};
   const text = (value) => typeof value === 'string' && !!value.trim();
@@ -322,10 +446,8 @@ export function placeRecord(record, slug) {
         groups.add(id);
       }
     }
-    if (review.parts !== undefined) {
-      const { count, bytes, sha256 } = review.parts ?? {};
-      if (!Number.isInteger(count) || count < 2 || count > 100 || !Number.isSafeInteger(bytes)
-          || bytes < 1 || !/^[a-f0-9]{64}$/.test(sha256)) throw new Error('Invalid Places cleanup review parts');
+    if (review.parts !== undefined && !modelParts(review.parts)) {
+      throw new Error('Invalid Places cleanup review parts');
     }
     if (review.delivery !== undefined && (review.delivery !== 'repository' || !review.parts)) {
       throw new Error('Invalid Places cleanup review delivery');
@@ -336,6 +458,7 @@ export function placeRecord(record, slug) {
       throw new Error('Invalid Places cleanup viewpoints');
     }
   }
+  validateRepositoryAssets(record);
   if ('shell_mm' in walk || 'object_blocks' in walk) validateMovableFloor(walk, objects);
   if (![spawn?.local_e, spawn?.local_n, spawn?.yaw_deg].every(Number.isFinite)
       || !Number.isFinite(walkGrid(walk, { spawn }).walkHeight(spawn.local_e, spawn.local_n))) {

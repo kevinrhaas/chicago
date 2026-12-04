@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "pieces": [
+    {
+      "id": "cafe-table",
+      "name": "Café table",
+      "category": "Tables",
+      "description": "A round wood café table with a turned iron column and three curved feet.",
+      "model": "cafe-table.glb",
+      "footprint": [
+        0.778,
+        0.778
+      ],
+      "height": 0.6587,
+      "bytes": 155420,
+      "sha256": "3ede80d8283f35c7cad9fe47e55ce8d51ba37f9a79d5835ca7c786cc2c09d471",
+      "provenance": {
+        "type": "matterpak-derived",
+        "credit": "Matterport",
+        "note": "Recentered from the reviewed south lounge table. The tabletop crop excludes the background and the iron crop retains its photographed patina.",
+        "url": "https://static.matterport.com/misc/matterpak_JUEtVPHg3Ud.zip",
+        "sourceSha256": "faa9f97fdcf33cac60fe050a7cce5eb00d127598923b065501a791f497e54929",
+        "license": "Chicago 4D project owner confirmed public sharing of this Matterport sample on 2026-12-02.",
+        "prototype": "lounge-south-aisle-pedestal-table"
+      }
+    },
+    {
+      "id": "armchair",
+      "name": "Club armchair",
+      "category": "Seating",
+      "description": "A low upholstered club chair with rounded arms and four dark wooden feet.",
+      "model": "armchair.glb",
+      "footprint": [
+        0.7235,
+        0.6875
+      ],
+      "height": 0.7626,
+      "bytes": 52376,
+      "sha256": "6b76ee85d09caaedec278fdf4ce844d34237ba56f9fc7adae9919bef16742e82",
+      "provenance": {
+        "type": "matterpak-derived",
+        "credit": "Matterport",
+        "note": "The front faces north at zero rotation. The continuous arm profiles and seat retain isolated samples of the archived lounge upholstery.",
+        "url": "https://static.matterport.com/misc/matterpak_JUEtVPHg3Ud.zip",
+        "sourceSha256": "faa9f97fdcf33cac60fe050a7cce5eb00d127598923b065501a791f497e54929",
+        "license": "Chicago 4D project owner confirmed public sharing of this Matterport sample on 2026-12-02.",
+        "prototype": "lounge-south-aisle-chair-left"
+      }
+    },
+    {
+      "id": "stool",
+      "name": "Round stool",
+      "category": "Seating",
+      "description": "A round wooden seat over splayed dark legs and stretchers.",
+      "model": "stool.glb",
+      "footprint": [
+        0.386,
+        0.386
+      ],
+      "height": 0.625,
+      "bytes": 464408,
+      "sha256": "5ba0d57c98c270a62efc2085e40a2234603c6a0e29e7558b4d9eac6febdb7692",
+      "provenance": {
+        "type": "matterpak-derived",
+        "credit": "Matterport",
+        "note": "Recentered from the measured checkout stool, with its own photographed seat and leg finishes.",
+        "url": "https://static.matterport.com/misc/matterpak_JUEtVPHg3Ud.zip",
+        "sourceSha256": "faa9f97fdcf33cac60fe050a7cce5eb00d127598923b065501a791f497e54929",
+        "license": "Chicago 4D project owner confirmed public sharing of this Matterport sample on 2026-12-02.",
+        "prototype": "checkout-stool-west"
+      }
+    },
+    {
+      "id": "shelving",
+      "name": "Open wood shelving",
+      "category": "Shelving",
+      "description": "A freestanding wood shelf with a closed back and open display compartments.",
+      "model": "shelving.glb",
+      "footprint": [
+        1.04,
+        0.38
+      ],
+      "height": 1.63,
+      "bytes": 31972,
+      "sha256": "4dae0f98813e68ad0c0e3395f7a13d3199ea37295a2d08dec2bb13c391a51cef",
+      "provenance": {
+        "type": "matterpak-derived",
+        "credit": "Matterport",
+        "note": "Freestanding adaptation of the scanned case shelf. The measured library size is authored, and its wood comes from the review model's capture crops.",
+        "url": "https://static.matterport.com/misc/matterpak_JUEtVPHg3Ud.zip",
+        "sourceSha256": "faa9f97fdcf33cac60fe050a7cce5eb00d127598923b065501a791f497e54929",
+        "license": "Chicago 4D project owner confirmed public sharing of this Matterport sample on 2026-12-02.",
+        "prototype": "north-case-shelf-5"
+      }
+    },
+    {
+      "id": "floor-lamp",
+      "name": "Linen floor lamp",
+      "category": "Lighting",
+      "description": "A slim satin-brass floor lamp with a warm tapered linen shade and weighted round base.",
+      "model": "floor-lamp.glb",
+      "footprint": [
+        0.43,
+        0.43
+      ],
+      "height": 1.5347,
+      "bytes": 228624,
+      "sha256": "8bf3e992e3b3167a194f6c9fdc3034cd466ae3cdf301fe53bd48da6d4579ef10",
+      "provenance": {
+        "type": "original-design",
+        "credit": "Chicago 4D",
+        "note": "An original furnishing for the shared kit, with modeled fittings and authored linen and satin-brass textures."
+      }
+    }
+  ]
+}

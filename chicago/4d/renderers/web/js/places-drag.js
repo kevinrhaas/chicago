@@ -32,9 +32,11 @@ export function installPlaceDrag({ canvas, camera, cleanup, editor, cell }) {
     if (!ray.ray.intersectPlane(plane, target)) return;
     const coordinates = [drag.initial.move[0] + target.x - drag.grab.x,
       drag.initial.move[1] + drag.grab.z - target.z];
-    const offset = coordinates.map((value) => {
+    const offset = coordinates.map((value, i) => {
       const snapped = editor.snapping ? Math.round(value / cell) * cell : value;
-      return Math.round(Math.max(-MOVE_LIMIT, Math.min(MOVE_LIMIT, snapped)) * 1000) / 1000;
+      const [min, max] = drag.initial.absolute
+        ? (drag.initial.limits?.[i] ?? [-Infinity, Infinity]) : [-MOVE_LIMIT, MOVE_LIMIT];
+      return Math.round(Math.max(min, Math.min(max, snapped)) * 1000) / 1000;
     });
     editor.updateTransform(drag.id, { move: offset, rotation: drag.initial.rotation });
   }
