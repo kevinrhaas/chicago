@@ -1430,19 +1430,20 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
   }
 
   /** T-3553: how many of the household of `where` are out of doors within HOUSEHOLD_OUT_M of
-   *  `at`: those built, and those the crowd draws out there not yet built. */
+   *  `at`: those built and out, and those whose hour has them out there (drawn by the crowd or
+   *  not yet), each once. */
   function householdOutAt(where, at) {
-    let n = 0;
+    const out = new Set();
     for (const q of people) {
       if (q.actor.disposed || q.actor.indoors || home(q) !== where) continue;
-      if (dist(q.actor, at) <= HOUSEHOLD_OUT_M) n++;
+      if (dist(q.actor, at) <= HOUSEHOLD_OUT_M) out.add(keyOf(q));
     }
-    if (drawnAt) for (const x of insideOnly) {
-      if (x.home !== where || spawned.some((m) => m.entry === x)) continue;
-      const q = drawnAt(x.person);
-      if (q && Number.isFinite(q.e) && dist(q, at) <= HOUSEHOLD_OUT_M) n++;
+    for (const x of insideOnly) {
+      if (x.home !== where || out.has(x.person) || !onDate(date(), x.presence)) continue;
+      const s = spanAt(dayOn(x, date(), x.person), hour());
+      if (s && !s.indoors && !s.away && s.at && dist(pt(s.at), at) <= HOUSEHOLD_OUT_M) out.add(x.person);
     }
-    return n;
+    return out.size;
   }
 
   /** A shared break owns both paths until both arrive, chat, and resume their days. */
