@@ -608,9 +608,10 @@ button.nav-person:focus-visible { outline: 2px solid var(--accent); outline-offs
    the device (E4). */
 html[data-jaunt-active] .navigator:not([data-detent="dock"]):not([data-detent="rail"]) { z-index: 25; }
 /* On a narrow screen the collapsed outing bar shares the sheet's footprint.
-   A raised Navigator must keep its scrollable card and sources within touch reach. */
+   Keep the open Inspect card and its citations reachable while other apps leave the outing's Return control in front. */
 @media (max-width: 900px) {
-  html[data-jaunt-active][data-jaunt-collapsed] .navigator:not([data-detent="dock"]):not([data-detent="rail"]) { z-index: 33; }
+  html[data-jaunt-active][data-jaunt-collapsed]:not(:has(#jaunt-panel.jaunt-detail))
+    .navigator:not([data-detent="dock"]):not([data-detent="rail"]):has(#nav-app-inspect:not([hidden])) { z-index: 33; }
 }
 @media (min-width: 901px) {
   html[data-jaunt-active][data-navigator="open"] .jaunt-panel,
