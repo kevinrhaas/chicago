@@ -57,18 +57,14 @@
             "dress": "reynolds_mary_1904_maid",
             "name": "A maid of the Caton house (no card in the town; an unnamed figure)",
             "at": [
-              1516.58,
-              -3388.34
+              1516.12,
+              -3384.46
             ],
             "heading": 350.5,
             "beats": [
               {
                 "t": 2,
                 "walk": [
-                  [
-                    1515.63,
-                    -3383.33
-                  ],
                   [
                     1515.14,
                     -3380.51
@@ -92,11 +88,12 @@
                 "t": 27,
                 "walk": [
                   [
-                    1516.58,
-                    -3388.34
+                    1516.12,
+                    -3384.46
                   ]
                 ],
-                "pace": "walk"
+                "pace": "walk",
+                "heading": 174.0
               }
             ]
           },
@@ -168,7 +165,7 @@
           {
             "person": "pa1904_field_marshall_c1900_karolina_hall",
             "at": [
-              1467.25,
+              1468.85,
               -3371.3
             ],
             "beats": [
