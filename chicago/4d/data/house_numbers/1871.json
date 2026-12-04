@@ -37,7 +37,7 @@
    "white_block": 3,
    "white_roman": 1
   },
-  "skipped": 162
+  "skipped": 252
  },
  "numbers": [
   {
@@ -180,7 +180,15 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "bennett_stable_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "bigelow_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "blue_island_avenue_primary_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -189,6 +197,22 @@
   },
   {
    "structure": "briggs_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "brookman_skinner_stable_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "brown_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "campbell_stable_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "carpenter_school_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -205,6 +229,10 @@
   },
   {
    "structure": "central_elevator_b_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "central_high_school_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -240,6 +268,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "clarke_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "clinton_mather_drug_store_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -268,11 +300,19 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "cottage_grove_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "court_house_square_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
    "structure": "coventry_engine_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "cregan_stable_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -304,7 +344,23 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "dore_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "doughty_stable_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "douglas_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "drake_block_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "dutton_stable_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -312,7 +368,23 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "egleston_stable_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "eighth_presbyterian_church_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "elizabeth_street_primary_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "elm_street_primary_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "erring_womans_refuge_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -352,11 +424,31 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "foster_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "foundlings_home_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "franklin_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "galena_elevator_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
    "structure": "george_f_rumsey_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "german_english_school_van_buren_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "gillett_stable_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -376,11 +468,51 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "haas_powell_stable_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "hanchett_carter_stable_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "haven_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "hayes_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "healy_stable_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "holden_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "holstein_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "holy_family_boys_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "holy_family_church_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "holy_family_girls_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "holy_name_cathedral_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "holy_name_school_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -389,6 +521,10 @@
   },
   {
    "structure": "hose_elevator_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "howes_stable_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -420,6 +556,14 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "jones_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "kinzie_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "lake_hospital_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -432,7 +576,23 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "lasalle_street_primary_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "lill_diversey_brewery_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "lincoln_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "lincoln_street_primary_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "lingle_stable_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -453,6 +613,10 @@
   },
   {
    "structure": "madison_low_front_east_of_green_room_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "magdalen_asylum_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -492,7 +656,23 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "millemann_stable_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "milwaukee_police_station_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "mitchell_street_primary_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "mortran_stable_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "moseley_school_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -504,7 +684,35 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "nau_stable_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "new_england_congregational_church_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "newberry_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "newsboys_home_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "newton_stable_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "niemann_stable_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "north_branch_primary_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "north_market_hall_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -512,7 +720,15 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "nursery_half_orphan_asylum_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "ogden_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "ogden_school_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -536,6 +752,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "pearson_street_primary_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "peoples_gas_works_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -549,6 +769,10 @@
   },
   {
    "structure": "protection_hook_ladder_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "protestant_orphan_asylum_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -580,6 +804,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "rinne_stable_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "rock_island_elevator_a_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -592,7 +820,27 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "rolling_mill_primary_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "rush_medical_college_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "sangamon_street_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "scammon_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "schall_trudell_stable_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "schuman_stable_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -612,11 +860,23 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "sheppard_stable_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "sherman_engine_house_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
    "structure": "sherman_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "skinner_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "smith_flagg_stable_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -628,6 +888,14 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "st_boniface_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "st_francis_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "st_ignatius_college_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -636,7 +904,23 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "st_johns_boys_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "st_johns_girls_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "st_johns_lutheran_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "st_josephs_church_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "st_josephs_school_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -644,7 +928,19 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "st_mary_of_the_lake_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "st_mary_st_joseph_orphan_asylum_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "st_marys_church_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "st_marys_girls_school_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -652,11 +948,23 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "st_michaels_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "st_patricks_church_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "st_patricks_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "st_pauls_church_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "st_pauls_orphan_asylum_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -668,7 +976,23 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "st_pauls_second_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "st_pauls_universalist_church_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "st_peters_lutheran_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "st_peters_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "st_vincent_house_of_providence_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -689,6 +1013,10 @@
   },
   {
    "structure": "terrace_row_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "third_avenue_primary_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -736,11 +1064,23 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "us_express_stables_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "wabash_avenue_methodist_church_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "walsh_primary_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "washington_block_west_of_wabash_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "washington_school_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -752,7 +1092,19 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "washingtonian_home_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "water_tower_grounds_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "wells_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "wentworth_avenue_primary_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -785,6 +1137,14 @@
   },
   {
    "structure": "wrights_stable_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "yott_stable_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "zion_lutheran_school_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   }
  ]

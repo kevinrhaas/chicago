@@ -148,7 +148,7 @@
   "what_it_is": "West, outside the corporation limits, and on no subdivided tract",
   "m2": 1777100.0,
   "forties": 10.98,
-  "standing_on_it": 15,
+  "standing_on_it": 18,
   "standing_by_family": {
    "A1": 1,
    "A2": 2,
@@ -156,10 +156,12 @@
    "D2": 1,
    "D3": 1,
    "D5": 1,
-   "named": 2
+   "named": 5
   },
   "standing_ids": [
+   "foster_school_1871",
    "little_giant_engine_house_1871",
+   "mitchell_street_primary_1871",
    "recon_1835_west_039",
    "recon_1835_west_041",
    "recon_1835_west_043",
@@ -173,7 +175,8 @@
    "recon_1835_west_053",
    "recon_1835_west_054",
    "recon_1835_west_055",
-   "west_approach_wagon_camp"
+   "west_approach_wagon_camp",
+   "zion_lutheran_school_1871"
   ]
  },
  "documented_farm_size_entries": {
@@ -219,5 +222,5 @@
   "farm_households_seated_in_them": 2,
   "pairs_note": "a D1 cabin and an A2 barn that already stand on the farm ground ARE a farmstead's two roofs, and seating a farm household under one draws on no programme headroom at all. Since T-1794 the off-plat deal's farmstead rule (tools/seat_off_plat_ground_1835.py) gives them to farm households ahead of the labourers, who ranked above the farms clause and had taken every one."
  },
- "verdict": "45 West farm households are dealt and no source places one of them: 2 are seated in a standing farmstead and 43 are owed. The West ground outside the 1833 corporation limits and off every subdivided tract is 177.7 ha — 10.98 forties — so at one farm to the smallest holding either source names, the modelled ground holds at most 10 farmstead(s), and 35 of the 45 must be stated as farming beyond it. 15 roof(s) already stand on that ground, 7 of them D1 cabins and 2 A2 barns — 2 cabin-and-barn pair(s), 2 of them seated by a farm household under the farmstead rule. The programme carries 0 D1+A2 farmstead(s) as it stands: the West has 0 D1 and 0 A2 left to build, its 0 remaining dwellings are T-2150's and its 0 barns T-2169's. 1 register row(s) of farm size reach the West ground outside the limits."
+ "verdict": "45 West farm households are dealt and no source places one of them: 2 are seated in a standing farmstead and 43 are owed. The West ground outside the 1833 corporation limits and off every subdivided tract is 177.7 ha — 10.98 forties — so at one farm to the smallest holding either source names, the modelled ground holds at most 10 farmstead(s), and 35 of the 45 must be stated as farming beyond it. 18 roof(s) already stand on that ground, 7 of them D1 cabins and 2 A2 barns — 2 cabin-and-barn pair(s), 2 of them seated by a farm household under the farmstead rule. The programme carries 0 D1+A2 farmstead(s) as it stands: the West has 0 D1 and 0 A2 left to build, its 0 remaining dwellings are T-2150's and its 0 barns T-2169's. 1 register row(s) of farm size reach the West ground outside the limits."
 }

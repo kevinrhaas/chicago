@@ -1,0 +1,300 @@
+{
+ "id": "blue_island_avenue_primary_1871",
+ "name": "Blue Island Avenue Primary School",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "school",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "Blue Island Avenue Primary School (Catherine H. Johnson, principal). Blue Island Avenue near Western Avenue."
+ },
+ "built": {
+  "value": 1869,
+  "confidence": "reconstructed",
+  "sources": [
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "No date of building is read; 1869 is reconstructed, bounded by its listing at the place in the 1871 directory."
+ },
+ "research_note": "BLUE ISLAND AVENUE PRIMARY SCHOOL, built by T-3955 (Kevin 2026-12-04, asked what civic buildings were missing: 'Schools, asylums, markets next'; 'Oh plus the parochial schools too'; of stables, 'i am wondering if we are missing a bunch of those'). Blue Island Avenue Primary School (Catherine H. Johnson, principal). Blue Island Avenue near Western Avenue. Read in: City and County Record, 'Schools and Boundaries of Districts' (Internet Archive OCR djvu.txt lines 5048-5446). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-schools-3955).",
+ "phases": [
+  {
+   "id": "school_1871",
+   "documented_range": {
+    "from": "1869-01-01",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "Standing by 1869 (reconstructed) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
+   },
+   "position": {
+    "utm_e": 443090.726,
+    "utm_n": 4633473.196,
+    "rotation_deg": 89.45,
+    "symbolic_location": "Blue Island Avenue near Western Avenue.",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "'Blue Island Avenue Primary School - Blue Island av. near Western av.' (the directory). Set on Western Avenue by the address grid where Blue Island Avenue comes to it (about 2250 S); the place is reconstructed. Its middle stands at local E -3982.0 N -3922.6, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      -6.0,
+      -8.0
+     ],
+     [
+      6.0,
+      -8.0
+     ],
+     [
+      6.0,
+      8.0
+     ],
+     [
+      -6.0,
+      8.0
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "12.0 m across the front by 16.0 m deep: the period's type for its use, reconstructed."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "blocks": [
+       {
+        "name": "the frame school-house",
+        "box": [
+         -6.0,
+         -8.0,
+         6.0,
+         8.0
+        ],
+        "storeys": [
+         4.0,
+         3.8
+        ],
+        "wall": "clapboard",
+        "trim": "wood_trim",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.4,
+         "material": "wood_trim"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 3.6,
+         "eave": 0.5,
+         "covering": "shingle",
+         "ridge": "y"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "n": 5,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             2
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_flat",
+            "w": 1.6,
+            "h": 2.8,
+            "sill": 0.3,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "n": 5,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 5,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 3,
+           "margin": 2.0
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         }
+        }
+       }
+      ],
+      "tint": {
+       "clapboard": [
+        0.86,
+        0.84,
+        0.76
+       ]
+      },
+      "towers": [
+       {
+        "name": "the bell cupola",
+        "at": [
+         0.0,
+         -5.4
+        ],
+        "z0": 9.78,
+        "plan": "square",
+        "wall": "clapboard",
+        "stages": [
+         {
+          "w": 2.2,
+          "h": 2.6,
+          "cornice": true,
+          "cornice_proj": 0.25,
+          "openings": {
+           "kind": "round",
+           "w": 0.7,
+           "h": 1.69,
+           "sill": 0.4,
+           "hood": "none",
+           "count": 1
+          }
+         }
+        ],
+        "cap": {
+         "kind": "dome",
+         "h": 1.43,
+         "covering": "tin"
+        },
+        "finial": 0.8
+       }
+      ],
+      "steps": [
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 4.9,
+        "s1": 7.1,
+        "n": 4,
+        "rise": 0.15,
+        "tread": 0.25
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         0.0,
+         5.5
+        ],
+        "z0": 9.6,
+        "h": 1.6,
+        "w": 0.6,
+        "d": 0.6,
+        "material": "brick_wall",
+        "cap": true,
+        "cap_material": "brick_wall"
+       }
+      ],
+      "fire": {
+       "fate": "survived",
+       "left": "whole",
+       "sources": [
+        "edwards_chicago_directory_1871"
+       ],
+       "note": "Outside the burnt district (data/fire/1871.json): it stood."
+      },
+      "note": "No picture of this building is read: its form is the period's type for a school-house at the size its use needs (forms.py), reconstructed; see L-1871-civic-schools-3955.",
+      "sources": [
+       "edwards_chicago_directory_1871"
+      ]
+     },
+     "confidence": "reconstructed",
+     "sources": [
+      "edwards_chicago_directory_1871"
+     ],
+     "note": "The period's type for its use, at its use's size; see L-1871-civic-schools-3955."
+    }
+   }
+  }
+ ]
+}

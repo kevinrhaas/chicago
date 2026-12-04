@@ -777,6 +777,7 @@
           "enum": [
             "agency_house_residence",
             "artillery_house",
+            "asylum",
             "auction_room",
             "bakery",
             "ball_ground",
@@ -850,6 +851,7 @@
             "log_house_former_school_use_unattested",
             "lumber_shed",
             "lumber_yard",
+            "market_hall",
             "medium_boarding_house",
             "meeting_house_and_school",
             "meeting_house_school",

@@ -1,0 +1,510 @@
+{
+ "id": "skinner_school_1871",
+ "name": "Skinner School, Jackson and Aberdeen Streets",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "school",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2"
+  ],
+  "note": "Skinner School (Ira S. Baker, principal). Jackson Street, corner of Aberdeen."
+ },
+ "built": {
+  "value": 1859,
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2"
+  ],
+  "note": "Built 1859 (vol. 2, 'The Schools', the public schools one by one and the schools the fire destroyed (djvu.txt lines 28370-29330))."
+ },
+ "research_note": "SKINNER SCHOOL, JACKSON AND ABERDEEN STREETS, built by T-3955 (Kevin 2026-12-04, asked what civic buildings were missing: 'Schools, asylums, markets next'; 'Oh plus the parochial schools too'; of stables, 'i am wondering if we are missing a bunch of those'). Skinner School (Ira S. Baker, principal). Jackson Street, corner of Aberdeen. Read in: City and County Record, 'Schools and Boundaries of Districts' (Internet Archive OCR djvu.txt lines 5048-5446); vol. 2, 'The Schools', the public schools one by one and the schools the fire destroyed (djvu.txt lines 28370-29330). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-schools-3955).",
+ "phases": [
+  {
+   "id": "school_1871",
+   "documented_range": {
+    "from": "1859-01-01",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2"
+    ],
+    "note": "Standing by 1859 (attested) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
+   },
+   "position": {
+    "utm_e": 445681.963,
+    "utm_n": 4636477.68,
+    "rotation_deg": 359.29,
+    "symbolic_location": "Corner of West Jackson and Aberdeen Streets.",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2"
+    ],
+    "note": "'Skinner School - Jackson, cor. Aberdeen' (the directory); Andreas: 'In 1859, a brick structure, four stories in height, with wing, was erected at the corner of Aberdeen and Jackson streets'. Aberdeen (1100 W) is set on the address grid; the corner is reconstructed. Its middle stands at local E -1390.7 N -918.1, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      -12.0,
+      -10.5
+     ],
+     [
+      12.0,
+      -10.5
+     ],
+     [
+      12.0,
+      22.5
+     ],
+     [
+      -12.0,
+      22.5
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2"
+    ],
+    "note": "24.0 m across the front by 33.0 m deep: the period's type for its use, reconstructed."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "blocks": [
+       {
+        "name": "the school-house: class-rooms on every floor, the assembly hall at the top",
+        "box": [
+         -12.0,
+         -10.5,
+         12.0,
+         10.5
+        ],
+        "storeys": [
+         4.4,
+         4.2,
+         4.1,
+         4.0
+        ],
+        "wall": "brick_red",
+        "trim": "stone_trim",
+        "water_table": 0.45,
+        "belts": [
+         1,
+         2,
+         3
+        ],
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.6,
+         "brackets": 0.6
+        },
+        "roof": {
+         "kind": "hip",
+         "h": 4.62,
+         "eave": 0.55,
+         "covering": "slate"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "n": 9,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.4,
+            "w": 0.8,
+            "proj": 0.12
+           },
+           {
+            "s": 23.6,
+            "w": 0.8,
+            "proj": 0.12
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             4
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_round",
+            "w": 1.9,
+            "h": 3.4,
+            "sill": 0.0,
+            "hood": "arch"
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "n": 7,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 7,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 9,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         }
+        }
+       },
+       {
+        "name": "the rear wing",
+        "box": [
+         -7.0,
+         10.5,
+         7.0,
+         22.5
+        ],
+        "storeys": [
+         4.4,
+         4.2,
+         4.1
+        ],
+        "wall": "brick_red",
+        "trim": "stone_trim",
+        "water_table": 0.45,
+        "belts": [
+         1,
+         2
+        ],
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.6,
+         "brackets": 0.6
+        },
+        "roof": {
+         "kind": "hip",
+         "h": 2.4,
+         "eave": 0.5,
+         "covering": "slate"
+        },
+        "faces": {
+         "S": "none",
+         "E": {
+          "bays": {
+           "n": 4,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 4,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 5,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         }
+        }
+       }
+      ],
+      "steps": [
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 10.4,
+        "s1": 13.6,
+        "n": 6,
+        "rise": 0.167,
+        "tread": 0.25
+       }
+      ],
+      "towers": [
+       {
+        "name": "the bell cupola",
+        "at": [
+         0.0,
+         0.0
+        ],
+        "z0": 20.72,
+        "plan": "square",
+        "wall": "clapboard",
+        "stages": [
+         {
+          "w": 3.2,
+          "h": 2.6,
+          "cornice": true,
+          "cornice_proj": 0.25,
+          "openings": {
+           "kind": "round",
+           "w": 1.02,
+           "h": 1.69,
+           "sill": 0.4,
+           "hood": "none",
+           "count": 1
+          }
+         }
+        ],
+        "cap": {
+         "kind": "dome",
+         "h": 2.08,
+         "covering": "tin"
+        },
+        "finial": 0.8
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         -10.8,
+         8.5
+        ],
+        "z0": 16.7,
+        "h": 5.62,
+        "w": 0.8,
+        "d": 0.8,
+        "material": "brick_wall",
+        "cap": true,
+        "cap_material": "stone_trim"
+       },
+       {
+        "at": [
+         10.8,
+         8.5
+        ],
+        "z0": 16.7,
+        "h": 5.62,
+        "w": 0.8,
+        "d": 0.8,
+        "material": "brick_wall",
+        "cap": true,
+        "cap_material": "stone_trim"
+       }
+      ],
+      "fire": {
+       "fate": "survived",
+       "left": "whole",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "Outside the burnt district (data/fire/1871.json): it stood."
+      },
+      "note": "No picture of this building is read: its form is the period's type for a school-house at the size its use needs (forms.py), reconstructed; see L-1871-civic-schools-3955.",
+      "sources": [
+       "edwards_chicago_directory_1871",
+       "andreas_1885_v2"
+      ]
+     },
+     "confidence": "reconstructed",
+     "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+     ],
+     "note": "The period's type for its use, at its use's size; see L-1871-civic-schools-3955."
+    }
+   }
+  }
+ ]
+}

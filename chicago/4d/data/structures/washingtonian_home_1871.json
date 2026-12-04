@@ -1,0 +1,376 @@
+{
+ "id": "washingtonian_home_1871",
+ "name": "Washingtonian Home, Madison and Ogden",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "asylum",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "The Washingtonian Home for inebriates. Madison Street, corner of the Southwestern Plank Road."
+ },
+ "built": {
+  "value": 1866,
+  "confidence": "reconstructed",
+  "sources": [
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "No date of building is read; 1866 is reconstructed, bounded by its listing at the place in the 1871 directory."
+ },
+ "research_note": "WASHINGTONIAN HOME, MADISON AND OGDEN, built by T-3955 (Kevin 2026-12-04, asked what civic buildings were missing: 'Schools, asylums, markets next'; 'Oh plus the parochial schools too'; of stables, 'i am wondering if we are missing a bunch of those'). The Washingtonian Home for inebriates. Madison Street, corner of the Southwestern Plank Road. Read in: 'Hospitals and Asylums', 'Asylums' (front matter; djvu.txt lines 5726-5770); City and County Record, 'Fire Alarm and Police Telegraph', box No. 272. No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-schools-3955).",
+ "phases": [
+  {
+   "id": "asylum_1871",
+   "documented_range": {
+    "from": "1866-01-01",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "Standing by 1866 (reconstructed) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
+   },
+   "position": {
+    "utm_e": 444562.595,
+    "utm_n": 4636814.025,
+    "rotation_deg": 180.0,
+    "symbolic_location": "West Madison Street at the Southwestern Plank Road (Ogden Avenue).",
+    "confidence": "reconstructed",
+    "sources": [
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "'Washingtonian Home - Madison, cor. South-western plank road' (the directory); the alarm list's box 272 is 'Madison street and Southwestern plank road'. The plank road is Ogden Avenue, which crosses Madison by Ashland; set on Madison by the address grid there. Side and place reconstructed. Its middle stands at local E -2510.1 N -581.8, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      -11.0,
+      -7.5
+     ],
+     [
+      11.0,
+      -7.5
+     ],
+     [
+      11.0,
+      7.5
+     ],
+     [
+      -11.0,
+      7.5
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "22.0 m across the front by 15.0 m deep: the period's type for its use, reconstructed."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "blocks": [
+       {
+        "name": "the asylum: day rooms below, dormitories over them",
+        "box": [
+         -11.0,
+         -7.5,
+         11.0,
+         7.5
+        ],
+        "storeys": [
+         4.2,
+         4.0,
+         3.8
+        ],
+        "wall": "brick_red",
+        "trim": "stone_trim",
+        "water_table": 0.45,
+        "belts": [
+         1,
+         2
+        ],
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.6,
+         "brackets": 0.6
+        },
+        "roof": {
+         "kind": "mansard",
+         "h": 3.8,
+         "covering": "slate",
+         "dormers": {
+          "S": {
+           "kind": "arched",
+           "w": 1.2,
+           "h": 2.0,
+           "body": "wood_trim",
+           "at": [
+            2.75,
+            8.25,
+            13.75,
+            19.25
+           ]
+          },
+          "N": {
+           "kind": "arched",
+           "w": 1.2,
+           "h": 2.0,
+           "body": "wood_trim",
+           "at": [
+            2.75,
+            8.25,
+            13.75,
+            19.25
+           ]
+          }
+         }
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "n": 7,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.4,
+            "w": 0.8,
+            "proj": 0.12
+           },
+           {
+            "s": 21.6,
+            "w": 0.8,
+            "proj": 0.12
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             3
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_round",
+            "w": 1.9,
+            "h": 3.4,
+            "sill": 0.0,
+            "hood": "arch"
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "n": 5,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 5,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 7,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         }
+        }
+       }
+      ],
+      "steps": [
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 9.6,
+        "s1": 12.4,
+        "n": 6,
+        "rise": 0.167,
+        "tread": 0.233
+       }
+      ],
+      "towers": [
+       {
+        "name": "the bell cupola",
+        "at": [
+         0.0,
+         0.0
+        ],
+        "z0": 15.4,
+        "plan": "square",
+        "wall": "clapboard",
+        "stages": [
+         {
+          "w": 2.8,
+          "h": 2.6,
+          "cornice": true,
+          "cornice_proj": 0.25,
+          "openings": {
+           "kind": "round",
+           "w": 0.9,
+           "h": 1.69,
+           "sill": 0.4,
+           "hood": "none",
+           "count": 1
+          }
+         }
+        ],
+        "cap": {
+         "kind": "dome",
+         "h": 1.82,
+         "covering": "tin"
+        },
+        "finial": 0.8
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         -9.5,
+         0.0
+        ],
+        "z0": 12.0,
+        "h": 4.6,
+        "w": 0.8,
+        "d": 0.8,
+        "material": "brick_wall",
+        "cap": true,
+        "cap_material": "stone_trim"
+       },
+       {
+        "at": [
+         9.5,
+         0.0
+        ],
+        "z0": 12.0,
+        "h": 4.6,
+        "w": 0.8,
+        "d": 0.8,
+        "material": "brick_wall",
+        "cap": true,
+        "cap_material": "stone_trim"
+       }
+      ],
+      "fire": {
+       "fate": "survived",
+       "left": "whole",
+       "sources": [
+        "edwards_chicago_directory_1871"
+       ],
+       "note": "Outside the burnt district (data/fire/1871.json): it stood."
+      },
+      "note": "No picture of this building is read: its form is the period's type for a asylum or home at the size its use needs (forms.py), reconstructed; see L-1871-civic-schools-3955.",
+      "sources": [
+       "edwards_chicago_directory_1871"
+      ]
+     },
+     "confidence": "reconstructed",
+     "sources": [
+      "edwards_chicago_directory_1871"
+     ],
+     "note": "The period's type for its use, at its use's size; see L-1871-civic-schools-3955."
+    }
+   }
+  }
+ ]
+}

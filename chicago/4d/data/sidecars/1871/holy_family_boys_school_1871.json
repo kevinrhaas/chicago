@@ -1,0 +1,338 @@
+{
+  "id": "holy_family_boys_school_1871",
+  "phase": "school_1871",
+  "name": "Holy Family School for Boys, Morgan Street",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/holy_family_boys_school_1871__school_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1868-01-01",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "Standing by 1868 (reconstructed) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
+  },
+  "change_note": "",
+  "placement": {
+    "local_e": -1140.746,
+    "local_n": -2167.267,
+    "rotation_deg": 359.29,
+    "position_confidence": "reconstructed",
+    "position_sources": [
+      "edwards_chicago_directory_1871"
+    ],
+    "position_note": "'Holy Family - (For boys) - Morgan, near 12th' (the directory). The plan draws no Morgan Street there: set on West Twelfth Street's north side at Morgan's place on the address grid (1000 W), its front to Twelfth; place reconstructed in place. Its middle stands at local E -1140.7 N -2167.3, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "symbolic_location": "Morgan Street just north of Twelfth Street.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        -8.0,
+        -13.0
+      ],
+      [
+        8.0,
+        -13.0
+      ],
+      [
+        8.0,
+        13.0
+      ],
+      [
+        -8.0,
+        13.0
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "16.0 m across the front by 26.0 m deep: the period's type for its use, reconstructed."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "blocks": [
+          {
+            "name": "the parish school",
+            "box": [
+              -8.0,
+              -13.0,
+              8.0,
+              13.0
+            ],
+            "storeys": [
+              4.2,
+              4.0,
+              3.8
+            ],
+            "wall": "brick_red",
+            "trim": "stone_trim",
+            "water_table": 0.4,
+            "belts": [
+              1
+            ],
+            "cornice": {
+              "kind": "light",
+              "proj": 0.35,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 5.12,
+              "eave": 0.4,
+              "covering": "slate",
+              "ridge": "y"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "n": 5,
+                  "margin": 1.7
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.6,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.6,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.5,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      2
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "door_round",
+                    "w": 1.8,
+                    "h": 3.3,
+                    "sill": 0.0,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "n": 8,
+                  "margin": 1.8
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.6,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.6,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.5,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 8,
+                  "margin": 1.8
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.6,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.6,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.5,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "n": 3,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.6,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.6,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.5,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "towers": [
+          {
+            "name": "the bell-cote on the gable",
+            "at": [
+              0.0,
+              -12.4
+            ],
+            "z0": 16.52,
+            "plan": "square",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 1.8,
+                "h": 2.6,
+                "openings": {
+                  "kind": "round",
+                  "w": 0.7,
+                  "h": 1.5,
+                  "sill": 0.6,
+                  "hood": "none",
+                  "count": 1
+                },
+                "cornice": true,
+                "cornice_proj": 0.15
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 1.8,
+              "covering": "slate"
+            },
+            "finial": 1.0
+          }
+        ],
+        "steps": [
+          {
+            "block": 0,
+            "face": "S",
+            "s0": 6.8,
+            "s1": 9.2,
+            "n": 5,
+            "rise": 0.16,
+            "tread": 0.24
+          }
+        ],
+        "fire": {
+          "fate": "survived",
+          "left": "whole",
+          "sources": [
+            "edwards_chicago_directory_1871"
+          ],
+          "note": "Outside the burnt district (data/fire/1871.json): it stood."
+        },
+        "note": "No picture of this building is read: its form is the period's type for a school-house at the size its use needs (forms.py), reconstructed; see L-1871-civic-schools-3955.",
+        "sources": [
+          "edwards_chicago_directory_1871"
+        ]
+      },
+      "confidence": "reconstructed",
+      "sources": [
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "The period's type for its use, at its use's size; see L-1871-civic-schools-3955."
+    },
+    "function": {
+      "value": "school",
+      "confidence": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "The Holy Family parish school for boys (Jesuit parish). Morgan Street near Twelfth."
+    },
+    "built": {
+      "value": 1868,
+      "confidence": "reconstructed",
+      "sources": [
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "No date of building is read; 1868 is reconstructed, bounded by its listing at the place in the 1871 directory."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    }
+  ],
+  "research_note": "HOLY FAMILY SCHOOL FOR BOYS, MORGAN STREET, built by T-3955 (Kevin 2026-12-04, asked what civic buildings were missing: 'Schools, asylums, markets next'; 'Oh plus the parochial schools too'; of stables, 'i am wondering if we are missing a bunch of those'). The Holy Family parish school for boys (Jesuit parish). Morgan Street near Twelfth. Read in: 'Schools Independent of the Board of Education': the Catholic parochial schools, the German Lutheran schools and others (djvu.txt lines 5446-5560). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-schools-3955).",
+  "research_doc": "",
+  "review_required": false
+}

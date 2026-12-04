@@ -1,0 +1,358 @@
+{
+ "id": "clarke_school_1871",
+ "name": "Clarke School, Ashland Avenue",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "school",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2"
+  ],
+  "note": "Clarke School (Frank B. Williams, principal). Ashland Avenue between Sampson and Leavitt."
+ },
+ "built": {
+  "value": 1869,
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2"
+  ],
+  "note": "Built 1869 (vol. 2, 'The Schools', the public schools one by one and the schools the fire destroyed (djvu.txt lines 28370-29330))."
+ },
+ "research_note": "CLARKE SCHOOL, ASHLAND AVENUE, built by T-3955 (Kevin 2026-12-04, asked what civic buildings were missing: 'Schools, asylums, markets next'; 'Oh plus the parochial schools too'; of stables, 'i am wondering if we are missing a bunch of those'). Clarke School (Frank B. Williams, principal). Ashland Avenue between Sampson and Leavitt. Read in: City and County Record, 'Schools and Boundaries of Districts' (Internet Archive OCR djvu.txt lines 5048-5446); vol. 2, 'The Schools', the public schools one by one and the schools the fire destroyed (djvu.txt lines 28370-29330). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-schools-3955).",
+ "phases": [
+  {
+   "id": "school_1871",
+   "documented_range": {
+    "from": "1869-01-01",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2"
+    ],
+    "note": "Standing by 1869 (attested) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
+   },
+   "position": {
+    "utm_e": 444676.818,
+    "utm_n": 4635910.385,
+    "rotation_deg": 268.97,
+    "symbolic_location": "Ashland Avenue south of Harrison Street.",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2"
+    ],
+    "note": "'Clark School - Ashland av. bet. Sampson and [Leavitt]' (the directory; its district runs from Taylor and Ashland west along Harrison); Andreas: completed 1 January 1869. Sampson Street is not on any plan read here: set on Ashland Avenue (1600 W) just south of Harrison by the address grid; place, side and height are reconstructed. Slid 16 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E -2395.9 N -1485.4, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      -11.0,
+      -9.0
+     ],
+     [
+      11.0,
+      -9.0
+     ],
+     [
+      11.0,
+      9.0
+     ],
+     [
+      -11.0,
+      9.0
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2"
+    ],
+    "note": "22.0 m across the front by 18.0 m deep: the period's type for its use, reconstructed."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "blocks": [
+       {
+        "name": "the school-house: class-rooms on every floor, the assembly hall at the top",
+        "box": [
+         -11.0,
+         -9.0,
+         11.0,
+         9.0
+        ],
+        "storeys": [
+         4.4,
+         4.2,
+         4.1
+        ],
+        "wall": "brick_red",
+        "trim": "stone_trim",
+        "water_table": 0.45,
+        "belts": [
+         1,
+         2
+        ],
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.6,
+         "brackets": 0.6
+        },
+        "roof": {
+         "kind": "hip",
+         "h": 3.96,
+         "eave": 0.55,
+         "covering": "slate"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "n": 7,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.4,
+            "w": 0.8,
+            "proj": 0.12
+           },
+           {
+            "s": 21.6,
+            "w": 0.8,
+            "proj": 0.12
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             3
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_round",
+            "w": 1.9,
+            "h": 3.4,
+            "sill": 0.0,
+            "hood": "arch"
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "n": 6,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 6,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 7,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         }
+        }
+       }
+      ],
+      "steps": [
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 9.4,
+        "s1": 12.6,
+        "n": 6,
+        "rise": 0.167,
+        "tread": 0.25
+       }
+      ],
+      "towers": [
+       {
+        "name": "the bell cupola",
+        "at": [
+         0.0,
+         0.0
+        ],
+        "z0": 16.06,
+        "plan": "square",
+        "wall": "clapboard",
+        "stages": [
+         {
+          "w": 3.2,
+          "h": 2.6,
+          "cornice": true,
+          "cornice_proj": 0.25,
+          "openings": {
+           "kind": "round",
+           "w": 1.02,
+           "h": 1.69,
+           "sill": 0.4,
+           "hood": "none",
+           "count": 1
+          }
+         }
+        ],
+        "cap": {
+         "kind": "dome",
+         "h": 2.08,
+         "covering": "tin"
+        },
+        "finial": 0.8
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         -9.8,
+         7.0
+        ],
+        "z0": 12.7,
+        "h": 4.96,
+        "w": 0.8,
+        "d": 0.8,
+        "material": "brick_wall",
+        "cap": true,
+        "cap_material": "stone_trim"
+       },
+       {
+        "at": [
+         9.8,
+         7.0
+        ],
+        "z0": 12.7,
+        "h": 4.96,
+        "w": 0.8,
+        "d": 0.8,
+        "material": "brick_wall",
+        "cap": true,
+        "cap_material": "stone_trim"
+       }
+      ],
+      "fire": {
+       "fate": "survived",
+       "left": "whole",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "Outside the burnt district (data/fire/1871.json): it stood."
+      },
+      "note": "No picture of this building is read: its form is the period's type for a school-house at the size its use needs (forms.py), reconstructed; see L-1871-civic-schools-3955.",
+      "sources": [
+       "edwards_chicago_directory_1871",
+       "andreas_1885_v2"
+      ]
+     },
+     "confidence": "reconstructed",
+     "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+     ],
+     "note": "The period's type for its use, at its use's size; see L-1871-civic-schools-3955."
+    }
+   }
+  }
+ ]
+}
