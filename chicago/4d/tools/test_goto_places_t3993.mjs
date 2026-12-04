@@ -22,7 +22,7 @@ for (const id of ['washington_street_tunnel_1871:east_entrance', 'washington_str
   'lasalle_street_tunnel_1871:south_entrance', 'lasalle_street_tunnel_1871:north_entrance',
   'washington_street_tunnel_1871:foot_passage_from', 'washington_street_tunnel_1871:foot_passage_to',
   'lake_tunnel_1871:shore_shaft', 'docks:main_stem_left',
-  'landmark:michigan_southern_depot_1871', 'landmark:union_depot_west_side_1871', 'landmark:panhandle_kinzie_depot_1871',
+  'landmark:union_depot_west_side_1871', 'landmark:panhandle_kinzie_depot_1871',
   'bridge:clark_street_bridge', 'park:lincoln_park', 'park:lake_park_1871', 'landmark:north_pier_1871']) {
   assert(ids.has(id), `1871 Go to lists ${id}`);
 }
@@ -48,8 +48,10 @@ assert(offeredKinds(d).some(([id]) => id === 'structure'), 'Places is offered on
 const tunnels = d.search('tunnel', { kind: 'structure' });
 assert(tunnels.length >= 7 && tunnels.every((r) => r.kind === 'place'), 'tunnel entrances listed under Places');
 assert(d.search('docks north of the river', { kind: 'all' }).length === 1, 'the docks are found from All');
-assert(d.search('depot', { kind: 'all' }).some((r) => r.id === 'landmark:michigan_southern_depot_1871'), 'a station is found by "depot"');
-assert(d.search('station', { kind: 'all' }).length >= 3, 'stations are found by "station"');
+assert(d.search('depot', { kind: 'all' }).some((r) => r.id === 'landmark:union_depot_west_side_1871'), 'a station is found by "depot"');
+// T-3996: the Rock Island depot is a building now (michigan_southern_rock_island_depot_1871), found
+// under Buildings from the town's registry, so two layer stations remain among the places.
+assert(d.search('station', { kind: 'all' }).length >= 2, 'stations are found by "station"');
 const row = d.byId('place', 'lasalle_street_tunnel_1871:south_entrance');
 const r = d.resolve(row);
 assert(r && r.structureId === null && r.standOff.e === row.e && r.standOff.n === row.n && r.local_e === row.e, 'a place resolves to its own stand');

@@ -54,6 +54,34 @@ export const ROLE = Object.freeze({ band: 1, house: 2 });
 const roleKind = (kind, role) => kind + 0.08 * role;
 
 /* -------------------------------------------------------------------------- */
+/* the lines over a template                                                   */
+/* -------------------------------------------------------------------------- */
+
+/** How thick the lines are, in metres: shrouds and stays, the running gear, ratlines. */
+export const ROPE_W = Object.freeze({ standing: 0.035, running: 0.025, ratline: 0.02 });
+const ROPE_RGB = [0.055, 0.045, 0.035];   // hemp, tarred dark (vessel-model.js ropeMaterial)
+
+/**
+ * T-3553 (Kevin, 2026-12-04: "the ships masts and ropes when walking up they pop on screen"):
+ * the lines a template carries over its mesh. The rigging, and under every spar a line along its
+ * axis, each with its real thickness `w` (metres), so fleet.js draws a line as much of a pixel as
+ * it covers at its distance (a mast thinner than a pixel still reads as a faint line, a shroud
+ * fades with distance) instead of a full dark pixel up to a cut and then nothing. `fine` marks
+ * the small stuff (ratlines, running gear) that fades out with the near hulls; `spar` marks a
+ * spar's line, which takes the spar's colour and the daylight. The lines are the same whichever
+ * detail the mesh is built at, so nothing in them changes when a hull's mesh does.
+ */
+class Rigging {
+  constructor() { this.pos = []; this.col = []; this.rope = []; }
+  line(a, b, { w = ROPE_W.standing, fine = 0, spar = 0, color = ROPE_RGB } = {}) {
+    this.pos.push(a[0], a[1], a[2], b[0], b[1], b[2]);
+    for (let i = 0; i < 2; i++) { this.col.push(color[0], color[1], color[2]); this.rope.push(w, fine, spar); }
+    return this;
+  }
+  spar(a, b, ra, rb, color = C.spar) { return this.line(a, b, { w: ra + rb, spar: 1, color }); }
+}
+
+/* -------------------------------------------------------------------------- */
 /* paint and wood                                                              */
 /* -------------------------------------------------------------------------- */
 
@@ -227,7 +255,10 @@ function buildSailer(kind, { coarse, rig, side }, p, ropes) {
   hullOf(p, ln, coarse, { bulwark: 0.95 });
   const deckAt = (x) => ln.sheer(clamp((L / 2 - x) / L, 0, 1)) - 0.06;
   const sides = coarse ? 4 : 7;
-  const sp = (a, b, ra, rb, o = {}) => p.spar(a, b, ra, rb, { sides, color: C.spar, ...o });
+  const sp = (a, b, ra, rb, { line = true, ...o } = {}) => {
+    if (line) ropes?.spar(a, b, ra, rb, o.color ?? C.spar);
+    return p.spar(a, b, ra, rb, { sides, color: C.spar, ...o });
+  };
   // Hatches, the cabin trunk aft, the windlass.
   if (!coarse) {
     for (const [fx, len] of [[0.28, 2.6], [0.06, 3.2], [-0.16, 2.6]]) {
@@ -235,7 +266,7 @@ function buildSailer(kind, { coarse, rig, side }, p, ropes) {
       p.box([x, deckAt(x) + 0.25, 0], [len / 2, 0.25, 1.15], { kind: SURF.paint, color: C.hatch });
     }
     const wx = L * 0.42;
-    sp([wx, deckAt(wx) + 0.5, -B * 0.3], [wx, deckAt(wx) + 0.5, B * 0.3], 0.22, 0.22);
+    sp([wx, deckAt(wx) + 0.5, -B * 0.3], [wx, deckAt(wx) + 0.5, B * 0.3], 0.22, 0.22, { line: false });
   }
   const cabX0 = -L * 0.27, cabX1 = -L * 0.44;
   house(p, cabX0, cabX1, deckAt(-L * 0.35) - 0.02, 1.15, B * 0.55, { coarse, color: C.white, win: 1.8 });
@@ -295,9 +326,10 @@ function buildSailer(kind, { coarse, rig, side }, p, ropes) {
       sp([throat[0] - 0.1, jaw[1] + 1.4, 0], [jaw[0] - gaffLen * 0.95, jaw[1] + 1.25, 0], 0.13, 0.09);
       furl(p, [jaw[0] - 0.4, jaw[1] + 1.1, 0], [boomEnd[0] + 0.6, boomEnd[1] + 0.12, 0], 0.3, C.canvas);
     }
-    if (ropes && !coarse) {
-      ropes.line([boomEnd[0] + 0.3, boomEnd[1], boomEnd[2]], [m.head[0], m.head[1] - 0.4, 0]);   // topping lift
-      ropes.line([boomEnd[0] + 0.6, boomEnd[1], boomEnd[2]], [boomEnd[0] + 0.6, deckAt(boomEnd[0]) + 0.9, boomEnd[2] * 0.5]);   // sheet
+    if (ropes) {
+      const run = { w: ROPE_W.running, fine: 1 };
+      ropes.line([boomEnd[0] + 0.3, boomEnd[1], boomEnd[2]], [m.head[0], m.head[1] - 0.4, 0], run);   // topping lift
+      ropes.line([boomEnd[0] + 0.6, boomEnd[1], boomEnd[2]], [boomEnd[0] + 0.6, deckAt(boomEnd[0]) + 0.9, boomEnd[2] * 0.5], run);   // sheet
     }
   }
   // Square sails: three yards on each square-rigged mast.
@@ -355,8 +387,8 @@ function buildSailer(kind, { coarse, rig, side }, p, ropes) {
     ropes.line([fore.tHead[0], fore.tHead[1] - 1.0, 0], [jbEnd[0], jbEnd[1], 0]);
     ropes.line([fore.head[0], fore.head[1] - 0.6, 0], [bsEnd[0], bsEnd[1] + 0.15, 0]);
     ropes.line([bsEnd[0], bsEnd[1], 0], [ln.x(0.02), -0.2, 0]);
-    if (!coarse) {
-      // Ratlines on the lower shrouds.
+    {
+      // Ratlines on the lower shrouds (the small stuff: they fade out with the near hulls).
       for (const m of masts) {
         const t = clamp((L / 2 - m.x) / L, 0, 1);
         const hb = ln.half(t) + 0.3;
@@ -365,7 +397,7 @@ function buildSailer(kind, { coarse, rig, side }, p, ropes) {
           const c0 = [m.x - 1.1, ln.sheer(t) + 0.3, sd * hb];
           for (let y = 0.6; y < (a1[1] - a0[1]) - 1; y += 0.42) {
             const f = y / (a1[1] - a0[1]);
-            ropes.line([lerp(a0[0], a1[0], f), lerp(a0[1], a1[1], f), lerp(a0[2], a1[2], f)], [lerp(c0[0], a1[0], f), lerp(c0[1], a1[1], f), lerp(c0[2], a1[2], f)]);
+            ropes.line([lerp(a0[0], a1[0], f), lerp(a0[1], a1[1], f), lerp(a0[2], a1[2], f)], [lerp(c0[0], a1[0], f), lerp(c0[1], a1[1], f), lerp(c0[2], a1[2], f)], { w: ROPE_W.ratline, fine: 1 });
           }
         }
       }
@@ -420,9 +452,11 @@ function buildPropeller({ coarse }, p, ropes) {
   for (const m of [fm, mm]) {
     const base = m === fm ? deckAt(m.x) : y0 + 2.72;
     p.spar([m.x, base - 0.1, 0], [m.x - 0.6, base + m.h, 0], 0.24, 0.12, { color: C.spar, sides: coarse ? 4 : 7 });
+    ropes?.spar([m.x, base - 0.1, 0], [m.x - 0.6, base + m.h, 0], 0.24, 0.12);
     m.top = [m.x - 0.6, base + m.h, 0]; m.base = base;
   }
   p.spar([fm.x - 0.1, fm.base + 1.6, 0], [fm.x - 7.5, fm.base + 2.2, 0], 0.12, 0.09, { color: C.spar, sides: coarse ? 4 : 6 });
+  ropes?.spar([fm.x - 0.1, fm.base + 1.6, 0], [fm.x - 7.5, fm.base + 2.2, 0], 0.12, 0.09);
   furl(p, [fm.x - 0.5, fm.base + 2.3, 0], [fm.x - 7.2, fm.base + 2.5, 0], 0.26, C.canvas);
   // Lifeboats on the upper deck aft.
   if (!coarse) for (const side of [-1, 1]) smallBoat(p, ln.x(0.9) + 2.4, y0 + 2.72 + 0.1, side * (hw / 2 - 1.0), 6.2, true);
@@ -464,6 +498,7 @@ function buildTug({ coarse }, p, ropes) {
   p.box([ln.x(0.82), y0 + 0.5, 0], [0.25, 0.5, 0.25], { kind: SURF.spar, color: C.spar });
   if (!coarse) p.box([ln.x(0.82), y0 + 0.85, 0], [0.12, 0.08, 0.6], { kind: SURF.spar, color: C.spar });
   p.spar([ln.x(0.08), y0 + 0.4, 0], [ln.x(0.08) - 0.3, y0 + 7.5, 0], 0.13, 0.08, { color: C.spar, sides: coarse ? 4 : 6 });
+  ropes?.spar([ln.x(0.08), y0 + 0.4, 0], [ln.x(0.08) - 0.3, y0 + 7.5, 0], 0.13, 0.08);
   // Rope fenders along the sides.
   if (!coarse) for (const side of [-1, 1]) for (const fx of [0.15, 0.35, 0.55, 0.75]) {
     const t = fx;
@@ -514,13 +549,14 @@ export const TEMPLATE_KEYS = Object.freeze([
 /**
  * Build one template: { geometry, lines (BufferGeometry | null), dims: { L, B, T, F, air, deckY } }.
  * The geometry carries position, normal, color, aSurf, aKind and _confidence (the vessel
- * material's attributes); `lines` the rigging, for near vessels only.
+ * material's attributes); `lines` the rigging and the spars' lines (position, color, and aRope =
+ * thickness in metres, fine, spar), the same at either detail (see Rigging above).
  */
 export function buildFleetTemplate(key, { coarse = false } = {}) {
   const [kind, state] = key.split(':');
   if (!FLEET_KINDS[kind]) throw new Error(`fleet: unknown kind '${kind}'`);
   const p = new Parts();
-  const ropes = coarse ? null : new Parts();
+  const ropes = new Rigging();
   let r;
   if (kind === 'propeller') r = buildPropeller({ coarse }, p, ropes);
   else if (kind === 'tug') r = buildTug({ coarse }, p, ropes);
@@ -532,9 +568,11 @@ export function buildFleetTemplate(key, { coarse = false } = {}) {
   geometry.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(geometry.getAttribute('position').count).fill(1), 1));
   geometry.computeBoundingSphere();
   let lines = null;
-  if (ropes?.lines.length) {
+  if (ropes.pos.length) {
     lines = new THREE.BufferGeometry();
-    lines.setAttribute('position', new THREE.Float32BufferAttribute(ropes.lines, 3));
+    lines.setAttribute('position', new THREE.Float32BufferAttribute(ropes.pos, 3));
+    lines.setAttribute('color', new THREE.Float32BufferAttribute(ropes.col, 3));
+    lines.setAttribute('aRope', new THREE.Float32BufferAttribute(ropes.rope, 3));
   }
   const h = FLEET_KINDS[kind].hull;
   return { key, kind, state, geometry, lines, dims: { ...h, air: r.air, deckY: r.ln.sheer(0.5) } };

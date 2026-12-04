@@ -15,7 +15,10 @@
  *   - at night nothing moves and no canvas is set; in winter only the moored hulls are drawn;
  *   - on the fire clock the named losses char and burn down to the deck, the other hulls on
  *     quays the fire reached are gone before it comes, and those beyond it stay;
- *   - a pick on a hull answers with its own card, naming her if a source does.
+ *   - a pick on a hull answers with its own card, naming her if a source does;
+ *   - nothing pops (T-3553): the lines are the same at both details and carry their thickness and
+ *     a line down each spar; walking up the river at Full, Balanced and Light no hull's share of
+ *     the near template or of being drawn jumps in a step, and every drawn rigged hull has lines.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -40,6 +43,7 @@ const ok = (cond, msg) => { assert.ok(cond, msg); checks += 1; };
 // --- 1. the templates -----------------------------------------------------------------------
 const FAR_TRIS_MAX = 2600;
 const sizes = {};
+const linesAt = {};
 for (const key of TEMPLATE_KEYS) {
   for (const coarse of [false, true]) {
     const t = buildFleetTemplate(key, { coarse });
@@ -53,7 +57,21 @@ for (const key of TEMPLATE_KEYS) {
     ok(span >= L * 0.98 && span < L * 1.6, `${key}: spans ${span.toFixed(1)} m for a ${L} m hull`);
     ok(g.boundingBox.min.y > -FLEET_KINDS[t.kind].hull.T - 1, `${key}: reaches below her keel`);
     if (coarse) ok(tris <= FAR_TRIS_MAX, `${key}: the far template has ${tris} triangles (budget ${FAR_TRIS_MAX})`);
-    else ok(!!t.lines || t.kind === 'canal_boat', `${key}: the near template has no rigging`);
+    ok(!!t.lines || t.kind === 'canal_boat', `${key}: the ${coarse ? 'far' : 'near'} template has no rigging`);
+    // T-3553 (no pop): the lines are the same at either detail, each with its thickness.
+    if (t.lines) {
+      const pos = Array.from(t.lines.getAttribute('position').array);
+      linesAt[key] ??= JSON.stringify(pos);
+      ok(linesAt[key] === JSON.stringify(pos), `${key}: the rigging changes between the near and far template (it would pop)`);
+      const rope = t.lines.getAttribute('aRope');
+      ok(rope && rope.count === pos.length / 3, `${key}: lines carry no thickness`);
+      let spars = 0;
+      for (let i = 0; i < rope.count; i++) {
+        ok(rope.getX(i) > 0.005 && rope.getX(i) < 1.2, `${key}: line ${i} is ${rope.getX(i)} m thick`);
+        if (rope.getZ(i) > 0.5) spars++;
+      }
+      ok(spars >= 2, `${key}: no line down her spars (a mast thinner than a pixel would vanish)`);
+    }
     g.dispose();
   }
 }
@@ -212,4 +230,41 @@ ok(pick.record.sidecar.attributes.fire.confidence === 'attested', 'her loss is n
   fleet.dispose();
 }
 layer.dispose();
+
+// --- 4. nothing pops as the visitor walks up (T-3553, Kevin 2026-12-04) --------------------------
+// Walk up the main river from the west in 2 m steps at each detail: every hull's share of the near
+// template and of being drawn at all changes a little per step, never at a stroke; the near
+// template never holds more than its cap; and every drawn hull with masts has her lines.
+const { createFleet } = await import('../renderers/web/js/fleet.js');
+h = 16; sea = 'summer';
+for (const detail of ['full', 'balanced', 'light']) {
+  const probs = [];
+  const f = createFleet({ doc, terrain, problems: probs, detail, hour: () => 16, season: () => 'summer', fire: () => null },
+    { group: new THREE.Group(), census: { refused: 0 }, things: [] });
+  ok(probs.length === 0, `${detail}: ${probs.join('; ')}`);
+  const walkCam = new THREE.PerspectiveCamera(62, 16 / 9, 0.5, 28000);
+  const prev = new Map();
+  let worstNear = 0, worstFar = 0, steps = 0, linesMin = Infinity;
+  for (let e = -2600; e <= 1400; e += 2) {
+    walkCam.position.set(e, 3, -60); walkCam.lookAt(e + 100, 3, -60); walkCam.updateMatrixWorld();
+    f.update(0, walkCam);
+    steps++;
+    for (const v of f.vessels) {
+      if (v.rec.route) continue;   // the movers move on their own
+      const p = prev.get(v);
+      if (p) { worstNear = Math.max(worstNear, Math.abs(v.nearF - p.nearF)); worstFar = Math.max(worstFar, Math.abs(v.farF - p.farF)); }
+      prev.set(v, { nearF: v.nearF, farF: v.farF });
+    }
+    let near = 0;
+    for (const m of f.fleet.meshes.values()) if (m && m.mesh.name.endsWith('|near')) near += m.used;
+    ok(near <= ({ full: 22, balanced: 14, light: 8 })[detail], `${detail}: ${near} hulls in the near template at e=${e}`);
+    const rigged = f.vessels.filter((v) => v.drawn && v.char <= 0.5 && v.kind !== 'canal_boat').length;
+    if (rigged) linesMin = Math.min(linesMin, f.census.lines / rigged);
+  }
+  ok(worstNear < 0.2, `${detail}: a hull's share of the near template jumped ${worstNear.toFixed(2)} in one 2 m step (a pop)`);
+  ok(worstFar < 0.05, `${detail}: a hull's fade far off jumped ${worstFar.toFixed(2)} in one 2 m step (a pop)`);
+  ok(linesMin >= 8, `${detail}: only ${linesMin.toFixed(1)} line ends per drawn rigged hull (masts and rigging would be missing far off)`);
+  f.dispose();
+}
+
 console.log(`test_fleet_1871: OK — ${checks} checks; ${doc.vessels.length} vessels; triangles per template ${JSON.stringify(sizes)}`);

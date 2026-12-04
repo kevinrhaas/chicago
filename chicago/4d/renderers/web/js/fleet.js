@@ -10,9 +10,19 @@
  * reaching across the wind in the offing). vessels.js hands a doc of kind 'fleet' here.
  *
  * COST. Each kind and canvas state is ONE template (fleet-model.js), drawn as instances: one
- * draw per template at two levels of detail. The nearest few take the full template and their
- * rigging (one merged line set); the rest the coarse one. Every instance matrix is written each
- * frame (a few hundred numbers); nothing is rebuilt as the visitor moves.
+ * draw per template at two levels of detail. The nearest few take the full template; the rest the
+ * coarse one. Every instance matrix is written each frame (a few hundred numbers); nothing is
+ * rebuilt as the visitor moves.
+ *
+ * NOTHING POPS (T-3553; Kevin, 2026-12-04: "the ships masts and ropes when walking up they pop on
+ * screen ... at all resolution levels"). A hull passes between the two details over a band, the
+ * two meshes sharing her pixels in a complementary screen-door dither (aFleet.z), and the band's
+ * edge is the cap-th nearest hull's distance, which moves smoothly as the visitor walks, so no
+ * hull drops out of the near set at once. Every drawn hull carries her rigging and a line down
+ * every spar, each line drawn as much of a pixel as the rope or spar covers at its distance
+ * (fleet-model.js Rigging), so a mast too thin for its mesh to cover a pixel stays a faint line
+ * and a shroud fades with distance rather than appearing; the small stuff (ratlines, running
+ * gear) fades out inside the near band. Balanced and Light let the far hulls go in a dither too.
  *
  * THE DAY AND THE YEAR. By day the tugs steam and the schooners sail; at night they lie still,
  * canvas furled. In winter the harbour is shut (Andreas II p. 73: closed at least three months),
@@ -24,7 +34,7 @@
  * fire reached is gone before it comes ("escaped by being towed up the North Branch").
  */
 import * as THREE from 'three';
-import { vesselMaterial, vesselLight, ropeMaterial } from './vessel-model.js';
+import { vesselMaterial, vesselLight } from './vessel-model.js';
 import { FLEET_KINDS, buildFleetTemplate } from './fleet-model.js';
 import { createFleetHelm } from './fleet-helm.js';
 
@@ -34,8 +44,15 @@ const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 /** The full template and its rigging this near (by detail), and at most this many at once. */
 const NEAR_M = { full: 320, balanced: 240, light: 150 };
 const NEAR_CAP = { full: 22, balanced: 14, light: 8 };
-/** Past this a hull is a speck in the haze: Balanced and Light leave her out (Full draws every one). */
+/** The near template comes in over this share of the near reach (and never wider than a third of it). */
+const NEAR_BAND = 0.3;
+/** Past this a hull is a speck in the haze: Balanced and Light let her go (Full draws every one) over the last FAR_BAND of it. */
 const FAR_M = { full: Infinity, balanced: 4200, light: 2800 };
+const FAR_BAND = 0.15;
+/** Lines read a little heavier than their bare width (a photograph's halation round a dark line on the sky). */
+const ROPE_GAIN = 1.6;
+/** The small stuff (ratlines, running gear) is gone this far inside the near band's edge (a hull's half length). */
+const FINE_INSET_M = 30;
 /** A hull on a quay the fire reached is towed away this many minutes before it gets there. */
 const TOWED_AHEAD_MIN = 45;
 const SET_STATES = new Set(['schooner', 'schooner3']);
@@ -49,13 +66,19 @@ function fleetMaterial(confidence) {
   const prev = mat.onBeforeCompile;
   mat.onBeforeCompile = (shader, renderer) => {
     prev.call(mat, shader, renderer);
-    shader.vertexShader = 'attribute vec2 aFleet;\nvarying vec2 vFleet;\n' + shader.vertexShader
+    shader.vertexShader = 'attribute vec3 aFleet;\nvarying vec3 vFleet;\n' + shader.vertexShader
       .replace('#include <color_vertex>', `#include <color_vertex>
   #ifdef USE_INSTANCING_COLOR
   vColor.xyz = mix(vColor.xyz, color.xyz, step(0.5, aKind));   // only the planking takes the paint
   #endif
   vFleet = aFleet;`);
-    shader.fragmentShader = 'varying vec2 vFleet;\n' + shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+    shader.fragmentShader = 'varying vec3 vFleet;\n' + shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+  // Between the two details (and fading out far off), a complementary screen-door: z > 0 keeps
+  // the pixels under z, z < 0 the rest; 1 keeps all.
+  if (vFleet.z < 0.999) {
+    float hz = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    if (vFleet.z >= 0.0 ? hz >= vFleet.z : hz < -vFleet.z) discard;
+  }
   if (vFleet.x > 0.001) {
     if (vFleet.x > 0.5 && vVesselY > vFleet.y) discard;
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.035, 0.03, 0.027), smoothstep(0.0, 1.0, vFleet.x));
@@ -63,7 +86,46 @@ function fleetMaterial(confidence) {
   #include <emissivemap_fragment>`);
   };
   const key = mat.customProgramCacheKey;
-  mat.customProgramCacheKey = () => `${key.call(mat)}|fleet-1871-v1`;
+  mat.customProgramCacheKey = () => `${key.call(mat)}|fleet-1871-v2`;
+  return mat;
+}
+
+/**
+ * The lines' material: each vertex as much of a pixel as its rope or spar covers where it is
+ * (aRope.x metres thick, uRopePx pixels per unit of thickness over distance), the small stuff
+ * (aRope.y) gone outside uRopeFine, everything gone past uRopeFar; a spar's line (aRope.z) takes
+ * the daylight, a rope stays tarred dark. Fog as any line.
+ */
+function fleetRopeMaterial() {
+  const mat = new THREE.LineBasicMaterial({ color: 0xffffff, vertexColors: true, transparent: true, depthWrite: false });
+  mat.name = 'fleet-1871-rigging';
+  const uniforms = {
+    uRopePx: { value: 600 }, uRopeFine: { value: new THREE.Vector2(0, 1) },
+    uRopeFar: { value: new THREE.Vector2(1e9, 2e9) }, uVesselLight: vesselLight,
+  };
+  mat.userData.ropeUniforms = uniforms;
+  mat.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = `attribute vec3 aRope;
+uniform float uRopePx;
+uniform vec2 uRopeFine;
+uniform vec2 uRopeFar;
+uniform float uVesselLight;
+varying float vRopeA;
+` + shader.vertexShader.replace('#include <fog_vertex>', `#include <fog_vertex>
+  float ropeD = max(-mvPosition.z, 0.05);
+  float ropeA = clamp(aRope.x * ${ROPE_GAIN.toFixed(2)} * uRopePx / ropeD, 0.0, 1.0);
+  ropeA *= mix(1.0, 1.0 - smoothstep(uRopeFine.x, uRopeFine.y, ropeD), aRope.y);
+  ropeA *= 1.0 - smoothstep(uRopeFar.x, uRopeFar.y, ropeD);
+  vRopeA = ropeA;
+  #ifdef USE_COLOR
+  vColor.rgb *= mix(1.0, mix(0.12, 0.72, uVesselLight), aRope.z);
+  #endif`);
+    shader.fragmentShader = 'varying float vRopeA;\n' + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  diffuseColor.a *= vRopeA;
+  if (diffuseColor.a < 0.003) discard;`);
+  };
+  mat.customProgramCacheKey = () => 'fleet-1871-rigging-v1';
   return mat;
 }
 
@@ -82,7 +144,8 @@ export function createFleet({
   group.name = 'fleet-1871';
   const tier = coarse ? 'light' : (detail === 'light' ? 'light' : detail === 'balanced' ? 'balanced' : 'full');
   const mat = fleetMaterial(confidence);
-  const rope = ropeMaterial();
+  const rope = fleetRopeMaterial();
+  const ropeU = rope.userData.ropeUniforms;
   const sources = doc.sources ?? {};
   const routes = {};
   for (const [id, r] of Object.entries(doc.routes ?? {})) routes[id] = { ...r, n: r.points.length };
@@ -127,7 +190,7 @@ export function createFleet({
     try {
       const t = buildFleetTemplate(key, { coarse: !near });
       const cap = Math.max(1, near ? Math.min(capFor(key), NEAR_CAP[tier]) : capFor(key));
-      const aFleet = new THREE.InstancedBufferAttribute(new Float32Array(cap * 2), 2);
+      const aFleet = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
       aFleet.setUsage(THREE.DynamicDrawUsage);
       t.geometry.setAttribute('aFleet', aFleet);
       const mesh = new THREE.InstancedMesh(t.geometry, mat, cap);
@@ -142,7 +205,10 @@ export function createFleet({
       mesh.visible = false;
       mesh.userData.fleet = true;
       group.add(mesh);
-      if (near && t.lines) lineTemplates.set(key, t.lines.getAttribute('position').array);
+      if (t.lines && !lineTemplates.has(key)) {
+        lineTemplates.set(key, { pos: t.lines.getAttribute('position').array, col: t.lines.getAttribute('color').array, rope: t.lines.getAttribute('aRope').array });
+        t.lines.dispose();
+      }
       m = { mesh, cap, aFleet, dims: t.dims, used: 0 };
     } catch (err) {
       problems.push(`fleet: template ${id} refused — ${err.message}`);
@@ -151,13 +217,25 @@ export function createFleet({
     meshes.set(id, m);
     return m;
   }
-  // The rigging of the near hulls, one line set rewritten when they move or change.
-  const lineGeo = new THREE.BufferGeometry();
-  let lineCap = 0;
-  const lines = new THREE.LineSegments(lineGeo, rope);
-  lines.name = 'fleet-rigging';
-  lines.frustumCulled = false;
-  group.add(lines);
+  // The lines of every drawn hull, in three sets: the still hulls' rigging and spars (rewritten
+  // when who is drawn changes), their small stuff (when the near set changes), and the hulls
+  // under way with their tow lines (rewritten as they move).
+  const pxSize = new THREE.Vector2();
+  function lineSet(name) {
+    const geo = new THREE.BufferGeometry();
+    const obj = new THREE.LineSegments(geo, rope);
+    obj.name = name;
+    obj.frustumCulled = false;
+    obj.visible = false;
+    obj.onBeforeRender = (renderer, scene, cam) => {
+      const rt = renderer.getRenderTarget?.();
+      const hpx = rt ? rt.height : renderer.getDrawingBufferSize(pxSize).y;
+      ropeU.uRopePx.value = hpx * (cam.projectionMatrix?.elements?.[5] ?? 1.6) / 2;
+    };
+    group.add(obj);
+    return { geo, obj, cap: 0, key: '' };
+  }
+  const still = lineSet('fleet-rigging'), fine = lineSet('fleet-rigging-fine'), moving = lineSet('fleet-rigging-moving');
 
   /* ---------------------------------------------------------------- routes */
   function routeAt(route, s) {
@@ -203,7 +281,7 @@ export function createFleet({
 
   /* ---------------------------------------------------------------- each frame */
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e3 = new THREE.Euler(), pos = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
-  let clock = 0, lineIn = 0, lastNearKey = '';
+  let clock = 0, lineIn = 0;
   out.update = (dt, camera) => {
     if (!camera) return;
     watchFire();
@@ -251,18 +329,30 @@ export function createFleet({
       v.d = Math.hypot(v.pose.e - ce, v.pose.n - cn);
     }
     helm.update(dt, camera, { pilotNow: pilot()?.craft ?? null });
-    // The nearest take the full template.
+    // The nearest take the full template, coming in over a band whose outer edge is the near
+    // reach or, where more hulls than the cap lie inside it, the cap-th nearest's distance (which
+    // moves smoothly as the visitor walks, so no hull leaves the near set at a stroke).
     const cap = NEAR_CAP[tier], reach = NEAR_M[tier];
-    const near = vessels.filter((v) => v.present && v.d < reach).sort((a, b) => a.d - b.d).slice(0, cap);
-    const nearSet = new Set(near);
+    const inReach = vessels.filter((v) => v.present && v.d < reach).sort((a, b) => a.d - b.d);
+    const edge = inReach.length >= cap ? inReach[cap - 1].d : reach;
+    const band = Math.max(1, Math.min(reach * NEAR_BAND, edge / 3));
+    const farM = FAR_M[tier], farIn = farM * (1 - FAR_BAND);
     for (const m of meshes.values()) if (m) m.used = 0;
-    let drawn = 0, sailing = 0;
-    for (const v of vessels) {
-      v.near = nearSet.has(v);
-      if (!v.present || v.d > FAR_M[tier]) continue;
-      const s = slot(v.key, v.near) ?? slot(v.key, false);
-      if (!s || s.used >= s.cap) continue;
+    let drawn = 0, sailing = 0, nearN = 0;
+    const put = (s, v, z) => {
+      if (!s || s.used >= s.cap) return false;
       const i = s.used++;
+      s.mesh.setMatrixAt(i, m4);
+      s.mesh.setColorAt(i, v.paint);
+      s.aFleet.setXYZ(i, v.char, (s.dims.deckY ?? 2) + 0.5, z);
+      return true;
+    };
+    for (const v of vessels) {
+      v.nearF = v.present && v.d < edge ? smooth((edge - v.d) / band) : 0;
+      v.farF = farM === Infinity ? 1 : 1 - smooth((v.d - farIn) / (farM - farIn));
+      v.near = v.nearF > 0;
+      v.drawn = v.present && v.farF > 0;
+      if (!v.drawn) continue;
       // A breath of the water under her: a few centimetres of heave and a little roll.
       const w = clock * 0.9 + v.phase * 6.28;
       const heave = 0.03 * Math.sin(w) + (v.rec.state === 'underway' || v.speed ? 0.05 * Math.sin(w * 1.7) : 0);
@@ -272,9 +362,11 @@ export function createFleet({
       e3.set(roll, (90 - v.pose.bearing) * DEG, 0.003 * Math.sin(w * 0.7), 'YZX');
       q.setFromEuler(e3);
       m4.compose(pos, q, one);
-      s.mesh.setMatrixAt(i, m4);
-      s.mesh.setColorAt(i, v.paint);
-      s.aFleet.setXY(i, v.char, (s.dims.deckY ?? 2) + 0.5);
+      // Both details over the band, sharing her pixels; the far one alone fading out far off.
+      let nearDrawn = false;
+      if (v.near) nearDrawn = put(slot(v.key, true), v, v.nearF >= 0.999 ? 1 : v.nearF);
+      if (nearDrawn) nearN++;
+      if (!nearDrawn || v.nearF < 0.999) put(slot(v.key, false), v, nearDrawn ? -v.nearF : Math.min(1, v.farF));
       v.matrix = v.matrix ?? new THREE.Matrix4();
       v.matrix.copy(m4);
       drawn++;
@@ -288,16 +380,30 @@ export function createFleet({
     }
     out.census.drawn = drawn;
     out.census.sailing = sailing;
-    out.census.near = near.length;
-    // The rigging of the near hulls: rewritten when the set or a mover among them changes.
-    const nearKey = near.map((v) => `${v.id}:${v.key}:${v.char > 0.5 ? 1 : 0}`).join(',');
-    const moving = near.some((v) => v.rec.route || helm.isAway(v));
+    out.census.near = nearN;
+    // The lines: still hulls' rigging when who is drawn changes, their small stuff when the near
+    // set does, the hulls under way as they move.
+    ropeU.uRopeFine.value.set(Math.max(0, edge - FINE_INSET_M - band), Math.max(0.5, edge - FINE_INSET_M));
+    if (farM === Infinity) ropeU.uRopeFar.value.set(1e9, 2e9); else ropeU.uRopeFar.value.set(farIn, farM);
+    const lit = (v) => v.drawn && v.char <= 0.5 && v.matrix;
+    // A hull at the visitor's helm, or left by them, moves with the movers (fleet-helm.js).
+    const stillNow = vessels.filter((v) => !v.rec.route && !helm.isAway(v) && lit(v));
+    const sig = (list) => list.map((v) => `${v.id}:${v.key}`).join(',');
+    const sk = sig(stillNow);
+    if (sk !== still.key) { still.key = sk; writeLines(still, stillNow, false); }
+    const fineNow = stillNow.filter((v) => v.near);
+    const fk = sig(fineNow);
+    if (fk !== fine.key) { fine.key = fk; writeLines(fine, fineNow, true); }
+    const movers = vessels.filter((v) => (v.rec.route || helm.isAway(v)) && lit(v));
     lineIn -= dt;
-    if (nearKey !== lastNearKey || (moving && lineIn <= 0)) {
-      writeLines(near);
+    const mk = sig(movers) + movers.map((v) => (v.near ? 1 : 0)).join('');
+    if (mk !== moving.key || (movers.length && lineIn <= 0)) {
+      moving.key = mk;
       lineIn = 0.05;
-      lastNearKey = nearKey;
+      writeLines(moving, movers, null);
     }
+    out.census.lines = (still.obj.visible ? still.geo.drawRange.count : 0) + (fine.obj.visible ? fine.geo.drawRange.count : 0)
+      + (moving.obj.visible ? moving.geo.drawRange.count : 0);
   };
 
   function defaultKey(kind) {
@@ -307,41 +413,58 @@ export function createFleet({
   }
 
   const tmp = new THREE.Vector3();
-  function writeLines(near) {
+  const TOW_RGB = [0.055, 0.045, 0.035];
+  /**
+   * Write `list`'s lines into `set`: `wantFine` true = only the small stuff, false = all but it,
+   * null = everything for the near ones and all but it for the rest (the movers), with tow lines.
+   */
+  function writeLines(set, list, wantFine) {
+    const keepLine = (v, fineFlag) => (wantFine === true ? fineFlag > 0.5 : wantFine === false ? fineFlag < 0.5 : (fineFlag < 0.5 || v.near));
     let count = 0;
     const parts = [];
-    for (const v of near) {
-      if (v.char > 0.5 || !v.matrix) continue;
+    for (const v of list) {
       const t = lineTemplates.get(v.key);
       if (!t) continue;
       parts.push([v, t]);
-      count += t.length;
+      count += t.pos.length;
     }
-    // The tow line, tug's bitts to the schooner's bow.
-    const tows = near.filter((v) => v.rec.tow_of && byId.get(v.rec.tow_of)?.present);
+    const tows = wantFine === null ? list.filter((v) => v.rec.tow_of && byId.get(v.rec.tow_of)?.drawn) : [];
     count += tows.length * 6;
-    if (count > lineCap) {
-      lineCap = Math.ceil(count * 1.3 / 6) * 6;
-      lineGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(lineCap), 3).setUsage(THREE.DynamicDrawUsage));
-    }
-    const arr = lineGeo.getAttribute('position')?.array;
-    if (!arr) { lines.visible = false; return; }
-    let o = 0;
-    for (const [v, t] of parts) {
-      for (let i = 0; i < t.length; i += 3) {
-        tmp.set(t[i], t[i + 1], t[i + 2]).applyMatrix4(v.matrix);
-        arr[o++] = tmp.x; arr[o++] = tmp.y; arr[o++] = tmp.z;
+    if (count > set.cap) {
+      set.cap = Math.ceil(count * 1.3 / 6) * 6;
+      for (const name of ['position', 'color', 'aRope']) {
+        set.geo.setAttribute(name, new THREE.BufferAttribute(new Float32Array(set.cap), 3).setUsage(THREE.DynamicDrawUsage));
       }
     }
+    const P = set.geo.getAttribute('position')?.array;
+    if (!P) { set.obj.visible = false; return; }
+    const Cc = set.geo.getAttribute('color').array, R = set.geo.getAttribute('aRope').array;
+    let o = 0;
+    for (const [v, t] of parts) {
+      for (let i = 0; i < t.pos.length; i += 6) {
+        if (!keepLine(v, t.rope[i + 1])) continue;
+        for (let j = i; j < i + 6; j += 3) {
+          tmp.set(t.pos[j], t.pos[j + 1], t.pos[j + 2]).applyMatrix4(v.matrix);
+          P[o] = tmp.x; P[o + 1] = tmp.y; P[o + 2] = tmp.z;
+          Cc[o] = t.col[j]; Cc[o + 1] = t.col[j + 1]; Cc[o + 2] = t.col[j + 2];
+          R[o] = t.rope[j]; R[o + 1] = t.rope[j + 1]; R[o + 2] = t.rope[j + 2];
+          o += 3;
+        }
+      }
+    }
+    // The tow line, tug's bitts to the schooner's bow.
     for (const v of tows) {
       const tug = byId.get(v.rec.tow_of);
       const [ae, an] = toEnu(tug.pose, -tug.L * 0.32, 0);
       const [be, bn] = toEnu(v.pose, v.L * 0.5 + 0.5, 0);
-      arr.set([ae, 1.6, -an, be, 2.2, -bn], o); o += 6;
+      P.set([ae, 1.6, -an, be, 2.2, -bn], o);
+      Cc.set([...TOW_RGB, ...TOW_RGB], o);
+      R.set([0.05, 0, 0, 0.05, 0, 0], o);
+      o += 6;
     }
-    lineGeo.setDrawRange(0, o / 3);
-    lineGeo.getAttribute('position').needsUpdate = true;
-    lines.visible = o > 0;
+    set.geo.setDrawRange(0, o / 3);
+    for (const name of ['position', 'color', 'aRope']) set.geo.getAttribute(name).needsUpdate = true;
+    set.obj.visible = o > 0;
   }
 
   /* ---------------------------------------------------------------- picking */
@@ -420,7 +543,8 @@ export function createFleet({
   out.dispose = () => {
     unsub?.();
     for (const m of meshes.values()) if (m) { m.mesh.geometry.dispose(); m.mesh.dispose?.(); }
-    lineGeo.dispose(); mat.dispose(); rope.dispose();
+    for (const set of [still, fine, moving]) set.geo.dispose();
+    mat.dispose(); rope.dispose();
     helm.dispose();
   };
   group.userData.census = out.census;

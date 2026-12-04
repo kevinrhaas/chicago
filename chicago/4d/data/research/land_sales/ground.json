@@ -35,7 +35,7 @@
       "block_not_on_the_sheet": 0,
       "description_not_read": 3
     },
-    "structures_placed": 1172,
+    "structures_placed": 1173,
     "structures_reached": 150,
     "structures_reached_by_grade": {
       "inferred": 41,
@@ -45,7 +45,7 @@
       "09": 620,
       "10": 4,
       "15": 8,
-      "16": 83,
+      "16": 84,
       "outside the four sections": 307
     },
     "school_section": {
@@ -40697,6 +40697,7 @@
       "madison_front_west_of_corner_block_1871",
       "madison_low_front_east_of_green_room_1871",
       "mcvickers_theatre_1871",
+      "michigan_southern_rock_island_depot_1871",
       "national_elevator_1871",
       "oleary_barn_1871",
       "oleary_cottage_1871",
