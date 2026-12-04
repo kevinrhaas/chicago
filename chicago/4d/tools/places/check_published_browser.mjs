@@ -370,6 +370,12 @@ try {
         axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
       window.testPad = pad;
       Object.defineProperty(navigator, 'getGamepads', { value: () => [pad] });
+      // Newer Chromium exposes iOS's motion-permission prompt under phone emulation and
+      // answers it outside a real gesture; the test's sensor is simulated, so grant it.
+      if (phone && typeof DeviceOrientationEvent?.requestPermission === 'function') {
+        Object.defineProperty(DeviceOrientationEvent, 'requestPermission',
+          { configurable: true, writable: true, value: async () => 'granted' });
+      }
       if (!phone) {
         Object.defineProperty(navigator, 'xr', { value: {
           isSessionSupported: async (mode) => mode === 'immersive-vr',
