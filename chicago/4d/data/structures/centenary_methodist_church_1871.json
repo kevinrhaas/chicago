@@ -1,0 +1,769 @@
+{
+ "id": "centenary_methodist_church_1871",
+ "name": "Centenary Methodist Episcopal Church, West Monroe Street",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "church",
+  "confidence": "attested",
+  "sources": [
+   "jevne_almini_1866_centenary_plate",
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "Centenary Methodist Episcopal Church, Rev. C. H. Fowler, pastor (the letterpress; the 1871 directory: 'ns. Monroe, bet. Morgan and Aberdeen')."
+ },
+ "built": {
+  "value": 1866,
+  "confidence": "attested",
+  "sources": [
+   "jevne_almini_1866_centenary_plate"
+  ],
+  "note": "W. W. Boyington, architect; the minor hall opened 17 February 1867 with the building unfinished, the main auditorium to be finished during 1867 (the letterpress)."
+ },
+ "research_note": "CENTENARY METHODIST EPISCOPAL CHURCH, built by T-3955 for the 1871 scene to the plate 'Centenary M. E. Church' in Jevne & Almini's Chicago Illustrated (1866-1867) and Sheahan's letterpress to it: 'situated on West Monroe street, between Morgan and Aberdeen streets, and fronts south', its front 'of Athens marble, rock faced', 'the triple arched entrance, the strong outlines, the octagonal turrets and buttresses, the gables and stone crosses', '76 feet front by 118 feet deep, exclusive of the buttresses', 'the lower story is above the level of the street'. The 1871 directory lists it on the north side of Monroe between Morgan and Aberdeen. The plate is drawn from Monroe Street to the south-west; across the street from it stood the Second Baptist Church (second_baptist_church_1871), whose pilastered north side the plate draws at its right edge. No massing block in data/landmarks/research.json stands for it.",
+ "phases": [
+  {
+   "id": "church_1867_1871",
+   "documented_range": {
+    "from": "1867-02-17",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+     "jevne_almini_1866_centenary_plate",
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "Opened 17 February 1867 (the letterpress); listed in the 1871 directory; west of the burned district, it stood after the fire. The range ends with the year the 1871 scene covers."
+   },
+   "position": {
+    "utm_e": 445853.581,
+    "utm_n": 4636745.738,
+    "rotation_deg": 359.4,
+    "symbolic_location": "North side of West Monroe Street between Morgan and Aberdeen Streets, its front to the south.",
+    "confidence": "inferred",
+    "sources": [
+     "jevne_almini_1866_centenary_plate",
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "The footprint's origin is the front's south-west corner (the turrets stand half outside it); the front's south-east corner stands at local E -1195.96 N -649.82, 3.0 m back of Monroe Street's north building line as the 1871 scene draws it (the 1870 plan's arterial, 24 m and 3 m walks) and 15 m west of Morgan Street's west line there (the scene's grid line, 12 m and 2.3 m walks). The street, the side and the block are the letterpress's and the directory's; the 15 m (a frame house's lot, which the plate draws east of the church) and the 3 m forecourt are reconstructed. The plate's camera, solved, stands on the south side of Monroe Street west of the Second Baptist Church, which the plate draws at its right edge.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set in the block the letterpress names on the 1871 scene's street lines; no traced footprint of the church is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0,
+      0
+     ],
+     [
+      23.16,
+      0
+     ],
+     [
+      23.16,
+      35.97
+     ],
+     [
+      0,
+      35.97
+     ]
+    ],
+    "confidence": "attested",
+    "sources": [
+     "jevne_almini_1866_centenary_plate"
+    ],
+    "note": "76 by 118 ft (23.16 by 35.97 m) exclusive of the buttresses, the letterpress's dimensions."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "attested",
+      "sheet": "centenary_methodist_church_1871",
+      "fire": {
+       "fate": "survived",
+       "left": "whole",
+       "confidence": "inferred",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "The fire crossed the West Division only between the river and Jefferson Street, from De Koven Street north to Van Buren Street (Andreas vol. 2, pp. 717-718); Monroe Street between Morgan and Aberdeen lay about a kilometre to the west, and the church stood after it (inferred)."
+      },
+      "blocks": [
+       {
+        "name": "the church behind its front: the lower story and the auditorium over it",
+        "box": [
+         0.0,
+         0.7,
+         23.16,
+         35.97
+        ],
+        "storeys": [
+         1.9,
+         8.1,
+         10.0
+        ],
+        "wall": "brick_cream",
+        "trim": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_centenary_plate"
+        ],
+        "water_table": 0.5,
+        "cornice": {
+         "kind": "light",
+         "proj": 0.35,
+         "material": "stone_trim"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 11.5,
+         "eave": 0.4,
+         "covering": "slate",
+         "ridge": "y"
+        },
+        "note": "The long west side the plate draws in shade, buttressed, with tall pointed windows, its eaves about 20 m up through the plate's camera, under one steep roof whose ridge runs back from the gable; the letterpress's 76 by 118 ft. The walls behind the front are taken as cream brick (the letterpress names only the front's stone; the plate draws the side a shaded buff), and the windows' count and the east and north sides are reconstructed.",
+        "faces": {
+         "S": "blank",
+         "W": {
+          "bays": {
+           "n": 6,
+           "margin": 3.0
+          },
+          "confidence": "inferred",
+          "pilasters": [
+           {
+            "s": 0.5,
+            "w": 1.0,
+            "proj": 0.6,
+            "joints": false
+           },
+           {
+            "s": 5.93,
+            "w": 0.9,
+            "proj": 0.6,
+            "joints": false
+           },
+           {
+            "s": 11.78,
+            "w": 0.9,
+            "proj": 0.6,
+            "joints": false
+           },
+           {
+            "s": 17.63,
+            "w": 0.9,
+            "proj": 0.6,
+            "joints": false
+           },
+           {
+            "s": 23.49,
+            "w": 0.9,
+            "proj": 0.6,
+            "joints": false
+           },
+           {
+            "s": 29.34,
+            "w": 0.9,
+            "proj": 0.6,
+            "joints": false
+           },
+           {
+            "s": 34.77,
+            "w": 1.0,
+            "proj": 0.6,
+            "joints": false
+           }
+          ],
+          "levels": [
+           1.9,
+           18.1
+          ],
+          "storeys": [
+           null,
+           {
+            "kind": "pointed",
+            "w": 1.7,
+            "h": 12.0,
+            "sill": 2.6,
+            "hood": "none"
+           }
+          ],
+          "note": "The church's west side as the plate draws it in steep perspective beside the front: the bay count read off the plate, its sizes through the camera solved on it."
+         },
+         "E": {
+          "bays": {
+           "n": 6,
+           "margin": 3.0
+          },
+          "confidence": "reconstructed",
+          "pilasters": [
+           {
+            "s": 0.5,
+            "w": 1.0,
+            "proj": 0.6,
+            "joints": false
+           },
+           {
+            "s": 5.93,
+            "w": 0.9,
+            "proj": 0.6,
+            "joints": false
+           },
+           {
+            "s": 11.78,
+            "w": 0.9,
+            "proj": 0.6,
+            "joints": false
+           },
+           {
+            "s": 17.63,
+            "w": 0.9,
+            "proj": 0.6,
+            "joints": false
+           },
+           {
+            "s": 23.49,
+            "w": 0.9,
+            "proj": 0.6,
+            "joints": false
+           },
+           {
+            "s": 29.34,
+            "w": 0.9,
+            "proj": 0.6,
+            "joints": false
+           },
+           {
+            "s": 34.77,
+            "w": 1.0,
+            "proj": 0.6,
+            "joints": false
+           }
+          ],
+          "levels": [
+           1.9,
+           18.1
+          ],
+          "storeys": [
+           null,
+           {
+            "kind": "pointed",
+            "w": 1.7,
+            "h": 12.0,
+            "sill": 2.6,
+            "hood": "none"
+           }
+          ]
+         },
+         "N": "blank"
+        }
+       },
+       {
+        "name": "a side bay of the front",
+        "box": [
+         0.0,
+         0.0,
+         4.6,
+         0.7
+        ],
+        "storeys": [
+         1.9,
+         8.1,
+         8.6
+        ],
+        "wall": "limestone",
+        "trim": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_centenary_plate"
+        ],
+        "water_table": 0.5,
+        "belts": [
+         1
+        ],
+        "cornice": {
+         "kind": "light",
+         "proj": 0.2,
+         "material": "stone_trim"
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "stone_trim"
+        },
+        "note": "A narrow bay of the front between the corner turret and the gable's buttress: a lancet low, a two-light window over it, a small gable with a round light at its head, as the plate draws them.",
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            2.9
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "pointed",
+            "w": 1.2,
+            "h": 4.1,
+            "sill": 1.4,
+            "hood": "none"
+           },
+           {
+            "kind": "pointed",
+            "w": 1.4,
+            "h": 4.6,
+            "sill": 2.3,
+            "hood": "none"
+           }
+          ]
+         },
+         "N": "none",
+         "E": "blank",
+         "W": "blank"
+        }
+       },
+       {
+        "name": "the front's gabled centre: the triple arched entrance and the great window",
+        "box": [
+         4.6,
+         0.0,
+         18.560000000000002,
+         0.7
+        ],
+        "storeys": [
+         1.9,
+         8.1,
+         14.0
+        ],
+        "wall": "limestone",
+        "trim": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_centenary_plate"
+        ],
+        "water_table": 0.5,
+        "belts": [
+         1,
+         2
+        ],
+        "cornice": {
+         "kind": "light",
+         "proj": 0.2,
+         "material": "stone_trim"
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "stone_trim"
+        },
+        "note": "Athens marble, rock faced (the letterpress): the three pointed arches of the entrance over the steps, the 'Gothic quadruple mullion window' over them, the steep gable with its round light and cross, as the plate draws them; heights through the plate's camera (the arches' heads about 10 m, the gable's apex 32 m).",
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            3.15,
+            6.98,
+            10.81
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "door_pointed",
+            "w": 2.9,
+            "h": 8.0,
+            "sill": 0.05,
+            "hood": "none"
+           },
+           {
+            "kind": "pointed",
+            "w": 4.6,
+            "h": 10.6,
+            "sill": 2.6,
+            "hood": "none",
+            "bays": {
+             "at": [
+              6.98
+             ]
+            }
+           }
+          ]
+         },
+         "N": "none",
+         "E": "blank",
+         "W": "blank"
+        }
+       },
+       {
+        "name": "a side bay of the front",
+        "box": [
+         18.560000000000002,
+         0.0,
+         23.16,
+         0.7
+        ],
+        "storeys": [
+         1.9,
+         8.1,
+         8.6
+        ],
+        "wall": "limestone",
+        "trim": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_centenary_plate"
+        ],
+        "water_table": 0.5,
+        "belts": [
+         1
+        ],
+        "cornice": {
+         "kind": "light",
+         "proj": 0.2,
+         "material": "stone_trim"
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "stone_trim"
+        },
+        "note": "A narrow bay of the front between the corner turret and the gable's buttress: a lancet low, a two-light window over it, a small gable with a round light at its head, as the plate draws them.",
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            1.7
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "pointed",
+            "w": 1.2,
+            "h": 4.1,
+            "sill": 1.4,
+            "hood": "none"
+           },
+           {
+            "kind": "pointed",
+            "w": 1.4,
+            "h": 4.6,
+            "sill": 2.3,
+            "hood": "none"
+           }
+          ]
+         },
+         "N": "none",
+         "E": "blank",
+         "W": "blank"
+        }
+       }
+      ],
+      "pediments": [
+       {
+        "block": 2,
+        "face": "S",
+        "s": 6.98,
+        "w": 14.4,
+        "h": 9.3,
+        "depth": 0.7,
+        "material": "stone_wall",
+        "covering": "stone_trim",
+        "oculus": true,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_centenary_plate"
+        ],
+        "note": "The steep gable over the great window, its round light, as the plate draws it."
+       },
+       {
+        "block": 1,
+        "face": "S",
+        "s": 2.9,
+        "w": 3.4,
+        "h": 1.9,
+        "depth": 0.7,
+        "material": "stone_wall",
+        "covering": "stone_trim",
+        "oculus": true,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_centenary_plate"
+        ]
+       },
+       {
+        "block": 3,
+        "face": "S",
+        "s": 1.7,
+        "w": 3.4,
+        "h": 1.9,
+        "depth": 0.7,
+        "material": "stone_wall",
+        "covering": "stone_trim",
+        "oculus": true,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_centenary_plate"
+        ]
+       }
+      ],
+      "towers": [
+       {
+        "name": "the west corner turret's base",
+        "at": [
+         0.0,
+         0.35
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 3.0,
+          "h": 10.0,
+          "cornice_proj": 0.15
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_centenary_plate"
+        ],
+        "note": "The corner buttress, square to the porch's head, as the plate draws it."
+       },
+       {
+        "name": "the west octagonal turret",
+        "at": [
+         0.0,
+         0.35
+        ],
+        "z0": 10.3,
+        "plan": "octagon",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 2.7,
+          "h": 14.4,
+          "openings": {
+           "kind": "pointed",
+           "w": 0.45,
+           "h": 2.0,
+           "sill": 11.0
+          },
+          "cornice_proj": 0.25
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 4.8,
+         "covering": "stone_trim"
+        },
+        "finial": 1.0,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_centenary_plate"
+        ],
+        "note": "'The octagonal turrets' (the letterpress), each with its spirelet and stone cross, the cornice about 25 m up through the plate's camera (the left 23.9 m, the right 26.6 m: one height taken for both)."
+       },
+       {
+        "name": "the east corner turret's base",
+        "at": [
+         23.16,
+         0.35
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 3.0,
+          "h": 10.0,
+          "cornice_proj": 0.15
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_centenary_plate"
+        ],
+        "note": "The corner buttress, square to the porch's head, as the plate draws it."
+       },
+       {
+        "name": "the east octagonal turret",
+        "at": [
+         23.16,
+         0.35
+        ],
+        "z0": 10.3,
+        "plan": "octagon",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 2.7,
+          "h": 14.4,
+          "openings": {
+           "kind": "pointed",
+           "w": 0.45,
+           "h": 2.0,
+           "sill": 11.0
+          },
+          "cornice_proj": 0.25
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 4.8,
+         "covering": "stone_trim"
+        },
+        "finial": 1.0,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_centenary_plate"
+        ],
+        "note": "'The octagonal turrets' (the letterpress), each with its spirelet and stone cross, the cornice about 25 m up through the plate's camera (the left 23.9 m, the right 26.6 m: one height taken for both)."
+       },
+       {
+        "name": "a buttress of the gable, rising into a pinnacle",
+        "at": [
+         4.6,
+         0.35
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 1.2,
+          "h": 26.5,
+          "cornice_proj": 0.1
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 4.0,
+         "covering": "stone_trim"
+        },
+        "finial": 1.0,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_centenary_plate"
+        ],
+        "note": "The buttresses either side of the gable, rising past it into pinnacles with crosses, as the plate draws them."
+       },
+       {
+        "name": "a buttress of the gable, rising into a pinnacle",
+        "at": [
+         18.560000000000002,
+         0.35
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 1.2,
+          "h": 26.5,
+          "cornice_proj": 0.1
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 4.0,
+         "covering": "stone_trim"
+        },
+        "finial": 1.0,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_centenary_plate"
+        ],
+        "note": "The buttresses either side of the gable, rising past it into pinnacles with crosses, as the plate draws them."
+       },
+       {
+        "name": "the cross on the gable",
+        "at": [
+         11.58,
+         0.35
+        ],
+        "z0": 33.2,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 0.6,
+          "h": 0.5,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 0.4,
+         "covering": "stone_trim"
+        },
+        "finial": 2.2,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_centenary_plate"
+        ],
+        "note": "The stone cross at the gable's apex (drawn as a plain shaft)."
+       }
+      ],
+      "steps": [
+       {
+        "block": 2,
+        "face": "S",
+        "s0": 1.2,
+        "s1": 12.760000000000002,
+        "n": 10,
+        "rise": 0.19,
+        "tread": 0.29,
+        "confidence": "inferred",
+        "sources": [
+         "jevne_almini_1866_centenary_plate"
+        ],
+        "note": "'The lower story is above the level of the street' (the letterpress): steps up to the porch floor, about 1.9 m through the plate's camera."
+       }
+      ],
+      "lettered": [
+       {
+        "board": "sign",
+        "line": [
+         [
+          1.9,
+          -0.08
+         ],
+         [
+          4.3,
+          -0.08
+         ]
+        ],
+        "z": [
+         7.9,
+         9.2
+        ],
+        "d": 0.0,
+        "back": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_centenary_plate"
+        ],
+        "note": "The board 'CENTENARY M. E. CH.' on the front beside the left door, as the plate letters it."
+       }
+      ],
+      "note": "Centenary Methodist Episcopal Church read off the plate 'Centenary M. E. Church' in Chicago Illustrated (1866-1867; camera solved, data/reference_views/centenary_methodist_church_1871/) and Sheahan's letterpress: its street and side, its frontage and depth, its stone front. Reconstructed: its place along the block, the walls behind the front (taken as cream brick), the windows' count on the side, the east and north sides.",
+      "sources": [
+       "jevne_almini_1866_centenary_plate",
+       "jevne_almini_1866_chicago_illustrated"
+      ]
+     },
+     "confidence": "attested",
+     "sources": [
+      "jevne_almini_1866_centenary_plate",
+      "jevne_almini_1866_chicago_illustrated"
+     ],
+     "note": "Built to the plate and its letterpress; see the research note and L-1871-missing-buildings-3955."
+    }
+   }
+  }
+ ]
+}

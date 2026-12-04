@@ -1,0 +1,958 @@
+{
+  "id": "trinity_episcopal_church_1871",
+  "phase": "church_1861_1871",
+  "name": "Trinity Church (Episcopal), Jackson Street",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/trinity_episcopal_church_1871__church_1861_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "jevne_almini_1866_trinity_church_plate"
+    ]
+  },
+  "documented_range": {
+    "from": "1866-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "jevne_almini_1866_trinity_church_plate",
+      "andreas_1886_v3"
+    ],
+    "note": "Standing when the lithograph was drawn (1866); lost in the fire of 9 October 1871 (Andreas vol. 3). The range opens at the picture."
+  },
+  "change_note": "",
+  "placement": {
+    "local_e": 1040.53,
+    "local_n": -1002.6,
+    "rotation_deg": 0.0,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "jevne_almini_1866_trinity_church_plate",
+      "edwards_chicago_directory_1871",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "The letterpress: 'located on Jackson street, fronting north, between Wabash and Michigan avenues'; the 1871 directory agrees on the block. Its front is set on Jackson Street's south building line from the 1871 plan. WHERE ALONG THE BLOCK is reconstructed: no text gives the lot, so it is set mid-block; the plate draws an open fenced lot on its east and a brick block against its west, which fits a lot short of either corner.",
+    "symbolic_location": "South side of Jackson Street between Wabash and Michigan avenues, fronting north",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        21.64,
+        0
+      ],
+      [
+        21.64,
+        45.72
+      ],
+      [
+        0,
+        45.72
+      ]
+    ],
+    "confidence": "attested",
+    "sources": [
+      "jevne_almini_1866_trinity_church_plate"
+    ],
+    "note": "71 ft front by 150 ft deep, as the letterpress gives it; the chancel's octagon at the south end is drawn as a lower block inside that depth."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "attested",
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "andreas_1885_v2",
+            "andreas_1886_v3"
+          ],
+          "note": "The parish lost its church in the fire (Andreas vol. 3, Trinity Church); Andreas vol. 2 prints an engraving titled 'Ruins, Trinity Episcopal Church', not examined here, so walls are taken to have stood: inferred."
+        },
+        "blocks": [
+          {
+            "name": "the front between the towers",
+            "box": [
+              5.48,
+              40.239999999999995,
+              16.16,
+              45.72
+            ],
+            "storeys": [
+              6.0,
+              12.600000000000001
+            ],
+            "wall": "limestone",
+            "water_table": 0.5,
+            "cornice": {
+              "kind": "light",
+              "proj": 0.3,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "flat"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "at": [
+                    1.9,
+                    5.34,
+                    8.78
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "door_round",
+                    "w": 2.8,
+                    "h": 5.2,
+                    "sill": 0.0,
+                    "hood": "none",
+                    "depth": 1.2
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.5,
+                    "h": 8.0,
+                    "sill": 3.2,
+                    "hood": "none"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      1
+                    ],
+                    "storeys": [
+                      1
+                    ],
+                    "w": 1.9,
+                    "h": 9.0,
+                    "sill": 2.6
+                  }
+                ]
+              },
+              "S": "none",
+              "E": "none",
+              "W": "none"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_trinity_church_plate"
+            ],
+            "note": "The front between the towers, of Athens stone: the arcade of three round arches at its foot (the letterpress's 'arched arcade' before the vestibule, 16 ft deep) and three tall round-arched windows over it, the middle one the taller, as the plate draws them."
+          },
+          {
+            "name": "the church",
+            "box": [
+              0.0,
+              3.0,
+              21.64,
+              40.239999999999995
+            ],
+            "storeys": [
+              9.3,
+              9.3
+            ],
+            "wall": "brick_red",
+            "cornice": {
+              "kind": "light",
+              "proj": 0.3,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 7.2,
+              "eave": 0.4,
+              "covering": "slate",
+              "ridge": "y"
+            },
+            "faces": {
+              "E": {
+                "pilasters": [
+                  {
+                    "s": 3.0,
+                    "w": 0.7,
+                    "proj": 0.25,
+                    "joints": false
+                  },
+                  {
+                    "s": 7.6,
+                    "w": 0.7,
+                    "proj": 0.25,
+                    "joints": false
+                  },
+                  {
+                    "s": 12.2,
+                    "w": 0.7,
+                    "proj": 0.25,
+                    "joints": false
+                  },
+                  {
+                    "s": 16.8,
+                    "w": 0.7,
+                    "proj": 0.25,
+                    "joints": false
+                  },
+                  {
+                    "s": 21.4,
+                    "w": 0.7,
+                    "proj": 0.25,
+                    "joints": false
+                  },
+                  {
+                    "s": 26.0,
+                    "w": 0.7,
+                    "proj": 0.25,
+                    "joints": false
+                  },
+                  {
+                    "s": 30.6,
+                    "w": 0.7,
+                    "proj": 0.25,
+                    "joints": false
+                  },
+                  {
+                    "s": 35.2,
+                    "w": 0.7,
+                    "proj": 0.25,
+                    "joints": false
+                  }
+                ]
+              },
+              "W": {
+                "pilasters": [
+                  {
+                    "s": 3.0,
+                    "w": 0.7,
+                    "proj": 0.25,
+                    "joints": false
+                  },
+                  {
+                    "s": 7.6,
+                    "w": 0.7,
+                    "proj": 0.25,
+                    "joints": false
+                  },
+                  {
+                    "s": 12.2,
+                    "w": 0.7,
+                    "proj": 0.25,
+                    "joints": false
+                  },
+                  {
+                    "s": 16.8,
+                    "w": 0.7,
+                    "proj": 0.25,
+                    "joints": false
+                  },
+                  {
+                    "s": 21.4,
+                    "w": 0.7,
+                    "proj": 0.25,
+                    "joints": false
+                  },
+                  {
+                    "s": 26.0,
+                    "w": 0.7,
+                    "proj": 0.25,
+                    "joints": false
+                  },
+                  {
+                    "s": 30.6,
+                    "w": 0.7,
+                    "proj": 0.25,
+                    "joints": false
+                  },
+                  {
+                    "s": 35.2,
+                    "w": 0.7,
+                    "proj": 0.25,
+                    "joints": false
+                  }
+                ],
+                "confidence": "reconstructed"
+              },
+              "S": "blank",
+              "N": "none"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_trinity_church_plate"
+            ],
+            "note": "The body of the church in brick ('the side and rear walls of brick'), its long side without windows ('lighted exclusively from the roof, there being no side windows', the letterpress), pilaster strips along it and the low-pitched slated roof, as the plate draws them; eaves 18.6 m and the front gable's apex 25.8 m through the plate's camera (the eaves reach the solve's 20 m bound). The skylights the letterpress implies are not drawn and not built."
+          },
+          {
+            "name": "the chancel",
+            "box": [
+              5.82,
+              0.0,
+              15.82,
+              3.2
+            ],
+            "storeys": [
+              6.0,
+              5.0
+            ],
+            "wall": "brick_red",
+            "cornice": {
+              "kind": "light",
+              "proj": 0.25,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "hip",
+              "h": 3.0,
+              "eave": 0.3,
+              "covering": "slate"
+            },
+            "faces": {
+              "N": "none"
+            },
+            "confidence": "reconstructed",
+            "note": "The octagonal chancel at the south end (the letterpress) is built as a lower brick block with a hipped roof: no picture shows the rear."
+          }
+        ],
+        "towers": [
+          {
+            "name": "the east tower",
+            "at": [
+              18.9,
+              42.98
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 5.48,
+                "h": 8.0,
+                "openings": [
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 4.6,
+                    "sill": 1.8,
+                    "faces": [
+                      0,
+                      1,
+                      3
+                    ]
+                  }
+                ],
+                "cornice": false
+              },
+              {
+                "w": 5.48,
+                "h": 12.7,
+                "openings": [
+                  {
+                    "kind": "round",
+                    "w": 1.1,
+                    "h": 8.0,
+                    "sill": 1.8,
+                    "faces": [
+                      0,
+                      1,
+                      3
+                    ]
+                  }
+                ],
+                "cornice_proj": 0.35
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_trinity_church_plate"
+            ],
+            "note": "The tower's lower section in Athens stone (the letterpress), two tall round-arched lights in its front one over the other, to the main cornice 21 m up as the plate's camera reads it."
+          },
+          {
+            "name": "the east tower's belfry",
+            "at": [
+              18.9,
+              42.98
+            ],
+            "z0": 21.0,
+            "plan": "square",
+            "wall": "limestone_pale",
+            "stages": [
+              {
+                "w": 5.08,
+                "h": 6.0,
+                "openings": {
+                  "kind": "pair_round",
+                  "w": 2.2,
+                  "h": 3.4,
+                  "sill": 1.3,
+                  "louvre": true
+                },
+                "cornice_proj": 0.35
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "reconstructed",
+            "sources": [
+              "jevne_almini_1866_trinity_church_plate"
+            ],
+            "note": "The belfry stage with its paired round-arched openings, as the plate draws it; the letterpress names only the towers' lower sections as stone, yet the plate draws the upper stages in the same light tone as the stone front, not the darker tone of the brick side: built pale (stuccoed or painted work), reconstructed."
+          },
+          {
+            "name": "the east tower's lantern and dome",
+            "at": [
+              18.9,
+              42.98
+            ],
+            "z0": 27.3,
+            "plan": "octagon",
+            "wall": "limestone_pale",
+            "stages": [
+              {
+                "w": 3.4,
+                "h": 6.2,
+                "openings": {
+                  "kind": "round",
+                  "w": 0.7,
+                  "h": 2.8,
+                  "sill": 1.8
+                },
+                "cornice_proj": 0.45
+              }
+            ],
+            "cap": {
+              "kind": "bell",
+              "h": 6.0,
+              "w_ratio": 1.25,
+              "covering": "tin_dark"
+            },
+            "finial": 3.2,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_trinity_church_plate"
+            ],
+            "note": "The octagonal lantern and the bulbous dome over it, its finial and crown 43 m up, as the plate draws them (43.4 m through its camera)."
+          },
+          {
+            "name": "a belfry pinnacle",
+            "at": [
+              16.56,
+              40.64
+            ],
+            "z0": 27.3,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.5,
+                "h": 2.2,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.2,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_trinity_church_plate"
+            ],
+            "note": "The slender pinnacles at the belfry's corners round the lantern, as the plate draws them."
+          },
+          {
+            "name": "a belfry pinnacle",
+            "at": [
+              16.56,
+              45.32
+            ],
+            "z0": 27.3,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.5,
+                "h": 2.2,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.2,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_trinity_church_plate"
+            ],
+            "note": "The slender pinnacles at the belfry's corners round the lantern, as the plate draws them."
+          },
+          {
+            "name": "a belfry pinnacle",
+            "at": [
+              21.24,
+              40.64
+            ],
+            "z0": 27.3,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.5,
+                "h": 2.2,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.2,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_trinity_church_plate"
+            ],
+            "note": "The slender pinnacles at the belfry's corners round the lantern, as the plate draws them."
+          },
+          {
+            "name": "a belfry pinnacle",
+            "at": [
+              21.24,
+              45.32
+            ],
+            "z0": 27.3,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.5,
+                "h": 2.2,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.2,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_trinity_church_plate"
+            ],
+            "note": "The slender pinnacles at the belfry's corners round the lantern, as the plate draws them."
+          },
+          {
+            "name": "the west tower",
+            "at": [
+              2.74,
+              42.98
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 5.48,
+                "h": 8.0,
+                "openings": [
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 4.6,
+                    "sill": 1.8,
+                    "faces": [
+                      0,
+                      1,
+                      3
+                    ]
+                  }
+                ],
+                "cornice": false
+              },
+              {
+                "w": 5.48,
+                "h": 12.7,
+                "openings": [
+                  {
+                    "kind": "round",
+                    "w": 1.1,
+                    "h": 8.0,
+                    "sill": 1.8,
+                    "faces": [
+                      0,
+                      1,
+                      3
+                    ]
+                  }
+                ],
+                "cornice_proj": 0.35
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_trinity_church_plate"
+            ],
+            "note": "The tower's lower section in Athens stone (the letterpress), two tall round-arched lights in its front one over the other, to the main cornice 21 m up as the plate's camera reads it."
+          },
+          {
+            "name": "the west tower's belfry",
+            "at": [
+              2.74,
+              42.98
+            ],
+            "z0": 21.0,
+            "plan": "square",
+            "wall": "limestone_pale",
+            "stages": [
+              {
+                "w": 5.08,
+                "h": 6.0,
+                "openings": {
+                  "kind": "pair_round",
+                  "w": 2.2,
+                  "h": 3.4,
+                  "sill": 1.3,
+                  "louvre": true
+                },
+                "cornice_proj": 0.35
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "reconstructed",
+            "sources": [
+              "jevne_almini_1866_trinity_church_plate"
+            ],
+            "note": "The belfry stage with its paired round-arched openings, as the plate draws it; the letterpress names only the towers' lower sections as stone, yet the plate draws the upper stages in the same light tone as the stone front, not the darker tone of the brick side: built pale (stuccoed or painted work), reconstructed."
+          },
+          {
+            "name": "the west tower's lantern and dome",
+            "at": [
+              2.74,
+              42.98
+            ],
+            "z0": 27.3,
+            "plan": "octagon",
+            "wall": "limestone_pale",
+            "stages": [
+              {
+                "w": 3.4,
+                "h": 6.2,
+                "openings": {
+                  "kind": "round",
+                  "w": 0.7,
+                  "h": 2.8,
+                  "sill": 1.8
+                },
+                "cornice_proj": 0.45
+              }
+            ],
+            "cap": {
+              "kind": "bell",
+              "h": 6.0,
+              "w_ratio": 1.25,
+              "covering": "tin_dark"
+            },
+            "finial": 3.2,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_trinity_church_plate"
+            ],
+            "note": "The octagonal lantern and the bulbous dome over it, its finial and crown 43 m up, as the plate draws them (43.4 m through its camera)."
+          },
+          {
+            "name": "a belfry pinnacle",
+            "at": [
+              0.4,
+              40.64
+            ],
+            "z0": 27.3,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.5,
+                "h": 2.2,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.2,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_trinity_church_plate"
+            ],
+            "note": "The slender pinnacles at the belfry's corners round the lantern, as the plate draws them."
+          },
+          {
+            "name": "a belfry pinnacle",
+            "at": [
+              0.4,
+              45.32
+            ],
+            "z0": 27.3,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.5,
+                "h": 2.2,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.2,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_trinity_church_plate"
+            ],
+            "note": "The slender pinnacles at the belfry's corners round the lantern, as the plate draws them."
+          },
+          {
+            "name": "a belfry pinnacle",
+            "at": [
+              5.08,
+              40.64
+            ],
+            "z0": 27.3,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.5,
+                "h": 2.2,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.2,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_trinity_church_plate"
+            ],
+            "note": "The slender pinnacles at the belfry's corners round the lantern, as the plate draws them."
+          },
+          {
+            "name": "a belfry pinnacle",
+            "at": [
+              5.08,
+              45.32
+            ],
+            "z0": 27.3,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.5,
+                "h": 2.2,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.2,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_trinity_church_plate"
+            ],
+            "note": "The slender pinnacles at the belfry's corners round the lantern, as the plate draws them."
+          }
+        ],
+        "pediments": [
+          {
+            "block": 0,
+            "face": "N",
+            "s": 5.34,
+            "w": 10.68,
+            "h": 7.2,
+            "z": 18.6,
+            "depth": 0.6,
+            "material": "stone_wall",
+            "covering": "stone_trim",
+            "oculus": true,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_trinity_church_plate"
+            ],
+            "note": "The front's gable between the towers with its round window, to 25.8 m as the plate's camera reads it."
+          }
+        ],
+        "steps": [
+          {
+            "block": 0,
+            "face": "N",
+            "s0": 0.4,
+            "s1": 10.28,
+            "n": 4,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_trinity_church_plate"
+            ]
+          }
+        ],
+        "note": "Built T-3955 to Jevne & Almini's plate of 1866 (page 60) and Sheahan's letterpress (pages 61-62): the front and the towers' lower sections of Athens stone, the sides and rear of brick, an arched arcade between the towers; T. V. Wadskier, architect.",
+        "sources": [
+          "jevne_almini_1866_trinity_church_plate",
+          "jevne_almini_1866_chicago_illustrated"
+        ]
+      },
+      "confidence": "attested",
+      "sources": [
+        "jevne_almini_1866_trinity_church_plate",
+        "jevne_almini_1866_chicago_illustrated"
+      ],
+      "note": "The composition is read from the plate (elements, their count and order) and through its solved camera for heights, checked against the letterpress's measurements; see each element's note."
+    },
+    "function": {
+      "value": "church",
+      "confidence": "attested",
+      "sources": [
+        "jevne_almini_1866_trinity_church_plate"
+      ],
+      "note": "Trinity Church, Episcopal (Sheahan's letterpress to the plate)."
+    },
+    "built": {
+      "value": 1861,
+      "confidence": "attested",
+      "sources": [
+        "jevne_almini_1866_trinity_church_plate"
+      ],
+      "note": "Sheahan's letterpress: commenced in August 1860 and completed the following spring; opened for worship in 1861."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "andreas_1886_v3",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 3, From the Fire of 1871 until 1885. Chicago: A. T. Andreas, 1886.",
+      "url": "https://archive.org/details/historyofchicago03andruoft",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "the North Side horse-railway lines built after the fire, and their dates",
+        "the West Division Railway's fire losses (its tracks east of the river)"
+      ],
+      "what_it_does_not_supply": [
+        "the routes of 1871 themselves (vol. 2 and the 1871 directory give those)"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "jevne_almini_1866_chicago_illustrated",
+      "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan. Chicago: Jevne & Almini, 1866-1867. Lithographs by the Chicago Lithographing Co., 152 & 154 Clark Street.",
+      "url": "https://hdl.handle.net/2027/mdp.69015000002622",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the Chamber of Commerce's place, size, height, architect, date and cost",
+        "its Washington Street front and LaSalle Street side, drawn"
+      ],
+      "what_it_does_not_supply": [
+        "measured proportions (it is a drawing)",
+        "the east and south walls"
+      ]
+    },
+    {
+      "source_id": "jevne_almini_1866_trinity_church_plate",
+      "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate 'Trinity Church', with its letterpress. Chicago Lithographing Co.",
+      "url": "",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the front, its towers, arcade, windows, rose and domes",
+        "the windowless brick side and the roof",
+        "the front's width and the depth (letterpress)"
+      ],
+      "what_it_does_not_supply": [
+        "measured proportions (it is a drawing)",
+        "the rear, the far side and the colours",
+        "the building as it stood in October 1871, five years on"
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    }
+  ],
+  "research_note": "TRINITY CHURCH (EPISCOPAL), built by T-3955 for the 1871 scene to Jevne & Almini's lithograph of 1866 and Sheahan's letterpress: on Jackson Street between Wabash and Michigan avenues, fronting north, 71 by 150 ft, its front and twin domed towers of Athens stone, its windowless sides of brick. Burned in the fire; the parish rebuilt at Michigan Avenue and Twenty-sixth Street in 1873-74 (a different building, trinity_episcopal_michigan_26th).",
+  "research_doc": "",
+  "review_required": false
+}

@@ -1,0 +1,1449 @@
+{
+  "id": "park_row_1871",
+  "phase": "row_1866_1871",
+  "name": "Park Row, Michigan Avenue to the lake",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/park_row_1871__row_1866_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "loc_stereo_1s47903_carbutt_park_row"
+    ]
+  },
+  "documented_range": {
+    "from": "1866-01-01",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+      "jevne_almini_1866_park_row_plate",
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "note": "Standing when Chicago Illustrated drew the row (1866); its residents listed in Edwards' 1871 directory; south of the burned district, it stood after the fire. The range ends with the year the 1871 scene covers."
+  },
+  "change_note": "",
+  "placement": {
+    "local_e": 1180.0,
+    "local_n": -2043.4,
+    "rotation_deg": 0.0,
+    "position_confidence": "reconstructed",
+    "position_sources": [
+      "jevne_almini_1866_park_row_plate",
+      "mitchell_1870_chicago_map",
+      "loc_stereo_1s47903_carbutt_park_row"
+    ],
+    "position_note": "The footprint's origin is the villa's front-west corner, local E 1180.0 N -2043.4: on Park Row's south building line, 91.5 m north of the scene's Twelfth Street north building line (N -2134.9), as Mitchell's 1870 map spaces the block (its Park Place south line to its Twelfth Street north line); 33.6 m east of Michigan Avenue's east building line (about E 1146.4 in the scene), which puts the photograph's solved camera on the avenue's west walk and the terrace's east end (E 1286) at the lake shore, beside the lagoon's south tip. Park Row's north side, the park's south line, is about N -2025 (an 18.5 m street). Rotation 0: the row is drawn square to the scene's grid.",
+    "symbolic_location": "The south side of Park Row (Mitchell's Park Place), from near Michigan Avenue east to the lake shore, facing the south end of Lake Park.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        -18
+      ],
+      [
+        106.0,
+        -18
+      ],
+      [
+        106.0,
+        4.2
+      ],
+      [
+        0,
+        4.2
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "loc_stereo_1s47903_carbutt_park_row",
+      "mitchell_1870_chicago_map"
+    ],
+    "note": "The houses' fronts (y 0) and front yards to the iron fence (y 4.0), from the villa's west wall to the terrace's east end; the houses' depths (12-18 m) are reconstructed."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "attested",
+        "fire": {
+          "fate": "survived",
+          "left": "whole",
+          "confidence": "inferred",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "Andreas counts 'that portion of the South Division lying south of Harrison Street' among the parts of the city 'then untouched by the flames' (vol. 2, the fire chapter); Park Row lay about 2 km south of Harrison Street."
+        },
+        "blocks": [
+          {
+            "name": "the brick villa at the row's west end: two storeys over a raised basement, a frieze of oval lights under a bracketed cornice",
+            "box": [
+              0.0,
+              -16.0,
+              11.8,
+              0.0
+            ],
+            "storeys": [
+              2.3,
+              5.7,
+              4.4,
+              1.2
+            ],
+            "wall": "brick_red",
+            "trim": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47903_carbutt_park_row",
+              "jevne_almini_1866_park_row_plate"
+            ],
+            "water_table": 0.3,
+            "belts": [
+              1
+            ],
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 1.0,
+              "brackets": 1.1
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "N": {
+                "storeys": [
+                  null,
+                  {
+                    "kind": "door_round",
+                    "w": 1.4,
+                    "h": 3.9,
+                    "sill": 0.0,
+                    "hood": "arch",
+                    "bays": {
+                      "at": [
+                        1.3
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.3,
+                    "h": 3.0,
+                    "sill": 0.9,
+                    "hood": "segment",
+                    "bays": {
+                      "at": [
+                        1.74,
+                        7.5
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "oculus",
+                    "w": 0.9,
+                    "h": 0.45,
+                    "sill": 0.38,
+                    "hood": "none",
+                    "bays": {
+                      "at": [
+                        1.7,
+                        4.6,
+                        7.5,
+                        10.3
+                      ]
+                    }
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "at": [
+                    1.8,
+                    5.2,
+                    8.6,
+                    12.4
+                  ]
+                },
+                "confidence": "attested",
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 0.8,
+                    "sill": 0.9,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.1,
+                    "h": 3.4,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.1,
+                    "h": 3.0,
+                    "sill": 0.8,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "oculus",
+                    "w": 0.9,
+                    "h": 0.45,
+                    "sill": 0.38,
+                    "hood": "none"
+                  }
+                ],
+                "sources": [
+                  "loc_stereo_1s47903_carbutt_park_row",
+                  "jevne_almini_1866_park_row_plate"
+                ]
+              },
+              "E": "blank",
+              "S": "blank"
+            },
+            "note": "Its front: the arched door at the east end, two tall upper windows under segmental hoods, a canted bay window with a balcony on it (a block of its own), and oval lights in the frieze; its side to Michigan Avenue three bays, as Carbutt's view shows it. The CI plate draws it in brick."
+          },
+          {
+            "name": "the villa's bay window, with an iron balcony on it",
+            "box": [
+              1.6,
+              0.0,
+              8.0,
+              1.3
+            ],
+            "storeys": [
+              2.3,
+              5.4
+            ],
+            "wall": "brick_red",
+            "trim": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47903_carbutt_park_row"
+            ],
+            "cornice": {
+              "kind": "light",
+              "proj": 0.3
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "balustrade": {
+              "kind": "iron",
+              "h": 0.9
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "n": 3,
+                  "margin": 1.2
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 1.3,
+                    "h": 3.6,
+                    "sill": 0.8,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "E": "blank",
+              "W": "blank",
+              "S": "none"
+            }
+          },
+          {
+            "name": "the villa's lower east wing behind its arched veranda",
+            "box": [
+              11.8,
+              -12.0,
+              17.5,
+              0.0
+            ],
+            "storeys": [
+              2.3,
+              5.4,
+              3.9,
+              1.0
+            ],
+            "wall": "brick_red",
+            "trim": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47903_carbutt_park_row",
+              "jevne_almini_1866_park_row_plate"
+            ],
+            "water_table": 0.3,
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.9,
+              "brackets": 1.1
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "at": [
+                    2.85
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "door_round",
+                    "w": 1.4,
+                    "h": 3.4,
+                    "sill": 0.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.2,
+                    "h": 2.8,
+                    "sill": 0.8,
+                    "hood": "segment"
+                  },
+                  {
+                    "kind": "oculus",
+                    "w": 0.9,
+                    "h": 0.45,
+                    "sill": 0.3,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "E": "blank",
+              "S": "blank",
+              "W": "none"
+            }
+          },
+          {
+            "name": "the white stone double house: three storeys over a raised basement, two-storey oriels, paired arched windows in the top storey",
+            "box": [
+              23.5,
+              -18.0,
+              45.5,
+              0.0
+            ],
+            "storeys": [
+              3.0,
+              4.5,
+              5.3,
+              4.97
+            ],
+            "wall": "limestone_pale",
+            "trim": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47903_carbutt_park_row",
+              "jevne_almini_1866_park_row_plate"
+            ],
+            "water_table": 0.3,
+            "belts": [
+              1,
+              2
+            ],
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 1.0,
+              "brackets": 0.9
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "at": [
+                    3.2,
+                    8.5,
+                    14.2,
+                    18.4
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 0.9,
+                    "h": 0.9,
+                    "sill": 1.3,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.1,
+                    "h": 3.2,
+                    "sill": 0.6,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 3.4,
+                    "sill": 1.0,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 0.62,
+                    "h": 2.8,
+                    "sill": 0.3,
+                    "hood": "arch",
+                    "bays": {
+                      "at": [
+                        2.78,
+                        3.62,
+                        8.08,
+                        8.92,
+                        13.78,
+                        14.62,
+                        17.98,
+                        18.82
+                      ]
+                    }
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      0,
+                      2
+                    ],
+                    "storeys": [
+                      1
+                    ],
+                    "kind": "door_round",
+                    "w": 1.5,
+                    "h": 3.7,
+                    "sill": 0.0,
+                    "hood": "arch"
+                  },
+                  {
+                    "bays": [
+                      0,
+                      2
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "blank"
+                  }
+                ],
+                "skip": [
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ]
+                ]
+              },
+              "W": "blank",
+              "E": "blank",
+              "S": "blank"
+            },
+            "note": "Its front in pale stone, its side to the west in brick (a brick skin on that face), as Carbutt's view shows them."
+          },
+          {
+            "name": "an oriel of the stone house, three storeys to the second floor's head",
+            "box": [
+              25.3,
+              0.0,
+              28.9,
+              1.2
+            ],
+            "storeys": [
+              3.0,
+              4.5,
+              5.3
+            ],
+            "wall": "limestone_pale",
+            "trim": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47903_carbutt_park_row",
+              "jevne_almini_1866_park_row_plate"
+            ],
+            "cornice": {
+              "kind": "light",
+              "proj": 0.35
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "n": 3,
+                  "margin": 0.65
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 0.7,
+                    "h": 0.8,
+                    "sill": 1.4,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 0.75,
+                    "h": 3.1,
+                    "sill": 0.7,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 0.75,
+                    "h": 3.3,
+                    "sill": 1.0,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "E": "blank",
+              "W": "blank",
+              "S": "none"
+            }
+          },
+          {
+            "name": "an oriel of the stone house, three storeys to the second floor's head",
+            "box": [
+              35.2,
+              0.0,
+              38.8,
+              1.2
+            ],
+            "storeys": [
+              3.0,
+              4.5,
+              5.3
+            ],
+            "wall": "limestone_pale",
+            "trim": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47903_carbutt_park_row",
+              "jevne_almini_1866_park_row_plate"
+            ],
+            "cornice": {
+              "kind": "light",
+              "proj": 0.35
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "n": 3,
+                  "margin": 0.65
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 0.7,
+                    "h": 0.8,
+                    "sill": 1.4,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 0.75,
+                    "h": 3.1,
+                    "sill": 0.7,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 0.75,
+                    "h": 3.3,
+                    "sill": 1.0,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "E": "blank",
+              "W": "blank",
+              "S": "none"
+            }
+          },
+          {
+            "name": "the round-bowed stone house",
+            "box": [
+              45.5,
+              -17.0,
+              56.5,
+              0.0
+            ],
+            "storeys": [
+              3.0,
+              4.4,
+              4.4,
+              4.3,
+              1.8
+            ],
+            "wall": "limestone_pale",
+            "trim": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47903_carbutt_park_row",
+              "jevne_almini_1866_park_row_plate"
+            ],
+            "water_table": 0.3,
+            "belts": [
+              1
+            ],
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 1.0,
+              "brackets": 0.9
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "at": [
+                    1.6,
+                    9.4
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 3.0,
+                    "sill": 0.7,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 2.9,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 2.7,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  },
+                  null
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      1
+                    ],
+                    "storeys": [
+                      1
+                    ],
+                    "kind": "door_round",
+                    "w": 1.4,
+                    "h": 3.6,
+                    "sill": 0.0
+                  }
+                ]
+              },
+              "W": "blank",
+              "E": "blank",
+              "S": "blank"
+            }
+          },
+          {
+            "name": "the pale stone house of four storeys over a raised basement, three bays",
+            "box": [
+              56.5,
+              -17.0,
+              66.5,
+              0.0
+            ],
+            "storeys": [
+              3.0,
+              4.0,
+              3.7,
+              3.4,
+              2.9
+            ],
+            "wall": "limestone_pale",
+            "trim": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47903_carbutt_park_row",
+              "jevne_almini_1866_park_row_plate"
+            ],
+            "water_table": 0.3,
+            "belts": [
+              1,
+              2
+            ],
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.9,
+              "brackets": 0.8
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "n": 3,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 0.9,
+                    "h": 0.8,
+                    "sill": 1.4,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 3.0,
+                    "sill": 0.6,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.8,
+                    "sill": 0.6,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.5,
+                    "sill": 0.6,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 1.9,
+                    "sill": 0.5,
+                    "hood": "none"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      2
+                    ],
+                    "storeys": [
+                      1
+                    ],
+                    "kind": "door_round",
+                    "w": 1.4,
+                    "h": 3.4,
+                    "sill": 0.0,
+                    "hood": "arch"
+                  },
+                  {
+                    "bays": [
+                      2
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "blank"
+                  }
+                ]
+              },
+              "W": "blank",
+              "E": "blank",
+              "S": "blank"
+            }
+          },
+          {
+            "name": "the brown stone terrace at the lake end: four houses of three bays, four storeys over a raised basement",
+            "box": [
+              66.5,
+              -17.0,
+              106.0,
+              0.0
+            ],
+            "storeys": [
+              3.0,
+              3.6,
+              3.3,
+              3.1,
+              2.8
+            ],
+            "wall": "lockport_weathered",
+            "trim": "stone_weathered",
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47903_carbutt_park_row",
+              "jevne_almini_1866_park_row_plate"
+            ],
+            "water_table": 0.3,
+            "belts": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.9,
+              "brackets": 0.7,
+              "material": "stone_weathered"
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "at": [
+                    1.6,
+                    4.9,
+                    8.2,
+                    11.5,
+                    14.8,
+                    18.1,
+                    21.4,
+                    24.7,
+                    28.0,
+                    31.3,
+                    34.6,
+                    37.9
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 0.9,
+                    "h": 0.8,
+                    "sill": 1.4,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.5,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.4,
+                    "sill": 0.5,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.3,
+                    "sill": 0.45,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 0.95,
+                    "h": 1.9,
+                    "sill": 0.45,
+                    "hood": "cornice"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      2,
+                      5,
+                      8,
+                      11
+                    ],
+                    "storeys": [
+                      1
+                    ],
+                    "kind": "door_round",
+                    "w": 1.3,
+                    "h": 3.1,
+                    "sill": 0.0,
+                    "hood": "arch"
+                  },
+                  {
+                    "bays": [
+                      2,
+                      5,
+                      8,
+                      11
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "blank"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "n": 4,
+                  "margin": 2.5
+                },
+                "confidence": "reconstructed",
+                "storeys": [
+                  null,
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.5,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.4,
+                    "sill": 0.5,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.3,
+                    "sill": 0.45,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 0.95,
+                    "h": 1.9,
+                    "sill": 0.45,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "W": "blank",
+              "S": "blank"
+            }
+          }
+        ],
+        "towers": [
+          {
+            "name": "the villa's cupola",
+            "at": [
+              6.0,
+              -8.0
+            ],
+            "z0": 13.6,
+            "plan": "square",
+            "wall": "limestone_pale",
+            "stages": [
+              {
+                "w": 3.8,
+                "h": 4.0,
+                "cornice_proj": 0.75,
+                "openings": {
+                  "kind": "round",
+                  "count": 2,
+                  "w": 0.6,
+                  "h": 1.5,
+                  "sill": 1.4,
+                  "hood": "arch"
+                }
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47903_carbutt_park_row",
+              "jevne_almini_1866_park_row_plate"
+            ]
+          },
+          {
+            "name": "the stone house's square brick belvedere",
+            "at": [
+              31.0,
+              -9.0
+            ],
+            "z0": 17.77,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 4.0,
+                "h": 5.4,
+                "cornice_proj": 0.6,
+                "openings": {
+                  "kind": "round",
+                  "count": 2,
+                  "w": 0.7,
+                  "h": 1.8,
+                  "sill": 2.4,
+                  "hood": "arch"
+                }
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47903_carbutt_park_row",
+              "jevne_almini_1866_park_row_plate"
+            ]
+          },
+          {
+            "name": "the round bow of the bowed house",
+            "at": [
+              48.6,
+              0.3
+            ],
+            "z0": 0.0,
+            "plan": "round",
+            "wall": "limestone_pale",
+            "stages": [
+              {
+                "w": 5.2,
+                "h": 3.0,
+                "cornice": false
+              },
+              {
+                "w": 5.2,
+                "h": 12.4,
+                "cornice_proj": 0.3,
+                "openings": {
+                  "kind": "round",
+                  "count": 1,
+                  "w": 1.0,
+                  "h": 2.8,
+                  "sill": 1.0,
+                  "hood": "arch",
+                  "faces": [
+                    3,
+                    5,
+                    7
+                  ]
+                }
+              },
+              {
+                "w": 5.2,
+                "h": 2.0,
+                "cornice_proj": 0.7
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47903_carbutt_park_row",
+              "jevne_almini_1866_park_row_plate"
+            ]
+          }
+        ],
+        "porches": [
+          {
+            "block": 2,
+            "face": "N",
+            "s0": 0.2,
+            "s1": 5.499999999999999,
+            "z0": 2.3,
+            "h": 4.6,
+            "depth": 2.4,
+            "columns": 4,
+            "column_r": 0.14,
+            "capitals": true,
+            "slab": 0.45,
+            "material": "wood_white",
+            "balcony": {
+              "kind": "iron",
+              "h": 0.9
+            },
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47903_carbutt_park_row",
+              "jevne_almini_1866_park_row_plate"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "block": 0,
+            "face": "N",
+            "s0": 0.5,
+            "s1": 2.1,
+            "n": 11,
+            "rise": 0.21,
+            "tread": 0.3,
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47903_carbutt_park_row"
+            ]
+          },
+          {
+            "block": 3,
+            "face": "N",
+            "s0": 2.25,
+            "s1": 4.15,
+            "n": 15,
+            "rise": 0.2,
+            "tread": 0.27,
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47903_carbutt_park_row"
+            ]
+          },
+          {
+            "block": 3,
+            "face": "N",
+            "s0": 13.25,
+            "s1": 15.149999999999999,
+            "n": 15,
+            "rise": 0.2,
+            "tread": 0.27,
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47903_carbutt_park_row"
+            ]
+          },
+          {
+            "block": 6,
+            "face": "N",
+            "s0": 8.5,
+            "s1": 10.3,
+            "n": 15,
+            "rise": 0.2,
+            "tread": 0.27,
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47903_carbutt_park_row"
+            ]
+          },
+          {
+            "block": 7,
+            "face": "N",
+            "s0": 7.1,
+            "s1": 8.9,
+            "n": 15,
+            "rise": 0.2,
+            "tread": 0.27,
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47903_carbutt_park_row"
+            ]
+          },
+          {
+            "block": 8,
+            "face": "N",
+            "s0": 7.35,
+            "s1": 9.049999999999999,
+            "n": 15,
+            "rise": 0.2,
+            "tread": 0.27,
+            "confidence": "inferred",
+            "sources": [
+              "loc_stereo_1s47903_carbutt_park_row"
+            ],
+            "note": "Read off Carbutt's stereograph through the camera solved on it; the stoop is partly hidden by the front fence, so its run is taken from the stoops beside it."
+          },
+          {
+            "block": 8,
+            "face": "N",
+            "s0": 17.25,
+            "s1": 18.950000000000003,
+            "n": 15,
+            "rise": 0.2,
+            "tread": 0.27,
+            "confidence": "inferred",
+            "sources": [
+              "loc_stereo_1s47903_carbutt_park_row"
+            ],
+            "note": "Read off Carbutt's stereograph through the camera solved on it; the stoop is partly hidden by the front fence, so its run is taken from the stoops beside it."
+          },
+          {
+            "block": 8,
+            "face": "N",
+            "s0": 27.15,
+            "s1": 28.85,
+            "n": 15,
+            "rise": 0.2,
+            "tread": 0.27,
+            "confidence": "inferred",
+            "sources": [
+              "loc_stereo_1s47903_carbutt_park_row"
+            ],
+            "note": "Read off Carbutt's stereograph through the camera solved on it; the stoop is partly hidden by the front fence, so its run is taken from the stoops beside it."
+          },
+          {
+            "block": 8,
+            "face": "N",
+            "s0": 37.05,
+            "s1": 38.75,
+            "n": 15,
+            "rise": 0.2,
+            "tread": 0.27,
+            "confidence": "inferred",
+            "sources": [
+              "loc_stereo_1s47903_carbutt_park_row"
+            ],
+            "note": "Read off Carbutt's stereograph through the camera solved on it; the stoop is partly hidden by the front fence, so its run is taken from the stoops beside it."
+          }
+        ],
+        "railings": [
+          {
+            "block": 8,
+            "face": "N",
+            "s0": 0.0,
+            "s1": 106.0,
+            "z": 0.0,
+            "h": 1.5,
+            "kind": "iron",
+            "d": 4.0,
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47903_carbutt_park_row"
+            ]
+          }
+        ],
+        "face_boxes": [
+          {
+            "name": "the veranda's raised floor",
+            "block": 2,
+            "face": "N",
+            "s0": 0.2,
+            "s1": 5.499999999999999,
+            "z0": 0.0,
+            "z1": 2.3,
+            "d0": 0.0,
+            "d1": 2.4,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "loc_stereo_1s47903_carbutt_park_row"
+            ],
+            "note": "Read off Carbutt's stereograph through the camera solved on it; the veranda's floor is partly hidden by the iron fence, so its depth is the plate's."
+          },
+          {
+            "name": "the stone house's brick west wall",
+            "block": 3,
+            "face": "W",
+            "s0": 0.0,
+            "s1": 18.0,
+            "z0": 0.0,
+            "z1": 17.77,
+            "d0": 0.0,
+            "d1": 0.02,
+            "material": "brick_cream",
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47903_carbutt_park_row"
+            ]
+          }
+        ],
+        "chimneys": [
+          {
+            "at": [
+              8.0,
+              -3.0
+            ],
+            "z0": 13.6,
+            "h": 4.3,
+            "w": 1.3,
+            "d": 0.8,
+            "material": "brick_cream",
+            "cap": true,
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47903_carbutt_park_row"
+            ]
+          },
+          {
+            "at": [
+              24.6,
+              -8.6
+            ],
+            "z0": 17.77,
+            "h": 4.0,
+            "w": 1.4,
+            "d": 0.9,
+            "material": "brick_cream",
+            "cap": true,
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47903_carbutt_park_row"
+            ]
+          }
+        ],
+        "note": "Park Row's houses from Michigan Avenue to the lake as John Carbutt's stereograph No. 133 shows them (its camera solved, data/reference_views/park_row_1871/) and the plate 'Park Row' in Chicago Illustrated (1866-1867) draws them, west to east: a brick villa with its cupola, bay window and arched veranda; a white stone double house with two oriels and a brick belvedere; a round-bowed stone house; a pale four-storey house; and the block of brown stone houses at the lake end which gave the row its name (Sheahan's letterpress). Reconstructed: the houses' depths and rear walls, the terrace's doors (one to each house of three bays), the houses' widths beyond the photograph's scale (set by the row's length on Mitchell's map), the brown stone drawn in the kit's darkest stone.",
+        "sources": [
+          "loc_stereo_1s47903_carbutt_park_row",
+          "jevne_almini_1866_park_row_plate",
+          "andreas_1885_v2",
+          "edwards_chicago_directory_1871"
+        ]
+      },
+      "confidence": "attested",
+      "sources": [
+        "loc_stereo_1s47903_carbutt_park_row",
+        "jevne_almini_1866_park_row_plate"
+      ],
+      "note": "Built to Carbutt's photograph and the plate; see the research note and L-1871-missing-buildings-3955."
+    },
+    "function": {
+      "value": "residence",
+      "confidence": "attested",
+      "sources": [
+        "jevne_almini_1866_park_row_plate",
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "'One of the finest residence locations in the city' (Sheahan's letterpress, naming W. F. Coolbaugh, C. G. Wicker, Col. John VanArman, Henry G. Miller and John V. Ayer among its residents); Edwards 1871 lists residents at 1, 2, 3 and 7 Park Row (John V. Ayer at 1)."
+    },
+    "built": {
+      "value": 1860,
+      "confidence": "reconstructed",
+      "sources": [
+        "jevne_almini_1866_park_row_plate"
+      ],
+      "note": "The brown stone block 'for a long time stood alone, facing the south end of the Lake park'; 'since then, other buildings of white stone have been built between the Row and Michigan Avenue' (the letterpress, 1866). No year of building is read; 1860 stands for 'standing by the plate of 1866', the brown stone block earlier."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "jevne_almini_1866_park_row_plate",
+      "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate 'Park Row', with its page of letterpress. Chicago Lithographing Co., 152 & 154 Clark St.",
+      "url": "",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the row's place: facing the south end of Lake Park, its east end on the lake shore, the white stone houses between the brown stone block and Michigan Avenue (letterpress)",
+        "the houses' order and kinds: the brick villa, the white stone house, the bowed house, the row to the lake",
+        "that the row stood by 1866-1867 and was a fine residence street (letterpress)"
+      ],
+      "what_it_does_not_supply": [
+        "measured sizes (it is a drawing; the sizes come through the photograph's solved camera)",
+        "the houses' depths and rear walls",
+        "the year each house was built"
+      ]
+    },
+    {
+      "source_id": "loc_stereo_1s47903_carbutt_park_row",
+      "citation": "John Carbutt, '133.—Park Rowe, Michigan Avenue', stereograph (Chicago: J. Carbutt, 131 Lake Street, [between ca. 1860 and 1870]). Library of Congress Prints and Photographs Division, LC-DIG-stereo-1s47903.",
+      "url": "https://www.loc.gov/item/2023636830/",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Park Row's houses: their order, kinds, storeys, cornices, cupolas, oriels, stoops and front fences, and their sizes through the solved camera",
+        "the park's fence at its south end: square posts and two broad boards, painted pale",
+        "bare graded ground at the park's south end"
+      ],
+      "what_it_does_not_supply": [
+        "the fence's measured height or post spacing",
+        "the park's state north of Park Row",
+        "colour",
+        "the houses' depths and rear walls",
+        "the row's distance from Michigan Avenue (its scale is set by the row's length on Mitchell's map)"
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    }
+  ],
+  "research_note": "PARK ROW, built by T-3955 for the 1871 scene to John Carbutt's stereograph '133. Park Rowe, Michigan Avenue' (Library of Congress, LC-DIG-stereo-1s47903; camera solved on its left frame) and the plate 'Park Row' in Jevne & Almini's Chicago Illustrated (1866-1867), with Sheahan's letterpress: 'Park Row takes its name from a block of brown stone buildings which for a long time stood alone, facing the south end of the Lake park, the right resting upon the Lake shore. Since then, other buildings of white stone have been built between the Row and Michigan Avenue.' Mitchell's 1870 map prints Park Pl. running east from Michigan Avenue at the park's south end, its south side a block reaching Twelfth Street. The row's houses stand on that street's south building line, 91.5 m north of Twelfth Street's north building line as Mitchell spaces them, with Park Row's north side (the park's south line) about 18.5 m north of the fronts. Sizes come through the photograph's solved camera, scaled by the row's length (105 m from the villa's west wall to the terrace's east end, Mitchell's block being about 114 m from Michigan Avenue to the shore). The photograph's camera solves to Michigan Avenue's west side, about 61 m west of the villa and 41 m north of the fronts.",
+  "research_doc": "",
+  "review_required": false
+}

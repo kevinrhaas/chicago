@@ -1,0 +1,45 @@
+{
+  "structure_id": "soldiers_home_1871",
+  "view": "jevne_almini_p124",
+  "glb": "assets/gltf/soldiers_home_1871__home_1866_1885.glb",
+  "glb_sha256": "7264b873ab0deb59ab6fce5c1ce3b5ae720ea32c8290d495b6f354e0c2cc4aee",
+  "camera_sha256": "170b240fde8e0832bb78706e178c847c5742209881bef537beb7061eff1f977d",
+  "photo_sha256": "32456b1a46c59e0c0cf262c39d395409c81572ae290f5ab742a645e5a735bc79",
+  "side_by_side": "docs/RESEARCH/photo-match/soldiers_home_1871/jevne_almini_p124-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The lake front's four parts in the plate's order and outline: the white south wing with its frieze windows and hipped roof, the white entrance pavilion with its front gable and porch, the set-back brick range, and the four-storey brick main building under its hipped roof; heights and widths within a few pixels through the fitted camera.",
+      "status": "fixed"
+    },
+    {
+      "what": "Window counts and rows: three bays on the main building, three on the range, two on the pavilion with the gable's window, three on the wing; round heads on the brick parts, square on the wing.",
+      "status": "fixed"
+    },
+    {
+      "what": "The porch with the board lettered SOLDIERS HOME, the flagstaff before the pavilion and the four chimneys.",
+      "status": "fixed"
+    },
+    {
+      "what": "Colours: the brick is the kit's red and the pavilion and wing a pale stone, where the tinted plate gives no colour; the pavilion and wing read cream rather than the plate's white.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The main building's hip and the range's roof are simpler than the plate's bracketed eaves and the porch's columns and gate are plain; under a foot at the plate's distance.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The plate draws the main building narrower than Andreas's 65 feet; it is built to the plate at the storeys' scale, which the camera fit cannot itself check (a square-on drawing).",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The railway, its train, the shore and the boats are not part of this structure; the grounds' board fence is built as a plain band.",
+      "status": "not shown"
+    },
+    {
+      "what": "The flag flies in the app as cloth (flags.js) and is not drawn by this review render.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

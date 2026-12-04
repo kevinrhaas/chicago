@@ -1,0 +1,25 @@
+{
+  "px_per_m": 64,
+  "sheet_px": [
+    2560,
+    256
+  ],
+  "liberty": "L-1871-missing-buildings-3955",
+  "boards": {
+    "matteson": {
+      "w_m": 37.1,
+      "h_m": 2.1,
+      "ground": "#d9d1bf",
+      "letter": "#2a231e",
+      "seams_m": 0.0,
+      "margin_m": 0.08,
+      "lines": [
+        {
+          "text": "MATTESON  HOUSE",
+          "face": "roman",
+          "size": 0.85
+        }
+      ]
+    }
+  }
+}

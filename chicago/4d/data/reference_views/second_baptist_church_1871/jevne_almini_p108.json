@@ -1,0 +1,23 @@
+{
+ "structure_id": "second_baptist_church_1871",
+ "scene": "1871",
+ "source_id": "jevne_almini_1866_second_baptist_plate",
+ "photo": "../../sources/assets/landmarks_1871_t3955/jevne_almini_1866_second_baptist.jpg",
+ "image_px": [
+  1436,
+  1018
+ ],
+ "principal_px": [
+  718.0,
+  734.62
+ ],
+ "focal_px": 1118.94,
+ "eye": [
+  99.04,
+  35.16,
+  6.73
+ ],
+ "yaw_deg": 242.22,
+ "sky": "overcast",
+ "solve": "Fitted by T-3955 to the lithograph 'Second Baptist Church' in Jevne & Almini's Chicago Illustrated (1866-67), cropped from the Wikimedia Commons page image (page 108) to the picture and committed at 1436 x 1018 px. The letterpress says the view was taken from the corner of Sangamon and Monroe Streets looking west: the front to Morgan Street faces the viewer and the north side runs away along Monroe Street on the right, the reservoir on the left across Morgan Street. The church is taken at the letterpress's 64 by 103 ft. A level camera with its principal point at the crop's centre column was solved by least squares on eight points: the front's two corners at the foot (behind the fence, half weight) and at the cornice, the north side's far corner at foot and cornice, the pediment's apex and the spire's tip, with the cornice, pediment and spire heights free. It returns the cornice 16.0 m, the pediment's apex 17.6 m and the spire's tip 46.6 m, the eye 6.7 m up, 68 m east of the front in Monroe Street's line (short of Sangamon Street); residuals are up to 7 px on the walls and 14 px on the spire's tip. UNCERTAINTY: moderate to high; a lithograph, its tower and spire perhaps drawn taller than they stood, its foot hidden by the fence."
+}

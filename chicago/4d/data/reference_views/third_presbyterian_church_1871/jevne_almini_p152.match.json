@@ -1,0 +1,41 @@
+{
+  "structure_id": "third_presbyterian_church_1871",
+  "view": "jevne_almini_p152",
+  "glb": "assets/gltf/third_presbyterian_church_1871__church_1858_1871.glb",
+  "glb_sha256": "0b3cace4a300f25f67048220975786590383a646b366f1020f0258abc793de8a",
+  "camera_sha256": "fd123a2e320c8652dc7141c66c0196f028443d734a1a8c390687b7af7db22214",
+  "photo_sha256": "11ee2c404528979b0a132fe88606553f9f7b812a9d369aee5d5ad745aa3fd462",
+  "side_by_side": "docs/RESEARCH/photo-match/third_presbyterian_church_1871/jevne_almini_p152-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The massing: the long south side of five bays to West Washington Street, its cornice, its ridge and both of its ends, and the tower and spire on the Carpenter Street front, each within about 20 px of the plate through the solved camera (the spire's tip 24 px across, where the plate draws the spire leaning toward the nave).",
+      "status": "fixed"
+    },
+    {
+      "what": "The side's five tall round-arched windows between buttresses that rise past the cornice to small capped pinnacles, and the tall corner pinnacles at both ends of the side.",
+      "status": "fixed"
+    },
+    {
+      "what": "The walls' colour: first built tan, now the pale stone the plate draws; the roofs and spire first built a green slate, now the plate's dark grey.",
+      "status": "fixed"
+    },
+    {
+      "what": "The tower: its tall round-arched windows, the corbelled stage with pinnacles at its corners, the belfry's paired round-arched openings and the octagonal spire, within about half a metre of the plate's heights through the camera.",
+      "status": "fixed"
+    },
+    {
+      "what": "Every size scales with the reconstructed 110-ft side (no text gives the church's size), and the plate's perspective is not one camera's; the fit holds within the residuals above.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Ornament under a foot at the plate's distance: the window tracery and roses, the arcaded coping of the front gable, the tower's arcading and the spire's bands; the windows render as dark glass where the plate draws them light.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The front's side doorways and the main door in the tower's foot (seen edge-on here), the fence, the lawn and the trees.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

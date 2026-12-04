@@ -1,0 +1,120 @@
+{
+  "px_per_m": 64,
+  "sheet_px": [
+    1024,
+    1024
+  ],
+  "liberty": "L-1871-missing-buildings-3955",
+  "boards": {
+    "chase_hild": {
+      "w_m": 2.3,
+      "h_m": 1.5,
+      "ground": "#e9e3d2",
+      "letter": "#1f1b18",
+      "seams_m": 0.0,
+      "margin_m": 0.08,
+      "lines": [
+        {
+          "text": "CHASE",
+          "face": "roman",
+          "size": 0.42
+        },
+        {
+          "text": "& HILD",
+          "face": "roman",
+          "size": 0.42
+        }
+      ]
+    },
+    "signs": {
+      "w_m": 0.8,
+      "h_m": 8.4,
+      "ground": "#e9e3d2",
+      "letter": "#1f1b18",
+      "seams_m": 0.0,
+      "margin_m": 0.08,
+      "lines": [
+        {
+          "text": "S",
+          "face": "roman",
+          "size": 0.17
+        },
+        {
+          "text": "I",
+          "face": "roman",
+          "size": 0.17
+        },
+        {
+          "text": "G",
+          "face": "roman",
+          "size": 0.17
+        },
+        {
+          "text": "N",
+          "face": "roman",
+          "size": 0.17
+        },
+        {
+          "text": "S",
+          "face": "roman",
+          "size": 0.17
+        }
+      ]
+    },
+    "paper": {
+      "w_m": 4.7,
+      "h_m": 1.55,
+      "ground": "#e9e3d2",
+      "letter": "#1f1b18",
+      "seams_m": 0.0,
+      "margin_m": 0.08,
+      "lines": [
+        {
+          "text": "PAPER",
+          "face": "roman",
+          "size": 0.42
+        },
+        {
+          "text": "HANGINGS",
+          "face": "roman",
+          "size": 0.42
+        }
+      ]
+    },
+    "hats": {
+      "w_m": 6.8,
+      "h_m": 1.3,
+      "ground": "#e9e3d2",
+      "letter": "#1f1b18",
+      "seams_m": 0.0,
+      "margin_m": 0.08,
+      "lines": [
+        {
+          "text": "HATS & CAPS",
+          "face": "roman",
+          "size": 0.85
+        }
+      ]
+    },
+    "morris": {
+      "w_m": 6.8,
+      "h_m": 0.58,
+      "ground": "#e9e3d2",
+      "letter": "#1f1b18",
+      "seams_m": 0.0,
+      "margin_m": 0.08,
+      "lines": [
+        {
+          "text": "MORRIS & CO.",
+          "face": "roman",
+          "size": 0.9
+        }
+      ]
+    },
+    "flag": {
+      "kind": "us_flag",
+      "w_m": 2.8,
+      "h_m": 1.6
+    }
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "_doc": "T-3955. Col. Wood's Museum's painted boards: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/woods_museum_1871.jpg (and its layout .json), which the landmark generator maps onto the quads the record places by each board's id.",
+  "structure_id": "woods_museum_1871",
+  "px_per_m": 64,
+  "sheet_px": [
+    2048,
+    1024
+  ],
+  "grade": "attested",
+  "liberty": "L-1871-missing-buildings-3955",
+  "note": "The signs as the plate 'Col. Wood's Museum' in Chicago Illustrated (1866-1867) letters them: 'Col. Wood's' and 'MUSEUM' on the great board over the cornice, H. M. HIGGINS over the west store, the painted west wall ('115. H. M. HIGGINS 117. / PIANO FORTES / & MUSIC STORE / BELTING / PACKING & HOSE / RUBBER GOODS / 111') and the board on the roof. Ideson & Co.'s board is lettered from Sheahan's text, the plate's is not legible. The faces and the colours are reconstructed (the plate is tinted, not coloured). The flag is the 37-star flag of 1867-1877.",
+  "boards": {
+    "sign_left": {
+      "w_m": 8.1,
+      "h_m": 2.3,
+      "ground": "#ece6d6",
+      "letter": "#1f1b18",
+      "shade": "#1f1b18",
+      "seams_m": 0,
+      "margin_m": 0.04,
+      "lines": [
+        {
+          "text": "Col. Wood's",
+          "face": "roman",
+          "size": 0.9
+        }
+      ]
+    },
+    "sign_right": {
+      "w_m": 8.1,
+      "h_m": 2.3,
+      "ground": "#ece6d6",
+      "letter": "#1f1b18",
+      "shade": "#1f1b18",
+      "seams_m": 0,
+      "margin_m": 0.04,
+      "lines": [
+        {
+          "text": "MUSEUM",
+          "face": "roman",
+          "size": 0.9
+        }
+      ]
+    },
+    "higgins": {
+      "w_m": 6.1,
+      "h_m": 0.5,
+      "ground": "#efe9da",
+      "letter": "#1f1b18",
+      "seams_m": 0,
+      "margin_m": 0.02,
+      "lines": [
+        {
+          "text": "H. M. HIGGINS",
+          "face": "roman",
+          "size": 0.9
+        }
+      ]
+    },
+    "ideson": {
+      "w_m": 6.46,
+      "h_m": 0.5,
+      "ground": "#efe9da",
+      "letter": "#1f1b18",
+      "seams_m": 0,
+      "margin_m": 0.02,
+      "lines": [
+        {
+          "text": "IDESON & CO. RUBBER GOODS",
+          "face": "roman",
+          "size": 0.9
+        }
+      ]
+    },
+    "west_wall": {
+      "w_m": 14.5,
+      "h_m": 11.4,
+      "ground": "#a59d8e",
+      "letter": "#231e1b",
+      "seams_m": 0.0,
+      "margin_m": 0.2,
+      "lines": [
+        {
+          "text": "115. H. M. HIGGINS 117.",
+          "face": "roman",
+          "size": 0.15
+        },
+        {
+          "text": "PIANO FORTES",
+          "face": "roman",
+          "size": 0.14
+        },
+        {
+          "text": "& MUSIC STORE",
+          "face": "roman",
+          "size": 0.14
+        },
+        {
+          "text": "BELTING",
+          "face": "roman",
+          "size": 0.11
+        },
+        {
+          "text": "PACKING & HOSE",
+          "face": "roman",
+          "size": 0.11
+        },
+        {
+          "text": "RUBBER GOODS",
+          "face": "roman",
+          "size": 0.11
+        },
+        {
+          "text": "111",
+          "face": "roman",
+          "size": 0.09
+        }
+      ]
+    },
+    "roof_sign": {
+      "w_m": 7.5,
+      "h_m": 2.7,
+      "ground": "#ece6d6",
+      "letter": "#1f1b18",
+      "seams_m": 0,
+      "margin_m": 0.05,
+      "lines": [
+        {
+          "text": "Col. Wood's",
+          "face": "roman",
+          "size": 0.4
+        },
+        {
+          "text": "MUSEUM",
+          "face": "roman",
+          "size": 0.48
+        }
+      ]
+    },
+    "flag": {
+      "kind": "us_flag",
+      "w_m": 3.6,
+      "h_m": 2.0
+    }
+  }
+}

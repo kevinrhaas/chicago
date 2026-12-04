@@ -1,0 +1,27 @@
+{
+ "id": "jevne_almini_1866_universalist_church_plate",
+ "type": "illustration",
+ "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate 'Universalist Church', with its letterpress. Chicago Lithographing Co.",
+ "author": "Otto Jevne and Peter M. Almini, publishers; Chicago Lithographing Co., lithographers; James W. Sheahan, text",
+ "date": "1866",
+ "describes_date": "1866",
+ "repository": "Wikimedia Commons, 'Chicago Illustrated by Sheahan, Jevne & Almini, 1866-67.pdf', page 76 (the plate) and pages 77-78 (the letterpress), read as the Commons 1920 px page images. The same book's University of Michigan copy is source jevne_almini_1866_chicago_illustrated.",
+ "locator": "The whole plate: St. Paul's Church on its corner, seen from across the avenue, its front with the central tower, belfry and tall crocketed spire, the two corner turrets with clustered pinnacles, three pointed doors and the pointed windows between, its long side of buttressed bays along the cross street at the left with the roof and chimneys behind; houses beyond the cross street and a long three-storey row beyond the church.",
+ "tier": 1,
+ "rights_status": "public_domain",
+ "rights_note": "Published 1866-1867 in the United States; public domain. The Commons file is a scan of the public-domain book (the University of Michigan copy, HathiTrust mdp.69015000002622).",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Read 2026-12-04 (T-3955). Page 76 fetched at 1920 x 1484 px (sha256 cc3cddaa...), the picture cropped to 1499 x 1032 px and committed as data/sources/assets/landmarks_1871_t3955/jevne_almini_1866_universalist_church.jpg; a camera is solved on it in data/reference_views/.",
+ "note": "A lithograph: read for elements, their count, order and shape, and through its solved camera for heights. Sheahan's letterpress: 'Saint Paul's Church ... is located at the south-west corner of Wabash Avenue and Van Buren street. It is built of stone ... The dimensions are 70 feet front by a depth of 108 feet, including the projectures of the towers, turrets and buttresses. The style is Gothic, with lancet headed windows and doors. ... The tower and spire are in the centre, and reach to a beautiful height of 175 feet. There is a turret on the north and south side of the front. There are three entrance doors in front ... The exterior walls are composed of stone, rock faced; the spire and the pinnacles are of wood. The main auditorium is on the second floor ...' The corner is discussed in the structure record: the plate draws the cross street along the side at the front's left hand, which on a front facing Wabash Avenue from its west side is the south side, so the church stood north of Van Buren Street, as the 1871 directory's 'Wabash av. nw. cor. VanBuren' has it.",
+ "what_it_supplies": [
+  "the front, its tower, spire, turrets, doors and windows",
+  "the side's bays along the cross street",
+  "its size and the spire's height (letterpress)"
+ ],
+ "what_it_does_not_supply": [
+  "measured proportions (it is a drawing)",
+  "the rear, the far side and the colours",
+  "the building as it stood in October 1871, five years on"
+ ]
+}

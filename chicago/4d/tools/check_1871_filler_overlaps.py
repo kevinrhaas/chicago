@@ -40,10 +40,10 @@ def at(b, x, z):
     return (b["e"] + c * x + s * z, b["n"] + s * x - c * z)
 
 
-def inbox(b, e, n):
+def inbox(b, e, n, pad=0.0):
     c, s = frame(b)
     dx, dz = e - b["e"], -(n - b["n"])
-    return abs(c * dx - s * dz) < b["width_m"] / 2 and abs(s * dx + c * dz) < b["depth_m"] / 2
+    return abs(c * dx - s * dz) < b["width_m"] / 2 + pad and abs(s * dx + c * dz) < b["depth_m"] / 2 + pad
 
 
 def grid(b, reach=REACH_M):
@@ -92,7 +92,9 @@ def audit(rows, lms):
 
     def dropped(b):   # city-context.js droppedByStructure
         for _, P in near(b):
-            if inside(b["e"], b["n"], P) or any(inbox(b, e, n) for e, n in P):
+            # city-context.js contains(r, e, n, pad = .25): a landmark corner within 0.25 m of the row
+            # drops it (2026-12-04, T-3955: Wood's Museum's back corner 0.01 m outside a Clark Street row)
+            if inside(b["e"], b["n"], P) or any(inbox(b, e, n, pad=.25) for e, n in P):
                 return True
             w, d = max(b["width_m"] / 2 - REACH_M, 0), max(b["depth_m"] / 2 - REACH_M, 0)
             if not b["owner"] and any(inside(*at(b, sx * w, sz * d), P) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))):

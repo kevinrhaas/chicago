@@ -1,0 +1,165 @@
+{
+  "px_per_m": 64,
+  "sheet_px": [
+    2048,
+    1024
+  ],
+  "liberty": "L-1871-missing-buildings-3955",
+  "boards": {
+    "bakers": {
+      "w_m": 9.77,
+      "h_m": 5.05,
+      "ground": "#e9e3d2",
+      "letter": "#1f1b18",
+      "seams_m": 0.0,
+      "margin_m": 0.12,
+      "lines": [
+        {
+          "text": "BAKER'S",
+          "face": "roman",
+          "size": 0.24
+        },
+        {
+          "text": "WOOD ENGRAVING",
+          "face": "roman",
+          "size": 0.3
+        },
+        {
+          "text": "ROOMS",
+          "face": "roman",
+          "size": 0.3
+        }
+      ]
+    },
+    "hitt": {
+      "w_m": 4.47,
+      "h_m": 1.15,
+      "ground": "#e9e3d2",
+      "letter": "#1f1b18",
+      "seams_m": 0.0,
+      "margin_m": 0.08,
+      "lines": [
+        {
+          "text": "ISAAC HITT & CO.",
+          "face": "roman",
+          "size": 0.42
+        },
+        {
+          "text": "REAL ESTATE & WAR CLAIMS",
+          "face": "roman",
+          "size": 0.42
+        }
+      ]
+    },
+    "bindery": {
+      "w_m": 2.46,
+      "h_m": 0.6,
+      "ground": "#e9e3d2",
+      "letter": "#1f1b18",
+      "seams_m": 0.0,
+      "margin_m": 0.08,
+      "lines": [
+        {
+          "text": "BOOK BINDERY",
+          "face": "roman",
+          "size": 0.9
+        }
+      ]
+    },
+    "thomas": {
+      "w_m": 3.55,
+      "h_m": 1.2,
+      "ground": "#e9e3d2",
+      "letter": "#1f1b18",
+      "seams_m": 0.0,
+      "margin_m": 0.08,
+      "lines": [
+        {
+          "text": "G. G. THOMAS",
+          "face": "roman",
+          "size": 0.42
+        },
+        {
+          "text": "IVORY TURNER",
+          "face": "roman",
+          "size": 0.42
+        }
+      ]
+    },
+    "railway": {
+      "w_m": 6.13,
+      "h_m": 0.63,
+      "ground": "#e9e3d2",
+      "letter": "#1f1b18",
+      "seams_m": 0.0,
+      "margin_m": 0.08,
+      "lines": [
+        {
+          "text": "PITTSBURGH FT. WAYNE & CHICAGO",
+          "face": "roman",
+          "size": 0.46
+        },
+        {
+          "text": "\u2014 RAILWAY OFFICE \u2014",
+          "face": "roman",
+          "size": 0.4
+        }
+      ]
+    },
+    "childs": {
+      "w_m": 2.68,
+      "h_m": 1.2,
+      "ground": "#e9e3d2",
+      "letter": "#1f1b18",
+      "seams_m": 0.0,
+      "margin_m": 0.08,
+      "lines": [
+        {
+          "text": "CHILD'S",
+          "face": "roman",
+          "size": 0.8
+        }
+      ]
+    },
+    "childs_engraver": {
+      "w_m": 1.86,
+      "h_m": 0.63,
+      "ground": "#e9e3d2",
+      "letter": "#1f1b18",
+      "seams_m": 0.0,
+      "margin_m": 0.08,
+      "lines": [
+        {
+          "text": "CHILD'S",
+          "face": "roman",
+          "size": 0.45
+        },
+        {
+          "text": "ENGRAVER",
+          "face": "roman",
+          "size": 0.4
+        }
+      ]
+    },
+    "cleveland": {
+      "w_m": 2.7,
+      "h_m": 0.63,
+      "ground": "#e9e3d2",
+      "letter": "#1f1b18",
+      "seams_m": 0.0,
+      "margin_m": 0.08,
+      "lines": [
+        {
+          "text": "CLEVELAND",
+          "face": "roman",
+          "size": 0.45
+        },
+        {
+          "text": "ROAD LINE",
+          "face": "roman",
+          "size": 0.42
+        }
+      ]
+    }
+  }
+}

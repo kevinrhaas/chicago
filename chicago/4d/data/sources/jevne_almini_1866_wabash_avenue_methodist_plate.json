@@ -1,0 +1,27 @@
+{
+ "id": "jevne_almini_1866_wabash_avenue_methodist_plate",
+ "type": "illustration",
+ "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate 'Wabash Avenue Methodist Church', with its letterpress. Chicago Lithographing Co.",
+ "author": "Otto Jevne and Peter M. Almini, publishers; Chicago Lithographing Co., lithographers; James W. Sheahan, text",
+ "date": "1866",
+ "describes_date": "1866",
+ "repository": "Wikimedia Commons, 'Chicago Illustrated by Sheahan, Jevne & Almini, 1866-67.pdf', page 28 (the plate) and pages 29-30 (the letterpress), read as the Commons 1920 px page images. The same book's University of Michigan copy is source jevne_almini_1866_chicago_illustrated.",
+ "locator": "The whole plate: the church on the north-west corner of Wabash Avenue and Harrison Street seen from across the crossing to the south-east, its long side of seven buttressed bays (tall pointed windows over the basement's) along Harrison Street at the left, its gabled front to Wabash Avenue at the right between two corner turrets with octagonal belfries and spires, pinnacles flanking the gable, chimneys along the roof; Wabash Avenue running away north to a spired church in the distance.",
+ "tier": 1,
+ "rights_status": "public_domain",
+ "rights_note": "Published 1866-1867 in the United States; public domain. The Commons file is a scan of the public-domain book (the University of Michigan copy, HathiTrust mdp.69015000002622).",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Read 2026-12-04 (T-3955). Page 28 fetched at 1920 x 1484 px (sha256 c8f09807...), the picture cropped to 1476 x 1027 px and committed as data/sources/assets/landmarks_1871_t3955/jevne_almini_1866_wabash_avenue_methodist.jpg; a camera is solved on it in data/reference_views/.",
+ "note": "A lithograph: read for elements, their count, order and shape, and through its solved camera for heights. Sheahan's letterpress: 'On the north-west corner of Wabash avenue and Harrison street ... completed in 1857 ... Gothic, with old English detail. The fronts are of brush-hammered stone, with fine cut stone trimmings and cornices. Two turrets, with projecting buttresses at the sides and angles ... depth on Harrison street one hundred feet, breadth of front on Wabash avenue sixty-five feet, height of walls forty-two feet, height to the apex of the roof seventy-five feet, height of the corner turrets one hundred feet.'",
+ "what_it_supplies": [
+  "the church's two street fronts, their bays, windows, buttresses, turrets, pinnacles and roof",
+  "its place on the corner and the way it faces (with the letterpress)",
+  "its size and heights (letterpress)"
+ ],
+ "what_it_does_not_supply": [
+  "measured proportions (it is a drawing)",
+  "the rear, the far side and the colours",
+  "the building as it stood in October 1871, five years on"
+ ]
+}

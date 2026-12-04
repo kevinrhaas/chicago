@@ -1,0 +1,24 @@
+{
+ "structure_id": "soldiers_home_1871",
+ "scene": "1871",
+ "source_id": "jevne_almini_1866_soldiers_home_plate",
+ "photo": "../../sources/assets/landmarks_1871_t3955/jevne_almini_1866_soldiers_home.jpg",
+ "image_px": [
+  1462,
+  1024
+ ],
+ "principal_px": [
+  731.0,
+  627.34
+ ],
+ "focal_px": 2383.18,
+ "eye": [
+  169.07,
+  -18.48,
+  0.43
+ ],
+ "yaw_deg": 272.84,
+ "sky": "overcast",
+ "solve": "Fitted by T-3955 to the lithograph 'Soldiers Home' in Jevne & Almini's Chicago Illustrated (1866-67), cropped from the Wikimedia Commons page image (page 124) to the picture and committed at 1462 x 1024 px. The plate looks west from a boat on the lake across the Illinois Central's tracks at the home's lake front, nearly square on. A drawing seen square on gives no scale of its own, and its two sources disagree: Andreas's 65-foot main building would make the plate's storeys some 9 m tall, so the scale is set on the storeys instead (about 14 px a metre at the front: four storeys of about 4.1-5.2 m over a 1.5-2.4 m basement, cornice 18.8 m), and the front's parts are read off at that scale. With the parts so set, a level camera with its principal point at the crop's centre column was solved by least squares on eight points (the main building's foot and cornice at its north-east corner and its south-east foot, the pavilion's gable apex and eaves, the range's eave, the wing's south-east cornice); residuals are up to 5 px. UNCERTAINTY: high; the scale is reconstructed from storey heights, so every size here may be off by a quarter, and the plate's front is narrower than Andreas's figures.",
+ "also_render": []
+}

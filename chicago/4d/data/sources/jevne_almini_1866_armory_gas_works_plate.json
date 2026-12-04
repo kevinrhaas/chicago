@@ -1,0 +1,28 @@
+{
+  "id": "jevne_almini_1866_armory_gas_works_plate",
+  "type": "illustration",
+  "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate 'Armory & Gas Works', with its letterpress 'Armory and Gas Works'. Chicago Lithographing Co.",
+  "author": "Otto Jevne and Peter M. Almini, publishers; Chicago Lithographing Co., lithographers; James W. Sheahan, text",
+  "date": "1866",
+  "describes_date": "1866",
+  "repository": "Wikimedia Commons, 'Chicago Illustrated by Sheahan, Jevne & Almini, 1866-67.pdf', page 172 (the plate) and page 173 (the letterpress), read as the Commons 1920 px page images (the scan is the University of Michigan copy, via HathiTrust). The same book's University of Michigan copy is source jevne_almini_1866_chicago_illustrated.",
+  "locator": "The whole plate: the Armory at the corner of Franklin and Adams Streets seen from the north-east, its five-bay front on Franklin Street and its side along Adams Street, a flag on a staff over its roof; Adams Street running west to the river, masts at its end; on the street's north side the gas works' long one-storey house with pilaster strips under a low gable roof, a tall brick gable behind its east end and smoke beyond; a frame house at the right edge; a procession of police and prisoners in the street.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1866-1867 in the United States; public domain. The Commons file is a scan of the public-domain book.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-04 (T-3955). Page 172 fetched at 1920 x 1484 px (sha256 c5f9d382...), the picture cropped to 1456 x 1050 px and committed as data/sources/assets/landmarks_1871_t3955/jevne_almini_1866_armory_gas_works.jpg; a camera is solved on it in data/reference_views/city_armory_1871/. Page 173 (sha256 4c15ea58...) is the letterpress.",
+  "note": "A lithograph: read for elements, their count and order, and through its solved camera for proportions. Sheahan's letterpress: 'This building belongs to the city of Chicago. It was built in 1856-7, and was intended as a general building for the keeping, and storage of arms belonging to the various volunteer military companies of the city'; 'The building is now used for police business. It contains the temporary prison for all persons arrested and awaiting examination by the magistrates. The police court, which meets twice a day, is held in this building'; 'The picture represents a procession of police, and the persons captured upon one of their raids'. The letterpress does not name the corner; the 1871 directory does (Franklin, south-west corner of Adams).",
+  "what_it_supplies": [
+    "the Armory's front and Adams Street side: bays, storeys, arches, pilaster strips, cornice, parapet, pinnacles and middle gable",
+    "the Armory's proportions through the solved camera",
+    "the gas works' long house on Adams Street's north side, its pilaster strips and roof",
+    "the Armory's date and use (letterpress)"
+  ],
+  "what_it_does_not_supply": [
+    "measured dimensions (it is a drawing)",
+    "the Armory's south and west walls or its colours",
+    "the corner's name (the 1871 directory gives it)"
+  ]
+}

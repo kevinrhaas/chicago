@@ -1,0 +1,23 @@
+{
+ "structure_id": "eighth_presbyterian_church_1871",
+ "scene": "1871",
+ "source_id": "jevne_almini_1866_eighth_presbyterian_plate",
+ "photo": "../../sources/assets/landmarks_1871_t3955/jevne_almini_1866_eighth_presbyterian.jpg",
+ "image_px": [
+  1044,
+  1442
+ ],
+ "principal_px": [
+  522.0,
+  1111.82
+ ],
+ "focal_px": 856.03,
+ "eye": [
+  37.67,
+  -29.16,
+  2.44
+ ],
+ "yaw_deg": -26.3,
+ "sky": "overcast",
+ "solve": "Fitted by T-3955 to the lithograph '8th Presbyterian Church' in Jevne & Almini's Chicago Illustrated (1866-67), printed sideways on the page; cropped from the Wikimedia Commons page image (page 184) to the picture, turned upright and committed at 1044 x 1442 px. The view is from the south-east across the corner of Washington and Robey Streets: the gabled front to Washington Street faces the viewer, the corner tower stands at its right and the long side recedes up Robey Street. Scaled by Sheahan's letterpress: the front 54 ft (16.46 m) from the west turret's corner to the tower's east face, the depth 107 ft (32.61 m), and the spire's cross held at his 170 ft (51.82 m). A level camera with its principal point at the crop's centre column was solved by least squares on fourteen points (the feet and heads of the west aisle's, the nave's and the tower's front corners, the gable's peak, the tower's east face, the long side's eaves at both ends and its rear foot, and the spire's cross), with the tower's width and the heights free: it returns the tower 4.9 m wide, the nave's eaves 16.2 m and peak 20.2 m, the tower's cornice 16.0 m and the side's eaves 11.4 m; residuals up to 16 px. With the spire's height left free the same points fit within 6 px and put its cross at 59.8 m: the lithograph draws the spire about a seventh taller than the 170 ft Sheahan states. UNCERTAINTY: moderate; a lithograph's perspective is drawn, not projected, and the eye height (2.4 m) and focal length are loosely held."
+}
