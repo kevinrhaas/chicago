@@ -113,9 +113,9 @@ try {
     if (S.hoses?.length !== 1 || !S.hoses[0].held || !S.hoses[0].stream) fail.push(`no5: the line is not out and held (${JSON.stringify(S.hoses)})`);
     if (!S.suction?.length) fail.push('no5: no suction to the plug');
   }
-  await look(-352.0, -1793.0, -370.0, -1806.0, -6); await play(1);
+  await look(-358.5, -1797.0, -370.0, -1806.5, -2); await play(1);
   await shot('2-at-the-plug-on-forquer');
-  await look(-330.0, -1880.0, -346.0, -1893.0, -2); await play(1);
+  await look(-332.0, -1881.0, -347.0, -1896.0, 1); await play(1);
   await shot('3-stream-on-taylor');
   await look(-345.0, -1795.0, -460.0, -1801.0, -3); await play(1);
   await shot('4-down-forquer-street');
@@ -126,7 +126,7 @@ try {
     if (S.teams.find((t) => t.body === 'steamer')?.working) fail.push('no5: the engine is still working while they fetch fuel');
     if (!S.cast.some((c) => c.carry === 'boards')) fail.push('no5: nobody carries sidewalk boards');
   }
-  await look(-377.0, -1830.0, -374.0, -1810.0, -6); await play(1);
+  await look(-380.0, -1827.5, -373.5, -1810.0, -1); await play(1);
   await shot('5-boards-for-the-firebox');
   if (!before) {
     r = await until((r) => r.stop.clock >= 126, 80);
