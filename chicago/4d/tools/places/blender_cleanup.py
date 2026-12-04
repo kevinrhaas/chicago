@@ -139,7 +139,7 @@ def primitive(part):
         if part["shape"] == "box":
             bmesh.ops.create_cube(bm, size=1)
         else:
-            bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=ROUND_SEGMENTS,
+            bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=part.get("segments", ROUND_SEGMENTS),
                                   radius1=0.5, radius2=0.5, depth=1)
         for v in bm.verts:
             v.co = Vector([value * length for value, length in zip(v.co, size)])

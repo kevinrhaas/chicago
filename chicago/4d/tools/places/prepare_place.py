@@ -46,6 +46,25 @@ def write_json(path, data, *, max_bytes=None):
     path.write_bytes(encoded)
 
 
+def mark_repository_assets(package):
+    manifest = package / "place.json"
+    record = json.loads(manifest.read_text(encoding="utf-8"))
+    models = [record["mobileModel"]]
+    if not record.get("desktopParts"):
+        models.append(record["model"])
+    review = record.get("cleanupReview")
+    if review and not review.get("parts"):
+        models.append(review["model"])
+
+    integrity = {}
+    for name in dict.fromkeys(models):
+        model = package / name
+        with model.open("rb") as stream:
+            integrity[name] = {"bytes": model.stat().st_size, "sha256": hashlib.file_digest(stream, "sha256").hexdigest()}
+    record.update(assetDelivery="repository", modelIntegrity=integrity)
+    write_json(manifest, record)
+
+
 def require_new(path):
     try:
         path.lstat()
@@ -86,7 +105,8 @@ def prepare(args):
             sys.executable, "-B", str(TOOLS / "import_matterpak.py"), str(archive),
             "--output", str(package), f"--slug={args.slug}", f"--title={args.title}",
         ]
-        for name in ("credit", "source_url", "license", "blender", "ktx_quality", "mobile_texture_size"):
+        for name in ("credit", "source_url", "license", "blender", "ktx_quality", "mobile_texture_size",
+                     "furniture_catalog"):
             value = getattr(args, name)
             if value is not None:
                 command.append(f"--{name.replace('_', '-')}={value}")
@@ -121,6 +141,8 @@ def prepare(args):
             command += ["--recipe", str(recipe_path)]
 
         subprocess.run(command, check=True)
+        if args.repository_assets:
+            mark_repository_assets(package)
         subprocess.run([
             "node", "--input-type=module", "-e", VALIDATE_PACKAGE,
             str(PLACE_SCHEMA), str(package / "place.json"), args.slug, source_sha,
@@ -146,6 +168,8 @@ def main():
     parser.add_argument("--fragment", type=Path, action="append", default=[],
                         help="Source-bound recipe fragment to compose in order (repeatable)")
     parser.add_argument("--plan", type=Path, help="Exported viewer decisions to apply to the reviewed recipe")
+    parser.add_argument("--furniture-catalog", type=Path,
+                        help="Catalog JSON and sibling furniture models (defaults to the shared Places library)")
     parser.add_argument("--empty", action="store_true",
                         help="Bake the room without cataloged objects and keep surface finishes from --plan")
     parser.add_argument("--spawn", nargs=3, type=float, metavar=("EAST", "NORTH", "BEARING"),
@@ -158,6 +182,8 @@ def main():
     parser.add_argument("--ktx-quality", type=int, help="Optional desktop KTX2 color quality from 1 to 255")
     parser.add_argument("--skip-ktx2", action="store_true", help="Use JPEG web models without the KTX2 encoder")
     parser.add_argument("--split-desktop", action="store_true", help="Split large desktop and review GLBs into upload pieces")
+    parser.add_argument("--repository-assets", action="store_true",
+                        help="Record model integrity for revision-pinned repository delivery")
     parser.add_argument("--meshopt", action="store_true", help="Compress browser geometry with glTF Transform")
     parser.add_argument("--keep-blend", action="store_true", help="Also save the editable Blender scene")
     args = parser.parse_args()

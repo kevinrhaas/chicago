@@ -957,6 +957,12 @@
                     "minimum": 0,
                     "maximum": 40
                   },
+                  "wade": {
+                    "description": "T-3917: this castmate stands in the lake, the water this many metres deep where they stand (to the knee about 0.5, to the waist about 1.0; Judge Tree, Andreas II p. 744: \"standing in the water at various depths, from their knees to their waists\"): their feet that far under the water's surface, whatever the lake's bed. Less than 0 stands them out of it (on a wagon's bed in the water). They stand, turn and work there, but take no walk and no `place` (compile_jaunts.py).",
+                    "type": "number",
+                    "minimum": -2,
+                    "maximum": 1.4
+                  },
                   "arm": {
                     "enum": [
                       "none",
@@ -1432,9 +1438,10 @@
                   "load": {
                     "enum": [
                       "load_dry_goods",
-                      "load_household"
+                      "load_household",
+                      "load_powder"
                     ],
-                    "description": "T-3814: goods heaped on the team's bed (a store's dry goods; a family's household goods). Reconstructed make."
+                    "description": "T-3814: goods heaped on the team's bed (a store's dry goods; a family's household goods). Reconstructed make. T-3917: a powder wagon's kegs (Andreas II p. 739)."
                   },
                   "burning": {
                     "anyOf": [
@@ -1479,6 +1486,12 @@
                     "minimum": 0,
                     "maximum": 900,
                     "description": "T-3830: from this stage second the engine has stopped work."
+                  },
+                  "wade": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1.2,
+                    "description": "T-3917: the team stands in the lake, its wheels this many metres down in the water (\"Some persons drove their horses into the lake as far as the poor beasts could safely go\", Andreas II p. 744); it is not driven there or away (no walk)."
                   }
                 },
                 "required": [
@@ -1563,6 +1576,7 @@
                       "featherbed",
                       "load_dry_goods",
                       "load_household",
+                      "load_powder",
                       "keg",
                       "keg_staved",
                       "muskets",
@@ -1592,11 +1606,54 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 3
+                  },
+                  "until": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 900,
+                    "description": "T-3917: the stage second the thing is gone (kegs of powder at a house, gone with it when it is blown up)."
+                  },
+                  "burning": {
+                    "oneOf": [
+                      {
+                        "const": true
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 900
+                      }
+                    ],
+                    "description": "T-3917: the pile is alight (Judge Tree, Andreas II p. 744: \"the piles of household stuff, which covered the ground everywhere, began to burn\"); a number is the stage second it catches. Drawn by the Great Fire's flames (city-fire.js)."
                   }
                 },
                 "required": [
                   "kind",
                   "at"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "blasts": {
+              "description": "T-3917: houses blown up with gunpowder while the stage plays (Andreas II p. 739): at its stage second `t` each `building` (a building's id in the 1871 town, as data/fire/1871.json `blasts` names it) goes down at once, with its flash, smoke and fall (city-fire.js). The fire document's own minute for it stands in free roam; here the stage's second, if sooner.",
+              "type": "array",
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "t": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 900
+                  },
+                  "building": {
+                    "type": "string",
+                    "pattern": "^context1871_[a-z0-9_]+$"
+                  }
+                },
+                "required": [
+                  "t",
+                  "building"
                 ],
                 "additionalProperties": false
               }

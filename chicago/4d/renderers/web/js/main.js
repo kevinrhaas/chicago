@@ -3614,6 +3614,10 @@ async function boot() {
     detail: detailLevel, coarse: coarse || lowMem, humans: () => api.humans ?? null,
     getPeople: () => peopleDirectory.load(), hour: sunHourNow, season: () => api.season?.current ?? 'summer',
     pilot: () => api.pilot ?? helmUnloaded, date: () => world.sunDate ?? null,
+    // Kevin, 2026-12-04 ("make sure we can pilot and drive boats in 1871"): the 1871 port's hulls
+    // are taken out past its quays and through its swing bridges, her hands aboard with her.
+    city: () => api.contextCity ?? null,
+    people: () => (api.humans ? { humans: api.humans, hands: (id) => api.fleetHands?.get(id) ?? [], decks: api.fleetDecks } : null),
   });
   scene3d.add(vessels.group);
   for (const thing of vessels.things) interactions.add(thing);
@@ -4778,6 +4782,14 @@ async function boot() {
       api.roadHeight1871 = (e, n) => api.contextCity?.viaductHeight?.(e, n) ?? roadHeight(e, n);
       // T-3553: and the river's hands their places aboard the hulls and on the swing bridges.
       const placed = placeTown1871(inside, api.contextCity, { vesselPlaces: (id) => api.fleetDecks?.places(id) ?? null });
+      // Each moored hull's own hands, for the helm to take with her (fleet-helm.js).
+      api.fleetHands = new Map();
+      for (const entry of inside.people ?? []) {
+        const vessel = entry.work_door ? inside.workplaces?.[entry.work]?.vessel : null;
+        if (!vessel) continue;
+        if (!api.fleetHands.has(vessel)) api.fleetHands.set(vessel, []);
+        api.fleetHands.get(vessel).push(entry.person);
+      }
       doors = placed.doors;
       api.town1871 = placed.census;
       if (placed.census.dropped) layerProblems('humans').push(`town-1871: ${placed.census.dropped} of ${placed.census.households} households have no walk near their place and are not drawn`);
@@ -7089,7 +7101,9 @@ async function boot() {
         load: (ids = []) => { for (const id of ids) void api.townTransport?.stageWant?.(id)?.catch?.(() => {}); void api.townTransport?.ready?.()?.catch?.(() => {}); },
         release: (id) => api.townTransport?.stageRelease?.(id) },
       horses: { create: (spec) => api.riding?.stageHorse?.(spec) ?? null },
-      burning: { add: (fn) => fireState.engine?.alight?.(fn) ?? null },
+      burning: { add: (fn) => fireState.engine?.alight?.(fn) ?? null,
+        // T-3917: a stage's powder going off at its second (city-fire.js blastNow).
+        blast: (id) => fireState.engine?.blastNow?.(id) ?? false },
     };
   }
   async function startFireScenes() {

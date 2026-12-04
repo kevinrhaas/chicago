@@ -1,0 +1,433 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+/**
+ * fleet-helm.js — take the helm of any vessel of the 1871 port: a tug, a propeller, a schooner, a
+ * bark, a canal boat.
+ *
+ * Kevin, 2026-12-04: "I would like to make sure we can pilot and drive boats in 1871", as the 1871
+ * trains are ridden and driven (train-ride-1871.js) and the 1812/1835 boats already are
+ * (boat-pilot.js, T-3612). The fleet (fleet.js) draws its 247 hulls as instances; this gives
+ * boat-pilot.js what it steers in that layer:
+ *
+ *  - A CRAFT for each hull (`craftOf`): her length, beam and draft, where the eye is at her helm
+ *    (in front of a steamer's pilot house, at a sailing vessel's wheel aft, at a canal boat's
+ *    tiller), her pose, and begin/move/end. While held, fleet.js draws her where the pilot puts
+ *    her, canvas set to the wind when she has way on, and a schooner on the tug's line follows it.
+ *  - ONE INTERACT THING, `fleet:helm`, that stands at whichever hull is nearest the visitor: Take
+ *    the helm from a quay beside her (or hail one at anchor from the water's edge), Go ashore.
+ *  - THE NAVIGATION RULES, made here from the scene as it stands (no file): the bed under her
+ *    (the e1871 heightfield, water below 0), the context city's quay decks and bridge decks, the
+ *    landmarks' piers, breakwaters and sheds, and the other hulls. The swing bridges open for her
+ *    (swing-bridges-1871.js).
+ *  - HER HANDS. Every hull moored at a quay has her own hands in the town's day (town_people_1871.py,
+ *    L-river-work-1871-3553), standing and working on her deck by fleet-decks.js. Taken out, she
+ *    takes the hands who are aboard with her: each is handed from the town's day to a figure of
+ *    himself carried at his place on her deck (humans.withhold, as a coachman is handed to his box),
+ *    and given back when she is home at her quay. Her deck at the empty quay is no longer ground.
+ *  - HOME AGAIN. Left anywhere, she lies where the visitor left her while they are near; once they
+ *    are well away from her and her berth, her people bring her back (a tug to her round).
+ *
+ * Reconstructed play, as the trains' is: where anyone takes a hull and how she handles are ours
+ * (docs/LIBERTIES.md L-fleet-helm-1871-3553). Per frame: one pose, a few distances, and the
+ * obstacles within reach of the one held hull.
+ */
+import * as THREE from 'three';
+import { FLEET_KINDS, fleetDeckPlan } from './fleet-model.js';
+import { createSwingBridges } from './swing-bridges-1871.js';
+import { blockedAt } from './boat-pilot.js';
+
+const DEG = Math.PI / 180;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+/** How each kind handles under the visitor's hand: top speed (m/s), turn (deg/s at full way), way on (m/s²). */
+export const HELM_KINDS = Object.freeze({
+  tug: { max_speed_m_s: 4.6, turn_deg_s: 13, accel: 0.45, masted: false },
+  propeller: { max_speed_m_s: 4.1, turn_deg_s: 5.5, accel: 0.22, masted: false },
+  schooner: { max_speed_m_s: 3.1, turn_deg_s: 5.5, accel: 0.2, masted: true },
+  schooner3: { max_speed_m_s: 3.1, turn_deg_s: 4.5, accel: 0.18, masted: true },
+  bark: { max_speed_m_s: 2.9, turn_deg_s: 4, accel: 0.16, masted: true },
+  canal_boat: { max_speed_m_s: 1.7, turn_deg_s: 6, accel: 0.25, masted: false },
+});
+/** The keel the heightfield's river carries (its bed lies 1.1 to 3 m down): the depth asked of every hull. */
+const NAV_DRAFT_M = 0.6;
+/** Within this of her (beyond half her length), a visitor on the quay can step aboard; one at anchor is hailed. */
+const STEP_M = 4.5, HAIL_M = 40;
+/** A hull left by the visitor goes home once they are this far from her and from her berth. */
+const HOME_M = 420;
+/** The tow line from the tug's bitts to the schooner's bow (m). */
+const TOW_M = 32;
+const OBSTACLE_CELL = 100;
+/** East of this (local e, m) the off-grid flat is the lake, not the prairie. */
+const LAKE_E = 1400;
+
+/** The eye at her helm, in her frame (x ahead, y up from the water, z to starboard). */
+export function helmOf(kind) {
+  const k = FLEET_KINDS[kind];
+  const plan = fleetDeckPlan(kind);
+  if (!k || !plan) return { x: 0, y: 3, z: 0 };
+  const { L } = k.hull;
+  const eye = 1.65;
+  if (kind === 'tug') {
+    // On the deckhouse roof at the pilot house's front (fleet-model.js buildTug: the house's forward
+    // end at ln.x(0.24), the pilot house 2.5 m long centred 1.3 m aft of it), its windows at her back.
+    const x = L / 2 - 0.24 * L + 0.15;
+    // A little to starboard of the light pole mast on her centreline forward.
+    return { x, y: plan.deckAt(0) + 2.1 + eye, z: 1.1 };
+  }
+  if (kind === 'propeller') {
+    // On the hurricane deck before the pilot house, forward on the roof.
+    const x = L / 2 - 0.21 * L + 1.95;
+    return { x, y: plan.deckAt(L * 0.1) + 2.72 + eye, z: 0.7 };
+  }
+  if (kind === 'canal_boat') {
+    const x = -L / 2 + 0.6;
+    return { x, y: plan.deckAt(x) + eye + 0.35, z: 0 };
+  }
+  // A sailing vessel: at the wheel aft of the cabin trunk, a step to starboard to see past the masts.
+  const x = -L * 0.46;
+  return { x, y: plan.deckAt(x) + eye, z: 0.6 };
+}
+
+const insidePoly = (e, n, pts) => {
+  let hit = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [x, y] = pts[i], [a, b] = pts[j];
+    if ((y > n) !== (b > n) && e < (a - x) * (n - y) / (b - y) + x) hit = !hit;
+  }
+  return hit;
+};
+
+/**
+ * @param {object} o
+ *   vessels (fleet.js's), byId, routeAt (route, s) → pose, terrain, city () → the context city,
+ *   people () → { humans, hands (vesselId) → her hands' person ids, decks } once mounted, confidence, problems, season () → string,
+ *   fire () → minutes or null
+ */
+export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city = () => null, people = () => null,
+  confidence = null, problems = [], season = () => 'summer' } = {}) {
+  const bridges = createSwingBridges({ city, confidence, problems });
+  /** The hands she carries, drawn with her. */
+  const figures = new THREE.Group();
+  figures.name = 'fleet-helm-hands';
+  const group = new THREE.Group();
+  group.name = 'fleet-helm';
+  group.add(bridges.group, figures);
+  let held = null;          // the vessel at the visitor's helm
+  const away = new Set();   // hulls off their berth or route (held or left)
+  const census = { taken: 0, home: 0, carried: 0 };
+
+  /* ------------------------------------------------------------ fixed obstacles, indexed once */
+  let fixed = null;
+  function fixedIndex() {
+    if (fixed) return fixed;
+    const c = city();
+    if (!c?.doc) return null;
+    fixed = new Map();
+    const add = (o) => {
+      const es = o.pts.map((p) => p[0]), ns = o.pts.map((p) => p[1]);
+      for (let i = Math.floor(Math.min(...es) / OBSTACLE_CELL); i <= Math.floor(Math.max(...es) / OBSTACLE_CELL); i++) {
+        for (let j = Math.floor(Math.min(...ns) / OBSTACLE_CELL); j <= Math.floor(Math.max(...ns) / OBSTACLE_CELL); j++) {
+          const key = `${i},${j}`;
+          if (!fixed.has(key)) fixed.set(key, []);
+          fixed.get(key).push(o);
+        }
+      }
+    };
+    for (const d of c.doc.walk_decks ?? []) if (d.kind === 'quay' && d.pts?.length > 2) add({ id: d.id, kind: 'wharf', pts: d.pts });
+    return fixed;
+  }
+  function obstaclesNear(e, n, r) {
+    return obstaclesNearRaw(e, n, r).filter((o) => !startedIn.has(o.id));
+  }
+  function obstaclesNearRaw(e, n, r) {
+    const idx = fixedIndex();
+    const seen = new Set(), list = [];
+    if (idx) {
+      for (let i = Math.floor((e - r) / OBSTACLE_CELL); i <= Math.floor((e + r) / OBSTACLE_CELL); i++) {
+        for (let j = Math.floor((n - r) / OBSTACLE_CELL); j <= Math.floor((n + r) / OBSTACLE_CELL); j++) {
+          for (const o of idx.get(`${i},${j}`) ?? []) if (!seen.has(o)) { seen.add(o); list.push(o); }
+        }
+      }
+    }
+    // The bridges as they stand now; never what she lay against when taken, till she is clear of it.
+    return list.concat(bridges.obstaclesNear(e, n, r));
+  }
+
+  /* ------------------------------------------------------------ the rules boat-pilot.js reads */
+  const kinds = {};
+  for (const [k, h] of Object.entries(HELM_KINDS)) kinds[k] = { ...h, draft_m: NAV_DRAFT_M };
+  const nav = { kinds, under_keel_m: 0.2, channel: null, obstacles: [] };
+  let navAt = null;
+  /** What she lay against or alongside when taken (her quay, a hull rafted beside her): let be till she is clear. */
+  const startedIn = new Set();
+  function noteStart(v) {
+    startedIn.clear();
+    const c = craftOf(v), p = v.pose;
+    const all = obstaclesNear(p.e, p.n, v.L + 40);
+    for (const o of all) {
+      if (blockedAt({ kinds, obstacles: [o] }, c, p.e, p.n, p.bearing, { ground: bed, depth: false })) startedIn.add(o.id);
+    }
+    held = v;
+    for (const h of hulls()) {
+      if (blockedAt({ kinds, obstacles: [] }, c, p.e, p.n, p.bearing, { ground: bed, depth: false, hulls: () => [h] })) startedIn.add(h.id);
+    }
+  }
+  /** Clear of what she started against: it counts again. */
+  function settleStart() {
+    if (!held || !startedIn.size) return;
+    const c = craftOf(held), p = held.pose;
+    for (const id of [...startedIn]) {
+      const o = (fixedIndex() ? obstaclesNearRaw(p.e, p.n, held.L + 40) : []).find((x) => x.id === id);
+      const h = o ? null : hulls(true).find((x) => x.id === id);
+      const still = o ? blockedAt({ kinds, obstacles: [o] }, c, p.e, p.n, p.bearing, { ground: bed, depth: false })
+        : h ? blockedAt({ kinds, obstacles: [] }, c, p.e, p.n, p.bearing, { ground: bed, depth: false, hulls: () => [h] }) : null;
+      if (!still) { startedIn.delete(id); navAt = null; }
+    }
+  }
+  function navNow() {
+    if (held) {
+      const p = held.pose;
+      if (!navAt || Math.hypot(p.e - navAt[0], p.n - navAt[1]) > 20 || bridges.census.swinging || navAt.swung) {
+        nav.obstacles = obstaclesNear(p.e, p.n, 140 + held.L);
+        navAt = [p.e, p.n];
+        navAt.swung = bridges.census.swinging > 0;
+      }
+    }
+    return nav;
+  }
+  /** The bed under (e, n): water depth is its negative. Off the measured grid the terrain answers a
+   * flat 0: east of the shore that is the open lake (deep), anywhere else dry land. */
+  const bed = (e, n) => {
+    const h = terrain?.groundHeight?.(e, n) ?? -3;
+    if (!terrain?.inBounds || terrain.inBounds(e, n)) return h;
+    return h !== 0 ? h : (e > LAKE_E ? -6 : 5);
+  };
+  /** Every other hull near the held one, for her not to run into (her own tow left out). */
+  function hulls(all = false) {
+    if (!held) return [];
+    const p = held.pose, out = [];
+    for (const v of vessels) {
+      if (v === held || !v.present || v.rec.tow_of === held.id || (!all && startedIn.has(v.id))) continue;
+      if (Math.abs(v.pose.e - p.e) > 260 || Math.abs(v.pose.n - p.n) > 260) continue;
+      out.push({ id: v.id, e: v.pose.e, n: v.pose.n, bearing: v.pose.bearing, length: v.L, beam: v.B });
+    }
+    return out;
+  }
+
+  /* ------------------------------------------------------------ her hands */
+  /** Her local frame at her berth (x ahead, z to starboard) of (e, n). */
+  const berthLocal = (v, e, n) => {
+    const b = (v.rec.bearing ?? 0) * DEG, fe = Math.sin(b), fn = Math.cos(b);
+    const de = e - v.rec.e, dn = n - v.rec.n;
+    return [de * fe + dn * fn, de * fn - dn * fe];
+  };
+  const poseWorld = (p, x, z) => {
+    const b = p.bearing * DEG, fe = Math.sin(b), fn = Math.cos(b);
+    return [p.e + fe * x + fn * z, p.n + fn * x - fe * z];
+  };
+  /**
+   * Taking her from her quay: each of her hands out on her deck goes with her, his own figure handed
+   * from the town's day to the hull (humans.withhold, as a coachman to his box); a hand below goes
+   * too, unseen; one not drawn is kept from being drawn at her empty berth. Hands ashore keep their day.
+   */
+  function carryHands(v) {
+    v.hands = [];
+    const { humans, hands, decks } = people() ?? {};
+    if (v.rec.state !== 'moored') return;
+    decks?.setAway?.(v.id, true);
+    if (!humans?.withhold) return;
+    const plan = fleetDeckPlan(v.kind);
+    for (const person of hands?.(v.id) ?? []) {
+      if (humans.transferred?.(person)) continue;
+      const actor = humans.get?.(person) ?? null;
+      if (actor?.disposed) continue;
+      let local = null;
+      if (actor && !actor.indoors) {
+        const [x, z] = berthLocal(v, actor.e, actor.n);
+        const y = plan?.floor(x, z) ?? null;
+        if (y === null) continue;            // ashore, on the gangway or the quay: his day goes on
+        local = { x, z, y, heading: ((actor.heading ?? 0) - (v.rec.bearing ?? 0) + 360) % 360 };
+      }
+      try {
+        const release = humans.withhold(person, local ? { externalActor: actor } : {});
+        if (local) {
+          actor.stopPath?.(); actor.path = null;
+          actor.setState?.('standing');
+          figures.add(actor.root);
+          census.carried++;
+        }
+        v.hands.push({ person, actor: local ? actor : null, release, ...(local ?? {}) });
+      } catch (err) { problems.push(`fleet helm: ${person} not carried — ${err.message}`); }
+    }
+  }
+  /** Home at her quay: each carried hand stands where he stood on her deck there, and is given back to his day. */
+  function landHands(v) {
+    for (const h of v.hands ?? []) {
+      try {
+        if (h.actor) {
+          const [e, n] = poseWorld({ e: v.rec.e, n: v.rec.n, bearing: v.rec.bearing ?? 0 }, h.x, h.z);
+          h.actor.e = e; h.actor.n = n; h.actor.standY = h.y;
+          h.actor.heading = ((v.rec.bearing ?? 0) + h.heading) % 360;
+          h.actor.place?.();
+        }
+        h.release?.();
+      } catch (err) { problems.push(`fleet helm: ${h.person} not given back — ${err.message}`); }
+    }
+    v.hands = null;
+    people()?.decks?.setAway?.(v.id, false);
+  }
+  const camAt = new THREE.Vector3();
+  function placeHands(v, dt, camera) {
+    if (!v.hands?.length) return;
+    camAt.copy(camera.position);
+    for (const h of v.hands) {
+      if (!h.actor || h.actor.disposed) continue;
+      const [e, n] = poseWorld(v.pose, h.x, h.z);
+      h.actor.e = e; h.actor.n = n;
+      h.actor.heading = (v.pose.bearing + h.heading) % 360;
+      h.actor.standY = h.y + (v.heave ?? 0);
+      try { h.actor.update(dt, camAt); h.actor.place?.(); } catch (err) { problems.push(`fleet helm: ${h.person} — ${err.message}`); h.actor = null; }
+    }
+  }
+
+  /* ------------------------------------------------------------ the craft */
+  function displayName(v) {
+    if (v.rec.title) return v.rec.title.replace(/^The /, 'the ');
+    return { tug: 'a tug', propeller: 'a propeller', schooner: 'a schooner', schooner3: 'a three-masted schooner', bark: 'a bark', canal_boat: 'a canal boat' }[v.kind] ?? 'a vessel';
+  }
+  function craftOf(v) {
+    if (v.craft) return v.craft;
+    const k = FLEET_KINDS[v.kind];
+    v.craft = {
+      id: v.id, layer: 'fleet', kind: v.kind, masted: !!k.masted,
+      length: k.hull.L, beam: k.hull.B, draft: NAV_DRAFT_M, airDraft: 0,
+      helm: helmOf(v.kind),
+      get name() { return displayName(v); },
+      get pose() { return v.pose; },
+      begin() {
+        noteStart(v);
+        held = v; v.helm = true; v.speed = 0; away.add(v); census.taken++; navAt = null;
+        if (!v.hands) carryHands(v);
+      },
+      move(p, { speed = 0 } = {}) { v.pose.e = p.e; v.pose.n = p.n; v.pose.bearing = p.bearing; v.speed = speed; },
+      end() { if (held === v) held = null; v.helm = false; v.speed = 0; },
+    };
+    return v.craft;
+  }
+
+  /* ------------------------------------------------------------ the one Interact thing */
+  let near = null;
+  const thing = {
+    id: 'fleet:helm', kind: 'boat', states: ['here', 'aboard'], state: 'here',
+    at: [0, 0], reach: 0,
+    get name() { return near ? displayName(near) : 'a vessel'; },
+    actions: {
+      here: [{
+        id: 'pilot', label: 'Take the helm',
+        said: () => `At the helm of ${near ? displayName(near) : 'her'}`,
+        refuse: () => {
+          if (!near) return 'No vessel near';
+          if (!near.present) return 'Not here at this season';
+          if (season() === 'winter') return 'Laid up for the winter: the river is frozen';
+          if (near.char > 0.05) return 'She is burning';
+          const p = pilot();
+          if (!p) return 'Nobody can take a vessel here';
+          if (p.active) return 'Already at the helm';
+          return null;
+        },
+        steps: [{ label: 'Going aboard', seconds: 1.2, run: (t) => { if (t >= 1 && near) pilot()?.take(craftOf(near)); } }],
+      }],
+      aboard: [{
+        id: 'ashore', label: 'Go ashore', said: () => 'Ashore',
+        refuse: () => (held ? null : 'Not aboard'),
+        steps: [{ label: 'Going ashore', seconds: 0.4, run: (t) => { if (t >= 1) pilot()?.leave(); } }],
+      }],
+    },
+  };
+  let pilot = () => null;
+
+  /* ------------------------------------------------------------ each frame */
+  /**
+   * The held hull's pose is the pilot's; a tow follows her tug; a hull left behind goes home once
+   * the visitor is well away. Returns true for a vessel this has posed (fleet.js skips its route).
+   */
+  function steers(v, { windFrom }) {
+    if (v.helm) {
+      // Canvas: set to the wind once she has way on, furled otherwise.
+      if ((v.kind === 'schooner' || v.kind === 'schooner3') && Math.abs(v.speed ?? 0) > 0.6) {
+        const rel = (((windFrom - v.pose.bearing) % 360) + 360) % 360;
+        v.key = `${v.kind}:${rel > 180 ? 'set_s' : 'set_p'}`;
+        v.heel = (rel > 180 ? 1 : -1) * 3 * DEG;
+      } else { v.key = null; v.heel = 0; }
+      return true;
+    }
+    const tug = v.rec.tow_of ? byId.get(v.rec.tow_of) : null;
+    if (tug && (tug.helm || away.has(tug))) {
+      // On the tug's line: her bow kept a line's length astern of the tug's bitts.
+      const tb = tug.pose.bearing * DEG;
+      const be = tug.pose.e - Math.sin(tb) * tug.L * 0.32, bn = tug.pose.n - Math.cos(tb) * tug.L * 0.32;
+      const de = v.pose.e - be, dn = v.pose.n - bn, d = Math.hypot(de, dn) || 1;
+      const reach = TOW_M + v.L / 2;
+      if (d > reach || !away.has(v)) { v.pose.e = be + (de / d) * reach; v.pose.n = bn + (dn / d) * reach; }
+      v.pose.bearing = ((Math.atan2(be - v.pose.e, bn - v.pose.n) / DEG) + 360) % 360;
+      away.add(v); v.key = null; v.heel = 0;
+      return true;
+    }
+    if (away.has(v)) { v.key = null; v.heel = 0; return true; }
+    return false;
+  }
+
+  function goHome(v) {
+    landHands(v);
+    away.delete(v); v.helm = false; v.speed = 0;
+    if (v.rec.route) {
+      const p = routeAt(v.rec.route, v.s);
+      v.pose.e = p.e; v.pose.n = p.n; v.pose.bearing = p.bearing;
+    } else { v.pose.e = v.rec.e; v.pose.n = v.rec.n; v.pose.bearing = v.rec.bearing ?? 0; }
+    census.home++;
+  }
+
+  function update(dt, camera, { pilotNow = null } = {}) {
+    const ce = camera.position.x, cn = -camera.position.z;
+    // The pilot's craft (the one boat-pilot.js holds) may have been let go.
+    for (const v of away) {
+      if (v.helm && pilotNow?.id !== v.id && held !== v) v.helm = false;
+      const homeAt = v.rec.route ? null : [v.rec.e, v.rec.n];
+      const far = Math.hypot(v.pose.e - ce, v.pose.n - cn) > HOME_M && (!homeAt || Math.hypot(homeAt[0] - ce, homeAt[1] - cn) > HOME_M);
+      const towed = v.rec.tow_of && away.has(byId.get(v.rec.tow_of));
+      if (!v.helm && far && !towed) goHome(v);
+    }
+    settleStart();
+    bridges.ask(held ? craftOf(held) : null);
+    bridges.update(dt);
+    for (const v of away) placeHands(v, dt, camera);
+    // The Interact thing stands at the nearest hull the visitor could take.
+    let best = null, bd = Infinity;
+    for (const v of vessels) {
+      if (!v.present || v.d > 260) continue;
+      const reach = v.L / 2 + (v.rec.state === 'moored' ? STEP_M : HAIL_M);
+      const d = v.d - reach;
+      if (d < bd) { bd = d; best = v; }
+    }
+    near = held ?? best;
+    if (near) {
+      thing.at = [near.pose.e, near.pose.n];
+      thing.reach = held ? near.L / 2 + 4 : near.L / 2 + (near.rec.state === 'moored' ? STEP_M : HAIL_M);
+    } else { thing.at = [ce + 1e6, cn]; thing.reach = 0; }
+    thing.state = held ? 'aboard' : 'here';
+  }
+
+  function dispose() {
+    for (const v of away) landHands(v);
+    bridges.dispose();
+  }
+
+  return {
+    group, bridges, census, thing, craftOf, hulls, bed, update, steers, dispose,
+    get nav() { return navNow(); },
+    get held() { return held; },
+    setPilot(fn) { pilot = fn; },
+    /** Whether vessel `v` is off her berth or round (held, left, or on a held tug's line). */
+    isAway: (v) => away.has(v),
+  };
+}
+
+export { insidePoly };

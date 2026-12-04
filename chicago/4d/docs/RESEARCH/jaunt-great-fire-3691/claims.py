@@ -276,11 +276,66 @@ CLAIMS = {
         'to run." "But why were men carrying out goods from the lower story?" Sheahan and Upton: "At Field & Leiter\'s mammoth '
         'establishment, on the corner of State and Washington streets, a determined effort was made to save the building but it '
         'was useless. The flames attacked it from the north and eastwardly in the rear, and it soon yielded."'),
+    # ── T-3917: the lake shore at the foot of Erie Street ────────────────────────────────────
+    'tree-grounds': att(A, f'p. 744, {AV}: Judge Lambert Tree\'s narrative',
+        'Judge Lambert Tree: "We continued along Ontario Street until we struck the vacant grounds on the shore of the lake. These '
+        'grounds then occupied a space from St. Clair Street to the lake, and from Superior to about Indiana or Illinois Street". '
+        '"When we arrived on the lake shore we found thousands of men, women and children, and hundreds of horses and dogs, who had '
+        'already fled there for refuge. The grounds were dotted all over, at short intervals, with piles of trunks, chairs, tables, '
+        'beds and houshold furniture of every description." "It was between three and four o\'clock when we arrived on the '
+        'grounds." (The OCR prints "houshold".)'),
+    'tree-water': att(A, f'p. 744, {AV}: Judge Lambert Tree\'s narrative',
+        'Tree: "soon after daylight, to add to our discomfort and danger, the piles of household stuff, which covered the ground '
+        'everywhere, began to burn." "An hour later, and the immense piles of lumber on the south of us were all afire". "Man and '
+        'beast alike rushed to the water\'s edge, and into the water, to avoid suffocation." "Some persons drove their horses into '
+        'the lake as far as the poor beasts could safely go, and men, women and children waded out and clambered upon the wagons '
+        'to which the horses were attached, while the lake was lined with people who were standing in the water at various depths, '
+        'from their knees to their waists, all with their backs to the storm of fire which raged behind them." "We remained in this '
+        'position several hours". (The OCR reads "Mar. and beast".)'),
+    'tree-canary': att(A, f'p. 744, {AV}: Judge Lambert Tree\'s narrative',
+        'Tree: "One young girl sat near me, with a cage containing a canary bird in her lap, whose life she was seeking to '
+        'protect. She had covered the cage with her shawl, and from time to time raised it to see if the bird was all right."'),
+    'sands-hour': inf(A,
+        'People stood in the lake on the shore below Superior Street at about seven o\'clock on Monday morning.',
+        'Judge Tree reached the grounds "between three and four o\'clock"; the piles began to burn "soon after daylight" (sunrise '
+        'at Chicago on 9 October is about six by the town\'s own time), and "An hour later" the lumber yards to the south were '
+        'afire and the people went into the water, where they stayed "several hours" (Andreas p. 744). Seven o\'clock is a '
+        'time inside that, not a recorded hour.'),
     'field-hour': inf([C, A],
         'Field, Leiter & Co.\'s store was burning by about eight on Monday morning.',
         'Colbert and Chamberlin (pp. 209-210) take the fire from the Tribune building through Booksellers\' Row to Potter Palmer\'s '
         'store, in that order; Horace White saw the store\'s own streams playing after daylight and stopped by the time he came '
         'back from breakfast (Andreas p. 735). After the Tribune (about half past seven) and after breakfast makes about eight.'),
+    # ── T-3917: Harrison Street, the powder ─────────────────────────────────────────────────────
+    'harrison-powder': att(A, f'pp. 739-740, {AV}: the stopping of the fire in the South Division, as Andreas quotes it',
+        'Andreas prints: "Only two engines were in that section of the city, and these were powerless from want of water. After the '
+        'conflagration had successively passed Adams, Jackson and VanBuren, and had arrived at Congress Street, a determined and '
+        'vigorous effort was made at Harrison Street". "Leaving the block between Congress, Harrison, State and Wabash as certain '
+        'prey for the flames, the attempt to save was concentrated on the line of buildings on the north side of Harrison." "the '
+        'principal actor in the contest was thereafter a red-capped chap, in a square box-wagon, in which were also placed several '
+        'hundred pounds of powder. The wooden building, on the northeast corner of State and Harrison, was first to go, and was laid '
+        'flat by two charges of powder. Next to this, on the east, was a three-story double brick, which met the same fate as its '
+        'neighbor, and in a moment only the front walls remained." Between it and the church "was a small frame building, which was '
+        'an extremely dangerous customer, and partook of the same treatment which cured the next house; but not until after it had '
+        'so far been enveloped in flame as to seriously endanger the church." The church "stood its ground nobly. It was commonly '
+        'called the Wabash-avenue Methodist Church". "Here, then, was the real turning-point of the disaster". (The OCR reads '
+        '"successivelv".)'),
+    'church-stands': att(A, f'pp. 739-740, {AV}',
+        'The church "occupied the (northwest) corner of Wabash"; "nothing took fire except the ornamental tower on the northeast '
+        'corner of the building. This was extinguished by a citizen volunteer, who showed most wonderful indifference to danger". '
+        'After the fire there remained "the Wabash-avenue Methodist Church, standing on the northwest corner of the Avenue and '
+        'Harrison Street".'),
+    'white-powder': att(A, f'p. 735, {AV}: Horace White\'s narrative',
+        'White, on Michigan Avenue that morning: "Presently, we heard loud detonations, and a rumor went around that buildings were '
+        'being blown up with gunpowder." "The reverberations of the powder, whoever was handling it, gave us all heart again. Think '
+        'of a people feeling encouraged by the fact that somebody was blowing up houses in the midst of the city, and that a shower '
+        'of bricks was very likely to come down on their heads."'),
+    'harrison-hour': inf(A,
+        'The houses on Harrison Street were blown up at about ten o\'clock on Monday morning.',
+        'At about seven a gust carried the fire back across Dearborn Street at Jackson, and it worked "up Wabash Avenue and State '
+        'Street" past Adams, Jackson and Van Buren to Congress Street before the effort at Harrison Street (Andreas p. 739); the '
+        'Post (p. 740): "By noon (Monday) the fire had ceased in its progress southward." Ten o\'clock is a time inside that, not '
+        'a recorded hour.'),
     # ── 11 the North Side ────────────────────────────────────────────────────────────────────
     'ogden': att([S, C], f'Sheahan and Upton pp. 209-211, {SV}; Colbert and Chamberlin p. 348, {CV}',
         'Colbert and Chamberlin: "the residence of Mahlon D. Ogden, brother of Wm. B. Ogden", which "faces Washington Park", and '

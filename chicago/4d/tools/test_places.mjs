@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { writePlaces } from './write_places.mjs';
 import { placeRecord, walkGrid } from '../renderers/web/js/places.js';
+import { furniturePlacements } from '../renderers/web/js/places-furniture-data.js';
 import './test_places_cleanup_replay.mjs';
 
 const slug = 'scan-test';
@@ -218,12 +219,71 @@ try {
   write('place.glb.part-01', 'tampered');
   assert.throws(() => writePlaces(site, { imports }), /fail verification/);
   assert.equal(read('4d', 'places', slug, 'place.glb'), 'desktop', 'failed publication keeps the working site');
+
+  write('place.glb.part-01', 'top');
+  const furniture = path.join(root, 'furniture');
+  mkdirSync(furniture);
+  const json = Buffer.from('{"asset":{"version":"2.0"}}'.padEnd(28));
+  const glb = Buffer.alloc(20 + json.length);
+  glb.write('glTF');
+  glb.writeUInt32LE(2, 4);
+  glb.writeUInt32LE(glb.length, 8);
+  glb.writeUInt32LE(json.length, 12);
+  glb.write('JSON', 16);
+  json.copy(glb, 20);
+  const piece = { id: 'test-chair', name: 'Test chair', category: 'Seating', description: 'A fixture for publication.',
+    model: 'test-chair.glb', footprint: [0.7, 0.6], height: 0.8, bytes: glb.length,
+    sha256: createHash('sha256').update(glb).digest('hex'), provenance: { credit: 'Test fixture' } };
+  const catalogRecord = { version: 1, pieces: [piece] };
+  writeFileSync(path.join(furniture, 'catalog.json'), JSON.stringify(catalogRecord));
+  writeFileSync(path.join(furniture, piece.model), glb);
+  const recipeSha256 = 'b'.repeat(64);
+  write('place.json', JSON.stringify({ ...reviewed, cleanup: { sha256: recipeSha256 },
+    cleanupReview: { ...reviewed.cleanupReview, parts } }));
+  const instance = { id: 'furniture-instance', catalogId: piece.id, at: [-0.3, 0.1], rotation: 15 };
+  const arrangement = { version: 1, sourceSha256: reviewed.source.sha256, recipeSha256,
+    decisions: { table: 'remove' }, placements: [instance] };
+  write('furnished-plan.json', JSON.stringify(arrangement));
+  assert.deepEqual(furniturePlacements(undefined, [piece]), [], 'older plans have no shared furniture');
+  assert.throws(() => furniturePlacements([instance, instance], [piece]), /placement/);
+  assert.throws(() => furniturePlacements([{ ...instance, id: 'furniture-test--chair' }], [piece]), /placement/);
+  assert.throws(() => furniturePlacements([{ ...instance, catalogId: 'unknown' }], [piece]), /placement/);
+
+  assert.deepEqual(writePlaces(site, { imports, furniture }), [slug]);
+  for (const placePage of [read('places', slug, 'index.html'), read('4d', 'places', slug, 'index.html')]) {
+    assert.match(placePage, /data-furniture-catalog="\.\.\/places\/_furniture\/catalog\.json"/);
+    assert.match(placePage, /data-furnished-plan="furnished-plan\.json"/);
+  }
+  assert.deepEqual(JSON.parse(read('4d', 'places', slug, 'furnished-plan.json')), arrangement);
+  assert.deepEqual(JSON.parse(read('4d', 'places', '_furniture', 'catalog.json')), catalogRecord);
+  assert.deepEqual(readFileSync(path.join(site, 'places', '_furniture', piece.model)), glb);
+  assert.ok(!existsSync(path.join(dest, '_furniture')), 'both entry routes share one furniture library');
+  write('furnished-plan.json', JSON.stringify({ ...arrangement, recipeSha256: 'c'.repeat(64) }));
+  assert.throws(() => writePlaces(site, { imports, furniture }), /furnished plan/);
+  write('furnished-plan.json', JSON.stringify(arrangement));
+  writeFileSync(path.join(furniture, piece.model), Buffer.alloc(glb.length));
+  assert.throws(() => writePlaces(site, { imports, furniture }), /furniture model fails verification/);
+  assert.deepEqual(JSON.parse(read('4d', 'places', slug, 'furnished-plan.json')), arrangement);
   if (cleaned.cleanupReview?.delivery === 'repository') {
     assert.ok(writePlaces(site).includes('wine-store'));
     assert.match(read('4d', 'places', 'wine-store', 'index.html'),
       /data-review-base="https:\/\/raw\.githubusercontent\.com\/kevinrhaas\/chicago\/[a-f0-9]{40}\/chicago\/4d\/places\/packages\/wine-store\/"/);
     assert.ok(!existsSync(path.join(site, 'places', 'wine-store', 'place-review.glb')));
     assert.ok(!existsSync(path.join(site, 'places', 'wine-store', 'place-review.glb.part-00')));
+  }
+  const aonSource = readFileSync(new URL('../places/packages/aon-lobby/place.json', import.meta.url), 'utf8');
+  const aon = JSON.parse(aonSource);
+  assert.equal(placeRecord(aon, 'aon-lobby').assetDelivery, 'repository');
+  assert.throws(() => placeRecord({ ...aon, modelIntegrity: {} }, 'aon-lobby'), /model integrity/);
+  assert.throws(() => placeRecord({ ...aon, desktopParts: { ...aon.desktopParts, count: 1 } }, 'aon-lobby'),
+    /asset delivery/);
+  const aonPage = read('4d', 'places', 'aon-lobby', 'index.html');
+  const modelBase = /data-model-base="(https:\/\/raw\.githubusercontent\.com\/kevinrhaas\/chicago\/[a-f0-9]{40}\/chicago\/4d\/places\/packages\/aon-lobby\/)"/.exec(aonPage)?.[1];
+  assert.ok(modelBase, 'Aon records its exact repository model revision');
+  assert.ok(aonPage.includes('data-review-base="' + modelBase + '"'));
+  assert.equal(read('4d', 'places', 'aon-lobby', 'place.json'), aonSource);
+  for (const file of [aon.model, aon.mobileModel, aon.cleanupReview.model, aon.model + '.part-00']) {
+    assert.ok(!existsSync(path.join(site, 'places', 'aon-lobby', file)), file + ' stays out of the site payload');
   }
 } finally {
   rmSync(root, { recursive: true, force: true });

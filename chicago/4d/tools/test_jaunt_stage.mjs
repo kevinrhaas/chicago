@@ -999,6 +999,58 @@ console.log('PASS the council\'s guns run out of the blockhouse ports and are la
 }
 console.log('PASS the men at their chores march out of the fort in the company\'s coats, still themselves');
 
+// T-3917: the Great Fire's people in the lake and the powder at Harrison Street. A castmate and a team
+// stand `wade` metres down in the water; a pile is alight; the kegs are taken away at their `until`,
+// the second the stage blows the house up (city-fire.js blastNow, through `burning.blast`).
+{
+  const v3 = (x = 0, y = 0, z = 0) => ({ x, y, z, set(a, b, d) { this.x = a; this.y = b; this.z = d; return this; }, copy(o) { return this.set(o.x, o.y, o.z); } });
+  const made = [];
+  const thing = (kind, o = {}) => { const g = { kind, still: !!o.still, visible: true, userData: {}, position: v3(), rotation: v3(), scale: v3(1, 1, 1),
+    quaternion: { set() { return this; }, normalize() { return this; } }, removeFromParent() { g.gone = true; } }; made.push(g); return g; };
+  const actors = [];
+  const humans = { shown: true, get: () => null,
+    createActor(instance) { const a = { instance, e: 0, n: 0, heading: 0, standY: null, placed: 0, root: { visible: true }, path: null, heightAt: () => 3.2,
+      setState() {}, place() { a.placed++; }, setIndoors() {}, setPosture() {}, turnTo() {}, walkPath() {}, actions: {}, update() {}, dispose() {} }; actors.push(a); return a; } };
+  const team = { mode: 'route', places: [], stage() { this.mode = 'staged'; return true; }, unstage() { this.mode = 'route'; return true; },
+    stageTo(p) { this.places.push(p); this.pose = { e: p.e, n: p.n, height: p.height ?? 3.2 }; return true; }, loose() {} };
+  const lit = new Set(), blown = [];
+  const stop = { id: 'lake', stage: { caption: 'x', liberty: 'L-x',
+    cast: [{ extra: 'wader', dress: 'x', at: [10, 0], heading: 64.8, wade: 0.9 }, { extra: 'onlooker', dress: 'x', at: [-20, 0] }],
+    teams: [{ team: 'wagon', at: [12, 4], heading: 64.8, wade: 0.8 }],
+    props: [{ kind: 'featherbed', at: [-5, 2], burning: true }, { kind: 'keg', at: [-8, 2], until: 3 }],
+    blasts: [{ t: 3, building: 'context1871_core_0088_001_n_01' }] } };
+  const st = createJauntStage({ humans, eye: () => ({ x: 0, y: 1.6, z: 0 }), teams: { get: () => team, load() {}, release() {} },
+    goods: { create: (k, o) => thing(k, o), spec: () => null },
+    burning: { add: (fn) => { lit.add(fn); return () => lit.delete(fn); }, blast: (id) => { blown.push(id); return true; } } });
+  st.sync(stop, { arrived: true }); st.update(0.1);
+  const wader = actors.find((a) => a.instance?.extra === 'wader' || a.instance?.id === 'wader') ?? actors[0];
+  assert.equal(wader.standY, -0.9, `standing in the lake to her waist, on the depth and not the bed (${wader.standY})`);
+  assert.equal(team.places.at(-1).height, -0.8, 'the team driven into the lake stands in it');
+  assert.equal(lit.size, 1, 'the pile on the sand is alight');
+  const [pile] = lit, f = pile();
+  assert.ok(f && f.flames.length >= 2 && f.flames.every((x) => x.y >= 0), 'its flames over the pile');
+  const keg = made.find((g) => g.kind === 'keg');
+  assert.ok(keg.visible && blown.length === 0, 'before its second the kegs stand and the house stands');
+  st.update(1.5); st.update(1.5);
+  assert.deepEqual(blown, ['context1871_core_0088_001_n_01'], 'at its second the house is blown up, once');
+  assert.equal(keg.visible, false, 'and the kegs go with it');
+  st.update(2);
+  assert.equal(blown.length, 1, 'only once');
+  const snap = st.snapshot();
+  assert.ok(snap.cast.find((c) => c.extra === 'wader').wade === 0.9 && snap.gone === 1 && snap.alight === 1 && snap.blasts[0].done, 'the snapshot says so');
+  st.release();
+  assert.equal(lit.size, 0, 'the stage let go, the pile is put out');
+  // In the jaunt, every telling: the sands stop's people stand in the lake, and Harrison Street blows the frame house up.
+  for (const fn of fs.readdirSync(new URL('../data/jaunts/', import.meta.url)).filter((x) => /^the-great-fire(-.*)?\.json$/.test(x))) {
+    const j = read(`data/jaunts/${fn}`), stops = new Map(j.stops.map((s) => [s.id, s]));
+    const sands = stops.get('the-sands')?.stage, harrison = stops.get('harrison-street')?.stage;
+    assert.ok(sands && sands.cast.filter((c) => Number.isFinite(c.wade)).length >= 8 && sands.teams.some((w) => Number.isFinite(w.wade)), `${fn}: people and a team in the lake`);
+    assert.ok(sands.cast.filter((c) => c.ride?.team === sands.teams[0].team).length >= 1, `${fn}: people up on the wagon in the water`);
+    assert.ok(harrison && harrison.blasts?.length === 1 && harrison.props.every((p) => p.until === harrison.blasts[0].t), `${fn}: the kegs go when the house goes`);
+  }
+}
+console.log('PASS the Great Fire\'s people stand in the lake, a team in it with them, the piles alight, and the house at Harrison Street goes up at its second');
+
 // T-3830: the Little Giant at the O'Leary barn, in every telling of the Great Fire: the engine at
 // the plug, its suction on it, two lines through the lot each run out by its pipeman and held,
 // their streams on the fire, Musham and Campion riding up and getting down to run them.

@@ -131,6 +131,8 @@ export const DRAIN_MAX_S = 240;
 const EMERGE_WAIT_S = 1.6;
 /** A castmate in a boat: from the seat's eye point (crossings.js) down to where their feet go. */
 const SEAT_EYE_TO_FEET_M = 0.92;
+/** T-3917: the lake's and the river's surface (terrain.js WATER_Y), for a castmate or a team standing in it. */
+const WATER_Y = 0;
 /** A bier carried at the bearers' hands, and set down on the ground; half a body's length. */
 export const BIER_Y = 0.8;
 const BIER_DOWN_Y = 0.1, BODY_HALF_M = 0.86;
@@ -175,7 +177,7 @@ export function castAt(c, t, { walkSpeed = 1.3 } = {}) {
   const at = pt(c.at);
   const s = { e: at.e, n: at.n, heading: Number.isFinite(c.heading) ? c.heading : 0, pose: c.pose ?? 'stand', hidden: !!c.hidden, talk: !!c.talk,
     arm: c.arm ?? 'none', act: null, mounted: !!c.mount, horse: null, speed: 0, carry: typeof c.carry === 'string' ? c.carry : null,
-    up: Number.isFinite(c.up) ? c.up : 0, hands: typeof c.hands === 'string' ? c.hands : null };
+    up: Number.isFinite(c.up) ? c.up : 0, hands: typeof c.hands === 'string' ? c.hands : null, ...(Number.isFinite(c.wade) ? { wade: c.wade } : {}) };
   for (const b of sortedBeats(c)) {
     if (b.t > t) break;
     const to = pt(b.place);
@@ -277,6 +279,8 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
   const gore = blood?.createBloodFx && parent ? blood.createBloodFx(parent) : null;
   // T-3553: the town teams this stage has taken: { c, actor, heading } (actor once loaded).
   let wagons = [], askedLoad = -Infinity;
+  // T-3917: the props a stage takes away at a second (`until`), and the houses it blows up (`blasts`).
+  let timed = [], blasts = [], lit = [];
   const TURN_DEG_S = 30;
   // T-3830: the fire department at work: lines of hose from a dressed engine (fire-engines.js) to a
   // pipe in a pipeman's hands and its stream; suction hoses from an engine to the plug or the river.
@@ -477,7 +481,22 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
       g.position.set(at.e, groundAt(at.e, at.n) + (Number.isFinite(p.y) ? p.y : 0), -at.n);
       g.rotation.set(0, Math.PI - h, 0);
       g.userData.groundAt = at;
+      if (Number.isFinite(p.until)) timed.push({ g, until: p.until });
+      // T-3917: a pile of goods alight on the ground (Judge Tree on the lake shore: "the piles of
+      // household stuff, which covered the ground everywhere, began to burn"), drawn by the fire.
+      if ((p.burning === true || Number.isFinite(p.burning)) && burning?.add) {
+        const from = Number.isFinite(p.burning) ? p.burning : 0, y0 = g.position.y, seed = 3.1 + 1.7 * lit.length;
+        const fn = () => {
+          if (clock < from || humans?.shown === false || !g.visible) return null;
+          const x = g.position.x, z = g.position.z;
+          return { flames: [{ x, y: y0 + 0.15, z, w: 1.0, h: 1.5, heat: 0.85, seed }, { x: x + 0.3, y: y0 + 0.1, z: z - 0.25, w: 0.7, h: 1.1, heat: 0.75, seed: seed + 5.3 }],
+            top: { x, y: y0 + 2.2, z }, foot: { x, y: y0 + 0.05, z } };
+        };
+        try { const out = burning.add(fn); if (out) lit.push(out); } catch { /* no fire drawn */ }
+      }
     }
+    blasts = (Array.isArray(next.stage?.blasts) ? next.stage.blasts : [])
+      .filter((b) => Number.isFinite(b?.t) && typeof b.building === 'string').map((b) => ({ t: b.t, building: b.building, done: false }));
     const open = Array.isArray(next.stage?.open_gates) ? next.stage.open_gates.filter((id) => typeof id === 'string') : [];
     if (open.length && gates?.open) { try { shutGates = gates.open(open); } catch { shutGates = null; } }
     if (Array.isArray(next.stage?.guns) && next.stage.guns.length && guns?.show) { try { gunPlay = guns.show(next.stage.guns); gunPlay.update(0); } catch { gunPlay = null; } }
@@ -502,7 +521,8 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
     biers = [];
     for (const m of cast) { m.goods?.removeFromParent?.(); m.cord?.removeFromParent?.(); }
     for (const g of stills) g.removeFromParent?.();
-    stills = [];
+    for (const out of lit) { try { out(); } catch { /* out already */ } }
+    stills = []; timed = []; blasts = []; lit = [];
     try { shutGates?.(); } catch { /* gone already */ }
     shutGates = null;
     try { gunPlay?.clear(); } catch { /* gone already */ }
@@ -571,7 +591,8 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
       // The team swings round a bend at a horse's pace, not on the spot.
       const d = ((s.heading - w.heading + 540) % 360) - 180, most = TURN_DEG_S * step;
       w.heading = (w.heading + (w.pose && !back && !s.hidden ? Math.max(-most, Math.min(most, d)) : d) + 360) % 360;
-      w.actor.stageTo({ e: s.e, n: s.n, heading_deg: w.heading, dt: step });
+      // T-3917: a team driven into the lake stands `wade` metres down in it, on the lake's bed.
+      w.actor.stageTo({ e: s.e, n: s.n, heading_deg: w.heading, dt: step, height: Number.isFinite(w.c.wade) ? WATER_Y - w.c.wade : null });
       // T-3815: a runaway: from its `loose` second the team has got away from its teamster.
       if (Number.isFinite(w.c.loose)) w.actor.loose?.(clock >= w.c.loose);
       const p = w.actor.pose;
@@ -771,8 +792,11 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
    *  mark is; they do not walk (compile_jaunts.py refuses a walk), so nothing else sets their height. */
   function upFrame(m) {
     const a = m.actor;
-    if (!Number.isFinite(m.c.up) || a.path) return;
-    const y = groundAt(a.e, a.n, a) + m.c.up;
+    if (a.path) return;
+    // T-3917: a castmate standing in the lake (`wade`: how deep the water is where they stand, to
+    // the knee or the waist; less than 0 up out of it, on a wagon's bed) stands on that depth.
+    const y = Number.isFinite(m.c.wade) ? WATER_Y - m.c.wade : Number.isFinite(m.c.up) ? groundAt(a.e, a.n, a) + m.c.up : null;
+    if (y === null) return;
     if (a.standY !== y) { a.standY = y; a.place?.(); }
   }
 
@@ -1066,6 +1090,8 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
       }
       driveTeams(step);
       for (const w of wagons) { loadFrame(w); w.dress?.frame(step, { working: working(w), shown: shown && !w.hidden }); }
+      // T-3917: the powder goes off at its second (city-fire.js blastNow), and its kegs go with it.
+      for (const b of blasts) if (!b.done && clock >= b.t) { b.done = true; try { burning?.blast?.(b.building); } catch { /* no fire drawn */ } }
       // The doors: held open for whoever is coming out or going in, let go behind them.
       for (const m of cast) {
         if (m.emerging && (m.emerging.p.isOpen?.() || clock - m.emerging.since >= EMERGE_WAIT_S)) emerge(m);
@@ -1091,7 +1117,7 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
         goodsFrame(m);
         if (m.pendingWounds && m.actor.body && m.actor.root.visible) { const due = m.pendingWounds; m.pendingWounds = null; for (const k of due) wound(m, k); }
       }
-      for (const g of stills) if (!wagons.some((w) => w.load === g)) g.visible = shown;
+      for (const g of stills) if (!wagons.some((w) => w.load === g)) g.visible = shown && !timed.some((p) => p.g === g && clock >= p.until);
       if (lines.length || suctions.length) hoseFrame(step, shown);
       // T-3553: let go, and everyone in or out of sight (or the wait run out): gone.
       if (draining) {
@@ -1108,12 +1134,16 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
       return { stop: stopKey, playing, clock: +clock.toFixed(2), cast: cast.map((m) => ({ person: m.c.person ?? null, extra: m.c.extra ?? null,
         e: +m.actor.e.toFixed(2), n: +m.actor.n.toFixed(2), heading: +m.actor.heading.toFixed(1), posture: m.actor.posture?.kind ?? 'stand',
         hidden: !!m.actor.indoors, drawn: !!m.actor.root.visible, lod: m.actor.lod, ...(m.ride ? { ride: m.ride.team } : {}),
+        ...(Number.isFinite(m.c.wade) ? { wade: m.c.wade } : {}),
         ...(Number.isFinite(m.c.up) ? { up: m.c.up, standY: Number.isFinite(m.actor.standY) ? +m.actor.standY.toFixed(2) : null } : {}),
         ...(m.mount ? { mount: m.mount.handle ? (m.mount.handle.seated ? 'up' : 'down') : m.mount.failed ? 'failed' : 'coming' } : {}),
         ...(m.arm && m.arm !== 'none' ? { arm: m.arm, armed: !!m.weapon?.visible, act: m.actor.actions?.fight?.act ?? null } : {}),
         ...(m.load ? { carry: m.load.kind, carried: !!m.goods?.visible, held: m.actor.actions?.carrying ?? null } : {}),
         ...(m.hands ? { hands: m.hands } : {}) })),
         props: stills.length,
+        ...(timed.length ? { gone: timed.filter((p) => clock >= p.until).length } : {}),
+        ...(lit.length ? { alight: lit.length } : {}),
+        ...(blasts.length ? { blasts: blasts.map((b) => ({ building: b.building, t: b.t, done: b.done })) } : {}),
         ...(gunPlay ? { guns: gunPlay.state(clock) } : {}),
         smoke: fx?.count ?? 0,
         doors: cast.filter((m) => m.door || m.emerging).map((m) => ({ door: (m.door ?? m.emerging).p.id, swing: +((m.door ?? m.emerging).p.swing ?? 0).toFixed(2),

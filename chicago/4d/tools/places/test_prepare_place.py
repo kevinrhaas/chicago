@@ -9,12 +9,14 @@ import hashlib
 import json
 import math
 import shlex
+import struct
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 from test_cleanup_review_bake import glb, make_fixture, photographed_surface, tagged
+from import_matterpak import write_glb
 
 PREPARE = Path(__file__).with_name("prepare_place.py").resolve()
 
@@ -32,6 +34,37 @@ def blender_wrapper(path, before=""):
     path.write_text('#!/bin/sh\n' + before + 'exec blender --threads 2 "$@"\n', encoding="utf-8")
     path.chmod(0o755)
     return path
+
+
+def furniture_catalog(directory):
+    directory.mkdir()
+    model = directory / "bench.glb"
+    vertices = [(x, y, z) for y in (0, .65) for z in (-.2, .2) for x in (-.35, .35)]
+    indices = [0, 1, 2, 1, 3, 2, 4, 6, 5, 5, 6, 7, 0, 4, 1, 1, 4, 5,
+               2, 3, 6, 3, 7, 6, 0, 2, 4, 2, 6, 4, 1, 5, 3, 3, 5, 7]
+    positions = b"".join(struct.pack("<3f", *vertex) for vertex in vertices)
+    triangles = struct.pack("<36H", *indices)
+    write_glb(model, {
+        "asset": {"version": "2.0"}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0}],
+        "meshes": [{"primitives": [{"attributes": {"POSITION": 0}, "indices": 1, "material": 0}]}],
+        "materials": [{"name": "Bench wood", "pbrMetallicRoughness": {"baseColorFactor": [.23, .12, .08, 1]}}],
+        "accessors": [
+            {"bufferView": 0, "componentType": 5126, "count": len(vertices), "type": "VEC3",
+             "min": [-.35, 0, -.2], "max": [.35, .65, .2]},
+            {"bufferView": 1, "componentType": 5123, "count": len(indices), "type": "SCALAR"},
+        ],
+        "bufferViews": [
+            {"buffer": 0, "byteLength": len(positions), "target": 34962},
+            {"buffer": 0, "byteOffset": len(positions), "byteLength": len(triangles), "target": 34963},
+        ],
+        "buffers": [{"byteLength": len(positions) + len(triangles)}],
+    }, positions + triangles)
+    return write_json(directory / "catalog.json", {"version": 1, "pieces": [{
+        "id": "bench", "model": model.name, "name": "Test bench", "category": "Seating",
+        "description": "A floor-pivoted wooden test bench.", "footprint": [.7, .4], "height": .65,
+        "bytes": model.stat().st_size, "sha256": hashlib.sha256(model.read_bytes()).hexdigest(),
+        "provenance": {"type": "original-design", "credit": "Fixture authors"},
+    }]})
 
 
 def check_empty_room(package, reviewed_path, source):
@@ -92,7 +125,8 @@ def smoke(root):
             assert completed.returncode != 0 and error in transcript, transcript
         return output / slug
 
-    draft = run("cedar-room", "--recipe", base, "--fragment", fragment, "--spawn", 2, 1.6, 270)
+    draft = run("cedar-room", "--recipe", base, "--fragment", fragment, "--spawn", 2, 1.6, 270,
+                "--repository-assets")
     record = read_json(draft / "place.json")
     inventory = read_json(draft / "scan-report.json")
     assert inventory["source"] == {"archive": archive.name, "sha256": reviewed["sourceSha256"]}
@@ -105,6 +139,12 @@ def smoke(root):
     assert (draft / "place-review.glb").is_file()
     assert (draft / "place-original.glb").is_file()
     assert not list(draft.glob("*.zip"))
+    assert record["assetDelivery"] == "repository"
+    delivered = (record["model"], record["mobileModel"], record["cleanupReview"]["model"])
+    assert record["modelIntegrity"] == {
+        name: {"bytes": (draft / name).stat().st_size, "sha256": hashlib.sha256((draft / name).read_bytes()).hexdigest()}
+        for name in delivered
+    }
 
     prepared_recipe = draft / "cleanup-recipe.json"
     composed = read_json(prepared_recipe)
@@ -117,6 +157,7 @@ def smoke(root):
     assert not wrong.exists()
     final = read_json(tidied / "place.json")
     assert final["source"] == record["source"]
+    assert "assetDelivery" not in final and "modelIntegrity" not in final
     assert set(final["spawn"]) == {"local_e", "local_n", "yaw_deg"}
     assert {entry["id"] for entry in final["objects"]} == {"kept", "refined"}
     assert {edit["id"]: edit["action"] for edit in read_json(tidied / "cleanup-recipe.json")["objects"]} == {
@@ -124,6 +165,51 @@ def smoke(root):
     }
     assert read_json(tidied / "reviewed-recipe.json") == composed
     assert read_json(tidied / "cleanup-plan.json") == choices
+
+    library = furniture_catalog(root / "furniture")
+    pieces = [
+        {"id": "furniture-long-bench", "catalogId": "bench", "at": [1, 4.4], "rotation": 0},
+        {"id": "furniture-turned-bench", "catalogId": "bench", "at": [4.8, 4.65], "rotation": 90},
+    ]
+    portable = {**choices, "placements": pieces}
+    furnished_plan = write_json(root / "furnished-plan.json", portable)
+    furnished = run("cedar-room-furnished", "--recipe", prepared_recipe, "--plan", furnished_plan,
+                    "--furniture-catalog", library)
+    assert read_json(furnished / "cleanup-plan.json") == portable
+    assert read_json(furnished / "cleanup-recipe.json")["placements"] == pieces
+    furnished_record = read_json(furnished / "place.json")
+    assert furnished_record["originalTextures"] == final["originalTextures"]
+    entries = {item["id"]: item for item in furnished_record["objects"]}
+    blockers = {block["id"]: block["spans"] for block in furnished_record["walk"]["object_blocks"]}
+    furniture_ids = {piece["id"] for piece in pieces}
+    assert furniture_ids <= entries.keys() and furniture_ids <= blockers.keys()
+    for placement, facing in zip(pieces, ((.7, .4), (.4, .7)), strict=True):
+        ident, (e, n) = placement["id"], placement["at"]
+        walk = furnished_record["walk"]
+        col = math.floor((e - walk["east"]) / walk["cell"])
+        row = math.floor((n - walk["north"]) / walk["cell"])
+        anchor = row * walk["columns"] + col
+        assert walk["shell_mm"][anchor] == 0 and walk["floor_mm"][anchor] is None
+        spans = blockers[ident]
+        assert any(start <= anchor < start + length for start, length in zip(spans[::2], spans[1::2], strict=True))
+        entry = entries[ident]
+        assert entry["catalogId"] == "bench" and entry["provenance"]["type"] == "original-design"
+        low, high = entry["bounds"]["min"], entry["bounds"]["max"]
+        assert all(math.isclose(b - a, width) for a, b, width in zip(low, high, (*facing, .65), strict=True))
+    model, _ = glb(furnished / "place-original.glb")
+    instance_nodes = tagged(model)
+    assert all(instance_nodes[ident].get("children") for ident in furniture_ids)
+    bench_material, = (material for material in model["materials"] if material["name"] == "Bench wood")
+    assert "KHR_materials_unlit" not in bench_material.get("extensions", {})
+
+    bad_catalog = read_json(library)
+    bad_catalog["pieces"][0]["sha256"] = "0" * 64
+    corrupt = write_json(library.with_name("wrong-catalog.json"), bad_catalog)
+    assert not run("bad-furniture-digest", "--recipe", prepared_recipe, "--plan", furnished_plan,
+                   "--furniture-catalog", corrupt, error="model SHA-256 does not match").exists()
+    opened = run("cedar-room-cleared-furniture", "--recipe", prepared_recipe, "--plan", furnished_plan, "--empty")
+    opened_plan, opened_recipe = check_empty_room(opened, prepared_recipe, record["source"])
+    assert "placements" not in opened_plan and "placements" not in opened_recipe
 
     # A reviewed recipe can already include kept or repaired furniture.
     mixed = {**composed, "objects": [], "route": [*composed["route"], {"name": "Rear room", "at": [5, 5]}]}
@@ -187,7 +273,7 @@ def smoke(root):
     assert raced.is_dir() and not list(raced.iterdir())
     assert not list(output.glob(".prepare-place-*"))
 
-    print("Verified source inventory, portable review, plan replay, empty rooms, and output collisions")
+    print("Verified source inventory, portable review, plan replay, furniture bake, empty rooms, and output collisions")
 
 
 if __name__ == "__main__":

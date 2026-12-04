@@ -6,7 +6,7 @@ and then you move to the next stop and see that, through burning the north side,
 sure to make it seasonal time of day etc"; "its ok and good if we look at the main landmarks and
 watch them burn along with the whole streetscape".
 
-Twelve stops in the fire's order, each at its date and hour (a stop's `date` + `hour` is the fire's
+Fourteen stops in the fire's order, each at its date and hour (a stop's `date` + `hour` is the fire's
 clock, which renderers/web/js/city-fire.js reads, T-3687), from the claims in claims.py. Each stop
 is a viewpoint of its own in data/scenes/1871.json (ANCHORS below: a stand in the street, looking at
 the landmark, at a distance where the building and the fire read), so that a landmark arriving
@@ -35,6 +35,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE))
 import claims as C  # noqa: E402
+import scenes_3917 as F17  # noqa: E402
 
 ID = 'the-great-fire'
 TITLE = 'The Great Chicago Fire'
@@ -65,8 +66,14 @@ ANCHORS = [
     # at the foot of the viaduct, level with the stable's yard, looking across the yard at the stable's State Street side.
     ('fire_state_kinzie', 'The foot of the State Street viaduct, looking at the corner of Kinzie Street', 'State and Kinzie', (816.0, 226.0), (852.0, 258.0)),
     ('fire_water_works', 'Chicago Avenue at the lake shore, looking at the Water Tower and the pumping works', 'Water Works', (1090.0, 1100.0), (1165.0, 1156.0)),
+    # T-3917: on the sand at the foot of Erie Street, looking north-east over the water's edge where
+    # the people stand in it (scenes_3917.py reads the edge).
+    (F17.SANDS, "The lake shore at the foot of Erie Street, looking north-east over the water", 'The sands', F17.SANDS_STAND, F17.SANDS_TARGET),
     ('fire_tribune', 'Dearborn and Madison, looking at the Tribune building on its corner', 'Tribune building', (683.0, -497.0), (718.0, -540.0)),
     ('fire_field_leiter', "State and Washington, looking at Field, Leiter and Co.'s marble store", 'Field, Leiter & Co.', (832.0, -402.0), (856.0, -372.0)),
+    # T-3917: on Harrison Street's south walk east of State Street, looking north-east along the north side of Harrison to the small
+    # frame house and the Wabash Avenue Methodist Church beyond it (the church is built at 939-969 E, -1365..-1345 N).
+    (F17.HARRISON, 'Harrison Street east of State, looking across at its north side toward the Wabash Avenue church', 'Harrison Street', F17.HARRISON_STAND, F17.HARRISON_TARGET),
     # T-3751 (the owner, 2026-11-26: "The narration describes a burned park, but the park appears undamaged"): the
     # stand is at the south side of Washington Square (the square is 570-671 E, 1391-1437 N), so the whole burnt
     # park, its families' goods and the house beyond (T-3689 builds it at 612-628 E, 1475-1487 N) are in the view.
@@ -730,12 +737,17 @@ def roof_men():
     return cast
 
 
+def _ME():
+    """This module, for scenes_3917.py's helpers (whether run as a script or imported)."""
+    return sys.modules[__name__]
+
+
 # ── the stops ───────────────────────────────────────────────────────────────────────────────
 OPENING = ("JAUNT: THE GREAT CHICAGO FIRE. Sunday night, 8 October 1871, at the end of a dry summer. Since the 3rd of July only "
            "two and a half inches of rain have fallen on Chicago, and the West Side is built of wood. A strong wind is blowing "
            "from the south-west. The firemen are worn out: last night they fought another fire by the river, and worked on "
            "into this afternoon.\n\n"
-           "Twelve stops, hour by hour, from a cow barn on the West Side, over two rivers, to the far end of the North Side, "
+           "Fourteen stops, hour by hour, from a cow barn on the West Side, over two rivers, to the far end of the North Side, "
            "with the night and then the day as they were. Long rides go Instantly; every place keeps its stop.\n\n"
            "It begins in a barn on DeKoven Street, at about nine o'clock.")
 
@@ -863,7 +875,20 @@ STOPS = [
                             [(30, -16, -6, -30, 2, 'hurry', 'w', 'bundle'), (34, 16, -8, 28, 4, 'hurry', 'm', 'trunk'), (28, -2, -10, -14, 7, 'brisk', 'c', 'basket'),
                              (32, 8, -7, 16, 10, 'hurry', 'w', 'birdcage', 'd')], 7)
          + roof_men()),
-    dict(id='tribune', anchor='fire_tribune', date='1871-10-09', hour='07:30', hour_evidence=['tribune-hour'], since='Four hours later',
+    # T-3917: the people in the lake (Judge Tree, Andreas p. 744); the staging is scenes_3917.py's.
+    dict(id='the-sands', anchor=F17.SANDS, date='1871-10-09', hour='07:00', hour_evidence=['sands-hour'], since='A few hours later',
+         evidence=['tree-grounds', 'tree-water', 'tree-canary', 'sands-hour'],
+         text="Seven o'clock on Monday morning, at the foot of Erie Street. Judge Lambert Tree reached these grounds by the "
+              "lake between three and four, and found \"thousands of men, women and children\". The sand was \"dotted all over, at "
+              "short intervals, with piles of trunks, chairs, tables, beds\" and furniture. Soon after daylight the piles began "
+              "to burn, then the lumber yards to the south. \"Man and beast alike rushed to the water's edge, and into the "
+              "water\". Some drove their horses into the lake, and people \"clambered upon the wagons\". Now \"the lake was lined "
+              "with people who were standing in the water at various depths, from their knees to their waists, all with their "
+              "backs to the storm of fire\". A young girl near the judge keeps a canary in a cage, and looks now and then to see "
+              "if the bird is all right.",
+         caption="People stand in the lake to their knees and waists with their backs to the fire; a team stands in the water with people up on its wagon, and goods burn on the sand.",
+         cast=lambda: F17.sands_cast(_ME()), teams=lambda: F17.sands_teams(_ME()), props=lambda: F17.sands_props(_ME())),
+    dict(id='tribune', anchor='fire_tribune', date='1871-10-09', hour='07:30', hour_evidence=['tribune-hour'], since='Thirty minutes later',
          evidence=['bross', 'medill-white', 'tribune-falls', 'tribune-hour'],
          text="Half past seven on Monday morning, Dearborn and Madison Streets, in daylight. On this corner stands the Tribune "
               "building, which its owners call fireproof. At daybreak William Bross, "
@@ -893,7 +918,21 @@ STOPS = [
          + loaders('fire_field_leiter', [844.7, -371.0], [841.4, -371.6], ['bolt', 'bolt_blue', 'bolt', 'bolt_blue'], seed=2),
          teams=lambda: [{'team': 'express_wagon_state_madison_1871', 'at': [839.4, -371.2], 'heading': 0.0, 'load': 'load_dry_goods',
                          'beats': [{'t': 34, 'walk': [[839.4, -350.0], [839.6, -330.0]], 'pace': 'brisk'}]}]),
-    dict(id='ogden-house', anchor='fire_ogden_house', date='1871-10-09', hour='12:00', hour_evidence=['ogden-hour'], since='Four hours later',
+    # T-3917: the powder at Harrison Street (Andreas pp. 739-740); the staging is scenes_3917.py's.
+    dict(id='harrison-street', anchor=F17.HARRISON, date='1871-10-09', hour='10:00', hour_evidence=['harrison-hour'], since='Two hours later',
+         evidence=['harrison-powder', 'church-stands', 'white-powder', 'harrison-hour'],
+         text="Ten o'clock on Monday morning, Harrison Street east of State, at the south edge of the fire. Since seven it has "
+              "worked down State Street and Wabash Avenue, past Adams, Jackson and Van Buren to Congress Street. \"Only two "
+              "engines were in that section of the city, and these were powerless from want of water.\" So the effort is made "
+              "here, on the north side of Harrison, with gunpowder: a square box-wagon has brought \"several hundred pounds of "
+              "powder\". The wooden house on the corner of State \"was laid flat by two charges of powder\", and the double brick "
+              "beside it \"met the same fate\". Now the small frame house by the Wabash Avenue Methodist Church is alight, and "
+              "the kegs are set against it. On Michigan Avenue, Horace White heard the \"loud detonations\": they \"gave us all "
+              "heart again.\" This is \"the real turning-point of the disaster\".",
+         caption="Two men stoop at the kegs against the burning frame house and run back; the powder wagon is driven off, the crowd steps back, and the house goes up. The church beyond it stands.",
+         cast=lambda: F17.harrison_cast(_ME()), teams=lambda: F17.harrison_teams(_ME()), props=lambda: F17.harrison_props(_ME()),
+         blasts=lambda: F17.harrison_blasts(_ME())),
+    dict(id='ogden-house', anchor='fire_ogden_house', date='1871-10-09', hour='12:00', hour_evidence=['ogden-hour'], since='Two hours later',
          evidence=['ogden', 'first-mayor', 'st-michaels', 'monday', 'ogden-hour'],
          text="Midday on Monday, on the North Side, before the house of Mahlon D. Ogden, brother of William B. Ogden, Chicago's "
               "first mayor. It is made of wood, and it is standing. In front of it lies Washington Park, which "
@@ -942,9 +981,13 @@ LEGS = [
          story="Over the main river, where the State Street bridge is burning in spots.", evidence=['wright'], story_evidence=['wright']),
     dict(note="Half a mile north-east to the lake shore: this leg goes Instantly.", mode='instantly',
          story="North-east through the North Side to the lake shore at Chicago Avenue.", evidence=['waterworks'], story_evidence=['waterworks']),
-    dict(note="Back over the river to the South Side, four hours on: this leg goes Instantly.", mode='instantly',
+    dict(note="South along the lake shore to the foot of Erie Street, hours on: this leg goes Instantly.", mode='instantly',
+         story="South along the lake shore to the foot of Erie Street, as day comes up over the water.", evidence=['tree-grounds'], story_evidence=['tree-grounds']),
+    dict(note="Back over the river to the South Side: this leg goes Instantly.", mode='instantly',
          story="Back over the river to the South Side. The sun is up behind the smoke.", evidence=['bross'], story_evidence=['bross']),
     dict(story="East along Madison and up State Street to Washington.", evidence=['field-leiter'], story_evidence=['field-leiter']),
+    dict(note="South down State Street to Harrison Street, two hours on: this leg goes Instantly.", mode='instantly',
+         story="South down State Street, two hours on, to where the fire has reached Congress Street.", evidence=['harrison-powder'], story_evidence=['harrison-powder']),
     dict(note="Over the river again to the North Side: this leg goes Instantly.", mode='instantly',
          story="Over the river again to the North Side, where the fire has run north all morning.", evidence=['monday'], story_evidence=['monday']),
     dict(note="North with the crowds to Lincoln Park: this leg goes Instantly.", mode='instantly',
@@ -963,8 +1006,9 @@ ENDINGS = [
               "has spent its force and all will soon be well.\""),
 ]
 
-PREMISE = ("Sunday night, 8 October 1871, to the rain on Monday night, in twelve stops at their hours: the O'Leary barn, St. "
-           "Paul's, the Court House bell, Crosby's Opera House, the river crossed, the Water Works, the Tribune and the North Side.")
+PREMISE = ("Sunday night, 8 October 1871, to the rain on Monday night, in fourteen stops at their hours: the O'Leary barn, the "
+           "Court House bell, Crosby's Opera House, the river crossed, the Water Works, people in the lake, the powder at Harrison "
+           "Street and the North Side.")
 
 KEEPSAKE = {'family': 'News & Knowledge', 'id': 'mason-proclamation', 'title': "Mayor Mason's proclamation, October 1871",
             'text': "\"Public order will be preserved.\" The first proclamation of the mayor after the fire, as Sheahan and Upton printed it that autumn."}
@@ -984,6 +1028,8 @@ DIRECTION = {
     'stop:water-works': ('[tense]', [('Fuller looks at his watch:', f'{P} Fuller looks at his watch:'), ('The tower will stand; the engines will stop.', f'{P} [low] The tower will stand; the engines will stop.')]),
     'stop:tribune': ('[measured]', [('Then the fire came back from the south,', f'{P} [grimly] Then the fire came back from the south,')]),
     'stop:state-street': ('[measured]', [('Now the streams', f'{P} Now the streams')]),
+    'stop:the-sands': ('[hushed]', [('Now "the lake was lined', f'{P} Now "the lake was lined')]),
+    'stop:harrison-street': ('[tense]', [('Now the small frame house', f'{P} Now the small frame house'), ('This is "the real', f'{P} [quietly] This is "the real')]),
     'stop:ogden-house': ('[quietly]', [('It is made of wood, and it is standing.', '[wonder] It is made of wood, and it is standing.')]),
     'stop:old-cemetery': ('[hushed]', [('and nobody can say where the fire will stop.', '[softly] and nobody can say where the fire will stop.')]),
     'ending:the-rain': ('[slowly]', [('Then "About eleven', f'{LP} [relieved] Then "About eleven'), ('The count, when it was made:', f'{LP} [somber] The count, when it was made:')]),
@@ -1004,7 +1050,7 @@ def dev_version(path):
 
 
 # T-3814: the stops whose people carry goods (the 'goods' claim is their evidence).
-GOODS_STOPS = {'oleary-barn', 'st-pauls', 'sherman-house', 'crosbys', 'north-side', 'water-works', 'tribune', 'state-street', 'old-cemetery'}
+GOODS_STOPS = {'oleary-barn', 'st-pauls', 'sherman-house', 'crosbys', 'north-side', 'water-works', 'the-sands', 'tribune', 'state-street', 'old-cemetery'}
 
 
 def build():
@@ -1038,6 +1084,9 @@ def build():
             for pr in stop['stage']['props']:
                 gap = _clear_of_cast(pr['at'], stop['stage']['cast'])
                 assert gap >= 1.2, (s['id'], pr['kind'], round(gap, 2))
+        if 'blasts' in s:
+            # T-3917: the houses the stage blows up, each one named in data/fire/1871.json's blasts.
+            stop['stage']['blasts'] = s['blasts']()
         stops.append(stop)
     legs = []
     for leg in LEGS:
