@@ -97,8 +97,9 @@ export const LOD_HYSTERESIS = 0.12;
 export const FACE_M = 20;
 /** T-3902: expressive shaping is reserved for a nearby face, within the shared byte cap. */
 export const EXPRESSION_M = 8;
-// T-3553: hands are kept out of a skirt only within this many metres (a finger in a
-// dress further off is under a pixel, and the probe is per hand per frame on every device).
+// T-3553: hands are kept out of a skirt, and look for their easiest hold on a handle, only within this
+// many metres (a finger in a dress or a wrist's turn further off is under a pixel, and both cost per
+// hand per frame on every device).
 const CLOTH_HANDS_M = 25;
 const expressionEye = new THREE.Vector3();
 function humanHoldsEye(root, eye, probe) {
@@ -2133,7 +2134,7 @@ export class HumanActor {
         // T-3553: kneeling or seated, the hands reach from where the body is, and leave their standing poses.
         const posed = this.posture ? (this.posture.frame ? this.posture.frame.w : this.posture.w) : 0;
         this.actions.apply(clipDt, { state: this.state, root: this.root, viewer: cameraPosition, gait, sink: this.life?.sink ?? 0, posed, plant: this.planted(), task: this.taskHands(),
-          cloth: this.skirt?.bound && this.distance < CLOTH_HANDS_M ? this.skirt.depth : null });
+          cloth: this.skirt?.bound && this.distance < CLOTH_HANDS_M ? this.skirt.depth : null, grasp: this.distance < CLOTH_HANDS_M });
         if (this.actions.takeNod()) { this.life?.nod(); this.emotion.greet(); }
       }
       if (this.taskState?.kind) this.placeTaskThings(clipDt);

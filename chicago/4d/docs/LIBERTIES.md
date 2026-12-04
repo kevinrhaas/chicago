@@ -43031,6 +43031,19 @@ breadth apart. A free hand (hanging, swinging, clasped, moving between poses) is
 centimetre outside the skirt's outer surface, forearm, fingers and thumb included, and loosely closed
 while it is put out. The handle's size, the slant, the squeeze, the joint shares and the clearances are
 chosen by eye against the gesture, not measured from any person or picture.
+Second round, same day, from the owner's notes on the pictures ("look at her wrist, its completely
+twisted"; "you have fingers and a wrist but no hand"; of the hoe, "again this does not look natural";
+of a woman's hand behind her, "this still seems like her hand is slicing through"): a fist on a round
+handle may take it thumb either way, turned about it, more or less slantwise across the palm (16 to 45
+degrees, Napier's oblique grip) and with the elbow swung round the reach, and takes whichever of those
+leaves the wrist least bent, most of any twist going to the forearm; it changes hold only for a clearly
+easier wrist, looking over a few holds a frame, and only within 25 m. No finger closes less than four
+fifths as far as the middle finger, the last joint closes until the fingertip meets the handle, and the
+thumb's last two bones turn round the handle until they lie on it. The maid's upper hand is higher on the
+broom with the elbow down by her side; the hoe's and rake's blades lie further out, so the upper hand
+holds near the handle's end, and the lower arm hangs nearly straight. A woman's hands clasped behind her
+lie on the back of what she wears at the waist (a jacket's skirts) as read off the garments once a body.
+The holds, slants, swivels, thresholds and the new tool positions are chosen by eye, not measured.
 
 ### L-human-variation-3412 — Every person drawn gets their own height, build and face
 
