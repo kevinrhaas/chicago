@@ -101,6 +101,18 @@ patches in `surfaceGroups` to adjust a finish together. With
 and per-object collision cells. A bake fails if a required walkthrough stop
 can no longer be reached from the entry.
 
+After the object cuts, run the fragment report on the reviewed recipe to see
+isolated geometry exposed in the shell. Check the photographed piece and its
+location before adding a removal region to a new fragment. The report
+provides an exact proposed region only when it can replay that selection
+against the source mesh.
+
+```bash
+python3 tools/places/scan_matterpak.py Next_Place_MatterPak.zip \
+  --fragments --recipe /tmp/places-review/next-place/cleanup-recipe.json \
+  --output /tmp/next-place-shell-review.json
+```
+
 ### Review and bake an arrangement
 
 Open **Edit place** in the Navigator of the published review. Compare the
@@ -124,6 +136,25 @@ python3 tools/places/prepare_place.py Next_Place_MatterPak.zip \
   --plan places-cleanup-choices.json
 ```
 
+### Save a cleared room for refurnishing
+
+Use **Empty the room** to remove the editable objects in one step and keep
+the floor and wall finishes. Undo brings the previous arrangement back.
+You can name and export this draft for a permanent bake.
+
+Use `--empty` with a reviewed recipe to prepare a room shell without opening
+the viewer. Add `--plan` to keep the plan's surface choices. The command records
+the resolved removal plan and preserves the reviewed wall, floor and route data.
+With `--keep-blend`, the result includes an editable Blender scene where you can
+link or import furniture with the original photographs already in place.
+
+```bash
+python3 tools/places/prepare_place.py Next_Place_MatterPak.zip \
+  --output /tmp/places-cleared --slug next-place --title 'Next Place' \
+  --recipe /tmp/places-review/next-place/cleanup-recipe.json \
+  --plan places-cleanup-choices.json --empty --keep-blend
+```
+
 Publish the package as a private preview while reviewing it. Record the source
 permission before public sharing. The preparation script runs without web
 credentials and can run as a background import job. The finished package and
@@ -143,6 +174,7 @@ python3 tools/places/prepare_place.py Wine_Store_MatterPak.zip \
   --output /tmp/places-lounge --slug wine-store --title 'Wine Store' \
   --recipe places/packages/wine-store/cleanup-recipe.json \
   --fragment places/recipes/wine-store-lounge.json \
+  --fragment places/recipes/wine-store-shell-cleanup.json \
   --spawn 1.1 -1.7 270 --mobile-texture-size 440 \
   --source-url https://static.matterport.com/misc/matterpak_JUEtVPHg3Ud.zip \
   --license 'Chicago 4D project owner approved public sharing of this sample.' \

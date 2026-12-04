@@ -8198,7 +8198,10 @@ async function boot() {
       // T-3553: a man's card names the suit he is drawn in (human-menswear.js suitWords).
       const season = api.season?.current ?? 'summer';
       const body = r?.scene === '1904' ? (r.dress?.asset ?? bodyOf(null, r.dress)) : null;
-      const worn = body ? suitWords(r.dress, { key: id, asset: body, year: YEAR, season }) : (r?.dress?.seasons?.[season]?.worn ?? r?.dress?.worn);
+      // T-3553 (the owner, 2026-12-04): a person a jaunt stop stands in another man's dress (the
+      // 1812 column's men in the company's coats) is described in that dress while it plays.
+      const shown = api.jauntStage?.dressOf?.(id), dr = shown ? d?.persons?.[shown]?.dress ?? r?.dress : r?.dress;
+      const worn = body ? suitWords(r.dress, { key: id, asset: body, year: YEAR, season }) : (dr?.seasons?.[season]?.worn ?? dr?.worn);
       let looks = r?.looks ? { ...r.looks, worn: worn ?? '' } : null;
       if(looks&&photo?.historical?.shape_mode==='new_photo_fit'){
         const h=photo.historical;

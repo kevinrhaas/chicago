@@ -233,7 +233,8 @@ function validateObjects(objects) {
     const text = (value, max) => typeof value === 'string' && !!value.trim() && value.length <= max;
     const point = (value) => Array.isArray(value) && value.length === 3 && value.every(Number.isFinite);
     if (!validSlug(id) || id.length > 64 || seen.has(id) || !text(name, 80) || !text(description, 550)
-        || !point(bounds?.min) || !point(bounds?.max) || bounds.min.some((lo, axis) => lo >= bounds.max[axis])) {
+        || !point(bounds?.min) || !point(bounds?.max) || bounds.min.some((lo, axis) => lo > bounds.max[axis])
+        || bounds.min.filter((lo, axis) => lo < bounds.max[axis]).length < 2) {
       throw new Error('Invalid Places object or bounds');
     }
     seen.add(id);

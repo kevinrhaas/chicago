@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""Exercise the local Places workflow with a synthetic, photographed-color MatterPak.
+"""Exercise the local Places workflow with a synthetic textured MatterPak.
 
 Run from Chicago 4D with python3 -B tools/places/test_prepare_place.py.
 Requires Blender, Pillow and Node. The fixture and all packages are temporary.
 """
 
+import hashlib
 import json
+import math
 import shlex
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
-from test_cleanup_review_bake import make_fixture
+from test_cleanup_review_bake import glb, make_fixture, photographed_surface, tagged
 
 PREPARE = Path(__file__).with_name("prepare_place.py").resolve()
 
@@ -30,6 +32,31 @@ def blender_wrapper(path, before=""):
     path.write_text('#!/bin/sh\n' + before + 'exec blender --threads 2 "$@"\n', encoding="utf-8")
     path.chmod(0o755)
     return path
+
+
+def check_empty_room(package, reviewed_path, source):
+    reviewed = read_json(reviewed_path)
+    record = read_json(package / "place.json")
+    assert record["source"] == source and not record.get("objects")
+    assert "cleanupReview" not in record
+    assert (package / "reviewed-recipe.json").read_bytes() == reviewed_path.read_bytes()
+    plan = read_json(package / "cleanup-plan.json")
+    assert plan["sourceSha256"] == source["sha256"]
+    assert plan["recipeSha256"] == hashlib.sha256(reviewed_path.read_bytes()).hexdigest()
+    assert plan["decisions"] == dict.fromkeys(("kept", "refined", "removed"), "remove")
+    assert "moves" not in plan and "rotations" not in plan
+
+    applied = read_json(package / "cleanup-recipe.json")
+    assert {edit["action"] for edit in applied["objects"]} == {"remove"}
+    assert applied["route"] == reviewed["route"] and applied["surfaceGroups"] == reviewed["surfaceGroups"]
+    for name in ("place-original.glb", record["model"], record["mobileModel"]):
+        model, _ = glb(package / name)
+        assert not tagged(model)
+        assert set(tagged(model, "placeSurface")) == {patch["id"] for patch in reviewed["surfaces"]}
+        shell = {node["name"] for node in model["nodes"]
+                 if "mesh" in node and "placeSurface" not in node.get("extras", {})}
+        assert shell == {"floor-west", "floor-east"}
+    return plan, applied
 
 
 def smoke(root):
@@ -98,6 +125,49 @@ def smoke(root):
     assert read_json(tidied / "reviewed-recipe.json") == composed
     assert read_json(tidied / "cleanup-plan.json") == choices
 
+    # A reviewed recipe can already include kept or repaired furniture.
+    mixed = {**composed, "objects": [], "route": [*composed["route"], {"name": "Rear room", "at": [5, 5]}]}
+    for edit in composed["objects"]:
+        if edit["id"] in ("kept", "removed"):
+            edit = {key: value for key, value in edit.items() if key != "parts"}
+            if edit["id"] == "kept":
+                edit["action"] = "keep"
+            else:
+                edit.update(action="repair", smooth={"passes": 1, "limit": .02})
+        mixed["objects"].append(edit)
+    mixed_path = write_json(root / "mixed-recipe.json", mixed)
+    plain_room = run("cedar-room-empty", "--recipe", mixed_path, "--empty")
+    plain_plan, plain_recipe = check_empty_room(plain_room, mixed_path, record["source"])
+    assert "surfaceEdits" not in plain_plan and plain_recipe["surfaces"] == mixed["surfaces"]
+
+    # A v1 viewer plan without a recipe pin still loads. The output pins its exact reviewed recipe.
+    finish_plan = write_json(root / "finish-plan.json", {
+        "version": 1, "sourceSha256": mixed["sourceSha256"], "decisions": {"refined": "refine"},
+        "moves": {"refined": [-.42, .26]}, "rotations": {"kept": 90},
+        "surfaceEdits": choices["surfaceEdits"],
+    })
+    finished_room = run("cedar-room-empty-finished", "--recipe", mixed_path, "--empty", "--plan", finish_plan)
+    used_plan, _ = check_empty_room(finished_room, mixed_path, record["source"])
+    assert used_plan["surfaceEdits"] == choices["surfaceEdits"]
+    patch, donor = mixed["surfaces"]
+    model, data = glb(finished_room / "place-original.glb")
+    surfaces = tagged(model, "placeSurface")
+    material, pixels = photographed_surface(model, data, surfaces[patch["id"]])
+    _, donor_pixels = photographed_surface(model, data, surfaces[donor["id"]])
+    assert pixels == donor_pixels
+    tint = material["pbrMetallicRoughness"]["baseColorFactor"]
+    assert all(math.isclose(value, expected, abs_tol=1e-6)
+               for value, expected in zip(tint, [.2158605, .05126946, 1, 1], strict=True))
+    assert not run("empty-wrong-recipe", "--recipe", mixed_path, "--empty", "--plan", plan,
+                   error="exact cleanup recipe").exists()
+    assert not run("empty-no-recipe", "--empty", error="--empty need --recipe").exists()
+
+    unreachable = write_json(root / "unreachable-recipe.json", {
+        **mixed, "route": [*mixed["route"], {"name": "Off scan", "at": [7, 7]}],
+    })
+    assert not run("empty-unreachable", "--recipe", unreachable, "--empty",
+                   error="Cleanup route cannot reach Off scan").exists()
+
     bad_plan = write_json(root / "wrong-source.json", {**choices, "sourceSha256": "0" * 64})
     missing = run("wrong-source", "--recipe", base, "--plan", bad_plan, error="exact reviewed MatterPak")
     assert not missing.exists()
@@ -117,7 +187,7 @@ def smoke(root):
     assert raced.is_dir() and not list(raced.iterdir())
     assert not list(output.glob(".prepare-place-*"))
 
-    print("Verified source inventory, portable review, viewer plan replay, and output collisions")
+    print("Verified source inventory, portable review, plan replay, empty rooms, and output collisions")
 
 
 if __name__ == "__main__":

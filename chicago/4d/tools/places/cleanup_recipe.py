@@ -340,7 +340,7 @@ def load_recipe(path, source_sha=None):
 
 
 def review_object_ids(recipe):
-    return [edit["id"] for edit in recipe["objects"] if edit["action"] == "replace" and "catalog" in edit]
+    return [edit["id"] for edit in recipe["objects"] if "catalog" in edit]
 
 
 def unique_choice_keys(pairs):
@@ -394,10 +394,10 @@ def apply_choices(recipe, choices, *, recipe_sha256=None):
     eligible = set(review_object_ids(recipe))
     for ident, decision in decisions.items():
         identifier(ident, "choices")
-        if ident not in eligible:
-            fail("choices", f"{ident!r} has no reviewed catalog replacement")
         if decision not in ("keep", "refine", "remove"):
             fail(ident, "choose keep, refine or remove")
+        if ident not in eligible:
+            fail("choices", f"{ident!r} has no reviewed catalog object")
     moves = choices.get("moves", {})
     if not isinstance(moves, dict):
         fail("moves", "expected positions keyed by reviewed object ID")
@@ -409,10 +409,9 @@ def apply_choices(recipe, choices, *, recipe_sha256=None):
     rotations = choices.get("rotations", {})
     if not isinstance(rotations, dict):
         fail("rotations", "expected angles keyed by reviewed object ID")
-    rotatable = {edit["id"] for edit in recipe["objects"] if "catalog" in edit}
     for ident, delta in rotations.items():
         identifier(ident, "rotations")
-        if ident not in rotatable or decisions.get(ident) == "remove":
+        if ident not in eligible or decisions.get(ident) == "remove":
             fail(ident, "only retained reviewed objects can rotate")
         number(delta, ident, -180, 180)
     objects = []

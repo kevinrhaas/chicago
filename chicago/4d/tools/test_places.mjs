@@ -26,6 +26,11 @@ assert.throws(() => placeRecord({ ...record, model: '../file.glb' }, slug), /mod
 const table = { id: 'table', name: 'Table', description: 'A table standing in the passage.',
   bounds: { min: [1.15, 0.05, 0.1], max: [1.35, 0.45, 0.8] } };
 const chair = { ...table, id: 'chair', name: 'Chair' };
+const sign = { ...table, id: 'sign', name: 'Sign',
+  bounds: { min: [0.2, 0.4, 1], max: [0.8, 0.4, 1.8] } };
+assert.deepEqual(placeRecord({ ...record, objects: [sign] }, slug).objects, [sign]);
+assert.throws(() => placeRecord({ ...record, objects: [{ ...sign,
+  bounds: { min: [0.2, 0.4, 1], max: [0.2, 0.4, 1.8] } }] }, slug), /bounds/);
 const rooms = {
   ...record,
   spawn: { local_e: 0.25, local_n: 0.25, yaw_deg: 90 },

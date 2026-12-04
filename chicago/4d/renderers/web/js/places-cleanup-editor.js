@@ -24,6 +24,9 @@ const copy = LANG === 'es' ? {
   loading: 'Cargando el escaneo original…', failed: 'El escaneo original no pudo abrirse.',
   retry: 'Reintentar', playFailed: 'La repetición no pudo iniciarse.',
   views: 'Comparar vistas', tidied: 'Ordenado', empty: 'Vacío', undo: 'Deshacer',
+  emptyRoom: 'Vaciar la sala', emptyingRoom: 'Vaciando la sala…',
+  roomEmptied: 'Sala vaciada. Puedes deshacer este cambio.',
+  emptyRoomFailed: 'No se pudo vaciar la sala. La disposición anterior sigue guardada.',
   rotation: 'Giro (°)', turnLeft: 'Girar 15° a la izquierda', turnRight: 'Girar 15° a la derecha',
   drag: 'Arrastra un objeto en la vista para moverlo.',
   snap: 'Ajustar a la cuadrícula', walk: 'Recorrer el lugar', stopWalking: 'Dejar de recorrer',
@@ -53,6 +56,9 @@ const copy = LANG === 'es' ? {
   loading: 'Loading the original scan…', failed: 'The original scan could not open.',
   retry: 'Try again', playFailed: 'The replay could not start.',
   views: 'Compare views', tidied: 'Tidied', empty: 'Empty', undo: 'Undo',
+  emptyRoom: 'Empty the room', emptyingRoom: 'Emptying the room…',
+  roomEmptied: 'Room emptied. You can undo this change.',
+  emptyRoomFailed: 'The room could not be emptied. Your arrangement was kept.',
   rotation: 'Rotation (°)', turnLeft: 'Rotate counterclockwise 15°', turnRight: 'Rotate clockwise 15°',
   drag: 'Drag an object in the view to move it.',
   snap: 'Snap to grid', walk: 'Walk this layout', stopWalking: 'Stop walking',
@@ -113,12 +119,12 @@ function draftFor(record, objects, surfaces) {
   const compatible = (id, donor) => donor !== id && surfaces.has(donor)
     && surfaces.get(id).plane === surfaces.get(donor).plane;
 
-  function plan(includeRemoved = false) {
-    const included = ([id]) => includeRemoved || decisions.get(id) !== 'remove';
+  function plan(includeRemoved = false, treatments = decisions) {
+    const included = ([id]) => includeRemoved || treatments.get(id) !== 'remove';
     const planMoves = [...moves].filter(included);
     const planRotations = [...rotations].filter(included);
     return {
-      version: 1, sourceSha256, decisions: Object.fromEntries(decisions),
+      version: 1, sourceSha256, decisions: Object.fromEntries(treatments),
       ...(canSaveArrangements ? { recipeSha256 } : {}),
       ...(planMoves.length ? { moves: Object.fromEntries(planMoves) } : {}),
       ...(planRotations.length ? { rotations: Object.fromEntries(planRotations) } : {}),
@@ -244,6 +250,8 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
   let started = false;
   let pending = false;
   let failed = false;
+  let emptying = false;
+  let emptyFeedback = '';
   let view = 'tidied';
   let selectedId = null;
   let operation = 0;
@@ -285,9 +293,10 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
   }
 
   function undo() {
-    if (!reviewOpen || !ready || film.open || transform || !history.length) return false;
+    if (!reviewOpen || !ready || film.open || transform || emptying || !history.length) return false;
     restore(history.pop());
     draft.save();
+    emptyFeedback = '';
     walkFailed = false;
     setWalking(false);
     view = 'tidied';
@@ -318,7 +327,10 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
     if (caption.textContent !== message) caption.textContent = message;
   }
 
-  async function present({ focus = false, filmPreview = false, start = false, checkRoutes = true } = {}) {
+  async function present({
+    focus = false, filmPreview = false, start = false, checkRoutes = true,
+    plan = draft.plan(), previewView = view, previewHidden = hidden,
+  } = {}) {
     const request = ++operation;
     const report = checkRoutes || !ready;
     if (report) {
@@ -328,12 +340,11 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
       paintFilm();
     }
     try {
-      const plan = draft.plan();
       const result = start ? await replay.start(plan) : await replay.review(plan, {
         selectedId: filmPreview ? null : selectedId,
-        hiddenIds: filmPreview || view !== 'tidied' ? [] : [...hidden],
-        original: filmPreview || view === 'original',
-        empty: !filmPreview && view === 'empty',
+        hiddenIds: filmPreview || previewView !== 'tidied' ? [] : [...previewHidden],
+        original: filmPreview || previewView === 'original',
+        empty: !filmPreview && previewView === 'empty',
         walking: !filmPreview && walking,
         checkRoutes,
         focus,
@@ -359,10 +370,11 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
   }
 
   function edited(change, { persist = true, repaint = true } = {}) {
-    if (!reviewOpen || transform) return;
+    if (!reviewOpen || transform || emptying) return;
     const before = snapshot();
     change();
     if (!remember(before, persist)) return;
+    emptyFeedback = '';
     view = 'tidied';
     walkFailed = false;
     setWalking(false);
@@ -371,16 +383,42 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
   }
 
   function chooseView(next) {
-    if (view === next || transform) return;
+    if (view === next || transform || emptying) return;
     view = next;
+    emptyFeedback = '';
     walkFailed = false;
     setWalking(false);
     void present();
   }
 
+  async function emptyRoom() {
+    if (!reviewOpen || !ready || !draft.canSaveArrangements || pending || transform || film.open || emptying) return;
+    const before = snapshot();
+    const removals = new Map([...draft.decisions.keys()].map((id) => [id, 'remove']));
+    emptying = true;
+    emptyFeedback = '';
+    setWalking(false);
+    const request = operation + 1;
+    const shown = await present({ plan: draft.plan(false, removals), previewView: 'tidied', previewHidden: [] });
+    if (request !== operation || !reviewOpen) return;
+    emptying = false;
+    if (!shown) {
+      emptyFeedback = copy.emptyRoomFailed;
+      paintPanel();
+      return;
+    }
+    restore({ plan: draft.plan(true, removals), hidden: [] });
+    remember(before, true);
+    view = 'tidied';
+    walkFailed = false;
+    emptyFeedback = copy.roomEmptied;
+    paintInspector();
+    paintPanel();
+  }
+
   async function toggleWalk() {
     const route = replay.routeStatus;
-    if (pending || !ready || transform || (!walking && (!route?.available || !route.entryOpen))) return;
+    if (pending || !ready || transform || emptying || (!walking && (!route?.available || !route.entryOpen))) return;
     walkFailed = false;
     setWalking(!walking);
     if (await present()) {
@@ -434,6 +472,8 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
     hidden() {
       if (!reviewOpen) return;
       reviewOpen = ready = started = pending = failed = walkFailed = false;
+      emptying = false;
+      emptyFeedback = '';
       view = 'tidied';
       setWalking(false);
       clearTransform(true);
@@ -454,6 +494,7 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
         </div>
         <div class="place-edit-actions">
           <button type="button" class="recall-cancel" data-action="walk" aria-pressed="false" aria-describedby="place-edit-route"></button>
+          <button type="button" class="recall-cancel" data-action="empty-room" data-copy="emptyRoom"></button>
           <button type="button" class="recall-cancel" data-action="undo" data-copy="undo"></button>
           <button type="button" class="recall-cancel" data-action="export" data-copy="export"></button>
           <button type="button" class="nav-key nav-primary" data-action="replay"></button>
@@ -524,6 +565,7 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
       const compare = action('compare');
       const tidied = action('tidied');
       const empty = action('empty');
+      const emptyRoomButton = action('empty-room');
       const walk = action('walk');
       const undoButton = action('undo');
       const play = action('replay');
@@ -568,6 +610,7 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
       turnLeft.setAttribute('aria-label', copy.turnLeft);
       turnRight.setAttribute('aria-label', copy.turnRight);
       get('.place-edit-arrangements').hidden = !draft.canSaveArrangements;
+      emptyRoomButton.hidden = !draft.canSaveArrangements;
       kinds.hidden = !surfaces.size;
 
       const rows = [...items.values()].sort((a, b) => a.name.localeCompare(b.name)).map((entry) => {
@@ -665,9 +708,9 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
       }
 
       function paintArrangementActions() {
-        loadArrangement.disabled = !ready || !!transform || !arrangements.value;
-        deleteArrangement.disabled = !!transform || !arrangements.value;
-        saveForm.querySelector('button').disabled = !ready || !!transform;
+        loadArrangement.disabled = !ready || !!transform || emptying || !arrangements.value;
+        deleteArrangement.disabled = !!transform || emptying || !arrangements.value;
+        saveForm.querySelector('button').disabled = !ready || !!transform || emptying;
       }
 
       paintArrangements = (selection = arrangements.value) => {
@@ -682,14 +725,17 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
         compare.setAttribute('aria-pressed', String(view === 'original'));
         tidied.setAttribute('aria-pressed', String(view === 'tidied'));
         empty.setAttribute('aria-pressed', String(view === 'empty'));
-        for (const button of [compare, tidied, empty]) button.disabled = !ready || !!transform;
+        for (const button of [compare, tidied, empty]) button.disabled = !ready || !!transform || emptying;
+        const alreadyEmpty = view === 'tidied' && !hidden.size
+          && [...draft.decisions.values()].every((choice) => choice === 'remove');
+        emptyRoomButton.disabled = !ready || pending || !!transform || emptying || (alreadyEmpty && !failed);
         play.textContent = failed ? copy.retry : copy.preview;
-        play.disabled = pending || !!transform || (!ready && !failed);
-        action('export').disabled = !!transform;
-        undoButton.disabled = !ready || !!transform || !history.length;
+        play.disabled = pending || !!transform || emptying || (!ready && !failed);
+        action('export').disabled = !!transform || emptying;
+        undoButton.disabled = !ready || !!transform || emptying || !history.length;
         hide.textContent = hidden.has(selectedId) ? copy.show : copy.hide;
 
-        const editable = ready && view === 'tidied' && !walking && !transform;
+        const editable = ready && view === 'tidied' && !walking && !transform && !emptying;
         const { move, rotation: degrees } = draft.transformFor(selectedId);
         const removed = draft.decisions.get(selectedId) === 'remove';
         treatment.disabled = tint.disabled = texture.disabled = !editable;
@@ -698,21 +744,22 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
         resetFinish.disabled = !editable || !patchesFor(selectedId).some((id) => draft.finishes.has(id));
         paintArrangementActions();
 
-        const message = pending && !ready ? copy.loading : failed ? copy.failed
-          : view === 'original' ? copy.original : '';
+        const message = emptying ? copy.emptyingRoom : pending && !ready ? copy.loading
+          : failed ? emptyFeedback || copy.failed : view === 'original' ? copy.original : emptyFeedback;
         if (feedback.textContent !== message) feedback.textContent = message;
         const route = replay.routeStatus;
         const blocked = route?.blocked ?? [];
         walk.textContent = walking ? copy.stopWalking : copy.walk;
         walk.setAttribute('aria-pressed', String(walking));
-        walk.disabled = !ready || !!transform || pending || (!walking && (!route?.available || !route.entryOpen));
-        const routeMessage = !ready || failed ? '' : walkFailed ? copy.walkFailed
+        walk.disabled = !ready || !!transform || pending || emptying || (!walking && (!route?.available || !route.entryOpen));
+        const routeMessage = !ready || failed || emptying ? '' : walkFailed ? copy.walkFailed
           : !route?.available ? copy.walkUnavailable : !route.entryOpen ? copy.entryBlocked
           : blocked.length ? `${copy.routesBlocked} · ${blocked.join(', ')}` : copy.routesClear;
         if (routeFeedback.textContent !== routeMessage) routeFeedback.textContent = routeMessage;
         paintList();
       };
       chooseItem = (id, focus, { preview = true } = {}) => {
+        if (emptying) return;
         const nextKind = isSurface(id) ? 'surfaces' : 'objects';
         if (nextKind !== kind) {
           kind = nextKind;
@@ -729,7 +776,7 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
 
       kinds.addEventListener('click', (event) => {
         const next = event.target.closest('button[data-kind]')?.dataset.kind;
-        if (!next || next === kind || transform) return;
+        if (!next || next === kind || transform || emptying) return;
         kind = next;
         selectedId = null;
         search.value = '';
@@ -740,7 +787,7 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
       search.addEventListener('input', paintList);
       room.addEventListener('change', paintList);
       action('back').addEventListener('click', () => {
-        if (transform) return;
+        if (transform || emptying) return;
         const row = rows.find(({ id }) => id === selectedId);
         selectedId = null;
         paintInspector();
@@ -806,7 +853,7 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
       arrangements.addEventListener('change', paintArrangementActions);
       saveForm.addEventListener('submit', (event) => {
         event.preventDefault();
-        if (transform || !ready) return;
+        if (transform || emptying || !ready) return;
         const name = arrangementName.value.trim();
         if (!name || name.length > nameLimit) return;
         const saved = draft.arrangements();
@@ -850,6 +897,7 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
       compare.addEventListener('click', () => chooseView(view === 'original' ? 'tidied' : 'original'));
       tidied.addEventListener('click', () => chooseView('tidied'));
       empty.addEventListener('click', () => chooseView('empty'));
+      emptyRoomButton.addEventListener('click', () => { void emptyRoom(); });
       walk.addEventListener('click', () => { void toggleWalk(); });
       undoButton.addEventListener('click', undo);
       panel.addEventListener('keydown', (event) => {
@@ -857,7 +905,7 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
             && !event.target.closest('input, select, textarea, [contenteditable]') && undo()) event.preventDefault();
       });
       play.addEventListener('click', () => {
-        if (failed) { void present(); return; }
+        if (failed) { emptyFeedback = ''; void present(); return; }
         setWalking(false);
         prepare();
         started = false;
@@ -890,12 +938,12 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
     get walking() { return reviewOpen && walking && !film.open; },
     undo,
     select(id) {
-      if (!reviewOpen || film.open || walking || transform || !items.has(id)) return false;
+      if (!reviewOpen || film.open || walking || transform || emptying || !items.has(id)) return false;
       chooseItem(id, false);
       return true;
     },
     beginTransform(id) {
-      if (!reviewOpen || !ready || pending || film.open || transform || walking || view !== 'tidied'
+      if (!reviewOpen || !ready || pending || film.open || transform || emptying || walking || view !== 'tidied'
           || !draft.decisions.has(id) || draft.decisions.get(id) === 'remove' || hidden.has(id)) return null;
       const initial = draft.transformFor(id);
       transform = { id, before: snapshot(), initial };

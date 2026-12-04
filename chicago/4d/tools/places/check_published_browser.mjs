@@ -250,6 +250,33 @@ async function checkCleanupEditor(page, models) {
     assert.deepEqual(plan.moves[chair], [0.24, 0.12]);
     if (review.surfaces?.length) assert.deepEqual(plan.surfaceEdits[floor], { textureFrom: donor, tint: '#c9b28d' });
 
+    if (review.recipePinned) {
+      const emptyPose = await pose();
+      await editor.getByRole('button', { name: 'Empty the room', exact: true }).click();
+      await editor.getByText('Room emptied. You can undo this change.', { exact: true }).waitFor();
+      await page.waitForFunction((ids) => {
+        const scene = window.__placesEditorProof.scene;
+        let furnished = false;
+        const pieces = new Set(ids);
+        scene?.traverseVisible((node) => { furnished ||= pieces.has(node.userData.placeObject); });
+        return scene && !furnished;
+      }, review.objects);
+      assert.deepEqual(await pose(), emptyPose, 'emptying the room holds the camera');
+      await editor.getByText('All walkthrough stops are reachable.', { exact: true }).waitFor();
+      const clearedDownload = page.waitForEvent('download');
+      await editor.getByRole('button', { name: 'Export plan' }).click();
+      const cleared = JSON.parse(readFileSync(await (await clearedDownload).path(), 'utf8'));
+      assert.equal(cleared.recipeSha256, plan.recipeSha256);
+      assert.equal(cleared.sourceSha256, plan.sourceSha256);
+      assert.equal(Object.keys(cleared.decisions).length, review.objects.length);
+      assert.ok(Object.values(cleared.decisions).every((decision) => decision === 'remove'));
+      assert.equal(cleared.moves, undefined);
+      assert.equal(cleared.rotations, undefined);
+      assert.deepEqual(cleared.surfaceEdits, plan.surfaceEdits);
+      await editor.getByRole('button', { name: 'Undo', exact: true }).click();
+      await waitForChair(original[0] + 0.24, original[1] + 0.12);
+    }
+
     await editor.getByRole('button', { name: 'Replay cleanup', exact: true }).click();
     const film = page.getByRole('dialog', { name: 'Cleanup replay' });
     await film.getByRole('button', { name: 'Start', exact: true }).click();
@@ -264,7 +291,7 @@ async function checkCleanupEditor(page, models) {
     await film.getByRole('button', { name: 'Close', exact: true }).click();
     await page.getByRole('tab', { name: 'Home', exact: true }).click();
     assert.deepEqual(await pose(), before, 'leaving Edit Place restores the visitor’s position');
-    console.log('Published Edit Place browser passed moves, rotation, undo, compare, arrangements, finishes, replay and export');
+    console.log('Published Edit Place browser passed moves, rotation, undo, comparison, arrangements, finishes, empty room, replay and export');
   } finally {
     await page.evaluate(() => {
       const proof = window.__placesEditorProof;

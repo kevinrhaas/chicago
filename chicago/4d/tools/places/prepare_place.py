@@ -5,6 +5,7 @@ Start with a source archive to inventory its mesh and walk the scan. Add a
 reviewed cleanup recipe and any source-bound fragments to compare the original
 objects with their replacements. Pass a viewer plan to bake the selected
 decisions into a new package and keep the recipe and plan for later replay.
+Use --empty to bake the room with all cataloged objects removed.
 """
 
 import argparse
@@ -53,6 +54,18 @@ def require_new(path):
     raise FileExistsError(f"Output already exists: {path}")
 
 
+def empty_room_plan(reviewed, reviewed_sha, authored_plan):
+    plan = {
+        "version": reviewed["version"],
+        "sourceSha256": reviewed["sourceSha256"],
+        "recipeSha256": reviewed_sha,
+        "decisions": {edit["id"]: "remove" for edit in reviewed["objects"] if "catalog" in edit},
+    }
+    if "surfaceEdits" in authored_plan:
+        plan["surfaceEdits"] = authored_plan["surfaceEdits"]
+    return plan
+
+
 def prepare(args):
     original = args.matterpak.resolve(strict=True)
     target = args.output.absolute() / args.slug
@@ -92,10 +105,15 @@ def prepare(args):
                 reviewed_path.write_bytes(document_bytes(args.recipe))
                 reviewed = load_recipe(reviewed_path, source_sha)
             recipe_path = reviewed_path
-            if args.plan:
-                plan = read_document(args.plan, object_pairs_hook=unique_choice_keys)
+            if args.plan or args.empty:
                 reviewed_sha = hashlib.sha256(document_bytes(reviewed_path)).hexdigest()
-                recipe = apply_choices(reviewed, plan, recipe_sha256=reviewed_sha)
+                plan = {}
+                if args.plan:
+                    plan = read_document(args.plan, object_pairs_hook=unique_choice_keys)
+                    recipe = apply_choices(reviewed, plan, recipe_sha256=reviewed_sha)
+                if args.empty:
+                    plan = empty_room_plan(reviewed, reviewed_sha, plan)
+                    recipe = apply_choices(reviewed, plan, recipe_sha256=reviewed_sha)
                 recipe_path = work / "baked-recipe.json"
                 write_json(recipe_path, recipe, max_bytes=MAX_RECIPE_BYTES)
             elif review_object_ids(reviewed):
@@ -108,7 +126,7 @@ def prepare(args):
             str(PLACE_SCHEMA), str(package / "place.json"), args.slug, source_sha,
         ], check=True)
         write_json(package / "scan-report.json", inventory)
-        if args.plan:
+        if args.plan or args.empty:
             shutil.copyfile(reviewed_path, package / "reviewed-recipe.json")
             write_json(package / "cleanup-plan.json", plan, max_bytes=MAX_RECIPE_BYTES)
 
@@ -128,6 +146,8 @@ def main():
     parser.add_argument("--fragment", type=Path, action="append", default=[],
                         help="Source-bound recipe fragment to compose in order (repeatable)")
     parser.add_argument("--plan", type=Path, help="Exported viewer decisions to apply to the reviewed recipe")
+    parser.add_argument("--empty", action="store_true",
+                        help="Bake the room without cataloged objects and keep surface finishes from --plan")
     parser.add_argument("--spawn", nargs=3, type=float, metavar=("EAST", "NORTH", "BEARING"),
                         help="Entry coordinates in local metres and bearing in degrees (automatic if omitted)")
     parser.add_argument("--credit", help="Source credit (defaults to Matterport)")
@@ -143,8 +163,8 @@ def main():
     args = parser.parse_args()
     if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", args.slug):
         parser.error("--slug must contain lowercase letters or numbers separated by hyphens")
-    if (args.fragment or args.plan) and not args.recipe:
-        parser.error("--fragment and --plan need --recipe")
+    if (args.fragment or args.plan or args.empty) and not args.recipe:
+        parser.error("--fragment, --plan and --empty need --recipe")
     if args.spawn is not None and not all(map(math.isfinite, args.spawn)):
         parser.error("--spawn requires three finite values")
     try:

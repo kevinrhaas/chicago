@@ -43044,6 +43044,16 @@ broom with the elbow down by her side; the hoe's and rake's blades lie further o
 holds near the handle's end, and the lower arm hangs nearly straight. A woman's hands clasped behind her
 lie on the back of what she wears at the waist (a jacket's skirts) as read off the garments once a body.
 The holds, slants, swivels, thresholds and the new tool positions are chosen by eye, not measured.
+Third round, same day (the owner: "we want these hands to work well here so we can use them all over the
+place"): every hand keyed on a tool or a thing at work (an axe, a pestle, a ladle, a knife, a needle, a
+gun's rod, a rag, a brush, a fishing rod, a pipe, a spoon, a carried tool) looks for its easiest wrist as
+a hand on a broom does, the tool laid as keyed and the hand turned round it: never thumb the other way
+unless the thing is the same at either end (a pestle, a rod), and turned from the keyed palm only as far
+as the wrist gains by it, a round handle more freely than one with a blade or a face. The second hand on
+a two-handed tool goes where the first hand put the handle. A pestle's shaft is 4 cm through, not 5.6, a
+fist round a thick handle sinks it into the palm, and a fist round a thin rod closes tighter. The rag is
+rubbed on the strap, the cook's free hand lies on her knee, and a pail's bail lies along the fist and
+stays in it on the way down to the ground and up. The weights and sizes are chosen by eye.
 
 ### L-human-variation-3412 — Every person drawn gets their own height, build and face
 
