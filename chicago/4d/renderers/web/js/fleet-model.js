@@ -45,6 +45,14 @@ export const FLEET_KINDS = Object.freeze({
     hull: { L: 29.5, B: 5.3, T: 1.3, F: 0.75 }, masted: false },
 });
 
+/**
+ * T-3553 boats: what a painted part is, carried in aKind's fraction (kind + 0.08 x role), so the
+ * vessel shader's wear (vessel-model.js SHADER_WEAR) paints each hull's sheer band and deckhouse
+ * her own colours. floor(aKind + 0.5) is still the kind.
+ */
+export const ROLE = Object.freeze({ band: 1, house: 2 });
+const roleKind = (kind, role) => kind + 0.08 * role;
+
 /* -------------------------------------------------------------------------- */
 /* paint and wood                                                              */
 /* -------------------------------------------------------------------------- */
@@ -132,7 +140,7 @@ function band(p, ln, below, h, color, rows) {
       const t = lerp(0.012, 0.99, ti);
       const y = ln.sheer(t) - below + sj * h;
       return [ln.x(t), y, side * (hullKit.halfAtY(ln, t, y) + 0.015)];
-    }, { kind: SURF.paint, color, surf: (q) => [q[0], q[1]], flip: side < 0 });
+    }, { kind: roleKind(SURF.paint, ROLE.band), color, surf: (q) => [q[0], q[1]], flip: side < 0 });
   }
 }
 
@@ -164,7 +172,7 @@ function windows(p, x0, x1, y, z, side, every, w = 0.5, h = 0.55) {
 /** A deckhouse: walls, a roof that overhangs, windows down both sides. */
 function house(p, x0, x1, y0, h, w, { color = C.house, roof = C.roof, win = 2.2, coarse = false, overhang = 0.25 } = {}) {
   const cx = (x0 + x1) / 2, hl = Math.abs(x1 - x0) / 2;
-  p.box([cx, y0 + h / 2, 0], [hl, h / 2, w / 2], { kind: SURF.paint, color });
+  p.box([cx, y0 + h / 2, 0], [hl, h / 2, w / 2], { kind: roleKind(SURF.paint, ROLE.house), color });
   p.box([cx, y0 + h + 0.05, 0], [hl + overhang, 0.06, w / 2 + overhang], { kind: SURF.deckPlank, color: roof });
   if (!coarse) for (const side of [-1, 1]) windows(p, x0 + 0.6 * Math.sign(x1 - x0), x1 - 0.6 * Math.sign(x1 - x0), y0 + h * 0.6, w / 2, side, win);
 }

@@ -26,6 +26,7 @@
 import * as THREE from 'three';
 import { vesselMaterial, vesselLight, ropeMaterial } from './vessel-model.js';
 import { FLEET_KINDS, buildFleetTemplate } from './fleet-model.js';
+import { createFleetHelm } from './fleet-helm.js';
 
 const DEG = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -43,7 +44,7 @@ const GRADE = { attested: 'attested', inferred: 'inferred', reconstructed: 'reco
 
 /** The vessel material, taught the instance's topside paint and its char (aFleet.x) and burn line (aFleet.y). */
 function fleetMaterial(confidence) {
-  const mat = vesselMaterial({ seed: 1871, confidence });
+  const mat = vesselMaterial({ seed: 1871, confidence, weathered: true });
   mat.name = 'fleet-1871';
   const prev = mat.onBeforeCompile;
   mat.onBeforeCompile = (shader, renderer) => {
@@ -75,6 +76,7 @@ function toEnu(p, x, z) {
 export function createFleet({
   doc, terrain = null, confidence = null, problems = [], detail = 'full', coarse = false,
   hour = () => null, season = () => 'summer', fire = () => null,
+  city = () => null, people = () => null, pilot = () => null,
 } = {}, out) {
   const group = out.group;
   group.name = 'fleet-1871';
@@ -105,6 +107,13 @@ export function createFleet({
   }
   out.vessels = vessels;
   out.census.vessels = vessels.length;
+  /* ---------------------------------------------------------------- the helm (fleet-helm.js) */
+  // routeAt is a hoisted function below.
+  const helm = createFleetHelm({ vessels, byId, routeAt: (route, s) => routeAt(route, s), terrain, city, people,
+    confidence, problems, season });
+  helm.setPilot(pilot);
+  group.add(helm.group);
+  out.things.push(helm.thing);
   out.census.schooners = vessels.filter((v) => v.kind === 'schooner' || v.kind === 'schooner3').length;
 
   /* ---------------------------------------------------------------- templates, as needed */
@@ -215,7 +224,10 @@ export function createFleet({
         if (r.fate === 'towed' && fireMin > v.catchMin - TOWED_AHEAD_MIN) v.present = false;
         if (r.fate === 'burned') v.char = smooth((fireMin - v.catchMin - 4) / 22);
       }
-      if (r.route) {
+      // Kevin, 2026-12-04: any of them can be taken out (fleet-helm.js); one taken, or left, lies where the visitor put her.
+      if (v.present && helm.steers(v, { windFrom })) {
+        v.key ??= defaultKey(v.kind);
+      } else if (r.route) {
         const moving = day && !winter && fireMin === null;
         if (moving) v.s += (r.speed_m_s ?? 3) * dt;
         let p = routeAt(r.route, v.s);
@@ -238,6 +250,7 @@ export function createFleet({
       }
       v.d = Math.hypot(v.pose.e - ce, v.pose.n - cn);
     }
+    helm.update(dt, camera, { pilotNow: pilot()?.craft ?? null });
     // The nearest take the full template.
     const cap = NEAR_CAP[tier], reach = NEAR_M[tier];
     const near = vessels.filter((v) => v.present && v.d < reach).sort((a, b) => a.d - b.d).slice(0, cap);
@@ -252,7 +265,8 @@ export function createFleet({
       const i = s.used++;
       // A breath of the water under her: a few centimetres of heave and a little roll.
       const w = clock * 0.9 + v.phase * 6.28;
-      const heave = 0.03 * Math.sin(w) + (v.rec.state === 'underway' ? 0.05 * Math.sin(w * 1.7) : 0);
+      const heave = 0.03 * Math.sin(w) + (v.rec.state === 'underway' || v.speed ? 0.05 * Math.sin(w * 1.7) : 0);
+      v.heave = heave;
       const roll = v.heel + 0.006 * Math.sin(w * 0.8 + 1.3);
       pos.set(v.pose.e, heave, -v.pose.n);
       e3.set(roll, (90 - v.pose.bearing) * DEG, 0.003 * Math.sin(w * 0.7), 'YZX');
@@ -277,7 +291,7 @@ export function createFleet({
     out.census.near = near.length;
     // The rigging of the near hulls: rewritten when the set or a mover among them changes.
     const nearKey = near.map((v) => `${v.id}:${v.key}:${v.char > 0.5 ? 1 : 0}`).join(',');
-    const moving = near.some((v) => v.rec.route);
+    const moving = near.some((v) => v.rec.route || helm.isAway(v));
     lineIn -= dt;
     if (nearKey !== lastNearKey || (moving && lineIn <= 0)) {
       writeLines(near);
@@ -397,13 +411,17 @@ export function createFleet({
   }
 
   /* ---------------------------------------------------------------- the rest of the layer's face */
-  out.hulls = () => [];
-  out.bed = (e, n) => terrain?.groundHeight?.(e, n) ?? -3;
+  out.hulls = () => helm.hulls();
+  out.bed = (e, n) => helm.bed(e, n);
+  out.craftOf = (id) => { const v = byId.get(id); return v ? helm.craftOf(v) : null; };
+  Object.defineProperty(out, 'nav', { get: () => helm.nav, configurable: true });
+  out.helm = helm;
   out.fleet = { routeAt, vessels, meshes, census: out.census };
   out.dispose = () => {
     unsub?.();
     for (const m of meshes.values()) if (m) { m.mesh.geometry.dispose(); m.mesh.dispose?.(); }
     lineGeo.dispose(); mat.dispose(); rope.dispose();
+    helm.dispose();
   };
   group.userData.census = out.census;
   return out;
