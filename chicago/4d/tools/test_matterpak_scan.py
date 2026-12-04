@@ -13,7 +13,7 @@ sys.path.insert(0, str(MODULE.parent))
 spec = importlib.util.spec_from_file_location("scan_matterpak", MODULE)
 scan = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(scan)
-from cleanup_recipe import load_recipe
+from cleanup_recipe import compose_recipe, crop_corners, crop_uv, load_recipe
 
 
 OBJ = """\
@@ -58,4 +58,40 @@ except ValueError as error:
     assert "sourceSha256" in str(error)
 else:
     raise AssertionError("A cleanup recipe must reject a different MatterPak")
-print("MatterPak scan inventory and source-bound cleanup recipe passed")
+
+with tempfile.TemporaryDirectory(prefix="matterpak-recipe-test-") as temporary:
+    base = Path(temporary) / "base.json"
+    zone = Path(temporary) / "zone.json"
+    source = {"version": 1, "sourceSha256": "1" * 64}
+    captured = {"id": "table", "action": "keep", "note": "Reviewed source faces",
+                "regions": [{"min": [0, 0, 0], "max": [1, 1, 1]}]}
+    initial = {**source, "objects": [captured]}
+    base.write_text(json.dumps(initial))
+    photo = {"material": "color_002", "corners": [[0.1, 0.2], [0.6, 0.3], [0.7, 0.9], [0.1, 0.7]],
+             "swapAxes": True}
+    part = {"shape": "cylinder", "center": [0, 0, 0], "size": [1, 1, 0.05],
+            "texture": {**photo, "plane": "xy"}}
+    fitted = {**captured, "action": "replace", "archetype": "round-table", "placement": {"at": [0, 0, 0.7]}}
+    patch = {"id": "floor-patch", "center": [1, 0, 0], "size": [0.5, 0.5], "plane": "xy", "textures": [photo]}
+    reviewed = {**source, "archetypes": {"round-table": {"parts": [part]}}, "objects": [fitted], "surfaces": [patch]}
+    zone.write_text(json.dumps(reviewed))
+    try:
+        compose_recipe(base, [zone])
+    except ValueError as error:
+        assert "dropObjects" in str(error)
+    else:
+        raise AssertionError("A zone must explicitly supersede captured IDs")
+    zone.write_text(json.dumps({**reviewed, "dropObjects": ["table"]}))
+    merged = compose_recipe(base, [zone], source["sourceSha256"])
+    assert merged["objects"] == [fitted] and merged["surfaces"] == [patch]
+    assert json.loads(base.read_text()) == initial
+    assert crop_uv(1, 0, crop_corners(photo)) == tuple(photo["corners"][3])
+    zone.write_text(json.dumps({**reviewed, "sourceSha256": "2" * 64, "dropObjects": ["table"]}))
+    try:
+        compose_recipe(base, [zone])
+    except ValueError as error:
+        assert "sourceSha256" in str(error)
+    else:
+        raise AssertionError("Zone fragments must identify the same source archive")
+
+print("MatterPak scan inventory, source-bound cleanup recipe, and zone composition passed")

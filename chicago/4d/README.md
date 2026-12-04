@@ -65,13 +65,24 @@ python3 tools/places/scan_matterpak.py Wine_Store_MatterPak.zip \
 ```
 
 The report binds the archive SHA-256 and records every source OBJ group's name,
-face range, bounds, materials and stable evidence hash. MatterPak groups are capture
-chunks, not objects: a review or import wizard must use that evidence to propose and
-confirm semantic items such as chairs, displays or captured people. Approved splits,
-removals, repairs, moves, texture treatment and walking clearances belong in the
-versioned package cleanup recipe so a re-import can reproduce them.
+face range, bounds, materials and stable evidence hash. Use these capture chunks
+to review and confirm items such as chairs, displays and captured people. Save
+approved splits, removals, repairs and moves in the package cleanup recipe.
 
-Run a reviewed cleanup as part of the same headless import:
+When reviewers work on separate zones, compose ordered fragments into one
+standalone recipe. Every fragment supplies `version: 1` and the same
+`sourceSha256`. It can add `archetypes`, `objects` and `surfaces`. Use
+`dropArchetypes`, `dropObjects` or `dropSurfaces` to retire or replace an
+existing ID. The composer verifies the source archive and writes a new file.
+
+```bash
+python3 tools/places/cleanup_recipe.py --matterpak Wine_Store_MatterPak.zip \
+  --base base-cleanup.json --output reviewed-cleanup.json \
+  lounge-review.json checkout-review.json rear-review.json
+```
+
+Run one headless import for the archive and the complete review. The published
+Wine Store recipe can be replayed directly:
 
 ```bash
 python3 tools/places/import_matterpak.py Wine_Store_MatterPak.zip \
@@ -81,11 +92,20 @@ python3 tools/places/import_matterpak.py Wine_Store_MatterPak.zip \
 ```
 
 The recipe's regions select faces in scan-local east, north and height in metres.
-An edit can split and keep those faces, move them, smooth them within a measured
-limit, remove them or replace them with models textured from the original atlas.
-Keep and repair operations preserve the source UVs. Replacement surfaces name a
-source material, texture rectangle and projection plane. An optional catalog
-entry follows the separated object into both browser models.
+An edit can separate, move, smooth, remove or replace those faces. Keep and
+repair operations preserve the source UVs. Define shared sets of parts in
+`archetypes`, then fit each instance with a `placement` for position, yaw, scale
+and optional texture-slot overrides. Each instance can keep its own ID, name
+and description in the browser catalog. A `texture` references an original
+atlas material, a projection plane, and either a `min`/`max` UV rectangle or four
+`corners` around a skewed crop. `swapAxes` transposes the crop when needed.
+
+Use `surfaces` to fill exposed floors and walls with crops from intact areas of
+the scan. A patch supports mirrored `repeat` across its two axes, weighted
+swatches and `feather` to blend into the surrounding scan. These patches stay
+in the room when a visitor hides an item. With `navigation.dynamicObjects`
+enabled, the importer bakes the room's walkable floor and the collision cells
+for individual catalog objects.
 
 Imports check the archive hash, reject overlapping or empty selections, and
 regenerate the collision grid from the edited geometry. Named route stops must
@@ -93,6 +113,6 @@ be reachable from the entry through clear floor cells. A build that misses a
 stop fails before publication. Leave the build private while reviewing it and
 enter the source permission through the existing publishing flow.
 
-An import wizard can run these two commands in a background worker. The browser
-can show the scan and collect review decisions. Blender, mesh compression and
-texture encoding run in the worker and return the preview and saved recipe.
+An import wizard can show the scan and collect review decisions in the browser.
+A background worker can compose the recipe, run Blender and encode the models
+to return a preview and the saved recipe.
