@@ -1,0 +1,305 @@
+{
+ "id": "chicago_engine_house_1871",
+ "name": "Chicago Engine and America Hose House, Blue Island Avenue",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "engine_house",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2"
+  ],
+  "note": "Chicago steam fire engine No. 5 (Christian Schimals, foreman); America Hose No. 2 (John Dorsey, foreman). No. 31 Blue Island Avenue."
+ },
+ "built": {
+  "value": 1859,
+  "confidence": "inferred",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2"
+  ],
+  "note": "In use there by 1859: City and County Record, 'Fire Alarm and Police Telegraph', the stations by number (printed pp. 34-35; djvu.txt lines 2355-2700): No. 292, 'American Hose House, Blue Island avenue'."
+ },
+ "research_note": "CHICAGO ENGINE AND AMERICA HOSE HOUSE, BLUE ISLAND AVENUE, built by T-3955 (Kevin 2026-12-04: 'I assume there are firehouses and police stations and hospitals from before the fire also and they burn too'; 'And also any jails?'). Chicago steam fire engine No. 5 (Christian Schimals, foreman); America Hose No. 2 (John Dorsey, foreman). No. 31 Blue Island Avenue. Read in: City and County Record, 'Fire Department', 'Name and Location of Apparatus' (printed p. 34; Internet Archive OCR djvu.txt lines 2295-2347); City and County Record, 'Fire Alarm and Police Telegraph', the stations by number (printed pp. 34-35; djvu.txt lines 2355-2700): No. 292, 'American Hose House, Blue Island avenue'; vol. 2, 'The Paid Fire Department', the companies one by one (pp. 95-99). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-houses-3955).",
+ "phases": [
+  {
+   "id": "engine_house_1871",
+   "documented_range": {
+    "from": "1859-01-01",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2"
+    ],
+    "note": "Standing by 1859 (inferred) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
+   },
+   "position": {
+    "utm_e": 446218.583,
+    "utm_n": 4635996.714,
+    "rotation_deg": 301.31,
+    "symbolic_location": "Blue Island Avenue a short way south-west of Harrison and Halsted Streets, its north-west side.",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2"
+    ],
+    "note": "No. 31 Blue Island Avenue (the directory, both companies; Andreas: America Hose organised there in November 1859). The avenue's numbers begin where it leaves Halsted Street at Harrison, so No. 31 is about fifteen 25-foot lots out, some 95 m; the distance and the side are reconstructed. Its middle stands at local E -854.1 N -1399.1, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      -6.0,
+      -12.0
+     ],
+     [
+      6.0,
+      -12.0
+     ],
+     [
+      6.0,
+      12.0
+     ],
+     [
+      -6.0,
+      12.0
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2"
+    ],
+    "note": "12.0 m across the front by 24.0 m deep: the period's type for its use, reconstructed."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "blocks": [
+       {
+        "name": "the engine house: the apparatus floor and the company's rooms over it",
+        "box": [
+         -6.0,
+         -12.0,
+         6.0,
+         12.0
+        ],
+        "storeys": [
+         5.2,
+         4.3
+        ],
+        "wall": "brick_red",
+        "trim": "stone_trim",
+        "water_table": 0.35,
+        "belts": [
+         1
+        ],
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.55,
+         "brackets": 0.55
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "parapet": 0.8,
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            3.3600000000000003,
+            8.64
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "door_round",
+            "w": 3.4,
+            "h": 4.3,
+            "sill": 0.0,
+            "hood": "arch"
+           },
+           {
+            "kind": "segment",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              2.4,
+              4.8,
+              7.2,
+              9.6
+             ]
+            }
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.35,
+            "w": 0.7,
+            "proj": 0.12
+           },
+           {
+            "s": 11.65,
+            "w": 0.7,
+            "proj": 0.12
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "n": 5,
+           "margin": 2.6
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 0.9,
+            "h": 1.9,
+            "sill": 1.6,
+            "hood": "none"
+           },
+           {
+            "kind": "segment",
+            "w": 0.9,
+            "h": 2.1,
+            "sill": 0.9,
+            "hood": "none"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 5,
+           "margin": 2.6
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 0.9,
+            "h": 1.9,
+            "sill": 1.6,
+            "hood": "none"
+           },
+           {
+            "kind": "segment",
+            "w": 0.9,
+            "h": 2.1,
+            "sill": 0.9,
+            "hood": "none"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "at": [
+            6.0
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "door_flat",
+            "w": 2.6,
+            "h": 3.2,
+            "sill": 0.0,
+            "hood": "none"
+           },
+           {
+            "kind": "segment",
+            "w": 0.9,
+            "h": 2.1,
+            "sill": 0.9,
+            "hood": "none"
+           }
+          ]
+         }
+        }
+       }
+      ],
+      "towers": [
+       {
+        "name": "the bell tower over the front",
+        "at": [
+         0.0,
+         -9.8
+        ],
+        "z0": 10.3,
+        "plan": "square",
+        "wall": "brick_red",
+        "stages": [
+         {
+          "w": 2.6,
+          "h": 1.6,
+          "cornice": true,
+          "cornice_proj": 0.15
+         },
+         {
+          "w": 2.6,
+          "h": 2.8,
+          "openings": {
+           "kind": "round",
+           "w": 0.9,
+           "h": 1.9,
+           "sill": 0.5,
+           "hood": "none",
+           "count": 1
+          },
+          "cornice": true,
+          "cornice_proj": 0.3
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 2.4,
+         "covering": "tin"
+        },
+        "finial": 0.7
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         5.1,
+         10.0
+        ],
+        "z0": 9.5,
+        "h": 2.2,
+        "w": 0.7,
+        "d": 0.9,
+        "material": "brick_wall",
+        "cap": true,
+        "cap_material": "stone_trim"
+       }
+      ],
+      "fire": {
+       "fate": "survived",
+       "left": "whole",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "Outside the burnt district (data/fire/1871.json): it stood."
+      },
+      "note": "No picture of this building is read: its form is the period's type for a engine house at the size its use needs (recipes.py), reconstructed; see L-1871-civic-houses-3955.",
+      "sources": [
+       "edwards_chicago_directory_1871",
+       "andreas_1885_v2"
+      ]
+     },
+     "confidence": "reconstructed",
+     "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+     ],
+     "note": "The period's type for its use, at its use's size; see L-1871-civic-houses-3955."
+    }
+   }
+  }
+ ]
+}

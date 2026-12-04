@@ -1,0 +1,328 @@
+{
+  "id": "jewish_hospital_1871",
+  "phase": "hospital_1871",
+  "name": "Jewish Hospital, North LaSalle Street",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/jewish_hospital_1871__hospital_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1868-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "note": "Standing by 1868 (attested) and listed in the 1871 directory; burned in the fire of 8-10 October 1871."
+  },
+  "change_note": "",
+  "placement": {
+    "local_e": 442.494,
+    "local_n": 2218.615,
+    "rotation_deg": 89.1,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "position_note": "Andreas: the corner-stone laid 2 September 1867 'at No. 537 North LaSalle Street, between Schiller and Goethe streets'; the directory: 537 N. LaSalle. The odd (east) side is inferred from the 1909 table's Dearborn Avenue. Its middle stands at local E 442.5 N 2218.6, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "symbolic_location": "East side of North LaSalle Street between Schiller and Goethe Streets.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        -12.192,
+        -6.096
+      ],
+      [
+        12.192,
+        -6.096
+      ],
+      [
+        12.192,
+        6.096
+      ],
+      [
+        -12.192,
+        6.096
+      ]
+    ],
+    "confidence": "attested",
+    "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "note": "80 ft front by 40 ft deep (Andreas vol. 2, p. 537)."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "blocks": [
+          {
+            "name": "the hospital: red brick, two storeys and a half (Andreas: 80 x 40 ft)",
+            "box": [
+              -12.192,
+              -6.096,
+              12.192,
+              6.096
+            ],
+            "storeys": [
+              4.2,
+              4.0
+            ],
+            "wall": "brick_red",
+            "trim": "stone_trim",
+            "water_table": 0.4,
+            "belts": [
+              1
+            ],
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.6,
+              "brackets": 0.6
+            },
+            "roof": {
+              "kind": "mansard",
+              "h": 3.4,
+              "covering": "slate",
+              "dormers": {
+                "S": {
+                  "kind": "arched",
+                  "w": 1.2,
+                  "h": 2.0,
+                  "body": "wood_trim",
+                  "at": [
+                    2.03,
+                    6.1,
+                    10.16,
+                    14.22,
+                    18.29,
+                    22.35
+                  ]
+                },
+                "N": {
+                  "kind": "arched",
+                  "w": 1.2,
+                  "h": 2.0,
+                  "body": "wood_trim",
+                  "at": [
+                    2.03,
+                    6.1,
+                    10.16,
+                    14.22,
+                    18.29,
+                    22.35
+                  ]
+                }
+              }
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "n": 9,
+                  "margin": 1.8
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.6,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.6,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      4
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "door_round",
+                    "w": 1.7,
+                    "h": 3.3,
+                    "sill": 0.0,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "n": 4,
+                  "margin": 1.8
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.6,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.6,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 4,
+                  "margin": 1.8
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.6,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.6,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "n": 9,
+                  "margin": 1.8
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.6,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.6,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "steps": [
+          {
+            "block": 0,
+            "face": "S",
+            "s0": 10.89,
+            "s1": 13.49,
+            "n": 6,
+            "rise": 0.183,
+            "tread": 0.233
+          }
+        ],
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "Andreas p. 537: 'destroyed in the fire of 1871, at about 11 o'clock a. m., on Monday'"
+        },
+        "note": "No picture of this building is read: its form is the period's type for a hospital at the size its use needs (recipes.py), reconstructed, at the size its source gives; see L-1871-civic-houses-3955.",
+        "sources": [
+          "edwards_chicago_directory_1871",
+          "andreas_1885_v2"
+        ]
+      },
+      "confidence": "reconstructed",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "The period's type for its use, at its use's size; see L-1871-civic-houses-3955."
+    },
+    "function": {
+      "value": "hospital",
+      "confidence": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "The United Hebrew Relief Association's hospital (Abraham Levi, steward). No. 537 North LaSalle Street."
+    },
+    "built": {
+      "value": 1868,
+      "confidence": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "In use there by 1868: vol. 2, 'Medical History', the hospitals (pp. 535-539): 'of red brick, two-and-a-half stories high, eighty feet front by forty feet deep'."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    }
+  ],
+  "research_note": "JEWISH HOSPITAL, NORTH LASALLE STREET, built by T-3955 (Kevin 2026-12-04: 'I assume there are firehouses and police stations and hospitals from before the fire also and they burn too'; 'And also any jails?'). The United Hebrew Relief Association's hospital (Abraham Levi, steward). No. 537 North LaSalle Street. Read in: 'Hospitals and Asylums' (front matter; djvu.txt lines 5691-5723); vol. 2, 'Medical History', the hospitals (pp. 535-539): 'of red brick, two-and-a-half stories high, eighty feet front by forty feet deep'. No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-houses-3955).",
+  "research_doc": "",
+  "review_required": false
+}

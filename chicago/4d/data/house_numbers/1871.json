@@ -37,7 +37,7 @@
    "white_block": 3,
    "white_roman": 1
   },
-  "skipped": 123
+  "skipped": 162
  },
  "numbers": [
   {
@@ -152,6 +152,14 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "alexian_brothers_hospital_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "archer_police_station_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "armour_dole_elevator_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -204,6 +212,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "chicago_engine_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "chicago_historical_society_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -221,6 +233,10 @@
   },
   {
    "structure": "city_armory_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "city_bridewell_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -244,7 +260,19 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "cook_county_hospital_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "cottage_grove_police_station_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "court_house_square_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "coventry_engine_house_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -257,6 +285,10 @@
   },
   {
    "structure": "dalton_shed_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "deaconess_hospital_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -276,7 +308,15 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "economy_engine_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "eighth_presbyterian_church_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "eye_ear_infirmary_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -332,6 +372,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "gund_engine_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "holy_family_church_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -341,6 +385,14 @@
   },
   {
    "structure": "honore_block_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "hose_elevator_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "huck_hose_house_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -356,7 +408,19 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "illinois_engine_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "illinois_river_elevator_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "jewish_hospital_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "lake_hospital_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -364,7 +428,19 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "larrabee_police_station_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "lill_diversey_brewery_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "little_giant_engine_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "long_john_engine_house_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -384,6 +460,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "marine_hospital_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "matteson_house_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -396,6 +476,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "mercy_hospital_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "methodist_church_block_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -405,6 +489,10 @@
   },
   {
    "structure": "michigan_southern_rock_island_depot_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "milwaukee_police_station_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -460,6 +548,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "protection_hook_ladder_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "pumping_works_grounds_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -473,6 +565,18 @@
   },
   {
    "structure": "reeds_temple_of_music_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "rehm_engine_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "rescue_hook_ladder_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "rice_engine_house_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -496,6 +600,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "second_precinct_police_station_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "second_presbyterian_church_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -504,11 +612,19 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "sherman_engine_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "sherman_house_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
    "structure": "soldiers_home_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "south_branch_police_station_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -521,6 +637,10 @@
   },
   {
    "structure": "st_josephs_church_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "st_lukes_hospital_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -560,11 +680,27 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "tb_brown_engine_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "tempest_hose_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "terrace_row_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "third_precinct_police_station_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "third_presbyterian_church_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "titsworth_engine_house_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -581,6 +717,10 @@
   },
   {
    "structure": "union_park_congregational_church_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "union_park_police_station_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -621,6 +761,22 @@
   },
   {
    "structure": "white_stockings_ball_grounds_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "williams_engine_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "winnebago_engine_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "wm_james_engine_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "womens_childrens_hospital_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {

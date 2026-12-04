@@ -121,6 +121,18 @@
       "asset": "gltf/adams_70_front_1871__store_1870_1871.glb"
     },
     {
+      "id": "alexian_brothers_hospital_1871",
+      "name": "Alexian Brothers' Hospital, North Franklin Street",
+      "sidecar": "sidecars/1871/alexian_brothers_hospital_1871.json",
+      "asset": "gltf/alexian_brothers_hospital_1871__hospital_1871.glb"
+    },
+    {
+      "id": "archer_police_station_1871",
+      "name": "Twenty-second Street Police Sub-Station, Archer Avenue",
+      "sidecar": "sidecars/1871/archer_police_station_1871.json",
+      "asset": "gltf/archer_police_station_1871__police_station_1871.glb"
+    },
+    {
       "id": "armour_dole_elevator_1871",
       "name": "Armour, Dole & Co.'s Elevator (C., B. & Q. Elevator A)",
       "sidecar": "sidecars/1871/armour_dole_elevator_1871.json",
@@ -199,6 +211,12 @@
       "asset": "gltf/chamber_of_commerce_1871__chamber_1865_1871.glb"
     },
     {
+      "id": "chicago_engine_house_1871",
+      "name": "Chicago Engine and America Hose House, Blue Island Avenue",
+      "sidecar": "sidecars/1871/chicago_engine_house_1871.json",
+      "asset": "gltf/chicago_engine_house_1871__engine_house_1871.glb"
+    },
+    {
       "id": "chicago_historical_society_1871",
       "name": "The Chicago Historical Society",
       "sidecar": "sidecars/1871/chicago_historical_society_1871.json",
@@ -227,6 +245,12 @@
       "name": "The Armory, Franklin and Adams Streets",
       "sidecar": "sidecars/1871/city_armory_1871.json",
       "asset": "gltf/city_armory_1871__armory_1857_1871.glb"
+    },
+    {
+      "id": "city_bridewell_1871",
+      "name": "City Bridewell, Fifth Avenue and Polk Street",
+      "sidecar": "sidecars/1871/city_bridewell_1871.json",
+      "asset": "gltf/city_bridewell_1871__jail_1871.glb"
     },
     {
       "id": "clinton_mather_drug_store_1871",
@@ -259,10 +283,28 @@
       "asset": "gltf/cook_county_court_house_1871__court_house_1870_1871.glb"
     },
     {
+      "id": "cook_county_hospital_1871",
+      "name": "Cook County Hospital, Eighteenth and Arnold Streets",
+      "sidecar": "sidecars/1871/cook_county_hospital_1871.json",
+      "asset": "gltf/cook_county_hospital_1871__hospital_1871.glb"
+    },
+    {
+      "id": "cottage_grove_police_station_1871",
+      "name": "Cottage Grove Police Sub-Station",
+      "sidecar": "sidecars/1871/cottage_grove_police_station_1871.json",
+      "asset": "gltf/cottage_grove_police_station_1871__police_station_1871.glb"
+    },
+    {
       "id": "court_house_square_1871",
       "name": "Court House Square",
       "sidecar": "sidecars/1871/court_house_square_1871.json",
       "asset": "gltf/court_house_square_1871__square_1853_1871.glb"
+    },
+    {
+      "id": "coventry_engine_house_1871",
+      "name": "A. C. Coventry Engine House, Michigan Street",
+      "sidecar": "sidecars/1871/coventry_engine_house_1871.json",
+      "asset": "gltf/coventry_engine_house_1871__engine_house_1871.glb"
     },
     {
       "id": "crosbys_opera_house_1871",
@@ -289,6 +331,12 @@
       "asset": "gltf/dalton_shed_1871__shed_1871.glb"
     },
     {
+      "id": "deaconess_hospital_1871",
+      "name": "Protestant Deaconess' Hospital, North Dearborn Street",
+      "sidecar": "sidecars/1871/deaconess_hospital_1871.json",
+      "asset": "gltf/deaconess_hospital_1871__hospital_1871.glb"
+    },
+    {
       "id": "dearborn_51_55_block_1871",
       "name": "Bank and railroad-office block, 51 to 55 Dearborn Street",
       "sidecar": "sidecars/1871/dearborn_51_55_block_1871.json",
@@ -313,10 +361,22 @@
       "asset": "gltf/drake_block_1871__block_1871.glb"
     },
     {
+      "id": "economy_engine_house_1871",
+      "name": "Economy Engine House, Twenty-second Street",
+      "sidecar": "sidecars/1871/economy_engine_house_1871.json",
+      "asset": "gltf/economy_engine_house_1871__engine_house_1871.glb"
+    },
+    {
       "id": "eighth_presbyterian_church_1871",
       "name": "Eighth Presbyterian Church, West Washington and Robey Streets",
       "sidecar": "sidecars/1871/eighth_presbyterian_church_1871.json",
       "asset": "gltf/eighth_presbyterian_church_1871__church_1867_1871.glb"
+    },
+    {
+      "id": "eye_ear_infirmary_1871",
+      "name": "Illinois Charitable Eye and Ear Infirmary, Pearson Street",
+      "sidecar": "sidecars/1871/eye_ear_infirmary_1871.json",
+      "asset": "gltf/eye_ear_infirmary_1871__hospital_1871.glb"
     },
     {
       "id": "farwell_hall_1871",
@@ -403,6 +463,12 @@
       "asset": "gltf/green_room_saloon_1871__saloon_by_1871.glb"
     },
     {
+      "id": "gund_engine_house_1871",
+      "name": "Fred. Gund Engine House, Chicago Avenue",
+      "sidecar": "sidecars/1871/gund_engine_house_1871.json",
+      "asset": "gltf/gund_engine_house_1871__engine_house_1871.glb"
+    },
+    {
       "id": "holy_family_church_1871",
       "name": "Church of the Holy Family (Jesuit), Twelfth and May Streets",
       "sidecar": "sidecars/1871/holy_family_church_1871.json",
@@ -419,6 +485,18 @@
       "name": "The Honoré Block, Dearborn and Monroe Streets",
       "sidecar": "sidecars/1871/honore_block_1871.json",
       "asset": "gltf/honore_block_1871__block_1871.glb"
+    },
+    {
+      "id": "hose_elevator_house_1871",
+      "name": "Hose Elevator House, Franklin and Washington Streets",
+      "sidecar": "sidecars/1871/hose_elevator_house_1871.json",
+      "asset": "gltf/hose_elevator_house_1871__engine_house_1871.glb"
+    },
+    {
+      "id": "huck_hose_house_1871",
+      "name": "J. A. Huck Hose House, North Dearborn Street",
+      "sidecar": "sidecars/1871/huck_hose_house_1871.json",
+      "asset": "gltf/huck_hose_house_1871__engine_house_1871.glb"
     },
     {
       "id": "huntoon_house_1871",
@@ -439,10 +517,28 @@
       "asset": "gltf/illinois_central_land_department_1871__office_1871.glb"
     },
     {
+      "id": "illinois_engine_house_1871",
+      "name": "Illinois Engine House, Twenty-second and May Streets",
+      "sidecar": "sidecars/1871/illinois_engine_house_1871.json",
+      "asset": "gltf/illinois_engine_house_1871__engine_house_1871.glb"
+    },
+    {
       "id": "illinois_river_elevator_1871",
       "name": "Illinois River Elevator",
       "sidecar": "sidecars/1871/illinois_river_elevator_1871.json",
       "asset": "gltf/illinois_river_elevator_1871__elevator_1871.glb"
+    },
+    {
+      "id": "jewish_hospital_1871",
+      "name": "Jewish Hospital, North LaSalle Street",
+      "sidecar": "sidecars/1871/jewish_hospital_1871.json",
+      "asset": "gltf/jewish_hospital_1871__hospital_1871.glb"
+    },
+    {
+      "id": "lake_hospital_1871",
+      "name": "The Lake (Small-pox) Hospital, North Avenue",
+      "sidecar": "sidecars/1871/lake_hospital_1871.json",
+      "asset": "gltf/lake_hospital_1871__hospital_1871.glb"
     },
     {
       "id": "lake_shore_sands_1871",
@@ -451,10 +547,28 @@
       "asset": "gltf/lake_shore_sands_1871__shore_1860_1871.glb"
     },
     {
+      "id": "larrabee_police_station_1871",
+      "name": "Larrabee Street Police Station, North Avenue",
+      "sidecar": "sidecars/1871/larrabee_police_station_1871.json",
+      "asset": "gltf/larrabee_police_station_1871__police_station_1871.glb"
+    },
+    {
       "id": "lill_diversey_brewery_1871",
       "name": "Lill & Diversey's Chicago Brewery, Chicago Avenue and Pine Street",
       "sidecar": "sidecars/1871/lill_diversey_brewery_1871.json",
       "asset": "gltf/lill_diversey_brewery_1871__brewery_1857_1871.glb"
+    },
+    {
+      "id": "little_giant_engine_house_1871",
+      "name": "Little Giant Engine House, Maxwell Street",
+      "sidecar": "sidecars/1871/little_giant_engine_house_1871.json",
+      "asset": "gltf/little_giant_engine_house_1871__engine_house_1871.glb"
+    },
+    {
+      "id": "long_john_engine_house_1871",
+      "name": "Long John Engine House, LaSalle Street",
+      "sidecar": "sidecars/1871/long_john_engine_house_1871.json",
+      "asset": "gltf/long_john_engine_house_1871__engine_house_1871.glb"
     },
     {
       "id": "madison_dearborn_sw_corner_block_1871",
@@ -481,6 +595,12 @@
       "asset": "gltf/marine_bank_building_1871__bank_1858_1871.glb"
     },
     {
+      "id": "marine_hospital_1871",
+      "name": "United States Marine Hospital, Michigan Avenue",
+      "sidecar": "sidecars/1871/marine_hospital_1871.json",
+      "asset": "gltf/marine_hospital_1871__hospital_1871.glb"
+    },
+    {
       "id": "matteson_house_1871",
       "name": "Matteson House",
       "sidecar": "sidecars/1871/matteson_house_1871.json",
@@ -499,6 +619,12 @@
       "asset": "gltf/merchants_insurance_building_1871__office_1870_1871.glb"
     },
     {
+      "id": "mercy_hospital_1871",
+      "name": "Mercy Hospital, Calumet Avenue and Twenty-sixth Street",
+      "sidecar": "sidecars/1871/mercy_hospital_1871.json",
+      "asset": "gltf/mercy_hospital_1871__hospital_1871.glb"
+    },
+    {
       "id": "methodist_church_block_1871",
       "name": "The Methodist Church Block, Clark and Washington Streets",
       "sidecar": "sidecars/1871/methodist_church_block_1871.json",
@@ -515,6 +641,12 @@
       "name": "The Michigan Southern and Rock Island passenger depot",
       "sidecar": "sidecars/1871/michigan_southern_rock_island_depot_1871.json",
       "asset": "gltf/michigan_southern_rock_island_depot_1871__depot_1867_1871.glb"
+    },
+    {
+      "id": "milwaukee_police_station_1871",
+      "name": "Chicago Avenue Police Sub-Station, near Milwaukee Avenue",
+      "sidecar": "sidecars/1871/milwaukee_police_station_1871.json",
+      "asset": "gltf/milwaukee_police_station_1871__police_station_1871.glb"
     },
     {
       "id": "munger_armour_elevator_1871",
@@ -601,6 +733,12 @@
       "asset": "gltf/post_office_custom_house_1871__government_building_1855_1871.glb"
     },
     {
+      "id": "protection_hook_ladder_1871",
+      "name": "Protection Hook and Ladder House, South Clinton Street",
+      "sidecar": "sidecars/1871/protection_hook_ladder_1871.json",
+      "asset": "gltf/protection_hook_ladder_1871__engine_house_1871.glb"
+    },
+    {
       "id": "pumping_works_grounds_1871",
       "name": "The pumping works' grounds",
       "sidecar": "sidecars/1871/pumping_works_grounds_1871.json",
@@ -623,6 +761,24 @@
       "name": "Reed's Temple of Music, 47 and 49 Dearborn Street",
       "sidecar": "sidecars/1871/reeds_temple_of_music_1871.json",
       "asset": "gltf/reeds_temple_of_music_1871__store_1866_1871.glb"
+    },
+    {
+      "id": "rehm_engine_house_1871",
+      "name": "Jacob Rehm Engine House, Larrabee Street and North Avenue",
+      "sidecar": "sidecars/1871/rehm_engine_house_1871.json",
+      "asset": "gltf/rehm_engine_house_1871__engine_house_1871.glb"
+    },
+    {
+      "id": "rescue_hook_ladder_1871",
+      "name": "Rescue Hook and Ladder House, Chicago Avenue",
+      "sidecar": "sidecars/1871/rescue_hook_ladder_1871.json",
+      "asset": "gltf/rescue_hook_ladder_1871__engine_house_1871.glb"
+    },
+    {
+      "id": "rice_engine_house_1871",
+      "name": "J. B. Rice Engine House, State Street",
+      "sidecar": "sidecars/1871/rice_engine_house_1871.json",
+      "asset": "gltf/rice_engine_house_1871__engine_house_1871.glb"
     },
     {
       "id": "rock_island_elevator_a_1871",
@@ -655,6 +811,12 @@
       "asset": "gltf/second_baptist_church_1871__church_1864_1871.glb"
     },
     {
+      "id": "second_precinct_police_station_1871",
+      "name": "Second Precinct Police Station, Madison and Union Streets",
+      "sidecar": "sidecars/1871/second_precinct_police_station_1871.json",
+      "asset": "gltf/second_precinct_police_station_1871__police_station_1871.glb"
+    },
+    {
       "id": "second_presbyterian_church_1871",
       "name": "Second Presbyterian Church, Wabash Avenue and Washington Street",
       "sidecar": "sidecars/1871/second_presbyterian_church_1871.json",
@@ -667,6 +829,12 @@
       "asset": "gltf/second_presbyterian_north_block_1871__block_1865_1871.glb"
     },
     {
+      "id": "sherman_engine_house_1871",
+      "name": "Frank Sherman Engine House, Cottage Grove Avenue",
+      "sidecar": "sidecars/1871/sherman_engine_house_1871.json",
+      "asset": "gltf/sherman_engine_house_1871__engine_house_1871.glb"
+    },
+    {
       "id": "sherman_house_1871",
       "name": "The Sherman House (W. W. Boyington, 1861), Clark and Randolph Streets",
       "sidecar": "sidecars/1871/sherman_house_1871.json",
@@ -677,6 +845,12 @@
       "name": "The old Soldiers' Home, Douglas Place",
       "sidecar": "sidecars/1871/soldiers_home_1871.json",
       "asset": "gltf/soldiers_home_1871__home_1866_1885.glb"
+    },
+    {
+      "id": "south_branch_police_station_1871",
+      "name": "South Branch Police Sub-Station, Archer Avenue",
+      "sidecar": "sidecars/1871/south_branch_police_station_1871.json",
+      "asset": "gltf/south_branch_police_station_1871__police_station_1871.glb"
     },
     {
       "id": "st_ignatius_college_1871",
@@ -695,6 +869,12 @@
       "name": "St. Joseph's Church (German Catholic), Chicago Avenue and Cass Street",
       "sidecar": "sidecars/1871/st_josephs_church_1871.json",
       "asset": "gltf/st_josephs_church_1871__church_1865_1871.glb"
+    },
+    {
+      "id": "st_lukes_hospital_1871",
+      "name": "St. Luke's Hospital, Indiana Avenue",
+      "sidecar": "sidecars/1871/st_lukes_hospital_1871.json",
+      "asset": "gltf/st_lukes_hospital_1871__hospital_1871.glb"
     },
     {
       "id": "st_marys_church_1871",
@@ -757,16 +937,40 @@
       "asset": "gltf/sullivan_house_1871__house_1871.glb"
     },
     {
+      "id": "tb_brown_engine_house_1871",
+      "name": "T. B. Brown Engine House, West Lake Street",
+      "sidecar": "sidecars/1871/tb_brown_engine_house_1871.json",
+      "asset": "gltf/tb_brown_engine_house_1871__engine_house_1871.glb"
+    },
+    {
+      "id": "tempest_hose_house_1871",
+      "name": "Tempest Hose House, Clinton and Washington Streets",
+      "sidecar": "sidecars/1871/tempest_hose_house_1871.json",
+      "asset": "gltf/tempest_hose_house_1871__engine_house_1871.glb"
+    },
+    {
       "id": "terrace_row_1871",
       "name": "Terrace Row, Michigan Avenue",
       "sidecar": "sidecars/1871/terrace_row_1871.json",
       "asset": "gltf/terrace_row_1871__terrace_1856_1871.glb"
     },
     {
+      "id": "third_precinct_police_station_1871",
+      "name": "Third Precinct Police Station, Huron Street",
+      "sidecar": "sidecars/1871/third_precinct_police_station_1871.json",
+      "asset": "gltf/third_precinct_police_station_1871__police_station_1871.glb"
+    },
+    {
       "id": "third_presbyterian_church_1871",
       "name": "Third Presbyterian Church, West Washington and Carpenter Streets",
       "sidecar": "sidecars/1871/third_presbyterian_church_1871.json",
       "asset": "gltf/third_presbyterian_church_1871__church_1858_1871.glb"
+    },
+    {
+      "id": "titsworth_engine_house_1871",
+      "name": "A. D. Titsworth Engine House, Dearborn Street",
+      "sidecar": "sidecars/1871/titsworth_engine_house_1871.json",
+      "asset": "gltf/titsworth_engine_house_1871__engine_house_1871.glb"
     },
     {
       "id": "tremont_house_1871",
@@ -791,6 +995,12 @@
       "name": "Union Park Congregational Church, Ashland Avenue and Washington Street",
       "sidecar": "sidecars/1871/union_park_congregational_church_1871.json",
       "asset": "gltf/union_park_congregational_church_1871__church_1871.glb"
+    },
+    {
+      "id": "union_park_police_station_1871",
+      "name": "Union Park Police Sub-Station, West Lake and Paulina Streets",
+      "sidecar": "sidecars/1871/union_park_police_station_1871.json",
+      "asset": "gltf/union_park_police_station_1871__police_station_1871.glb"
     },
     {
       "id": "unity_church_unitarian_1871",
@@ -851,6 +1061,30 @@
       "name": "The White Stockings' ball grounds",
       "sidecar": "sidecars/1871/white_stockings_ball_grounds_1871.json",
       "asset": "gltf/white_stockings_ball_grounds_1871__grounds_1871.glb"
+    },
+    {
+      "id": "williams_engine_house_1871",
+      "name": "R. A. Williams Engine House, West Lake Street",
+      "sidecar": "sidecars/1871/williams_engine_house_1871.json",
+      "asset": "gltf/williams_engine_house_1871__engine_house_1871.glb"
+    },
+    {
+      "id": "winnebago_engine_house_1871",
+      "name": "Winnebago Engine House, Thirty-first Street",
+      "sidecar": "sidecars/1871/winnebago_engine_house_1871.json",
+      "asset": "gltf/winnebago_engine_house_1871__engine_house_1871.glb"
+    },
+    {
+      "id": "wm_james_engine_house_1871",
+      "name": "William James Engine House, West Chicago Avenue",
+      "sidecar": "sidecars/1871/wm_james_engine_house_1871.json",
+      "asset": "gltf/wm_james_engine_house_1871__engine_house_1871.glb"
+    },
+    {
+      "id": "womens_childrens_hospital_1871",
+      "name": "Chicago Hospital for Women and Children, North State Street",
+      "sidecar": "sidecars/1871/womens_childrens_hospital_1871.json",
+      "asset": "gltf/womens_childrens_hospital_1871__hospital_1871.glb"
     },
     {
       "id": "woods_museum_1871",
