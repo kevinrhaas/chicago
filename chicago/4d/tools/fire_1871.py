@@ -339,6 +339,30 @@ def problems(doc: dict) -> list[str]:
                     bad.append(f"structure {sid}: burning_by {pin['t']} outside the fire's {doc['start']}..{doc['end']}")
             except (KeyError, ValueError):
                 bad.append(f"structure {sid}: burning_by hour is not YYYY-MM-DDTHH:MM")
+    # T-3917: the houses blown up with powder: each a building the 1871 town draws, at an hour.
+    ctx_ids = None
+    bids = set()
+    for b in doc.get("blasts", []):
+        if b.get("id") in bids:
+            bad.append(f"blast {b.get('id')}: duplicate id")
+        bids.add(b.get("id"))
+        cite(f"blast {b.get('id')}", b.get("sources"))
+        if b.get("grade") not in GRADES:
+            bad.append(f"blast {b.get('id')}: grade {b.get('grade')}")
+        if not b.get("locator") or not b.get("note"):
+            bad.append(f"blast {b.get('id')}: needs a locator for what is attested and a note for what is inferred")
+        try:
+            if not (start <= stamp(b["t"]) <= end):
+                bad.append(f"blast {b['id']}: {b['t']} outside the fire")
+        except (KeyError, ValueError):
+            bad.append(f"blast {b.get('id')}: hour is not YYYY-MM-DDTHH:MM")
+        if ctx_ids is None:
+            ctx_ids = {x["id"] for x in json.loads(CONTEXT.read_text())["buildings"] if isinstance(x, dict)}
+        for bid in b.get("buildings") or [None]:
+            if bid not in ctx_ids:
+                bad.append(f"blast {b.get('id')}: {bid} is not a building of the 1871 town")
+            if bid in doc.get("survivors", []) or doc.get("structures", {}).get(bid, {}).get("fate") == "survives":
+                bad.append(f"blast {b.get('id')}: {bid} survives the fire, it cannot be blown up")
     gids = set()
     for g in doc.get("goods", []):
         if g["id"] in gids:

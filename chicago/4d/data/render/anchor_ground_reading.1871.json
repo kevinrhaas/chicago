@@ -460,10 +460,36 @@
       "deck_m": null,
       "margin_m": null,
       "inside_a_roof": null
+    },
+    {
+      "id": "fire_the_sands",
+      "local_e": 1438,
+      "local_n": 838,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 3.2,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 20,
+      "inside_a_roof": null
+    },
+    {
+      "id": "fire_harrison_wabash",
+      "local_e": 885,
+      "local_n": -1384.5,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 3.2,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 320,
+      "inside_a_roof": null
     }
   ],
   "totals": {
-    "anchors": 34,
+    "anchors": 36,
     "outside_the_box": 0,
     "wet": 1,
     "in_a_roof": 0,

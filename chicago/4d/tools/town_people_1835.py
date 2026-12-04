@@ -574,7 +574,7 @@ SIDE_M = tuple(x / 2 for x in range(-5, 6))
 WALK_M = (5.0, 3.5, 2.5)
 
 
-def scene_rings(door_data):
+def scene_rings(door_data, parade_open=False):
     """Every standing 1835 building's walls, the fences of its lots (gates left open), and the
     stoops, mounting blocks and tie rails of the street fronts."""
     import prairie_barriers as pb
@@ -587,6 +587,11 @@ def scene_rings(door_data):
             continue
         poly = (sc.get("footprint") or {}).get("polygon") if isinstance(sc, dict) else None
         pl = sc.get("placement") if isinstance(sc, dict) else None
+        # T-3553: the fort's parade ground is ground to stand on (its model is the sun-dial and a
+        # flat court), not a building's walls: the garrison falls in on it (fall_in). Everyone
+        # else's places are read as they always were.
+        if parade_open and isinstance(sc, dict) and sc.get("id", "").endswith("_parade"):
+            continue
         if poly and len(poly) >= 3 and pl and pl.get("vertical_anchor") != "water":
             ring = [d1812.to_world(float(u), float(v), pl) for u, v in poly]
             # A palisade's footprint is the ground it encloses; only its line is in the way.
@@ -696,6 +701,64 @@ def beside_house(pid, sc, door, rings):
                 break
         return at, end
     return None
+
+
+# T-3553 (the owner, 2026-12-04: "the 1835 soldiers stand in a ring around crates, where a line
+# would read better"): a barracks' men out on fatigue together all had the one place beside it,
+# and the crowd stood a company sharing a place in a ring turned in (crowd.js standAbout). Men
+# turned out together fall in before their barracks door instead: in ranks a pace apart and
+# FILE_M between files, facing out from the door as at parade, each man his own place by the
+# roll, the whole party moved along the front or further out until all of it stands clear.
+FILE_M = 0.75
+RANK_M = 1.1
+FILES_MAX = 26
+FALL_IN_FROM = 6
+FALL_IN_OUT_M = 2.0
+
+
+def fall_in(entries, rings, doors):
+    groups = {}
+    for e in entries:
+        if e["routine"] == "soldier":
+            groups.setdefault((e["home"], e["door"]), []).append(e)
+    for (home, door_id), men in sorted(groups.items()):
+        door = doors.get(door_id)
+        if len(men) < FALL_IN_FROM or door is None:
+            continue
+        men = sorted(men, key=lambda x: x["person"])
+        step = off_the_step(door, rings)
+        if step is None:
+            continue
+        ranks = -(-len(men) // FILES_MAX)
+        files = -(-len(men) // ranks)
+        face = door["outward_deg"]
+        fe, fn = math.sin(math.radians(face)), math.cos(math.radians(face))   # the way they face: out
+        re, rn = fn, -fe                                                        # their right
+        def slots(out, along):
+            spots = []
+            for r in range(ranks):            # the front rank furthest out, the rear nearest the door
+                for f in range(files):
+                    if len(spots) == len(men):
+                        break
+                    o = (f - (files - 1) / 2) * FILE_M + along
+                    b = out + (ranks - 1 - r) * RANK_M
+                    spots.append((round(step[0] + fe * b + re * o, 2), round(step[1] + fn * b + rn * o, 2)))
+            return spots
+        found = None
+        alongs = [0] + [x * k / 2 for k in range(1, 21) for x in (1, -1)]
+        for out in (FALL_IN_OUT_M + k / 2 for k in range(9)):
+            for along in alongs:
+                spots = slots(out, along)
+                if all(rings.clear_point(q, STAND_M) for q in spots):
+                    found = spots
+                    break
+            if found:
+                break
+        if not found:
+            continue
+        for e, q in zip(men, found):
+            e["points"]["yard"] = [q[0], q[1], face]
+            e["points"].pop("yard_end", None)
 
 
 def bearing(a, b):
@@ -822,6 +885,7 @@ def generate():
         entries.append(entry)
         dresses[pid] = {k: dress[k] for k in ("colours", "hide", "worn") if dress.get(k)}
         looks[pid] = looks_for(pid, sex, age, com, asset)
+    fall_in(entries, scene_rings(door_all, parade_open=True), {d["id"]: d for ds in byhome.values() for d in ds})
     # A child out of doors is kept company by the household's grown-ups (never a claim of
     # parentage): the women of the house first, then the head, then anyone grown under the roof.
     grown = {}

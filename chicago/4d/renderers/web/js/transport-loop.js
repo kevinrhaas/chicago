@@ -657,16 +657,17 @@ export function createTransportLoop({
   let stagedAt = null, stageError = null;
   // T-3816: a staged team out of sight between its passes (the fire night's traffic, on a loop).
   let stagedHide = false;
-  const stagedPose = (e, n, yaw) => {
+  const stagedPose = (e, n, yaw, given = null) => {
     const origin = { e, n, yaw };
     const wheelLocal = [
       [track_m / 2, -root_ahead_of_rear_axle_m], [-track_m / 2, -root_ahead_of_rear_axle_m],
       [track_m / 2, wheelbase_m - root_ahead_of_rear_axle_m], [-track_m / 2, wheelbase_m - root_ahead_of_rear_axle_m],
     ];
     const grounds = wheelLocal.map(([x, z]) => heightAt(...localToEnu(origin, x, z))).filter(Number.isFinite);
-    const height = grounds.length ? Math.max(...grounds) : (lastPose?.height ?? 0);
-    return { ...origin, height, wheelGap: grounds.length ? height - Math.min(...grounds) : 0, rootAhead: root_ahead_of_rear_axle_m,
-      steering: 0, curvature: 0, staged: true, driverAt: localToEnu(origin, driver_local_m[0], driver_local_m[2]), distance, totalDistance };
+    // T-3917: a height the stage gives (a team driven into the lake stands on its bed, under the water).
+    const height = Number.isFinite(given) ? given : grounds.length ? Math.max(...grounds) : (lastPose?.height ?? 0);
+    return { ...origin, height, wheelGap: grounds.length && !Number.isFinite(given) ? height - Math.min(...grounds) : 0, rootAhead: root_ahead_of_rear_axle_m,
+      steering: 0, curvature: 0, staged: true, ...(Number.isFinite(given) ? { given: true } : {}), driverAt: localToEnu(origin, driver_local_m[0], driver_local_m[2]), distance, totalDistance };
   };
 
   const out = {
@@ -717,8 +718,9 @@ export function createTransportLoop({
       mode = 'staged'; state = 'moving'; reason = null; blocked = null; stagedAt = null; audioSpeed = 0;
       return true;
     },
-    /** T-3553: stand the vehicle root at (e, n), facing `heading_deg`; `dt` the frame. */
-    stageTo({ e, n, heading_deg, dt = 0 }) {
+    /** T-3553: stand the vehicle root at (e, n), facing `heading_deg`; `dt` the frame; `height`
+     *  (T-3917) its wheels' ground, where the stage says (a team in the lake), else the road's. */
+    stageTo({ e, n, heading_deg, dt = 0, height = null }) {
       if (disposed || mode !== 'staged' || ![e, n, heading_deg].every(Number.isFinite)) return false;
       const yaw = Math.PI - heading_deg * Math.PI / 180;
       let ds = 0;
@@ -733,7 +735,7 @@ export function createTransportLoop({
         for (let i = 0; i < 4; i++) wheelRotation[i] = wrap(wheelRotation[i] + ds / wheel_radii_m[i], TAU);
         totalDistance += Math.abs(ds);
       }
-      const pose = stagedPose(e, n, yaw);
+      const pose = stagedPose(e, n, yaw, height);
       tickClock = dt > 0 ? { s: dt, m: ds } : null;
       try { assembly.pose(clocked({ ...pose, totalDistance, wheelRotation: [...wheelRotation] })); } catch (error) { stageError = error?.message ?? String(error); return false; }
       lastPose = pose; stageError = null;

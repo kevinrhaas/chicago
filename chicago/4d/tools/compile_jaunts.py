@@ -412,6 +412,21 @@ class Compiler:
                         who = c.get('person') or c.get('extra')
                         require(not any('walk' in b or 'place' in b for b in c.get('beats', [])) and 'ride' not in c and 'mount' not in c,
                                 f'{stop["id"]}: {who} stands {c["up"]} m up, on a roof; they do not walk, ride or get placed there')
+                # T-3917: one standing in the lake (`wade`) stays there too, and a team in it is not driven.
+                for c in cast:
+                    if 'wade' in c:
+                        who = c.get('person') or c.get('extra')
+                        require(not any('walk' in b or 'place' in b for b in c.get('beats', [])) and 'ride' not in c and 'mount' not in c and 'up' not in c,
+                                f'{stop["id"]}: {who} stands in the lake ({c["wade"]} m); they do not walk, ride or get placed there')
+                for t in taken:
+                    if 'wade' in t:
+                        require(not any('walk' in b for b in t.get('beats', [])), f'{stop["id"]}: {t["team"]} stands in the lake; it is not driven')
+                # T-3917: a house a stage blows up is one the fire document blows up.
+                if stage.get('blasts'):
+                    fire_doc = json.loads((self.root / f'data/fire/{doc["scene"]}.json').read_text()) if (self.root / f'data/fire/{doc["scene"]}.json').exists() else {}
+                    known = {i for b in fire_doc.get('blasts', []) for i in b.get('buildings', [])}
+                    for b in stage['blasts']:
+                        require(b['building'] in known, f'{stop["id"]}: the stage blows up {b["building"]}, which data/fire/{doc["scene"]}.json does not')
                 for c in cast:
                     if 'ride' in c:
                         require(c['ride']['team'] in [t['team'] for t in taken], f'{stop["id"]}: {c.get("person") or c.get("extra")} rides {c["ride"]["team"]}, which the stage does not take')
