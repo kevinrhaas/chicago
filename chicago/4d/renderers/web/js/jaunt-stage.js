@@ -871,6 +871,12 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
     /** The owner, 2026-11-16: how long the stage plays, to its last beat (the stop's meter). */
     get length() { let end = 0; for (const m of cast) for (const b of m.beats ?? []) if (Number.isFinite(b.t) && b.t > end) end = b.t; return end; },
     get cast() { return cast.map((m) => m.actor); },
+    /** T-3553 (the owner, 2026-12-04: the card should say what he is shown in): whose dress a
+     *  person of this stop stands in, when it is not his own (`dress_of`), else null. */
+    dressOf(personId) {
+      const m = personId ? cast.find((x) => x.c.person === personId && x.c.dress && x.c.dress_of) : null;
+      return m ? m.c.dress_of : null;
+    },
     /** T-3614: the castmates the name cards name: a person by their own name, an extra by the cast's. */
     get named() {
       // An extra stands in no record of their own: reconstructed.

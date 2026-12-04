@@ -43020,6 +43020,41 @@ where he wears one) is kept 3 mm off every triangle of the hat, stepping out whe
 cocked hat's side flares. A man bareheaded keeps the touch to the brow. The bearing, the clearance and
 the hand's angles are chosen by eye against the gesture, not measured from any person or picture.
 
+**Hands on handles and clear of dresses, 2026-12-04 (T-3553):** the owner, "the maids are sweeping and
+sometimes their arms and hands sweep through their clothing ... the way they hold a broom with their hands
+looks wildly unnatural and everyone in general there is a problem with their hands". A hand on a broom,
+hoe, rake, pail bail, weapon or other closed grip now takes a power grip after Napier (1956): the handle
+lies across the palm under the knuckles, slanted toward the index, and the fingers close round it by
+set joint shares until each meets it, the thumb over them, worked out once per body from that body's
+own finger bones and palm skin. On a long tool both fists lie on the handle's line, at least a hand's
+breadth apart. A free hand (hanging, swinging, clasped, moving between poses) is kept about a
+centimetre outside the skirt's outer surface, forearm, fingers and thumb included, and loosely closed
+while it is put out. The handle's size, the slant, the squeeze, the joint shares and the clearances are
+chosen by eye against the gesture, not measured from any person or picture.
+Second round, same day, from the owner's notes on the pictures ("look at her wrist, its completely
+twisted"; "you have fingers and a wrist but no hand"; of the hoe, "again this does not look natural";
+of a woman's hand behind her, "this still seems like her hand is slicing through"): a fist on a round
+handle may take it thumb either way, turned about it, more or less slantwise across the palm (16 to 45
+degrees, Napier's oblique grip) and with the elbow swung round the reach, and takes whichever of those
+leaves the wrist least bent, most of any twist going to the forearm; it changes hold only for a clearly
+easier wrist, looking over a few holds a frame, and only within 25 m. No finger closes less than four
+fifths as far as the middle finger, the last joint closes until the fingertip meets the handle, and the
+thumb's last two bones turn round the handle until they lie on it. The maid's upper hand is higher on the
+broom with the elbow down by her side; the hoe's and rake's blades lie further out, so the upper hand
+holds near the handle's end, and the lower arm hangs nearly straight. A woman's hands clasped behind her
+lie on the back of what she wears at the waist (a jacket's skirts) as read off the garments once a body.
+The holds, slants, swivels, thresholds and the new tool positions are chosen by eye, not measured.
+Third round, same day (the owner: "we want these hands to work well here so we can use them all over the
+place"): every hand keyed on a tool or a thing at work (an axe, a pestle, a ladle, a knife, a needle, a
+gun's rod, a rag, a brush, a fishing rod, a pipe, a spoon, a carried tool) looks for its easiest wrist as
+a hand on a broom does, the tool laid as keyed and the hand turned round it: never thumb the other way
+unless the thing is the same at either end (a pestle, a rod), and turned from the keyed palm only as far
+as the wrist gains by it, a round handle more freely than one with a blade or a face. The second hand on
+a two-handed tool goes where the first hand put the handle. A pestle's shaft is 4 cm through, not 5.6, a
+fist round a thick handle sinks it into the palm, and a fist round a thin rod closes tighter. The rag is
+rubbed on the strap, the cook's free hand lies on her knee, and a pail's bail lies along the fist and
+stays in it on the way down to the ground and up. The weights and sizes are chosen by eye.
+
 ### L-human-variation-3412 — Every person drawn gets their own height, build and face
 
 **Decision:** every figure drawn by `humans.js` takes its own shape from the shared body all figures wear,
@@ -49146,6 +49181,27 @@ State Street viaduct's walkable underside (`renderers/web/js/viaduct-1871.js`).
 **Review:** `docs/RESEARCH/photo-match/high_house_2021_prairie/chicagology_photo-side-by-side.jpg`.
 **Ticket:** T-3634.
 **Recorded:** 2026-12-02 (T-3634).
+
+### L-1871-train-ride-3945 — Boarding, riding and driving any 1871 train
+
+**Decision:** the owner, 2026-12-01 (T-3945): *"I need to be able to board and ride or drive any of the trains"*. `renderers/web/js/train-ride-1871.js` lets a visitor on foot work any train of L-1871-trains-3945 with the Interact key, the way a team (T-3557) and a boat (T-3612) are worked. Beside a coach, standing in a yard or in a train at rest, Interact boards it: the eye climbs the platform steps, goes through the end door and takes a window seat in the half it came in by, and the coach is drawn from inside (varnished walls and piers, red plush benches facing forward, the clerestory's deck lights, two hanging lamps). Beside an engine it climbs into the cab, to the engineer's side. A train on the move is waved down: it pulls up at its brake and waits about three quarters of a minute. A train made up at its platform leaves about twelve seconds after the visitor sits down instead of at its time. Aboard, Get off (from a cab, Climb down) asks the train to stop and puts the visitor down on clear ground beside the car, never on a track, in a building, on water or on a car; where there is none the train goes on. In the cab, Take the throttle makes the movement keys the throttle and brake: it opens a notch at a time and holds, S shuts off and brakes and, held from a stand, backs; the train keeps its own road through every switch; it runs to about 28 miles an hour and is brought up of itself short of another train, a car standing, the buffer stop and the end of the line on the map. Hand back the throttle, or getting off, gives it back to its time-table where its time-table has it, eased in over three seconds. Trains running toward or behind the visitor's train pull up short of it.
+**Not invented:** the trains, their roads, depots and time-tables, as L-1871-trains-3945 has them; that the period's coaches had open end platforms with steps, an end door, a centre aisle between forward-facing seats in pairs and a clerestory roof with deck lights; that the American-type engine's cab stood over the firebox behind the boiler, the engineer on its right.
+**Liberties within it:** that a visitor may ride or drive at all: no journey, ticket, fare, conductor's or engineer's leave, or person aboard is claimed; that a train waits for a visitor who waves it down, leaves its platform early for one, and runs late after; the inside's colours, the benches' spacing and the lamps (from the type, not from a drawing of any one car); the throttle's response, the brake's and the 28 miles an hour; that a driven train stops of itself short of anything in its road; that the visitor is put down where the line is clear.
+**Re-opens on:** a builder's drawing or photograph of the inside of a Chicago road's coach of 1865-1871; an account of riding in or on one of the city's trains in 1871.
+**Ticket:** T-3945.
+**Review:** `node tools/test_train_ride_1871.mjs`.
+**Recorded:** 2026-12-03 (T-3945).
+
+### L-1871-cnw-depot-3944 — The North-Western's Wells Street depot built to Carbutt's two photographs, with its lettered front and the yard round it
+
+**Decision:** the owner, 2026-12-01, of the depot in the distance of Carbutt's No. 195: *"that looks like a very great shot of one to rebuild"*, *"The whole structure and the text on the face of the building"* and *"all the auxiliary structures around it"*. The depot is built as its own structure, `data/structures/cnw_wells_street_depot_1871.json` (landmark_1871 archetype), and T-3871's generic massing (`northwestern_wells_depot_1871` in `data/landmarks/research.json`) is withdrawn from 1871 and kept as the record of its first reading. Built: the train shed's arched wooden front with its two track arches and closed north bay, painted and lettered CHICAGO & NORTH WESTERN RAILWAY over PASSENGER DEPOT along the arch (`data/landmarks/sheets/cnw_wells_street_depot_1871.json`, painted by `tools/paint_landmark_sheets.py`); the long board shed behind it with an open arcade and a tin roof; the three-storey brick head house on Wells Street with its round-arched windows, quoins, belts, pediments, its lettered band (GALENA DIVISION, CHICAGO & NORTH WESTERN RAILWAY) and its open belvedere; the long two-storey building south of the shed with its chimney; the low brick building against the front's north end; two tall iron stacks; the cast-iron lamp on its fluted pedestal beside the track east of the depot; two signal posts with their disc boards and the signals' ground frame; two switch stands at the throat; a low pile of sleepers.
+**What it stands on:** Carbutt's No. 195 (`loc_stereo_1s47911_carbutt_cnw_elevator`) for the front's arches, its lettering and its proportions, the lamp, the signals, the long building and its chimney, the stacks and the low brick building, through a camera solved on the front (`data/reference_views/cnw_wells_street_depot_1871/carbutt_195.json`); Carbutt's No. 193 (`nypl_carbutt_193_cnw_depot`) for the head house's storeys, bays, windows, quoins, pediments, belvedere and the lettering of its Wells Street end, and for the long low shed beside it (`carbutt_193.json`); Andreas (vol. 2, pp. 157 and 753) for the depot on Wells Street and its burning.
+**What is reconstructed:** the front's width is scaled from its two tracks under the wide arch; the shed's 100 m length, its arcade and roof; the head house's 15 by 24 m plan and where it stood against the shed; the long building's and the low brick building's depths; the stacks' feet; the lettering's face and every colour (both photographs are monochrome); the long side's lettered band, unreadable at the copy's size, is lettered with the railway's name; the switch stands and the sleepers.
+**Covers:** `cnw_wells_street_depot_1871.depot_1865_1871.footprint`
+**Re-opens on:** a plan or larger print of the depot, a description of its shed, or a coloured view.
+**Ticket:** T-3944.
+**Review:** `docs/RESEARCH/photo-match/cnw_wells_street_depot_1871/`.
+**Recorded:** 2026-12-03 (T-3944).
 
 ### L-separate-garments-3553 — Townsmen's and boys' garments of separate cloths, hung loose, hats over the head
 

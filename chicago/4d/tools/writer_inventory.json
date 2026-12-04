@@ -2609,7 +2609,7 @@
       "write_mode": "(bare)",
       "measured": "2026-12-01",
       "finding": "Reproduces: a bare write rewrote data/transport/trains_1871.json with identical bytes (sha256 80c9439f both runs) and left git status unchanged; a deliberately perturbed output (a trip's figure) failed --check, and the bare write repaired it byte-exact (--check then passed).",
-      "placed": "Reads data/transport/trains_1871_spec.json, data/railway/1871.json, the 1871 plan, data/landmarks/1871.json, data/context/1871.json and viaducts_1871.json; writes data/transport/trains_1871.json, which nothing else derives from. Its slot is after lay_railways_1871.py and before publish's transport copy; settle that order before it joins the manifest (T-3945)."
+      "placed": "Reads data/transport/trains_1871_spec.json, data/railway/1871.json, the 1871 plan, data/landmarks/1871.json, the 1871 sidecar of a depot built as its own structure (T-3944: data/sidecars/1871/cnw_wells_street_depot_1871.json), data/context/1871.json and viaducts_1871.json; writes data/transport/trains_1871.json, which nothing else derives from. Its slot is after lay_railways_1871.py and before publish's transport copy; settle that order before it joins the manifest (T-3945)."
     },
     "build_river_front_1871.py": {
       "placement": "pending",

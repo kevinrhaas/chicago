@@ -92,6 +92,13 @@ const H = (pos, pole = [0.6, 0.4, -0.3]) => ({ pos, pole });
 // tool's axis that far from the right fist (negative: behind it, toward the end of the handle).
 const R = (at, axis, palm = [1, 0, 0], pole = [-0.9, -0.4, -0.2]) => ({ at, axis, palm, pole });
 const L = (at, axis, palm = [-1, 0, 0], pole = [0.9, -0.4, -0.2]) => ({ at, axis, palm, pole });
+// T-3553: a hand's key on a round handle (a pole, a pestle, a ladle): the hand may turn round it as far
+// as its wrist is easier for it (human-actions.js gripKeys `turn`), and `girth` the handle's radius
+// (task-props.js), so the fist closes on a thick pestle or a thin rod as it is.
+// `flip`: a pole the same either end, which the hand may take thumb toward either (a pestle, a rod).
+const round = (k, girth, flip = false) => ({ ...k, girth, flip, turn: 0.05 });
+// And a thin thing pinched in the fist (a spoon, a pipe), kept turned as keyed.
+const thin = (k, girth) => ({ ...k, girth });
 
 /**
  * The kinds of work. Each: `cycle` (seconds, before the person's own pace), `body(u, d, own)` the
@@ -120,12 +127,12 @@ export const TASKS = Object.freeze({
     cycle: 1.7, label: 'hoeing', tool: { r: 'hoe' },
     body: (u, d) => standing(d, { tip: 14 + 8 * pulse(u, 0.42, 0.25), stance: 0.32, look: -24 }),
     hands: (u) => lineKeyed(u, 'r', [
-      [0, [-0.02, 0.46, 0.86], [0.1, -0.26, 0.2]],
-      [0.36, [-0.02, 0, 0.82], [0.1, -0.42, 0.3]],
-      [0.62, [-0.02, 0, 0.5], [0.08, -0.36, 0.12]],
-      [0.8, [-0.02, 0.1, 0.56], [0.09, -0.32, 0.12]],
-      [1, [-0.02, 0.46, 0.86], [0.1, -0.26, 0.2]],
-    ], { top: [0, -0.4, -1], low: [0, 0.5, 1] }),
+      [0, [-0.02, 0.46, 1.25], [0.1, -0.26, 0.2]],
+      [0.36, [-0.02, 0, 1.2], [0.1, -0.42, 0.3]],
+      [0.62, [-0.02, 0, 0.9], [0.08, -0.36, 0.12]],
+      [0.8, [-0.02, 0.1, 0.95], [0.09, -0.32, 0.12]],
+      [1, [-0.02, 0.46, 1.25], [0.1, -0.26, 0.2]],
+    ], { top: [0, -0.4, -1], low: [0, 0.5, 1], reach: 0.92 }),
   },
   // Raking: the head reached out onto the ground, drawn back toward the feet along it, lifted a
   // little and put out again.
@@ -133,11 +140,11 @@ export const TASKS = Object.freeze({
     cycle: 2.0, label: 'raking', tool: { r: 'rake' },
     body: (u, d) => standing(d, { tip: 12 + 7 * pulse(u, 0.12, 0.3), stance: 0.3, look: -24 }),
     hands: (u) => lineKeyed(u, 'r', [
-      [0, [0, 0, 1.0], [0.1, -0.34, 0.28]],
-      [0.55, [0, 0, 0.46], [0.08, -0.32, 0.06]],
-      [0.72, [0, 0.07, 0.5], [0.08, -0.3, 0.08]],
-      [1, [0, 0, 1.0], [0.1, -0.34, 0.28]],
-    ], { top: [0, -0.4, -1], low: [0, 0.5, 1] }),
+      [0, [0, 0, 1.35], [0.1, -0.34, 0.28]],
+      [0.55, [0, 0, 0.85], [0.08, -0.32, 0.06]],
+      [0.72, [0, 0.07, 0.9], [0.08, -0.3, 0.08]],
+      [1, [0, 0, 1.35], [0.1, -0.34, 0.28]],
+    ], { top: [0, -0.4, -1], low: [0, 0.5, 1], reach: 0.92 }),
   },
   // Sweeping, as Muybridge photographed a woman at it (Animal Locomotion, 1887; Library of Congress
   // 92502831): the broom held across the body, the left hand high on the handle before the chest, the
@@ -149,12 +156,12 @@ export const TASKS = Object.freeze({
     cycle: 1.35, label: 'sweeping', tool: { r: 'broom' },
     body: (u, d) => standing(d, { tip: 12 + 12 * pulse(u, 0.4, 0.32), stance: 0.3, look: -28, lean: -4 * pulse(u, 0.4, 0.32) }),
     hands: (u) => lineKeyed(u, 'l', [
-      [0, [-0.68, 0, 0.22], [-0.06, -0.24, 0.18]],
-      [0.2, [-0.58, 0, 0.4], [-0.05, -0.27, 0.22]],
-      [0.42, [-0.24, 0, 0.52], [-0.02, -0.31, 0.27]],
-      [0.5, [-0.17, 0.025, 0.55], [-0.02, -0.31, 0.27]],
-      [0.76, [-0.56, 0.025, 0.5], [-0.05, -0.27, 0.22]],
-      [1, [-0.68, 0, 0.22], [-0.06, -0.24, 0.18]],
+      [0, [-0.52, 0, 0.3], [-0.08, -0.12, 0.3]],
+      [0.2, [-0.46, 0, 0.44], [-0.07, -0.14, 0.33]],
+      [0.42, [-0.22, 0, 0.56], [-0.04, -0.17, 0.38]],
+      [0.5, [-0.16, 0.025, 0.58], [-0.04, -0.17, 0.38]],
+      [0.76, [-0.45, 0.025, 0.54], [-0.07, -0.14, 0.33]],
+      [1, [-0.52, 0, 0.3], [-0.08, -0.12, 0.3]],
     ], { top: [0.3, -0.3, -1], low: [-0.3, 0.2, 1] }),
   },
   // Splitting wood at a block: the axe up over the shoulder, a pause, down into the round, a
@@ -186,10 +193,10 @@ export const TASKS = Object.freeze({
     cycle: 1.25, label: 'pounding corn', tool: { r: 'pestle' }, props: [['mortar', 0.6, 0, 0]],
     body: (u, d) => standing(d, { tip: 6 + 6 * pulse(u, 0.55, 0.2), stance: 0.26, look: -24 }),
     hands: (u) => keyed(u, [
-      [0, R([0.16, -0.14, 0.42], [0, -1, 0.04], [1, 0, 0], [-0.9, -0.3, -0.2]), { fore: -0.2 }],
-      [0.45, R([0.16, 0.04, 0.42], [0, -1, 0.04], [1, 0, 0], [-0.9, -0.2, -0.2]), { fore: -0.2 }],
-      [0.62, R([0.16, -0.38, 0.44], [0, -1, 0.02], [1, 0, 0], [-0.9, -0.4, -0.1]), { fore: -0.2 }],
-      [1, R([0.16, -0.14, 0.42], [0, -1, 0.04], [1, 0, 0], [-0.9, -0.3, -0.2]), { fore: -0.2 }],
+      [0, round(R([0.16, -0.14, 0.42], [0, -1, 0.04], [1, 0, 0], [-0.9, -0.3, -0.2]), 0.02, true), { fore: -0.2 }],
+      [0.45, round(R([0.16, 0.04, 0.42], [0, -1, 0.04], [1, 0, 0], [-0.9, -0.2, -0.2]), 0.02, true), { fore: -0.2 }],
+      [0.62, round(R([0.16, -0.38, 0.44], [0, -1, 0.02], [1, 0, 0], [-0.9, -0.4, -0.1]), 0.02, true), { fore: -0.2 }],
+      [1, round(R([0.16, -0.14, 0.42], [0, -1, 0.04], [1, 0, 0], [-0.9, -0.3, -0.2]), 0.02, true), { fore: -0.2 }],
     ]),
   },
   // At the fire: crouched before the kettle, stirring it round with a ladle.
@@ -198,8 +205,9 @@ export const TASKS = Object.freeze({
     body: (u, d) => crouched(d, { tip: 22, lean: -12, look: -26 }),
     hands: (u) => {
       const a = u * Math.PI * 2;
-      return { r: R([0.08 + 0.07 * Math.cos(a), -0.46, 0.4 + 0.07 * Math.sin(a)], [0.05, -0.8, 0.6], [1, 0, 0], [-0.9, -0.2, -0.3]),
-        l: L([-0.02, -0.62, 0.3], [0, 1, 0], [0, -0.2, -1], [0.9, -0.3, 0.1]) };
+      return { r: round(R([0.08 + 0.07 * Math.cos(a), -0.46, 0.4 + 0.07 * Math.sin(a)], [0.05, -0.8, 0.6], [1, 0, 0], [-0.9, -0.2, -0.3]), 0.009),
+        // The other hand laid flat on the knee (it held nothing: a fist round the air).
+        l: { ...L([-0.02, -0.62, 0.3], [-1, 0, 0], [0, -1, 0], [0.9, -0.3, 0.1]), open: true } };
     },
     // T-3553 (the owner, 2026-11-30: "in 1904 i saw people holding brooms and they penetrated through
     // their dresses"): crouched in a full skirt, her hands and the ladle went into the skirt over her
@@ -211,7 +219,7 @@ export const TASKS = Object.freeze({
       body: (u, d) => standing(d, { tip: 30, soft: 0.04, stance: 0.16, look: -36 }),
       hands: (u) => {
         const a = u * Math.PI * 2;
-        return { r: R([0.06 + 0.04 * Math.cos(a), -0.24, 0.5 + 0.04 * Math.sin(a)], [0.05, -0.57, 0.82], [1, 0, 0], [-0.9, -0.2, -0.3]),
+        return { r: round(R([0.06 + 0.04 * Math.cos(a), -0.24, 0.5 + 0.04 * Math.sin(a)], [0.05, -0.57, 0.82], [1, 0, 0], [-0.9, -0.2, -0.3]), 0.009),
           l: { fore: 0.14 } };
       },
     },
@@ -242,14 +250,14 @@ export const TASKS = Object.freeze({
     body: (u, d) => seated(d, { look: -24 }),
     hands: (u) => {
       const k = pulse(u, 0.4, 0.45);
-      return { l: L([-0.1, -0.3, 0.36], [0.25, 0.75, 0.6], [-1, 0, 0], [0.9, -0.4, -0.2]),
+      return { l: round(L([-0.1, -0.3, 0.36], [0.25, 0.75, 0.6], [-1, 0, 0], [0.9, -0.4, -0.2]), 0.013),
         r: R(mix([0.04, -0.2, 0.38], [0.02, -0.4, 0.52], k), [0.3, 0.2, 0.93], [0.2, -1, 0], [-0.9, -0.3, -0.2]) };
     },
     // T-3553: sat in a full skirt, the stave held higher, its foot over her lap and not in it.
     skirt: {
       hands: (u) => {
         const k = pulse(u, 0.4, 0.45);
-        return { l: L([-0.1, -0.14, 0.4], [0.25, 0.75, 0.6], [-1, 0, 0], [0.9, -0.4, -0.2]),
+        return { l: round(L([-0.1, -0.14, 0.4], [0.25, 0.75, 0.6], [-1, 0, 0], [0.9, -0.4, -0.2]), 0.013),
           r: R(mix([0.04, -0.04, 0.42], [0.02, -0.22, 0.54], k), [0.3, 0.2, 0.93], [0.2, -1, 0], [-0.9, -0.3, -0.2]) };
       },
     },
@@ -261,7 +269,7 @@ export const TASKS = Object.freeze({
     hands: (u) => {
       const k = pulse(u, 0.5, 0.5);
       return { l: L([-0.1, -0.22, 0.32], [0, 1, 0], [-1, 0, 0], [0.9, -0.4, -0.2]),
-        r: R(mix([0.18, 0.08, 0.36], [0.18, -0.08, 0.36], k), [0, -1, 0], [1, 0, 0], [-0.9, -0.2, -0.2]) };
+        r: round(R(mix([0.18, 0.08, 0.36], [0.18, -0.08, 0.36], k), [0, -1, 0], [1, 0, 0], [-0.9, -0.2, -0.2]), 0.005, true) };
     },
   },
   // Scrubbing a step or a pot, washing linen: on the knees over it, both hands working the
@@ -333,7 +341,9 @@ export const TASKS = Object.freeze({
     hands: (u) => {
       const k = pulse(u, 0.45, 0.45);
       return { l: L([-0.08, -0.32, 0.34], [-0.2, 0.9, 0.4], [-0.3, 0, -1], [0.9, -0.4, -0.2]),
-        r: R(mix([0.12, -0.28, 0.34], [0.12, -0.52, 0.36], k), [0, 1, 0], [0.2, 0, -1], [-0.9, -0.3, -0.2]) };
+        // T-3553: the rag rubbed down the strap where it rises from the other fist (it was rubbed down the
+        // air 20 cm beside it), its palm toward the strap.
+        r: round(R(mix([0.21, -0.02, 0.5], [0.25, -0.2, 0.42], k), [-0.2, 0.9, 0.4], [0.2, 0, -1], [-0.9, -0.3, -0.2]), 0.025, true) };
     },
   },
   // Brushing household things aired out: a garment over the left arm, brushed down with the right.
@@ -361,7 +371,7 @@ export const TASKS = Object.freeze({
     body: (u, d) => standing(d, { tip: 4, stance: 0.28, look: -12 }),
     hands: (u) => {
       const k = pulse(u, 0.7, 0.12);
-      return { r: R([0.06, lerp(-0.34, -0.24, k), 0.34], [0, lerp(0.62, 0.78, k), 0.75], [1, 0, 0], [-0.9, -0.4, -0.2]), l: { fore: -0.22 } };
+      return { r: round(R([0.06, lerp(-0.34, -0.24, k), 0.34], [0, lerp(0.62, 0.78, k), 0.75], [1, 0, 0], [-0.9, -0.4, -0.2]), 0.009), l: { fore: -0.22 } };
     },
   },
   // A pipe: drawn on now and then, held at the chest between times.
@@ -370,7 +380,7 @@ export const TASKS = Object.freeze({
     body: (u, d) => standing(d, { tip: 0, stance: 0.18, look: 2 }),
     hands: (u) => {
       const k = pulse(u, 0.25, 0.14);
-      return { r: R(mix([0.1, -0.48, 0.24], [0.17, -0.12, 0.16], k), [0.8, 0.1, 0.55], [0, 0.3, -1], [-0.9, -0.6, -0.1]) };
+      return { r: thin(R(mix([0.1, -0.48, 0.24], [0.17, -0.12, 0.16], k), [0.8, 0.1, 0.55], [0, 0.3, -1], [-0.9, -0.6, -0.1]), 0.006) };
     },
   },
   // Eating: sat with the bowl in the left hand, the right bringing it up to the mouth.
@@ -380,7 +390,7 @@ export const TASKS = Object.freeze({
     hands: (u) => {
       const k = pulse(u, 0.45, 0.25);
       return { l: L([-0.1, -0.4, 0.3], [1, 0, 0], [0, 1, 0], [0.9, -0.5, -0.1]),
-        r: R(mix([0.06, -0.38, 0.34], [0.16, -0.08, 0.18], k), [0.2, 0.5, 0.85], [0, 1, 0], [-0.9, -0.5, -0.1]) };
+        r: thin(R(mix([0.06, -0.38, 0.34], [0.16, -0.08, 0.18], k), [0.2, 0.5, 0.85], [0, 1, 0], [-0.9, -0.5, -0.1]), 0.006) };
     },
     // The bowl on the left palm, turned up (its thumb out to the left: a thumb along the palm's
     // facing gave the hand no grip, and it hung). T-3553: sat in a full skirt, her lap is the
@@ -389,7 +399,7 @@ export const TASKS = Object.freeze({
       hands: (u) => {
         const k = pulse(u, 0.45, 0.25);
         return { l: L([-0.06, -0.1, 0.36], [1, 0, 0], [0, 1, 0], [0.9, -0.5, -0.1]),
-          r: R(mix([0.06, -0.06, 0.38], [0.16, -0.08, 0.18], k), [0.2, 0.5, 0.85], [0, 1, 0], [-0.9, -0.5, -0.1]) };
+          r: thin(R(mix([0.06, -0.06, 0.38], [0.16, -0.08, 0.18], k), [0.2, 0.5, 0.85], [0, 1, 0], [-0.9, -0.5, -0.1]), 0.006) };
       },
     },
   },
@@ -427,8 +437,9 @@ function keyed(u, keys) {
   while (i < keys.length - 2 && u >= keys[i + 1][0]) i++;
   const a = keys[i], b = keys[i + 1];
   const k = smooth((u - a[0]) / Math.max(1e-6, b[0] - a[0]));
-  const hand = (x, y) => (x?.fore !== undefined ? { fore: lerp(x.fore, y?.fore ?? x.fore, k) }
-    : { at: mix(x.at, y.at, k), axis: mix(x.axis, y.axis, k), palm: mix(x.palm, y.palm, k), pole: mix(x.pole, y.pole, k) });
+  // (A key's own words, `girth`, `turn`, `flip` (human-actions.js gripKeys), come with it.)
+  const hand = (x, y) => (x?.fore !== undefined ? { ...x, fore: lerp(x.fore, y?.fore ?? x.fore, k) }
+    : { ...x, at: mix(x.at, y.at, k), axis: mix(x.axis, y.axis, k), palm: mix(x.palm, y.palm, k), pole: mix(x.pole, y.pole, k) });
   return { r: hand(a[1], b[1]), l: a[2] ? hand(a[2], b[2]) : null };
 }
 
@@ -440,7 +451,8 @@ function keyed(u, keys) {
  * handle on the line from the head to `top`, and the other hand lower down the same handle, where
  * its shoulder reaches it best; humans.js lays the tool along the line from the head on the ground
  * to the upper fist, so the head is where it was keyed and both hands are on the handle.
- * `palms`: each hand's palm, figure frame (top and low).
+ * `palms`: each hand's palm, figure frame (top and low), and `reach` (optional): the lower arm hung that share
+ * of its length down the handle (human-actions.js).
  */
 function lineKeyed(u, top, keys, palms) {
   let i = 0;

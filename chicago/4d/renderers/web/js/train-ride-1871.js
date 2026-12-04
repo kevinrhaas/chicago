@@ -1,0 +1,593 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+/**
+ * train-ride-1871.js — board, ride and drive the 1871 trains (T-3945 ride).
+ *
+ * The owner, 2026-12-01: "I need to be able to board and ride or drive any of the trains".
+ *
+ * Every train in the 1871 scene (trains-1871.js), the time-tabled ones in and out of the depots, the
+ * switching engine on North Water Street and the coaches standing in the yards, is worked here on the
+ * Interact key, the way a team (transport-interactions.js, T-3557) and a boat (boat-pilot.js, T-3612)
+ * are:
+ *
+ *  - BOARD. Walk up to a coach and Interact offers Board; to a locomotive, Climb into the cab. A train
+ *    on the move offers Wave it down instead: it pulls up at its brake and waits a while for the
+ *    visitor (trains-1871.js `waveDown`). A train made up at its platform leaves soon after the visitor
+ *    sits down rather than at its time. The eye walks up the steps, through the door, to a window seat
+ *    (or across the footplate to the engineer's side, leaning out over the boiler).
+ *  - RIDE. Aboard, the train runs on its time-table; inside a coach the car around the eye is drawn
+ *    from inside (benches, window piers, the clerestory: `coachInteriorGeometry`) and not from outside.
+ *    Get off asks it to stop (it pulls up), then puts the visitor down on clear ground beside the car:
+ *    never in a building, on water, on a running track or on a car (`findStand`); where there is none
+ *    the train goes on. A ride out of town ends at the end of the line on the map.
+ *  - DRIVE. In the cab, Take the throttle: the movement keys are throttle and brake (W opens it a notch
+ *    at a time and it holds; S shuts it and brakes, held from a stand it backs), no steering: the train
+ *    keeps its own road through every switch. Up to about 28 mph; it brakes itself short of a train,
+ *    a car standing, the buffer stop or the end of the line on the map. Hand back the throttle and the
+ *    engineer takes it back onto its time-table where the time-table has it (trains-1871.js `handBack`).
+ *
+ * Riding and driving are reconstructed play, never a claim about anyone's journey (docs/LIBERTIES.md
+ * L-1871-train-ride-3945). Nothing here is drawn per frame but one mesh (the inside of the car the
+ * visitor sits in, one draw, only while they are in it), and the per-frame work is a handful of
+ * distances: Intel UHD and phones keep it.
+ */
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { bearingToYaw } from './angles.js';
+import { alongKeys } from './transport-interactions.js';
+
+/** The visitor's hand on the throttle: the most an engine of 1871 is given (12.5 m/s, about 28 mph), backing at a walk. */
+export const TRAIN_DRIVE = Object.freeze({ vmax_m_s: 12.5, reverse_m_s: 3.5, accel_m_s2: 0.3, brake_m_s2: 0.9, coast_m_s2: 0.06,
+  notch_s: 3, gap_m: 10, look_m: 240 });
+/** Seconds of the climb aboard, into the cab and down again; the longest wait for a train to pull up. */
+export const RIDE_S = Object.freeze({ board: 2.2, cab: 1.8, alight: 1.8, stop: 150 });
+/** Where the eye is aboard, in the car's frame (x to the car's left, y up from the rail head, z forward), and how far
+ *  right of the way the car faces the visitor looks on sitting down (degrees). */
+export const SEATS = Object.freeze({ coach: { x: -0.6, y: 2.42, look: 12 }, loco: { x: -1.38, y: 3.3, z: -3.75, look: 4 } });
+export const MPH = 2.23694;
+
+const DEG = Math.PI / 180;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const clamp1 = v => (Number.isFinite(v) ? clamp(v, -1, 1) : 0);
+const turn = (a, b) => ((b - a + 540) % 360) - 180;
+
+/** A car-frame point to the world: { e, n, y }. */
+export function carToWorld(c, x, y, z, out = {}) {
+  const cy = Math.cos(c.yaw), sy = Math.sin(c.yaw);
+  out.e = c.e + x * cy + z * sy; out.n = c.n + x * sy - z * cy; out.y = c.y + y;
+  return out;
+}
+/** A world point in the car's frame: { x, y, z }. */
+export function worldToCar(c, e, n, y, out = {}) {
+  const cy = Math.cos(c.yaw), sy = Math.sin(c.yaw), de = e - c.e, dn = n - c.n;
+  out.x = de * cy + dn * sy; out.z = de * sy - dn * cy; out.y = y - c.y;
+  return out;
+}
+/** The compass bearing a car faces. */
+export const headingOf = c => ((180 - c.yaw / DEG) % 360 + 360) % 360;
+
+/** The coach's rows of benches: their z, for a coach `length` long. */
+export function benchRows(length = 16.4) {
+  const zb = length / 2 - 0.75, rows = [];
+  for (let z = -zb + 0.95; z < zb - 0.55; z += 0.95) rows.push(+z.toFixed(3));
+  return rows;
+}
+
+/**
+ * The eye's way aboard, in the car's frame: [x, y, z] keys from beside the car (`ground: true`, its y the
+ * standing eye over the ground there) up the steps to the seat. `side` +1 the car's left, -1 its right;
+ * `end` +1 its forward platform, -1 its back one. Reversed, it is the way off.
+ */
+export function boardingKeys(kind, length, side, end, seatZ = null) {
+  if (kind === 'loco') {
+    const s = SEATS.loco;
+    // in at the back of the cab, from the footplate between the engine and its tender
+    return [
+      { x: side * 2.15, z: -5.5, ground: true },
+      { x: side * 0.6, y: 3.15, z: -5.15 },
+      { x: side * 0.25, y: 3.25, z: -4.35 },
+      { x: s.x, y: s.y, z: s.z },
+    ];
+  }
+  const zb = length / 2 - 0.75, zp = length / 2 - 0.05, s = SEATS.coach;
+  const z = seatZ ?? seatFor(length, end);
+  return [
+    { x: side * 2.15, z: end * (zp - 0.25), ground: true },
+    { x: side * 0.55, y: 2.8, z: end * (zp - 0.4) },
+    { x: 0, y: 2.85, z: end * (zb - 0.45) },
+    { x: -0.12, y: 2.8, z: z + end * 0.35 },
+    { x: s.x, y: s.y, z },
+  ];
+}
+/** The z of the coach's side windows, as trains-1871.js coachGeometry cuts them (0.6 m openings). */
+export function windowRows(length = 16.4) {
+  const zb = length / 2 - 0.75, n = Math.round((2 * zb - 1.2) / 1.15), step = (2 * zb - 1.2) / n;
+  return Array.from({ length: n }, (_, i) => +(-zb + 0.6 + step * (i + 0.5)).toFixed(3));
+}
+/** The window seat the visitor takes, in the half of the coach they came in by: the eye square to a window, looking
+ *  forward along the car and out through the windows ahead of it (SEATS.coach.look, right of the way it faces). */
+export function seatFor(length, end) {
+  const rows = windowRows(length), want = end * length * 0.16;
+  let best = rows[0];
+  for (const r of rows) if (Math.abs(r - want) < Math.abs(best - want)) best = r;
+  return best;
+}
+
+/**
+ * The inside of a coach, in its frame: the varnished walls with their window openings where the
+ * outside's windows are (trains-1871.js coachGeometry), the clerestory and its deck lights, the end
+ * walls and their doors, the floor, the benches in red plush either side of the aisle, two lamps.
+ */
+export function coachInteriorGeometry(length = 16.4) {
+  const zb = length / 2 - 0.75, parts = [];
+  const C = (hex) => new THREE.Color(hex);
+  const box = (x0, y0, z0, x1, y1, z1, color) => {
+    const g = new THREE.BoxGeometry(Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0)).toNonIndexed();
+    g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+    g.deleteAttribute('uv');
+    const n = g.getAttribute('position').count, col = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { col[i * 3] = color.r; col[i * 3 + 1] = color.g; col[i * 3 + 2] = color.b; }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(n).fill(1), 1));
+    parts.push(g);
+  };
+  const WALL = C('#7a4e2c'), PANEL = C('#5b3820'), CEIL = C('#d8c9a3'), DECKLIGHT = C('#b9c8c2'), FLOOR = C('#4a3828'),
+    PLUSH = C('#7e2b22'), FRAME = C('#3f2716'), BRASS = C('#b58c3c'), GILT = C('#c9a55a');
+  const W0 = 1.36, W1 = 1.43;                                  // the inner face of the side wall to the outer skin
+  box(-W1, 1.2, -zb, W1, 1.29, zb, FLOOR);
+  // the side walls: the panel under the windows, the frieze over them, the piers between them
+  const wins = windowRows(length);
+  for (const s of [-1, 1]) {
+    const xa = Math.min(s * W0, s * W1), xb = Math.max(s * W0, s * W1);
+    box(xa, 1.29, -zb, xb, 2.12, zb, PANEL);
+    box(xa, 2.92, -zb, xb, 3.36, zb, WALL);
+    let z = -zb;
+    for (const wz of wins) { box(xa, 2.12, z, xb, 2.92, wz - 0.3, WALL); z = wz + 0.3; }
+    box(xa, 2.12, z, xb, 2.92, zb, WALL);
+    box(Math.min(s * (W0 - 0.07), s * W0), 2.08, -zb, Math.max(s * (W0 - 0.07), s * W0), 2.13, zb, FRAME);   // the window sill
+    box(Math.min(s * (W0 - 0.03), s * W0), 3.0, -zb, Math.max(s * (W0 - 0.03), s * W0), 3.05, zb, GILT);    // the gilt moulding
+    // the lower deck's ceiling, either side of the clerestory
+    box(Math.min(s * 0.8, s * W1), 3.34, -zb, Math.max(s * 0.8, s * W1), 3.4, zb, CEIL);
+    // the clerestory's sides: its deck lights between posts
+    box(Math.min(s * 0.76, s * 0.81), 3.4, -zb, Math.max(s * 0.76, s * 0.81), 3.62, zb, WALL);
+    box(Math.min(s * 0.77, s * 0.8), 3.62, -zb, Math.max(s * 0.77, s * 0.8), 3.86, zb, DECKLIGHT);
+    for (let z2 = -zb; z2 <= zb; z2 += 1.2) box(Math.min(s * 0.76, s * 0.81), 3.62, z2 - 0.04, Math.max(s * 0.76, s * 0.81), 3.86, z2 + 0.04, WALL);
+    box(Math.min(s * 0.76, s * 0.81), 3.86, -zb, Math.max(s * 0.76, s * 0.81), 3.94, zb, WALL);
+  }
+  box(-0.81, 3.92, -zb, 0.81, 3.98, zb, CEIL);
+  // the end walls and their doors (the door's glass is an opening)
+  for (const e of [-1, 1]) {
+    const za = Math.min(e * (zb - 0.04), e * zb), zz = Math.max(e * (zb - 0.04), e * zb);
+    box(-W1, 1.29, za, -0.45, 3.36, zz, WALL);
+    box(0.45, 1.29, za, W1, 3.36, zz, WALL);
+    box(-0.45, 3.1, za, 0.45, 3.36, zz, WALL);
+    box(-0.42, 1.29, za - e * 0.02, 0.42, 2.15, zz - e * 0.02, PANEL);       // the door's lower panel (its upper half glazed)
+    box(-0.8, 3.36, za, 0.8, 3.98, zz, WALL);
+  }
+  // the benches either side of the aisle, all facing forward: frame, plush seat, plush back, an arm at the aisle
+  for (const z of benchRows(length)) {
+    for (const s of [-1, 1]) {
+      const xi = s * 0.36, xo = s * (W0 - 0.04), x0 = Math.min(xi, xo), x1 = Math.max(xi, xo);
+      box(x0, 1.29, z - 0.2, x1, 1.6, z + 0.16, FRAME);
+      box(x0, 1.6, z - 0.24, x1, 1.72, z + 0.2, PLUSH);
+      box(x0, 1.72, z - 0.3, x1, 2.32, z - 0.2, PLUSH);
+      box(x0, 2.32, z - 0.31, x1, 2.38, z - 0.19, FRAME);
+      box(Math.min(xi, xi + s * 0.06), 1.72, z - 0.25, Math.max(xi, xi + s * 0.06), 1.95, z + 0.18, FRAME);
+    }
+  }
+  // two lamps hung in the clerestory
+  for (const z of [-zb * 0.45, zb * 0.45]) {
+    box(-0.03, 3.62, z - 0.03, 0.03, 3.92, z + 0.03, BRASS);
+    box(-0.12, 3.42, z - 0.12, 0.12, 3.62, z + 0.12, BRASS);
+  }
+  const g = mergeGeometries(parts, false);
+  for (const p of parts) p.dispose();
+  g.computeVertexNormals();
+  g.computeBoundingSphere();
+  return g;
+}
+
+const ROAD_TAIL = / (Rail(road|way))(, .*)?$/;
+/** "Michigan Central" from "Michigan Central Railroad". */
+export const shortRoad = (name) => String(name ?? 'the railway').replace(ROAD_TAIL, '').replace(/^The /, '');
+/** "4:15 p.m." from minutes past midnight. */
+export function clockWords(min) {
+  if (!Number.isFinite(min)) return '';
+  const m = Math.round(min) % 1440, h = Math.floor(m / 60), mm = m % 60;
+  return `${((h + 11) % 12) + 1}:${String(mm).padStart(2, '0')} ${h < 12 ? 'a.m.' : 'p.m.'}`;
+}
+/** The train a car is in, as the bar names it: "the 4:15 p.m. Michigan Central express". */
+export function trainWords(c) {
+  if (!c) return 'a train';
+  const road = shortRoad(c.roadName);
+  if (!c.trip) return `a ${road} ${c.kind === 'loco' ? 'engine' : 'coach'} in the yard`;
+  const t = c.trip;
+  if (t.local) return t.name ? t.name.replace(/^The /, 'the ') : `the ${road} switching engine`;
+  const kind = t.kind === 'freight' ? 'freight' : `${t.kind ?? ''} train`.trim();
+  if (t.kind === 'freight') return t.dir === 'out' ? `the ${clockWords(t.t)} freight` : `the freight in at ${clockWords(t.t)}`;
+  return t.dir === 'out' ? `the ${clockWords(t.t)} ${road} ${kind}` : `the ${road} ${kind} in at ${clockWords(t.t)}`;
+}
+
+/** The same train in a few words, for the travel bar on a phone: "the 4:15 p.m. express". */
+export function trainShort(c) {
+  if (!c) return 'a train';
+  if (!c.trip) return `a ${shortRoad(c.roadName)} ${c.kind === 'loco' ? 'engine' : 'coach'}`;
+  const t = c.trip;
+  if (t.local) return 'the switching engine';
+  const kind = t.kind === 'freight' ? 'freight' : t.kind || 'train';
+  return t.dir === 'out' ? `the ${clockWords(t.t)} ${kind}` : `the ${kind} in at ${clockWords(t.t)}`;
+}
+
+/**
+ * The visitor's side of the trains. Readers, all optional but `trains`:
+ *   trains            the mounted layer (trains-1871.js)
+ *   visitor()         { e, n, y, bearing, flying } — the walker now
+ *   standable(e, n)   true where a visitor can be put down (dry ground or a deck, outside every wall)
+ *   groundAt(e, n)    the walk surface there
+ *   walkEye()         the standing eye height
+ *   say(text)         the status line
+ *   onBoard(on, why)  told when the visitor boards (true) and is off again (false)
+ */
+export function createTrainRide({ trains, visitor = () => null, standable = () => true, groundAt = () => NaN, walkEye = () => 1.6,
+  say = () => {}, onBoard = () => {}, confidence = null } = {}) {
+  if (!trains?.poseOf || !trains.carNear) throw Error('train ride: needs the 1871 trains');
+  let car = null;          // the car the visitor is in: { ref, kind, length, name, roadName, tripId, side, end, seatZ, keys }
+  let phase = null;        // 'boarding' | 'seated' | 'alighting'
+  let eye = null, from = null, landing = null, lastHeading = null, stand = null, aborted = false;
+  let driving = false, speed = 0, notch = 0, braking = false, backFor = 0, held = null;
+  const control = { ahead: 0, back: 0 };
+  let cand = null, pickAt = 0;
+  const pose = {}, lastPose = {}, tmpW = {}, tmpL = {};
+  let insideNow = false;
+
+  // the inside of the coach the visitor sits in: one mesh, built the first time
+  let interior = null;
+  function ensureInterior(length) {
+    if (interior && interior.userData.length === length) return interior;
+    if (interior) { interior.geometry.dispose(); interior.removeFromParent(); }
+    const mat = interior?.material ?? new THREE.MeshStandardMaterial({ name: '1871_trains_coach_inside', vertexColors: true, roughness: 0.72, metalness: 0.04, side: THREE.DoubleSide });
+    if (!interior) confidence?.patch?.(mat);
+    interior = new THREE.Mesh(coachInteriorGeometry(length), mat);
+    interior.name = 'trains:coach-inside'; interior.matrixAutoUpdate = false; interior.frustumCulled = false;
+    interior.castShadow = true; interior.receiveShadow = true; interior.visible = false;
+    interior.userData = { layer: 'vehicles', confidence: 'reconstructed', liberty: 'L-1871-train-ride-3945', length };
+    trains.group?.add(interior);
+    return interior;
+  }
+  const qY = new THREE.Quaternion(), vP = new THREE.Vector3(), vS = new THREE.Vector3(1, 1, 1), UP = new THREE.Vector3(0, 1, 0);
+  function placeInterior(c) {
+    if (!interior || !car || car.kind !== 'coach') { if (interior) interior.visible = false; return; }
+    qY.setFromAxisAngle(UP, c.yaw); vP.set(c.e, c.y, -c.n);
+    interior.matrix.compose(vP, qY, vS); interior.matrixWorldNeedsUpdate = true;
+    interior.visible = true;
+  }
+
+  const seatOf = (k) => (k.kind === 'loco' ? SEATS.loco : { ...SEATS.coach, z: k.seatZ });
+  /** The keys of the way aboard in the world now (the car stands while the visitor climbs). */
+  function worldKeys(c, k, start) {
+    const out = [];
+    if (start) out.push({ e: start.e, n: start.n, y: start.y, bearing: start.bearing ?? null });
+    for (const key of k.keys) {
+      const p = carToWorld(c, key.x, key.y ?? 0, key.z, {});
+      if (key.ground) { const g = groundAt(p.e, p.n); p.y = (Number.isFinite(g) ? g : c.y - 0.3) + walkEye(); }
+      out.push({ e: p.e, n: p.n, y: p.y, bearing: null });
+    }
+    // each key faces the way to the next; the seat, its window
+    for (let i = start ? 1 : 0; i < out.length - 1; i++) {
+      const a = out[i], b = out[i + 1];
+      if (Math.hypot(b.e - a.e, b.n - a.n) > 0.05) a.bearing = (Math.atan2(b.e - a.e, b.n - a.n) / DEG + 360) % 360;
+    }
+    const last = out.at(-1);
+    last.bearing = (headingOf(c) + seatOf(k).look + 360) % 360;
+    for (let i = out.length - 2; i >= 0; i--) if (out[i].bearing === null) out[i].bearing = out[i + 1].bearing;
+    return out;
+  }
+
+  /** Where the visitor gets down to: clear ground beside the car (their own side first), off every track and car. */
+  function findStand(c, k) {
+    const zp = c.length / 2 - 0.25;
+    const ends = k.kind === 'loco' ? [-5.3, -2, 2] : [k.end * zp, 0, -k.end * zp];
+    for (const side of [k.side, -k.side]) for (const z of ends) for (const off of [2.7, 3.3, 4, 5, 6.5, 8, 10, 12.5]) {
+      const p = carToWorld(c, side * off, 0, z, {});
+      if (!standable(p.e, p.n)) continue;
+      if (trains.trackNear?.(p.e, p.n, 2.4)) continue;
+      if ((trains.bodiesNear?.(p.e, p.n, 0.6) ?? []).some(b => Math.hypot(b.e - p.e, b.n - p.n) < b.r + 0.6)) continue;
+      return { e: p.e, n: p.n };
+    }
+    return null;
+  }
+
+  function begin(c) {
+    const v = visitor();
+    const p = trains.poseOf(c.ref, pose);
+    if (!p) return false;
+    const local = v ? worldToCar(p, v.e, v.n, v.y ?? p.y, tmpL) : { x: 1, z: 1 };
+    const side = local.x >= 0 ? 1 : -1, end = local.z >= 0 ? 1 : -1;
+    car = { ref: c.ref, kind: c.kind, length: p.length, roadName: c.roadName, name: trainWords(c), short: trainShort(c), tripId: c.trip?.id ?? null, side, end,
+      seatZ: c.kind === 'coach' ? seatFor(p.length, end) : null, keys: null, madeUp: !!c.trip?.madeUp, t: c.trip?.t ?? null };
+    car.keys = boardingKeys(c.kind, p.length, side, end, car.seatZ);
+    from = v ? { e: v.e, n: v.n, y: v.y ?? p.y + 1.6, bearing: v.bearing ?? 0 } : null;
+    trains.board(c.ref, { boarding: true });
+    if (c.kind === 'coach') ensureInterior(p.length);
+    phase = 'boarding'; eye = null; landing = null; lastHeading = null; aborted = false;
+    driving = false; speed = 0; notch = 0; braking = false; held = null;
+    onBoard(true, 'board');
+    return true;
+  }
+  function climb(t) {
+    if (t === 0 && !car) { if (!cand || !begin(cand)) return; }
+    if (!car || phase !== 'boarding') return;
+    const c = trains.poseOf(car.ref, pose);
+    if (!c) return;
+    eye = alongKeys(worldKeys(c, car, from), t);
+    if (t >= 1) {
+      phase = 'seated'; eye = null; lastHeading = headingOf(c);
+      trains.seated();
+    }
+  }
+  function release(why = 'release', land = true) {
+    if (!car) return false;
+    const c = trains.poseOf(car.ref, pose) ?? (Number.isFinite(lastPose.e) ? lastPose : null);
+    let to = null;
+    if (land) {
+      to = c ? findStand(c, car) : null;
+      if (!to && from && phase === 'boarding') to = { e: from.e, n: from.n };
+    }
+    landing = to;
+    finish(why);
+    return true;
+  }
+  function finish(why) {
+    if (interior) interior.visible = false;
+    trains.setInside(null); insideNow = false;
+    trains.alight();
+    car = null; phase = null; eye = null; driving = false; speed = 0; notch = 0; braking = false; held = null; lastHeading = null; stand = null;
+    onBoard(false, why);
+  }
+
+  // ---- the stop and the way off ----
+  function askStop() {
+    if (!car || car.ref.standing !== undefined) return;
+    if (driving) { notch = 0; braking = true; } else trains.askStop(car.tripId, true);
+  }
+  const stopped = () => {
+    if (!car) return true;
+    if (Number.isInteger(car.ref.standing)) return true;
+    return driving ? Math.abs(speed) < 0.03 : trains.stood(car.ref);
+  };
+  function alight(t) {
+    if (!car) return;
+    const c = trains.poseOf(car.ref, pose);
+    if (!c) return;
+    if (t === 0 || phase !== 'alighting') {
+      if (aborted) return;
+      stand = findStand(c, car);
+      if (!stand) {
+        aborted = true;
+        if (!driving && car.tripId) trains.askStop(car.tripId, false);
+        return;
+      }
+      phase = 'alighting';
+    }
+    if (aborted || !stand) return;
+    const keys = worldKeys(c, car, null).reverse();
+    const g = groundAt(stand.e, stand.n);
+    keys[keys.length - 1] = { ...keys.at(-1), e: stand.e, n: stand.n, y: (Number.isFinite(g) ? g : c.y - 0.3) + walkEye() };
+    for (let i = 0; i < keys.length - 1; i++) {
+      const a = keys[i], b = keys[i + 1];
+      if (Math.hypot(b.e - a.e, b.n - a.n) > 0.05) a.bearing = (Math.atan2(b.e - a.e, b.n - a.n) / DEG + 360) % 360;
+    }
+    keys.at(-1).bearing = keys.at(-2).bearing;
+    eye = alongKeys(keys, t);
+    if (t >= 1) { landing = { ...stand }; finish('get-off'); }
+  }
+
+  // ---- the things on the Interact key ----
+  const wave = { id: 'wave', label: 'Wave it down',
+    refuse: () => (!cand?.trip ? 'Not a train' : cand.trip.waved ? 'It is pulling up' : null),
+    steps: [{ label: 'Waving', seconds: 0.6, run(t) { if (t === 0 && cand?.trip) trains.waveDown(cand.trip.id); } }],
+    said: () => 'The train pulls up for you' };
+  const refuseBoard = () => {
+    if (car) return 'Already aboard';
+    if (!cand) return 'Nothing to board';
+    if (cand.trip && cand.trip.speed > 0.3) return 'Not while it is moving';
+    return null;
+  };
+  const sayAboard = () => {
+    if (!car) return '';
+    if (car.kind === 'loco') return `In the cab of ${car.name}`;
+    return car.madeUp ? `Aboard ${car.name}: it leaves directly` : `Aboard ${car.name}`;
+  };
+  const board = { id: 'board', label: 'Board', refuse: refuseBoard,
+    steps: [{ label: 'Climbing aboard', seconds: RIDE_S.board, run: climb }], said: sayAboard };
+  const cab = { id: 'cab', label: 'Climb into the cab', refuse: refuseBoard,
+    steps: [{ label: 'Climbing into the cab', seconds: RIDE_S.cab, run: climb }], said: sayAboard };
+  const nearThing = {
+    id: 'train:near', name: 'A train', kind: 'vehicle', states: ['here'], state: 'here', reach: 2.6, at: null,
+    get actions() {
+      if (car || !cand) return { here: [] };
+      if (cand.trip && cand.trip.speed > 0.3) return { here: [wave] };
+      return { here: [cand.kind === 'loco' ? cab : board] };
+    },
+  };
+  const offWords = () => (aborted ? 'No clear ground beside the line here: the train goes on' : car ? '' : 'Off the train');
+  const getOff = (label, asking) => ({ id: 'get-off', label,
+    refuse: () => (car && phase === 'seated' ? null : 'Not aboard'),
+    steps: [
+      { label: asking, timeout: RIDE_S.stop, run(t) { if (t === 0) { aborted = false; askStop(); } }, until: () => stopped() },
+      { label: 'Getting off', seconds: RIDE_S.alight, run: alight },
+    ],
+    said: offWords });
+  const getOffCoach = getOff('Get off', 'Asking the conductor to stop');
+  const climbDown = getOff('Climb down', 'Asking the engineer to stop');
+  const climbDownDriving = getOff('Climb down', 'Shutting off steam and braking');
+  const takeThrottle = { id: 'throttle', label: 'Take the throttle',
+    refuse: () => (car?.tripId ? null : 'No fire in this engine'),
+    steps: [{ label: 'Taking the throttle', seconds: 0, run(t) {
+      if (t !== 0 || !car?.tripId) return;
+      const v = trains.take(car.tripId);
+      if (v === null || v === undefined) return;
+      driving = true; speed = v; notch = clamp(v >= 0 ? v / TRAIN_DRIVE.vmax_m_s : v / TRAIN_DRIVE.reverse_m_s, -1, 1); braking = false; held = null;
+    } }],
+    said: () => (driving ? 'You have the throttle' : 'The engineer keeps the throttle') };
+  const handBack = { id: 'hand-back', label: 'Hand back the throttle',
+    steps: [{ label: 'Handing back', seconds: 0, run(t) { if (t === 0 && car?.tripId) { trains.handBack(car.tripId); driving = false; held = null; } } }],
+    said: () => 'The engineer takes the throttle' };
+  const aboardThing = {
+    id: 'train:aboard', name: 'Your train', kind: 'vehicle', states: ['aboard'], state: 'aboard', reach: 4, at: null,
+    get actions() {
+      if (!car || phase !== 'seated') return { aboard: [] };
+      if (car.kind !== 'loco') return { aboard: [getOffCoach] };
+      return { aboard: driving ? [handBack, climbDownDriving] : [takeThrottle, climbDown] };
+    },
+  };
+
+  // ---- the hand on the throttle ----
+  function drive1(dt) {
+    const D = TRAIN_DRIVE;
+    if (control.ahead > 0) {
+      braking = false; backFor = 0;
+      notch = notch < 0 ? Math.min(0, notch + dt * 2 / D.notch_s) : Math.min(1, notch + dt * control.ahead / D.notch_s);
+    } else if (control.back > 0) {
+      if (speed > 0.05) { notch = 0; braking = true; backFor = 0; }
+      else { backFor += dt; if (backFor > 0.4) { braking = false; notch = Math.max(-1, notch - dt * control.back / D.notch_s); } }
+    } else backFor = 0;
+    const target = notch >= 0 ? notch * D.vmax_m_s : notch * D.reverse_m_s;
+    let want = target * speed < 0 ? 0 : target;
+    if (braking) want = 0;
+    const dir = Math.sign(speed) || Math.sign(want);
+    let auto = false;
+    held = null;
+    if (dir) {
+      const free = trains.ahead(car.tripId, dir, D.look_m);
+      const room = Math.max(0, free.m - (free.why === 'train' ? D.gap_m : 1));
+      const lim = Math.sqrt(2 * D.brake_m_s2 * 0.85 * room);
+      if (Math.abs(want) > lim) { want = dir * lim; if (free.why && Math.abs(target) > lim + 0.2) held = free.why; }
+      if (Math.abs(speed) > lim + 0.05) auto = true;
+    }
+    const up = Math.abs(want) > Math.abs(speed) && want * speed >= 0;
+    const a = up ? D.accel_m_s2 : braking || auto ? D.brake_m_s2 : D.coast_m_s2 + (Math.abs(target) < Math.abs(speed) ? 0.12 : 0);
+    speed += clamp(want - speed, -a * dt, a * dt);
+    if (Math.abs(speed) < 0.02 && want === 0) { speed = 0; if (braking && control.back <= 0) braking = false; }
+    trains.move(car.tripId, speed * dt, dt);
+    const tr = trains.trip(car.tripId);
+    if (tr && dt > 0 && Math.abs(tr.vs * tr.forward) < Math.abs(speed) - 0.3) speed = tr.vs * tr.forward;   // at a limit
+  }
+
+  const ride = {
+    things: [nearThing, aboardThing],
+    get active() { return !!car; },
+    get phase() { return phase; },
+    get seated() { return phase === 'seated'; },
+    get car() { return car; },
+    get kind() { return car?.kind ?? null; },
+    get driving() { return driving; },
+    get held() { return held; },
+    /** Metres a second, the train the visitor is in. */
+    get speed() {
+      if (!car) return 0;
+      if (driving) return Math.abs(speed);
+      return car.tripId ? trains.trip(car.tripId)?.speed ?? 0 : 0;
+    },
+    /** True while the eye is carried by a moving train: the scene draws the sun's shadows fresh and unsnapped for it. */
+    get carried() { return !!car && ride.speed > 0.05; },
+    get candidate() { return cand; },
+    /** The bar's key: which of the aboard thing's actions puts the visitor off. */
+    offAction: 'get-off',
+    seatOf: () => (car ? seatOf(car) : null),
+
+    /** Before the walk: aboard, the movement keys are the throttle and brake (driving) or nothing. */
+    drive(intent) {
+      if (!car || !intent) { control.ahead = 0; control.back = 0; return false; }
+      control.ahead = 0; control.back = 0;
+      if (phase === 'seated' && driving) {
+        const f = clamp1(intent.forward), s = clamp1(intent.strafe);
+        const push = Math.min(1, Math.hypot(f, s)), along = push > 0.15 && Math.abs(f) >= Math.abs(s) - 1e-9;
+        if (along && f > 0) control.ahead = push;
+        else if (along && f < 0) control.back = push;
+      }
+      intent.forward = 0; intent.strafe = 0; intent.rise = 0; intent.sprint = false;
+      return true;
+    },
+
+    /** Before the trains move: the train the visitor drives, the car they are by, what the trains draw. */
+    update(dt, { paused = false } = {}) {
+      dt = paused ? 0 : clamp(Number.isFinite(dt) ? dt : 0, 0, 0.1);
+      if (car && (trains.hidden || !trains.poseOf(car.ref, pose))) release('gone', true);
+      if (car && phase === 'seated' && driving && car.tripId && dt > 0) drive1(dt);
+      // the car the eye is inside is drawn from inside (the eye on the way aboard or off: once through the door)
+      let inNow = false;
+      if (car?.kind === 'coach') {
+        const c = trains.poseOf(car.ref, pose);
+        if (c) {
+          if (phase === 'seated') inNow = true;
+          else if (eye) { const l = worldToCar(c, eye.e, eye.n, eye.y, tmpL); inNow = Math.abs(l.x) < 1.42 && Math.abs(l.z) < c.length / 2 - 0.8 && l.y > 1.4; }
+        }
+      }
+      if (inNow !== insideNow) { insideNow = inNow; trains.setInside(inNow ? car.ref : null); }
+      // on foot: the coach or engine the visitor stands by (a few times a second)
+      if (!car) {
+        nearThing.at = null;
+        pickAt -= dt > 0 ? dt : 0.016;
+        if (nearThing.running) return;
+        if (pickAt > 0 && cand) { const c = trains.poseOf(cand.ref, pose); if (c) { nearThing.at = [cand.side.e, cand.side.n]; return; } }
+        pickAt = 0.12;
+        const v = visitor();
+        cand = v && !v.flying ? trains.carNear(v.e, v.n, 3.2) : null;
+        if (cand) {
+          nearThing.at = [cand.side.e, cand.side.n];
+          const road = shortRoad(cand.roadName);
+          nearThing.name = `${/freight/i.test(road) ? 'Freight' : road} ${cand.kind === 'loco' ? 'engine' : 'coach'}`;
+        }
+      } else nearThing.at = null;
+    },
+
+    /** After the trains move: the eye on the seat, or on its way aboard or off. True while it holds the visitor. */
+    hold(walker, WALK) {
+      const s = walker?.state;
+      if (!s) return false;
+      if (landing && !car) {
+        const l = landing; landing = null;
+        if (!s.flying) walker.teleport({ local_e: l.e, local_n: l.n, yaw_deg: walker.bearingDeg, pitch_deg: s.pitch / DEG });
+        aboardThing.at = null;
+        return false;
+      }
+      if (!car) { aboardThing.at = null; return false; }
+      if (s.flying) { release('fly', false); return false; }
+      const c = trains.poseOf(car.ref, pose);
+      if (!c) { release('gone', true); return ride.hold(walker, WALK); }
+      Object.assign(lastPose, c);
+      let at = null, bearing = null;
+      if (phase === 'seated') {
+        const seat = seatOf(car);
+        at = carToWorld(c, seat.x, seat.y, seat.z, tmpW);
+        const heading = headingOf(c);
+        // the view turns with the train; the visitor looks about from the seat as it goes
+        bearing = lastHeading === null ? (heading + seat.look + 360) % 360 : (walker.bearingDeg + turn(lastHeading, heading) + 360) % 360;
+        lastHeading = heading;
+      } else if (eye) { at = eye; bearing = eye.bearing; }
+      placeInterior(c);
+      if (!at) return true;
+      s.e = at.e; s.n = at.n; s.eyeY = at.y;
+      s.groundY = at.y - (WALK?.eyeHeight ?? 1.6);
+      s.altitude = 0; s.stepEase = 0; s.bob = 0;
+      if (Number.isFinite(bearing)) s.yaw = bearingToYaw(bearing);
+      walker.apply();
+      aboardThing.at = [at.e, at.n];
+      return true;
+    },
+
+    /** Put the visitor down at once (a Go to, free-fly, the layer hidden): beside the car, or where they are. */
+    release,
+    /** For the console and the smoke. */
+    snapshot() {
+      return { aboard: !!car, phase, kind: car?.kind ?? null, trip: car?.tripId ?? null, standing: car && Number.isInteger(car.ref.standing) ? car.ref.standing : null,
+        driving, speed: +ride.speed.toFixed(2), mph: +(ride.speed * MPH).toFixed(1), notch: +notch.toFixed(2), held, inside: insideNow,
+        candidate: cand ? { kind: cand.kind, trip: cand.trip?.id ?? null, standing: cand.ref.standing ?? null, d: +cand.d.toFixed(2) } : null };
+    },
+    dispose() {
+      if (car) release('gone', true);
+      interior?.geometry.dispose(); interior?.material.dispose(); interior?.removeFromParent();
+    },
+  };
+  return ride;
+}

@@ -1,0 +1,98 @@
+{
+ "_doc": "T-3944. The North-Western's Wells Street depot's painted faces: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/cnw_wells_street_depot_1871.jpg (and its layout .json), which the landmark generator maps onto the depot by each board's id.",
+ "structure_id": "cnw_wells_street_depot_1871",
+ "px_per_m": 88,
+ "sheet_px": [
+  2048,
+  1024
+ ],
+ "grade": "attested",
+ "liberty": "L-1871-cnw-depot-3944",
+ "note": "The train shed's arched front is painted whole, as Carbutt's stereograph No. 195 (LC-DIG-stereo-1s47911) shows it: a pale painted face with a moulded band under its coping, mouldings round its three arches, and two lines of dark letters set along the arch, 'CHICAGO & NORTH WESTERN RAILWAY' over 'PASSENGER DEPOT'. The head house's bands carry the railway's name as Carbutt's No. 193 (NYPL G90F176_016F) letters its Wells Street end ('GALENA DIVISION', 'CHICAGO & NORTH WESTERN RAILWAY'); the long side's band is unreadable at the copy's size and is lettered with the railway's name (reconstructed). The signals' disc boards are No. 195's. The face (Old Standard bold for the photograph's roman capitals) and the colours are reconstructed: the photographs are monochrome.",
+ "boards": {
+  "screen": {
+   "kind": "arch_screen",
+   "w_m": 16.33,
+   "h_m": 9.53,
+   "spring_m": 5.14,
+   "ground": "#d6d0c1",
+   "letter": "#2a2521",
+   "trim": "#8d8476",
+   "openings": [
+    {
+     "s": 2.45,
+     "w": 3.47,
+     "h": 4.78,
+     "rise": 1.27
+    },
+    {
+     "s": 8.72,
+     "w": 8.27,
+     "h": 6.06,
+     "rise": 2.14
+    },
+    {
+     "s": 14.59,
+     "w": 3.06,
+     "h": 5.14,
+     "rise": 1.53
+    }
+   ],
+   "lines": [
+    {
+     "text": "CHICAGO & NORTH WESTERN RAILWAY",
+     "face": "roman",
+     "size_m": 1.0,
+     "below_m": 0.75,
+     "span_m": 13.4
+    },
+    {
+     "text": "PASSENGER DEPOT",
+     "face": "roman",
+     "size_m": 1.22,
+     "below_m": 2.05,
+     "span_m": 8.1
+    }
+   ]
+  },
+  "head_east": {
+   "w_m": 15.0,
+   "h_m": 0.75,
+   "ground": "#cfc6b2",
+   "letter": "#2a2521",
+   "seams_m": 0,
+   "margin_m": 0.03,
+   "lines": [
+    {
+     "text": "GALENA DIVISION   CHICAGO & NORTH WESTERN RAILWAY",
+     "face": "roman",
+     "size": 0.9
+    }
+   ]
+  },
+  "head_south": {
+   "w_m": 22.0,
+   "h_m": 0.75,
+   "ground": "#cfc6b2",
+   "letter": "#2a2521",
+   "seams_m": 0,
+   "margin_m": 0.03,
+   "lines": [
+    {
+     "text": "CHICAGO & NORTH WESTERN RAILWAY",
+     "face": "roman",
+     "size": 0.9
+    }
+   ]
+  },
+  "roundel": {
+   "kind": "roundel",
+   "w_m": 0.72,
+   "h_m": 0.72,
+   "ground": "#3a3631",
+   "disc": "#e8e3d6",
+   "ring": "#1c1a18",
+   "eye": 0.36
+  }
+ }
+}
