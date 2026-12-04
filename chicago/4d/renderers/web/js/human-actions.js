@@ -813,6 +813,11 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
     const st = clothPush[s], k = va.setFromMatrixColumn(sceneM, 0).length() || 1;
     const h = bones[`hand_${s}`], lo = bones[`lowerarm_${s}`], ax = local[`hand_${s}`];
     h.updateMatrixWorld(true);
+    // A wrist further out of the skirt than a hand is long, with nothing put out, costs one probe.
+    if (!(st.m > 1e-4)) {
+      const d0 = cloth(vb.setFromMatrixPosition(h.matrixWorld), null);
+      if (d0 === null || d0 < -(L.handLen + 0.04) * k) return;
+    }
     const q = h.getWorldQuaternion(new THREE.Quaternion());
     const f = ax.along.clone().applyQuaternion(q), p = ax.palm.clone().applyQuaternion(q);
     const wrist = h.getWorldPosition(new THREE.Vector3()), elbow = lo.getWorldPosition(new THREE.Vector3());
@@ -1377,7 +1382,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
         if (fight.w > 1e-3) { take('l', fight.w); take('r', fight.w); }
         for (const s of SIDES) if (plant?.[s]?.w > 1e-3) take(s, plant[s].w);
         for (const s of SIDES) if (busy[s] < 0.5) keepOutOfCloth(s, cloth, dt); else clothPush[s].m = 0;
-      }
+      } else { clothPush.l.m = 0; clothPush.r.m = 0; }
       if (greet >= 0 && brim?.touch) fingertip();
       settle();
       // T-3553: the mouth, where this level's figure has one: it carries on from the last
