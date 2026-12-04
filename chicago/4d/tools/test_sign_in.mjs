@@ -135,7 +135,7 @@ const lists = [...doc.matchAll(/hasOnly\(\[([^\]]*)\]\)/g)].map(m => m[1].match(
 // Console phase 3: register/<id> and costs/<month>, the register and the bills (tools/test_console_costs.mjs holds their writes).
 // Console phase 2: blocks/<email>, erasures/<id>, settings/retention and audit/<id> (tools/test_console_control.mjs holds their writes).
 // T-3956: previewlist/<email>, the Mac and PC preview's waitlist (tools/test_preview.mjs holds its write).
-assert.equal(lists.length, 29, 'docs/SIGN-IN.md holds the supported field and value lists, including visitor sites');
+assert.equal(lists.length, 31, 'docs/SIGN-IN.md holds the supported field and value lists, including visitor sites');
 assert.ok(lists.some(fields => fields.join() === 'dev,live,local'), 'visitor sites are restricted to the same site values as year entries');
 const visitorRule = lists.find((l) => l.includes('firstSeen'));
 const visitRule = lists.find((l) => l.includes('uid') && !l.includes('kind'));
@@ -220,7 +220,7 @@ assert.ok(visitorsPage.includes('"https://www.gstatic.com/firebasejs/13.3.0/": "
   const policy = readFileSync(new URL('../docs/STUDENT-DATA.md', import.meta.url), 'utf8');
   for (const c of [...kept, 'users', ...ACCOUNT_CLASSES]) assert.ok(policy.includes(`| \`${c}/`), `docs/STUDENT-DATA.md lists ${c}`);
   const privacy = readFileSync(new URL('../renderers/web/privacy.html', import.meta.url), 'utf8');
-  assert.deepEqual([...privacy.matchAll(/data-collection="([a-z]+)"/g)].map((m) => m[1]).sort(), [...kept, 'users', 'classes', ...ACCOUNT_BY_EMAIL].sort(), 'privacy.html names every collection kept');
+  assert.deepEqual([...privacy.matchAll(/data-collection="([A-Za-z]+)"/g)].map((m) => m[1]).sort(), [...kept, 'users', 'classes', ...ACCOUNT_BY_EMAIL].sort(), 'privacy.html names every collection kept');
   assert.ok(page.includes('href="./privacy.html"'), 'Settings › About links What we keep');
   assert.ok(readFileSync(new URL('../renderers/web/js/sign-in.js', import.meta.url), 'utf8').includes('href="./privacy.html"'), 'the sign-in panel links it before anything is kept');
 

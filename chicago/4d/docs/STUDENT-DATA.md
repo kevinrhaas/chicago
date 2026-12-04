@@ -43,6 +43,7 @@ the rules in `docs/SIGN-IN.md` decide who reads it.
 | `access/<email>` | Launch access (T-3797): the sign-in address the owner gave rights to, the rights (cloud play, admin, support, viewer, teacher), his note, who added it and when | Who may start a cloud machine and who may manage people | That person (their own), the owner and admins |
 | `teaching/<email>` | A request to teach (T-3934): the sign-in address and name, the school they named, their note to the owner, when | The owner or an admin approves teachers before they can make a class | That person (their own), the owner and admins |
 | `waitlist/<email>` | The cloud play waitlist (T-3797): the address and name of a player who asked for cloud play, the year they had chosen, the system check's verdict, when | The owner lets people in, those who need it most first | That person, the owner and admins |
+| `placesImportWaitlist/<email>`, `placesImportAccess/<email>` | Verified email and request or approval time | Separate private import invitation | That person, the owner and admins |
 | `previewlist/<email>` | The Mac and PC preview waitlist (T-3956): the address and name of a player who asked for the preview, which one (Mac, PC or both), the kind of computer they asked from (operating system and browser), which site, when | The owner lets people in to download the preview | That person, the owner and admins |
 | `builds/<id>` | A published preview build (T-3956): platform, version, the source commit, the file's name in the private bucket, size, checksum, whether it is signed, notes, when; no person's data | What people with the preview can download | People with the preview, the owner and staff |
 | `downloads/<id>` | One download link handed out (T-3956): the address and account id of the person, which build, when | Downloads per build in the console; a link expires after an hour | The owner and staff; deleted with that person's data |
@@ -79,6 +80,8 @@ marks the Firestore row it sent from (`mail`, `mailNote`, `mailAt`), and adds no
 
 Launch access (T-3797, `js/launch-rights.js`) is the owner's own record, made by him in the
 launch page's Admin sheet before or after the person signs in; nothing in it comes from playing.
+A hosted Places importer would also store a private CPU-side library keyed by UID. It holds the model and textures, title, source credit and license, source checksum, scan inventory, review flags, job status and request, preview and save times. The owner removes a model through My imports. The worker clears the raw archive after conversion and on restart. Firebase erasure alone cannot clear that store. Before a hosted trial, provide account erasure for the private service, including when access has been revoked.
+
 Delete my saved data removes the person's own rights and waitlist rows (their cloud play goes
 with them), and the owner removes any on request. Letting someone in from the waitlist removes
 their waitlist row.

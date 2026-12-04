@@ -636,7 +636,7 @@ try {
       await signIn.waitFor();
       assert.deepEqual(models, []);
       await signIn.click();
-      await page.getByRole('button', { name: 'First time? Take the tour' }).waitFor();
+      await page.getByRole('button', { name: 'First time? Take the tour' }).waitFor({ timeout: 90000 });
       await page.getByRole('button', { name: 'Enter Wine Store' }).click({ timeout: 90000 });
       assert.equal(await page.evaluate(() => document.activeElement?.id), 'view');
       const snapshot = () => page.evaluate(() => ({ pose: window.__chicago4d.walker.enu, fov: window.__chicago4d.hud.settings.fov }));
@@ -684,15 +684,21 @@ try {
           await page.setViewportSize(viewport);
           await page.locator('#year-badge').click();
           await page.getByRole('tab', { name: 'Home', exact: true }).click();
-          await page.waitForTimeout(400);
+          const navigator = page.locator('#navigator');
+          await navigator.evaluate(async (panel) => {
+            // Flush the open detent's styles before waiting for its width transition.
+            panel.getBoundingClientRect();
+            await Promise.all(panel.getAnimations().map(animation => animation.finished));
+          });
           const layout = await page.evaluate(() => {
             const width = (selector) => document.querySelector(selector)?.getBoundingClientRect().width;
             return { innerWidth, compact: matchMedia('(min-width: 621px) and (max-width: 900px)').matches,
               place: document.documentElement.dataset.places, navigator: width('#navigator'), body: width('#navigator .nav-body'),
               rail: width('#navigator .nav-rail'), home: width('#nav-home'), choices: width('#nav-home .nav-choices'),
-              detent: document.querySelector('#navigator').dataset.detent };
+              detent: document.querySelector('#navigator').dataset.detent,
+              widths: [...document.querySelectorAll('#nav-home .nav-choice')].map(item => item.getBoundingClientRect().width) };
           });
-          const widths = await page.locator('#nav-home .nav-choice').evaluateAll((items) => items.map((item) => item.getBoundingClientRect().width));
+          const { widths } = layout;
           assert.equal(widths.length, 2);
           assert.ok(layout.home >= 300 && widths.every((width) => width >= 145),
             `${viewport.width}px Home actions stay readable: ${widths.join(', ')} ${JSON.stringify(layout)}`);
@@ -903,7 +909,8 @@ try {
       assert.deepEqual(errors, []);
       console.log('Published Aon Lobby browser passed (' + name + ')');
     } catch (error) {
-      console.error(`Places ${name} ${new URL(page.url()).pathname}:`, errors);
+      const gate = await page.locator('#gate').innerText({ timeout: 2000 }).catch(() => '');
+      console.error(`Places ${name} ${new URL(page.url()).pathname}:`, errors, gate.slice(-600));
       throw error;
     } finally {
       await ctx.close();

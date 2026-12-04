@@ -568,6 +568,37 @@ async function loadAccess() {
   return accessMod;
 }
 const gateModeHere = () => signIn.gateMode({ config, hostname: location.hostname, search: location.search, webdriver: !!navigator.webdriver });
+let sessionVersion = 0;
+let importPanel, invitationState = 'join', invitationVersion = 0, joinImportAfterSignIn = false;
+const importContext = () => ({ account: state.account, projectId: config?.firebase?.projectId, endpoint: config?.streamStarter });
+async function refreshInvitation(join = false) {
+  if (!placesCatalog) return;
+  const version = ++invitationVersion, context = importContext(), button = $('#import-open');
+  invitationState = 'loading'; button.disabled = true;
+  let result;
+  try {
+    const { invitation } = await import('./places-invitations.js');
+    result = await invitation(context, join);
+  } catch { result = 'error'; }
+  if (version !== invitationVersion || context.account !== state.account) return;
+  invitationState = result;
+  button.textContent = ({ ready: 'Import Model', pending: 'Import request pending', offline: 'Check importer availability',
+    error: 'Retry import access check', verify: 'Verified sign-in required' })[result] || 'Join the import waitlist';
+  button.disabled = ['pending', 'verify'].includes(result);
+  $('#import-invitation').textContent = ({ offline: 'Approved. The private importer is currently unavailable.',
+    pending: 'Your request is waiting for admin approval.', error: 'Could not confirm your import access.',
+    verify: 'Use a verified account to request import access.' })[result] || '';
+}
+if (placesCatalog) {
+  $('#import-open').addEventListener('click', async () => {
+    if (!state.account) { joinImportAfterSignIn = true; $('#account-open').click(); return; }
+    if (invitationState !== 'ready') { await refreshInvitation(invitationState === 'join'); return; }
+    const { mountImport } = await import('./places-import.js');
+    if (invitationState !== 'ready') return;
+    importPanel ??= mountImport(importContext);
+    importPanel.open();
+  });
+}
 function paintAccount() {
   const a = state.account;
   const label = $('#account-label');
@@ -580,13 +611,26 @@ function paintAccount() {
   $('#account-note').hidden = !!a;
 }
 async function afterSignIn(account) {
+  // The launcher's idle session restore can finish while the account sheet signs in.
+  if (placesCatalog && account?.uid && account.uid === state.account?.uid && !joinImportAfterSignIn) return;
+  sessionVersion++;
   const arrived = account?.uid && state.account?.uid !== account.uid;
+  if (state.account && account?.uid !== state.account.uid) {
+    importPanel?.dispose(); importPanel = null;
+    $('#admin-body').replaceChildren();
+    if ($('#admin').open) $('#admin').close();
+  }
   state.account = account || null;
+  const joinImport = joinImportAfterSignIn && !!account;
+  joinImportAfterSignIn = false;
+  void refreshInvitation(joinImport);
+  importPanel?.refresh();
   if (arrived && gateModeHere() === 'on') {
     void signIn.recordSignedInVisitor(account, { projectId: config.firebase.projectId });
   }
   const access = account ? await loadAccess() : null;
   const r = access?.myRights ? await access.myRights({ account, config }).catch(() => null) : null;
+  if (state.account !== (account || null)) return;
   state.rights = r?.rights ?? [];
   state.cloud = { offered: state.rights.includes('cloud'), ready: !!r?.cloudReady };
   state.waiting = !!r?.waiting;
@@ -605,7 +649,7 @@ async function afterSignIn(account) {
 }
 $('#admin-open').addEventListener('click', () => { $('#admin').showModal(); void accessMod?.refreshAdmin?.(); });
 // Closing the sheet without signing in drops a waitlist join that was waiting on the sign-in.
-accountDialog.addEventListener('close', () => { joinAfterSignIn = null; askAfterSignIn = false; teachAsked = false; });
+accountDialog.addEventListener('close', () => { joinImportAfterSignIn = false; joinAfterSignIn = null; askAfterSignIn = false; teachAsked = false; });
 $('#account-open').addEventListener('click', async () => {
   if (!joinAfterSignIn) $('#account-note').textContent = teachAsked ? 'Sign in with your school Google or Microsoft account to ask for teacher access.' : 'One sign-in opens every year.';
   if (!accountDialog.open) accountDialog.showModal();
@@ -631,7 +675,11 @@ $('#account-sign-out').addEventListener('click', async () => {
     note.hidden = false;
     return;
   }
+  sessionVersion++;
+  importPanel?.dispose(); importPanel = null;
+  $('#admin-body').replaceChildren();
   state.account = null; state.rights = []; state.cloud = { offered: false, ready: false }; state.waiting = false; state.preview = { waiting: false, latest: null }; paintCloud(); paintPreview();
+  void refreshInvitation();
   paintAccount(); paintVerdict();
   accountDialog.close();
 });
@@ -640,8 +688,14 @@ $('#account-sign-out').addEventListener('click', async () => {
   try {
     await loadSignIn();
     if (gateModeHere() !== 'on') return;
+    const restoreVersion = sessionVersion;
     const r = await signIn.signedInUser(config);
-    if (r?.account) await afterSignIn(r.account);
+    if (r?.account && !state.account && sessionVersion === restoreVersion) await afterSignIn(r.account);
+    if (placesCatalog && r?.authMod?.onAuthStateChanged) {
+      r.authMod.onAuthStateChanged(r.auth, user => {
+        if (state.account && state.account.uid !== user?.uid) void afterSignIn(null);
+      });
+    }
   } catch (err) { console.warn('[launch] account', err); }
   // T-3934: /4d/#teach, once the page knows who is signed in.
   if (teachAsked) $('#account-open').click();

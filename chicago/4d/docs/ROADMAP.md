@@ -26,6 +26,10 @@ Keep the visitor list and year entries available while Cloud Play loads. Include
 
 Move the in-year sign-out control to Settings → You so visitors can find it beside their profile. Reuse the year's entry screen after sign-out and offer a retry if the session cannot be ended.
 
+## T-4003 — Private Places import
+
+Exercise the bounded CPU service with real accounts and persistent private storage before enabling a hosted trial. Follow the fixture with a rights-cleared full-size archive to measure practical limits. Confirm semantic objects visually, apply reviewed edits to a derivative, then verify cleaned-model export and source credits in each supported format.
+
 ## T-3970 — Places and MatterPak (2 December 2026)
 
 The first scan pilot walks the Wine Store through the existing Chicago 4D launcher and controls. The converter runs as a local or cloud CPU job. The owner confirmed public sharing of this sample, recorded in the Wine Store package metadata. Multi-floor routing can follow once the single-floor process is established. See [the import and preview instructions](PLACES.md).

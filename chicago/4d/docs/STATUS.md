@@ -29,6 +29,10 @@ Cloud Play could replace successful Firestore reads with an earlier site view. T
 
 Settings → You shows the current account above the character editor in every year. Sign out returns to that year's sign-in screen after the session ends. If sign-out fails, the visitor can retry in place.
 
+## T-4003 — Private Places import
+
+T-4004 adds public destination attribution in the Visitors console. The Places launcher shows a separate import waitlist. Admin approval and a responding private service unlock file selection. The launcher checks the OBJ, MTL and referenced textures on the device before upload. A local CPU import of the textured cedar-room fixture produced 14 triangles, five original color textures and four fragment candidates. The private preview supports visual review, cutaway and saved cleanup flags. Hosted imports are disabled. See the [private import service](../tools/places/private/README.md).
+
 ## T-3970 — Places pilot and Wine Store (2 December 2026)
 
 The Wine Store pilot imports one MatterPak into an editable Blender scene, a GLB with all 62 source color maps intact, two walkthrough tiers and a walkable floor grid. The Places launcher and viewer share Chicago 4D accounts, settings, Navigator and controls. The owner approved public sharing of this sample on 2 December 2026. The published package carries both web tiers, the source record, the floor grid, and a launcher photo. See [Places and MatterPak imports](PLACES.md).

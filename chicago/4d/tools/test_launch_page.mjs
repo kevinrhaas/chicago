@@ -360,16 +360,20 @@ if (process.argv.includes('--browser')) {
     }
     // A player with cloud play (sign-in and rights stood in for): every year offers Play from the cloud.
     const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
-    await ctx.route('**/walk/js/sign-in.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `export const gateMode = () => 'on'; export const methodOf = () => 'google';
-      export async function signedInUser() { return { user: { uid: 't', email: 'player@example.com', displayName: 'Test player', isAnonymous: false, providerData: [], getIdToken: async () => 'x' }, auth: {}, authMod: { signOut: async () => {} } }; }
-      export async function signInGate() { return {}; }` }));
+    const signedInFixture = `export const gateMode = () => 'on';
+      export const recordSignedInVisitor = async () => true;
+      export async function signedInUser() {
+        return { account: { uid: 't', email: 'player@example.com', name: 'Test player', method: 'google', idToken: async () => 'x' } };
+      }
+      export async function signInGate() { return {}; }`;
+    await ctx.route('**/walk/js/sign-in.js', r => r.fulfill({ contentType: 'text/javascript', body: signedInFixture }));
     await ctx.route('**/walk/portal/launch-access.js', (r) => r.fulfill({ contentType: 'text/javascript', body: 'export async function myRights() { return { rights: ["cloud"], waiting: false, cloudReady: true }; }' }));
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto(base);
     await page.waitForFunction(() => document.getElementById('account-open').classList.contains('is-in'), null, { timeout: 20000 });
-    const words = await page.evaluate(() => [...document.querySelectorAll('.depart-cloud')].map((b) => `${b.dataset.mode}:${b.querySelector('b').textContent}`));
+    const words = await page.evaluate(() => [...document.querySelectorAll('.year-tile .depart-cloud')].map((b) => `${b.dataset.mode}:${b.querySelector('b').textContent}`));
     check(words.length === 4 && words.every((w) => w === 'play:Play from the cloud'), `with cloud play the tiles say ${words.join(' | ')}`);
     // T-3884: Play from the cloud asks first; closing it starts nothing.
     await page.waitForFunction(() => document.getElementById('check').dataset.state === 'done', null, { timeout: 60000 });
@@ -403,9 +407,7 @@ if (process.argv.includes('--browser')) {
       if (!shots && label !== 'desktop-strong') continue;
       const c = await browser.newContext({ viewport, isMobile: phone, hasTouch: phone, serviceWorkers: 'block', deviceScaleFactor: shots && !phone ? 2 : undefined });
       await c.addInitScript((l) => { try { localStorage.setItem('chicago.lang', l); } catch { /* */ } }, lang);
-      await c.route('**/walk/js/sign-in.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `export const gateMode = () => 'on'; export const methodOf = () => 'google';
-        export async function signedInUser() { return { user: { uid: 't', email: 'player@example.com', displayName: 'Test player', isAnonymous: false, providerData: [], getIdToken: async () => 'x' }, auth: {}, authMod: { signOut: async () => {} } }; }
-        export async function signInGate() { return {}; }` }));
+      await c.route('**/walk/js/sign-in.js', r => r.fulfill({ contentType: 'text/javascript', body: signedInFixture }));
       await c.route('**/walk/portal/launch-access.js', (r) => r.fulfill({ contentType: 'text/javascript', body: 'export async function myRights() { return { rights: ["cloud"], waiting: false, cloudReady: true }; }' }));
       if (strongPc) await c.route('**/walk/js/device-profile.js', (r) => r.fulfill({ contentType: 'text/javascript', body: STRONG_PROFILE }));
       const p = await c.newPage();

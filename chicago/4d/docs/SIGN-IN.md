@@ -598,6 +598,24 @@ service cloud.firestore {
         && words(request.resource.data.name, 80) && words(request.resource.data.year, 4)
         && words(request.resource.data.check, 80) && request.resource.data.at == request.time;
     }
+    // Places invitations are independent of Cloud Play and app downloads.
+    match /placesImportWaitlist/{email} {
+      allow get, delete: if (verified() && myEmail() == email) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if verified() && myEmail() == email
+        && !exists(/databases/$(database)/documents/placesImportAccess/$(email))
+        && request.resource.data.keys().hasOnly(['email', 'at'])
+        && request.resource.data.email == email && request.resource.data.at == request.time;
+    }
+    match /placesImportAccess/{email} {
+      allow get, delete: if (verified() && myEmail() == email) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && exists(/databases/$(database)/documents/placesImportWaitlist/$(email))
+        && !existsAfter(/databases/$(database)/documents/placesImportWaitlist/$(email))
+        && request.resource.data.keys().hasOnly(['email', 'at'])
+        && request.resource.data.email == email && request.resource.data.at == request.time;
+    }
     // T-3956 (owner, 2026-12-01): the Mac and PC preview. A signed-in player without the
     // `preview` right asks for it by their own verified address, saying which build (mac, pc
     // or both) and the device they asked from; only admins list it. Letting someone in is an
