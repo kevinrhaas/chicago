@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3532, ts: '2026-12-04T01:24:32.733Z', date: 'Dec 3, 2026, 7:24 PM CT', title: 'Find and rearrange Wine Store objects', kind: 'feature',
+    items: [
+      'Explore rebuilt tables, chairs, counters and shop fittings with photographic textures taken from the scan.',
+      'Use Go To to find an object or click it in the room to read about it.',
+      'Hide or restore objects individually, or clear the furnishings and walk through the newly opened space.',
+    ] },
   { v: 3531, ts: '2026-12-04T00:21:55.681Z', date: 'Dec 3, 2026, 6:21 PM CT', title: 'Children talk and tell their stories aloud', kind: 'feature',
     items: [
       'Children on Prairie Avenue greet you, chat with each other, their nurse, the coachman and the cook, and answer your questions aloud.',
