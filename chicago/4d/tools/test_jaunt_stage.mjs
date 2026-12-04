@@ -977,6 +977,12 @@ console.log('PASS the council\'s guns run out of the blockhouse ports and are la
   assert.deepEqual([lat.person_id, lat.appearance.asset_id, lat.appearance.dress_of], ['latta_james', 'private_first_infantry_1812', 'adams_george'], 'in the company\'s coat, still himself');
   assert.deepEqual([smith.appearance.asset_id, smith.appearance.dress_of], ['settler_1812', undefined], 'a person given no dress stands in his own');
   assert.deepEqual([starr.appearance.asset_id, starr.appearance.dress_of], ['settler_1812', undefined], 'a body without whose dress it is is not taken');
+  // His card describes the dress he is shown in, while the stop plays (main.js personFace).
+  assert.deepEqual([st.dressOf('latta_james'), st.dressOf('smith_john_sr'), st.dressOf('starr_james'), st.dressOf(null)], ['adams_george', null, null, null], 'whose dress each stands in');
+  const main = fs.readFileSync(new URL('../renderers/web/js/main.js', import.meta.url), 'utf8');
+  assert.match(main, /const shown = api\.jauntStage\?\.dressOf\?\.\(id\), dr = shown \? d\?\.persons\?\.\[shown\]\?\.dress/, 'the card reads the dress he stands in');
+  st.release?.();
+  assert.equal(st.dressOf('latta_james'), null, 'and his own again once the stop is let go');
   // In the staged jaunts, every man of the company in the column is in its coat.
   const garrison = read('data/humans/variation/dress_1812_garrison.json').persons;
   const fatigue = new Set(Object.entries(garrison).filter(([, d]) => d.asset === 'settler_1812').map(([id]) => id));

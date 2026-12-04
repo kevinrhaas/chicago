@@ -1,4 +1,18 @@
 export const CHANGELOG = [ // newest first
+  { v: 3543, ts: '2026-12-04T06:18:26.188Z', date: 'Dec 4, 2026, 12:18 AM CT', title: 'Hands hold every tool with an easy wrist', kind: 'fix',
+    items: [
+      'Axes, pestles, ladles, knives, rods, brushes, spoons and pipes are held with the wrist near straight, not bent back.',
+      'Both hands close on a pestle, an axe or a fishing rod, the second hand on the handle itself.',
+      'A pail\'s handle stays in the hand, and the rag rubs the harness strap.',
+    ] },
+  { v: 3542, ts: '2026-12-04T06:18:26.188Z', date: 'Dec 4, 2026, 12:18 AM CT', title: 'Marching soldiers\' cards match their coats', kind: 'fix',
+    items: [
+      'In the 1812 battle story, a soldier who marches in the company\'s coat now has a card describing the coat, not his work clothes.',
+    ] },
+  { v: 3541, ts: '2026-12-04T05:57:35.606Z', date: 'Dec 3, 2026, 11:57 PM CT', title: 'A pail for outdoor chores', kind: 'fix',
+    items: [
+      'Outdoor tasks and other chores show a pail in the Nearby menu and on the Interact key, not the hard-to-read anvil.',
+    ] },
   { v: 3540, ts: '2026-12-04T05:26:13.303Z', date: 'Dec 3, 2026, 11:26 PM CT', title: 'Hands grip brooms and tools, and stay out of dresses', kind: 'fix',
     items: [
       'Hands close round a broom, hoe or rake handle as a real fist, the wrist kept near straight.',
