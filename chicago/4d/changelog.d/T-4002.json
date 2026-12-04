@@ -1,7 +1,0 @@
-{
-  "title": "1871 North Side docks no longer flash as you walk",
-  "kind": "fix",
-  "items": [
-    "The docks' ground by the river stays put as you walk, instead of a big square swapping between dock and yard."
-  ]
-}

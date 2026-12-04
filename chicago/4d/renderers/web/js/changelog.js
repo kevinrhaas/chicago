@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3557, ts: '2026-12-04T16:35:52.748Z', date: 'Dec 4, 2026, 10:35 AM CT', title: '1871 North Side docks no longer flash as you walk', kind: 'fix',
+    items: [
+      'The docks\' ground by the river stays put as you walk, instead of a big square swapping between dock and yard.',
+    ] },
   { v: 3556, ts: '2026-12-04T16:30:20.832Z', date: 'Dec 4, 2026, 10:30 AM CT', title: 'Restore and furnish rooms in Places', kind: 'feature',
     items: [
       'Explore the Wine Store\'s repaired glazing, trim and floor.',
