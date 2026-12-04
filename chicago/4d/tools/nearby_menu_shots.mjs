@@ -187,13 +187,15 @@ try {
       say(`back: ${JSON.stringify(await state())}`);
       await shot('back');
       if (await choose('greet')) {
-        await page.waitForFunction(() => window.__chicago4d.nearbyMenu?.reading, null, { timeout: 20_000, polling: 250 }).catch(() => {});
-        await wait(1500);
+        // Greet greets and stays on the menu's row; only Examine opens the card (Kevin 2026-12-04)
+        await wait(3500);
         say(`greet: ${JSON.stringify(await state())}`);
         await shot('greet');
-        await page.keyboard.press('Escape'); await wait(800);
-        say(`greet card put away: ${JSON.stringify(await state())}`);
-        await shot('greet-back');
+        if (await choose('tale')) {
+          await wait(3500);
+          say(`tale: ${JSON.stringify(await state())}`);
+          await shot('tale');
+        }
       }
     }
   }

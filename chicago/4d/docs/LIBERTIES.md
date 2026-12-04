@@ -44717,6 +44717,8 @@ or a read bill of sale; a planting account locating the trees rather than merely
 
 **Recorded:** 2026-11-11.
 
+**T-3553 turns at the door, 2026-12-04:** the owner, 2026-12-04, at 1912 Prairie at 9:15 on 1 July with ten of the Lowdens' household at the front gate and walk at once: *"i like that there are people outside in 1904 but sometimes it gets excessively crowded could you prevent crowds there?"* A household now takes turns out of its front door (`tools/prairie_people.py` `household_times`): no more than three of it are out before the door at any quarter hour, a child under supervision counting with the adult who comes out with them. Each still has a morning outing, an afternoon one and an evening talk in every season. Where a household is too big for its outings at their first lengths, all of its outings are shortened alike, never below a quarter hour, and laid through the hours about them (morning 7:30 to 12:30, afternoon to 6, evening to 9:30; a child's within its lessons and supper). Those out at the same hours take places at least 1.6 m apart where the frontage has them. The cap of three, the hours and the spacing are invented; nothing records how a Prairie household's staff took their turns outside.
+
 **T-3547 additional portraits, 2026-11-11:** Grace Murray Meeker and Albertine Huck Field use captioned photographs published in the Chicago Sunday Tribune on 3 March 1907. The exposures may be earlier; the figure uses the inferred 1904 birth-derived age. Landmark fits preserve the visible facial proportions, while exact waves in their hair, dress, jewellery, colour and unseen depth remain reconstructed. Gwendolyn Field's secondary birth dates disagree by a year (1901/1902); she is treated as a young child, not a default adult. Elizabeth Grey's difficult census age is retained as uncertain.
 
 
@@ -49341,6 +49343,16 @@ State Street viaduct's walkable underside (`renderers/web/js/viaduct-1871.js`).
 **Ticket:** T-2163.
 **Review:** `python3 tools/draft_prairie_1904.py --check`, `python3 generators/draft_emit.py --check`, `node tools/qa_prairie_walk_t2163.mjs`.
 **Recorded:** 2026-12-04 (T-2163).
+
+### L-1871-firemen-3830 — The fire department at work on the night of the Great Fire: its engines, hose carriages, crews, hose and streams
+
+**Decision:** the owner, 2026-11-28: *"during the fire would there have been fire wagons pulled by horses and would people be putting the fire out with hoses? I would think there were at least some firemen? ... do your research"*, and *"like the firemen could be on a loop / So you could stand and see them pass"*. The O'Leary barn stop of the Great Fire jaunt stages the "Little Giant" No. 6 at work, and in the free-roam fire night engines and hose carriages pass on the streets, toward the fire before the Water Works burned and toward the river after.
+**Not invented:** the department's apparatus on the night, "seventeen steam engines, fifty-four hose carts, four hook and ladder trucks" (Andreas, `andreas_1885_v2`, vol. 2, p. 702); the Little Giant "in position at the corner of DeKoven and Jefferson streets", Musham and Campion laying "a line through Patrick O'Leary's lot" and a second from the same engine, "one man could not hold the pipe", and the men "obliged to call for such aid as could be obtained, in carrying and holding their hose and pipes" (p. 711); "After the Water Works burned, the firemen could do little good with their engines, except on the banks of the river" (p. 710).
+**What is reconstructed:** every engine's and hose carriage's make (an upright-boiler steamer of the 1860s kind, red wheels, nickel and brass; a four-wheeled hose carriage with its reel, where the department's hose carts were mostly two-wheeled), built in code on the town's farm-wagon teams, two horses each; the firemen's dress (red flannel shirt, dark trousers, black leather helmet: the period's kind, no company's own); the crews' places on the engines; the hose's ways through the lots and along the street; the streams' arcs; the plug's form and place at the corner; the neighbours who take hold of the hose; the scene's twenty minutes (still alarm about 9:15, engine at work by about 9:24, alone "more than thirty minutes") played in under a minute at a stop told at nine o'clock; and in free roam, which streets the passing engines take and where on the river's banks they stand drafting. Chicago No. 5 at the Forquer and Jefferson plug is not staged: Forquer Street is not drawn on the 1871 plan.
+**How to resolve:** the Board of Police's fire department report for 1871 (its apparatus list and each engine's make), a photograph of a Chicago steamer of 1865-1871, and the department's hose-cart drawings.
+**Ticket:** T-3830.
+**Review:** `python3 docs/RESEARCH/jaunt-great-fire-3691/build.py --check`, `node tools/test_fire_scenes.mjs`, `node tools/check_fire_jaunt.mjs`.
+**Recorded:** 2026-12-04 (T-3830).
 
 ### L-1871-birdseye-match-4005 — The 1871 city matched to the bird's-eye views: the Illinois Central's lake front, and seventeen churches, blocks and works the views draw
 

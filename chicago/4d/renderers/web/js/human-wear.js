@@ -47,6 +47,10 @@ const MADDER = Object.freeze([0.15, 0.045, 0.04]);
 const BUTTERNUT = Object.freeze([0.2, 0.13, 0.07]);
 
 const cap = (rgb) => Object.freeze({ kind: 'cap', rgb: rgb === TWEED ? CAP_TWEED : rgb });
+// T-3830: a fireman's red flannel shirt (fresh, and washed and smoked), and his helmet.
+const FIRE_RED = Object.freeze([0.36, 0.035, 0.028]);
+const FIRE_RED_FADED = Object.freeze([0.25, 0.05, 0.04]);
+const FIRE_HELMET = Object.freeze({ kind: 'fire', rgb: Object.freeze([0.014, 0.012, 0.01]) });
 
 export const WEARS = Object.freeze({
   // The shirt-and-waistcoat body (anonymous_working_driver_1904): every working man, groom and
@@ -80,6 +84,25 @@ export const WEARS = Object.freeze({
       Object.freeze({ id: 'brown', label: 'Brown', colours: { garment_outer__waistcoat_wool: BROWN, garment_lower__highwaist_pantaloons: DARK } }),
       Object.freeze({ id: 'charcoal', label: 'Charcoal', colours: { garment_outer__waistcoat_wool: CHARCOAL, garment_lower__highwaist_pantaloons: GREY, garment_upper__shirt_linen: SHIRT_GREY } }),
       Object.freeze({ id: 'navy', label: 'Navy', colours: { garment_outer__waistcoat_wool: NAVY, garment_lower__highwaist_pantaloons: DARK, garment_upper__shirt_linen: SHIRT_BLUE } }),
+    ]),
+  }),
+  // T-3830: the firemen of the Great Fire, on the shirt-and-waistcoat body: the red flannel shirt
+  // the companies worked in, a dark waistcoat and trousers, and the leather fire helmet with its
+  // long tail behind (human-hats.js 'fire'), black. Andreas names the companies and their men, not
+  // their dress: shirt, colours and helmet are the practice of American fire departments of the
+  // 1860s and 1870s, reconstructed (L-1871-firemen-3830).
+  fireman_1871: Object.freeze({
+    label: 'Fireman',
+    worn: 'A red flannel shirt, a dark waistcoat and trousers, and a black leather fire helmet.',
+    base: Object.freeze({
+      colours: Object.freeze({ garment_upper__shirt_linen: FIRE_RED, garment_outer__waistcoat_wool: NAVY,
+        garment_lower__highwaist_pantaloons: DARK, footwear__closed_leather_shoes: BOOT }),
+      hat: FIRE_HELMET,
+    }),
+    looks: Object.freeze([
+      Object.freeze({ id: 'red', label: 'Red shirt', colours: { garment_upper__shirt_linen: FIRE_RED, garment_outer__waistcoat_wool: NAVY }, hat: FIRE_HELMET }),
+      Object.freeze({ id: 'faded', label: 'Faded red shirt', colours: { garment_upper__shirt_linen: FIRE_RED_FADED, garment_outer__waistcoat_wool: CHARCOAL }, hat: FIRE_HELMET }),
+      Object.freeze({ id: 'shirtsleeves', label: 'Red shirt, dark trousers', colours: { garment_upper__shirt_linen: FIRE_RED, garment_outer__waistcoat_wool: DARK, garment_lower__highwaist_pantaloons: NAVY }, hat: FIRE_HELMET }),
     ]),
   }),
   // The coat and cap of the photographs (Kevin's picture, 2026-11-27): the 1904 gentleman's body

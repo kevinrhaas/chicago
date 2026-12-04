@@ -281,6 +281,12 @@ export function createFleet({
 
   /* ---------------------------------------------------------------- each frame */
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e3 = new THREE.Euler(), pos = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
+  // T-4001 (the owner's phone, 2026-12-04): the far hulls are one unculled mesh a kind, so at
+  // `light` every hull within FAR_M was drawn whichever way the eye looked (about 200,000
+  // triangles downtown). There a far hull outside the view is left out of its mesh (her lines
+  // stay as they were); a far hull casts no shadow, so nothing on screen changes. `full` and
+  // `balanced` are as they were.
+  const frustum = new THREE.Frustum(), viewProj = new THREE.Matrix4(), hullSphere = new THREE.Sphere();
   let clock = 0, lineIn = 0;
   out.update = (dt, camera) => {
     if (!camera) return;
@@ -338,7 +344,12 @@ export function createFleet({
     const band = Math.max(1, Math.min(reach * NEAR_BAND, edge / 3));
     const farM = FAR_M[tier], farIn = farM * (1 - FAR_BAND);
     for (const m of meshes.values()) if (m) m.used = 0;
-    let drawn = 0, sailing = 0, nearN = 0;
+    let drawn = 0, sailing = 0, nearN = 0, culled = 0;
+    const cullFar = tier === 'light';
+    if (cullFar) {
+      camera.updateMatrixWorld();
+      frustum.setFromProjectionMatrix(viewProj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    }
     const put = (s, v, z) => {
       if (!s || s.used >= s.cap) return false;
       const i = s.used++;
@@ -362,13 +373,15 @@ export function createFleet({
       e3.set(roll, (90 - v.pose.bearing) * DEG, 0.003 * Math.sin(w * 0.7), 'YZX');
       q.setFromEuler(e3);
       m4.compose(pos, q, one);
+      v.matrix = v.matrix ?? new THREE.Matrix4();
+      v.matrix.copy(m4);
+      // her length and her masts (a three-master's are about her length high) in one sphere
+      if (cullFar && !v.near && !frustum.intersectsSphere(hullSphere.set(pos, v.L + 10))) { culled++; drawn++; continue; }
       // Both details over the band, sharing her pixels; the far one alone fading out far off.
       let nearDrawn = false;
       if (v.near) nearDrawn = put(slot(v.key, true), v, v.nearF >= 0.999 ? 1 : v.nearF);
       if (nearDrawn) nearN++;
       if (!nearDrawn || v.nearF < 0.999) put(slot(v.key, false), v, nearDrawn ? -v.nearF : Math.min(1, v.farF));
-      v.matrix = v.matrix ?? new THREE.Matrix4();
-      v.matrix.copy(m4);
       drawn++;
       if (v.key.includes(':set')) sailing++;
     }
@@ -381,6 +394,7 @@ export function createFleet({
     out.census.drawn = drawn;
     out.census.sailing = sailing;
     out.census.near = nearN;
+    out.census.culled = culled;
     // The lines: still hulls' rigging when who is drawn changes, their small stuff when the near
     // set does, the hulls under way as they move.
     ropeU.uRopeFine.value.set(Math.max(0, edge - FINE_INSET_M - band), Math.max(0.5, edge - FINE_INSET_M));

@@ -93,6 +93,8 @@ function smoothRing(row, fallback) {
 
 /** The ladies' kinds of 1904 (T-3553). */
 export const LADY_HATS = Object.freeze(['picture', 'sailor', 'toque']);
+/** T-3830: a fire helmet's brim before, as a share of its tail behind. */
+const FIRE_FRONT = .28;
 const rgb3 = (a) => (Array.isArray(a) && a.length === 3 && a.every(Number.isFinite) ? a : null);
 
 /** A hat's trimming, held to a few plumes, a few flowers and one bow; null where it names none. */
@@ -107,15 +109,18 @@ function trimSpec(t, clamp) {
 /** A hat's spec, with its numbers held to what a hat of 1812 (or a lady's of 1904) could be. */
 export function hatSpec(hat) {
   if (!hat || typeof hat !== 'object') return null;
-  const kind = ['round', 'straw', 'knit', 'cap', ...LADY_HATS].includes(hat.kind) ? hat.kind : null;
+  // T-3830: `fire`, a fireman's leather helmet: a high rounded crown, a short brim before and a
+  // long one falling behind over the neck (the "eagle" helmet of the American departments).
+  const kind = ['round', 'straw', 'knit', 'cap', 'fire', ...LADY_HATS].includes(hat.kind) ? hat.kind : null;
   if (!kind || !Array.isArray(hat.rgb) || hat.rgb.length !== 3) return null;
   const clamp = (v, lo, hi, d) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);
   const lady = LADY_HATS.includes(kind);
   return {
     kind, rgb: hat.rgb, band: Array.isArray(hat.band) && hat.band.length === 3 ? hat.band : null,
-    crown: lady ? clamp(hat.crown_m, .03, .12, { picture: .065, sailor: .07, toque: .085 }[kind]) : kind === 'cap' ? clamp(hat.crown_m, .03, .08, .042) : clamp(hat.crown_m, .04, .19, kind === 'straw' ? .085 : .13),
-    brim: kind === 'toque' ? 0 : lady ? clamp(hat.brim_m, .03, .17, kind === 'sailor' ? .065 : .12) : kind === 'cap' ? clamp(hat.brim_m, .03, .07, .05) : clamp(hat.brim_m, 0, .13, kind === 'straw' ? .085 : .06),
-    taper: clamp(hat.taper, .78, 1.12, kind === 'sailor' ? 1 : .94),
+    crown: lady ? clamp(hat.crown_m, .03, .12, { picture: .065, sailor: .07, toque: .085 }[kind]) : kind === 'cap' ? clamp(hat.crown_m, .03, .08, .042) : clamp(hat.crown_m, .04, .19, kind === 'straw' ? .085 : kind === 'fire' ? .12 : .13),
+    // A fire helmet's `brim` is its tail, the longest of it, behind (FIRE_FRONT of it before).
+    brim: kind === 'toque' ? 0 : lady ? clamp(hat.brim_m, .03, .17, kind === 'sailor' ? .065 : .12) : kind === 'cap' ? clamp(hat.brim_m, .03, .07, .05) : kind === 'fire' ? clamp(hat.brim_m, .08, .2, .15) : clamp(hat.brim_m, 0, .13, kind === 'straw' ? .085 : .06),
+    taper: clamp(hat.taper, .78, 1.12, kind === 'sailor' ? 1 : kind === 'fire' ? .92 : .94),
     // A flat cap's crown: how far its top is drawn forward over the peak, and how full it is.
     pull: kind === 'cap' ? clamp(hat.pull_m, 0, .05, .035) : 0,
     puff: kind === 'toque' ? clamp(hat.puff, 0, .5, .25) : kind === 'cap' ? clamp(hat.puff, 0, .25, .07) : 0,
@@ -219,10 +224,12 @@ function lathe(spec, pts, f, seg) {
       brimRows.push(ringAt((th, k) => {
         const side = Math.sin(th) ** 2, ends = Math.cos(th) ** 2;
         // A flat cap's peak is before only: full ahead, gone by the temples.
-        const peak = spec.kind === 'cap' ? Math.max(0, Math.cos(th)) ** 2.2 : 1;
-        const out = spec.brim * u * peak * (1 - .12 * ends * (spec.kind === 'straw' || spec.kind === 'cap' ? 0 : 1));
+        const peak = spec.kind === 'cap' ? Math.max(0, Math.cos(th)) ** 2.2 : spec.kind === 'fire' ? FIRE_FRONT + (1 - FIRE_FRONT) * ((1 - Math.cos(th)) / 2) ** 1.5 : 1;
+        const out = spec.brim * u * peak * (1 - .12 * ends * (spec.kind === 'straw' || spec.kind === 'cap' || spec.kind === 'fire' ? 0 : 1));
         let lift = spec.roll * spec.brim * .55 * side * u * u - spec.droop * spec.brim * .5 * ends * u ** 1.5;
         if (spec.kind === 'cap') lift -= .3 * spec.brim * peak * u ** 1.4;
+        // T-3830: the helmet's tail falls away over the neck; its short front is level.
+        if (spec.kind === 'fire') lift -= .55 * spec.brim * Math.max(0, -Math.cos(th)) ** 2 * u ** 1.6;
         // T-3553: a picture hat's one side turned up, and its edge gently waved.
         if (spec.cock) lift += Math.abs(spec.cock) * spec.brim * .75 * Math.max(0, Math.sign(spec.cock) * Math.sin(th)) ** 2 * u ** 1.5;
         if (spec.kind === 'picture') lift += .006 * Math.sin(th * 5 + 1) * u * u;
@@ -241,7 +248,7 @@ function lathe(spec, pts, f, seg) {
       groupsAt.push(index.length);
     } else strip(base, bandTop);
     const crownRows = [bandTop];
-    const crownSteps = spec.kind === 'toque' ? [.2, .4, .6, .78, .92, 1] : spec.kind === 'cap' ? [.3, .55, .75, .9, 1] : [.55, .85, 1];
+    const crownSteps = spec.kind === 'toque' ? [.2, .4, .6, .78, .92, 1] : spec.kind === 'cap' ? [.3, .55, .75, .9, 1] : spec.kind === 'fire' ? [.4, .6, .75, .87, .95, 1] : [.55, .85, 1];
     // A flat cap's crown follows the head over its top (its height is the head's above the
     // band, `crown` only the least it may be), close but for its small belly.
     const capTop = spec.kind === 'cap' ? Math.max(.1, ...pts.filter(([x, , z]) => Math.hypot(x, z - cz) < .03).map(([, y]) => y)) : 0;
@@ -267,14 +274,15 @@ function lathe(spec, pts, f, seg) {
           const puff = 1 + spec.puff * Math.sin(Math.PI * Math.min(1, t * 1.15)) + .03 * Math.sin(th * 9 + t * 7);
           return [ring0[k] * puff * (t === 1 ? .55 : 1), y - (t === 1 ? (H - bandH) * .05 : 0)];
         }
-        const shoulder = spec.kind === 'straw' && t === 1 ? .9 : spec.kind === 'sailor' && t === 1 ? .97 : t === 1 ? .985 : 1;
+        // T-3830: a fire helmet's crown rounds over from half its height into a dome.
+        const shoulder = spec.kind === 'fire' ? Math.cos(Math.max(0, t - .45) / .55 * Math.PI / 2 * .78) : spec.kind === 'straw' && t === 1 ? .9 : spec.kind === 'sailor' && t === 1 ? .97 : t === 1 ? .985 : 1;
         // T-3553: and never in through the head's side where the crown draws in (a taper under 1).
         const head = t < 1 ? radiusAt(pts, y, th, cz, seg) : 0;
         return [Math.max(ring0[k] * (1 + (spec.taper - 1) * (bandH + (H - bandH) * t) / H) * shoulder, head ? head + clear : 0), y];
       }));
     }
     for (let j = 0; j + 1 < crownRows.length; j++) strip(crownRows[j], crownRows[j + 1]);
-    const topY = spec.kind === 'cap' ? capTop + .014 : (front + back) / 2 + H + (spec.kind === 'straw' ? .008 : spec.kind === 'sailor' ? 0 : .003);
+    const topY = spec.kind === 'cap' ? capTop + .014 : (front + back) / 2 + H + (spec.kind === 'straw' ? .008 : spec.kind === 'sailor' ? 0 : spec.kind === 'fire' ? .012 : .003);
     fan(crownRows[crownRows.length - 1], P(0, topY, cz - .003 + spec.pull));
     if (!spec.band) groupsAt.push(index.length);
     crownH = H;
@@ -413,7 +421,7 @@ function trimming(spec, { ring0, bandY, cz, H, f, seg }) {
 }
 
 /** The finish of each kind's material: felt is matte, straw a little glossier. */
-const FINISH = { round: .9, straw: .72, knit: .97, cap: .95, picture: .8, sailor: .7, toque: .55 };
+const FINISH = { round: .9, straw: .72, knit: .97, cap: .95, fire: .42, picture: .8, sailor: .7, toque: .55 };
 
 /**
  * Put `hat` (a dress record's spec) on the figure at `root`. Returns { mesh, materials } or null
