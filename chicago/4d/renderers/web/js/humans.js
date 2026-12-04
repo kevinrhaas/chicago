@@ -952,7 +952,7 @@ export class HumanActor {
         const left = this.spotPoint(1, 0, 0).sub(this.spotPoint(0, 0, 0)).setY(0).normalize();
         const fwd = new THREE.Vector3(0, 1, 0).cross(left).negate().normalize();
         // The fist round the bail (which runs fore and aft), the palm in toward the body.
-        out.world = { r: { pos, axis: fwd, palm: left } };
+        out.world = { r: { pos, axis: fwd, palm: left, bail: true } };
         out.worldW = Math.min(1, depth * 3);
         s.pailAt = pos;
       } else s.pailAt = null;
@@ -2129,7 +2129,8 @@ export class HumanActor {
       if (this.actions?.bound && !b.oneShot) {
         // T-3553: kneeling or seated, the hands reach from where the body is, and leave their standing poses.
         const posed = this.posture ? (this.posture.frame ? this.posture.frame.w : this.posture.w) : 0;
-        this.actions.apply(clipDt, { state: this.state, root: this.root, viewer: cameraPosition, gait, sink: this.life?.sink ?? 0, posed, plant: this.planted(), task: this.taskHands() });
+        this.actions.apply(clipDt, { state: this.state, root: this.root, viewer: cameraPosition, gait, sink: this.life?.sink ?? 0, posed, plant: this.planted(), task: this.taskHands(),
+          cloth: this.skirt?.bound ? this.skirt.depth : null });
         if (this.actions.takeNod()) { this.life?.nod(); this.emotion.greet(); }
       }
       if (this.taskState?.kind) this.placeTaskThings(clipDt);

@@ -43020,6 +43020,18 @@ where he wears one) is kept 3 mm off every triangle of the hat, stepping out whe
 cocked hat's side flares. A man bareheaded keeps the touch to the brow. The bearing, the clearance and
 the hand's angles are chosen by eye against the gesture, not measured from any person or picture.
 
+**Hands on handles and clear of dresses, 2026-12-04 (T-3553):** the owner, "the maids are sweeping and
+sometimes their arms and hands sweep through their clothing ... the way they hold a broom with their hands
+looks wildly unnatural and everyone in general there is a problem with their hands". A hand on a broom,
+hoe, rake, pail bail, weapon or other closed grip now takes a power grip after Napier (1956): the handle
+lies across the palm under the knuckles, slanted toward the index, and the fingers close round it by
+set joint shares until each meets it, the thumb over them, worked out once per body from that body's
+own finger bones and palm skin. On a long tool both fists lie on the handle's line, at least a hand's
+breadth apart. A free hand (hanging, swinging, clasped, moving between poses) is kept about a
+centimetre outside the skirt's outer surface, forearm, fingers and thumb included, and loosely closed
+while it is put out. The handle's size, the slant, the squeeze, the joint shares and the clearances are
+chosen by eye against the gesture, not measured from any person or picture.
+
 ### L-human-variation-3412 — Every person drawn gets their own height, build and face
 
 **Decision:** every figure drawn by `humans.js` takes its own shape from the shared body all figures wear,

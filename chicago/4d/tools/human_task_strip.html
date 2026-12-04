@@ -66,10 +66,19 @@ try {
   const VIEWS = { 'three-quarter': [0.75, 0.35, 0.65], side: [0, 0.18, 1], front: [1, 0.15, 0], rear: [-1, 0.2, 0.2], high: [0.6, 0.9, 0.5] };
   let view = VIEWS[q.get('view')] ? q.get('view') : 'three-quarter';
   let clock = 0;
+  const pelvisOf = (name = 'pelvis') => {
+    let p = null;
+    actor.root.traverse((o) => { if (!p && o.isBone && o.name === name) p = o; });
+    return (p ?? actor.root).getWorldPosition(new THREE.Vector3());
+  };
   const render = () => {
-    const aim = new THREE.Vector3(0.45, Number(q.get('aimy') ?? 0.75), 0);
-    const d = new THREE.Vector3(...VIEWS[view]).normalize();
-    camera.position.copy(aim).addScaledVector(d, Number(q.get('dist') ?? 4.6));
+    // T-3553 (hands): `api.cam` = { aim: [x,y,z] | 'actor', dist, dir: [x,y,z] } frames a close-up.
+    const c = api.cam ?? {};
+    const aim = c.aim === 'actor' && actor.root ? pelvisOf().setY(Number(c.y ?? 1.0))
+      : typeof c.aim === 'string' && actor.root ? pelvisOf(c.aim)
+      : new THREE.Vector3(...(Array.isArray(c.aim) ? c.aim : [0.45, Number(q.get('aimy') ?? 0.75), 0]));
+    const d = new THREE.Vector3(...(c.dir ?? VIEWS[view])).normalize();
+    camera.position.copy(aim).addScaledVector(d, Number(c.dist ?? q.get('dist') ?? 4.6));
     camera.lookAt(aim); camera.updateMatrixWorld(true);
     renderer.render(scene, camera);
     hud.textContent = `${asset} · ${actor.task ?? 'none'} · ${view} · t ${clock.toFixed(2)} s`;
@@ -87,7 +96,10 @@ try {
   api.walk = (m, seconds = 2) => {
     actor.setState('walking');
     const n = Math.max(1, Math.round(seconds * 30)), h = actor.heading * Math.PI / 180;
-    for (let i = 0; i < n; i++) { actor.e += Math.sin(h) * m / n; actor.n += Math.cos(h) * m / n; actor.place(); layer.update(1 / 30, camera, null, 1 / 30); clock += 1 / 30; }
+    // (towed, so the gait sees the ground covered in the update and the legs and arms swing)
+    actor.tow = () => ({ e: actor.e + Math.sin(h) * m / n, n: actor.n + Math.cos(h) * m / n, heading: actor.heading });
+    for (let i = 0; i < n; i++) { layer.update(1 / 30, camera, null, 1 / 30); clock += 1 / 30; }
+    actor.tow = null;
     actor.setState('working');
     render();
     return clock;
@@ -96,11 +108,15 @@ try {
   api.walkOn = (m, seconds = 0.4) => {
     actor.setState('walking');
     const n = Math.max(1, Math.round(seconds * 30)), h = actor.heading * Math.PI / 180;
-    for (let i = 0; i < n; i++) { actor.e += Math.sin(h) * m / n; actor.n += Math.cos(h) * m / n; actor.place(); layer.update(1 / 30, camera, null, 1 / 30); clock += 1 / 30; }
+    // (towed, so the gait sees the ground covered in the update and the legs and arms swing)
+    actor.tow = () => ({ e: actor.e + Math.sin(h) * m / n, n: actor.n + Math.cos(h) * m / n, heading: actor.heading });
+    for (let i = 0; i < n; i++) { layer.update(1 / 30, camera, null, 1 / 30); clock += 1 / 30; }
+    actor.tow = null;
     return clock;
   };
   api.THREE = THREE;
   api.turn = (deg) => { actor.heading = (actor.heading + deg + 360) % 360; actor.place(); render(); };
+  api.render = render;
   api.snap = () => renderer.domElement.toDataURL('image/jpeg', 0.88);
   api.setTask(q.get('task') ?? 'weed');
   for (let i = 0; i < 600 && !actor.body; i++) { layer.update(0, camera, null, 0); await new Promise((r) => setTimeout(r, 50)); }
