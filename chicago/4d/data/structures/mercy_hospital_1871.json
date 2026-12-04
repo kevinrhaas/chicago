@@ -1,0 +1,613 @@
+{
+ "id": "mercy_hospital_1871",
+ "name": "Mercy Hospital, Calumet Avenue and Twenty-sixth Street",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "hospital",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2"
+  ],
+  "note": "Mercy Hospital, the Sisters of Mercy; room for three hundred patients. Calumet Avenue, corner of Twenty-sixth Street."
+ },
+ "built": {
+  "value": 1869,
+  "confidence": "inferred",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2"
+  ],
+  "note": "In use there by 1869: vol. 2, 'Medical History', the hospitals (pp. 535-539)."
+ },
+ "research_note": "MERCY HOSPITAL, CALUMET AVENUE AND TWENTY-SIXTH STREET, built by T-3955 (Kevin 2026-12-04: 'I assume there are firehouses and police stations and hospitals from before the fire also and they burn too'; 'And also any jails?'). Mercy Hospital, the Sisters of Mercy; room for three hundred patients. Calumet Avenue, corner of Twenty-sixth Street. Read in: 'Hospitals and Asylums' (front matter; djvu.txt lines 5691-5723); vol. 2, 'Medical History', the hospitals (pp. 535-539). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-houses-3955).",
+ "phases": [
+  {
+   "id": "hospital_1871",
+   "documented_range": {
+    "from": "1869-01-01",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2"
+    ],
+    "note": "Standing by 1869 (inferred) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
+   },
+   "position": {
+    "utm_e": 448542.975,
+    "utm_n": 4632888.818,
+    "rotation_deg": 269.29,
+    "symbolic_location": "North-west corner of Calumet Avenue and Twenty-sixth Street.",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2"
+    ],
+    "note": "Andreas: moved in 1864 'to the northwest corner of Calumet Avenue and Twenty-sixth Street', the central building and south wing erected in 1869; the directory has 'Calumet av. sw. cor. 26th'. Andreas's corner is taken. Its middle stands at local E 1470.3 N -4507.0, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      -25.0,
+      -10.0
+     ],
+     [
+      25.0,
+      -10.0
+     ],
+     [
+      25.0,
+      10.0
+     ],
+     [
+      -25.0,
+      10.0
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2"
+    ],
+    "note": "50.0 m across the front by 20.0 m deep: the period's type for its use, reconstructed."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "blocks": [
+       {
+        "name": "the central building of 1869",
+        "box": [
+         -9.0,
+         -10.0,
+         9.0,
+         10.0
+        ],
+        "storeys": [
+         4.4,
+         4.2,
+         4.0,
+         3.8
+        ],
+        "wall": "brick_red",
+        "trim": "stone_trim",
+        "water_table": 0.4,
+        "belts": [
+         1
+        ],
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.6,
+         "brackets": 0.6
+        },
+        "roof": {
+         "kind": "mansard",
+         "h": 4.0,
+         "covering": "slate",
+         "dormers": {
+          "S": {
+           "kind": "arched",
+           "w": 1.2,
+           "h": 2.0,
+           "body": "wood_trim",
+           "at": [
+            2.25,
+            6.75,
+            11.25,
+            15.75
+           ]
+          },
+          "N": {
+           "kind": "arched",
+           "w": 1.2,
+           "h": 2.0,
+           "body": "wood_trim",
+           "at": [
+            2.25,
+            6.75,
+            11.25,
+            15.75
+           ]
+          }
+         }
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "n": 5,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             2
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_round",
+            "w": 1.7,
+            "h": 3.3,
+            "sill": 0.0,
+            "hood": "arch"
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "n": 5,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 5,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 5,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         }
+        }
+       },
+       {
+        "name": "the 1864 wing (the old St. Agnes Academy)",
+        "box": [
+         -25.0,
+         -9.0,
+         -9.0,
+         9.0
+        ],
+        "storeys": [
+         4.2,
+         4.0,
+         3.8
+        ],
+        "wall": "brick_red",
+        "trim": "stone_trim",
+        "water_table": 0.4,
+        "belts": [
+         1
+        ],
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.6,
+         "brackets": 0.6
+        },
+        "roof": {
+         "kind": "hip",
+         "h": 2.6,
+         "eave": 0.5,
+         "covering": "slate"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "n": 4,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "E": "none",
+         "W": {
+          "bays": {
+           "n": 4,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 4,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         }
+        }
+       },
+       {
+        "name": "the 1869 wing",
+        "box": [
+         9.0,
+         -9.0,
+         25.0,
+         9.0
+        ],
+        "storeys": [
+         4.2,
+         4.0,
+         3.8
+        ],
+        "wall": "brick_red",
+        "trim": "stone_trim",
+        "water_table": 0.4,
+        "belts": [
+         1
+        ],
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.6,
+         "brackets": 0.6
+        },
+        "roof": {
+         "kind": "hip",
+         "h": 2.6,
+         "eave": 0.5,
+         "covering": "slate"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "n": 4,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "n": 4,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "W": "none",
+         "N": {
+          "bays": {
+           "n": 4,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         }
+        }
+       }
+      ],
+      "towers": [
+       {
+        "name": "the cupola over the centre",
+        "at": [
+         0.0,
+         0.0
+        ],
+        "z0": 20.4,
+        "plan": "square",
+        "wall": "brick_red",
+        "stages": [
+         {
+          "w": 3.4,
+          "h": 3.0,
+          "openings": {
+           "kind": "round",
+           "w": 1.0,
+           "h": 2.0,
+           "sill": 0.5,
+           "hood": "none",
+           "count": 1
+          },
+          "cornice": true,
+          "cornice_proj": 0.3
+         }
+        ],
+        "cap": {
+         "kind": "dome",
+         "h": 2.0,
+         "covering": "tin"
+        },
+        "finial": 1.2
+       }
+      ],
+      "steps": [
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 7.4,
+        "s1": 10.6,
+        "n": 6,
+        "rise": 0.167,
+        "tread": 0.25
+       }
+      ],
+      "fire": {
+       "fate": "survived",
+       "left": "whole",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "Outside the burnt district (data/fire/1871.json): it stood."
+      },
+      "note": "No picture of this building is read: its form is the period's type for a hospital at the size its use needs (recipes.py), reconstructed; see L-1871-civic-houses-3955.",
+      "sources": [
+       "edwards_chicago_directory_1871",
+       "andreas_1885_v2"
+      ]
+     },
+     "confidence": "reconstructed",
+     "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+     ],
+     "note": "The period's type for its use, at its use's size; see L-1871-civic-houses-3955."
+    }
+   }
+  }
+ ]
+}
