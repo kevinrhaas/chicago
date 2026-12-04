@@ -124,6 +124,20 @@ function faces(shape, w, h, d, segs) {
  * season's snow as a yard does (patchSeason, kind GROUND_SNOW_KIND).
  */
 const GROUND_LIFT_M = 0.015;
+/**
+ * The order the working ground draws in (the owner, 2026-12-04, 1871 by the North Division's
+ * docks: "a big square flashing ground when you walk it flickers"). street-surfaces-1871.js lays
+ * the business blocks' yard ground over whole rectangles of blocks (YARD_GROUND), and its North
+ * Division box runs down to the river over the docks' ground here, 3 mm under it. The yard is a
+ * decal that writes no depth, pulled harder toward the eye than this ground; drawn after it (at
+ * order 9.5) it lost to the docks within some 20 m and beat them past that, so the line between
+ * dock and yard went with the walker and the square flashed. The yard now draws before this
+ * ground (street-surfaces-1871.js DRESS_ORDER.yard, 0.1, after the terrain at 0) and this ground
+ * after it, so where a working ground lies the yard is under it at every distance; the ways
+ * (WAYS_RENDER_ORDER) and the streets (10) still draw over both. tools/test_ground_decal_order_1871.mjs.
+ */
+export const GROUND_RENDER_ORDER = 0.2;
+export const WAYS_RENDER_ORDER = 1;
 // T-3888: a kind with a `layer` lies that many steps over the plain ground, so a path, a coal
 // heap's spread or a ball field's diamond reads over the yard or the turf it is laid on without
 // cutting a hole in it; the top layer stays under the tracks.
@@ -918,6 +932,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
       const mesh = new THREE.Mesh(geo, groundMat);
       mesh.name = `grounds:${doc.scene}:${key}`;
       mesh.castShadow = false; mesh.receiveShadow = true;
+      mesh.renderOrder = GROUND_RENDER_ORDER;
       mesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: n, groundOf };
       groundGeos.push(geo); groundMeshes.push(mesh); group.add(mesh);
       yield;
@@ -932,7 +947,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     waysMat = groundMaterial(confidence, true, detail);
     waysMesh = new THREE.Mesh(waysGeo, waysMat);
     waysMesh.name = `ground-ways:${doc.scene}`;
-    waysMesh.renderOrder = 1;
+    waysMesh.renderOrder = WAYS_RENDER_ORDER;
     waysMesh.castShadow = false; waysMesh.receiveShadow = true;
     waysMesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: soup.wpos.length / 9 };
     if (lightCells) {

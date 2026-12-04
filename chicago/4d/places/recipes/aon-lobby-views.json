@@ -1,0 +1,23 @@
+[
+  {
+    "id": "lounge-approach",
+    "local_e": 3.5,
+    "local_n": -23.5,
+    "yaw_deg": 315,
+    "pitch_deg": -19
+  },
+  {
+    "id": "lounge-from-west",
+    "local_e": 0.5,
+    "local_n": -23.5,
+    "yaw_deg": 50,
+    "pitch_deg": -16
+  },
+  {
+    "id": "central-walkway",
+    "local_e": 1.5,
+    "local_n": -33.7,
+    "yaw_deg": 0,
+    "pitch_deg": -5
+  }
+]

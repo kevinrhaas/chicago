@@ -213,6 +213,12 @@ const STILL = Object.freeze({
     rolls.forEach((k, i) => gp(g, 'box', k, [0.32, 0.15, 1.0], [(i % 3 - 1) * 0.3, 0.08 + Math.floor(i / 3) * 0.16, -0.45]));
     gp(g, 'box', 'cloth3', [0.32, 0.15, 1.0], [0.15, 0.4, -0.4]);
   },
+  /** T-3917: a powder wagon's load: kegs of gunpowder on the bed, two tiers (Andreas II p. 739:
+   *  "several hundred pounds of powder" in "a square box-wagon"). */
+  load_powder: (g) => {
+    for (let i = 0; i < 6; i++) keg(g, [((i % 3) - 1) * 0.34, 0.2, i < 3 ? 0.45 : -0.05], [Math.PI / 2, 0, 0]);
+    for (let i = 0; i < 2; i++) keg(g, [(i - 0.5) * 0.34, 0.52, 0.2], [Math.PI / 2, 0, 0]);
+  },
   /** A family's goods on a wagon bed: trunks, a bureau, a mattress, bundles, a chair on top. */
   load_household: (g) => {
     gp(g, 'box', 'trunkPaint', [0.5, 0.42, 0.78], [-0.2, 0.21, 0.6]);

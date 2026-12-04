@@ -888,6 +888,8 @@ step "Prairie Avenue child source recipes match their pinned bodies (T-3548)" \
   python3 tools/prairie_children_source.py --check
 step "Nobody stands in anybody else's place: a talk in a ring, people standing together talk, one alone is at a job, and every year's figures kept a body's width apart through the day, and nobody stands in a mat or bark lodge wall (T-3504, T-3520)" \
   node tools/test_human_spacing.mjs
+step "People step up a kerb and off it over a pace, never turn more than a step's worth in one frame however long the frame, stand on the ground after a walk out of a door, and slide along a wall when pressed against it (T-3553)" \
+  node tools/test_human_kerbs.mjs
 step "The visitor on foot never walks into a person: held off every drawn figure, sliding round them, never tunnelling at a sprint on a slow device, a wall winning over a person, and passers-by stepping round the visitor (T-3553)" \
   node tools/test_walker_bodies.mjs
 step "People keep busy all day: a talk gathers and parts again, each of its people at a job of their own or at play between, breaks indoors at their door and asked for there, every job's places clear of the buildings, the same round on every load; 1835 and 1904 too; most children indoors or by their own door, never a crowd of them without grown-ups (T-3505, T-3516, T-3520)" \
@@ -7419,6 +7421,16 @@ step "the 1904 roadways are ground decals drawn in their stacking order, fades o
   node tools/test_street_paving_order.mjs
 selftest "the 1904 paving-order check fires with the roadways' depthWrite or draw order taken out (T-3389)" \
   node tools/test_street_paving_order.mjs --self-test
+
+# T-4002. The owner, 2026-12-04, 1871 by the North Division's docks: "a big square flashing
+# ground when you walk it flickers". The business blocks' yard ground (a no-depth decal, pulled
+# hard toward the eye) lay 3 mm under the docks' working ground and was drawn after it, so it
+# lost near the eye and won past ~20 m, and the line between them walked with the visitor. The
+# yard now draws before the working ground; this holds the draw order and its wiring.
+step "the 1871 yard ground draws under the working ground, by draw order (T-4002)" \
+  node tools/test_ground_decal_order_1871.mjs
+selftest "the 1871 ground-order check fires with the yard back after the ground (T-4002)" \
+  node tools/test_ground_decal_order_1871.mjs --self-test
 
 # T-3231. A corner ramp's head corners lie exactly on its edge; where the parity test
 # put one outside the ramp and outside the face's bands it took the roadway's level

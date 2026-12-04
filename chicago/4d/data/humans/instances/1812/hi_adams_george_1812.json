@@ -8,7 +8,7 @@
   },
   "placement": {
     "local_e": 1151.8,
-    "local_n": 202.7,
+    "local_n": 202.2,
     "heading_deg": 90,
     "anchor": "terrain"
   },
@@ -23,7 +23,7 @@
       "kind": "beat",
       "to": {
         "local_e": 1157.6,
-        "local_n": 202.7
+        "local_n": 202.2
       },
       "face_deg": 180
     },
@@ -46,7 +46,7 @@
             "indoors": false,
             "at": {
               "local_e": 1151.8,
-              "local_n": 202.7,
+              "local_n": 202.2,
               "heading_deg": 90
             },
             "activity": "walk",
@@ -54,7 +54,7 @@
             "duty": true,
             "to_point": {
               "local_e": 1157.6,
-              "local_n": 202.7
+              "local_n": 202.2
             }
           },
           {
@@ -70,7 +70,7 @@
             "indoors": false,
             "at": {
               "local_e": 1151.8,
-              "local_n": 202.7,
+              "local_n": 202.2,
               "heading_deg": 90
             },
             "activity": "walk",
@@ -78,7 +78,7 @@
             "duty": true,
             "to_point": {
               "local_e": 1157.6,
-              "local_n": 202.7
+              "local_n": 202.2
             }
           },
           {
@@ -94,7 +94,7 @@
             "indoors": false,
             "at": {
               "local_e": 1151.8,
-              "local_n": 202.7,
+              "local_n": 202.2,
               "heading_deg": 90
             },
             "activity": "work",
@@ -120,7 +120,7 @@
             "indoors": false,
             "at": {
               "local_e": 1151.8,
-              "local_n": 202.7,
+              "local_n": 202.2,
               "heading_deg": 90
             },
             "activity": "walk",
@@ -128,7 +128,7 @@
             "duty": true,
             "to_point": {
               "local_e": 1157.6,
-              "local_n": 202.7
+              "local_n": 202.2
             }
           }
         ],
@@ -142,7 +142,7 @@
             "indoors": false,
             "at": {
               "local_e": 1151.8,
-              "local_n": 202.7,
+              "local_n": 202.2,
               "heading_deg": 90
             },
             "activity": "walk",
@@ -150,7 +150,7 @@
             "duty": true,
             "to_point": {
               "local_e": 1157.6,
-              "local_n": 202.7
+              "local_n": 202.2
             }
           },
           {
@@ -166,7 +166,7 @@
             "indoors": false,
             "at": {
               "local_e": 1151.8,
-              "local_n": 202.7,
+              "local_n": 202.2,
               "heading_deg": 90
             },
             "activity": "walk",
@@ -174,7 +174,7 @@
             "duty": true,
             "to_point": {
               "local_e": 1157.6,
-              "local_n": 202.7
+              "local_n": 202.2
             }
           },
           {
@@ -190,7 +190,7 @@
             "indoors": false,
             "at": {
               "local_e": 1151.8,
-              "local_n": 202.7,
+              "local_n": 202.2,
               "heading_deg": 90
             },
             "activity": "work",
@@ -209,7 +209,7 @@
             "indoors": false,
             "at": {
               "local_e": 1151.8,
-              "local_n": 202.7,
+              "local_n": 202.2,
               "heading_deg": 90
             },
             "activity": "walk",
@@ -217,7 +217,7 @@
             "duty": true,
             "to_point": {
               "local_e": 1157.6,
-              "local_n": 202.7
+              "local_n": 202.2
             }
           }
         ],

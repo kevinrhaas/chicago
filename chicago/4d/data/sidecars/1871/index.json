@@ -469,6 +469,12 @@
       "asset": "gltf/michigan_avenue_hotel_1871__hotel_1870_1871.glb"
     },
     {
+      "id": "michigan_southern_rock_island_depot_1871",
+      "name": "The Michigan Southern and Rock Island passenger depot",
+      "sidecar": "sidecars/1871/michigan_southern_rock_island_depot_1871.json",
+      "asset": "gltf/michigan_southern_rock_island_depot_1871__depot_1867_1871.glb"
+    },
+    {
       "id": "munger_armour_elevator_1871",
       "name": "Munger & Armour's Elevator",
       "sidecar": "sidecars/1871/munger_armour_elevator_1871.json",

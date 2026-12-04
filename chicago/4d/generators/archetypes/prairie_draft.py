@@ -57,6 +57,11 @@ MATERIALS = {
     "door":   {"color": (0.18, 0.10, 0.06), "roughness": 0.6},
     # T-1934: an ashlar wall's joints, a shade under its stone (a record's `tint` sets it)
     "joint":  {"color": (0.24, 0.21, 0.17), "roughness": 0.95},
+    # T-2163: a street boundary's cast iron (a draft's own fence, when it names one). Last in
+    # the order, so a draft without one writes the same bytes it did before.
+    "iron":   {"color": (0.035, 0.035, 0.04), "roughness": 0.55, "metallic": 0.4},
+    # T-2163: a builder's hoarding: rough pine boards gone grey-brown in the weather
+    "boards": {"color": (0.20, 0.17, 0.13), "roughness": 0.95},
 }
 ORDER = tuple(MATERIALS)
 
@@ -1250,7 +1255,12 @@ def build(params, structure_id: str):
     if gothic:
         dressed |= set(gothic.get("dressed_faces", []))
     if is_house and e.get("works"):
-        return works_shell(m, e, parts, pf, hs, stone, lot_v0, lot_v1, party, facts, rnd)
+        m, facts = works_shell(m, e, parts, pf, hs, stone, lot_v0, lot_v1, party, facts, rnd)
+        for feat in e.get("features", []):
+            if feat["kind"] == "street_boundary":
+                facts["street_boundary"] = street_boundary(m, feat, plan, e, stone)
+        facts["triangles"] = m.triangles()
+        return m, facts
 
     for i, p in enumerate(parts):
         u0, v0, u1, v1 = p["rect"]
@@ -1579,6 +1589,8 @@ def build(params, structure_id: str):
             doors += d_
         elif kind == "party_wall":
             facts["party_wall_top_m"] = party_wall(m, parts, float(feat["v"]), eave_of, e)
+        elif kind == "street_boundary":
+            facts["street_boundary"] = street_boundary(m, feat, plan, e, stone)
     if e.get("station"):
         facts["station"] = station(m, e["station"], main["rect"], main_eave, hs)
     facts["windows"] = windows
@@ -1589,6 +1601,95 @@ def build(params, structure_id: str):
     facts["triangles"] = m.triangles()
     facts["roll"] = round(rnd(), 6)   # the stream's first draw, so a seed change is visible
     return m, facts
+
+
+# ---------------------------------------------------------------- a street boundary (T-2163)
+
+def street_boundary(m: Mesh, feat: dict, plan: dict, e: dict, stone: str) -> dict:
+    """T-2163: the draft's own street boundary, for a draft lot no per-building ticket has
+    fenced yet. Laid in the plan frame on the street line (`plan.street_u`, less `line_back_m`),
+    from one lot line to the other (`lot_v`), stopped at a gateway.
+
+      iron_on_curb  the district's commonest front (K11 `spear_on_curb`, read off the
+                    photographed fronts of 1600-1636 and 1815-2036): a stone curb, square cast
+                    posts, two rails and spear-headed bars, and a stone pier each side of a
+                    walk gateway on the door's line (`gate_at: "door"`) or at `gate_v`.
+      hoarding      a builder's close-boarded fence on the line of a house still rising on the
+                    target date, its posts and rails inside, with a pair of wagon leaves (shut)
+                    on the old front walk's line (`gate_at: "door"`), the lot's open side
+                    (`gate_at: "open_side"`) or at `gate_v`.
+
+    Every piece is the draft's reconstruction (the record's liberty); `facts` says what was laid."""
+    style = feat.get("style", "iron_on_curb")
+    v_lo, v_hi = (float(x) for x in plan["lot_v"])
+    line = float(plan["street_u"]) - float(feat.get("line_back_m", 0.2))
+    main = plan["parts"][0]["rect"]
+    mu0, mv0, mu1, mv1 = main
+    if "gate_v" in feat:
+        gc = float(feat["gate_v"])
+    elif feat.get("gate_at", "door") == "door":
+        n = int(e.get("front_bays", 3))
+        centres = _spread(mv0, mv1, n, 0.7)
+        hi = e.get("v_toward", "north")
+        lo = {"north": "south", "south": "north"}[hi]
+        ent = e.get("entrance", "north")
+        gc = centres[-1] if ent == hi else centres[0] if ent == lo else centres[len(centres) // 2]
+    else:      # the open side: the wider of the two strips beside the main body
+        gc = (mv1 + v_hi) / 2 if v_hi - mv1 >= mv0 - v_lo else (v_lo + mv0) / 2
+    # an iron front's gateway clears the stoop it lets onto (its piers stand beside the flight)
+    gw = float(feat.get("gate_w_m", float(e.get("stoop_width_m", 1.8)) + 0.3 if style == "iron_on_curb" else 3.6))
+    g0, g1 = max(v_lo + 0.3, gc - gw / 2), min(v_hi - 0.3, gc + gw / 2)
+    runs = [(v_lo + 0.05, g0), (g1, v_hi - 0.05)]
+    runs = [(a, b) for a, b in runs if b - a > 0.2]
+    out = {"style": style, "line_u_m": round(line, 3), "gateway_v_m": [round(g0, 3), round(g1, 3)],
+           "runs_v_m": [[round(a, 3), round(b, 3)] for a, b in runs]}
+    if style == "iron_on_curb":
+        h, cw, ch, pier = float(feat.get("height_m", 1.15)), 0.3, 0.22, 0.42
+        bars = 0
+        for a, b in runs:
+            m.box(stone, line - cw / 2, line + cw / 2, a, b, 0.0, ch)
+            m.box("iron", line - 0.015, line + 0.015, a, b, ch + 0.08, ch + 0.12)           # bottom rail
+            m.box("iron", line - 0.015, line + 0.015, a, b, h - 0.12, h - 0.08)             # top rail
+            k = max(1, round((b - a) / 0.13))
+            for j in range(k + 1):
+                s = a + (b - a) * j / k
+                m.box("iron", line - 0.009, line + 0.009, s - 0.009, s + 0.009, ch, h)
+                m.box("iron", line - 0.02, line + 0.02, s - 0.02, s + 0.02, h, h + 0.06)    # the spear
+                bars += 1
+            for s in _spread(a, b, max(2, round((b - a) / 2.4) + 1), 0.0):
+                m.box("iron", line - 0.035, line + 0.035, s - 0.035, s + 0.035, ch, h + 0.1)
+        for s in (g0, g1):     # a stone pier each side of the walk gateway, the gate standing open
+            c = s - pier / 2 if s == g0 else s + pier / 2
+            m.box(stone, line - pier / 2, line + pier / 2, c - pier / 2, c + pier / 2, 0.0, h + 0.2)
+            m.box(stone, line - pier / 2 - 0.05, line + pier / 2 + 0.05, c - pier / 2 - 0.05, c + pier / 2 + 0.05,
+                  h + 0.2, h + 0.32)
+        out.update(bars=bars, height_m=h)
+    else:
+        h = float(feat.get("height_m", 2.4))
+        posts = 0
+        for a, b in runs:
+            m.box("boards", line - 0.025, line + 0.025, a, b, 0.0, h)                       # the boards
+            k = max(1, round((b - a) / 0.2))
+            for j in range(1, k):                                       # the joints, street face
+                s = a + (b - a) * j / k
+                m.box("joint", line + 0.025, line + 0.032, s - 0.008, s + 0.008, 0.02, h - 0.02)
+            for y in (0.4, h - 0.4):
+                m.box("trim", line - 0.1, line - 0.025, a, b, y - 0.06, y + 0.06)           # rails, inside
+            for s in _spread(a, b, max(2, round((b - a) / 2.4) + 1), 0.0):
+                m.box("trim", line - 0.15, line - 0.025, s - 0.06, s + 0.06, 0.0, h + 0.05)
+                posts += 1
+        half = (g1 - g0) / 2
+        for k, (a, b) in enumerate(((g0, g0 + half - 0.02), (g0 + half + 0.02, g1))):    # the wagon leaves, shut
+            m.box("boards", line - 0.03, line + 0.03, a, b, 0.05, h - 0.1)
+            for y in (0.35, h - 0.5):
+                m.box("cornice", line + 0.03, line + 0.08, a + 0.05, b - 0.05, y - 0.07, y + 0.07)
+            m.face("cornice", [(line + 0.08, a + 0.1, 0.42), (line + 0.08, b - 0.1, h - 0.57),
+                            (line + 0.08, b - 0.1, h - 0.43), (line + 0.08, a + 0.1, 0.56)],
+                   (line, (a + b) / 2, h / 2))                                                  # the brace
+        for s in (g0, g1):
+            m.box("trim", line - 0.1, line + 0.1, s - 0.1, s + 0.1, 0.0, h + 0.2)
+        out.update(posts=posts, height_m=h, wagon_gate_m=round(g1 - g0, 3))
+    return out
 
 
 # ---------------------------------------------------------------- a station's dressing (T-2399)

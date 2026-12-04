@@ -496,6 +496,11 @@ console.log('PASS dayless handback survives unavailable/rejected/throwing routes
   ].join('\n')} })`, { Math, Number,
     PATH_TURN_DEG_S: Number(source.match(/export const PATH_TURN_DEG_S = ([0-9.]+);/)[1]),
     PATH_STAND_TURN_DEG: Number(source.match(/const PATH_STAND_TURN_DEG = ([0-9.]+);/)[1]),
+    // T-3553: a drawn figure's turn a frame is capped (turnLimit), and a walk ended on the ground stands on it.
+    GROUND_EPS_M: Number(source.match(/export const GROUND_EPS_M = ([0-9.]+);/)[1]),
+    turnLimit: vm.runInNewContext(`(${method('function turnLimit(actor, dt)', '\n}\n')}\n})`, {
+      PATH_TURN_DEG_S: Number(source.match(/export const PATH_TURN_DEG_S = ([0-9.]+);/)[1]),
+      TURN_FRAME_MAX_DEG: Number(source.match(/export const TURN_FRAME_MAX_DEG = ([0-9.]+);/)[1]), Math }),
     // The walk's own path helpers (Kevin 2026-11-29, no doubling back on a stoop), from the same source.
     ...vm.runInNewContext(`${source.match(/export const PATH_BACKTRACK_M[^\n]*\n/)[0].replace('export ', '')}
       ${method('export function smoothPathPoints', '\n}\n').replace('export ', '')}\n}

@@ -3,6 +3,7 @@
 import json
 import math
 import re
+from sys import float_info
 
 MAX_RECIPE_BYTES = 2 * 1024 * 1024
 
@@ -112,7 +113,7 @@ def lathe_profile(profile, label):
 
 
 def part(item, label, *, template=False):
-    optional = ("yaw", "pitch", "bevel", "profile")
+    optional = ("yaw", "pitch", "bevel", "profile", "segments")
     fields(item, label, ("shape", "center", "size", "texture"), (*optional, "textureSlot") if template else optional)
     shape = item["shape"]
     if shape not in ("box", "cylinder", "lathe"):
@@ -125,6 +126,9 @@ def part(item, label, *, template=False):
         if shape == "lathe":
             fail(label, "use the lathe profile to shape its edges")
         number(item["bevel"], label, 0, min(item["size"]) / 3)
+    if "segments" in item and (shape != "cylinder" or type(item["segments"]) is not int
+                               or not 3 <= item["segments"] <= 96):
+        fail(label, "cylinder segments must be a whole number between 3 and 96")
     if shape == "lathe":
         lathe_profile(item.get("profile"), label)
     elif "profile" in item:
@@ -229,9 +233,25 @@ def source_identity(document, source_sha=None):
         fail("sourceSha256", "use the SHA-256 of the exact reviewed MatterPak")
 
 
+def validate_furniture_placements(placements, reserved=()):
+    if not isinstance(placements, list) or len(placements) > 64:
+        fail("placements", "expected up to 64 furniture placements")
+    seen = set(reserved)
+    for placement in placements:
+        fields(placement, "placement", ("id", "catalogId", "at", "rotation"))
+        ident = placement["id"]
+        identifier(ident, "placement")
+        if not ident.startswith("furniture-") or ident in seen:
+            fail(ident, "expected a unique furniture instance ID")
+        seen.add(ident)
+        identifier(placement["catalogId"], ident)
+        vector(placement["at"], 2, ident, -float_info.max, float_info.max)
+        number(placement["rotation"], ident, -180, 180)
+
+
 def validate_recipe(recipe, source_sha=None):
     fields(recipe, "document", ("version", "sourceSha256", "objects"),
-           ("route", "navigation", "archetypes", "surfaces", "surfaceGroups"))
+           ("route", "navigation", "archetypes", "surfaces", "surfaceGroups", "placements"))
     source_identity(recipe, source_sha)
     archetypes = recipe.get("archetypes", {})
     if not isinstance(archetypes, dict) or len(archetypes) > 128:
@@ -318,6 +338,7 @@ def validate_recipe(recipe, source_sha=None):
     surfaces(patches, seen)
     if "surfaceGroups" in recipe:
         surface_groups(recipe["surfaceGroups"], {patch["id"] for patch in patches}, seen)
+    validate_furniture_placements(recipe.get("placements", []), seen)
     if "navigation" in recipe:
         navigation = recipe["navigation"]
         fields(navigation, "navigation", ("cell", "radius"), ("dynamicObjects",))
@@ -384,10 +405,13 @@ def apply_surface_edits(patches, edits):
 def apply_choices(recipe, choices, *, recipe_sha256=None):
     validate_recipe(recipe)
     fields(choices, "choices", ("version", "sourceSha256", "decisions"),
-           ("recipeSha256", "moves", "rotations", "surfaceEdits"))
+           ("recipeSha256", "moves", "rotations", "surfaceEdits", "placements"))
     source_identity(choices, recipe["sourceSha256"])
     if "recipeSha256" in choices and (not recipe_sha256 or choices["recipeSha256"] != recipe_sha256):
         fail("recipeSha256", "use the exact cleanup recipe loaded by the viewer")
+    placements = choices.get("placements", [])
+    if placements and "recipeSha256" not in choices:
+        fail("recipeSha256", "furniture placements require the exact cleanup recipe")
     decisions = choices["decisions"]
     if not isinstance(decisions, dict):
         fail("choices", "expected decisions keyed by reviewed object ID")
@@ -438,6 +462,10 @@ def apply_choices(recipe, choices, *, recipe_sha256=None):
             applied = {**applied, "yaw": yaw}
         objects.append(applied)
     result = {**recipe, "objects": objects}
+    validate_furniture_placements(placements)
+    result.pop("placements", None)
+    if placements:
+        result["placements"] = placements
     if "surfaceEdits" in choices:
         patches = apply_surface_edits(recipe.get("surfaces", []), choices["surfaceEdits"])
         if "surfaces" in recipe:

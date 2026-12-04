@@ -85,7 +85,7 @@ const grey = v => { const g = Math.max(0, Math.min(255, Math.round(v))); return 
  * below — roadways (dirt, then boulders, then wood block), the gutters, the plank
  * crossings, then the raised walks, the stone flags laid over them and the raised
  * stretches. Keep anything opaque that lies under the streets below 10 (the yard
- * ground is 9.5).
+ * ground is 0.1, see DRESS_ORDER).
  */
 export const STREET_DECAL_ORDER = Object.freeze({ streets: 10, crossings: 10.2, walks: 10.3 });
 /**
@@ -100,7 +100,15 @@ export const STREET_DECAL_ORDER = Object.freeze({ streets: 10, crossings: 10.2, 
  */
 export const DECAL_OFFSET = Object.freeze({ factor: -2, units: -8 });
 const ROADWAY_RANK = Object.freeze({ dirt: 0, setts: 0.01, woodblock: 0.02 });
-const DRESS_ORDER = Object.freeze({ yard: 9.5, samuels: 10.05, worn: 10.06, gutters: 10.1, flags: 10.31, raised: 10.32, raisedFlags: 10.33 });
+/**
+ * `yard` draws first of all the dress, after the terrain (order 0) and BEFORE the landmarks'
+ * working ground (landmarks.js GROUND_RENDER_ORDER, 0.2): the North Division box runs over the
+ * docks' ground by the river, 3 mm under it, and drawn after it (it was 9.5) the yard's stronger
+ * pull won past some 20 m and lost nearer, so the line between them walked with the walker and
+ * the square flashed (the owner, 2026-12-04). Writing no depth, the yard is drawn over by any
+ * ground laid after it, and still lies over the terrain it is laid on.
+ */
+const DRESS_ORDER = Object.freeze({ yard: 0.1, samuels: 10.05, worn: 10.06, gutters: 10.1, flags: 10.31, raised: 10.32, raisedFlags: 10.33 });
 
 /**
  * How much of a winter's snow each 1871 ground layer keeps: season.js chiSeason's `kind`

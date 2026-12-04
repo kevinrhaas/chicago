@@ -92,6 +92,7 @@
     "armour_dole_elevator_1871",
     "great_central_depot_1871",
     "cnw_wells_street_depot_1871",
+    "michigan_southern_rock_island_depot_1871",
     "woods_museum_1871",
     "randolph_front_west_of_woods_museum_1871",
     "randolph_fronts_east_of_woods_museum_1871",
@@ -409,6 +410,24 @@
       "local_e": -345,
       "local_n": -1965.3,
       "yaw_deg": 60
+    },
+    {
+      "id": "fire_the_sands",
+      "label": "The lake shore at the foot of Erie Street, looking north-east over the water",
+      "short": "The sands",
+      "glyph": "street",
+      "local_e": 1438.0,
+      "local_n": 838.0,
+      "yaw_deg": 18.4
+    },
+    {
+      "id": "fire_harrison_wabash",
+      "label": "Harrison Street east of State, looking across at its north side toward the Wabash Avenue church",
+      "short": "Harrison Street",
+      "glyph": "street",
+      "local_e": 885.0,
+      "local_n": -1384.5,
+      "yaw_deg": 31.6
     }
   ],
   "layers": [

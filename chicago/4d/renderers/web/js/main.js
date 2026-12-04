@@ -7077,7 +7077,9 @@ async function boot() {
         load: (ids = []) => { for (const id of ids) void api.townTransport?.stageWant?.(id)?.catch?.(() => {}); void api.townTransport?.ready?.()?.catch?.(() => {}); },
         release: (id) => api.townTransport?.stageRelease?.(id) },
       horses: { create: (spec) => api.riding?.stageHorse?.(spec) ?? null },
-      burning: { add: (fn) => fireState.engine?.alight?.(fn) ?? null },
+      burning: { add: (fn) => fireState.engine?.alight?.(fn) ?? null,
+        // T-3917: a stage's powder going off at its second (city-fire.js blastNow).
+        blast: (id) => fireState.engine?.blastNow?.(id) ?? false },
     };
   }
   async function startFireScenes() {

@@ -1,4 +1,37 @@
 export const CHANGELOG = [ // newest first
+  { v: 3560, ts: '2026-12-04T17:52:58.603Z', date: 'Dec 4, 2026, 11:52 AM CT', title: 'People step up kerbs and turn smoothly', kind: 'fix',
+    items: [
+      'People step onto and off raised plank walks over a stride, no half-metre pop',
+      'Nobody turns more than a step\'s worth in one frame, even on a slow frame',
+      'The 1835 garrison falls in by ranks; 1812 sentries keep off the pickets and children at the garrison door stop bumping',
+    ] },
+  { v: 3559, ts: '2026-12-04T17:52:58.603Z', date: 'Dec 4, 2026, 11:52 AM CT', title: 'Every Prairie Avenue lot now has its front fence', kind: 'feature',
+    items: [
+      '1635 Prairie, the empty Forsyth house, stands behind an iron fence with an open gate.',
+      '2126 Prairie, the Robbins house going up, stands behind a builder\'s board fence and wagon gate.',
+    ] },
+  { v: 3558, ts: '2026-12-04T16:38:31.729Z', date: 'Dec 4, 2026, 10:38 AM CT', title: '1871 ships\' masts and rigging no longer pop in', kind: 'fix',
+    items: [
+      'Every 1871 ship shows her masts and rigging from afar, fading in with distance instead of appearing as you walk up.',
+      'A ship\'s finer detail blends in as you come closer, at Full, Balanced and Light, on computers and phones.',
+    ] },
+  { v: 3557, ts: '2026-12-04T16:35:52.748Z', date: 'Dec 4, 2026, 10:35 AM CT', title: '1871 North Side docks no longer flash as you walk', kind: 'fix',
+    items: [
+      'The docks\' ground by the river stays put as you walk, instead of a big square swapping between dock and yard.',
+    ] },
+  { v: 3556, ts: '2026-12-04T16:30:20.832Z', date: 'Dec 4, 2026, 10:30 AM CT', title: 'Restore and furnish rooms in Places', kind: 'feature',
+    items: [
+      'Explore the Wine Store\'s repaired glazing, trim and floor.',
+      'Furnish cleared rooms and compare the Wine Store in four matched views.',
+      'Walk through Aon Lobby, a second Matterport scan.',
+    ] },
+  { v: 3555, ts: '2026-12-04T15:42:48.926Z', date: 'Dec 4, 2026, 9:42 AM CT', title: 'The Rock Island depot stands at the head of LaSalle', kind: 'feature',
+    items: [
+      'The Michigan Southern and Rock Island\'s stone depot stands between Jackson and Van Buren, with its towers and long car-shed.',
+      'Its trains now come up LaSalle Street\'s line on a cinder bed and run into the shed.',
+      'The Palmer House omnibus waits at its door on Jackson Street.',
+      'No tree or hitching post stands on a railway track any more.',
+    ] },
   { v: 3554, ts: '2026-12-04T14:14:46.968Z', date: 'Dec 4, 2026, 8:14 AM CT', title: '1871 parks and squares as the sources show them', kind: 'improvement',
     items: [
       'Union, Jefferson and Lincoln parks have their ponds, bridges, drives, walks and trees; Dearborn Park its iron railing and Washington Square its fence and concrete walks.',

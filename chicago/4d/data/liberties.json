@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1385,
+  "count": 1387,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -1820,6 +1820,10 @@
     {
       "id": "michigan_avenue_hotel_1871",
       "name": "The Michigan Avenue Hotel, Michigan Avenue and Congress Street"
+    },
+    {
+      "id": "michigan_southern_rock_island_depot_1871",
+      "name": "The Michigan Southern and Rock Island passenger depot"
     },
     {
       "id": "miller_house",
@@ -83468,15 +83472,15 @@
         },
         {
           "label": "The scenes the accounts set at the stops",
-          "text": "read: at the Court House, \"the released prisoners, all bareheaded, many barefooted, rushed into the street... A large truck, loaded with ready-made clothing, was passing the corner of Randolph Street at the time. In an instant the ex-prisoners swarmed upon it, emptied it of its contents\" (Andreas vol. 2 p. 725); at the Parmelee stable, \"Messrs. J. W. Parmelee and J. E. Sullivan... were at the stable, hoping to be able to prevent the destruction of the building\" until the fire \"compel[led] them to flee for their lives\", in a stable that \"would have been occupied for the first time on Wednesday\" (p. 719); at the Water Works, \"men with buckets of water were stationed upon the roof and between that and the ceiling\" (the Board of Public Works' report for 1871, p. 742). Reconstructed: the six prisoners, their way out along the Court House's south front and up Clark Street, the truck (an express wagon of the town's teams, its load drawn as dry goods) stopped at the Clark Street corner of Randolph, the moment it is empty and the ways they scatter with the clothes (north and east, away from the fire); their dress, the town's shirt and waistcoat with no hat, and their shoes, the figure's own (it has no bare foot to show, so \"many barefooted\" is not drawn); Parmelee's and Sullivan's dress (a 1904 gentleman's and an 1835 merchant's, until 1871 dress is drawn), their places before the westmost carriage door on Jackson Street, the moment they run and their way up Franklin Street, and the watchers at the corner stepping back as they come; the three men on the engine house roof, their places in its south half, their buckets and their stooping and straightening. They are not shown leaving: the men were \"driven from the buildings\" a few minutes before four, after the stop's hour. Not staged: the men charged with murder led away in handcuffs, the people standing in the lake on the North Side sands (no stop has the lake in view) and the gunpowder at Harrison Street and Wabash Avenue (no stop stands there at that hour), which later work carries on."
+          "text": "read: at the Court House, \"the released prisoners, all bareheaded, many barefooted, rushed into the street... A large truck, loaded with ready-made clothing, was passing the corner of Randolph Street at the time. In an instant the ex-prisoners swarmed upon it, emptied it of its contents\" (Andreas vol. 2 p. 725); at the Parmelee stable, \"Messrs. J. W. Parmelee and J. E. Sullivan... were at the stable, hoping to be able to prevent the destruction of the building\" until the fire \"compel[led] them to flee for their lives\", in a stable that \"would have been occupied for the first time on Wednesday\" (p. 719); at the Water Works, \"men with buckets of water were stationed upon the roof and between that and the ceiling\" (the Board of Public Works' report for 1871, p. 742). Reconstructed: the six prisoners, their way out along the Court House's south front and up Clark Street, the truck (an express wagon of the town's teams, its load drawn as dry goods) stopped at the Clark Street corner of Randolph, the moment it is empty and the ways they scatter with the clothes (north and east, away from the fire); their dress, the town's shirt and waistcoat with no hat, and their shoes, the figure's own (it has no bare foot to show, so \"many barefooted\" is not drawn); Parmelee's and Sullivan's dress (a 1904 gentleman's and an 1835 merchant's, until 1871 dress is drawn), their places before the westmost carriage door on Jackson Street, the moment they run and their way up Franklin Street, and the watchers at the corner stepping back as they come; the three men on the engine house roof, their places in its south half, their buckets and their stooping and straightening. They are not shown leaving: the men were \"driven from the buildings\" a few minutes before four, after the stop's hour. Not staged: the men charged with murder led away in handcuffs, the people standing in the lake on the North Side sands (no stop has the lake in view) and the gunpowder at Harrison Street and Wabash Avenue (no stop stands there at that hour), which later work carries on. **The people in the lake and the powder at Harrison Street:** two stops were added where the accounts set these scenes. Read: on the vacant grounds by the lake, Judge Lambert Tree found the sand \"dotted all over, at short intervals, with piles of trunks, chairs, tables, beds\"; after daylight they burned, \"Some persons drove their horses into the lake... and men, women and children waded out and clambered upon the wagons\", and \"the lake was lined with people who were standing in the water at various depths, from their knees to their waists, all with their backs to the storm of fire\"; a girl near him kept a canary in a cage under her shawl (Andreas vol. 2 p. 744). At Harrison Street, a \"red-capped chap, in a square box-wagon\" with \"several hundred pounds of powder\" laid flat the wooden house on the north-east corner of State Street, then the \"three-story double brick\" east of it, then the small frame house by the Wabash Avenue Methodist Church once it was alight, and the church stood (pp. 739-740). Reconstructed: the stop's hour (seven o'clock at the sands, ten at Harrison Street, each inside the span the accounts give, `sands-hour`, `harrison-hour`); which shore the sands stop stands on (the foot of Erie Street, inside the grounds Tree bounds); how many stand in the water, where, how deep (the water is drawn at the figure's knees to its waist, not at the depth the scene's lake bed gives there), and their looks back at the fire; the town's grocer's wagon standing in the lake as the team driven in, its horses' legs in the water, and its two riders; the piles, what is in them and which are alight; the girl's cage drawn uncovered, carried and not in her lap. At Harrison Street: the town draws two houses between State Street and the church (its lot against the church is not drawn, the church standing over a corner of it), so the corner house stands for the account's corner house, blown before the hour, the cottage beside it stands for the small frame house, a lot west of where the account puts it, and the double brick's place is shown already empty; when each goes (09:45, 09:50, 10:06, `blasts` in the 1871 fire data); the powder wagon (an express wagon of the town's teams, with kegs), driven off before the house goes; the two men at the kegs, their running back, the watchers stepping back; the house going as a flash, smoke, sparks and a fall to a heap, heard as the collapse's own falling-masonry sound (no recording of a charge of powder is held); the red cap not drawn (there is no red cap to put on a figure yet). Two engines stood there \"powerless from want of water\"; they are told, not drawn."
         },
         {
           "label": "Review",
-          "text": "the research notes on jaunt great fire (`crowd`, `mattress`, `loaders`, the stops' `carry`, `teams`, `props`; `runaway`, burning load, give way; `prisoners`, parmelee men, draw back, roof men), the walkthrough's stage props code (GOODS), the walkthrough's jaunt stage code (`take`, `goodsFrame`, `loadFrame`, `lightLoad`; `upFrame`, a team's `unload`), the walkthrough's human wear code (bareheaded 1871), the walkthrough's city fire code (`alight`), the walkthrough's town transport code (`createTeamsterAssembly` `loose`), the walkthrough's fire crowd code (`BANDS`, `PACES`, load shares), the walkthrough's crowd code (`LOADS`, the run frames, `placeRoute`), the walkthrough's fire scenes code (`GROUPS`, `WALKING`, `planScenes`; `MOVERS`, `TRAFFIC`, `planTraffic`), the walkthrough's transport loop code (`stageHide`), the saddle horses data (stage scenes, tack `1871`)."
+          "text": "the research notes on jaunt great fire (`crowd`, `mattress`, `loaders`, the stops' `carry`, `teams`, `props`; `runaway`, burning load, give way; `prisoners`, parmelee men, draw back, roof men), the research notes on jaunt great fire, the walkthrough's city fire code (`blastNow`, `blastFx`), the 1871 fire data (`blasts`), the walkthrough's stage props code (GOODS), the walkthrough's jaunt stage code (`take`, `goodsFrame`, `loadFrame`, `lightLoad`; `upFrame`, a team's `unload`), the walkthrough's human wear code (bareheaded 1871), the walkthrough's city fire code (`alight`), the walkthrough's town transport code (`createTeamsterAssembly` `loose`), the walkthrough's fire crowd code (`BANDS`, `PACES`, load shares), the walkthrough's crowd code (`LOADS`, the run frames, `placeRoute`), the walkthrough's fire scenes code (`GROUPS`, `WALKING`, `planScenes`; `MOVERS`, `TRAFFIC`, `planTraffic`), the walkthrough's transport loop code (`stageHide`), the saddle horses data (stage scenes, tack `1871`)."
         },
         {
           "label": "Recorded",
-          "text": "2026-11-27 (T-3814); 2026-11-28 (T-3815, T-3816); 2026-11-29 (T-3816, the scenes and the traffic in free roam); 2026-11-30 (T-3817, the scenes the accounts set at the stops)."
+          "text": "2026-11-27 (T-3814); 2026-11-28 (T-3815, T-3816); 2026-11-29 (T-3816, the scenes and the traffic in free roam); 2026-11-30 (T-3817, the scenes the accounts set at the stops); 2026-12-04 (T-3917, the sands and Harrison Street)."
         }
       ],
       "work_refs": [
@@ -87723,7 +87727,7 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "the owner, 2026-11-29 and 2026-12-01: *\"if you know where all the horse car lines are and what they were called and colors etc of the carriages and stops etc then fill all those out, the entire transit network\"*, then *\"Do it!\"*. “The 1871 city's horse railways: their tracks on every line a source names, and cars running on the four double-track lines”, -3844 and -3868 stand as written; this entry adds four things. **The omnibuses.** the lay horse railways 1871 tool lays four closed runs (the horse railways 1871 data `omnibus.runs`), each between one of the principal hotels the city builds and a railroad depot: the Tremont House to the Great Central depot at the foot of Lake Street, the Sherman House over the Wells Street bridge to the North Western's Wells Street depot, the Palmer House to the Michigan Southern and Rock Island depot on Van Buren Street, and the Briggs House over the Lake Street bridge to the Union depot on the West Side. Two omnibuses work each run. the walkthrough's horse railway 1871 code draws each as a box-bodied omnibus on four wheels (smaller fore wheels), five windows a side, a rear door and step, an arched roof with a baggage rail, and the driver seated on the box over a pair of horses; there is no conductor (the fare went in at the door). Each stands at the hotel's door and at the depot about a minute and a half, and runs at a walk and slow trot (about 2.6 m/s). **Edwards' departures.** The seven places Edwards' timetable says the cars leave from (State and Randolph; Twenty-second; the southern limits; the foot of North Water; the city limits on North Clark; Larrabee and Center; North Avenue and Sedgwick) are marked as stops, each with his words. **Graceland.** Edwards' hourly North Side car to Graceland is recorded as not laid: it runs on beyond Fullerton Avenue, the plan's northern edge. **The map.** The minimap and the Map draw every section of track in its company's colour (heavier where double), each line named by its service board, the omnibus runs dashed, the departures as stops, and a key."
+          "text": "the owner, 2026-11-29 and 2026-12-01: *\"if you know where all the horse car lines are and what they were called and colors etc of the carriages and stops etc then fill all those out, the entire transit network\"*, then *\"Do it!\"*. “The 1871 city's horse railways: their tracks on every line a source names, and cars running on the four double-track lines”, -3844 and -3868 stand as written; this entry adds four things. **The omnibuses.** the lay horse railways 1871 tool lays four closed runs (the horse railways 1871 data `omnibus.runs`), each between one of the principal hotels the city builds and a railroad depot: the Tremont House to the Great Central depot at the foot of Lake Street, the Sherman House over the Wells Street bridge to the North Western's Wells Street depot, the Palmer House to the Michigan Southern and Rock Island depot on Jackson Street at the head of LaSalle Street (on Van Buren Street), and the Briggs House over the Lake Street bridge to the Union depot on the West Side. Two omnibuses work each run. the walkthrough's horse railway 1871 code draws each as a box-bodied omnibus on four wheels (smaller fore wheels), five windows a side, a rear door and step, an arched roof with a baggage rail, and the driver seated on the box over a pair of horses; there is no conductor (the fare went in at the door). Each stands at the hotel's door and at the depot about a minute and a half, and runs at a walk and slow trot (about 2.6 m/s). **Edwards' departures.** The seven places Edwards' timetable says the cars leave from (State and Randolph; Twenty-second; the southern limits; the foot of North Water; the city limits on North Clark; Larrabee and Center; North Avenue and Sedgwick) are marked as stops, each with his words. **Graceland.** Edwards' hourly North Side car to Graceland is recorded as not laid: it runs on beyond Fullerton Avenue, the plan's northern edge. **The map.** The minimap and the Map draw every section of track in its company's colour (heavier where double), each line named by its service board, the omnibus runs dashed, the departures as stops, and a key."
         },
         {
           "label": "Not invented",
@@ -87747,7 +87751,8 @@
         }
       ],
       "work_refs": [
-        "T-3898"
+        "T-3898",
+        "T-3996"
       ]
     },
     {
@@ -87940,7 +87945,7 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "the 1871 scene's railways are laid as real track (hewn ties, iron rail at 4 ft 8½ in, a cinder bed, switches and ladders) on centrelines generated by the lay railways 1871 tool from the 1871 spec data and the 1870 plan's railway corridors (the plan data), written to the 1871 railway data with per-track ids, rail heights and the joins between pieces (the trains of run on them), and drawn by the walkthrough's railway code with the walkthrough's railway decks code: the Illinois Central from the city's south edge up its trestle across the lake and its causeway into the Great Central Depot's six shed tracks, its freight tracks and east tracks to the slips and its engine lead to a turntable; the North-Western along Kinzie Street and up the North Branch, through the Wells Street depot and on along North Water Street under the State Street viaduct to a bumper past State Street, with a freight siding west of State; the Michigan Southern and Rock Island up from the city's south edge in the line Mitchell's map labels \"C.& R.I.R.R.\", angling across Taylor Street into its Van Buren Street depot, joined by the south-western line over the South Branch at 16th Street; the Fort Wayne from the city's south edge past its roundhouse yard south of 12th Street and up the line of Canal Street into the Union Depot. Where the heightfield puts a track over water it stands on a deck: an open pile trestle (four round piles under a cap every 15 ft, sway braces, stringers) or, at a river, two girders on a crib pier between pile bents. Every track ends joined to another, at a depot's or yard's bumper (a timber buffer stop is drawn at each), at a turntable or at the city's edge, and the context city's generic buildings and trees that stood on a track, or within 2.4 m of its centreline or 5 m past a bumper, are dropped by the city 1871 emit generator (the lay railways 1871 tool --check fails on any that remain and on any other kind of end). The Great Central Depot is built as a structure (the record of The Great Central Depot, landmark 1871 archetype): the stone screen across its south end with three round arches, a stepped gable with a raised centre bay, a square pavilion at its west end, and behind it the wooden train shed with board walls, doors to the carriage way and a segmental roof with a smoke lantern along its crown. The made ground's edge against the lake, along the depot grounds and both sides of the causeway, is a wall of timber cribs filled with stone (squared timbers in courses with the fill between them, the cross-ties' ends, a cap level with the yard, fender piles before it and quarry stone dumped at its foot), on the line where the heightfield's bank is under water. The yard's water tank, coal stage and platforms are redrawn as a stave tank in hoops on a braced timber tower with its spout and pump house, a raised plank coal platform with heaps, aprons and a shanty, and low plank platforms. The State Street viaduct's street goes on under its high deck, its bents' posts solid."
+          "text": "the 1871 scene's railways are laid as real track (hewn ties, iron rail at 4 ft 8½ in, a cinder bed, switches and ladders) on centrelines generated by the lay railways 1871 tool from the 1871 spec data and the 1870 plan's railway corridors (the plan data), written to the 1871 railway data with per-track ids, rail heights and the joins between pieces (the trains of run on them), and drawn by the walkthrough's railway code with the walkthrough's railway decks code: the Illinois Central from the city's south edge up its trestle across the lake and its causeway into the Great Central Depot's six shed tracks, its freight tracks and east tracks to the slips and its engine lead to a turntable; the North-Western along Kinzie Street and up the North Branch, through the Wells Street depot and on along North Water Street under the State Street viaduct to a bumper past State Street, with a freight siding west of State; the Michigan Southern and Rock Island up from the city's south edge in the line Mitchell's map labels \"C.& R.I.R.R.\", angling north-west below Taylor Street into the line of LaSalle Street and up it into its depot between Van Buren and Jackson streets (until then it ran up the freight houses' track to Van Buren Street), its freight houses' tracks on the west of Sherman Street, joined by the south-western line over the South Branch at 16th Street; the Fort Wayne from the city's south edge past its roundhouse yard south of 12th Street and up the line of Canal Street into the Union Depot. Where the heightfield puts a track over water it stands on a deck: an open pile trestle (four round piles under a cap every 15 ft, sway braces, stringers) or, at a river, two girders on a crib pier between pile bents. Every track ends joined to another, at a depot's or yard's bumper (a timber buffer stop is drawn at each), at a turntable or at the city's edge, and the context city's generic buildings and trees that stood on a track, or within 2.4 m of its centreline or 5 m past a bumper, are dropped by the city 1871 emit generator (the lay railways 1871 tool --check fails on any that remain and on any other kind of end). The Great Central Depot is built as a structure (the record of The Great Central Depot, landmark 1871 archetype): the stone screen across its south end with three round arches, a stepped gable with a raised centre bay, a square pavilion at its west end, and behind it the wooden train shed with board walls, doors to the carriage way and a segmental roof with a smoke lantern along its crown. The made ground's edge against the lake, along the depot grounds and both sides of the causeway, is a wall of timber cribs filled with stone (squared timbers in courses with the fill between them, the cross-ties' ends, a cap level with the yard, fender piles before it and quarry stone dumped at its foot), on the line where the heightfield's bank is under water. The yard's water tank, coal stage and platforms are redrawn as a stave tank in hoops on a braced timber tower with its spout and pump house, a raised plank coal platform with heaps, aprons and a shanty, and low plank platforms. The State Street viaduct's street goes on under its high deck, its bents' posts solid."
         },
         {
           "label": "What it stands on",
@@ -87977,6 +87982,7 @@
       ],
       "work_refs": [
         "T-3945",
+        "T-3996",
         "T-3944"
       ]
     },
@@ -89159,7 +89165,7 @@
         },
         {
           "label": "Review",
-          "text": "python3 the landmark 1871 emit generator --only <id>, then node the photo match tool on the view under the <id> data; each view's.the match data lists its differences. Stopped, not built: Holy Family (no plate in the scanned copy; its massing stays) the First Congregational Church's old building (the congregation moved in 1870; the old church's fate is unknown); and the Michigan Southern and Rock Island depot, which Andreas puts between Jackson and Van Buren Streets at the head of LaSalle Street, where the scene's 1871 plan carries LaSalle Street on through the block and its railway ends the Rock Island tracks south of Van Buren Street a block to the west (its massing stays)."
+          "text": "python3 the landmark 1871 emit generator --only <id>, then node the photo match tool on the view under the <id> data; each view's.the match data lists its differences. Stopped, not built: Holy Family (no plate in the scanned copy; its massing stays) the First Congregational Church's old building (the congregation moved in 1870; the old church's fate is unknown). The Michigan Southern and Rock Island depot, stopped here at first, is built under “The Michigan Southern and Rock Island depot in its block, the line run into its train shed”."
         },
         {
           "label": "Recorded",
@@ -89168,6 +89174,50 @@
       ],
       "work_refs": [
         "T-3955"
+      ]
+    },
+    {
+      "id": "L-1871-rock-island-depot-3996",
+      "title": "The Michigan Southern and Rock Island depot in its block, the line run into its train shed",
+      "section": "per_subject",
+      "subjects": [
+        "michigan_southern_rock_island_depot_1871"
+      ],
+      "covers": [],
+      "recorded": "2026-12-04",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-04: \"Fix this Rock Island depot: the records put it on a block where the town's map runs LaSalle Street through, and the tracks end a block away. Fixing that is street and railway work\". The depot is built in the block Andreas names and the line is laid into its train shed."
+        },
+        {
+          "label": "What is attested",
+          "text": "the block, between Jackson and Van Buren streets with Sherman Street on the west and Griswold on the east, at the head of LaSalle Street (Andreas vol. 2; Edwards' 1871 directory: the Rock Island's depot \"Van Buren, head La Salle\"); the depot's front, towers and car-shed as the Chicago Illustrated plate draws them, its Joliet stone, three storeys and mansard, the head house's 173 feet and the car-shed's 180 feet (Sheahan, Andreas); Mitchell's 1870 map drawing LaSalle Street ending at Jackson Street, the tracks coming up the line of LaSalle Street from Harrison Street into the block, and the line angling north-west below Taylor Street from the line of Clark Street; the freight houses on the west of Sherman Street from Taylor Street to Van Buren Street (Andreas vol. 2, p. 730)."
+        },
+        {
+          "label": "What is inferred",
+          "text": "the depot's place on the scene's street lines round that block (the head house's north-east corner on Jackson Street's building line and the lane on Griswold Street's line); the car-shed cut at Van Buren Street's building line, since the block cannot hold the 542 feet Andreas and Sheahan give it; the line's place within Mitchell's strokes, its main pair through the shed's east arch and two depot tracks through its west arch."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the curve of the line below Taylor Street and where it leaves the line of Clark Street; the switches, the depot tracks' length and buffers; the freight houses' two tracks kept on the line the railway drew before (which was its main line until this change) and the Harrison Street freight house run on north to Van Buren Street where the depot's generic massing stood; the generic houses the context no longer builds on the line's ground between Taylor Street and Van Buren Street; the Palmer House omnibus's round by Van Buren Street, Fifth Avenue, Jackson Street and Clark Street, its stand at the depot's door under the central tower."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a fire-insurance atlas or the railways' own plans of 1867-1871 for the depot's lot, the shed's length and the tracks; a photograph of the shed's south end and the tracks across Van Buren Street."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the lay railways 1871 tool --check; python3 the landmark 1871 emit generator --only The Michigan Southern and Rock Island passenger depot, then node the photo match tool on the jevne almini p164 data."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-04 (T-3996)."
+        }
+      ],
+      "work_refs": [
+        "T-3996"
       ]
     },
     {
@@ -89285,6 +89335,48 @@
       ],
       "work_refs": [
         "T-3985"
+      ]
+    },
+    {
+      "id": "L-prairie-draft-grounds-2163",
+      "title": "The last two unbounded Prairie Avenue lots closed on the street line: an iron fence before 1635, a builder's board fence before 2126",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-04",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the district grounds pass (the owner's 2026-10-08 draft pass; worked on his 2026-12-04 pick). Walking the whole 1904 draft at 390x780 and 1280x800, both sidewalks 16th to 22nd Street and all seven alleys, found every Prairie Avenue house lot bounded by its own piece of work's fence, coping wall, railing or open lawn except two district drafts that build no grounds: 1635 (the Forsyth house, standing empty) and 2126 (the Robbins house, rising). The draft builder now lays a street boundary feature (the prairie draft generator, named per frontage in the draft prairie 1904 data): - 1635: the district's commonest front, an iron spear fence on a stone curb, its posts every 2.4 m, across the lot's street line, with a stone pier either side of a gateway on the door's line, the gate standing open. - 2126: a close-boarded builder's fence 2.4 m high on the street line, weathered pine with its posts and rails inside, and a pair of wagon leaves, shut, where the razed house's front walk met the street."
+        },
+        {
+          "label": "Not invented",
+          "text": "the spear-on-curb front is the K11 kit's spear on curb, read off the photographed fronts of 1600-1636 on the same block face; 1635 standing empty on 1 July 1904 is later work's ruling (census row s20-vacant-east-1625-1637); 2126 building on that date is census ruling r35-robbins-2126."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "both fronts in full: their kind, height, line, gateway and gate. No picture of either lot in 1904 is known. The open lots north of 1635 (Robinson 1886's lots 3-5) are left unfenced as the plate draws them."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph of either front before 1911; for 2126, the 1904 building permit or a dated progress photograph (with 's refinement of the house); for 1635, later work's refinement."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the draft prairie 1904 tool --check, python3 the draft emit generator --check, node the qa prairie walk t2163 tool."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-04 (T-2163)."
+        }
+      ],
+      "work_refs": [
+        "T-2163",
+        "T-2319",
+        "T-2366",
+        "T-2443",
+        "T-1926"
       ]
     },
     {
