@@ -1,4 +1,15 @@
 export const CHANGELOG = [ // newest first
+  { v: 3560, ts: '2026-12-04T17:52:58.603Z', date: 'Dec 4, 2026, 11:52 AM CT', title: 'People step up kerbs and turn smoothly', kind: 'fix',
+    items: [
+      'People step onto and off raised plank walks over a stride, no half-metre pop',
+      'Nobody turns more than a step\'s worth in one frame, even on a slow frame',
+      'The 1835 garrison falls in by ranks; 1812 sentries keep off the pickets and children at the garrison door stop bumping',
+    ] },
+  { v: 3559, ts: '2026-12-04T17:52:58.603Z', date: 'Dec 4, 2026, 11:52 AM CT', title: 'Every Prairie Avenue lot now has its front fence', kind: 'feature',
+    items: [
+      '1635 Prairie, the empty Forsyth house, stands behind an iron fence with an open gate.',
+      '2126 Prairie, the Robbins house going up, stands behind a builder\'s board fence and wagon gate.',
+    ] },
   { v: 3558, ts: '2026-12-04T16:38:31.729Z', date: 'Dec 4, 2026, 10:38 AM CT', title: '1871 ships\' masts and rigging no longer pop in', kind: 'fix',
     items: [
       'Every 1871 ship shows her masts and rigging from afar, fading in with distance instead of appearing as you walk up.',
