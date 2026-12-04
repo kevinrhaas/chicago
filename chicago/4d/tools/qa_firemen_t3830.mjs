@@ -98,7 +98,7 @@ try {
     await look(-352.0, -1963.0, -367.5, -1985.0, -4); await play(2);
     await shot('1-giant-arrives');
     // The lines out and the streams on.
-    r = await until((r) => before ? r.stop.clock >= 40 : r.stop.clock >= 40 && r.stop.hoses.length && r.stop.hoses.every((h) => h.held), 160);
+    r = await until((r) => before ? true : r.stop.clock >= 40 && r.stop.hoses.length && r.stop.hoses.every((h) => h.held), 160);
     const S = r.stop;
     console.log('  barn, at work:', JSON.stringify({ time: r.time, clock: S.clock, teams: S.teams, hoses: S.hoses, suction: S.suction, cast: S.cast.map((c) => [c.extra, c.e, c.n, c.hands ?? null, c.ride ?? null]) }));
     if (!before) {

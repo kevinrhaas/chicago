@@ -353,7 +353,8 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
     actor.path = null;
     actor.e = s.e; actor.n = s.n; actor.heading = s.heading; actor.standY = null;
     actor.setState?.('standing');
-    actor.setPosture?.(s.pose, { seconds: 0 });
+    // (T-3830: one riding a team sits on it unless their `pose` says otherwise.)
+    actor.setPosture?.(c.ride && !c.pose && !(c.beats ?? []).some((b) => b.t <= 0 && b.pose) ? 'sit' : s.pose, { seconds: 0 });
     actor.actions?.setTalk?.(s.talk);
     actor.setIndoors?.(s.hidden);
     actor.place?.();
