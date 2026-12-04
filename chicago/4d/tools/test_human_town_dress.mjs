@@ -148,6 +148,8 @@ const humans = await fs.readFile(new URL('renderers/web/js/humans.js', here), 'u
 assert(/import \{ dressHat \} from '\.\/human-hats\.js';/.test(humans) && /dressHat\(scene, dress\.hat, \{ person: this\.personId, lod \}\)/.test(humans), 'humans.js builds the hat');
 const mainJs = await fs.readFile(new URL('renderers/web/js/main.js', here), 'utf8');
 // T-3553: a 1904 man's card reads it through the suit he is dealt (human-menswear.js suitWords).
-assert(/worn: \(?r\?\.dress\?\./.test(mainJs) || /suitWords\(r\.dress,[^\n]*: \(r\?\.dress\?\.seasons/.test(mainJs), 'the card reads the dress');
+// T-3553 (2026-12-04): or, while a jaunt stop stands him in another man's dress, that dress (`dr`).
+assert(/worn: \(?r\?\.dress\?\./.test(mainJs) || /suitWords\(r\.dress,[^\n]*: \(r\?\.dress\?\.seasons/.test(mainJs)
+  || (/dr = shown \? d\?\.persons\?\.\[shown\]\?\.dress \?\? r\?\.dress : r\?\.dress/.test(mainJs) && /suitWords\(r\.dress,[^\n]*: \(dr\?\.seasons/.test(mainJs)), 'the card reads the dress');
 hooks.deregister();
 console.log(`town dress: ${Object.keys(town.persons).length} townspeople, ${drawn} drawn on town bodies, ${hats.length} hats made, none alike: PASS`);
