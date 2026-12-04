@@ -950,6 +950,8 @@ step "Everyday trousers fall straight from the knee and boys' jackets hang from 
   node tools/test_human_ease.mjs
 step "No head or hair comes out through the crown of any made hat a dress file gives, every year and season, near and far (T-3553)" \
   node tools/test_human_hat_clear.mjs
+step "The 1812 garrison's men at their chores each in his own shade of fatigue linen, white to grey to beige, no two alike, waistcoats light, nobody else changed (T-3553)" \
+  node tools/test_human_fatigue_shades.mjs
 step "The 1812 private wears the regulars' coat: skirts below the coatee's and tape on his breast button holes, at every level, standing and walking; the 1835 garrison as drawn (T-3553)" \
   node tools/test_human_regulars.mjs
 step "John J. Glessner's frock coat stops at the knee, is taken in at the waist, opens on the shirt front, has a white standing collar and a back vent, standing and walking, at every level (T-3553)" \
