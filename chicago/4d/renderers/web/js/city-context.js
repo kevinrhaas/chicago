@@ -624,6 +624,13 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   };
   // T-3816: the streets as drawn, with their roadway and walk widths (the fire night's crowd keeps to them).
   out.streetRows = () => (doc.streets ?? []).filter(r=>!Array.isArray(r) && Array.isArray(r.a) && Array.isArray(r.b) && r.width_m>0);
+  // T-3830: the street bridges' decks, end to end (`axis_endpoints`), with their widths: where the
+  // fire night's engines go to draft from the river once the Water Works has burned.
+  out.bridgeDecks = () => {
+    const rows = new Map((doc.bridges ?? []).map(b=>[b.id,b]));
+    return (doc.walk_decks ?? []).filter(d=>d.kind==='bridge' && Array.isArray(d.axis_endpoints) && d.axis_endpoints.length===2 && rows.get(d.id)?.use!=='rail')
+      .map(d=>({ id:d.id, ends:d.axis_endpoints, y:d.y, width_m:rows.get(d.id)?.width_m ?? 12, roadway_m:rows.get(d.id)?.roadway_m ?? 9 }));
+  };
   // T-3684: where two named 1871 streets meet, `[e, n, name, name]`, for the
   // where card's "State and Madison streets".
   out.junctions = () => (doc.junctions ?? []).filter(j=>Array.isArray(j) && j.length>=4 && Number.isFinite(j[0]) && Number.isFinite(j[1]));

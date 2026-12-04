@@ -3614,6 +3614,10 @@ async function boot() {
     detail: detailLevel, coarse: coarse || lowMem, humans: () => api.humans ?? null,
     getPeople: () => peopleDirectory.load(), hour: sunHourNow, season: () => api.season?.current ?? 'summer',
     pilot: () => api.pilot ?? helmUnloaded, date: () => world.sunDate ?? null,
+    // Kevin, 2026-12-04 ("make sure we can pilot and drive boats in 1871"): the 1871 port's hulls
+    // are taken out past its quays and through its swing bridges, her hands aboard with her.
+    city: () => api.contextCity ?? null,
+    people: () => (api.humans ? { humans: api.humans, hands: (id) => api.fleetHands?.get(id) ?? [], decks: api.fleetDecks } : null),
   });
   scene3d.add(vessels.group);
   for (const thing of vessels.things) interactions.add(thing);
@@ -4698,6 +4702,10 @@ async function boot() {
   // T-3553: people dress for the season the visitor chose (a summer lawn, a winter velvet).
   api.humans.setSeason?.(api.season?.current ?? 'summer');
   let nearbyMenu = null;
+  // Kevin, 2026-12-04: "you should go to the examine card when you click examine not after an
+  // interaction". Greet from the Nearby menu greets and stays on the menu's row; only Examine
+  // opens the card. Greeted with no menu up (a jaunt's host, a script), the card opens as before.
+  const greetCard = (actor) => { if (!nearbyMenu?.active) api.humans.select(actor.id); };
   api.humans.on('open', ({ personId, approach }) => {
     if (!api.people || (approach && hud.settings.walkUpCards !== true)) return;
     // T-3521 (the owner, 2026-11-08: "when you click and select someone i think that person
@@ -4778,6 +4786,14 @@ async function boot() {
       api.roadHeight1871 = (e, n) => api.contextCity?.viaductHeight?.(e, n) ?? roadHeight(e, n);
       // T-3553: and the river's hands their places aboard the hulls and on the swing bridges.
       const placed = placeTown1871(inside, api.contextCity, { vesselPlaces: (id) => api.fleetDecks?.places(id) ?? null });
+      // Each moored hull's own hands, for the helm to take with her (fleet-helm.js).
+      api.fleetHands = new Map();
+      for (const entry of inside.people ?? []) {
+        const vessel = entry.work_door ? inside.workplaces?.[entry.work]?.vessel : null;
+        if (!vessel) continue;
+        if (!api.fleetHands.has(vessel)) api.fleetHands.set(vessel, []);
+        api.fleetHands.get(vessel).push(entry.person);
+      }
       doors = placed.doors;
       api.town1871 = placed.census;
       if (placed.census.dropped) layerProblems('humans').push(`town-1871: ${placed.census.dropped} of ${placed.census.households} households have no walk near their place and are not drawn`);
@@ -4828,10 +4844,13 @@ async function boot() {
     const workActors = new Set();   // T-3553: drawn at their work by work-activity.js, not human-tasks.js
     api.days = createHumanDays({ humans: api.humans, three: THREE, hour: sunHour, date: () => world.sunDate ?? null,
       doors, interactions, inside, spawn,
+      // T-3553: a 1904 household takes turns out of its door, three at a time (prairie_people.py
+      // OUT_AT_ONCE); a talk at its hour calls no fourth out of it.
+      householdOut: String(YEAR) === '1904' ? 3 : Infinity,
       // T-3553: the kinds of work a span's words name, so people at work do it (human-tasks.js);
       // not the one whose work work-activity.js draws with its own kit and hands.
       tasks: { ...humanTasks, skip: (id) => workActors.has(id) },
-      openCard: (actor) => api.humans.select(actor.id),
+      openCard: greetCard,
       openResident: (id) => openPersonCard(id),
       held: (actor) => !!api.houseErrands?.get(actor.id)?.running,
       despawn: (actor) => api.humans?.remove?.(actor.id),
@@ -4979,7 +4998,7 @@ async function boot() {
   api.houseErrands = createHouseErrands({ days: api.days, humans: api.humans, houseDoors, interactions,
     visitor: () => (walker.state.flying ? null : { e: walker.state.e, n: walker.state.n }),
     eye: () => camera.getWorldPosition(new THREE.Vector3()),
-    openCard: (actor) => api.humans.select(actor.id),
+    openCard: greetCard,
     // T-3444: asked for at his door, he can walk the visitor round the house or into the
     // court — by the router's ways (made below), to the Meet the Glessner House stands —
     // the visitor walking with him (follow.js, made later still).
@@ -7066,8 +7085,25 @@ async function boot() {
   // streamed team a stage takes is built for it at any hour, wherever the visitor is), saddle
   // horses for the castmates who ride (T-3560: Wells, the surgeon's mate, 1812; T-3816: the fire
   // night's riders), and a team's load alight (T-3815), drawn by the Great Fire once it is up.
+  // T-3830: the fire department's engines, hose and streams (fire-engines.js), loaded with the
+  // first stage that dresses a team as one; until it is up a stage asks again each frame.
+  let fireKit = null, fireKitLoading = null;
+  const fireEngines = {
+    get PIPE_M() { return fireKit?.PIPE_M ?? 1.05; },
+    want() {
+      fireKitLoading ??= import('./fire-engines.js').then(({ createFireEngines }) => {
+        fireKit = createFireEngines({ parent: api.humans?.group ?? scene3d, groundAt: (e, n) => terrain.surfaceHeight(e, n), tier: () => api.humans?.tier ?? 'full' });
+      }).catch(() => { fireKitLoading = null; });
+      return fireKit;
+    },
+    dress: (actor, kind) => fireEngines.want()?.dress(actor, kind) ?? null,
+    hose: (spec) => fireEngines.want()?.hose(spec) ?? null,
+    stream: () => fireEngines.want()?.stream() ?? null,
+    pipe: () => fireEngines.want()?.pipe() ?? null,
+  };
   function stageTown() {
     return {
+      engines: fireEngines,
       teams: { get: (id) => api.townTransport?.actorById?.(id) ?? null,
         load: (ids = []) => { for (const id of ids) void api.townTransport?.stageWant?.(id)?.catch?.(() => {}); void api.townTransport?.ready?.()?.catch?.(() => {}); },
         release: (id) => api.townTransport?.stageRelease?.(id) },
@@ -7091,36 +7127,60 @@ async function boot() {
     // front of me"): a plan made again lets the last one's stage go as its people go (`drain`:
     // those out walk on in at a front, the rest stay until out of sight), beside the new one's;
     // only a jump, or leaving the roam, takes them away at once.
-    const fs = { stage: makeStage(), plan: null, seq: 0, since: 0, finder: null, draining: [], from: null,
-      release() { fs.stage.release(); for (const d of fs.draining) d.release(); fs.draining = []; fs.plan = null; },
+    // T-3830 (restoring T-3816's, lost in a merge on 2026-11-29; the owner, 2026-11-29: "add anything
+    // you may have had there that is not already in free roam"): the Great Fire jaunt's own scene at a
+    // stop's place in its hour, in a stage of its own (fire-scenes.js stopAt): the student telling's, read once.
+    const stopStage = makeStage();
+    const jauntDoc = fetch(new URL('sidecars/1871/jaunts/the-great-fire.json', resolveBases().dataBase))
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const anchorOf = (id) => (Array.isArray(loaded.scene.anchors) ? loaded.scene.anchors.find((a) => a.id === id) : null) ?? null;
+    const fs = { stage: makeStage(), stopStage, plan: null, seq: 0, since: 0, finder: null, draining: [], from: null, stops: null, stop: null,
+      release() { fs.stage.release(); stopStage.release(); for (const d of fs.draining) d.release(); fs.draining = []; fs.plan = null; fs.stop = null; },
       update(dt) {
         const engine = fireState.engine;
-        if (!fireRoam.bar || !engine || jauntRuntime?.state.jaunt) { if (fs.plan || fs.draining.length) fs.release(); return; }
+        if (!fireRoam.bar || !engine || jauntRuntime?.state.jaunt) { if (fs.plan || fs.stop || fs.draining.length) fs.release(); return; }
         fs.since += dt;
         if (fs.since >= 1) {
           fs.since = 0;
           fs.finder ??= typeof contextCity?.streetRows === 'function' ? scenesMod.createStreetFinder(contextCity.streetRows()) : null;
-          const at = { visitor: { e: walker.state.e, n: walker.state.n }, minute: engine.minute, catchAt: (e, n) => engine.catchMinute(e, n), finder: fs.finder };
+          // T-3830: the bridges' ends where the engines draft from the river after the Water Works burns.
+          fs.banks ??= typeof contextCity?.bridgeDecks === 'function' && typeof terrain.isWater === 'function'
+            ? scenesMod.riverBanks(contextCity.bridgeDecks(), (e, n) => terrain.isWater(e, n),
+              typeof contextCity.containsBuilding === 'function' ? (e, n) => !contextCity.containsBuilding(e, n, 0.6) : null) : null;
+          const at = { visitor: { e: walker.state.e, n: walker.state.n }, minute: engine.minute, catchAt: (e, n) => engine.catchMinute(e, n), finder: fs.finder, banks: fs.banks };
           const jumped = !fs.from || Math.hypot(at.visitor.e - fs.from.e, at.visitor.n - fs.from.n) > 40;
           fs.from = at.visitor;
           if (jumped) { for (const d of fs.draining) d.release(); fs.draining = []; }
-          if (!scenesMod.planHolds(fs.plan, { ...at, clock: fs.stage.clock })) {
-            fs.plan = scenesMod.planScenes({ ...at, seq: ++fs.seq });
+          if (!fs.stops) void jauntDoc.then((doc) => { fs.stops ??= scenesMod.stopScenes(doc, anchorOf); });
+          const stop = scenesMod.stopAt(fs.stops, { visitor: at.visitor, minute: at.minute, current: fs.stop?.id ?? null });
+          if ((stop?.id ?? null) !== (fs.stop?.id ?? null)) {
+            fs.stop = stop; fs.plan = null;
+            if (stop) {
+              stopStage.sync({ id: `fire-stop:${stop.id}:${++fs.seq}`, stage: stop.stage }, { arrived: true });
+              if (stop.caption) hud.say(stop.caption, 6000);
+            } else stopStage.release();
+          }
+          const only = fs.stop ? (fs.stop.teams ? 'none' : 'traffic') : null;
+          if (!scenesMod.planHolds(fs.plan, { ...at, clock: fs.stage.clock }) || (fs.plan.only ?? null) !== only) {
+            fs.plan = scenesMod.planScenes({ ...at, seq: ++fs.seq, only });
             if (fs.stage.active && !jumped) { fs.stage.drain(); fs.draining.push(fs.stage); fs.stage = makeStage(); }
             if (fs.plan.stage) fs.stage.sync(fs.plan, { arrived: true }); else fs.stage.release();
           }
         }
         fs.stage.update(dt);
+        stopStage.update(dt);
         for (const d of fs.draining) d.update(dt);
         if (fs.draining.length) fs.draining = fs.draining.filter((d) => d.active);
       },
     };
     fireRoam.scenes = fs;
     api.fireScenes = {
-      pick: (ray) => fs.stage.pick(ray), meet: (hit, v) => fs.stage.meet(hit, v),
-      get named() { return fs.stage.named; }, get plan() { return fs.plan; },
+      pick: (ray) => { const a = fs.stage.pick(ray), b = stopStage.pick(ray); return a && b ? (a.distance <= b.distance ? a : b) : a ?? b; },
+      meet: (hit, v) => fs.stage.meet(hit, v) || stopStage.meet(hit, v),
+      get named() { return [...fs.stage.named, ...stopStage.named]; }, get plan() { return fs.plan; },
       snapshot: () => ({ plan: fs.plan ? { id: fs.plan.id, kind: fs.plan.kind, why: fs.plan.why ?? null, dm: fs.plan.dm ?? null, street: fs.plan.street ?? null,
-        movers: (fs.plan.stage?.teams ?? []).map((t) => t.mover) } : null, ...fs.stage.snapshot(), draining: fs.draining.length }),
+        only: fs.plan.only ?? null, draft: fs.plan.draft ?? null, movers: (fs.plan.stage?.teams ?? []).map((t) => t.mover) } : null, ...fs.stage.snapshot(), draining: fs.draining.length,
+        stop: fs.stop ? { id: fs.stop.id, ...stopStage.snapshot() } : null }),
       update: (dt) => fs.update(dt),
     };
   }
@@ -7231,7 +7291,8 @@ async function boot() {
     if (afterRoam.scenes || !api.humans) return;
     const stage = createJauntStage({ humans: api.humans, parent: api.humans.group, tier: () => api.humans?.tier ?? 'full',
       eye: () => camera.getWorldPosition(new THREE.Vector3()), view: () => camera, bier: createBier,
-      goods: { create: createGoods, cord: createCord, mattress: createMattress, spec: (kind) => GOODS[kind] ?? null } });
+      goods: { create: createGoods, cord: createCord, mattress: createMattress, spec: (kind) => GOODS[kind] ?? null },
+      engines: stageTown().engines });
     const as = { stage, plan: null, seq: 0, since: 0, finder: null,
       release() { stage.release(); as.plan = null; },
       update(dt) {
@@ -8643,7 +8704,7 @@ async function boot() {
       run() {
         if (!inReach(thing)) { hud.say('Out of reach'); return false; }
         const which = door ? now()?.act?.id ?? action.id : action.id;
-        pendingReader = { ...screenNow(), thing }; // Greet opens the person's card: read like Examine's
+        pendingReader = { ...screenNow(), thing }; // a card the action opens (an errand's) reads like Examine's
         const result = interactions.act(thing, which);
         if (result.ok) tourInteracted(); else if (result.why) hud.say(result.why);
         return result.ok && NEARBY_CLOSES.has(which) ? 'close' : result.ok;

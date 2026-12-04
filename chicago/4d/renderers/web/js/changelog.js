@@ -1,4 +1,31 @@
 export const CHANGELOG = [ // newest first
+  { v: 3565, ts: '2026-12-04T20:18:05.776Z', date: 'Dec 4, 2026, 2:18 PM CT', title: 'Firemen fight the Great Fire', kind: 'feature',
+    items: [
+      'The Little Giant gallops up to the O\'Leary barn, runs two lines through the lot and plays its streams on the fire.',
+      'On fire night, steam engines and hose carts pass with their crews, toward the fire.',
+      'After the Water Works burns, engines draw water from the river at the bridges.',
+    ] },
+  { v: 3564, ts: '2026-12-04T20:00:22.176Z', date: 'Dec 4, 2026, 2:00 PM CT', title: 'Prairie Avenue households take turns outside', kind: 'fix',
+    items: [
+      'No more than three of one household are out at their front gate at once.',
+      'Everyone still comes out three times a day; big households take turns through the morning, afternoon and evening.',
+      'Those out together stand further apart on the walk and lawn.',
+    ] },
+  { v: 3563, ts: '2026-12-04T19:47:42.333Z', date: 'Dec 4, 2026, 1:47 PM CT', title: 'Greet keeps you on the actions list', kind: 'fix',
+    items: [
+      'Greet from the Nearby menu greets and stays on its row; only Examine opens the person\'s card.',
+    ] },
+  { v: 3562, ts: '2026-12-04T18:48:16.480Z', date: 'Dec 4, 2026, 12:48 PM CT', title: 'Take the helm of any 1871 boat; hulls weathered', kind: 'feature',
+    items: [
+      'Board any tug, propeller, schooner, bark or canal boat in 1871 and steer her; her crew comes along.',
+      'The swing bridges turn open as you steam up to them.',
+      'Every hull shows chalked, streaked, rusted paint with her own trim colours.',
+    ] },
+  { v: 3561, ts: '2026-12-04T18:19:28.048Z', date: 'Dec 4, 2026, 12:19 PM CT', title: 'Great Fire jaunt: people in the lake, houses blown up', kind: 'feature',
+    items: [
+      'New stop at 7 a.m.: families stand in the lake to their waists, a wagon in the water, goods burning on the sand.',
+      'New stop at 10 a.m. on Harrison Street: powder kegs, men running back, a burning house blown down beside the church.',
+    ] },
   { v: 3560, ts: '2026-12-04T17:52:58.603Z', date: 'Dec 4, 2026, 11:52 AM CT', title: 'People step up kerbs and turn smoothly', kind: 'fix',
     items: [
       'People step onto and off raised plank walks over a stride, no half-metre pop',

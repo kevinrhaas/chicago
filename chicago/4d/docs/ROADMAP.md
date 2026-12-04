@@ -17,6 +17,10 @@ Resolve the last east-alley draft at 2013 Prairie against the July 1904 target.
 The National Register nomination dates the coach house to 1910, so the scene
 uses the dated exclusion and a reconstructed rear yard.
 
+## T-3830 — Firemen at the Great Fire (4 December 2026)
+
+Done: the Little Giant at work at the O'Leary barn (jaunt and free roam), engines and hose carriages passing on fire-night streets, engines drafting at bridge ends after the Water Works fell, and the stop scenes restored in free roam. Not done: Chicago No. 5 (Forquer Street is not drawn on the 1871 plan) and the idle engines at Harrison Street.
+
 ## T-3965 - Visitor records in People (2 December 2026)
 
 Keep the visitor list and year entries available while Cloud Play loads. Include signed-in launch visitors in People and count entries when a year opens.
