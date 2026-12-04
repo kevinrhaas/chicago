@@ -1,0 +1,112 @@
+#!/usr/bin/env node
+// T-3978 (Kevin, 2026-12-03: "impossible to board trains in 1871 because they are moving ... you
+// never get a board oppy", and the omnibus likewise): renderers/web/js/transit-ride.js with fake
+// cars. Board follows the nearest moving car within reach of its flank; aboard, the eye rides its
+// seat and turns with it; Get off sets the visitor down beside it; a car that leaves takes nobody
+// with it; a fast train is neither boarded nor left.
+import assert from 'node:assert/strict';
+import { createInteractions } from '../renderers/web/js/interact.js';
+import { createTransitRide, flankOf, BOARD_REACH_M, BOARD_MAX_M_S } from '../renderers/web/js/transit-ride.js';
+
+const checks = [];
+const check = (name, fn) => { fn(); checks.push(name); };
+
+/** A car running north along e = 0 at `speed`; its seat on its back platform. */
+function fakeLine({ kind = 'omnibus', speed = 2.5, length = 5, width = 2 } = {}) {
+  const car = { id: `${kind}:1`, kind, word: kind === 'train' ? 'train' : kind, name: `The ${kind}`, e: 0, n: 0, y: 0, height: 2.5,
+    yaw: Math.PI, length, width, speed };   // yaw π: forward (sin π, -cos π) = (0, 1), north
+  let gone = false, end = false;
+  return {
+    car,
+    step(dt) { car.n += car.speed * dt; },
+    leave() { gone = true; },
+    runOut() { end = true; },
+    boardable: (e, n, r) => (gone || Math.hypot(car.e - e, car.n - n) > r + length ? [] : [{ ...car }]),
+    seat: (id) => (gone || id !== car.id ? null : { e: car.e + 0.3, n: car.n - length / 2, y: car.y + 0.7, heading: 0, speed: car.speed, halfWidth: width / 2, end }),
+  };
+}
+function fakeWalker(e, n) {
+  const state = { e, n, eyeY: 1.6, groundY: 0, pitch: 0, yaw: 0, flying: false, altitude: 0 };
+  return { state, bearingDeg: 0, apply() {}, teleport({ local_e, local_n }) { state.e = local_e; state.n = local_n; } };
+}
+
+check('a car\'s flank is measured from its side, wherever along it the visitor stands', () => {
+  const car = { e: 0, n: 0, yaw: Math.PI, length: 16, width: 3 };
+  assert.ok(Math.abs(flankOf(car, 4, 6).d - 2.5) < 1e-9, 'beside the car, 2.5 m off its 1.5 m half-width');
+  assert.ok(flankOf(car, 4, 6).u > 5, 'toward its front end');
+  assert.ok(flankOf(car, 0, 30).d > 20, 'far past its end is out of reach');
+});
+
+check('Board follows a moving car and is offered while its flank is in reach, then not', () => {
+  const line = fakeLine({ speed: 3 });
+  const said = [];
+  const ride = createTransitRide({ sources: [line], say: (s) => said.push(s) });
+  const interactions = createInteractions();
+  interactions.add(ride.thing);
+  const at = { e: 3.5, n: 8 };
+  let offered = 0, lost = 0;
+  for (let k = 0; k < 40; k++) {
+    line.step(0.25);
+    ride.aim(at.e, at.n);
+    const near = interactions.nearest(at.e, at.n, 0);
+    if (near === ride.thing) offered++; else if (offered) lost++;
+  }
+  assert.ok(offered >= 4, `Board was offered for ${offered} frames as it went by`);
+  assert.ok(lost > 0, 'and not once it had gone on');
+  assert.equal(interactions.nearby(at.e, at.n, 0).includes(ride.thing), false, 'nothing in reach: nothing offered');
+});
+
+check('Board, ride (the eye on its seat, carried along), Get off beside it', () => {
+  const line = fakeLine({ speed: 2 });
+  const ride = createTransitRide({ sources: [line] });
+  const interactions = createInteractions();
+  interactions.add(ride.thing);
+  const walker = fakeWalker(2.5, 0);
+  ride.aim(walker.state.e, walker.state.n);
+  assert.equal(interactions.offer(ride.thing).label, 'Board the omnibus');
+  assert.equal(interactions.act(ride.thing, 'board').ok, true);
+  interactions.update(0.1);
+  assert.equal(ride.aboard?.id, 'omnibus:1');
+  for (let k = 0; k < 10; k++) { line.step(0.5); ride.aim(walker.state.e, walker.state.n); assert.equal(ride.hold(walker, { eyeHeight: 1.6 }), true); }
+  assert.ok(Math.abs(walker.state.n - (line.car.n - 2.5)) < 1e-9, 'the eye is on the back platform as the car goes');
+  assert.ok(Math.abs(walker.state.eyeY - (0.7 + 1.6)) < 1e-9, 'at a standing eye over its deck');
+  assert.equal(interactions.offer(ride.thing).label, 'Get off');
+  assert.equal(interactions.act(ride.thing, 'alight').ok, true);
+  interactions.update(0.1);
+  assert.equal(ride.aboard, null);
+  ride.hold(walker, { eyeHeight: 1.6 });
+  assert.ok(Math.abs(walker.state.e - line.car.e) > 1.5, 'set down beside it, clear of its side');
+});
+
+check('a car that leaves (out of service, out past the city) sets the visitor down, with a word', () => {
+  for (const how of ['leave', 'runOut']) {
+    const line = fakeLine({ kind: 'train', speed: 4 });
+    const said = [];
+    const ride = createTransitRide({ sources: [line], say: (s) => said.push(s) });
+    const interactions = createInteractions(); interactions.add(ride.thing);
+    const walker = fakeWalker(3, 0);
+    ride.aim(3, 0); interactions.act(ride.thing, 'board'); interactions.update(0.1);
+    ride.hold(walker, { eyeHeight: 1.6 });
+    line[how]();
+    assert.equal(ride.hold(walker, { eyeHeight: 1.6 }), false);
+    assert.equal(ride.aboard, null, how);
+    assert.ok(said.at(-1).includes('step down'), said.at(-1));
+  }
+});
+
+check('a train faster than a crawl is not boarded, nor left; a horse car or an omnibus is, at its pace', () => {
+  const fast = fakeLine({ kind: 'train', speed: BOARD_MAX_M_S + 4 });
+  const ride = createTransitRide({ sources: [fast] });
+  const interactions = createInteractions(); interactions.add(ride.thing);
+  ride.aim(2.5, 0);
+  const r = interactions.act(ride.thing, 'board');
+  assert.equal(r.refused, true); assert.match(r.why, /Too fast/);
+  const bus = fakeLine({ kind: 'omnibus', speed: BOARD_MAX_M_S + 4 });
+  const ride2 = createTransitRide({ sources: [bus] });
+  const i2 = createInteractions(); i2.add(ride2.thing);
+  ride2.aim(2.5, 0);
+  assert.equal(i2.act(ride2.thing, 'board').ok, true);
+  assert.ok(BOARD_REACH_M >= 4, 'reach from the flank is forgiving');
+});
+
+console.log(`test_transit_ride: ${checks.length} checks — ${checks.join('; ')}`);

@@ -72,6 +72,7 @@ import { dressCollars } from './human-collar.js';
 import { fitCoats } from './human-coat.js';
 import { fitSleeves } from './human-sleeve.js';
 import { tailor1835 } from './human-tailor-1835.js';
+import { easeCloth } from './human-ease.js';
 import { fitRegulars } from './human-regulars.js';
 import { fitFrockCoat } from './human-frockcoat.js';
 import { fitGown } from './human-gown.js';
@@ -415,7 +416,7 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
     // edge, five bodies are tailored to their period pictures (1830s trousers and shirt, the
     // 1812 regular's coat, a 1904 frock coat and gown), a belted waist sits on the body, and
     // trade silver is engraved, once per parse, before any figure is cloned (human-collar.js,
-    // human-seat.js, human-coat.js, human-sleeve.js, human-tailor-1835.js, human-regulars.js,
+    // human-seat.js, human-coat.js, human-sleeve.js, human-tailor-1835.js, human-ease.js, human-regulars.js,
     // human-frockcoat.js, human-gown.js, human-waist.js, human-silver.js).
     if (!globalThis.CHICAGO_NO_DRAPE) await sliced(drapeGarmentsSteps(gltf.scene));
     dressCollars(gltf.scene);
@@ -423,6 +424,7 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
     fitCoats(gltf.scene);
     fitSleeves(gltf.scene);
     tailor1835(gltf.scene);
+    easeCloth(gltf.scene);
     fitRegulars(gltf.scene, { sceneId });
     markTies(gltf.scene); fitFrockCoat(gltf.scene);
     fitGown(gltf.scene);

@@ -280,8 +280,12 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
       const real = humans?.get?.(c.person);
       const own = real?.instance ?? resolve(c.person)?.instance ?? null;
       if (!own) return null;
+      // T-3553 (the owner, 2026-12-04: "some guys in the column in solid white"): a person may
+      // stand in another man's dress for this stop (`dress` the body, `dress_of` whose dress): the
+      // men at their chores in fatigue linen march out with the company in its coats.
+      const wears = c.dress && c.dress_of ? { asset_id: c.dress, dress_of: c.dress_of } : {};
       return { instance: { ...own, ...base, id: `stage:${stopKey}:${i}:${c.person}`, scene: own.scene, person_id: c.person, placement,
-        appearance: { ...own.appearance, ...(c.paint ? { paint: c.paint } : {}) } }, person: real?.person ?? resolve(c.person)?.person ?? null };
+        appearance: { ...own.appearance, ...wears, ...(c.paint ? { paint: c.paint } : {}) } }, person: real?.person ?? resolve(c.person)?.person ?? null };
     }
     if (c.extra && c.dress) {
       return { instance: { ...base, id: `stage:${stopKey}:${i}:${c.extra}`, scene: String(c.scene ?? ''), placement,
