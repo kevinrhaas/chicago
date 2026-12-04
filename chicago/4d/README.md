@@ -57,85 +57,105 @@ Published at `site/4d/` (walk app at `walk/?year=1835`).
 
 ## MatterPak Places
 
-Scan a MatterPak before making cleanup decisions:
+### Prepare a new scan
+
+From `chicago/4d`, run the preparation script on the MatterPak ZIP. It needs
+Python with Pillow, Blender, and Node. Use a fresh output location for each review.
 
 ```bash
-python3 tools/places/scan_matterpak.py Wine_Store_MatterPak.zip \
-  --output wine-store-scan.json
+python3 tools/places/prepare_place.py Next_Place_MatterPak.zip \
+  --output /tmp/places-first-scan --slug next-place --title 'Next Place'
 ```
 
-The report binds the archive SHA-256 and records every source OBJ group's name,
-face range, bounds, materials and stable evidence hash. Use these capture chunks
-to review and confirm items such as chairs, displays and captured people. Save
-approved splits, removals, repairs and moves in the package cleanup recipe.
+The package at `/tmp/places-first-scan/next-place` contains the walkable
+scan, its manifest and `scan-report.json`. The report pins the archive SHA-256
+and records each OBJ group's face range, bounds, materials and evidence hash.
+Review those groups and the view in the browser before assigning object
+identities. Physical objects can cross several captured groups. Use the
+surveyed bounds to choose what to separate, repair, replace or remove.
 
-When reviewers work on separate zones, compose ordered fragments into one
-standalone recipe. Every fragment supplies `version: 1` and the same
-`sourceSha256`. It can add `archetypes`, `objects` and `surfaces`. Use
-`dropArchetypes`, `dropObjects` or `dropSurfaces` to retire or replace an
-existing ID. The composer verifies the source archive and writes a new file.
+Author the scan-specific recipe with the archive hash, reviewed object IDs,
+face selection regions, and texture crops. For separate rooms, give each recipe
+fragment the same `version: 1` and `sourceSha256`. The preparation command
+combines `--recipe` and repeatable `--fragment` inputs in order. Later fragments
+can replace an existing ID or retire it with `dropArchetypes`, `dropObjects`,
+`dropSurfaces` or `dropSurfaceGroups`.
 
 ```bash
-python3 tools/places/cleanup_recipe.py --matterpak Wine_Store_MatterPak.zip \
-  --base base-cleanup.json --output reviewed-cleanup.json \
-  lounge-review.json checkout-review.json rear-review.json
+python3 tools/places/prepare_place.py Next_Place_MatterPak.zip \
+  --output /tmp/places-review --slug next-place --title 'Next Place' \
+  --recipe next-place-cleanup.json --fragment next-place-front-room.json
 ```
 
-Run one headless import for the archive and the complete review. The published
-Wine Store recipe can be replayed directly:
+The recipe selects faces in local east, north and height in metres. Keep and
+repair edits preserve the source UVs. Share part definitions in `archetypes`
+and give each instance its own placement, name and description. A texture
+references an original atlas material and a projection plane. Use a
+`min`/`max` UV rectangle or four `corners` for a skewed crop and `swapAxes`
+for a transposed crop.
+
+Use `surfaces` to cover exposed floors or walls with crops from intact scan
+areas. Repeat and feather patches to blend them into the scan. Name related
+patches in `surfaceGroups` to adjust a finish together. With
+`navigation.dynamicObjects` enabled, the importer bakes walkable shell cells
+and per-object collision cells. A bake fails if a required walkthrough stop
+can no longer be reached from the entry.
+
+### Review and bake an arrangement
+
+Open **Edit place** in the Navigator of the published review. Compare the
+original scan, the tidied draft, and a view with the prepared objects cleared.
+Click a tagged model or find it by name. Keep its scanned form, refine it, or
+remove it. Drag, rotate, snap, and undo with the inspector open. Walk the layout
+to check the modeled furniture and the required stops. Use **Saved
+arrangements** for drafts in this browser and **Export plan** for a portable
+copy. The scan checksum, recipe checksum, and patch and object IDs keep plans
+associated with the source review.
+
+Replay walks through the cleanup room by room and applies the finishes.
+Pass an exported plan to the same preparation script with the exact recipe
+and fragments used for review. The script runs Blender, regenerates the floor
+grid, validates the package, and saves the inputs beside it.
 
 ```bash
-python3 tools/places/import_matterpak.py Wine_Store_MatterPak.zip \
-  --output /tmp/wine-store-reviewed --slug wine-store --title 'Wine Store' \
-  --spawn 1.1 -1.7 270 --recipe places/packages/wine-store/cleanup-recipe.json \
+python3 tools/places/prepare_place.py Next_Place_MatterPak.zip \
+  --output /tmp/places-approved --slug next-place --title 'Next Place' \
+  --recipe next-place-cleanup.json --fragment next-place-front-room.json \
+  --plan places-cleanup-choices.json
+```
+
+Publish the package as a private preview while reviewing it. Record the source
+permission before public sharing. The preparation script runs without web
+credentials and can run as a background import job. The finished package and
+its saved inputs can be handed to the existing Places publisher.
+
+For a committed review split into parts, `cleanupReview.delivery` can be
+`repository`. The editor loads those parts from the published Git revision
+on demand.
+
+### Compare the Wine Store lounge
+
+The Wine Store lounge fragment and camera poses are inputs to the same
+scripts. Run preparation against the approved source archive.
+
+```bash
+python3 tools/places/prepare_place.py Wine_Store_MatterPak.zip \
+  --output /tmp/places-lounge --slug wine-store --title 'Wine Store' \
+  --recipe places/packages/wine-store/cleanup-recipe.json \
+  --fragment places/recipes/wine-store-lounge.json \
+  --spawn 1.1 -1.7 270 --mobile-texture-size 440 \
+  --source-url https://static.matterport.com/misc/matterpak_JUEtVPHg3Ud.zip \
+  --license 'Chicago 4D project owner approved public sharing of this sample.' \
   --ktx-quality 128 --meshopt --split-desktop
 ```
 
-The recipe's regions select faces in scan-local east, north and height in metres.
-An edit can separate, move, smooth, remove or replace those faces. Keep and
-repair operations preserve the source UVs. Define shared sets of parts in
-`archetypes`, then fit each instance with a `placement` for position, yaw, scale
-and optional texture-slot overrides. Each instance can keep its own ID, name
-and description in the browser catalog. A `texture` references an original
-atlas material, a projection plane, and either a `min`/`max` UV rectangle or four
-`corners` around a skewed crop. `swapAxes` transposes the crop when needed.
-
-Use `surfaces` to fill exposed floors and walls with crops from intact areas of
-the scan. A patch supports mirrored `repeat` across its two axes, weighted
-swatches and `feather` to blend into the surrounding scan. These patches stay
-in the room when a visitor hides an item. With `navigation.dynamicObjects`
-enabled, the importer bakes the room's walkable floor and the collision cells
-for individual catalog objects.
-
-Imports check the archive hash, reject overlapping or empty selections, and
-regenerate the collision grid from the edited geometry. Named route stops must
-be reachable from the entry through clear floor cells. A build that misses a
-stop fails before publication. Leave the build private while reviewing it and
-enter the source permission through the existing publishing flow.
-
-An import wizard can show the scan and collect review decisions in the browser.
-A background worker can compose the recipe, run Blender and encode the models
-to return a preview and the saved recipe.
-
-### Review a prepared scan
-
-Add `--review-model` to the MatterPak import to prepare a lazily loaded original
-scan alongside the reviewed package. Open **Edit place** in the Navigator to
-find an object by room or select it in the scene. Keep it as scanned, use its
-refined model, move it in local metres, or remove it. Temporarily hiding objects
-and comparing with the original scan affect the preview. Choose a tint and a
-compatible photographed texture for a prepared floor or wall patch.
-
-The replay applies decisions and moves room by room, then shows the surface
-finishes. Export the draft to keep the archive pin, positions and finishes.
-Apply it to the source-matched recipe, then bake the approved arrangement. The
-importer rebuilds the walking grid and checks the recipe's required stops.
-
-For a bundled review split into committed files, `cleanupReview.delivery` can
-be `repository`. The published editor loads the original scan from that exact
-Git revision on demand. The visitor model is served with the Places site.
+Publish a local preview of the resulting package. With Playwright's Chromium
+installed, capture matched views from the loopback site. Supply another camera
+JSON file and Places URL to use the same tool for another scan.
 
 ```bash
-python3 tools/places/cleanup_recipe.py --matterpak Wine_Store_MatterPak.zip \
-  --base reviewed.json --choices places-cleanup-choices.json --output approved.json
+node tools/places/compare_place.mjs \
+  --url http://127.0.0.1:8000/4d/places/wine-store/ \
+  --views places/recipes/wine-store-lounge-views.json \
+  --output /tmp/wine-store-comparison --viewport both
 ```

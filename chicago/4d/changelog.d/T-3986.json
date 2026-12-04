@@ -1,0 +1,9 @@
+{
+  "title": "Compare and arrange objects in Places",
+  "kind": "feature",
+  "items": [
+    "Switch between the original scan, the tidied room, and a view with the prepared objects removed.",
+    "Drag and turn furniture, check walking routes, and save named arrangements.",
+    "Adjust grouped floor and wall finishes with colors and photographed textures from the scan."
+  ]
+}
