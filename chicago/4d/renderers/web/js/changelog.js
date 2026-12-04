@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3540, ts: '2026-12-04T05:26:13.303Z', date: 'Dec 3, 2026, 11:26 PM CT', title: 'Hands grip brooms and tools, and stay out of dresses', kind: 'fix',
+    items: [
+      'Hands close round a broom, hoe or rake handle as a real fist, the wrist kept near straight.',
+      'The hoe and rake are held near the end of the handle.',
+      'Arms and hands no longer pass through skirts, aprons or a jacket\'s back.',
+    ] },
   { v: 3539, ts: '2026-12-04T04:46:55.772Z', date: 'Dec 3, 2026, 10:46 PM CT', title: 'No 1871 filler building stands inside a landmark', kind: 'fix',
     items: [
       'The oyster house in the Court House square, the Chamber\'s saloon and the Palmer House\'s wood and coal yard are gone, with 54 like them.',
