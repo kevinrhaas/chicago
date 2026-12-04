@@ -19,6 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image
 from cleanup_recipe import load_recipe, review_object_ids
+from furniture_bake import stage_furniture
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ktx2_glb import ETC1S, encode, colour_images, ktx_binary  # noqa: E402
@@ -169,9 +170,13 @@ def restore_scan_images(raw, source_textures, *, allowed_omissions=()):
     if absent := source_textures.difference(matched, allowed_omissions):
         raise ValueError(f"Could not identify {len(absent)} original color textures in the GLB")
 
-    model.setdefault("extensionsUsed", []).append("KHR_materials_unlit")
+    used = model.setdefault("extensionsUsed", [])
     for material in model.get("materials", []):
+        if material.get("extras", {}).pop("placesFurniture", False):
+            continue
         material.setdefault("extensions", {})["KHR_materials_unlit"] = {}
+        if "KHR_materials_unlit" not in used:
+            used.append("KHR_materials_unlit")
 
     # Take the slices before rewriting the offsets. Texture bytes are replaced only
     # after the exporter has made the UV and material links.
@@ -263,11 +268,16 @@ def split_model(model):
 
 def verify_catalog(model_path, object_ids, *, surface_ids=(), scan_shell=False):
     model, _ = read_glb(model_path)
-    tags = [node.get("extras", {}) for node in model["nodes"] if "mesh" in node]
-    ids = [node.get("placeObject") for node in tags]
+    nodes = model["nodes"]
+    tags = [node.get("extras", {}) for node in nodes if "mesh" in node]
+
+    def has_mesh(node):
+        return "mesh" in node or any(has_mesh(nodes[child]) for child in node.get("children", []))
+
     for ident in object_ids:
-        if ids.count(ident) != 1:
-            raise ValueError(f"{model_path.name} does not have one mesh for {ident}")
+        matches = [node for node in nodes if node.get("extras", {}).get("placeObject") == ident]
+        if len(matches) != 1 or not has_mesh(matches[0]):
+            raise ValueError(f"{model_path.name} does not have one tagged model for {ident}")
     surfaces = [node["placeSurface"] for node in tags if "placeSurface" in node]
     if len(surfaces) != len(surface_ids) or set(surfaces) != set(surface_ids):
         raise ValueError(f"{model_path.name} does not have one mesh for each reviewed surface")
@@ -315,6 +325,11 @@ def convert(args):
             shutil.copyfile(args.recipe, saved_recipe)
             recipe = load_recipe(saved_recipe, source_sha)
             cmd += ["--recipe", str(saved_recipe)]
+        if placements := recipe.get("placements"):
+            furniture = stage_furniture(args.furniture_catalog, placements, temporary / "furniture")
+            furniture_file = temporary / "furniture.json"
+            furniture_file.write_text(json.dumps(furniture))
+            cmd += ["--furniture", str(furniture_file)]
         if args.review_model:
             review_ids = review_object_ids(recipe)
             if not review_ids:
@@ -416,6 +431,9 @@ def main():
     parser.add_argument("--skip-ktx2", action="store_true", help="Use the smaller JPEG web model on all devices")
     parser.add_argument("--keep-blend", action="store_true", help="Also save the editable Blender scene")
     parser.add_argument("--recipe", type=Path, help="Replay a reviewed cleanup recipe matched to the source archive")
+    parser.add_argument("--furniture-catalog", type=Path,
+                        default=Path(__file__).resolve().parents[2] / "places" / "furniture" / "catalog.json",
+                        help="Shared catalog used when the recipe places furniture")
     parser.add_argument("--review-model", action="store_true", help="Also package the original shell and editable scan selections")
     parser.add_argument("--blender", default="blender")
     parser.add_argument("--mobile-texture-size", type=int, default=512)

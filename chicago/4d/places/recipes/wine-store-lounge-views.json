@@ -26,5 +26,12 @@
     "local_n": -1.025,
     "yaw_deg": 133.9,
     "pitch_deg": -33.9
+  },
+  {
+    "id": "storefront-glazing",
+    "local_e": 0.625,
+    "local_n": 1.025,
+    "yaw_deg": 56,
+    "pitch_deg": -15
   }
 ]
