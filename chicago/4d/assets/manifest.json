@@ -4438,6 +4438,16 @@
       "phase_id": "hotel_1870_1871",
       "structure_id": "michigan_avenue_hotel_1871"
     },
+    "michigan_southern_rock_island_depot_1871__depot_1867_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 3868644,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "2e1c87743d43bf73cea496a27fd0ec2be6d0868c107ff8263e9fe8bef15e4b15",
+      "kind": "generated",
+      "phase_id": "depot_1867_1871",
+      "structure_id": "michigan_southern_rock_island_depot_1871"
+    },
     "miller_house__log_frame_1827.glb": {
       "archetype": "log_dwelling",
       "baked_ao": false,
@@ -11154,7 +11164,7 @@
       "baked_ao": false,
       "bytes": 21035700,
       "generator": "generators/city_1871_emit.py",
-      "inputs_sha256": "26d409996cb3c696d52fb189e7658b0031c35ccef2d73ecb2ecb4e040d13f6d6",
+      "inputs_sha256": "dab7c30c07b534ffaf1a18788d6850657d765d8bdc204274a8905ef8e718701a",
       "kind": "generated",
       "terrain_epoch": "e1871_prefire"
     },
@@ -11426,7 +11436,7 @@
       "baked_ao": false,
       "bytes": 1780,
       "generator": "generators/city_1871_emit.py",
-      "inputs_sha256": "26d409996cb3c696d52fb189e7658b0031c35ccef2d73ecb2ecb4e040d13f6d6",
+      "inputs_sha256": "dab7c30c07b534ffaf1a18788d6850657d765d8bdc204274a8905ef8e718701a",
       "kind": "generated",
       "terrain_epoch": "e1871_prefire"
     },

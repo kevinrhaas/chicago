@@ -2587,9 +2587,7 @@
    "id": "michigan_southern_depot_1871",
    "name": "The Michigan Southern and Rock Island passenger depot",
    "kind": "shed",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "local": [
      370.8,
@@ -2616,7 +2614,8 @@
    "grade": "documented",
    "position_grade": "documented",
    "form_grade": "reconstructed",
-   "burned_1871": true
+   "burned_1871": true,
+   "note": "Withdrawn from 1871 by T-3996 (2026-12-04): the passenger depot is built as its own structure, data/structures/michigan_southern_rock_island_depot_1871.json (landmark_1871 archetype), in the block Andreas names between Jackson and Van Buren streets, Sherman Street on the west and Griswold on the east, to the depot's Chicago Illustrated plate; the tracks run into its train shed (data/railway/1871_spec.json). This generic massing on the west of Sherman Street south of Van Buren is kept as the record of its first reading."
   },
   {
    "id": "michigan_southern_freight_harrison_1871",
@@ -2628,15 +2627,15 @@
    "at": {
     "local": [
      374.8,
-     -1292.5
+     -1230.0
     ],
     "bearing": 0.0,
-    "basis": "on the west side of Sherman Street, filling the block"
+    "basis": "on the west side of Sherman Street, filling the block from Harrison Street to Van Buren Street, where the freight houses ended across the street from the passenger depot"
    },
    "where": "the west side of Sherman Street, Van Buren to Taylor",
    "form": {
     "w": 18,
-    "d": 115,
+    "d": 240.0,
     "eave": 7,
     "rise": 3.5,
     "mat": "brick",
@@ -2644,7 +2643,7 @@
      "track_side": -1
     }
    },
-   "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's.",
+   "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's. T-3996: run on north to Van Buren Street, where the withdrawn depot massing stood, since the eye-witness has the houses 'terminating on VanBuren Street' and the passenger depot is across it, between Van Buren and Jackson.",
    "sources": [
     {
      "id": "andreas_1885_v2",

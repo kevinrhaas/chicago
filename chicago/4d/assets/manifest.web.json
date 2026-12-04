@@ -1,5 +1,5 @@
 {
-  "$note": "ROADMAP K39. sha256 of the MASTER each derivative in assets/web/ was produced from, written by tools/web_derivatives.sh in the same run that produced the bytes, and read by tools/measure_web_derivatives.py assertion 9. It answers 'has the master been rebuilt since?' from CONTENT rather than from a timestamp — mtime cannot, because on a fresh clone every master is older than its derivative by checkout order (K38, measured 334 of 334). DERIVED, and not bankable: the remedy for a mismatch is `tools/web_derivatives.sh --only <name>`, never an edit of this file. It names the MASTER, not the STEP — a derivative made by an older flag set from this same master is recorded correctly here and reproduces nothing (ROADMAP K40).",
+  "$note": "ROADMAP K39. sha256 of the MASTER each derivative in assets/web/ was produced from, written by tools/web_derivatives.sh in the same run that produced the bytes, and read by tools/measure_web_derivatives.py assertion 9. It answers 'has the master been rebuilt since?' from CONTENT rather than from a timestamp \u2014 mtime cannot, because on a fresh clone every master is older than its derivative by checkout order (K38, measured 334 of 334). DERIVED, and not bankable: the remedy for a mismatch is `tools/web_derivatives.sh --only <name>`, never an edit of this file. It names the MASTER, not the STEP \u2014 a derivative made by an older flag set from this same master is recorded correctly here and reproduces nothing (ROADMAP K40).",
   "written_by": "tools/web_derivatives.sh",
   "masters": {
     "academy_of_design_1871__academy_1870_1871.glb": "4d979e9c102a9196b254c4f55c89804a290ca0098383a9a0bf65642bc493feed",
@@ -460,6 +460,7 @@
     "merchants_insurance_building_1871__office_1870_1871.glb": "8adff8944e97b7f813feb80a6fce229b2ae802ff2c88138a43246b9627194ec7",
     "miami_escort_camp_1812__camp_1812.glb": "41b6e56d6101e16faa3b39ff3746b440125da6b3a7af94b53a9e9d1238363023",
     "michigan_avenue_hotel_1871__hotel_1870_1871.glb": "da9cd5ef1d41f6d93359eae4d4b2c576d23517f88fe1b6a0a05b4667886c035d",
+    "michigan_southern_rock_island_depot_1871__depot_1867_1871.glb": "e7db5a70916f6a2338aefa06334b460b25fb37bff39b178ddbc422668a5e1afb",
     "miller_house__log_frame_1827.glb": "6cba8105637c3792125c1fe7c783dbd3c58b08f44e076ebfd9186f6f26cbd4d1",
     "miller_tannery__log_1831.glb": "2b2ebf0d66c34044fd6b9f5a27178706209fc4364ff01668507dfbdb3b92b607",
     "miller_tanyard_bark_shed__yard_1831.glb": "d28eae8cafd6b4acf68af95f3b07fb92da5e25f8b71586a793fac46a2fc7e317",
@@ -1194,7 +1195,7 @@
     "terrain__e1830_natural.glb": "a9ae48aa63a49c2a442f64b6bef8b52e56205db4f0687b02a6dcb6153c3d14d7",
     "terrain__e1834_harbor_cut.glb": "b085994469f4734f5e1e3c2d663375b331168b1b9abd850b4f7767c540cdd07a",
     "terrain__e1871_postfire.glb": "c4651ea02d0e6d6b49524c5418eef2a278b8a60d6b8316850ccd52cc4d261df1",
-    "terrain__e1871_prefire.glb": "2ea3de67180b334f0e0b3da3387fc934ea073f7227d4d32512fb05b73e59e984",
+    "terrain__e1871_prefire.glb": "f8c94df77ff6604aa29c061491895ac977a272b923ccff45fd85fd71354a4055",
     "third_presbyterian_church_1871__church_1858_1871.glb": "0b3cace4a300f25f67048220975786590383a646b366f1020f0258abc793de8a",
     "thomas_church_store__frame_1834.glb": "820e38a61d7f2fc683e91af4b39720f3cc81fa64eda610f0768199cc5fca9ecc",
     "tolman_house_2031_prairie__as_mapped_1904.glb": "db8772a7f4e588159627847b8ee0b009063370efc373371265b41fd9d8669a36",
@@ -1222,7 +1223,7 @@
     "water__e1830_natural.glb": "7b2f92e30f480cf3bc39e818b8122881ae7f7a35c42a024ca32cd7f5d29fb2d6",
     "water__e1834_harbor_cut.glb": "21dfdb9c5d7c45c6bb4c1355f3c7fb18cccfac7bef3a0f8122f5bf8b575c5a63",
     "water__e1871_postfire.glb": "9e86dda55c1b07ae37a8766cf5defa96f709ed2fd40b14fdfd6a97db4309eb04",
-    "water__e1871_prefire.glb": "13137ea1332661bb9f6a6acea0f669d349c71caac888fe27945a16654011722d",
+    "water__e1871_prefire.glb": "d9c583dad8f1069c9363efac82a87d1257b9bcd6fa9ca1c91a0728b466198b1a",
     "water_tower_grounds_1871__grounds_1867_1871.glb": "0768856a48ca8c907f48f6feb51410eeadb33ae77f0f3819a35c00dc1406a64e",
     "watkins_school_house__house_1833.glb": "8622bf5381fd0c46dc607c9f4e6a4a607ac73c1754a6c697af61261761835a75",
     "west_approach_wagon_camp__camp_1835.glb": "deca9f69c27ddb07cfc6cebe5f0a1815c65351011e24d2bc7d3ff0fa7cebe239",

@@ -423,18 +423,22 @@ OMNIBUS_RUNS = [
              "Street bridge, round by Michigan and Kingsbury Streets into Kinzie Street past the depot, back by North Water Street and "
              "over the Clark Street bridge.")},
     {"id": "omnibus_palmer_rock_island", "hotel": "palmer_house_1871", "depot": "michigan_southern_depot_1871",
+     # the head house's door under the central tower on Jackson Street, at the head of LaSalle Street (the
+     # depot is a structure since T-3996, data/structures/michigan_southern_rock_island_depot_1871.json)
+     "depot_door": [469.6, -967.5],
      "board": "PALMER HOUSE — ROCK ISLAND DEPOT", "cars": 2,
      "name": "The Palmer House to the Michigan Southern and Rock Island depot",
+     # the stand is on the round's right: the hotel's door is on State Street southbound, the depot's on
+     # Jackson Street eastbound
      "legs": [(["State Street"], "Adams Street", "Van Buren Street"),
-              (["Van Buren Street"], "State Street", "e:395.0"),
-              # Sherman Street south of Van Buren (the plan's run there, e 394-396; its run north of Van Buren is
-              # set 32 m east, so the leg is given by its points)
-              ("pts", [[395.4, -1200.0], [395.9, -1361.0]]),
-              (["Harrison Street"], "e:395.9", "Wabash Avenue"),
-              (["Wabash Avenue"], "Harrison Street", "Adams Street"),
-              (["Adams Street"], "Wabash Avenue", "State Street")],
-     "way": ("South on State Street from the Palmer House, west on Van Buren, south on Sherman Street past the "
-             "depot, east on Harrison, and back up Wabash Avenue and in by Adams Street.")},
+              (["Van Buren Street"], "State Street", "Fifth Avenue"),
+              (["Fifth Avenue"], "Van Buren Street", "Jackson Street"),
+              (["Jackson Street"], "Fifth Avenue", "Clark Street"),
+              (["Clark Street"], "Jackson Street", "Adams Street"),
+              (["Adams Street"], "Clark Street", "State Street")],
+     "way": ("South on State Street from the Palmer House, west on Van Buren past the depot's train shed, north on "
+             "Fifth Avenue, east on Jackson Street past the depot's front at the head of LaSalle Street, and back by "
+             "Clark and Adams Streets.")},
     {"id": "omnibus_briggs_union", "hotel": "briggs_house_1871", "depot": "union_depot_west_side_1871",
      "board": "BRIGGS HOUSE — UNION DEPOT", "cars": 2,
      "name": "The Briggs House to the Union Depot",
