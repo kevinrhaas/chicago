@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3562, ts: '2026-12-04T18:48:16.480Z', date: 'Dec 4, 2026, 12:48 PM CT', title: 'Take the helm of any 1871 boat; hulls weathered', kind: 'feature',
+    items: [
+      'Board any tug, propeller, schooner, bark or canal boat in 1871 and steer her; her crew comes along.',
+      'The swing bridges turn open as you steam up to them.',
+      'Every hull shows chalked, streaked, rusted paint with her own trim colours.',
+    ] },
   { v: 3561, ts: '2026-12-04T18:19:28.048Z', date: 'Dec 4, 2026, 12:19 PM CT', title: 'Great Fire jaunt: people in the lake, houses blown up', kind: 'feature',
     items: [
       'New stop at 7 a.m.: families stand in the lake to their waists, a wagon in the water, goods burning on the sand.',
