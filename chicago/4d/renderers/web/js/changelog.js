@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3561, ts: '2026-12-04T18:19:28.048Z', date: 'Dec 4, 2026, 12:19 PM CT', title: 'Great Fire jaunt: people in the lake, houses blown up', kind: 'feature',
+    items: [
+      'New stop at 7 a.m.: families stand in the lake to their waists, a wagon in the water, goods burning on the sand.',
+      'New stop at 10 a.m. on Harrison Street: powder kegs, men running back, a burning house blown down beside the church.',
+    ] },
   { v: 3560, ts: '2026-12-04T17:52:58.603Z', date: 'Dec 4, 2026, 11:52 AM CT', title: 'People step up kerbs and turn smoothly', kind: 'fix',
     items: [
       'People step onto and off raised plank walks over a stride, no half-metre pop',
