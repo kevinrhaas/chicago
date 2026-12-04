@@ -1,4 +1,46 @@
 export const CHANGELOG = [ // newest first
+  { v: 3544, ts: '2026-12-04T07:29:03.401Z', date: 'Dec 4, 2026, 1:29 AM CT', title: '1812 soldiers\' work clothes in many shades', kind: 'improvement',
+    items: [
+      'Soldiers at work around Fort Dearborn wear their own shades of linen, from white to grey, beige and well-worn brown.',
+    ] },
+  { v: 3543, ts: '2026-12-04T06:18:26.188Z', date: 'Dec 4, 2026, 12:18 AM CT', title: 'Hands hold every tool with an easy wrist', kind: 'fix',
+    items: [
+      'Axes, pestles, ladles, knives, rods, brushes, spoons and pipes are held with the wrist near straight, not bent back.',
+      'Both hands close on a pestle, an axe or a fishing rod, the second hand on the handle itself.',
+      'A pail\'s handle stays in the hand, and the rag rubs the harness strap.',
+    ] },
+  { v: 3542, ts: '2026-12-04T06:18:26.188Z', date: 'Dec 4, 2026, 12:18 AM CT', title: 'Marching soldiers\' cards match their coats', kind: 'fix',
+    items: [
+      'In the 1812 battle story, a soldier who marches in the company\'s coat now has a card describing the coat, not his work clothes.',
+    ] },
+  { v: 3541, ts: '2026-12-04T05:57:35.606Z', date: 'Dec 3, 2026, 11:57 PM CT', title: 'A pail for outdoor chores', kind: 'fix',
+    items: [
+      'Outdoor tasks and other chores show a pail in the Nearby menu and on the Interact key, not the hard-to-read anvil.',
+    ] },
+  { v: 3540, ts: '2026-12-04T05:26:13.303Z', date: 'Dec 3, 2026, 11:26 PM CT', title: 'Hands grip brooms and tools, and stay out of dresses', kind: 'fix',
+    items: [
+      'Hands close round a broom, hoe or rake handle as a real fist, the wrist kept near straight.',
+      'The hoe and rake are held near the end of the handle.',
+      'Arms and hands no longer pass through skirts, aprons or a jacket\'s back.',
+    ] },
+  { v: 3539, ts: '2026-12-04T04:46:55.772Z', date: 'Dec 3, 2026, 10:46 PM CT', title: 'No 1871 filler building stands inside a landmark', kind: 'fix',
+    items: [
+      'The oyster house in the Court House square, the Chamber\'s saloon and the Palmer House\'s wood and coal yard are gone, with 54 like them.',
+      'A landmark on a block corner keeps its corner; the St. James Hotel stops short of Crosby\'s.',
+      'On the downtown blocks the directory numbers, the THEN line gives the 1871 street number.',
+    ] },
+  { v: 3538, ts: '2026-12-04T04:46:55.772Z', date: 'Dec 3, 2026, 10:46 PM CT', title: 'Board, ride and drive the 1871 trains', kind: 'feature',
+    items: [
+      'Walk up to any coach and press Interact to board it, take a window seat and ride; wave down a train on the move.',
+      'Climb into an engine\'s cab and take the throttle: W opens it, S brakes and backs.',
+      'Get off whenever you like; the train stops and sets you down beside the line.',
+    ] },
+  { v: 3537, ts: '2026-12-04T04:46:55.772Z', date: 'Dec 3, 2026, 10:46 PM CT', title: 'The North-Western\'s Wells Street depot rebuilt from Carbutt\'s photographs', kind: 'feature',
+    items: [
+      'Its arched train-shed front reads CHICAGO & NORTH WESTERN RAILWAY over PASSENGER DEPOT, as photographed.',
+      'The three-storey head house on Wells Street, with its lettered band and belvedere, stands beside it.',
+      'Around it: the lamp by the track, signal posts, switch stands, two iron stacks and the neighbouring buildings.',
+    ] },
   { v: 3536, ts: '2026-12-04T04:11:32.958Z', date: 'Dec 3, 2026, 10:11 PM CT', title: 'Townspeople\'s clothes in separate colours, hats that fit', kind: 'improvement',
     items: [
       '1835 and 1871 men and boys wear jackets, waistcoats, shirts and trousers of different cloths.',

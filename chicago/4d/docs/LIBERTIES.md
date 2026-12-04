@@ -43020,6 +43020,41 @@ where he wears one) is kept 3 mm off every triangle of the hat, stepping out whe
 cocked hat's side flares. A man bareheaded keeps the touch to the brow. The bearing, the clearance and
 the hand's angles are chosen by eye against the gesture, not measured from any person or picture.
 
+**Hands on handles and clear of dresses, 2026-12-04 (T-3553):** the owner, "the maids are sweeping and
+sometimes their arms and hands sweep through their clothing ... the way they hold a broom with their hands
+looks wildly unnatural and everyone in general there is a problem with their hands". A hand on a broom,
+hoe, rake, pail bail, weapon or other closed grip now takes a power grip after Napier (1956): the handle
+lies across the palm under the knuckles, slanted toward the index, and the fingers close round it by
+set joint shares until each meets it, the thumb over them, worked out once per body from that body's
+own finger bones and palm skin. On a long tool both fists lie on the handle's line, at least a hand's
+breadth apart. A free hand (hanging, swinging, clasped, moving between poses) is kept about a
+centimetre outside the skirt's outer surface, forearm, fingers and thumb included, and loosely closed
+while it is put out. The handle's size, the slant, the squeeze, the joint shares and the clearances are
+chosen by eye against the gesture, not measured from any person or picture.
+Second round, same day, from the owner's notes on the pictures ("look at her wrist, its completely
+twisted"; "you have fingers and a wrist but no hand"; of the hoe, "again this does not look natural";
+of a woman's hand behind her, "this still seems like her hand is slicing through"): a fist on a round
+handle may take it thumb either way, turned about it, more or less slantwise across the palm (16 to 45
+degrees, Napier's oblique grip) and with the elbow swung round the reach, and takes whichever of those
+leaves the wrist least bent, most of any twist going to the forearm; it changes hold only for a clearly
+easier wrist, looking over a few holds a frame, and only within 25 m. No finger closes less than four
+fifths as far as the middle finger, the last joint closes until the fingertip meets the handle, and the
+thumb's last two bones turn round the handle until they lie on it. The maid's upper hand is higher on the
+broom with the elbow down by her side; the hoe's and rake's blades lie further out, so the upper hand
+holds near the handle's end, and the lower arm hangs nearly straight. A woman's hands clasped behind her
+lie on the back of what she wears at the waist (a jacket's skirts) as read off the garments once a body.
+The holds, slants, swivels, thresholds and the new tool positions are chosen by eye, not measured.
+Third round, same day (the owner: "we want these hands to work well here so we can use them all over the
+place"): every hand keyed on a tool or a thing at work (an axe, a pestle, a ladle, a knife, a needle, a
+gun's rod, a rag, a brush, a fishing rod, a pipe, a spoon, a carried tool) looks for its easiest wrist as
+a hand on a broom does, the tool laid as keyed and the hand turned round it: never thumb the other way
+unless the thing is the same at either end (a pestle, a rod), and turned from the keyed palm only as far
+as the wrist gains by it, a round handle more freely than one with a blade or a face. The second hand on
+a two-handed tool goes where the first hand put the handle. A pestle's shaft is 4 cm through, not 5.6, a
+fist round a thick handle sinks it into the palm, and a fist round a thin rod closes tighter. The rag is
+rubbed on the strap, the cook's free hand lies on her knee, and a pail's bail lies along the fist and
+stays in it on the way down to the ground and up. The weights and sizes are chosen by eye.
+
 ### L-human-variation-3412 — Every person drawn gets their own height, build and face
 
 **Decision:** every figure drawn by `humans.js` takes its own shape from the shared body all figures wear,
@@ -49169,7 +49204,7 @@ State Street viaduct's walkable underside (`renderers/web/js/viaduct-1871.js`).
 
 ### L-separate-garments-3553 — Townsmen's and boys' garments of separate cloths, hung loose, hats over the head
 
-**Liberty:** the 1835 and 1871 towns' men and boys wear coat or jacket, waistcoat, shirt and trousers each dealt from its own cloth, and a cloth is drawn again where it comes within 0.16 (sRGB distance) of one worn with it, so nobody's trousers match his jacket, vest or shirt by accident (`choose_apart` in `tools/town_people_1871.py` and `tools/town_people_1835.py`); 30% of 1835 boys keep a skeleton suit of one stuff. The 1871 cloth cap is a soft peaked cap (`kind: cap`), not a 5.5 cm felt crown. Everyday trousers fall straight from the knee and a boy's jacket hangs from the chest, its hem a little flared (`renderers/web/js/human-ease.js`), and every made hat's crown stands at least 1.2 cm over the head under it (`TOP_CLEAR_M` in `renderers/web/js/human-hats.js`). The wagon drivers of both years keep their dress: their rows sit in the shared persons table, which the photo-face library pins by hash. In 1812 the thirteen men of Heald's company drawn at their chores in fatigue linen (L-1812-garrison-dress-3523) march in the column of 15 August (the battle jaunt's river-mouth, bank and cottonwoods stops) in the private's dress the rest of the company wears, a stage's `dress` and `dress_of`; that they wore their coats that morning is ours: Heald's report has the whole garrison march out with its arms, and no account says what they wore.
+**Liberty:** the 1835 and 1871 towns' men and boys wear coat or jacket, waistcoat, shirt and trousers each dealt from its own cloth, and a cloth is drawn again where it comes within 0.16 (sRGB distance) of one worn with it, so nobody's trousers match his jacket, vest or shirt by accident (`choose_apart` in `tools/town_people_1871.py` and `tools/town_people_1835.py`); 30% of 1835 boys keep a skeleton suit of one stuff. The 1871 cloth cap is a soft peaked cap (`kind: cap`), not a 5.5 cm felt crown. Everyday trousers fall straight from the knee and a boy's jacket hangs from the chest, its hem a little flared (`renderers/web/js/human-ease.js`), and every made hat's crown stands at least 1.2 cm over the head under it (`TOP_CLEAR_M` in `renderers/web/js/human-hats.js`). The wagon drivers of both years keep their dress: their rows sit in the shared persons table, which the photo-face library pins by hash. In 1812 the thirteen men of Heald's company drawn at their chores in fatigue linen (L-1812-garrison-dress-3523) march in the column of 15 August (the battle jaunt's river-mouth, bank and cottonwoods stops) in the private's dress the rest of the company wears, a stage's `dress` and `dress_of`; that they wore their coats that morning is ours: Heald's report has the whole garrison march out with its arms, and no account says what they wore. At their chores those men no longer wear one colouring of fatigue linen: each man's shirt, waistcoat and trousers take their own shade, drawn apart, from white and unbleached through light grey to beige and soiled brown, the waistcoat kept light (`fatigueShades` in `renderers/web/js/human-wear.js`). The shades are ours. Secondary accounts of the army's clothing in 1812-13 (R. Barbuto in MagWeb no. 99; the Pritzker Military Museum; the American Battlefield Trust) say that recruits' linen came white or light grey and trousers white or unbleached, that clothing reached troops months or a year after it was ordered, and that arsenals issued what they had. None of them is entered as a source, and none speaks of Fort Dearborn.
 **Evidence:** separate coat and trousers of contrasting cloths in `met_ci_1833_tailcoat_and_trousers` and `met_ci_1870_black_silk_vest`; working men's odd shirts, waistcoats and trousers in `met_mount_1837_the_raffle`, `met_mount_1841_cider_making` and `mount_1835_bar_room_scene`; straight-cut trousers in `met_ci_1890_1895_black_frock_coat_suit`; the 1871 street in `loc_leslies_1871_wells_street_briggs_house`. No record says what any reconstructed person wore; the colours are draws.
 **How to resolve:** a census of trouser and coat colours in dated Chicago street photographs of 1865-75 could weight the cloths and the share of whole suits.
 **Ticket:** T-3553.

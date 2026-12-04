@@ -6,6 +6,9 @@ const P = {
   chat: '<path d="M4 4h16v12H9l-5 4z"/><path d="M8 8h8M8 12h5"/>',
   enter: '<path d="M13 3h7v18h-7M3 12h12M10 7l5 5-5 5"/>',
   garden: '<path d="M12 21V11M12 15C5 15 3 11 3 6c6 0 9 3 9 9M12 11c0-5 3-8 9-8 0 5-3 8-9 8"/>',
+  // T-3978 (Kevin 2026-12-04: the anvil on "Outdoor tasks" was "hard to understand"): a pail,
+  // the plain sign of a chore about the yard, for a person's task with no sharper icon.
+  chore: '<path d="M4.5 10h15l-1.8 10.5H6.3z"/><path d="M7.5 10c0-6.5 9-6.5 9 0"/><path d="M5.3 14.5h13.4"/>',
   food: '<path d="M3 12h18a9 9 0 0 1-18 0zM8 21h8M8 8V3M12 8V3M16 8V3"/>',
   // jaunt families (catalog `primary_family`)
   'Wayfinding': '<circle cx="12" cy="12" r="8.5"/><path d="M12 5.5l2.4 6.5-2.4 6.5-2.4-6.5z"/><path d="M12 2v1.5M12 20.5V22M2 12h1.5M20.5 12H22"/>',
