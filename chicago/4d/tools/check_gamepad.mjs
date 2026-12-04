@@ -352,6 +352,19 @@ check('layout detection, button labels and per-device reassignment describe the 
   reloaded.observe(ps); reloaded.reset(); assert.equal(reloaded.label(0), '✕');
 });
 
+check('Back restores the dock after Examine opens a mounted card synchronously', () => {
+  let screen = 'dock', origin;
+  const row = { id: 'examine', read: () => { screen = 'inspect'; } };
+  const m = createNearbyMenu({
+    targets: () => [row], origin: () => null, leave: () => {},
+    show: () => { if (m.reading) origin = screen; },
+    readerClose: () => { screen = origin; },
+  });
+  m.open(); m.choose(row); m.back();
+  assert.equal(screen, 'dock');
+  assert.equal(m.view.focus, 'examine');
+});
+
 check('Nearby keeps the selected subject and restores it one level at a time', () => {
   let shown = 0, left = 0, read = 0, releases = 0;
   const subject = { id: 'lamp', title: 'Street lamp', rows: () => [{ id: 'read', read: () => read++ }] };

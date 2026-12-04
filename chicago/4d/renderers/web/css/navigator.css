@@ -607,6 +607,11 @@ button.nav-person:focus-visible { outline: 2px solid var(--accent); outline-offs
    on a wide screen it stands clear of the open Navigator. Interim, until Jaunts moves into
    the device (E4). */
 html[data-jaunt-active] .navigator:not([data-detent="dock"]):not([data-detent="rail"]) { z-index: 25; }
+/* On a narrow screen the collapsed outing bar shares the sheet's footprint.
+   A raised Navigator must keep its scrollable card and sources within touch reach. */
+@media (max-width: 900px) {
+  html[data-jaunt-active][data-jaunt-collapsed] .navigator:not([data-detent="dock"]):not([data-detent="rail"]) { z-index: 33; }
+}
 @media (min-width: 901px) {
   html[data-jaunt-active][data-navigator="open"] .jaunt-panel,
   html[data-jaunt-active][data-navigator="open"] .jaunt-context-card { left: 424px; }
@@ -747,6 +752,11 @@ html[data-jaunt-active] .navigator:not([data-detent="dock"]):not([data-detent="r
   background: repeating-linear-gradient(180deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px);
 }
 .nav-map-canvas { display: block; border-radius: 4px; cursor: crosshair; touch-action: manipulation; }
+.nav-map-businesses:not([hidden]) { display: grid; gap: .5rem; }
+.nav-map-businesses input, .nav-map-businesses select {
+  width: 100%; min-width: 0; min-height: 44px; font: inherit;
+  background: var(--paper); color: var(--ink);
+}
 .nav-map-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .nav-map-toggle {
   min-height: 36px; padding: 0 12px; border: 1px solid var(--edge); border-radius: var(--r-control, 4px);

@@ -178,6 +178,7 @@ import { createTravel, PACES } from './travel.js';
 import { createSkyline } from './flight-clearance.js'; // T-3734
 import { mountPeople } from './people.js';
 import { openPictureViewer } from './pictures.js';
+import { directoryBusinesses, directoryRecord } from './directory-businesses-1871.js';
 import { firmCrosswalk, mountBusinesses } from './businesses.js';
 import { createEvidenceHub } from './evidence.js';
 import { parseNavLink, createNavHistory } from './nav-link.js';
@@ -5340,7 +5341,23 @@ async function boot() {
       return res.ok ? res.json() : null;
     } catch { return null; }
   })();
+  const readDirectoryFile = async path => {
+    try {
+      const res = await fetch(new URL(path, bases.dataBase));
+      return res.ok ? await res.json() : null;
+    } catch { return null; }
+  };
+  const directoryRows = String(loaded.scene.id) === '1871' ? await (async () => {
+    const [directory, catalog, directoryPeople, placements] = await Promise.all([
+      contextCity?.businessDirectory ?? readDirectoryFile('context/1871/directory_fronts.json'),
+      contextCity?.businessCatalog ?? readDirectoryFile('context/1871/business_catalog.json'),
+      readDirectoryFile('sidecars/1871/business_people.json'),
+      contextCity?.businessPlacements ?? readDirectoryFile('context/1871/business_placements.json')
+    ]);
+    return directoryBusinesses(directory, catalog, directoryPeople, contextCity?.businessFronts, placements);
+  })() : [];
   const destinations = createDestinations({
+    directoryRows,
     scene: loaded.scene, index: loaded.index, registry: loaded.registry, people,
     businesses: api.businessIndex, positionOf: structurePosition,
     standFor: framing, router, terrain, places: gotoPlaces,
@@ -6450,7 +6467,16 @@ async function boot() {
   // the town so WASD still walks, E and a click aim at the town as usual, and walking out of
   // the person's reach puts it away. Clicking or tabbing into it makes it the visitor's own.
   function inspectRecord(id) {
-    return (handInspect?.id === id && handInspect.record) || loaded.registry.get(id);
+    const record = (handInspect?.id === id && handInspect.record) || loaded.registry.get(id);
+    if (record || !id?.startsWith('business_1871_')) return record;
+    const row = destinations.byId('business', id.slice('business_1871_'.length));
+    return row?.directory ? directoryRecord(row) : null;
+  }
+  function inspectBusiness(id) {
+    const row = destinations.byId('business', id);
+    if (!row?.directory) return false;
+    const record = directoryRecord(row);
+    return !!openBuilding(record.id, { record });
   }
   function openBuilding(id, { person = null, photo = null, approach = false, record = loaded.registry.get(id) } = {}) {
     if (!record?.sidecar || !navigatorUi?.has?.('inspect')) return pick(id);
@@ -6820,7 +6846,7 @@ async function boot() {
   // stop takes the visitor on from wherever they followed them to. Every other Go to is the
   // visitor leaving the jaunt to explore, as before.
   function goToTarget(target, { keepJaunt = false } = {}) {
-    if (jauntRuntime?.state.jaunt && !keepJaunt) jauntRuntime.explore();
+    if (jauntRuntime?.state.jaunt && !keepJaunt && !destinations.byId(target?.kind, target?.id)?.directory) jauntRuntime.explore();
     // Explicit coordinate viewpoints predate the shared picker and are used by
     // the scene measurement harness. Named picker rows still resolve strictly.
     if (!target?.id && target?.kind === 'intersection'
@@ -6906,6 +6932,7 @@ async function boot() {
         if (!draws('residents')) { void openPersonCard(row.id); return true; }
         hud.setPanel(true); hud.selectTab('people'); api.people?.open?.(row.id); return true;
       }
+      if (row?.directory) return inspectBusiness(row.id);
       if (row?.kind === 'business' && !row.derived_from) { openBusiness(row.id); return true; }
       if (row?.kind === 'business' && row.derived_from === 'structure') {
         // A fallback firm owns no separate register card; its source building does.
@@ -6919,6 +6946,7 @@ async function boot() {
     // The building's card then opens on its Photos tab with that picture large (the owner,
     // 2026-11-07: "pop open the photo in the card ... see the larger version and be able to
     // open in new window").
+    if (resolved.directory) return travel.go({ ...resolved, kind: 'place' }, { onArrive: () => inspectBusiness(resolved.id) });
     if (resolved.kind === 'photo') {
       return travel.go(resolved, { onArrive: () => {
         void api.fromSpot?.(resolved.of, resolved.picture);
@@ -8196,13 +8224,22 @@ async function boot() {
     onShow: () => api.jauntsApp?.restore(),
     // T-2613: into the town is the journey's next state — on a Jaunt, or exploring.
     // T-2620: in the town a pick goes through goToTarget (see goToPick); from the gate, in.
-    enter: goToPick({
+    enter: (target) => {
+      if (target?.directory) {
+        if (gateOpen) {
+          if (!enterWorld({ resume: enteredWorld })) return false;
+          journey.go(jauntRuntime?.state.jaunt ? 'on-jaunt' : 'exploring');
+        }
+        return goToTarget(target, { keepJaunt: true });
+      }
+      return goToPick({
       inTown: () => !gateOpen && enteredWorld,
       goTo: (target) => goToTarget(target),
       enterWorld: (target) => enterWorld({ spawn: target }),
       dock: () => navigatorUi?.dock(),
-      entered: () => journey.go(jauntEntering ? 'on-jaunt' : 'exploring'),
-    }),
+        entered: () => journey.go(jauntEntering ? 'on-jaunt' : 'exploring'),
+      })(target);
+    },
     resume: () => { const ok = enterWorld({ resume: true }); if (ok) journey.go(jauntEntering ? 'on-jaunt' : 'exploring'); return ok; },
     pause: () => {
       warmJauntsSoon(500); // T-3694: back at Home, the Jaunts list's files, if not read yet
@@ -8341,7 +8378,10 @@ async function boot() {
     // Walked up to with no house to show them on: no card, rather than the People list
     // raised over the town and left there (nothing puts it away when they walk on).
     if (approach) return false;
-    return navigatorUi?.select?.('people') ?? false;
+    const selected = await navigatorUi?.select?.('people') ?? false;
+    if (!selected || !row?.business_roles?.length) return selected;
+    const { openDirectoryPerson } = await import('./apps/people-view.js');
+    return openDirectoryPerson(id);
   }
   async function findSceneDirectoryPerson(id) {
     const row = (await peopleDirectory.load().catch(() => null))?.people?.find(r => r.id === id);
@@ -9370,6 +9410,8 @@ async function boot() {
         // T-2654: the Map app's Go (the getting-there style decides how), the active
         // Jaunt's stops for its dotted route, and a ride's remaining waypoints.
         goTo: (id) => goToTarget({ kind: 'structure', id }),
+        inspectBusiness,
+        goToBusiness: id => goToTarget({ kind: 'business', id }, { keepJaunt: true }),
         jauntRoute: () => mapJauntRoute(),
         travelRoute: () => travel.routeAhead(),
         // T-2735: Recall asks first; the journey moves only as the page leaves.
@@ -9790,7 +9832,7 @@ async function boot() {
   }
 
   if (!sharedMoment && !sharedRoute && navLink && navigatorUi?.has(navLink.app)) {
-    const link = navLink.app === 'inspect' && navLink.id && !loaded.registry.has(navLink.id)
+    const link = navLink.app === 'inspect' && navLink.id && !inspectRecord(navLink.id)
       ? null : navLink;
     const open = () => {
       if (!link) return;

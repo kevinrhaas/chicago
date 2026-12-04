@@ -5132,6 +5132,10 @@ selftest "1871 wire check refuses a wire to nowhere, a span or guy through a bui
 # numbering carries its evidence, and every listing keeps its page and line.
 step "1871 directory firms sit on their calibrated faces with their listings (T-3803)" \
   python3 -I tools/build_1871_directory_fronts.py --check
+step "1871 expanded listings retain their citations and location status (T-3989)" \
+  python3 -I tools/build_1871_business_catalog.py --check
+step "1871 frontage evidence resolves to the cited listings and sources (T-3990)" \
+  node tools/test_1871_business_placements.mjs
 
 # T-3804. The street walls round the 1871 jaunt stops: every restyled row is a standing generated
 # row, every added front keeps off the landmarks and its neighbours, and every profile and named

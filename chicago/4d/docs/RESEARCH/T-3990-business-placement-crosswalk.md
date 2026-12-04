@@ -1,0 +1,19 @@
+# Placement evidence for seven 1871 directory addresses
+
+The seven address views are keyed to existing directory frontage IDs. All seven directory addresses were already attested. In the previous renderer all seven placements carried the same inferred block-face note. The new placement grades are one address only (disputed block), two inferred intervals, one corroborated block, three corroborated corner views and zero solved lots. The remaining 725 of 732 frontage records retain the original numbering inference. No listed business was moved.
+
+## Lake at Clark
+
+John Carbutt’s public-domain pre-fire stereograph faces **east from Clark**. North is at left. The left-hand exposure's near wall reads 124 above a fur advertisement. Behind it a separate wall bears 118. Both number and subject agree with the old numbering for Bassett & Hammond. The smaller number painted lower on the near wall looks like 126 or 120, and cannot independently place Cogswell. The directory also lists R. J. Morse at 120 and Roddin & Hamilton at 126 on p. 1038. Painted advertisements do not identify the tenant immediately below. Compare the NYPL full-size image, digital ID G90F179_027F, left exposure, upper-left wall and skyline. [Full resolution](https://images.nypl.org/index.php?id=G90F179_027F&t=u)
+
+Edwards’s public-domain 1871 directory page images were checked against the printed page heads and columns. The alphabetical entry on [p. 103, right column](https://archive.org/download/edwardsannualdir141871chic/page/n92/mode/1up) gives Bassett & Hammond at 124 Lake. [Page 1109, right column](https://archive.org/download/edwardsannualdir141871chic/page/n1110/mode/1up) places Cogswell & Co. at 120 Lake in wholesale watches and jewelry. B. F. Norris & Co.’s single entry on [p. 671, right column](https://archive.org/download/edwardsannualdir141871chic/page/n666/mode/1up) gives 123 Lake and 35 Clark. [Page 1038, left column](https://archive.org/download/edwardsannualdir141871chic/page/n1035/mode/1up) repeats the two addresses and carries Theodor Schrader’s independent advertisement for room 22 at 123 Lake Street, corner Clark. The corroboration attaches to the corner, not Norris's room or door.
+
+The number model places Clark's centreline at approximately 125 Lake. The independent corner address 123 is two old numbers away, while the pictured north-side 124 differs by one. These are differences in historical numbering. Converting them to parcel-width or metric residuals would require surveyed control.
+
+## State, Washington and Madison
+
+Mitchell’s 1870 map shows Lake, Washington and Madison in their river-to-south sequence, along with intervening streets and Court House Square. The grid is a block control without address numbers or individual lot boundaries. Read the downtown grid immediately south of the Chicago River in the public-domain [map scan](../../../pre_fire_v1/maps/images/1870_mitchell_map.jpg).
+
+The east State Street Booksellers’ Row engraving reproduced on Andreas vol. 2 p. 484 shows a continuous commercial row and the end wall lettered 121 & 123. This retrospective 1885 illustration describes the pre-fire block. It cannot distinguish the two directory entries sharing 113 and 115 State, or independently establish the furniture dealer’s storefront. Compare the [engraving](../../data/sources/assets/landmarks_1871_t3886/andreas_v2_p484_booksellers_row.jpg) with Edwards OCR lines 261963 and 269240.
+
+At Madison the model interpolates up to 142 State. Collins, Kessler & Co. give 129 State and separately the southeast corner of Madison (Edwards OCR lines 50710 and 277070). The corner differs by 13 old numbers and lies on the opposite side of Madison from the modeled position of 129. L. J. Walter gives room 3 at that number. Additional tenant and parcel evidence is needed before changing a generated assignment. No safe approach or entrance is surveyed here. Navigation must keep disputed placements off precise destinations.

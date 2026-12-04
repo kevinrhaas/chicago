@@ -1,0 +1,35 @@
+{
+  "edwards_1871_c_272137": {
+    "attributes": {
+      "directory_reading": {
+        "value": "Farmers Hotel, also recorded as DuPage House",
+        "confidence": "attested",
+        "sources": ["edwards_chicago_directory_1871", "chicago_directory_1870_71_dupage_house"],
+        "note": "The printed 1871 Hotels listing gives John Kessel as proprietor at 192 West Randolph. Its OCR misreads 192 as 102. The preceding directory names Kessel as proprietor of DuPage House at 190 and 192 West Randolph."
+      },
+      "block_evidence": {
+        "value": "Inferred south side of West Randolph, between Union and Halsted, toward Halsted",
+        "confidence": "inferred",
+        "sources": ["edwards_1873_west_randolph_guide", "lakeside_1885_west_randolph_guide"],
+        "note": "The 1873 and 1885 guides bracket 192 between Union and Halsted, nearer Halsted. The 1885 guide puts even numbers on the south side. The hotel's lot, entrance and coordinates remain unresolved."
+      }
+    },
+    "citations": [
+      {
+        "source_id": "chicago_directory_1870_71_dupage_house",
+        "citation": "1870–71 Chicago Directory, p. 239, right column, Dupage House. Newberry D-section scan, image 19.",
+        "url": "https://collections.newberry.org/asset-management/2KXJ8Z8MDLXT1"
+      },
+      {
+        "source_id": "edwards_1873_west_randolph_guide",
+        "citation": "Edwards’ Chicago Directory, Extra Edition (1873), Street and Avenue Guide, p. 100, Randolph, West, PDF image 93.",
+        "url": "https://storage.lib.uchicago.edu/pres/2015/pres2015-1059.pdf#page=93"
+      },
+      {
+        "source_id": "lakeside_1885_west_randolph_guide",
+        "citation": "Lakeside City Directory (1885), Street and Avenue Guide, PDF image 13, left page, rightmost column, Randolph W.",
+        "url": "https://collections.newberry.org/asset-management/2KXJ8Z8MD2ZH7"
+      }
+    ]
+  }
+}

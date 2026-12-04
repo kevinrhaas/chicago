@@ -10,6 +10,39 @@
       "tier": 3,
       "tier_label": "compiled secondary (Andreas)"
     },
+    "andreas_1885_v2": {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    "andreas_1886_v3": {
+      "source_id": "andreas_1886_v3",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 3, From the Fire of 1871 until 1885. Chicago: A. T. Andreas, 1886.",
+      "url": "https://archive.org/details/historyofchicago03andruoft",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "the North Side horse-railway lines built after the fire, and their dates",
+        "the West Division Railway's fire losses (its tracks east of the river)"
+      ],
+      "what_it_does_not_supply": [
+        "the routes of 1871 themselves (vol. 2 and the 1871 directory give those)"
+      ]
+    },
     "andreas_history_chicago_william_p_cleaveland": {
       "source_id": "andreas_history_chicago_william_p_cleaveland",
       "citation": "A. T. Andreas, History of Chicago, vol. 1 (1884), exact-name occurrence for William P. Cleaveland in early-Chicago civic/person material.",
@@ -25,6 +58,20 @@
       "archived_url": "",
       "tier": 3,
       "tier_label": "compiled secondary (Andreas)"
+    },
+    "baird_warner_second_generation_2013": {
+      "source_id": "baird_warner_second_generation_2013",
+      "citation": "Baird & Warner, “The Second Generation of Bairds,” November 4, 2013.",
+      "url": "https://www.bairdwarner.com/blog/2013/11/04/the-second-generation-of-bairds",
+      "archived_url": "",
+      "tier": 2,
+      "tier_label": "near-primary recollection",
+      "what_it_supplies": [
+        "Francis Bradley’s partnership at Baird & Bradley."
+      ],
+      "what_it_does_not_supply": [
+        "Bradley’s position on October 8, 1871."
+      ]
     },
     "baptisthistoryhomepage": {
       "source_id": "baptisthistoryhomepage",
@@ -382,6 +429,14 @@
         "a citation without an issue page and column"
       ]
     },
+    "chicago_directory_1870_71_dupage_house": {
+      "source_id": "chicago_directory_1870_71_dupage_house",
+      "citation": "1870–71 Chicago Directory, alphabetical entries, Dupage House, printed p. 239.",
+      "url": "https://collections.newberry.org/asset-management/2KXJ8Z8MDLXT1",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness"
+    },
     "chicago_newspapers_mulford_1835": {
       "source_id": "chicago_newspapers_mulford_1835",
       "citation": "Chicago Democrat, July 15 and August 26, 1835, project newspaper corpus; watch/jewelry notices print J. H. Mulford.",
@@ -397,6 +452,20 @@
       "archived_url": "",
       "tier": 2,
       "tier_label": "near-primary recollection"
+    },
+    "chicago_sun_times_baird_records_2021": {
+      "source_id": "chicago_sun_times_baird_records_2021",
+      "citation": "Chicago Sun-Times, “Private firms’ search for property records helped Chicago’s post-fire recovery,” October 8, 2021.",
+      "url": "https://chicago.suntimes.com/2021/10/8/22680235/private-firms-baird-warner-search-property-records-helped-chicago-post-fire-recovery",
+      "archived_url": "",
+      "tier": 2,
+      "tier_label": "near-primary recollection",
+      "what_it_supplies": [
+        "Lyman Baird’s partnership in Baird & Bradley and residence in Chicago."
+      ],
+      "what_it_does_not_supply": [
+        "A home footprint or the position of a person at the scene hour."
+      ]
     },
     "chicago_tribune_1882_04_25_old_settler_deaths": {
       "source_id": "chicago_tribune_1882_04_25_old_settler_deaths",
@@ -786,6 +855,14 @@
       "archived_url": "",
       "tier": 3,
       "tier_label": "compiled secondary (Andreas)"
+    },
+    "edwards_chicago_directory_1867": {
+      "source_id": "edwards_chicago_directory_1867",
+      "citation": "Richard Edwards, Edwards’ Annual Directory to the Inhabitants in the City of Chicago, 1867, alphabetical firm and individual entries.",
+      "url": "https://archive.org/details/edwardsannualdir00unse_0",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness"
     },
     "edwards_chicago_directory_1871": {
       "source_id": "edwards_chicago_directory_1871",

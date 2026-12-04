@@ -166,12 +166,12 @@ export function cityContextCard(r, doc, definition, sign = null, selectedKind = 
   const listed=(f, role)=>({
     value:`${f.name}${f.trade || f.heading ? ' — '+(f.trade ?? f.heading) : ''} (${f.address})`,
     confidence:'attested',sources:[source],
-    note:`${role} in Edwards' 1871 Chicago City Directory. ${(f.listings ?? []).map(l=>`${l.section} directory p. ${l.page} (OCR line ${l.line}): "${l.text}"`).join('; ')}. Original pre-1909 address; transcription and page may need verification.`
+    note:`${role} in Edwards' 1871 Chicago City Directory. ${(f.listings ?? []).map(l=>`${l.section} directory p. ${l.page} (OCR line ${l.line}): "${l.text}"`).join('; ')}. Original pre-1909 address. ${f.name_note ?? 'Transcription and page may need verification.'}`
   });
   const position=(f)=>({
-    value:`${f.address} — approximate location on this block face`,
-    confidence:'inferred',sources:[source],
-    note:'The block and side are inferred from historical street numbering; the position within the block is estimated and matched to a generated storefront, not a surveyed parcel.'
+    value:`${f.address} — ${f.placementEvidence?.label ?? 'approximate location on this block face'}`,
+    confidence:'inferred',sources:f.placementEvidence?.sources ?? [source],
+    note:f.placementEvidence?.note ?? 'The block and side are inferred from historical street numbering; the position within the block is estimated and matched to a generated storefront, not a surveyed parcel.'
   });
   if (sign?.firm) {
     firmAttrs.firm=listed(sign.firm,'Business listed');
@@ -865,6 +865,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   let fronts=null;
   // T-3885: the downtown fronts' own name boards outside the rings (city-signs-1871.js).
   let farSigns=null;
+  let directoryFrames=[];
   const frontNode=definition.fronts && kit.scene.getObjectByName(definition.fronts.node);
   if (rings && frontNode) {
     const byName=new Map();
@@ -882,7 +883,31 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     let signs=null;
     if (rings.directory_fronts) {
       try {
-        const directory=await json(new URL(rings.directory_fronts,new URL(doc.detail_rings,dataBase)));
+        const ringsBase=new URL(doc.detail_rings,dataBase);
+        const [directory,crosswalk,catalog]=await Promise.all([
+          json(new URL(rings.directory_fronts,ringsBase)),
+          rings.business_placements ? json(new URL(rings.business_placements,ringsBase)).catch(error=>{
+            problems.push(`1871 business placement evidence: ${error.message}`);
+            return null;
+          }) : null,
+          rings.business_catalog ? json(new URL(rings.business_catalog,ringsBase)).catch(error=>{
+            problems.push(`1871 business catalog: ${error.message}`);
+            return null;
+          }) : null
+        ]);
+        out.businessCatalog=catalog;
+        out.businessPlacements=crosswalk;
+        const corrections=new Map((catalog?.firms ?? []).filter(f=>f.name_note).map(f=>[f.id,f]));
+        for (const firm of directory.firms ?? []) {
+          const correction=corrections.get(firm.id);
+          if (correction) {
+            firm.name=correction.name;
+            firm.name_note=correction.name_note;
+            firm.listings=correction.listings;
+          }
+          const evidence=crosswalk?.placements?.[firm.id];
+          if (evidence) firm.placementEvidence=evidence;
+        }
         // where.js reads its 1871 numbers off the faces the directory lists a firm on (the Court
         // House square's sides list none: its frontage had no numbers).
         const listed=new Set((directory.firms ?? []).map(f=>f.face));
@@ -891,7 +916,9 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
         const cellOf=new Map(frames.map(f=>[f.r.id,f.cell]));
         // T-3885: the downtown fronts outside the rings, matched with the rings' in one pass.
         const far=farShopFrames({rows,rings,detail,value,cellM:FAR_CELL_M});
-        matchFronts(directory,[...frames,...far]);
+        out.businessDirectory=directory;
+        directoryFrames=[...frames,...far];
+        matchFronts(directory,directoryFrames);
         const planned=planSigns(directory,frames,detail,{matched:true});
         try {
           const farPlanned=planFasciae(far);
@@ -918,6 +945,18 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     }
     fronts=buildFronts({rows,rings,fronts:definition.fronts,materials:frontMaterials,detail,value,signs,blockers:placed});
     for (const mesh of fronts.meshes) { geometries.add(mesh.geometry); group.add(mesh); }
+    const businessFronts=new Map();
+    for (const frame of directoryFrames) {
+      const id=frame.r.id, near=fronts.signPlans?.get(id), far=farSigns?.plans?.get(id);
+      const kinds=near ? fronts.renderedKinds?.get(id) : new Set((far?.signs ?? []).filter(s=>s.uv).map(s=>s.kind));
+      const shown=cityContextRenderedPlan(near ?? far,kinds);
+      for (const [firm,suffix] of [[shown?.firm,''],[shown?.upper,':upper']]) {
+        if (firm) businessFronts.set(firm.id,{roleId:'context:1871:'+id+suffix,
+          e:frame.centre[0]+frame.out[0]*3,n:frame.centre[1]+frame.out[1]*3});
+      }
+    }
+    out.businessFronts=businessFronts;
+    directoryFrames=[];
     out.census.detail={...fronts.census,showM:fronts.showM};
   }
   // T-3947: the docks' cribs and posts, and the goods and gear on them (river-front-1871.js).

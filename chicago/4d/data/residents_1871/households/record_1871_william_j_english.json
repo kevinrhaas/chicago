@@ -1,0 +1,53 @@
+{
+  "id": "record_1871_william_j_english",
+  "scene": "1871",
+  "name": "William J. English — directory record",
+  "persons": [
+    {
+      "id": "person_1871_william_j_english",
+      "name": "William J. English",
+      "grade": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1886_v3"
+      ],
+      "note": "William J. English is independently identified as a member of the Moran & English partnership. The 1871 directory lists the person and the firm separately. The year identifies the directory issue; exact tenure is unknown.",
+      "occupation": {
+        "value": "lawyer",
+        "confidence": "attested",
+        "sources": [
+          "edwards_chicago_directory_1871",
+          "andreas_1886_v3"
+        ]
+      },
+      "business_roles": [
+        {
+          "firm_id": "moran_english_122_lasalle",
+          "role": "partner",
+          "start_year": 1871,
+          "end_year": 1871,
+          "confidence": "attested",
+          "sources": [
+            "edwards_chicago_directory_1871",
+            "andreas_1886_v3"
+          ],
+          "note": "William J. English is independently identified as a member of the Moran & English partnership. The 1871 directory lists the person and the firm separately. The year identifies the directory issue; exact tenure is unknown."
+        }
+      ]
+    }
+  ],
+  "card_evidence": [
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "locator": "1871 alphabetical entry: OCR 73468–73470. Firm: OCR 168152, 122 LaSalle.",
+      "claim": "Connects the named individual to Moran & English in the 1871 directory issue."
+    },
+    {
+      "source_id": "andreas_1886_v3",
+      "locator": "William J. English biography, OCR 76294–76308. Explicitly dates his partnership with Thomas A. Moran to 1871.",
+      "claim": "Independently corroborates the identity and partnership."
+    }
+  ],
+  "record_kind": "individual",
+  "residence_status": "resident"
+}

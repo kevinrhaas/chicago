@@ -304,6 +304,24 @@ function render(root, ctx) {
     page.append(sec);
   }
 
+  if (record?.businessPeople) {
+    for (const attribute of Object.values(record.sidecar.attributes ?? {})) {
+      if (attribute.note) page.append(el(doc, 'p', 'nav-sub', attribute.note));
+    }
+    for (const citation of record.sidecar.citations ?? []) {
+      if (!citation.url) continue;
+      const source = el(doc, 'a', 'nav-key', citation.citation);
+      source.href = citation.url; source.target = '_blank'; source.rel = 'noopener noreferrer';
+      page.append(source);
+    }
+    for (const p of record.businessPeople) {
+      const b = el(doc, 'button', 'nav-key', p.name + ' · ' + p.role);
+      b.type = 'button';
+      b.addEventListener('click', () => ctx.actions?.openPerson?.(p.id));
+      page.append(b);
+    }
+  }
+
   // 7. Notable facts, swipeable.
   const notable = (sum?.notable ?? []).slice(0, MAX_NOTABLE);
   if (notable.length) {

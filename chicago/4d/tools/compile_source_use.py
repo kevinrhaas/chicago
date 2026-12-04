@@ -252,6 +252,18 @@ class Compiler:
                                 grade=person.get('grade') if person.get('grade') in GRADES else 'inferred')
             else:
                 self.record('resident decisions', 'decision', path.stem, row, 'research')
+        # A later scene can name a person in a directory without claiming a household.
+        # Their work affiliation still appears on the People and business cards.
+        for other in sorted(others):
+            records = data / f'residents_{other}' / 'households'
+            for path in sorted(records.glob('record_*.json')):
+                row = read(path)
+                if row.get('record_kind') != 'individual':
+                    continue
+                for person in row['persons']:
+                    self.record('people', 'person', person['id'],
+                                {**person, 'card_evidence': row.get('card_evidence', [])},
+                                'other_scene', elsewhere=(other,), grade=person['grade'])
         for row in read(data / 'residents/index.json', {}).get('researched_not_resident', []):
             self.record('resident exclusions', 'person', row['id'], row, 'exclusion')
         for path in sorted((data / 'businesses').glob('biz_*.json')):
