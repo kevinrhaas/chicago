@@ -114,6 +114,18 @@ IDENTICAL_ONLY = [("tools/research_spend_baseline.json", "raised"),
 # leaves the same key elsewhere held, and an entry whose key has left its file is
 # reported so it is deleted rather than left to excuse a later list.
 MULTISETS: dict[tuple[str, str], str] = {
+    ("data/context/1871/occupancy_listings.json", "st"):
+        "one row's street, column-wise: many listings and anchors stand on the same street (T-4007)",
+    ("data/context/1871/occupancy_listings.json", "cross"):
+        "one anchor's cross street, column-wise: a cross street anchors several streets (T-4007)",
+    ("data/context/1871/occupancy_listings.json", "q"):
+        "one row's corner quadrant or side, column-wise: rows share 'sw', 'ne' and the like (T-4007)",
+    ("data/context/1871/occupancy_listings.json", "how"):
+        "one anchor's kind of evidence, column-wise: anchors share a kind (T-4007)",
+    ("data/context/1871/occupancy_listings.json", "name"):
+        "one listing's firm name as printed, column-wise: a firm listed under two trades prints its name twice (T-4007)",
+    ("data/context/1871/occupancy_listings.json", "x"):
+        "one listing's printed cross-street text, column-wise: listings at one corner repeat it (T-4007)",
     ("data/railway/1871.json", "ends"):
         "one end of a track, [start, end] in order: a track joined to others at both ends reads 'joined' twice",
     ("data/transport/trains_1871.json", "consist"):

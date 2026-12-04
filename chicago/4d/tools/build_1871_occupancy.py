@@ -1,0 +1,1390 @@
+#!/usr/bin/env python3
+"""T-4007: a use for every shop, store, business block, works and workshop of the 1871 city,
+and, where Edwards' 1871 directory puts a business there, its occupant.
+
+    python3 -I tools/build_1871_occupancy.py --ocr <edwardsannualdir141871chic_djvu.txt>
+        # read the classified directory and the book's corners from the OCR text, write the
+        # compact extraction (data/context/1871/occupancy_listings.json) and the occupancy
+    python3 -I tools/build_1871_occupancy.py --build
+        # rebuild data/context/1871/occupancy.json from the committed extraction alone
+    python3 -I tools/build_1871_occupancy.py --check
+        # the committed occupancy reproduces byte for byte from the committed extraction and
+        # data/context/1871.json, and every placement keeps to its own rules
+    python3 -I tools/build_1871_occupancy.py --self-test
+        # the check refuses a damaged output, a listing moved onto a building the city does
+        # not have, a listing without its line, an invented source and an estimate passed
+        # off as a listing
+
+WHAT IT READS. The classified business directory of Edwards' Annual Directory of Chicago,
+1871 (pp. 977 ff., "a classified list of all trades"), every business under its trade
+heading with its printed address, and the corners the whole book prints with a number
+("134 LaSalle, cor. Madison") or a quarter ("Clark, sw. cor. Harrison"). The OCR text is not
+committed (7.7 MB); what this tool reads from it is, compactly, in occupancy_listings.json,
+so --build and --check run without it.
+
+THE NUMBERING (pre-1909; Chicago renumbered in 1909-11). The book states its own rule (p. 55,
+"Numbering of the Houses"): in the South Division north-south streets count from the river
+southward and east-west streets from the lake westward; in the North Division north-south
+streets count from the river northward and east-west streets from west to east; in the West
+Division east-west streets count from the river westward and north-south streets north and
+south from Randolph. Its numbers were not a uniform hundred to a block, so each street's
+numbers are fitted to its own anchors: the corners the book prints with a number, the
+"fr. 344 W. Madison" of its Street and Avenue Guide (pp. 55 ff.), and directory_fronts.json's
+anchors for the eight downtown streets (T-3803). A street with two or more anchors is drawn
+through them (a robust line, Theil-Sen, its misread outliers dropped); one with one anchor
+through it and the rule's origin; one with none from the origin at the median rate the
+anchored streets share (reconstructed). The side each parity stands on is voted from corners
+printed with a quarter ("se. cor.") and a number and from T-3803's faces; where no vote is
+clear, the side is left open. A street whose origin the rule does not fix on the drawn line
+(a West Side street printed without N. or S.) is not numbered, and its listings are placed
+in their division only.
+
+THE PLACEMENT. A listing whose number lands on the drawn street takes the nearest building
+of a fitting form on that block face (a shop, a business block, a works; a dwelling only for
+the trades kept in a dwelling's front room); offices printed with a room number go upstairs.
+A corner printed with a quarter takes a building in that quarter of the crossing. Every
+shop, business block and works no listing reaches gets an ESTIMATED trade, drawn from its own
+street's listed trades blended with its district's, and is graded reconstructed and says
+so. Houses stay dwellings; a dwelling Edwards lists as a boarding house (p. 986) or a shop in
+the front room is marked. The fronts round the jaunt stops (directory_fronts.json's 74 faces)
+belong to the signs and are left to them.
+
+WORKERS. Each assigned place carries an estimated head count from its trade and its form
+(docs/LIBERTIES.md L-1871-occupancy-4007): a reconstructed rule, not a census.
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import hashlib
+import json
+import math
+import re
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CONTEXT = ROOT / "data" / "context" / "1871.json"
+WALLS = ROOT / "data" / "context" / "1871" / "street_walls.json"
+FRONTS = ROOT / "data" / "context" / "1871" / "directory_fronts.json"
+EXTRACT = ROOT / "data" / "context" / "1871" / "occupancy_listings.json"
+OUT = ROOT / "data" / "context" / "1871" / "occupancy.json"
+SOURCE = "edwards_chicago_directory_1871"
+LIBERTY = "L-1871-occupancy-4007"
+
+# ---------------------------------------------------------------------------
+# TRADES. key: (label, canonical classified headings, form class, workers rule).
+# Form classes: retail (a shop front), front (a shop front, or a dwelling's front room),
+# block (a business block), office (upstairs, or a dwelling's front room off the core),
+# lodging (a hotel or boarding house), works (a works, shed or shop), yard (a yard's sheds).
+# Workers: hands per place (proprietor included) or per 100 m2 of floor ("a").
+TRADES = {
+    "grocer": ("Grocer", ["Grocers", "Grocers, Fancy", "Grocers (retail)", "Grocers (wholesale)", "Butter, Eggs and Cheese", "Teas, Coffee and Spices", "Teas, Importers", "Provision Dealers", "Poultry, Fish and Game", "Fish, Wholesale"], "front", 2),
+    "saloon": ("Saloon", ["Saloons", "Billiard Halls", "Wines and Liquors", "Liquors, Wholesale", "Beer Gardens", "Wines"], "front", 2),
+    "meat": ("Meat market", ["Meat Markets", "Butchers", "Sausage Makers"], "front", 3),
+    "bakery": ("Bakery", ["Bakeries", "Bakers", "Crackers and Bread"], "front", 4),
+    "druggist": ("Druggist", ["Druggists", "Druggists, Wholesale", "Chemists, Analytical"], "retail", 3),
+    "hardware": ("Hardware and stoves", ["Hardware", "Hardware and Cutlery", "Hardware, Heavy", "Hardware, Builders", "Stoves and Hollow Ware", "Stoves and Furnaces", "Tin, Copper and Sheet Iron Workers", "Tinners Stock", "Cutlery, Wholesale", "Guns and Pistols", "Locksmiths and Bellhangers"], "retail", 3),
+    "books": ("Books and stationery", ["Booksellers and Stationers", "Booksellers, German", "Booksellers, Law", "Stationers", "News Depots", "Newspapers and Publications", "Paper Dealers", "Wall Paper and Window Shades", "Paper Hangings"], "retail", 3),
+    "jeweler": ("Watchmaker and jeweler", ["Watchmakers and Jewelers", "Watches and Jewelry", "Jewelers and Jewelry", "Jewelers, Manufacturing", "Opticians", "Diamonds", "Clocks, Wholesale"], "retail", 3),
+    "milliner": ("Milliner", ["Millinery and Millinery Goods", "Millinery and Straw Goods", "Straw Goods", "Hat and Bonnet Frames", "Dressmakers", "Embroidery and Stamping", "Hair Dressing and Work"], "front", 3),
+    "tobacco": ("Cigars and tobacco", ["Cigars and Tobacco", "Cigars and Tobacco (retail)", "Cigar Manufacturers", "Tobacco Manufacturers", "Tobacco, Wholesale", "Tobacco, Leaf", "Cigars, Importers"], "front", 3),
+    "drygoods": ("Dry goods", ["Dry Goods", "Dry Goods, Fancy", "Dry Goods Commission", "Fancy and Variety Stores", "Fancy Goods", "Notions, Wholesale", "Hosiery", "Linens", "Worsted Goods", "Cloths and Cassimeres", "Carpets"], "retail", 5),
+    "clothing": ("Clothing and furnishing", ["Clothing, Retail", "Clothing, Wholesale", "Clothing, Wholesale and Retail", "Gents' Furnishing Goods", "Hats, Caps and Furs", "Hats and Caps", "Furriers", "Shirt Manufacturers", "Neck Ties", "Second Hand Stores"], "retail", 4),
+    "shoes": ("Boots and shoes", ["Boots and Shoes", "Boot and Shoemakers", "Rubber Boots and Shoes", "Leather and Findings"], "front", 2),
+    "tailor": ("Tailor", ["Tailors, Merchant", "Tailors", "Draper and Tailor", "Dyers and Scourers"], "front", 4),
+    "confectioner": ("Confectionery and fruit", ["Confectionery and Fruit", "Confectionery Manufacturers", "Fruits, Foreign and Domestic", "Ice Cream Saloons", "Oysters"], "front", 3),
+    "restaurant": ("Restaurant", ["Restaurants", "Dining Rooms", "Oyster Saloons", "Eating Houses"], "front", 5),
+    "hotel": ("Hotel", ["Hotels"], "lodging", "a12"),
+    "boarding": ("Boarding house", ["Boarding Houses"], "lodging", 2),
+    "bank": ("Bank or banker", ["Banks", "Bankers", "Savings Institutions", "Money Brokers", "Loan Brokers", "Insurance Companies", "Insurance Agents", "Insurance Brokers", "Foreign Passage and Exchange Office"], "block", 6),
+    "barber": ("Barber", ["Barbers", "Baths", "Hair Dressing and Working", "Chiropodists"], "front", 2),
+    "laundry": ("Laundry", ["Laundries"], "front", 4),
+    "pawn": ("Pawnbroker", ["Pawnbrokers", "Old Coins, Curiosities"], "retail", 2),
+    "auction": ("Auction house", ["Auction and Commission", "Auctioneers"], "block", 4),
+    "photographer": ("Photographer", ["Photographers", "Photographs and Lithographs", "Artists", "Engravers", "Lithographers"], "office", 3),
+    "furniture": ("Furniture and household goods", ["Furniture, Wholesale and Retail", "Furniture, Wholesale", "Furniture, Repairers", "Upholsterers", "Bedding and Upholstery", "Crockery and Glassware", "Crockery, Lamps and Glassware", "China, Glass and Queensware", "Lamps, Crockery and Glassware", "Looking Glasses and Picture Frames", "Mouldings and Picture Frames", "Picture Frames", "Wooden and Willow Ware", "Willow Ware", "Musical Instruments", "Piano Fortes", "Organs and Melodeons", "Sewing Machine Companies and Agts", "Trunks", "Undertakers"], "retail", 3),
+    "feed": ("Flour, feed and seed", ["Flour and Feed", "Seed Stores", "Flour, Wholesale", "Hay Dealers", "Agricultural Implements", "Salt Dealers"], "retail", 3),
+    "commission": ("Commission merchant and wholesale", ["Commission Merchants", "Wholesale Dealers", "Grain Dealers", "Produce Dealers", "Provision Brokers", "Lumber Commission Merchants", "Hides, Pelts, Tallow, Etc", "Wool", "Hop Dealers", "Paints, Oils and Glass, Wholesale", "Iron Merchants", "Ship Chandlers", "Storage", "Glassware, Wholesale", "Toys, Wholesale", "Nails, Wholesale"], "block", 5),
+    "office": ("Office", ["Lawyers", "Attorneys at Law", "Real Estate Agents", "Real Estate Brokers", "Real Estate", "Real Estate and Loan Brokers", "Real Estate and Loan Agents", "Notary Public", "Notaries Public", "Physicians", "Dentists", "Architects and Superintendents", "Civil Engineers", "Conveyancers", "Collectors", "Justices of the Peace", "Mercantile Agencies", "Employment Agencies", "Advertising Agents", "Loan Agents", "Insurance Adjuster", "Patent Solicitors", "Land Agents and Offices", "Veterinary Surgeons", "Publishers", "Detective Agencies", "Dancing Masters", "Music Teachers", "Midwives"], "office", 2),
+    "smith": ("Blacksmith, horseshoer or wheelwright", ["Blacksmiths", "Horse Shoers", "Wheelwrights", "Wagon Manufacturers", "Wagon Makers", "Carriage Builders and Dealers", "Carriage Makers", "Painters, Carriage", "Saddle and Harness Makers", "Horse Collars", "Whip Manufacturers"], "works", 3),
+    "builder": ("Builder's or tradesman's shop", ["Carpenters and Builders", "Builders", "Contractors", "Plumbers, Gas and Steam Pipe Fitters", "Steam and Gas Fitters", "Painters", "House and Sign Painters", "Masons", "Plasterers", "Roofing, Felt and Composition", "Roofing, Tin, Slate, Etc", "House Movers", "Stone Cutters", "Marble Workers and Dealers", "Galvanized Iron Cornices", "Sewer Builder"], "works", 4),
+    "maker": ("Small manufacturer's shop", ["Cabinetmakers", "Coopers", "Box Makers", "Brush Manufacturers", "Broom Manufacturers", "Furniture Manufacturers", "Model and Pattern Makers", "Show Case Manufacturers", "Wood Carvers", "Wood Turners", "Ivory Turners", "Last Manufacturers", "Paper Box Manufacturers", "Soda Water Manufacturers", "Pickle Makers", "Vinegar Works", "Umbrella Makers and Repairers", "Glove Manufacturers", "Gold Pen Manufacturers", "Saw Makers and Dealers", "Scale Manufacturers", "Pump Makers and Dealers", "Bookbinders", "Book and Job Printers", "Printers", "Electrotypers", "Stencil Cutters", "Wire Works", "Match Manufacturers", "Paper Collar Manufacturers", "Perfumery Manufacturers", "Billiard Table Manufacturers", "Trunk Manufacturers", "Spring Beds", "Carpet Weavers", "Sash, Doors and Blinds", "Stove Manufacturers", "Brass Founders", "Cutlery Manufacturers"], "works", "a4"),
+    "works": ("Works", ["Foundries", "Iron Works", "Machinists", "Steam Boilers", "Boiler Makers", "Planing Mills", "Brewers", "Maltsters", "Distillers and Rectifiers", "Tanners and Curriers", "Packers, Beef and Pork", "Soap and Candle Manufacturers", "Flour Mills", "Coffee and Spice Mills", "Oil Manufacturers", "Lumber Manufacturers", "Brickmakers and Dealers", "Glue Manufacturers", "Rolling Mills", "Car Builders", "Agricultural Implement Manufacturers", "Paper Manufacturers", "Furnaces and Ranges", "Starch Manufacturers", "White Lead", "Zinc Manufacturers"], "works", "a3"),
+    "yard": ("Yard: lumber, coal, wood or stone", ["Lumber Dealers", "Wood and Coal", "Coal Dealers", "Stone Yards", "Lime, Plaster and Cement", "Cement, Water Lime, Stucco", "Ice Dealers", "Junk Dealers", "Hardwood Lumber", "Fire Bricks", "Vault Covers, Flagging"], "yard", 4),
+    "shop": ("Shop (other trades)", [], "retail", 2),
+    "livery": ("Livery and feed stable", ["Livery, Boarding and Sale Stables", "Livery Stables", "Horse Market"], "yard", 4),
+}
+CANON = {}
+for _k, (_label, _heads, _cls, _w) in TRADES.items():
+    for _h in _heads:
+        CANON[re.sub(r"[^a-z]", "", _h.lower())] = _k
+# Kit -> form. house: a dwelling; shop: a one- or two-storey shop front; block: a business
+# block; works: a works, shed or warehouse. Stables are outbuildings and keep no trade here.
+KIT_FORM = {
+    "timber_cottage": "house", "timber_house": "house", "timber_hip": "house", "brick_cottage": "house",
+    "brick_rowhouse": "house", "brick_mansard": "house", "villa_hip": "house",
+    "frame_shop": "shop", "commercial_2": "shop", "commercial_3": "block", "commercial_4": "block",
+    "commercial_5": "block", "commercial_6": "block",
+    "warehouse": "works", "factory": "works", "industrial_shed": "works", "stable": "stable",
+}
+STOREYS = {"frame_shop": 2, "commercial_2": 2, "commercial_3": 3, "commercial_4": 4, "commercial_5": 5,
+           "commercial_6": 6, "warehouse": 4, "factory": 3, "industrial_shed": 1}
+# Which forms a trade's place may take, best first. A dwelling takes only the trades kept
+# in a front room (and an office or boarding house); the rest want a shop or works.
+FORMS = {
+    "front": ["shop", "block", "house"], "retail": ["shop", "block", "house"], "block": ["block", "shop", "works"],
+    "office": ["block", "shop", "house"], "lodging": ["block", "shop", "house"],
+    "works": ["works", "shop", "block", "house"], "yard": ["works", "shop", "stable"],
+    "smith": ["works", "stable", "shop", "house"],
+}
+# The trades a form takes as an ESTIMATE (a building no listing reaches).
+ESTIMATE_CLASSES = {"shop": {"front", "retail", "block", "office", "lodging", "works"},
+                    "block": {"front", "retail", "block", "lodging"},
+                    "works": {"works", "yard", "block"}}
+DISTRICT_OF_PREFIX = {"W": "west", "N": "north", "S": "south", "": "south"}
+ORDINAL = {w: i for i, w in enumerate(
+    "zero first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth "
+    "fourteenth fifteenth sixteenth seventeenth eighteenth nineteenth twentieth".split())}
+for _i, _w in enumerate("first second third fourth fifth sixth seventh eighth ninth".split(), 1):
+    ORDINAL["twenty" + _w] = 20 + _i
+    ORDINAL["thirty" + _w] = 30 + _i
+ORDINAL["thirtieth"] = 30
+TYPE_OF = {"street": "", "st": "", "avenue": "av", "av": "av", "ave": "av", "place": "pl", "pl": "pl",
+           "court": "ct", "ct": "ct", "road": "rd", "rd": "rd", "boulevard": "bv"}
+SPELLING = {"center": "centre", "slate": "state", "lasalle": "lasalle", "desplaines": "desplaines"}
+
+
+def base_key(words):
+    s = re.sub(r"[^a-z0-9]", "", "".join(words).lower())
+    if s in ORDINAL:
+        return str(ORDINAL[s])
+    m = re.fullmatch(r"(\d{1,2})(?:st|nd|rd|th|d)?", s)
+    if m:
+        return str(int(m.group(1)))
+    return SPELLING.get(s, s)
+
+
+def geometry_key(name):
+    """'West Twelfth Street' -> ('W', '12', '')."""
+    words = name.replace("-", " ").split()
+    typ = ""
+    if len(words) > 1 and words[-1].lower() in TYPE_OF:
+        typ = TYPE_OF[words[-1].lower()]
+        words = words[:-1]
+    pre = ""
+    if len(words) > 1 and words[0] in ("North", "South", "West", "East"):
+        pre, words = words[0][0], words[1:]
+    return (pre, base_key(words), typ)
+
+
+# ---------------------------------------------------------------------------
+# EXTRACTION (needs the OCR text).
+
+def _fronts_module():
+    sys.path.insert(0, str(ROOT / "tools"))
+    import build_1871_directory_fronts as B  # noqa: E402  (page_index, pretty_name, plausible)
+    return B
+
+
+ADDR = re.compile(
+    r"(?<![\w.])(?P<num>\d{1,4})(?:\s*(?:,|and|&|to)\s*(?P<num2>\d{1,4}))?(?:\s*[½%]|\s*1/2)?\s+"
+    r"(?P<pre>[NSWE]\.\s*)?"
+    r"(?P<base>\d{1,2}(?:st|nd|rd|th|d)\b|[A-Z][A-Za-z']+(?:\s+[A-Z][a-z']+)?)"
+    r"(?:\.?\s*(?P<typ>av|ave|avenue|st|street|pl|place|ct|court|road|rd)\b\.?)?")
+CORNER = re.compile(
+    r"(?P<pre>[NSWE]\.\s*)?(?P<base>\d{1,2}(?:st|nd|rd|th|d)\b|[A-Z][A-Za-z']+(?:\s+[A-Z][a-z']+)?)"
+    r"(?:\.?\s*(?P<typ>av|ave|pl|ct|road|rd)\b\.?)?\s*,?\s*(?P<q>[ns][ew])\.\s*cor\.\s*"
+    r"(?P<xpre>[NSWE]\.\s*)?(?P<xbase>\d{1,2}(?:st|nd|rd|th|d)\b|[A-Z][A-Za-z']+(?:\s+[A-Z][a-z']+)?)"
+    r"(?:\.?\s*(?P<xtyp>av|ave|pl|ct|road|rd)\b\.?)?")
+NUMCOR = re.compile(
+    r"(?<![\w.])(?P<num>\d{1,4})(?:\s*(?:,|and|&|to)\s*\d{1,4})?\s+(?P<pre>[NSWE]\.\s*)?"
+    r"(?P<base>\d{1,2}(?:st|nd|rd|th|d)\b|[A-Z][A-Za-z']+(?:\s+[A-Z][a-z']+)?)"
+    r"(?:\.?\s*(?P<typ>av|ave|pl|ct|road|rd)\b\.?)?\s*,?\s*(?:(?P<q>[ns][ew])\.\s*)?cor\.\s*"
+    r"(?P<xpre>[NSWE]\.\s*)?(?P<xbase>\d{1,2}(?:st|nd|rd|th|d)\b|[A-Z][A-Za-z']+(?:\s+[A-Z][a-z']+)?)"
+    r"(?:\.?\s*(?P<xtyp>av|ave|pl|ct|road|rd)\b\.?)?")
+
+
+STREET_STOP = {"co", "mrs", "miss", "bro", "bros", "and", "the", "room", "rooms", "floor", "cor", "bet", "see",
+               "box", "office", "chicago", "street", "jr", "sr", "capt", "dr", "rev", "sons", "son"}
+
+
+def fix_ocr(s):
+    """The OCR's commonest misreadings round an address."""
+    s = re.sub(r"\\?VV\.|\\V\.", "W.", s)
+    s = re.sub(r"(?<=\s)\.(?=\d)", "", s)
+    s = re.sub(r"(?<=\d)\s+8\.\s+(?=[A-Z])", " S. ", s)
+    s = re.sub(r"(?<=\d)\s+[X>]\.\s+(?=[A-Z])", " N. ", s)
+    s = re.sub(r"(?<=\s)\.(?=[NSW]\.)", "", s)
+    s = re.sub(r"\ba\s+v\.", "av.", s)
+    s = re.sub(r"(?<=\d)\.(?=\d)", "", s)
+    s = re.sub(r"(?<=\d)(?=[NSW]\.|[A-Z][a-z])", " ", s)
+    s = re.sub(r"(?<=[A-Z]\.)(?=\d)", " ", s)
+    s = re.sub(r"\b(\d)i[hb]\s*av\b", r"\1th av", s)
+    return s
+
+
+def street_token(pre, base, typ, vocab):
+    """A street as the book prints it -> 'P|base|type'. A base the drawn city does not know is
+    matched to the closest one it does (OCR: 'Kandolph', 'Milwankee'), else kept as printed."""
+    import difflib
+    pre = (pre or "").strip(" .")
+    typ = TYPE_OF.get((typ or "").lower().strip("."), "")
+    words = base.split()
+    for n in (len(words), 1):
+        b = base_key(words[:n])
+        t = typ if n == len(words) else ""
+        if b in vocab:
+            return f"{pre}|{b}|{t}"
+        if len(b) >= 5 and not b.isdigit():
+            m = difflib.get_close_matches(b, sorted(vocab), n=1, cutoff=0.8)
+            if m:
+                return f"{pre}|{m[0]}|{t}"
+    b = base_key(words[:1])
+    if len(b) < 3 or b in STREET_STOP or not words[0][0].isupper() and not b.isdigit():
+        return None
+    return f"{pre}|{b}|{typ if len(words) == 1 else ''}"
+
+
+def page_codes(lines, start):
+    """The classified pages' running heads ('BAK 980 BAN'): first and last heading prefix."""
+    out = []
+    for i in range(start, len(lines)):
+        if re.fullmatch(r"\s*[A-Z]{3}\s*", lines[i]):
+            out.append((i, lines[i].strip()))
+    spans = []
+    for k in range(len(out) - 1):
+        i, a = out[k]
+        j, b = out[k + 1]
+        if 0 < j - i <= 12 and any(re.fullmatch(r"\s*\d{3,4}\s*", lines[x]) for x in range(i, j)):
+            spans.append((i, a, b))
+    return spans
+
+
+def heading_of(s):
+    """A trade heading: a short Title Case phrase ending in a period, no digits, no capitals run."""
+    s = re.sub(r"^[\s*•^.■]+", "", s).strip()
+    s = re.sub(r"(?<=[a-z])\.(?=[a-z])", "", s)
+    if not s or re.search(r"\d", s) or not re.search(r"[.,:]\s*$", s):
+        return None
+    h = s.rstrip(" .,:")
+    words = re.findall(r"[A-Za-z']+", h)
+    if not words or len(words) > 8 or not h[0].isupper():
+        return None
+    if any(len(w) > 2 and w.isupper() for w in words):
+        return None
+    small = ("and", "of", "the", "for", "in", "or", "etc", "to")
+    if any(not w[0].isupper() and w.lower() not in small for w in words):
+        return None
+    if re.search(r"\b(blk|bldg|block|room|rooms|propr|agt|agts|Co|Bros|cor)\b|&|\b[A-Z]\.", h):
+        return None
+    return h
+
+
+def canonical(h):
+    """An OCR heading -> its trade key, by the closest canonical heading."""
+    import difflib
+    k = re.sub(r"[^a-z]", "", h.lower())
+    if k in CANON:
+        return CANON[k]
+    m = difflib.get_close_matches(k, list(CANON), n=1, cutoff=0.8)
+    if m:
+        return CANON[m[0]]
+    # A heading not in the table is sorted by its own last word.
+    w = h.lower()
+    if re.search(r"manufactur|makers?\b|works\b|mills?\b|founders|turners|weavers|refiners|builders", w):
+        return "maker"
+    if re.search(r"agen|brokers|offices?\b|inspectors|companies|solicitors|surveyors|teachers|engineers", w):
+        return "office"
+    if re.search(r"dealers|goods|stores?\b|ware\b|supplies|depots?\b|importers|merchants|materials", w):
+        return "shop"
+    return None
+
+
+def extract(ocr, vocab):
+    B = _fronts_module()
+    raw = Path(ocr).read_text(encoding="utf-8", errors="replace")
+    lines = [re.sub(r"[ \t]+", " ", l) for l in raw.split("\n")]
+    pages = B.page_index(lines)
+    words = Counter(w.lower() for w in re.findall(r"[A-Za-z][A-Za-z'\-]{2,}", raw))
+    cls_start = next(i for i, l in enumerate(lines) if "Classified List of all Trades" in l)
+    # Running heads bound the headings a page can carry.
+    spans = page_codes(lines, cls_start)
+    bound = [None] * len(lines)
+    k = 0
+    cur = None
+    for i in range(cls_start, len(lines)):
+        while k < len(spans) and spans[k][0] <= i:
+            cur = (spans[k][1], spans[k][2]); k += 1
+        bound[i] = cur
+    # Lines that repeat on many pages are advertisements, not listings.
+    rep = Counter(norm(l) for l in lines[cls_start:])
+    heads = []
+    listings = []
+    heading = None
+    last3 = "AAA"
+    pending = None
+    for i in range(cls_start, len(lines)):
+        s = lines[i].strip()
+        if not s or re.fullmatch(r"\d{1,4}", s) or re.fullmatch(r"[A-Z]{3}", s):
+            continue
+        h = heading_of(s)
+        if h:
+            h3 = re.sub(r"[^A-Z]", "", h.upper())[:3]
+            b = bound[i]
+            # Headings run in alphabetical order, a letter at a time: a heading out of that
+            # order is a sub-heading or an advertisement's line.
+            ok = last3 <= h3 and ord(h3[0]) - ord(last3[0]) <= 1
+            if b and b[0] <= h3 <= b[1]:
+                ok = True
+            if ok:
+                heading = h
+                last3 = h3
+                heads.append(h)
+                pending = None
+                continue
+        if rep[norm(s)] > 4 or re.search(r"\bStreet\b\.?$|\bSts?\.,? Chicago|EDWARDS|DIRECTORY", s):
+            pending = None
+            continue
+        has_addr = bool(re.search(r"\d", s)) or bool(re.search(r"\bcor\.", s))
+        if has_addr:
+            text = s if not pending else pending[1] + " " + s
+            ln = i if not pending else pending[0]
+            pending = None
+            if heading:
+                listings.append((heading, norm(text), ln))
+        elif re.fullmatch(r"[A-Z0-9 .,&'\-]+", s) and len(s) > 3:
+            pending = (i, s)
+        elif pending and re.match(r"[a-z]", s):
+            pending = (pending[0], pending[1] + " " + s)
+    # Each listing: its trade, name, street, number(s), page and line.
+    rows = []
+    seen = set()
+    unknown_heads = Counter()
+    for heading, text, ln in listings:
+        text = fix_ocr(text)
+        trade = canonical(heading)
+        if not trade:
+            unknown_heads[heading] += 1
+        name, street, nums, corner = None, None, None, None
+        m = ADDR.search(text)
+        c = CORNER.search(text)
+        if m and (not c or m.start() <= c.start()):
+            st = street_token(m.group("pre"), m.group("base"), m.group("typ"), vocab)
+            if st:
+                n1 = int(m.group("num"))
+                n2 = int(m.group("num2")) if m.group("num2") else n1
+                if n2 < n1 or n2 - n1 > 12:
+                    n2 = n1
+                name, street, nums = text[:m.start()], st, [n1, n2]
+        if street is None and c:
+            st = street_token(c.group("pre"), c.group("base"), c.group("typ"), vocab)
+            xs = street_token(c.group("xpre"), c.group("xbase"), c.group("xtyp"), vocab)
+            if st and xs:
+                name, street, corner = text[:c.start()], st, [c.group("q"), xs]
+        if street is None:
+            continue
+        upstairs = bool(re.search(r"\b(room|rooms|up stairs|floor)\b", name or "", re.I))
+        name = re.sub(r",?\s*(?:room|rooms)\s*[\d\s,and]*$", "", name or "", flags=re.I).strip(" ,.;:")
+        name = re.sub(r"\s*\((?:See|see)[^)]*\)?", "", name).strip(" ,.;:")
+        if len(name) < 3 or len(name) > 70:
+            continue
+        sign = clean_name(B, name, words)
+        if not sign:
+            continue
+        key = (trade or heading, sign.lower(), street, tuple(nums or []), tuple(corner or []))
+        if key in seen:
+            continue
+        seen.add(key)
+        rows.append({"h": heading, "t": trade, "name": sign, "st": street, "nums": nums, "cor": corner,
+                     "up": upstairs, "page": pages[ln], "line": ln + 1})
+    # Corners the whole book prints with a number: the numbering's anchors.
+    anchors = []
+    seen_a = set()
+
+    def anchor(st, num, xs, q, line, how):
+        if not st or not xs or st == xs:
+            return
+        key = (st, num, xs)
+        if key in seen_a:
+            return
+        seen_a.add(key)
+        anchors.append([st, num, xs, q or "", pages[line], line + 1, how])
+    for i, text in _entries(lines, 0, len(lines)):
+        text = fix_ocr(text)
+        for m in NUMCOR.finditer(text):
+            anchor(street_token(m.group("pre"), m.group("base"), m.group("typ"), vocab), int(m.group("num")),
+                   street_token(m.group("xpre"), m.group("xbase"), m.group("xtyp"), vocab), m.group("q"), i, "corner")
+    # The Street and Avenue Guide (pp. 55 ff.): "ABERDEEN, fr. 344 W. Madison s. to Polk" puts
+    # 344 W. Madison at Aberdeen.
+    gl = [i for i, l in enumerate(lines[:40000]) if re.search(r"STREET\s+AND\s+AVENUE\s+GU", l)]
+    if gl:
+        offs, parts, pos = [], [], 0
+        for i in range(gl[0], gl[-1] + 400):
+            t = norm(lines[i])
+            if not t:
+                continue
+            offs.append((pos, i)); parts.append(t); pos += len(t) + 1
+        txt = fix_ocr(" ".join(parts))
+        import bisect
+        starts = [o for o, _ in offs]
+        line_at = lambda p: offs[max(0, bisect.bisect_right(starts, p) - 1)][1]
+        heads_re = re.compile(r"(?<![A-Za-z.])([A-Z][A-Z'.]{2,}(?: [A-Z][A-Z'.]{1,}){0,2})(?: \(([NSWE])\.\))?(?: (AV|PL|RD|CT|COURT|ROAD)\.)?,? (?:fr\.|from|Ir\.)")
+        found = list(heads_re.finditer(txt))
+        for k, m in enumerate(found):
+            body = txt[m.end() - 4:found[k + 1].start() if k + 1 < len(found) else len(txt)]
+            head = street_token(m.group(2), m.group(1).title(), m.group(3) or "", vocab)
+            for r in re.finditer(r"(?:fr\.|from|Ir\.|to) (\d{1,4}) (?P<pre>[NSWE]\.\s*)?(?P<base>\d{1,2}(?:st|nd|rd|th|d)\b|[A-Z][A-Za-z']+(?:\s+[A-Z][a-z']+)?)(?:\.?\s*(?P<typ>av|ave|pl|ct|road|rd)\b\.?)?", body):
+                anchor(street_token(r.group("pre"), r.group("base"), r.group("typ"), vocab), int(r.group(1)), head, "",
+                       line_at(m.end() - 4 + r.start()), "guide")
+    return rows, anchors, heads, unknown_heads, hashlib.sha256(Path(ocr).read_bytes()).hexdigest()
+
+
+def _entries(lines, a, b):
+    """Join wrapped lines (a continuation starts lower case, with a digit, or after a hyphen)."""
+    cur = None
+    for i in range(a, b):
+        s = lines[i].strip()
+        if not s or re.fullmatch(r"\d{1,4}", s):
+            continue
+        cont = bool(re.match(r"[a-z0-9(.,\-&;:']", s)) or (cur and cur[1].endswith("-"))
+        if cur and cont:
+            cur[1] = cur[1].rstrip("-") + ("" if cur[1].endswith("-") else " ") + s
+        else:
+            if cur:
+                yield cur
+            cur = [i, s]
+    if cur:
+        yield cur
+
+
+def norm(s):
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def clean_name(B, raw, words):
+    """The listing's name, as a sign would letter it, kept as the OCR reads it."""
+    s = norm(raw).strip(" ,.;:*")
+    if re.fullmatch(r"[A-Z0-9 .,&'\-]+", s) and re.search(r"[A-Z]{3}", s):
+        s = re.sub(r"[A-Z][A-Z']+", lambda m: m.group(0).capitalize(), s)
+        s = re.sub(r"\bMc([a-z])", lambda m: "Mc" + m.group(1).upper(), s)
+    s = re.sub(r"[^A-Za-z0-9 .,'&\-]", "", s)
+    s = re.sub(r"\s+", " ", s).strip(" ,.;:-")
+    if re.search(r"\d", s):
+        return None
+    try:
+        s = B.pretty_name(s)
+    except Exception:
+        return None
+    s = s.strip(" ,.;:")
+    if not (3 <= len(s) <= 48) or not re.search(r"[A-Z][a-z]{2,}", s):
+        return None
+    return s
+
+
+
+# ---------------------------------------------------------------------------
+# GEOMETRY.
+
+DOWNTOWN = (480.0, -300.0)  # State and Madison, roughly: the end a diagonal street is numbered from
+
+
+def street_groups(ctx, used):
+    """Each numbered street of the drawn city: its segments, axis and numbering origin."""
+    raw = defaultdict(list)
+    for s in ctx["streets"]:
+        if s.get("name"):
+            raw[geometry_key(s["name"])].append(s)
+    # An unprefixed stretch of a street the book prints with N. or S. (the drawn arterials
+    # outside the platted core: 'Halsted Street' beyond South and North Halsted) joins the
+    # prefixed street nearest it.
+    for key in sorted(raw):
+        p, b, t = key
+        if p or key not in raw:
+            continue
+        pref = [k for k in raw if k[1] == b and k[0] and k[2] == t]
+        if not pref or used[("", b)] * 4 > sum(used[(k[0], b)] for k in pref):
+            continue
+        segs = raw.pop(key)
+        for s in segs:
+            mid = ((s["a"][0] + s["b"][0]) / 2, (s["a"][1] + s["b"][1]) / 2)
+            best = min(pref, key=lambda k: min(_dist_seg(mid, q["a"], q["b"]) for q in raw[k]))
+            raw[best].append(s)
+    groups = {}
+    for key in sorted(raw):
+        segs = raw[key]
+        pts = [p for s in segs for p in (s["a"], s["b"])]
+        ce = sum(p[0] for p in pts) / len(pts)
+        cn = sum(p[1] for p in pts) / len(pts)
+        sxx = sum((p[0] - ce) ** 2 for p in pts)
+        syy = sum((p[1] - cn) ** 2 for p in pts)
+        sxy = sum((p[0] - ce) * (p[1] - cn) for p in pts)
+        ang = 0.5 * math.atan2(2 * sxy, sxx - syy)
+        u = (math.cos(ang), math.sin(ang))
+        ew = abs(u[0]) >= abs(u[1])
+        if (ew and u[0] < 0) or (not ew and u[1] < 0):
+            u = (-u[0], -u[1])
+        ts = [(p[0] - ce) * u[0] + (p[1] - cn) * u[1] for p in pts]
+        groups["|".join(key)] = {"key": "|".join(key), "names": sorted({s["name"] for s in segs}), "segs": segs,
+                                 "c": (ce, cn), "u": u, "ew": ew, "t0": min(ts), "t1": max(ts),
+                                 "diag": min(abs(u[0]), abs(u[1])) > 0.42}
+    return groups
+
+
+def _dist_seg(p, a, b):
+    ax, ay = a; bx, by = b
+    dx, dy = bx - ax, by - ay
+    L2 = dx * dx + dy * dy or 1e-9
+    t = max(0.0, min(1.0, ((p[0] - ax) * dx + (p[1] - ay) * dy) / L2))
+    return math.hypot(p[0] - ax - t * dx, p[1] - ay - t * dy)
+
+
+def _closest_seg_seg(a, b, c, d):
+    r = (b[0] - a[0], b[1] - a[1]); s = (d[0] - c[0], d[1] - c[1])
+    den = r[0] * s[1] - r[1] * s[0]
+    if abs(den) > 1e-9:
+        t = ((c[0] - a[0]) * s[1] - (c[1] - a[1]) * s[0]) / den
+        u = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / den
+        if -0.02 <= t <= 1.02 and -0.02 <= u <= 1.02:
+            return 0.0, (a[0] + t * r[0], a[1] + t * r[1])
+    best = None
+    for p, q1, q2 in ((a, c, d), (b, c, d), (c, a, b), (d, a, b)):
+        dd = _dist_seg(p, q1, q2)
+        if best is None or dd < best[0]:
+            best = (dd, p)
+    return best
+
+
+def crossing(g1, g2, cache):
+    """Where two drawn streets cross (or meet within 15 m); None where they do not, or twice."""
+    k = (g1["key"], g2["key"])
+    if k in cache:
+        return cache[k]
+    hits = []
+    for s in g1["segs"]:
+        for q in g2["segs"]:
+            if max(s["a"][0], s["b"][0]) + 20 < min(q["a"][0], q["b"][0]) or max(q["a"][0], q["b"][0]) + 20 < min(s["a"][0], s["b"][0]):
+                continue
+            if max(s["a"][1], s["b"][1]) + 20 < min(q["a"][1], q["b"][1]) or max(q["a"][1], q["b"][1]) + 20 < min(s["a"][1], s["b"][1]):
+                continue
+            d, p = _closest_seg_seg(s["a"], s["b"], q["a"], q["b"])
+            if d <= 15:
+                hits.append(p)
+    out = None
+    if hits:
+        e = sum(p[0] for p in hits) / len(hits); n = sum(p[1] for p in hits) / len(hits)
+        if all(math.hypot(p[0] - e, p[1] - n) < 60 for p in hits):
+            out = (e, n)
+    cache[k] = out
+    return out
+
+
+def chain(g, p):
+    return (p[0] - g["c"][0]) * g["u"][0] + (p[1] - g["c"][1]) * g["u"][1]
+
+
+def at_chain(g, t):
+    return (g["c"][0] + g["u"][0] * t, g["c"][1] + g["u"][1] * t)
+
+
+def chain_at_n(g, n):
+    """The chainage where a north-south street's line reaches northing n."""
+    return (n - g["c"][1]) / g["u"][1] if abs(g["u"][1]) > 0.2 else None
+
+
+def resolve(token, groups, index):
+    """A street as printed ('W|lake|') -> a drawn street's key, or None."""
+    if token in groups:
+        return token
+    p, b, t = token.split("|")
+    cands = index.get(b, [])
+    same = [k for k in cands if k.split("|")[0] == p]
+    if len(same) == 1:
+        return same[0]
+    if len(same) > 1:
+        typed = [k for k in same if k.split("|")[2] == t]
+        return typed[0] if len(typed) == 1 else None
+    if not p:
+        return cands[0] if len(cands) == 1 else None
+    bare = [k for k in cands if not k.split("|")[0]]
+    if len(bare) == 1:
+        e, n = groups[bare[0]]["c"]
+        if (p == "W" and e < -150) or (p == "N" and n > 100) or (p == "S" and n < 100):
+            return bare[0]
+    return None
+
+
+# ---------------------------------------------------------------------------
+# NUMBERING.
+
+FRONT_STREETS = {"Lake": "|lake|", "Randolph": "|randolph|", "Washington": "|washington|", "Madison": "|madison|",
+                 "Clark Street": "|clark|", "LaSalle Street": "|lasalle|", "Dearborn Street": "|dearborn|",
+                 "State Street": "|state|"}
+RIVER_N = {"south": 15.0, "north": 110.0}  # the main stem's banks, as the drawn city has them
+
+
+def division(g):
+    """Which of the city's three divisions a street is numbered in (Edwards 1871, p. 55)."""
+    p = g["key"].split("|")[0]
+    e, n = g["c"]
+    if g["ew"] or g["diag"]:
+        if p == "W" or e < -150:
+            return "west"
+        return "north" if n > 100 else "south"
+    if p == "S" or (p == "N" and e < -60) or (not p and e < -150):
+        return "west"
+    return "north" if p == "N" or n > 100 else "south"
+
+
+def origin(g, groups, cache):
+    """Where a street's numbers start (Edwards 1871, 'Numbering of the Houses', p. 55) and which
+    way they rise along its chainage: (t_origin, direction, rule) or None."""
+    p = g["key"].split("|")[0]
+    div = division(g)
+    if g["diag"]:
+        a, b = at_chain(g, g["t0"]), at_chain(g, g["t1"])
+        near0 = math.dist(a, DOWNTOWN) < math.dist(b, DOWNTOWN)
+        return (g["t0"], 1, "a diagonal: from its end toward the city's centre") if near0 else (g["t1"], -1, "a diagonal: from its end toward the city's centre")
+    if g["ew"]:
+        if div == "west":
+            return (g["t1"], -1, "West Division: east to west, from the river")
+        if div == "north":
+            return (g["t0"], 1, "North Division: west to east, from the river")
+        mich = groups.get("|michigan|av")
+        x = crossing(g, mich, cache) if mich and mich is not g else None
+        return (chain(g, x) if x else g["t1"], -1, "South Division: east to west, from the lake")
+    if div == "west":
+        if p not in ("N", "S"):
+            return None
+        wr = groups.get("W|randolph|")
+        if not wr:
+            return None
+        # W. Randolph's northing where this street's line meets it
+        e = g["c"][0]
+        nr = wr["c"][1] + (e - wr["c"][0]) * (wr["u"][1] / wr["u"][0])
+        t = chain_at_n(g, nr)
+        if t is None:
+            return None
+        return (t, 1 if p == "N" else -1, "West Division: north and south from Randolph")
+    if div == "north":
+        t = chain_at_n(g, RIVER_N["north"])
+        return (t, 1, "North Division: south to north, from the river") if t is not None else None
+    t = chain_at_n(g, RIVER_N["south"])
+    return (t, -1, "South Division: north to south, from the river") if t is not None else None
+
+
+def theil_sen(xs, ys):
+    sl = sorted((ys[j] - ys[i]) / (xs[j] - xs[i]) for i in range(len(xs)) for j in range(i + 1, len(xs)) if abs(xs[j] - xs[i]) > 20)
+    if not sl:
+        return None, None
+    b = sl[len(sl) // 2]
+    c = sorted(y - b * x for x, y in zip(xs, ys))[len(xs) // 2]
+    return b, c
+
+
+def fit_numbering(groups, ex, fronts, index, cache):
+    """Each street's numbers along its drawn line: (anchors, rate, tier)."""
+    pts = defaultdict(list)
+    votes = defaultdict(Counter)
+    A = ex["anchors"]
+    for st, num, xs, q, page, line, how in zip(A["st"], A["num"], A["cross"], A["q"], A["page"], A["line"], A["how"]):
+        g = resolve(st, groups, index)
+        if not g:
+            continue
+        # The cross street as printed may be either half of a street the West Side numbers
+        # north and south of Randolph ('Halsted'): the half that crosses this street.
+        x = resolve(xs, groups, index)
+        xs_all = [x] if x else [k for k in index.get(xs.split("|")[1], []) if not xs.split("|")[0] or k.split("|")[0] == xs.split("|")[0]]
+        p = None
+        for x in xs_all:
+            if x != g:
+                p = crossing(groups[g], groups[x], cache)
+                if p:
+                    break
+        if not p:
+            continue
+        pts[g].append((chain(groups[g], p), num, f"{how}, p. {page}, line {line}", groups[x]["names"][0]))
+        if q:
+            side = q[0] if groups[g]["ew"] else q[1]
+            votes[g][(side, num % 2)] += 1
+    for key, model in fronts["numbering"]["streets"].items():
+        g = FRONT_STREETS.get(key)
+        if g not in groups:
+            continue
+        for cross, num in model["at"].items():
+            ct = street_token("", cross.replace(" Street", "").replace(" Avenue", ""), "av" if "Avenue" in cross else "", VOCAB)
+            x = resolve(ct, groups, index) if ct else None
+            p = crossing(groups[g], groups[x], cache) if x else None
+            if p:
+                pts[g].append((chain(groups[g], p), num, "directory_fronts.json numbering (T-3803)", cross))
+        odd = model["odd"]
+        other = {"n": "s", "s": "n", "e": "w", "w": "e"}[odd]
+        votes[g][(odd, 1)] += 5
+        votes[g][(other, 0)] += 5
+    models = {}
+    rates = defaultdict(list)
+    for key in sorted(groups):
+        g = groups[key]
+        o = origin(g, groups, cache)
+        m = {"names": g["names"], "tier": None}
+        if o is None:
+            models[key] = m
+            continue
+        t_o, d, rule = o
+        m.update({"origin_t": round(t_o, 1), "dir": d, "rule": rule})
+        an = [(d * (t - t_o), n, ev, x) for t, n, ev, x in pts.get(key, [])]
+        an = [a for a in an if a[0] > -40 and a[1] > 0]
+        keep = []
+        if len(an) >= 2:
+            b, c = theil_sen([a[0] for a in an], [a[1] for a in an])
+            if b and 0.05 <= b <= 1.5:
+                keep = [a for a in an if abs(a[1] - (b * a[0] + c)) <= max(16, 0.1 * a[1])]
+                keep.sort()
+                mono = []
+                for a in keep:
+                    if not mono or a[1] >= mono[-1][1] and a[0] > mono[-1][0] + 10:
+                        mono.append(a)
+                keep = mono
+        if len(keep) >= 2:
+            b, c = theil_sen([a[0] for a in keep], [a[1] for a in keep])
+            if b and 0.05 <= b <= 1.5:
+                m.update({"tier": "anchors", "rate": round(b, 4)})
+            else:
+                keep = []
+        if not m["tier"]:
+            ones = [a for a in an if a[0] > 50 and 0.05 <= a[1] / a[0] <= 1.5]
+            if ones:
+                one = sorted(ones, key=lambda a: a[1])[len(ones) // 2]
+                keep = [one]
+                m.update({"tier": "anchor_origin", "rate": round(one[1] / one[0], 4)})
+        if m["tier"]:
+            m["anchors"] = [[round(a[0], 1), a[1], a[2], a[3]] for a in keep]
+            m["dropped"] = len(an) - len(keep)
+            rates[(division(g), g["ew"])].append(m["rate"])
+        v = votes.get(key, Counter())
+        sides = ("n", "s") if g["ew"] else ("e", "w")
+        a_ = v[(sides[0], 1)] + v[(sides[1], 0)]
+        b_ = v[(sides[1], 1)] + v[(sides[0], 0)]
+        if a_ >= 2 and a_ >= 3 * b_:
+            m["odd"] = sides[0]
+        elif b_ >= 2 and b_ >= 3 * a_:
+            m["odd"] = sides[1]
+        models[key] = m
+    pooled = {}
+    allr = sorted(r for rs in rates.values() for r in rs)
+    for div in ("south", "north", "west"):
+        for ew in (True, False):
+            rs = sorted(rates.get((div, ew), []))
+            src = rs if len(rs) >= 3 else allr
+            if src:
+                pooled[f"{div}_{'ew' if ew else 'ns'}"] = {"rate": round(src[len(src) // 2], 4), "streets": len(rs),
+                                                           "from": "this division and axis" if len(rs) >= 3 else "every anchored street"}
+    for key, m in models.items():
+        if m.get("origin_t") is not None and not m["tier"]:
+            g = groups[key]
+            pr = pooled.get(f"{division(g)}_{'ew' if g['ew'] else 'ns'}")
+            if pr:
+                m.update({"tier": "rate", "rate": pr["rate"], "anchors": []})
+    return models, pooled
+
+
+def number_at(m, num):
+    """A street number -> metres from the street's origin, along its numbering."""
+    an = sorted((a[0], a[1]) for a in m.get("anchors", []))
+    r = m["rate"]
+    if m["tier"] == "anchors":
+        if num <= an[0][1]:
+            return an[0][0] + (num - an[0][1]) / r
+        if num >= an[-1][1]:
+            return an[-1][0] + (num - an[-1][1]) / r
+        for (x0, n0), (x1, n1) in zip(an, an[1:]):
+            if n0 <= num <= n1:
+                return x0 if n1 == n0 else x0 + (num - n0) / (n1 - n0) * (x1 - x0)
+    return num / r
+
+
+VOCAB = set()
+
+
+# ---------------------------------------------------------------------------
+# THE BUILD.
+
+TIER_GRADE = {"anchors": "inferred", "anchor_origin": "inferred", "rate": "reconstructed"}
+NO_ESTIMATE = {"office", "hotel", "bank", "boarding", "photographer", "pawn", "auction"}
+
+
+def h32(s):
+    return int(hashlib.sha256(s.encode()).hexdigest()[:8], 16)
+
+
+def workers(trade, kit, w, d, house=False):
+    """A place's estimated hands (proprietor included): L-1871-occupancy-4007."""
+    rule = TRADES[trade][3]
+    storeys = STOREYS.get(kit, 2)
+    foot = w * d
+    if trade == "hotel":
+        n = foot * storeys / 60
+    elif isinstance(rule, str):
+        per = float(rule[1:])
+        floor = foot * (storeys if kit in ("factory", "warehouse") else 1)
+        n = floor / 100 * per * (0.5 if kit == "industrial_shed" else 1)
+    else:
+        n = rule * (1 + 0.5 * max(0, storeys - 2)) if KIT_FORM.get(kit) == "block" and TRADES[trade][2] in ("retail", "block") else rule
+    if house:
+        n = min(n, 3)
+    return max(1, min(400, int(round(n))))
+
+
+def fronting(ctx_b, walls, groups):
+    """Each filler's street (the named street its front looks at), chainage and side."""
+    seg_group = {}
+    for key, g in groups.items():
+        for s in g["segs"]:
+            seg_group[id(s)] = key
+    grid = defaultdict(list)
+    C = 80.0
+    for key, g in groups.items():
+        for s in g["segs"]:
+            x0, x1 = sorted((s["a"][0], s["b"][0])); y0, y1 = sorted((s["a"][1], s["b"][1]))
+            for i in range(int(math.floor(x0 / C)) - 1, int(math.floor(x1 / C)) + 2):
+                for j in range(int(math.floor(y0 / C)) - 1, int(math.floor(y1 / C)) + 2):
+                    grid[(i, j)].append(s)
+    out = {}
+    for b in ctx_b:
+        kit = (walls.get(b["id"]) or [b["kit"]])[0]
+        e, n = b["e"], b["n"]
+        br = math.radians(b["bearing_deg"])
+        f = (math.sin(br), math.cos(br))
+        best = None
+        for s in grid.get((int(math.floor(e / C)), int(math.floor(n / C))), []):
+            ax, ay = s["a"]; bx, by = s["b"]
+            dx, dy = bx - ax, by - ay
+            L2 = dx * dx + dy * dy or 1e-9
+            t = max(0.0, min(1.0, ((e - ax) * dx + (n - ay) * dy) / L2))
+            px, py = ax + t * dx, ay + t * dy
+            vx, vy = px - e, py - n
+            dist = math.hypot(vx, vy)
+            if dist > b["depth_m"] / 2 + s["width_m"] / 2 + s.get("walk_m", 3) + b.get("yard_m", 0) + 12 or dist < 1:
+                continue
+            if (vx * f[0] + vy * f[1]) / dist < (0.3 if groups[seg_group[id(s)]]["diag"] else 0.6):
+                continue
+            if not best or dist < best[0]:
+                best = (dist, s)
+        if best:
+            g = groups[seg_group[id(best[1])]]
+            t = chain(g, (e, n))
+            p = at_chain(g, t)
+            if g["ew"]:
+                side = "n" if n > p[1] else "s"
+            else:
+                side = "e" if e > p[0] else "w"
+            out[b["id"]] = (g["key"], t, side, kit)
+        else:
+            out[b["id"]] = (None, None, None, kit)
+    return out
+
+
+def on_fronts_faces(b, faces):
+    """A filler whose front stands on one of directory_fronts.json's faces (the signs' own)."""
+    br = math.radians(b["bearing_deg"])
+    fe, fn = b["e"] + math.sin(br) * b["depth_m"] / 2, b["n"] + math.cos(br) * b["depth_m"] / 2
+    for f in faces:
+        (ax, ay), (bx, by) = f["a"], f["b"]
+        dx, dy = bx - ax, by - ay
+        L = math.hypot(dx, dy)
+        ux, uy = dx / L, dy / L
+        along = (fe - ax) * ux + (fn - ay) * uy
+        off = -(fe - ax) * uy + (fn - ay) * ux
+        if abs(off) > f["half_m"] + 9 or abs(off) < f["half_m"] - 4:
+            continue
+        side = ("n" if fn > ay + uy * along else "s") if abs(dx) > abs(dy) else ("e" if fe > ax + ux * along else "w")
+        if side != f["side"]:
+            continue
+        t = (along - f["cross_half_m"][0]) / (L - f["cross_half_m"][0] - f["cross_half_m"][1])
+        if -0.03 <= t <= 1.03:
+            return f["id"]
+    return None
+
+
+def build(ex, ctx, walls_doc, fronts):
+    VOCAB.clear()
+    VOCAB.update(geometry_key(s["name"])[1] for s in ctx["streets"] if s.get("name"))
+    L = ex["listings"]
+    used = Counter()
+    for st in L["st"]:
+        p, b, _ = st.split("|")
+        used[(p, b)] += 1
+    groups = street_groups(ctx, used)
+    index = defaultdict(list)
+    for k in groups:
+        index[k.split("|")[1]].append(k)
+    cache = {}
+    models, pooled = fit_numbering(groups, ex, fronts, index, cache)
+    walls = walls_doc.get("rows", {})
+    B = ctx["buildings"]
+    front = fronting(B, walls, groups)
+    faces = fronts["faces"]
+    signs_own = {}
+    for b in B:
+        if b["district"] == "central_business":
+            fid = on_fronts_faces(b, faces)
+            if fid:
+                signs_own[b["id"]] = fid
+    by_group = defaultdict(list)
+    bmap = {b["id"]: b for b in B}
+    for b in B:
+        key, t, side, kit = front[b["id"]]
+        if key:
+            by_group[key].append((t, side, b["id"]))
+    for v in by_group.values():
+        v.sort()
+    occ = {}        # filler id -> {"main": [listing idx], "up": [listing idx]}
+    placement = [None] * len(L["name"])
+    where = [None] * len(L["name"])
+    sides_used = Counter()
+
+    def form_rank(trade_cls, kit):
+        order = FORMS[trade_cls]
+        f = KIT_FORM[kit]
+        return order.index(f) if f in order else None
+
+    # 1. Each listing's place along its street.
+    wants = []
+    for i in range(len(L["name"])):
+        tr = L["t"][i]
+        if not tr:
+            placement[i] = "no_trade"
+            continue
+        key = resolve(L["st"][i], groups, index)
+        if not key:
+            placement[i] = "district"
+            continue
+        g = groups[key]
+        m = models[key]
+        if L["x"][i]:
+            x = resolve(L["x"][i], groups, index)
+            p = crossing(g, groups[x], cache) if x else None
+            if not p:
+                placement[i] = "district"
+                continue
+            wants.append((i, key, chain(g, p), L["q"][i], "corner", 30.0))
+            continue
+        if not m.get("tier"):
+            placement[i] = "district"
+            continue
+        num = (L["n1"][i] + L["n2"][i]) / 2
+        x = number_at(m, num)
+        t = m["origin_t"] + m["dir"] * x
+        if t < g["t0"] - 30 or t > g["t1"] + 30:
+            placement[i] = "beyond"
+            continue
+        side = None
+        if m.get("odd"):
+            odd = L["n1"][i] % 2 == 1
+            sides = ("n", "s") if g["ew"] else ("e", "w")
+            other = sides[1] if m["odd"] == sides[0] else sides[0]
+            side = m["odd"] if odd else other
+        tol = 45.0 if m["tier"] != "rate" else 90.0
+        wants.append((i, key, t, side, m["tier"], tol))
+    # 2. The nearest free building of a fitting form; closest claims first.
+    cands = []
+    for i, key, t, side, tier, tol in wants:
+        tr = L["t"][i]
+        cls = TRADES[tr][2]
+        up = L["up"][i] or (cls == "office" and tier != "corner")
+        best = []
+        rows = by_group.get(key, [])
+        import bisect
+        lo = bisect.bisect_left(rows, (t - tol, "", ""))
+        hi = bisect.bisect_right(rows, (t + tol, "~", "~"))
+        for ft, fside, fid in rows[lo:hi]:
+            kit = front[fid][3]
+            if tier == "corner":
+                q = side or ""
+                fe, fn = bmap[fid]["e"], bmap[fid]["n"]
+                P = at_chain(groups[key], t)
+                if q and ((q[0] == "n") != (fn > P[1]) or (q[1] == "e") != (fe > P[0])):
+                    continue
+            elif side and fside != side:
+                continue
+            r = form_rank("smith" if tr in ("smith", "livery") else "block" if up and cls == "office" else cls, kit)
+            if r is None:
+                continue
+            best.append((abs(ft - t) + 15 * r, fid))
+        best.sort()
+        cands.append((best[0][0] if best else 1e9, i, key, tier, up, best))
+    cands.sort(key=lambda c: (c[0], c[1]))
+    for score, i, key, tier, up, best in cands:
+        if not best:
+            placement[i] = "no_building"
+            continue
+        if best[0][1] in signs_own:
+            placement[i] = "directory_fronts"
+            continue
+        best = [x for x in best if x[1] not in signs_own]
+        chosen = None
+        if up:
+            for s, fid in best:
+                if KIT_FORM[front[fid][3]] == "block" and len(occ.get(fid, {}).get("up", [])) < 12:
+                    chosen = (fid, "up"); break
+        if not chosen:
+            for s, fid in best:
+                if not occ.get(fid, {}).get("main"):
+                    chosen = (fid, "main"); break
+        if not chosen:
+            # A second business at the same printed number shares its building; a different
+            # number never does (that building is another's).
+            for s, fid in best:
+                main = occ.get(fid, {}).get("main", [])
+                if main and len(main) < 3 and all(L["n1"][j] == L["n1"][i] and L["st"][j] == L["st"][i] for j in main):
+                    chosen = (fid, "main"); break
+        if not chosen:
+            placement[i] = "no_building"
+            continue
+        fid, slot = chosen
+        occ.setdefault(fid, {"main": [], "up": []})[slot].append(i)
+        placement[i] = tier
+        where[i] = fid
+    # 3. Estimated trades for every other shop, block and works.
+    street_w = defaultdict(Counter)
+    dist_w = defaultdict(Counter)
+    for i in range(len(L["name"])):
+        tr = L["t"][i]
+        if not tr or tr in NO_ESTIMATE:
+            continue
+        key = resolve(L["st"][i], groups, index)
+        if key:
+            street_w[key][tr] += 1
+        if where[i]:
+            dist_w[bmap[where[i]]["district"]][tr] += 1
+    city_w = Counter()
+    for c in dist_w.values():
+        city_w.update(c)
+    estimates = {}
+    for b in B:
+        fid = b["id"]
+        key, t, side, kit = front[fid]
+        form = KIT_FORM[kit]
+        if fid in occ or fid in signs_own or form not in ESTIMATE_CLASSES:
+            continue
+        allowed = {k for k, v in TRADES.items() if v[2] in ESTIMATE_CLASSES[form] and k not in NO_ESTIMATE}
+        if form == "works":
+            allowed = {k for k in allowed if TRADES[k][2] in ("works", "yard")} | ({"commission"} if kit == "warehouse" else set())
+        if b["width_m"] * b["depth_m"] > 250:
+            allowed -= {"smith", "livery"}  # a smithy or a livery is a small shop, not a long shed
+        sw = street_w.get(key, Counter()) if key else Counter()
+        dw = dist_w.get(b["district"]) or city_w
+        dtot = sum(v for k, v in dw.items() if k in allowed) or 1
+        weights = []
+        for k in sorted(allowed):
+            w = sw.get(k, 0) + 8 * dw.get(k, 0) / dtot
+            if w > 0:
+                weights.append((k, w))
+        if not weights:
+            continue
+        tot = sum(w for _, w in weights)
+        draw = h32(fid + ":occupancy") / 2 ** 32 * tot
+        pick = weights[-1][0]
+        for k, w in weights:
+            draw -= w
+            if draw < 0:
+                pick = k; break
+        estimates[fid] = (pick, "street" if sum(sw[k] for k in allowed) >= 3 else "district")
+    # 4. The output.
+    trade_keys = list(TRADES)
+    heads = ex["heads"]
+    rows = []
+    stats_fill = Counter()
+    workers_by = Counter()
+    for b in B:
+        fid = b["id"]
+        key, t, side, kit = front[fid]
+        form = KIT_FORM[kit]
+        if fid in occ:
+            o = occ[fid]
+            main = o["main"]
+            tr = L["t"][main[0]] if main else L["t"][o["up"][0]]
+            house = form == "house"
+            wk = sum(workers(L["t"][i], kit, b["width_m"], b["depth_m"], house) for i in main) + 2 * len(o["up"])
+            rows.append([fid, trade_keys.index(tr), "L", main, o["up"], wk])
+            stats_fill["listed_" + form] += 1
+            workers_by[TRADES[tr][2]] += wk
+        elif fid in estimates:
+            tr, basis = estimates[fid]
+            wk = workers(tr, kit, b["width_m"], b["depth_m"])
+            rows.append([fid, trade_keys.index(tr), "E" if basis == "street" else "D", [], [], wk])
+            stats_fill["estimated_" + form] += 1
+            workers_by[TRADES[tr][2]] += wk
+        elif fid in signs_own:
+            stats_fill["directory_fronts_" + form] += 1
+        else:
+            stats_fill["none_" + form] += 1
+    lrows = []
+    hidx = {h: k for k, h in enumerate(heads)}
+    for i in range(len(L["name"])):
+        lrows.append([L["name"][i], trade_keys.index(L["t"][i]) if L["t"][i] else -1, hidx[L["h"][i]], L["st"][i],
+                      L["n1"][i], L["n2"][i], L["q"][i], L["x"][i], L["page"][i], L["line"][i], placement[i]])
+    per_trade = defaultdict(Counter)
+    for i in range(len(L["name"])):
+        per_trade[L["t"][i] or "(other heading)"][placement[i]] += 1
+    numbering = {}
+    for key in sorted(models):
+        m = models[key]
+        if not m.get("tier"):
+            continue
+        numbering[key] = {k: m[k] for k in ("names", "tier", "rule", "origin_t", "dir", "rate", "anchors", "dropped", "odd") if k in m}
+    tiers = Counter(m["tier"] for m in numbering.values())
+    stats = {
+        "listings": len(L["name"]),
+        "listings_by_placement": dict(sorted(Counter(placement).items())),
+        "listings_by_trade": {k: dict(sorted(v.items())) for k, v in sorted(per_trade.items())},
+        "fillers": dict(sorted(stats_fill.items())),
+        "fillers_listed": sum(1 for r in rows if r[2] == "L"),
+        "fillers_estimated": sum(1 for r in rows if r[2] != "L"),
+        "fillers_on_directory_fronts": len(signs_own),
+        "workers_total": sum(r[5] for r in rows),
+        "workers_by_class": dict(sorted(workers_by.items())),
+        "streets_numbered": dict(sorted(tiers.items())),
+        "anchors_read": len(ex["anchors"]["st"]),
+    }
+    doc = {
+        "_doc": DOC,
+        "schema": "chicago-1871-occupancy-v1",
+        "ticket": "T-4007",
+        "scene": "1871",
+        "source_id": SOURCE,
+        "liberty": LIBERTY,
+        "extraction": "data/context/1871/occupancy_listings.json",
+        "grades": {"listing": "attested", "street_number_rule": "attested",
+                   "position_anchors": "inferred", "position_anchor_origin": "inferred",
+                   "position_rate": "reconstructed", "corner": "inferred",
+                   "estimated_trade": "reconstructed", "workers": "reconstructed"},
+        "trades": {k: [v[0], v[2]] for k, v in TRADES.items()},
+        "kinds": {"L": "a business Edwards lists at this address (attested listing; its building is inferred or reconstructed by its street's numbering tier)",
+                  "E": "an estimated trade drawn from this street's own listed trades (reconstructed)",
+                  "D": "an estimated trade drawn from its district's listed trades (reconstructed)"},
+        "placements": {"anchors": "on its street by the street's own anchors (inferred)",
+                       "anchor_origin": "on its street by one anchor and the numbering's origin (inferred)",
+                       "rate": "on its street by the numbering's origin and the pooled rate (reconstructed)",
+                       "corner": "at the corner the book prints (inferred building)",
+                       "directory_fronts": "on one of the 74 downtown faces whose fronts the directory signs letter (directory_fronts.json, T-3803)",
+                       "no_building": "on its street, but no free building of a fitting form stands there in the drawn city",
+                       "beyond": "its number falls past the drawn street's end",
+                       "district": "its street is not drawn or not numbered here: placed in its division only",
+                       "no_trade": "a heading this tool does not sort into a trade"},
+        "pooled_rates": pooled,
+        "numbering": numbering,
+        "headings": heads,
+        "street_names": {t: street_display(t) for t in sorted(set(L["st"]) | {x for x in L["x"] if x})},
+        "listing_columns": ["name", "trade", "heading", "street", "n1", "n2", "quarter", "cross", "page", "line", "placement"],
+        "listings": lrows,
+        "filler_columns": ["id", "trade", "kind", "listings", "upstairs", "workers"],
+        "fillers": rows,
+        "stats": stats,
+    }
+    return doc
+
+
+DOC = ("T-4007. A use for every shop, store, business block and works of the 1871 city, and, where Edwards' 1871 "
+       "directory (classified business list, pp. 977 ff.) puts a business there, its occupant. Written by "
+       "tools/build_1871_occupancy.py from data/context/1871/occupancy_listings.json (its compact reading of the OCR) "
+       "and data/context/1871.json; renderers/web/js/city-context.js loads it on the first pick and puts the "
+       "occupancy on the building's card. Each street's numbers rest on the book's own rule (p. 55, 'Numbering of the "
+       "Houses') and anchors read from its Street and Avenue Guide and its corners (`numbering`); a building takes a "
+       "listing when its number lands on the building's block face. Listings are attested; their buildings are "
+       "inferred (anchored streets) or reconstructed (streets numbered by the pooled rate); estimated trades and "
+       "worker counts are reconstructed (docs/LIBERTIES.md L-1871-occupancy-4007). Listing `trade` indexes `trades`; "
+       "a filler's `listings` and `upstairs` index `listings`.")
+
+
+def street_display(token):
+    """'S|halsted|' -> 'S. Halsted', '|5|av' -> '5th av.' (as the book prints it)."""
+    p, b, t = token.split("|")
+    if b.isdigit():
+        n = int(b)
+        word = f"{n}{'d' if n % 10 in (2, 3) and n % 100 not in (12, 13) else 'st' if n % 10 == 1 and n % 100 != 11 else 'th'}"
+    else:
+        word = SPELL_OUT.get(b, b.capitalize())
+    return (f"{p}. " if p else "") + word + ({"av": " av.", "pl": " pl.", "ct": " ct.", "rd": " rd."}.get(t, ""))
+
+
+SPELL_OUT = {"lasalle": "LaSalle", "blueisland": "Blue Island", "cottagegrove": "Cottage Grove", "vanburen": "Van Buren",
+             "dekoven": "DeKoven", "desplaines": "Desplaines", "stclair": "St. Clair", "obrien": "O'Brien"}
+
+
+def dumps(doc):
+    s = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
+    return s.replace(',"listings":[[', ',"listings":[\n[').replace('],[', '],\n[') + "\n"
+
+
+def write_extraction(rows, anchors, heads, sha):
+    heads = sorted({r["h"] for r in rows})
+    hidx = {h: k for k, h in enumerate(heads)}
+    ex = {
+        "_doc": "T-4007. The classified business listings and numbered corners of Edwards' Annual Directory of Chicago, "
+                "1871, as tools/build_1871_occupancy.py --ocr reads them from the Internet Archive's OCR text "
+                "(edwardsannualdir141871chic_djvu.txt). Kept so --build and --check run without the 7.7 MB text. "
+                "Names as the OCR reads them; `page` is the printed page (+-1), `line` the djvu.txt line.",
+        "source_id": SOURCE,
+        "ocr_sha256": sha,
+        "heads": heads,
+        "listings": {
+            "h": [hidx[r["h"]] for r in rows], "t": [r["t"] for r in rows], "name": [r["name"] for r in rows],
+            "st": [r["st"] for r in rows], "n1": [r["nums"][0] if r["nums"] else 0 for r in rows],
+            "n2": [r["nums"][1] if r["nums"] else 0 for r in rows], "q": [r["cor"][0] if r["cor"] else "" for r in rows],
+            "x": [r["cor"][1] if r["cor"] else "" for r in rows], "up": [1 if r["up"] else 0 for r in rows],
+            "page": [r["page"] for r in rows], "line": [r["line"] for r in rows],
+        },
+        "anchors": {k: [a[j] for a in anchors] for j, k in enumerate(("st", "num", "cross", "q", "page", "line", "how"))},
+    }
+    EXTRACT.write_text(json.dumps(ex, ensure_ascii=False, separators=(",", ":")).replace('],"', '],\n"') + "\n")
+
+
+def load_inputs():
+    ex = json.loads(EXTRACT.read_text())
+    ex["heads"] = ex["heads"]
+    L = ex["listings"]
+    L["h"] = [ex["heads"][k] for k in L["h"]]
+    return ex, json.loads(CONTEXT.read_text()), json.loads(WALLS.read_text()), json.loads(FRONTS.read_text())
+
+
+def make():
+    ex, ctx, walls, fronts = load_inputs()
+    return dumps(build(ex, ctx, walls, fronts))
+
+
+def verify(text, ctx_ids):
+    """The output's own rules, independent of how it was built."""
+    errs = []
+    doc = json.loads(text)
+    if doc.get("source_id") != SOURCE or not (ROOT / "data" / "sources" / f"{SOURCE}.json").exists():
+        errs.append("source_id does not resolve")
+    if doc.get("liberty") != LIBERTY:
+        errs.append("liberty")
+    trades = list(doc["trades"])
+    L = doc["listings"]
+    seen = set()
+    for r in doc["fillers"]:
+        fid, tr, kind, main, up, wk = r
+        if fid not in ctx_ids:
+            errs.append(f"{fid}: not a building of the 1871 city")
+        if fid in seen:
+            errs.append(f"{fid}: twice")
+        seen.add(fid)
+        if not (0 <= tr < len(trades)):
+            errs.append(f"{fid}: no trade")
+        if kind == "L":
+            if not main and not up:
+                errs.append(f"{fid}: listed without a listing")
+            for i in main + up:
+                if not (0 <= i < len(L)) or L[i][10] not in ("anchors", "anchor_origin", "rate", "corner"):
+                    errs.append(f"{fid}: listing {i} is not a placed listing")
+                elif not L[i][8] or not L[i][9]:
+                    errs.append(f"{fid}: listing {i} has no page and line")
+            if main and trades[tr] != trades[L[main[0]][1]]:
+                errs.append(f"{fid}: trade is not its listing's")
+        elif kind in ("E", "D"):
+            if main or up:
+                errs.append(f"{fid}: an estimate carrying a listing")
+        else:
+            errs.append(f"{fid}: kind {kind}")
+        if not (isinstance(wk, int) and 1 <= wk <= 2000):
+            errs.append(f"{fid}: workers {wk}")
+    placed = Counter(i for r in doc["fillers"] for i in r[3] + r[4])
+    for i, l in enumerate(L):
+        if l[10] in ("anchors", "anchor_origin", "rate", "corner") and placed[i] != 1:
+            errs.append(f"listing {i} placed {placed[i]} times")
+    for key, m in doc["numbering"].items():
+        if m["tier"] in ("anchors", "anchor_origin") and not m["anchors"]:
+            errs.append(f"{key}: an anchored street without anchors")
+        for a in m.get("anchors", []):
+            if not a[2]:
+                errs.append(f"{key}: an anchor without evidence")
+    return errs
+
+
+def check():
+    ctx = json.loads(CONTEXT.read_text())
+    ids = {b["id"] for b in ctx["buildings"]}
+    committed = OUT.read_text()
+    errs = verify(committed, ids)
+    fresh = make()
+    if fresh != committed:
+        errs.append("occupancy.json is not what --build writes from the committed extraction (stale or edited)")
+    if errs:
+        print("OCCUPANCY FAIL —", "; ".join(errs[:12]))
+        return 1
+    s = json.loads(committed)["stats"]
+    print(f"OCCUPANCY PASS — {s['fillers_listed']} buildings carry {sum(1 for r in json.loads(committed)['listings'] if r[10] in ('anchors','anchor_origin','rate','corner'))} "
+          f"directory listings, {s['fillers_estimated']} an estimated trade; reproduces from the committed extraction")
+    return 0
+
+
+def self_test():
+    ctx = json.loads(CONTEXT.read_text())
+    ids = {b["id"] for b in ctx["buildings"]}
+    good = OUT.read_text()
+    fails = 0
+
+    def expect(label, text, want):
+        nonlocal fails
+        errs = verify(text, ids)
+        ok = bool(errs) == want
+        print(f"   self-test | {'ok  ' if ok else 'FAIL'} {label}: {'refused — ' + errs[0] if errs else 'passes'}")
+        fails += 0 if ok else 1
+    expect("the committed output", good, False)
+    d = json.loads(good)
+    d2 = copy.deepcopy(d); d2["source_id"] = "edwards_1871_invented"
+    expect("an invented source", json.dumps(d2), True)
+    d2 = copy.deepcopy(d)
+    est = next(r for r in d2["fillers"] if r[2] == "E")
+    lst = next(r for r in d2["fillers"] if r[2] == "L" and r[3])
+    est[3] = list(lst[3])
+    expect("an estimate passed off as a listing", json.dumps(d2), True)
+    d2 = copy.deepcopy(d)
+    lst = next(r for r in d2["fillers"] if r[2] == "L" and r[3])
+    lst[0] = "context1871_nowhere"
+    expect("a listing moved onto a building that is not in the city", json.dumps(d2), True)
+    d2 = copy.deepcopy(d)
+    lst = next(r for r in d2["fillers"] if r[2] == "L" and r[3])
+    d2["listings"][lst[3][0]][9] = 0
+    expect("a listing without its line", json.dumps(d2), True)
+    damaged = good[: len(good) // 2]
+    try:
+        json.loads(damaged)
+        expect("a truncated file", damaged, True)
+    except ValueError:
+        print("   self-test | ok   a truncated file: refused — does not parse")
+    print("OCCUPANCY SELF-TEST", "PASS" if not fails else "FAIL")
+    return 1 if fails else 0
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--ocr")
+    ap.add_argument("--build", action="store_true")
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--self-test", action="store_true")
+    a = ap.parse_args()
+    if a.check:
+        return check()
+    if a.self_test:
+        return self_test()
+    if a.ocr:
+        ctx = json.loads(CONTEXT.read_text())
+        vocab = {geometry_key(s["name"])[1] for s in ctx["streets"] if s.get("name")}
+        VOCAB.update(vocab)
+        rows, anchors, heads, unknown, sha = extract(a.ocr, vocab)
+        write_extraction(rows, anchors, heads, sha)
+        print(f"wrote {EXTRACT.relative_to(ROOT)}: {len(rows)} listings, {len(anchors)} anchors")
+    elif not a.build:
+        ap.error("--ocr <djvu.txt>, --build, --check or --self-test")
+    OUT.write_text(make())
+    s = json.loads(OUT.read_text())["stats"]
+    print(f"wrote {OUT.relative_to(ROOT)}: {json.dumps(s['listings_by_placement'])}; fillers {json.dumps(s['fillers'])}; workers {s['workers_total']}")
+    return check()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
