@@ -1,13 +1,14 @@
+import { PUBLIC_PLACES } from './visit-destination.js';
 /**
  * T-3576: the visitor list, written and read over Firestore's REST API.
  *
  * Two collections, both in the project's default database:
  *   visitors/<uid>  one document per person: email, name, how they signed in, first and
  *                   last time seen, sites visited, years entered and an entry count.
- *   visits/<id>     one document per year entered: who, which year, when, which device.
+ *   visits/<id>     one document per public year or Place entered, with its destination, time and device.
  *
  * Every call carries the signed-in visitor's Firebase ID token, and the security rules in
- * docs/SIGN-IN.md let a visitor write only their own rows and let only the owner read.
+ * docs/SIGN-IN.md allow self writes, self reads and authorized console reads.
  * REST rather than the Firestore SDK because the SDK is about a megabyte.
  */
 
@@ -47,10 +48,14 @@ function commit(projectId, idToken, writes, fetchFn) {
 }
 
 /** Which site a row comes from (the owner, 2026-11-24: one Firebase project serves both). */
-export const siteOf = (host = globalThis.location?.hostname || '') => (/^dev\./.test(host) ? 'dev' : /(^|\.)polecat\.live$/.test(host) ? 'live' : 'local');
+export function siteOf(host = globalThis.location?.hostname || '', pathname = globalThis.location?.pathname || '') {
+  if (/^dev\./.test(host)) return 'dev';
+  if (!/(^|\.)polecat\.live$/.test(host)) return 'local';
+  return /^\/4d\/dev(?:\/|$)/.test(pathname) ? 'dev' : 'live';
+}
 
-/** A launch-page arrival updates the visitor profile. Only a year entry adds an entry row. */
-export function entryWrites({ projectId, uid, email, name, method, year = '', device, visitId, site = siteOf() }) {
+/** Signing in updates the profile. Entering a year or a public Place also writes a visit. */
+export function entryWrites({ projectId, uid, email, name, method, year = '', place = '', device, visitId, site = siteOf() }) {
   const visitor = docName(projectId, `visitors/${uid}`);
   const fields = { email: str(email), name: str(name), method: str(method), lastDevice: str(device) };
   const updateTransforms = [
@@ -58,16 +63,19 @@ export function entryWrites({ projectId, uid, email, name, method, year = '', de
     { fieldPath: 'sites', appendMissingElements: { values: [str(site)] } },
   ];
   const events = [];
-  if (year) {
-    fields.lastYear = str(year);
-    updateTransforms.push(
-      { fieldPath: 'visits', increment: { integerValue: '1' } },
-      { fieldPath: 'years', appendMissingElements: { values: [str(year)] } },
-    );
+  if (year && !/^[0-9]{4}$/.test(year)) throw new Error('Invalid year.');
+  if (place && (year || !PUBLIC_PLACES.includes(place))) throw new Error('Invalid public place.');
+  if (year || place) {
+    updateTransforms.push({ fieldPath: 'visits', increment: { integerValue: '1' } });
+    if (year) {
+      fields.lastYear = str(year);
+      updateTransforms.push({ fieldPath: 'years', appendMissingElements: { values: [str(year)] } });
+    }
     events.push({
       update: {
         name: docName(projectId, `visits/${visitId}`),
-        fields: { uid: str(uid), email: str(email), method: str(method), year: str(year), device: str(device), site: str(site) },
+        fields: { uid: str(uid), email: str(email), method: str(method), ...(year ? { year: str(year) } : {}),
+          surface: str(year ? 'years' : 'places'), destination: str(year || place), device: str(device), site: str(site) },
       },
       updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }],
       currentDocument: { exists: false },
@@ -88,7 +96,7 @@ export function entryWrites({ projectId, uid, email, name, method, year = '', de
   };
 }
 
-/** Record one signed-in arrival. For a year, the profile and its entry are committed together. */
+/** Record a signed-in arrival and commit any public destination entry with its profile. */
 export async function recordEntry({ projectId, idToken, fetchFn = fetch, ...entry }) {
   try {
     const writes = entryWrites({ projectId, visitId: autoId(), ...entry });
@@ -142,13 +150,13 @@ async function runQuery(projectId, idToken, structuredQuery, fetchFn = fetch) {
   }));
 }
 
-/** Everyone who has come in, most recent first. Owner only (the rules say so). */
+/** List visitor profiles, most recent first, for authorized console staff. */
 export async function listVisitors({ projectId, idToken, fetchFn = fetch }) {
   const rows = await runQuery(projectId, idToken, { from: [{ collectionId: 'visitors' }] }, fetchFn);
   return rows.sort((a, b) => String(b.lastSeen || b.firstSeen || '').localeCompare(String(a.lastSeen || a.firstSeen || '')));
 }
 
-/** Every year entered since a date, most recent first. Owner only. */
+/** List public destination entries since a date, most recent first, for authorized console staff. */
 export async function listVisits({ projectId, idToken, since, fetchFn = fetch }) {
   return runQuery(projectId, idToken, {
     from: [{ collectionId: 'visits' }],

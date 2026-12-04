@@ -25,7 +25,7 @@ the rules in `docs/SIGN-IN.md` decide who reads it.
 | Record | Fields | Why | Who can read it |
 | --- | --- | --- | --- |
 | `visitors/<uid>` | email, name from Google or Microsoft when available, sign-in method, first and last seen, sites visited, last device class, years entered and entry count | The People list, including people who sign in on the launch page | The visitor, the owner and console staff |
-| `visits/<id>` | uid, email, sign-in method, year, device class (computer, tablet, phone), site (live, dev or local; since 2026-11-30), time | Usage by year, device and day | The visitor, the owner |
+| `visits/<id>` | uid, email, sign-in method, public destination ID and surface (4D Years or Places), year when applicable, device class (computer, tablet, phone), site (live, dev or local; since 2026-11-30), time | Usage by public destination, device and day | The visitor, the owner and console staff |
 | `readers/<uid>` | reading ages, time | The same reading level on every device | The visitor |
 | `people/<uid>` | the visitor's own person (look and dress), time | The same person on every device | The visitor |
 | `bugs/<id>` | uid, email, the report, build, device, graphics chip, place in the town, recent errors, an optional screenshot | Fixing what broke | The visitor (to delete), the owner |

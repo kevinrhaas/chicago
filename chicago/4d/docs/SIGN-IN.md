@@ -362,7 +362,13 @@ service cloud.firestore {
       allow read: if isStaff();
       allow create: if request.auth != null
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid', 'email', 'method', 'year', 'device', 'site', 'at'])
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'method', 'year', 'surface', 'destination', 'device', 'site', 'at'])
+        && ((request.resource.data.get('surface', 'years') == 'years'
+             && 'year' in request.resource.data && request.resource.data.year is string && request.resource.data.year.matches('[0-9]{4}')
+             && request.resource.data.get('destination', request.resource.data.year) == request.resource.data.year)
+          || (request.resource.data.get('surface', '') == 'places'
+             && !('year' in request.resource.data)
+             && request.resource.data.destination in ['aon-lobby', 'wine-store']))
         && request.resource.data.email is string && request.resource.data.email.size() <= 254
         && (!('site' in request.resource.data) || request.resource.data.site in ['live', 'dev', 'local']);
     }

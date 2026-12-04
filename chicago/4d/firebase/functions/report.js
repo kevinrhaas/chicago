@@ -34,7 +34,10 @@ export function weeklyReport({ visitors = null, visits = null, bugs = null, mess
   const weekBefore = (iso) => { const a = ago(iso); return a >= WEEK && a < 2 * WEEK; };
   const week = visits ? visits.filter((v) => thisWeek(v.at)) : null;
   const years = new Map();
-  for (const v of week || []) years.set(v.year || '—', (years.get(v.year || '—') || 0) + 1);
+  for (const visit of week || []) {
+    if ((!visit.surface || visit.surface === 'years') && /^[0-9]{4}$/.test(visit.year || ''))
+      years.set(visit.year, (years.get(visit.year) || 0) + 1);
+  }
   const fresh = visitors ? visitors.filter((v) => thisWeek(v.firstSeen)).sort((a, b) => String(b.firstSeen).localeCompare(String(a.firstSeen))) : null;
   const reports = bugs ? bugs.filter((b) => thisWeek(b.at)) : null;
   const kinds = { bug: 0, crash: 0, context: 0, error: 0 };

@@ -387,13 +387,13 @@ function accountOf({ auth, authMod }, storage, email = '') {
 }
 
 /** Use the same visitor profile for a launch page arrival and a year entry. */
-export async function recordSignedInVisitor(account, { projectId, year = '', loc = globalThis.location, win = globalThis } = {}) {
+export async function recordSignedInVisitor(account, { projectId, year = '', place = '', loc = globalThis.location, win = globalThis } = {}) {
   if (!account?.uid || !projectId) return false;
   try {
     const { uid, email, name, method } = account;
     return await recordEntry({
       projectId, idToken: await account.idToken(), uid, email, name, method,
-      year: String(year || ''), device: deviceClass(win), site: siteOf(loc?.hostname),
+      year: String(year || ''), place, device: deviceClass(win), site: siteOf(loc?.hostname, loc?.pathname),
     });
   } catch (err) {
     console.warn('[4D Chicago] sign-in: visit not recorded', err);

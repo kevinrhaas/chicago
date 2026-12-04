@@ -313,7 +313,7 @@ function cohortTable({ rows, weeks }) {
     tb.append(tr);
   }
   t.append(tb);
-  return [el('div', { class: 'table-wrap' }, t), h('p', 'note', 'Each row is the people first seen that week; each cell, the share of them who entered a year again that many weeks later. Stronger shading is more. From the last 30 days of entries.')];
+  return [el('div', { class: 'table-wrap' }, t), h('p', 'note', 'Each row is the people first seen that week; each cell, the share of them who entered a destination again that many weeks later. Stronger shading is more. From the last 30 days of entries.')];
 }
 
 function funnelBars(steps) {
