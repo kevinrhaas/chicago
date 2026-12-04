@@ -433,7 +433,7 @@ ROUTINES = {
         S(21.5, 24, "home", doing="asleep")],
     "labourer": [
         S(0, 5, "home", doing="asleep"), S(5, 5.75, "home", doing="breakfast"),
-        S(5.75, 6.5, at="front", activity="work", doing="splitting wood and carrying water before work"),
+        S(5.75, 6.5, at="yard", activity="work", doing="splitting wood and carrying water before work"),  # the woodpile is in the yard, not before the door (T-3553)
         away(6.5, 11.5, "at work about the town and the harbour, where is not recorded"),
         S(11.5, 12.25, "home", doing="at dinner"),
         S(12.25, 13.5, at="front", activity="talk", doing="resting after dinner, a pipe at the door"),

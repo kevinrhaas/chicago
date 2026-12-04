@@ -3,6 +3,7 @@
 """Roster identity, portrait and seasonal routine contract for Prairie Avenue."""
 import json
 import copy
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -131,7 +132,25 @@ def main():
     shared = [(a[2], b[2]) for i, a in enumerate(places) for b in places[i + 1:]
               if a[2] != b[2] and abs(a[0] - b[0]) < APART_M and math.hypot(a[0] - b[0], a[1] - b[1]) < APART_M - .01]
     assert not shared, f'outdoor places shared: {shared[:5]}'
-    print(f'ok Prairie Avenue: {len(ids)} cards, {len(inside)} distinct lazy residents, complete seasonal days and canonical doors')
+    # T-3553 (owner, 2026-12-04: "lots of maids sweeping the lawn which does not make sense"): every
+    # place a day sweeps (where it stands, the spots it goes on to, the end of its walk) is on the
+    # house's front walk or the public walk across its mouth, as built; most maids have one.
+    from prairie_people import front_walks, paved_at
+    walks, swept, lawn, maids = front_walks(), 0, [], set()
+    for p in inside:
+        for day in p['day']:
+            for s in day['spans']:
+                if s['indoors'] or not re.search(r'sweep|swept', s.get('doing', '')):
+                    continue
+                maids.add(p['person'])
+                for q in [s['at'], *s.get('spots', []), *([s['to_point']] if s.get('to_point') else [])]:
+                    swept += 1
+                    if p['home'] not in walks or not paved_at(walks[p['home']], q['local_e'], q['local_n']):
+                        lawn.append((p['person'], s['doing'], q['local_e'], q['local_n']))
+    assert not lawn, f'swept off the paving: {lawn[:5]}'
+    assert len(maids) >= 75, f'only {len(maids)} sweep their entrance'
+    print(f'ok Prairie Avenue: {len(ids)} cards, {len(inside)} distinct lazy residents, complete seasonal days and canonical doors; '
+          f'{len(maids)} sweep {swept} places, all paved')
 
 
 if __name__ == '__main__':

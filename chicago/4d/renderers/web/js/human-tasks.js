@@ -564,6 +564,18 @@ export function walkHands(kind, { skirt = false } = {}) {
   return r || l ? { r, l } : null;
 }
 
+// ── the ground each kind of work is done on ──────────────────────────────────────────────────────
+// The owner, 2026-12-04: "I have seen lots of maids sweeping the lawn which does not make sense".
+// A broom is for a floor, a step, a walk, a porch, an area-way or a deck, and a scrubbing brush the
+// same; a hoe, a rake and the weeding are for the earth of a garden, a field or a lawn. So work done
+// on `hard` ground is done only at the places its span writes (the records lay those on paving: the
+// entrance's step and walk, the deck, the shop's door), and is never moved about to places a day
+// invents near them (human-days.js jobAbout), which fall where they will, on the grass beside;
+// work done on `soft` ground may potter about its place, as it always has.
+export const TASK_GROUND = Object.freeze({ sweep: 'hard', scrub: 'hard', hoe: 'soft', weed: 'soft', rake: 'soft' });
+/** True when `kind` is done only at the places its span writes, never about them (TASK_GROUND). */
+export const keepsPlace = (kind) => TASK_GROUND[kind] === 'hard';
+
 // ── which work a span's words name ────────────────────────────────────────────────────────────
 // First match wins; read in order. `adult`: a child does not split wood or pound corn (a child
 // helping at the mortar or with the wood carries); `season`: a garden in the growing months is
@@ -576,7 +588,7 @@ const RULES = [
   [/clean(ing)? (his|the) gun|cleaning and mending equipment|arms inspected/i, 'clean_gun'],
   [/pound|mortar|grinding corn|horse mill/i, 'pound'],
   [/splitt|cutting (and splitting )?(fire)?wood|cutting wood|chopp|woodpile|cutting poles/i, 'split'],
-  [/harness|carriage washed|rubbing down/i, 'harness'],
+  [/harness|carriage washed|\brubbing down/i, 'harness'],
   [/over the men|seeing the|staved|overseeing/i, 'inspect'],
   [/sweep|swept|servants' entry/i, 'sweep'],
   [/\brack\b|scaffold|game/i, 'cut'],
@@ -594,8 +606,8 @@ const RULES = [
   [/water|milking|pails/i, 'water'],
   [/firewood|wood|sticks/i, 'wood'],
   [/whittl|shaving|bow stave|fish spear|paddle|poles for/i, 'whittle'],
-  [/mend|sew|moccasin|strap|tack|saddle|bridle|cord|weav|mat\b|cloth/i, 'sew'],
-  [/harness|pony|horse|team|stable|carriage washed|rubbing down/i, 'harness'],
+  [/mend|sew|moccasin|strap|\btack|saddle|bridle|cord|weav|mat\b|cloth/i, 'sew'],
+  [/harness|pony|horse|\bteam|stable|carriage washed|\brubbing down/i, 'harness'],
   [/air and brush|brush/i, 'brush'],
   [/carry|carrying|deliver|goods|chests|boxes|bundles|bedding|baggage|provisions|loading|stowing|packing|stacking|kitchen work|sacks/i, 'carry'],
   [/minding|(?<!a walk )with the children/i, 'sew'],   // out on a walk with them she does not sit down to sew
