@@ -1,4 +1,30 @@
 export const CHANGELOG = [ // newest first
+  { v: 3546, ts: '2026-12-04T08:30:05.245Z', date: 'Dec 4, 2026, 2:30 AM CT', title: 'Maids sweep the front walk, not the lawn', kind: 'fix',
+    items: [
+      'Prairie Avenue maids sweep their front walk or the sidewalk before the house.',
+      'Anyone sweeping or scrubbing, in every year, stays on the step, walk or deck.',
+      '1835 labourers split their wood in the yard; deckhands scrub decks instead of grooming horses.',
+    ] },
+  { v: 3545, ts: '2026-12-04T08:24:22.059Z', date: 'Dec 4, 2026, 2:24 AM CT', title: 'Go to lists 1871\'s tunnels, depots, docks and bridges', kind: 'feature',
+    items: [
+      'Go to takes you to the river tunnels\' entrances and the Lake Tunnel shaft, where the ride to the crib starts.',
+      'Also listed: the depots, the docks on both banks, every swing bridge, the parks, piers, churches and works.',
+      'Each lands you outside, facing the place; 1904 adds Sinai Temple.',
+    ] },
+  { v: 3544, ts: '2026-12-04T07:29:03.401Z', date: 'Dec 4, 2026, 1:29 AM CT', title: '1812 soldiers\' work clothes in many shades', kind: 'improvement',
+    items: [
+      'Soldiers at work around Fort Dearborn wear their own shades of linen, from white to grey, beige and well-worn brown.',
+    ] },
+  { v: 3543, ts: '2026-12-04T06:18:26.188Z', date: 'Dec 4, 2026, 12:18 AM CT', title: 'Hands hold every tool with an easy wrist', kind: 'fix',
+    items: [
+      'Axes, pestles, ladles, knives, rods, brushes, spoons and pipes are held with the wrist near straight, not bent back.',
+      'Both hands close on a pestle, an axe or a fishing rod, the second hand on the handle itself.',
+      'A pail\'s handle stays in the hand, and the rag rubs the harness strap.',
+    ] },
+  { v: 3542, ts: '2026-12-04T06:18:26.188Z', date: 'Dec 4, 2026, 12:18 AM CT', title: 'Marching soldiers\' cards match their coats', kind: 'fix',
+    items: [
+      'In the 1812 battle story, a soldier who marches in the company\'s coat now has a card describing the coat, not his work clothes.',
+    ] },
   { v: 3541, ts: '2026-12-04T05:57:35.606Z', date: 'Dec 3, 2026, 11:57 PM CT', title: 'A pail for outdoor chores', kind: 'fix',
     items: [
       'Outdoor tasks and other chores show a pail in the Nearby menu and on the Interact key, not the hard-to-read anvil.',

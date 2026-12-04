@@ -134,7 +134,7 @@ export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-0
         img.className = 'welcome-thumb'; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.src = row.thumb;
         img.addEventListener('error', () => img.classList.add('is-missing'), { once: true });
         button.classList.add('has-lead'); button.append(img);
-      } else if (row.kind === 'anchor') {
+      } else if (row.kind === 'anchor' || row.kind === 'place') {
         const lead = document.createElement('i'); lead.className = 'welcome-glyph'; lead.innerHTML = iconSvg(row.glyph || 'view', 18);
         button.classList.add('has-lead'); button.append(lead);
       }

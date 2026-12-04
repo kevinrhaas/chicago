@@ -132,6 +132,43 @@ if (offered().includes('weeding the kitchen garden')) fail.push('the garden is o
 if (gardener.task === 'weed' || (gardener.task && T.taskUnfit(gardener.task, { hour, month: 7 }))) fail.push(`after dark the gardener is at ${gardener.task}`);
 hour = 11; date = '1835-01-10'; life.update(0.1);
 if (offered().includes('weeding the kitchen garden')) fail.push('the garden is offered in January');
+// T-3553 (owner, 2026-12-04: "lots of maids sweeping the lawn which does not make sense"): sweeping
+// and scrubbing keep to the places their span writes (paving), and never go to places the day
+// invents about them; a hoe still potters about its place. Words that only look like a chore are
+// not read as it.
+for (const [doing, want] of [['scrubbing down the decks at first light', 'scrub'], ['getting up steam, seeing to the boiler and the engine', 'inspect'],
+  ['stacking the goods by the warehouse door for the drays', 'carry'], ['rubbing down the horses', 'harness'], ['harnessing the team', 'harness']]) {
+  const got = T.taskFor(doing, { month: 7 }); if (got !== want) fail.push(`"${doing}" -> ${got}, not ${want}`);
+}
+if (!T.keepsPlace('sweep') || !T.keepsPlace('scrub') || T.keepsPlace('hoe') || T.keepsPlace('weed')) fail.push('the hard-ground chores are not sweep and scrub alone');
+const worker = (id, span) => {
+  const a = {
+    id: `hi_${id}`, personId: id, person: { name: id }, identity: { kind: 'person', person: { name: id } },
+    instance: { id: `hi_${id}`, person_id: id, scene: '1904', appearance: { asset_id: 'maid_1904' },
+      placement: { local_e: span.at.local_e, local_n: span.at.local_n, heading_deg: 0 }, behaviour: { state: 'standing', day: [{ spans: [{ from: 0, to: 24, indoors: false, ...span }] }] } },
+    e: span.at.local_e, n: span.at.local_n, heading: 0, state: 'standing', indoors: false, inRange: true, path: null, task: null, been: [],
+    place() {}, setState(s) { a.state = s; }, setIndoors(on) { a.indoors = !!on; }, turnTo(h) { a.heading = h; },
+    setTask(k) { a.task = k; }, root: { getWorldPosition(v) { v.x = a.e; v.y = 0; v.z = -a.n; return v; } },
+    life: { attend() {}, nod() {} }, actions: { talking: false, setTalk() {}, greet() {}, hold() {} },
+    walkPath(pts, { onArrive = null } = {}) { const end = pts.at(-1); a.e = end.e; a.n = end.n; a.been.push([+end.e.toFixed(2), +end.n.toFixed(2)]); onArrive?.(a); return true; },
+  };
+  return a;
+};
+const at = (e, n) => ({ local_e: e, local_n: n, heading_deg: 90 });
+const sweeper = worker('sweeper_x', { at: at(40, 10), activity: 'work', doing: 'sweeping the entrance' });
+const walker = worker('walk_sweeper_x', { at: at(60, 10), activity: 'work', doing: 'sweeping the entrance', spots: [at(62, 10)] });
+const lone = worker('lone_sweeper_x', { at: at(80, 10), activity: 'stand', doing: 'sweeping the step' });
+const hoer = worker('hoer_x', { at: at(100, 10), activity: 'work', doing: 'hoeing in the field' });
+hour = 10; date = '1904-07-10';
+const yard = D.createHumanDays({ humans: { actors: [sweeper, walker, lone, hoer], shown: true }, three, hour: () => hour, date: () => date,
+  visitor: () => ({ e: 70, n: 10 }), tasks: T });
+for (let i = 0; i < 400; i++) yard.update(0.5);
+const off = (a, ok) => a.been.filter(([e, n]) => !ok.some(([x, y]) => Math.hypot(e - x, n - y) < 0.01));
+if (sweeper.task !== 'sweep') fail.push(`the sweeper is at ${sweeper.task}, not sweep`);
+if (off(sweeper, [[40, 10]]).length) fail.push(`a sweeper with one written place swept off it at ${JSON.stringify(off(sweeper, [[40, 10]]))}`);
+if (off(walker, [[60, 10], [62, 10]]).length || !walker.been.some(([e]) => e === 62)) fail.push(`a sweeper with a written second place swept off them or never went (${JSON.stringify(walker.been)})`);
+if (lone.task === 'sweep' && off(lone, [[80, 10]]).length) fail.push(`a lone sweeper went to the day's invented places ${JSON.stringify(off(lone, [[80, 10]]))}`);
+if (!off(hoer, [[100, 10]]).length) fail.push('a hoe no longer potters about its place');
 console.log(`human tasks: ${T.TASK_KINDS.length} kinds; ${named}/${work} work spans name a task (${(share * 100).toFixed(0)}%), ${given}/${stand} standing spans given one: ${fail.length ? 'FAIL' : 'PASS'}`);
 if (missed.length) console.log(`  not read: ${missed.slice(0, 20).join('; ')}`);
 for (const f of fail) console.log(`  FAIL ${f}`);

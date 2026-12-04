@@ -2644,6 +2644,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/build_goto_places.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/build_landmarks.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -6250,6 +6254,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_goto_places_t3993.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_green_tree_yard_modes.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -6427,6 +6435,10 @@
       "wrote_ignored": []
     },
     "tools/test_human_expression.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_fatigue_shades.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
