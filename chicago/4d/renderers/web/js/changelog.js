@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3558, ts: '2026-12-04T16:38:31.729Z', date: 'Dec 4, 2026, 10:38 AM CT', title: '1871 ships\' masts and rigging no longer pop in', kind: 'fix',
+    items: [
+      'Every 1871 ship shows her masts and rigging from afar, fading in with distance instead of appearing as you walk up.',
+      'A ship\'s finer detail blends in as you come closer, at Full, Balanced and Light, on computers and phones.',
+    ] },
   { v: 3557, ts: '2026-12-04T16:35:52.748Z', date: 'Dec 4, 2026, 10:35 AM CT', title: '1871 North Side docks no longer flash as you walk', kind: 'fix',
     items: [
       'The docks\' ground by the river stays put as you walk, instead of a big square swapping between dock and yard.',
