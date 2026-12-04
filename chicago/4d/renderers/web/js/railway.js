@@ -1655,6 +1655,8 @@ export async function createRailway({
     }
   };
 
+  /** T-4001: the decks' and cribs' cells (railway-decks.js), shown by their own reach. */
+  const cellLayers = [];
   /** Per frame: which zones draw in full, which far, which not at all. */
   out.update = (camera) => {
     if (!camera) return;
@@ -1737,6 +1739,7 @@ export async function createRailway({
       for (const [px, pz] of pileSpots) dp = Math.min(dp, Math.hypot(cx - px, cz - pz));
       capPile.visible = Math.hypot(dp, Math.max(0, cy - 20)) < r.near;
     }
+    for (const c of cellLayers) c.update(camera, level);
     if (installedStaticMatrices) onGeometry(group);
   };
 
@@ -1816,7 +1819,7 @@ export async function createRailway({
   // against the lake. Neither is in the 1904 file, which builds nothing here.
   if (tracks.some((t) => (t.deck ?? []).length)) {
     const decks = buildDecks({ tracks, paths, spec, terrain, maps, confidence });
-    group.add(decks.group); Object.assign(out.census, { deck: decks.census });
+    group.add(decks.group); Object.assign(out.census, { deck: decks.census }); cellLayers.push(decks);
     const was = out.dispose; out.dispose = () => { decks.dispose(); was(); };
   }
   if (tracks.some((t) => (t.ends ?? []).includes('buffer')) || (data.turntables ?? []).length) {
@@ -1826,7 +1829,7 @@ export async function createRailway({
   }
   if ((data.crib_edge?.runs ?? []).length) {
     const cribs = buildCribs({ edge: data.crib_edge, maps, confidence });
-    group.add(cribs.group); Object.assign(out.census, { cribs: cribs.census });
+    group.add(cribs.group); Object.assign(out.census, { cribs: cribs.census }); cellLayers.push(cribs);
     const was = out.dispose; out.dispose = () => { cribs.dispose(); was(); };
   }
   return out;
