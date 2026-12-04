@@ -187,10 +187,38 @@ def surfaces(items, seen):
             texture(crop, ident, projected=False)
 
 
-def read_document(path, *, object_pairs_hook=None):
-    if path.stat().st_size > MAX_RECIPE_BYTES:
+def surface_groups(groups, patch_ids, seen):
+    if not isinstance(groups, list) or len(groups) > 128:
+        fail("surfaceGroups", "expected up to 128 named groups of fixed surface patches")
+    for group in groups:
+        fields(group, "surface group", ("id", "name", "patches"))
+        ident = group["id"]
+        identifier(ident, "surface group")
+        if ident in seen:
+            fail(ident, "duplicate ID")
+        seen.add(ident)
+        words(group["name"], ident, 80)
+        patches = group["patches"]
+        if not isinstance(patches, list) or not 1 <= len(patches) <= len(patch_ids):
+            fail(ident, "expected a nonempty list of reviewed surface patch IDs")
+        members = set()
+        for patch in patches:
+            identifier(patch, ident)
+            if patch not in patch_ids or patch in members:
+                fail(ident, "each group member must name a distinct reviewed surface patch")
+            members.add(patch)
+
+
+def document_bytes(path):
+    with path.open("rb") as source:
+        data = source.read(MAX_RECIPE_BYTES + 1)
+    if len(data) > MAX_RECIPE_BYTES:
         fail(path.name, "exceeds 2 MiB")
-    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=object_pairs_hook)
+    return data
+
+
+def read_document(path, *, object_pairs_hook=None):
+    return json.loads(document_bytes(path).decode("utf-8"), object_pairs_hook=object_pairs_hook)
 
 
 def source_identity(document, source_sha=None):
@@ -203,7 +231,7 @@ def source_identity(document, source_sha=None):
 
 def validate_recipe(recipe, source_sha=None):
     fields(recipe, "document", ("version", "sourceSha256", "objects"),
-           ("route", "navigation", "archetypes", "surfaces"))
+           ("route", "navigation", "archetypes", "surfaces", "surfaceGroups"))
     source_identity(recipe, source_sha)
     archetypes = recipe.get("archetypes", {})
     if not isinstance(archetypes, dict) or len(archetypes) > 128:
@@ -218,7 +246,7 @@ def validate_recipe(recipe, source_sha=None):
     seen = set()
     for item in objects:
         fields(item, "object", ("id", "action", "regions", "note"),
-               ("exclude", "retain", "offset", "smooth", "parts", "catalog", "faceCount", "archetype", "placement"))
+               ("exclude", "retain", "offset", "yaw", "smooth", "parts", "catalog", "faceCount", "archetype", "placement"))
         ident = item["id"]
         identifier(ident, "object")
         if ident in seen:
@@ -245,6 +273,10 @@ def validate_recipe(recipe, source_sha=None):
             if action == "remove":
                 fail(ident, "a removed object cannot move")
             vector(item["offset"], 3, ident, -10, 10)
+        if "yaw" in item:
+            if action == "remove":
+                fail(ident, "a removed object cannot rotate")
+            number(item["yaw"], ident, -180, 180)
         if action == "repair":
             smoothing = item.get("smooth")
             fields(smoothing, ident, ("passes", "limit"))
@@ -282,7 +314,10 @@ def validate_recipe(recipe, source_sha=None):
                     fail(ident, "expected up to 12 search tags")
                 for tag in tags:
                     words(tag, ident, 50)
-    surfaces(recipe.get("surfaces", []), seen)
+    patches = recipe.get("surfaces", [])
+    surfaces(patches, seen)
+    if "surfaceGroups" in recipe:
+        surface_groups(recipe["surfaceGroups"], {patch["id"] for patch in patches}, seen)
     if "navigation" in recipe:
         navigation = recipe["navigation"]
         fields(navigation, "navigation", ("cell", "radius"), ("dynamicObjects",))
@@ -305,7 +340,7 @@ def load_recipe(path, source_sha=None):
 
 
 def review_object_ids(recipe):
-    return [edit["id"] for edit in recipe["objects"] if edit["action"] == "replace" and "catalog" in edit]
+    return [edit["id"] for edit in recipe["objects"] if "catalog" in edit]
 
 
 def unique_choice_keys(pairs):
@@ -346,20 +381,23 @@ def apply_surface_edits(patches, edits):
     return [changed.get(patch["id"], patch) for patch in patches]
 
 
-def apply_choices(recipe, choices):
+def apply_choices(recipe, choices, *, recipe_sha256=None):
     validate_recipe(recipe)
-    fields(choices, "choices", ("version", "sourceSha256", "decisions"), ("moves", "surfaceEdits"))
+    fields(choices, "choices", ("version", "sourceSha256", "decisions"),
+           ("recipeSha256", "moves", "rotations", "surfaceEdits"))
     source_identity(choices, recipe["sourceSha256"])
+    if "recipeSha256" in choices and (not recipe_sha256 or choices["recipeSha256"] != recipe_sha256):
+        fail("recipeSha256", "use the exact cleanup recipe loaded by the viewer")
     decisions = choices["decisions"]
     if not isinstance(decisions, dict):
         fail("choices", "expected decisions keyed by reviewed object ID")
     eligible = set(review_object_ids(recipe))
     for ident, decision in decisions.items():
         identifier(ident, "choices")
-        if ident not in eligible:
-            fail("choices", f"{ident!r} has no reviewed catalog replacement")
         if decision not in ("keep", "refine", "remove"):
             fail(ident, "choose keep, refine or remove")
+        if ident not in eligible:
+            fail("choices", f"{ident!r} has no reviewed catalog object")
     moves = choices.get("moves", {})
     if not isinstance(moves, dict):
         fail("moves", "expected positions keyed by reviewed object ID")
@@ -368,6 +406,14 @@ def apply_choices(recipe, choices):
         if ident not in eligible or decisions.get(ident) == "remove":
             fail(ident, "only retained reviewed objects can move")
         vector(delta, 2, ident)
+    rotations = choices.get("rotations", {})
+    if not isinstance(rotations, dict):
+        fail("rotations", "expected angles keyed by reviewed object ID")
+    for ident, delta in rotations.items():
+        identifier(ident, "rotations")
+        if ident not in eligible or decisions.get(ident) == "remove":
+            fail(ident, "only retained reviewed objects can rotate")
+        number(delta, ident, -180, 180)
     objects = []
     for edit in recipe["objects"]:
         ident = edit["id"]
@@ -383,6 +429,13 @@ def apply_choices(recipe, choices):
             east, north, up = applied.get("offset", (0, 0, 0))
             de, dn = moves[ident]
             applied = {**applied, "offset": [east + de, north + dn, up]}
+        if ident in rotations:
+            yaw = applied.get("yaw", 0) + rotations[ident]
+            if yaw >= 180:
+                yaw -= 360
+            elif yaw < -180:
+                yaw += 360
+            applied = {**applied, "yaw": yaw}
         objects.append(applied)
     result = {**recipe, "objects": objects}
     if "surfaceEdits" in choices:
@@ -410,7 +463,8 @@ def by_id(items, label):
 def compose_recipe(base, fragments, source_sha=None):
     recipe = load_recipe(base, source_sha)
     pinned = recipe["sourceSha256"]
-    groups = {"objects": "dropObjects", "surfaces": "dropSurfaces", "archetypes": "dropArchetypes"}
+    groups = {"objects": "dropObjects", "surfaces": "dropSurfaces", "archetypes": "dropArchetypes",
+              "surfaceGroups": "dropSurfaceGroups"}
     for path in fragments:
         fragment = read_document(path)
         fields(fragment, path.name, ("version", "sourceSha256"), (*groups, *groups.values()))
@@ -454,7 +508,7 @@ if __name__ == "__main__":
     parser.add_argument("--base", type=Path, required=True, help="Existing recipe on the same MatterPak")
     parser.add_argument("--output", type=Path, required=True, help="New recipe file")
     parser.add_argument("--matterpak", type=Path, help="Verify the archive bytes against the recipe pins")
-    parser.add_argument("--choices", type=Path, help="Object decisions, positions, and surface finishes for a reviewed recipe")
+    parser.add_argument("--choices", type=Path, help="Object decisions, moves, rotations, and surface finishes for a reviewed recipe")
     parser.add_argument("fragments", type=Path, nargs="*", help="Ordered source-pinned recipe fragments")
     args = parser.parse_args()
     if bool(args.choices) == bool(args.fragments):
@@ -466,7 +520,9 @@ if __name__ == "__main__":
                 source_sha = hashlib.file_digest(archive, "sha256").hexdigest()
         if args.choices:
             plan = read_document(args.choices, object_pairs_hook=unique_choice_keys)
-            result = apply_choices(load_recipe(args.base, source_sha), plan)
+            reviewed = document_bytes(args.base)
+            recipe = validate_recipe(json.loads(reviewed.decode("utf-8")), source_sha)
+            result = apply_choices(recipe, plan, recipe_sha256=hashlib.sha256(reviewed).hexdigest())
         else:
             result = compose_recipe(args.base, args.fragments, source_sha)
         data = (json.dumps(result, indent=2, ensure_ascii=False) + "\n").encode()

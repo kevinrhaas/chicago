@@ -411,6 +411,35 @@ ok(sample.every((x) => !Object.prototype.hasOwnProperty.call(x, 'day')), 'readin
   layer.dispose();
 }
 
+// ── T-3553 (owner, 2026-12-04: people "walking through objects or walls"): a company out at one
+// point (1835's soldiers at their barracks) stands in a ring about it, never inside the building ──
+{
+  const store = { acquire() { return new Promise(() => {}); }, release() {} };
+  const humans = { actors: [], assets: store, shown: true };
+  const point = { e: 10, n: 20, heading_deg: 90 };
+  const company = Array.from({ length: 14 }, (_, i) => ({ person: `s${i}`, at: point }));
+  const days = { outdoors: () => company.map((o) => ({ ...o, asset_id: `dress_${o.person}`, d: 20, activity: 'stand', to: null })), get when() { return { date: '1835-07-01', hour: 10 }; } };
+  const wall = 11.2;   // the barracks front, 1.2 m east of the point
+  const camera = { position: new THREE.Vector3(10, 1.6, -15), getWorldPosition(v) { return v.copy(this.position); } };
+  for (const standable of [null, (e) => e < wall - 0.3]) {
+    const layer = crowd.createCrowd({ humans, days, tier: 'full', standable });
+    for (let t = 0; t < 1; t += 0.25) layer.update(0.25, camera, { e: 10, n: 15 });
+    const got = layer.sample(50).filter((p) => p.key.startsWith('s'));
+    ok(got.length === company.length, `the company is drawn (${got.length})`);
+    let apart = Infinity;
+    for (let i = 0; i < got.length; i++) for (let j = i + 1; j < got.length; j++) apart = Math.min(apart, Math.hypot(got[i].e - got[j].e, got[i].n - got[j].n));
+    ok(apart > 0.6, `no two of them in one another (${apart.toFixed(2)} m)`);
+    if (standable) {
+      const inside = got.filter((p) => p.e > wall - 0.3);
+      ok(!inside.length, `none of them inside the building (${inside.map((p) => p.e.toFixed(2))})`);
+      const me = got.reduce((s, p) => s + p.e, 0) / got.length, mn = got.reduce((s, p) => s + p.n, 0) / got.length;
+      const r = got.map((p) => Math.hypot(p.e - me, p.n - mn));
+      ok(Math.max(...r) - Math.min(...r) < 0.1, `they stand back from it in their ring, not in a heap (${Math.min(...r).toFixed(2)}..${Math.max(...r).toFixed(2)} m)`);
+    } else ok(got.some((p) => p.e > wall - 0.3), 'with nothing to say where the building is, the ring is about the point (the test sees the wall)');
+    layer.dispose();
+  }
+}
+
 // ── T-3553 (owner, 2026-11-29, the Great Fire: "mid distance people materializing out of thin air";
 // at the fire's edge: "materialize and fade in and out in front of me"): a source's walkers keep
 // their lap, finish it when no longer listed, start a new one at its start, dissolve only over

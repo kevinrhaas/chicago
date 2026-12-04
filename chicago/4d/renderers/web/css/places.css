@@ -21,7 +21,7 @@
 #place-object-card { width: min(360px, calc(100% - 32px)); }
 #place-object-card::backdrop { background: color-mix(in srgb, var(--page, #05070d) 55%, transparent); }
 .place-object-find { display: grid; gap: 6px; font-weight: 600; }
-.place-object-find input, .place-edit-workspace :is(select, input[type="number"], input[type="color"]) {
+.place-object-find input, .place-edit-workspace :is(select, input[type="number"], input[type="color"], input[type="text"]) {
   min-width: 0;
   min-height: 44px;
   padding: 8px 10px;
@@ -57,6 +57,24 @@
   overflow-wrap: anywhere;
   cursor: pointer;
 }
+.place-edit-views { padding-bottom: 8px; border-bottom: 1px solid var(--edge); }
+.place-edit-arrangements {
+  min-width: 0;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-control, 4px);
+}
+.place-edit-arrangements[hidden] { display: none; }
+.place-edit-arrangements summary {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.place-edit-arrangements summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.place-edit-arrangement-fields, .place-edit-save { display: grid; min-width: 0; gap: 8px; }
+.place-edit-arrangement-fields { padding: 0 10px 10px; }
+.place-edit-save button { justify-self: start; }
 .place-edit-workspace button:disabled { cursor: default; opacity: .55; }
 .place-edit-workspace button[aria-pressed="true"], .place-edit-results button[aria-current="true"] {
   background: var(--lit-wash, color-mix(in srgb, var(--accent) 12%, transparent));
@@ -81,6 +99,13 @@
 .place-edit-workspace label { display: grid; gap: 4px; }
 .place-edit-workspace :is(select, input) { width: 100%; }
 .place-edit-workspace input[type="color"] { padding: 4px; }
+.place-edit-workspace .place-edit-snap {
+  grid-template-columns: min-content minmax(0, 1fr);
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+}
+.place-edit-snap input[type="checkbox"] { width: auto; margin: 0; accent-color: var(--accent); }
 .place-edit-properties fieldset {
   display: grid;
   gap: 8px;
@@ -114,7 +139,9 @@
   .place-edit-axes { grid-template-columns: minmax(0, 1fr); }
   .place-edit-results { max-block-size: 18dvh; }
 }
-body[data-place-editing] :is(#touch-layer, .navigation-stack, #nav-hint) { visibility: hidden; }
+body[data-place-editing] .navigation-stack,
+body[data-place-editing]:not([data-place-walking]) :is(#touch-layer, #nav-hint) { visibility: hidden; }
+body[data-place-transforming] #view { cursor: grabbing; }
 
 #place-cleanup-replay {
   position: fixed;

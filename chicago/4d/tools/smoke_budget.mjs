@@ -205,9 +205,11 @@ const COVERAGE = [
   ['renderers/web/js/places-cleanup-editor.js', NONE, 'the Places-only cleanup editor'],
   ['renderers/web/js/places-cleanup-replay.js', NONE, 'the Places-only replay player: test_places_cleanup_replay.mjs'],
   ['renderers/web/js/places-cleanup-view.js', NONE, 'the Places-only view of original and refined meshes'],
+  ['renderers/web/js/places-drag.js', NONE, 'the Places-only arrangement drag input: test_places.mjs --browser'],
   ['renderers/web/js/places.js', NONE, 'the scan record and collision grid: test_places.mjs --browser'],
   ['renderers/web/css/places.css', NONE, 'the scan launcher and walkthrough chrome: test_places.mjs --browser'],
   ['places/packages/', NONE, 'the scan packages: test_places.mjs --browser'],
+  ['places/recipes/', NONE, 'the prepared scan recipes and comparison cameras: Places bake and browser checks'],
   ['tools/places/', NONE, 'Places-only import and published browser checks: test_places.mjs --browser'],
   ['tools/write_places.mjs', NONE, 'generates the separate Places routes: test_places.mjs'],
   ['tools/test_places.mjs', NONE, 'the Places-only package and browser tests'],
@@ -627,6 +629,14 @@ const COVERAGE = [
   // T-3879: a landmark dressed to its photograph (the 1871 Union Depot), built by landmarks.js
   // through this module; the landmarks layer loads it at every door that draws landmarks.
   ['renderers/web/js/landmark-dress.js', [14], 'a landmark built to its picture: coursed K02 stone, openings, parapets (T-3879)'],
+  // T-3994: the made wear tile and its shader patch, loaded by landmarks.js (so at the /1904/ door
+  // part 14 boots) and by the 1871-only trains, horse cars, river front and dock heaps;
+  // tools/test_trains_1871.mjs holds the tile, the patch and the spoked wheel.
+  ['renderers/web/js/weathering.js', [14], 'wear on the plain-coloured stock, goods and landmarks (T-3994)'],
+  // T-3994 mapped them on touching: the dock heaps load with landmarks.js (statically) and the
+  // river front's goods with city-context.js through context.js, so part 14 is the one that boots them.
+  ['renderers/web/js/dock-heaps-1871.js', [14], 'the 1871 coal, lumber and cord-wood heaps on the docks (T-3947), loaded by landmarks.js'],
+  ['renderers/web/js/river-front-1871.js', [14], 'the 1871 river front\u2019s goods, drays and derricks (T-3947), loaded by city-context.js'],
   // T-2109/T-2213. Only a transmissive pane is replaced, and only Glessner's GLB carries one: /1904/.
   ['renderers/web/js/glass.js', [14], "Glessner's dark panes, their blinds and sheen (T-2213)"],
   ['data/street_grid/', [14], 'the 1904 carriageways, block faces, alleys and parcels'],

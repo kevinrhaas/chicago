@@ -1,0 +1,235 @@
+{
+  "version": 1,
+  "sourceSha256": "faa9f97fdcf33cac60fe050a7cce5eb00d127598923b065501a791f497e54929",
+  "objects": [
+    {
+      "id": "lounge-south-aisle-pedestal-table",
+      "action": "replace",
+      "archetype": "round-cafe-table",
+      "regions": [
+        {
+          "min": [
+            -0.07188,
+            -2.85905,
+            0.575
+          ],
+          "max": [
+            0.27588,
+            -2.69335,
+            0.727
+          ]
+        },
+        {
+          "min": [
+            -0.24162,
+            -2.69345,
+            0.575
+          ],
+          "max": [
+            0.44562,
+            -2.52775,
+            0.727
+          ]
+        },
+        {
+          "min": [
+            -0.312,
+            -2.52785,
+            0.575
+          ],
+          "max": [
+            0.516,
+            -2.36215,
+            0.727
+          ]
+        },
+        {
+          "min": [
+            -0.24162,
+            -2.36225,
+            0.575
+          ],
+          "max": [
+            0.44562,
+            -2.19655,
+            0.727
+          ]
+        },
+        {
+          "min": [
+            -0.07188,
+            -2.19665,
+            0.575
+          ],
+          "max": [
+            0.27588,
+            -2.03095,
+            0.727
+          ]
+        },
+        {
+          "min": [
+            -0.058,
+            -2.605,
+            0.03
+          ],
+          "max": [
+            0.262,
+            -2.285,
+            0.566
+          ],
+          "yaw": -16
+        },
+        {
+          "min": [
+            -0.0093,
+            -2.71005,
+            0.031
+          ],
+          "max": [
+            0.2133,
+            -2.60395,
+            0.25
+          ]
+        },
+        {
+          "min": [
+            -0.11795,
+            -2.60405,
+            0.031
+          ],
+          "max": [
+            0.32195,
+            -2.49795,
+            0.25
+          ]
+        },
+        {
+          "min": [
+            -0.163,
+            -2.49805,
+            0.031
+          ],
+          "max": [
+            0.367,
+            -2.39195,
+            0.25
+          ]
+        },
+        {
+          "min": [
+            -0.11795,
+            -2.39205,
+            0.031
+          ],
+          "max": [
+            0.32195,
+            -2.28595,
+            0.25
+          ]
+        },
+        {
+          "min": [
+            -0.0093,
+            -2.28605,
+            0.031
+          ],
+          "max": [
+            0.2133,
+            -2.17995,
+            0.25
+          ]
+        }
+      ],
+      "placement": {
+        "at": [
+          0.102,
+          -2.64,
+          0.014
+        ],
+        "yaw": -16,
+        "scale": [
+          1.01039,
+          1.01039,
+          0.98007
+        ],
+        "textures": {
+          "top": {
+            "material": "6968f1a105c44eb1b19d0605ab8eaa09_024.jpg",
+            "corners": [
+              [
+                0.815769,
+                0.884772
+              ],
+              [
+                0.706701,
+                0.844201
+              ],
+              [
+                0.665974,
+                0.953312
+              ],
+              [
+                0.775042,
+                0.993883
+              ]
+            ],
+            "plane": "xy"
+          }
+        }
+      },
+      "catalog": {
+        "name": "South lounge aisle café table",
+        "category": "Tables",
+        "tags": [
+          "round table",
+          "pedestal",
+          "wood",
+          "café",
+          "lounge"
+        ],
+        "description": "A broad, round wooden top rests on a turned center pedestal. Three curved feet support the base while leaving the sides open for seating. The tabletop’s warm color and worn grain come from the photographed scan. Matching versions of this piece sit among the store’s upholstered chairs."
+      },
+      "note": "The photographed rim and stem determine the measured diameter and height. A reusable turned pedestal and curved feet complete the partly occluded base. The top samples this specific original tabletop."
+    }
+  ],
+  "surfaceGroups": [
+    {
+      "id": "north-lounge-floor",
+      "name": "North lounge floor repairs",
+      "patches": [
+        "north-lounge-aisle-floor",
+        "north-lounge-window-floor",
+        "north-easel-foot-floor",
+        "north-low-aisle-foot-floor",
+        "north-low-window-foot-floor",
+        "north-banquette-foot-floor"
+      ]
+    },
+    {
+      "id": "south-lounge-floor",
+      "name": "South lounge floor repairs",
+      "patches": [
+        "south-lounge-aisle-floor",
+        "south-lounge-window-floor",
+        "south-low-aisle-foot-floor",
+        "south-low-window-foot-floor",
+        "south-banquette-foot-floor"
+      ]
+    },
+    {
+      "id": "checkout-floor",
+      "name": "Checkout floor repairs",
+      "patches": [
+        "checkout-register-floor",
+        "checkout-counter-floor",
+        "checkout-cases-entry-floor",
+        "checkout-north-cases-floor",
+        "checkout-south-cases-floor"
+      ]
+    }
+  ],
+  "dropObjects": [
+    "lounge-south-aisle-pedestal-table"
+  ]
+}

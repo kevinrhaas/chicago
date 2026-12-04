@@ -30,6 +30,7 @@
  * `light` each wall run as one textured face. The openings and the lines are the same on all.
  */
 import * as THREE from 'three';
+import { weather } from './weathering.js';
 import { resolveBases } from './scene-loader.js';
 import { barrelGeometry, crateGeometry, packingCaseGeometry, poleGeometry } from './street-furniture.js';
 
@@ -653,6 +654,7 @@ export function buildDress(L, { base, sheets = {}, detail = 'full', terrain = nu
       g.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(n).fill(1), 1));
       g.computeBoundingSphere(); g.computeBoundingBox();
       const mat = new THREE.MeshStandardMaterial({ name: 'landmark-dress-goods', vertexColors: true, roughness: 0.8, metalness: 0 });
+      weather(mat, 'goods');        // grime, faded paint, rusted hoops (weathering.js)
       confidence?.patch(mat);
       const mesh = new THREE.Mesh(g, mat); mesh.name = `landmark-dress:${L.id}:goods`; mesh.castShadow = detail !== 'light'; mesh.receiveShadow = true;
       mesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: n / 3, landmark: L.id };

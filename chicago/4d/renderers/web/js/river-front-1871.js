@@ -28,6 +28,7 @@
  * the detail level and never from high in the air, as the detailed fronts are.
  */
 import * as THREE from 'three';
+import { weather } from './weathering.js';
 import { WATER_Y } from './terrain.js';
 import { compactStreams } from './compact-streams.js';
 
@@ -136,6 +137,29 @@ class Buf {
     }
     for (const sgn of [-1, 1]) for (let k = 1; k < sides - 1; k++) this.tri(P(0, sgn), P(k, sgn), P(k + 1, sgn), [ax[0] * sgn, 0, ax[1] * sgn], col);
   }
+  /** A spoked wheel (the owner, 2026-12-04: "machines with block wheels"): centre c, axle along
+   *  ax (xz unit), radius r, tread w; the rim's two faces and its tread over `seg` sides, `spokes`
+   *  flat spokes and the hub's faces. About 76 triangles at seg 8. */
+  spoked(c, ax, r, w, seg, spokes, col) {
+    const A = [ax[0], 0, ax[1]], U = [-ax[1], 0, ax[0]], h = w / 2, ri = r * 0.84, rh = r * 0.17;
+    const P = (rad, t, off) => [c[0] + U[0] * Math.cos(t) * rad + A[0] * off, c[1] + Math.sin(t) * rad, c[2] + U[2] * Math.cos(t) * rad + A[2] * off];
+    const nA = [-A[0], 0, -A[2]];
+    for (let k = 0; k < seg; k++) {
+      const t0 = (k / seg) * Math.PI * 2, t1 = ((k + 1) / seg) * Math.PI * 2, tm = (t0 + t1) / 2;
+      this.quad(P(ri, t0, h), P(r, t0, h), P(r, t1, h), P(ri, t1, h), A, col);
+      this.quad(P(ri, t0, -h), P(r, t0, -h), P(r, t1, -h), P(ri, t1, -h), nA, col);
+      this.quad(P(r, t0, -h), P(r, t1, -h), P(r, t1, h), P(r, t0, h), [U[0] * Math.cos(tm), Math.sin(tm), U[2] * Math.cos(tm)], col);
+    }
+    const sw = Math.max(0.025, r * 0.07);
+    for (let k = 0; k < spokes; k++) {
+      const t = (k / spokes) * Math.PI * 2 + Math.PI / spokes, dt = sw / (2 * r);
+      for (const [off, n] of [[h * 0.3, A], [-h * 0.3, nA]]) {
+        const Q = (rad, s) => P(rad, t + s * dt * (r / Math.max(rad, 1e-3)), off);
+        this.quad(Q(rh, -1), Q(ri, -1), Q(ri, 1), Q(rh, 1), n, col);
+      }
+    }
+    for (const [off, n] of [[h * 0.8, A], [-h * 0.8, nA]]) this.quad(P(rh, 0, off), P(rh, Math.PI / 2, off), P(rh, Math.PI, off), P(rh, Math.PI * 1.5, off), n, col);
+  }
   geometry() {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
@@ -194,7 +218,7 @@ function lumberPile(buf, x, y, z, u, s, W, D, r, light) {
   buf.box([x, y + H, z], u, s, W + 0.25, 0.1, D + 0.25, C.lumberCap, false);
 }
 
-function dray(buf, x, y, z, f, r, sides, loaded) {
+function dray(buf, x, y, z, f, r, sides, loaded, spoked = true) {
   // a dray with its shafts down: bed on two axles, four wheels, a load on some
   const side = [-f[1], f[0]];
   const bedY = y + 0.95;
@@ -203,7 +227,7 @@ function dray(buf, x, y, z, f, r, sides, loaded) {
   for (const [a, rad] of [[-1.15, 0.62], [1.2, 0.52]]) {
     for (const sg of [-1, 1]) {
       const c = [x + f[0] * a + side[0] * 0.82 * sg, y + rad, z + f[1] * a + side[1] * 0.82 * sg];
-      buf.disc(c, side, rad, 0.1, sides, C.wheel);
+      if (spoked) buf.spoked(c, side, rad, 0.1, sides + 2, 8, C.wheel); else buf.disc(c, side, rad, 0.1, sides, C.wheel);
     }
     buf.beam([x + f[0] * a - side[0] * 0.8, y + rad, z + f[1] * a - side[1] * 0.8], [x + f[0] * a + side[0] * 0.8, y + rad, z + f[1] * a + side[1] * 0.8], 0.1, C.wheel);
   }
@@ -315,7 +339,8 @@ export function buildRiverFront({ decks = [], props = null, detail = 'full', con
       if (kind === 'walk') { goodsPile(buf, x, y, z, side, f, d.goods, r, [1.8 + r() * 1.2, 0.9 + r() * 0.5], sides); census.goods++; continue; }
       // the dock yards: u along the yard piece's heading
       const w = d.w ?? 3, dd = d.d ?? 2;
-      if (d.kind === 'wagon') dray(buf, x, y, z, side, r, sides, r() < 0.45 ? null : r() < 0.3 ? 'tilt' : pick(['crates', 'barrels', 'sacks'], r));
+      // the light tier (phones, the weakest computers) keeps the plain discs: 300 drays' spoked wheels are ~90k triangles
+      if (d.kind === 'wagon') dray(buf, x, y, z, side, r, sides, r() < 0.45 ? null : r() < 0.3 ? 'tilt' : pick(['crates', 'barrels', 'sacks'], r), !light);
       else if (d.kind === 'lumber') lumberPile(buf, x, y, z, f, side, w, dd, r, light);
       else if (d.kind === 'barrels') goodsPile(buf, x, y, z, f, side, 'barrels', r, [w, dd], sides);
       else goodsPile(buf, x, y, z, f, side, d.goods ?? 'crates', r, [w, dd], sides);
@@ -330,6 +355,7 @@ export function buildRiverFront({ decks = [], props = null, detail = 'full', con
   }
   const goodsMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.92, metalness: 0, name: 'context-1871-river-goods' });
   const dockMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.97, metalness: 0, name: 'context-1871-docks' });
+  weather(goodsMaterial, 'goods'); weather(dockMaterial, 'goods');     // grime, faded paint, rust on the iron (weathering.js)
   confidence?.patch(goodsMaterial); confidence?.patch(dockMaterial);
   const meshes = [];
   for (const cell of cells.values()) {

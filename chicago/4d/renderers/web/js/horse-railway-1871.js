@@ -58,6 +58,7 @@ import { STREET_DECAL_ORDER, DECAL_OFFSET } from './street-surfaces-1871.js';
 import { footprintOfPose } from './team-drive.js';
 import { overlaps } from './transport-crossings.js';
 import { createFireMap, minutesOf } from './fire-map.js';
+import { weather, spokedWheelGeometry } from './weathering.js';
 
 export const CELL_M = 256;
 const TRACK_ORDER = STREET_DECAL_ORDER.crossings + 0.05;
@@ -499,7 +500,10 @@ export function carGeometry(car, livery, gauge_m = 1.435) {
   const r = car.wheel_d_m / 2, wb = car.wheelbase_m / 2, gx = gauge_m / 2;
   // running gear
   for (const z of [-wb, wb]) {
-    for (const x of [-gx, gx]) { cyl(r, .07, x, r, z, iron, 'x', 16); cyl(r * .3, .1, x, r, z, trim, 'x', 8); }
+    for (const x of [-gx, gx]) {                                     // spoked wheels, not solid discs (the owner, 2026-12-04)
+      const g = spokedWheelGeometry(r, .07, { spokes: 8, seg: 14, hubSides: 6 }); g.translate(x, r, z); paint(g, iron); parts.push(g);
+      cyl(r * .2, .1, x, r, z, trim, 'x', 8);
+    }
     cyl(.045, gauge_m + .1, 0, r, z, iron, 'x', 6);
     for (const x of [-gx - .1, gx + .1]) box(.1, .22, .34, x, r + .08, z, iron);
   }
@@ -914,6 +918,7 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
   const bodyMat = companyId => {
     if (!bodyMats.has(companyId)) {
       const m = new THREE.MeshStandardMaterial({ name: `horse-car:${companyId}`, vertexColors: true, roughness: .62 });
+      weather(m, 'street');                // street dust and mud, faded and chipped paint, rust (weathering.js)
       confidence?.patch?.(m); bodyMats.set(companyId, m);
     }
     return bodyMats.get(companyId);
