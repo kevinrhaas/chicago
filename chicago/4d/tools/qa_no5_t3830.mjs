@@ -92,13 +92,11 @@ try {
   await page.goto(`http://127.0.0.1:${server.address().port}/renderers/web/index.html?year=1871`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__chicago4d?.ready || window.__chicago4d?.error, null, { timeout: 900000, polling: 1000 });
   await page.waitForFunction(() => window.__chicago4d?.welcome?.state === 'welcome', null, { timeout: 120000, polling: 500 }).catch(() => {});
-  await page.click('#welcome-fire');
-  await page.waitForSelector('.fire-clock', { timeout: 300000 });
-  await hold(); await play(3);
-  await page.selectOption('.fire-clock-moments', 'oleary-barn');
-  await hold();
-  // 9:35 (Schimmels: "in fine position ... by 9:35"), standing at Taylor and Jefferson.
-  await page.evaluate(() => { const c = window.__chicago4d.fireRoam?.control; c?.set(c.minute() + 35, { rate: 0 }); });
+  // Straight into the fire night at 9:35 (Schimmels: "in fine position ... by 9:35"), as the welcome's
+  // fire button opens it at nine.
+  await page.evaluate(() => { const a = window.__chicago4d; a.welcome?.enter?.('spawn'); return a.fireRoam.open({ at: '1871-10-08T21:35', place: 'fire_oleary_barn', rate: 0 }); });
+  await page.waitForSelector('.fire-clock', { timeout: 300000 }); await hold(); await play(3);
+  console.log('  clock:', await page.evaluate(() => document.querySelector('.fire-clock-time')?.textContent ?? null));
   await look(-363.0, -1872.0, -370.6, -1806.0, -3); await play(4);
   console.log('  street:', JSON.stringify(await page.evaluate(() => (window.__chicago4d.contextCity?.streetRows?.() ?? []).filter((r) => /Forquer/.test(r.name ?? '')).length)));
   let r = await until((r) => before ? (r.time ?? '') !== '' : r.stopId === ID && r.stop.clock >= 9 && r.stop.teams.some((t) => t.body === 'steamer' && t.dressed), 40, 'waiting for No. 5');
