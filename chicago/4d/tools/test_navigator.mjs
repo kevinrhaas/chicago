@@ -1484,7 +1484,9 @@ function delayedTagScene() {
   assert.match(html, /<link rel="stylesheet" href="\.\/css\/navigator\.css">/);
   // T-2627: the quick column holds the Inspect key alone — T-2977 moved Walk/Fly into the
   // instrument's heading row, so the key appearing no longer shifts it.
-  const quick = html.slice(html.indexOf('<div class="quick-column"'), html.indexOf('</div>', html.indexOf('<div class="quick-column"')));
+  const quick = html.slice(html.indexOf('<div class="quick-column"'), html.indexOf('<div id="interact-more"', html.indexOf('<div class="quick-column"')));
+  // T-3978: the Nearby menu opens under its key, on the right, for every input.
+  assert.match(quick, /id="btn-interact"[\s\S]*?<div id="nearby-panel" class="nearby-panel" hidden><\/div>[\s\S]*?id="btn-follow"/, 'the Nearby menu sits under the Interact key');
   // T-3319: and the Interact key under it, there only while a gate is in reach — both
   // keep their places while hidden (walk.css), so neither appearing shifts the other.
   // T-3404: and Stop following, there only while the visitor walks alongside a person.

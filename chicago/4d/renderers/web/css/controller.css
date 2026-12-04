@@ -15,12 +15,6 @@
 .pad-help dl { display:grid; grid-template-columns:auto 1fr; gap:2px 8px; margin:3px 0 0; font-size:11px; line-height:1.25; }
 .pad-help dt { color:var(--accent,currentColor); font-weight:600; }
 .pad-help dd { margin:0; }
-.nearby-menu { display:grid; gap:6px; }
-.nearby-menu .nav-tile { width:100%; min-height:44px; text-align:start; }
-.nearby-menu .nearby-key { float:inline-end; margin-inline-start:8px; font:inherit; color:var(--ink-dim); }
-.nearby-menu [aria-disabled="true"] { opacity:.7; }
-.nearby-menu .nav-tile:focus-visible { outline:3px solid var(--accent); outline-offset:-3px; }
-.nearby-menu .nav-sub { margin:2px 0; }
 @media(max-width:600px), (max-height:600px) {
   .pad-help { left:8px; right:auto; bottom:calc(76px + env(safe-area-inset-bottom)); width:168px; padding:4px 7px; }
   .pad-diagram { width:60px; }
@@ -28,4 +22,67 @@
   html[data-sheet="half"] .pad-help, html[data-sheet="full"] .pad-help { display:none; }
 }
 
-.nearby-menu .nav-tile small { display:block; }
+/* T-3978 (Kevin, 2026-12-03: "you get the right side option button ... you can menu through
+   those on the right side"): the Nearby menu hangs under its key in the quick column, for every
+   input. Narrow enough to stay clear of a story card (right: 232px); a page of text widens. */
+.nearby-panel { pointer-events:auto; justify-self:end; width:min(222px, calc(100vw - 24px)); }
+/* The keys stay where they were when the menu opens: the column's top is pinned at its resting
+   place (two keys, centred) and the menu hangs below in the room left to the foot. */
+html[data-nearby] .quick-column { top:calc(50% - 40px); transform:none; }
+.nearby-panel .nearby-menu { max-height:max(220px, calc(50vh - 64px - env(safe-area-inset-bottom, 0px))); }
+.nearby-panel[hidden] { display:none; }
+.nearby-panel:has(.is-text) { width:min(320px, calc(100vw - 24px)); }
+.nearby-menu { display:flex; flex-direction:column; gap:4px; box-sizing:border-box; max-height:min(62vh, 480px); padding:6px;
+  color:var(--ink); background:var(--panel-solid, var(--panel)); border:1px solid var(--edge-strong, var(--edge));
+  border-radius:12px; box-shadow:var(--shadow); text-align:start; animation:nearby-in .18s ease-out; }
+@keyframes nearby-in { from { opacity:0; transform:translateX(8px); } }
+@media (prefers-reduced-motion: reduce) { .nearby-menu { animation:none; } }
+.nearby-menu.is-text { overflow-y:auto; overscroll-behavior:contain; }
+.nearby-menu.is-reading { opacity:.7; }
+.nearby-head { display:flex; align-items:center; gap:6px; padding:0 2px 2px; }
+.nearby-back { flex:none; display:grid; place-items:center; width:28px; height:28px; padding:0; border:1px solid var(--edge);
+  border-radius:var(--r-control, 6px); background:transparent; color:var(--ink-dim); cursor:pointer; }
+.nearby-back:hover, .nearby-back:focus-visible { color:var(--ink); background:color-mix(in srgb, var(--accent) 14%, transparent); }
+.nearby-title { flex:1 1 auto; min-width:0; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  font:var(--display-weight, 600) 14px/1.2 var(--font-display, var(--font-body, system-ui, sans-serif)); }
+.nearby-rows { display:flex; flex-direction:column; gap:4px; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+.nearby-row { display:flex; align-items:center; gap:8px; width:100%; min-height:36px; padding:4px 8px; box-sizing:border-box;
+  border:1px solid var(--edge); border-radius:var(--r-control, 8px); background:transparent; color:var(--ink); text-align:start;
+  font:500 13px/1.25 var(--font-body, system-ui, sans-serif); cursor:pointer; }
+.nearby-row:hover { background:color-mix(in srgb, var(--accent) 12%, transparent); }
+.nearby-row:focus-visible, html[data-input="gamepad"] .nearby-row:focus {
+  outline:2px solid var(--accent); outline-offset:-1px; background:color-mix(in srgb, var(--accent) 16%, transparent); }
+.nearby-row[aria-disabled="true"] { opacity:.6; cursor:default; }
+.nearby-icon { flex:none; display:inline-flex; color:var(--nb-tone, var(--accent)); }
+.nearby-row[data-tone="social"] { --nb-tone:#8dc8df; }
+.nearby-row[data-tone="task"] { --nb-tone:#93c9ac; }
+.nearby-row[data-tone="move"] { --nb-tone:#cab9e4; }
+.nearby-row[data-tone="return"] { --nb-tone:#d8ba86; }
+.nearby-words { flex:1 1 auto; min-width:0; display:flex; flex-direction:column; }
+.nearby-name, .nearby-detail { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.nearby-detail { color:var(--ink-dim); font-size:11px; font-weight:400; }
+.nearby-key { flex:none; font:inherit; font-size:10px; line-height:1; padding:2px 4px; border:1px solid var(--edge); border-radius:4px; color:var(--ink-dim); }
+.nearby-more { flex:none; color:var(--ink-dim); font-size:17px; line-height:1; }
+.nearby-note, .nearby-hint, .nearby-text { margin:2px 4px; }
+.nearby-note { color:var(--ink-dim); font-size:11px; }
+.nearby-text { font:400 13px/1.45 var(--font-body, system-ui, sans-serif); }
+.nearby-hint { color:var(--ink-faint, var(--ink-dim)); font-size:10.5px; }
+/* The key says when someone or something is in reach. */
+.quick-interact[data-near] { box-shadow:0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent); }
+@media (max-width:560px), (pointer: coarse) {
+  .nearby-key { display:none; }
+  .nearby-row { min-height:44px; }
+}
+/* A phone upright: the menu stops above the docked Navigator in the lower left. */
+@media (max-width:560px) and (orientation: portrait) {
+  .nearby-panel .nearby-menu { max-height:max(170px, calc(50vh - 160px - env(safe-area-inset-bottom, 0px))); }
+}
+/* A phone on its side keeps its keys in the lower right corner (walk.css): the menu rises above them. */
+@media (max-height: 500px) and (orientation: landscape) {
+  html[data-nearby] .quick-column { top:auto; }
+  .nearby-panel { order:-1; }
+  .nearby-panel .nearby-menu { max-height:calc(100vh - 150px); }
+}
+/* A phone's raised Navigator sheet is the card being read: the menu waits under it. */
+html[data-sheet="half"] .nearby-panel, html[data-sheet="full"] .nearby-panel { display:none; }
+

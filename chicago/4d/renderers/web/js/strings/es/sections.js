@@ -468,6 +468,8 @@ export default {
   "pilot.held": "detenido: {why}",
   "riding.verb": "Cabalgando",
   "riding.standing": "quieto",
+  "transit.riding": "Viajando en",
+  "transit.getOff": "Bajarse",
   "riding.walk": "al paso",
   "riding.trot": "al trote",
   "riding.canter": "a medio galope",
