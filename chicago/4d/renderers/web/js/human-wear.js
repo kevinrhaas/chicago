@@ -238,6 +238,44 @@ export function wornDress(recorded, actor = null) {
   // T-3553 (the owner, 2026-11-29: "everyone looks so the same"): a man's own suit dealt over it
   // (human-menswear.js); a dress chosen by name (`wear`, `look`) is worn as chosen.
   const chosen = !!recorded && (recorded.wear !== undefined || recorded.look !== undefined || /portrait/.test(recorded.worn ?? '')) || !!a.look;
-  return tailorDress(mergeDress(worn, recorded), { key: a.dress_of ?? actor?.personId ?? actor?.id ?? '',
-    asset: a.asset_id ?? recorded?.asset ?? null, year: actor?.instance?.scene ?? null, chosen });
+  return fatigueShades(tailorDress(mergeDress(worn, recorded), { key: a.dress_of ?? actor?.personId ?? actor?.id ?? '',
+    asset: a.asset_id ?? recorded?.asset ?? null, year: actor?.instance?.scene ?? null, chosen }), a.dress_of ?? actor?.personId ?? actor?.id ?? '');
+}
+
+/**
+ * T-3553 (the owner, 2026-12-04: the 1812 garrison's men at their chores "all white"; "vary their
+ * shades, even variations like grey and beige, like some might be dirtier than others and they got
+ * them at different times"). The fatigue linen of Heald's company (L-1812-garrison-dress-3523) is
+ * one recorded colouring for every man; here each man's shirt, waistcoat and trousers take their
+ * own shade, each drawn apart (issued at different times, from what the arsenal had: white,
+ * unbleached, light grey; then worn, washed and soiled at the garden, the wharf and the forge).
+ * The waistcoat stays within whites (the card calls it white). Shades are ours
+ * (L-separate-garments-3553). Only a dress whose cloth is the 1810 tow-linen fatigue set changes.
+ */
+export const FATIGUE_SHADES = Object.freeze({
+  // linear RGB, as the dress files store colours
+  garment_upper__shirt_tow_linen_1810: [[[.72, .71, .66], 2], [[.60, .56, .46], 3], [[.40, .40, .38], 2], [[.48, .40, .27], 2], [[.34, .28, .19], 2], [[.27, .25, .21], 1]],
+  garment_lower__trousers_linen_1810: [[[.66, .65, .60], 1], [[.54, .50, .41], 2], [[.32, .32, .30], 2], [[.44, .35, .22], 2], [[.30, .24, .16], 2], [[.22, .20, .16], 2]],
+  garment_outer__waistcoat_brown_1810: [[[.72, .71, .67], 3], [[.60, .57, .49], 2], [[.46, .46, .44], 2], [[.52, .46, .35], 1]],
+});
+const unit = (key, what) => { let h = hashKey(`fatigue:${key}:${what}`); h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+function shadeOf(key, slot) {
+  const opts = FATIGUE_SHADES[slot], total = opts.reduce((t, [, w]) => t + w, 0);
+  let x = unit(key, slot) * total, rgb = opts[opts.length - 1][0];
+  for (const [c, w] of opts) { x -= w; if (x < 0) { rgb = c; break; } }
+  // ... and no two quite alike: a little lighter or darker, a little warmer or cooler.
+  const k = 0.92 + 0.16 * unit(key, `${slot}:light`), warm = (unit(key, `${slot}:warm`) - 0.5) * 0.04;
+  return rgb.map((v, i) => Math.round(Math.min(1, Math.max(0, v * k + (i === 0 ? warm : i === 2 ? -warm : 0))) * 1000) / 1000);
+}
+function shadeColours(colours, key) {
+  if (!colours?.garment_upper__shirt_tow_linen_1810) return colours;
+  const out = { ...colours };
+  for (const slot of Object.keys(FATIGUE_SHADES)) if (out[slot]) out[slot] = shadeOf(key, slot);
+  return out;
+}
+export function fatigueShades(dress, key) {
+  if (!dress?.colours?.garment_upper__shirt_tow_linen_1810 || !dress.garrison) return dress;
+  const out = { ...dress, colours: shadeColours(dress.colours, key) };
+  if (dress.seasons) out.seasons = Object.fromEntries(Object.entries(dress.seasons).map(([s, d]) => [s, d?.colours ? { ...d, colours: shadeColours(d.colours, key) } : d]));
+  return out;
 }
