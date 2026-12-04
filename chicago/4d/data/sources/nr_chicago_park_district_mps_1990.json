@@ -1,0 +1,24 @@
+{
+  "id": "nr_chicago_park_district_mps_1990",
+  "type": "article",
+  "citation": "Julia Sniderman Bachrach et al., \"The Historic Resources of the Chicago Park District\", National Register of Historic Places Multiple Property Documentation Form (Chicago Park District, 1990), section F II, 'Chicago's Early Parks 1839-1869'.",
+  "author": "Chicago Park District",
+  "date": "1990",
+  "describes_date": "1839-1934",
+  "repository": "Internet Archive, National Register nominations for Chicago",
+  "url": "https://archive.org/download/NationalRegisterNominationsForChicago/ChicagoParkDistrictNrNom_text.pdf",
+  "locator": "Section F II: Dearborn Park 'remained barren until the land was redeveloped in 1872'; Washington Square: 'little was done until 1869 when the City finally planted a few trees and constructed two diagonal concrete walks which crossed at the center. At that time, a simple board fence was also constructed'; Union Park: 'In the exact center there was placed a pond in the shape of three partly formed circles, spanned with decorative iron bridges. At the north end ... a rustic bridge led out from the shore to a diminutive island'; Lincoln Park under Swain Nelson by 1868: lakes excavated, areas planted, drives developed.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-04 (T-3985) in the Internet Archive's text of the nomination.",
+  "what_it_supplies": [
+    "the early parks' improvements and dates",
+    "Union Park's three-circle pond, its iron bridges and the rustic bridge to an island",
+    "that Dearborn Park was barren by 1872"
+  ],
+  "what_it_does_not_supply": [
+    "any park's measured plan in 1871"
+  ]
+}

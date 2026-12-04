@@ -263,6 +263,36 @@
    "jitter": 0.05,
    "layer": 1,
    "what": "a flagged stone walk"
+  },
+  "drive": {
+   "hex": "#958771",
+   "jitter": 0.08,
+   "layer": 1,
+   "what": "a park's carriage drive, gravelled"
+  },
+  "concrete_walk": {
+   "hex": "#a9a397",
+   "jitter": 0.05,
+   "layer": 1,
+   "what": "a park walk laid with concrete"
+  },
+  "pond": {
+   "hex": "#3c4a4a",
+   "jitter": 0.04,
+   "layer": 1,
+   "what": "a park's pond: still water"
+  },
+  "island": {
+   "hex": "#5c6c3f",
+   "jitter": 0.12,
+   "layer": 2,
+   "what": "a grassed island in a park's pond"
+  },
+  "bridge": {
+   "hex": "#6f5d48",
+   "jitter": 0.06,
+   "layer": 2,
+   "what": "a footbridge's deck over a park's pond"
   }
  },
  "count": 30,

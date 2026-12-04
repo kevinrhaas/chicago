@@ -574,8 +574,75 @@ def chain(segs):
         if best[0] > 600:
             break
         _, i, j = best
-        edges[i].append((j, best[0])); edges[j].append((i, best[0]))
+        way = round_parks(nodes[i], nodes[j])
+        if way:
+            # T-3985: a join that would cross a park laid on its block goes round it by the streets
+            # along its edge, as the cars could, never over its grass and pond
+            prev = i
+            for q in way:
+                nodes.append(q); k = len(nodes) - 1; edges[k] = []
+                w = math.hypot(q[0] - nodes[prev][0], q[1] - nodes[prev][1])
+                edges[prev].append((k, w)); edges[k].append((prev, w)); prev = k
+            w = math.hypot(nodes[j][0] - nodes[prev][0], nodes[j][1] - nodes[prev][1])
+            edges[prev].append((j, w)); edges[j].append((prev, w))
+        else:
+            edges[i].append((j, best[0])); edges[j].append((i, best[0]))
     return nodes, edges
+
+
+PARKS_1871 = ROOT / "data" / "context" / "1871" / "parks_1871.json"
+PARK_STREET_M = 16.0   # a park's edge (inside its streets' walks) to the bordering street's centreline
+
+
+def _inside(p, poly):
+    x, y = p
+    c = False
+    j = len(poly) - 1
+    for i in range(len(poly)):
+        xi, yi = poly[i]; xj, yj = poly[j]
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi:
+            c = not c
+        j = i
+    return c
+
+
+def _grown(poly, d):
+    """a convex polygon moved out by d metres"""
+    n = len(poly)
+    area = sum(poly[i][0] * poly[i - 1][1] - poly[i - 1][0] * poly[i][1] for i in range(n))
+    sgn = -1 if area > 0 else 1
+    lines = []
+    for i in range(n):
+        a, b = poly[i], poly[(i + 1) % n]
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        nx, ny = sgn * (b[1] - a[1]) / L, -sgn * (b[0] - a[0]) / L
+        lines.append(((a[0] + nx * d, a[1] + ny * d), (b[0] + nx * d, b[1] + ny * d)))
+    out = []
+    for i in range(n):
+        (p1, p2), (p3, p4) = lines[i - 1], lines[i]
+        den = (p1[0] - p2[0]) * (p3[1] - p4[1]) - (p1[1] - p2[1]) * (p3[0] - p4[0])
+        t = ((p1[0] - p3[0]) * (p3[1] - p4[1]) - (p1[1] - p3[1]) * (p3[0] - p4[0])) / den
+        out.append((p1[0] + t * (p2[0] - p1[0]), p1[1] + t * (p2[1] - p1[1])))
+    return out
+
+
+def round_parks(a, b):
+    """the corners of the shorter way round a laid park that a..b would cross, or None"""
+    if not PARKS_1871.exists():
+        return None
+    for park in json.loads(PARKS_1871.read_text())["parks"]:
+        poly = [tuple(q) for q in park["polygon"]]
+        if not any(_inside((a[0] + (b[0] - a[0]) * k / 50, a[1] + (b[1] - a[1]) * k / 50), poly) for k in range(51)):
+            continue
+        ring = _grown(poly, PARK_STREET_M)
+        n = len(ring)
+        ia = min(range(n), key=lambda k: math.hypot(ring[k][0] - a[0], ring[k][1] - a[1]))
+        ib = min(range(n), key=lambda k: math.hypot(ring[k][0] - b[0], ring[k][1] - b[1]))
+        fwd = [ring[(ia + k) % n] for k in range((ib - ia) % n + 1)]
+        back = [ring[(ia - k) % n] for k in range((ia - ib) % n + 1)]
+        length = lambda w: sum(math.hypot(q[0] - p[0], q[1] - p[1]) for p, q in zip([a] + w, w + [b]))
+        return min((fwd, back), key=length)
+    return None
 
 
 def path_between(segs, x1, x2):

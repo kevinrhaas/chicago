@@ -154,7 +154,8 @@ function ringKind(r, rings, radius, value) {
   for (const ring of rings.rings ?? []) near = Math.min(near, ringDistance(ring, r.e, r.n));
   // T-3984: Michigan Avenue's houses along Lake Park are built in detail wherever they stand,
   // as if on a stop's ring: they face the park the visitor crosses, and are few (about a hundred).
-  if (house && avenueOf(r, value)) near = 0;
+  // T-3985: the Wabash row behind them is built in detail only in a ring, as any house.
+  if (house && avenueOf(r, value) === 'michigan') near = 0;
   if (near > radius) return null;
   return { shop, near };
 }
@@ -201,7 +202,7 @@ export function coverIndex(rows, rings, radius, blockers = []) {
     }
   };
   const ringNear = (e, n) => { let b = Infinity; for (const ring of rings.rings ?? []) b = Math.min(b, ringDistance(ring, e, n)); return b; };
-  for (const q of rows) if (!q.isTree && q.pts && (ringNear(q.e, q.n) < radius + 40 || avenueOf(q))) index({ q, pts: q.pts }, q.pts);
+  for (const q of rows) if (!q.isTree && q.pts && (ringNear(q.e, q.n) < radius + 40 || avenueOf(q) === 'michigan')) index({ q, pts: q.pts }, q.pts);
   for (const f of blockers) if (f.pts?.length >= 3 && ringNear(f.pts[0][0], f.pts[0][1]) < radius + 150) index({ q: null, pts: f.pts }, f.pts);
   return (e, n, self) => {
     let top = -Infinity;

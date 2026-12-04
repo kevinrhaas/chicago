@@ -1,0 +1,23 @@
+{
+  "id": "chicago_park_district_wicker_park_history",
+  "type": "website",
+  "citation": "Chicago Park District, \"Wicker (Charles, Joel) Park\", park page, 'History'.",
+  "author": "Chicago Park District",
+  "date": "accessed 2026-12-04",
+  "describes_date": "1870-1957",
+  "repository": "chicagoparkdistrict.com",
+  "url": "https://www.chicagoparkdistrict.com/parks-facilities/wicker-charles-joel-park",
+  "locator": "'In 1870, when businessmen and developers Charles G. and Joel H. Wicker began constructing drainage ditches and laying out streets in their subdivision, they donated a four-acre parcel of land to the City to be used as a public park. Fencing the triangular site to keep cows out, the City created an artificial lake in the center of the park'",
+  "tier": 4,
+  "rights_status": "check_required",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-04 (T-3985).",
+  "what_it_supplies": [
+    "the park's gift in 1870, its size and triangular shape"
+  ],
+  "what_it_does_not_supply": [
+    "when its fence and lake were made",
+    "its state in October 1871"
+  ]
+}

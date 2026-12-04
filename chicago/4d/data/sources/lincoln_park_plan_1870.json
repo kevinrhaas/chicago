@@ -1,0 +1,25 @@
+{
+  "id": "lincoln_park_plan_1870",
+  "type": "map",
+  "citation": "\"Plan of Lincoln Park, 1870\", scale 500 feet to one inch, printed beside \"Plat of Cemetery Park, 1863\"; reproduced on Chicagology.",
+  "author": "unknown (Lincoln Park Commissioners' plan, published 1870)",
+  "date": "1870",
+  "describes_date": "1870",
+  "repository": "chicagology.com (secondary reproduction); a copy is committed at data/sources/assets/parks_1871_t3985/lincoln_park_plats_1863_1870.jpg",
+  "url": "https://chicagology.com/wp-content/themes/revolution-20/chicagoimages2/lincolnpark1863.jpg",
+  "locator": "The right-hand plan: the park from Webster Avenue south to North Avenue, its two lakes and a pond, looping drives and walks and planted beds between Webster Avenue and the Milliman tract, the cemetery south of it.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-04 (T-3985) from Chicagology's 1182 x 857 px reproduction (sha256 27918ce29eb36d3a8f2b30e67c2e5fa573f28fff6c16b6110bc2db102bde2fae). Registered to the 1871 streets on five corners (Clark at Wisconsin, Centre and Sophia; Franklin at Wisconsin; Wells at North), residuals 1 to 15 m.",
+  "what_it_supplies": [
+    "the lakes' shapes and places",
+    "the drives' and main walks' lines",
+    "the extent of the improved ground in 1870"
+  ],
+  "what_it_does_not_supply": [
+    "the ground north of Webster Avenue",
+    "the trees' kinds or exact places"
+  ]
+}

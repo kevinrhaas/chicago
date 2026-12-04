@@ -1,0 +1,28 @@
+{
+  "id": "land_owner_1871_01_jefferson_park",
+  "type": "illustration",
+  "citation": "\"Jefferson Park, Chicago — as it is being transformed.\" Wood engraving, The Land Owner (Chicago: J. M. Wing), January 1871; unknown engraver. Reproduced on Chicagology, \"Chicago's Early Parks\" (prefire261).",
+  "author": "unknown engraver for The Land Owner (J. M. Wing, publisher)",
+  "date": "1871-01",
+  "describes_date": "1871-01",
+  "repository": "chicagology.com (secondary reproduction); a reduced copy is committed at data/sources/assets/parks_1871_t3985/land_owner_1871_01_jefferson_park.jpg",
+  "url": "https://chicagology.com/wp-content/themes/revolution-20/PreFire2/thelandownergraphic1871januaryjeffersonpark.jpg",
+  "locator": "The whole view from above the park's south-east corner: the block between Monroe, Throop, Adams and Loomis streets with houses facing it, a winding pond of four reaches parted by rustic bridges, walks round the edge and across, a loop walk in the west part, the ground thick with young trees.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A US periodical illustration published in 1871, in the public domain.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-04 (T-3985) from Chicagology's 3020 x 2204 px reproduction (sha256 0fc73796bef4df92adfa9ff2554b8855fd460a299dd1406cf2989e244e0abfea); the pond's outline was traced off it on the view's four corners set to the block, the walks by hand (docs/RESEARCH/parks-1871-3985/).",
+  "note": "A promotional view of the park as planned: how much of it was finished by October 1871 is not recorded.",
+  "what_it_supplies": [
+    "the pond's shape and its bridges",
+    "the walks' layout",
+    "that the park was being laid out in the winter of 1870-71"
+  ],
+  "what_it_does_not_supply": [
+    "what was finished by October 1871",
+    "the trees' number, kind or places",
+    "colour"
+  ]
+}
