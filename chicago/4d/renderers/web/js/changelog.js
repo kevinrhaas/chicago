@@ -1,4 +1,22 @@
 export const CHANGELOG = [ // newest first
+  { v: 3539, ts: '2026-12-04T04:46:55.772Z', date: 'Dec 3, 2026, 10:46 PM CT', title: 'No 1871 filler building stands inside a landmark', kind: 'fix',
+    items: [
+      'The oyster house in the Court House square, the Chamber\'s saloon and the Palmer House\'s wood and coal yard are gone, with 54 like them.',
+      'A landmark on a block corner keeps its corner; the St. James Hotel stops short of Crosby\'s.',
+      'On the downtown blocks the directory numbers, the THEN line gives the 1871 street number.',
+    ] },
+  { v: 3538, ts: '2026-12-04T04:46:55.772Z', date: 'Dec 3, 2026, 10:46 PM CT', title: 'Board, ride and drive the 1871 trains', kind: 'feature',
+    items: [
+      'Walk up to any coach and press Interact to board it, take a window seat and ride; wave down a train on the move.',
+      'Climb into an engine\'s cab and take the throttle: W opens it, S brakes and backs.',
+      'Get off whenever you like; the train stops and sets you down beside the line.',
+    ] },
+  { v: 3537, ts: '2026-12-04T04:46:55.772Z', date: 'Dec 3, 2026, 10:46 PM CT', title: 'The North-Western\'s Wells Street depot rebuilt from Carbutt\'s photographs', kind: 'feature',
+    items: [
+      'Its arched train-shed front reads CHICAGO & NORTH WESTERN RAILWAY over PASSENGER DEPOT, as photographed.',
+      'The three-storey head house on Wells Street, with its lettered band and belvedere, stands beside it.',
+      'Around it: the lamp by the track, signal posts, switch stands, two iron stacks and the neighbouring buildings.',
+    ] },
   { v: 3536, ts: '2026-12-04T04:11:32.958Z', date: 'Dec 3, 2026, 10:11 PM CT', title: 'Townspeople\'s clothes in separate colours, hats that fit', kind: 'improvement',
     items: [
       '1835 and 1871 men and boys wear jackets, waistcoats, shirts and trousers of different cloths.',

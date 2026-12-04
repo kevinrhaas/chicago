@@ -2797,9 +2797,7 @@
    "id": "northwestern_wells_depot_1871",
    "name": "The North-Western's Wells Street depot",
    "kind": "shed",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "local": [
      248,
@@ -2826,7 +2824,8 @@
    "grade": "documented",
    "position_grade": "inferred",
    "form_grade": "reconstructed",
-   "burned_1871": true
+   "burned_1871": true,
+   "note": "Withdrawn from 1871 by T-3944 (2026-12-03): the depot is built as its own structure, data/structures/cnw_wells_street_depot_1871.json (landmark_1871 archetype), to Carbutt's stereographs No. 195 and No. 193; this generic massing is kept as the record of its first reading."
   },
   {
    "id": "northwestern_freight_1871",

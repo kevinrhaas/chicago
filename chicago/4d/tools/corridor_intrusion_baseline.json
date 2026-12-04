@@ -15,6 +15,19 @@
       "street": "dearborn",
       "structure": "chicago_times_building_1871"
     },
+    "cnw_wells_street_depot_1871:depot_1865_1871": {
+      "anchor_in": [],
+      "anchor_offset_m": 80.38,
+      "body_toward_street": true,
+      "category": "building",
+      "centroid_in": [],
+      "depth_m": 12.05,
+      "layer": "research",
+      "phase": "depot_1865_1871",
+      "position_confidence": "inferred",
+      "street": "franklin_north",
+      "structure": "cnw_wells_street_depot_1871"
+    },
     "cook_county_court_house_1871:court_house_1870_1871": {
       "anchor_in": [],
       "anchor_offset_m": 97.98,
@@ -610,7 +623,7 @@
       "structure": "wrights_stable_1871"
     }
   },
-  "measured": "2026-12-01",
+  "measured": "2026-12-04",
   "placed_phases": 1209,
   "refused": {
     "chicago_times_building_1871:office_1871": {
@@ -622,6 +635,16 @@
       "street": "dearborn",
       "ticket": "T-3886",
       "why": "T-3886. TWO TRACINGS OF ONE STREET, NINE TO ELEVEN METRES APART. The corridor is the 1835 plat's Dearborn Street, derived from the street control, which in the original town lies west of the 1871 plan's Dearborn Street (today's centreline, the street the 1871 scene draws and a visitor walks), its edge reaching 10.69 m past the plan's west building line. The Chicago Times building stood on the north-west corner of the alley between Washington and Madison Streets at Dearborn Street (Nash, in Andreas vol. 2, p. 731), and it is drawn with its front on the 1871 plan's west building line of Dearborn Street. The only escape (10.7 m west) would set it back from the walk its neighbours front, with the plan's street in front of it. Refused rather than repaired; argued in the record's own position.note."
+    },
+    "cnw_wells_street_depot_1871:depot_1865_1871": {
+      "depth_m": 12.05,
+      "escape_bearing_deg": 90.34,
+      "escape_m": 31.9,
+      "escape_vs_facade": "across",
+      "on": "2026-12-04",
+      "street": "franklin_north",
+      "ticket": "T-3944",
+      "why": "T-3944. A STREET THE 1871 PLAN DOES NOT CARRY. The corridor is the plat's North Franklin Street, derived from the street control, run south from Kinzie Street to the river; Mitchell's 1870 map, which the 1871 plan is traced from, draws no Franklin Street on the north bank below Kinzie Street (the plan's franklin_street starts on the south bank), and the North-Western's depot ground fills that bank from Wells Street west, its tracks crossing the North Branch to reach it (Andreas vol. 2, p. 157; the foot of North Franklin Street is the depot's and freight house's, as tools/elevators_1871.py's Galena elevator note already reads it). The shed's west end, 100 m from its front on Wells Street, reaches 12.05 m into that corridor; the only escape (31.9 m east) puts the head house in Wells Street. Refused rather than repaired; argued in the record's own position.note."
     },
     "cook_county_court_house_1871:court_house_1870_1871": {
       "depth_m": 4.06,

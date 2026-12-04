@@ -204,6 +204,23 @@ def dist_to_pl(p, pts):
 
 # ---- the track -------------------------------------------------------------------------------
 
+def structure_station(sid):
+    """A depot built as its own structure: its placed footprint from the 1871 sidecar, in the landmarks' shape."""
+    p = ROOT / "data" / "sidecars" / "1871" / f"{sid}.json"
+    if not p.exists():
+        return None
+    sc = json.loads(p.read_text())
+    pl = sc.get("placement") or {}
+    poly = (sc.get("footprint") or {}).get("polygon") or []
+    th = math.radians(pl.get("rotation_deg", 0))
+    c, s = math.cos(th), math.sin(th)
+    e0, n0 = pl.get("local_e", 0), pl.get("local_n", 0)
+    pts = [[round(e0 + u * c + v * s, 2), round(n0 - u * s + v * c, 2)] for u, v in poly]
+    if not pts:
+        return None
+    return {"e": round(math.fsum(p[0] for p in pts) / len(pts), 2), "n": round(math.fsum(p[1] for p in pts) / len(pts), 2), "pts": pts}
+
+
 def landmark(landmarks, lid):
     for x in landmarks["landmarks"]:
         if x["id"] == lid:
@@ -769,7 +786,8 @@ def build():
     lm_by = {x["id"]: x for x in landmarks["landmarks"]}
     out_stations = []
     for st in spec["stations"]:
-        lm = lm_by.get(st["landmark"])
+        # T-3944: a depot built as its own structure (its research massing withdrawn) is placed by its sidecar
+        lm = (structure_station(st["structure"]) if st.get("structure") else None) or lm_by.get(st["landmark"])
         if lm:
             out_stations.append({"id": st["id"], "name": st["name"], "landmark": st["landmark"], "e": lm["e"], "n": lm["n"],
                                  "pts": lm.get("pts")})

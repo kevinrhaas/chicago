@@ -10858,7 +10858,7 @@
     "depot": "northwestern_wells_depot_1871",
     "stand_from_door_m": [
      34.4,
-     61.2
+     20.3
     ],
     "way": "South on Clark Street from the Sherman House, west on Washington, north on Fifth Avenue over the Wells Street bridge, round by Michigan and Kingsbury Streets into Kinzie Street past the depot, back by North Water Street and over the Clark Street bridge.",
     "headway_s": 630,
@@ -11474,7 +11474,7 @@
     ],
     "cusp_m": [
      0.0,
-     1894.5
+     2009.54
     ],
     "length_m": 2690.73,
     "sources": [
