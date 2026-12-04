@@ -34,6 +34,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { seasonUniforms } from './season.js';
+import { grimeTexture } from './weathering.js';
 
 const DEG = Math.PI / 180;
 
@@ -75,12 +76,23 @@ varying vec2 vSurf;
 varying float vKind;
 varying vec3 vVesselWN;
 varying float vVesselY;
+#ifdef VESSEL_WEATHER
+varying float vVesselSeed;
+#endif
 `;
 const SHADER_VERT_MAIN = /* glsl */`
   vSurf = aSurf;
   vKind = aKind;
   vVesselWN = normalize(mat3(modelMatrix) * objectNormal);
   vVesselY = position.y;
+#ifdef VESSEL_WEATHER
+  // One number per hull, from where her instance lies: how long since she was painted, her trim.
+  #ifdef USE_INSTANCING
+  vVesselSeed = fract(sin(dot(instanceMatrix[3].xz, vec2(0.1271, 0.3117))) * 43758.5453);
+  #else
+  vVesselSeed = fract(sin(dot(modelMatrix[3].xz, vec2(0.1271, 0.3117))) * 43758.5453);
+  #endif
+#endif
 `;
 const SHADER_FRAG_DECL = /* glsl */`
 varying vec2 vSurf;
@@ -92,6 +104,10 @@ uniform vec3 uVesselBottom;
 uniform vec3 uVesselBoot;
 uniform float uVesselSeed;
 uniform float uVesselLight;
+#ifdef VESSEL_WEATHER
+uniform sampler2D uVesselGrime;
+varying float vVesselSeed;
+#endif
 float vH1(float n) { return fract(sin(n * 127.1 + uVesselSeed * 17.0) * 43758.5453); }
 float vH2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7)) + uVesselSeed * 3.1) * 43758.5453); }
 float vNoise(vec2 p) {
@@ -114,6 +130,109 @@ vec3 vPlanks(vec2 s, float w, float runM) {
   return vec3(seam, tone * (0.84 + 0.3 * grain), row);
 }
 `;
+/**
+ * WEAR (T-3553 boats, Kevin 2026-12-04: "these boats all look too clean single color give them
+ * weathering and character"). A working hull of the 1860s lakes was painted in the spring and
+ * worked all season: by October the topsides were chalked and streaked, chipped to the wood where
+ * lines and fenders rub, rust bled from her chain plates and scuppers, a green-brown scum stood a
+ * hand above her boot-top, and a steamer's upper works were greyed by her own smoke. Drawn here
+ * from two taps of the one wear tile (weathering.js grimeTexture: R blotches, G grain, B streaks,
+ * A spots) laid on the surface's own metres, and one number per hull (`vVesselSeed`, from where
+ * she lies) for how long since she was painted and the colour of her trim, so no two hulls weather
+ * alike and no picture is loaded. A role in aKind's fraction (fleet-model.js ROLE) marks the sheer
+ * band, the deckhouse walls and the bulwarks' insides, the parts a master painted his own colours.
+ */
+const SHADER_WEAR = /* glsl */`
+  {
+    float k = floor(vKind + 0.5);
+    float role = floor((vKind - k) / 0.08 + 0.5);
+    float sd = vVesselSeed;
+    float age = 0.35 + 0.65 * fract(sd * 7.13);           // a season's work, or two
+    vec4 wB = texture2D(uVesselGrime, vSurf * 0.13 + vec2(sd * 3.7, sd * 1.9));
+    vec4 wF = texture2D(uVesselGrime, vSurf * vec2(0.62, 1.1) + vec2(sd * 1.3, sd * 5.1));
+    vec3 c = base;
+    float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    vec3 wood = vec3(0.150, 0.126, 0.098) * (0.8 + 0.4 * wF.g);   // bare planking gone grey in the weather
+    if (role > 0.5 && role < 1.5) {
+      // the sheer band: each master his own colour (cream, red lead, green, Prussian blue, white, black)
+      float pick = fract(sd * 13.7);
+      vec3 trim = pick < 0.24 ? vec3(0.60, 0.52, 0.34) : pick < 0.42 ? vec3(0.29, 0.055, 0.03)
+        : pick < 0.58 ? vec3(0.05, 0.14, 0.07) : pick < 0.7 ? vec3(0.035, 0.06, 0.13)
+        : pick < 0.88 ? vec3(0.62, 0.60, 0.54) : vec3(0.02, 0.019, 0.018);
+      c = trim * (0.86 + 0.22 * wF.g);
+      lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    } else if (role > 1.5 && role < 2.5) {
+      // deckhouse walls: white, cream, buff or a stone grey, as the owner liked
+      float pick = fract(sd * 5.31);
+      c *= pick < 0.45 ? vec3(1.0) : pick < 0.7 ? vec3(1.0, 0.93, 0.78) : pick < 0.88 ? vec3(0.93, 0.82, 0.62) : vec3(0.78, 0.8, 0.8);
+      lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    }
+    float upright = 1.0 - abs(vVesselWN.y);
+    float faceUp = smoothstep(0.55, 0.9, vVesselWN.y);
+    if (k < 0.5) {
+      if (vVesselY >= 0.17) {
+        // topsides: paint chalks toward a pale grey (white goes grey-buff, black goes a dull brown-grey)
+        float dark = 1.0 - smoothstep(0.03, 0.12, lum);
+        vec3 chalk = mix(vec3(lum) * vec3(1.02, 0.99, 0.92) + 0.015, mix(c, vec3(0.085, 0.077, 0.064), 0.7), dark);
+        c = mix(c, chalk, age * (0.22 + 0.5 * wB.r) * (0.55 + 0.45 * dark));
+        // a film of the river's coal smoke and dust, in blotches, warmest low down
+        float film = age * smoothstep(0.3, 0.85, wB.r) * (1.0 - dark);
+        c = mix(c, vec3(0.2, 0.165, 0.115) * (0.8 + 0.4 * wF.g), film * (0.22 + 0.2 * (1.0 - smoothstep(0.3, 2.0, vVesselY))));
+        // runs of grime down the planking from the rail, longest under a scupper
+        float col = floor(vSurf.x / 1.7);
+        float hs = vH1(col * 1.37 + sd * 91.0);
+        float drip = smoothstep(0.62, 0.92, wB.b) * smoothstep(0.1, 1.4, vVesselY);
+        c = mix(c, c * vec3(0.55, 0.49, 0.4), drip * 0.6 * upright * (1.0 - dark));
+        // on dark paint the runs dry pale: dust and lime washed down from the rail
+        c = mix(c, vec3(0.13, 0.115, 0.09), drip * 0.45 * upright * dark);
+        // rust bleeding from the chain plates and the scuppers, a few to a side
+        float across = abs(fract(vSurf.x / 1.7) - 0.5) * 1.7;
+        float rustRun = step(0.72, hs) * (1.0 - smoothstep(0.05, 0.12 + 0.1 * wF.g, across)) * smoothstep(0.25, 1.2 + hs, vVesselY);
+        c = mix(c, vec3(0.16, 0.055, 0.02) * (0.7 + 0.5 * wF.r), rustRun * (0.45 + 0.4 * wB.b) * age);
+        // chipped to the wood at the plank edges, and scraped where the fenders and the quay rub
+        float chip = smoothstep(0.83 - 0.14 * age, 0.9 - 0.14 * age, wF.a) * smoothstep(0.3, 0.65, wB.g);
+        float rub = (1.0 - smoothstep(0.0, 0.35, abs(vVesselY - 0.95 - 0.35 * sd))) * smoothstep(0.45, 0.8, wF.g * 0.6 + wB.r * 0.6);
+        c = mix(c, wood, clamp(chip * 0.85 + rub * 0.6, 0.0, 1.0));
+        // the scum line: green-brown a hand and more above the boot-top
+        float scum = 1.0 - smoothstep(0.17, 0.5 + 0.3 * wB.r, vVesselY);
+        c = mix(c, mix(vec3(0.045, 0.05, 0.026), vec3(0.1, 0.1, 0.06), dark) * (0.8 + 0.5 * wF.g), scum * (0.55 + 0.3 * wB.g));
+        rough = mix(rough, 0.9, clamp(chip + rub + scum, 0.0, 1.0));
+      } else {
+        // below the water: tar and weed
+        c = mix(c, vec3(0.03, 0.04, 0.02), 0.35 * wB.r);
+        rough = 0.5;
+      }
+    } else if (k < 1.5) {
+      // the deck: scrubbed boards silvered by the sun, darker in the waterways, stains of tar and oil
+      c = mix(c, vec3(lum * 0.95, lum * 0.97, lum), 0.45 * (0.4 + 0.6 * wB.r));
+      c *= 0.82 + 0.3 * wF.g;
+      c = mix(c, vec3(0.025, 0.02, 0.016), smoothstep(0.8, 0.9, wF.a) * 0.75);
+    } else if (k < 2.5) {
+      // spars and rails: oiled wood weathered grey, black at the mastheads with smoke and tar
+      c = mix(c, vec3(lum) * vec3(0.95, 0.92, 0.86), 0.35 * wB.r);
+      c *= 0.85 + 0.25 * wF.g;
+    } else if (k < 3.5) {
+      // iron: rust in blotches over the black
+      float rust = smoothstep(0.55, 0.85, wB.r * 0.55 + wF.g * 0.45);
+      c = mix(c, vec3(0.12, 0.045, 0.02) * (0.7 + 0.6 * wF.g), rust * 0.8 * step(lum, 0.08));
+    } else if (k < 4.5) {
+      // canvas: soiled, mildewed in spots, darker toward the foot
+      c *= 0.86 + 0.14 * wB.r;
+      c = mix(c, vec3(0.32, 0.31, 0.26), smoothstep(0.78, 0.92, wF.a) * 0.4);
+    } else if (k < 5.5) {
+      // painted work: chalked, streaked down from the roofs and windows, chipped at the corners
+      c = mix(c, vec3(lum) * vec3(1.02, 0.99, 0.92) + 0.01, age * 0.35 * wB.r);
+      c = mix(c, vec3(0.19, 0.16, 0.115) * (0.8 + 0.4 * wF.g), age * 0.22 * smoothstep(0.35, 0.85, wB.r) * smoothstep(0.1, 0.3, lum));
+      float drip = smoothstep(0.58, 0.9, wB.b) * upright;
+      c = mix(c, c * vec3(0.55, 0.49, 0.4), drip * 0.55);
+      c = mix(c, wood, smoothstep(0.86 - 0.1 * age, 0.92 - 0.1 * age, wF.a) * smoothstep(0.3, 0.65, wB.g) * 0.75);
+    }
+    // a steamer's own smoke and the city's, settled on what faces up high above the water
+    c = mix(c, vec3(0.03, 0.028, 0.026), faceUp * smoothstep(2.5, 5.5, vVesselY) * 0.35 * (0.3 + 0.7 * wB.r) * step(k, 3.5) * step(0.5, k));
+    base = c;
+  }
+`;
+
 const SHADER_FRAG_APPLY = /* glsl */`
   {
     float k = floor(vKind + 0.5);
@@ -155,6 +274,9 @@ const SHADER_FRAG_APPLY = /* glsl */`
       base *= 0.8 + 0.3 * vNoise(vec2(vSurf.x * 30.0, 0.0));
       rough = 0.9;
     }
+#ifdef VESSEL_WEATHER
+${SHADER_WEAR}
+#endif
     // Winter: snow lies on what faces up (and none on the canvas, which is unbent then).
     float up = smoothstep(0.55, 0.85, vVesselWN.y);
     float snow = uVesselSnow * up;
@@ -168,13 +290,15 @@ const SHADER_FRAG_APPLY = /* glsl */`
  * The material every surface of a vessel shares. `seed` varies the planking from hull to hull.
  * DoubleSide, because an open boat shows its inside and a sail both its faces.
  */
-export function vesselMaterial({ seed = 1, confidence = null, bottom = [44, 36, 30], boot = [38, 34, 30] } = {}) {
+export function vesselMaterial({ seed = 1, confidence = null, bottom = [44, 36, 30], boot = [38, 34, 30], weathered = false } = {}) {
   const mat = new THREE.MeshStandardMaterial({
     color: 0xffffff, vertexColors: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide,
   });
   mat.name = 'vessel';
   const uniforms = { uVesselSnow: seasonUniforms.uChiSnow, uVesselLight: vesselLight, uVesselSeed: { value: (seed % 97) / 9.7 },
     uVesselBottom: { value: new THREE.Vector3(...lin(bottom)) }, uVesselBoot: { value: new THREE.Vector3(...lin(boot)) } };
+  // T-3553 boats: a season's wear (SHADER_WEAR), one shared tile, no picture loaded.
+  if (weathered) { uniforms.uVesselGrime = { value: grimeTexture() }; mat.defines = { ...(mat.defines ?? {}), VESSEL_WEATHER: '' }; }
   mat.userData.vesselUniforms = uniforms;
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
@@ -185,7 +309,7 @@ export function vesselMaterial({ seed = 1, confidence = null, bottom = [44, 36, 
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += diffuseColor.rgb * vVesselGlowK * 0.24 * uVesselLight;')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vVesselRough;');
   };
-  mat.customProgramCacheKey = () => 'chicago4d-vessel-v4';
+  mat.customProgramCacheKey = () => (weathered ? 'chicago4d-vessel-v4-wear1' : 'chicago4d-vessel-v4');
   confidence?.patch?.(mat);
   return mat;
 }

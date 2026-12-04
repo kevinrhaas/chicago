@@ -47974,16 +47974,43 @@ They are not shown leaving: the men were "driven from the buildings" a few minut
 stop's hour. Not staged: the men charged with murder led away in handcuffs, the people standing in the
 lake on the North Side sands (no stop has the lake in view) and the gunpowder at Harrison Street and
 Wabash Avenue (no stop stands there at that hour), which T-3917 carries on.
-**Ticket:** T-3814; T-3815 (the runaway and the loads alight); T-3816 (the night's crowd; the scenes and the traffic in free roam); T-3817 (the prisoners, the Parmelee stable, the Water Works roof).
+**The people in the lake and the powder at Harrison Street (T-3917, 2026-12-04):** two stops were added
+where the accounts set these scenes. Read: on the vacant grounds by the lake, Judge Lambert Tree found
+the sand "dotted all over, at short intervals, with piles of trunks, chairs, tables, beds"; after
+daylight they burned, "Some persons drove their horses into the lake ... and men, women and children
+waded out and clambered upon the wagons", and "the lake was lined with people who were standing in the
+water at various depths, from their knees to their waists, all with their backs to the storm of fire";
+a girl near him kept a canary in a cage under her shawl (Andreas vol. 2 p. 744). At Harrison Street, a
+"red-capped chap, in a square box-wagon" with "several hundred pounds of powder" laid flat the wooden
+house on the north-east corner of State Street, then the "three-story double brick" east of it, then
+the small frame house by the Wabash Avenue Methodist Church once it was alight, and the church stood
+(pp. 739-740). Reconstructed: the stop's hour (seven o'clock at the sands, ten at Harrison Street, each
+inside the span the accounts give, `sands-hour`, `harrison-hour`); which shore the sands stop stands on
+(the foot of Erie Street, inside the grounds Tree bounds); how many stand in the water, where, how deep
+(the water is drawn at the figure's knees to its waist, not at the depth the scene's lake bed gives
+there), and their looks back at the fire; the town's grocer's wagon standing in the lake as the team
+driven in, its horses' legs in the water, and its two riders; the piles, what is in them and which are
+alight; the girl's cage drawn uncovered, carried and not in her lap. At Harrison Street: the town
+draws two houses between State Street and the church (its lot against the church is not drawn, the
+church standing over a corner of it), so the corner house stands for the account's corner house,
+blown before the hour, the cottage beside it stands for the small frame house, a lot west of where
+the account puts it, and the double brick's place is shown already empty; when each goes (09:45, 09:50, 10:06, `blasts` in
+`data/fire/1871.json`); the powder wagon (an express wagon of the town's teams, with kegs), driven off
+before the house goes; the two men at the kegs, their running back, the watchers stepping back; the
+house going as a flash, smoke, sparks and a fall to a heap, heard as the collapse's own falling-masonry
+sound (no recording of a charge of powder is held); the red cap not drawn (there is no red cap to put on
+a figure yet). Two engines stood there "powerless from want of water"; they are told, not drawn.
+**Ticket:** T-3814; T-3815 (the runaway and the loads alight); T-3816 (the night's crowd; the scenes and the traffic in free roam); T-3817 (the prisoners, the Parmelee stable, the Water Works roof); T-3917 (the people in the lake, the powder at Harrison Street).
 **Review:** `docs/RESEARCH/jaunt-great-fire-3691/build.py` (`crowd`, `mattress`, `loaders`, the
 stops' `carry`, `teams`, `props`; T-3815 `runaway`, `burning_load`, `give_way`; T-3817 `prisoners`, `parmelee_men`, `draw_back`, `roof_men`),
+`docs/RESEARCH/jaunt-great-fire-3691/scenes_3917.py` (T-3917), `renderers/web/js/city-fire.js` (T-3917 `blastNow`, `blastFx`), `data/fire/1871.json` (`blasts`),
 `renderers/web/js/stage-props.js` (GOODS), `renderers/web/js/jaunt-stage.js` (`take`, `goodsFrame`,
 `loadFrame`, `lightLoad`; T-3817 `upFrame`, a team's `unload`), `renderers/web/js/human-wear.js` (`bareheaded_1871`), `renderers/web/js/city-fire.js` (`alight`), `renderers/web/js/town-transport.js`
 (`createTeamsterAssembly` `loose`), `renderers/web/js/fire-crowd.js` (`BANDS`, `PACES`, `LOAD_SHARES`),
 `renderers/web/js/crowd.js` (`LOADS`, the run frames, `placeRoute`), `renderers/web/js/fire-scenes.js`
 (`GROUPS`, `WALKING`, `planScenes`; `MOVERS`, `TRAFFIC`, `planTraffic`), `renderers/web/js/transport-loop.js` (`stageHide`),
 `data/transport/riding/saddle_horses.json` (`stage_scenes`, tack `1871`).
-**Recorded:** 2026-11-27 (T-3814); 2026-11-28 (T-3815, T-3816); 2026-11-29 (T-3816, the scenes and the traffic in free roam); 2026-11-30 (T-3817, the scenes the accounts set at the stops).
+**Recorded:** 2026-11-27 (T-3814); 2026-11-28 (T-3815, T-3816); 2026-11-29 (T-3816, the scenes and the traffic in free roam); 2026-11-30 (T-3817, the scenes the accounts set at the stops); 2026-12-04 (T-3917, the sands and Harrison Street).
 
 ### L-1871-directory-signs — The 1871 shop signs round the jaunt stops: real firms by their listed numbers, set on generated fronts, in reconstructed sign forms
 
@@ -49295,3 +49322,24 @@ State Street viaduct's walkable underside (`renderers/web/js/viaduct-1871.js`).
 **Ticket:** T-3985.
 **Review:** `python3 generators/city_1871_emit.py --check` (`wabash_avenue_houses`, `michigan_band_lots_cleared`).
 **Recorded:** 2026-12-04 (T-3985).
+
+### L-fleet-helm-1871-3553 — Any 1871 hull taken out by the visitor, the swing bridges turned for her, and every hull's paint worn
+
+**Decision:** the owner, 2026-12-04: *"I would like to make sure we can pilot and drive boats in 1871 also do efficient textures for the boats to look more accurate and make sure it's ok at low res, same as earlier with transport trains that these boats all look too clean single color give them weathering and character"*; then *"Cheaper from a rendering standpoint is what I mean"* (T-3553).
+**Not invented:** nothing about any one vessel. That Chicago's river bridges of 1871 were centre-pivot swing spans turned by a tender for every vessel that could not pass under them, and that a crowd of masts and stacks waited at them, is what the Board of Public Works' reports and the pre-fire photographs of the main river show (`L-river-work-1871-3553`'s sources). That lake schooners, propellers and tugs of the 1860s ran with sun-chalked, streaked and rust-run topsides, a coloured sheer streak and a painted deckhouse, a weed and scum line at the water, and coal soot over a steamer's upper works, is what the period harbour photographs show.
+**What is reconstructed:** that the visitor may take any hull, at any quay or anchorage, and how each kind handles (top speed, turn and way: tug 4.6 m/s, propeller 4.1, schooner 3.1, bark 2.9, canal boat 1.7); where the eye is at each kind's helm; that a moored hull's hands out on her deck go with her and those below stay below with her, while those ashore keep their day; that a hull left anywhere goes home once the visitor is some 420 m from her and her berth; that a schooner on a tug's line follows the tug; the depth asked of every hull (the river heightfield's bed is 1.1 to 3 m down, so every kind is held to 0.6 m with 0.2 m under her keel); a bridge opening when a held hull comes within 110 m and closing behind her, two at most at once, in about sixteen seconds, onto a protection pier along the river; the swinging span drawn as one beam frame (deck, stringers, railings, trusses, lamps) and not the city's own modelled span. The wear is a made pattern, not a photograph: the T-3994 noise tile read in the hull's own plane, a trim colour per hull from six (cream, red lead, green, Prussian blue, white, black) and a deckhouse colour from four, and the amounts of chalk, drips, rust runs, chips, rub band, scum line, silvered deck, soiled canvas and soot.
+**How to resolve:** a dated photograph of a named hull settles her colours and finish; a tender's log or the Board's bridge reports settle how long a swing took and how often a bridge was open; Lake Survey soundings of the 1871 river settle its depth.
+**Ticket:** T-3553.
+**Review:** `renderers/web/js/fleet-helm.js` (`HELM_KINDS`, `helmOf`, `createFleetHelm`), `renderers/web/js/swing-bridges-1871.js` (`swingBridgeRows`, `bridgeObstacles`, `buildSpanGeometry`), `renderers/web/js/vessel-model.js` (`SHADER_WEAR`), `renderers/web/js/fleet-model.js` (`ROLE`).
+**Recorded:** 2026-12-04 (T-3553).
+### L-prairie-draft-grounds-2163 — The last two unbounded Prairie Avenue lots closed on the street line: an iron fence before 1635, a builder's board fence before 2126
+
+**Decision:** the district grounds pass (T-2163, the owner's 2026-10-08 draft pass; worked on his 2026-12-04 pick). Walking the whole 1904 draft at 390x780 and 1280x800, both sidewalks 16th to 22nd Street and all seven alleys, found every Prairie Avenue house lot bounded by its own ticket's fence, coping wall, railing or open lawn except two district drafts that build no grounds: 1635 (the Forsyth house, standing empty) and 2126 (the Robbins house, rising). The draft builder now lays a `street_boundary` feature (`generators/archetypes/prairie_draft.py`, named per frontage in `data/components/prairie_1904/draft_prairie_1904.json`):
+- 1635: the district's commonest front, an iron spear fence on a stone curb, its posts every 2.4 m, across the lot's street line, with a stone pier either side of a gateway on the door's line, the gate standing open.
+- 2126: a close-boarded builder's fence 2.4 m high on the street line, weathered pine with its posts and rails inside, and a pair of wagon leaves, shut, where the razed house's front walk met the street.
+**Not invented:** the spear-on-curb front is the K11 kit's `spear_on_curb`, read off the photographed fronts of 1600-1636 on the same block face (T-2319, T-2366); 1635 standing empty on 1 July 1904 is T-2443's ruling (census row s20-vacant-east-1625-1637); 2126 building on that date is census ruling r35-robbins-2126.
+**What is reconstructed:** both fronts in full: their kind, height, line, gateway and gate. No picture of either lot in 1904 is known. The open lots north of 1635 (Robinson 1886's lots 3-5) are left unfenced as the plate draws them.
+**How to resolve:** a photograph of either front before 1911; for 2126, the 1904 building permit or a dated progress photograph (with T-1926's refinement of the house); for 1635, T-2443's refinement.
+**Ticket:** T-2163.
+**Review:** `python3 tools/draft_prairie_1904.py --check`, `python3 generators/draft_emit.py --check`, `node tools/qa_prairie_walk_t2163.mjs`.
+**Recorded:** 2026-12-04 (T-2163).

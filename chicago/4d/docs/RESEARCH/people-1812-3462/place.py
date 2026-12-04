@@ -92,13 +92,14 @@ def rank():
 
 STATIONS = [
     # the main gate: the sergeant and corporal of the guard, two sentries walking their posts
-    # along the outer pickets (n < 204), turning at each end to face out
+    # along the outer pickets (n < 204), turning at each end to face out; T-3553: 1.9 m off the
+    # pickets' face, clear of the strip walkers are kept out of along the row (was 202.7)
     ('gate_sergeant', 'in command of the guard before the main gate', 1149.6, 200.2, 190, 'standing', None),
     ('gate_corporal', 'corporal of the guard, before the main gate', 1151.0, 200.8, 165, 'standing', None),
-    beat('gate_west', 'on sentry before the main gate, walking his post west along the pickets', 1147.4, 202.7, 270,
-         (1141.6, 202.7), face=180),
-    beat('gate_east', 'on sentry before the main gate, walking his post east along the pickets', 1151.8, 202.7, 90,
-         (1157.6, 202.7), face=180),
+    beat('gate_west', 'on sentry before the main gate, walking his post west along the pickets', 1147.4, 202.2, 270,
+         (1141.6, 202.2), face=180),
+    beat('gate_east', 'on sentry before the main gate, walking his post east along the pickets', 1151.8, 202.2, 90,
+         (1157.6, 202.2), face=180),
     beat('magazine', 'on sentry before the magazine, walking his post', 1145.3, 229.9, 90, (1148.9, 229.9), face=180),
     # the parade: a fatigue party in rank, four knots of men talking, an orderly, a man to and fro
     *rank(),

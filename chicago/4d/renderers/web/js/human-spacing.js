@@ -214,13 +214,21 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       if (seen && settle) continue;           // a drawn figure takes one step a frame
       const most = seen ? rate * dt : Infinity;
       if (len > most) { e *= most / len; n *= most / len; }
-      let se = a.spaceE + e, sn = a.spaceN + n;
-      const off = Math.hypot(se, sn), cap = walls.length && keepOutOf(walls, a.e, a.n) ? WALL_MAX_M : MAX_M;
-      if (off > cap) { se *= cap / off; sn *= cap / off; }
-      if (walls.length && keepOutOf(walls, a.e + se, a.n + sn) && !keepOutOf(walls, a.e + a.spaceE, a.n + a.spaceN)) continue;
-      if (blockedAt && blockedAt(a.e + se, a.n + sn) && !blockedAt(a.e + a.spaceE, a.n + a.spaceN)) continue;
-      if (clearOf && !walking(a) && clearOf(a.e + se, a.n + sn) && !clearOf(a.e + a.spaceE, a.n + a.spaceN)) continue;
-      a.spaceE = se; a.spaceN = sn;
+      const cap = walls.length && keepOutOf(walls, a.e, a.n) ? WALL_MAX_M : MAX_M;
+      const ok = (de, dn) => {
+        let se = a.spaceE + de, sn = a.spaceN + dn;
+        const off = Math.hypot(se, sn);
+        if (off > cap) { se *= cap / off; sn *= cap / off; }
+        if (walls.length && keepOutOf(walls, a.e + se, a.n + sn) && !keepOutOf(walls, a.e + a.spaceE, a.n + a.spaceN)) return null;
+        if (blockedAt && blockedAt(a.e + se, a.n + sn) && !blockedAt(a.e + a.spaceE, a.n + a.spaceN)) return null;
+        if (clearOf && !walking(a) && clearOf(a.e + se, a.n + sn) && !clearOf(a.e + a.spaceE, a.n + a.spaceN)) return null;
+        return [se, sn];
+      };
+      // T-3553 (the owner, 2026-12-04: children overlapping at the garrison door): pushed toward a
+      // wall, the figure slides along it (the push's part along each axis) rather than not moving.
+      const to = ok(e, n) ?? (Math.abs(e) >= Math.abs(n) ? ok(e, 0) ?? ok(0, n) : ok(0, n) ?? ok(e, 0));
+      if (!to) continue;
+      a.spaceE = to[0]; a.spaceN = to[1];
       a.place?.();
       stats.moved++;
     }

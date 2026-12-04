@@ -147,7 +147,14 @@
             "brackets": false,
             "attic_dormers": false,
             "stone": "stone",
-            "features": [],
+            "features": [
+              {
+                "kind": "street_boundary",
+                "style": "hoarding",
+                "gate_at": "door",
+                "why": "T-2163 (the district grounds pass): a house still rising on 1 July 1904 (census ruling r35-robbins-2126) stands behind a builder's close-boarded fence on its street line, with a pair of wagon leaves where the razed house's front walk met the street, for the masons' carts. No picture of the site in 1904 is known: the fence, its height and its gate are RECONSTRUCTED (liberty L-prairie-draft-grounds-2163); a dated progress photograph or permit replaces it (T-1926)."
+              }
+            ],
             "draft_label": {
               "pass": "T-2351",
               "refined_by": [
