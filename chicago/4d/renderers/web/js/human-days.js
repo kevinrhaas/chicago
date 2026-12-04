@@ -206,6 +206,9 @@ export const OUTING = Object.freeze({ for_s: 420, followed_s: 45, own_min_m: 40 
 /** T-3553: within `m` of the visitor, the crowd's hand-over may build `extra` past `crowdNear`. */
 export const CROWD_CLOSE = Object.freeze({ m: 18, extra: 4 });
 export const JAUNT_LOCALS = Object.freeze({ r_m: 70, min_full: 3, min_light: 2, door_m: 65, by_door_m: 25, errand_m: 12, out_s: 240, every_s: 2, coming_s: 20 });
+// T-3553: how far before a house its household's people count as out at its door, for a talk that
+// would call one more of them out (`householdOut`, main.js: 1904's three, as their days take turns).
+export const HOUSEHOLD_OUT_M = 18;
 /**
  * T-3520: children (the owner, 2026-11-08, of the 1812 fort yard: "the kids should not be all
  * over the place", "occasionally there are kids together playing" but not "such a centerpiece";
@@ -791,7 +794,7 @@ export function createDayRouter({ router, clear, buildWhenBlocked = false }) {
 export function createHumanDays({ humans, three = null, hour = () => null, date = () => null, doors = null,
   interactions = null, visitor = () => null, eye = () => null, router = null, hostRouter = null, problems = [],
   inside = null, spawn = null, despawn = null, openCard = () => {}, openResident = () => {}, clear = () => true, held = () => false, passages = null, followed = () => false,
-  standClear = null, residentsNear = 3, prefer = null, crowdNear = 8, tasks = null, drawnAt = null } = {}) {
+  standClear = null, residentsNear = 3, prefer = null, crowdNear = 8, tasks = null, drawnAt = null, householdOut = Infinity } = {}) {
   // T-3553: the kinds of work and how a span's words name them (human-tasks.js), handed in by
   // main.js so this module still imports nothing; without them nobody is given a task.
   const TASKS = tasks?.TASKS ?? {};
@@ -1383,11 +1386,13 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
   function enter(p, written) {
     const asked = written;   // what the hour gave (the loop compares it), whatever is played
     if ((p.actor.instance?.scene === '1904' || p.entry) && (written.activity === 'talk' || (p.entry?.supervised && !written.indoors && !written.away)) && !p.social) {
-      if (startSocial(p, written).ok) return;
+      const r = startSocial(p, written);
+      if (r.ok) return;
       // No available companion: return to household duties rather than wait alone; except
       // someone the crowd has just handed over (T-3555), who stays where the visitor saw them
-      // standing rather than turn in at once as the visitor comes up.
-      if (!p.fromCrowd || written.indoors || written.away) { restAfterTalk(p); return; }
+      // standing rather than turn in at once as the visitor comes up, and (T-3553) one whose
+      // household has as many out before its door as take a turn at once: it is their turn out.
+      if (!r.full && (!p.fromCrowd || written.indoors || written.away)) { restAfterTalk(p); return; }
       written = { ...written, activity: 'stand' };
     }
     const a = p.actor;
@@ -1424,6 +1429,22 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     enter(p, span);
   }
 
+  /** T-3553: how many of the household of `where` are out of doors within HOUSEHOLD_OUT_M of
+   *  `at`: those built, and those the crowd draws out there not yet built. */
+  function householdOutAt(where, at) {
+    let n = 0;
+    for (const q of people) {
+      if (q.actor.disposed || q.actor.indoors || home(q) !== where) continue;
+      if (dist(q.actor, at) <= HOUSEHOLD_OUT_M) n++;
+    }
+    if (drawnAt) for (const x of insideOnly) {
+      if (x.home !== where || spawned.some((m) => m.entry === x)) continue;
+      const q = drawnAt(x.person);
+      if (q && Number.isFinite(q.e) && dist(q, at) <= HOUSEHOLD_OUT_M) n++;
+    }
+    return n;
+  }
+
   /** A shared break owns both paths until both arrive, chat, and resume their days. */
   function startSocial(p, span, visitorRequested = false, { walk = null } = {}) {
     const where = home(p);
@@ -1443,7 +1464,13 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     // knot at this hour is the one to talk with, wherever on the grounds they stand (the
     // Glessners' evening walk is the two of them, not whoever happens to be nearest).
     const mate = q => !!span.knot && currentOf(q)?.knot === span.knot && currentOf(q)?.activity === 'talk' && home(q) === where;
+    // T-3553 (the owner, 2026-12-04, 1912 Prairie: "sometimes it gets excessively crowded"): a talk
+    // at its hour calls nobody more of the household out of its door while `householdOut` of it
+    // are out before it already (their days take turns: tools/prairie_people.py OUT_AT_ONCE); the
+    // talker talks with one out with them, or keeps to their place.
+    const full = !visitorRequested && !!where && householdOutAt(where, anchor) >= householdOut;
     const candidates = people.filter((q) => q !== p && where && compatible(q) && (!adult || !q.child)
+      && !(full && q.actor.indoors && !mate(q))
       && (mate(q) || (q.actor.indoors ? ((q.inside ?? home(q)) === where
         || (q.actor.instance?.scene === '1812' && distanceOf(q) < 30)) : distanceOf(q) < 18))
       && !unavailable(q) && !q.attending && !q.social && !q.called && !q.passing && !q.override
@@ -1453,7 +1480,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       || (supervised ? p.entry.caregivers.indexOf(keyOf(a)) - p.entry.caregivers.indexOf(keyOf(b)) : 0)
       || distanceOf(a) - distanceOf(b));
     let q = candidates[0];
-    if (!q && spawn && (!p.autonomousUntil || spawned.length < 3)) {
+    if (!q && spawn && !full && (!p.autonomousUntil || spawned.length < 3)) {
       const entry = insideOnly.filter(x => x.person !== keyOf(p) && x.home === where && (!adult || !CHILD_RE.test(x.asset_id ?? ''))
         && (!supervised || p.entry.caregivers?.includes(x.person))
         && (!x.supervised || x.caregivers?.includes(keyOf(p)))
@@ -1465,7 +1492,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       const door = entry && doorThings.find(t => t.door.id === entry.door);
       if (door) q = summon(entry, door.door);
     }
-    if (!q) return { ok: false, why: supervised ? 'A household adult is not free just now' : 'Nobody is free to chat just now' };
+    if (!q) return { ok: false, full, why: supervised ? 'A household adult is not free just now' : 'Nobody is free to chat just now' };
     const at0 = q.actor.indoors ? anchor : { e: q.actor.e, n: q.actor.n };
     // T-3554: neither of the two stands in a stair (house-barriers.js clearOf).
     const at = standClear?.(at0) ?? at0;
