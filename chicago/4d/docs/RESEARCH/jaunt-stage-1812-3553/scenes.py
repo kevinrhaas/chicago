@@ -8,6 +8,7 @@ when they move, the unnamed figures' dress and every pose is reconstruction
 aftermath": the lead-up is played and the fallen are shown lying still afterwards; no blow, shot
 or blood is staged, and no child is shown dead.
 """
+import json
 import math
 import re
 
@@ -622,7 +623,29 @@ def battle(b):
 
     st['the-burning'] = burning(b)
     paint_faces(st)
+    march_in_coats(b, st)
     return st
+
+
+# ── the column in the company's coats (T-3553; the owner, 2026-12-04: "some guys in the column in
+# solid white and that seems odd") ──────────────────────────────────────────────────────────────
+# The men drawn at their chores in fatigue linen on the settler's body (L-1812-garrison-dress-3523)
+# march out on the 15th in the private's dress the rest of the company wears: a person castmate's
+# `dress` (the body) and `dress_of` (whose dress). L-separate-garments-3553.
+MARCH_STOPS = ('river-mouth', 'the-bank', 'cottonwoods')
+MARCH_DRESS, MARCH_DRESS_OF = 'private_first_infantry_1812', 'adams_george'
+
+
+def march_in_coats(b, st):
+    garrison = json.loads((b.ROOT / 'data/humans/variation/dress_1812_garrison.json').read_text())['persons']
+    assert garrison[MARCH_DRESS_OF]['asset'] == MARCH_DRESS and not garrison[MARCH_DRESS_OF].get('colours'), 'a private\'s plain dress'
+    fatigue = {pid for pid, d in garrison.items() if d['asset'] == 'settler_1812'}
+    for sid in MARCH_STOPS:
+        cast = st[sid]['cast']
+        for i, c in enumerate(cast):
+            if c.get('person') in fatigue:
+                cast[i] = {'person': c['person'], 'dress': MARCH_DRESS, 'dress_of': MARCH_DRESS_OF,
+                           **{k: v for k, v in c.items() if k not in ('person', 'dress', 'dress_of')}}
 
 
 # ── the guns at the council, 12 August (T-3553; the owner, 2026-11-30: "you talk about how cannons
