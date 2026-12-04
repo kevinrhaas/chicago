@@ -141,7 +141,7 @@ const bytesOf = () => { const b = new ArrayBuffer(20 + header.length); new DataV
 let inThread = 0;
 const deps = { globalThis: {}, THREE: {}, createCheckpoint: () => () => null, shareImageSources() {}, disposeVariants() {}, disposeLoadedAsset() {} };
 for (const name of ['drapeGarments', 'fairOuter', 'refineTrims', 'settleOnBody', 'layOver', 'tuckPits', 'bindLayers', 'cullHidden', 'coverGlovedHands']) deps[name + 'Steps'] = function* () { if (name === 'drapeGarments') inThread++; };
-for (const name of ['dressCollars', 'easeSeats', 'fitCoats', 'fitSleeves', 'tailor1835', 'fitRegulars', 'fitFrockCoat', 'fitGown', 'fitWaist', 'engraveSilver', 'markTies', 'splitLapelSilk', 'cutSackSkirts']) deps[name] = () => {};
+for (const name of ['dressCollars', 'easeSeats', 'fitCoats', 'fitSleeves', 'tailor1835', 'easeCloth', 'fitRegulars', 'fitFrockCoat', 'fitGown', 'fitWaist', 'engraveSilver', 'markTies', 'splitLapelSilk', 'cutSackSkirts']) deps[name] = () => {};
 const make = new Function(...Object.keys(deps), `${code}\nreturn createHumanAssets;`)(...Object.values(deps));
 {
   const started = [], finish = new Map();

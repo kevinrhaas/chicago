@@ -409,7 +409,33 @@ def r3(v):
     return [round(x, 4) for x in v]
 
 
-def man_hat(pid, kind):
+# T-3553 (the owner, 2026-12-04: "people would wear pants in the nearly exact if not exact as their
+# shirt, like franz and peter weber"): a man's or boy's coat, waistcoat, shirt and trousers were
+# separate garments, commonly of different cloths, so each is dealt apart from the ones worn with
+# it. Two cloths are apart when their drawn (sRGB) colours stand APART_SRGB from each other: black
+# beside charcoal reads as one colour at street distance; black beside grey or drab does not.
+APART_SRGB = .16
+
+
+def srgb(c):
+    return [12.92 * x if x <= .0031308 else 1.055 * x ** (1 / 2.4) - .055 for x in c]
+
+
+def apart(a, b):
+    return sum((x - y) ** 2 for x, y in zip(srgb(a), srgb(b))) ** .5 >= APART_SRGB
+
+
+def choose_apart(pid, key, values, *others):
+    """choose(), and where the cloth comes too near one worn with it, a second draw among those apart
+    (so nobody whose clothes were already apart changes)."""
+    n, rgb = choose(pid, key, values)
+    if all(apart(rgb, o) for o in others):
+        return n, rgb
+    far = [v for v in values if all(apart(v[1], o) for o in others)]
+    return choose(pid, f"{key}-apart", far) if far else (n, rgb)
+
+
+def man_hat(pid, kind, old=False):
     """A felt hat: a stovepipe for a gentleman on a Sunday, a low-crowned round felt (the derby the
     years were taking up), a soft wide felt for a workman, or a flat low cap-like felt."""
     n, rgb = choose(pid, "felt", FELT if kind != "silk" else FELT[:1])
@@ -419,9 +445,14 @@ def man_hat(pid, kind):
     if kind == "derby":
         return f"a {n} round felt hat", {"kind": "round", "rgb": r3(rgb), "band": [.01, .01, .01], "crown_m": round(.105 + .02 * draw(pid, "crown"), 3),
                                          "brim_m": .045, "taper": .9, "roll": .45, "droop": 0, "tilt": round((draw(pid, "tilt") - .5) * .02, 3)}
-    if kind == "cap":
+    if kind == "cap" and old:
         return f"a {n} cloth cap", {"kind": "round", "rgb": r3(rgb), "band": r3(rgb), "crown_m": .055, "brim_m": .035,
                                     "taper": 1.08, "roll": 0, "droop": .3, "tilt": .02}
+    if kind == "cap":
+        # T-3553: the cloth cap of the years, its soft crown over the head and a short peak before
+        # (human-hats.js `cap`), not a 5.5 cm felt crown the head came up through.
+        return f"a {n} cloth cap", {"kind": "cap", "rgb": r3(rgb), "crown_m": .045, "brim_m": round(.04 + .015 * draw(pid, "peak"), 3),
+                                    "pull_m": round(.015 + .025 * draw(pid, "pull"), 3), "puff": round(.04 + .08 * draw(pid, "puff"), 3)}
     return f"a {n} soft felt hat", {"kind": "round", "rgb": r3(rgb), "band": [.012, .011, .01], "crown_m": round(.1 + .03 * draw(pid, "crown"), 3),
                                     "brim_m": round(.07 + .02 * draw(pid, "brim"), 3), "taper": .95, "roll": .15, "droop": round(.1 + .2 * draw(pid, "droop"), 3), "tilt": 0}
 
@@ -443,6 +474,9 @@ def lady_hat(pid):
 def dress_for(p, role, hh):
     pid, age, sex = p["id"], p["age"], p["sex"]
     c = lambda key, pal: choose(pid, key, pal)
+    # The 13 drivers' rows are pinned by the photo-face library (see below): their dress stays as it was.
+    old = bool(p.get("driver_of"))
+    ca = (lambda key, pal, *others: choose(pid, key, pal)) if old else (lambda key, pal, *others: choose_apart(pid, key, pal, *others))
     if role in ("child", "infant"):
         if age < 5:
             n, rgb = c("frock", [("white", [.6, .58, .54]), ("buff", [.4, .32, .2]), ("blue print", [.08, .13, .26]), ("red", [.3, .06, .05])])
@@ -454,8 +488,9 @@ def dress_for(p, role, hh):
                     "hide": [], "worn": f"a {n} frock and stockings",
                     "finery": {"garment_lower__child_frock_1904": {"trims": [{"kind": "flounce", "from": "hem", "at_m": .05, "width_m": .08, "rgb": r3(rgb)}]}}}
         n, rgb = c("suit", WORK + COATS[:3])
-        out = {"asset": "child_boy_1904", "colours": {"garment_upper__child_jacket_1904": rgb, "garment_lower__child_trousers_1904": rgb},
-               "hide": [], "worn": f"a {n} jacket and knee trousers"}
+        tn, trgb = ca("knees", TROUSERS + WORK[:2], rgb)
+        out = {"asset": "child_boy_1904", "colours": {"garment_upper__child_jacket_1904": rgb, "garment_lower__child_trousers_1904": trgb},
+               "hide": [], "worn": f"a {n} jacket, {tn} knee trousers"}
         if draw(pid, "boycap") < .6:
             w, hat = man_hat(pid, "cap")
             out.update(hat=hat, worn=out["worn"] + f" and {w}")
@@ -503,7 +538,7 @@ def dress_for(p, role, hh):
     # Men and lads.
     if role == "gentleman" or (role == "tradesman" and draw(pid, "suit") < .7):
         cn, crgb = c("coat", COATS)
-        tn, trgb = c("trousers", TROUSERS)
+        tn, trgb = ca("trousers", TROUSERS, crgb)
         wn, wrgb = c("waistcoat", WAISTCOATS + [(cn, crgb)])
         frock = role == "gentleman" and draw(pid, "frock") < .6
         silk = frock and draw(pid, "silk") < .55
@@ -514,16 +549,17 @@ def dress_for(p, role, hh):
                 "hat": hat, "worn": f"a {cn} {'frock coat' if frock else 'sack coat'}, a {wn} waistcoat, {tn} trousers and {w}"}
     if role == "lad":
         cn, crgb = c("coat", WORK + COATS[:2])
-        out = {"asset": "teen_boy_1904", "colours": {"garment_upper__child_jacket_1904": crgb, "garment_lower__child_trousers_1904": crgb},
-               "hide": [], "worn": f"a {cn} jacket and trousers"}
+        tn, trgb = ca("lad_trousers", TROUSERS + WORK[:2], crgb)
+        out = {"asset": "teen_boy_1904", "colours": {"garment_upper__child_jacket_1904": crgb, "garment_lower__child_trousers_1904": trgb},
+               "hide": [], "worn": f"a {cn} jacket, {tn} trousers"}
         w, hat = man_hat(pid, "cap")
         out.update(hat=hat, worn=out["worn"] + f" and {w}")
         return out
     sn, srgb = c("shirt", SHIRTS)
-    wn, wrgb = c("waistcoat", WORK)
-    tn, trgb = c("trousers", WORK + TROUSERS[:3])
+    wn, wrgb = ca("waistcoat", WORK, srgb)
+    tn, trgb = ca("trousers", WORK + TROUSERS[:3], wrgb, srgb)
     style = draw(pid, "workbody")
-    w, hat = man_hat(pid, "cap" if draw(pid, "cap") < .45 else "soft")
+    w, hat = man_hat(pid, "cap" if draw(pid, "cap") < .45 else "soft", old)
     if style < .45:
         return {"asset": "mahoney_patrick_1835", "colours": {"garment_upper__shirt_unbleached_1835": srgb, "garment_outer__waistcoat_green_1835": wrgb,
                                                              "garment_lower__trousers_brown_1835": trgb},
@@ -617,8 +653,11 @@ def seasons_for(p, role, dress):
             sun["finery"] = fin
     elif asset in ("child_boy_1904", "teen_boy_1904"):
         n, rgb = choose(pid, "w-cloth", WINTER_WOOLS[:5])
+        # T-3553: the jacket and the trousers each their own wool.
+        tn, trgb = choose_apart(pid, "w-trousers", WINTER_TROUSERS + WINTER_WOOLS[:3] + TROUSERS[:3], rgb)
         w, hat = man_hat(pid, "cap")
-        win = {"colours": recolour(dress, rgb), "hat": hat, "worn": f"{an(n)} wool jacket and {'knee ' if asset == 'child_boy_1904' else ''}trousers and {w}"}
+        win = {"colours": {"garment_upper__child_jacket_1904": r3(rgb), "garment_lower__child_trousers_1904": r3(trgb)}, "hat": hat,
+               "worn": f"{an(n)} wool jacket, {tn} wool {'knee ' if asset == 'child_boy_1904' else ''}trousers and {w}"}
         if asset == "child_boy_1904" and draw(pid, "s-bare") < .5:
             sun = {"hat": None, "worn": worn.split(" and a ")[0] if " and a " in worn else worn}
     elif asset == "glessner_frances_m_1904":
@@ -665,7 +704,7 @@ def seasons_for(p, role, dress):
         coat = "frock coat" if "frock coat" in worn else "sack coat"
         hat_words = worn.rsplit(" and ", 1)[1]
         cn = worn.split(" ")[1] if worn.startswith("a ") else ""
-        tn, trgb = choose(pid, "w-trousers", WINTER_TROUSERS)
+        tn, trgb = choose_apart(pid, "w-trousers", WINTER_TROUSERS + TROUSERS[:3], dress["colours"]["garment_outer__frock_coat_black"])
         win = {"colours": {"garment_lower__trousers_grey_1904": r3(trgb)},
                "worn": f"{worn.split(', ')[0]} of heavy winter wool, {worn.split(', ')[1]}, {tn} wool trousers and {hat_words}"}
         if coat == "sack coat" and draw(pid, "s-straw") < .4 and dress.get("hat", {}).get("crown_m", 1) < .15:
@@ -673,7 +712,8 @@ def seasons_for(p, role, dress):
                    "worn": worn.rsplit(" and ", 1)[0] + " and a straw hat"}
     elif asset in ("mahoney_patrick_1835", "billings_august_1904_stable_helper", "bardwell_otis_1835"):
         shirt = next((m for m in dress.get("colours", {}) if m.startswith("garment_upper__shirt")), None)
-        sn, srgb = choose(pid, "w-shirt", WINTER_SHIRTS)
+        vest = [rgb for m, rgb in dress.get("colours", {}).items() if m.startswith("garment_outer__") or m.startswith("garment_lower__")]
+        sn, srgb = choose_apart(pid, "w-shirt", WINTER_SHIRTS, *vest)
         rest = worn.split(" shirt, ", 1)[1] if " shirt, " in worn else ""
         win = {"colours": {shirt: r3(srgb)} if shirt else {}}
         if dress.get("hat", {}).get("crown_m", 0) > .08 and draw(pid, "w-cap") < .5:
@@ -681,7 +721,7 @@ def seasons_for(p, role, dress):
             win["hat"] = hat
             rest = rest.rsplit(" and ", 1)[0] + f" and {w}"
         win["worn"] = f"{an(sn)} shirt, {rest}" if rest else worn
-        sn, srgb = choose(pid, "s-shirt", SUMMER_SHIRTS)
+        sn, srgb = choose_apart(pid, "s-shirt", SUMMER_SHIRTS, *vest)
         sun = {"colours": {shirt: r3(srgb)} if shirt else {}}
         srest = worn.split(" shirt, ", 1)[1] if " shirt, " in worn else ""
         if draw(pid, "s-straw") < .5:

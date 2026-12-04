@@ -6410,6 +6410,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_human_ease.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_human_engage_1812.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -6495,6 +6499,10 @@
       "wrote_ignored": []
     },
     "tools/test_human_hair_short04.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_hat_clear.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

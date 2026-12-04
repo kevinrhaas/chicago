@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1376,
+  "count": 1377,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -88719,6 +88719,36 @@
       ],
       "work_refs": [
         "T-3634"
+      ]
+    },
+    {
+      "id": "L-separate-garments-3553",
+      "title": "Townsmen's and boys' garments of separate cloths, hung loose, hats over the head",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-04",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Liberty",
+          "text": "the 1835 and 1871 towns' men and boys wear coat or jacket, waistcoat, shirt and trousers each dealt from its own cloth, and a cloth is drawn again where it comes within 0.16 (sRGB distance) of one worn with it, so nobody's trousers match his jacket, vest or shirt by accident (choose apart in the town people 1871 tool and the town people 1835 tool); 30% of 1835 boys keep a skeleton suit of one stuff. The 1871 cloth cap is a soft peaked cap (`kind: cap`), not a 5.5 cm felt crown. Everyday trousers fall straight from the knee and a boy's jacket hangs from the chest, its hem a little flared (the walkthrough's human ease code), and every made hat's crown stands at least 1.2 cm over the head under it (top clear m in the walkthrough's human hats code). The wagon drivers of both years keep their dress: their rows sit in the shared persons table, which the photo-face library pins by hash. In 1812 the thirteen men of Heald's company drawn at their chores in fatigue linen (“The 1812 garrison dressed by rank and duty, and its muskets carried by duty”) march in the column of 15 August (the battle jaunt's river-mouth, bank and cottonwoods stops) in the private's dress the rest of the company wears, a stage's `dress` and dress of; that they wore their coats that morning is ours: Heald's report has the whole garrison march out with its arms, and no account says what they wore."
+        },
+        {
+          "label": "Evidence",
+          "text": "separate coat and trousers of contrasting cloths in Coat, British, ca. 1833, silk (1981.210.4), and trousers, British, ca. 1833… and Vest, American, ca. 1870, silk. The Metropolitan Museum of Art, The Costume…; working men's odd shirts, waistcoats and trousers in William Sidney Mount, The Raffle (Raffling for the Goose), 1837, oil on mahogany, William Sidney Mount, Cider Making, 1840-41, oil on canvas and William Sidney Mount, Bar-room Scene,1835, Art Institute of Chicago, accession…; straight-cut trousers in Suit, probably American, 1890–95, wool; the 1871 street in 'The Great fire at Chicago. Scene in Wells Street - the terrified populace in…. No record says what any reconstructed person wore; the colours are draws."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a census of trouser and coat colours in dated Chicago street photographs of 1865-75 could weight the cloths and the share of whole suits."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-04 (T-3553)."
+        }
+      ],
+      "work_refs": [
+        "T-3553"
       ]
     },
     {
