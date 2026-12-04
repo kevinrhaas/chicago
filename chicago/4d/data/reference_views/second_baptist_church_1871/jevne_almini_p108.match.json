@@ -1,0 +1,41 @@
+{
+  "structure_id": "second_baptist_church_1871",
+  "view": "jevne_almini_p108",
+  "glb": "assets/gltf/second_baptist_church_1871__church_1864_1871.glb",
+  "glb_sha256": "67ec4b228955e8b9c7f72cd0ccc5c39c9908666118ffaf9787220f07f46fd852",
+  "camera_sha256": "6de48e7337d2bc67376bd53ab4307ee1c2a27388b389809585a301ab85b28452",
+  "photo_sha256": "dbe2700e17d84e987e12b3799318547bc02f0a663a429a07b8c021de9a619937",
+  "side_by_side": "docs/RESEARCH/photo-match/second_baptist_church_1871/jevne_almini_p108-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The church's mass, 64 by 103 ft, its cornice (16.0 m through the solved camera), corner and front to Morgan Street stand where the lithograph draws them.",
+      "status": "fixed"
+    },
+    {
+      "what": "The front: corner pilasters, the central pavilion breaking forward under its low pediment, the arched door in its frame, the three round-headed lights under their pediment hood, and the paired lights under pediment hoods over a door in each side bay.",
+      "status": "fixed"
+    },
+    {
+      "what": "The tower rising behind the pediment, the belfry with its round-arched openings and the octagonal spire with its vane, the tip 46.6 m up; the base stage's scrolled corners, the belfry's corner pilasters and the spire's small gabled lights are not modelled.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The attic over the cornice is built plain; the plate raises small pedestals on it over the pilasters.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Colour: the plate is tinted, not coloured, and draws the church pale; it is built in the red brick with stone trimmings that the letterpress names.",
+      "status": "not shown"
+    },
+    {
+      "what": "The north side's windows are not legible in the plate's shade; they are reconstructed between its pilasters, whose count matches.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The West Side reservoir across Morgan Street (left of the picture), the picket fences, the trees and the houses beyond are not part of this record and are not built.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

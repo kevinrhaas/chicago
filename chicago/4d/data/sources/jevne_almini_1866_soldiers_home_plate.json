@@ -1,0 +1,27 @@
+{
+  "id": "jevne_almini_1866_soldiers_home_plate",
+  "type": "illustration",
+  "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate 'Soldiers Home', with its letterpress 'Soldiers' Home'. Chicago Lithographing Co.",
+  "author": "Otto Jevne and Peter M. Almini, publishers; Chicago Lithographing Co., lithographers; James W. Sheahan, text",
+  "date": "1866",
+  "describes_date": "1866",
+  "repository": "Wikimedia Commons, 'Chicago Illustrated by Sheahan, Jevne & Almini, 1866-67.pdf', page 124 (the plate) and page 125 (the letterpress's first page), read as the Commons 1920 px page images (the University of Michigan copy, via HathiTrust). The same book's University of Michigan copy is source jevne_almini_1866_chicago_illustrated.",
+  "locator": "The whole plate: the Soldiers' Home seen from a boat on the lake, behind a board fence along the Illinois Central's tracks with a train passing; left to right a white south wing with frieze windows and a hipped roof, a white entrance pavilion with a front gable, a porch lettered SOLDIERS HOME and a flagstaff, a set-back brick range, and the four-storey brick main building under a hipped roof; a small house to the left and a frame villa to the right; the shore's piles and stones and two boats in the foreground.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1866-1867 in the United States; public domain. The Commons file is a scan of the public-domain book.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-04 (T-3955). Page 124 fetched at 1920 x 1484 px (sha256 8fc30838...), the picture cropped to 1462 x 1024 px and committed as data/sources/assets/landmarks_1871_t3955/jevne_almini_1866_soldiers_home.jpg; a camera is fitted on it in data/reference_views/soldiers_home_1871/. Page 125 (sha256 5aeebe7d...) is the first page of the letterpress; its second page (126) was not fetched.",
+  "note": "A lithograph: read for elements, their count and order; seen square on, it gives no scale of its own. Sheahan's letterpress: 'This building is located near the south-eastern limits of the city, in the immediate vicinity of the Chicago University and of the Douglas Monument'; the ladies' home opened in 1863 at No. 45 Randolph Street; 'The site of the present Home was then purchased and the buildings thereon used for the time'; 'The building is four stories high, and is built of brick, with basement and attic, and has ample accommodations for two hundred inmates.' Andreas (vol. 2, pp. 311-313) gives the main building 65 by 65 feet, four storeys, opened 10 May 1866, sold 3 June 1870.",
+  "what_it_supplies": [
+    "the home's lake front: its parts, storeys, windows, roofs, porch, sign and flagstaff",
+    "its setting beside the railway on the lake shore",
+    "its storeys and material (letterpress)"
+  ],
+  "what_it_does_not_supply": [
+    "measured dimensions (it is a drawing, seen square on)",
+    "the home's other sides or its colours",
+    "its use in 1871 (it was sold in 1870)"
+  ]
+}

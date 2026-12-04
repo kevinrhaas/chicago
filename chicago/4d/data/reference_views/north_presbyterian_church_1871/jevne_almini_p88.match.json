@@ -1,0 +1,49 @@
+{
+  "structure_id": "north_presbyterian_church_1871",
+  "view": "jevne_almini_p88",
+  "glb": "assets/gltf/north_presbyterian_church_1871__church_1866_1871.glb",
+  "glb_sha256": "aa0f420cbeae0757c79883eae08e12f5dfa818cb42e46feccebfc78263bdbaf1",
+  "camera_sha256": "c72343044c21a98045e938f076100e6bcb58055544d4d894c0d20e92a643fd05",
+  "photo_sha256": "3a5c0964cfb5486f23ffb90d69f65e20651a1df8e635ea30f59a6dd51b37bc83",
+  "side_by_side": "docs/RESEARCH/photo-match/north_presbyterian_church_1871/jevne_almini_p88-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The tower at the corner of Cass and Indiana Streets with its round-arched door, tall round-headed windows, belfry of paired openings and corner pinnacles, and its tall octagonal spire, where the lithograph draws them.",
+      "status": "fixed"
+    },
+    {
+      "what": "The gabled front between pinnacled buttresses, its great round-headed window over the round-arched door, the aisle bay either side with its tall window, and the steps to both doors.",
+      "status": "fixed"
+    },
+    {
+      "what": "The stair turret at the front's south corner with its round-headed windows and pointed cap.",
+      "status": "fixed"
+    },
+    {
+      "what": "The nave's side along Indiana Street with its tall round-headed windows, its slate roof, and the lower gabled block behind it.",
+      "status": "fixed"
+    },
+    {
+      "what": "Red brick with stone trimmings, as the plate's letterpress (page 89) gives it; first built pale stone from the tinted plate.",
+      "status": "fixed"
+    },
+    {
+      "what": "The spire is carried to the letterpress's 194 ft overall, about 10 m above the tip the plate draws (it runs out of the top of the render); the plate and its own letterpress disagree, and the letterpress's figure is followed.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The nave runs 5.6 m longer than the plate's short side along Indiana Street, to hold the letterpress's 90 ft audience room; the plate and its letterpress disagree.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The gable's corbelled edge, the wheel window in the door's head, the tracery of the great window and the turret cap's flared foot are drawn plainly; under a foot at the lithograph's distance.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The houses of Cass and Indiana Streets, the trees, riders and carriages the plate draws round the church are not part of this building.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

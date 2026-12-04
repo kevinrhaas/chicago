@@ -1,0 +1,23 @@
+{
+  "_doc": "T-3955. Plymouth Congregational Church's lettered board: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/plymouth_congregational_church_1871.jpg (and its layout .json), which the landmark generator maps onto the quad the record places by the board's id.",
+  "structure_id": "plymouth_congregational_church_1871",
+  "px_per_m": 128,
+  "sheet_px": [512, 128],
+  "grade": "attested",
+  "liberty": "L-1871-missing-buildings-3955",
+  "note": "The board under the front's round window as the plate 'Plymouth Congregational Church' in Chicago Illustrated (1866-1867) letters it: PLYMOUTH over CONGREGATIONAL CHURCH. The plate draws it arched; it is built straight. The face and the colours are reconstructed (the plate is tinted, not coloured).",
+  "boards": {
+    "name": {
+      "w_m": 3.0,
+      "h_m": 0.8,
+      "ground": "#ece6d6",
+      "letter": "#1f1b18",
+      "seams_m": 0,
+      "margin_m": 0.03,
+      "lines": [
+        {"text": "PLYMOUTH", "face": "roman", "size": 0.48},
+        {"text": "CONGREGATIONAL CHURCH", "face": "roman", "size": 0.34}
+      ]
+    }
+  }
+}

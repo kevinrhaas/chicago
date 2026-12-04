@@ -1,0 +1,27 @@
+{
+  "id": "jevne_almini_1866_eighth_presbyterian_plate",
+  "type": "illustration",
+  "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate '8th Presbyterian Church', with its pages of letterpress. Chicago Lithographing Co., 152 & 154 Clark St.",
+  "author": "Otto Jevne and Peter M. Almini, publishers; Chicago Lithographing Co., lithographers; James W. Sheahan, text",
+  "date": "1866-1867",
+  "describes_date": "1866-1867",
+  "repository": "Wikimedia Commons, 'Chicago Illustrated by Sheahan, Jevne & Almini, 1866-67.pdf' (a scan of the University of Michigan copy, HathiTrust mdp.69015000002622), page 184 (the plate, printed sideways) and page 185 (the letterpress), read as the Commons 1920 px page images. The same book's University of Michigan copy is source jevne_almini_1866_chicago_illustrated.",
+  "locator": "The whole plate: the church from the south-east across the corner of West Washington and Robey Streets; its gabled front with the entrance porch and three tall windows, the corner tower and spire at its right, the west aisle and turret at its left, the long side receding up Robey Street with a pinnacle at its far corner. Letterpress page 185, first column.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1866-1867 in the United States; public domain. The Commons file is a scan of the public-domain book.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-04 (T-3955). Page 184 fetched at 1920 x 1484 px (sha256 a31e18d8...), the picture cropped to its border, turned upright (the plate is printed sideways) and committed at 1044 x 1442 px as data/sources/assets/landmarks_1871_t3955/jevne_almini_1866_eighth_presbyterian.jpg; a camera is solved on it in data/reference_views/eighth_presbyterian_church_1871/. Page 185 (letterpress) read at 1920 px; page 186 (its continuation) not fetched.",
+  "note": "A tinted lithograph: read for elements, their count and order, and through its solved camera for heights. Sheahan's letterpress: 'located at the north-west corner of West Washington and Robey Streets ... west of Union Park'; 'built of wood, in a solid and well finished manner'; 'a front of fifty-four feet, and is one hundred and seven feet in depth'; 'the main tower is on the corner, and is surmounted by a graceful spire, which rises to the height of one hundred and seventy feet'; two entrances, one from Washington Street and one from Robey, and a rear entrance from Robey Street; the audience room 62 by 80 feet seating 750; 'the first story of the building, which is eleven feet high in the clear'. Through its camera the plate draws the spire about a seventh taller than the 170 feet stated.",
+  "what_it_supplies": [
+    "the church's front, porch, windows, corner tower, belfry, spire, turret and long side",
+    "its colouring (cream walls, white trim, dark roofs)",
+    "its place, front, depth, spire height, material and entrances (letterpress)"
+  ],
+  "what_it_does_not_supply": [
+    "measured proportions (it is a drawing)",
+    "the west and north walls",
+    "the church as it stood in October 1871"
+  ]
+}

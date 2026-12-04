@@ -1,0 +1,41 @@
+{
+  "structure_id": "trinity_episcopal_church_1871",
+  "view": "jevne_almini_p60",
+  "glb": "assets/gltf/trinity_episcopal_church_1871__church_1861_1871.glb",
+  "glb_sha256": "c4383105574af0f5e6bce748a8a4a01518e89aa74fc408f84b164f6f5c8b555c",
+  "camera_sha256": "be0b5302c1986649052f2d5133132cda6d1eb76fb77194f785ac321dc3a62f93",
+  "photo_sha256": "911edaf0717febaf36e32b37582a3dcf7de5f36d86f5bec16f449f688f09d0c4",
+  "side_by_side": "docs/RESEARCH/photo-match/trinity_episcopal_church_1871/jevne_almini_p60-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The two towers at the front's corners, each a stone shaft with two tall round-arched lights, a belfry of paired round arches with corner pinnacles, an octagonal lantern and a bulbous dome with its finial, stand where the plate draws them.",
+      "status": "fixed"
+    },
+    {
+      "what": "The front between the towers: the arcade of three round arches, the three tall round-arched windows over it (the middle one taller) and the gable with its round window.",
+      "status": "fixed"
+    },
+    {
+      "what": "The long brick east side without windows and the low-pitched slated roof running back over it.",
+      "status": "fixed"
+    },
+    {
+      "what": "The towers' upper stages were first built in red brick (the letterpress names only their lower sections as stone); the plate draws them in the stone's light tone, so they are now pale. Their true material is unknown.",
+      "status": "fixed"
+    },
+    {
+      "what": "The domes are a swelling bell where the plate draws a sharper onion with a crown at the finial's foot, and the towers' pilaster strips and the front's mouldings are plain; under a foot at the plate's distance.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The plate is monochrome: the brick's, stone's and domes' colours are the kit's, not read from it.",
+      "status": "not shown"
+    },
+    {
+      "what": "The rear with its octagonal chancel, the west side, the fenced lot, the neighbouring houses and the trees are not drawn or not part of this structure.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

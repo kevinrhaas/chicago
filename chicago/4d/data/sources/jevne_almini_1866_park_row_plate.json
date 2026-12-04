@@ -1,0 +1,27 @@
+{
+  "id": "jevne_almini_1866_park_row_plate",
+  "type": "illustration",
+  "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate 'Park Row', with its page of letterpress. Chicago Lithographing Co., 152 & 154 Clark St.",
+  "author": "Otto Jevne and Peter M. Almini, publishers; Chicago Lithographing Co., lithographers; James W. Sheahan, text",
+  "date": "1866-1867",
+  "describes_date": "1866",
+  "repository": "Wikimedia Commons, 'Chicago Illustrated by Sheahan, Jevne & Almini, 1866-67.pdf', page 192 (the plate) and page 193 (the letterpress), read as the Commons 1920 px page images; a scan of the University of Michigan copy (HathiTrust mdp.69015000002622), which is source jevne_almini_1866_chicago_illustrated.",
+  "locator": "The whole plate: Park Row's houses seen from the west across the road at the park's south end, west to east a brick villa with a cupola, an arched veranda and a balcony over its bay window; a white stone house of three storeys over a raised basement with oriels, paired arched windows in its top storey and a square cupola; a round-bowed house; and the long row of houses running to the lake, a train on the lake shore beyond; a fence along the walk before the houses. The letterpress: 'Park Row takes its name from a block of brown stone buildings which for a long time stood alone, facing the south end of the Lake park, the right resting upon the Lake shore. Since then, other buildings of white stone have been built between the Row and Michigan Avenue. It is one of the finest residence locations in the city. Among those residing on this place are W. F. Coolbaugh, Esq., C. G. Wicker, Esq., Col. John VanArman, Henry G. Miller, Esq., John V. Ayer, Esq., and others.'",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1866-1867 in the United States; public domain. The Commons file is a scan of the public-domain book.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-04 (T-3955). Pages 192 and 193 fetched at 1920 x 1484 px. Park Row is built to Carbutt's photograph of the same houses (loc_stereo_1s47903_carbutt_park_row, the reference image, its camera solved); this plate is read for the order of the houses, their materials and the letterpress.",
+  "note": "A lithograph: read for the houses' order, kind and material (the villa in brick, the white stone houses, the brown stone block) and, in its letterpress, for the row's name, its place facing the south end of Lake Park with its east end on the lake shore, and its residents.",
+  "what_it_supplies": [
+    "the row's place: facing the south end of Lake Park, its east end on the lake shore, the white stone houses between the brown stone block and Michigan Avenue (letterpress)",
+    "the houses' order and kinds: the brick villa, the white stone house, the bowed house, the row to the lake",
+    "that the row stood by 1866-1867 and was a fine residence street (letterpress)"
+  ],
+  "what_it_does_not_supply": [
+    "measured sizes (it is a drawing; the sizes come through the photograph's solved camera)",
+    "the houses' depths and rear walls",
+    "the year each house was built"
+  ]
+}

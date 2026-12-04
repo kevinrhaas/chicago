@@ -1,0 +1,27 @@
+{
+  "id": "jevne_almini_1866_michigan_southern_depot_plate",
+  "type": "illustration",
+  "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate 'M.S.&N.I. & C.R.I.&P. R.R. Dep.' (the Michigan Southern & Northern Indiana and Chicago, Rock Island & Pacific railroads' depot), with its letterpress. Chicago Lithographing Co.",
+  "author": "Otto Jevne and Peter M. Almini, publishers; Chicago Lithographing Co., lithographers; James W. Sheahan, text",
+  "date": "1866",
+  "describes_date": "1866",
+  "repository": "Wikimedia Commons, 'Chicago Illustrated by Sheahan, Jevne & Almini, 1866-67.pdf', page 164 (the plate) and page 165 (the letterpress), read as the Commons 1920 px page images (the scan is the University of Michigan copy, via HathiTrust). The same book's University of Michigan copy is source jevne_almini_1866_chicago_illustrated.",
+  "locator": "The whole plate: the depot seen from the north-east across Jackson Street: the head house's stone front of three storeys with a mansard attic, a tall tower at its north-east corner, a higher central tower over the entrance under a domed mansard with a flag, a lower tower at the north-west corner and a slim tower at the south-east corner; the car-shed running away south on the left, an arcaded stone wall under a pent roof, a long roof slope with a row of arched dormers and small ventilators along the ridge; carriages, wagons and horsemen in the street.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1866-1867 in the United States; public domain. The Commons file is a scan of the public-domain book.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-04 (T-3955). Page 164 fetched at 1920 x 1484 px (sha256 402df59f...), the picture cropped to 1470 x 1062 px and committed as data/sources/assets/landmarks_1871_t3955/jevne_almini_1866_michigan_southern_depot.jpg; a camera is solved on it in data/reference_views/michigan_southern_rock_island_depot_1871/. Page 165 (sha256 57bdd4f8...) is the letterpress; only its lower half (the building's description) was read closely.",
+  "note": "A lithograph: read for elements, their count and order, and through its solved camera for proportions. The plate was drawn in 1866, while the depot was building. Sheahan's letterpress: the depot begun 16 April 1866 'and is now completed. It is of the Franco-Italian style. The building measures 542 feet by 160 feet; these measurements are exclusive of the outside platforms which are under the general roof\u2014the total width being 180 feet'; the roof 60 feet high from the platforms, on Howe trusses, slated, with a sky-light and tunnel ventilation along the centre, 'French roofs above the walls, and large triplet Dormer windows' on the sides; the depot fronts on Sherman and Griswold Streets; 'The front of this vast building,\u2014being the part shown in this view,\u2014is in addition to the depot building proper. It is 173 feet wide by 63 deep, making the entire length of the edifice 605 feet', with a central entrance hall, the Michigan Southern's offices on its east side.",
+  "what_it_supplies": [
+    "the head house's Jackson Street front and east side: storeys, windows, towers, mansards, cresting, the entrance and the flag",
+    "the car-shed's east side: arcade, pent roof, dormers, ventilators",
+    "the depot's proportions through the solved camera",
+    "the head house's and the shed's dimensions, the roof's construction and covering (letterpress)"
+  ],
+  "what_it_does_not_supply": [
+    "the west side, the south end of the shed, or reliable colours",
+    "the street names on the plate (Andreas and the letterpress give them)"
+  ]
+}

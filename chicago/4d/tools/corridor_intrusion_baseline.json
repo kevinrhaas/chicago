@@ -177,6 +177,23 @@
       "street": "lake",
       "structure": "forks_company_cornfield_1812"
     },
+    "george_f_rumsey_house_1871:house_1871": {
+      "anchor_in": [
+        "huron_north"
+      ],
+      "anchor_offset_m": 4.97,
+      "body_toward_street": true,
+      "category": "building",
+      "centroid_in": [
+        "huron_north"
+      ],
+      "depth_m": 10.85,
+      "layer": "research",
+      "phase": "house_1871",
+      "position_confidence": "inferred",
+      "street": "huron_north",
+      "structure": "george_f_rumsey_house_1871"
+    },
     "goss_cobb_saddlery:shop_1833": {
       "anchor_in": [
         "lake"
@@ -267,6 +284,19 @@
       "street": "dearborn",
       "structure": "madore_beaubien_house"
     },
+    "matteson_house_1871:hotel_1866_1871": {
+      "anchor_in": [],
+      "anchor_offset_m": 38.74,
+      "body_toward_street": true,
+      "category": "building",
+      "centroid_in": [],
+      "depth_m": 7.03,
+      "layer": "research",
+      "phase": "hotel_1866_1871",
+      "position_confidence": "inferred",
+      "street": "dearborn",
+      "structure": "matteson_house_1871"
+    },
     "merchants_insurance_building_1871:office_1870_1871": {
       "anchor_in": [
         "washington"
@@ -315,6 +345,21 @@
       "position_confidence": "inferred",
       "street": "kinzie",
       "structure": "north_branch_bridge"
+    },
+    "north_presbyterian_church_1871:church_1866_1871": {
+      "anchor_in": [
+        "cass"
+      ],
+      "anchor_offset_m": 6.09,
+      "body_toward_street": false,
+      "category": "building",
+      "centroid_in": [],
+      "depth_m": 5.66,
+      "layer": "research",
+      "phase": "church_1866_1871",
+      "position_confidence": "inferred",
+      "street": "cass",
+      "structure": "north_presbyterian_church_1871"
     },
     "peck_store:frame_1833": {
       "anchor_in": [],
@@ -530,6 +575,21 @@
       "street": "state",
       "structure": "slough_log_bridge"
     },
+    "st_james_episcopal_church_1871:church_1870_1871": {
+      "anchor_in": [
+        "cass"
+      ],
+      "anchor_offset_m": 1.19,
+      "body_toward_street": true,
+      "category": "building",
+      "centroid_in": [],
+      "depth_m": 10.9,
+      "layer": "research",
+      "phase": "church_1870_1871",
+      "position_confidence": "inferred",
+      "street": "cass",
+      "structure": "st_james_episcopal_church_1871"
+    },
     "tremont_house_1871:hotel_1850_1871": {
       "anchor_in": [],
       "anchor_offset_m": 65.32,
@@ -624,7 +684,7 @@
     }
   },
   "measured": "2026-12-04",
-  "placed_phases": 1209,
+  "placed_phases": 1233,
   "refused": {
     "chicago_times_building_1871:office_1871": {
       "depth_m": 10.69,
@@ -726,6 +786,16 @@
       "ticket": "T-2512",
       "why": "T-2512. A FIELD OF 1808-1812 IN THE GROUND THE 1830 PLAT LATER CUT INTO STREETS. The first fort's company cornfield ('Company Garden & public Cornfield Eight acres', Whistler's draught; 'close to the forks on the south side of the main river', Quaife 1913) closed with the fort on 16 August 1812, eighteen years before Thompson's plat laid out Lake Street, so the fence and the corridor never stand in one scene. Eight acres by the forks cannot be laid here without crossing the later plat's streets: its only escape from Lake clears it 77.7 m south and then laps Franklin, and every further escape walks it away from the forks the source puts it beside. Argued in full in the record's own position.note."
     },
+    "george_f_rumsey_house_1871:house_1871": {
+      "depth_m": 10.85,
+      "escape_bearing_deg": 0.47,
+      "escape_m": 19.056,
+      "escape_vs_facade": "across",
+      "on": "2026-12-04",
+      "street": "huron_north",
+      "ticket": "T-3955",
+      "why": "T-3955. TWO TRACINGS OF ONE STREET, ABOUT ELEVEN METRES APART. The corridor is the plat's Huron Street, derived from the street control, which here lies north of the 1871 plan's Huron Street (traced from Mitchell's 1870 map, the street the 1871 scene draws); George F. Rumsey's house stood on the north side of Huron Street at the west corner of Rush Street (No. 331 Huron, Edwards's 1871 directory; Greene's stereograph), drawn with its front on the plan's north building line. The only escape (19.1 m north) would set the house far back from the street it fronts. Refused rather than repaired; argued in the record's own position.note."
+    },
     "harmon_loomis_store:frame_1833": {
       "depth_m": 0.21,
       "escape_bearing_deg": 90.36,
@@ -756,6 +826,16 @@
       "ticket": "T-0195",
       "why": "T-0195. THE ONLY TRANSLATION THAT CLEARS THIS CORRIDOR RUNS SIDEWAYS ACROSS THE RECORD'S OWN FRONT, so it moves where along South Water Street the building stands \u2014 and the corner is the one part of this placement a source argues. The setback was re-derived against this project's committed South Water centreline by T-0127's method (T-0198, T-0199); the cross-street half of the same offset was left on the OpenStreetMap junction centre, and this residual IS that disagreement. It is refused rather than repaired because the repair would spend a source-argued coordinate on a derived number two orders of magnitude below the placement's own working uncertainty (about 20 m, on a datum with 17.5 m RMS). Argued in full in the record's own position.note; reproduce the geometry with tools/measure_corridor_intrusion.py --escape."
     },
+    "matteson_house_1871:hotel_1866_1871": {
+      "depth_m": 7.03,
+      "escape_bearing_deg": 270.36,
+      "escape_m": 7.026,
+      "escape_vs_facade": "along",
+      "on": "2026-12-04",
+      "street": "dearborn",
+      "ticket": "T-3955",
+      "why": "T-3955. TWO TRACINGS OF ONE STREET, SEVEN METRES APART. The corridor is the 1835 plat's Dearborn Street, derived from the street control, which in the original town lies west of the 1871 plan's Dearborn Street (today's centreline, the street the 1871 scene draws and a visitor walks), its edge reaching 7.03 m past the plan's west building line. The Matteson House stood on the north-west corner of Randolph and Dearborn Streets (Sheahan's letterpress to the Wood's Museum plate; Edwards's 1871 directory), and it is drawn with its Dearborn Street side on the 1871 plan's west building line, as the plate shows it closing the block. The only escape (7.0 m west along Randolph Street) would set it back from the corner and into Wood's Museum's neighbours. Refused rather than repaired; argued in the record's own position.note."
+    },
     "merchants_insurance_building_1871:office_1870_1871": {
       "depth_m": 8.99,
       "escape_bearing_deg": 270.34,
@@ -765,6 +845,16 @@
       "street": "lasalle",
       "ticket": "T-3886",
       "why": "T-3886. TWO TRACINGS OF ONE STREET, NINE TO ELEVEN METRES APART. The corridor is the 1835 plat's LaSalle Street, derived from the street control, which in the original town lies west of the 1871 plan's LaSalle Street (today's centreline, the street the 1871 scene draws and a visitor walks), its edge reaching 8.99 m past the plan's west building line. The Merchants' Insurance Company's Building stood on the north-west corner of LaSalle and Washington Streets (Edwards's 1871 directory and the company's own advertisement), and it is drawn with its LaSalle Street front on the 1871 plan's west building line of LaSalle Street. The only escape (9.0 m west) would set it back from the walk its neighbours front, with the plan's street in front of it. Refused rather than repaired; argued in the record's own position.note."
+    },
+    "north_presbyterian_church_1871:church_1866_1871": {
+      "depth_m": 5.66,
+      "escape_bearing_deg": 90.39,
+      "escape_m": 5.661,
+      "escape_vs_facade": "along",
+      "on": "2026-12-04",
+      "street": "cass",
+      "ticket": "T-3955",
+      "why": "T-3955. TWO TRACINGS OF ONE STREET, SIX METRES APART. The corridor is the plat's Cass Street, derived from the street control; the church's Cass Street front stands on the east building line of the 1871 plan's Cass Street (traced from Mitchell's 1870 map, the street the 1871 scene draws). The two disagree by about 5.7 m here, a measurement about the plat and the georeference rather than a church in the road. North Presbyterian stood on the south-east corner of Cass and Indiana Streets (Sheahan's letterpress to its plate; Andreas). The only escape (5.7 m east) would set its front back from the street it faces in the plate. Refused rather than repaired; argued in the record's own position.note."
     },
     "peck_store:frame_1833": {
       "depth_m": 0.16,
@@ -872,6 +962,16 @@
       "street": "randolph",
       "ticket": "T-3688",
       "why": "T-3688. TWO TRACINGS OF ONE STREET, FOUR METRES APART. The corridor is the 1835 plat's Randolph Street, derived from the street control; the Sherman House stands on the 1871 plan's Randolph Street, traced from Mitchell's 1870 map, whose north line the 1871 scene draws and a visitor walks. Here the two disagree by about 4 m, which is a measurement about the plat and the georeference rather than a hotel in the road. The only escape (3.9 m north, tools/measure_corridor_intrusion.py --escape) would stand the house 4 m back from the street it fronts in its own scene and lap Clark by 1.8 m. Refused rather than repaired; argued in the record's own position.note."
+    },
+    "st_james_episcopal_church_1871:church_1870_1871": {
+      "depth_m": 10.9,
+      "escape_bearing_deg": 90.39,
+      "escape_m": 12.802,
+      "escape_vs_facade": "along",
+      "on": "2026-12-04",
+      "street": "cass",
+      "ticket": "T-3955",
+      "why": "T-3955. TWO TRACINGS OF ONE STREET, ABOUT ELEVEN METRES APART. The corridor is the plat's Cass Street, derived from the street control; St. James' Cass Street front stands on the east building line of the 1871 plan's Cass Street (traced from Mitchell's 1870 map, the street the 1871 scene draws and a visitor walks). St. James' stood on the south-east corner of Cass and Huron Streets (Andreas; Greene's stereograph shows its tower on the corner). The only escape (12.8 m east, then lapping Erie Street) would set it far back from the corner. Refused rather than repaired; argued in the record's own position.note."
     },
     "tremont_house_1871:hotel_1850_1871": {
       "depth_m": 2.52,

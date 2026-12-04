@@ -1,0 +1,26 @@
+{
+  "structure_id": "centenary_methodist_church_1871",
+  "scene": "1871",
+  "source_id": "jevne_almini_1866_centenary_plate",
+  "photo": "../../sources/assets/landmarks_1871_t3955/jevne_almini_1866_centenary.jpg",
+  "image_px": [
+    1464,
+    1067
+  ],
+  "principal_px": [
+    732.0,
+    789.61
+  ],
+  "focal_px": 887.6,
+  "eye": [
+    -20.98,
+    -35.0,
+    1.44
+  ],
+  "yaw_deg": 52.03,
+  "sky": "overcast",
+  "solve": "Fitted by T-3955 to the lithograph 'Centenary M. E. Church' in Jevne & Almini's Chicago Illustrated (1866-67), cropped from the Wikimedia Commons page image (page 168) to the picture and committed at 1464 x 1067 px. The view is from West Monroe Street to the south-west: the south front faces the viewer and the long west side runs away to the left. The church is taken at the letterpress's 76 by 118 ft. A level camera with its principal point at the crop's centre column was solved by least squares on the two corner turrets at the foot and at their cornices, the gable's apex (its height free, its place along the front at low weight), the porch's foot and the west side's far end at the foot (low weight), with the eye kept on the south side of Monroe Street. It returns the turrets' cornices 23.9 and 26.6 m, the gable's apex 33.4 m, the porch floor 1.9 m over the street, the eye 1.4 m up on the south walk west of the Second Baptist Church; through it the west side's eaves line falls on about 20 m. Residuals are under 4 px on the turrets and 10 px on the apex and the porch. UNCERTAINTY: high. The lithographer draws the front nearly in elevation (its right half as wide as its left) and the west side in a steeper perspective, which no one camera reproduces; heights may be drawn taller than they stood.",
+  "also_render": [
+    "second_baptist_church_1871"
+  ]
+}

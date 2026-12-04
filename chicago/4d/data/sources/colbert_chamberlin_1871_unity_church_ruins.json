@@ -1,0 +1,27 @@
+{
+  "id": "colbert_chamberlin_1871_unity_church_ruins",
+  "type": "illustration",
+  "citation": "Elias Colbert and Everett Chamberlin, Chicago and the Great Conflagration (Cincinnati and New York: C. F. Vent; Chicago: J. S. Goodman, 1871), wood engraving 'Unity Church—Dr. Collyer', signed S. Fox, p. 136.",
+  "author": "Elias Colbert and Everett Chamberlin, text; S. Fox, engraver",
+  "date": "1871",
+  "describes_date": "1871 (after the fire)",
+  "repository": "The British Library's copy, digitised and published on Flickr ('British Library digitised image from page 136 of \"Chicago and the Great Conflagration ... With numerous illustrations, etc\"').",
+  "url": "https://www.flickr.com/photos/britishlibrary/11095328636/",
+  "locator": "The left-hand engraving of the page (printed turned on the page): the ruin from the north-west, the front with its gable standing between the two towers, the north tower's octagonal belfry burned open, the porch, and the roofless north side along Whiting Street running away to the left in a row of tall pointed windows between buttresses.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1871 in the United States; public domain. The British Library releases its Flickr images as public domain.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-04 (T-3955) at 587 x 1024 px from the British Library's Flickr image (live.staticflickr.com/3706/11095328636_00229793a1_b.jpg); not committed and no camera solved.",
+  "note": "A small wood engraving of the ruin: read for the north side's bays and buttresses and for the front's gable over the great window, which the photograph shows fallen. Not read for any dimension.",
+  "what_it_supplies": [
+    "the north side: its nine tall pointed windows between buttresses",
+    "the front's gable between the towers"
+  ],
+  "what_it_does_not_supply": [
+    "measured dimensions",
+    "the spires and the roofs (burned)",
+    "colour"
+  ]
+}

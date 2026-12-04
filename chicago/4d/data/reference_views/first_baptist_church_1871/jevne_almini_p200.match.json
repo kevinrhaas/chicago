@@ -1,0 +1,37 @@
+{
+  "structure_id": "first_baptist_church_1871",
+  "view": "jevne_almini_p200",
+  "glb": "assets/gltf/first_baptist_church_1871__church_1866_1871.glb",
+  "glb_sha256": "abc833df49bf96089a928c090ed77e553eb579790182351d6d23972423b9bafe",
+  "camera_sha256": "54654b635335509bc0073cef2ddfa37e48a9f4280b0ee2012b0475cb0a743f74",
+  "photo_sha256": "4687a0023b96f5b70515ed39543ab61c4389bc5fa499d273ab2c6246d251e7b9",
+  "side_by_side": "docs/RESEARCH/photo-match/first_baptist_church_1871/jevne_almini_p200-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The main tower at the front's south corner with its door, tall lancet, belfry of paired lancets, corner pinnacles and the stone spire to 225 ft; the nave's gable between the towers with its door and great window; the minor tower with its paired windows, belfry and pinnacles; the lower north part with two tall windows: each where the plate draws it.",
+      "status": "fixed"
+    },
+    {
+      "what": "The north part's roof was first a gable with a stone gable end to the avenue; the plate draws slate there, sloping down from the minor tower to the north corner, so it is now hipped toward the avenue.",
+      "status": "fixed"
+    },
+    {
+      "what": "The plate draws the front a little obliquely, from the south-east (the main tower's south face shows and the house beyond recedes), where the solved camera is nearly square to it: a frontal view cannot fix the eye's distance, which was held at 50 m. The elements still fall on the plate's within a foot or so.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The great window's tracery, the towers' stepped buttresses and gablets, the spire's lucarnes and the cross on the gable are plain or left out; each under a foot at the plate's distance.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The plate is monochrome: the stone's and slate's colours are the kit's, not read from it.",
+      "status": "not shown"
+    },
+    {
+      "what": "The house on the north, the trees and the lamps are not part of this structure; the south aisle, the sides and the rear lecture-room building are not drawn.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}
