@@ -1855,6 +1855,130 @@
     ],
     "note": "Andreas p. 739: it was alight before it was blown up; the hour is the Harrison Street line's, a little before the blast (blasts below)."
    }
+  },
+  "long_john_engine_house_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "titsworth_engine_house_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "rice_engine_house_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "coventry_engine_house_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "gund_engine_house_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "rescue_hook_ladder_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "rehm_engine_house_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "huck_hose_house_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "hose_elevator_house_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "third_precinct_police_station_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "larrabee_police_station_1871": {
+   "fate": "collapses",
+   "note": "A frame building: burned to the ground. T-3955."
+  },
+  "city_bridewell_1871": {
+   "fate": "collapses",
+   "note": "A frame building: burned to the ground. T-3955.",
+   "burning_by": {
+    "t": "1871-10-09T02:15",
+    "grade": "inferred",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Andreas pp. 729-730: the Post's reporter reached Polk Street bridge 'At two o'clock'; the fire leapt the river into the lumber south of Polk Street and the Bridewell's wooden buildings were 'In a moment ... in flames'. A quarter past two is inferred."
+   }
+  },
+  "womens_childrens_hospital_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955.",
+   "burning_by": {
+    "t": "1871-10-09T09:00",
+    "grade": "attested",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Andreas p. 547: 'The building took fire about 9 o'clock on Monday morning, October 9, 1871.'"
+   }
+  },
+  "deaconess_hospital_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "jewish_hospital_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955.",
+   "burning_by": {
+    "t": "1871-10-09T11:00",
+    "grade": "attested",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Andreas p. 537: 'destroyed in the fire of 1871, at about 11 o'clock a. m., on Monday'"
+   }
+  },
+  "alexian_brothers_hospital_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955.",
+   "burning_by": {
+    "t": "1871-10-09T16:00",
+    "grade": "attested",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Andreas p. 537: 'the fire reaching the building at 4 o'clock p. m., on Monday'"
+   }
+  },
+  "lake_hospital_1871": {
+   "fate": "collapses",
+   "note": "A frame building: burned to the ground. T-3955.",
+   "burning_by": {
+    "t": "1871-10-10T02:00",
+    "grade": "attested",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Andreas p. 536: 'The fire reached the hospital at about two o'clock on Tuesday morning'"
+   }
+  },
+  "eye_ear_infirmary_1871": {
+   "fate": "collapses",
+   "note": "A frame building: burned to the ground. T-3955.",
+   "burning_by": {
+    "t": "1871-10-09T03:30",
+    "grade": "attested",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Andreas p. 535: 'the hospital was destroyed by the great fire, which reached the building about 3:30 a. m., on Monday'"
+   }
+  },
+  "marine_hospital_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
   }
  },
  "blasts": [

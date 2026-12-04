@@ -1,0 +1,348 @@
+{
+  "id": "illinois_engine_house_1871",
+  "phase": "engine_house_1871",
+  "name": "Illinois Engine House, Twenty-second and May Streets",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/illinois_engine_house_1871__engine_house_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1867-01-01",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "note": "Standing by 1867 (inferred) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
+  },
+  "change_note": "",
+  "placement": {
+    "local_e": -1391.979,
+    "local_n": -3756.653,
+    "rotation_deg": 0.0,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "position_note": "'Corner Twenty-second and May streets' (the directory; Andreas: organised there in December 1867). Which of the four corners is reconstructed. Its middle stands at local E -1392.0 N -3756.7, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "symbolic_location": "Corner of West Twenty-second and May Streets.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        -4.1,
+        -12.0
+      ],
+      [
+        4.1,
+        -12.0
+      ],
+      [
+        4.1,
+        12.0
+      ],
+      [
+        -4.1,
+        12.0
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "note": "8.2 m across the front by 24.0 m deep: the period's type for its use, reconstructed."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "blocks": [
+          {
+            "name": "the engine house: the apparatus floor and the company's rooms over it",
+            "box": [
+              -4.1,
+              -12.0,
+              4.1,
+              12.0
+            ],
+            "storeys": [
+              5.2,
+              4.3
+            ],
+            "wall": "brick_red",
+            "trim": "stone_trim",
+            "water_table": 0.35,
+            "belts": [
+              1
+            ],
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.55,
+              "brackets": 0.55
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "parapet": 0.8,
+            "faces": {
+              "S": {
+                "bays": {
+                  "at": [
+                    4.1
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "door_round",
+                    "w": 3.4,
+                    "h": 4.3,
+                    "sill": 0.0,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.3,
+                    "sill": 0.9,
+                    "hood": "cornice",
+                    "bays": {
+                      "at": [
+                        1.6,
+                        4.1,
+                        6.6
+                      ]
+                    }
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 0.35,
+                    "w": 0.7,
+                    "proj": 0.12
+                  },
+                  {
+                    "s": 7.85,
+                    "w": 0.7,
+                    "proj": 0.12
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "n": 5,
+                  "margin": 2.6
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 0.9,
+                    "h": 1.9,
+                    "sill": 1.6,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 0.9,
+                    "h": 2.1,
+                    "sill": 0.9,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 5,
+                  "margin": 2.6
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 0.9,
+                    "h": 1.9,
+                    "sill": 1.6,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 0.9,
+                    "h": 2.1,
+                    "sill": 0.9,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "at": [
+                    4.1
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 2.6,
+                    "h": 3.2,
+                    "sill": 0.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 0.9,
+                    "h": 2.1,
+                    "sill": 0.9,
+                    "hood": "none"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "towers": [
+          {
+            "name": "the bell tower over the front",
+            "at": [
+              0.0,
+              -9.8
+            ],
+            "z0": 10.3,
+            "plan": "square",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 2.6,
+                "h": 1.6,
+                "cornice": true,
+                "cornice_proj": 0.15
+              },
+              {
+                "w": 2.6,
+                "h": 2.8,
+                "openings": {
+                  "kind": "round",
+                  "w": 0.9,
+                  "h": 1.9,
+                  "sill": 0.5,
+                  "hood": "none",
+                  "count": 1
+                },
+                "cornice": true,
+                "cornice_proj": 0.3
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.4,
+              "covering": "tin"
+            },
+            "finial": 0.7
+          }
+        ],
+        "chimneys": [
+          {
+            "at": [
+              3.2,
+              10.0
+            ],
+            "z0": 9.5,
+            "h": 2.2,
+            "w": 0.7,
+            "d": 0.9,
+            "material": "brick_wall",
+            "cap": true,
+            "cap_material": "stone_trim"
+          }
+        ],
+        "fire": {
+          "fate": "survived",
+          "left": "whole",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "Outside the burnt district (data/fire/1871.json): it stood."
+        },
+        "note": "No picture of this building is read: its form is the period's type for a engine house at the size its use needs (recipes.py), reconstructed; see L-1871-civic-houses-3955.",
+        "sources": [
+          "edwards_chicago_directory_1871",
+          "andreas_1885_v2"
+        ]
+      },
+      "confidence": "reconstructed",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "The period's type for its use, at its use's size; see L-1871-civic-houses-3955."
+    },
+    "function": {
+      "value": "engine_house",
+      "confidence": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "Illinois steam fire engine No. 15 (William Mullin, foreman). Corner of Twenty-second and May Streets."
+    },
+    "built": {
+      "value": 1867,
+      "confidence": "inferred",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "In use there by 1867: vol. 2, 'The Paid Fire Department', the companies one by one (pp. 95-99)."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    }
+  ],
+  "research_note": "ILLINOIS ENGINE HOUSE, TWENTY-SECOND AND MAY STREETS, built by T-3955 (Kevin 2026-12-04: 'I assume there are firehouses and police stations and hospitals from before the fire also and they burn too'; 'And also any jails?'). Illinois steam fire engine No. 15 (William Mullin, foreman). Corner of Twenty-second and May Streets. Read in: City and County Record, 'Fire Department', 'Name and Location of Apparatus' (printed p. 34; Internet Archive OCR djvu.txt lines 2295-2347); vol. 2, 'The Paid Fire Department', the companies one by one (pp. 95-99). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-houses-3955).",
+  "research_doc": "",
+  "review_required": false
+}

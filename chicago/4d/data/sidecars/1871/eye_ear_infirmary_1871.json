@@ -1,0 +1,332 @@
+{
+  "id": "eye_ear_infirmary_1871",
+  "phase": "hospital_1871",
+  "name": "Illinois Charitable Eye and Ear Infirmary, Pearson Street",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/eye_ear_infirmary_1871__hospital_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1864-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "note": "Standing by 1864 (attested) and listed in the 1871 directory; burned in the fire of 8-10 October 1871."
+  },
+  "change_note": "",
+  "placement": {
+    "local_e": 871.832,
+    "local_n": 1212.349,
+    "rotation_deg": 0.0,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "position_note": "Andreas: in July 1864 W. L. Newberry gave the use of 'Nos. 16-18 East Pearson Street, opposite the old Ogden School', where 'a large two-story wooden building' was moved, later raised. The directory: 'Chicago Charitable Eye and Ear Infirmary - 16 E. Pearson', East counted from State Street, so set just east of State; the side is reconstructed. Its middle stands at local E 871.8 N 1212.3, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "symbolic_location": "Pearson Street just east of State Street, north side.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        -5.5,
+        -8.0
+      ],
+      [
+        5.5,
+        -8.0
+      ],
+      [
+        5.5,
+        8.0
+      ],
+      [
+        -5.5,
+        8.0
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "note": "11.0 m across the front by 16.0 m deep: the period's type for its use, reconstructed."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "blocks": [
+          {
+            "name": "the infirmary: a two-storey frame house, raised",
+            "box": [
+              -5.5,
+              -8.0,
+              5.5,
+              8.0
+            ],
+            "storeys": [
+              3.4,
+              3.4,
+              3.1
+            ],
+            "wall": "clapboard",
+            "trim": "wood_trim",
+            "cornice": {
+              "kind": "light",
+              "proj": 0.4,
+              "material": "wood_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 3.4,
+              "eave": 0.45,
+              "covering": "shingle",
+              "ridge": "y"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "n": 4,
+                  "margin": 1.7
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 0.9,
+                    "h": 1.9,
+                    "sill": 0.8,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.9,
+                    "h": 1.9,
+                    "sill": 0.8,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.9,
+                    "h": 1.9,
+                    "sill": 0.8,
+                    "hood": "cornice"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      1
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "door_flat",
+                    "w": 1.1,
+                    "h": 2.4,
+                    "sill": 0.2,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "n": 4,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 0.85,
+                    "h": 1.8,
+                    "sill": 0.8,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.85,
+                    "h": 1.8,
+                    "sill": 0.8,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.85,
+                    "h": 1.8,
+                    "sill": 0.8,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 4,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 0.85,
+                    "h": 1.8,
+                    "sill": 0.8,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.85,
+                    "h": 1.8,
+                    "sill": 0.8,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.85,
+                    "h": 1.8,
+                    "sill": 0.8,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "n": 3,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 0.85,
+                    "h": 1.8,
+                    "sill": 0.8,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.85,
+                    "h": 1.8,
+                    "sill": 0.8,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.85,
+                    "h": 1.8,
+                    "sill": 0.8,
+                    "hood": "none"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "tint": {
+          "clapboard": [
+            0.84,
+            0.82,
+            0.75
+          ]
+        },
+        "steps": [
+          {
+            "block": 0,
+            "face": "S",
+            "s0": 3.2,
+            "s1": 4.8,
+            "n": 4,
+            "rise": 0.15,
+            "tread": 0.25
+          }
+        ],
+        "fire": {
+          "fate": "burned",
+          "left": "nothing",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "Andreas p. 535: 'the hospital was destroyed by the great fire, which reached the building about 3:30 a. m., on Monday'"
+        },
+        "note": "No picture of this building is read: its form is the period's type for a hospital at the size its use needs (recipes.py), reconstructed; see L-1871-civic-houses-3955.",
+        "sources": [
+          "edwards_chicago_directory_1871",
+          "andreas_1885_v2"
+        ]
+      },
+      "confidence": "reconstructed",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "The period's type for its use, at its use's size; see L-1871-civic-houses-3955."
+    },
+    "function": {
+      "value": "hospital",
+      "confidence": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "The Charitable Eye and Ear Infirmary (George Davenport, superintendent). No. 16 East Pearson Street."
+    },
+    "built": {
+      "value": 1864,
+      "confidence": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "In use there by 1864: vol. 2, 'Medical History', the hospitals (pp. 535-539): 'Illinois Charitable Eye and Ear Infirmary'."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    }
+  ],
+  "research_note": "ILLINOIS CHARITABLE EYE AND EAR INFIRMARY, PEARSON STREET, built by T-3955 (Kevin 2026-12-04: 'I assume there are firehouses and police stations and hospitals from before the fire also and they burn too'; 'And also any jails?'). The Charitable Eye and Ear Infirmary (George Davenport, superintendent). No. 16 East Pearson Street. Read in: 'Hospitals and Asylums' (front matter; djvu.txt lines 5691-5723), 'Infirmary'; vol. 2, 'Medical History', the hospitals (pp. 535-539): 'Illinois Charitable Eye and Ear Infirmary'. No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-houses-3955).",
+  "research_doc": "",
+  "review_required": false
+}

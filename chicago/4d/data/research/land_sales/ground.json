@@ -35,18 +35,18 @@
       "block_not_on_the_sheet": 0,
       "description_not_read": 3
     },
-    "structures_placed": 1173,
-    "structures_reached": 150,
+    "structures_placed": 1212,
+    "structures_reached": 157,
     "structures_reached_by_grade": {
-      "inferred": 41,
-      "reconstructed": 109
+      "inferred": 46,
+      "reconstructed": 111
     },
     "structures_unreached_by_section": {
-      "09": 620,
+      "09": 625,
       "10": 4,
       "15": 8,
-      "16": 84,
-      "outside the four sections": 307
+      "16": 88,
+      "outside the four sections": 330
     },
     "school_section": {
       "parcels": {
@@ -2076,6 +2076,14 @@
         {
           "id": "clybourn_slaughterhouse",
           "margin_m": 7.7
+        },
+        {
+          "id": "gund_engine_house_1871",
+          "margin_m": 26.0
+        },
+        {
+          "id": "rescue_hook_ladder_1871",
+          "margin_m": 30.1
         }
       ]
     },
@@ -2230,6 +2238,18 @@
           "margin_m": 196.0
         },
         {
+          "id": "coventry_engine_house_1871",
+          "margin_m": 83.7
+        },
+        {
+          "id": "deaconess_hospital_1871",
+          "margin_m": 138.7
+        },
+        {
+          "id": "huck_hose_house_1871",
+          "margin_m": 178.6
+        },
+        {
           "id": "recon_1835_north_a1_036",
           "margin_m": 60.4
         },
@@ -2352,6 +2372,10 @@
         {
           "id": "rush_medical_college_1871",
           "margin_m": 142.9
+        },
+        {
+          "id": "third_precinct_police_station_1871",
+          "margin_m": 165.9
         }
       ]
     },
@@ -2701,6 +2725,10 @@
         {
           "id": "land_sale_camp_shore",
           "margin_m": 117.4
+        },
+        {
+          "id": "marine_hospital_1871",
+          "margin_m": 121.4
         },
         {
           "id": "second_presbyterian_church_1871",
@@ -40071,6 +40099,7 @@
       "harmon_log_cabin",
       "harmon_loomis_store",
       "hogan_store",
+      "hose_elevator_house_1871",
       "illinois_river_elevator_1871",
       "inf_artisan_dwelling_west_a",
       "inf_artisan_dwelling_west_b",
@@ -40111,6 +40140,7 @@
       "lasalle_slough_crossing",
       "log_jail",
       "log_jail_keeper_house",
+      "long_john_engine_house_1871",
       "madore_beaubien_house",
       "mansion_house",
       "mansion_house_stable",
@@ -40633,9 +40663,11 @@
       "south_bank_shed_dearborn_e2",
       "south_branch_raft_bridge",
       "st_marys_church",
+      "tempest_hose_house_1871",
       "temple_building",
       "temple_lake_st_building",
       "thomas_church_store",
+      "titsworth_engine_house_1871",
       "tremont_house_1",
       "tremont_house_1871",
       "tremont_house_1_stable",
@@ -40644,6 +40676,7 @@
       "western_hotel",
       "western_hotel_stable",
       "wheeler_elevator_franklin_1871",
+      "williams_engine_house_1871",
       "wolf_point_tavern",
       "wolf_point_tavern_stable",
       "wolf_point_trading_camp",
@@ -40679,6 +40712,7 @@
       "batehams_yard_1871",
       "bigelow_house_1871",
       "city_armory_1871",
+      "city_bridewell_1871",
       "clinton_mather_drug_store_1871",
       "clinton_mather_se_row_1871",
       "clinton_street_row_1871",
@@ -40704,6 +40738,7 @@
       "palmer_house_1871",
       "parmelee_stables_1871",
       "post_office_custom_house_1871",
+      "protection_hook_ladder_1871",
       "recon_1835_blk_school_section_tier_118_d2_01",
       "recon_1835_blk_school_section_tier_118_d3_05",
       "recon_1835_blk_school_section_tier_118_d4_03",
@@ -40745,8 +40780,10 @@
       "recon_1835_blk_school_section_tier_95_d5_02",
       "recon_1835_blk_school_section_tier_95_d6_06",
       "recon_1835_blk_school_section_tier_95_d6_07",
+      "rice_engine_house_1871",
       "rock_island_elevator_a_1871",
       "roelle_works_1871",
+      "second_precinct_police_station_1871",
       "st_pauls_church_1871",
       "st_pauls_priests_house_1871",
       "st_pauls_school_1871",
@@ -40755,6 +40792,8 @@
       "tribune_building_1871"
     ],
     "outside the four sections": [
+      "alexian_brothers_hospital_1871",
+      "archer_police_station_1871",
       "armour_corwith_house_1945_prairie",
       "armour_corwith_house_1945_prairie_coach_house",
       "armour_house_2115_prairie",
@@ -40763,22 +40802,27 @@
       "buckingham_house_2036_prairie_coach_house",
       "cemetery_dead_house_1871",
       "centenary_methodist_church_1871",
+      "chicago_engine_house_1871",
       "chicago_pumping_station_1871",
       "chicago_water_tower_1871",
       "coleman_ames_house_1811_prairie",
       "coleman_ames_house_1811_prairie_coach_house",
+      "cook_county_hospital_1871",
       "corner_block_2133_indiana",
+      "cottage_grove_police_station_1871",
       "dent_house_1823_prairie",
       "dexter_house_1721_prairie",
       "dexter_house_1721_prairie_coach_house",
       "dexter_house_1721_prairie_frame_house",
       "doane_house_1827_prairie",
       "doane_house_1827_prairie_coach_house",
+      "economy_engine_house_1871",
       "edson_keith_house_1906_prairie",
       "edson_keith_house_1906_prairie_coach_house",
       "eighth_presbyterian_church_1871",
       "elbridge_keith_house_1900_prairie",
       "elbridge_keith_house_1900_prairie_coach_house",
+      "eye_ear_infirmary_1871",
       "first_presbyterian_church_2029_indiana",
       "first_presbyterian_church_2029_indiana_dwelling",
       "first_presbyterian_church_2029_indiana_stable",
@@ -40979,6 +41023,8 @@
       "ic_16th_street_station_1605_prairie",
       "ic_round_house_1871",
       "ice_cream_works_1605_indiana",
+      "illinois_engine_house_1871",
+      "jewish_hospital_1871",
       "jones_house_1834_prairie",
       "jones_house_1834_prairie_coach_house",
       "keith_house_1808_prairie",
@@ -40987,9 +41033,12 @@
       "kellogg_house_1923_prairie",
       "kellogg_house_1923_prairie_coach_house",
       "kimball_house_1801_prairie",
+      "lake_hospital_1871",
       "lake_shore_sands_1871",
+      "larrabee_police_station_1871",
       "law_house_1620_prairie",
       "law_house_1620_prairie_coach_house",
+      "little_giant_engine_house_1871",
       "livery_2123_indiana",
       "livery_2129_indiana",
       "mark_kimball_house_2108_prairie",
@@ -41002,6 +41051,8 @@
       "marshall_field_jr_house_1919_prairie",
       "mayer_house_2009_prairie",
       "mayer_house_2009_prairie_coach_house",
+      "mercy_hospital_1871",
+      "milwaukee_police_station_1871",
       "moulton_lowden_house_1912_prairie",
       "moulton_lowden_house_1912_prairie_coach_house",
       "murdoch_house_2130_prairie",
@@ -41022,6 +41073,7 @@
       "ream_house_1901_prairie",
       "ream_house_1901_prairie_coach_house",
       "rees_house_2110_prairie",
+      "rehm_engine_house_1871",
       "reid_house_2013_prairie",
       "robbins_house_2126_prairie",
       "robbins_house_2126_prairie_coach_house",
@@ -41035,22 +41087,27 @@
       "second_baptist_church_1871",
       "second_presbyterian_church_1936_michigan",
       "shed_1834_1900_prairie",
+      "sherman_engine_house_1871",
       "sherman_house_2100_prairie",
       "sherman_house_2100_prairie_coach_house",
       "shortall_gregory_house_1638_prairie_coach_house",
       "shortall_gregory_house_1638_prairie_front",
       "soldiers_home_1871",
+      "south_branch_police_station_1871",
       "spalding_house_1637_prairie",
       "spalding_house_1637_prairie_coach_house",
+      "st_lukes_hospital_1871",
       "st_michaels_church_1871",
       "stone_house_2035_prairie",
       "stone_house_2035_prairie_rear_building",
+      "tb_brown_engine_house_1871",
       "third_presbyterian_church_1871",
       "tolman_house_2031_prairie",
       "tolman_house_2031_prairie_coach_house",
       "tucker_smith_house_2140_prairie",
       "tucker_smith_house_2140_prairie_alley_building",
       "tucker_smith_house_2140_prairie_coach_house",
+      "union_park_police_station_1871",
       "unity_church_unitarian_1871",
       "university_grounds_1871",
       "university_of_chicago_1871",
@@ -41061,7 +41118,10 @@
       "wheeler_house_1812_prairie",
       "wheeler_house_1812_prairie_coach_house",
       "wheeler_kohn_house_2018_calumet",
-      "wheeler_kohn_house_2018_calumet_coach_house"
+      "wheeler_kohn_house_2018_calumet_coach_house",
+      "winnebago_engine_house_1871",
+      "wm_james_engine_house_1871",
+      "womens_childrens_hospital_1871"
     ]
   }
 }

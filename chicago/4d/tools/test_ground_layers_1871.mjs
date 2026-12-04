@@ -113,6 +113,24 @@ const flat = (tris) => Float32Array.from(tris.flat(2));
 const doc = json('data/landmarks/1871.json');
 const context = json('data/context/1871.json');
 const streetTop = +context.surface_heights_m.road;
+// T-4001: the landmarks are laid in cells (one mesh a cell, its own fire and pick ranges): every
+// landmark's triangles land whole in its cell, and each range indexes only its own cell's corners.
+{
+  const lm = createLandmarks({ doc: { ...doc, grounds: [], tracks: [] }, terrain, detail: 'full', streetTopY: streetTop });
+  const cells = lm.group.children.filter((o) => o.isMesh && o.name.startsWith('landmarks:'));
+  let tris = 0;
+  for (const m of cells) {
+    const verts = m.geometry.attributes.position.count; const index = m.geometry.index.array;
+    assert.ok(verts > 0 && index.length > 0, `${m.name} holds triangles`);
+    assert.ok(index.every((i) => i < verts), `${m.name} indexes only its own corners`);
+    assert.equal(m.userData.ranges.reduce((n, r) => n + r.count, 0) * 3, index.length, `${m.name} ranges cover its triangles`);
+    tris += index.length / 3;
+  }
+  assert.ok(cells.length > 1, 'the landmarks are laid in more than one cell');
+  assert.equal(tris, lm.census.triangles, 'every landmark triangle is drawn in some cell');
+  console.log(`ground layers 1871 | landmark cells: ${cells.length} cells, ${tris} triangles, all drawn`);
+  lm.dispose();
+}
 for (const k of Object.keys(doc)) if (Array.isArray(doc[k]) && k !== 'grounds') doc[k] = [];
 
 // Adjacent ground polygons cross a coverage-cell boundary. Check that yielding
