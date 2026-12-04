@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3550, ts: '2026-12-04T10:22:46.351Z', date: 'Dec 4, 2026, 4:22 AM CT', title: 'Missing 1871 buildings rebuilt from period pictures', kind: 'feature',
+    items: [
+      'Wood\'s Museum and its Randolph Street block, the Matteson House and the Marine Bank.',
+      'Twelve churches, George Rumsey\'s house and the old Soldiers\' Home, each matched to its picture.',
+      'Park Row facing Lake Park, the Fort Wayne freight depots, the round house and the Armory.',
+    ] },
   { v: 3549, ts: '2026-12-04T10:10:39.139Z', date: 'Dec 4, 2026, 4:10 AM CT', title: 'People move more like people', kind: 'fix',
     items: [
       'Someone standing who is eased aside now shuffles their feet instead of sliding over the ground.',
