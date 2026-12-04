@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3535, ts: '2026-12-04T03:14:36.815Z', date: 'Dec 3, 2026, 9:14 PM CT', title: 'Nearby menu on the right; board 1871 trains and omnibuses', kind: 'feature',
+    items: [
+      'R, the Nearby key or a controller opens one menu on the right: people and buildings with Examine, then Around you. Actions return to it.',
+      'Walk up to a moving train, horse car or omnibus and Board leads the menu; a click on it offers it too.',
+      'Story and question cards fold and drag; omnibus wheels turn.',
+    ] },
   { v: 3534, ts: '2026-12-04T03:02:51.521Z', date: 'Dec 3, 2026, 9:02 PM CT', title: 'Edit and replay Places cleanup', kind: 'feature',
     items: [
       'Compare the original Wine Store scan and refine, move or remove its furnishings.',
