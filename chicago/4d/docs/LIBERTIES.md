@@ -49209,3 +49209,13 @@ State Street viaduct's walkable underside (`renderers/web/js/viaduct-1871.js`).
 **How to resolve:** a census of trouser and coat colours in dated Chicago street photographs of 1865-75 could weight the cloths and the share of whole suits.
 **Ticket:** T-3553.
 **Recorded:** 2026-12-04 (T-3553).
+
+### L-weathering-3994 — The 1871 rolling stock, horse cars, drays and dock goods worn: soot, road dust, rust, faded and chipped paint, spoked wheels
+
+**Decision:** the owner, 2026-12-04: "The trains they look too clean shiny new perfect paint, and same with the equipment machines piles etc near all the trains, there are machines with block wheels and solid colors everywhere and you should be able to find or make a bunch of dirty textures to apply that will be very cheap to render for everyone"; "All the trains horse trains included" (T-3994).
+**Not invented:** nothing about any one locomotive, car or dray. That working wood-burning engines and their cars ran sooted and cinder-dusted, their paint sun-faded and their iron rusted, is what the period yard photographs show (the Great Central Depot stereographs of the 1860s, `L-1871-trains-3945`'s sources); cast-iron spoked car wheels and wooden spoked dray wheels were the common kinds of the 1860s and 1870s, beside plate wheels.
+**What is reconstructed:** the wear itself, as a made pattern and not a photograph: one 256 px tile of tileable noise generated in the page (`renderers/web/js/weathering.js`, no bytes shipped) read in each face's own plane, the amounts per kind (`PRESETS`: rolling stock, street cars, goods, heaps), which colours count as paint, brass or iron, where the dust rises to on a car (up to 1.9 m over the rail), and the spoked wheels' spokes (six on a car truck, eight on a horse car or dray). Every car of a kind wears the same pattern. The light tier keeps the drays' solid wheels (about 90,000 triangles saved).
+**How to resolve:** a dated photograph of a particular road's engines or cars settles their finish and their wheels; a road's paint and lettering records settle its colours, not their wear.
+**Ticket:** T-3994.
+**Review:** `renderers/web/js/weathering.js` (`grimePixels`, `PRESETS`, `weather`, `spokedWheelGeometry`), `renderers/web/js/trains-1871.js` (`truck`, `driverGeometry`), `renderers/web/js/horse-railway-1871.js` (`carGeometry`), `renderers/web/js/river-front-1871.js` (`Buf.spoked`, `dray`).
+**Recorded:** 2026-12-04 (T-3994).

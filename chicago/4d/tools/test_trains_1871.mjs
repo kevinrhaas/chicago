@@ -66,7 +66,46 @@ for (const [k, f] of Object.entries({ loco: T.locoGeometry, tender: T.tenderGeom
   if (k === 'loco') assert.ok(g.boundingBox.max.y > 4.2 && g.boundingBox.max.y < 4.8, `the stack's top ${g.boundingBox.max.y}`);
   if (k === 'coach') assert.ok(Math.abs(g.boundingBox.max.z - doc.stock.coach.length_m / 2) < 0.2, 'the coach is its length');
 }
-assert.ok(sizes.loco < 4000 && sizes.coach < 2500 && sizes.box < 1500, `triangles ${JSON.stringify(sizes)}`);
+// the owner's 2026-12-04 spoked truck wheels (weathering.js spokedWheelGeometry) cost ~120 triangles a wheel over
+// the old solid discs; a car's eight are drawn only in the near tier (NEAR_M), as one instanced draw per kind
+assert.ok(sizes.loco < 4000 && sizes.coach < 2500 && sizes.box < 1800, `triangles ${JSON.stringify(sizes)}`);
+
+// T-3994: the wear (weathering.js): a tile that tiles and fills its range, a patch that chains under
+// the stock's own hook and keys its program by both, and spoked wheels whose faces face out
+{
+  const W = await import(new URL('renderers/web/js/weathering.js', here).href);
+  const px = W.grimePixels(64, 7);
+  for (let k = 0; k < 4; k++) {
+    let lo = 255, hi = 0; for (let i = k; i < px.length; i += 4) { lo = Math.min(lo, px[i]); hi = Math.max(hi, px[i]); }
+    assert.ok(lo === 0 && hi === 255, `wear lane ${k} spans 0..255`);
+    // tileable: the last column runs on into the first as smoothly as any neighbour does
+    let seam = 0, inner = 0;
+    for (let y = 0; y < 64; y++) { seam += Math.abs(px[(y * 64 + 63) * 4 + k] - px[(y * 64) * 4 + k]); inner += Math.abs(px[(y * 64 + 31) * 4 + k] - px[(y * 64 + 32) * 4 + k]); }
+    assert.ok(seam < inner * 3 + 64 * 12, `wear lane ${k} wraps (seam ${seam}, inner ${inner})`);
+  }
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true });
+  m.onBeforeCompile = (sh) => { sh.vertexShader = '// own\n' + sh.vertexShader; };
+  m.customProgramCacheKey = () => 'own-key';
+  W.weather(m, 'rolling');
+  assert.equal(m.customProgramCacheKey(), 'chicago4d-weather:rolling|over:own-key');
+  const sh = { vertexShader: THREE.ShaderLib.physical.vertexShader, fragmentShader: THREE.ShaderLib.physical.fragmentShader, uniforms: {} };
+  m.onBeforeCompile(sh);
+  assert.ok(sh.vertexShader.startsWith('// own') && sh.vertexShader.includes('vWxP = transformed;'), 'the stock\'s own hook runs, then the wear');
+  assert.ok(sh.fragmentShader.includes('wxTap(') && sh.fragmentShader.includes('roughnessFactor = clamp(roughnessFactor + wxRough'), 'the wear is in the fragment');
+  assert.ok(sh.uniforms.uWxGrime?.value?.isDataTexture, 'the wear tile is bound');
+  const g = W.spokedWheelGeometry(0.42, 0.12, { spokes: 6, seg: 10, hubSides: 6 });
+  const P = g.getAttribute('position').array, N = g.getAttribute('normal').array;
+  let wrong = 0;
+  for (let t = 0; t < P.length; t += 9) {
+    const u = [P[t + 3] - P[t], P[t + 4] - P[t + 1], P[t + 5] - P[t + 2]], v = [P[t + 6] - P[t], P[t + 7] - P[t + 1], P[t + 8] - P[t + 2]];
+    const c = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    if (c[0] * N[t] + c[1] * N[t + 1] + c[2] * N[t + 2] < 0) wrong++;
+  }
+  assert.equal(wrong, 0, 'every spoked-wheel face is wound to face its normal');
+  g.computeBoundingBox();
+  assert.ok(Math.abs(g.boundingBox.max.y - 0.42) < 0.01 && Math.abs(g.boundingBox.max.x - 0.075) < 0.01, 'the wheel is its size, axle along x');
+  assert.ok(P.length / 9 < 200, `a spoked truck wheel is cheap (${P.length / 9} triangles)`);
+}
 
 // a mounted layer, at 4 p.m., the eye over the Great Central Depot looking south
 const layer = await T.mountTrains1871({ dataBase: new URL('data/', here), doc, hour: () => 16, document: null });

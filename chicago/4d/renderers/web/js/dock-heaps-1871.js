@@ -18,6 +18,7 @@
  * triangles; it is part of the landmarks' group and shows and hides with it.
  */
 import * as THREE from 'three';
+import { weather } from './weathering.js';
 
 // Display (sRGB) values, converted once to the linear values a vertex colour must be.
 const lin = (v) => (Array.isArray(v) ? v.map(lin) : v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -143,6 +144,7 @@ export function buildDockHeaps({ doc, groundH, detail = 'full', confidence = nul
   geometry.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
   geometry.computeBoundingSphere(); geometry.computeBoundingBox();
   const material = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.96, metalness: 0, name: 'context-1871-dock-heaps' });
+  weather(material, 'heap');      // the heaps' grime and soot, blotched (weathering.js)
   confidence?.patch(material);
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = `dock-heaps:${doc.scene}`;

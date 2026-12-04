@@ -627,6 +627,10 @@ const COVERAGE = [
   // T-3879: a landmark dressed to its photograph (the 1871 Union Depot), built by landmarks.js
   // through this module; the landmarks layer loads it at every door that draws landmarks.
   ['renderers/web/js/landmark-dress.js', [14], 'a landmark built to its picture: coursed K02 stone, openings, parapets (T-3879)'],
+  // T-3994: the made wear tile and its shader patch, loaded by landmarks.js (so at the /1904/ door
+  // part 14 boots) and by the 1871-only trains, horse cars, river front and dock heaps;
+  // tools/test_trains_1871.mjs holds the tile, the patch and the spoked wheel.
+  ['renderers/web/js/weathering.js', [14], 'wear on the plain-coloured stock, goods and landmarks (T-3994)'],
   // T-2109/T-2213. Only a transmissive pane is replaced, and only Glessner's GLB carries one: /1904/.
   ['renderers/web/js/glass.js', [14], "Glessner's dark panes, their blinds and sheen (T-2213)"],
   ['data/street_grid/', [14], 'the 1904 carriageways, block faces, alleys and parcels'],
