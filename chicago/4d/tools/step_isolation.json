@@ -2644,6 +2644,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/build_goto_places.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/build_landmarks.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -6247,6 +6251,10 @@
       "wrote_ignored": []
     },
     "tools/test_goto_photos_t3436.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_goto_places_t3993.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

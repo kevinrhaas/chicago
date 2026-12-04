@@ -48,6 +48,15 @@ const P = {
   wall: '<path d="M3 5.5h18v13H3z"/><path d="M3 9.8h18M3 14.2h18M9 5.5v4.3M15 5.5v4.3M6 9.8v4.4M12 9.8v4.4M18 9.8v4.4M9 14.2v4.3M15 14.2v4.3"/>',
   corner: '<path d="M2.5 9h6.5V2.5M15 2.5V9h6.5M2.5 15h6.5v6.5M15 21.5V15h6.5"/>',
   view: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  // T-3993: Go to's places drawn by layers (Kevin 2026-12-04: tunnel entrances, docks, the
+  // train station): a bowstring span, a depot's shed, a tunnel's mouth, a park's tree, a mill's
+  // stack, a pier's light.
+  bridge: '<path d="M2.5 15.5h19"/><path d="M4.5 15.5c2-5.5 13-5.5 15 0"/><path d="M8 15.5v-3.6M12 15.5v-4.6M16 15.5v-3.6"/><path d="M2.5 20.5c2.3-1.5 4.7-1.5 7 0s4.7 1.5 7 0 3.5-1 5 0"/>',
+  train: '<path d="M2.5 11L12 4.5l9.5 6.5"/><path d="M4.5 9.7v10.8M19.5 9.7v10.8"/><path d="M8 20.5v-6.5h8v6.5"/><path d="M2.5 20.5h19M9.5 17h5"/>',
+  tunnel: '<path d="M2.5 20.5h19"/><path d="M3.5 20.5V12a8.5 8.5 0 0 1 17 0v8.5"/><path d="M8 20.5v-8a4 4 0 0 1 8 0v8"/><path d="M12 20.5v-2.5"/>',
+  park: '<path d="M12 20.5v-6"/><path d="M12 14.5c-4.5 0-7-2.5-7-5.5S8 3.5 12 3.5s7 3 7 6-2.5 5-7 5z"/><path d="M2.5 20.5h19"/>',
+  works: '<path d="M2.5 20.5h19"/><path d="M3.5 20.5V12l5 3v-3l5 3v-3l5 3v5.5"/><path d="M17 15V3.5h2.5V15"/>',
+  pier: '<path d="M9.5 20.5l1-12h3l1 12"/><path d="M9.5 8.5h5M10.5 8.5V6l1.5-2.5L13.5 6v2.5"/><path d="M2.5 20.5h19M5 17.5h3.5M15.5 17.5H19"/>',
   // the arrival's three choices
   jaunts: '<circle cx="5.5" cy="18.5" r="2"/><path d="M7.5 18.5h4.5a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7.5"/><path d="M16.5 10V2.5l4 1.8-4 1.8"/>',
   start: '<path d="M12 21.5s-6.5-6.4-6.5-11.5a6.5 6.5 0 0 1 13 0c0 5.1-6.5 11.5-6.5 11.5z"/><circle cx="12" cy="10" r="2.4"/>',
