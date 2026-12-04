@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3564, ts: '2026-12-04T20:00:22.176Z', date: 'Dec 4, 2026, 2:00 PM CT', title: 'Prairie Avenue households take turns outside', kind: 'fix',
+    items: [
+      'No more than three of one household are out at their front gate at once.',
+      'Everyone still comes out three times a day; big households take turns through the morning, afternoon and evening.',
+      'Those out together stand further apart on the walk and lawn.',
+    ] },
   { v: 3563, ts: '2026-12-04T19:47:42.333Z', date: 'Dec 4, 2026, 1:47 PM CT', title: 'Greet keeps you on the actions list', kind: 'fix',
     items: [
       'Greet from the Nearby menu greets and stays on its row; only Examine opens the person\'s card.',
