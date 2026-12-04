@@ -35,14 +35,14 @@
       "block_not_on_the_sheet": 0,
       "description_not_read": 3
     },
-    "structures_placed": 1148,
+    "structures_placed": 1152,
     "structures_reached": 147,
     "structures_reached_by_grade": {
       "inferred": 38,
       "reconstructed": 109
     },
     "structures_unreached_by_section": {
-      "09": 615,
+      "09": 619,
       "10": 4,
       "15": 2,
       "16": 80,
@@ -40091,6 +40091,7 @@
       "mansion_house",
       "mansion_house_stable",
       "mason_blacksmith_shop",
+      "matteson_house_1871",
       "mckee_log_house",
       "merchants_insurance_building_1871",
       "miller_house",
@@ -40118,6 +40119,8 @@
       "physicians_office",
       "pierce_blacksmith_shop",
       "pruyne_kimball_drugstore",
+      "randolph_front_west_of_woods_museum_1871",
+      "randolph_fronts_east_of_woods_museum_1871",
       "recon_1835_bank_freight_f3_001",
       "recon_1835_blk_lake_clark_a3_04",
       "recon_1835_blk_lake_clark_c1_01",
@@ -40619,6 +40622,7 @@
       "wolf_point_tavern",
       "wolf_point_tavern_stable",
       "wolf_point_trading_camp",
+      "woods_museum_1871",
       "wright_building_to_let_a",
       "wright_building_to_let_b",
       "wrights_stable_1871"
