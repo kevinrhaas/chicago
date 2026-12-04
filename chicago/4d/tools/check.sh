@@ -946,6 +946,10 @@ step "Sleeve hems and cuffs bend with the wrist as one band, no ragged edge; the
   node tools/test_human_sleeve.mjs
 step "Townsmen's 1830s trousers are full at the waistband, pleated, tapered to the ankle and strapped under the shoe; the shirt is white linen gathered into a wristband, nothing through, standing and walking, at every level, no mesh added (T-3553)" \
   node tools/test_human_tailor_1835.mjs
+step "Everyday trousers fall straight from the knee and boys' jackets hang from the chest, outward only, sleeves untouched, buttons carried, at every level, in both cloth paths (T-3553)" \
+  node tools/test_human_ease.mjs
+step "No head or hair comes out through the crown of any made hat a dress file gives, every year and season, near and far (T-3553)" \
+  node tools/test_human_hat_clear.mjs
 step "The 1812 private wears the regulars' coat: skirts below the coatee's and tape on his breast button holes, at every level, standing and walking; the 1835 garrison as drawn (T-3553)" \
   node tools/test_human_regulars.mjs
 step "John J. Glessner's frock coat stops at the knee, is taken in at the waist, opens on the shirt front, has a white standing collar and a back vent, standing and walking, at every level (T-3553)" \
