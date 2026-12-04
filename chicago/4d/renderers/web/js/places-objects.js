@@ -25,10 +25,15 @@ export function inspectObjects(entries, model, camera, { slug, prepare, inspecte
   if (!entries?.length) return null;
   const objects = new Map(entries.map((entry) => [entry.id, { entry, nodes: [] }]));
   const storageKey = `chicago4d.places.objects.v1.${slug}`;
-  model.traverse((node) => {
-    objects.get(node.userData.placeObject)?.nodes.push({ node, visible: node.visible });
-  });
-  for (const [id, object] of objects) if (!object.nodes.length) throw new Error('Missing place object ' + id);
+  function indexModel(root) {
+    model = root;
+    for (const object of objects.values()) object.nodes = [];
+    model.traverse((node) => {
+      objects.get(node.userData.placeObject)?.nodes.push({ node, visible: node.visible });
+    });
+    for (const [id, object] of objects) if (!object.nodes.length) throw new Error('Missing place object ' + id);
+  }
+  indexModel(model);
 
   const dialog = document.createElement('dialog');
   dialog.id = 'place-object-card';
@@ -145,6 +150,7 @@ export function inspectObjects(entries, model, camera, { slug, prepare, inspecte
   }
 
   function open(point) {
+    refreshRayTargets();
     camera.updateMatrixWorld();
     ray.far = INSPECTION_DISTANCE_M;
     ray.setFromCamera(point || center, camera);
@@ -233,5 +239,11 @@ export function inspectObjects(entries, model, camera, { slug, prepare, inspecte
     },
   };
 
-  return { app, open, canSee, get active() { return dialog.open; } };
+  return { app, open, canSee,
+    useScannedModel(root) {
+      if (root !== model) indexModel(root);
+      refreshRayTargets();
+    },
+    get hiddenIds() { return [...overrides.keys()]; },
+    get active() { return dialog.open; } };
 }

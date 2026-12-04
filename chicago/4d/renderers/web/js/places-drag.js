@@ -4,7 +4,7 @@ const DRAG_PIXELS = 6;
 const MOVE_LIMIT = 10;
 
 /** Move a tagged model in its local east/north plane, using the point the visitor grabbed. */
-export function installPlaceDrag({ canvas, camera, cleanup, editor, cell }) {
+export function installPlaceDrag({ canvas, camera, cleanup, editor, cell, canEdit = () => true, consume = () => {} }) {
   const ray = new Raycaster();
   const point = new Vector2();
   const plane = new Plane(new Vector3(0, 1, 0));
@@ -42,29 +42,35 @@ export function installPlaceDrag({ canvas, camera, cleanup, editor, cell }) {
   }
 
   canvas.addEventListener('pointerdown', (event) => {
-    if (!cleanup.active || editor.walking || editor.active || !event.isPrimary || event.button !== 0 || drag) return;
+    if (!canEdit() || !cleanup.active || !editor.editing || editor.view !== 'restored' || editor.walking || editor.active || !event.isPrimary || event.button !== 0 || drag) return;
     aim(event);
     let hit;
     const id = cleanup.pick((meshes) => {
       hit = ray.intersectObjects(meshes, false)[0];
       return hit?.object;
     });
-    if (!id) return;
+    if (!id || !editor.canSelectOnCanvas(id)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    consume();
     drag = { pointer: event.pointerId, id, x: event.clientX, y: event.clientY, grab: hit.point.clone(), initial: null };
     plane.constant = -drag.grab.y;
     canvas.setPointerCapture(event.pointerId);
-  });
+  }, {capture: true});
   canvas.addEventListener('pointermove', (event) => {
-    if (drag?.pointer === event.pointerId) move(event);
-  });
+    if (drag?.pointer !== event.pointerId) return;
+    event.stopImmediatePropagation();
+    move(event);
+  }, {capture: true});
   canvas.addEventListener('pointerup', (event) => {
     if (drag?.pointer !== event.pointerId) return;
+    event.stopImmediatePropagation();
     if (drag.initial || distance(event) >= DRAG_PIXELS) {
       move(event);
       if (drag.initial) editor.endTransform();
     } else editor.select(drag.id);
     drag = null;
-  });
+  }, {capture: true});
   const cancel = (event) => {
     if (drag?.pointer !== event.pointerId) return;
     if (drag.initial) editor.endTransform({ cancel: true });

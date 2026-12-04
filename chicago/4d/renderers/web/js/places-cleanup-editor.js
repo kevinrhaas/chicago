@@ -1,3 +1,4 @@
+import { placeIcon } from './places-icons.js';
 /** Author source-bound Places drafts and preview their cleanup replay. */
 import { normal } from './destinations.js';
 import { furniturePlacementLimit, furniturePlacements } from './places-furniture-data.js';
@@ -53,13 +54,13 @@ const copy = LANG === 'es' ? {
   arrangementDuplicate: 'Ya existe una disposición con ese nombre.', mixedFinishes: 'Acabados variados',
   patchCount: (count) => `${count} ${count === 1 ? 'superficie' : 'superficies'}`,
 } : {
-  cleanup: 'Edit place', find: 'Find objects', findSurfaces: 'Find surfaces',
+  cleanup: 'Room views', find: 'Find objects', findSurfaces: 'Find surfaces',
   noMatch: 'Nothing matches your search.', objects: 'Objects', surfaces: 'Surfaces',
   furniture: 'Furniture', findFurniture: 'Find furniture', category: 'Category',
   allCategories: 'All categories', otherPieces: 'Other pieces',
   available: 'Available', inRoom: 'In room', addToRoom: 'Add to room',
   editPlacement: 'Edit placement',
-  sharedLibrary: 'Shared library', findLibrary: 'Find library furniture',
+  sharedLibrary: 'Furniture library', findLibrary: 'Find library furniture',
   duplicate: 'Duplicate', removeFurniture: 'Remove furniture', furniturePosition: 'Position',
   furnished: 'Furniture added.', furnitureRemoved: 'Furniture removed.',
   furnitureLimit: 'Remove a library piece to add another.',
@@ -252,7 +253,7 @@ function draftFor(record, objects, surfaces, { pieces, items, validAnchor }) {
 
 export function createCleanupEditor({
   record, replay, furnitureCatalog = replay.furnitureCatalog ?? [], furnishedPlan,
-  prepare = () => {}, prepareWalk = () => {},
+  prepare = () => {}, prepareWalk = () => {}, capturePose = () => null, restorePose = () => {}, catalogURL, onMode = () => {}, onLibrary = () => {},
 }) {
   if (!record.cleanupReview?.objects?.length) return null;
   const catalog = new Map(record.objects.map((entry) => [entry.id, entry]));
@@ -314,13 +315,26 @@ export function createCleanupEditor({
   film.querySelector('[data-action="close"]').textContent = copy.close;
 
   let reviewOpen = false;
+  let entryPose;
+  let kind = 'objects';
   let ready = false;
   let started = false;
   let pending = false;
   let failed = false;
   let emptying = false;
   let editFeedback = '';
-  let view = 'tidied';
+  let view = 'original';
+  let tidyLevel = 'gentle';
+  const tidyDecisions = new Map();
+  const tidyHistory = [];
+  const tidyChoice = id => tidyDecisions.get(id) ?? (tidyLevel === 'reviewed' ? 'refine' : 'keep');
+  const tidyPlan = () => draft.basePlan(new Map(objects.map(({ id }) => [id, tidyChoice(id)])));
+  let updateModeControls = () => {};
+  let exporting = false;
+  function rememberTidy() {
+    tidyHistory.push([tidyLevel, new Map(tidyDecisions)]);
+    if (tidyHistory.length > historyLimit) tidyHistory.shift();
+  }
   let selectedId = null;
   let operation = 0;
   let walking = false;
@@ -361,13 +375,22 @@ export function createCleanupEditor({
   }
 
   function undo() {
-    if (!reviewOpen || !ready || film.open || transform || emptying || !history.length) return false;
+    if (!reviewOpen || !ready || film.open || transform || emptying) return false;
+    if (view === 'tidied') {
+      const prior = tidyHistory.pop();
+      if (!prior) return false;
+      tidyLevel = prior[0];
+      tidyDecisions.clear();
+      for (const [id, value] of prior[1]) tidyDecisions.set(id, value);
+      paintInspector(); void present(); return true;
+    }
+    if (view !== 'restored' || !history.length) return false;
     restore(history.pop());
     draft.save();
     editFeedback = '';
     walkFailed = false;
     setWalking(false);
-    view = 'tidied';
+    view = 'restored';
     paintInspector();
     void present();
     return true;
@@ -399,8 +422,8 @@ export function createCleanupEditor({
     focus = false, filmPreview = false, start = false, checkRoutes = true,
     plan = draft.plan(), previewView = view, previewHidden = hidden,
   } = {}) {
-    const displayed = !filmPreview && !start && previewView !== 'tidied'
-      ? (previewView === 'refurnished' ? demo : restoredPlan) : plan;
+    const displayed = filmPreview || start || previewView === 'restored' ? plan
+      : previewView === 'tidied' ? tidyPlan() : restoredPlan;
     const request = ++operation;
     const report = checkRoutes || !ready;
     if (report) {
@@ -411,13 +434,13 @@ export function createCleanupEditor({
     }
     try {
       const result = start ? await replay.start(plan) : await replay.review(displayed, {
-        selectedId: filmPreview || previewView !== 'tidied' ? null : selectedId,
-        hiddenIds: filmPreview || previewView !== 'tidied' ? [] : [...previewHidden],
+        selectedId: filmPreview || !['restored','tidied'].includes(previewView) ? null : selectedId,
+        hiddenIds: filmPreview || previewView !== 'restored' ? [] : [...previewHidden],
         original: filmPreview || previewView === 'original',
         empty: !filmPreview && previewView === 'empty',
         walking: !filmPreview && walking,
         checkRoutes,
-        focus: focus && previewView === 'tidied',
+        focus: focus && ['restored','tidied'].includes(previewView),
       });
       if (request !== operation) return false;
       if (result === false) throw new Error('Cleanup preview unavailable');
@@ -441,12 +464,12 @@ export function createCleanupEditor({
   }
 
   function edited(change, { persist = true, repaint = true, focus = false, message = '' } = {}) {
-    if (!reviewOpen || view !== 'tidied' || transform || emptying) return;
+    if (!reviewOpen || view !== 'restored' || exporting || transform || emptying) return;
     const before = snapshot();
     change();
     if (!remember(before, persist)) return;
     editFeedback = message;
-    view = 'tidied';
+    view = 'restored';
     walkFailed = false;
     setWalking(false);
     if (repaint) paintInspector();
@@ -454,8 +477,11 @@ export function createCleanupEditor({
   }
 
   function chooseView(next) {
-    if (view === next || transform || emptying) return;
+    if (view === next || transform || emptying || exporting || film.open) return;
     view = next;
+    selectedId = null;
+    onMode(view);
+    updateModeControls();
     editFeedback = '';
     walkFailed = false;
     setWalking(false);
@@ -470,7 +496,7 @@ export function createCleanupEditor({
     editFeedback = '';
     setWalking(false);
     const request = operation + 1;
-    const shown = await present({ plan: draft.plan(false, removals, []), previewView: 'tidied', previewHidden: [] });
+    const shown = await present({ plan: draft.plan(false, removals, []), previewView: 'restored', previewHidden: [] });
     if (request !== operation || !reviewOpen) return;
     emptying = false;
     if (!shown) {
@@ -480,16 +506,16 @@ export function createCleanupEditor({
     }
     restore({ plan: draft.plan(true, removals, []), hidden: [] });
     remember(before, true);
-    view = 'tidied';
+    view = 'restored';
     walkFailed = false;
     editFeedback = copy.roomEmptied;
     paintInspector();
     paintPanel();
   }
 
-  function addFurniture(catalogId, { near, rotation = 0 } = {}) {
+  function addFurniture(catalogId, { near, rotation = 0, browse = false } = {}) {
     if (!reviewOpen || !ready || pending || walking || transform || emptying || film.open
-        || view !== 'tidied' || !pieces.has(catalogId)) return;
+        || view !== 'restored' || !pieces.has(catalogId)) return;
     if (draft.placements.size >= furniturePlacementLimit) {
       editFeedback = copy.furnitureLimit;
       paintPanel();
@@ -504,8 +530,8 @@ export function createCleanupEditor({
     const id = 'furniture-' + crypto.randomUUID();
     edited(() => {
       draft.placements.set(id, { id, catalogId, at: [...at], rotation });
-      chooseItem(id, true, { preview: false });
-    }, { focus: !near, message: copy.furnished });
+      if (!browse) chooseItem(id, true, { preview: false });
+    }, { focus: !near && !browse, message: copy.furnished });
   }
 
   async function toggleWalk() {
@@ -555,7 +581,9 @@ export function createCleanupEditor({
     icon: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h5L21 8l-5-5L4 15zM13 6l5 5M4 15l5 5"/></svg>',
     shown() {
       if (reviewOpen) return;
+      entryPose = capturePose();
       prepare();
+      setWalking(false);
       reviewOpen = true;
       document.body.setAttribute('data-place-editing', '');
       paintArrangements();
@@ -563,18 +591,12 @@ export function createCleanupEditor({
     },
     hidden() {
       if (!reviewOpen) return;
-      reviewOpen = ready = started = pending = failed = walkFailed = false;
-      emptying = false;
-      editFeedback = '';
-      view = 'tidied';
-      setWalking(false);
+      reviewOpen = false;
       clearTransform(true);
-      hidden.clear();
-      history.length = 0;
-      operation++;
+      if (entryPose && !walking) restorePose(entryPose);
+      entryPose = null;
       document.body.removeAttribute('data-place-editing');
       if (film.open) film.close();
-      replay.exit();
       paintPanel();
     },
     mount(panel) {
@@ -584,13 +606,18 @@ export function createCleanupEditor({
           <button type="button" class="recall-cancel" data-action="tidied" data-copy="tidied" aria-pressed="true"></button>
           <button type="button" class="recall-cancel" data-action="restored" data-copy="restored" aria-pressed="false"></button>
           <button type="button" class="recall-cancel" data-action="empty" data-copy="empty" aria-pressed="false"></button>
-          <button type="button" class="recall-cancel" data-action="refurnished" data-copy="refurnished" aria-pressed="false"></button>
+        </div>
+        <div data-source-credit><strong data-credit-name></strong><details><summary>Source permissions</summary><p data-license></p></details></div>
+        <p data-shell-info>The clean shell shows the room without movable furnishings. Your saved arrangement stays available in Restored.</p>
+        <label data-tidy-level>Cleanup level <select><option value="gentle">Preserve scanned pieces</option><option value="reviewed">Preview reviewed refinements</option></select></label>
+        <div class="place-edit-actions" data-presets>
+          <button type="button" class="recall-cancel" data-action="originals">Recreated originals</button>
+          <button type="button" class="recall-cancel" data-action="refurnished">Furnished preset</button>
         </div>
         <div class="place-edit-actions">
           <button type="button" class="recall-cancel" data-action="walk" aria-pressed="false" aria-describedby="place-edit-route"></button>
-          <button type="button" class="recall-cancel" data-action="empty-room" data-copy="emptyRoom"></button>
+          <button type="button" class="recall-cancel" data-action="empty-room"></button>
           <button type="button" class="recall-cancel" data-action="undo" data-copy="undo"></button>
-          <button type="button" class="recall-cancel" data-action="export" data-copy="export"></button>
           <button type="button" class="nav-key nav-primary" data-action="replay"></button>
         </div>
         <p class="place-object-status" data-preview-status role="status"></p>
@@ -664,11 +691,20 @@ export function createCleanupEditor({
             </div>
           </section>
         </div>
+        <div data-model-export>
+          <small>Textured GLB · current arrangement</small>
+          <div class="place-export-actions">
+            <button class="nav-key nav-primary" type="button" data-action="export-model">Export model</button>
+            <button class="recall-cancel" type="button" data-action="export">Download edit plan</button>
+          </div>
+          <p role="status" data-export-status></p>
+        </div>
       </div>`;
 
       const get = (selector) => panel.querySelector(selector);
       const action = (id) => get(`[data-action="${id}"]`);
       const workspace = get('.place-edit-workspace');
+      action('export-model').prepend(placeIcon('export'));
       const views = get('.place-edit-views');
       const compare = action('compare');
       const tidied = action('tidied');
@@ -676,6 +712,14 @@ export function createCleanupEditor({
       const empty = action('empty');
       const refurnished = action('refurnished');
       refurnished.hidden = !demo;
+      get('[data-credit-name]').textContent = record.source.credit;
+      get('[data-license]').textContent = record.source.license;
+      compare.textContent = 'Scanned'; empty.textContent = 'Emptied';
+      const level = get('[data-tidy-level] select');
+      level.onchange = () => { rememberTidy(); tidyLevel = level.value; void present(); };
+      action('originals').onclick = () => edited(() => restore({plan: restoredPlan, hidden: []}));
+      action('empty-room').textContent = 'Blank arrangement';
+      action('export').textContent = 'Download edit plan';
       const emptyRoomButton = action('empty-room');
       const walk = action('walk');
       const undoButton = action('undo');
@@ -723,7 +767,6 @@ export function createCleanupEditor({
       const arrangementFeedback = get('[data-arrangement-status]');
       const loadArrangement = action('load-arrangement');
       const deleteArrangement = action('delete-arrangement');
-      let kind = 'objects';
 
       for (const node of panel.querySelectorAll('[data-copy]')) node.textContent = copy[node.dataset.copy];
       for (const choice of choices) treatment.add(new Option(copy[choice], choice));
@@ -745,7 +788,24 @@ export function createCleanupEditor({
         button.addEventListener('click', () => {
           if (!transform) chooseItem(id, true, { browseFurniture: kind === 'furniture' });
         });
-        row.append(button);
+        if (rowKind === 'library') {
+          row.classList.add('place-gallery-item');
+          if (entry.thumbnail && catalogURL) {
+            const img = document.createElement('img');
+            img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.width = 144; img.height = 124;
+            img.addEventListener('error', () => img.remove(), {once: true});
+            img.src = new URL(entry.thumbnail, catalogURL);
+            button.prepend(img);
+          }
+          const meta = document.createElement('small');
+          meta.textContent = [entry.category, entry.footprint.join(' × ') + ' m', entry.provenance.credit].filter(Boolean).join(' · ');
+          button.append(meta);
+          const add = document.createElement('button');
+          add.type = 'button'; add.className = 'nav-key'; add.append(placeIcon('add'), document.createTextNode(copy.addToRoom));
+          add.setAttribute('aria-label', 'Add ' + entry.name + ' to room');
+          add.onclick = () => addFurniture(entry.id, {browse: true});
+          row.append(button, add);
+        } else row.append(button);
         list.append(row);
         const terms = [entry.name, entry.id, entry.category, entry.archetype, group, ...(entry.tags ?? [])];
         const index = normal(terms.filter((term) => typeof term === 'string').join(' '));
@@ -883,7 +943,7 @@ export function createCleanupEditor({
       function paintArrangementActions() {
         loadArrangement.disabled = !ready || !!transform || emptying || !arrangements.value;
         deleteArrangement.disabled = !!transform || emptying || !arrangements.value;
-        saveForm.querySelector('button').disabled = !ready || view !== 'tidied' || !!transform || emptying;
+        saveForm.querySelector('button').disabled = !ready || view !== 'restored' || !!transform || emptying;
       }
 
       paintArrangements = (selection = arrangements.value) => {
@@ -895,26 +955,38 @@ export function createCleanupEditor({
       };
 
       paintPanel = () => {
-        workspace.setAttribute('aria-busy', String(pending));
+        workspace.setAttribute('aria-busy', String(pending || exporting));
+        // Freeze the exported arrangement while materials are being encoded.
+        for (const child of workspace.children) {
+          if (!child.hasAttribute('data-model-export')) child.inert = exporting;
+        }
+        workspace.dataset.mode = view;
+        workspace.dataset.kind = kind;
+        level.value = tidyLevel;
+        updateModeControls();
+        compare.textContent = 'Scanned'; empty.textContent = 'Emptied';
+        action('export').textContent = 'Download edit plan'; emptyRoomButton.textContent = 'Blank arrangement';
         for (const [button, state] of [[compare, 'original'], [tidied, 'tidied'], [restored, 'restored'],
           [empty, 'empty'], [refurnished, 'refurnished']]) {
           button.setAttribute('aria-pressed', String(view === state));
           button.disabled = !ready || !!transform || emptying;
         }
-        const alreadyEmpty = view === 'tidied' && !hidden.size && !draft.placements.size
+        const alreadyEmpty = view === 'restored' && !hidden.size && !draft.placements.size
           && [...draft.decisions.values()].every((choice) => choice === 'remove');
         emptyRoomButton.disabled = !ready || pending || !!transform || emptying || (alreadyEmpty && !failed);
         play.textContent = failed ? copy.retry : copy.preview;
         play.disabled = pending || !!transform || emptying || (!ready && !failed);
-        action('export').disabled = view !== 'tidied' || !!transform || emptying;
-        undoButton.disabled = !ready || !!transform || emptying || !history.length;
+        action('export').disabled = view !== 'restored' || !!transform || emptying;
+        undoButton.disabled = !ready || !!transform || emptying || !(view === 'tidied' ? tidyHistory : history).length;
         hide.textContent = hidden.has(selectedId) ? copy.show : copy.hide;
 
-        const editable = ready && view === 'tidied' && !walking && !transform && !emptying;
+        const editable = ready && view === 'restored' && !walking && !transform && !emptying;
         furnishButton.disabled = duplicate.disabled = removeFurniture.disabled = !editable || pending || film.open;
         const { move, rotation: degrees } = draft.transformFor(selectedId);
         const removed = draft.decisions.get(selectedId) === 'remove';
-        treatment.disabled = tint.disabled = texture.disabled = !editable;
+        tint.disabled = texture.disabled = !editable;
+        treatment.disabled = !(editable || (ready && view === 'tidied' && !pending));
+        if (view === 'tidied' && selectedId) treatment.value = tidyChoice(selectedId);
         position.disabled = hide.disabled = !editable || removed;
         resetPosition.disabled = !editable || !(move.some(Boolean) || degrees);
         resetFinish.disabled = !editable || !patchesFor(selectedId).some((id) => draft.finishes.has(id));
@@ -933,6 +1005,23 @@ export function createCleanupEditor({
           : blocked.length ? `${copy.routesBlocked} · ${blocked.join(', ')}` : copy.routesClear;
         if (routeFeedback.textContent !== routeMessage) routeFeedback.textContent = routeMessage;
         paintList();
+      };
+      updateModeControls = () => {
+        if (view === 'tidied' && kind !== 'objects') { kind = 'objects'; paintKind(); }
+        get('[data-source-credit]').hidden = view !== 'original';
+        get('[data-shell-info]').hidden = view !== 'empty';
+        walk.hidden = get('#place-edit-route').hidden = view === 'original';
+        feedback.hidden = view === 'original' && !failed && !pending;
+        get('[data-tidy-level]').hidden = view !== 'tidied';
+        get('[data-presets]').hidden = get('[data-model-export]').hidden = view !== 'restored';
+        action('export-model').disabled = !ready || pending || exporting || failed || !!transform || emptying;
+        get('.place-edit-main').hidden = !['restored','tidied'].includes(view);
+        get('.place-edit-arrangements').hidden = view !== 'restored';
+        kinds.hidden = view !== 'restored';
+        for (const control of [emptyRoomButton, action('export')]) control.hidden = view !== 'restored';
+        undoButton.hidden = !['restored','tidied'].includes(view);
+        play.hidden = !['restored','tidied'].includes(view);
+        paintInspector();
       };
       chooseItem = (id, focus, { preview = true, browseFurniture = false } = {}) => {
         if (emptying) return;
@@ -954,6 +1043,7 @@ export function createCleanupEditor({
         const next = event.target.closest('button[data-kind]')?.dataset.kind;
         if (!next || next === kind || transform || emptying) return;
         kind = next;
+        if (kind === 'library') onLibrary();
         selectedId = null;
         search.value = '';
         paintKind();
@@ -1003,7 +1093,11 @@ export function createCleanupEditor({
         else search.focus();
       });
 
-      treatment.addEventListener('change', () => edited(() => draft.decisions.set(selectedId, treatment.value)));
+      treatment.addEventListener('change', () => {
+        if (view === 'tidied' && draft.decisions.has(selectedId)) {
+          rememberTidy(); tidyDecisions.set(selectedId, treatment.value); void present();
+        } else edited(() => draft.decisions.set(selectedId, treatment.value));
+      });
       snap.addEventListener('change', () => { snapping = snap.checked; });
       const numeric = [...offsets, rotation];
       for (const input of numeric) {
@@ -1060,7 +1154,7 @@ export function createCleanupEditor({
       arrangements.addEventListener('change', paintArrangementActions);
       saveForm.addEventListener('submit', (event) => {
         event.preventDefault();
-        if (transform || emptying || !ready || view !== 'tidied') return;
+        if (transform || emptying || !ready || view !== 'restored') return;
         const name = arrangementName.value.trim();
         if (!name || name.length > nameLimit) return;
         const saved = draft.arrangements();
@@ -1084,7 +1178,7 @@ export function createCleanupEditor({
           return;
         }
         edited(() => restore({ plan: saved, hidden: [] }));
-        chooseView('tidied');
+        chooseView('restored');
         arrangementFeedback.textContent = copy.arrangementLoaded;
       });
       deleteArrangement.addEventListener('click', () => {
@@ -1101,11 +1195,11 @@ export function createCleanupEditor({
         arrangementFeedback.textContent = copy.arrangementDeleted;
       });
 
-      compare.addEventListener('click', () => chooseView(view === 'original' ? 'tidied' : 'original'));
+      compare.addEventListener('click', () => chooseView('original'));
       tidied.addEventListener('click', () => chooseView('tidied'));
       restored.addEventListener('click', () => chooseView('restored'));
       empty.addEventListener('click', () => chooseView('empty'));
-      refurnished.addEventListener('click', () => { if (demo) chooseView('refurnished'); });
+      refurnished.addEventListener('click', () => { if (demo) edited(() => restore({plan: demo, hidden: []})); });
       emptyRoomButton.addEventListener('click', () => { void emptyRoom(); });
       walk.addEventListener('click', () => { void toggleWalk(); });
       undoButton.addEventListener('click', undo);
@@ -1121,8 +1215,29 @@ export function createCleanupEditor({
         film.showModal();
         void present({ filmPreview: true });
       });
+      action('export-model').addEventListener('click', async () => {
+        if (view !== 'restored' || !ready || pending || exporting || failed || transform || emptying) return;
+        exporting = true;
+        const status = get('[data-export-status]');
+        status.textContent = 'Preparing the textured room…';
+        paintPanel();
+        let url;
+        try {
+          const blob = await replay.exportModel(draft.plan());
+          url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url; link.download = record.slug + '-edited.glb';
+          document.body.append(link); link.click(); link.remove();
+          status.textContent = 'GLB download started.';
+        } catch {
+          status.textContent = 'The model could not be exported. Reopen the room preview and try again.';
+        } finally {
+          if (url) setTimeout(() => URL.revokeObjectURL(url), 60000);
+          exporting = false; paintPanel();
+        }
+      });
       action('export').addEventListener('click', () => {
-        if (view !== 'tidied' || transform || emptying) return;
+        if (view !== 'restored' || transform || emptying) return;
         const data = new Blob([JSON.stringify(draft.plan(), null, 2) + '\n'], { type: 'application/json' });
         const url = URL.createObjectURL(data);
         const link = document.createElement('a');
@@ -1141,11 +1256,19 @@ export function createCleanupEditor({
   };
 
   return {
-    app,
+    app, chooseView,
+    baseline() { return present(); },
+    get view() { return view; },
+    resumeWalk() {
+      if (!ready || pending || exporting || transform || emptying || film.open) return false;
+      if (view !== 'original' && (!replay.routeStatus?.entryOpen || replay.routeStatus.blocked?.length)) return false;
+      setWalking(true); prepareWalk(); void present(); return true;
+    },
     get active() { return film.open; },
     get editing() { return reviewOpen; },
+    canSelectOnCanvas(id) { return !isSurface(id) || kind === 'surfaces'; },
     get snapping() { return snapping; },
-    get walking() { return reviewOpen && walking && !film.open; },
+    get walking() { return walking && !film.open; },
     undo,
     select(id) {
       if (!reviewOpen || film.open || walking || transform || emptying || !itemFor(id)) return false;
@@ -1155,7 +1278,7 @@ export function createCleanupEditor({
     beginTransform(id) {
       const absolute = draft.placements.has(id);
       const scanned = draft.decisions.has(id) && draft.decisions.get(id) !== 'remove';
-      if (!reviewOpen || !ready || pending || film.open || transform || emptying || walking || view !== 'tidied'
+      if (!reviewOpen || !ready || pending || exporting || film.open || transform || emptying || walking || view !== 'restored'
           || (!absolute && !scanned) || hidden.has(id)) return null;
       const initial = draft.transformFor(id);
       transform = { id, before: snapshot(), initial };

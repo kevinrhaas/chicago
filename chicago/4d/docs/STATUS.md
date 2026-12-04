@@ -35,6 +35,14 @@ Cloud Play could replace successful Firestore reads with an earlier site view. T
 
 Settings → You shows the current account above the character editor in every year. Sign out returns to that year's sign-in screen after the session ends. If sign-out fails, the visitor can retry in place.
 
+## T-4006 — Public Places Navigator and edited GLB (4 December 2026)
+
+The dev candidate opens Wine Store and Aon Lobby in Scanned. Tidied and Emptied preserve the visitor’s Restored layout. Restored includes original furnishings, presets, browser-local named arrangements and a gallery of five public catalog models. Export model writes a textured GLB locally. Download edit plan retains the source-bound JSON.
+
+The local public launcher was exercised with desktop Chromium and Chromium touch emulation. In both rooms a real pointer drag moved a catalog chair and preserved mouse selection. Blender reopened the downloaded GLBs and matched the moved coordinates, 30-degree rotation and intended omissions. Wine Store’s exported floor used the selected photo texture and tint. Both rooms retained named layouts after reload. The desktop gallery occupied 700 of 1280 pixels. The narrow capture used a 390-pixel viewport with a scrollable sheet.
+
+Full headed-desktop, physical-device and exact-head release verification remain outstanding. This public-viewer change is independent of the held T-4003/T-4004 private import, waitlist and Visitors release.
+
 ## T-3970 — Places pilot and Wine Store (2 December 2026)
 
 The Wine Store pilot imports one MatterPak into an editable Blender scene, a GLB with all 62 source color maps intact, two walkthrough tiers and a walkable floor grid. The Places launcher and viewer share Chicago 4D accounts, settings, Navigator and controls. The owner approved public sharing of this sample on 2 December 2026. The published package carries both web tiers, the source record, the floor grid, and a launcher photo. See [Places and MatterPak imports](PLACES.md).
