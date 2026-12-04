@@ -32,6 +32,60 @@ export const ASK_COUNT = 5;
 const ASKED_MAX = 4000;
 
 const local = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
+// T-3553 (the owner, 2026-12-03: "when you give an answer, gently restate the question and then
+// answer, like 'what's my favorite color? oh, blue'"): the question as the teller says it back,
+// its persons turned (you to I, my to your), then a breath, before the answer.
+const AUX = new Set(['do', 'does', 'did', 'can', 'could', 'will', 'would', 'shall', 'should', 'have', 'has', 'had',
+  'are', 'were', 'is', 'was', 'may', 'might', 'must', "don't", "didn't", "won't", "can't", "haven't", "aren't", "weren't", "wouldn't", "couldn't"]);
+// After these, "you" is spoken to (me); elsewhere it is the one doing (I).
+const TO_YOU = new Set(['to', 'for', 'with', 'at', 'about', 'of', 'from', 'by', 'on', 'tell', 'told', 'taught', 'teach',
+  'teaches', 'call', 'feed', 'help', 'helps', 'stop', 'mind', 'treat', 'brought', 'brings', 'needs', 'makes', 'frightens',
+  'give', 'gives', 'meet', 'met', 'like', 'love', 'pay', 'pays', 'see', 'saw', 'know', 'knew', 'ask', 'asked', 'than']);
+const SWAP = { your: 'my', yours: 'mine', yourself: 'myself', yourselves: 'ourselves', "you're": "I'm", "you've": "I've",
+  "you'll": "I'll", "you'd": "I'd", me: 'you', my: 'your', mine: 'yours', myself: 'yourself', "i'm": "you're",
+  "i've": "you've", "i'll": "you'll", "i'd": "you'd", i: 'you' };
+/** Said back as written where the turning would not read well. */
+export const ECHO_AS = Object.freeze({
+  'Do you and Dr. Egan agree?': 'Do Dr. Egan and I agree?',
+  'Are you friends?': 'Are we friends?',
+  'Where are you from, Captain?': 'Where am I from?',
+});
+const BREATHS = ['Oh.', 'Well.', 'Hmm.', 'Ah.'];
+/** "What's your favourite?" → "What's my favourite? Oh." Pure; the same words for app and voicer. */
+export function echoOf(q) {
+  const text = String(q ?? '').trim();
+  if (!text) return '';
+  let turned = ECHO_AS[text];
+  if (!turned) {
+    const toks = text.match(/[A-Za-z']+|[^A-Za-z']+/g) ?? [];
+    const at = toks.map((t, i) => (/[A-Za-z]/.test(t) ? i : -1)).filter((i) => i >= 0);
+    const out = toks.slice();
+    at.forEach((i, k) => {
+      const t = toks[i], lw = t.toLowerCase();
+      const prev = k ? toks[at[k - 1]].toLowerCase() : null;
+      const next = k + 1 < at.length ? toks[at[k + 1]].toLowerCase() : null;
+      let r = null;
+      if (lw === 'you') {
+        const ends = !next || /[?.!,]/.test(toks.slice(i + 1, at[k + 1] ?? toks.length).join(''));
+        const object = !(next && AUX.has(next)) && (prev && TO_YOU.has(prev) || (ends && prev && !AUX.has(prev) && k > 0));
+        r = object ? 'me' : 'I';
+        if (!object && prev === 'are') out[at[k - 1]] = k - 1 ? 'am' : 'Am';
+        if (!object && prev === 'were') out[at[k - 1]] = k - 1 ? 'was' : 'Was';
+        if (!object && next === 'are' && k + 1 < at.length) out[at[k + 1]] = 'am';
+        if (!object && next === 'were' && k + 1 < at.length) out[at[k + 1]] = 'was';
+      } else if (lw === 'am' && next === 'i') r = 'are';
+      else if (lw === 'was' && next === 'i') r = 'were';
+      else if (lw in SWAP) r = SWAP[lw];
+      if (r != null) out[i] = r === 'I' || r.startsWith("I'") ? r : (k === 0 ? r[0].toUpperCase() + r.slice(1) : r);
+    });
+    turned = out.join('');
+  }
+  turned = turned.replace(/[.!]+$/, '').replace(/\?*$/, '?');
+  let h = 0;
+  for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) >>> 0;
+  return `${turned} ${BREATHS[h % BREATHS.length]}`;
+}
+
 /** The roles and sex of `personId` as the library knows them (or the fallback). */
 export function whoAsked(lib, personId, sex = null) {
   const row = lib?.tellers?.[personId];

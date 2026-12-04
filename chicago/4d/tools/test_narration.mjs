@@ -9,6 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { narrationScripts, openingScript, textKey, clipFor, clipKey, silentWav, createNarration, NARRATOR, NARRATORS, DEFAULT_NARRATOR, normalNarrator, VOICE, voiceLevel } from '../renderers/web/js/narration.js';
+import { echoOf } from '../renderers/web/js/asks.js';
 import { loadConfig, scriptsFor, voiceFor, plan, voice, synthesize, verify, ROOT, spokenWords, sameWords, loadDirection, directionProblems, styleProblems, loadDirectionFile, quota, quotaLine, jauntEntries, jauntIds, takeWithin, cutMp3, trimClips, loadTrims, streetTag, streetVariants, talesToVoice } from './narrate_jaunts.mjs';
 
 const sha = s => createHash('sha256').update(s).digest('hex');
@@ -18,7 +19,7 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
 {
   const scripts = narrationScripts(jaunt);
   assert.deepEqual(scripts.map(s => `${s.part}:${s.id}`),
-    ['opening:opening', ...jaunt.stops.map(s => `stop:${s.id}`), ...jaunt.endings.map(e => `ending:${e.id}`), ...jaunt.stops.map(s => `onward:${s.id}`)]);
+    ['opening:opening', ...jaunt.stops.map(s => `stop:${s.id}`), ...jaunt.endings.map(e => `ending:${e.id}`), ...jaunt.stops.map(s => `onward:${s.id}`), 'invite:opening']);
   assert.equal(scripts[1].speaker, 'glessner_john_j', 'a stop is read by its first host');
   assert.equal(scripts[0].speaker, NARRATOR); assert.equal(scripts.at(-1).speaker, NARRATOR);
   assert.equal(scripts[1].text, jaunt.stops[0].text, 'a stop is read as the panel shows it');
@@ -33,9 +34,11 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
 
 // ---- T-3755: every stop closes with a varied line sending you on -------------------------
 {
-  const { onwardLines, sendsOn, ONWARD_LINES } = await import('../renderers/web/js/narration.js');
-  const all = Object.values(ONWARD_LINES).flatMap(r => Object.values(r).flat());
-  assert.equal(new Set(all.map(l => l[0])).size, all.length, 'no line is in the set twice');
+  const { onwardLines, sendsOn, ONWARD_LINES, DIRECT_LINES, INVITE_LINES, EXPLORE_SPOTS, INVITING_STOPS, inviteLine } = await import('../renderers/web/js/narration.js');
+  const all = [ONWARD_LINES, DIRECT_LINES, INVITE_LINES].flatMap(set => Object.values(set).flatMap(r => (Array.isArray(r) ? r : Object.values(r).flat())))
+    .concat(EXPLORE_SPOTS.flatMap(s => [s.general, s.young]));
+  const byWords = new Map(all.map(l => [l[0], l])); const unique = [...byWords.values()];
+  assert.ok(unique.every(l => all.filter(m => m[0] === l[0]).every(m => m[1] === l[1])), 'a line said in two sets is the same line in Spanish too (one recording)');
   assert.ok(all.every(l => l.length === 2 && l.every(t => typeof t === 'string' && t.trim() === t && /[.!?]$/.test(t))), 'every line has its English and its Spanish');
   assert.ok(all.every(([en]) => !/\b(?:tap|click|button|menu|screen)\b|\bpress\b(?! on)/i.test(en)), 'the words stay in the walk: no keys or buttons');
   const lines = onwardLines(jaunt), scripts = narrationScripts(jaunt);
@@ -50,19 +53,44 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
   const stops = Array.from({ length: 12 }, (_, i) => ({ id: `s${i}`, text: 'A plain stop of facts.', next: i < 11 ? `s${i + 1}` : '$end' }));
   const long = { id: 'long-walk', grade_band: '6-8', stops };
   const got = [...onwardLines(long).values()];
-  assert.equal(new Set(got.slice(0, 11)).size, 11, 'eleven onward stops, eleven different lines');
+  assert.equal(INVITING_STOPS, 2);
+  assert.ok(got.slice(0, 2).every(t => ONWARD_LINES.general.onward.some(l => l[0] === t)), 'round 2: the first two stops keep their invitations to look around');
+  assert.ok(got.slice(2, 11).every(t => DIRECT_LINES.general.onward.some(l => l[0] === t)), 'round 2: after them, a direct line');
+  assert.equal(new Set(got.slice(2, 10)).size, 8, 'no direct line twice until the list has run out');
+  assert.ok(got.every((t, i) => !i || t !== got[i - 1]), 'none twice running');
   assert.ok(ONWARD_LINES.general.final.some(l => l[0] === got[11]));
   assert.deepEqual([...onwardLines(long).values()], got, 'the same jaunt always picks the same lines (the voicer and the app agree)');
   const young = [...onwardLines({ ...long, grade_band: '3-5' }).values()];
-  assert.ok(young.every(t => Object.values(ONWARD_LINES.young).flat().some(l => l[0] === t)), 'ages 8-10 take the simpler lines');
+  assert.ok(young.every(t => [...Object.values(ONWARD_LINES.young).flat(), ...Object.values(DIRECT_LINES.young).flat()].some(l => l[0] === t)), 'ages 8-10 take the simpler lines');
   const es = [...onwardLines({ ...long, lang: 'es' }).values()];
-  assert.ok(es.every((t, i) => all.find(l => l[1] === t)?.[0] === got[i]), 'a jaunt read in Spanish takes the same lines in Spanish');
+  assert.ok(es.every((t, i) => byWords.get(got[i])?.[1] === t), 'a jaunt read in Spanish takes the same lines in Spanish');
   assert.ok(sendsOn('The lake is grey. Walk north to the brother\'s house next door.'));
   assert.ok(sendsOn('Mrs. Glessner is in the yard. To find her, walk through the tunnel under the house.'));
   assert.ok(!sendsOn('Quaife doubts the romance, not the rescue.'));
   const sent = onwardLines({ id: 'x', grade_band: '6-8', stops: [{ id: 'a', text: 'Facts. Walk north to the gate.', next: 'b' }, { id: 'b', text: 'More facts.', choices: [{ id: 'c', next: 'd' }], next: 'd' }, { id: 'd', text: 'End.', next: '$end' }] });
   assert.ok(ONWARD_LINES.general.linger.some(l => l[0] === sent.get('a')), 'a stop that already sends you on is told to look round first');
   assert.ok(ONWARD_LINES.general.choice.some(l => l[0] === sent.get('b')), 'a stop asking a choice is told to choose');
+
+  // Round 2 (the owner, 2026-12-03): later stops are direct; a stop that sends you on says nothing more.
+  const plain = (id, text = 'Facts.') => ({ id, text });
+  const later = onwardLines({ id: 'y', grade_band: '6-8', stops: [plain('a'), plain('b'), { ...plain('c', 'Facts. Walk north to the gate.') }, { ...plain('d'), choices: [{ id: 'x', next: 'e' }] }, plain('e')].map((s, i, a) => ({ ...s, next: s.next ?? a[i + 1]?.id ?? '$end' })) });
+  assert.equal(later.has('c'), false, 'a later stop that already sends you on closes with nothing more');
+  assert.ok(DIRECT_LINES.general.choice.some(l => l[0] === later.get('d')), 'a later choice is asked directly');
+  // A place with more to do names it, the first time a jaunt stops there, early or late.
+  const fort = EXPLORE_SPOTS.find(s => s.id === 'fort-1812');
+  const at = (id, dest, text = 'Facts.') => ({ id, text, destination: { kind: 'anchor', id: dest } });
+  const walk = onwardLines({ id: 'z', scene: '1812', grade_band: '6-8', stops: [at('a', 'kinzie_yard'), at('b', 'first_fort_gate'), at('c', 'first_fort_parade'), at('d', 'nowhere')].map((s, i, a) => ({ ...s, next: a[i + 1]?.id ?? '$end' })) });
+  assert.equal(walk.get('b'), fort.general[0], 'the fort is named at its first stop');
+  assert.ok(DIRECT_LINES.general.onward.some(l => l[0] === walk.get('c')), 'and not again at the next stop in it');
+  assert.equal(onwardLines({ id: 'z', scene: '1835', stops: [at('b', 'first_fort_gate')] }).get('b') === fort.general[0], false, 'a spot is of its own scene only');
+  for (const s of EXPLORE_SPOTS) assert.ok(s.at.length && /^\d{4}$/.test(s.scene), `${s.id}: a scene and its places`);
+  // Every destination a spot names is a stop's somewhere, so no spot is dead.
+  const dests = new Set(fs.readdirSync(path.join(ROOT, 'data/jaunts')).filter(f => f.endsWith('.json')).flatMap(f => (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/jaunts', f), 'utf8')).stops ?? []).map(s => s.destination?.id)));
+  for (const s of EXPLORE_SPOTS) assert.ok(s.at.some(d => dests.has(d)), `${s.id}: some jaunt stops at it`);
+  // The opening is followed by the invitation, in the jaunt's register and language.
+  assert.ok(INVITE_LINES.general.some(l => l[0] === inviteLine(jaunt)));
+  assert.ok(INVITE_LINES.young.some(l => l[1] === inviteLine({ ...jaunt, grade_band: '3-5' }, 'es')));
+  assert.equal(narrationScripts(jaunt).find(s => s.part === 'invite').text, inviteLine(jaunt));
 }
 
 // ---- the index -------------------------------------------------------------------------
@@ -91,7 +119,8 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
   for (const v of ['essayist', 'storyteller', 'nobody', undefined]) assert.equal(settingsCopy.normalNarrator(v), normalNarrator(v));
   const html = fs.readFileSync(path.join(ROOT, 'renderers/web/index.html'), 'utf8');
   for (const n of NARRATORS) assert.ok(html.includes(`<option value="${n.id}">${n.label}</option>`), `Settings › Sound offers ${n.label}`);
-  for (const v of Object.values(real.voices)) assert.ok(v, 'every Glessner household voice is chosen (owner, 2026-11-13)');
+  // 2026-12-03: the children's street voices wait for the owner's choice; every other voice is chosen.
+  for (const [k, v] of Object.entries(real.voices)) assert.ok(v || /^street:(?:boy|girl)2?$/.test(k), `${k}: chosen (owner, 2026-11-13)`);
   const wav = silentWav();
   assert.equal(String.fromCharCode(...wav.slice(0, 4)), 'RIFF'); assert.equal(wav.length, 844);
 }
@@ -109,7 +138,8 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
     assert.equal(once.todo.filter(s => s.part === 'onward').length, 7, 'T-3755: a line two jaunts share is voiced once in a run');
     assert.equal(new Set(once.todo.map(s => s.key)).size, once.todo.length, 'no clip is planned twice');
   }
-  const scripts = every.filter(s => s.part !== 'onward');
+  assert.equal(every.filter(s => s.part === 'invite').length, 2, 'round 2: the invitation after the opening, once for each narrator');
+  const scripts = every.filter(s => s.part !== 'onward' && s.part !== 'invite');
   assert.equal(scripts.length, 11, 'the opening and the ending once for each narrator, each stop once (seven stops since T-3590)');
   const first = plan(scripts, config, { version: 1, clips: {} });
   assert.deepEqual(first.todo.map(s => s.id), ['opening', 'john', 'finish'], 'every chosen voice with no clip is voiced');
@@ -224,7 +254,7 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
 {
   // A refusal part way (credits run out) keeps and indexes what was already voiced.
   const config = loadConfig(), all = await scriptsFor(config);
-  const names = new Map([...Object.values(config.voices).map(v => (typeof v === 'string' ? v : v.voice)), ...Object.values(config.narrators).map(n => n.voice)].map((v, i) => [v.replace(/\s+/g, ' ').trim().toLowerCase(), `v${String(i).padStart(19, '0')}`]));
+  const names = new Map([...Object.values(config.voices).filter(Boolean).map(v => (typeof v === 'string' ? v : v.voice)), ...Object.values(config.narrators).map(n => n.voice)].map((v, i) => [v.replace(/\s+/g, ' ').trim().toLowerCase(), `v${String(i).padStart(19, '0')}`]));
   const work = plan(all, config, { version: 1, clips: {} }, names).todo.slice(0, 3);
   assert.equal(work.length, 3);
   {
@@ -511,17 +541,34 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
   const scripts = narrationScripts(jaunt);
   const said = (part, id) => scripts.find(s => s.part === part && s.id === id).text;
   const clips = {};
-  for (const [part, id] of [['stop', 'john'], ['onward', 'john'], ['stop', 'frances'], ['onward', 'frances']]) {
+  for (const [part, id] of [['opening', 'opening'], ['invite', 'opening'], ['stop', 'john'], ['onward', 'john'], ['stop', 'frances'], ['onward', 'frances']]) {
     const sha = await textKey(said(part, id));
-    clips[clipKey(sha, part === 'onward' ? NARRATOR : 'x')] = { text_sha256: sha, file: `narration/${part}-${id}.mp3`, bytes: 8000, output_format: 'mp3_44100_64' };
+    clips[clipKey(sha, part === 'stop' ? 'x' : NARRATOR)] = { text_sha256: sha, file: `narration/${part}-${id}.mp3`, bytes: 8000, output_format: 'mp3_44100_64' };
   }
   class FakeAudio extends EventTarget { constructor() { super(); this.src = ''; this.paused = true; } play() { this.paused = false; return Promise.resolve(); }
     pause() { this.paused = true; } removeAttribute(n) { if (n === 'src') this.src = ''; } load() {} }
-  let el;
+  let el, loud = true;
   const ctx = { createMediaElementSource: () => ({ connect() {}, disconnect() {} }) };
   const p = createNarration({ fetcher: async () => new Response(JSON.stringify({ version: 1, clips })), location: Promise.resolve(new URL('https://media.test/narration/index.json')),
-    media: () => (el = new FakeAudio()), speech: () => ({ ctx, bus: 'bus', audible: true }) });
+    media: () => (el = new FakeAudio()), speech: () => ({ ctx, bus: 'bus', audible: loud }) });
   await p.prepare(jaunt);
+  // Round 2: the opening goes on into its invitation to explore, then the first stop.
+  p.at(jaunt, 'opening', 'opening');
+  assert.equal(el.src, 'https://media.test/narration/opening-opening.mp3');
+  el.dispatchEvent(new Event('ended'));
+  assert.equal(el.src, 'https://media.test/narration/invite-opening.mp3', 'the opening heard to its end goes on into the invitation');
+  el.dispatchEvent(new Event('ended'));
+  assert.equal(p.state.playing, null);
+  p.end();
+  // A short flight: the first stop plays the unheard opening, its invitation, then its own voice.
+  loud = false; p.at(jaunt, 'opening', 'opening'); loud = true;   // sound not yet awake at the start
+  p.at(jaunt, 'stop', 'john');
+  assert.equal(el.src, 'https://media.test/narration/opening-opening.mp3');
+  el.dispatchEvent(new Event('ended'));
+  assert.equal(el.src, 'https://media.test/narration/invite-opening.mp3', 'the invitation still follows the opening');
+  el.dispatchEvent(new Event('ended'));
+  assert.equal(el.src, 'https://media.test/narration/stop-john.mp3', 'and the stop follows it');
+  p.end();
   p.at(jaunt, 'stop', 'john');
   assert.equal(el.src, 'https://media.test/narration/stop-john.mp3');
   el.dispatchEvent(new Event('ended'));
@@ -613,8 +660,9 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
     for (const id of Object.keys(loadConfig().voices)) assert.ok(!doc.people[id], `${id} speaks in their own voice, never a stock one`);
     for (const l of doc.lines) assert.ok(l.text.length <= B.MAX_CHARS && !/\[/.test(l.text), `${l.id}: short, plain words`);
   }
-  assert.equal(B.voiceOf(B.readTeller('child/m/a9')), null, 'children are not voiced');
-  assert.equal(B.voiceOf(B.readTeller('young_lady,child/f/a17')), null);
+  assert.equal(B.voiceOf(B.readTeller('child/m/a9')), 'boy', '2026-12-03: the Avenue\'s children are voiced');
+  assert.equal(B.voiceOf(B.readTeller('young_lady,child/f/a13')), 'girl');
+  assert.equal(B.voiceOf(B.readTeller('toddler/f/a3')), null, 'toddlers are not');
   assert.equal(B.voiceOf(B.readTeller('cook,maid/f/a45/oirish')), 'cook');
   assert.equal(B.voiceOf(B.readTeller('maid/f/a50')), 'cook', 'an older maid speaks in the older voice');
   assert.equal(B.voiceOf(B.readTeller('maid/f/a21/oirish')), 'maid');
@@ -667,9 +715,86 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
     assert.equal(B.voiceOf(B.readTeller('woman,german/f/a40/ogerman'), B.VOICES_1871), 'german_woman');
     assert.equal(B.voiceOf(B.readTeller('gentleman/m/a60/oamerican'), B.VOICES_1871), 'old_gent');
     assert.equal(B.voiceOf(B.readTeller('woman/f/a50/oamerican'), B.VOICES_1871), 'cook');
-    assert.equal(B.voiceOf(B.readTeller('youth,irish/m/a14/oirish'), B.VOICES_1871), null, 'children are not voiced');
+    assert.equal(B.voiceOf(B.readTeller('youth,irish/m/a14/oirish'), B.VOICES_1871), 'mannered_boy', 'children speak as children, not in an accent');
     assert.match(B.parseLines('irish_man greet | Hi.').problems[0], /no voice irish_man/, '1904 has no Irish voice');
     assert.deepEqual(B.parseLines('irish_man greet | Hi.', 'x', B.voiceIdsOf('1871')).problems, []);
+  }
+  // 2026-12-03 ("cast street voices for the other years"): 1812 and 1835 are cast for their
+  // stories only (no lines); children are voiced there, toddlers never; Native people in plain voices.
+  {
+    for (const scene of B.TALES_ONLY) {
+      const doc = JSON.parse(fs.readFileSync(B.outPath(scene), 'utf8'));
+      assert.deepEqual([doc.lines.length, doc.conversations.length], [0, 0], `${scene}: no street lines`);
+      assert.ok(Object.keys(doc.people).length > 500, `${scene}: its people are cast`);
+      for (const p of Object.values(doc.people)) assert.ok(`street:${p.split('/')[0]}` in loadConfig().voices, `${p}: a recording voice (or one waiting to be chosen)`);
+    }
+    const V12 = B.VOICES_1812, V35 = B.VOICES_1835;
+    assert.equal(B.voiceOf(B.readTeller('potawatomi_child/f'), V12), 'mannered_girl');
+    assert.equal(B.voiceOf(B.readTeller('toddler/m'), V12), null, 'toddlers are not voiced');
+    assert.equal(B.voiceOf(B.readTeller('potawatomi_elder,potawatomi_man/m'), V12), 'native_elder');
+    assert.equal(B.voiceOf(B.readTeller('miami/m'), V12), 'native_man');
+    assert.equal(B.voiceOf(B.readTeller('engage,settler_man/m'), V12), 'canadien_man');
+    assert.equal(B.voiceOf(B.readTeller('militia,settler_man/m'), V12), 'soldier');
+    assert.equal(B.voiceOf(B.readTeller('youth,townsman/m/a14'), V35), 'mannered_boy', 'a youth under sixteen is a boy');
+    assert.equal(B.voiceOf(B.readTeller('youth,townsman/m/a18'), V35), 'young_man');
+    assert.equal(B.voiceOf(B.readTeller('irish,townsman,labourer/m/a30'), V35), 'irish_man');
+    assert.equal(B.voiceOf(B.readTeller('mechanic,canadien/m'), V35), 'canadien_man');
+    assert.equal(B.voiceOf(B.readTeller('townsman,labourer/m/a40'), V35), 'townsman');
+    assert.equal(B.voiceOf(B.readTeller('child/m/a9'), B.VOICES_1871), 'mannered_boy', '2026-12-03: 1871 children as 1812\'s');
+    const cv = loadConfig();
+    assert.equal(streetTag(cv, 'native_man'), null, 'no accent is put on a Potawatomi or Miami voice');
+    assert.equal(streetTag(cv, 'canadien_man'), '[French accent]');
+    const men = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map(id => B.variantOf('1812', id, 'native_man', null, cv.voices));
+    assert.ok(men.includes('b') && men.includes(null), 'the commonest kinds are dealt one of two voices');
+  }
+  // Voice Design (2026-12-03): a design the account lacks is designed and saved under its name; one it has is left.
+  {
+    const { designVoices } = await import('./narrate_jaunts.mjs');
+    const calls = [];
+    const fetcher = async (url, o = {}) => {
+      calls.push(String(url).replace(/^.*\/v1/, ''));
+      if (String(url).endsWith('/v1/voices')) return new Response(JSON.stringify({ voices: [{ name: 'Street - Girl', voice_id: 'g', category: 'generated' }] }));
+      if (String(url).endsWith('/design')) return new Response(JSON.stringify({ previews: [{ generated_voice_id: 'tmp1' }] }));
+      return new Response(JSON.stringify({ voice_id: 'newboy' }));
+    };
+    const lines = await designVoices('k', { 'Street - Boy': { description: 'a boy', text: 'Hello.' }, 'Street - Girl': { description: 'a girl', text: 'Hi.' } }, fetcher);
+    assert.deepEqual(calls, ['/voices', '/text-to-voice/design', '/text-to-voice']);
+    assert.match(lines[0], /Street - Boy: designed and saved as newboy/); assert.match(lines[1], /already in the account/);
+    for (const [name, d] of Object.entries(loadConfig().designs ?? {})) assert.ok(d.description && d.text.length >= 100, `${name}: a description and enough words to hear it by`);
+    const { addLibraryVoices } = await import('./narrate_jaunts.mjs');
+    const asked = [];
+    const lib = await addLibraryVoices('k', { 'Street - Boy': { owner: 'o1', voice_id: 'v1' }, 'Street - Girl': { owner: 'o2', voice_id: 'v2' } },
+      async (url, o = {}) => { asked.push(new URL(url).pathname.replace(/^\/v1/, '') + (o.body ? ` ${o.body}` : ''));
+        return new Response(JSON.stringify(String(url).endsWith('/v1/voices') ? { voices: [{ name: 'Street - Girl', voice_id: 'g' }] } : { voice_id: 'acct1' })); });
+    assert.deepEqual(asked, ['/voices', '/voices/add/o1/v1 {"new_name":"Street - Boy"}']); assert.match(lib[0], /added as acct1/);
+    // Samples: every voice says its kind's lines in every direction, the tag said first.
+    const { sampleVoices } = await import('./narrate_jaunts.mjs');
+    const sampleDir = fs.mkdtempSync(path.join(os.tmpdir(), 'samples-'));
+    const sent = [];
+    const smp = await sampleVoices('k', loadConfig(), { voices: { boy: { voice: 'Street - Boy', kind: 'boy' } },
+      directions: [{ label: 'a' }, { label: 'b', tag: '[old-fashioned]', voice_settings: { stability: 1 } }], lines: { boy: ['Hello.', 'Good day.'] } },
+      sampleDir, { names: new Map([['street - boy', 'v1']]), fetcher: async (url, o) => { sent.push(JSON.parse(o.body)); return new Response(Buffer.alloc(2000)); } });
+    assert.equal(fs.readdirSync(sampleDir).length, 4);
+    assert.deepEqual(sent.map(b => b.text), ['Hello.', 'Good day.', '[old-fashioned] Hello.', '[old-fashioned] Good day.']);
+    assert.equal(sent[2].voice_settings.stability, 1); assert.equal(sent[0].voice_settings.stability, loadConfig().voice_settings.stability);
+    assert.equal(smp.chars, 'Hello.Good day.'.length * 1 + '[old-fashioned] Hello.[old-fashioned] Good day.'.length);
+    const samplesFile = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/narration/samples.json'), 'utf8'));
+    for (const v of Object.values(samplesFile.voices)) assert.ok(loadConfig().library[v.voice], `${v.voice} is taken from the library`);
+    const { patient } = await import('./narrate_jaunts.mjs');
+    let tries = 0;
+    const busy = patient(async () => new Response('', { status: ++tries < 3 ? 429 : 200 }), [1, 1, 1]);
+    assert.equal((await busy('x')).status, 200); assert.equal(tries, 3, 'a 429 is asked again');
+  }
+  // The echo: a question said back gently, in the teller's person, then a breath.
+  {
+    const { echoOf, ECHO_AS } = await import('../renderers/web/js/asks.js');
+    assert.equal(echoOf("What's your favourite colour?").replace(/ \w+\.$/, ''), "What's my favourite colour?");
+    assert.equal(echoOf('Do your children know you are here?').replace(/ \w+\.$/, ''), 'Do my children know I am here?');
+    assert.equal(echoOf('Can you read?').replace(/ \w+\.$/, ''), 'Can I read?');
+    assert.equal(echoOf('Who taught you?').replace(/ \w+\.$/, ''), 'Who taught me?');
+    assert.match(echoOf('Can you read?'), /\? (?:Oh|Well|Hmm|Ah)\.$/, 'and a breath before the answer');
+    assert.equal(echoOf('Can you read?'), echoOf('Can you read?'), 'the same each time (one recording)');
+    for (const [q, said] of Object.entries(ECHO_AS)) assert.equal(echoOf(q).replace(/ \w+\.$/, ''), said);
   }
   // Picking: their voice, the hour, the season and where they come from.
   const lib = { lines: [
@@ -760,6 +885,10 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
     assert.equal(find('sweep', 'street:maid@irish')[0].tellers, 1);
     assert.equal(find('young', 'street:maid')[0].tellers, 2, 'a story is recorded only for those it suits (d is seventy)');
     assert.equal(find('q.more0', 'street:maid')[0].text, 'Stairs.', 'a follow-up answer too');
+    // 2026-12-03 ("gently restate the question and then answer"): each answer's question said back, its own clip.
+    assert.equal(find('q.q', 'street:maid')[0].text, echoOf('Work?'));
+    assert.equal(find('q.more0.q', 'street:maid')[0].text, echoOf('Why?'));
+    assert.equal(find('sweep.q', 'street:maid').length, 0, 'a story has no question to say back');
     assert.ok(find('club', 'street:gent@b').length && find('club', 'street:gent').length);
     assert.equal(find('mine', 'h')[0].text, 'My own story.', 'their own stories in their own voice');
     assert.equal(find('sweep', 'h').length, 0, 'a cook is not told the maids\' stories');
@@ -793,6 +922,21 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
     el.dispatchEvent(new Event('ended'));
     t.update(1);
     assert.equal(t.state.telling, null, 'told through');
+    // An answer opens on its question said back where that is recorded in the voice, and goes
+    // straight to the answer where it is not (answers recorded before the echo keep playing).
+    const lead = 'Do I sweep? Hmm.'; const kl = await textKey(lead);
+    assert.equal(await t.speak('a', ['We sweep.', 'Every day.'], { lead }), true, 'an unrecorded echo does not stop the answer');
+    assert.deepEqual(t.state.telling, { person: 'a', paragraph: 0, of: 2 }, 'the answer alone');
+    t.stop();
+    index.clips[ST.sayKey(kl, 'street:maid')] = { file: 'narration/q.mp3' };
+    const t2 = ST.createStreetTalk({ scene: '1904', base: new URL('https://data.test/street/'), fetcher, location: Promise.resolve(new URL('https://media.test/narration/index.json')),
+      humans: { actors: [actor], get: () => actor }, visitor: () => ({ e: 0, n: 0 }), speech: () => ({ ctx, bus: 'bus', audible: true }),
+      busy: () => false, media: () => (el = new FakeAudio()), random: () => 0 });
+    assert.equal(await t2.speak('a', ['We sweep.', 'Every day.'], { lead }), true);
+    t2.update(0);
+    assert.equal(el.src, 'https://media.test/narration/q.mp3', 'the question said back first');
+    assert.deepEqual(t2.state.telling, { person: 'a', paragraph: 0, of: 3 });
+    t2.stop(); delete index.clips[ST.sayKey(kl, 'street:maid')];
     assert.equal(await t.speak('a', ['I am new here.']), false, 'words not recorded are not said');
     assert.equal(await t.speak('zz', ['We sweep.']), false, 'nor by anyone the street talk does not voice');
     const pending = t.speak('a', ['We sweep.', 'Every day.']);

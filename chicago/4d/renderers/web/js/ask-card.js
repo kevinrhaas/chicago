@@ -11,6 +11,7 @@
  */
 
 import { iconSvg } from './menu-icons.js';
+import { echoOf } from './asks.js';
 import { readingTabs, forgetAge } from './reading-level.js';
 import { openerOf, giveBack, focusHeading } from './card-a11y.js';
 import { ownQuestionBox } from './own-question.js';
@@ -141,7 +142,7 @@ export function createAskCard({ doc = globalThis.document, parent = null, canFin
         more.replaceChildren(...[...more.children].map((c) => (c === b ? block : c)));
         readingTabs(card, { after: persona }); // T-3645: the follow-up at the age shown
         land(block.firstChild);
-        if (showing) said(showing.personId, then.map((n) => n.textContent));
+        if (showing) said(showing.personId, then.map((n) => n.textContent), { lead: echoOf(m.q) });
       });
       more.append(b);
     }
@@ -162,7 +163,7 @@ export function createAskCard({ doc = globalThis.document, parent = null, canFin
     body.scrollTop = 0;
     card.scrollTop = 0;
     land(parts[0]);
-    said(showing.personId, told.map((n) => n.textContent));
+    said(showing.personId, told.map((n) => n.textContent), { lead: echoOf(a.q) });
   }
 
   return {

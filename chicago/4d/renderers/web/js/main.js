@@ -4886,7 +4886,9 @@ async function boot() {
     // with distance as the street's other sounds, and anyone greeted answers, in the stock voice
     // for their kind (street-talk.js). T-3553 (the owner, 2026-11-30, 1871: "when i walk up to just
     // a couple people i hear crowd noises not a discussion"): 1871 too, from 1904's recorded words.
-    if (daysScene === '1904' || daysScene === '1871') {
+    // 2026-12-03 ("cast street voices for the other years"): 1812 and 1835 too, whose people have
+    // no street lines but tell their stories and answers aloud (build_street_talk.mjs TALES_ONLY).
+    if (['1904', '1871', '1812', '1835'].includes(daysScene)) {
       void import('./street-talk.js').then(({ createStreetTalk }) => {
         api.streetTalk = createStreetTalk({ scene: daysScene, base: new URL('street/', resolveBases().dataBase),
           humans: api.humans, days: api.days, hour: sunHour, season: () => api.humans?.season ?? null,
@@ -9099,8 +9101,19 @@ async function boot() {
     if (hud.confidenceOn || [...(hud.hiddenLevels ?? [])].length) applyPreset('normal', { hud, view: confidence, storage: safeStorage(), announce: false });
     if (navigatorUi?.app === 'confidence') navigatorUi.closeApp();
   };
+  // Kevin, 2026-12-04: the TODAY address line shows in both modes; its key opens Google
+  // Street View in Expert mode only. Off Expert the key is a label and the window closes,
+  // quietly: a visitor's Settings › Show choice is kept and comes back with Expert mode.
+  const todayKeyMode = () => {
+    const expert = api.researcher?.on === true;
+    const key = document.getElementById('street-today-key');
+    if (key) key.disabled = !expert;
+    api.todayView?.setShown(expert && hud.settings.todayView === true, { quiet: true });
+  };
   simpleAgain();
+  todayKeyMode();
   api.researcher?.onChange?.(simpleAgain);
+  api.researcher?.onChange?.(todayKeyMode);
   paintChipDay(timeState.transient?.date); // T-3437: the Navigator's date is the Season's too
   // T-3022: Inspect opened on a building by hand is let go once the device leaves it.
   navigatorUi?.onChange?.(({ app, level }) => { if (handInspect && !handInspect.opening && (app !== 'inspect' || level === 0)) handInspect = null; });

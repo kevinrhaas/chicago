@@ -1,6 +1,6 @@
 /** Walk the actual published Wine Store on both control layouts. */
 import assert from 'node:assert/strict';
-import { createReadStream, statSync } from 'node:fs';
+import { createReadStream, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,6 +24,82 @@ const server = createServer((req, res) => {
 
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const origin = 'http://127.0.0.1:' + server.address().port;
+const routeStops = JSON.parse(readFileSync(new URL('../../places/packages/wine-store/cleanup-recipe.json', import.meta.url))).route;
+
+async function walkReviewedRooms(page) {
+  return page.evaluate(async (stops) => {
+    const { walker, record } = window.__chicago4d;
+    const { WALK } = await import(new URL('./js/walker.js', document.baseURI).href);
+    const { east, north, cell, columns, rows, floor_mm: floor } = record.walk;
+    const index = (e, n) => Math.floor((n - north) / cell) * columns + Math.floor((e - east) / cell);
+    const spawn = index(record.spawn.local_e, record.spawn.local_n);
+    const center = (i) => [east + (i % columns + 0.5) * cell,
+      north + (Math.floor(i / columns) + 0.5) * cell];
+    const parents = new Int32Array(floor.length).fill(-1);
+    const queue = [spawn];
+    parents[spawn] = spawn;
+    for (let head = 0; head < queue.length; head++) {
+      const from = queue[head];
+      const col = from % columns;
+      const row = Math.floor(from / columns);
+      for (const [x, y] of [[col + 1, row], [col - 1, row], [col, row + 1], [col, row - 1]]) {
+        if (x < 0 || x >= columns || y < 0 || y >= rows) continue;
+        const to = y * columns + x;
+        if (parents[to] !== -1 || floor[to] === null || Math.abs(floor[to] - floor[from]) > WALK.stepUp * 1000) continue;
+        parents[to] = from;
+        queue.push(to);
+      }
+    }
+
+    const [e, n] = center(spawn);
+    walker.teleport({ local_e: e, local_n: n, yaw_deg: 0 });
+    function step(to) {
+      const [east, north] = center(to);
+      const dt = cell / WALK.speed;
+      walker.update(dt, { forward: (north - walker.enu.n) / cell, strafe: (east - walker.enu.e) / cell,
+        yawDelta: 0, pitchDelta: 0, clearLook() {} });
+      if (Math.hypot(walker.enu.e - east, walker.enu.n - north) > 0.001) {
+        throw new Error('Walk caught at ' + east + ', ' + north);
+      }
+    }
+    const reached = [];
+    for (const { name, at } of stops) {
+      const target = index(...at);
+      if (parents[target] < 0) throw new Error('Walk cannot reach ' + name);
+      const path = [target];
+      while (path.at(-1) !== spawn) path.push(parents[path.at(-1)]);
+      for (const waypoint of path.slice(0, -1).reverse()) step(waypoint);
+      reached.push(name);
+      for (const waypoint of path.slice(1)) step(waypoint);
+    }
+    walker.teleport(record.spawn);
+    return reached;
+  }, routeStops);
+}
+
+async function walkIntoClearedFurnishing(page) {
+  return page.evaluate(async () => {
+    const { walker, record } = window.__chicago4d;
+    const { shell_mm: shell, floor_mm: floor, east, north, cell, columns } = record.walk;
+    if (!shell) return null;
+    const { WALK } = await import(new URL('./js/walker.js', document.baseURI).href);
+    const into = floor.findIndex((mm, i) => mm === null && Number.isFinite(shell[i]) && i % columns > 0
+      && Number.isFinite(floor[i - 1]) && Math.abs(floor[i - 1] - shell[i]) <= WALK.stepUp * 1000);
+    if (into === -1) throw new Error('The shell has no doorway or aisle opened by hiding furnishings');
+
+    const before = { local_e: walker.enu.e, local_n: walker.enu.n, yaw_deg: walker.bearingDeg,
+      pitch_deg: walker.state.pitch * 180 / Math.PI };
+    const e = east + (into % columns + 0.5) * cell;
+    const n = north + (Math.floor(into / columns) + 0.5) * cell;
+    walker.teleport({ local_e: e - cell, local_n: n, yaw_deg: 0 });
+    walker.update(cell / WALK.speed, { forward: 0, strafe: 1, yawDelta: 0, pitchDelta: 0, clearLook() {} });
+    if (Math.hypot(walker.enu.e - e, walker.enu.n - n) > 0.001) {
+      throw new Error('A hidden furnishing still blocks the walk');
+    }
+    return before;
+  });
+}
+
 let browser;
 try {
   let client;
@@ -42,16 +118,17 @@ try {
     ['phone', { width: 390, height: 780 }, true, '/4d/places/'],
   ]) {
     const ctx = await browser.newContext({ viewport, isMobile: phone, hasTouch: phone });
+    const page = await ctx.newPage();
+    const errors = [];
     try {
-      const page = await ctx.newPage();
-      const errors = [];
       const models = [];
       page.on('pageerror', (error) => errors.push(error.message));
       page.on('request', (request) => { if (request.url().endsWith('.glb')) models.push(request.url()); });
       await page.goto(origin + route + '?signin=preview');
+      assert.equal(await page.locator('#preview, #early-cloud, #preview-mac, #preview-pc').count(), 0);
       await page.evaluate(() => localStorage.setItem('chicago4d.settings', JSON.stringify({ fov: 63, units: 'metric' })));
       const card = page.getByRole('link', { name: /Wine Store/ });
-      const href = new URL(await card.getAttribute('href'), page.url());
+      const href = new URL(await card.evaluate((link) => link.href));
       href.searchParams.set('signin', 'preview');
       href.searchParams.set('look', 'drag');
       await page.goto(href.href);
@@ -79,15 +156,198 @@ try {
         await page.keyboard.down('w');
         await page.waitForFunction((e) => Math.abs(window.__chicago4d.walker.enu.e - e) > 0.1, initial.pose.e);
         await page.keyboard.up('w');
+        // T-3972: these are the two reported layouts. The real Home panel uses the whole
+        // content pane, its two actions use both columns, and Settings has no sideways overflow.
+        for (const viewport of [{ width: 630, height: 412 }, { width: 760, height: 1024 }]) {
+          await page.setViewportSize(viewport);
+          await page.locator('#year-badge').click();
+          await page.getByRole('tab', { name: 'Home', exact: true }).click();
+          await page.waitForTimeout(400);
+          const layout = await page.evaluate(() => {
+            const width = (selector) => document.querySelector(selector)?.getBoundingClientRect().width;
+            return { innerWidth, compact: matchMedia('(min-width: 621px) and (max-width: 900px)').matches,
+              place: document.documentElement.dataset.places, navigator: width('#navigator'), body: width('#navigator .nav-body'),
+              rail: width('#navigator .nav-rail'), home: width('#nav-home'), choices: width('#nav-home .nav-choices'),
+              detent: document.querySelector('#navigator').dataset.detent };
+          });
+          const widths = await page.locator('#nav-home .nav-choice').evaluateAll((items) => items.map((item) => item.getBoundingClientRect().width));
+          assert.equal(widths.length, 2);
+          assert.ok(layout.home >= 300 && widths.every((width) => width >= 145),
+            `${viewport.width}px Home actions stay readable: ${widths.join(', ')} ${JSON.stringify(layout)}`);
+          await page.getByRole('tab', { name: 'Settings', exact: true }).first().click();
+          const fit = await page.locator('.nav-screen:not([hidden])').evaluate((item) => ({ client: item.clientWidth, scroll: item.scrollWidth }));
+          assert.ok(fit.client >= 300 && fit.scroll <= fit.client + 1,
+            `${viewport.width}px Settings fits its panel: ${JSON.stringify(fit)}`);
+          await page.getByRole('tab', { name: 'Home', exact: true }).click();
+          const before = page.url();
+          await page.getByRole('link', { name: 'All places', exact: true }).click();
+          await page.getByRole('heading', { name: 'Leave this place?' }).waitFor();
+          await page.getByRole('button', { name: 'Stay here', exact: true }).click();
+          assert.equal(page.url(), before, 'Stay here keeps the active walkthrough');
+        }
+        await page.setViewportSize(viewport);
       }
+      await page.evaluate(() => window.__chicago4d.navigator.dock());
+      const reached = await walkReviewedRooms(page);
+      assert.deepEqual(reached, routeStops.map(({ name }) => name));
+      console.log(name + ' walked to each mapped room and back: ' + reached.join(', '));
+      await page.evaluate(() => {
+        const { walker, record } = window.__chicago4d;
+        const { bounds } = record.objects.find(({ id }) => id === 'checkout-monitor');
+        const [e, n, z] = bounds.min.map((low, axis) => (low + bounds.max[axis]) / 2);
+        const start = { local_e: 0.625, local_n: -0.725 };
+        walker.teleport(start);
+        const de = e - start.local_e, dn = n - start.local_n;
+        walker.teleport({ ...start, yaw_deg: Math.atan2(de, dn) * 180 / Math.PI,
+          pitch_deg: Math.atan2(z - walker.enu.y, Math.hypot(de, dn)) * 180 / Math.PI });
+      });
+      const view = page.locator('#view');
+      const frame = await view.boundingBox();
+      const position = { x: frame.width / 2, y: frame.height / 2 };
+      const inspectCenter = () => phone ? view.tap({ position }) : view.click({ position });
+      await inspectCenter();
+      const objectCard = page.getByRole('dialog', { name: 'Checkout monitor' });
+      await objectCard.waitFor();
+      const description = await objectCard.locator('#place-object-description').textContent();
+      assert.ok(description.trim().split(/\s+/).length >= 40, 'the selected monitor has a substantive description');
+      const objectAction = (label) => objectCard.getByRole('button', { name: label, exact: true }).click();
+      const objectState = objectCard.getByRole('status');
+      await objectAction('Hide');
+      assert.equal(await objectState.textContent(), 'Hidden');
+      await objectAction('Close');
+      await inspectCenter();
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      assert.equal(await objectCard.count(), 0, 'a hidden object no longer intercepts the inspection ray');
+      const openedObject = page.locator('#place-object-card[open]');
+      if (await openedObject.count()) await openedObject.getByRole('button', { name: 'Close', exact: true }).click();
+
+      const openFind = async () => {
+        if (phone) {
+          await page.locator('#year-badge').click();
+          await page.getByRole('tab', { name: 'Go To', exact: true }).click();
+        } else {
+          await view.focus();
+          await page.keyboard.press('g');
+        }
+      };
+      await openFind();
+      const find = page.getByRole('searchbox', { name: 'Find objects' });
+      const catalog = page.locator('#nav-app-place-objects');
+      const monitor = catalog.getByRole('button', { name: 'Checkout monitor', exact: true });
+      await find.fill('object that does not exist');
+      await catalog.getByText('No objects match your search.', { exact: true }).waitFor();
+      await find.fill('CHECKOUT monitor');
+      assert.equal(await catalog.locator('li:visible').count(), 1);
+      await monitor.click();
+      assert.equal(await objectState.textContent(), 'Hidden');
+      await objectAction('Show');
+      assert.equal(await objectState.textContent(), 'Shown');
+      await objectAction('Remove');
+      assert.equal(await objectState.textContent(), 'Removed');
+      await objectAction('Close');
+      await monitor.click();
+      await objectAction('Restore');
+      assert.equal(await objectState.textContent(), 'Shown');
+      await objectAction('Close');
+      await find.fill('');
+      const triangleCount = () => page.evaluate(() => window.__chicago4d.renderer.info.render.triangles);
+      const furnished = await triangleCount();
+      await catalog.getByRole('button', { name: 'Hide all objects', exact: true }).click();
+      await page.waitForFunction((count) => window.__chicago4d.renderer.info.render.triangles < count, furnished);
+      const emptyStates = await catalog.locator('.place-object-results .nav-choice span').allTextContents();
+      assert.ok(emptyStates.length > 1 && emptyStates.every((value) => value === 'Hidden'));
+      const restoreAll = catalog.getByRole('button', { name: 'Restore all', exact: true });
+      const beforeClearedWalk = await walkIntoClearedFurnishing(page);
+      if (beforeClearedWalk) {
+        await restoreAll.click();
+        assert.match(await catalog.getByRole('status').textContent(), /Move clear of the furnishings/);
+        await page.evaluate((pose) => window.__chicago4d.walker.teleport(pose), beforeClearedWalk);
+        console.log(name + ' walked through cleared furnishing space and blocked unsafe restoration');
+      }
+      await restoreAll.click();
+      await page.waitForFunction((count) => window.__chicago4d.renderer.info.render.triangles === count, furnished);
+      assert.ok((await catalog.locator('.place-object-results .nav-choice span').allTextContents()).every((value) => value === 'Shown'));
+
+      await page.evaluate(() => {
+        const { walker, record } = window.__chicago4d;
+        walker.teleport(record.spawn);
+      });
+      await find.fill('monitor');
+      await monitor.click();
+      await objectAction('Go To');
+      await objectCard.waitFor({ state: 'hidden' });
+      assert.equal(await page.evaluate(() => document.activeElement?.id), 'view');
+      const arrival = await snapshot();
+      assert.ok(Math.hypot(arrival.pose.e - initial.pose.e, arrival.pose.n - initial.pose.n) > 0.1,
+        'Go To moves the visitor to the object');
+      await inspectCenter();
+      await objectCard.waitFor({ timeout: 3000 });
+      await objectAction('Close');
+
+      const printName = await page.evaluate(() =>
+        window.__chicago4d.record.objects.find(({ id }) => id === 'north-bottle-print')?.name);
+      if (printName) {
+        await page.evaluate(() => {
+          const { walker, record } = window.__chicago4d;
+          walker.teleport(record.spawn);
+        });
+        await openFind();
+        await find.fill(printName);
+        await catalog.getByRole('button', { name: printName, exact: true }).click();
+        const printCard = page.getByRole('dialog', { name: printName });
+        await printCard.getByRole('button', { name: 'Go To', exact: true }).click();
+        await printCard.waitFor({ state: 'hidden' });
+        await inspectCenter();
+        await printCard.waitFor();
+        await printCard.getByRole('button', { name: 'Close', exact: true }).click();
+        console.log(name + ' approached and inspected the wall-mounted print');
+      }
+
+      await openFind();
+      await find.fill('monitor');
+      await monitor.click();
+      await objectAction('Remove');
+      await objectAction('Close');
+      console.log(name + ' matched, inspected, moved to and restored objects in the published room');
+
+      const askToLeave = async () => {
+        await page.locator('#year-badge').click();
+        await page.getByRole('tab', { name: 'Home', exact: true }).click();
+        await page.getByRole('link', { name: 'All places', exact: true }).click();
+        await page.getByRole('dialog', { name: 'Leave this place?' }).waitFor();
+      };
+      const placeUrl = page.url();
+      await askToLeave();
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'place-exit-stay');
+      await page.keyboard.press('Escape');
+      await page.getByRole('dialog', { name: 'Leave this place?' }).waitFor({ state: 'hidden' });
+      assert.equal(page.url(), placeUrl);
       await page.locator('#year-badge').click();
       await page.getByRole('tab', { name: 'Settings', exact: true }).first().click();
       await page.locator('[data-set-tab="you"]').click();
       assert.match(await page.locator('#s-account-how').textContent(), /Google/i);
       await page.locator('#s-sign-out').click();
       await signIn.waitFor();
+      await signIn.click();
+      await page.getByRole('button', { name: 'Enter Wine Store' }).click({ timeout: 90000 });
+      await openFind();
+      await find.fill('monitor');
+      await monitor.click();
+      assert.equal(await objectState.textContent(), 'Removed', 'the object stays removed after the place reloads');
+      await objectAction('Restore');
+      assert.equal(await objectState.textContent(), 'Shown');
+      await objectAction('Close');
+      await askToLeave();
+      await Promise.all([
+        page.waitForURL(new URL(route, origin).href),
+        page.getByRole('dialog').getByRole('button', { name: 'All places', exact: true }).click(),
+      ]);
+      assert.equal(await page.locator('#preview, #early-cloud, #preview-mac, #preview-pc').count(), 0);
       assert.deepEqual(errors, []);
       console.log('Published Wine Store browser passed (' + name + ')');
+    } catch (error) {
+      console.error(`Wine Store ${name} ${new URL(page.url()).pathname}:`, errors);
+      throw error;
     } finally {
       await ctx.close();
     }

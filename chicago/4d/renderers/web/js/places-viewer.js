@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { placeRecord, walkGrid } from './places.js';
+import { inspectObjects } from './places-objects.js';
 import { signInGate, showAccount } from './sign-in.js';
 import { SIGN_IN } from './sign-in-config.js';
 import { showSavedData } from './student-data.js';
@@ -28,6 +29,7 @@ import { createTouchBackend, prefersTouch } from './controls/touch.js';
 import { createGamepadBackend } from './controls/gamepad.js';
 import { controller } from './controls/controller-profile.js';
 import { mountControllerSetup, mountControllerHud } from './controls/controller-ui.js';
+import { LANG } from './strings/index.js';
 
 const $ = (id) => document.getElementById(id);
 const title = $('gate-title');
@@ -102,7 +104,7 @@ async function boot() {
   const response = await fetch(url);
   if (!response.ok) throw new Error('Place record returned HTTP ' + response.status);
   const record = placeRecord(await response.json(), config.dataset.slug);
-  const terrain = walkGrid(record.walk);
+  const terrain = walkGrid(record.walk, { spawn: record.spawn });
   const scene = { id: record.title, layers: [],
     anchors: [{ id: 'entry', label: 'Entrance', ...record.spawn }] };
   const world = new THREE.Scene();
@@ -166,7 +168,8 @@ async function boot() {
     || params.get('textures') === 'compatible';
   const compressed = record.browserCompression === 'ktx2' && !lowDetail && initKTX2(renderer);
   compressed?.setWorkerLimit?.(2);
-  navigation = createNavigation({ root: $('hud'), floorPlan: record.walk, where });
+  const floorPlan = record.walk.shell_mm ? { ...record.walk, floor_mm: record.walk.shell_mm } : record.walk;
+  navigation = createNavigation({ root: $('hud'), floorPlan, where });
   navigation.setStreetVisible(false);
   for (const key of ['fov', 'brightness', 'units', 'compass', 'overviewMap']) settingsChanged(key, hud.settings[key]);
   addEventListener('resize', resize);
@@ -176,7 +179,7 @@ async function boot() {
 
   hud.omitTabs(['evidence', 'people', 'businesses']);
   const help = { ...guideApp, load: () => sectionScreen('guide') };
-  const apps = [{ id: 'home', label: 'Home', code: 'HOME', order: 0, load: () => ({}) }, moveApp, help, settingsApp];
+  const apps = [{ id: 'home', label: 'Home', code: 'HOME', order: 0, panel: 'nav-home' }, moveApp, help, settingsApp];
   navigatorUi = createNavigator({
     root: $('navigator'), scene, pose, where, move: () => ({ pace: hud.moveMode }),
     units: () => hud.settings.units, keysActive: () => started, escFree: () => !panelOpen(),
@@ -187,12 +190,36 @@ async function boot() {
     const screen = level ? apps.find((item) => item.id === app)?.label : '';
     setPageTitle({ year: record.title, screen });
   });
-  installDrawerHost({ hud, navigator: navigatorUi, openGoTo: snapBack });
+  installDrawerHost({ hud, navigator: navigatorUi, openGoTo: () => {
+    if (navigatorUi.has('place-objects')) navigatorUi.select('place-objects', { focus: true });
+    else snapBack();
+  } });
   $('place-reset').addEventListener('click', () => { snapBack(); navigatorUi.dock(); });
+  const allPlaces = $('place-all');
+  const exit = $('place-exit');
+  if (LANG === 'es') {
+    $('place-exit-title').textContent = '¿Salir de este lugar?';
+    $('place-exit-body').textContent = `Dejarás atrás tu posición en ${record.title}.`;
+    $('place-exit-stay').textContent = 'Quedarme aquí';
+    $('place-exit-go').textContent = 'Todos los lugares';
+  } else {
+    $('place-exit-body').textContent = `Your position in ${record.title} will be left behind.`;
+  }
+  allPlaces.addEventListener('click', (event) => {
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (exit.open) return;
+    intent.clear();
+    exit.returnValue = '';
+    exit.showModal();
+  });
+  exit.addEventListener('close', () => {
+    if (exit.returnValue === 'leave') location.assign(allPlaces.href);
+  });
   $('year-badge').addEventListener('click', () => navigatorUi.select('home'));
   $('year-badge').setAttribute('aria-label', 'Open the Navigator');
   $('year-badge').setAttribute('aria-controls', 'navigator');
-  panelOpen = () => hud.panelOpen() || navigatorUi.level > 0 || navigation.fullOpen;
+  panelOpen = () => exit.open || hud.panelOpen() || navigatorUi.level > 0 || navigation.fullOpen;
   Object.assign(api, { record, walker, intent, hud, navigator: navigatorUi, navigation, gamepad });
 
   const mouse = createPointerLockBackend({
@@ -204,13 +231,20 @@ async function boot() {
     snapTurn: () => hud.settings.snapTurn, onViewport: resize,
     ui: { layer: $('touch-layer'), stick: $('stick'), knob: $('stick-knob') },
   });
+  let inspection;
+  const appPanelOpen = panelOpen;
+  panelOpen = () => !!inspection?.active || appPanelOpen();
   canvas.addEventListener('pointerdown', (event) => {
     if (!started || panelOpen()) return;
     if (event.pointerType === 'touch') backends.activate(touch);
     else if (event.pointerType === 'mouse') backends.activate(mouse);
   }, { capture: true });
-  canvas.addEventListener('click', () => {
-    if (started && !panelOpen() && backends.active === mouse) mouse.lock();
+  canvas.addEventListener('click', (event) => {
+    if (!started || panelOpen() || backends.active !== mouse || mouse.isLocked || mouse.dragged) return;
+    const rect = canvas.getBoundingClientRect();
+    const point = { x: (event.clientX - rect.left) * 2 / rect.width - 1,
+      y: 1 - (event.clientY - rect.top) * 2 / rect.height };
+    if (!inspection?.open(point)) mouse.lock();
   });
   canvas.addEventListener('webglcontextlost', () => {
     started = false;
@@ -252,6 +286,36 @@ async function boot() {
   });
   if (gl.isContextLost()) return;
   world.add(gltf.scene);
+  inspection = inspectObjects(record.objects, gltf.scene, camera, {
+    slug: record.slug,
+    prepare() {
+      intent.clear();
+      if (document.pointerLockElement) document.exitPointerLock();
+    },
+    inspected() { api.inspectCount = (api.inspectCount ?? 0) + 1; },
+    applyVisibility(hiddenIds) {
+      if (!terrain.applyObjectVisibility(hiddenIds, walker.enu)) return false;
+      walker.resettle();
+      dirty = true;
+      return true;
+    },
+    goTo(entry, card) {
+      const target = terrain.approachObject(entry, walker.enu, WALK.eyeHeight,
+        (from, to) => inspection.canSee(entry.id, from, to));
+      if (!target) return false;
+      card.close();
+      navigatorUi.dock();
+      intent.clear();
+      walker.teleport(target);
+      canvas.focus({ preventScroll: true });
+      hud.say(entry.name);
+      return true;
+    },
+  });
+  if (inspection) {
+    apps.push(inspection.app);
+    navigatorUi.register(inspection.app);
+  }
   renderer.render(world, camera);
   if (gl.isContextLost()) return;
   api.ready = true;
@@ -277,6 +341,8 @@ async function boot() {
     if (!started) return;
     elapsed += dt;
     backends.active?.update(dt);
+    const inspect = intent.takeInteract();
+    if (!panelOpen() && inspect) inspection?.open(inspect.point);
     if (!panelOpen()) walker.update(dt, intent);
     else intent.clearLook();
     navigation.update(pose());

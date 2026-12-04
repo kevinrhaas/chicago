@@ -1,0 +1,27 @@
+{
+  "$comment": "T-3553 (the owner, 2026-12-03, on the four children's voices he chose from the Voice Library: \"they are not great and sound too modern is there anything we can do in direction etc to make them sound less modern\"): `narrate_jaunts.mjs --sample-voices` (workflow mode sample-voices) says each kind's lines here in each voice and each direction, to hear side by side before one is chosen for voices.json. Nothing here is indexed or played in the app. A direction is an eleven_v3 tag said before the words (as streetTag does) and voice settings over voices.json's (stability 1 is the model's 'robust', the least free with pitch and pace).",
+  "voices": {
+    "boy": { "voice": "Street - Boy", "kind": "boy" },
+    "boy2": { "voice": "Street - Boy 2", "kind": "boy" },
+    "girl": { "voice": "Street - Girl", "kind": "girl" },
+    "girl2": { "voice": "Street - Girl 2", "kind": "girl" }
+  },
+  "directions": [
+    { "label": "a-plain" },
+    { "label": "b-mannered", "tag": "[polite, well-mannered, old-fashioned]" },
+    { "label": "c-mannered-steady", "tag": "[polite, well-mannered, old-fashioned]", "voice_settings": { "stability": 1 } },
+    { "label": "d-mid-atlantic", "tag": "[Mid-Atlantic accent]", "voice_settings": { "stability": 1 } }
+  ],
+  "lines": {
+    "boy": [
+      "How do you do? That's what Mother says I'm to say.",
+      "The coachman let me hold the reins all the way down the alley.",
+      "Dancing school again on Saturday. White gloves. I'd rather have the measles."
+    ],
+    "girl": [
+      "How do you do? I can curtsy. Look.",
+      "Lessons at nine, in the schoolroom at the top of the house. Every single day.",
+      "I'm to wear my blue dress on Sunday, and not get a speck on it."
+    ]
+  }
+}

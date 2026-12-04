@@ -1,4 +1,42 @@
 export const CHANGELOG = [ // newest first
+  { v: 3533, ts: '2026-12-04T02:22:28.329Z', date: 'Dec 3, 2026, 8:22 PM CT', title: 'Today\'s street address shows again without Expert mode', kind: 'fix',
+    items: [
+      'The readout under the compass gives today\'s street and house number for everyone, as it did before.',
+      'Expert mode keeps the TODAY key that opens Google Street View from where you stand.',
+    ] },
+  { v: 3532, ts: '2026-12-04T01:24:32.733Z', date: 'Dec 3, 2026, 7:24 PM CT', title: 'Find and rearrange Wine Store objects', kind: 'feature',
+    items: [
+      'Explore rebuilt tables, chairs, counters and shop fittings with photographic textures taken from the scan.',
+      'Use Go To to find an object or click it in the room to read about it.',
+      'Hide or restore objects individually, or clear the furnishings and walk through the newly opened space.',
+    ] },
+  { v: 3531, ts: '2026-12-04T00:21:55.681Z', date: 'Dec 3, 2026, 6:21 PM CT', title: 'Children talk and tell their stories aloud', kind: 'feature',
+    items: [
+      'Children on Prairie Avenue greet you, chat with each other, their nurse, the coachman and the cook, and answer your questions aloud.',
+      'Children in 1812, 1835 and 1871 tell their stories aloud too, and 1871\'s children greet you in the street.',
+      'Their voices speak in an older manner: a well-to-do 1904 accent on the Avenue, plain old-fashioned manners elsewhere.',
+    ] },
+  { v: 3530, ts: '2026-12-03T21:57:44.371Z', date: 'Dec 3, 2026, 3:57 PM CT', title: 'Stories told aloud in 1812 and 1835; jaunts invite exploring', kind: 'feature',
+    items: [
+      'People of 1812 and 1835 tell their stories and answers aloud, in voices fit to who they are.',
+      'Every answer first says your question back, gently, then answers it.',
+      'Jaunts say once that every stop can be explored, then send you on directly, and point out forts, boats and tunnels to explore.',
+    ] },
+  { v: 3529, ts: '2026-12-03T21:55:47.419Z', date: 'Dec 3, 2026, 3:55 PM CT', title: 'Play here leads the launch page', kind: 'change',
+    items: [
+      'Each year\'s Play here button is bigger, and the cloud waitlist is a small link under it.',
+      'Early access is one quiet line of links under the years.',
+    ] },
+  { v: 3528, ts: '2026-12-03T20:55:27.104Z', date: 'Dec 3, 2026, 2:55 PM CT', title: 'Explore the cleaned Wine Store and its back rooms', kind: 'feature',
+    items: [
+      'Walk past checkout into the mapped rear rooms. Inspect the monitor, furniture and other objects to read about them.',
+      'The MatterPak importer can replay reviewed object repairs, moves and removals using the scan\'s original photographs.',
+    ] },
+  { v: 3527, ts: '2026-12-03T20:29:33.693Z', date: 'Dec 3, 2026, 2:29 PM CT', title: 'Places Navigator fits smaller screens', kind: 'fix',
+    items: [
+      'Home and Settings stay readable on landscape phones and tablets.',
+      'All places asks before leaving, and the launcher says Explore without showing Early Access downloads.',
+    ] },
   { v: 3526, ts: '2026-12-03T17:23:09.361Z', date: 'Dec 3, 2026, 11:23 AM CT', title: 'Walk scanned interiors through Chicago 4D Places', kind: 'feature',
     items: [
       'Walk the Wine Store in Places using Chicago 4D sign-in, settings, the Navigator and a floor map.',

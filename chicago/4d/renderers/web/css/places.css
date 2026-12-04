@@ -18,6 +18,30 @@
 .place-card-text strong { font-size: clamp(1.22rem, 2.2vw, 1.6rem); }
 .place-card-text span, .place-empty { color: var(--ink-dim); }
 
+#place-object-card { width: min(360px, calc(100% - 32px)); }
+#place-object-card::backdrop { background: color-mix(in srgb, var(--page, #05070d) 55%, transparent); }
+.place-object-find { display: grid; gap: 6px; font-weight: 600; }
+.place-object-find input {
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--edge-strong);
+  border-radius: var(--r-control, 4px);
+  background: var(--panel-solid);
+  color: var(--ink);
+  font: inherit;
+  font-size: max(16px, 1em);
+}
+.place-object-find input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.place-object-bulk, #place-object-card .recall-actions { flex-wrap: wrap; }
+.place-object-bulk [aria-disabled="true"], #place-object-card button:disabled { opacity: .5; cursor: default; }
+.place-object-status { margin: 0; color: var(--ink-dim); }
+.place-object-status:empty { position: absolute; }
+#place-object-card .place-object-status { margin-bottom: 12px; }
+.place-object-results { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.place-object-results .nav-choice { width: 100%; min-height: 44px; overflow-wrap: anywhere; }
+.place-object-results .nav-choice span { display: block; }
+
 [data-places="viewer"] :is(.arrival-instrument, #gate-wig, .gate-keys, #btn-fly, #btn-confidence,
   #street-readout, #street-toggle, #today-view, #btn-bug, #guide-tour, .badge-dot, .arrival-sound,
   #nav-front, #nav-jaunt, #nav-tile-confidence, #nav-mute-all, #nav-mute-music, #nav-mute-narration,
@@ -36,5 +60,8 @@
 [data-places="viewer"] #gate-sub { margin: 1rem 0; }
 [data-places="viewer"] #gate:not([data-signin]) .gate-btn[disabled] { display: none; }
 [data-places="viewer"] .nav-choice:is(a) { text-decoration: none; }
+[data-places="viewer"] .nav-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#place-exit { width: min(360px, calc(100% - 32px)); }
+#place-exit::backdrop { background: color-mix(in srgb, var(--page, #05070d) 62%, transparent); backdrop-filter: blur(3px); }
 [data-places="viewer"] #gate[data-signin="open"] #gate-sub { display: none; }
 [data-places="viewer"] #gate-btn:not(:disabled) { display: inline-flex; align-items: center; justify-content: center; }

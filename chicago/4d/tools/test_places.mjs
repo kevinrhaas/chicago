@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
@@ -20,6 +21,75 @@ assert.equal(terrain.walkSegment(-0.9, 0.1, -0.5, 0.1, 0.28), false, 'a sprint c
 assert.equal(terrain.walkSegment(-0.51, 0.1, -0.21, 0.1, 0.28), true, 'clear floor connects');
 assert.throws(() => placeRecord({ ...record, spawn: { ...record.spawn, local_e: -0.7 } }, slug), /entry/);
 assert.throws(() => placeRecord({ ...record, model: '../file.glb' }, slug), /model/);
+
+const table = { id: 'table', name: 'Table', description: 'A table standing in the passage.',
+  bounds: { min: [1.15, 0.05, 0.1], max: [1.35, 0.45, 0.8] } };
+const chair = { ...table, id: 'chair', name: 'Chair' };
+const rooms = {
+  ...record,
+  spawn: { local_e: 0.25, local_n: 0.25, yaw_deg: 90 },
+  objects: [table, chair],
+  walk: {
+    east: 0, north: 0, cell: 0.5, columns: 8, rows: 1,
+    floor_mm: [0, 0, null, null, null, null, null, null],
+    shell_mm: [0, 0, 0, 0, 0, 400, null, 0],
+    object_blocks: [{ id: 'table', spans: [2, 1] }, { id: 'chair', spans: [2, 1] }],
+  },
+};
+const roomWalk = walkGrid(placeRecord(rooms, slug).walk, { spawn: rooms.spawn });
+const front = { e: 0.25, n: 0.25 };
+const rear = { e: 2.25, n: 0.25 };
+assert.equal(roomWalk.walkSegment(front.e, front.n, rear.e, rear.n, 0.28), false);
+assert.ok(roomWalk.approachObject(table, front), 'Go To finds an approach on the entry side');
+const assetPastDoor = { ...table, bounds: { min: [1.9, 0.05, 0.1], max: [2.1, 0.45, 0.8] } };
+roomWalk.applyObjectVisibility(['table'], front);
+assert.equal(roomWalk.walkHeight(1.25, 0.25), Infinity, 'a visible overlapping chair still blocks');
+roomWalk.applyObjectVisibility(['table', 'chair'], front);
+assert.ok(roomWalk.walkSegment(front.e, front.n, rear.e, rear.n, 0.28), 'cleared passage reaches the rear');
+assert.ok(roomWalk.approachObject(assetPastDoor, rear), 'Go To finds an approach after the passage opens');
+assert.equal(roomWalk.walkHeight(2.75, 0.25), Infinity, 'a high step still cuts off the next cell');
+assert.equal(roomWalk.walkHeight(3.25, 0.25), Infinity, 'the structural wall remains blocked');
+assert.equal(roomWalk.walkSegment(rear.e, rear.n, 3.75, 0.25, 0.28), false, 'a sprint cannot cross a wall to a floor island');
+const assetBeyondWall = { ...table, bounds: { min: [3.6, 0.1, 0.1], max: [3.9, 0.4, 0.8] } };
+assert.equal(roomWalk.approachObject(assetBeyondWall, rear), null, 'Go To cannot select an approach through the wall');
+const gapApproach = roomWalk.approachObject(assetBeyondWall, rear, 1.68,
+  (from, to) => from[2] === 1.68 && to[0] > 3.6);
+assert.ok(gapApproach && gapApproach.local_e < 2.5, 'a visible object beyond a floor gap uses a real reachable stance');
+assert.equal(roomWalk.approachObject(assetBeyondWall, rear, 1.68, (from, to) => !(from[0] < 3 && to[0] > 3)), null,
+  'a solid wall blocks every eye-level sight line');
+assert.equal(roomWalk.applyObjectVisibility([], { e: 1.25, n: 0.25 }), false, 'restore cannot occupy the visitor cell');
+assert.equal(roomWalk.applyObjectVisibility([], rear), false, 'restore cannot strand a visitor in the rear');
+assert.equal(roomWalk.walkHeight(rear.e, rear.n), 0, 'rejected restores preserve the walkable floor');
+assert.equal(roomWalk.applyObjectVisibility([], front), true, 'restore works from the entrance side');
+assert.equal(roomWalk.walkHeight(1.25, 0.25), Infinity, 'a successful restore blocks the passage again');
+assert.throws(() => placeRecord({ ...rooms, walk: { ...rooms.walk,
+  object_blocks: [{ id: 'table', spans: [6, 1] }] } }, slug), /span/);
+assert.throws(() => placeRecord({ ...rooms, walk: { ...rooms.walk,
+  object_blocks: [{ id: 'unknown', spans: [2, 1] }] } }, slug), /collision/);
+
+execFileSync('python3', ['-B', new URL('./test_matterpak_scan.py', import.meta.url).pathname], { stdio: 'inherit' });
+
+const wine = new URL('../places/packages/wine-store/', import.meta.url);
+const readWine = (name) => JSON.parse(readFileSync(new URL(name, wine), 'utf8'));
+const cleaned = placeRecord(readWine('place.json'), 'wine-store');
+const recipe = readWine('cleanup-recipe.json');
+assert.equal(cleaned.source.sha256, recipe.sourceSha256);
+assert.equal(cleaned.cleanup.sha256, createHash('sha256').update(readFileSync(new URL('cleanup-recipe.json', wine))).digest('hex'));
+assert.deepEqual(cleaned.objects.map(({ id }) => id), recipe.objects.filter((item) => item.catalog).map(({ id }) => id));
+assert.throws(() => placeRecord({ ...cleaned, objects: [cleaned.objects[0], cleaned.objects[0]] }, 'wine-store'), /object/);
+const floor = walkGrid(cleaned.walk, { spawn: cleaned.spawn });
+const visibilityCases = [{ label: 'Furnished store', hidden: [] }];
+if (cleaned.walk.shell_mm) {
+  assert.ok(cleaned.walk.shell_mm.some((mm, i) => mm !== null && cleaned.walk.floor_mm[i] === null),
+    'clearing the store opens floor that is blocked by movable objects');
+  visibilityCases.push({ label: 'Empty store', hidden: cleaned.objects.map(({ id }) => id) });
+}
+for (const { label, hidden } of visibilityCases) {
+  assert.equal(floor.applyObjectVisibility(hidden), true, label);
+  for (const stop of recipe.route) assert.ok(Number.isFinite(floor.walkHeight(...stop.at)), `${label}: ${stop.name}`);
+  assert.equal(floor.walkSegment(-16.575, -1.625, -18.975, -1.625, 0.28), false,
+    `${label}: the wall between rear rooms must block a straight crossing`);
+}
 
 const root = mkdtempSync(path.join(os.tmpdir(), 'chicago-places-'));
 try {
@@ -46,11 +116,20 @@ try {
   assert.match(catalog, /href="\.\.\/places\/scan-test\/" data-place-entry/);
   assert.match(catalog, /src="\.\.\/4d\/places\/scan-test\/thumbnail.webp"/);
   assert.match(catalog, /Scan &amp; room/);
+  for (const markup of [catalog, read('4d', 'places', 'index.html')]) {
+    assert.doesNotMatch(markup, /id="(?:preview|early-cloud|preview-mac|preview-pc)"/);
+  }
   const page = read('places', slug, 'index.html');
   assert.match(page, /<base href="\.\.\/\.\.\/4d\/walk\/">/);
   assert.match(page, /\.\/js\/places-viewer\.js/);
   assert.doesNotMatch(page, /src="\.\/js\/main\.js"/);
-  assert.match(page, /href="\.\.\/\.\.\/places\/"><strong>All places/);
+  assert.match(page, /id="place-all" href="\.\.\/\.\.\/places\/"><strong>All places/);
+  const placesCss = readFileSync(new URL('../renderers/web/css/places.css', import.meta.url), 'utf8');
+  assert.match(placesCss, /\.nav-choices \{ grid-template-columns: repeat\(2,/,
+    'Places Home gives its two actions the full row');
+  const viewer = readFileSync(new URL('../renderers/web/js/places-viewer.js', import.meta.url), 'utf8');
+  assert.match(viewer, /id: 'home'[^\n]*panel: 'nav-home'/,
+    'Places registers the real Home panel instead of creating an empty second screen');
   assert.match(read('4d', 'places', slug, 'index.html'), /<base href="\.\.\/\.\.\/walk\/">/);
   assert.equal(read('4d', 'places', slug, 'place-mobile.glb'), 'phone');
   assert.ok(!existsSync(path.join(site, 'places', slug, 'place.blend')));

@@ -27,6 +27,7 @@ import { verdictFor, checkRows, DETAIL_WORD } from './launch-check.js';
 import { askCloud, hereNote, langHere } from './cloud-ask.js';
 
 const $ = (s) => document.querySelector(s);
+const placesCatalog = document.documentElement.dataset.places === 'catalog';
 const $$ = (s) => [...document.querySelectorAll(s)];
 const store = {
   get(k, d = null) { try { return localStorage.getItem(k) ?? d; } catch { return d; } },
@@ -381,7 +382,7 @@ async function runCheck() {
 function paintVerdict() {
   if (!state.reading) return;
   const chosen = DETAIL_WORD[readTown().detail] ? readTown().detail : '';
-  const v = verdictFor(state.reading, state.cloud, chosen);
+  const v = verdictFor(state.reading, state.cloud, chosen, { places: placesCatalog });
   $('#verdict-title').textContent = v.title;
   $('#verdict-advice').textContent = v.advice;
   check.dataset.verdict = v.kind;
@@ -400,7 +401,8 @@ function failCheck(err) {
   check.dataset.state = 'done';
   $('#check-phase').textContent = 'NO READING';
   $('#verdict-title').textContent = 'This computer could not be read';
-  $('#verdict-advice').textContent = 'You can still play. The town picks its own detail level when it opens.';
+  $('#verdict-advice').textContent = placesCatalog ? 'You can still explore Places and change texture detail in Settings.'
+    : 'You can still play. The town picks its own detail level when it opens.';
   state.failed = true;
   paintHere();
   settle();
@@ -425,10 +427,12 @@ function paintCloud() {
     btn.querySelector('b').textContent = title;
     btn.querySelector('small').textContent = note;
     btn.classList.toggle('is-recommended', cloudRecommended);
+    delete btn.dataset.said;
   }
 }
 // One line on the tile's cloud row, until the next paint.
-const tileSay = (tile, words) => { tile.querySelector('.depart-cloud small').textContent = words; };
+// (Waitlist rows show their second line only while it says something: the owner, 2026-12-03.)
+const tileSay = (tile, words) => { const btn = tile.querySelector('.depart-cloud'); btn.querySelector('small').textContent = words; btn.dataset.said = ''; };
 let joinAfterSignIn = null;
 async function joinWaitlist(tile) {
   const access = await loadAccess();
@@ -506,7 +510,7 @@ function paintPreview() {
   }
 }
 async function loadPreviewBuilds() {
-  if (!(state.rights.includes('preview') || state.rights.includes('admin'))) return;
+  if (!$('#preview') || !(state.rights.includes('preview') || state.rights.includes('admin'))) return;
   const access = await loadAccess();
   const r = access?.previewBuilds ? await access.previewBuilds({ account: state.account, config }).catch(() => null) : null;
   state.preview.latest = r?.ok ? r.latest : { mac: null, pc: null };

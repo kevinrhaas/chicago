@@ -18,6 +18,7 @@ from pathlib import Path, PurePosixPath
 from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image
+from cleanup_recipe import load_recipe
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ktx2_glb import ETC1S, encode, colour_images, ktx_binary  # noqa: E402
@@ -244,8 +245,19 @@ def split_desktop(model):
     return identity
 
 
+def verify_catalog(model_path, catalog):
+    model, _ = read_glb(model_path)
+    nodes = [node.get("extras", {}).get("placeObject") for node in model["nodes"] if "mesh" in node]
+    for entry in catalog:
+        if nodes.count(entry["id"]) != 1:
+            raise ValueError(f"{model_path.name} does not have one mesh for {entry['id']}")
+
+
 def convert(args):
     archive = args.matterpak.resolve(strict=True)
+    source_sha = digest_file(archive)
+    if args.recipe:
+        load_recipe(args.recipe, source_sha)
     target = args.output.resolve()
     if target.exists():
         raise ValueError(f"Output already exists: {target}")
@@ -269,6 +281,11 @@ def convert(args):
             cmd += ["--blend", str(staged / "place.blend")]
         if args.spawn:
             cmd += ["--spawn", *(str(value) for value in args.spawn)]
+        if args.recipe:
+            saved_recipe = staged / "cleanup-recipe.json"
+            shutil.copyfile(args.recipe, saved_recipe)
+            load_recipe(saved_recipe, source_sha)
+            cmd += ["--recipe", str(saved_recipe)]
         with (temporary / "blender.log").open("w+") as log:
             result = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, text=True)
             log.seek(0)
@@ -276,7 +293,7 @@ def convert(args):
             if result.returncode:
                 raise ValueError("Blender conversion failed:\n" + "\n".join(lines[-20:]))
             for line in lines:
-                if line.startswith("MatterPak mesh:"):
+                if line.startswith(("MatterPak mesh:", "Place cleanup ")):
                     print(line)
         texture_count = prepare_models(
             raw, staged, source_textures, args.mobile_texture_size,
@@ -293,6 +310,9 @@ def convert(args):
                 )
                 compact.replace(staged / name)
         walking = json.loads(navigation.read_text())
+        if catalog := walking.get("objects"):
+            for name in ("place-original.glb", "place.glb", "place-mobile.glb"):
+                verify_catalog(staged / name, catalog)
         record = {
             "version": 1,
             "slug": args.slug,
@@ -302,12 +322,14 @@ def convert(args):
             "browserCompression": None if args.skip_ktx2 else "ktx2",
             "geometryCompression": "meshopt" if args.meshopt else None,
             "ktxQuality": args.ktx_quality if not args.skip_ktx2 else None,
-            "source": {"type": "matterpak", "archive": archive.name, "sha256": digest_file(archive),
+            "source": {"type": "matterpak", "archive": archive.name, "sha256": source_sha,
                        "credit": args.credit, "url": args.source_url, "license": args.license},
             "originalTextures": texture_count,
             "mobileTextureSize": args.mobile_texture_size,
             **walking,
         }
+        if args.recipe:
+            record["cleanup"] = {"version": 1, "sha256": digest_file(saved_recipe)}
         if args.split_desktop:
             parts = split_desktop(staged / record["model"])
             if parts:
@@ -334,6 +356,7 @@ def main():
                         help="Override the Chicago 4D KTX2 color quality")
     parser.add_argument("--skip-ktx2", action="store_true", help="Use the smaller JPEG web model on all devices")
     parser.add_argument("--keep-blend", action="store_true", help="Also save the editable Blender scene")
+    parser.add_argument("--recipe", type=Path, help="Replay a reviewed cleanup recipe matched to the source archive")
     parser.add_argument("--blender", default="blender")
     parser.add_argument("--mobile-texture-size", type=int, default=512)
     parser.add_argument("--spawn", nargs=3, type=float, metavar=("EAST", "NORTH", "BEARING"))
