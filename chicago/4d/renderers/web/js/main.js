@@ -4698,6 +4698,10 @@ async function boot() {
   // T-3553: people dress for the season the visitor chose (a summer lawn, a winter velvet).
   api.humans.setSeason?.(api.season?.current ?? 'summer');
   let nearbyMenu = null;
+  // Kevin, 2026-12-04: "you should go to the examine card when you click examine not after an
+  // interaction". Greet from the Nearby menu greets and stays on the menu's row; only Examine
+  // opens the card. Greeted with no menu up (a jaunt's host, a script), the card opens as before.
+  const greetCard = (actor) => { if (!nearbyMenu?.active) api.humans.select(actor.id); };
   api.humans.on('open', ({ personId, approach }) => {
     if (!api.people || (approach && hud.settings.walkUpCards !== true)) return;
     // T-3521 (the owner, 2026-11-08: "when you click and select someone i think that person
@@ -4831,7 +4835,7 @@ async function boot() {
       // T-3553: the kinds of work a span's words name, so people at work do it (human-tasks.js);
       // not the one whose work work-activity.js draws with its own kit and hands.
       tasks: { ...humanTasks, skip: (id) => workActors.has(id) },
-      openCard: (actor) => api.humans.select(actor.id),
+      openCard: greetCard,
       openResident: (id) => openPersonCard(id),
       held: (actor) => !!api.houseErrands?.get(actor.id)?.running,
       despawn: (actor) => api.humans?.remove?.(actor.id),
@@ -4979,7 +4983,7 @@ async function boot() {
   api.houseErrands = createHouseErrands({ days: api.days, humans: api.humans, houseDoors, interactions,
     visitor: () => (walker.state.flying ? null : { e: walker.state.e, n: walker.state.n }),
     eye: () => camera.getWorldPosition(new THREE.Vector3()),
-    openCard: (actor) => api.humans.select(actor.id),
+    openCard: greetCard,
     // T-3444: asked for at his door, he can walk the visitor round the house or into the
     // court — by the router's ways (made below), to the Meet the Glessner House stands —
     // the visitor walking with him (follow.js, made later still).
@@ -8641,7 +8645,7 @@ async function boot() {
       run() {
         if (!inReach(thing)) { hud.say('Out of reach'); return false; }
         const which = door ? now()?.act?.id ?? action.id : action.id;
-        pendingReader = { ...screenNow(), thing }; // Greet opens the person's card: read like Examine's
+        pendingReader = { ...screenNow(), thing }; // a card the action opens (an errand's) reads like Examine's
         const result = interactions.act(thing, which);
         if (result.ok) tourInteracted(); else if (result.why) hud.say(result.why);
         return result.ok && NEARBY_CLOSES.has(which) ? 'close' : result.ok;
