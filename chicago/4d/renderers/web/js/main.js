@@ -126,7 +126,7 @@ import { mountHumans, useFightMotions } from './humans.js';
 import { createCrowd } from './crowd.js';
 import { createFireCrowd } from './fire-crowd.js';
 import { createHumanDuties } from './human-duties.js';
-import { createHumanDays, createDayRouter, clearWayOf, JAUNT_LOCALS } from './human-days.js';
+import { createHumanDays, createDayRouter, clearWayOf, standOutOf, JAUNT_LOCALS } from './human-days.js';
 import * as humanTasks from './human-tasks.js';
 import { createJauntHosts } from './jaunt-hosts.js';
 import { createHumanSpacing, BODY_R_M } from './human-spacing.js';
@@ -4818,6 +4818,13 @@ async function boot() {
           placement: { local_e: 0, local_n: 0, heading_deg: 0, anchor: 'terrain' }, provenance: entry.provenance ?? null } };
     };
     const dayClear = clearWayOf(footprints.concat(lodgeWalls), { barriers: houseBarriers });
+    // T-3553: a place a day or the crowd stands someone is never inside a building (a ring about a
+    // door or a muster point laid half through the wall): moved out to the nearest clear place.
+    const outOfWalls = standOutOf(footprints.concat(lodgeWalls), { margin_m: BODY_R_M,
+      ok: (q) => !houseBarriers?.near(q.e, q.n, BARRIER_STAND_M) });
+    const standPlace = (q) => (houseBarriers ? houseBarriers.clearOf(q.e, q.n, BARRIER_STAND_M, (r) => dayClear(r, r)) : null) ?? outOfWalls(q);
+    standPlace.clear = outOfWalls.clear;
+    api.standPlace = standPlace;
     const workActors = new Set();   // T-3553: drawn at their work by work-activity.js, not human-tasks.js
     api.days = createHumanDays({ humans: api.humans, three: THREE, hour: sunHour, date: () => world.sunDate ?? null,
       doors, interactions, inside, spawn,
@@ -4842,7 +4849,7 @@ async function boot() {
       // T-3573: someone who stepped out for Find or Follow walks on while the visitor follows.
       followed: (actor) => !!api.follow?.personId && api.follow.personId === (actor.personId ?? actor.id),
       // T-3554: every place a day stands someone, clear of every stair (and of a building).
-      standClear: houseBarriers ? (q) => houseBarriers.clearOf(q.e, q.n, BARRIER_STAND_M, (r) => dayClear(r, r)) : null,
+      standClear: standPlace,
       // T-3556: 1835's town is thousands under its roofs, so more of them are out about the
       // visitor at once; fewer on a lighter detail (a phone), never none (people are core).
       residentsNear: ['1835', '1871'].includes(daysScene) ? ({ full: 8, balanced: 6 }[detailLevel] ?? 4) : 3,
@@ -4860,6 +4867,7 @@ async function boot() {
     // from one atlas (crowd.js). It reads who is out from the day above and draws nobody built.
     api.crowd = createCrowd({ humans: api.humans, days: api.days, renderer, tier: detailLevel,
       heightAt: (e, n) => figureGround(e, n), problems: layerProblems('humans'), run: daysScene === '1871',
+      standable: api.standPlace ? (e, n) => api.standPlace.clear({ e, n }) : null,
       assetIds: [...new Set([...(inside?.people ?? []).map((x) => x.asset_id),
         ...(api.humans.records ?? []).map((r) => r.appearance?.asset_id)].filter(Boolean))] });
     scene3d.add(api.crowd.group);
@@ -4936,7 +4944,7 @@ async function boot() {
     // T-3554: anyone standing in a stair steps out of it (never into a building).
     clearOf: houseBarriers ? (e, n) => houseBarriers.clearOf(e, n, BODY_R_M,
       (q) => !(api.router?.built && api.router.blockedAt(q.e, q.n))) : null,
-    keepOut: lodgeWalls });
+    keepOut: lodgeWalls, more: () => api.jauntStage?.cast ?? null });
   // T-3553 (owner, 2026-11-14: "you should not see inside people's heads and bodies"): every
   // drawn figure is solid to the visitor on foot, who slides round them (walker.js).
   // T-3945: and the 1871 trains, standing and running, are solid too (discs along each car).

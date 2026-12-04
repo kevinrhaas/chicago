@@ -81,6 +81,9 @@ function hashAngle(key) {
   return (h / 4294967296) * Math.PI * 2;
 }
 
+/** Whether someone sees the figure now: drawn itself, or drawn in its place by the crowd while its
+ *  body comes (crowd.js `crowdShown`, T-3553: settled at once there, it leapt up to MAX_M in view). */
+const shownNow = (a) => (!!a.root?.visible && !!a.inRange) || !!a.crowdShown;
 /** Whether the figure is walking now (its own walk, a path under way). */
 const walking = (a) => (a.path ? !a.path.arrived : a.state === 'walking');
 /** Whether the figure may be moved at all. */
@@ -128,7 +131,7 @@ export function wallsFrom(list) {
   });
 }
 
-export function createHumanSpacing({ humans, visitor = () => null, blockedAt = null, keepOut = [], clearOf = null, body = () => null } = {}) {
+export function createHumanSpacing({ humans, visitor = () => null, blockedAt = null, keepOut = [], clearOf = null, body = () => null, more = () => null } = {}) {
   const walls = wallsFrom(keepOut);
   const stats = { figures: 0, pairs: 0, moved: 0, worst_m: 0 };
   const where = (a) => ({ e: a.e + (a.spaceE ?? 0), n: a.n + (a.spaceN ?? 0) });
@@ -136,7 +139,11 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
   function gather() {
     const v = visitor();
     const list = [];
-    for (const a of humans.actors) {
+    // T-3553 (the owner, 2026-12-04: people "walking through" each other): a jaunt stop's staged
+    // figures (jaunt-stage.js, not in the town's list: `more`) are people too. At Crosby's on the
+    // fire night three fleeing walked through a fourth standing, frame after frame.
+    const extra = more?.() ?? null;
+    for (const a of extra?.length ? new Set(humans.actors.concat(extra)) : humans.actors) {
       if (a.disposed || a.indoors || !a.root) continue;
       if (humans.isHeld?.(a)) continue;
       if (humans.external?.(a.personId) === a) continue;     // a driver on his seat
@@ -203,7 +210,7 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
     for (const [a, q] of push) {
       let { e, n } = q;
       const len = Math.hypot(e, n);
-      const seen = a.root.visible && a.inRange;
+      const seen = shownNow(a);
       if (seen && settle) continue;           // a drawn figure takes one step a frame
       const most = seen ? rate * dt : Infinity;
       if (len > most) { e *= most / len; n *= most / len; }
@@ -270,7 +277,7 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       if (!q) continue;
       for (let k = 0; k < 4; k++) { const r = keepOutOf(walls, q.e, q.n); if (!r) break; q = r; }
       let e = q.e - p.e, n = q.n - p.n;
-      const len = Math.hypot(e, n), seen = a.root.visible && a.inRange;
+      const len = Math.hypot(e, n), seen = shownNow(a);
       const most = seen ? RATE_M_S * dt : Infinity;
       if (len > most) { e *= most / len; n *= most / len; }
       let se = a.spaceE + e, sn = a.spaceN + n;
@@ -291,7 +298,7 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       const q = clearOf(p.e, p.n);
       if (!q) continue;
       let e = q.e - p.e, n = q.n - p.n;
-      const len = Math.hypot(e, n), seen = a.root.visible && a.inRange;
+      const len = Math.hypot(e, n), seen = shownNow(a);
       const most = seen ? RATE_M_S * dt : Infinity;
       if (len > most) { e *= most / len; n *= most / len; }
       let se = a.spaceE + e, sn = a.spaceN + n;
@@ -328,7 +335,7 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
         const ae = re + de * 0.5, an = rn + dn * 0.5, k = Math.hypot(ae, an) || 1;
         de = ae / k; dn = an / k;
       }
-      const seen = a.root.visible && a.inRange;
+      const seen = shownNow(a);
       const len = Math.min(VISITOR_M - d + 0.005, seen ? (walks ? VISITOR_RATE_M_S : STANDER_RATE_M_S) * dt : Infinity);
       let se = a.spaceE + de * len, sn = a.spaceN + dn * len;
       const off = Math.hypot(se, sn);
@@ -347,7 +354,7 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
   function relax(list, grid, dt, v = null) {
     for (const a of list) {
       if (!(a.spaceE || a.spaceN) || fixed(a) || a.givingWay) continue;
-      const seen = a.root.visible && a.inRange;
+      const seen = shownNow(a);
       if (seen && !walking(a)) continue;
       const off = Math.hypot(a.spaceE, a.spaceN);
       const k = seen ? Math.max(0, off - RELAX_M_S * dt) / off : 0;

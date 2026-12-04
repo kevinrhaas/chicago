@@ -52,6 +52,14 @@ const apart = (a, b) => Math.hypot(at(a).e - at(b).e, at(a).n - at(b).n);
   assert.equal(a2.spaceE, a.spaceE, 'seeded: the same on every load');
   assert(a.places > 0 && b.places > 0, 'both re-placed');
 }
+// ── T-3553: a jaunt stop's staged figures (`more`) are kept apart from each other and the town ──
+{
+  const s = actor('stage:x:0', 0, 0), w = actor('stage:x:1', 0.15, 0, { state: 'walking' }), t = actor('hi_town', 0, 0.1);
+  const sp = createHumanSpacing({ humans: { actors: [t] }, more: () => [s, w, t] });
+  sp.update(0.016);
+  assert(apart(s, w) >= MIN_M - 1e-6 && apart(s, t) >= MIN_M - 1e-6 && apart(w, t) >= MIN_M - 1e-6,
+    `staged figures walk round one standing, and round the town's (${apart(s, w).toFixed(2)}, ${apart(s, t).toFixed(2)})`);
+}
 // ── drawn: a step at a time ──
 {
   const a = actor('hi_a', 0, 0), b = actor('hi_b', 0.1, 0);

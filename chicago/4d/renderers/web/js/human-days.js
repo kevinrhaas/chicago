@@ -431,6 +431,32 @@ export function clearWayOf(footprints = [], { margin_m = 0.5, barriers = null } 
   };
 }
 
+/**
+ * T-3553 (the owner, 2026-12-04: people "walking through objects or walls"): where a body
+ * standing at {e, n} would be in a building, the nearest place `margin_m` off every footprint
+ * (and that `ok` allows), out to `reach_m`, a ring every `step_m`; null where it already stands
+ * clear (or nowhere near is). A talk's ring, a share of one job's place or a household stood
+ * about its door were laid about a middle with no one asking what was built there: 1835's
+ * soldiers stood half inside their barracks. Footprints as clearWayOf takes them.
+ */
+export function standOutOf(footprints = [], { margin_m = 0.3, reach_m = 5, step_m = 0.2, bearings = 24, ok = () => true } = {}) {
+  const tight = clearWayOf(footprints, { margin_m });
+  const fn = (q) => {
+    if (!q || !Number.isFinite(q.e) || !Number.isFinite(q.n) || tight(q, q)) return null;
+    for (let r = step_m; r <= reach_m + 1e-9; r += step_m) {
+      for (let i = 0; i < bearings; i++) {
+        const b = (i * 2 * Math.PI) / bearings;
+        const c = { e: q.e + r * Math.sin(b), n: q.n + r * Math.cos(b) };
+        if (tight(c, c) && ok(c)) return c;
+      }
+    }
+    return null;
+  };
+  /** Whether a body stands clear at {e, n}. */
+  fn.clear = (q) => tight(q, q) && ok(q);
+  return fn;
+}
+
 const toward = (p, deg, r) => ({ e: p.e + r * Math.sin((deg * Math.PI) / 180), n: p.n + r * Math.cos((deg * Math.PI) / 180) });
 const local = (p, heading) => (heading === undefined ? { local_e: +p.e.toFixed(3), local_n: +p.n.toFixed(3) }
   : { local_e: +p.e.toFixed(3), local_n: +p.n.toFixed(3), heading_deg: +(((heading % 360) + 360) % 360).toFixed(1) });
