@@ -21,6 +21,55 @@ import * as THREE from 'three';
 const wx = (e) => e;
 const wz = (n) => -n;
 
+/**
+ * T-4001 (the owner's phone, 2026-12-04): the decks, cribs and ends were one mesh each for the
+ * whole lakefront, so any glimpse of one drew all of it, in the view and in the sun's pass: at
+ * the downtown stands on a phone at `light`, about 530,000 triangles of piles, braces, rock and
+ * cross-tie ends from 1.5 km of shore. Each kind is now laid in CELL_M cells, one mesh a cell,
+ * so the frustum and the sun's box skip the cells they do not hold (every tier: the same
+ * triangles where a cell is seen), and `update` hides a kind's cells past its reach at `light`
+ * only (REACH below); `full` and `balanced` have none and draw every cell in view.
+ */
+export const CELL_M = 160;
+/** Per tier, how far from the eye each kind's cells draw (metres; past it the cell is hidden). */
+export const REACH = {
+  full: {},
+  balanced: {},
+  // `light`: the timber face, fill and top of the crib wall, and the trestle's caps and
+  // stringers, keep the edge and the deck line at every distance; the parts under or before
+  // them (piles in the water, sway braces, dumped rock, cross-tie ends) are a few pixels past these.
+  light: { 'railway-deck-piles': 320, 'railway-deck-braces': 200, 'railway-deck-piers': 450,
+    'railway-crib-headers': 160, 'railway-crib-piles': 240, 'railway-crib-riprap': 160 },
+};
+const cellKey = (e, n) => `${Math.floor(e / CELL_M)},${Math.floor(n / CELL_M)}`;
+
+/** `list` split into cells by `at(item) -> [e, n]`, each cell's items in their order. */
+function byCell(list, at) {
+  const cells = new Map();
+  for (const it of list) {
+    const [e, n] = at(it); const k = cellKey(e, n);
+    let c = cells.get(k); if (!c) cells.set(k, c = []);
+    c.push(it);
+  }
+  return cells;
+}
+
+/**
+ * Per frame: each cell mesh shown within its kind's reach for `tier` (by its own sphere's near
+ * side, the eye's height over 30 m counted in, as the zones are), hidden past it.
+ */
+export function updateCells(meshes, camera, tier) {
+  const reach = REACH[tier] ?? REACH.full;
+  const cx = camera.position.x; const cy = camera.position.y; const cz = camera.position.z;
+  for (const m of meshes) {
+    const r = reach[m.userData.cellKind];
+    if (r === undefined) { m.visible = true; continue; }
+    const s = m.boundingSphere ?? m.geometry.boundingSphere;
+    const d = Math.max(0, Math.hypot(s.center.x - cx, s.center.z - cz) - s.radius);
+    m.visible = Math.hypot(d, Math.max(0, cy - 30)) < r;
+  }
+}
+
 function material(name, colour, lib) {
   const m = new THREE.MeshStandardMaterial({ color: lib ? 0xffffff : colour, roughness: 0.9, metalness: 0 });
   if (lib) { m.map = lib.map; m.normalMap = lib.normalMap ?? null; m.roughnessMap = lib.orm ?? null; }
@@ -112,15 +161,19 @@ export function buildDecks({ tracks, paths, spec, terrain, maps, confidence = nu
   const e3 = new THREE.Euler();
   const census = { piles: piles.length, bents: caps.length, stringers: stringers.length, piers: piers.length };
   const meshes = [];
-  const add = (name, geo, mat, list, place) => {
+  const geos = [];
+  const add = (name, geo, mat, list, place, at = (it) => [it.e, it.n]) => {
     if (!list.length) return;
     geo.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count).fill(1), 1));
-    const mesh = new THREE.InstancedMesh(geo, mat, list.length);
-    list.forEach((it, k) => { place(it); mesh.setMatrixAt(k, m4); });
-    mesh.computeBoundingSphere();
-    mesh.name = name; mesh.castShadow = true; mesh.receiveShadow = true;
-    mesh.userData.railwayStaticMatrix = true;
-    group.add(mesh); meshes.push(mesh);
+    geos.push(geo);
+    for (const [key, items] of byCell(list, at)) {
+      const mesh = new THREE.InstancedMesh(geo, mat, items.length);
+      items.forEach((it, k) => { place(it); mesh.setMatrixAt(k, m4); });
+      mesh.computeBoundingSphere();
+      mesh.name = `${name}:${key}`; mesh.castShadow = true; mesh.receiveShadow = true;
+      mesh.userData.railwayStaticMatrix = true; mesh.userData.cellKind = name;
+      group.add(mesh); meshes.push(mesh);
+    }
   };
   const pileGeo = new THREE.CylinderGeometry(pileR, pileR * 1.05, 1, 7, 1, true); pileGeo.translate(0, 0.5, 0);
   add('railway-deck-piles', pileGeo, mats.pile, piles, (p) => {
@@ -146,14 +199,15 @@ export function buildDecks({ tracks, paths, spec, terrain, maps, confidence = nu
     const ya = st.a.top - st.h / 2; const yb = st.b.top - st.h / 2;
     q.setFromEuler(e3.set(0, yaw, Math.atan2(yb - ya, L), 'YXZ'));
     m4.compose(v3.set(wx((ea + eb) / 2), (ya + yb) / 2, wz((na + nb) / 2)), q, s3.set(L, st.h, st.w));
-  });
+  }, (st) => [(st.a.a.e + st.b.a.e) / 2, (st.a.a.n + st.b.a.n) / 2]);
   add('railway-deck-piers', boxGeo(), mats.crib, piers, (pr) => {
     q.setFromEuler(e3.set(0, -pr.yaw, 0, 'YXZ'));
     m4.compose(v3.set(wx(pr.e), (pr.y0 + pr.y1) / 2, wz(pr.n)), q, s3.set(7, Math.max(1, pr.y1 - pr.y0), 7));
   });
   return {
-    group, census,
-    dispose() { for (const m of meshes) m.geometry.dispose(); for (const m of Object.values(mats)) m.dispose(); },
+    group, census, meshes,
+    update(camera, tier) { updateCells(meshes, camera, tier); },
+    dispose() { for (const g of geos) g.dispose(); for (const m of Object.values(mats)) m.dispose(); },
   };
 }
 
@@ -180,7 +234,14 @@ export function buildCribs({ edge, maps, confidence = null }) {
   const madeLib = lib('made_ground'); const tieLib = lib('tie_timber'); const blockLib = lib('limestone_block');
   const span = (l, d) => l?.along ?? d;
   const B = () => ({ pos: [], nrm: [], uv: [] });
-  const timber = B(); const stone = B(); const made = B();
+  // T-4001: each segment's faces go to its cell's buffers (by the segment's first corner)
+  const cellBufs = new Map();
+  let timber = null; let stone = null; let made = null;
+  const toCell = (e, n) => {
+    const k = cellKey(e, n);
+    let c = cellBufs.get(k); if (!c) cellBufs.set(k, c = { timber: B(), stone: B(), made: B() });
+    ({ timber, stone, made } = c);
+  };
   const quad = (b, P, n, U) => {
     for (const k of [0, 1, 2, 0, 2, 3]) { b.pos.push(...P[k]); b.nrm.push(...n); b.uv.push(...U[k]); }
   };
@@ -194,6 +255,7 @@ export function buildCribs({ edge, maps, confidence = null }) {
       const [ea, na] = F[i]; const [eb, nb] = F[i + 1];
       const seg = Math.hypot(eb - ea, nb - na);
       if (seg < 0.05) continue;
+      toCell(ea, na);
       const oa = O[i]; const ob = O[i + 1];
       const on = [(oa[0] + ob[0]) / 2, (oa[1] + ob[1]) / 2];
       const nOut = [on[0], 0, -on[1]];            // three's z is -n
@@ -245,22 +307,32 @@ export function buildCribs({ edge, maps, confidence = null }) {
     g.computeBoundingSphere();
     const mesh = new THREE.Mesh(g, m);
     mesh.name = name; mesh.receiveShadow = true; mesh.castShadow = false;
-    group.add(mesh); meshes.push(mesh);
+    mesh.userData.cellKind = name.split(':')[0];
+    group.add(mesh); meshes.push(mesh); geos.push(g);
   };
-  merged('railway-crib-timber', timber, mat('railway-crib-timber', timberLib, 0x6b6153, { color: timberLib ? 0xcfc6b8 : 0x6b6153 }));
-  merged('railway-crib-fill', stone, mat('railway-crib-fill', stoneLib, 0x8a8476, { color: stoneLib ? 0x9a958c : 0x8a8476 }));
-  merged('railway-crib-top', made, mat('railway-crib-top', madeLib, 0x7d7566, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  const geos = [];
+  const timberMat = mat('railway-crib-timber', timberLib, 0x6b6153, { color: timberLib ? 0xcfc6b8 : 0x6b6153 });
+  const fillMat = mat('railway-crib-fill', stoneLib, 0x8a8476, { color: stoneLib ? 0x9a958c : 0x8a8476 });
+  const topMat = mat('railway-crib-top', madeLib, 0x7d7566, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  for (const [key, c] of cellBufs) {
+    merged(`railway-crib-timber:${key}`, c.timber, timberMat);
+    merged(`railway-crib-fill:${key}`, c.stone, fillMat);
+    merged(`railway-crib-top:${key}`, c.made, topMat);
+  }
   const m4 = new THREE.Matrix4(); const q = new THREE.Quaternion(); const v3 = new THREE.Vector3(); const s3 = new THREE.Vector3();
   const e3 = new THREE.Euler(); const col = new THREE.Color();
   const inst = (name, geo, m, list, place, colour = null) => {
     if (!list.length) return;
     geo.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count).fill(1), 1));
-    const mesh = new THREE.InstancedMesh(geo, m, list.length);
-    list.forEach((it, k) => { place(it); mesh.setMatrixAt(k, m4); if (colour) mesh.setColorAt(k, colour(it)); });
-    mesh.computeBoundingSphere();
-    mesh.name = name; mesh.castShadow = false; mesh.receiveShadow = true;
-    mesh.userData.railwayStaticMatrix = true;
-    group.add(mesh); meshes.push(mesh);
+    geos.push(geo);
+    for (const [key, items] of byCell(list, (it) => [it.e, it.n])) {
+      const mesh = new THREE.InstancedMesh(geo, m, items.length);
+      items.forEach((it, k) => { place(it); mesh.setMatrixAt(k, m4); if (colour) mesh.setColorAt(k, colour(it)); });
+      mesh.computeBoundingSphere();
+      mesh.name = `${name}:${key}`; mesh.castShadow = false; mesh.receiveShadow = true;
+      mesh.userData.railwayStaticMatrix = true; mesh.userData.cellKind = name;
+      group.add(mesh); meshes.push(mesh);
+    }
   };
   const hGeo = new THREE.BoxGeometry(1, 1, 1);
   inst('railway-crib-headers', hGeo, mat('railway-crib-headers', tieLib, 0x5f564a), headers, (h) => {
@@ -279,9 +351,11 @@ export function buildCribs({ edge, maps, confidence = null }) {
     m4.compose(v3.set(r.e, r.y, -r.n), q, s3.set(r.s, r.s * 0.62, r.s * 0.9));
   }, (r) => col.setScalar(r.tone));
   census.piles = piles.length; census.headers = headers.length; census.riprap = rocks.length;
+  census.cells = cellBufs.size;
   return {
-    group, census,
-    dispose() { for (const m of meshes) m.geometry.dispose(); for (const m of mats) m.dispose(); },
+    group, census, meshes,
+    update(camera, tier) { updateCells(meshes, camera, tier); },
+    dispose() { for (const g of geos) g.dispose(); for (const m of mats) m.dispose(); },
   };
 }
 
