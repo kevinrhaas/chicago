@@ -1,0 +1,314 @@
+{
+  "id": "huck_hose_house_1871",
+  "phase": "engine_house_1871",
+  "name": "J. A. Huck Hose House, North Dearborn Street",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/huck_hose_house_1871__engine_house_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1861-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "note": "Standing by 1861 (inferred) and listed in the 1871 directory; burned in the fire of 8-10 October 1871."
+  },
+  "change_note": "",
+  "placement": {
+    "local_e": 670.5,
+    "local_n": 887.3,
+    "rotation_deg": 270.0,
+    "position_confidence": "reconstructed",
+    "position_sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "position_note": "No. 180 North Dearborn Street (the directory), the house the Liberty company took in 1861 and Engine No. 14 in 1867 (Andreas). The 1909 table (Dearborn Avenue) gives old 164 as new 672, so old 180 is about new 700 North, on the west (even) side between Erie and Huron. Slid 10 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E 670.5 N 887.3, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "symbolic_location": "West side of North Dearborn Street between Erie and Huron Streets.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        -3.3,
+        -8.0
+      ],
+      [
+        3.3,
+        -8.0
+      ],
+      [
+        3.3,
+        8.0
+      ],
+      [
+        -3.3,
+        8.0
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "note": "6.6 m across the front by 16.0 m deep: the period's type for its use, reconstructed."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "blocks": [
+          {
+            "name": "the hose house",
+            "box": [
+              -3.3,
+              -8.0,
+              3.3,
+              8.0
+            ],
+            "storeys": [
+              4.6,
+              3.8
+            ],
+            "wall": "brick_red",
+            "trim": "stone_trim",
+            "water_table": 0.3,
+            "belts": [
+              1
+            ],
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.45,
+              "brackets": 0.45
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "parapet": 0.6,
+            "faces": {
+              "S": {
+                "bays": {
+                  "at": [
+                    3.3
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "door_round",
+                    "w": 2.9,
+                    "h": 3.9,
+                    "sill": 0.0,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 0.95,
+                    "h": 2.1,
+                    "sill": 0.8,
+                    "hood": "cornice",
+                    "bays": {
+                      "at": [
+                        1.7,
+                        4.8999999999999995
+                      ]
+                    }
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "n": 3,
+                  "margin": 2.5
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 0.85,
+                    "h": 1.8,
+                    "sill": 1.6,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 0.85,
+                    "h": 2.0,
+                    "sill": 0.8,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 3,
+                  "margin": 2.5
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 0.85,
+                    "h": 1.8,
+                    "sill": 1.6,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 0.85,
+                    "h": 2.0,
+                    "sill": 0.8,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "N": "blank"
+            }
+          }
+        ],
+        "towers": [
+          {
+            "name": "the bell tower over the front",
+            "at": [
+              0.0,
+              -6.2
+            ],
+            "z0": 8.999999999999998,
+            "plan": "square",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 2.2,
+                "h": 1.6,
+                "cornice": true,
+                "cornice_proj": 0.15
+              },
+              {
+                "w": 2.2,
+                "h": 2.8,
+                "openings": {
+                  "kind": "round",
+                  "w": 0.9,
+                  "h": 1.9,
+                  "sill": 0.5,
+                  "hood": "none",
+                  "count": 1
+                },
+                "cornice": true,
+                "cornice_proj": 0.3
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.4,
+              "covering": "tin"
+            },
+            "finial": 0.7
+          }
+        ],
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "Within the burnt district (data/fire/1871.json); burned with its quarter. What stood afterwards is reconstructed."
+        },
+        "note": "No picture of this building is read: its form is the period's type for a engine house at the size its use needs (recipes.py), reconstructed; see L-1871-civic-houses-3955.",
+        "sources": [
+          "edwards_chicago_directory_1871",
+          "andreas_1885_v2"
+        ]
+      },
+      "confidence": "reconstructed",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "The period's type for its use, at its use's size; see L-1871-civic-houses-3955."
+    },
+    "function": {
+      "value": "engine_house",
+      "confidence": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "J. A. Huck Hose No. 3 (Mathew Schuh, foreman). No. 180 North Dearborn Street."
+    },
+    "built": {
+      "value": 1861,
+      "confidence": "inferred",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "In use there by 1861: the city's 1909 'Plan of Re-numbering', Table Showing New and Old House Numbers, 'Dearborn Avenue' (p. 33)."
+    },
+    "land_owner": {
+      "value": "The ground was entered by Alexander Wolcott, 29 September 1830",
+      "confidence": "inferred",
+      "sources": [
+        "isa_public_domain_land_tract_sales"
+      ],
+      "note": "THE MARGIN IS 179 m: this footprint stands that far inside the tract's nearest boundary, which is more than twice the working horizontal uncertainty of anything traced off the 1834 sheets (about 20 m), so the assignment survives the error the construction carries. WHAT THIS ROW CLAIMS AND WHAT IT DOES NOT. It claims that the tract the Illinois State Archives' land-sale register describes contains this structure's committed position — the patent for this ground was ENTERED by this man on this date. It does not claim he still held the ground on 1 July 1835, that he lived here, or that he ever stood on it: a sale is a transaction, and the register's only column about residence names a county. THE SECTION LINES ARE CONSTRUCTED, NOT TRACED (L219): the grid is carried from the single PLSS corner at State & Madison, on the plat's own east-west bearing, in nominal one-mile squares."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "isa_public_domain_land_tract_sales",
+      "citation": "Illinois State Archives, Illinois Public Domain Land Tract Sales Database (Springfield: Office of the Secretary of State).",
+      "url": "https://apps.ilsos.gov/isa/landSalesSearch.do",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness"
+    }
+  ],
+  "research_note": "J. A. HUCK HOSE HOUSE, NORTH DEARBORN STREET, built by T-3955 (Kevin 2026-12-04: 'I assume there are firehouses and police stations and hospitals from before the fire also and they burn too'; 'And also any jails?'). J. A. Huck Hose No. 3 (Mathew Schuh, foreman). No. 180 North Dearborn Street. Read in: City and County Record, 'Fire Department', 'Name and Location of Apparatus' (printed p. 34; Internet Archive OCR djvu.txt lines 2295-2347); the city's 1909 'Plan of Re-numbering', Table Showing New and Old House Numbers, 'Dearborn Avenue' (p. 33); vol. 2, 'The Paid Fire Department', the companies one by one (pp. 95-99). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-houses-3955).",
+  "research_doc": "",
+  "review_required": false
+}
