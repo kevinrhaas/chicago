@@ -410,6 +410,24 @@
       "local_e": -345,
       "local_n": -1965.3,
       "yaw_deg": 60
+    },
+    {
+      "id": "fire_the_sands",
+      "label": "The lake shore at the foot of Erie Street, looking north-east over the water",
+      "short": "The sands",
+      "glyph": "street",
+      "local_e": 1438.0,
+      "local_n": 838.0,
+      "yaw_deg": 18.4
+    },
+    {
+      "id": "fire_harrison_wabash",
+      "label": "Harrison Street east of State, looking across at its north side toward the Wabash Avenue church",
+      "short": "Harrison Street",
+      "glyph": "street",
+      "local_e": 885.0,
+      "local_n": -1384.5,
+      "yaw_deg": 31.6
     }
   ],
   "layers": [

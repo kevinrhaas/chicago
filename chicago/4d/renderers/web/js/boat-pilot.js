@@ -96,7 +96,8 @@ export function blockedAt(nav, craft, e, n, bearing, { ground, hulls = () => [],
     const hit = lines.points.some(([pe, pn]) => insidePoly(pe, pn, pts))
       || [lines.keel, ...lines.sides].some(([a, b]) => pts.some((p, i) => segsCross(a, b, p, pts[(i + 1) % pts.length])));
     if (hit) {
-      return { pier: 'the pier', wharf: 'a wharf', drawbridge: 'the draw is down', bridge: 'the bridge is too low for her masts', raft_bridge: 'the raft bridge' }[o.kind] ?? 'something in the way';
+      return { pier: 'the pier', wharf: 'a wharf', drawbridge: 'the draw is down', bridge: 'the bridge is too low for her masts', raft_bridge: 'the raft bridge',
+        swing_bridge: 'the bridge is closed', swing_bridge_moving: 'the bridge is swinging' }[o.kind] ?? 'something in the way';
     }
   }
   for (const h of hulls()) {

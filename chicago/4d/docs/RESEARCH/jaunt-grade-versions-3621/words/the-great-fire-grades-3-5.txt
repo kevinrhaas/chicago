@@ -4,7 +4,7 @@ Sunday night, 8 October 1871. A fire starts in a barn and burns across Chicago f
 == opening
 JAUNT: THE GREAT CHICAGO FIRE. It is Sunday night, 8 October 1871. The summer has been very dry. Since July almost no rain has come. Most houses on the West Side are made of wood. A strong wind blows from the south-west. The firemen are tired. Last night they fought a big fire, and they worked until this afternoon.
 
-There are twelve stops. You will follow the fire hour by hour, over two rivers, all the way to the north end of the city. Long rides go Instantly. Every place keeps its stop.
+There are fourteen stops. You will follow the fire hour by hour, over two rivers, all the way to the north end of the city. Long rides go Instantly. Every place keeps its stop.
 
 It starts in a barn on DeKoven Street, at about nine o'clock.
 
@@ -56,6 +56,12 @@ It is twenty past three, at the lake shore. These are the Water Works. Big engin
 == caption water-works
 Men with buckets of water work on the engine house roof. Workers come out to watch it burn. Families walk by toward the lake.
 
+== stop the-sands
+It is seven o'clock on Monday morning, on the sand by the lake. In the night thousands of people ran here to get away from the fire, and Judge Lambert Tree came too. Families piled their trunks, chairs, tables and beds all over the sand. At daylight the piles began to burn! Then the lumber yards nearby caught fire. People and animals ran to the edge of the lake, and into the water. Some drove their horses and wagons into the lake, and people climbed up on the wagons. All along the shore people stood in the water, some up to their knees and some up to their waists. They all turned their backs to the fire. A girl near the judge had a bird in a cage. She kept checking to see if her bird was all right.
+
+== caption the-sands
+People stand in the lake with their backs to the fire. A team stands in the water with people up on its wagon. Piles of goods burn on the sand.
+
 == stop tribune
 It is half past seven on Monday morning. The sun is up behind the smoke. On this corner is the Tribune building, home of a big newspaper. Its owners believe it is fireproof. At dawn William Bross, one of the owners, rode here and found it safe. Fire crept under the sidewalk into the barber shop in the basement. Mr. Bross and the other owners, Joseph Medill and Horace White, put it out with water and a fire extinguisher. They even got ready to print the morning paper. Then the fire came back from the south. It burned the theatre next door, just across a narrow alley. The iron shutters bent in the heat. The Tribune burns. And without the Water Works, nothing can stop what comes next.
 
@@ -67,6 +73,12 @@ It is eight o'clock, on State Street. This big store is made of white marble. Po
 
 == caption state-street
 Wagons wait by the store while men carry out rolls of cloth and hurry them away up State Street.
+
+== stop harrison-street
+It is ten o'clock on Monday morning, on Harrison Street. All morning the fire has burned south, block after block. There are only two fire engines here, and they have no water. So the men try something else: gunpowder. A wagon has brought kegs of it. They will knock down the houses in the fire's way, so the fire has nothing to burn. The wooden house on the corner is already flat. So is the brick house next to it. Now the small wooden house beside the church is on fire. Men set the kegs against it and run back. Far away, people hear the loud booms, and they feel hope again. The church will stand. Here the fire stops moving south.
+
+== caption harrison-street
+Two men set kegs against the burning house and run back. The powder wagon drives off, the crowd steps back, and the house is blown down. The church beyond it stands.
 
 == stop ogden-house
 It is noon on Monday, on the North Side. This is the house of Mahlon Ogden. His brother, William Ogden, was the first mayor of Chicago. The house is made of wood, and it is still standing! In front of it is a small park. In the night, families brought their furniture here to keep it safe. Then the fire came through the park and burned it all. A few men stayed inside the house. They pulled up the carpets and hung them over the walls. They kept the carpets wet. When the water ran out, they used barrels of cider! Now this house is the only building left for a long way around. A mile north, the fire is heading for St. Michael's church. Its steeple will burn. People are running for the lake and the old cemetery.
@@ -102,15 +114,21 @@ Over the main river by the State Street bridge, which is burning in spots.
 North-east through the North Side to the lake shore.
 
 == leg 7
-Back over the river to the South Side. The sun is up behind the smoke.
+South along the lake shore, as the sun comes up over the water.
 
 == leg 8
-East along Madison and up State Street.
+Back over the river to the South Side. The sun is up behind the smoke.
 
 == leg 9
-Over the river again to the North Side, where the fire has burned all morning.
+East along Madison and up State Street.
 
 == leg 10
+South down State Street to Harrison Street, two hours later.
+
+== leg 11
+Over the river again to the North Side, where the fire has burned all morning.
+
+== leg 12
 North with the crowds to the old cemetery.
 
 == ending the-rain

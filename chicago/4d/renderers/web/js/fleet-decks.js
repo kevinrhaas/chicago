@@ -98,11 +98,14 @@ export function createFleetDecks(doc, { isWater = () => false, ground = () => nu
     }
   }
 
+  /** Hulls the visitor has taken from their quay (fleet-helm.js): their berth is open water till they are back. */
+  const away = new Set();
   function at(e, n) {
     const list = cells.get(`${Math.floor(e / CELL_M)},${Math.floor(n / CELL_M)}`);
     if (!list) return null;
     let y = null;
     for (const h of list) {
+      if (away.size && away.has(h.rec.id)) continue;
       const de = e - h.pose.e, dn = n - h.pose.n;
       if (de * de + dn * dn > (h.r + (h.gang?.len ?? 0)) ** 2) continue;
       const x = de * h.fe + dn * h.fn, z = de * h.fn - dn * h.fe;
@@ -168,5 +171,10 @@ export function createFleetDecks(doc, { isWater = () => false, ground = () => nu
     return out;
   }
 
-  return { at, places, hulls, census, has: (id) => byId.has(id) };
+  return {
+    at, places, hulls, census, has: (id) => byId.has(id),
+    /** T-3553: hull `id` is off her berth (true) or back at it (false). */
+    setAway(id, on) { if (on) away.add(id); else away.delete(id); },
+    isAway: (id) => away.has(id),
+  };
 }

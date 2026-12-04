@@ -138,8 +138,8 @@ PLANS = {
     # to the river, burns through the business district and the North Side, and ends in the
     # last refuges, closing on Remembrance at the rain.
     'the-great-fire': {'opening': O71, 'bed': 'fire-1-rising', 'stops': {
-        **{s: 'fire-2-inferno' for s in ('court-house', 'sherman-house', 'crosbys', 'north-side', 'water-works',
-            'tribune', 'state-street')},
+        **{s: 'fire-2-inferno' for s in ('court-house', 'sherman-house', 'crosbys', 'north-side', 'water-works', 'the-sands',
+            'tribune', 'state-street', 'harrison-street')},
         **{s: 'fire-3-ruins' for s in ('ogden-house', 'old-cemetery')}}, 'closing': 'theme-remembrance'},
     'who-started-the-fire': {'opening': O71, 'bed': 'bed-1871-inquiry', 'closing': C71},
     # The last ordinary day: the wooden city's bed, the ruins of Saturday's fire and the barn

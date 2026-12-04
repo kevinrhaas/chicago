@@ -36,6 +36,7 @@ const { createVessels } = await import('../renderers/web/js/vessels.js');
 
 const ROOT = new URL('../', import.meta.url);
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, ROOT), 'utf8'));
+const DEG = Math.PI / 180;
 let checks = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); checks += 1; };
 
@@ -159,6 +160,75 @@ tick(1);
 const pick = layer.pickAt(new THREE.Vector2(0, 0), cam);
 ok(pick?.record?.sidecar?.name === 'The propeller Navarino', `the pick answered ${pick?.record?.sidecar?.name}`);
 ok(pick.record.sidecar.attributes.fire.confidence === 'attested', 'her loss is not attested on her card');
+// --- 4. the helm (fleet-helm.js, Kevin 2026-12-04: "make sure we can pilot and drive boats in 1871") ---
+{
+  const { createBoatPilot, blockedAt } = await import('../renderers/web/js/boat-pilot.js');
+  const cityDoc = read('data/context/1871.json');
+  const city = { doc: cityDoc, group: new THREE.Group() };
+  const said = [];
+  const helmProblems = [];
+  const fleet = await createVessels({ dataBase: new URL('http://x/data/'), sceneId: '1871', terrain, problems: helmProblems,
+    hour: () => 16, season: () => 'summer', fire: () => null, city: () => city, pilot: () => pilot });
+  const pilot = createBoatPilot({ nav: () => fleet.nav, ground: (e, n) => fleet.bed(e, n), hulls: () => fleet.hulls(),
+    standable: () => true, say: (t) => said.push(t) });
+  const helm = fleet.helm;
+  ok(fleet.things.includes(helm.thing), 'the fleet offers no Take the helm');
+  ok(helm.bridges.rows.length === cityDoc.bridges.length, `the swing bridges: ${helm.bridges.rows.length} of ${cityDoc.bridges.length}`);
+  for (const kind of Object.keys(FLEET_KINDS)) ok(fleet.nav.kinds[kind]?.max_speed_m_s > 0, `no handling for ${kind}`);
+  // Stand on the quay by a moored tug: the thing stands at her.
+  const moored = fleet.vessels.find((v) => v.id === 'v1871_main_stem_015');
+  const step = (n, dt = 0.1) => { for (let i = 0; i < n; i++) { pilot.update(dt); fleet.update(dt, cam); } };
+  cam.position.set(moored.rec.bank[0], 1.6, -moored.rec.bank[1]); cam.updateMatrixWorld();
+  step(2);
+  ok(helm.thing.state === 'here' && Math.hypot(helm.thing.at[0] - moored.pose.e, helm.thing.at[1] - moored.pose.n) < 1,
+    'Take the helm does not stand at the nearest hull');
+  const craft = fleet.craftOf(moored.id);
+  ok(craft.helm.y > 2 && craft.helm.y < 8, `the tug's helm eye is at ${craft.helm.y} m`);
+  ok(pilot.take(craft) && helm.held === moored && helm.thing.state !== 'aboard', 'the tug was not taken');
+  step(1);
+  ok(helm.thing.state === 'aboard', 'aboard, the thing does not offer Go ashore');
+  // Ahead at full: she makes her way and turns to her helm, and nothing she lay against holds her.
+  const from = { ...moored.pose };
+  pilot.drive({ forward: 1, strafe: 0 });
+  step(30);
+  ok(Math.hypot(moored.pose.e - from.e, moored.pose.n - from.n) > 1, `the tug did not move (${pilot.blocked})`);
+  // A closed swing bridge stops her; asked, it turns open in its time, and closes behind her.
+  const state = helm.bridges.rows.find((r) => r.id === 'state_street_bridge');
+  const across = { e: state.c[0], n: state.c[1], bearing: (Math.atan2(state.ue, state.un) / DEG + 90 + 360) % 360 };
+  const why = blockedAt({ ...fleet.nav, obstacles: helm.bridges.obstaclesNear(across.e, across.n, 50) }, craft, across.e, across.n, across.bearing,
+    { ground: () => -3, depth: false });
+  ok(why === 'the bridge is closed', `a closed bridge said: ${why}`);
+  moored.pose.e = state.c[0] - state.ue * 0 + Math.sin(across.bearing * DEG) * -90;
+  moored.pose.n = state.c[1] + Math.cos(across.bearing * DEG) * -90;
+  moored.pose.bearing = across.bearing;
+  step(5);
+  ok(helm.bridges.census.swinging === 1 && state.target === 90, 'the bridge ahead was not asked to open');
+  step(200, 0.1);
+  ok(state.angle === 90, `the bridge is at ${state.angle} degrees after 20 s`);
+  // Open, she passes on either side of the protection pier the span lies along (not through it).
+  const side = (k) => [across.e + state.ue * state.span * 0.3 * k, across.n + state.un * state.span * 0.3 * k];
+  for (const k of [-1, 1]) {
+    const stop = blockedAt({ ...fleet.nav, obstacles: helm.bridges.obstaclesNear(across.e, across.n, 50) }, craft, ...side(k), across.bearing,
+      { ground: () => -3, depth: false });
+    ok(!stop, `the open bridge still stops her (${k < 0 ? 'one' : 'other'} side: ${stop} at ${side(k).map((x) => x.toFixed(1))} heading ${across.bearing.toFixed(0)}, ${JSON.stringify(helm.bridges.obstaclesNear(across.e, across.n, 50).map((o) => o.id))})`);
+  }
+  ok(blockedAt({ ...fleet.nav, obstacles: helm.bridges.obstaclesNear(across.e, across.n, 50) }, craft, across.e, across.n, across.bearing,
+    { ground: () => -3, depth: false }) === 'the pier', 'the open span\'s protection pier does not stop her');
+  moored.pose.e += Math.sin(across.bearing * DEG) * 400; moored.pose.n += Math.cos(across.bearing * DEG) * 400;
+  step(200, 0.1);
+  ok(state.angle === 0 && !state.mesh, 'the bridge did not close behind her');
+  // Ashore: she lies where she was left while the visitor is near, and goes home once they are far.
+  pilot.leave({ land: false });
+  ok(!helm.held && !moored.helm, 'she is still held ashore');
+  cam.position.set(moored.pose.e + 20, 1.6, -moored.pose.n); cam.updateMatrixWorld();
+  step(3);
+  ok(Math.hypot(moored.pose.e - moored.rec.e, moored.pose.n - moored.rec.n) > 100, 'she went home with the visitor beside her');
+  cam.position.set(-3000, 1.6, 3000); cam.updateMatrixWorld();
+  step(3);
+  ok(moored.pose.e === moored.rec.e && moored.pose.n === moored.rec.n && helm.census.home === 1, 'she did not go home');
+  ok(helmProblems.length === 0, `helm problems: ${helmProblems.join('; ')}`);
+  fleet.dispose();
+}
 layer.dispose();
 
 // --- 4. nothing pops as the visitor walks up (T-3553, Kevin 2026-12-04) --------------------------

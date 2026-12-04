@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1387,
+  "count": 1388,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -83476,15 +83476,15 @@
         },
         {
           "label": "The scenes the accounts set at the stops",
-          "text": "read: at the Court House, \"the released prisoners, all bareheaded, many barefooted, rushed into the street... A large truck, loaded with ready-made clothing, was passing the corner of Randolph Street at the time. In an instant the ex-prisoners swarmed upon it, emptied it of its contents\" (Andreas vol. 2 p. 725); at the Parmelee stable, \"Messrs. J. W. Parmelee and J. E. Sullivan... were at the stable, hoping to be able to prevent the destruction of the building\" until the fire \"compel[led] them to flee for their lives\", in a stable that \"would have been occupied for the first time on Wednesday\" (p. 719); at the Water Works, \"men with buckets of water were stationed upon the roof and between that and the ceiling\" (the Board of Public Works' report for 1871, p. 742). Reconstructed: the six prisoners, their way out along the Court House's south front and up Clark Street, the truck (an express wagon of the town's teams, its load drawn as dry goods) stopped at the Clark Street corner of Randolph, the moment it is empty and the ways they scatter with the clothes (north and east, away from the fire); their dress, the town's shirt and waistcoat with no hat, and their shoes, the figure's own (it has no bare foot to show, so \"many barefooted\" is not drawn); Parmelee's and Sullivan's dress (a 1904 gentleman's and an 1835 merchant's, until 1871 dress is drawn), their places before the westmost carriage door on Jackson Street, the moment they run and their way up Franklin Street, and the watchers at the corner stepping back as they come; the three men on the engine house roof, their places in its south half, their buckets and their stooping and straightening. They are not shown leaving: the men were \"driven from the buildings\" a few minutes before four, after the stop's hour. Not staged: the men charged with murder led away in handcuffs, the people standing in the lake on the North Side sands (no stop has the lake in view) and the gunpowder at Harrison Street and Wabash Avenue (no stop stands there at that hour), which later work carries on."
+          "text": "read: at the Court House, \"the released prisoners, all bareheaded, many barefooted, rushed into the street... A large truck, loaded with ready-made clothing, was passing the corner of Randolph Street at the time. In an instant the ex-prisoners swarmed upon it, emptied it of its contents\" (Andreas vol. 2 p. 725); at the Parmelee stable, \"Messrs. J. W. Parmelee and J. E. Sullivan... were at the stable, hoping to be able to prevent the destruction of the building\" until the fire \"compel[led] them to flee for their lives\", in a stable that \"would have been occupied for the first time on Wednesday\" (p. 719); at the Water Works, \"men with buckets of water were stationed upon the roof and between that and the ceiling\" (the Board of Public Works' report for 1871, p. 742). Reconstructed: the six prisoners, their way out along the Court House's south front and up Clark Street, the truck (an express wagon of the town's teams, its load drawn as dry goods) stopped at the Clark Street corner of Randolph, the moment it is empty and the ways they scatter with the clothes (north and east, away from the fire); their dress, the town's shirt and waistcoat with no hat, and their shoes, the figure's own (it has no bare foot to show, so \"many barefooted\" is not drawn); Parmelee's and Sullivan's dress (a 1904 gentleman's and an 1835 merchant's, until 1871 dress is drawn), their places before the westmost carriage door on Jackson Street, the moment they run and their way up Franklin Street, and the watchers at the corner stepping back as they come; the three men on the engine house roof, their places in its south half, their buckets and their stooping and straightening. They are not shown leaving: the men were \"driven from the buildings\" a few minutes before four, after the stop's hour. Not staged: the men charged with murder led away in handcuffs, the people standing in the lake on the North Side sands (no stop has the lake in view) and the gunpowder at Harrison Street and Wabash Avenue (no stop stands there at that hour), which later work carries on. **The people in the lake and the powder at Harrison Street:** two stops were added where the accounts set these scenes. Read: on the vacant grounds by the lake, Judge Lambert Tree found the sand \"dotted all over, at short intervals, with piles of trunks, chairs, tables, beds\"; after daylight they burned, \"Some persons drove their horses into the lake... and men, women and children waded out and clambered upon the wagons\", and \"the lake was lined with people who were standing in the water at various depths, from their knees to their waists, all with their backs to the storm of fire\"; a girl near him kept a canary in a cage under her shawl (Andreas vol. 2 p. 744). At Harrison Street, a \"red-capped chap, in a square box-wagon\" with \"several hundred pounds of powder\" laid flat the wooden house on the north-east corner of State Street, then the \"three-story double brick\" east of it, then the small frame house by the Wabash Avenue Methodist Church once it was alight, and the church stood (pp. 739-740). Reconstructed: the stop's hour (seven o'clock at the sands, ten at Harrison Street, each inside the span the accounts give, `sands-hour`, `harrison-hour`); which shore the sands stop stands on (the foot of Erie Street, inside the grounds Tree bounds); how many stand in the water, where, how deep (the water is drawn at the figure's knees to its waist, not at the depth the scene's lake bed gives there), and their looks back at the fire; the town's grocer's wagon standing in the lake as the team driven in, its horses' legs in the water, and its two riders; the piles, what is in them and which are alight; the girl's cage drawn uncovered, carried and not in her lap. At Harrison Street: the town draws two houses between State Street and the church (its lot against the church is not drawn, the church standing over a corner of it), so the corner house stands for the account's corner house, blown before the hour, the cottage beside it stands for the small frame house, a lot west of where the account puts it, and the double brick's place is shown already empty; when each goes (09:45, 09:50, 10:06, `blasts` in the 1871 fire data); the powder wagon (an express wagon of the town's teams, with kegs), driven off before the house goes; the two men at the kegs, their running back, the watchers stepping back; the house going as a flash, smoke, sparks and a fall to a heap, heard as the collapse's own falling-masonry sound (no recording of a charge of powder is held); the red cap not drawn (there is no red cap to put on a figure yet). Two engines stood there \"powerless from want of water\"; they are told, not drawn."
         },
         {
           "label": "Review",
-          "text": "the research notes on jaunt great fire (`crowd`, `mattress`, `loaders`, the stops' `carry`, `teams`, `props`; `runaway`, burning load, give way; `prisoners`, parmelee men, draw back, roof men), the walkthrough's stage props code (GOODS), the walkthrough's jaunt stage code (`take`, `goodsFrame`, `loadFrame`, `lightLoad`; `upFrame`, a team's `unload`), the walkthrough's human wear code (bareheaded 1871), the walkthrough's city fire code (`alight`), the walkthrough's town transport code (`createTeamsterAssembly` `loose`), the walkthrough's fire crowd code (`BANDS`, `PACES`, load shares), the walkthrough's crowd code (`LOADS`, the run frames, `placeRoute`), the walkthrough's fire scenes code (`GROUPS`, `WALKING`, `planScenes`; `MOVERS`, `TRAFFIC`, `planTraffic`), the walkthrough's transport loop code (`stageHide`), the saddle horses data (stage scenes, tack `1871`)."
+          "text": "the research notes on jaunt great fire (`crowd`, `mattress`, `loaders`, the stops' `carry`, `teams`, `props`; `runaway`, burning load, give way; `prisoners`, parmelee men, draw back, roof men), the research notes on jaunt great fire, the walkthrough's city fire code (`blastNow`, `blastFx`), the 1871 fire data (`blasts`), the walkthrough's stage props code (GOODS), the walkthrough's jaunt stage code (`take`, `goodsFrame`, `loadFrame`, `lightLoad`; `upFrame`, a team's `unload`), the walkthrough's human wear code (bareheaded 1871), the walkthrough's city fire code (`alight`), the walkthrough's town transport code (`createTeamsterAssembly` `loose`), the walkthrough's fire crowd code (`BANDS`, `PACES`, load shares), the walkthrough's crowd code (`LOADS`, the run frames, `placeRoute`), the walkthrough's fire scenes code (`GROUPS`, `WALKING`, `planScenes`; `MOVERS`, `TRAFFIC`, `planTraffic`), the walkthrough's transport loop code (`stageHide`), the saddle horses data (stage scenes, tack `1871`)."
         },
         {
           "label": "Recorded",
-          "text": "2026-11-27 (T-3814); 2026-11-28 (T-3815, T-3816); 2026-11-29 (T-3816, the scenes and the traffic in free roam); 2026-11-30 (T-3817, the scenes the accounts set at the stops)."
+          "text": "2026-11-27 (T-3814); 2026-11-28 (T-3815, T-3816); 2026-11-29 (T-3816, the scenes and the traffic in free roam); 2026-11-30 (T-3817, the scenes the accounts set at the stops); 2026-12-04 (T-3917, the sands and Harrison Street)."
         }
       ],
       "work_refs": [
@@ -89339,6 +89339,45 @@
       ],
       "work_refs": [
         "T-3985"
+      ]
+    },
+    {
+      "id": "L-fleet-helm-1871-3553",
+      "title": "Any 1871 hull taken out by the visitor, the swing bridges turned for her, and every hull's paint worn",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-04",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-04: *\"I would like to make sure we can pilot and drive boats in 1871 also do efficient textures for the boats to look more accurate and make sure it's ok at low res, same as earlier with transport trains that these boats all look too clean single color give them weathering and character\"*; then *\"Cheaper from a rendering standpoint is what I mean\"*."
+        },
+        {
+          "label": "Not invented",
+          "text": "nothing about any one vessel. That Chicago's river bridges of 1871 were centre-pivot swing spans turned by a tender for every vessel that could not pass under them, and that a crowd of masts and stacks waited at them, is what the Board of Public Works' reports and the pre-fire photographs of the main river show (`“The 1871 river's hands: crews aboard the moored hulls, longshoremen and lumber shovers at their gangways, bridge tenders, and more men at South Water Street's doors”`'s sources). That lake schooners, propellers and tugs of the 1860s ran with sun-chalked, streaked and rust-run topsides, a coloured sheer streak and a painted deckhouse, a weed and scum line at the water, and coal soot over a steamer's upper works, is what the period harbour photographs show."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "that the visitor may take any hull, at any quay or anchorage, and how each kind handles (top speed, turn and way: tug 4.6 m/s, propeller 4.1, schooner 3.1, bark 2.9, canal boat 1.7); where the eye is at each kind's helm; that a moored hull's hands out on her deck go with her and those below stay below with her, while those ashore keep their day; that a hull left anywhere goes home once the visitor is some 420 m from her and her berth; that a schooner on a tug's line follows the tug; the depth asked of every hull (the river heightfield's bed is 1.1 to 3 m down, so every kind is held to 0.6 m with 0.2 m under her keel); a bridge opening when a held hull comes within 110 m and closing behind her, two at most at once, in about sixteen seconds, onto a protection pier along the river; the swinging span drawn as one beam frame (deck, stringers, railings, trusses, lamps) and not the city's own modelled span. The wear is a made pattern, not a photograph: the noise tile read in the hull's own plane, a trim colour per hull from six (cream, red lead, green, Prussian blue, white, black) and a deckhouse colour from four, and the amounts of chalk, drips, rust runs, chips, rub band, scum line, silvered deck, soiled canvas and soot."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a dated photograph of a named hull settles her colours and finish; a tender's log or the Board's bridge reports settle how long a swing took and how often a bridge was open; Lake Survey soundings of the 1871 river settle its depth."
+        },
+        {
+          "label": "Review",
+          "text": "the walkthrough's fleet helm code (helm kinds, `helmOf`, `createFleetHelm`), the walkthrough's swing bridges 1871 code (`swingBridgeRows`, `bridgeObstacles`, `buildSpanGeometry`), the walkthrough's vessel model code (shader wear), the walkthrough's fleet model code (`ROLE`)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-04 (T-3553)."
+        }
+      ],
+      "work_refs": [
+        "T-3553",
+        "T-3994"
       ]
     },
     {

@@ -1,10 +1,10 @@
 == premise
-From a cow barn on Sunday night, 8 October 1871, to the rain on Monday night: twelve stops at their recorded and inferred hours, tracing the Great Chicago Fire across two rivers, through the commercial centre and over the North Side.
+From a cow barn on Sunday night, 8 October 1871, to the rain on Monday night: fourteen stops at their recorded and inferred hours, tracing the Great Chicago Fire across two rivers, through the commercial centre and over the North Side.
 
 == opening
 JAUNT: THE GREAT CHICAGO FIRE. Sunday night, 8 October 1871, at the close of a prolonged drought: since the third of July only two and a half inches of rain have fallen on Chicago, a city whose West Side consists overwhelmingly of wooden cottages, sheds, planing mills and lumber yards. A persistent south-westerly wind is blowing, and the fire department is exhausted, because its companies spent last night and much of this afternoon battling a considerable fire beside the river.
 
-Twelve stops follow the conflagration hour by hour, from a cow barn on the West Side, across both branches of the river, to the northern limit of the city, through the night and the smoke-darkened day that followed. Long rides go Instantly; every place keeps its stop.
+Fourteen stops follow the conflagration hour by hour, from a cow barn on the West Side, across both branches of the river, to the northern limit of the city, through the night and the smoke-darkened day that followed. Long rides go Instantly; every place keeps its stop.
 
 It begins in a barn on DeKoven Street, at about nine o'clock.
 
@@ -32,11 +32,17 @@ Half past two, north of the main river, where the State Street viaduct descends 
 == stop water-works
 Twenty past three, Chicago Avenue at the lake shore. These are the Water Works: the engine house and, a hundred and fifty feet west of it, the Water Tower, a stone enclosure surrounding an iron column 130 feet high, up which the pumps propel water for the whole city. The engineer, Frank Trautman, has his engines operating at thirty million gallons a day, and men with buckets guard the engine house roof. D. W. Fuller observes "a fire-brand, apparently twelve feet in length," revolving through the air toward the tower until it strikes the corner of the engine house. "In an instant, the roof was aflame." Fuller consults his watch: "exactly twenty minutes past three." A few minutes before four, the intense heat expels the men. The tower will survive, but the engines will not, and henceforth the firemen can operate only where they can draw water from the river.
 
+== stop the-sands
+Seven o'clock on Monday morning, at the foot of Erie Street. Judge Lambert Tree reached these vacant grounds beside the lake between three and four, to find "thousands of men, women and children" already sheltering there. The sand was "dotted all over, at short intervals, with piles of trunks, chairs, tables, beds" and furniture of every description. Soon after daylight the piles ignited, and then the lumber yards to the south. "Man and beast alike rushed to the water's edge, and into the water". Some drove their horses into the lake, and refugees "clambered upon the wagons". Now "the lake was lined with people who were standing in the water at various depths, from their knees to their waists, all with their backs to the storm of fire". A young girl beside the judge shelters a canary beneath her shawl, raising it periodically to confirm that the bird survives.
+
 == stop tribune
 Half past seven on Monday morning, at Dearborn and Madison Streets, in a dim and smoky daylight. On this corner stands the Tribune building, which its proprietors consider fireproof. At daybreak William Bross, a former lieutenant governor of Illinois and one of the newspaper's owners, rode here and "found everything safe", and when fire crept beneath the sidewalk into the barber's shop in the basement, Bross extinguished it with his partners, Joseph Medill, one of the principal stockholders, and Horace White, the editor, "with water and one of Babcock's fire-extinguishers." The printing forms descended for the morning edition. Then the fire returned from the south, past the immense Palmer House, to McVicker's Theatre across a narrow alley. "The iron shutters on the alley side, bent by the fire, sprung out of place". The Tribune is destroyed, and without the Water Works nothing can impede what follows.
 
 == stop state-street
 Eight o'clock, State Street at Washington. This store of white Massachusetts marble belongs to Potter Palmer, the developer responsible for the Palmer House hotel several blocks south, who leases it to Field, Leiter and Co., importers of dry goods, for $52,000 annually. At first light the company's employees were "showering that massive pile of pure marble and iron with water from their own pumping engines." Now the streams "had ceased to run", because the Water Works have failed, and men are transferring merchandise from the lower floor into waiting wagons. The fire advances "from the north and eastwardly in the rear, and it soon yielded." Farther along State Street the Palmer House is already a ruin, and on the North Side the conflagration has been advancing continuously since half past two.
+
+== stop harrison-street
+Ten o'clock on Monday morning, Harrison Street east of State, at the southern margin of the conflagration. Since seven it has advanced down State Street and Wabash Avenue, past Adams, Jackson and Van Buren, to Congress Street. "Only two engines were in that section of the city, and these were powerless from want of water." The defence is therefore concentrated on the north side of Harrison, and conducted with gunpowder: a square box-wagon has delivered "several hundred pounds of powder". The wooden house on the corner of State "was laid flat by two charges of powder", and the double brick adjoining it "met the same fate". Now the small frame house beside the Wabash Avenue Methodist Church is burning, and the kegs are placed against it. On Michigan Avenue, Horace White heard the "loud detonations", which "gave us all heart again." This is "the real turning-point of the disaster".
 
 == stop ogden-house
 Midday on Monday, on the North Side, before the house of Mahlon D. Ogden, brother of William B. Ogden, Chicago's first mayor; it is constructed entirely of wood, and it is still standing. Before it lies Washington Park, which filled overnight with refugees and their possessions until the fire swept through and consumed "the accumulated furniture of fifty families." The men remaining inside defended it, tearing up the carpets, spreading them across the walls and keeping them saturated, and when the hydrant failed, "Several barrels of cider were used to saturate the carpets". Surrounding it now there is "nothing but this solitary building in an area of 2,600 acres." A mile north the fire is advancing on St. Michael's, the immense brick church of the German parish, whose steeple it will burn, while the population of the North Side retreats toward the lake and the old cemetery.
@@ -66,15 +72,21 @@ Over the main river, where the State Street bridge is burning intermittently.
 North-east through the residential North Side to the lake shore at Chicago Avenue.
 
 == leg 7
-Back over the river to the South Side, where the sun has risen invisibly behind the smoke.
+South along the lake shore to the foot of Erie Street, as dawn breaks over the water.
 
 == leg 8
-East along Madison and up State Street to Washington.
+Back over the river to the South Side, where the sun has risen invisibly behind the smoke.
 
 == leg 9
-Over the river again to the North Side, where the conflagration has advanced northward throughout the morning.
+East along Madison and up State Street to Washington.
 
 == leg 10
+South along State Street, two hours later, to where the fire has reached Congress Street.
+
+== leg 11
+Over the river again to the North Side, where the conflagration has advanced northward throughout the morning.
+
+== leg 12
 North with the refugees, to the old cemetery at the southern edge of Lincoln Park.
 
 == ending the-rain
