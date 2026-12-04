@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3565, ts: '2026-12-04T20:18:05.776Z', date: 'Dec 4, 2026, 2:18 PM CT', title: 'Firemen fight the Great Fire', kind: 'feature',
+    items: [
+      'The Little Giant gallops up to the O\'Leary barn, runs two lines through the lot and plays its streams on the fire.',
+      'On fire night, steam engines and hose carts pass with their crews, toward the fire.',
+      'After the Water Works burns, engines draw water from the river at the bridges.',
+    ] },
   { v: 3564, ts: '2026-12-04T20:00:22.176Z', date: 'Dec 4, 2026, 2:00 PM CT', title: 'Prairie Avenue households take turns outside', kind: 'fix',
     items: [
       'No more than three of one household are out at their front gate at once.',
