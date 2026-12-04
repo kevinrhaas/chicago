@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3534, ts: '2026-12-04T03:02:51.521Z', date: 'Dec 3, 2026, 9:02 PM CT', title: 'Edit and replay Places cleanup', kind: 'feature',
+    items: [
+      'Compare the original Wine Store scan and refine, move or remove its furnishings.',
+      'Adjust photographed floor and wall finishes, then replay and export the arrangement.',
+    ] },
   { v: 3533, ts: '2026-12-04T02:22:28.329Z', date: 'Dec 3, 2026, 8:22 PM CT', title: 'Today\'s street address shows again without Expert mode', kind: 'fix',
     items: [
       'The readout under the compass gives today\'s street and house number for everyone, as it did before.',
