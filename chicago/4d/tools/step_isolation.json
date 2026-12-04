@@ -3048,6 +3048,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/check_stage_walls.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/check_stone_house_kit.py": {
       "wrote": [],
       "wrote_ignored": []
