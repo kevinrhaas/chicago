@@ -8,6 +8,11 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { compactStreams } from './compact-streams.js';
 const { compactNormals } = compactStreams(THREE);
+/** T-4001: the street layers that are a few centimetres of edge, and how far `light` draws them. */
+const LIGHT_EDGE_LAYERS=new Set(['walk_edges','crossings','kerbstones','gutters']);
+const LIGHT_EDGE_REACH_M=400;
+/** T-4001: past this (a far tile's centre from the eye) `light` leaves out a tile's one-storey far forms. */
+const FAR_MINOR_M=900;
 /** The detail ring's radius at Light, metres (see the rings' load below). */
 const LIGHT_RING_M = 60;
 import { dressStreetSurfaces, STREET_DECAL_ORDER, snowKind } from './street-surfaces-1871.js';
@@ -477,6 +482,9 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     infrastructureMeshes.splice(i,1,...made);
   }
   out.census.infrastructureMeshes=infrastructureMeshes.length;
+  // T-4001: the thin edges `light` draws only near the eye (update, below)
+  const edgeMeshes=infrastructureMeshes.filter(m=>(m.userData.layers ?? []).length && m.userData.layers.every(l=>LIGHT_EDGE_LAYERS.has(l)));
+  for (const m of edgeMeshes) if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
   const templates = new Map(definition.templates.map(t => [t.id, t]));
   const columns = Object.fromEntries((doc.fields?.buildings ?? []).map((key, index) => [key, index]));
   const value = (row, key, fallback) => Array.isArray(row) ? (columns[key] == null ? fallback : row[columns[key]]) : (row[key] ?? fallback);
@@ -756,6 +764,11 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
         farParts.push({geometry,row,form});
       }
     }
+    // T-4001: the one-storey forms (cottages, stables, sheds) go last, so a `light` eye far off
+    // can draw the tile without them (update: FAR_MINOR_M); the same triangles, reordered.
+    const minor=p=>!p.form.vegetation && (p.row.t?.storeys ?? p.form.storeys ?? 2)<=1;
+    farParts.sort((a,b)=>minor(a)-minor(b));
+    const majorIndexCount=farParts.filter(p=>!minor(p)).reduce((sum,p)=>sum+p.geometry.index.count,0);
     // All far forms share one atlas, so assemble the portable geometry into ONE
     // draw per tile. Keep every source normal/UV/confidence and a pick range.
     const vertexCount=farParts.reduce((sum,p)=>sum+p.geometry.attributes.position.count,0);
@@ -793,7 +806,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     geometries.add(geometry);
     const mesh=new THREE.Mesh(geometry,farMaterial);
     mesh.name=`context:1871:tile:${tile.e},${tile.n}:far`; mesh.receiveShadow=true;
-    mesh.userData.contextTier='far'; mesh.userData.ranges=ranges;
+    mesh.userData.contextTier='far'; mesh.userData.ranges=ranges; mesh.userData.majorIndexCount=majorIndexCount;
     mesh.userData.rows=farParts.map(p=>p.row); mesh.userData.triangles=indexCount/3;
     mesh.userData.buildingCount=farParts.filter(p=>!p.row.isTree).length;
     mesh.userData.treeCount=farParts.length-mesh.userData.buildingCount;
@@ -926,13 +939,21 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     if (!camera) return;
     camera.updateMatrixWorld();
     frustum.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
-    const nearReach=detail==='light'?430:detail==='balanced'?650:850;
+    // T-4001 (the owner's phone, 2026-12-04): `light` takes a tile's near forms only round the
+    // eye's own tile and its nearest neighbours (a tile centre within 260 + 175 m), not out to
+    // 430 + 175, where the far forms already stand in at every other tier's distance; on foot
+    // downtown its near commercial blocks were about 180,000 of the phone's triangles.
+    const nearReach=detail==='light'?260:detail==='balanced'?650:850;
     let activeTriangles=0, activeMeshes=0, activeBuildings=0, activeTrees=0, nearTiles=0, farTiles=0;
     for (const tile of tiles.values()) {
       const distance=Math.hypot(tile.e-camera.position.x,-tile.n-camera.position.z,camera.position.y);
       const near=distance<nearReach+tileM*.35;
       let inView=false;
       tile.farMesh.visible=!near;
+      // T-4001: past FAR_MINOR_M at `light` a far tile draws without its one-storey forms
+      // (a cottage there is two or three pixels high, mostly behind the rows before it)
+      const range=detail==='light' && distance>FAR_MINOR_M ? tile.farMesh.userData.majorIndexCount : Infinity;
+      if (tile.farMesh.geometry.drawRange.count!==range) tile.farMesh.geometry.setDrawRange(0,range);
       for (const mesh of tile.nearMeshes) {
         mesh.visible=near; mesh.castShadow=near && detail!=='light' && distance<580;
       }
@@ -958,6 +979,16 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       activeTriangles+=detailTriangles; activeMeshes+=detailMeshes;
     }
     if (riverFront) { const seen=riverFront.update(camera,frustum); activeTriangles+=seen.triangles; activeMeshes+=seen.draws; }
+    // T-4001: at `light` the walks' kerb boards, crossing planks, kerbstones and gutters, a few
+    // centimetres each, draw only in the kilometre cells within LIGHT_EDGE_REACH_M of the eye.
+    {
+      const reach=detail==='light'?LIGHT_EDGE_REACH_M+Math.max(0,camera.position.y-20)*4:Infinity;
+      for (const mesh of edgeMeshes) {
+        const b=mesh.geometry.boundingBox;
+        const dx=Math.max(b.min.x-camera.position.x,0,camera.position.x-b.max.x), dz=Math.max(b.min.z-camera.position.z,0,camera.position.z-b.max.z);
+        mesh.visible=dx*dx+dz*dz<reach*reach;
+      }
+    }
     // T-3885: the far boards near the eye, and none from the air.
     if (farSigns) {
       const showM=FAR_SHOW_M[detail] ?? FAR_SHOW_M.full;

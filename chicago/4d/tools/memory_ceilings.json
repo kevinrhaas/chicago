@@ -786,11 +786,11 @@
     "downtown-1871": {
       "what": "measure_memory.mjs --walk downtown-1871: the most any station reads (no forced GC: iOS kills on what is resident, garbage included).",
       "mobile": {
-        "total_bytes": 1179648000,
-        "reading_mb": 1013.6,
+        "total_bytes": 1111490560,
+        "reading_mb": 1004.9,
         "tier": "light",
-        "build": "cb933d34e",
-        "reading": "CI run 47173448616"
+        "build": "T-4001 branch",
+        "reading": "local run 2026-12-04 (dev read 1048.5 there; 880 MB at its worst station after a forced GC). T-4001 lowered 1125 -> 1060 MiB"
       },
       "shared": {
         "total_bytes": 1625292800,

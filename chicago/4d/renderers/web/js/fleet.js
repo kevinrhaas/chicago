@@ -194,6 +194,11 @@ export function createFleet({
 
   /* ---------------------------------------------------------------- each frame */
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e3 = new THREE.Euler(), pos = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
+  // T-4001 (the owner's phone, 2026-12-04): the far hulls are one unculled mesh a kind, so at
+  // `light` every hull within FAR_M was drawn whichever way the eye looked (about 200,000
+  // triangles downtown). There a far hull outside the view is left out of its mesh; a far hull
+  // casts no shadow, so nothing on screen changes. `full` and `balanced` are as they were.
+  const frustum = new THREE.Frustum(), viewProj = new THREE.Matrix4(), hullSphere = new THREE.Sphere();
   let clock = 0, lineIn = 0, lastNearKey = '';
   out.update = (dt, camera) => {
     if (!camera) return;
@@ -243,13 +248,15 @@ export function createFleet({
     const near = vessels.filter((v) => v.present && v.d < reach).sort((a, b) => a.d - b.d).slice(0, cap);
     const nearSet = new Set(near);
     for (const m of meshes.values()) if (m) m.used = 0;
-    let drawn = 0, sailing = 0;
+    let drawn = 0, sailing = 0, culled = 0;
+    const cullFar = tier === 'light';
+    if (cullFar) {
+      camera.updateMatrixWorld();
+      frustum.setFromProjectionMatrix(viewProj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    }
     for (const v of vessels) {
       v.near = nearSet.has(v);
       if (!v.present || v.d > FAR_M[tier]) continue;
-      const s = slot(v.key, v.near) ?? slot(v.key, false);
-      if (!s || s.used >= s.cap) continue;
-      const i = s.used++;
       // A breath of the water under her: a few centimetres of heave and a little roll.
       const w = clock * 0.9 + v.phase * 6.28;
       const heave = 0.03 * Math.sin(w) + (v.rec.state === 'underway' ? 0.05 * Math.sin(w * 1.7) : 0);
@@ -258,11 +265,16 @@ export function createFleet({
       e3.set(roll, (90 - v.pose.bearing) * DEG, 0.003 * Math.sin(w * 0.7), 'YZX');
       q.setFromEuler(e3);
       m4.compose(pos, q, one);
+      v.matrix = v.matrix ?? new THREE.Matrix4();
+      v.matrix.copy(m4);
+      // her length and her masts (a three-master's are about her length high) in one sphere
+      if (cullFar && !v.near && !frustum.intersectsSphere(hullSphere.set(pos, v.L + 10))) { culled++; continue; }
+      const s = slot(v.key, v.near) ?? slot(v.key, false);
+      if (!s || s.used >= s.cap) continue;
+      const i = s.used++;
       s.mesh.setMatrixAt(i, m4);
       s.mesh.setColorAt(i, v.paint);
       s.aFleet.setXY(i, v.char, (s.dims.deckY ?? 2) + 0.5);
-      v.matrix = v.matrix ?? new THREE.Matrix4();
-      v.matrix.copy(m4);
       drawn++;
       if (v.key.includes(':set')) sailing++;
     }
@@ -273,6 +285,7 @@ export function createFleet({
       if (m.used) { m.mesh.instanceMatrix.needsUpdate = true; m.mesh.instanceColor.needsUpdate = true; m.aFleet.needsUpdate = true; }
     }
     out.census.drawn = drawn;
+    out.census.culled = culled;
     out.census.sailing = sailing;
     out.census.near = near.length;
     // The rigging of the near hulls: rewritten when the set or a mover among them changes.
