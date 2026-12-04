@@ -77,6 +77,29 @@ async function walkReviewedRooms(page) {
   }, routeStops);
 }
 
+async function walkIntoClearedFurnishing(page) {
+  return page.evaluate(async () => {
+    const { walker, record } = window.__chicago4d;
+    const { shell_mm: shell, floor_mm: floor, east, north, cell, columns } = record.walk;
+    if (!shell) return null;
+    const { WALK } = await import(new URL('./js/walker.js', document.baseURI).href);
+    const into = floor.findIndex((mm, i) => mm === null && Number.isFinite(shell[i]) && i % columns > 0
+      && Number.isFinite(floor[i - 1]) && Math.abs(floor[i - 1] - shell[i]) <= WALK.stepUp * 1000);
+    if (into === -1) throw new Error('The shell has no doorway or aisle opened by hiding furnishings');
+
+    const before = { local_e: walker.enu.e, local_n: walker.enu.n, yaw_deg: walker.bearingDeg,
+      pitch_deg: walker.state.pitch * 180 / Math.PI };
+    const e = east + (into % columns + 0.5) * cell;
+    const n = north + (Math.floor(into / columns) + 0.5) * cell;
+    walker.teleport({ local_e: e - cell, local_n: n, yaw_deg: 0 });
+    walker.update(cell / WALK.speed, { forward: 0, strafe: 1, yawDelta: 0, pitchDelta: 0, clearLook() {} });
+    if (Math.hypot(walker.enu.e - e, walker.enu.n - n) > 0.001) {
+      throw new Error('A hidden furnishing still blocks the walk');
+    }
+    return before;
+  });
+}
+
 let browser;
 try {
   let client;
@@ -181,14 +204,112 @@ try {
       const view = page.locator('#view');
       const frame = await view.boundingBox();
       const position = { x: frame.width / 2, y: frame.height / 2 };
-      if (phone) await view.tap({ position });
-      else await view.click({ position });
+      const inspectCenter = () => phone ? view.tap({ position }) : view.click({ position });
+      await inspectCenter();
       const objectCard = page.getByRole('dialog', { name: 'Checkout monitor' });
       await objectCard.waitFor();
       const description = await objectCard.locator('#place-object-description').textContent();
       assert.ok(description.trim().split(/\s+/).length >= 40, 'the selected monitor has a substantive description');
-      await objectCard.getByRole('button', { name: 'Close', exact: true }).click();
+      const objectAction = (label) => objectCard.getByRole('button', { name: label, exact: true }).click();
+      const objectState = objectCard.getByRole('status');
+      await objectAction('Hide');
+      assert.equal(await objectState.textContent(), 'Hidden');
+      await objectAction('Close');
+      await inspectCenter();
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      assert.equal(await objectCard.count(), 0, 'a hidden object no longer intercepts the inspection ray');
+      const openedObject = page.locator('#place-object-card[open]');
+      if (await openedObject.count()) await openedObject.getByRole('button', { name: 'Close', exact: true }).click();
+
+      const openFind = async () => {
+        if (phone) {
+          await page.locator('#year-badge').click();
+          await page.getByRole('tab', { name: 'Go To', exact: true }).click();
+        } else {
+          await view.focus();
+          await page.keyboard.press('g');
+        }
+      };
+      await openFind();
+      const find = page.getByRole('searchbox', { name: 'Find objects' });
+      const catalog = page.locator('#nav-app-place-objects');
+      const monitor = catalog.getByRole('button', { name: 'Checkout monitor', exact: true });
+      await find.fill('object that does not exist');
+      await catalog.getByText('No objects match your search.', { exact: true }).waitFor();
+      await find.fill('CHECKOUT monitor');
+      assert.equal(await catalog.locator('li:visible').count(), 1);
+      await monitor.click();
+      assert.equal(await objectState.textContent(), 'Hidden');
+      await objectAction('Show');
+      assert.equal(await objectState.textContent(), 'Shown');
+      await objectAction('Remove');
+      assert.equal(await objectState.textContent(), 'Removed');
+      await objectAction('Close');
+      await monitor.click();
+      await objectAction('Restore');
+      assert.equal(await objectState.textContent(), 'Shown');
+      await objectAction('Close');
+      await find.fill('');
+      const triangleCount = () => page.evaluate(() => window.__chicago4d.renderer.info.render.triangles);
+      const furnished = await triangleCount();
+      await catalog.getByRole('button', { name: 'Hide all objects', exact: true }).click();
+      await page.waitForFunction((count) => window.__chicago4d.renderer.info.render.triangles < count, furnished);
+      const emptyStates = await catalog.locator('.place-object-results .nav-choice span').allTextContents();
+      assert.ok(emptyStates.length > 1 && emptyStates.every((value) => value === 'Hidden'));
+      const restoreAll = catalog.getByRole('button', { name: 'Restore all', exact: true });
+      const beforeClearedWalk = await walkIntoClearedFurnishing(page);
+      if (beforeClearedWalk) {
+        await restoreAll.click();
+        assert.match(await catalog.getByRole('status').textContent(), /Move clear of the furnishings/);
+        await page.evaluate((pose) => window.__chicago4d.walker.teleport(pose), beforeClearedWalk);
+        console.log(name + ' walked through cleared furnishing space and blocked unsafe restoration');
+      }
+      await restoreAll.click();
+      await page.waitForFunction((count) => window.__chicago4d.renderer.info.render.triangles === count, furnished);
+      assert.ok((await catalog.locator('.place-object-results .nav-choice span').allTextContents()).every((value) => value === 'Shown'));
+
+      await page.evaluate(() => {
+        const { walker, record } = window.__chicago4d;
+        walker.teleport(record.spawn);
+      });
+      await find.fill('monitor');
+      await monitor.click();
+      await objectAction('Go To');
       await objectCard.waitFor({ state: 'hidden' });
+      assert.equal(await page.evaluate(() => document.activeElement?.id), 'view');
+      const arrival = await snapshot();
+      assert.ok(Math.hypot(arrival.pose.e - initial.pose.e, arrival.pose.n - initial.pose.n) > 0.1,
+        'Go To moves the visitor to the object');
+      await inspectCenter();
+      await objectCard.waitFor({ timeout: 3000 });
+      await objectAction('Close');
+
+      const printName = await page.evaluate(() =>
+        window.__chicago4d.record.objects.find(({ id }) => id === 'north-bottle-print')?.name);
+      if (printName) {
+        await page.evaluate(() => {
+          const { walker, record } = window.__chicago4d;
+          walker.teleport(record.spawn);
+        });
+        await openFind();
+        await find.fill(printName);
+        await catalog.getByRole('button', { name: printName, exact: true }).click();
+        const printCard = page.getByRole('dialog', { name: printName });
+        await printCard.getByRole('button', { name: 'Go To', exact: true }).click();
+        await printCard.waitFor({ state: 'hidden' });
+        await inspectCenter();
+        await printCard.waitFor();
+        await printCard.getByRole('button', { name: 'Close', exact: true }).click();
+        console.log(name + ' approached and inspected the wall-mounted print');
+      }
+
+      await openFind();
+      await find.fill('monitor');
+      await monitor.click();
+      await objectAction('Remove');
+      await objectAction('Close');
+      console.log(name + ' matched, inspected, moved to and restored objects in the published room');
+
       const askToLeave = async () => {
         await page.locator('#year-badge').click();
         await page.getByRole('tab', { name: 'Home', exact: true }).click();
@@ -209,6 +330,13 @@ try {
       await signIn.waitFor();
       await signIn.click();
       await page.getByRole('button', { name: 'Enter Wine Store' }).click({ timeout: 90000 });
+      await openFind();
+      await find.fill('monitor');
+      await monitor.click();
+      assert.equal(await objectState.textContent(), 'Removed', 'the object stays removed after the place reloads');
+      await objectAction('Restore');
+      assert.equal(await objectState.textContent(), 'Shown');
+      await objectAction('Close');
       await askToLeave();
       await Promise.all([
         page.waitForURL(new URL(route, origin).href),

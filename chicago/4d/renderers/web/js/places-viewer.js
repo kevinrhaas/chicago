@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { placeRecord, walkGrid } from './places.js';
+import { inspectObjects } from './places-objects.js';
 import { signInGate, showAccount } from './sign-in.js';
 import { SIGN_IN } from './sign-in-config.js';
 import { showSavedData } from './student-data.js';
@@ -77,47 +78,6 @@ function loading(message, fraction = null) {
   }
 }
 
-function inspectObjects(entries, model, camera, intent) {
-  if (!entries?.length) return null;
-  const objects = new Map(entries.map((entry) => [entry.id, entry]));
-  const nodes = new Set();
-  model.traverse((node) => { if (node.userData.placeObject) nodes.add(node.userData.placeObject); });
-  for (const id of objects.keys()) if (!nodes.has(id)) throw new Error('Missing place object ' + id);
-
-  const dialog = document.createElement('dialog');
-  dialog.id = 'place-object-card';
-  dialog.className = 'recall-card';
-  dialog.setAttribute('aria-labelledby', 'place-object-name');
-  dialog.setAttribute('aria-describedby', 'place-object-description');
-  dialog.innerHTML = `<h2 class="recall-title" id="place-object-name"></h2>
-    <p class="recall-body" id="place-object-description"></p>
-    <form method="dialog" class="recall-actions"><button class="recall-cancel" autofocus>Close</button></form>`;
-  document.body.append(dialog);
-  const name = $('place-object-name');
-  const description = $('place-object-description');
-  const ray = new THREE.Raycaster();
-  ray.far = 4.5;
-  const center = new THREE.Vector2();
-
-  function open(point) {
-    camera.updateMatrixWorld();
-    ray.setFromCamera(point || center, camera);
-    const [hit] = ray.intersectObject(model, true);
-    let entry;
-    for (let node = hit?.object; node && !entry; node = node.parent) entry = objects.get(node.userData.placeObject);
-    if (!entry) return false;
-    intent.clear();
-    if (document.pointerLockElement) document.exitPointerLock();
-    name.textContent = entry.name;
-    description.textContent = entry.description;
-    dialog.showModal();
-    api.inspectCount = (api.inspectCount ?? 0) + 1;
-    return true;
-  }
-
-  return { open, get active() { return dialog.open; } };
-}
-
 async function account() {
   const signIn = await signInGate({ gate });
   const projectId = SIGN_IN.firebase?.projectId;
@@ -144,7 +104,7 @@ async function boot() {
   const response = await fetch(url);
   if (!response.ok) throw new Error('Place record returned HTTP ' + response.status);
   const record = placeRecord(await response.json(), config.dataset.slug);
-  const terrain = walkGrid(record.walk);
+  const terrain = walkGrid(record.walk, { spawn: record.spawn });
   const scene = { id: record.title, layers: [],
     anchors: [{ id: 'entry', label: 'Entrance', ...record.spawn }] };
   const world = new THREE.Scene();
@@ -208,7 +168,8 @@ async function boot() {
     || params.get('textures') === 'compatible';
   const compressed = record.browserCompression === 'ktx2' && !lowDetail && initKTX2(renderer);
   compressed?.setWorkerLimit?.(2);
-  navigation = createNavigation({ root: $('hud'), floorPlan: record.walk, where });
+  const floorPlan = record.walk.shell_mm ? { ...record.walk, floor_mm: record.walk.shell_mm } : record.walk;
+  navigation = createNavigation({ root: $('hud'), floorPlan, where });
   navigation.setStreetVisible(false);
   for (const key of ['fov', 'brightness', 'units', 'compass', 'overviewMap']) settingsChanged(key, hud.settings[key]);
   addEventListener('resize', resize);
@@ -229,7 +190,10 @@ async function boot() {
     const screen = level ? apps.find((item) => item.id === app)?.label : '';
     setPageTitle({ year: record.title, screen });
   });
-  installDrawerHost({ hud, navigator: navigatorUi, openGoTo: snapBack });
+  installDrawerHost({ hud, navigator: navigatorUi, openGoTo: () => {
+    if (navigatorUi.has('place-objects')) navigatorUi.select('place-objects', { focus: true });
+    else snapBack();
+  } });
   $('place-reset').addEventListener('click', () => { snapBack(); navigatorUi.dock(); });
   const allPlaces = $('place-all');
   const exit = $('place-exit');
@@ -322,7 +286,36 @@ async function boot() {
   });
   if (gl.isContextLost()) return;
   world.add(gltf.scene);
-  inspection = inspectObjects(record.objects, gltf.scene, camera, intent);
+  inspection = inspectObjects(record.objects, gltf.scene, camera, {
+    slug: record.slug,
+    prepare() {
+      intent.clear();
+      if (document.pointerLockElement) document.exitPointerLock();
+    },
+    inspected() { api.inspectCount = (api.inspectCount ?? 0) + 1; },
+    applyVisibility(hiddenIds) {
+      if (!terrain.applyObjectVisibility(hiddenIds, walker.enu)) return false;
+      walker.resettle();
+      dirty = true;
+      return true;
+    },
+    goTo(entry, card) {
+      const target = terrain.approachObject(entry, walker.enu, WALK.eyeHeight,
+        (from, to) => inspection.canSee(entry.id, from, to));
+      if (!target) return false;
+      card.close();
+      navigatorUi.dock();
+      intent.clear();
+      walker.teleport(target);
+      canvas.focus({ preventScroll: true });
+      hud.say(entry.name);
+      return true;
+    },
+  });
+  if (inspection) {
+    apps.push(inspection.app);
+    navigatorUi.register(inspection.app);
+  }
   renderer.render(world, camera);
   if (gl.isContextLost()) return;
   api.ready = true;
