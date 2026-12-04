@@ -32,9 +32,13 @@ export const SWING_S = 16;
 /** A bridge is asked to open when the vessel is this near it (m) and coming on; it closes once she is this far off. */
 const ASK_M = 110, CLEAR_M = 95;
 const MAX_SWINGING = 2;
-/** The city's merged meshes that run across a span: cut where a span is turned. The kerbstones mesh
- * carries the bridges' kerbs with the streets' (only the part inside a turned span's box is cut). */
-const BRIDGE_LAYERS = new Set(['bridges', 'bridge_trusses', 'bridge_rails', 'bridge_lamps', 'kerbstones']);
+/** The city's merged meshes that run across a span: cut where a span is turned. */
+const BRIDGE_LAYERS = new Set(['bridges', 'bridge_trusses', 'bridge_rails', 'bridge_lamps']);
+/** How far under the deck the cut reaches (m). The emitter hangs the deck's edge stringers 0.6 m
+ * deep (a 0.3 m beam at deck - 0.3) and its floor beams 0.51 m; a shallower cut left their bottom
+ * edges across the open river as a thin grey line (Kevin, 2026-12-04). The pivot pier's top is
+ * at deck - 0.75 and stays. */
+const CUT_DEPTH_M = 0.64;
 
 const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const C = {
@@ -316,7 +320,7 @@ export function createSwingBridges({ city = () => null, confidence = null, probl
         }
         if (on && k < MAX_SWINGING) {
           uniforms.uSwA.value[k].set(r.c[0], -r.c[1], r.ue, -r.un);
-          uniforms.uSwB.value[k].set(r.span / 2 - 0.1, r.W / 2 + 0.6, r.y - 0.46, 1);
+          uniforms.uSwB.value[k].set(r.span / 2 - 0.1, r.W / 2 + 0.6, r.y - CUT_DEPTH_M, 1);
           k++;
         } else if (!on && m && r.target === 0) {
           // Shut again: give the drawn bridge back and let the span go.
