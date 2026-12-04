@@ -254,6 +254,23 @@
       "street": "south_water",
       "structure": "hogan_store"
     },
+    "holy_name_cathedral_1871:cathedral_church_1854_1871": {
+      "anchor_in": [
+        "wolcott"
+      ],
+      "anchor_offset_m": 1.7,
+      "body_toward_street": true,
+      "category": "building",
+      "centroid_in": [
+        "superior_north"
+      ],
+      "depth_m": 12.16,
+      "layer": "research",
+      "phase": "cathedral_church_1854_1871",
+      "position_confidence": "inferred",
+      "street": "wolcott",
+      "structure": "holy_name_cathedral_1871"
+    },
     "hose_elevator_house_1871:engine_house_1871": {
       "anchor_in": [
         "franklin",
@@ -347,6 +364,19 @@
       "position_confidence": "attested",
       "street": "lasalle",
       "structure": "merchants_insurance_building_1871"
+    },
+    "methodist_church_block_1871:block_1859_1871": {
+      "anchor_in": [],
+      "anchor_offset_m": 41.92,
+      "body_toward_street": true,
+      "category": "building",
+      "centroid_in": [],
+      "depth_m": 0.95,
+      "layer": "research",
+      "phase": "block_1859_1871",
+      "position_confidence": "inferred",
+      "street": "washington",
+      "structure": "methodist_church_block_1871"
     },
     "newberry_dole_slaughterhouse_south_branch:works_1834": {
       "anchor_in": [
@@ -767,7 +797,7 @@
     }
   },
   "measured": "2026-12-04",
-  "placed_phases": 1273,
+  "placed_phases": 1287,
   "refused": {
     "chicago_times_building_1871:office_1871": {
       "depth_m": 10.69,
@@ -899,6 +929,16 @@
       "ticket": "T-0195",
       "why": "T-0195. THE ONLY TRANSLATION THAT CLEARS THIS CORRIDOR RUNS SIDEWAYS ACROSS THE RECORD'S OWN FRONT, so it moves where along South Water Street the building stands \u2014 and the corner is the one part of this placement a source argues. The setback was re-derived against this project's committed South Water centreline by T-0127's method (T-0198, T-0199); the cross-street half of the same offset was left on the OpenStreetMap junction centre, and this residual IS that disagreement. It is refused rather than repaired because the repair would spend a source-argued coordinate on a derived number two orders of magnitude below the placement's own working uncertainty (about 20 m, on a datum with 17.5 m RMS). Argued in full in the record's own position.note; reproduce the geometry with tools/measure_corridor_intrusion.py --escape."
     },
+    "holy_name_cathedral_1871:cathedral_church_1854_1871": {
+      "depth_m": 12.16,
+      "escape_bearing_deg": 90.39,
+      "escape_m": 14.221,
+      "escape_vs_facade": "along",
+      "on": "2026-12-04",
+      "street": "wolcott",
+      "ticket": "T-4005",
+      "why": "T-4005. TWO TRACINGS OF ONE STREET, ABOUT TWELVE METRES APART. The corridor is the plat's Wolcott Street (State Street north of the river), derived from the street control; the Cathedral of the Holy Name's State Street front stands on the east building line of the 1871 plan's State Street (traced from Mitchell's 1870 map, the street the 1871 scene draws and a visitor walks). The cathedral stood on the north-east corner of State and Superior Streets (Andreas vol. 2, p. 753; the 1871 directory). The only escape (14.2 m east, then lapping Superior Street) would set it back from the street it fronts. Refused rather than repaired; argued in the record's own position.note."
+    },
     "hose_elevator_house_1871:engine_house_1871": {
       "depth_m": 8.93,
       "escape_bearing_deg": 270.34,
@@ -948,6 +988,13 @@
       "street": "lasalle",
       "ticket": "T-3886",
       "why": "T-3886. TWO TRACINGS OF ONE STREET, NINE TO ELEVEN METRES APART. The corridor is the 1835 plat's LaSalle Street, derived from the street control, which in the original town lies west of the 1871 plan's LaSalle Street (today's centreline, the street the 1871 scene draws and a visitor walks), its edge reaching 8.99 m past the plan's west building line. The Merchants' Insurance Company's Building stood on the north-west corner of LaSalle and Washington Streets (Edwards's 1871 directory and the company's own advertisement), and it is drawn with its LaSalle Street front on the 1871 plan's west building line of LaSalle Street. The only escape (9.0 m west) would set it back from the walk its neighbours front, with the plan's street in front of it. Refused rather than repaired; argued in the record's own position.note."
+    },
+    "methodist_church_block_1871:block_1859_1871": {
+      "depth_m": 0.95,
+      "on": "2026-12-04",
+      "street": "washington",
+      "ticket": "T-4005",
+      "why": "T-4005. THE PLAT'S WASHINGTON STREET A METRE SOUTH OF THE 1871 PLAN'S. The corridor is the 1835 plat's Washington Street, derived from the street control; its south edge reaches 0.95 m past the 1871 plan's south building line of Washington Street at Clark Street, the line the scene draws and a visitor walks. The 1871 directory puts the First Methodist Church at 'Clark, se. cor. Washington', and the block is drawn with its fronts on the plan's building lines like its neighbours round the Court House square. The escape (about a metre south) would set it back from the walk. Refused rather than repaired; argued in the record's own position.note."
     },
     "north_presbyterian_church_1871:church_1866_1871": {
       "depth_m": 5.66,

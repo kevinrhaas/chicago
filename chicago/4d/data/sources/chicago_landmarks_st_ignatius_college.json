@@ -1,0 +1,23 @@
+{
+ "id": "chicago_landmarks_st_ignatius_college",
+ "type": "website",
+ "citation": "City of Chicago, Commission on Chicago Landmarks, 'St. Ignatius College Prep Building' (landmark details page).",
+ "author": "City of Chicago, Department of Planning and Development",
+ "date": "2026",
+ "describes_date": "1869-present",
+ "repository": "City of Chicago landmarks website",
+ "url": "https://webapps1.chicago.gov/landmarksweb/web/landmarkdetails.htm?lanId=1429",
+ "locator": "Built 1869, with a west addition in 1874; architects Toussaint Menard and John P. Huber; opened in 1870 as St. Ignatius College; a Second Empire-style edifice, 'a rare and distinctive example of institutional designs pre-dating the Chicago Fire of 1871'.",
+ "tier": 4,
+ "rights_status": "check_required",
+ "asset_use": "text_only",
+ "verified": true,
+ "access_notes": "Read 2026-12-04 (T-4005) through a fetch of the page; the statements used are the ones paraphrased and quoted.",
+ "what_it_supplies": [
+  "the college building's date (1869), its west addition's date (1874), its architects and style"
+ ],
+ "what_it_does_not_supply": [
+  "dimensions",
+  "which bays of the front are the addition"
+ ]
+}

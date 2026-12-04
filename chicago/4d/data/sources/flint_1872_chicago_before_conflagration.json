@@ -1,0 +1,25 @@
+{
+  "id": "flint_1872_chicago_before_conflagration",
+  "type": "map",
+  "citation": "The City of Chicago as it was before the great conflagration of October 8th, 9th, & 10th, 1871. Hand-coloured lithograph; entered according to act of Congress in the year 1872 by Wm. Flint. Library of Congress 86691728.",
+  "author": "Wm. Flint (publisher)",
+  "date": "1872",
+  "describes_date": "1871",
+  "repository": "Library of Congress, Geography and Map Division",
+  "url": "https://www.loc.gov/item/86691728/",
+  "locator": "LOC resource g4104c.pm001493, full image 6472 x 4616 pixels (IIIF pct:100), read 2026-12-04 (T-4005). Lake Park, the ball ground, Dearborn Park and the Illinois Central yard at about x 1400-3400, y 1900-3000.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "An 1872 United States lithograph, public domain by publication age; the LOC lists it with no known restrictions.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read at full size from the LOC image service on 2026-12-04 (T-4005). The view is from over the lake looking west, the same standpoint as Davis's Harper's Weekly view of 21 October 1871, and it follows Davis closely for the lake front; where the two agree it is not independent evidence.",
+  "what_it_supplies": [
+    "A second, coloured reading of the lake front as Davis drew it: the rounded north end of the Lake Park basin, the fenced ball ground with a small house at its south-east corner, Dearborn Park's railing and diagonal walks, the Great Central Depot's arched shed between corner towers, and the Illinois Central's tracks fanning off the breakwater.",
+    "Brick and stone colours of the business blocks as the colourist chose them."
+  ],
+  "what_it_does_not_supply": [
+    "Measured footprints or heights, or anything Davis did not already draw on the lake front."
+  ],
+  "note": "Bird's-eye view published the year after the fire, describing the city before it."
+}
