@@ -171,7 +171,9 @@ export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], hum
           const at = { e: current.x, n: -current.z, yaw: pose.yaw + turn + localYaw };
           let support;
           try {
-            if (pose.ramp) {
+            // T-3917: a team the stage stands in the lake: its horses on the same depth as its wheels.
+            if (pose.given) support = { height_m: pose.height, normal_local_xyz: [0, 1, 0], staged: true };
+            else if (pose.ramp) {
               // T-3557: on the coach house's drive the team walks over the kerb ramp.
               const ground = (x, y) => { const h = heightAt(x, y); return Number.isFinite(h) ? h : rampHeightAt?.(x, y); };
               try { support = fitHorseSupport({ ...at, heightAt: ground, ...horseSupportDomain }); }

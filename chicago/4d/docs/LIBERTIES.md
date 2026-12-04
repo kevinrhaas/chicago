@@ -47972,16 +47972,43 @@ They are not shown leaving: the men were "driven from the buildings" a few minut
 stop's hour. Not staged: the men charged with murder led away in handcuffs, the people standing in the
 lake on the North Side sands (no stop has the lake in view) and the gunpowder at Harrison Street and
 Wabash Avenue (no stop stands there at that hour), which T-3917 carries on.
-**Ticket:** T-3814; T-3815 (the runaway and the loads alight); T-3816 (the night's crowd; the scenes and the traffic in free roam); T-3817 (the prisoners, the Parmelee stable, the Water Works roof).
+**The people in the lake and the powder at Harrison Street (T-3917, 2026-12-04):** two stops were added
+where the accounts set these scenes. Read: on the vacant grounds by the lake, Judge Lambert Tree found
+the sand "dotted all over, at short intervals, with piles of trunks, chairs, tables, beds"; after
+daylight they burned, "Some persons drove their horses into the lake ... and men, women and children
+waded out and clambered upon the wagons", and "the lake was lined with people who were standing in the
+water at various depths, from their knees to their waists, all with their backs to the storm of fire";
+a girl near him kept a canary in a cage under her shawl (Andreas vol. 2 p. 744). At Harrison Street, a
+"red-capped chap, in a square box-wagon" with "several hundred pounds of powder" laid flat the wooden
+house on the north-east corner of State Street, then the "three-story double brick" east of it, then
+the small frame house by the Wabash Avenue Methodist Church once it was alight, and the church stood
+(pp. 739-740). Reconstructed: the stop's hour (seven o'clock at the sands, ten at Harrison Street, each
+inside the span the accounts give, `sands-hour`, `harrison-hour`); which shore the sands stop stands on
+(the foot of Erie Street, inside the grounds Tree bounds); how many stand in the water, where, how deep
+(the water is drawn at the figure's knees to its waist, not at the depth the scene's lake bed gives
+there), and their looks back at the fire; the town's grocer's wagon standing in the lake as the team
+driven in, its horses' legs in the water, and its two riders; the piles, what is in them and which are
+alight; the girl's cage drawn uncovered, carried and not in her lap. At Harrison Street: the town
+draws two houses between State Street and the church (its lot against the church is not drawn, the
+church standing over a corner of it), so the corner house stands for the account's corner house,
+blown before the hour, the cottage beside it stands for the small frame house, a lot west of where
+the account puts it, and the double brick's place is shown already empty; when each goes (09:45, 09:50, 10:06, `blasts` in
+`data/fire/1871.json`); the powder wagon (an express wagon of the town's teams, with kegs), driven off
+before the house goes; the two men at the kegs, their running back, the watchers stepping back; the
+house going as a flash, smoke, sparks and a fall to a heap, heard as the collapse's own falling-masonry
+sound (no recording of a charge of powder is held); the red cap not drawn (there is no red cap to put on
+a figure yet). Two engines stood there "powerless from want of water"; they are told, not drawn.
+**Ticket:** T-3814; T-3815 (the runaway and the loads alight); T-3816 (the night's crowd; the scenes and the traffic in free roam); T-3817 (the prisoners, the Parmelee stable, the Water Works roof); T-3917 (the people in the lake, the powder at Harrison Street).
 **Review:** `docs/RESEARCH/jaunt-great-fire-3691/build.py` (`crowd`, `mattress`, `loaders`, the
 stops' `carry`, `teams`, `props`; T-3815 `runaway`, `burning_load`, `give_way`; T-3817 `prisoners`, `parmelee_men`, `draw_back`, `roof_men`),
+`docs/RESEARCH/jaunt-great-fire-3691/scenes_3917.py` (T-3917), `renderers/web/js/city-fire.js` (T-3917 `blastNow`, `blastFx`), `data/fire/1871.json` (`blasts`),
 `renderers/web/js/stage-props.js` (GOODS), `renderers/web/js/jaunt-stage.js` (`take`, `goodsFrame`,
 `loadFrame`, `lightLoad`; T-3817 `upFrame`, a team's `unload`), `renderers/web/js/human-wear.js` (`bareheaded_1871`), `renderers/web/js/city-fire.js` (`alight`), `renderers/web/js/town-transport.js`
 (`createTeamsterAssembly` `loose`), `renderers/web/js/fire-crowd.js` (`BANDS`, `PACES`, `LOAD_SHARES`),
 `renderers/web/js/crowd.js` (`LOADS`, the run frames, `placeRoute`), `renderers/web/js/fire-scenes.js`
 (`GROUPS`, `WALKING`, `planScenes`; `MOVERS`, `TRAFFIC`, `planTraffic`), `renderers/web/js/transport-loop.js` (`stageHide`),
 `data/transport/riding/saddle_horses.json` (`stage_scenes`, tack `1871`).
-**Recorded:** 2026-11-27 (T-3814); 2026-11-28 (T-3815, T-3816); 2026-11-29 (T-3816, the scenes and the traffic in free roam); 2026-11-30 (T-3817, the scenes the accounts set at the stops).
+**Recorded:** 2026-11-27 (T-3814); 2026-11-28 (T-3815, T-3816); 2026-11-29 (T-3816, the scenes and the traffic in free roam); 2026-11-30 (T-3817, the scenes the accounts set at the stops); 2026-12-04 (T-3917, the sands and Harrison Street).
 
 ### L-1871-directory-signs — The 1871 shop signs round the jaunt stops: real firms by their listed numbers, set on generated fronts, in reconstructed sign forms
 
