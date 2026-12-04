@@ -6,8 +6,9 @@
 # record (tales-3553/1904, asks-3553/1904), or to the plain business of the day.
 #
 # One line each:   <voice> <kind>[@<time>][ <season>][ o:<origin>] | <words>
-#   voice   gent | lady | young_man | young_lady | manservant | maid | cook   (who may say it:
-#           tools/build_street_talk.py VOICES; children are not voiced)
+#   voice   gent | lady | young_man | young_lady | manservant | maid | cook | boy | girl   (who may
+#           say it: tools/build_street_talk.mjs VOICES; boy and girl are the Avenue's children,
+#           4 to 15, voiced since 2026-12-03; toddlers are not)
 #   kind    greet  (to you, when you greet them or pass close in front of them)
 #           remark (overheard: to a companion, to themselves, or to the street)
 #   time    morning (5-12) | afternoon (12-18) | evening (18-5); none: any hour
@@ -169,6 +170,47 @@ cook remark | They're bringing the coal in. Close the kitchen windows or we'll a
 cook remark summer | Too hot to light the stove, and the family wants a roast.
 cook remark fall | Apples from the country. Pies for a week.
 cook remark winter | A good hot soup tonight. They'll all come in frozen.
+
+## boy
+# The owner, 2026-12-03: "children conversations and voices were missing from 1904". Kept to
+# what the children's tales and asks already tell (the pony, the Fourth, dancing school, the
+# lake past the tracks, the circus, Lincoln Park, ice cream, the coachman's box, the statue).
+boy greet@morning | Good morning! Have you seen our pony?
+boy greet@afternoon | Hello! Are you lost? I know every house on the Avenue.
+boy greet@evening | Good evening. I'm not supposed to be out, so don't tell.
+boy greet | How do you do? That's what Mother says I'm to say.
+boy greet | Hello! Do you want to see a trick with a penny?
+boy remark@morning | Biscuit bit the coachman again. He says the pony has the devil in him.
+boy remark@afternoon | The governess says I may go out when my sums are done. They're never done.
+boy remark | When I'm grown I'm going to drive an automobile, faster than any horse.
+boy remark | The coachman let me hold the reins all the way down the alley.
+boy remark | There's a bear at Lincoln Park that stands up and begs for peanuts.
+boy remark | My letters lean over as if they were tired. That's what the master says.
+boy remark | Dancing school again on Saturday. White gloves. I'd rather have the measles.
+boy remark | Cook gave me the ends of the cake. Don't tell my sister.
+boy remark summer | Three more days to the Fourth. Father bought a whole box of firecrackers.
+boy remark summer | Nurse took us over the bridge to the lake. I skipped a stone four times.
+boy remark winter | The snow's deep enough for a fort. A real one, with walls.
+boy remark fall | The leaves are all in the gutter. Good for jumping in, if nobody sees.
+
+## girl
+girl greet@morning | Good morning! I'm going to dancing school.
+girl greet@afternoon | Hello. Do you live on the Avenue? I've never seen you.
+girl greet@evening | Good evening. Nurse says I'm to go straight in.
+girl greet | How do you do? I can curtsy. Look.
+girl greet | Hello! We have a new baby. She's very small and very red.
+girl remark@morning | Lessons at nine, in the schoolroom at the top of the house. Every single day.
+girl remark@afternoon | Nurse says if I'm good we may go to see the ships on the lake.
+girl remark | The lights come on when you turn the little brass key. Grandmother won't touch it.
+girl remark | My cousin went to the Fair in St. Louis. She ate ice cream out of a waffle.
+girl remark | There's an Indian chief on the statue at Eighteenth Street, saving a lady.
+girl remark | The circus had three rings at once. I didn't know where to look.
+girl remark | I'm to wear my blue dress on Sunday, and not get a speck on it.
+girl remark | Everybody says the baby is beautiful. I don't think so at all.
+girl remark summer | We'll turn the ice cream freezer after church. It takes a whole hour.
+girl remark summer | It's too hot for stockings. Nurse says a lady always wears them.
+girl remark winter | My mittens are wet through, but I don't want to go in yet.
+girl remark spring | The lilacs are out in our yard. I'm going to pick some for Mother.
 
 ## conversations
 # T-3812 round 2. The owner, 2026-11-28: "I want to overhear their conversations ... they
@@ -723,3 +765,89 @@ A | A cake for Miss Mary's birthday, sir. Will you want to see it?
 B | Is it chocolate?
 A | Chocolate, with sugar roses. Eight of them, one for every year.
 B | Then hide it from me until dinner, or there'll be seven.
+
+### pony-and-reins boy+girl
+A | Biscuit bit the coachman again this morning.
+B | Poor coachman. Biscuit only bites the people he likes.
+A | The coachman likes me. He lets me hold the reins.
+B | That's because you're a boy. He never lets me.
+A | You can come with me tomorrow. I'll ask him.
+B | Promise? Cross your heart?
+
+### fourth-of-july boy+boy summer
+A | How many firecrackers did your father get?
+B | A whole box, and Roman candles, and pinwheels.
+A | We have sparklers. You can hold them in your hand.
+B | Last year my brother lit one inside the stable. Father was furious.
+A | Did the horses run?
+B | Only the pony. He always runs.
+
+### dancing-school girl+girl
+A | Are you going to dancing school on Saturday?
+B | I have to. Mother says so.
+A | I hope I don't have to dance with the red-haired boy again.
+B | He steps on everyone. He stepped on the master.
+A | One, two, three. One, two, three. Point your toe.
+B | Stop it, you'll make me laugh.
+
+### nurse-and-lake girl+maid@afternoon
+A | May we go over the bridge to the lake today?
+B | If you're good, and if you hold my hand at the tracks.
+A | I'll hold it the whole way. Can we throw stones?
+B | Little ones. And not at the ships.
+A | I never throw at the ships. That was my brother.
+
+### coachman-box boy+manservant
+A | May I sit up on the box with you?
+B | Only in the alley, and only if your mother doesn't see.
+A | And may I hold the reins?
+B | Gently, now. She has a soft mouth, this one.
+A | She's going faster! Is she going faster?
+B | She's walking, young sir. Walking.
+
+### cake-ends boy+cook
+A | Are there any cake ends today?
+B | There might be, for a boy who wipes his boots.
+A | I wiped them. Look, both of them.
+B | Then here's one, and say nothing to your sister.
+A | Can I have one for her too? She'll know.
+B | Go on, then. And out of my kitchen, both of you.
+
+### ice-cream-freezer girl+cook summer
+A | Is it ice cream today? Is it?
+B | After church, if your brother turns the handle.
+A | I can turn it too. I'm strong.
+B | It takes an hour, and your arm will be sore.
+A | I don't mind. What kind is it?
+B | Peach, if the peaches are ripe. Now off you go.
+
+### new-baby girl+lady
+A | Mother, when will the baby do something?
+B | She does a great deal. She sleeps, and she grows.
+A | That's not doing anything.
+B | You did nothing else either, when you were her size.
+A | I'm sure I was more interesting.
+B | Much louder, certainly.
+
+### zoo-sunday boy+gent
+A | Father, can we go to Lincoln Park again on Sunday?
+B | To see that bear of yours?
+A | He stands up and begs. I want to give him a whole bag of peanuts.
+B | A bag, is it? And who will pay for it?
+A | I've got a nickel. I've been saving it.
+B | Keep your nickel. The peanuts are on me.
+
+### statue-story girl+girl
+A | Do you know what the statue at Eighteenth Street is?
+B | An Indian chief saving a lady. Mr. Pullman put it there.
+A | My governess says there was a battle there, a long time ago.
+B | Before the houses? Before the street, even?
+A | When it was all sand and grass, right down to the lake.
+B | I don't like to walk past it after dark.
+
+### circus-parade boy+girl spring
+A | Did you see the elephants come down Michigan Avenue?
+B | And the camels! One of them spat.
+A | There was a lion in a cage on wheels. He roared at me.
+B | He yawned. I saw him. He only yawned.
+A | It was a roar. A very quiet roar.

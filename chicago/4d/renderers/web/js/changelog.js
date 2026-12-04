@@ -1,4 +1,21 @@
 export const CHANGELOG = [ // newest first
+  { v: 3533, ts: '2026-12-04T02:22:28.329Z', date: 'Dec 3, 2026, 8:22 PM CT', title: 'Today\'s street address shows again without Expert mode', kind: 'fix',
+    items: [
+      'The readout under the compass gives today\'s street and house number for everyone, as it did before.',
+      'Expert mode keeps the TODAY key that opens Google Street View from where you stand.',
+    ] },
+  { v: 3532, ts: '2026-12-04T01:24:32.733Z', date: 'Dec 3, 2026, 7:24 PM CT', title: 'Find and rearrange Wine Store objects', kind: 'feature',
+    items: [
+      'Explore rebuilt tables, chairs, counters and shop fittings with photographic textures taken from the scan.',
+      'Use Go To to find an object or click it in the room to read about it.',
+      'Hide or restore objects individually, or clear the furnishings and walk through the newly opened space.',
+    ] },
+  { v: 3531, ts: '2026-12-04T00:21:55.681Z', date: 'Dec 3, 2026, 6:21 PM CT', title: 'Children talk and tell their stories aloud', kind: 'feature',
+    items: [
+      'Children on Prairie Avenue greet you, chat with each other, their nurse, the coachman and the cook, and answer your questions aloud.',
+      'Children in 1812, 1835 and 1871 tell their stories aloud too, and 1871\'s children greet you in the street.',
+      'Their voices speak in an older manner: a well-to-do 1904 accent on the Avenue, plain old-fashioned manners elsewhere.',
+    ] },
   { v: 3530, ts: '2026-12-03T21:57:44.371Z', date: 'Dec 3, 2026, 3:57 PM CT', title: 'Stories told aloud in 1812 and 1835; jaunts invite exploring', kind: 'feature',
     items: [
       'People of 1812 and 1835 tell their stories and answers aloud, in voices fit to who they are.',

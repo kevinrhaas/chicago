@@ -201,9 +201,15 @@ const COVERAGE = [
   // T-2685: the Observatory home page is not the walk; no smoke part loads it.
   ['renderers/web/js/settings-app.js', [12, 13], 'the Settings tabs, units, controls help and display choices'],
   ['renderers/web/js/places-viewer.js', NONE, 'the scan entry: test_places.mjs --browser'],
+  ['renderers/web/js/places-objects.js', NONE, 'the Places-only object catalog: test_places.mjs --browser'],
   ['renderers/web/js/places.js', NONE, 'the scan record and collision grid: test_places.mjs --browser'],
   ['renderers/web/css/places.css', NONE, 'the scan launcher and walkthrough chrome: test_places.mjs --browser'],
   ['places/packages/', NONE, 'the scan packages: test_places.mjs --browser'],
+  ['tools/places/', NONE, 'Places-only import and published browser checks: test_places.mjs --browser'],
+  ['tools/write_places.mjs', NONE, 'generates the separate Places routes: test_places.mjs'],
+  ['tools/test_places.mjs', NONE, 'the Places-only package and browser tests'],
+  ['tools/test_matterpak_scan.py', NONE, 'the offline MatterPak scan and recipe tests'],
+  ['tools/smoke_budget.mjs', NONE, 'the test selector itself: smoke_budget.mjs --self-test'],
   ['renderers/web/portal/', NONE, 'the Observatory home page: test_portal_clips.mjs --browser, write_entry_pages --self-test'],
   ['data/comparisons/glessner/', NONE, 'isolated comparison data: qa_glessner_t2200.mjs'],
   // T-2265: the K01 component contract and the Glessner baseline measured against it.

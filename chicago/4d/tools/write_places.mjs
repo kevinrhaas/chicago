@@ -58,9 +58,11 @@ function placePage(walk, record, walkBase, files, back) {
       + '<dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>walk</dd>'
       + '<dt><kbd>Shift</kbd></dt><dd>run</dd><dt>mouse</dt><dd>look around</dd>'
       + '<dt><kbd>M</kbd></dt><dd>floor map</dd><dt><kbd>N</kbd></dt><dd>Navigator</dd>'
-      + '<dt><kbd>G</kbd></dt><dd>return to entry</dd><dt><kbd>Esc</kbd></dt><dd>release the cursor</dd></dl>')
+      + '<dt><kbd>G</kbd></dt><dd>find objects</dd><dt><kbd>E</kbd> or click</dt><dd>inspect an object</dd>'
+      + '<dt><kbd>Esc</kbd></dt><dd>release the cursor</dd></dl>')
     .replace(/(<dl class="keys" id="keys-touch"[^>]*>)[\s\S]*?<\/dl>/, '$1'
       + '<dt>left stick</dt><dd>walk</dd><dt>drag the view</dt><dd>look around</dd>'
+      + '<dt>tap an object</dt><dd>inspect it</dd><dt>Go To</dt><dd>find objects</dd>'
       + '<dt>tap the map</dt><dd>floor map</dd></dl>');
   return door(html, walkBase);
 }
