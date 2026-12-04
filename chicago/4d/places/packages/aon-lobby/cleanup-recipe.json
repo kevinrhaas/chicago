@@ -1,0 +1,891 @@
+{
+  "version": 1,
+  "sourceSha256": "92ccabcce9ba64f73145370b917ee46eae126da9874e2324547e59946b05c485",
+  "objects": [
+    {
+      "id": "lounge-coffee-table",
+      "action": "replace",
+      "regions": [
+        {
+          "min": [
+            1.414,
+            -22.744,
+            0.035
+          ],
+          "max": [
+            2.344,
+            -21.838,
+            0.49
+          ]
+        }
+      ],
+      "note": "Reviewed in the original Aon Lobby MatterPak at three walkable camera positions. The replacement follows the photographed outline and reuses color from the original scan atlases. The selection stays above the floor.",
+      "archetype": "low-wood-table",
+      "placement": {
+        "at": [
+          1.866,
+          -22.283,
+          -0.023
+        ],
+        "yaw": 14
+      },
+      "catalog": {
+        "name": "Lounge coffee table",
+        "description": "This low coffee table anchors the gray armchairs in the lounge alcove. The light wood top has six sides and rests on slender legs. Its surface follows the shape visible in the scan, and the wood grain comes from the photographed tabletop. It can be moved or removed separately from the seating.",
+        "category": "Tables",
+        "tags": [
+          "Lounge",
+          "Aon Lobby"
+        ]
+      },
+      "faceCount": [
+        575,
+        575
+      ]
+    },
+    {
+      "id": "lounge-side-table",
+      "action": "replace",
+      "regions": [
+        {
+          "min": [
+            2.499,
+            -22.797,
+            0.035
+          ],
+          "max": [
+            3.064,
+            -22.122,
+            0.514
+          ]
+        }
+      ],
+      "note": "Reviewed in the original Aon Lobby MatterPak at three walkable camera positions. The replacement follows the photographed outline and reuses color from the original scan atlases. The selection stays above the floor.",
+      "archetype": "low-wood-table",
+      "placement": {
+        "at": [
+          2.799,
+          -22.457,
+          -0.018
+        ],
+        "yaw": 8,
+        "scale": [
+          0.6,
+          0.57,
+          1.12
+        ],
+        "textures": {
+          "tabletop": {
+            "material": "198a4cd35a1248c58e3dfcb9e7eb7084_050.jpg",
+            "min": [
+              0.783,
+              0.204
+            ],
+            "max": [
+              0.816,
+              0.242
+            ],
+            "plane": "xy"
+          }
+        }
+      },
+      "catalog": {
+        "name": "Lounge side table",
+        "description": "This smaller table sits beside the chairs near the white partition. Its faceted top is made of light wood, with a narrower footprint and slightly higher surface than the coffee table. The two tables share a modeled frame. This one uses wood grain sampled directly from its own photographed top.",
+        "category": "Tables",
+        "tags": [
+          "Lounge",
+          "Aon Lobby"
+        ]
+      },
+      "faceCount": [
+        145,
+        145
+      ]
+    },
+    {
+      "id": "lounge-west-chair",
+      "action": "replace",
+      "regions": [
+        {
+          "min": [
+            0.648,
+            -22.536,
+            0.032
+          ],
+          "max": [
+            1.414,
+            -21.616,
+            0.854
+          ]
+        }
+      ],
+      "note": "Reviewed in the original Aon Lobby MatterPak at three walkable camera positions. The replacement follows the photographed outline and reuses color from the original scan atlases. The selection stays above the floor.",
+      "archetype": "open-lounge-armchair",
+      "placement": {
+        "at": [
+          1.028,
+          -22.104,
+          -0.024
+        ],
+        "yaw": -87,
+        "scale": [
+          0.98,
+          1.03,
+          1.0
+        ],
+        "textures": {
+          "back": {
+            "material": "198a4cd35a1248c58e3dfcb9e7eb7084_044.jpg",
+            "min": [
+              0.711,
+              0.952
+            ],
+            "max": [
+              0.747,
+              0.986
+            ],
+            "plane": "xz"
+          },
+          "seat": {
+            "material": "198a4cd35a1248c58e3dfcb9e7eb7084_044.jpg",
+            "min": [
+              0.711,
+              0.952
+            ],
+            "max": [
+              0.747,
+              0.986
+            ],
+            "plane": "xy"
+          }
+        }
+      },
+      "catalog": {
+        "name": "West lounge armchair",
+        "description": "This armchair faces the low coffee table from the west side of the lounge. Straight pale wood arms and diagonal supports frame a fabric seat and sloped back. The scan shows this chair in deeper shadow than its neighbors. Its upholstery comes from the darker fabric visible on the captured chair.",
+        "category": "Seating",
+        "tags": [
+          "Lounge",
+          "Aon Lobby"
+        ]
+      },
+      "faceCount": [
+        907,
+        907
+      ]
+    },
+    {
+      "id": "lounge-north-chair",
+      "action": "replace",
+      "regions": [
+        {
+          "min": [
+            2.028,
+            -21.831,
+            0.032
+          ],
+          "max": [
+            3.05,
+            -21.063,
+            0.864
+          ]
+        }
+      ],
+      "note": "Reviewed in the original Aon Lobby MatterPak at three walkable camera positions. The replacement follows the photographed outline and reuses color from the original scan atlases. The selection stays above the floor.",
+      "archetype": "open-lounge-armchair",
+      "placement": {
+        "at": [
+          2.538,
+          -21.519,
+          -0.02
+        ],
+        "yaw": 168,
+        "scale": [
+          0.99,
+          1.02,
+          1.0
+        ]
+      },
+      "catalog": {
+        "name": "North lounge armchair",
+        "description": "This open-frame armchair sits closest to the pale partition and looks back toward the coffee table. Like the other lounge chairs, it has broad gray cushions, light wood arms, and diagonal brackets beneath each arm. The material colors trace back to the photographs of the chair and tables in the original scan.",
+        "category": "Seating",
+        "tags": [
+          "Lounge",
+          "Aon Lobby"
+        ]
+      },
+      "faceCount": [
+        435,
+        435
+      ]
+    },
+    {
+      "id": "lounge-south-chair",
+      "action": "replace",
+      "regions": [
+        {
+          "min": [
+            1.733,
+            -23.923,
+            0.033
+          ],
+          "max": [
+            2.678,
+            -22.886,
+            0.891
+          ]
+        }
+      ],
+      "note": "Reviewed in the original Aon Lobby MatterPak at three walkable camera positions. The replacement follows the photographed outline and reuses color from the original scan atlases. The selection stays above the floor.",
+      "archetype": "open-lounge-armchair",
+      "placement": {
+        "at": [
+          2.234,
+          -23.416,
+          -0.022
+        ],
+        "yaw": 11,
+        "scale": [
+          1.04,
+          1.07,
+          1.0
+        ]
+      },
+      "catalog": {
+        "name": "South lounge armchair",
+        "description": "This chair borders the walkway into the office area. Its gray seat faces the coffee table, with low, open wood arms that leave the space between the seat and arm visible. It is modeled from the same chair design as the other two, with its position and angle measured separately in the scan.",
+        "category": "Seating",
+        "tags": [
+          "Lounge",
+          "Aon Lobby"
+        ]
+      },
+      "faceCount": [
+        1311,
+        1311
+      ]
+    }
+  ],
+  "archetypes": {
+    "low-wood-table": {
+      "parts": [
+        {
+          "shape": "cylinder",
+          "center": [
+            0,
+            0,
+            0.383
+          ],
+          "size": [
+            0.902,
+            0.86,
+            0.045
+          ],
+          "texture": {
+            "material": "198a4cd35a1248c58e3dfcb9e7eb7084_044.jpg",
+            "min": [
+              0.373,
+              0.954
+            ],
+            "max": [
+              0.416,
+              0.983
+            ],
+            "plane": "xy"
+          },
+          "textureSlot": "tabletop",
+          "segments": 6,
+          "bevel": 0.009
+        },
+        {
+          "shape": "cylinder",
+          "center": [
+            -0.24,
+            -0.13,
+            0.17
+          ],
+          "size": [
+            0.049,
+            0.049,
+            0.342
+          ],
+          "texture": {
+            "material": "198a4cd35a1248c58e3dfcb9e7eb7084_050.jpg",
+            "min": [
+              0.783,
+              0.204
+            ],
+            "max": [
+              0.816,
+              0.242
+            ],
+            "plane": "around"
+          },
+          "segments": 16,
+          "pitch": -9,
+          "yaw": -48
+        },
+        {
+          "shape": "cylinder",
+          "center": [
+            0.24,
+            -0.13,
+            0.17
+          ],
+          "size": [
+            0.049,
+            0.049,
+            0.342
+          ],
+          "texture": {
+            "material": "198a4cd35a1248c58e3dfcb9e7eb7084_050.jpg",
+            "min": [
+              0.783,
+              0.204
+            ],
+            "max": [
+              0.816,
+              0.242
+            ],
+            "plane": "around"
+          },
+          "segments": 16,
+          "pitch": -9,
+          "yaw": 48
+        },
+        {
+          "shape": "cylinder",
+          "center": [
+            0,
+            0.25,
+            0.17
+          ],
+          "size": [
+            0.049,
+            0.049,
+            0.342
+          ],
+          "texture": {
+            "material": "198a4cd35a1248c58e3dfcb9e7eb7084_050.jpg",
+            "min": [
+              0.783,
+              0.204
+            ],
+            "max": [
+              0.816,
+              0.242
+            ],
+            "plane": "around"
+          },
+          "segments": 16,
+          "pitch": 12,
+          "yaw": 0
+        }
+      ]
+    },
+    "open-lounge-armchair": {
+      "parts": [
+        {
+          "shape": "box",
+          "center": [
+            0,
+            0,
+            0.342
+          ],
+          "size": [
+            0.644,
+            0.58,
+            0.055
+          ],
+          "texture": {
+            "material": "198a4cd35a1248c58e3dfcb9e7eb7084_050.jpg",
+            "min": [
+              0.783,
+              0.204
+            ],
+            "max": [
+              0.816,
+              0.242
+            ],
+            "plane": "xy"
+          },
+          "bevel": 0.009
+        },
+        {
+          "shape": "box",
+          "center": [
+            0,
+            0.012,
+            0.409
+          ],
+          "size": [
+            0.554,
+            0.51,
+            0.115
+          ],
+          "texture": {
+            "material": "198a4cd35a1248c58e3dfcb9e7eb7084_051.jpg",
+            "min": [
+              0.374,
+              0.593
+            ],
+            "max": [
+              0.419,
+              0.637
+            ],
+            "plane": "xy"
+          },
+          "textureSlot": "seat",
+          "bevel": 0.025
+        },
+        {
+          "shape": "box",
+          "center": [
+            0,
+            -0.249,
+            0.661
+          ],
+          "size": [
+            0.547,
+            0.105,
+            0.433
+          ],
+          "texture": {
+            "material": "198a4cd35a1248c58e3dfcb9e7eb7084_051.jpg",
+            "min": [
+              0.374,
+              0.593
+            ],
+            "max": [
+              0.419,
+              0.637
+            ],
+            "plane": "xz"
+          },
+          "textureSlot": "back",
+          "bevel": 0.027,
+          "pitch": 11
+        },
+        {
+          "shape": "box",
+          "center": [
+            0,
+            -0.266,
+            0.626
+          ],
+          "size": [
+            0.656,
+            0.056,
+            0.062
+          ],
+          "texture": {
+            "material": "198a4cd35a1248c58e3dfcb9e7eb7084_050.jpg",
+            "min": [
+              0.783,
+              0.204
+            ],
+            "max": [
+              0.816,
+              0.242
+            ],
+            "plane": "xz"
+          },
+          "bevel": 0.009
+        },
+        {
+          "shape": "box",
+          "center": [
+            -0.308,
+            0.013,
+            0.618
+          ],
+          "size": [
+            0.059,
+            0.611,
+            0.053
+          ],
+          "texture": {
+            "material": "198a4cd35a1248c58e3dfcb9e7eb7084_050.jpg",
+            "min": [
+              0.783,
+              0.204
+            ],
+            "max": [
+              0.816,
+              0.242
+            ],
+            "plane": "xy"
+          },
+          "bevel": 0.012
+        },
+        {
+          "shape": "box",
+          "center": [
+            -0.308,
+            0.246,
+            0.299
+          ],
+          "size": [
+            0.058,
+            0.055,
+            0.596
+          ],
+          "texture": {
+            "material": "198a4cd35a1248c58e3dfcb9e7eb7084_050.jpg",
+            "min": [
+              0.783,
+              0.204
+            ],
+            "max": [
+              0.816,
+              0.242
+            ],
+            "plane": "yz"
+          },
+          "bevel": 0.009,
+          "pitch": 5
+        },
+        {
+          "shape": "box",
+          "center": [
+            -0.308,
+            -0.223,
+            0.313
+          ],
+          "size": [
+            0.057,
+            0.058,
+            0.623
+          ],
+          "texture": {
+            "material": "198a4cd35a1248c58e3dfcb9e7eb7084_050.jpg",
+            "min": [
+              0.783,
+              0.204
+            ],
+            "max": [
+              0.816,
+              0.242
+            ],
+            "plane": "yz"
+          },
+          "bevel": 0.009,
+          "pitch": -10
+        },
+        {
+          "shape": "box",
+          "center": [
+            -0.308,
+            0.002,
+            0.461
+          ],
+          "size": [
+            0.048,
+            0.567,
+            0.046
+          ],
+          "texture": {
+            "material": "198a4cd35a1248c58e3dfcb9e7eb7084_050.jpg",
+            "min": [
+              0.783,
+              0.204
+            ],
+            "max": [
+              0.816,
+              0.242
+            ],
+            "plane": "yz"
+          },
+          "bevel": 0.007,
+          "pitch": 19
+        },
+        {
+          "shape": "box",
+          "center": [
+            0.308,
+            0.013,
+            0.618
+          ],
+          "size": [
+            0.059,
+            0.611,
+            0.053
+          ],
+          "texture": {
+            "material": "198a4cd35a1248c58e3dfcb9e7eb7084_050.jpg",
+            "min": [
+              0.783,
+              0.204
+            ],
+            "max": [
+              0.816,
+              0.242
+            ],
+            "plane": "xy"
+          },
+          "bevel": 0.012
+        },
+        {
+          "shape": "box",
+          "center": [
+            0.308,
+            0.246,
+            0.299
+          ],
+          "size": [
+            0.058,
+            0.055,
+            0.596
+          ],
+          "texture": {
+            "material": "198a4cd35a1248c58e3dfcb9e7eb7084_050.jpg",
+            "min": [
+              0.783,
+              0.204
+            ],
+            "max": [
+              0.816,
+              0.242
+            ],
+            "plane": "yz"
+          },
+          "bevel": 0.009,
+          "pitch": 5
+        },
+        {
+          "shape": "box",
+          "center": [
+            0.308,
+            -0.223,
+            0.313
+          ],
+          "size": [
+            0.057,
+            0.058,
+            0.623
+          ],
+          "texture": {
+            "material": "198a4cd35a1248c58e3dfcb9e7eb7084_050.jpg",
+            "min": [
+              0.783,
+              0.204
+            ],
+            "max": [
+              0.816,
+              0.242
+            ],
+            "plane": "yz"
+          },
+          "bevel": 0.009,
+          "pitch": -10
+        },
+        {
+          "shape": "box",
+          "center": [
+            0.308,
+            0.002,
+            0.461
+          ],
+          "size": [
+            0.048,
+            0.567,
+            0.046
+          ],
+          "texture": {
+            "material": "198a4cd35a1248c58e3dfcb9e7eb7084_050.jpg",
+            "min": [
+              0.783,
+              0.204
+            ],
+            "max": [
+              0.816,
+              0.242
+            ],
+            "plane": "yz"
+          },
+          "bevel": 0.007,
+          "pitch": 19
+        }
+      ]
+    }
+  },
+  "surfaces": [
+    {
+      "id": "west-chair-carpet",
+      "plane": "xy",
+      "center": [
+        1.025,
+        -22.12,
+        -0.009
+      ],
+      "size": [
+        0.91,
+        0.99
+      ],
+      "yaw": 0,
+      "textures": [
+        {
+          "material": "198a4cd35a1248c58e3dfcb9e7eb7084_051.jpg",
+          "min": [
+            0.088,
+            0.695
+          ],
+          "max": [
+            0.127,
+            0.733
+          ]
+        },
+        {
+          "material": "198a4cd35a1248c58e3dfcb9e7eb7084_057.jpg",
+          "min": [
+            0.395,
+            0.209
+          ],
+          "max": [
+            0.429,
+            0.247
+          ]
+        }
+      ],
+      "repeat": [
+        2.35,
+        2.55
+      ],
+      "feather": 0.14
+    },
+    {
+      "id": "north-chair-carpet",
+      "plane": "xy",
+      "center": [
+        2.538,
+        -21.49,
+        -0.007
+      ],
+      "size": [
+        1.1,
+        0.94
+      ],
+      "yaw": 0,
+      "textures": [
+        {
+          "material": "198a4cd35a1248c58e3dfcb9e7eb7084_051.jpg",
+          "min": [
+            0.088,
+            0.695
+          ],
+          "max": [
+            0.127,
+            0.733
+          ]
+        },
+        {
+          "material": "198a4cd35a1248c58e3dfcb9e7eb7084_057.jpg",
+          "min": [
+            0.395,
+            0.209
+          ],
+          "max": [
+            0.429,
+            0.247
+          ]
+        }
+      ],
+      "repeat": [
+        2.8,
+        2.4
+      ],
+      "feather": 0.14
+    },
+    {
+      "id": "south-chair-carpet",
+      "plane": "xy",
+      "center": [
+        2.235,
+        -23.435,
+        -0.008
+      ],
+      "size": [
+        1.12,
+        1.16
+      ],
+      "yaw": 0,
+      "textures": [
+        {
+          "material": "198a4cd35a1248c58e3dfcb9e7eb7084_051.jpg",
+          "min": [
+            0.088,
+            0.695
+          ],
+          "max": [
+            0.127,
+            0.733
+          ]
+        },
+        {
+          "material": "198a4cd35a1248c58e3dfcb9e7eb7084_057.jpg",
+          "min": [
+            0.395,
+            0.209
+          ],
+          "max": [
+            0.429,
+            0.247
+          ]
+        }
+      ],
+      "repeat": [
+        2.84,
+        2.96
+      ],
+      "feather": 0.14
+    }
+  ],
+  "surfaceGroups": [
+    {
+      "id": "lounge-carpet",
+      "name": "Lounge carpet",
+      "patches": [
+        "west-chair-carpet",
+        "north-chair-carpet",
+        "south-chair-carpet"
+      ]
+    }
+  ],
+  "navigation": {
+    "cell": 0.2,
+    "radius": 0.34,
+    "dynamicObjects": true
+  },
+  "route": [
+    {
+      "name": "Lounge approach",
+      "at": [
+        3.5,
+        -23.5
+      ]
+    },
+    {
+      "name": "Central walkway",
+      "at": [
+        1.5,
+        -33.7
+      ]
+    },
+    {
+      "name": "Open office aisle",
+      "at": [
+        5.5,
+        -24.5
+      ]
+    },
+    {
+      "name": "North corridor",
+      "at": [
+        -1.5,
+        -18.5
+      ]
+    }
+  ]
+}
