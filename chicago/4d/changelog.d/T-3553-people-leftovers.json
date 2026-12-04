@@ -1,0 +1,9 @@
+{
+  "title": "People step up kerbs and turn smoothly",
+  "kind": "fix",
+  "items": [
+    "People step onto and off raised plank walks over a stride, no half-metre pop",
+    "Nobody turns more than a step's worth in one frame, even on a slow frame",
+    "The 1835 garrison falls in by ranks; 1812 sentries keep off the pickets and children at the garrison door stop bumping"
+  ]
+}
