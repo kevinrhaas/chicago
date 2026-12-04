@@ -227,6 +227,13 @@ export function curveAt(table, c) {
 }
 
 const BONES = ['pelvis', 'thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'foot_l', 'foot_r', 'ball_l', 'ball_r'];
+/**
+ * T-3553: a stander pushed aside steps after the push: once it has saved up `from_m` (m) of push
+ * its feet are planted where they were and it takes closing steps under itself (and again when
+ * a foot is left `again_m` behind), up on the gait over `ease_s`; a move further than `jump_m` in
+ * one frame is someone put somewhere else, not pushed.
+ */
+export const SHUFFLE = Object.freeze({ from_m: 0.05, jump_m: 0.4, again_m: 0.15, settle_m: 0.03, ease_s: 0.1 });
 const SIDES = ['l', 'r'];
 const OFFSET = { l: 0, r: 0.5 };
 const UP = Object.freeze(new THREE.Vector3(0, 1, 0));
@@ -381,6 +388,9 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
   const lastAt = new THREE.Vector3(), nudge = new THREE.Vector3(), ahead = new THREE.Vector3();
   let hasLast = false;
   let closing = [];           // the closing steps still to take: side names
+  // T-3553: a stander's push saved up (world, m), and whether the closing steps are a shuffle after one.
+  const drift = new THREE.Vector3(), shove = new THREE.Vector3();
+  let shuffling = false;
   const now = { yaw: 0, roll: 0, bob: 0, lateral: 0 };
   // T-3553: how fast the figure is going now (m/s, eased), its share of a run (0 walking, 1
   // running), the cycle's events and joint tables for that, and the stride it takes.
@@ -662,7 +672,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
      * One frame, after the mixer and before the life and arm layers. `moved` is the ground
      * distance (world metres) the figure's root covered since the last frame.
      */
-    apply(dt, { state = 'standing', moved = 0 } = {}) {
+    apply(dt, { state = 'standing', moved = 0, turned = 0 } = {}) {
       if (!bound) return;
       const dtRaw = Number.isFinite(dt) && dt > 0 ? dt : 0;
       dt = Math.min(dtRaw, 0.1);
@@ -676,7 +686,31 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
       // while the root is pushed aside pulled the hips down to reach it: a toddler shoved
       // 0.6 m in a step folded to its knees (a grown leg only bent).
       nudge.setFromMatrixPosition(sceneM);
-      if (hasLast && mode !== 'idle') {
+      // T-3553 (the owner, 2026-12-04: "an awkward motion compared to a real human"): a figure
+      // standing (the idle clip's feet) that is pushed aside (human-spacing.js keeping people
+      // apart, out of a wall or a stair) slid over the ground at up to 0.9 m/s with its feet still.
+      // Its push is saved up (`drift`) and, past SHUFFLE.from_m (a few centimetres, carried as the
+      // clip's own sway), its feet are planted and it steps after its body, a closing step each
+      // (a shuffle aside), as people do.
+      const pushed = hasLast && mode === 'idle' && (state === 'standing' || state === 'talking') && !(moved > 1e-4);
+      if (pushed) {
+        shove.copy(nudge).sub(lastAt).setY(0);
+        if (shove.lengthSq() > SHUFFLE.jump_m * SHUFFLE.jump_m) drift.set(0, 0, 0);   // put somewhere else: not a push
+        else drift.add(shove);
+      } else if (mode === 'idle') drift.set(0, 0, 0);
+      if (pushed && drift.lengthSq() > SHUFFLE.from_m * SHUFFLE.from_m) {
+        for (const s of SIDES) {
+          const f = feet[s];
+          v1.copy(leg[s].ankle); v1.y = groundAnkle(s);
+          plantAt(s, v1, 0, leg[s].side * GAIT.toeOutDeg * DEG);
+          f.stance = true; f.step = null; f.lastC = GAIT.footFlat + 0.02;
+        }
+        drift.set(0, 0, 0);
+        shuffling = true; weight = 0; pelvisY = null;
+        regime(0, 0);
+        beginClose();
+      }
+      if (hasLast && mode !== 'idle' && !shuffling) {
         ahead.set(0, 0, 0).add(fwd).applyQuaternion(sceneQ).setY(0);
         if (ahead.lengthSq() > 1e-9) ahead.normalize();
         const ds = Math.max(0, Number.isFinite(moved) ? moved : 0);
@@ -684,6 +718,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
         // (A closing step's targets are in the body's frame and move with it already.)
         if (d.lengthSq() > 1e-10 && d.lengthSq() < 4) for (const s of SIDES) if (feet[s].stance) feet[s].plant.add(d);
       }
+      const shoved = hasLast && !(moved > 1e-4) && v3.copy(nudge).sub(lastAt).setY(0).lengthSq() > 1e-8;
       lastAt.copy(nudge); hasLast = true;
       const walking = state === 'walking';
       let fresh = false;
@@ -694,7 +729,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
       if (!walking) vNow *= Math.exp(-dt / 0.2);
       const runTo = walking && (vNow > RUN.toRun || (run > 0.5 && vNow > RUN.toWalk)) ? 1 : 0;
       run += clamp(runTo - run, -dt / RUN.blendS, dt / RUN.blendS);
-      if (walking && mode !== 'walk') { mode = 'walk'; phase = 0.78; walked = 0; fresh = true; }
+      if (walking && mode !== 'walk') { mode = 'walk'; phase = 0.78; walked = 0; fresh = true; shuffling = false; }
       else if (!walking && mode === 'walk') beginClose();
       if (mode === 'idle') { weight = 0; run = 0; flight = null; settle(); return; }
       regime(Math.max(vNow, run > 0 ? RUN.minM_s : 0), run);
@@ -703,8 +738,22 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
         weight = Math.min(1, weight + dt / 0.2);
         const ds = dsNow;
         walked += ds;
-        phase = mod1(phase + ds / strideNow);
-      } else closeT += dt;
+        // T-3553: turning on the spot, the feet step round (`turned`: their ground, not the body's).
+        phase = mod1(phase + ds / strideNow + (turned > 0 ? turned / Math.max(strideNow, 0.6 * P.stride) : 0));
+      } else {
+        closeT += dt;
+        if (shuffling) {
+          // Up on the planted feet while it steps or is still being moved; a foot the push has
+          // left behind steps again (and, once it stands still, one a few centimetres off its
+          // place steps into it, rather than sliding there as the clip takes it back).
+          if (closing.length || SIDES.some((s) => feet[s].step) || shoved) weight = Math.min(1, weight + dt / SHUFFLE.ease_s);
+          if (!closing.length && SIDES.every((s) => !feet[s].step)) {
+            const behind = SIDES.filter((s) => feet[s].stance && v1.copy(feet[s].plant).applyMatrix4(sceneInv)
+              && Math.hypot(v1.x - leg[s].ankle.x, v1.z - leg[s].ankle.z) * unit > (shoved ? SHUFFLE.again_m : SHUFFLE.settle_m));
+            if (behind.length) { closing = behind; closeT = 0; nextStep(); }
+          }
+        }
+      }
 
       // ---- the pelvis: turned with the leading leg, dipped on the swing side, over the stance foot ----
       const w = (mode === 'walk' ? 1 : 1 - smooth(closeT / 0.6)) * (1 + (RUN.sway - 1) * run);
@@ -817,9 +866,9 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
         footTurn(out[`foot_${s}`], p.pitch, p.yaw).multiply(rest[`foot_${s}`].q);
         footTurn(out[`ball_${s}`], p.pitch + p.toe, p.yaw).multiply(rest[`ball_${s}`].q);
       }
-      if (mode === 'close' && !closing.length && SIDES.every((s) => !feet[s].step) && closeT > 0.2) {
+      if (mode === 'close' && !closing.length && SIDES.every((s) => !feet[s].step) && closeT > 0.2 && !(shuffling && shoved)) {
         weight = Math.max(0, weight - dt / 0.35);
-        if (weight <= 0) { mode = 'idle'; pelvisY = null; settle(); return; }
+        if (weight <= 0) { mode = 'idle'; pelvisY = null; shuffling = false; settle(); return; }
       }
 
       const parentFig = q2.copy(sceneQInv).multiply(bones.pelvis.parent.getWorldQuaternion(q1));

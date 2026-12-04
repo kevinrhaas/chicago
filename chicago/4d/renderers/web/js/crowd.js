@@ -123,6 +123,8 @@ export const RUN_M_S = 3.4;
 export const RUN_FROM_M_S = 2.4;
 /** T-3816: a walker on a one-way loop (a path walked and begun again) dissolves out and in over this, at each end (s). */
 export const LOOP_FADE_S = 1.2;
+/** T-3553: seconds a walker to and fro takes to turn round at an end, at the end of its pause there. */
+export const TURN_S = 0.9;
 /**
  * T-3553 (the owner, 2026-11-29, the Great Fire: "mid distance people materializing out of thin
  * air"; at the fire's edge: "watch people materialize and fade in and out in front of me ... they
@@ -783,7 +785,7 @@ export function createWarmer(renderer, camera, sceneOf = () => null) {
  * and the far tier stays empty, the middle drawn all the same.
  */
 export function createCrowd({ humans, days = null, renderer = null, tier = 'full', heightAt = () => 0,
-  drawM = 140, problems = [], assetIds = [], run = false } = {}) {
+  drawM = 140, problems = [], assetIds = [], run = false, standable = null } = {}) {
   const group = new THREE.Group();
   group.name = 'crowd';
   const store = humans?.assets ?? null;
@@ -1133,13 +1135,11 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     }
     for (const list of atPoint.values()) {
       const k = list.length;
-      const r = k < 2 ? 0 : Math.max(0.6, 0.75 / (2 * Math.sin(Math.PI / k)));
-      const base = k < 2 ? 0 : hash01(`ring:${list[0].person}`) * Math.PI * 2;
+      const spots = k < 2 ? null : standAbout(list[0].at, k, list[0].person);
       list.forEach((o, i) => {
-        const b = base + (Math.PI * 2 * i) / Math.max(1, k);
-        const de = r * Math.sin(b), dn = r * Math.cos(b);
+        const de = spots ? spots[i].de : 0, dn = spots ? spots[i].dn : 0;
         const from = { e: o.at.e + de, n: o.at.n + dn };
-        const heading = k < 2 ? o.at.heading_deg : ((b * 180) / Math.PI + 180) % 360;
+        const heading = k < 2 ? o.at.heading_deg : spots[i].heading;
         let fresh = false;
         const p = keep(`d:${o.person}`, () => { fresh = true; return { key: o.person, assetId: o.asset_id, built: false, e: from.e, n: from.n,
           heading, y: null, phase: hash01(`p:${o.person}`), walk: 0 }; });
@@ -1297,7 +1297,15 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     let x = (t + (p.shift ?? 0) + p.phase * period) % period;
     let a = p.from, b = p.to;
     if (x >= go + rest) { x -= go + rest; a = p.to; b = p.from; }
-    if (x >= go) { p.e = b.e; p.n = b.n; p.walk = 0; return; }
+    if (x >= go) {
+      // T-3553 (the owner, 2026-12-04: "odd turns"): at the end, they turn round to go back over
+      // the last TURN_S of the pause, not in the frame they set off (a half turn in one frame).
+      p.e = b.e; p.n = b.n; p.walk = 0;
+      const into = (Math.atan2(b.e - a.e, b.n - a.n) * 180) / Math.PI;
+      const u = Math.min(1, Math.max(0, (x - go - (rest - TURN_S)) / TURN_S)), w = u * u * (3 - 2 * u);
+      p.heading = ((into + (p.phase < 0.5 ? 180 : -180) * w) % 360 + 360) % 360;
+      return;
+    }
     const k = x / go;
     p.e = a.e + (b.e - a.e) * k; p.n = a.n + (b.n - a.n) * k;
     p.heading = ((Math.atan2(b.e - a.e, b.n - a.n) * 180) / Math.PI + 360) % 360;
@@ -1384,6 +1392,48 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   // scene is still (the smoke's restore captures wait for one); the town resumes with it.
   let wrote = false;
   let frameNo = 0, lastFar = 0;
+
+  /**
+   * Where `k` people out at one point (a household at its door, a company at its muster) stand:
+   * offsets { de, dn, heading } in a ring about it, turned in. T-3553 (the owner, 2026-12-04:
+   * people "walking through objects or walls"): never inside a building (`standable`): rings
+   * that cross a wall stand back from it on the open side, or else fill those further out
+   * there, as a crowd at a door stands.
+   * Kept per point and number, so a read lays them out once.
+   */
+  const standCache = new Map();
+  function standAbout(at, k, seed) {
+    const key = `${at.e.toFixed(2)},${at.n.toFixed(2)},${k}`;
+    if (standCache.has(key)) return standCache.get(key);
+    const r0 = Math.max(0.6, 0.75 / (2 * Math.sin(Math.PI / k)));
+    const base = hash01(`ring:${seed}`) * Math.PI * 2;
+    const ring = (r, m, b0) => Array.from({ length: m }, (_, i) => { const b = b0 + (Math.PI * 2 * i) / m; return { de: r * Math.sin(b), dn: r * Math.cos(b), heading: ((b * 180) / Math.PI + 180) % 360 }; });
+    let out = ring(r0, k, base);
+    const ok = (q) => !standable || standable(at.e + q.de, at.n + q.dn);
+    if (standable && !out.every(ok)) {
+      // The whole ring stood back from the wall, on the open side, when it fits there.
+      let ae = 0, an = 0;
+      for (const q of out) if (!ok(q)) { ae += q.de; an += q.dn; }
+      const len = Math.hypot(ae, an);
+      if (len > 1e-6) {
+        for (let d = 0.5; d <= r0 + 1.5; d += 0.5) {
+          const se = (-ae / len) * d, sn = (-an / len) * d;
+          const moved = out.map((q) => ({ de: q.de + se, dn: q.dn + sn, heading: q.heading }));
+          if (moved.every(ok)) { standCache.set(key, moved); return moved; }
+        }
+      }
+    }
+    if (standable && !out.every(ok)) {
+      const got = [];
+      for (let r = 0.6, j = 0; got.length < k && r < 12; r += 0.75, j++) {
+        for (const q of ring(r, Math.max(3, Math.floor((2 * Math.PI * r) / 0.75)), base + j * 0.37)) if (got.length < k && ok(q)) got.push(q);
+      }
+      if (got.length === k) out = got;
+    }
+    if (standCache.size > 4000) standCache.clear();
+    standCache.set(key, out);
+    return out;
+  }
 
   const layer = {
     group,
@@ -1555,7 +1605,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         if (half && p.route && p.t >= 1 && p.tt >= 1 && p.v === p.tv && !p.handing) { p.lag = (p.lag ?? 0) + step; continue; }
         if (p.built) {
           const a = p.actor;
-          if (!a || a.disposed || a.indoors || figureDrawn(a)) continue;
+          if (!a || a.disposed || a.indoors || figureDrawn(a)) { if (a) a.crowdShown = false; continue; }
+          // T-3553: seen here, so whatever moves the figure moves it as someone seen (human-spacing.js).
+          a.crowdShown = p.v > 0;
           p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); p.heading = a.heading; p.walk = a.state === 'walking' || a.path || a.route ? 1 : 0;
         } else if (p.handing) {
           // Handed over: drawn here until their figure stands; then the figure is theirs and
@@ -1564,8 +1616,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           if (a.disposed) p.handing = null;
           // T-3553: let go once the figure is drawn (its body made and shown, which humans.js
           // does on the frame after the body lands), so for no frame is neither there.
-          else if ((a.body && (a.root?.visible !== false || clock - (p.handAt ?? clock) > 2)) || a.indoors) { p.tv = 0; p.v = 0; people.delete(`d:${p.key}`); continue; }
+          else if ((a.body && (a.root?.visible !== false || clock - (p.handAt ?? clock) > 2)) || a.indoors) { a.crowdShown = false; p.tv = 0; p.v = 0; people.delete(`d:${p.key}`); continue; }
           else {
+            a.crowdShown = p.v > 0;
             // T-3553 (owner, 2026-11-23, 1729 Prairie: the coachman's stand-in stood inside Emma
             // Scott): drawn where the figure is, with the room the others make it (spaceE/N,
             // human-spacing.js), not left on the spot it was handed over at.

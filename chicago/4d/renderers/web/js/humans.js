@@ -158,6 +158,8 @@ export const LOD_BANDS_BY_TIER = Object.freeze({ full: Object.freeze([12, 30, 60
 export const BODY_R_M = 0.3;
 export const BODY_TALL_M = 2.05;
 export const EYE_CLEAR_M = 0.45;
+/** T-3553: the ground a figure's feet cover turning on the spot, metres a radian (a foot's reach from its middle). */
+export const TURN_STEP_M = 0.22;
 export const RECHECK_S = 0.5;
 /** T-3439: seconds a level drawn before is kept, parked, for a swap back to it. */
 export const PARK_S = 180;
@@ -172,6 +174,8 @@ const FADE_S = 0.25;
  *  slows to a stand while it turns further than PATH_STAND_TURN_DEG, so it turns, then goes. */
 export const PATH_TURN_DEG_S = 220;
 const PATH_STAND_TURN_DEG = 75;
+/** T-3553: a drawn figure's walk starts where it is drawn when that is nearer its way's start than this (m). */
+export const START_JOIN_M = 2.5;
 /** T-3553: a path walked faster than this (a run) is gathered over about RUN_GATHER_S (the time
  *  constant) from a walking pace, and run down at RUN_STOP_M_S2 into its end (reconstructed:
  *  a few strides to get up to a run, a couple of metres to pull up). */
@@ -1937,6 +1941,21 @@ export class HumanActor {
     let pts = (points ?? []).map((p) => ({ e: p.e ?? p.local_e ?? p[0], n: p.n ?? p.local_n ?? p[1], y: Number.isFinite(p.y) ? p.y : null }))
       .filter((p) => Number.isFinite(p.e) && Number.isFinite(p.n));
     if (pts.length < 2) return false;
+    // T-3553 (the owner, 2026-12-04: people moving "oddly"): a drawn figure walks off from where
+    // it is drawn. It stood a step aside from its place (human-spacing.js `spaceE/N`, which a way
+    // with heights of its own does not add) or a little off the way's start, and leapt there:
+    // 0.5-1.3 m in one frame at the Kinzie and garrison doors in 1812. Nearer than START_JOIN_M,
+    // the walk starts where the body is; the step aside is folded into it.
+    const seen = ((this.root?.visible && this.inRange && !!this.body) || !!this.crowdShown) && !this.indoors;
+    const sp = this.standY == null ? Math.hypot(this.spaceE ?? 0, this.spaceN ?? 0) : 0;
+    if (seen) {
+      const here = { e: this.e + (this.standY == null ? this.spaceE ?? 0 : 0), n: this.n + (this.standY == null ? this.spaceN ?? 0 : 0), y: this.standY ?? null };
+      const off = Math.hypot(pts[0].e - here.e, pts[0].n - here.n);
+      if (off > 0.02 && off < START_JOIN_M) {
+        if (Math.hypot(pts[0].e - this.e, pts[0].n - this.n) < 0.02) pts[0] = here; else pts.unshift(here);
+        this.spaceE = 0; this.spaceN = 0;
+      } else if (off <= 0.02 && sp > 0) { this.spaceE = 0; this.spaceN = 0; }
+    }
     pts = smoothPathPoints(pts);
     this.path = { pts, leg: 0, t: 0, endHeading, onArrive, speed, arrived: false };
     this.e = pts[0].e;
@@ -2052,7 +2071,20 @@ export class HumanActor {
     const clip = this.body && findClip(this.body.clips, 'walk');
     const speed = this.gait?.bound ? this.gait.speed * this.gait.pace : clip?.userData?.speed_m_s ?? this.walkSpeed ?? 1.3;
     if (this.gait?.bound || clip?.userData?.speed_m_s) this.walkSpeed = speed; // kept for walking on unseen, body or none
+    // T-3553 (the owner, 2026-12-04): drawn, a looped route's corners are turned at a walk's turn
+    // rate, slowing to turn about where it doubles back, as a path's are (followPath); set straight
+    // to each leg, a sentry's beat (Peterson's, Sherror's at the fort) flipped round in one frame.
+    // Out of range, nobody sees the turn: on round the corner at once, no time lost (T-3639).
+    const near = !!this.inRange;
     let left = speed * dt;
+    if (near) {
+      const a = this.route[this.leg], b = this.route[(this.leg + 1) % this.route.length];
+      const want = ((Math.atan2(b.local_e - a.local_e, b.local_n - a.local_n) * 180) / Math.PI + 360) % 360;
+      const diff = ((want - this.heading + 540) % 360) - 180;
+      const turn = Math.sign(diff) * Math.min(Math.abs(diff), PATH_TURN_DEG_S * dt);
+      this.heading = (this.heading + turn + 360) % 360;
+      left *= Math.max(0, Math.cos(Math.min(90, Math.abs(diff - turn) * 90 / PATH_STAND_TURN_DEG) * Math.PI / 180));
+    }
     while (left > 0) {
       const a = this.route[this.leg];
       const b = this.route[(this.leg + 1) % this.route.length];
@@ -2062,8 +2094,8 @@ export class HumanActor {
       left -= step;
       this.e = a.local_e + (b.local_e - a.local_e) * this.legT;
       this.n = a.local_n + (b.local_n - a.local_n) * this.legT;
-      this.heading = ((Math.atan2(b.local_e - a.local_e, b.local_n - a.local_n) * 180) / Math.PI + 360) % 360;
-      if (this.legT >= 1 - 1e-9) { this.leg = (this.leg + 1) % this.route.length; this.legT = 0; }
+      if (!near) this.heading = ((Math.atan2(b.local_e - a.local_e, b.local_n - a.local_n) * 180) / Math.PI + 360) % 360;
+      if (this.legT >= 1 - 1e-9) { this.leg = (this.leg + 1) % this.route.length; this.legT = 0; if (near) break; }
       if (step <= 0) break;
     }
     this.place();
@@ -2080,7 +2112,7 @@ export class HumanActor {
     this.clock += dt;
     // T-3481: a figure on a looped route walks it out of range too, so she comes round again.
     // T-3497: a towed teamster is put beside his team first, so his range is read where he is.
-    const e0 = this.e, n0 = this.n;
+    const e0 = this.e, n0 = this.n, h0 = this.heading;
     // Requested trips and doorway approaches must finish beyond drawing range too.
     // They keep only their logical position/path; meshes and animation still stay culled.
     const walkedAway = !!this.tow || (!this.inRange && (!!this.route || !!this.path));
@@ -2112,11 +2144,16 @@ export class HumanActor {
     if (!this.body && this.interim == null) this.interimFor(lod);
     if (!walkedAway) this.walk(dt);
     // T-3472: the ground covered this frame, which is what the gait's phase advances by.
+    // T-3553 (the owner, 2026-12-04): turning where it stands on a walk (to a new leg, a corner
+    // doubled back), a figure stepped round on frozen legs; the turn's ground is a foot's
+    // circle about the body, so the feet keep stepping as it comes round.
+    const turned = this.state === 'walking' && Number.isFinite(h0) ? Math.abs(((this.heading - h0 + 540) % 360) - 180) * (Math.PI / 180) : 0;
     const moved = Math.hypot(this.e - e0, this.n - n0);
+    this.animTurned = (this.animTurned || 0) + Math.max(0, turned * TURN_STEP_M - moved);
     const b = this.body;
     this.stepTask(dt);
     if (this.posture) { if (!risenAway) this.stepPosture(dt); this.place(); }
-    if (!b) { this.visualIdleBody = null; return true; }
+    if (!b) { this.visualIdleBody = null; this.animTurned = 0; return true; }
     const every = animateEvery(this.distance);
     // T-3639: past 30 m a figure is posed every second or third frame, with the time between.
     const poseNow = this.distance < (this.animateM ?? ANIMATE_M) && (every === 1 || (this.animTurn = (this.animTurn | 0) + 1) % every === 0);
@@ -2137,7 +2174,8 @@ export class HumanActor {
       b.mixer.update(clipDt);
       // The walk first (pelvis and legs), then life and the arms over it, reading its phase.
       const gait = this.gait?.bound && !b.oneShot ? this.gait : null;
-      if (gait) gait.apply(clipDt, { state: this.state, root: this.root, moved: stepped });
+      if (gait) gait.apply(clipDt, { state: this.state, root: this.root, moved: stepped, turned: this.animTurned || 0 });
+      this.animTurned = 0;
       // Life rides the clip's own clock, so a held clip holds it too.
       if (this.life?.bound && !b.oneShot) this.life.apply(clipDt, { state: this.state, root: this.root, viewer: cameraPosition, gait, posture: this.posture });
       if (!this.expressionPool) this.emotion.setPool(standaloneExpressionPool(this.tier));
@@ -2156,7 +2194,7 @@ export class HumanActor {
       if (this.skirt?.bound) this.skirt.apply(clipDt, { state: this.state, root: this.root, gait });
       this.visualIdleBody = naturalStanding ? b : null;
       this.counters.animated++;
-    } else { this.visualIdleBody = null; this.emotion.release(); }
+    } else { this.visualIdleBody = null; this.animTurned = 0; this.emotion.release(); }
     if (this.distance < FACE_M && b.faces.length) {
       // A deterministic blink, so a near face is alive and a still one is a choice: the
       // life layer's irregular one (T-3402) where it is bound, else every 4 s.
