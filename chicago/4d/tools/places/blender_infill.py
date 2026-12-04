@@ -10,7 +10,7 @@ from mathutils import Matrix, Vector
 from cleanup_recipe import crop_corners, crop_uv
 
 
-def color_image(material, name):
+def find_color_image(material):
     if material is not None and material.use_nodes:
         for node in material.node_tree.nodes:
             if node.type != "BSDF_PRINCIPLED":
@@ -19,7 +19,6 @@ def color_image(material, name):
                 source = link.from_node
                 if source.type == "TEX_IMAGE" and source.image is not None:
                     return source.image
-    raise ValueError(f"Surface patch texture {name!r} is missing a color image")
 
 
 def sample_crop(image, corners, width, height, repeat):
@@ -46,6 +45,11 @@ def sample_crop(image, corners, width, height, repeat):
     a = source[bottom, left, :3] * (1 - dx) + source[bottom, right, :3] * dx
     b = source[top, left, :3] * (1 - dx) + source[top, right, :3] * dx
     return a * (1 - dy) + b * dy
+
+
+def linear_tint(tint):
+    srgb = [int(tint[index:index + 2], 16) / 255 for index in (1, 3, 5)]
+    return tuple(channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4 for channel in srgb)
 
 
 def patch_material(item, sample):
@@ -79,10 +83,21 @@ def patch_material(item, sample):
     texture.image = image
     texture.extension = "EXTEND"
     bsdf = next(node for node in nodes if node.type == "BSDF_PRINCIPLED")
-    material.node_tree.links.new(texture.outputs["Color"], bsdf.inputs["Base Color"])
+    links = material.node_tree.links
+    color = texture.outputs["Color"]
+    if tint := item.get("tint"):
+        # The textured multiply exports as a glTF baseColorFactor, preserving the photo and alpha.
+        multiply = nodes.new("ShaderNodeMix")
+        multiply.data_type = "RGBA"
+        multiply.blend_type = "MULTIPLY"
+        multiply.inputs["Factor"].default_value = 1
+        links.new(color, multiply.inputs[6])
+        multiply.inputs[7].default_value = (*linear_tint(tint), 1)
+        color = multiply.outputs[2]
+    links.new(color, bsdf.inputs["Base Color"])
     if feather:
         material.surface_render_method = "BLENDED"
-        material.node_tree.links.new(texture.outputs["Alpha"], bsdf.inputs["Alpha"])
+        links.new(texture.outputs["Alpha"], bsdf.inputs["Alpha"])
     return material
 
 
@@ -91,7 +106,10 @@ def install_surfaces(items, materials):
 
     @lru_cache(maxsize=8)
     def sample(name, corners, width, height, repeat):
-        return sample_crop(color_image(materials.get(name), name), corners, width, height, repeat)
+        image = find_color_image(materials.get(name))
+        if image is None:
+            raise ValueError(f"Surface patch texture {name!r} is missing a color image")
+        return sample_crop(image, corners, width, height, repeat)
 
     corners = ((0, 0), (1, 0), (1, 1), (0, 1))
     for item in items:
@@ -105,4 +123,5 @@ def install_surfaces(items, materials):
         patch.face([0, 1, 2, 3], patch_material(item, sample), corners)
         pose = (Matrix.Translation(Vector(item["center"]))
                 @ Matrix.Rotation(math.radians(item.get("yaw", 0)), 4, "Z"))
-        install(item["id"], patch.mesh(item["id"]), pose, tagged=False)
+        fitted = install(item["id"], patch.mesh(item["id"]), pose, tagged=False)
+        fitted["placeSurface"] = item["id"]

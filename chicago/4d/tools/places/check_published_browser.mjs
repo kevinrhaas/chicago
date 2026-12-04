@@ -100,6 +100,124 @@ async function walkIntoClearedFurnishing(page) {
   });
 }
 
+async function checkCleanupEditor(page, models) {
+  const review = await page.evaluate(() => window.__chicago4d.record.cleanupReview);
+  if (!review) return;
+  assert.ok(!models.some((url) => url.endsWith('place-review.glb')), 'the original scan loads only on demand');
+  const pose = () => page.evaluate(() => {
+    const { walker } = window.__chicago4d;
+    return [walker.enu.e, walker.enu.n, walker.bearingDeg];
+  });
+  const before = await pose();
+  await page.evaluate(() => {
+    const renderer = window.__chicago4d.renderer;
+    const render = renderer.render;
+    window.__placesEditorProof = { render };
+    renderer.render = function (scene, ...args) {
+      window.__placesEditorProof.scene = scene;
+      return render.call(this, scene, ...args);
+    };
+  });
+  try {
+    const editor = page.locator('#nav-app-place-cleanup');
+    await page.locator('#year-badge').click();
+    const originalAsset = page.waitForResponse((response) => response.ok() && response.url().endsWith('place-review.glb'));
+    await page.getByRole('tab', { name: 'Edit place', exact: true }).click();
+    await (await originalAsset).finished();
+    await editor.getByRole('button', { name: 'Replay cleanup', exact: true }).waitFor();
+    const chair = 'lounge-north-aisle-chair-right';
+    const chairName = 'North lounge aisle armchair right';
+    const chairAt = () => page.evaluate((id) => {
+      let result;
+      window.__placesEditorProof.scene?.traverseVisible((node) => {
+        if (node.userData.placeObject === id) {
+          const point = node.getWorldPosition(node.position.clone());
+          result = [point.x, -point.z];
+        }
+      });
+      return result;
+    }, chair);
+    const waitForChair = (e, n) => page.waitForFunction(({ id, e, n }) => {
+      let found = false;
+      window.__placesEditorProof.scene?.traverseVisible((node) => {
+        if (node.userData.placeObject !== id) return;
+        const point = node.getWorldPosition(node.position.clone());
+        found = Math.abs(e - point.x) < 0.001 && Math.abs(n + point.z) < 0.001;
+      });
+      return found;
+    }, { id: chair, e, n });
+    const findObject = editor.getByRole('searchbox', { name: 'Find objects' });
+    await findObject.fill(chairName);
+    await editor.getByRole('button', { name: chairName, exact: true }).click();
+    const compare = editor.getByRole('button', { name: 'Compare with scan' });
+    await compare.click();
+    await editor.getByText('Original scan', { exact: true }).waitFor();
+    const original = await chairAt();
+    assert.ok(original?.every(Number.isFinite));
+    await compare.click();
+    await editor.getByLabel('Treatment').selectOption('keep');
+    await editor.getByRole('spinbutton', { name: 'East (m)' }).fill('0.24');
+    await editor.getByRole('spinbutton', { name: 'North (m)' }).fill('0.12');
+    await waitForChair(original[0] + 0.24, original[1] + 0.12);
+    await editor.getByRole('button', { name: 'Hide temporarily' }).click();
+    await page.waitForFunction((id) => {
+      let found = false;
+      window.__placesEditorProof.scene?.traverseVisible((node) => { found ||= node.userData.placeObject === id; });
+      return !found;
+    }, chair);
+    await editor.getByRole('button', { name: 'Show object' }).click();
+    await waitForChair(original[0] + 0.24, original[1] + 0.12);
+    const back = editor.getByRole('button', { name: 'Back to list' });
+    if (await back.isVisible()) await back.click();
+
+    const floor = 'north-lounge-aisle-floor';
+    const donor = 'north-lounge-window-floor';
+    if (review.surfaces?.length) {
+      await editor.getByRole('button', { name: 'Surfaces', exact: true }).click();
+      await editor.getByRole('searchbox', { name: 'Find surfaces' }).fill('North lounge aisle floor');
+      await editor.getByRole('button', { name: 'North lounge aisle floor', exact: true }).click();
+      await editor.getByLabel('Photo texture').selectOption(donor);
+      await editor.getByLabel('Tint').fill('#c9b28d');
+      await page.waitForFunction(({ floor, donor }) => {
+        const scene = window.__placesEditorProof.scene;
+        const patch = (id) => scene?.getObjectByName('place-surface-' + id)?.material;
+        const styled = patch(floor), source = patch(donor);
+        return styled?.map && styled.map === source?.map && styled.color.getHexString() === 'c9b28d';
+      }, { floor, donor });
+    }
+
+    const downloaded = page.waitForEvent('download');
+    await editor.getByRole('button', { name: 'Export plan' }).click();
+    const plan = JSON.parse(readFileSync(await (await downloaded).path(), 'utf8'));
+    assert.equal(plan.sourceSha256, await page.evaluate(() => window.__chicago4d.record.source.sha256));
+    assert.equal(plan.decisions[chair], 'keep');
+    assert.deepEqual(plan.moves[chair], [0.24, 0.12]);
+    if (review.surfaces?.length) assert.deepEqual(plan.surfaceEdits[floor], { textureFrom: donor, tint: '#c9b28d' });
+
+    await editor.getByRole('button', { name: 'Replay cleanup', exact: true }).click();
+    const film = page.getByRole('dialog', { name: 'Cleanup replay' });
+    await film.getByRole('button', { name: 'Start', exact: true }).click();
+    await film.getByRole('button', { name: 'Pause', exact: true }).click();
+    const timeline = film.getByRole('slider', { name: 'Timeline' });
+    await timeline.press('End');
+    await film.getByText('Replay complete', { exact: true }).waitFor();
+    await waitForChair(original[0] + 0.24, original[1] + 0.12);
+    await timeline.press('Home');
+    await film.getByText('Original scan', { exact: true }).waitFor();
+    await waitForChair(...original);
+    await film.getByRole('button', { name: 'Close', exact: true }).click();
+    await page.getByRole('tab', { name: 'Home', exact: true }).click();
+    assert.deepEqual(await pose(), before, 'leaving Edit Place restores the visitor’s position');
+    console.log('Published Edit Place browser passed moves, finishes, compare, replay and export');
+  } finally {
+    await page.evaluate(() => {
+      const proof = window.__placesEditorProof;
+      if (proof) window.__chicago4d.renderer.render = proof.render;
+      delete window.__placesEditorProof;
+    });
+  }
+}
+
 let browser;
 try {
   let client;
@@ -302,6 +420,8 @@ try {
         await printCard.getByRole('button', { name: 'Close', exact: true }).click();
         console.log(name + ' approached and inspected the wall-mounted print');
       }
+
+      await checkCleanupEditor(page, models);
 
       await openFind();
       await find.fill('monitor');
