@@ -116,3 +116,19 @@ enter the source permission through the existing publishing flow.
 An import wizard can show the scan and collect review decisions in the browser.
 A background worker can compose the recipe, run Blender and encode the models
 to return a preview and the saved recipe.
+
+### Review a prepared scan
+
+Add `--review-model` to the MatterPak import to prepare a lazily loaded original
+scan alongside the reviewed package. In the Places cleanup editor, each listed
+object can keep its original geometry, use the refined replacement, or disappear.
+The replay opens on the original scan, applies the selected changes, and lets you
+scrub back to compare. Download the choices to preserve the archive pin and the
+individual object decisions.
+
+Apply saved choices to the source-matched recipe, then bake the approved recipe.
+
+```bash
+python3 tools/places/cleanup_recipe.py --matterpak Wine_Store_MatterPak.zip \
+  --base reviewed.json --choices places-cleanup-choices.json --output approved.json
+```

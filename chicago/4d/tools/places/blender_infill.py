@@ -10,7 +10,7 @@ from mathutils import Matrix, Vector
 from cleanup_recipe import crop_corners, crop_uv
 
 
-def color_image(material, name):
+def find_color_image(material):
     if material is not None and material.use_nodes:
         for node in material.node_tree.nodes:
             if node.type != "BSDF_PRINCIPLED":
@@ -19,7 +19,6 @@ def color_image(material, name):
                 source = link.from_node
                 if source.type == "TEX_IMAGE" and source.image is not None:
                     return source.image
-    raise ValueError(f"Surface patch texture {name!r} is missing a color image")
 
 
 def sample_crop(image, corners, width, height, repeat):
@@ -91,7 +90,10 @@ def install_surfaces(items, materials):
 
     @lru_cache(maxsize=8)
     def sample(name, corners, width, height, repeat):
-        return sample_crop(color_image(materials.get(name), name), corners, width, height, repeat)
+        image = find_color_image(materials.get(name))
+        if image is None:
+            raise ValueError(f"Surface patch texture {name!r} is missing a color image")
+        return sample_crop(image, corners, width, height, repeat)
 
     corners = ((0, 0), (1, 0), (1, 1), (0, 1))
     for item in items:

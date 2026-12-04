@@ -13,7 +13,7 @@ sys.path.insert(0, str(MODULE.parent))
 spec = importlib.util.spec_from_file_location("scan_matterpak", MODULE)
 scan = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(scan)
-from cleanup_recipe import compose_recipe, crop_corners, crop_uv, load_recipe
+from cleanup_recipe import apply_choices, compose_recipe, crop_corners, crop_uv, load_recipe, unique_choice_keys
 
 
 OBJ = """\
@@ -94,4 +94,30 @@ with tempfile.TemporaryDirectory(prefix="matterpak-recipe-test-") as temporary:
     else:
         raise AssertionError("Zone fragments must identify the same source archive")
 
-print("MatterPak scan inventory, source-bound cleanup recipe, and zone composition passed")
+    editable = {**fitted, "catalog": {"name": "Table", "description": "Reviewed table from the scan."},
+                "offset": [0.4, -0.2, 0], "retain": captured["regions"]}
+    artifact = {**captured, "id": "capture-artifact", "action": "remove"}
+    authored = {**merged, "objects": [editable, artifact]}
+    decisions = {**source, "decisions": {"table": "keep"}}
+    kept = apply_choices(authored, decisions)
+    assert kept["objects"][0] == {**captured, "catalog": editable["catalog"]}
+    assert kept["objects"][1] == artifact and kept["surfaces"] == [patch]
+    assert apply_choices(authored, {**source, "decisions": {"table": "refine"}}) == authored
+    removed = apply_choices(authored, {**source, "decisions": {"table": "remove"}})
+    assert removed["objects"][0] == {**captured, "action": "remove"} and removed["surfaces"] == [patch]
+    for invalid in ({**decisions, "sourceSha256": "2" * 64}, {**source, "decisions": {"table": "replace"}},
+                    {**source, "decisions": {"capture-artifact": "keep"}}, {**source, "decisions": {"other": "keep"}}):
+        try:
+            apply_choices(authored, invalid)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"Expected rejection of invalid cleanup choices {invalid}")
+    try:
+        json.loads('{"table":"keep","table":"remove"}', object_pairs_hook=unique_choice_keys)
+    except ValueError as error:
+        assert "duplicate key" in str(error)
+    else:
+        raise AssertionError("A choices file must reject duplicate decisions")
+
+print("MatterPak scan inventory, source-bound cleanup recipes, zone composition, and choices passed")

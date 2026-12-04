@@ -222,6 +222,20 @@ export function placeRecord(record, slug) {
     throw new Error('Invalid walking grid');
   }
   const objects = 'objects' in record ? validateObjects(record.objects) : new Set();
+  if ('cleanupReview' in record) {
+    const review = record.cleanupReview;
+    if (review?.model !== 'place-review.glb' || !/^[a-f0-9]{64}$/.test(source.sha256 || '')
+        || !Array.isArray(review.objects) || !review.objects.length
+        || new Set(review.objects).size !== review.objects.length
+        || review.objects.some((id) => !objects.has(id))) {
+      throw new Error('Invalid Places cleanup review');
+    }
+    if (review.stops !== undefined && (!Array.isArray(review.stops) || review.stops.length > 512
+        || review.stops.some((stop) => !text(stop?.name) || !Array.isArray(stop.at)
+          || stop.at.length !== 2 || !stop.at.every(Number.isFinite)))) {
+      throw new Error('Invalid Places cleanup viewpoints');
+    }
+  }
   if ('shell_mm' in walk || 'object_blocks' in walk) validateMovableFloor(walk, objects);
   if (![spawn?.local_e, spawn?.local_n, spawn?.yaw_deg].every(Number.isFinite)
       || !Number.isFinite(walkGrid(walk, { spawn }).walkHeight(spawn.local_e, spawn.local_n))) {

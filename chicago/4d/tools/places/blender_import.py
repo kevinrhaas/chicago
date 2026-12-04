@@ -231,6 +231,22 @@ def navigation_meshes(catalog):
     return shell, movable
 
 
+def scan_color_paths():
+    from blender_infill import find_color_image
+
+    meshes = {obj.data for obj in bpy.context.scene.objects if obj.type == "MESH"}
+    materials = set()
+    for mesh in meshes:
+        materials.update(mesh.materials[index] for index in {face.material_index for face in mesh.polygons}
+                         if index < len(mesh.materials))
+    paths = set()
+    for material in materials:
+        image = find_color_image(material)
+        if image and image.source == "FILE" and image.filepath:
+            paths.add(str(Path(bpy.path.abspath(image.filepath)).resolve()))
+    return paths
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("obj", type=Path)
@@ -239,24 +255,30 @@ def main():
     parser.add_argument("--blend", type=Path)
     parser.add_argument("--spawn", nargs=3, type=float)
     parser.add_argument("--recipe", type=Path)
+    parser.add_argument("--review", type=Path)
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.wm.obj_import(filepath=str(args.obj), forward_axis="Y", up_axis="Z")
     recipe = {}
     catalog = []
+    retired_textures = set()
     if args.recipe:
         # Blender executes this file as a script and has its own Python search path.
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from blender_cleanup import cleanup
         from cleanup_recipe import load_recipe
         recipe = load_recipe(args.recipe)
-        catalog = cleanup(recipe)
+        source_colors = scan_color_paths()
+        catalog = cleanup(recipe, review=args.review)
+        retired_textures = source_colors - scan_color_paths()
     navigation = dict(recipe.get("navigation", {}))
     dynamic = navigation.pop("dynamicObjects", False)
     shell, movable = navigation_meshes(catalog) if dynamic else (None, None)
     vertices, faces = scan_geometry(shell)
     walking = walk_grid(vertices, faces, args.spawn, movable=movable, **navigation)
+    if retired_textures:
+        walking["retiredSourceTextures"] = sorted(retired_textures)
     models = [obj for entries in movable.values() for obj in entries] if movable is not None else []
     total_vertices = len(vertices) + sum(len(obj.data.vertices) for obj in models)
     total_triangles = len(faces) + sum(len(obj.data.loop_triangles) for obj in models)

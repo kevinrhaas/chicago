@@ -137,7 +137,9 @@ export function writePlaces(site, { imports = defaultImports, privatePreview = f
   const items = packages(imports, privatePreview);
   // Check all inputs before replacing either generated route tree.
   for (const { src, record } of items) {
-    for (const name of record.desktopParts ? [record.mobileModel] : [record.model, record.mobileModel]) {
+    const models = record.desktopParts ? [record.mobileModel] : [record.model, record.mobileModel];
+    if (record.cleanupReview) models.push(record.cleanupReview.model);
+    for (const name of models) {
       if (!existsSync(path.join(src, name))) throw new Error('Missing ' + name + ' for ' + record.slug);
     }
   }
@@ -179,7 +181,9 @@ export function writePlaces(site, { imports = defaultImports, privatePreview = f
         writeFileSync(path.join(dest, 'index.html'), html);
         if (nested) {
           copyDesktop(src, dest, record);
-          for (const name of new Set(['place.json', record.mobileModel, ...(thumb ? ['thumbnail.webp'] : [])])) {
+          const assets = ['place.json', record.mobileModel, ...(thumb ? ['thumbnail.webp'] : [])];
+          if (record.cleanupReview) assets.push(record.cleanupReview.model);
+          for (const name of new Set(assets)) {
             copyFileSync(path.join(src, name), path.join(dest, name));
           }
         }

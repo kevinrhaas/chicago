@@ -21,7 +21,7 @@
 #place-object-card { width: min(360px, calc(100% - 32px)); }
 #place-object-card::backdrop { background: color-mix(in srgb, var(--page, #05070d) 55%, transparent); }
 .place-object-find { display: grid; gap: 6px; font-weight: 600; }
-.place-object-find input {
+.place-object-find input, .place-cleanup-choice select {
   min-width: 0;
   min-height: 44px;
   padding: 8px 10px;
@@ -32,15 +32,49 @@
   font: inherit;
   font-size: max(16px, 1em);
 }
-.place-object-find input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.place-object-bulk, #place-object-card .recall-actions { flex-wrap: wrap; }
-.place-object-bulk [aria-disabled="true"], #place-object-card button:disabled { opacity: .5; cursor: default; }
+.place-object-find input:focus-visible, .place-cleanup-choice select:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+.place-object-bulk, :is(#place-object-card, #place-cleanup-replay) .recall-actions { flex-wrap: wrap; }
+:is(.place-object-bulk, #place-cleanup-replay) [aria-disabled="true"], #place-object-card button:disabled {
+  opacity: .5; cursor: default;
+}
 .place-object-status { margin: 0; color: var(--ink-dim); }
 .place-object-status:empty { position: absolute; }
 #place-object-card .place-object-status { margin-bottom: 12px; }
 .place-object-results { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .place-object-results .nav-choice { width: 100%; min-height: 44px; overflow-wrap: anywhere; }
 .place-object-results .nav-choice span { display: block; }
+.place-cleanup-choice { cursor: default; gap: 6px; }
+.place-cleanup-choice select { width: 100%; }
+
+#place-cleanup-replay {
+  position: fixed;
+  inset: auto 12px max(12px, env(safe-area-inset-bottom));
+  max-height: calc(100dvh - 24px);
+  width: min(440px, calc(100% - 24px));
+  margin: 0 auto;
+  overflow-y: auto;
+}
+#place-cleanup-replay::backdrop { background: transparent; }
+body:has(> #place-cleanup-replay[open]) :is(#hud, #navigator, #tour, #nav-hint) { visibility: hidden; }
+.place-cleanup-timeline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 12px 0;
+  color: var(--ink-dim);
+  font-variant-numeric: tabular-nums;
+}
+.place-cleanup-timeline input {
+  grid-column: 1 / -1;
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  accent-color: var(--accent);
+}
 
 [data-places="viewer"] :is(.arrival-instrument, #gate-wig, .gate-keys, #btn-fly, #btn-confidence,
   #street-readout, #street-toggle, #today-view, #btn-bug, #guide-tour, .badge-dot, .arrival-sound,

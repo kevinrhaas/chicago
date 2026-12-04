@@ -180,10 +180,10 @@ def surfaces(items, seen):
             texture(crop, ident, projected=False)
 
 
-def read_document(path):
+def read_document(path, *, object_pairs_hook=None):
     if path.stat().st_size > MAX_RECIPE_BYTES:
         fail(path.name, "exceeds 2 MiB")
-    return json.loads(path.read_text(encoding="utf-8"))
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=object_pairs_hook)
 
 
 def source_identity(document, source_sha=None):
@@ -297,6 +297,48 @@ def load_recipe(path, source_sha=None):
     return validate_recipe(read_document(path), source_sha)
 
 
+def review_object_ids(recipe):
+    return [edit["id"] for edit in recipe["objects"] if edit["action"] == "replace" and "catalog" in edit]
+
+
+def unique_choice_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            fail("choices", f"duplicate key {key!r}")
+        result[key] = value
+    return result
+
+
+def apply_choices(recipe, choices):
+    validate_recipe(recipe)
+    fields(choices, "choices", ("version", "sourceSha256", "decisions"))
+    source_identity(choices, recipe["sourceSha256"])
+    decisions = choices["decisions"]
+    if not isinstance(decisions, dict):
+        fail("choices", "expected decisions keyed by reviewed object ID")
+    eligible = set(review_object_ids(recipe))
+    for ident, decision in decisions.items():
+        identifier(ident, "choices")
+        if ident not in eligible:
+            fail("choices", f"{ident!r} has no reviewed catalog replacement")
+        if decision not in ("keep", "refine", "remove"):
+            fail(ident, "choose keep, refine or remove")
+    objects = []
+    for edit in recipe["objects"]:
+        decision = decisions.get(edit["id"], "refine")
+        if decision == "refine":
+            objects.append(edit)
+            continue
+        keys = ("id", "regions", "exclude", "note", "faceCount")
+        applied = {key: edit[key] for key in keys if key in edit}
+        applied["action"] = decision
+        if decision == "keep":
+            applied["catalog"] = edit["catalog"]
+        objects.append(applied)
+    return validate_recipe({**recipe, "objects": objects}, recipe["sourceSha256"])
+
+
 def by_id(items, label):
     if not isinstance(items, list):
         fail(label, "expected a list of edits or patches")
@@ -355,23 +397,30 @@ if __name__ == "__main__":
     import hashlib
     from pathlib import Path
 
-    parser = argparse.ArgumentParser(description="Compose a standalone Places cleanup recipe from reviewed zones")
+    parser = argparse.ArgumentParser(description="Compose a Places cleanup recipe or apply source-bound choices")
     parser.add_argument("--base", type=Path, required=True, help="Existing recipe on the same MatterPak")
     parser.add_argument("--output", type=Path, required=True, help="New recipe file")
     parser.add_argument("--matterpak", type=Path, help="Verify the archive bytes against the recipe pins")
-    parser.add_argument("fragments", type=Path, nargs="+", help="Ordered source-pinned recipe fragments")
+    parser.add_argument("--choices", type=Path, help="Object decisions for a reviewed recipe")
+    parser.add_argument("fragments", type=Path, nargs="*", help="Ordered source-pinned recipe fragments")
     args = parser.parse_args()
+    if bool(args.choices) == bool(args.fragments):
+        parser.error("supply --choices or one or more recipe fragments")
     try:
         source_sha = None
         if args.matterpak:
             with args.matterpak.open("rb") as archive:
                 source_sha = hashlib.file_digest(archive, "sha256").hexdigest()
-        result = compose_recipe(args.base, args.fragments, source_sha)
+        if args.choices:
+            plan = read_document(args.choices, object_pairs_hook=unique_choice_keys)
+            result = apply_choices(load_recipe(args.base, source_sha), plan)
+        else:
+            result = compose_recipe(args.base, args.fragments, source_sha)
         data = (json.dumps(result, indent=2, ensure_ascii=False) + "\n").encode()
         if len(data) > MAX_RECIPE_BYTES:
             fail("output", "exceeds 2 MiB")
         with args.output.open("xb") as target:
             target.write(data)
     except (ValueError, OSError) as error:
-        parser.exit(1, f"Could not compose Places cleanup recipe: {error}\n")
+        parser.exit(1, f"Could not write Places cleanup recipe: {error}\n")
     print(args.output)

@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { writePlaces } from './write_places.mjs';
 import { placeRecord, walkGrid } from '../renderers/web/js/places.js';
+import './test_places_cleanup_replay.mjs';
 
 const slug = 'scan-test';
 const record = {
@@ -149,6 +150,18 @@ try {
   write('place.glb.part-01', 'top');
   assert.deepEqual(writePlaces(site, { imports }), [slug]);
   assert.equal(read('4d', 'places', slug, 'place.glb'), 'desktop');
+  const reviewed = { ...permitted, desktopParts, objects: [table],
+    source: { ...permitted.source, sha256: 'a'.repeat(64) },
+    cleanupReview: { model: 'place-review.glb', objects: [table.id],
+      stops: [{ name: 'Entry', at: [-0.9, 0.1] }] } };
+  assert.throws(() => placeRecord({ ...reviewed,
+    cleanupReview: { ...reviewed.cleanupReview, objects: ['missing'] } }, slug), /cleanup review/);
+  write('place.json', JSON.stringify(reviewed));
+  assert.throws(() => writePlaces(site, { imports }), /Missing place-review.glb/);
+  assert.equal(read('4d', 'places', slug, 'place.glb'), 'desktop', 'a missing review asset keeps the working site');
+  write('place-review.glb', 'original review meshes');
+  assert.deepEqual(writePlaces(site, { imports }), [slug]);
+  assert.equal(read('4d', 'places', slug, 'place-review.glb'), 'original review meshes');
   write('place.glb.part-01', 'tampered');
   assert.throws(() => writePlaces(site, { imports }), /fail verification/);
   assert.equal(read('4d', 'places', slug, 'place.glb'), 'desktop', 'failed publication keeps the working site');

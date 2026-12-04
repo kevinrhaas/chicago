@@ -1,0 +1,8 @@
+{
+  "title": "Review and replay Places cleanup",
+  "kind": "feature",
+  "items": [
+    "Compare original scanned objects with the refined models.",
+    "Choose which objects to keep, refine or remove, then replay and save your choices."
+  ]
+}
