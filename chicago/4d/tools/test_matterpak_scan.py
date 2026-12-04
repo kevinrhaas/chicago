@@ -13,7 +13,9 @@ sys.path.insert(0, str(MODULE.parent))
 spec = importlib.util.spec_from_file_location("scan_matterpak", MODULE)
 scan = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(scan)
-from cleanup_recipe import apply_choices, compose_recipe, crop_corners, crop_uv, load_recipe, unique_choice_keys
+from cleanup_recipe import (
+    apply_choices, compose_recipe, crop_corners, crop_uv, load_recipe, unique_choice_keys, validate_recipe,
+)
 
 
 OBJ = """\
@@ -108,7 +110,15 @@ with tempfile.TemporaryDirectory(prefix="matterpak-recipe-test-") as temporary:
     donor = {**patch, "id": "donor-floor-patch", "textures": [{**photo, "material": "color_003"}],
              "repeat": [2, 3], "feather": .25, "tint": "#767676"}
     wall = {**patch, "id": "wall-patch", "plane": "xz"}
-    furnished = {**authored, "surfaces": [patch, donor, wall]}
+    group = {"id": "lounge-floor", "name": "Lounge floor", "patches": [patch["id"], donor["id"]]}
+    base.write_text(json.dumps(authored))
+    zone.write_text(json.dumps({**source, "surfaces": [donor, wall], "surfaceGroups": [group]}))
+    furnished = compose_recipe(base, [zone])
+    assert furnished["surfaces"] == [patch, donor, wall] and furnished["surfaceGroups"] == [group]
+    base.write_text(json.dumps(furnished))
+    zone.write_text(json.dumps({**source, "dropSurfaces": [donor["id"]], "dropSurfaceGroups": [group["id"]]}))
+    reduced = compose_recipe(base, [zone])
+    assert reduced["surfaces"] == [patch, wall] and reduced["surfaceGroups"] == []
     plan = {
         **decisions, "moves": {"table": [.6, .2]},
         "surfaceEdits": {"donor-floor-patch": {"textureFrom": "floor-patch"},
@@ -124,6 +134,19 @@ with tempfile.TemporaryDirectory(prefix="matterpak-recipe-test-") as temporary:
         wall,
     ]
     assert furnished["surfaces"] == [patch, donor, wall] and furnished["objects"][0] == editable
+    assert changed["surfaceGroups"] == [group]
+    primed = {**furnished, "objects": [{**editable, "yaw": 170}, artifact]}
+    rotate = {**source, "decisions": {}, "rotations": {"table": 35}}
+    turned = apply_choices(primed, rotate)
+    assert turned["objects"][0] == {**editable, "yaw": -155}
+    scanned = apply_choices(primed, {**rotate, "decisions": {"table": "keep"}})
+    assert scanned["objects"][0] == {**captured, "catalog": editable["catalog"], "yaw": 35}
+    rereviewed = apply_choices(scanned, {**rotate, "rotations": {"table": 15}})
+    assert rereviewed["objects"][0] == {**scanned["objects"][0], "yaw": 50}
+    wrapped = apply_choices(turned, {**rotate, "rotations": {"table": -30}})
+    assert wrapped["objects"][0]["yaw"] == 175
+    reset = apply_choices(turned, {**rotate, "rotations": {"table": 155}})
+    assert reset["objects"][0]["yaw"] == 0
     for invalid in (
         {**decisions, "sourceSha256": "2" * 64},
         {**source, "decisions": {"table": "replace"}},
@@ -134,6 +157,15 @@ with tempfile.TemporaryDirectory(prefix="matterpak-recipe-test-") as temporary:
         {**source, "decisions": {}, "moves": {"table": [10, 0]}},
         {**decisions, "moves": {"table": [True, 0]}},
         {**decisions, "moves": []},
+        {**decisions, "rotations": []},
+        {**decisions, "rotations": {"other": 90}},
+        {**decisions, "rotations": {"capture-artifact": 90}},
+        {**decisions, "rotations": {"table": True}},
+        {**decisions, "rotations": {"table": float("nan")}},
+        {**decisions, "rotations": {"table": float("inf")}},
+        {**decisions, "rotations": {"table": 181}},
+        {**decisions, "rotations": {"table": -181}},
+        {**source, "decisions": {"table": "remove"}, "rotations": {"table": 90}},
         {**decisions, "surfaceEdits": {"floor-patch": {"textureFrom": "wall-patch"}}},
         {**decisions, "surfaceEdits": {"floor-patch": {"textureFrom": "other"}}},
         {**decisions, "surfaceEdits": {"other": {"tint": "#000000"}}},
@@ -146,6 +178,22 @@ with tempfile.TemporaryDirectory(prefix="matterpak-recipe-test-") as temporary:
             pass
         else:
             raise AssertionError(f"Expected rejection of invalid cleanup choices {invalid}")
+    for invalid in (
+        {"surfaceGroups": [group, group]},
+        {"surfaceGroups": [{**group, "id": patch["id"]}]},
+        {"surfaceGroups": [{**group, "name": " "}]},
+        {"surfaceGroups": [{**group, "patches": []}]},
+        {"surfaceGroups": [{**group, "patches": [patch["id"], patch["id"]]}]},
+        {"surfaceGroups": [{**group, "patches": [["floor-patch"]]}]},
+        {"surfaceGroups": [{**group, "patches": ["missing-patch"]}]},
+        {"objects": [editable, {**artifact, "yaw": 90}]},
+    ):
+        try:
+            validate_recipe({**furnished, **invalid})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"Expected rejection of invalid cleanup recipe {invalid}")
     try:
         json.loads('{"table":"keep","table":"remove"}', object_pairs_hook=unique_choice_keys)
     except ValueError as error:
@@ -153,4 +201,4 @@ with tempfile.TemporaryDirectory(prefix="matterpak-recipe-test-") as temporary:
     else:
         raise AssertionError("A choices file must reject duplicate decisions")
 
-print("MatterPak scan inventory, source-bound cleanup recipes, zone composition, and placement and surface choices passed")
+print("MatterPak scan inventory, source-bound cleanup recipes, zone composition, and placement and grouped surface choices passed")

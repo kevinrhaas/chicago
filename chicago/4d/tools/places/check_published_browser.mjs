@@ -101,7 +101,10 @@ async function walkIntoClearedFurnishing(page) {
 }
 
 async function checkCleanupEditor(page, models) {
-  const review = await page.evaluate(() => window.__chicago4d.record.cleanupReview);
+  const review = await page.evaluate(() => {
+    const { cleanupReview, cleanup } = window.__chicago4d.record;
+    return cleanupReview && { ...cleanupReview, recipePinned: cleanup?.sha256 };
+  });
   if (!review) return;
   const isReview = (url) => /\/place-review\.glb(?:\.part-\d+)?$/.test(new URL(url).pathname);
   assert.ok(!models.some(isReview), 'the original scan loads only on demand');
@@ -170,6 +173,47 @@ async function checkCleanupEditor(page, models) {
     await editor.getByRole('spinbutton', { name: 'East (m)' }).fill('0.24');
     await editor.getByRole('spinbutton', { name: 'North (m)' }).fill('0.12');
     await waitForChair(original[0] + 0.24, original[1] + 0.12);
+    const heading = await page.evaluate((id) => {
+      let orientation;
+      window.__placesEditorProof.scene?.traverseVisible((node) => {
+        if (node.userData.placeObject === id) orientation = node.getWorldQuaternion(node.quaternion.clone()).toArray();
+      });
+      return orientation;
+    }, chair);
+    assert.ok(heading?.every(Number.isFinite));
+    const movedPose = await pose();
+    await editor.getByRole('button', { name: 'Rotate counterclockwise 15°' }).click();
+    await page.waitForFunction(({ id, heading }) => {
+      let turned = false;
+      window.__placesEditorProof.scene?.traverseVisible((node) => {
+        if (node.userData.placeObject !== id) return;
+        const after = node.getWorldQuaternion(node.quaternion.clone()).toArray();
+        const dot = Math.abs(after.reduce((sum, value, i) => sum + value * heading[i], 0));
+        turned ||= Math.abs(dot - Math.cos(Math.PI / 24)) < 0.0001;
+      });
+      return turned;
+    }, { id: chair, heading });
+    await editor.getByRole('button', { name: 'Undo', exact: true }).click();
+    assert.equal(await editor.getByRole('spinbutton', { name: 'Rotation (°)' }).inputValue(), '0');
+
+    const empty = editor.getByRole('button', { name: 'Empty', exact: true });
+    await empty.click();
+    await page.waitForFunction((id) => {
+      let found = false;
+      window.__placesEditorProof.scene?.traverseVisible((node) => { found ||= node.userData.placeObject === id; });
+      return !found;
+    }, chair);
+    assert.deepEqual(await pose(), movedPose, 'comparing empty holds the camera');
+    await editor.getByRole('button', { name: 'Tidied', exact: true }).click();
+    await waitForChair(original[0] + 0.24, original[1] + 0.12);
+
+    if (review.recipePinned) {
+      await editor.getByText('Saved arrangements', { exact: true }).click();
+      await editor.getByLabel('Arrangement name').fill('Front lounge test');
+      await editor.getByRole('button', { name: 'Save arrangement' }).click();
+      await editor.getByText('Arrangement saved in this browser.').waitFor();
+      await editor.getByText('Saved arrangements', { exact: true }).click();
+    }
     await editor.getByRole('button', { name: 'Hide temporarily' }).click();
     await page.waitForFunction((id) => {
       let found = false;
@@ -201,6 +245,7 @@ async function checkCleanupEditor(page, models) {
     await editor.getByRole('button', { name: 'Export plan' }).click();
     const plan = JSON.parse(readFileSync(await (await downloaded).path(), 'utf8'));
     assert.equal(plan.sourceSha256, await page.evaluate(() => window.__chicago4d.record.source.sha256));
+    assert.equal(plan.recipeSha256, review.recipePinned);
     assert.equal(plan.decisions[chair], 'keep');
     assert.deepEqual(plan.moves[chair], [0.24, 0.12]);
     if (review.surfaces?.length) assert.deepEqual(plan.surfaceEdits[floor], { textureFrom: donor, tint: '#c9b28d' });
@@ -219,7 +264,7 @@ async function checkCleanupEditor(page, models) {
     await film.getByRole('button', { name: 'Close', exact: true }).click();
     await page.getByRole('tab', { name: 'Home', exact: true }).click();
     assert.deepEqual(await pose(), before, 'leaving Edit Place restores the visitor’s position');
-    console.log('Published Edit Place browser passed moves, finishes, compare, replay and export');
+    console.log('Published Edit Place browser passed moves, rotation, undo, compare, arrangements, finishes, replay and export');
   } finally {
     await page.evaluate(() => {
       const proof = window.__placesEditorProof;

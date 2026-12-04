@@ -385,6 +385,8 @@ def convert(args):
                      "plane": patch["plane"], "center": patch["center"]}
                     for patch in surface_patches
                 ]
+            if groups := recipe.get("surfaceGroups"):
+                record["cleanupReview"]["surfaceGroups"] = groups
             if args.split_desktop and (parts := split_model(review_model)):
                 record["cleanupReview"]["parts"] = parts
         if args.split_desktop:

@@ -5,6 +5,9 @@ import { LANG } from './strings/index.js';
 const choices = ['keep', 'refine', 'remove'];
 const moveLimit = 10;
 const neutralTint = '#ffffff';
+const rotationLimit = 180;
+const historyLimit = 50;
+const nameLimit = 48;
 const copy = LANG === 'es' ? {
   cleanup: 'Editar lugar', find: 'Buscar objetos', findSurfaces: 'Buscar superficies',
   noMatch: 'No hay resultados para tu búsqueda.', objects: 'Objetos', surfaces: 'Superficies',
@@ -20,6 +23,20 @@ const copy = LANG === 'es' ? {
   start: 'Iniciar', pause: 'Pausar', resume: 'Continuar', restart: 'Volver a iniciar', close: 'Cerrar',
   loading: 'Cargando el escaneo original…', failed: 'El escaneo original no pudo abrirse.',
   retry: 'Reintentar', playFailed: 'La repetición no pudo iniciarse.',
+  views: 'Comparar vistas', tidied: 'Ordenado', empty: 'Vacío', undo: 'Deshacer',
+  rotation: 'Giro (°)', turnLeft: 'Girar 15° a la izquierda', turnRight: 'Girar 15° a la derecha',
+  drag: 'Arrastra un objeto en la vista para moverlo.',
+  snap: 'Ajustar a la cuadrícula', walk: 'Recorrer el lugar', stopWalking: 'Dejar de recorrer',
+  walkUnavailable: 'Este lugar no tiene recorridos preparados.', entryBlocked: 'La entrada está bloqueada.',
+  routesClear: 'Se puede llegar a todas las paradas del recorrido.',
+  routesBlocked: 'Paradas bloqueadas', walkFailed: 'No se pudo iniciar el recorrido.',
+  arrangements: 'Disposiciones guardadas', arrangementName: 'Nombre de la disposición',
+  saveArrangement: 'Guardar disposición', savedArrangements: 'Disposiciones disponibles',
+  chooseArrangement: 'Elegir disposición', loadArrangement: 'Cargar', deleteArrangement: 'Eliminar',
+  arrangementSaved: 'Disposición guardada en este navegador.', arrangementLoaded: 'Disposición cargada.',
+  arrangementDeleted: 'Disposición eliminada.', arrangementUnavailable: 'Este navegador no pudo guardar las disposiciones.',
+  arrangementDuplicate: 'Ya existe una disposición con ese nombre.', mixedFinishes: 'Acabados variados',
+  patchCount: (count) => `${count} ${count === 1 ? 'superficie' : 'superficies'}`,
 } : {
   cleanup: 'Edit place', find: 'Find objects', findSurfaces: 'Find surfaces',
   noMatch: 'Nothing matches your search.', objects: 'Objects', surfaces: 'Surfaces',
@@ -35,6 +52,20 @@ const copy = LANG === 'es' ? {
   start: 'Start', pause: 'Pause', resume: 'Resume', restart: 'Start again', close: 'Close',
   loading: 'Loading the original scan…', failed: 'The original scan could not open.',
   retry: 'Try again', playFailed: 'The replay could not start.',
+  views: 'Compare views', tidied: 'Tidied', empty: 'Empty', undo: 'Undo',
+  rotation: 'Rotation (°)', turnLeft: 'Rotate counterclockwise 15°', turnRight: 'Rotate clockwise 15°',
+  drag: 'Drag an object in the view to move it.',
+  snap: 'Snap to grid', walk: 'Walk this layout', stopWalking: 'Stop walking',
+  walkUnavailable: 'This place has no prepared walking routes.', entryBlocked: 'The entry is blocked.',
+  routesClear: 'All walkthrough stops are reachable.',
+  routesBlocked: 'Blocked stops', walkFailed: 'The walkthrough could not start.',
+  arrangements: 'Saved arrangements', arrangementName: 'Arrangement name',
+  saveArrangement: 'Save arrangement', savedArrangements: 'Available arrangements',
+  chooseArrangement: 'Choose an arrangement', loadArrangement: 'Load', deleteArrangement: 'Delete',
+  arrangementSaved: 'Arrangement saved in this browser.', arrangementLoaded: 'Arrangement loaded.',
+  arrangementDeleted: 'Arrangement deleted.', arrangementUnavailable: 'This browser could not save arrangements.',
+  arrangementDuplicate: 'An arrangement already uses that name.', mixedFinishes: 'Mixed finishes',
+  patchCount: (count) => `${count} ${count === 1 ? 'surface' : 'surfaces'}`,
 };
 
 function timeText(seconds) {
@@ -42,57 +73,148 @@ function timeText(seconds) {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 }
 
+function readStorage(key) {
+  try { return JSON.parse(globalThis.localStorage.getItem(key)); } catch { return null; }
+}
+
+function writeStorage(key, value) {
+  try {
+    globalThis.localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function isRecord(value) {
+  return value && typeof value === 'object' && !Array.isArray(value);
+}
+
+function validMove(value) {
+  return Array.isArray(value) && value.length === 2
+    && [value[0], value[1]].every((amount) => Number.isFinite(amount) && Math.abs(amount) <= moveLimit);
+}
+
+function validRotation(value) {
+  return Number.isFinite(value) && Math.abs(value) <= rotationLimit;
+}
+
 function draftFor(record, objects, surfaces) {
-  const decisions = new Map(objects.map(({ id }) => [id, 'refine']));
+  const decisions = new Map();
   const moves = new Map();
+  const rotations = new Map();
   const finishes = new Map();
   const sourceSha256 = record.source.sha256;
-  const key = `chicago4d.place-draft.v1.${record.slug}.${sourceSha256}.${record.cleanup?.sha256 ?? ''}`;
+  const recipeSha256 = record.cleanup?.sha256 ?? '';
+  const identity = `${record.slug}.${sourceSha256}.${recipeSha256}`;
+  const key = `chicago4d.place-draft.v1.${identity}`;
+  const arrangementsKey = `chicago4d.place-arrangements.v1.${identity}`;
+  const canSaveArrangements = /^[a-f0-9]{64}$/.test(recipeSha256);
   const compatible = (id, donor) => donor !== id && surfaces.has(donor)
     && surfaces.get(id).plane === surfaces.get(donor).plane;
 
   function plan(includeRemoved = false) {
-    const planMoves = [...moves].filter(([id]) => includeRemoved || decisions.get(id) !== 'remove');
+    const included = ([id]) => includeRemoved || decisions.get(id) !== 'remove';
+    const planMoves = [...moves].filter(included);
+    const planRotations = [...rotations].filter(included);
     return {
       version: 1, sourceSha256, decisions: Object.fromEntries(decisions),
+      ...(canSaveArrangements ? { recipeSha256 } : {}),
       ...(planMoves.length ? { moves: Object.fromEntries(planMoves) } : {}),
+      ...(planRotations.length ? { rotations: Object.fromEntries(planRotations) } : {}),
       ...(finishes.size ? { surfaceEdits: Object.fromEntries(finishes) } : {}),
     };
   }
 
-  try {
-    const saved = JSON.parse(globalThis.localStorage.getItem(key));
-    if (saved?.version === 1 && saved.sourceSha256 === sourceSha256) {
-      for (const [id, choice] of Object.entries(saved.decisions ?? {})) {
-        if (decisions.has(id) && choices.includes(choice)) decisions.set(id, choice);
-      }
-      for (const [id, offset] of Object.entries(saved.moves ?? {})) {
-        if (decisions.has(id) && Array.isArray(offset) && offset.length === 2
-            && offset.every((value) => Number.isFinite(value) && Math.abs(value) <= moveLimit)) moves.set(id, offset);
-      }
-      for (const [id, edit] of Object.entries(saved.surfaceEdits ?? {})) {
-        if (!surfaces.has(id)) continue;
-        const value = {};
-        if (typeof edit?.tint === 'string' && /^#[0-9a-f]{6}$/.test(edit.tint)) value.tint = edit.tint;
-        if (compatible(id, edit?.textureFrom)) value.textureFrom = edit.textureFrom;
-        if (Object.keys(value).length) finishes.set(id, value);
-      }
-    }
-  } catch { /* The editor still works when storage is unavailable. */ }
+  function matches(saved) {
+    return saved?.version === 1 && saved.sourceSha256 === sourceSha256 && isRecord(saved.decisions)
+      && (saved.recipeSha256 === undefined || saved.recipeSha256 === recipeSha256);
+  }
 
-  return { decisions, moves, finishes, compatible, plan, save() {
-    try { globalThis.localStorage.setItem(key, JSON.stringify(plan(true))); } catch { /* Draft stays in memory. */ }
-  } };
+  function restore(saved) {
+    decisions.clear();
+    moves.clear();
+    rotations.clear();
+    finishes.clear();
+    const usable = matches(saved);
+    for (const { id } of objects) {
+      const choice = usable && Object.hasOwn(saved.decisions, id) ? saved.decisions[id] : null;
+      decisions.set(id, choices.includes(choice) ? choice : 'refine');
+    }
+    if (!usable) return;
+    for (const [id, offset] of Object.entries(saved.moves ?? {})) {
+      if (decisions.has(id) && validMove(offset) && offset.some(Boolean)) moves.set(id, [...offset]);
+    }
+    for (const [id, degrees] of Object.entries(saved.rotations ?? {})) {
+      if (decisions.has(id) && validRotation(degrees) && degrees) rotations.set(id, degrees);
+    }
+    for (const [id, edit] of Object.entries(saved.surfaceEdits ?? {})) {
+      if (!surfaces.has(id)) continue;
+      const value = {};
+      if (typeof edit?.tint === 'string' && /^#[0-9a-f]{6}$/i.test(edit.tint)) value.tint = edit.tint.toLowerCase();
+      if (compatible(id, edit?.textureFrom)) value.textureFrom = edit.textureFrom;
+      if (Object.keys(value).length) finishes.set(id, value);
+    }
+  }
+
+  function transformFor(id) {
+    return { move: [...(moves.get(id) ?? [0, 0])], rotation: rotations.get(id) ?? 0 };
+  }
+
+  function setTransform(id, { move, rotation }) {
+    if (move.some(Boolean)) moves.set(id, [...move]);
+    else moves.delete(id);
+    if (rotation) rotations.set(id, rotation);
+    else rotations.delete(id);
+  }
+
+  function arrangements() {
+    const saved = canSaveArrangements ? readStorage(arrangementsKey) : null;
+    if (saved?.version !== 1 || saved.sourceSha256 !== sourceSha256
+        || saved.recipeSha256 !== recipeSha256 || !Array.isArray(saved.arrangements)) return new Map();
+    return new Map(saved.arrangements
+      .filter((entry) => isRecord(entry))
+      .filter(({ name, plan }) => typeof name === 'string' && name.trim() === name
+        && name.length > 0 && name.length <= nameLimit && matches(plan))
+      .map(({ name, plan }) => [name, plan]));
+  }
+
+  function saveArrangements(items) {
+    return canSaveArrangements && writeStorage(arrangementsKey, {
+      version: 1, sourceSha256, recipeSha256,
+      arrangements: [...items].map(([name, plan]) => ({ name, plan })),
+    });
+  }
+
+  restore(readStorage(key));
+  return {
+    decisions, finishes, compatible, plan, restore, transformFor, setTransform,
+    arrangements, saveArrangements, canSaveArrangements,
+    save: () => writeStorage(key, plan(true)),
+  };
 }
 
-export function createCleanupEditor({ record, replay, prepare = () => {} }) {
+export function createCleanupEditor({ record, replay, prepare = () => {}, prepareWalk = () => {} }) {
   if (!record.cleanupReview?.objects?.length) return null;
   const catalog = new Map(record.objects.map((entry) => [entry.id, entry]));
   const objects = record.cleanupReview.objects.map((id) => catalog.get(id));
   const surfaces = new Map((record.cleanupReview.surfaces ?? []).map((entry) => [entry.id, entry]));
   const items = new Map([...objects, ...surfaces.values()].map((entry) => [entry.id, entry]));
+  const surfaceGroups = new Map();
+  const groups = Array.isArray(record.cleanupReview.surfaceGroups) ? record.cleanupReview.surfaceGroups : [];
+  for (const group of groups) {
+    if (typeof group?.id !== 'string' || !group.id || items.has(group.id) || typeof group.name !== 'string'
+        || !Array.isArray(group.patches)) continue;
+    const patches = [...new Set(group.patches)].filter((id) => surfaces.has(id));
+    if (!patches.length) continue;
+    surfaceGroups.set(group.id, patches);
+    items.set(group.id, group);
+  }
+  const isSurface = (id) => surfaces.has(id) || surfaceGroups.has(id);
+  const patchesFor = (id) => surfaceGroups.get(id) ?? (surfaces.has(id) ? [id] : []);
   const draft = draftFor(record, objects, surfaces);
   const hidden = new Set();
+  const history = [];
 
   const film = document.createElement('dialog');
   film.id = 'place-cleanup-replay';
@@ -122,11 +244,57 @@ export function createCleanupEditor({ record, replay, prepare = () => {} }) {
   let started = false;
   let pending = false;
   let failed = false;
-  let original = false;
+  let view = 'tidied';
   let selectedId = null;
   let operation = 0;
+  let walking = false;
+  let walkFailed = false;
+  let snapping = true;
+  let transform = null;
+  let transformFrame = null;
   let paintPanel = () => {};
+  let paintInspector = () => {};
+  let paintTransform = () => {};
+  let paintArrangements = () => {};
   let chooseItem = () => {};
+
+  const snapshot = () => ({ plan: draft.plan(true), hidden: [...hidden].sort() });
+  const signature = (saved) => JSON.stringify(saved, (_, value) => isRecord(value)
+    ? Object.fromEntries(Object.keys(value).sort().map((key) => [key, value[key]]))
+    : value);
+
+  function restore(saved) {
+    draft.restore(saved.plan);
+    hidden.clear();
+    for (const id of saved.hidden) hidden.add(id);
+  }
+
+  function remember(before, persist) {
+    if (signature(before) === signature(snapshot())) return false;
+    history.push(before);
+    if (history.length > historyLimit) history.shift();
+    if (persist) draft.save();
+    return true;
+  }
+
+  function setWalking(next) {
+    if (next === walking) return;
+    walking = next;
+    document.body.toggleAttribute('data-place-walking', next);
+    if (!next) prepare();
+  }
+
+  function undo() {
+    if (!reviewOpen || !ready || film.open || transform || !history.length) return false;
+    restore(history.pop());
+    draft.save();
+    walkFailed = false;
+    setWalking(false);
+    view = 'tidied';
+    paintInspector();
+    void present();
+    return true;
+  }
 
   function paintFilm(frame = replay.state) {
     if (!film.open) return;
@@ -150,28 +318,39 @@ export function createCleanupEditor({ record, replay, prepare = () => {} }) {
     if (caption.textContent !== message) caption.textContent = message;
   }
 
-  async function present({ focus = false, filmPreview = false, start = false } = {}) {
+  async function present({ focus = false, filmPreview = false, start = false, checkRoutes = true } = {}) {
     const request = ++operation;
-    pending = true;
-    failed = false;
-    paintPanel();
-    paintFilm();
+    const report = checkRoutes || !ready;
+    if (report) {
+      pending = true;
+      failed = false;
+      paintPanel();
+      paintFilm();
+    }
     try {
       const plan = draft.plan();
       const result = start ? await replay.start(plan) : await replay.review(plan, {
         selectedId: filmPreview ? null : selectedId,
-        hiddenIds: filmPreview || original ? [] : [...hidden],
-        original: filmPreview || original, focus,
+        hiddenIds: filmPreview || view !== 'tidied' ? [] : [...hidden],
+        original: filmPreview || view === 'original',
+        empty: !filmPreview && view === 'empty',
+        walking: !filmPreview && walking,
+        checkRoutes,
+        focus,
       });
+      if (request !== operation) return false;
       if (result === false) throw new Error('Cleanup preview unavailable');
-      if (request === operation) {
-        ready = true;
-        started = start;
-      }
+      ready = true;
+      started = start;
+      return true;
     } catch {
-      if (request === operation) failed = true;
-    } finally {
       if (request === operation) {
+        failed = true;
+        setWalking(false);
+      }
+      return false;
+    } finally {
+      if (request === operation && (report || failed)) {
         pending = false;
         paintPanel();
         paintFilm();
@@ -179,10 +358,53 @@ export function createCleanupEditor({ record, replay, prepare = () => {} }) {
     }
   }
 
-  function edited({ persist = true } = {}) {
-    if (persist) draft.save();
-    original = false;
+  function edited(change, { persist = true, repaint = true } = {}) {
+    if (!reviewOpen || transform) return;
+    const before = snapshot();
+    change();
+    if (!remember(before, persist)) return;
+    view = 'tidied';
+    walkFailed = false;
+    setWalking(false);
+    if (repaint) paintInspector();
     void present();
+  }
+
+  function chooseView(next) {
+    if (view === next || transform) return;
+    view = next;
+    walkFailed = false;
+    setWalking(false);
+    void present();
+  }
+
+  async function toggleWalk() {
+    const route = replay.routeStatus;
+    if (pending || !ready || transform || (!walking && (!route?.available || !route.entryOpen))) return;
+    walkFailed = false;
+    setWalking(!walking);
+    if (await present()) {
+      if (walking && replay.routeStatus?.entryOpen) prepareWalk();
+      else if (walking) {
+        setWalking(false);
+        walkFailed = true;
+        void present();
+      }
+    }
+  }
+
+  function clearTransform(cancel) {
+    if (!transform) return false;
+    if (transformFrame !== null) cancelAnimationFrame(transformFrame);
+    transformFrame = null;
+    const { before, id, initial } = transform;
+    transform = null;
+    document.body.removeAttribute('data-place-transforming');
+    const current = draft.transformFor(id);
+    if (cancel || (initial.rotation === current.rotation
+        && initial.move.every((value, index) => value === current.move[index]))) restore(before);
+    else remember(before, true);
+    return true;
   }
 
   replay.subscribe(paintFilm);
@@ -206,12 +428,17 @@ export function createCleanupEditor({ record, replay, prepare = () => {} }) {
       prepare();
       reviewOpen = true;
       document.body.setAttribute('data-place-editing', '');
+      paintArrangements();
       void present();
     },
     hidden() {
       if (!reviewOpen) return;
-      reviewOpen = ready = started = pending = failed = original = false;
+      reviewOpen = ready = started = pending = failed = walkFailed = false;
+      view = 'tidied';
+      setWalking(false);
+      clearTransform(true);
       hidden.clear();
+      history.length = 0;
       operation++;
       document.body.removeAttribute('data-place-editing');
       if (film.open) film.close();
@@ -220,12 +447,34 @@ export function createCleanupEditor({ record, replay, prepare = () => {} }) {
     },
     mount(panel) {
       panel.innerHTML = `<div class="place-edit-workspace">
-        <div class="place-edit-actions">
+        <div class="place-edit-actions place-edit-views" role="group">
           <button type="button" class="recall-cancel" data-action="compare" data-copy="compare" aria-pressed="false"></button>
+          <button type="button" class="recall-cancel" data-action="tidied" data-copy="tidied" aria-pressed="true"></button>
+          <button type="button" class="recall-cancel" data-action="empty" data-copy="empty" aria-pressed="false"></button>
+        </div>
+        <div class="place-edit-actions">
+          <button type="button" class="recall-cancel" data-action="walk" aria-pressed="false" aria-describedby="place-edit-route"></button>
+          <button type="button" class="recall-cancel" data-action="undo" data-copy="undo"></button>
           <button type="button" class="recall-cancel" data-action="export" data-copy="export"></button>
           <button type="button" class="nav-key nav-primary" data-action="replay"></button>
         </div>
-        <p class="place-object-status" role="status"></p>
+        <p class="place-object-status" data-preview-status role="status"></p>
+        <p class="place-object-status" id="place-edit-route" role="status"></p>
+        <details class="place-edit-arrangements">
+          <summary data-copy="arrangements"></summary>
+          <div class="place-edit-arrangement-fields">
+            <form class="place-edit-save">
+              <label><span data-copy="arrangementName"></span><input type="text" maxlength="${nameLimit}" autocomplete="off" required></label>
+              <button class="recall-cancel" type="submit" data-copy="saveArrangement"></button>
+            </form>
+            <label><span data-copy="savedArrangements"></span><select data-arrangements></select></label>
+            <div class="place-edit-actions">
+              <button type="button" class="recall-cancel" data-action="load-arrangement" data-copy="loadArrangement"></button>
+              <button type="button" class="recall-cancel" data-action="delete-arrangement" data-copy="deleteArrangement"></button>
+            </div>
+            <p class="place-object-status" data-arrangement-status role="status"></p>
+          </div>
+        </details>
         <div class="place-edit-main">
           <section class="place-edit-picker">
             <div class="place-edit-kinds">
@@ -244,15 +493,23 @@ export function createCleanupEditor({ record, replay, prepare = () => {} }) {
               <label><span data-copy="treatment"></span><select data-treatment></select></label>
               <fieldset data-position>
                 <legend data-copy="position"></legend>
+                <p class="place-object-status" data-copy="drag"></p>
+                <label class="place-edit-snap"><input type="checkbox" data-snap checked><span data-copy="snap"></span></label>
                 <div class="place-edit-axes">
                   <label><span data-copy="east"></span><input data-offset="east" type="number" step=".01" min="-${moveLimit}" max="${moveLimit}"></label>
                   <label><span data-copy="north"></span><input data-offset="north" type="number" step=".01" min="-${moveLimit}" max="${moveLimit}"></label>
                 </div>
+                <label><span data-copy="rotation"></span><input data-rotation type="number" step="1" min="-${rotationLimit}" max="${rotationLimit}"></label>
+              <div class="place-edit-actions">
+                <button type="button" class="recall-cancel" data-action="turn-left">+15°</button>
+                <button type="button" class="recall-cancel" data-action="turn-right">−15°</button>
+              </div>
                 <button type="button" class="recall-cancel" data-action="reset-position" data-copy="resetPosition"></button>
               </fieldset>
               <button type="button" class="recall-cancel" data-action="hide"></button>
             </div>
             <div class="place-edit-properties" data-properties="surface" hidden>
+              <p class="place-object-status" data-surface-summary></p>
               <label><span data-copy="tint"></span><input type="color" value="${neutralTint}"></label>
               <label><span data-copy="texture"></span><select data-texture></select></label>
               <button type="button" class="recall-cancel" data-action="reset-finish" data-copy="resetFinish"></button>
@@ -263,7 +520,12 @@ export function createCleanupEditor({ record, replay, prepare = () => {} }) {
 
       const get = (selector) => panel.querySelector(selector);
       const action = (id) => get(`[data-action="${id}"]`);
+      const views = get('.place-edit-views');
       const compare = action('compare');
+      const tidied = action('tidied');
+      const empty = action('empty');
+      const walk = action('walk');
+      const undoButton = action('undo');
       const play = action('replay');
       const search = get('input[type="search"]');
       const searchName = get('.place-object-find span');
@@ -273,26 +535,42 @@ export function createCleanupEditor({ record, replay, prepare = () => {} }) {
       const kindButtons = [...kinds.querySelectorAll('button')];
       const main = get('.place-edit-main');
       const list = get('.place-edit-results');
-      const feedback = get('[role="status"]');
+      const feedback = get('[data-preview-status]');
+      const routeFeedback = get('#place-edit-route');
       const noMatch = get('[data-no-match]');
       const inspector = get('.place-edit-inspector');
       const title = get('#place-edit-item');
       const treatment = get('[data-treatment]');
       const position = get('[data-position]');
-      const offsets = [...position.querySelectorAll('input')];
+      const offsets = [...position.querySelectorAll('[data-offset]')];
+      const rotation = get('[data-rotation]');
+      const snap = get('[data-snap]');
+      snap.checked = snapping;
+      const turnLeft = action('turn-left');
+      const turnRight = action('turn-right');
       const resetPosition = action('reset-position');
       const hide = action('hide');
       const tint = get('input[type="color"]');
       const texture = get('[data-texture]');
       const resetFinish = action('reset-finish');
+      const surfaceSummary = get('[data-surface-summary]');
+      const arrangements = get('[data-arrangements]');
+      const saveForm = get('.place-edit-save');
+      const arrangementName = saveForm.querySelector('input');
+      const arrangementFeedback = get('[data-arrangement-status]');
+      const loadArrangement = action('load-arrangement');
+      const deleteArrangement = action('delete-arrangement');
       let kind = 'objects';
 
       for (const node of panel.querySelectorAll('[data-copy]')) node.textContent = copy[node.dataset.copy];
       for (const choice of choices) treatment.add(new Option(copy[choice], choice));
+      views.setAttribute('aria-label', copy.views);
+      turnLeft.setAttribute('aria-label', copy.turnLeft);
+      turnRight.setAttribute('aria-label', copy.turnRight);
+      get('.place-edit-arrangements').hidden = !draft.canSaveArrangements;
       kinds.hidden = !surfaces.size;
 
       const rows = [...items.values()].sort((a, b) => a.name.localeCompare(b.name)).map((entry) => {
-        const isSurface = surfaces.has(entry.id);
         const group = replay.groupFor?.(entry.id) ?? '';
         const row = document.createElement('li');
         const button = document.createElement('button');
@@ -302,12 +580,12 @@ export function createCleanupEditor({ record, replay, prepare = () => {} }) {
         name.textContent = entry.name;
         const badge = document.createElement('span');
         button.append(name, badge);
-        button.addEventListener('click', () => chooseItem(entry.id, true));
+        button.addEventListener('click', () => { if (!transform) chooseItem(entry.id, true); });
         row.append(button);
         list.append(row);
         const terms = [entry.name, entry.id, entry.category, entry.archetype, group, ...(entry.tags ?? [])];
         const index = normal(terms.filter((term) => typeof term === 'string').join(' '));
-        return { id: entry.id, kind: isSurface ? 'surfaces' : 'objects', row, button, badge, index, group };
+        return { id: entry.id, kind: isSurface(entry.id) ? 'surfaces' : 'objects', row, button, badge, index, group };
       });
 
       function paintList() {
@@ -320,44 +598,62 @@ export function createCleanupEditor({ record, replay, prepare = () => {} }) {
           else button.removeAttribute('aria-current');
           const decision = draft.decisions.get(id);
           badge.textContent = decision === 'remove' ? copy.remove : hidden.has(id) ? copy.hidden
-            : decision === 'keep' ? copy.keep : draft.finishes.has(id) ? copy.editedFinish : '';
+            : decision === 'keep' ? copy.keep : patchesFor(id).some((patch) => draft.finishes.has(patch)) ? copy.editedFinish : '';
           badge.hidden = !badge.textContent;
           found ||= !row.hidden;
         }
         noMatch.hidden = found;
       }
 
-      function paintOffsets() {
-        const offset = draft.moves.get(selectedId) ?? [0, 0];
-        for (const [i, input] of offsets.entries()) input.value = String(offset[i]);
-        resetPosition.disabled = !draft.moves.has(selectedId);
+      paintTransform = () => {
+        const { move, rotation: degrees } = draft.transformFor(selectedId);
+        for (const [i, input] of offsets.entries()) input.value = String(move[i]);
+        rotation.value = String(degrees);
+      };
+
+      function paintFinish() {
+        const patches = patchesFor(selectedId);
+        if (!patches.length) return;
+        const values = (field) => new Set(patches.map((id) => draft.finishes.get(id)?.[field]));
+        const tints = values('tint');
+        const photos = values('textureFrom');
+        const [firstTint] = tints;
+        const [firstPhoto] = photos;
+        tint.value = tints.size === 1 ? firstTint ?? neutralTint : neutralTint;
+        texture.replaceChildren(new Option(copy.originalTexture, ''));
+        let mixedOption;
+        if (photos.size > 1) {
+          mixedOption = new Option(copy.mixedFinishes);
+          mixedOption.disabled = true;
+          texture.add(mixedOption);
+        }
+        for (const donor of surfaces.values()) {
+          const count = patches.filter((id) => draft.compatible(id, donor.id)).length;
+          if (count) texture.add(new Option(count === patches.length ? donor.name
+            : `${donor.name} · ${count}/${patches.length}`, donor.id));
+        }
+        if (mixedOption) mixedOption.selected = true;
+        else texture.value = firstPhoto ?? '';
+        surfaceSummary.textContent = surfaceGroups.has(selectedId)
+          ? [copy.patchCount(patches.length), tints.size > 1 || photos.size > 1 ? copy.mixedFinishes : ''].filter(Boolean).join(' · ')
+          : '';
       }
 
-      function paintInspector() {
+      paintInspector = () => {
         const entry = items.get(selectedId);
         inspector.hidden = !entry;
         main.classList.toggle('has-selection', !!entry);
         if (!entry) return;
         title.textContent = entry.name;
-        const surface = surfaces.has(selectedId);
+        const surface = isSurface(selectedId);
         get('[data-properties="object"]').hidden = surface;
         get('[data-properties="surface"]').hidden = !surface;
-        if (surface) {
-          const finish = draft.finishes.get(selectedId);
-          tint.value = finish?.tint ?? neutralTint;
-          texture.replaceChildren(new Option(copy.originalTexture, ''));
-          for (const donor of surfaces.values()) {
-            if (draft.compatible(selectedId, donor.id)) texture.add(new Option(donor.name, donor.id));
-          }
-          texture.value = finish?.textureFrom ?? '';
-          resetFinish.disabled = !finish;
-        } else {
-          const decision = draft.decisions.get(selectedId);
-          treatment.value = decision;
-          position.disabled = hide.disabled = decision === 'remove';
-          paintOffsets();
+        if (surface) paintFinish();
+        else {
+          treatment.value = draft.decisions.get(selectedId);
+          paintTransform();
         }
-      }
+      };
 
       function paintKind() {
         for (const button of kindButtons) button.setAttribute('aria-pressed', String(button.dataset.kind === kind));
@@ -368,32 +664,72 @@ export function createCleanupEditor({ record, replay, prepare = () => {} }) {
         roomField.hidden = groups.length < 2;
       }
 
+      function paintArrangementActions() {
+        loadArrangement.disabled = !ready || !!transform || !arrangements.value;
+        deleteArrangement.disabled = !!transform || !arrangements.value;
+        saveForm.querySelector('button').disabled = !ready || !!transform;
+      }
+
+      paintArrangements = (selection = arrangements.value) => {
+        const names = [...draft.arrangements().keys()].sort((a, b) => a.localeCompare(b));
+        arrangements.replaceChildren(new Option(copy.chooseArrangement, ''));
+        for (const name of names) arrangements.add(new Option(name, name));
+        arrangements.value = names.includes(selection) ? selection : '';
+        paintArrangementActions();
+      };
+
       paintPanel = () => {
-        compare.setAttribute('aria-pressed', String(original));
+        compare.setAttribute('aria-pressed', String(view === 'original'));
+        tidied.setAttribute('aria-pressed', String(view === 'tidied'));
+        empty.setAttribute('aria-pressed', String(view === 'empty'));
+        for (const button of [compare, tidied, empty]) button.disabled = !ready || !!transform;
         play.textContent = failed ? copy.retry : copy.preview;
-        play.disabled = pending || (!ready && !failed);
+        play.disabled = pending || !!transform || (!ready && !failed);
+        action('export').disabled = !!transform;
+        undoButton.disabled = !ready || !!transform || !history.length;
         hide.textContent = hidden.has(selectedId) ? copy.show : copy.hide;
-        const message = pending && !ready ? copy.loading : failed ? copy.failed : original ? copy.original : '';
+
+        const editable = ready && view === 'tidied' && !walking && !transform;
+        const { move, rotation: degrees } = draft.transformFor(selectedId);
+        const removed = draft.decisions.get(selectedId) === 'remove';
+        treatment.disabled = tint.disabled = texture.disabled = !editable;
+        position.disabled = hide.disabled = !editable || removed;
+        resetPosition.disabled = !editable || !(move.some(Boolean) || degrees);
+        resetFinish.disabled = !editable || !patchesFor(selectedId).some((id) => draft.finishes.has(id));
+        paintArrangementActions();
+
+        const message = pending && !ready ? copy.loading : failed ? copy.failed
+          : view === 'original' ? copy.original : '';
         if (feedback.textContent !== message) feedback.textContent = message;
+        const route = replay.routeStatus;
+        const blocked = route?.blocked ?? [];
+        walk.textContent = walking ? copy.stopWalking : copy.walk;
+        walk.setAttribute('aria-pressed', String(walking));
+        walk.disabled = !ready || !!transform || pending || (!walking && (!route?.available || !route.entryOpen));
+        const routeMessage = !ready || failed ? '' : walkFailed ? copy.walkFailed
+          : !route?.available ? copy.walkUnavailable : !route.entryOpen ? copy.entryBlocked
+          : blocked.length ? `${copy.routesBlocked} · ${blocked.join(', ')}` : copy.routesClear;
+        if (routeFeedback.textContent !== routeMessage) routeFeedback.textContent = routeMessage;
         paintList();
       };
-      chooseItem = (id, focus) => {
-        const nextKind = surfaces.has(id) ? 'surfaces' : 'objects';
+      chooseItem = (id, focus, { preview = true } = {}) => {
+        const nextKind = isSurface(id) ? 'surfaces' : 'objects';
         if (nextKind !== kind) {
           kind = nextKind;
           search.value = '';
           paintKind();
         }
+        if (focus) setWalking(false);
         selectedId = id;
         paintInspector();
         panel.scrollTop = 0;
         if (focus) title.focus({ preventScroll: true });
-        void present({ focus });
+        if (preview) void present({ focus });
       };
 
       kinds.addEventListener('click', (event) => {
         const next = event.target.closest('button[data-kind]')?.dataset.kind;
-        if (!next || next === kind) return;
+        if (!next || next === kind || transform) return;
         kind = next;
         selectedId = null;
         search.value = '';
@@ -404,6 +740,7 @@ export function createCleanupEditor({ record, replay, prepare = () => {} }) {
       search.addEventListener('input', paintList);
       room.addEventListener('change', paintList);
       action('back').addEventListener('click', () => {
+        if (transform) return;
         const row = rows.find(({ id }) => id === selectedId);
         selectedId = null;
         paintInspector();
@@ -412,57 +749,116 @@ export function createCleanupEditor({ record, replay, prepare = () => {} }) {
         else search.focus();
       });
 
-      treatment.addEventListener('change', () => {
-        draft.decisions.set(selectedId, treatment.value);
-        paintInspector();
-        edited();
-      });
-      for (const input of offsets) input.addEventListener('input', () => {
-        const values = offsets.map(({ valueAsNumber }) => valueAsNumber);
-        if (!values.every((value) => Number.isFinite(value) && Math.abs(value) <= moveLimit)) return;
-        if (values.some(Boolean)) draft.moves.set(selectedId, values);
-        else draft.moves.delete(selectedId);
-        resetPosition.disabled = !draft.moves.has(selectedId);
-        edited();
-      });
-      for (const input of offsets) input.addEventListener('change', () => {
-        if (!Number.isFinite(input.valueAsNumber) || Math.abs(input.valueAsNumber) > moveLimit) paintOffsets();
-      });
-      resetPosition.addEventListener('click', () => {
-        draft.moves.delete(selectedId);
-        paintOffsets();
-        edited();
-      });
-      hide.addEventListener('click', () => {
+      treatment.addEventListener('change', () => edited(() => draft.decisions.set(selectedId, treatment.value)));
+      snap.addEventListener('change', () => { snapping = snap.checked; });
+      const numeric = [...offsets, rotation];
+      for (const input of numeric) {
+        input.addEventListener('input', () => {
+          const move = offsets.map(({ valueAsNumber }) => valueAsNumber);
+          const degrees = rotation.valueAsNumber;
+          if (!validMove(move) || !validRotation(degrees)) return;
+          edited(() => draft.setTransform(selectedId, { move, rotation: degrees }), { repaint: false });
+        });
+        input.addEventListener('change', () => {
+          if (!Number.isFinite(input.valueAsNumber)
+            || Math.abs(input.valueAsNumber) > (input === rotation ? rotationLimit : moveLimit)) paintTransform();
+        });
+      }
+      function turnBy(delta) {
+        const { move, rotation: degrees } = draft.transformFor(selectedId);
+        const next = (degrees + delta + 540) % 360 - 180;
+        edited(() => draft.setTransform(selectedId, { move, rotation: next }));
+      }
+      turnLeft.addEventListener('click', () => turnBy(15));
+      turnRight.addEventListener('click', () => turnBy(-15));
+      resetPosition.addEventListener('click', () => edited(() => draft.setTransform(selectedId, { move: [0, 0], rotation: 0 })));
+      hide.addEventListener('click', () => edited(() => {
         if (hidden.has(selectedId)) hidden.delete(selectedId);
         else hidden.add(selectedId);
-        edited({ persist: false });
-      });
+      }, { persist: false }));
 
-      function editFinish() {
-        const finish = {};
-        if (tint.value !== neutralTint) finish.tint = tint.value;
-        if (texture.value) finish.textureFrom = texture.value;
-        const changed = Object.keys(finish).length > 0;
-        if (changed) draft.finishes.set(selectedId, finish);
-        else draft.finishes.delete(selectedId);
-        resetFinish.disabled = !changed;
-        edited();
+      function editFinish(field, value) {
+        edited(() => {
+          for (const id of patchesFor(selectedId)) {
+            if (field === 'textureFrom' && value && !draft.compatible(id, value)) continue;
+            const finish = { ...draft.finishes.get(id) };
+            if (value) finish[field] = value;
+            else delete finish[field];
+            if (Object.keys(finish).length) draft.finishes.set(id, finish);
+            else draft.finishes.delete(id);
+          }
+        }, { repaint: field !== 'tint' });
+        if (field === 'tint') {
+          const patches = patchesFor(selectedId);
+          if (surfaceGroups.has(selectedId)) {
+            const photos = new Set(patches.map((id) => draft.finishes.get(id)?.textureFrom));
+            surfaceSummary.textContent = [copy.patchCount(patches.length), photos.size > 1 ? copy.mixedFinishes : '']
+              .filter(Boolean).join(' · ');
+          }
+        }
       }
-      tint.addEventListener('input', editFinish);
-      texture.addEventListener('change', editFinish);
-      resetFinish.addEventListener('click', () => {
-        tint.value = neutralTint;
-        texture.value = '';
-        editFinish();
+      tint.addEventListener('input', () => editFinish('tint', tint.value === neutralTint ? '' : tint.value));
+      texture.addEventListener('change', () => editFinish('textureFrom', texture.value));
+      resetFinish.addEventListener('click', () => edited(() => {
+        for (const id of patchesFor(selectedId)) draft.finishes.delete(id);
+      }));
+
+      arrangements.addEventListener('change', paintArrangementActions);
+      saveForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (transform || !ready) return;
+        const name = arrangementName.value.trim();
+        if (!name || name.length > nameLimit) return;
+        const saved = draft.arrangements();
+        if ([...saved.keys()].some((current) => normal(current) === normal(name))) {
+          arrangementFeedback.textContent = copy.arrangementDuplicate;
+          return;
+        }
+        saved.set(name, draft.plan(true));
+        if (!draft.saveArrangements(saved)) {
+          arrangementFeedback.textContent = copy.arrangementUnavailable;
+          return;
+        }
+        arrangementName.value = '';
+        paintArrangements(name);
+        arrangementFeedback.textContent = copy.arrangementSaved;
+      });
+      loadArrangement.addEventListener('click', () => {
+        const saved = draft.arrangements().get(arrangements.value);
+        if (!saved) {
+          paintArrangements();
+          return;
+        }
+        edited(() => restore({ plan: saved, hidden: [] }));
+        chooseView('tidied');
+        arrangementFeedback.textContent = copy.arrangementLoaded;
+      });
+      deleteArrangement.addEventListener('click', () => {
+        const saved = draft.arrangements();
+        if (!saved.delete(arrangements.value)) {
+          paintArrangements();
+          return;
+        }
+        if (!draft.saveArrangements(saved)) {
+          arrangementFeedback.textContent = copy.arrangementUnavailable;
+          return;
+        }
+        paintArrangements();
+        arrangementFeedback.textContent = copy.arrangementDeleted;
       });
 
-      compare.addEventListener('click', () => {
-        original = !original;
-        void present();
+      compare.addEventListener('click', () => chooseView(view === 'original' ? 'tidied' : 'original'));
+      tidied.addEventListener('click', () => chooseView('tidied'));
+      empty.addEventListener('click', () => chooseView('empty'));
+      walk.addEventListener('click', () => { void toggleWalk(); });
+      undoButton.addEventListener('click', undo);
+      panel.addEventListener('keydown', (event) => {
+        if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'z'
+            && !event.target.closest('input, select, textarea, [contenteditable]') && undo()) event.preventDefault();
       });
       play.addEventListener('click', () => {
         if (failed) { void present(); return; }
+        setWalking(false);
         prepare();
         started = false;
         film.showModal();
@@ -481,13 +877,54 @@ export function createCleanupEditor({ record, replay, prepare = () => {} }) {
       });
       paintKind();
       paintInspector();
+      paintArrangements();
       paintPanel();
     },
   };
 
-  return { app, get active() { return film.open; }, select(id) {
-    if (!reviewOpen || film.open || !items.has(id)) return false;
-    chooseItem(id, false);
-    return true;
-  } };
+  return {
+    app,
+    get active() { return film.open; },
+    get editing() { return reviewOpen; },
+    get snapping() { return snapping; },
+    get walking() { return reviewOpen && walking && !film.open; },
+    undo,
+    select(id) {
+      if (!reviewOpen || film.open || walking || transform || !items.has(id)) return false;
+      chooseItem(id, false);
+      return true;
+    },
+    beginTransform(id) {
+      if (!reviewOpen || !ready || pending || film.open || transform || walking || view !== 'tidied'
+          || !draft.decisions.has(id) || draft.decisions.get(id) === 'remove' || hidden.has(id)) return null;
+      const initial = draft.transformFor(id);
+      transform = { id, before: snapshot(), initial };
+      document.body.setAttribute('data-place-transforming', '');
+      chooseItem(id, false, { preview: false });
+      paintPanel();
+      return draft.transformFor(id);
+    },
+    updateTransform(id, { move, rotation }) {
+      if (!transform || transform.id !== id || (move !== undefined && !validMove(move))
+          || (rotation !== undefined && !validRotation(rotation))) return false;
+      const current = draft.transformFor(id);
+      if ((!move || move.every((value, index) => value === current.move[index]))
+          && (rotation === undefined || rotation === current.rotation)) return true;
+      draft.setTransform(id, { move: move ?? current.move, rotation: rotation ?? current.rotation });
+      paintTransform();
+      if (transformFrame === null) {
+        transformFrame = requestAnimationFrame(() => {
+          transformFrame = null;
+          if (transform) void present({ checkRoutes: false });
+        });
+      }
+      return true;
+    },
+    endTransform({ cancel = false } = {}) {
+      if (!clearTransform(cancel)) return false;
+      paintInspector();
+      void present();
+      return true;
+    },
+  };
 }

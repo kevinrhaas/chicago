@@ -68,6 +68,34 @@ assert.throws(() => placeRecord({ ...rooms, walk: { ...rooms.walk,
 assert.throws(() => placeRecord({ ...rooms, walk: { ...rooms.walk,
   object_blocks: [{ id: 'unknown', spans: [2, 1] }] } }, slug), /collision/);
 
+const corridor = {
+  east: 0, north: 0, cell: 1, columns: 7, rows: 3,
+  floor_mm: [0, 0, null, null, null, 0, 0, ...Array(14).fill(0)],
+  shell_mm: Array(21).fill(0),
+  object_blocks: [{ id: 'bench', spans: [2, 3] }],
+};
+const arrangementWalk = walkGrid(corridor, { spawn: { local_e: 0.5, local_n: 0.5 } });
+const stops = [{ name: 'rear room', at: [6.5, 0.5] }];
+assert.deepEqual(arrangementWalk.previewLayout({ stops }).blocked, []);
+const turned = arrangementWalk.previewLayout({
+  stops, transforms: new Map([['bench', { pivot: [2.5, 0.5], rotation: 90 }]]),
+});
+assert.deepEqual(turned.blocked, ['rear room'], 'turning the bench can block the whole aisle');
+assert.ok(turned.entryOpen);
+assert.equal(arrangementWalk.walkHeight(2.5, 1.5), 0, 'checking a draft preserves the visitor grid');
+arrangementWalk.setDraftFloor(turned);
+assert.equal(arrangementWalk.walkHeight(2.5, 1.5), Infinity, 'walking the draft collides with the turned bench');
+assert.equal(arrangementWalk.walkSegment(1.5, 1.5, 3.5, 1.5, 0.28), false);
+arrangementWalk.setDraftFloor(null);
+assert.equal(arrangementWalk.walkSegment(1.5, 1.5, 3.5, 1.5, 0.28), true, 'leaving a draft restores visitor walking');
+const movedBench = arrangementWalk.previewLayout({
+  stops, transforms: new Map([['bench', { pivot: [2.5, 0.5], move: [0, 1] }]]),
+});
+assert.equal(movedBench.floor[3], 0, 'translation reopens the previous footprint');
+assert.equal(movedBench.floor[10], null, 'the new footprint blocks movement');
+assert.equal(arrangementWalk.previewLayout({ hiddenIds: ['bench'], stops }).floor[3], 0);
+assert.equal(terrain.previewLayout({ stops }).available, false, 'legacy packages cannot simulate a draft layout');
+
 execFileSync('python3', ['-B', new URL('./test_matterpak_scan.py', import.meta.url).pathname], { stdio: 'inherit' });
 
 const wine = new URL('../places/packages/wine-store/', import.meta.url);
@@ -157,6 +185,11 @@ try {
       surfaces: [{ id: 'entry-floor', name: 'Entry floor', plane: 'xy', center: [-0.9, 0.1, 0] }] } };
   assert.throws(() => placeRecord({ ...reviewed,
     cleanupReview: { ...reviewed.cleanupReview, objects: ['missing'] } }, slug), /cleanup review/);
+  const groupedReview = { ...reviewed.cleanupReview,
+    surfaceGroups: [{ id: 'floor', name: 'Floor', patches: ['entry-floor'] }] };
+  assert.equal(placeRecord({ ...reviewed, cleanupReview: groupedReview }, slug).cleanupReview.surfaceGroups.length, 1);
+  assert.throws(() => placeRecord({ ...reviewed, cleanupReview: { ...groupedReview,
+    surfaceGroups: [{ id: 'floor', name: 'Floor', patches: ['missing'] }] } }, slug), /surface group/);
   assert.throws(() => placeRecord({ ...reviewed,
     cleanupReview: { ...reviewed.cleanupReview, surfaces: [{ ...reviewed.cleanupReview.surfaces[0], id: table.id }] } }, slug), /cleanup surface/);
   write('place.json', JSON.stringify(reviewed));
