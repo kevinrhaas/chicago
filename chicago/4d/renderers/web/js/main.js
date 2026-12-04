@@ -73,7 +73,9 @@ import { createTouchBackend, prefersTouch } from './controls/touch.js';
 import { createGamepadBackend } from './controls/gamepad.js';
 import { controller } from './controls/controller-profile.js';
 import { mountControllerSetup, mountControllerHud } from './controls/controller-ui.js';
-import { createNearbyMenu } from './nearby-menu.js';
+import { createNearbyMenu, renderNearby, rowsSignature, splitTitle } from './nearby-menu.js';
+import { iconSvg } from './menu-icons.js';
+import { formatDistance } from './units.js';
 import { viewportSize } from './viewport.js';
 import { isStandaloneHeadset, vrScale } from './controls/xr-detect.js'; // T-3627: the session half loads where a headset is offered
 import { createWindowMode, windowAt, toLocal as toLocalLL } from './controls/window.js';
@@ -214,6 +216,7 @@ import { withStory } from './tale-actions.js'; // T-3627: the teller itself (tal
 import { reducedMotion, motionQuery } from './motion.js'; // T-3671: the one motion choice
 import { installDisposalSafeCompilation, warmBeforeDraw } from './program-warm.js';
 import { createFreezeSpinner } from './freeze-spinner.js'; // a ring under the crosshair while a frame runs long
+import { createTransitRide } from './transit-ride.js'; // T-3978: board the 1871 trains, horse cars and omnibuses
 // T-3732 (docs/SITE-BUDGET.md § 4s): a layer the scene does not list is never downloaded. Each
 // of these factories, handed no data base, returns its empty layer and nothing else, so until
 // T-3732 the 1835 first visit fetched 0.16 MB of 1904 code (the street grid, parkway elms, gas
@@ -4614,7 +4617,7 @@ async function boot() {
     })).filter((l) => l.name);
   })();
   const eraWhere = createWhere({ streets, grid: streetGrid?.grid ?? null, lines: contextStreetLines,
-    junctions: contextCity?.junctions?.() ?? [] });
+    junctions: contextCity?.junctions?.() ?? [], fronts: contextCity?.directoryFaces?.() ?? [] });
   const navigation = createNavigation({
     root: hudRoot, terrain, registry: loaded.registry, streets, year: loaded.scene.id ?? YEAR, where: eraWhere,
     // T-3896: 1871's streets are its context city's, so the maps draw them and its houses.
@@ -4979,6 +4982,28 @@ async function boot() {
       else if (api.follow?.personId === actor.personId) api.follow.stop('arrived');
     },
     groundAt: (e, n) => figureGround(e, n), problems: layerProblems('humans') });
+
+  // T-3978 (Kevin, 2026-12-03: "impossible to board trains in 1871 because they are moving and you
+  // click or you try to hit interact and you never get a board oppy", and "the omnibus ... could not
+  // board that"): Board follows the nearest train, horse car or omnibus as it moves (transit-ride.js);
+  // it is in the Nearby menu first, on the Interact key, and a click on the car offers it.
+  const transitRide = createTransitRide({
+    // The steam trains are boarded, ridden and driven by train-ride-1871.js (T-3945) once it is up;
+    // this one boards them only until then, and the horse cars and omnibuses always.
+    sources: () => [api.trainRide ? null : api.trains1871, api.horseRailway].filter((x) => typeof x?.boardable === 'function'),
+    say: (text) => hud.say(text),
+    standable: (e, n) => (api.router?.built ? !api.router.blockedAt(e, n) : true),
+    onBoard: (on) => {
+      if (!on) return;
+      api.travel?.stop?.('board');
+      if (api.follow?.active) api.follow.stop('board');
+      if (nearbyMenu?.active) nearbyMenu.close();
+    },
+  });
+  interactions.add(transitRide.thing);
+  api.transitRide = transitRide;
+  api.transitUnderAim = (point = null) => transitUnderAim(point);
+
   // Read only the small route table at boot. Actual occupied assets and full
   // rendered-ground/collision readings begin after the visitor approaches a circuit.
   api.townTransport = null;
@@ -5060,7 +5085,7 @@ async function boot() {
       hour: () => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; },
       date: () => world.sunDate ?? null,
       hidden: () => confidence.hidden.reconstructed || !shownLayers.vehicles,
-      visitor: () => (walker.state.flying ? null : walker.state),
+      visitor: () => (walker.state.flying || api.transitRide?.aboard ? null : walker.state),
       blockers: () => [...(api.townTransport?.footprintsAhead?.([0, 1.5], .2) ?? []), ...(api.riding?.obstacles?.() ?? [])],
     }).then((rail) => {
       // T-3898: the lines, the omnibus runs and the departure points on the minimap and the Map
@@ -5073,6 +5098,7 @@ async function boot() {
   // steam railways' trains, standing in the yards and running in and out of the depots
   // (trains-1871.js). Read without holding up the boot.
   api.trains1871 = null;
+  api.trainRide = null;
   if (String(YEAR) === '1871') {
     import('./trains-1871.js').then(({ mountTrains1871 }) => mountTrains1871({
       dataBase: bases.dataBase, confidence, problems, coarse: lowMem,
@@ -5080,9 +5106,33 @@ async function boot() {
       hour: () => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; },
       hidden: () => confidence.hidden.reconstructed || !shownLayers.vehicles,
       trackLaid: Boolean(layerBase('railway')),
-    })).then((trains) => { if (trains) { api.trains1871 = trains; scene3d.add(trains.group); } })
-      .catch((error) => { problems.push(`trains: ${error.message}`); });
+    })).then((trains) => {
+      if (!trains) return null;
+      api.trains1871 = trains; scene3d.add(trains.group);
+      // T-3945 ride (owner, 2026-12-01: "I need to be able to board and ride or drive any of the
+      // trains"): Interact by a coach boards it, by an engine climbs into the cab, by a train on the
+      // move waves it down; in the cab the movement keys are the throttle and brake (train-ride-1871.js).
+      return import('./train-ride-1871.js').then(({ createTrainRide }) => {
+        const ride = createTrainRide({
+          trains, confidence,
+          // on a horse car or an omnibus (transit-ride.js) the visitor is offered no train, as in the air
+          visitor: () => ({ e: walker.state.e, n: walker.state.n, y: walker.state.eyeY, bearing: walker.bearingDeg, flying: walker.state.flying || !!api.transitRide?.aboard }),
+          standable: standableAt,
+          groundAt: (e, n) => walker.surfaceAt?.(e, n) ?? terrain.surfaceHeight(e, n),
+          walkEye: () => WALK.eyeHeight,
+          say: (text) => hud.say(text),
+          onBoard: (on) => {
+            if (!on) return;
+            api.travel?.stop?.('train');
+            if (api.follow?.active) api.follow.stop('train');
+          },
+        });
+        for (const thing of ride.things) interactions.add(thing);
+        api.trainRide = ride;
+      });
+    }).catch((error) => { problems.push(`trains: ${error.message}`); });
   }
+
 
   // T-3560 (owner, 2026-11-17: "definite prioritize the horse riding"): a saddle horse near
   // where the walk begins in each year, mounted with Interact and ridden with the movement keys
@@ -6108,13 +6158,15 @@ async function boot() {
     if (!pointerlock.isLocked) pointerlock.lock();
   });
 
-  // A person record may be hosted by People or Inspect. Back from either reader
-  // belongs to the Nearby visit before the older drawer handlers close the device.
-  document.addEventListener('keydown', (event) => {
-    if (!nearbyMenu?.active || event.defaultPrevented || event.key !== 'Escape' || isTyping(event.target)
+  // A card Examine opened from the Nearby menu (People, Inspect or the floating card):
+  // Esc puts it away and goes back to the menu on the right (T-3978), before the older
+  // drawer handlers close the device. A story or question card keeps its own Esc.
+  window.addEventListener('keydown', (event) => {
+    if (!nearbyMenu?.reading || event.defaultPrevented || event.key !== 'Escape' || isTyping(event.target)
+        || event.target?.closest?.('#nearby-panel, .tale-card')
         || document.querySelector('dialog[open], .pic-viewer:not([hidden])')) return;
     event.preventDefault(); event.stopPropagation(); nearbyMenu.back();
-  }, true);
+  }, { capture: true });
 
   // Escape closes an open inspection card (T-0108). Escape is ALSO the
   // browser's own pointer-lock release, which no page may intercept — so this
@@ -6133,8 +6185,10 @@ async function boot() {
   // ---- picking ---------------------------------------------------------- //
 
   // Resolve the same frontmost object for a direct pick or a deliberate Nearby request.
-  function hitUnderAim(ndc = null) {
+  function hitUnderAim(ndc = null, { names = true } = {}) {
     let hit = buildings.pickAt(ndc, camera);
+    // T-3978: which layer answered, for the Nearby menu's kinds (a building, a tree, a street …).
+    let layer = 'building';
     /**
      * A fence can be the thing you are aiming at. The estray pen's geometry
      * lives on the enclosure layer now (T-0051), and it is still a structure
@@ -6147,7 +6201,7 @@ async function boot() {
     const fence = enclosures.pickAt(ndc, camera);
     if (fence && (!hit || fence.distance < hit.distance)) {
       const record = loaded.registry.get(fence.id);
-      if (record) hit = { ...fence, record };
+      if (record) { hit = { ...fence, record }; layer = 'building'; }
     }
     /**
      * And so can a signboard, which is the whole function of one: it hangs a
@@ -6162,7 +6216,7 @@ async function boot() {
       // advertises rather than the roof behind it (T-1325). A later layer that
       // wins the ray — the goods at the door, the walk underfoot — replaces the
       // hit and the flag with it, which is right: that aim was not at the board.
-      if (record) hit = { ...board, record, fromSign: true };
+      if (record) { hit = { ...board, record, fromSign: true }; layer = 'building'; }
     }
     /**
      * And so can a barrel at a shop door, which is where a visitor's crosshair
@@ -6174,7 +6228,7 @@ async function boot() {
     const goods = yard.pickAt(ndc, camera);
     if (goods && (!hit || goods.distance < hit.distance)) {
       const record = loaded.registry.get(goods.id);
-      if (record) hit = { ...goods, record };
+      if (record) { hit = { ...goods, record }; layer = 'building'; }
     }
     /**
      * And so can the walk under a visitor's feet, or the board on its post at
@@ -6188,7 +6242,7 @@ async function boot() {
       // own subject — the river plank walk (T-0119) — carries its card on the
       // layer, the same arrangement the boats keep.
       const record = loaded.registry.get(frontageHit.id) ?? frontageHit.record;
-      if (record) hit = { ...frontageHit, record };
+      if (record) { hit = { ...frontageHit, record }; layer = loaded.registry.get(frontageHit.id) ? 'building' : 'street'; }
     }
     /**
      * And so can a wharf, which is the largest thing on any of these derived
@@ -6199,7 +6253,7 @@ async function boot() {
     const dock = wharves.pickAt(ndc, camera);
     if (dock && (!hit || dock.distance < hit.distance)) {
       const record = loaded.registry.get(dock.id);
-      if (record) hit = { ...dock, record };
+      if (record) { hit = { ...dock, record }; layer = 'building'; }
     }
     /**
      * And so can a boat, which is the one pickable thing here that belongs to
@@ -6209,17 +6263,17 @@ async function boot() {
      */
     const boat = boats.pickAt(ndc, camera);
     if (boat && boat.record && (!hit || boat.distance < hit.distance)) {
-      hit = { ...boat };
+      hit = { ...boat }; layer = 'boat';
     }
     // T-3510: and so can a crossing boat, with its own card the same way.
     const crossingBoat = crossings.pickAt(ndc, camera);
-    if (crossingBoat?.record && (!hit || crossingBoat.distance < hit.distance)) hit = { ...crossingBoat };
+    if (crossingBoat?.record && (!hit || crossingBoat.distance < hit.distance)) { hit = { ...crossingBoat }; layer = 'boat'; }
     const vessel = vessels.pickAt(ndc, camera);
-    if (vessel?.record && (!hit || vessel.distance < hit.distance)) hit = { ...vessel };
+    if (vessel?.record && (!hit || vessel.distance < hit.distance)) { hit = { ...vessel }; layer = 'boat'; }
     const vehicle = parkedTransport.pickAt(ndc, camera);
-    if (vehicle?.record && (!hit || vehicle.distance < hit.distance)) hit = vehicle;
+    if (vehicle?.record && (!hit || vehicle.distance < hit.distance)) { hit = vehicle; layer = 'vehicle'; }
     const horse = standingHorses.pickAt(ndc, camera);
-    if (horse?.record && (!hit || horse.distance < hit.distance)) hit = horse;
+    if (horse?.record && (!hit || horse.distance < hit.distance)) { hit = horse; layer = 'vehicle'; }
     /**
      * And so can the fort's well, which is the second thing here belonging to no
      * structure at all: a curb answers with its OWN card record, built by the
@@ -6228,10 +6282,10 @@ async function boot() {
      */
     // T-3887: and the 1871 tunnels and the crib, with their own cards.
     const tunnelHit = api.tunnels1871?.pickAt(ndc, camera);
-    if (tunnelHit?.record && (!hit || tunnelHit.distance < hit.distance)) hit = { ...tunnelHit };
+    if (tunnelHit?.record && (!hit || tunnelHit.distance < hit.distance)) { hit = { ...tunnelHit }; layer = 'tunnel'; }
     const well = wells.pickAt(ndc, camera);
     if (well && well.record && (!hit || well.distance < hit.distance)) {
-      hit = { ...well };
+      hit = { ...well }; layer = 'well';
     }
     /**
      * And so can the 1904 street grid (T-0474), whose cards belong to no structure
@@ -6241,48 +6295,48 @@ async function boot() {
      */
     const gridHit = streetGrid.pickAt(ndc, camera);
     if (gridHit && gridHit.record && (!hit || gridHit.distance < hit.distance)) {
-      hit = { ...gridHit };
+      hit = { ...gridHit }; layer = 'street';
     }
     // And a parkway elm's trunk (T-2473), with its own card.
     const treeHit = streetTrees.pickAt(ndc, camera);
     if (treeHit && treeHit.record && (!hit || treeHit.distance < hit.distance)) {
-      hit = { ...treeHit };
+      hit = { ...treeHit }; layer = 'tree';
     }
     // And a street lamp's post (T-3199), a fire hydrant (T-3201) or a wooden pole (T-3202), with its
     // own card: what it is, its grade, its pictures.
     const furnitureHit = streetFurniture.pickAt(ndc, camera);
     if (furnitureHit && furnitureHit.record && (!hit || furnitureHit.distance < hit.distance)) {
-      hit = { ...furnitureHit };
+      hit = { ...furnitureHit }; layer = 'furniture';
     }
     // And a front yard's shrub, ivy or bed (T-3203): what it is and whether a picture shows it.
     const yardHit = frontYards.pickAt(ndc, camera);
     if (yardHit && yardHit.record && (!hit || yardHit.distance < hit.distance)) {
-      hit = { ...yardHit };
+      hit = { ...yardHit }; layer = 'yard';
     }
     // And a back yard's paving, back door and steps, clothes post or crop row (T-3488).
     const backHit = backYards.pickAt(ndc, camera);
     if (backHit && backHit.record && (!hit || backHit.distance < hit.distance)) {
-      hit = { ...backHit };
+      hit = { ...backHit }; layer = 'yard';
     }
     // And a kitchen garden's bed (T-3407): what grows in it and what that rests on.
     const gardenHit = gardens.pickAt(ndc, camera);
     if (gardenHit && gardenHit.record && (!hit || gardenHit.distance < hit.distance)) {
-      hit = { ...gardenHit };
+      hit = { ...gardenHit }; layer = 'yard';
     }
     // ...and a stand-in of the context city (T-2477) answers with what it is and what it
     // rests on: a sheet's outline or a projection, and the rule its height came from.
     const contextHit = contextCity.pickAt(ndc, camera);
     if (contextHit && contextHit.record && (!hit || contextHit.distance < hit.distance)) {
-      hit = { ...contextHit };
+      hit = { ...contextHit }; layer = 'building';
     }
     // And the lakefront railway (T-2478): its ground answers with the track nearest
     // the point, or the right-of-way's own card.
     const railHit = railway.pickAt(ndc, camera);
     if (railHit && railHit.record && (!hit || railHit.distance < hit.distance)) {
-      hit = { ...railHit };
+      hit = { ...railHit }; layer = 'street';
     }
     // T-3614: a person's name card opens their card, as the person does.
-    const nameCard = api.nameCards?.pickAt(ndc);
+    const nameCard = names ? api.nameCards?.pickAt(ndc) : null;
     if (nameCard && (!hit || nameCard.depth < hit.distance)) return { kind: 'name', hit: nameCard };
     // A figure answers with its PERSON, not a card of its own (T-1788): the layer's
     // `open` event takes the visitor to the resident card the directory already draws.
@@ -6295,7 +6349,7 @@ async function boot() {
       return { kind: 'staged', hit: staged };
     }
     if (figure && (!hit || figure.distance < hit.distance)) return { kind: 'figure', hit: figure };
-    return hit ? { kind: 'record', hit } : null;
+    return hit ? { kind: 'record', hit, layer } : null;
   }
 
   function inspect(ndc = null, { by = 'code' } = {}) {
@@ -8526,87 +8580,347 @@ async function boot() {
     const { e, n, flying } = walker.state;
     return !flying && interactions.inReach(thing, e, n);
   }
+  // ---- T-3978: the Nearby menu, on the right, for every input ---------------------------- //
+  // Kevin, 2026-12-03: people and buildings first, each with at least Examine; trees, streets
+  // and the like rolled up under one Around you at the end; and an action (Ask a question)
+  // leaves the menu where it was, so the next one is a press away. nearby-menu.js is the menu.
+  const nearbyPanel = document.getElementById('nearby-panel');
+  /** Actions that take the visitor off to drive or ride: the sticks are wanted for that. */
+  const NEARBY_CLOSES = new Set(['get-in', 'climb-up', 'take-reins', 'board', 'alight']);
+  /** Around you's kinds, by the layer that answered a look (hitUnderAim's `layer`). */
+  const AROUND_KINDS = {
+    tree: ['Trees', 'garden'], street: ['Streets and walks', 'street'], furniture: ['Lamps and posts', 'Wayfinding'],
+    yard: ['Yards and gardens', 'garden'], vehicle: ['Horses and vehicles', 'horse'], boat: ['Boats', 'wharf'],
+    well: ['Wells', 'view'], tunnel: ['Tunnels', 'view'],
+  };
+  /** Where the menu looks when it opens: the crosshair first, then a fan across the view, and
+   *  a smaller fan to each side and behind, so Around you is all round the visitor. */
+  const NEARBY_FAN = [[0, 0], [-0.45, 0], [0.45, 0], [-0.85, 0], [0.85, 0], [-0.25, -0.35], [0.25, -0.35],
+    [-0.65, -0.4], [0.65, -0.4], [0, -0.65], [-0.3, 0.3], [0.3, 0.3], [0, 0.55]];
+  const NEARBY_SIDE_FAN = [[0, 0], [-0.5, 0], [0.5, 0], [-0.4, -0.5], [0.4, -0.5], [0, -0.75]];
+  const nearbyNdc = new THREE.Vector2(), nearbyUp = new THREE.Vector3(0, 1, 0), nearbyTurn = new THREE.Quaternion();
+  const distanceWords = (m) => formatDistance(m, hud.settings.units);
+  /** One action of a thing as a row; `live` re-reads what it says while the page is up. */
+  function actionRow(thing, action, { id = action.id, door = false } = {}) {
+    const style = actionStyle(action);
+    const now = () => {
+      if (!inReach(thing)) return null;
+      if (door) {
+        const offer = interactions.offer(thing);
+        const act = offer && [offer.action, ...(offer.more ?? [])].find((a) => isDoorAction(thing, a));
+        return act ? { title: offer.busy || offer.waiting ? offer.label : act.label, busy: !!offer.busy, act } : null;
+      }
+      const r = thing.running;
+      if (!r) return { title: action.label, busy: false };
+      const step = r.action.steps?.[r.index];
+      if (r.action.id !== action.id) return { title: action.label, busy: true };
+      return r.waiting ? { title: step?.prompt ?? action.label, busy: false } : { title: `${step?.label ?? action.label}…`, busy: true };
+    };
+    return {
+      id, title: action.label, detail: door ? thing.name : null, icon: door ? (thing.kind === 'gate' ? 'gate' : 'door') : style.icon, tone: style.tone,
+      live: now,
+      run() {
+        if (!inReach(thing)) { hud.say('Out of reach'); return false; }
+        const which = door ? now()?.act?.id ?? action.id : action.id;
+        pendingReader = { ...screenNow(), thing }; // Greet opens the person's card: read like Examine's
+        const result = interactions.act(thing, which);
+        if (result.ok) tourInteracted(); else if (result.why) hud.say(result.why);
+        return result.ok && NEARBY_CLOSES.has(which) ? 'close' : result.ok;
+      },
+    };
+  }
+  /** A thing's actions as rows, a door's open and close as one row that follows the leaf. */
   function nearbyActions(thing) {
     const offer = inReach(thing) && interactions.offer(thing);
     if (!offer) return [];
-    const actions = [offer.action, ...(offer.more ?? [])];
+    // While one runs, the rest stay listed (greyed), so the rows do not jump about.
+    const actions = thing.running ? [...interactions.actionsOf(thing)] : [offer.action, ...(offer.more ?? [])];
+    if (thing.running && !actions.some((x) => x.id === thing.running.action.id)) actions.unshift(thing.running.action);
     if (thing.kind === 'person') actions.sort((a, b) => actionStyle(a).order - actionStyle(b).order);
-    const rows = actions.map(action => ({
-      id: action.id, title: offer.busy || offer.waiting ? offer.label : action.label, busy: offer.busy,
-      door: isDoorAction(thing, action),
-      run() {
-        if (!inReach(thing)) { hud.say('Out of reach'); return false; }
-        const current = interactions.offer(thing);
-        if (!current || offer.busy || current.busy || current.waiting !== offer.waiting
-            || (current.waiting && (current.action.id !== action.id || current.label !== offer.label))) return false;
-        const result = interactions.act(thing, action.id);
-        if (result.ok) tourInteracted(); else hud.say(result.why);
-        return result.ok;
-      },
-    }));
-    if (thing.kind === 'person' && ['role_card', 'resident_card'].includes(thing.actor?.instance?.interaction?.opens)) rows.unshift({
-      id: 'examine', title: 'Examine', read: () => api.humans.select({ actor: thing.actor }),
-    });
+    const rows = [];
+    let door = false;
+    for (const action of actions) {
+      if (isDoorAction(thing, action)) {
+        if (!door) rows.push(actionRow(thing, action, { id: `${thing.id}/door`, door: true }));
+        door = true;
+      } else rows.push(actionRow(thing, action, { id: `${thing.id}/${action.id}` }));
+    }
     return rows;
+  }
+  const personThing = (actor) => (actor ? interactions.list.find((t) => t.kind === 'person' && t.actor === actor) ?? null : null);
+  /** The first row of everyone and everything: Examine, which opens its card. */
+  const examineRow = (read) => ({ id: 'examine', title: 'Examine', icon: 'view', read });
+  function personRows(entry) {
+    const thing = (entry.thing && interactions.get(entry.thing.id) === entry.thing ? entry.thing : null) ?? personThing(entry.actor);
+    const rows = [];
+    const opens = (thing?.actor ?? entry.actor)?.instance?.interaction?.opens;
+    if (thing && ['role_card', 'resident_card'].includes(opens)) rows.push(examineRow(() => api.humans.select({ actor: thing.actor })));
+    else if (entry.found) rows.push(examineRow(() => inspectHit(entry.found, 'hand')));
+    if (thing) rows.push(...nearbyActions(thing));
+    return rows;
+  }
+  function placeRows(place) {
+    const rows = [examineRow(() => (place.found ? inspectHit(place.found, 'hand') : openBuilding(place.id)))];
+    for (const thing of place.things) if (interactions.get(thing.id) === thing) rows.push(...nearbyActions(thing));
+    return rows;
+  }
+  /** What the visitor sees round about: the layers' own picks along a fan across the view and to
+   *  each side and behind. The crosshair is asked at once; the rest a few picks at a time after
+   *  the menu is up (a full look is tens of milliseconds a pick on a weak machine), and the list
+   *  fills in when it is done. */
+  const NEARBY_POINTS = [
+    ...NEARBY_FAN.slice(1).map(([x, y]) => [0, x, y]),
+    ...[1, 2, 3].flatMap((q) => NEARBY_SIDE_FAN.map(([x, y]) => [q, x, y])),
+  ];
+  let lookSeen = [], lookJob = 0, lookAt = 0;
+  function lookOne(quarter, x, y) {
+    try { return hitUnderAim(nearbyNdc.set(x, y), { names: !quarter }); } catch { return null; }
+  }
+  function startLook() {
+    const job = ++lookJob;
+    const ahead = lookOne(0, 0, 0);
+    lookSeen = ahead ? [{ ...ahead, ahead: true }] : [];
+    lookAt = 0;
+    const slice = () => {
+      if (job !== lookJob || !nearbyMenu.active) return;
+      const held = camera.quaternion.clone();
+      try {
+        const until = performance.now() + 12;
+        for (let k = 0; lookAt < NEARBY_POINTS.length && (k < 1 || performance.now() < until); k++, lookAt++) {
+          const [quarter, x, y] = NEARBY_POINTS[lookAt];
+          camera.quaternion.copy(held);
+          if (quarter) camera.quaternion.premultiply(nearbyTurn.setFromAxisAngle(nearbyUp, quarter * Math.PI / 2));
+          camera.updateMatrixWorld(true);
+          const found = lookOne(quarter, x, y);
+          if (found) lookSeen.push({ ...found, ahead: false });
+        }
+      } finally { camera.quaternion.copy(held); camera.updateMatrixWorld(true); }
+      if (lookAt < NEARBY_POINTS.length) { setTimeout(slice, 0); return; }
+      lookJob++;
+      nearbyMenu.refreshTop();
+      if (nearbyMenu.page?.top && !nearbyMenu.reading) paintNearby({ focus: !!nearbyPanel?.contains(document.activeElement) });
+    };
+    setTimeout(slice, 0);
+  }
+  /** The whole look at once (for the smoke and the console). */
+  function lookAround() {
+    const out = [];
+    const held = camera.quaternion.clone();
+    try {
+      for (const [quarter, x, y] of [[0, 0, 0], ...NEARBY_POINTS]) {
+        camera.quaternion.copy(held);
+        if (quarter) camera.quaternion.premultiply(nearbyTurn.setFromAxisAngle(nearbyUp, quarter * Math.PI / 2));
+        camera.updateMatrixWorld(true);
+        const found = lookOne(quarter, x, y);
+        if (found) out.push({ ...found, ahead: !quarter && !x && !y });
+      }
+    } finally { camera.quaternion.copy(held); camera.updateMatrixWorld(true); }
+    return out;
   }
   function nearbyTargets() {
     const { e, n, flying } = walker.state;
-    const near = flying ? [] : interactions.nearby(e, n, walker.bearingDeg);
-    const doors = [], entries = [];
+    if (flying) return [];
+    const near = interactions.nearby(e, n, walker.bearingDeg);
+    const dist = (at) => (at ? Math.hypot(at[0] - e, at[1] - n) : Infinity);
+    const people = new Map(), places = new Map(), others = [], around = new Map();
+    const placeOf = (id, record) => {
+      if (!places.has(id)) places.set(id, { id, record, things: [], d: Infinity, found: null, ahead: false });
+      return places.get(id);
+    };
+    let transit = null;
     for (const thing of near) {
-      const rows = () => nearbyActions(thing);
-      const choices = rows();
-      const door = choices.find(row => row.door);
-      if (door) {
-        const place = thing.structureId && sceneTitle(loaded.registry, thing.structureId);
-        doors.push({ id: thing.id + '/swing', title: door.title, detail: [thing.name, place].filter(Boolean).join(' · '),
-          live: () => rows().find(row => row.door) });
+      const d = dist(thing.at);
+      if (thing.kind === 'transit') { transit = thing; continue; }
+      if (thing.kind === 'person') { people.set(thing.actor ?? thing.id, { thing, actor: thing.actor ?? null, name: thing.name, d }); continue; }
+      const record = thing.structureId && loaded.registry.get(thing.structureId);
+      if (record) { const place = placeOf(thing.structureId, record); place.things.push(thing); place.d = Math.min(place.d, d); }
+      else others.push({ thing, d });
+    }
+    for (const found of lookSeen) {
+      const hit = found.hit, d = hit.distance ?? hit.depth ?? Infinity;
+      if (found.kind === 'record' && found.layer === 'building') {
+        if (d > 45) continue;
+        const id = hit.record?.id ?? hit.id;
+        if (!id) continue;
+        const place = placeOf(id, hit.record);
+        if (!place.found || found.ahead) place.found = found;
+        place.ahead ||= found.ahead; place.d = Math.min(place.d, d);
+      } else if (found.kind === 'record') {
+        const key = hit.record?.id ?? hit.id;
+        if (d > 30 || !key) continue;
+        const was = around.get(key);
+        if (was) { was.ahead ||= found.ahead; was.d = Math.min(was.d, d); } else around.set(key, { found, d, ahead: found.ahead });
+      } else {
+        if (d > 30) continue;
+        const actor = hit.actor ?? null;
+        const key = actor ?? hit.personId ?? hit.id ?? hit.name;
+        const was = people.get(key);
+        if (was) { was.found ??= found; was.ahead ||= found.ahead; continue; }
+        people.set(key, { actor, found, d, ahead: found.ahead,
+          name: hit.label ?? hit.name ?? hit.person?.name ?? hit.roleCard?.title ?? 'Someone' });
       }
-      if (choices.some(row => !row.door)) entries.push({
-        id: thing.id, title: thing.name, thing, rows: () => rows().filter(row => !row.door || !door),
-      });
     }
-    const found = hitUnderAim(), hit = found?.hit;
-    if (hit && (hit.distance ?? hit.depth) <= 40 && !near.some(t => t.actor && t.actor === hit.actor)) {
-      const title = found.kind === 'record' ? tagName(hit) : hit.label ?? hit.name ?? hit.person?.name ?? hit.roleCard?.title ?? 'Person ahead';
-      entries.unshift({ id: 'ahead', title, detail: 'In front of you', read: () => inspectHit(found, 'hand') });
+    const order = (a, b) => (b.ahead - a.ahead) || (a.d - b.d);
+    const where = (x) => (x.ahead ? 'In front of you' : Number.isFinite(x.d) ? distanceWords(x.d) : '');
+    const rows = [];
+    // The key's own promise first: the nearest door, a press away as before.
+    const nearest = interactions.nearest(e, n, walker.bearingDeg);
+    const offer = nearest && interactions.offer(nearest);
+    const doorAction = offer && [offer.action, ...(offer.more ?? [])].find((a) => isDoorAction(nearest, a));
+    if (doorAction) {
+      const row = actionRow(nearest, doorAction, { id: `${nearest.id}/door`, door: true });
+      const place = nearest.structureId && sceneTitle(loaded.registry, nearest.structureId);
+      rows.push({ ...row, detail: [nearest.name, place && splitTitle(place)[0]].filter(Boolean).join(' · ') });
     }
-    return [...doors, ...entries];
+    // T-3978: a train, a horse car or an omnibus going by: Board (or, aboard, Get off) leads, a
+    // press away, since it will not wait.
+    if (transit) for (const action of interactions.actionsOf(transit)) {
+      rows.push({ ...actionRow(transit, action, { id: `transit/${action.id}` }), detail: transit.name });
+    }
+    for (const who of [...people.values()].sort(order)) {
+      const key = who.thing?.id ?? who.actor?.personId ?? who.actor?.id ?? who.name;
+      rows.push({ id: `p:${key}`, title: who.name, detail: where(who), icon: 'People', actor: who.actor,
+        rows: () => personRows(who) });
+    }
+    for (const place of [...places.values()].sort(order)) {
+      const [title] = splitTitle(place.found ? tagName(place.found.hit) : sceneTitle(loaded.registry, place.id) ?? 'A building');
+      rows.push({ id: `b:${place.id}`, title, detail: where(place), icon: 'Architecture', rows: () => placeRows(place) });
+    }
+    for (const o of others.sort(order)) {
+      rows.push({ id: `t:${o.thing.id}`, title: o.thing.name, detail: where(o), icon: o.thing.kind === 'gate' ? 'gate' : 'more',
+        rows: () => nearbyActions(o.thing) });
+    }
+    const kinds = new Map();
+    for (const [key, a] of [...around.entries()].sort((x, y) => order(x[1], y[1]))) {
+      const [group, icon] = AROUND_KINDS[a.found.layer] ?? ['Other things', 'view'];
+      const [title] = splitTitle(tagName(a.found.hit));
+      if (!kinds.has(group)) kinds.set(group, { icon, items: [] });
+      kinds.get(group).items.push({ id: `a:${key}`, title, detail: where(a), icon, read: () => inspectHit(a.found, 'hand') });
+    }
+    if (kinds.size) {
+      const groups = [];
+      for (const [group, { icon, items }] of kinds) {
+        groups.push(items.length === 1 ? { ...items[0], detail: [group.replace(/s$/, '').replace(/ and .*/, ''), items[0].detail].filter(Boolean).join(' · ') }
+          : { id: `g:${group}`, title: group, detail: `${items.length}`, icon, rows: () => items });
+      }
+      const count = [...kinds.values()].reduce((s, k) => s + k.items.length, 0);
+      rows.push({ id: 'around', title: 'Around you', detail: [...kinds.keys()].join(', ').toLowerCase(), icon: 'explore',
+        count, rows: () => groups });
+    }
+    return rows;
+  }
+  // The card Examine opened: where the Navigator was, so Back puts it there again.
+  let reader = null, pendingReader = null, nearbyOpenedAt = null;
+  const screenNow = () => ({ app: navigatorUi?.app ?? null, level: navigatorUi?.level ?? 0, panel: hud.panelOpen(), seen: false, at: performance.now() });
+  function openReader() { reader = screenNow(); }
+  function readerAway(r = reader) {
+    if (!r) return false;
+    return !!popup.openId || !!document.querySelector('dialog[open]') || hud.panelOpen() !== r.panel
+      || (navigatorUi?.level ?? 0) !== r.level || (r.level > 0 && navigatorUi?.app !== r.app);
+  }
+  function closeReader() {
+    const from = reader; reader = null;
+    if (popup.openId) popup.close();
+    const role = document.getElementById('human-role-card');
+    if (role?.open) role.close();
+    if (handInspect) { handInspect = null; inspectHold = null; }
+    if (navigatorUi && from) {
+      if (from.level === 0) { if (navigatorUi.level > 0) navigatorUi.closeApp(); }
+      else if (navigatorUi.app !== from.app) void navigatorUi.select(from.app);
+    }
+    if (from && !from.panel && hud.panelOpen()) hud.setPanel(false);
+  }
+  const nearbyLabels = () => (controller.device ? `${controller.label(0)} select · ${controller.label(1)} back · ${controller.label(2)} close` : '');
+  let cardWasUp = false;
+  function paintNearby({ focus = true } = {}) {
+    if (!nearbyPanel) return;
+    const active = document.activeElement;
+    const row = active?.closest?.('#nearby-panel [data-choice]');
+    if (row && nearbyMenu.page && !focus) nearbyMenu.page.focus = row.dataset.choice;
+    renderNearby(nearbyPanel, nearbyMenu, nearbyLabels, { icon: iconSvg, focus: focus && !nearbyMenu.reading });
+    document.documentElement.toggleAttribute('data-nearby', nearbyMenu.active);
+    document.getElementById('btn-interact')?.setAttribute('aria-expanded', String(nearbyMenu.active));
   }
   nearbyMenu = createNearbyMenu({
     targets: nearbyTargets,
-    attend: row => row.thing?.kind === 'person' ? api.days?.attend?.(row.thing.actor?.id) : null,
-    origin: () => ({ app: navigatorUi.app, level: navigatorUi.level, focus: document.activeElement }),
+    attend: (row) => (row.actor ? api.days?.attend?.(row.actor.id) : null),
+    origin: () => { nearbyOpenedAt = [walker.state.e, walker.state.n]; startLook(); return { focus: document.activeElement }; },
+    readerClose: closeReader,
     show: () => {
-      handInspect = null; inspectHold = null;
-      if (popup.openId) popup.close();
+      if (nearbyMenu.reading) openReader();
       if (document.pointerLockElement) { cardTookPointer = true; document.exitPointerLock?.(); }
-      void navigatorUi.openLink({ app: 'inspect' });
+      paintNearby();
     },
-    leave: from => {
-      handInspect = null; inspectHold = null;
-      if (from?.level && from.app !== 'inspect') void navigatorUi.select(from.app, { focus: true });
-      else navigatorUi.closeApp();
-      if (!from?.level) {
-        const trigger = from?.focus;
-        if (trigger?.isConnected && trigger !== document.body && trigger.getClientRects().length) trigger.focus({ preventScroll: true });
-        else canvas.focus({ preventScroll: true });
-      }
+    leave: (from) => {
+      lookJob++; pendingReader = null;
+      if (reader) closeReader();
+      const had = nearbyPanel?.contains(document.activeElement) || document.activeElement === document.body;
+      if (nearbyPanel) { nearbyPanel.hidden = true; nearbyPanel.replaceChildren(); }
+      document.documentElement.removeAttribute('data-nearby');
+      document.getElementById('btn-interact')?.setAttribute('aria-expanded', 'false');
+      if (!had) return;
+      const trigger = from?.focus;
+      if (trigger?.isConnected && trigger !== document.body && !nearbyPanel?.contains(trigger) && trigger.getClientRects().length) trigger.focus({ preventScroll: true });
+      else canvas.focus({ preventScroll: true });
     },
   });
+  // For the smoke and the console: the menu, and what a look round finds (kind, layer, how far).
+  api.nearbyMenu = nearbyMenu;
+  api.nearbyLookState = () => ({ seen: lookSeen.length, at: lookAt, of: NEARBY_POINTS.length, job: lookJob });
+  api.nearbyLook = () => lookAround().map((f) => ({ kind: f.kind, layer: f.layer ?? null, ahead: f.ahead,
+    d: Math.round(f.hit.distance ?? f.hit.depth ?? -1), title: f.kind === 'record' ? tagName(f.hit) : f.hit.label ?? f.hit.name ?? null }));
+  /** Four times a second while the menu is up: its rows kept true, and put away when walked from. */
+  function tickNearby() {
+    if (!nearbyMenu.active) return;
+    const { e, n } = walker.state;
+    if (nearbyOpenedAt && !transitRide.aboard && Math.hypot(e - nearbyOpenedAt[0], n - nearbyOpenedAt[1]) > 12) { nearbyMenu.close(); return; }
+    if (nearbyMenu.reading) {
+      // Examine's card put away by its own close, or nothing opened at all: back to the menu.
+      if (readerAway()) reader.seen = true;
+      else if (reader?.seen || (reader && performance.now() - reader.at > 3000)) { reader = null; nearbyMenu.doneReading(); }
+      return;
+    }
+    if (pendingReader) {
+      // Watched while the action runs and a moment after it ends.
+      if (pendingReader.thing?.running) pendingReader.at = performance.now();
+      if (performance.now() - pendingReader.at > 3000) pendingReader = null;
+      else if (readerAway(pendingReader)) {
+        reader = { ...pendingReader, seen: true }; pendingReader = null;
+        if (nearbyMenu.adoptReading()) paintNearby({ focus: false });
+        return;
+      }
+    }
+    const page = nearbyMenu.page;
+    page?.refresh?.();
+    const inside = nearbyPanel?.contains(document.activeElement);
+    if (page && !page.top && !page.paragraphs && rowsSignature(page.rows()) !== page.signature) paintNearby({ focus: inside });
+    // A story or question card closed with its opener redrawn: focus comes back to the menu.
+    const cardUp = !!document.querySelector('.tale-card:not([hidden])');
+    if (cardWasUp && !cardUp && !inside && (document.activeElement === document.body || document.activeElement === canvas)) paintNearby();
+    // Focus dropped on nothing (a card closed under it) while the menu is up: it comes back here.
+    else if (!inside && !cardUp && document.activeElement === document.body && !readerAway(screenNow())
+      && !document.querySelector('dialog[open], [aria-modal="true"]:not([hidden])')) paintNearby();
+    cardWasUp = cardUp;
+  }
   const interactKey = createInteractKey({ interactions,
     keyEl: document.getElementById('btn-interact'),
     moreEl: document.getElementById('interact-more'),
     // T-3642: the Field Check's Interact step waits on the key used: a press, or its list opened.
     onPress: () => tourInteracted(),
-    onChoose: () => { if (!navigatorUi || gateOpen) return false; tourInteracted(); return nearbyMenu.open(); },
+    // T-3978: R, the key and the controller's Nearby button open the menu on the right, and close it.
+    onChoose: () => {
+      if (gateOpen) return false;
+      if (nearbyMenu.active) { nearbyMenu.close(); return true; }
+      tourInteracted(); return nearbyMenu.open();
+    },
     onExpand: (thing) => {
       tourInteracted();
       api.navigator?.dock?.();
       return thing?.kind === 'person' ? api.days?.attend?.(thing.actor?.id) : null;
     },
     where: () => ({ e: walker.state.e, n: walker.state.n, bearing: walker.bearingDeg, flying: walker.state.flying }),
-    say: text => hud.say(text), enabled: () => !gateOpen && !nearbyMenu?.active, keys: window, isTyping,
+    say: text => hud.say(text), enabled: () => !gateOpen, keys: window, isTyping,
+    menuUp: () => !!nearbyMenu?.active,
   });
   api.interactKey = interactKey;
   // T-3673: people met and places found, by the two rules in met-found.js: a talk that ends
@@ -8616,7 +8930,7 @@ async function boot() {
   api.metFound = createMetFoundWatch({ year: String(loaded.scene.id ?? YEAR).slice(0, 4),
     walker: () => {
       const pose = metFoundPose, ws = walker.state;
-      pose.e = ws.e; pose.n = ws.n; pose.flying = !!ws.flying; pose.aboard = !!api.townTransport?.ride?.aboard;
+      pose.e = ws.e; pose.n = ws.n; pose.flying = !!ws.flying; pose.aboard = !!api.townTransport?.ride?.aboard || !!api.trainRide?.active;
       pose.riding = !!api.riding?.active; pose.piloting = !!api.pilot?.active; pose.inspecting = inspectingByHand(); pose.gate = gateOpen;
       return pose;
     },
@@ -8624,6 +8938,14 @@ async function boot() {
   interactions.on((thing, event) => { if (event === 'done') try { api.metFound.talked(thing, thing.last?.id); } catch { /* nor a talk */ } });
   /** T-3557: Get down, from the travel bar's key: true when the visitor was aboard. */
   api.getDown = () => {
+    // T-3945 ride: aboard a train, the bar's key is Get off (Climb down from a cab).
+    if (api.trainRide?.active) {
+      const res = interactions.act('train:aboard', 'get-off');
+      if (res.refused) hud.say(res.why);
+      return true;
+    }
+    // T-3978: on a train, a horse car or an omnibus, the bar's key is Get off.
+    if (transitRide.aboard) { const res = interactions.act(transitRide.thing, 'alight'); if (res.refused) hud.say(res.why); return true; }
     // T-3612: at the helm of a boat, the bar's key is Go ashore.
     if (api.pilot?.active) { api.pilot.leave(); return true; }
     // T-3560: in the saddle, the bar's key is Get down.
@@ -8634,6 +8956,47 @@ async function boot() {
     if (res.refused) hud.say(res.why);
     return true;
   };
+  /** T-3978: the travel bar on a train, a horse car or an omnibus: Riding · its name · Get off. */
+  let transitPainted = '';
+  function paintTransit() {
+    const a = transitRide.aboard;
+    if (!a) {
+      if (transitPainted) { transitPainted = ''; if (travel?.state?.phase === 'idle') hud.travelBanner(null); }
+      return;
+    }
+    const state = { kind: 'ride', verb: t('hud.transit.riding'), dest: a.name, destTitle: a.name, note: '', stop: t('hud.transit.getOff') };
+    const key = JSON.stringify(state);
+    if (key === transitPainted) return;
+    transitPainted = key;
+    hud.travelBanner(state);
+  }
+  /** T-3978: is the car Board would take under the click (ndc) or the crosshair? */
+  const transitRay = new THREE.Raycaster(), transitLocal = new THREE.Vector3(), transitDir = new THREE.Vector3();
+  function transitUnderAim(point) {
+    const car = transitRide.target && transitRide.targetCar?.();
+    if (!car || !Number.isFinite(car.y)) return false;
+    transitRay.setFromCamera(point ? new THREE.Vector2(point.x, point.y) : new THREE.Vector2(0, 0), camera);
+    // into the car's frame: x across, y up from its floor line, z forward (e = sin yaw, n = -cos yaw)
+    const o = transitRay.ray.origin, d = transitRay.ray.direction;
+    const c = Math.cos(car.yaw), s = Math.sin(car.yaw);
+    const toLocal = (v, out, pos) => {
+      const e = v.x - (pos ? car.e : 0), n = -v.z - (pos ? car.n : 0), y = v.y - (pos ? car.y : 0);
+      return out.set(e * c + n * s, y, e * s - n * c);
+    };
+    const lo = toLocal(o, transitLocal, true), ld = toLocal(d, transitDir, false);
+    // a hand's slack about it: a car in motion slides on under the crosshair between look and click
+    const half = [car.width / 2 + 1.2, null, car.length / 2 + 1.5];
+    let t0 = 0, t1 = 60;
+    for (const [k, min, max] of [['x', -half[0], half[0]], ['y', -0.5, car.height + 1], ['z', -half[2], half[2]]]) {
+      const oo = lo[k], dd = ld[k];
+      if (Math.abs(dd) < 1e-9) { if (oo < min || oo > max) return false; continue; }
+      let a = (min - oo) / dd, b = (max - oo) / dd;
+      if (a > b) [a, b] = [b, a];
+      t0 = Math.max(t0, a); t1 = Math.min(t1, b);
+      if (t0 > t1) return false;
+    }
+    return true;
+  }
   /** T-3557: the travel bar while the visitor rides a team: Aboard or Driving, the keys, Get down. */
   let ridePainted = '', ridePaintAt = 0;
   function paintRide(ride, elapsed) {
@@ -8686,6 +9049,31 @@ async function boot() {
     const key = JSON.stringify(state);
     if (key === pilotPainted && (pilotPaintAt += elapsed) < .5) return;
     pilotPainted = key; pilotPaintAt = 0;
+    hud.travelBanner(state);
+  }
+  /** T-3945 ride: the travel bar aboard a train: which train, its speed, the throttle's keys, Get off. */
+  let trainPainted = '', trainPaintAt = 0;
+  function paintTrain(elapsed) {
+    const ride = api.trainRide;
+    if (!ride?.active) {
+      if (trainPainted) { trainPainted = ''; if (travel?.state?.phase === 'idle') hud.travelBanner(null); }
+      return;
+    }
+    const touch = backends.name === 'touch' || (backends.name === 'none' && coarse);
+    const cab = ride.kind === 'loco';
+    const notes = [t('hud.train.speed', { mph: Math.round(ride.speed * 2.23694) })];
+    if (ride.driving) {
+      if (ride.held) notes.push(t('hud.train.held', { why: t(`hud.train.why.${ride.held}`, null, ride.held) }));
+      notes.push(t(touch ? 'hud.train.stick' : 'hud.train.keys'));
+    }
+    // The train in a few words on the bar ("the 4:50 p.m. express"); its whole name is the bar's tooltip:
+    // on a phone the whole one pushed Get off past the screen's edge.
+    const name = ride.car?.name ?? '';
+    const state = { kind: 'ride', verb: t(ride.driving ? 'hud.train.driving' : cab ? 'hud.train.cab' : 'hud.train.aboard'),
+      dest: ride.car?.short || name, destTitle: name, note: notes.join(' · '), stop: t(cab ? 'hud.train.down' : 'hud.train.off') };
+    const key = JSON.stringify(state);
+    if (key === trainPainted && (trainPaintAt += elapsed) < .5) return;
+    trainPainted = key; trainPaintAt = 0;
     hud.travelBanner(state);
   }
   /** T-3560: the travel bar in the saddle: the horse, its gait, the keys, Get down. */
@@ -9047,15 +9435,25 @@ async function boot() {
     if (hud.confidenceOn || [...(hud.hiddenLevels ?? [])].length) applyPreset('normal', { hud, view: confidence, storage: safeStorage(), announce: false });
     if (navigatorUi?.app === 'confidence') navigatorUi.closeApp();
   };
+  // Kevin, 2026-12-04: the TODAY address line shows in both modes; its key opens Google
+  // Street View in Expert mode only. Off Expert the key is a label and the window closes,
+  // quietly: a visitor's Settings › Show choice is kept and comes back with Expert mode.
+  const todayKeyMode = () => {
+    const expert = api.researcher?.on === true;
+    const key = document.getElementById('street-today-key');
+    if (key) key.disabled = !expert;
+    api.todayView?.setShown(expert && hud.settings.todayView === true, { quiet: true });
+  };
   simpleAgain();
+  todayKeyMode();
   api.researcher?.onChange?.(simpleAgain);
+  api.researcher?.onChange?.(todayKeyMode);
   paintChipDay(timeState.transient?.date); // T-3437: the Navigator's date is the Season's too
   // T-3022: Inspect opened on a building by hand is let go once the device leaves it.
   navigatorUi?.onChange?.(({ app, level }) => { if (handInspect && !handInspect.opening && (app !== 'inspect' || level === 0)) handInspect = null; });
   api.openBuilding = openBuilding;
   /** T-3022: put away what the visitor has open on a building: the card, or Inspect. */
   navigatorUi?.onChange?.(({ app, level }) => {
-    if (nearbyMenu.active && (level === 0 || (app !== 'inspect' && !(nearbyMenu.reading && app === 'people')))) nearbyMenu.clear();
     if (app !== 'settings' || !level) controller.cancel();
   });
   api.closeBuilding = () => { popup.close(); if (handInspect) releaseInspect(); };
@@ -9478,6 +9876,8 @@ async function boot() {
     advanceGust(dt); syncGustUniform();
     const asked = intent.takeInteract();
     if (asked && !gateOpen) travel.stop('input');
+    // T-3978: Board follows the nearest moving car (or Get off, aboard).
+    transitRide.aim(walker.state.e, walker.state.n, { onFoot: !walker.state.flying && !api.trainRide?.active && !api.townTransport?.ride?.actor && !api.pilot?.active && !api.riding?.active });
     interactions.update(frameDt);
     // The inspect KEY toggles: the reach that opened the card also closes it
     // (T-0108). Since T-2954 a click or tap on the scene does too: an open card
@@ -9486,14 +9886,17 @@ async function boot() {
     // T-3022: Inspect opened on a building by hand is released the same way.
     if (asked && popup.openId) popup.close();
     else if (asked && inspectingByHand()) releaseInspect();
+    // T-3978: a click or tap on a train, horse car or omnibus in reach offers Board (the Nearby menu, Board first).
+    else if (asked && transitUnderAim(asked.point)) { tourInteracted(); nearbyMenu.open(); }
     else if (asked) inspect(asked.point ? new THREE.Vector2(asked.point.x, asked.point.y) : null, { by: 'hand' });
     // T-3557: aboard a team, a Go to or a walk with someone takes the visitor off it where they
     // sit; otherwise the movement keys are the team's reins (or nothing) and never walk.
     const teamRide = api.townTransport?.ride ?? null;
     if (teamRide?.actor && (travel.state.phase !== 'idle' || follow.active)) teamRide.release('travel', { land: false });
+    if (transitRide.aboard && (travel.state.phase !== 'idle' || follow.active)) transitRide.leave('travel', { land: false });
     // The touch stick writes the intent only when the thumb moves, so the walk is kept from it
     // for this frame and it is put back after: a thumb held to the side keeps the team turning.
-    const heldStick = teamRide?.actor && backends.name === 'touch'
+    const heldStick = (teamRide?.actor || api.trainRide?.active) && backends.name === 'touch'
       ? { forward: intent.forward, strafe: intent.strafe, sprint: intent.sprint } : null;
     teamRide?.drive(intent);
     // T-3612: at the helm, a Go to or a walk with someone puts the visitor ashore; else the keys steer.
@@ -9502,6 +9905,10 @@ async function boot() {
     // T-3560: in the saddle, a Go to or a walk with someone puts the visitor down; else the keys are the reins.
     if (api.riding?.active && (travel.state.phase !== 'idle' || follow.active)) api.riding.leave();
     api.riding?.drive(intent);
+    // T-3945 ride: aboard a train, a Go to or a walk with someone puts the visitor down beside it;
+    // else the movement keys are the throttle and brake in the cab (or nothing).
+    if (api.trainRide?.active && (travel.state.phase !== 'idle' || follow.active)) api.trainRide.release('travel', true);
+    api.trainRide?.drive(intent);
     const walkSteps = Math.max(1, Math.ceil(frameDt / 0.05));
     const walkDt = frameDt / walkSteps;
     if (!gateOpen) for (let i = 0; i < walkSteps; i++) {
@@ -9527,6 +9934,8 @@ async function boot() {
     // T-3560: every saddle horse near the visitor; the one ridden carries the eye.
     api.riding?.update(visualDt, camera.position, { paused: animationHold || gateOpen || document.hidden });
     if (api.riding?.hold(walker, WALK)) visitorCarried = true;
+    // T-3945 ride: a moving train carries the eye too (it is placed after the trains move, below).
+    if (api.trainRide?.carried) visitorCarried = true;
     // T-3553: carried, the shadow box rides with the visitor (world.js setCarried).
     world.setCarried?.(visitorCarried);
     // T-3575: in a headset, the reference space follows the walker (controls/xr.js).
@@ -9584,7 +9993,14 @@ async function boot() {
     // T-3806: the horse cars on their runs (their own clock, the scene's hour).
     api.horseRailway?.update(visualDt, camera.position, { paused: animationHold || gateOpen || document.hidden });
     // T-3945: the 1871 trains on their timetable (their own clock from the scene's hour).
+    // T-3945 ride: the train the visitor drives, and the car they stand by, before the trains move;
+    // after, the eye on its seat or on its way aboard or off.
+    api.trainRide?.update(visualDt, { paused: animationHold || gateOpen || document.hidden });
     api.trains1871?.update(visualDt, camera, { paused: animationHold || gateOpen || document.hidden });
+    if (api.trainRide?.hold(walker, WALK)) { setNearFor(walker.state.altitude); world.follow(camera.position); }
+    // T-3978: aboard a train, a horse car or an omnibus, the eye rides on its platform or seat.
+    if (transitRide.hold(walker, WALK)) { visitorCarried = true; world.setCarried?.(true); setNearFor(walker.state.altitude); world.follow(camera.position); }
+    paintTransit(elapsed);
     api.trafficCards?.update(visualDt, camera, { hidden: confidence.hidden.reconstructed || !shownLayers.vehicles || document.hidden,
       hour: (() => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; })() });
     // T-3557: the team has moved this frame; the eye goes with it, and the bar says so.
@@ -9592,6 +10008,7 @@ async function boot() {
     paintRide(teamRide, elapsed);
     paintPilot(elapsed);
     paintRiding(elapsed);
+    paintTrain(elapsed);
     // Contacts follow the loaded horses' accepted gait advance in this frame.
     // Held/hidden frames clear the baseline rather than replaying missed steps.
     api.sound?.transportFrame({ active: !visualHeld && visualDt > 0 });
@@ -9600,7 +10017,7 @@ async function boot() {
     // T-3445: the first time the key offers something, once per device, what it is.
     if ((interactPaintAt += elapsed) >= .25) {
       interactPaintAt = 0;
-      nearbyMenu.view?.refresh?.();
+      tickNearby();
       if (interactKey.refresh() && !interactHinted) interactHinted = hints.show('interact') || hints.seen('interact');
     }
     if (shownLayers.vehicles) standingHorses.update(camera, visualDt, { paused: animationHold || gateOpen, visualFrame: true });

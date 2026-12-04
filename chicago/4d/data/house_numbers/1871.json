@@ -37,7 +37,7 @@
    "white_block": 3,
    "white_roman": 1
   },
-  "skipped": 83
+  "skipped": 84
  },
  "numbers": [
   {
@@ -225,6 +225,10 @@
   },
   {
    "structure": "clinton_street_row_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "cnw_wells_street_depot_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {

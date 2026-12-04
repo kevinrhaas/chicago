@@ -133,11 +133,15 @@ try {
       assert.ok(await trigger.isVisible(),'Nearby control is discoverable');
       if(mobile)await trigger.tap();else await page.keyboard.press('r');
       await step();
-      const ahead=page.locator('#nav-app-inspect .nearby-menu [data-choice="ahead"]');
+      // T-3978: the menu is on the right; what is in front of the visitor leads, then Examine.
+      const ahead=page.locator('#nearby-panel .nearby-row',{hasText:'In front of you'}).first();
       await ahead.waitFor({state:'visible'});
       assert.ok((await ahead.innerText()).includes(hit.name),'Nearby names the actual aimed business');
       await page.screenshot({path:path.join(out,context+'-'+tier+'-'+hit.kind+'-nearby.png')});
       if(mobile)await ahead.tap();else await ahead.click();
+      const examine=page.locator('#nearby-panel [data-choice="examine"]');
+      await examine.waitFor({state:'visible'});
+      if(mobile)await examine.tap();else await examine.click();
     } else if(input==='keyboard')await page.keyboard.press('e');
     else if(input==='controller'){
       await page.evaluate(()=>{window.__businessPadButtons=[0];window.__chicago4d.step();window.__businessPadButtons=[];});
@@ -178,10 +182,11 @@ try {
     }
     await page.keyboard.press('Escape');await step();
     if(input==='nearby'){
-      const ahead=page.locator('#nav-app-inspect .nearby-menu [data-choice="ahead"]');
-      await ahead.waitFor({state:'visible'});
-      assert.ok((await ahead.innerText()).includes(hit.name),'Back restores the same Nearby choice');
+      const examine=page.locator('#nearby-panel [data-choice="examine"]');
+      await examine.waitFor({state:'visible'});
+      assert.ok(await page.evaluate(()=>document.activeElement?.dataset?.choice==='examine'),'Back restores the same Nearby choice');
       result.nearbyBack=true;
+      await page.keyboard.press('Escape');await step();
       await page.keyboard.press('Escape');await step();
     }
     report.inputs.push(result);

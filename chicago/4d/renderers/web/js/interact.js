@@ -260,7 +260,7 @@ export function createInteractions({ onChange = () => {} } = {}) {
  * @param {Document} [o.doc]             makes those keys (document)
  */
 export function createInteractKey({ interactions, keyEl = null, where, say = () => {}, enabled = () => true,
-  keys = null, isTyping = () => false, moreEl = null, onExpand = () => {}, onPress = () => {}, onChoose = null,
+  keys = null, isTyping = () => false, moreEl = null, onExpand = () => {}, onPress = () => {}, onChoose = null, menuUp = () => false,
   now = () => performance.now() / 1000, doc = globalThis.document ?? null } = {}) {
   let near = null;
   let selected = null, lastReach = -Infinity, releaseAttention = null;
@@ -330,14 +330,16 @@ export function createInteractKey({ interactions, keyEl = null, where, say = () 
       keyEl.hidden = !enabled();
       const door = shown.find(action => isDoorAction(near, action));
       const actionLabel = door?.label ?? (o && !dropdown ? o.label : null);
-      const label = actionLabel ?? 'Nearby';
-      keyEl.toggleAttribute('data-nearby-idle', actionLabel == null);
+      // T-3978: near someone, the key names them; the menu it opens lists them first.
+      const label = actionLabel ?? (near && dropdown ? near.name : 'Nearby');
+      keyEl.toggleAttribute('data-nearby-idle', actionLabel == null && !near);
+      keyEl.toggleAttribute('data-near', !!near);
       if (words) words.textContent = label;
       else keyEl.textContent = label;
       keyEl.dataset.menu = 'true';
       if (near) keyEl.dataset.thing = near.id;
       else delete keyEl.dataset.thing;
-      keyEl.setAttribute('aria-controls', 'nav-app-inspect');
+      keyEl.setAttribute('aria-controls', 'nearby-panel');
       keyEl.setAttribute('aria-label', near ? `Nearby: ${near.name} — ${label}` : 'Nearby actions');
       keyEl.title = near ? `Nearby (R) — ${near.name}` : 'Nearby (R)';
     } else if (keyEl) {
@@ -406,6 +408,8 @@ export function createInteractKey({ interactions, keyEl = null, where, say = () 
   keyEl?.addEventListener?.('click', onClick);
   const onKey = (e) => {
     if (e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    // T-3978: while the Nearby menu is up, Escape and the numbers are the menu's.
+    if (menuUp() && e.code !== INTERACT_KEY) return;
     if (e.code === 'Escape' && (expanded || selected)) {
       dismiss(); keyEl?.focus?.(); e.preventDefault?.(); return;
     }

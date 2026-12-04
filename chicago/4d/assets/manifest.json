@@ -5,7 +5,7 @@
       "baked_ao": false,
       "bytes": 1527076,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "cb38452972a33db1b00dc50a09098798e7d7fcc9deeb536f699b71c54735cd60",
+      "inputs_sha256": "7e0c71135876dc924a6ba3d70d32b069eca1caa72418f1329728ba80c2172ab3",
       "kind": "generated",
       "phase_id": "academy_1870_1871",
       "structure_id": "academy_of_design_1871"
@@ -15,7 +15,7 @@
       "baked_ao": false,
       "bytes": 434088,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "662a468460fa866f9956f934b886bfaac8957de4d9bb52a419e73e909f790ad7",
+      "inputs_sha256": "513e271ce7965635f0174e9e636cb5846cb97bbdbfb82d1cb7a8bf648c699007",
       "kind": "generated",
       "phase_id": "store_1870_1871",
       "structure_id": "adams_64_front_1871"
@@ -25,7 +25,7 @@
       "baked_ao": false,
       "bytes": 415160,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "637cefa6a6a6ed7419622370c01110c46921b4a4befa5b2c5c372924c0a4aced",
+      "inputs_sha256": "33427199e934d82b9bc282e79c8dcbb4e6de0a5b5ec9364026b2d03035f5f6ba",
       "kind": "generated",
       "phase_id": "store_1870_1871",
       "structure_id": "adams_70_front_1871"
@@ -64,7 +64,7 @@
       "baked_ao": false,
       "bytes": 455388,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "b44790cdbd7f59f24bc96a344c0c98db6f476d4e85dc14b9f0b4f01b1adba48c",
+      "inputs_sha256": "a74e8ea4e8ab46f80b010e2a540677c5b4d3f5352c0690e129d9b9cb98fd8be2",
       "kind": "generated",
       "phase_id": "elevator_1871",
       "structure_id": "armour_dole_elevator_1871"
@@ -94,7 +94,7 @@
       "baked_ao": false,
       "bytes": 153772,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "9e14d8fa1cf751bc1ed8faf384c27d4e1e3c80460d318a8203a133e761dae2bb",
+      "inputs_sha256": "e17f326c8fc232ed7e984f1bcc21755c776e003486c902d55e171bfe9dc19345",
       "kind": "generated",
       "phase_id": "factory_1871",
       "structure_id": "batehams_match_factory_1871"
@@ -104,7 +104,7 @@
       "baked_ao": false,
       "bytes": 671724,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "67721b5ad6eed906249bf503b6e7f3e60409730aec10e2bd84cfb6cadbbaa2b8",
+      "inputs_sha256": "3a930837612bc3749d75bf6bee1b9008b5650fccbfc217bebd58a59cb1465877",
       "kind": "generated",
       "phase_id": "mill_1871",
       "structure_id": "batehams_mill_1871"
@@ -114,7 +114,7 @@
       "baked_ao": false,
       "bytes": 230928,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "59b3fdc0c44e4ede1f84708c2beff7adc2294acae03247c8db5b402442242dd1",
+      "inputs_sha256": "7e7226139ee7b7e10c5c03f5a45acee420d94d4abe07f37f326b2c9c76e4842b",
       "kind": "generated",
       "phase_id": "mill_1871",
       "structure_id": "batehams_west_mill_1871"
@@ -124,7 +124,7 @@
       "baked_ao": false,
       "bytes": 75028,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "d31a6b8153a4f1424f72f91eee3bf400b59ba296c7764c2a7153da5d2a3d1ccf",
+      "inputs_sha256": "c657693c9aa05605e19d95f96ebe0fbdb9f76af98682ae0343b9760c88ca290a",
       "kind": "generated",
       "phase_id": "yard_1871",
       "structure_id": "batehams_yard_1871"
@@ -161,7 +161,7 @@
       "baked_ao": false,
       "bytes": 2436916,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "1f98fe9b527d709c161153e803e127966550099b57c57a757affe921f970a53d",
+      "inputs_sha256": "5dd5d4b8cb18733a7cc4dfdb5a5cd56ef7fe92cbff59777fce7054797aff2075",
       "kind": "generated",
       "phase_id": "hotel_1871",
       "structure_id": "bigelow_house_1871"
@@ -180,7 +180,7 @@
       "baked_ao": false,
       "bytes": 1483508,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "401ed2a052d19e101b6eb68405b087f440bace60ecd049160cffc1fc9eeee975",
+      "inputs_sha256": "1ca2ad04536642e664bbb11825eb0ac90440bc83aecb6cab0dc664255e9904fe",
       "kind": "generated",
       "phase_id": "row_1869_1871",
       "structure_id": "booksellers_row_1871"
@@ -199,7 +199,7 @@
       "baked_ao": false,
       "bytes": 1068884,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "bca2ec8b4230e23a88d0a44d1b729dfb3d7bb2583bf0c76f51bc2f37b3bf8e04",
+      "inputs_sha256": "7ded4b38e1b8a3dc206fec7ce6eb4aba6fae75b03600663207c2657a245281d1",
       "kind": "generated",
       "phase_id": "hotel_1853_1871",
       "structure_id": "briggs_house_1871"
@@ -265,7 +265,7 @@
       "baked_ao": false,
       "bytes": 67988,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "5901e9c89d02ed25c57082cbc29ea4b2ea369c802502ffae1b941b9a8bcb9cda",
+      "inputs_sha256": "175a5466c3b522a9c64d8d16e3ffdf8c02421b864e1fd232942f04c8350a4649",
       "kind": "generated",
       "phase_id": "dead_house_1860_1871",
       "structure_id": "cemetery_dead_house_1871"
@@ -275,7 +275,7 @@
       "baked_ao": false,
       "bytes": 394432,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "0fc1178ed7365a0dcd940ff27de354f264f59d49116fe07e0652fa37c5a0ed9c",
+      "inputs_sha256": "a3738b15e89ae6a8d0ee443dde690f3075458fc21837800cb6855de705f8273f",
       "kind": "generated",
       "phase_id": "elevator_1871",
       "structure_id": "central_elevator_a_1871"
@@ -285,7 +285,7 @@
       "baked_ao": false,
       "bytes": 471120,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "49432837b068bdbf94e64e194dfc616898de4ed2d25712ef9e1c34afb556b4fc",
+      "inputs_sha256": "6a2a514a74d1c55ac2f5188672ea6f80baea61b3672c3309622fcb92721b8572",
       "kind": "generated",
       "phase_id": "elevator_1871",
       "structure_id": "central_elevator_b_1871"
@@ -295,7 +295,7 @@
       "baked_ao": false,
       "bytes": 2258492,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "c1cd0df5fb98738a80b08a8bd5f25e16ffe379d65301fd1491a63f9f977021c5",
+      "inputs_sha256": "99bbeaf8f7556cc4582548ad85a402ddf7ff90144044950ed71c59750bddbae2",
       "kind": "generated",
       "phase_id": "chamber_1865_1871",
       "structure_id": "chamber_of_commerce_1871"
@@ -332,7 +332,7 @@
       "baked_ao": false,
       "bytes": 1268312,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "3d718dfb01f7e22942839b1a00baafcedeab787abc042140bc8c6d3ca545bbd7",
+      "inputs_sha256": "fca3de6a013979766fd38e6ce010efe56c00783dc55e47bd937275a851ad2768",
       "kind": "generated",
       "phase_id": "society_1868_1871",
       "structure_id": "chicago_historical_society_1871"
@@ -360,7 +360,7 @@
       "baked_ao": false,
       "bytes": 2057884,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "62769b4810bd534e3a74cdf6f985a0039f3be07acd0234b779fbd0aa6e50bb5e",
+      "inputs_sha256": "1e0d8f1944c827bd07521e20b24cf0ce248d03f52ea2cf0ad4642ac0e5d80a85",
       "kind": "generated",
       "phase_id": "works_1869_1871",
       "structure_id": "chicago_pumping_station_1871"
@@ -370,7 +370,7 @@
       "baked_ao": false,
       "bytes": 1115932,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "a7dafc7ff8fb8c86a39f8f0525fe35f673a31397a79ed8f37ff0f17a84c68f86",
+      "inputs_sha256": "49bdfd3a157691b26f1d143febde8771482da5fb73a4ffcd116a725598f2acb5",
       "kind": "generated",
       "phase_id": "office_1871",
       "structure_id": "chicago_times_building_1871"
@@ -380,7 +380,7 @@
       "baked_ao": false,
       "bytes": 1381240,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "47aae45f9e5a68074ee1463be92cad919aacb7e9d55c410785c556bd52c79dca",
+      "inputs_sha256": "ae9baa8863dac9dc38e57b40783107dcf4731211fff7c9fb56325f53cf74a132",
       "kind": "generated",
       "phase_id": "tower_1869_1871",
       "structure_id": "chicago_water_tower_1871"
@@ -390,7 +390,7 @@
       "baked_ao": false,
       "bytes": 242960,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "91bea0e8a4092aba6e760fa11f1fba1067aeda2adde69e6db7052dae3ef085d1",
+      "inputs_sha256": "4c17eafd6aaa81a3c3d45fcab8de8b28c391260393263a144891aca20f871c66",
       "kind": "generated",
       "phase_id": "store_1871",
       "structure_id": "clinton_mather_drug_store_1871"
@@ -400,7 +400,7 @@
       "baked_ao": false,
       "bytes": 424988,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "e5b3526e1194911ecf26b179b44a739da9eeb962c5f958967051ac29f61c538f",
+      "inputs_sha256": "4e8f8fb28339989b9802779668870a0a7fd202ebd744a24284fd2fe9a892ad79",
       "kind": "generated",
       "phase_id": "row_1871",
       "structure_id": "clinton_mather_se_row_1871"
@@ -410,7 +410,7 @@
       "baked_ao": false,
       "bytes": 559384,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "1db7570cb3506c39c36f873d52a1ffab2e12045078c81cf7be79b00fc4e8eb6f",
+      "inputs_sha256": "47905707af21a8d4ec88c178c5d88ac42a7e0e9fed721009969b290b32212fba",
       "kind": "generated",
       "phase_id": "row_1871",
       "structure_id": "clinton_street_row_1871"
@@ -432,6 +432,16 @@
       "kind": "generated",
       "phase_id": "log_1827",
       "structure_id": "clybourn_slaughterhouse"
+    },
+    "cnw_wells_street_depot_1871__depot_1865_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1704068,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "54ad57e64c1a5d91c73e8c1b50024a9f189bfd82c5c16dd6ae8c8aee3bef0426",
+      "kind": "generated",
+      "phase_id": "depot_1865_1871",
+      "structure_id": "cnw_wells_street_depot_1871"
     },
     "cobweb_castle__log_1820.glb": {
       "archetype": "log_dwelling",
@@ -467,7 +477,7 @@
       "baked_ao": false,
       "bytes": 7837608,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "9d84d3e89451fd895eb6e19bf88563e0e41d894a4df5804f1944a250a92995cf",
+      "inputs_sha256": "91bd66b29a8ccb01d9bbfe0cb7a75954d68937157a18fbdeeb7093d9c77915ac",
       "kind": "generated",
       "phase_id": "court_house_1870_1871",
       "structure_id": "cook_county_court_house_1871"
@@ -505,7 +515,7 @@
       "baked_ao": false,
       "bytes": 1442960,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "3faa0dbd05efc18c05949620b0cc30c557a59320ae4476bb61e348e9c77273e6",
+      "inputs_sha256": "c9cfc755ac9c4f58c68cf5d19ed856f6b806b30261d148ccfbdde5a2971911c7",
       "kind": "generated",
       "phase_id": "square_1853_1871",
       "structure_id": "court_house_square_1871"
@@ -515,7 +525,7 @@
       "baked_ao": false,
       "bytes": 1372756,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "5657cdc1e3b1b14d483b2d13ece52c4c7b22d54952b908649dde855e12a8ec40",
+      "inputs_sha256": "2de5f878641265e46caf9663636a9d56ee28823e0bc53bdafa59895233fffd79",
       "kind": "generated",
       "phase_id": "opera_house_1865_1871",
       "structure_id": "crosbys_opera_house_1871"
@@ -525,7 +535,7 @@
       "baked_ao": false,
       "bytes": 534488,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "e50f6a9b561b8e2e6794464daf112fe52fbd9271e8debcb3f8a14b36418fdc60",
+      "inputs_sha256": "5749cb0b3478249f13e4dffd7760caae7f0c13fc834ff11c22cc2205546db15f",
       "kind": "generated",
       "phase_id": "block_1865_1871",
       "structure_id": "crosbys_west_neighbour_1871"
@@ -535,7 +545,7 @@
       "baked_ao": false,
       "bytes": 170716,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "3251069e88e1c37fa930bc75c90e6d9434082db67b76960a32576fb8959530c1",
+      "inputs_sha256": "17a864948f6356a1d70788687257fe64b516dec2caf076da79de89d2c47f379a",
       "kind": "generated",
       "phase_id": "cottage_1871",
       "structure_id": "dalton_cottage_1871"
@@ -545,7 +555,7 @@
       "baked_ao": false,
       "bytes": 55372,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "8b5d92b4b33bd05f20cd546486d8478410c720874c3328710e2f719b2814b164",
+      "inputs_sha256": "0e29810f6d48dfd0af4110f40fc88cf75398bb5da426e7e6857da64c7232ebae",
       "kind": "generated",
       "phase_id": "shed_1871",
       "structure_id": "dalton_shed_1871"
@@ -555,7 +565,7 @@
       "baked_ao": false,
       "bytes": 1011416,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "98edfc04eabe44ebe05ab5b94162b1a114d72a05d8e8f49c6fe8e873e0d76b8b",
+      "inputs_sha256": "b18bf6500891164f6bf34d053f454376ca29c77614132704c233440b403b2d4a",
       "kind": "generated",
       "phase_id": "block_1866_1871",
       "structure_id": "dearborn_51_55_block_1871"
@@ -565,7 +575,7 @@
       "baked_ao": false,
       "bytes": 662516,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "07dd1e68bf19eb604be8fc6f479f773698b6e5a7d8591ad4935907a7cc6c53c0",
+      "inputs_sha256": "e4fe7db00bb98ff7012431a6cbb83ecb8b88ae0ca030b2e4feff40388534a77b",
       "kind": "generated",
       "phase_id": "front_by_1871",
       "structure_id": "dearborn_front_south_of_tribune_1871"
@@ -575,7 +585,7 @@
       "baked_ao": false,
       "bytes": 922348,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "e34c59ada803cef796342f3d3fc7d25865d4a1bd7429f8d48a988c0eb19757aa",
+      "inputs_sha256": "96c91db783d87254a4e443a952be2547ac31dcc198ed3d99c7732367f70d6ca9",
       "kind": "generated",
       "phase_id": "block_1866_1871",
       "structure_id": "dearborn_randolph_corner_1871"
@@ -663,7 +673,7 @@
       "baked_ao": false,
       "bytes": 1807108,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "3a391eec6844f82b771dc480f4f9902156b4e05b2f30feecac54baa3a2abaf8f",
+      "inputs_sha256": "a66609760feb3b75d0fdd3ccdad3d98c41cce29c3df1bf9d18f2044e377e7145",
       "kind": "generated",
       "phase_id": "block_1871",
       "structure_id": "drake_block_1871"
@@ -758,7 +768,7 @@
       "baked_ao": false,
       "bytes": 1117112,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "772f9bab43553781443fc65deec08e413e5cfd738cdffa9d92dd334b0720376a",
+      "inputs_sha256": "73defc3e5acf8dbde38b6c81caa6b5c23b3b353bbfa0440696c913149d63c886",
       "kind": "generated",
       "phase_id": "hall_1869_1871",
       "structure_id": "farwell_hall_1871"
@@ -768,7 +778,7 @@
       "baked_ao": false,
       "bytes": 3200748,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "5dbbbeb0543216c4c4c103887e30837aa1f97745e4197661ff45f4d2a6c9a4a6",
+      "inputs_sha256": "65c63526ce372797d4e05d6e363f1219e472e23e28d4ffff0bbd8f6a7fac400b",
       "kind": "generated",
       "phase_id": "store_1868_1871",
       "structure_id": "field_leiter_1871"
@@ -1048,7 +1058,7 @@
       "baked_ao": false,
       "bytes": 1128800,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "857df299b1915efe346a0914bc8fc47376afdd91db35254cbf543bc91a46ef40",
+      "inputs_sha256": "71b1fe99d3fca0a548fffb4ff55b28fc7003b6af710fd9c75252c79af9303a15",
       "kind": "generated",
       "phase_id": "bank_1868_1871",
       "structure_id": "first_national_bank_1871"
@@ -1107,7 +1117,7 @@
       "baked_ao": false,
       "bytes": 169696,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "118c6328f2ce8732be02deb358afd85a99189cbe6097e0684d03b6d9b06d9bea",
+      "inputs_sha256": "80c6435bb0fcf9b137cc769676f0d50b519987ecba81ffe4d0591ab7285d9861",
       "kind": "generated",
       "phase_id": "cottage_1871",
       "structure_id": "forbes_cottage_1871"
@@ -1362,7 +1372,7 @@
       "baked_ao": false,
       "bytes": 527396,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "2a14de7e334018055490d8de0dbb103915b7c5884633a83a5f0e61b5fdcca87b",
+      "inputs_sha256": "cbdc378e36eb5a76227c365dcf61ed046b097c55a0cc87f9204a71d26a6389a0",
       "kind": "generated",
       "phase_id": "elevator_1871",
       "structure_id": "galena_elevator_1871"
@@ -1451,7 +1461,7 @@
       "baked_ao": false,
       "bytes": 7817988,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "3803295234b43924024082660d3d55a05729ccbe23b5195a127e57833da73ee7",
+      "inputs_sha256": "49d31a38fda9f2350e1d0d76bc3527faa08e14934cec67773f624c7d6d146e2e",
       "kind": "generated",
       "phase_id": "hotel_shell_1871",
       "structure_id": "grand_pacific_hotel_1871"
@@ -1461,7 +1471,7 @@
       "baked_ao": false,
       "bytes": 1220828,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "beac660902cbf26ee5e602d8240c57d94945f37c1b3e94095247ed85b045f0f8",
+      "inputs_sha256": "d49628fec651bb64ca4e15835afdbc36aeec2a37e3117e59e0a744aba632fcf4",
       "kind": "generated",
       "phase_id": "depot_1856_1871",
       "structure_id": "great_central_depot_1871"
@@ -1471,7 +1481,7 @@
       "baked_ao": false,
       "bytes": 428264,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "e7bf88982e62f7753607cf1e2f5c25ec512f203355dabcb1645b04e4e2a0fc10",
+      "inputs_sha256": "2b8c5c950ee2409731ca15073bdc4394aaabc8e2237195decc7de6a872b2f90c",
       "kind": "generated",
       "phase_id": "saloon_by_1871",
       "structure_id": "green_room_saloon_1871"
@@ -3385,7 +3395,7 @@
       "baked_ao": false,
       "bytes": 321924,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "3b0701d0ed4fba0fdbee026dfc9030b2c1bb65cb9c3bd0d0d4b7e80a01f6a6de",
+      "inputs_sha256": "85ad8662b8d34c7d15d94f10e011edc44f8c1b13c532bda2e1847297898df9f6",
       "kind": "generated",
       "phase_id": "house_1838_1871",
       "structure_id": "huntoon_house_1871"
@@ -3415,7 +3425,7 @@
       "baked_ao": false,
       "bytes": 666264,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "f003c134a7a0e3417249435fd3af1578ca9e0725901fccf9f91560a49d6e3e35",
+      "inputs_sha256": "9b16084e4ede7cae146660fea831cdd977436f813008de02b2705047bcbf860c",
       "kind": "generated",
       "phase_id": "office_1871",
       "structure_id": "illinois_central_land_department_1871"
@@ -3425,7 +3435,7 @@
       "baked_ao": false,
       "bytes": 319580,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "92fe464ecf4d64810faa8ece1a34c44984313e98a9c270b99531743e0b4a2c3b",
+      "inputs_sha256": "2f371d50c2b97d9b059ea3fbea522703897eb3b390759446b86322422139f898",
       "kind": "generated",
       "phase_id": "elevator_1871",
       "structure_id": "illinois_river_elevator_1871"
@@ -3929,7 +3939,7 @@
       "baked_ao": false,
       "bytes": 15656,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "50345c3b134accd916631fbcf975e9126d54247ac07b792e853b88588939f785",
+      "inputs_sha256": "437909e553334f66df066072a6c4eef43767439033766e5fcf110a885b1a781d",
       "kind": "generated",
       "phase_id": "shore_1860_1871",
       "structure_id": "lake_shore_sands_1871"
@@ -4118,7 +4128,7 @@
       "baked_ao": false,
       "bytes": 979980,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "4aea2e74123c5a69ee2e20111222694571bb4c6904fb48168f04e246071e711f",
+      "inputs_sha256": "5846615e28fca203a96b229f4f8b9ed14ebe3c8fc8241c0ea9198ab8d08c9237",
       "kind": "generated",
       "phase_id": "block_by_1871",
       "structure_id": "madison_dearborn_sw_corner_block_1871"
@@ -4128,7 +4138,7 @@
       "baked_ao": false,
       "bytes": 453448,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "de7281dc48c58be2b78291f6752cf745ca2b33ccc1aa5b83bda00a8d97c5d868",
+      "inputs_sha256": "a62162d2415a5ff2496f8a4a2f67ed86cfab3ea27f4de2b63dd826870bc2d7e0",
       "kind": "generated",
       "phase_id": "front_by_1871",
       "structure_id": "madison_front_west_of_corner_block_1871"
@@ -4138,7 +4148,7 @@
       "baked_ao": false,
       "bytes": 284840,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "37cf567cb745e272fbae8de1873e9dd13212e1166d2e0bb6b7d4c037ac4b2d2b",
+      "inputs_sha256": "6864f1c54f0115bf2370230dc465ba2df00da3141e60f3a9f1fb8a0d7a82a322",
       "kind": "generated",
       "phase_id": "shop_by_1871",
       "structure_id": "madison_low_front_east_of_green_room_1871"
@@ -4293,7 +4303,7 @@
       "baked_ao": false,
       "bytes": 918008,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "48ef0bd6171ce4669d98beec6422e82b6167e5d9cb36c906379916b25db0f94f",
+      "inputs_sha256": "467b59467ed2e6d7d1a7971013664732cb432f264c4fbce0275d1849dd820ff5",
       "kind": "generated",
       "phase_id": "theatre_1857_1871",
       "structure_id": "mcvickers_theatre_1871"
@@ -4303,7 +4313,7 @@
       "baked_ao": false,
       "bytes": 1483452,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "e3d2dc0375ab2e0e8a0d8754cd75d22d0da25ac7057dee942aca37943b285657",
+      "inputs_sha256": "7f485dc30d81140192f8d4e9e64dbd02091d37c63009b2ec5c16c2335fb92197",
       "kind": "generated",
       "phase_id": "office_1870_1871",
       "structure_id": "merchants_insurance_building_1871"
@@ -4323,7 +4333,7 @@
       "baked_ao": false,
       "bytes": 1172168,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "aeef8283f3437be5897ca268e6a4852af73c3374223adb38ec7db6a3e0ed7eaa",
+      "inputs_sha256": "0d0bf553539aad1041c8d683c0a6d13eef0f49081d1da32908888ccc8278353f",
       "kind": "generated",
       "phase_id": "hotel_1870_1871",
       "structure_id": "michigan_avenue_hotel_1871"
@@ -4389,7 +4399,7 @@
       "baked_ao": false,
       "bytes": 369012,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "f17b063af8babec572bc92eb52fb3aaea93295722f23205a7ce6f3a68016cbd4",
+      "inputs_sha256": "7289b34782c08d93e0976b1b2246a4fe9d45bd6ebf81f08c60a7f85cd45dd8f1",
       "kind": "generated",
       "phase_id": "elevator_1871",
       "structure_id": "munger_armour_elevator_1871"
@@ -4419,7 +4429,7 @@
       "baked_ao": false,
       "bytes": 330396,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "18f1a7abb1bc4d9230c8ad48fc3dc57f1d91c6fc46343ba0526a910f163f8be2",
+      "inputs_sha256": "ac28d65b1dfef87b7e37966206d77e499ab02f91b7c1ed4499980763b8dac580",
       "kind": "generated",
       "phase_id": "elevator_1871",
       "structure_id": "national_elevator_1871"
@@ -4564,7 +4574,7 @@
       "baked_ao": false,
       "bytes": 328608,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "6dc9bb16012b76ec2f0111c3ee204a9f189009c87575444a0e9296fc3e820106",
+      "inputs_sha256": "d8ca49f52d7116220837a7f13b82f11876f833768ce959ed36459e5e7d58ddf9",
       "kind": "generated",
       "phase_id": "house_1860_1871",
       "structure_id": "ogden_house_1871"
@@ -4583,7 +4593,7 @@
       "baked_ao": false,
       "bytes": 1318236,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "da57aea2f28282b267012c6e567fe69e0bdb7dd0c6e0b6d1a0e6b14fd081c39e",
+      "inputs_sha256": "f24509faaba0b19a286fada13ca75a9b3ae7d42d5b0b8f6f1922e9d1f9f99f99",
       "kind": "generated",
       "phase_id": "graves_1860_1871",
       "structure_id": "old_city_cemetery_1871"
@@ -4593,7 +4603,7 @@
       "baked_ao": false,
       "bytes": 69144,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "587409818cae0d89132a842f62b9ed63946a99f16fa831d97f8dc2c63b2a4a67",
+      "inputs_sha256": "c22309e69cadfcea74a2fd008211f874eb0930266e7dbfd291addc587646c66e",
       "kind": "generated",
       "phase_id": "barn_1871",
       "structure_id": "oleary_barn_1871"
@@ -4603,7 +4613,7 @@
       "baked_ao": false,
       "bytes": 175588,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "74bfadfe6b30300eb3d6318387f3e96bb01927e6098e90d99e52ef87a4bdb8b6",
+      "inputs_sha256": "e1018ba344a72a1a38d5cacd17b2bc0b0261e383d3e1a8121518449977b9017f",
       "kind": "generated",
       "phase_id": "cottage_1871",
       "structure_id": "oleary_cottage_1871"
@@ -4642,7 +4652,7 @@
       "baked_ao": false,
       "bytes": 1868796,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "ace53bdf7d1026a507bbfb6985fe33e28dcb739cd193a8c3f9873ebab3e38ac5",
+      "inputs_sha256": "5bf2d6b95a9c9ffa513204ef29f5812d6845169d1f44b66a0a6f9921a2375fbb",
       "kind": "generated",
       "phase_id": "hotel_1870_1871",
       "structure_id": "palmer_house_1871"
@@ -4652,7 +4662,7 @@
       "baked_ao": false,
       "bytes": 997432,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "6d1eab3c0146235afc1a8a95c06c1a6d3483b38c2c19fb6497bd2a352c6f2d03",
+      "inputs_sha256": "4651d7a945193343a71fbde1e855254cd5b36af1a5b98128825c719e73704110",
       "kind": "generated",
       "phase_id": "stable_1871",
       "structure_id": "parmelee_stables_1871"
@@ -4698,7 +4708,7 @@
       "baked_ao": false,
       "bytes": 2018940,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "1ff32d238a29163f4235a3495ae6da3a3471b70c7a8d18e92ca0124cad118926",
+      "inputs_sha256": "9aefe88e4bbbefd9cc1b516f577f8ee02a5fdd8287313adcac6e83ee54b65e55",
       "kind": "generated",
       "phase_id": "government_building_1855_1871",
       "structure_id": "post_office_custom_house_1871"
@@ -4937,7 +4947,7 @@
       "baked_ao": false,
       "bytes": 64496,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "556367c6536b2953025f3fcad09cd74889d7a089896091f9fc921c8a40ef3bf1",
+      "inputs_sha256": "5b1af3af44ea88f08dc4f8790174c9877326307b9dfc43b5250be54d0798bd41",
       "kind": "generated",
       "phase_id": "grounds_1867_1871",
       "structure_id": "pumping_works_grounds_1871"
@@ -10430,7 +10440,7 @@
       "baked_ao": false,
       "bytes": 835312,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "f0b72204eae14f016d0cd5651eefd0fc1df906b65755118420ada39548cc31dd",
+      "inputs_sha256": "11ef77ee672ebf91fe82672c3d5aebb450371f2a192138b183ba5a74453da374",
       "kind": "generated",
       "phase_id": "store_1866_1871",
       "structure_id": "reeds_temple_of_music_1871"
@@ -10498,7 +10508,7 @@
       "baked_ao": false,
       "bytes": 385712,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "7c9611edf625db20a446ee07595fbc1f8176535b7ddf5122c1ad51b95c345891",
+      "inputs_sha256": "b7bfd0e034336182404c814c0c535af528d77f7f68e776f1c774d7724b0d83bb",
       "kind": "generated",
       "phase_id": "elevator_1871",
       "structure_id": "rock_island_elevator_a_1871"
@@ -10508,7 +10518,7 @@
       "baked_ao": false,
       "bytes": 458544,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "a2ef125fe633ae747b8fcfa8e8ddf3005de99f112e73ba4029a6e596a225743e",
+      "inputs_sha256": "86a22f3898f3fec76af49ac7b7787adc5f5ea0709d2f235d9b01da421bc39f6b",
       "kind": "generated",
       "phase_id": "elevator_1871",
       "structure_id": "rock_island_elevator_b_1871"
@@ -10518,7 +10528,7 @@
       "baked_ao": false,
       "bytes": 274688,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "b01b70d0ef0f8f60c34357ca0974d2579185cc6eee3238e8f9efd62bf5bcb72d",
+      "inputs_sha256": "d19c56ecb069ae545dc61b261b3e9fa0029abc83bba178d0b656df8be243304a",
       "kind": "generated",
       "phase_id": "works_1871",
       "structure_id": "roelle_works_1871"
@@ -10568,7 +10578,7 @@
       "baked_ao": false,
       "bytes": 1214948,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "1335af543205af9c965153e1d96d9e328a391b4a4a87196b667efdf39b119aad",
+      "inputs_sha256": "c41fdc4576b1a12c5cf9a33e8c869223902aa7ba144fd9425455d1ad84a639a7",
       "kind": "generated",
       "phase_id": "college_1867_1871",
       "structure_id": "rush_medical_college_1871"
@@ -10616,7 +10626,7 @@
       "baked_ao": false,
       "bytes": 1136008,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "f1efcace2f12c3bfd8c665a1c10ea98937614ed66f718ce7ce60c313b1bce3e7",
+      "inputs_sha256": "4f285ed971bcb46318fa17aee6f6c51d056a87ce1cb85f0addac36a2a0107680",
       "kind": "generated",
       "phase_id": "church_1851_1871",
       "structure_id": "second_presbyterian_church_1871"
@@ -10636,7 +10646,7 @@
       "baked_ao": false,
       "bytes": 548424,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "dfef67e921950dea9e17e0c963bb765674c8acb6ca4b9743eb412d78cc58d6ed",
+      "inputs_sha256": "5f10bdaea52f2ce46973f0840ac09e77ca54f5bd294170dd1589635a2ca8a024",
       "kind": "generated",
       "phase_id": "block_1865_1871",
       "structure_id": "second_presbyterian_north_block_1871"
@@ -10656,7 +10666,7 @@
       "baked_ao": false,
       "bytes": 2510872,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "1b164047928e1ad89d71b95c77c3bb6d605c8b83e9b466897eb152441dd82282",
+      "inputs_sha256": "3fd9451dfc7c371c5baf2248bacb1d77ed8a6ee56a9bdc7f38173873d073b09e",
       "kind": "generated",
       "phase_id": "sherman_1861_1871",
       "structure_id": "sherman_house_1871"
@@ -10771,7 +10781,7 @@
       "baked_ao": false,
       "bytes": 876164,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "551bfd5c74e2ba92178dfeb3136a470012e77aa90b7a09c2e014ddf3009ce369",
+      "inputs_sha256": "c9f112e6de7f49b5c52210fbc96825a34145783fe1abf4c27c2acb091492efb5",
       "kind": "generated",
       "phase_id": "church_1869_1871",
       "structure_id": "st_michaels_church_1871"
@@ -10781,7 +10791,7 @@
       "baked_ao": false,
       "bytes": 400996,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "e1aa6b93f06891e47c9f05623d5009f6ff6bea46d5202d2d90ee627bdc36727b",
+      "inputs_sha256": "89d647191478e337c98f75e0303ba7f1574cab06a938302df7f07b8c9a496c45",
       "kind": "generated",
       "phase_id": "church_1868_1871",
       "structure_id": "st_pauls_church_1871"
@@ -10791,7 +10801,7 @@
       "baked_ao": false,
       "bytes": 236396,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "486dcd512640a230d979b86f83f3c7f7e413c3baafc5fd5f1dd63e37d8276e8b",
+      "inputs_sha256": "7b96b88f4dba2217fd2beba49e2e9ea62a1e8a9f2d0d273c2e4608234985e321",
       "kind": "generated",
       "phase_id": "house_1868_1871",
       "structure_id": "st_pauls_priests_house_1871"
@@ -10801,7 +10811,7 @@
       "baked_ao": false,
       "bytes": 360912,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "b198dbc7fb28a85b0d1ff7c02cfe231b37cf0b6d36be850f32698a4cf5a34d4e",
+      "inputs_sha256": "d564d5da24719888639e9b9dba1bf8ccb03d9f343e7cfe048e74cea48915a1ae",
       "kind": "generated",
       "phase_id": "school_1868_1871",
       "structure_id": "st_pauls_school_1871"
@@ -10811,7 +10821,7 @@
       "baked_ao": false,
       "bytes": 626772,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "b3338d9f726069f40dddd129db73bedb1e5f7596d5b0914613d266925134a618",
+      "inputs_sha256": "69a70ab90ba5fe14fa88d37607e53dfc3e81d32c7d5abdbe2146cc37103ac0f2",
       "kind": "generated",
       "phase_id": "store_block_1868_1871",
       "structure_id": "state_street_block_north_of_field_leiter_1871"
@@ -10821,7 +10831,7 @@
       "baked_ao": false,
       "bytes": 578520,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "4cdec5dff72a8f81b02ddc69fe988cf22dcbdb48ef32bc59767fba6582f7e07d",
+      "inputs_sha256": "6cf7dbfe0cb99dcddd5b9bb2eafebfd47177f070b307b3ad7fbac16ffabf1fe4",
       "kind": "generated",
       "phase_id": "block_1868_1871",
       "structure_id": "state_street_block_north_of_palmer_house_1871"
@@ -10869,7 +10879,7 @@
       "baked_ao": false,
       "bytes": 167064,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "3d41a6bc221dae1559ae8901b93d6f5d78d7c782a73619f0b436ae7b7245482d",
+      "inputs_sha256": "ac51c2a2f8bf58f6614cb5862a336f57c760c9ea46c466df5c5871ab607b9a72",
       "kind": "generated",
       "phase_id": "house_1871",
       "structure_id": "sullivan_house_1871"
@@ -10897,7 +10907,7 @@
       "baked_ao": false,
       "bytes": 2209328,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "656fa1950e9fce7ea192d09557fdd997139a4f13154097d226acadf9f0d098a6",
+      "inputs_sha256": "239ebb8e961466a3cf7fb9bcae4f45605161081ccede4246b2227e57363d22d6",
       "kind": "generated",
       "phase_id": "terrace_1856_1871",
       "structure_id": "terrace_row_1871"
@@ -10992,7 +11002,7 @@
       "baked_ao": false,
       "bytes": 1697248,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "7e97438f60d4fbbb861462ba29c98639767f4a5cfae7c7a6349e2a1ec15199c7",
+      "inputs_sha256": "b85da8e054d087c4c3a7977ed85d1d8f9eb4b7b28678ac276062bd02753a44da",
       "kind": "generated",
       "phase_id": "hotel_1850_1871",
       "structure_id": "tremont_house_1871"
@@ -11020,7 +11030,7 @@
       "baked_ao": false,
       "bytes": 1324060,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "e8e30517f2b4598c4c270d5701de3dc45976cdec958abb8139938ae48cdbd26d",
+      "inputs_sha256": "fac9075f3bd1b2da0f671687b5ca292c91349a13effae3115a9fa9a93e9c09f5",
       "kind": "generated",
       "phase_id": "office_1869_1871",
       "structure_id": "tribune_building_1871"
@@ -11060,7 +11070,7 @@
       "baked_ao": false,
       "bytes": 910920,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "e932111704b0bb1c569337b1b9defb6bb3e08150e63c42958b3b1772f246652b",
+      "inputs_sha256": "c93110a51bd3ece0f2f9f224114b811c4ee360061811d4e27683920ba902ee42",
       "kind": "generated",
       "phase_id": "grounds_1866_1871",
       "structure_id": "university_grounds_1871"
@@ -11070,7 +11080,7 @@
       "baked_ao": false,
       "bytes": 4943756,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "8acd4a9cf1de1f6015660d643e374b5ee0403284ae6c8124656566b64662c11e",
+      "inputs_sha256": "97df295cbcee93de7c37a97da4f25470c6175c80ed76ca2cfa36683935567f97",
       "kind": "generated",
       "phase_id": "university_1866_1871",
       "structure_id": "university_of_chicago_1871"
@@ -11127,7 +11137,7 @@
       "baked_ao": false,
       "bytes": 542216,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "7656aa121ed4d3871de99333128d29b5e1bae35adbb083038a5114c6f75d2099",
+      "inputs_sha256": "5e3c8fd5a72ad3721b734199a5103ec6baa0222e75c0989522144cfb3e65f05d",
       "kind": "generated",
       "phase_id": "block_1865_1871",
       "structure_id": "washington_block_west_of_wabash_1871"
@@ -11137,7 +11147,7 @@
       "baked_ao": false,
       "bytes": 52404,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "3a5db9b38b11ff5a7359efa6e3a2d0c1af81a4345ef44cfae2766048e44d24c2",
+      "inputs_sha256": "b183c315cefbd55fc83658546dacb35767db4d325df3f027fc8e03a09bfa2a20",
       "kind": "generated",
       "phase_id": "square_1860_1871",
       "structure_id": "washington_square_1871"
@@ -11147,7 +11157,7 @@
       "baked_ao": false,
       "bytes": 557940,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "2dde6d1a6221e2cd6f4c2e0514a10c6b9af1f9eda80f5d4e2577b44d09bb6a45",
+      "inputs_sha256": "90e31ec3f55b5fc0cc68978f5263c3f8ff3471733786ac87c500fa0986b73edf",
       "kind": "generated",
       "phase_id": "block_1868_1871",
       "structure_id": "washington_street_block_east_of_field_leiter_1871"
@@ -11195,7 +11205,7 @@
       "baked_ao": false,
       "bytes": 65248,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "88816974abfaa9b8c455080a4b3b93aabf8dab5db98b4c34c7b9cfc34e34f0af",
+      "inputs_sha256": "6e8ff0cbfd7d6155d9d5a873e554f7badfd11343d829358488a132421e1a80f7",
       "kind": "generated",
       "phase_id": "grounds_1867_1871",
       "structure_id": "water_tower_grounds_1871"
@@ -11241,7 +11251,7 @@
       "baked_ao": false,
       "bytes": 343032,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "71db418dac967b0f79e45857a45af6aaba93451610df1b3aed16f62a0220420e",
+      "inputs_sha256": "c2b2a954d4e5e4a98e05d55c0a0c9c2edb64b4320d9a8e039aa57706527b4a95",
       "kind": "generated",
       "phase_id": "elevator_1871",
       "structure_id": "wheeler_elevator_franklin_1871"
@@ -11291,7 +11301,7 @@
       "baked_ao": false,
       "bytes": 1346624,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "59980424fe7b603793d8f07b64336f5314b147de45198cdc483e85d87d3cb611",
+      "inputs_sha256": "a262667b890215be4bdf8708d57cd10671c5557653759cd8150151ea47cd5146",
       "kind": "generated",
       "phase_id": "grounds_1871",
       "structure_id": "white_stockings_ball_grounds_1871"
@@ -11346,7 +11356,7 @@
       "baked_ao": false,
       "bytes": 452388,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "c93030d0c3f656173068c04d0ffcc3583f5ab4961564f171effc022b579cb2c4",
+      "inputs_sha256": "c4b9a9aa4ceace217788fd2e3ba1aef177d4809d60324c5c324be727da95fe15",
       "kind": "generated",
       "phase_id": "stable_1871",
       "structure_id": "wrights_stable_1871"

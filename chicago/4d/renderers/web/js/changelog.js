@@ -1,4 +1,27 @@
 export const CHANGELOG = [ // newest first
+  { v: 3536, ts: '2026-12-04T04:11:32.958Z', date: 'Dec 3, 2026, 10:11 PM CT', title: 'Townspeople\'s clothes in separate colours, hats that fit', kind: 'improvement',
+    items: [
+      '1835 and 1871 men and boys wear jackets, waistcoats, shirts and trousers of different cloths.',
+      'Trousers fall straight from the knee; boys\' jackets hang loose from the chest.',
+      'Heads no longer poke through hat crowns, and 1871 cloth caps are proper peaked caps.',
+      'In the 1812 battle story, the soldiers who were in white work clothes now march out in the company\'s blue coats.',
+    ] },
+  { v: 3535, ts: '2026-12-04T03:14:36.815Z', date: 'Dec 3, 2026, 9:14 PM CT', title: 'Nearby menu on the right; board 1871 trains and omnibuses', kind: 'feature',
+    items: [
+      'R, the Nearby key or a controller opens one menu on the right: people and buildings with Examine, then Around you. Actions return to it.',
+      'Walk up to a moving train, horse car or omnibus and Board leads the menu; a click on it offers it too.',
+      'Story and question cards fold and drag; omnibus wheels turn.',
+    ] },
+  { v: 3534, ts: '2026-12-04T03:02:51.521Z', date: 'Dec 3, 2026, 9:02 PM CT', title: 'Edit and replay Places cleanup', kind: 'feature',
+    items: [
+      'Compare the original Wine Store scan and refine, move or remove its furnishings.',
+      'Adjust photographed floor and wall finishes, then replay and export the arrangement.',
+    ] },
+  { v: 3533, ts: '2026-12-04T02:22:28.329Z', date: 'Dec 3, 2026, 8:22 PM CT', title: 'Today\'s street address shows again without Expert mode', kind: 'fix',
+    items: [
+      'The readout under the compass gives today\'s street and house number for everyone, as it did before.',
+      'Expert mode keeps the TODAY key that opens Google Street View from where you stand.',
+    ] },
   { v: 3532, ts: '2026-12-04T01:24:32.733Z', date: 'Dec 3, 2026, 7:24 PM CT', title: 'Find and rearrange Wine Store objects', kind: 'feature',
     items: [
       'Explore rebuilt tables, chairs, counters and shop fittings with photographic textures taken from the scan.',
