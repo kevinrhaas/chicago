@@ -824,3 +824,31 @@ console.log('Prairie younger residents: supervision, shared walks, door care, me
   assert(far.walks === 0 && far.jumped > 0, 'far from any eye, he is put there');
 }
 console.log('T-3744: people seen from the air walk and turn, never jump');
+
+// T-3553 (owner, 2026-12-04, 1912 Prairie: "sometimes it gets excessively crowded"): a talk at its
+// hour calls nobody more of the household out of its door while `householdOut` of it are out before
+// it already; the talker keeps to their place. Without the cap the one indoors is called out.
+{
+  const S = 'burns_house_1812', E = 797.15, N = 113.44;
+  const rec04 = (id, day, at) => ({ ...rec(id, { day: [{ spans: day }] }, at), scene: '1904' });
+  const run = (householdOut) => {
+    const out = [0, 1, 2].map((i) => actorOf(rec04(`out_${i}`, [IN(0, 1, S), OUT(1, 24, E + 3 + i * 1.7, N + 3, 0, { activity: 'work' })], [E + 3 + i * 1.7, N + 3, 0]), `Out ${i}`));
+    const talker = actorOf(rec04('talker', [IN(0, 1, S), OUT(1, 24, E + 2, N - 3, 0, { activity: 'talk', doing: 'a conversation with a household member' })], [E + 2, N - 3, 0]), 'Talker');
+    const indoors = actorOf(rec04('indoors', [IN(0, 24, S)], [E, N, 0]), 'Indoors');
+    indoors.indoors = true;
+    const actors = [...out, talker, indoors];
+    const l = createHumanDays({ humans: { actors, shown: true }, three, hour: () => 10, date: () => '1904-07-01', doors,
+      // The three out are busy (held at their own work), as a talking household's are.
+      visitor: () => ({ e: E + 6, n: N }), held: (a) => out.includes(a), householdOut });
+    for (let i = 0; i < 300; i++) {
+      for (const a of actors) if (a.pending) { const p = a.pending; a.pending = null; a.e = p.end.e; a.n = p.end.n; a.state = 'standing'; p.onArrive?.(a); }
+      l.update(0.1);
+    }
+    const of = (a) => l.people.find((p) => p.actor === a);
+    return { called: !!of(indoors).social || !indoors.indoors, talkerOut: !talker.indoors };
+  };
+  const open = run(Infinity), capped = run(3);
+  assert(open.called, `with no cap the talker calls one more of the household out (${JSON.stringify(open)})`);
+  assert(!capped.called && capped.talkerOut, `with three out, nobody more comes out and the talker keeps to their place (${JSON.stringify(capped)})`);
+}
+console.log('T-3553: a talk calls no fourth of a household out of its door');

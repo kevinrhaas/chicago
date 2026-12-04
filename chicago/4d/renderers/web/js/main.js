@@ -4844,6 +4844,9 @@ async function boot() {
     const workActors = new Set();   // T-3553: drawn at their work by work-activity.js, not human-tasks.js
     api.days = createHumanDays({ humans: api.humans, three: THREE, hour: sunHour, date: () => world.sunDate ?? null,
       doors, interactions, inside, spawn,
+      // T-3553: a 1904 household takes turns out of its door, three at a time (prairie_people.py
+      // OUT_AT_ONCE); a talk at its hour calls no fourth out of it.
+      householdOut: String(YEAR) === '1904' ? 3 : Infinity,
       // T-3553: the kinds of work a span's words name, so people at work do it (human-tasks.js);
       // not the one whose work work-activity.js draws with its own kit and hands.
       tasks: { ...humanTasks, skip: (id) => workActors.has(id) },

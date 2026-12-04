@@ -149,8 +149,42 @@ def main():
                         lawn.append((p['person'], s['doing'], q['local_e'], q['local_n']))
     assert not lawn, f'swept off the paving: {lawn[:5]}'
     assert len(maids) >= 75, f'only {len(maids)} sweep their entrance'
+    # T-3553 (owner, 2026-12-04, 1912 Prairie at 9:15 on 1 July: ten of one household at the front
+    # gate at once, "sometimes it gets excessively crowded"): a household takes turns out of its
+    # door, never more than OUT_AT_ONCE out before it at any quarter hour (a supervised child counts
+    # with the adult who comes out with them), and nobody loses an outing for it.
+    from prairie_people import OUT_AT_ONCE, SPREAD_M
+    bydoor = {}
+    for p in inside:
+        bydoor.setdefault(p['door'], []).append(p)
+    crowded, close, pairs = [], 0, 0
+    for door, ps in bydoor.items():
+        for si in range(3):
+            for q in range(96):
+                h = q / 4 + .01
+                n = sum(2 if p.get('supervised') else 1 for p in ps for s in p['day'][si]['spans']
+                        if not s['indoors'] and s['from'] <= h < s['to'])
+                if n > OUT_AT_ONCE:
+                    crowded.append((door, si, h, n))
+            for i, a in enumerate(ps):
+                for b in ps[i + 1:]:
+                    for x in a['day'][si]['spans']:
+                        for y in b['day'][si]['spans']:
+                            if x['indoors'] or y['indoors'] or not (x['from'] < y['to'] and y['from'] < x['to']):
+                                continue
+                            pairs += 1
+                            close += math.hypot(x['at']['local_e'] - y['at']['local_e'], x['at']['local_n'] - y['at']['local_n']) < SPREAD_M
+    assert not crowded, f'more than {OUT_AT_ONCE} of a household out at once: {crowded[:5]}'
+    for p in inside:
+        for day in p['day']:
+            outs = [s for s in day['spans'] if not s['indoors']]
+            assert len(outs) == 3 and all(s['to'] - s['from'] >= .25 for s in outs), f"{p['person']}: an outing lost"
+    # Those out together stand apart where their frontage has room (2,311 of 7,762 such pairs were
+    # within SPREAD_M before; the rest are pinched frontages).
+    assert close <= max(60, pairs // 50), f'{close} of {pairs} household pairs out together stand within {SPREAD_M} m'
     print(f'ok Prairie Avenue: {len(ids)} cards, {len(inside)} distinct lazy residents, complete seasonal days and canonical doors; '
-          f'{len(maids)} sweep {swept} places, all paved')
+          f'{len(maids)} sweep {swept} places, all paved; at most {OUT_AT_ONCE} of a household out at once, '
+          f'{close} of {pairs} out together within {SPREAD_M} m')
 
 
 if __name__ == '__main__':
