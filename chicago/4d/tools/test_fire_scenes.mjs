@@ -68,8 +68,37 @@ ok(new Set(Object.values(fsc.MOVERS).filter((m) => m.team).map((m) => m.team)).s
 ok(Object.values(fsc.MOVERS).every((m) => !m.load || stillKinds.has(m.load)), 'the loads are the stage\'s');
 ok(saddle.stage_scenes.includes('1871') && saddle.tack['1871'] && saddle.rider.also['1871'].includes(fsc.RIDER_DRESS), 'the rider: an 1871 saddle, on a figure the riding gate seats');
 const moving = (x) => x.beats.filter((b) => b.show && Array.isArray(b.walk));
+// ── T-3830: the fire companies ───────────────────────────────────────────────────────────────
+const CREW = /^fire_roam_(engine|hose|draft)_/;
+const SEATS = new Set(Object.values(fsc.MOVERS).flatMap((m) => (m.crew ?? []).filter((c) => c.seat).map((c) => c.seat.join(','))));
+let engineStreets = 0;
+function firemen(p, tag, c, crew) {
+  const teams = new Map((p.stage.teams ?? []).map((t) => [t.team, t]));
+  for (const t of teams.values()) if (t.body) ok(fsc.MOVERS[t.mover]?.body === t.body || t.mover === 'draft', `${tag}: ${t.team} dressed as its mover's ${t.body}`);
+  if ([...teams.values()].some((t) => t.mover === 'engine')) engineStreets++;
+  for (const x of crew) {
+    ok(x.wear === fsc.FIREMAN_WEAR && x.dress === fsc.FIREMAN_DRESS && /fireman|pipeman|engineer/i.test(x.name), `${tag}: ${x.extra} in a fireman's dress`);
+    if (x.ride) {
+      const t = teams.get(x.ride.team);
+      ok(t && SEATS.has(x.ride.seat.join(',')) || x.extra.startsWith('fire_roam_draft_'), `${tag}: ${x.extra} rides its own ${x.ride.team} at a seat on it`);
+      // Shown and hidden with its team: at every second of the loop, both or neither.
+      if (t) for (let s = 0; s <= fsc.LOOP_S; s += 1) ok(castAt(x, s).hidden === castAt(t, s).hidden, `${tag}: ${x.extra} with its team at ${s} s`);
+    } else if (x.beats.some((b) => Array.isArray(b.walk))) {
+      // The runner beside the hose carriage: on the roadway, level with it, never inside its ground.
+      const t = teams.get(fsc.MOVERS.hose.team);
+      ok(!!t, `${tag}: ${x.extra} runs beside the hose carriage`);
+      for (let s = 0; s <= fsc.LOOP_S; s += 0.5) {
+        const a = castAt(x, s), b = castAt(t, s);
+        if (a.hidden || b.hidden) { ok(a.hidden === b.hidden, `${tag}: ${x.extra} shown with the carriage at ${s} s`); continue; }
+        const d = Math.hypot(a.e - b.e, a.n - b.n);
+        ok(d >= 1.5 && d <= 4.0, `${tag}: ${x.extra} beside it at ${s} s (${d.toFixed(1)} m)`);
+        ok(toLine(c.pts, a.e, a.n) <= c.width / 2 - 0.2, `${tag}: ${x.extra} in the roadway at ${s} s`);
+      }
+    }
+  }
+}
 function traffic(p, tag, c, v, minute) {
-  const teams = p.stage.teams ?? [], riders = p.stage.cast.filter((x) => x.mount);
+  const teams = (p.stage.teams ?? []).filter((x) => x.mover !== 'draft'), riders = p.stage.cast.filter((x) => x.mount);
   const all = [...teams.map((x) => ({ x, k: x.mover })), ...riders.map((x) => ({ x, k: x.extra.replace('fire_roam_', '') }))];
   for (const { k } of all) movers.add(k);
   const near = finder.nearest(v.e, v.n);
@@ -109,7 +138,7 @@ function traffic(p, tag, c, v, minute) {
   ok(across >= 2.4, `${tag}: the lanes apart (${across.toFixed(1)} m)`);
   // People keep to the walks, the traffic to the roadway.
   const lt = teamsFor({ stage: p.stage }, 'light').length + castFor({ stage: { cast: riders } }, 'light').length;
-  ok(lt >= 1 && lt <= 3 && lt <= all.length, `${tag}: a phone keeps traffic, fewer (${lt} of ${all.length})`);
+  ok(lt >= 1 && lt <= 4 && lt <= all.length, `${tag}: a phone keeps traffic, fewer (${lt} of ${all.length})`);
 }
 for (const mo of fc.MOMENTS) {
   const a = anchors.get(mo.anchor);
@@ -121,7 +150,9 @@ for (const mo of fc.MOMENTS) {
     const tag = `${mo.id} ${dmin >= 0 ? '+' : ''}${dmin}: ${p.kind} on ${p.street}`;
     ok(p.id && p.stage.liberty === 'L-1871-fire-night-3814', `${tag}: reconstructed, under its liberty`);
     const near = finder.nearest(v.e, v.n), c = near.c;
-    const walkers = p.stage.cast.filter((x) => !x.mount && x.beats.some((b) => Array.isArray(b.walk)));
+    // T-3830: the fire companies' men ride and run with their engines (checked with the traffic).
+    const crew = p.stage.cast.filter((x) => CREW.test(x.extra));
+    const walkers = p.stage.cast.filter((x) => !x.mount && !CREW.test(x.extra) && x.beats.some((b) => Array.isArray(b.walk)));
     ok(walkers.length >= 4, `${tag}: people pass (${walkers.length} walking)`);
     for (const x of p.stage.cast) {
       ok(worn.has(x.dress), `${tag}: ${x.extra} wears a dress the jaunt wears (${x.dress})`);
@@ -171,8 +202,11 @@ for (const mo of fc.MOMENTS) {
       ok(!s.hidden && Math.hypot(s.e - x.at[0], s.n - x.at[1]) < shows[1].pace + 1.5, `${tag}: ${x.extra} begins again at the head (${s.e.toFixed(1)}, ${s.n.toFixed(1)})`);
       ok(castAt(x, hides[0].t + 0.5).hidden, `${tag}: ${x.extra} out of sight between rounds`);
     }
-    const full = castFor({ stage: p.stage }, 'full').length, light = castFor({ stage: p.stage }, 'light').length;
+    const people = { stage: { cast: p.stage.cast.filter((x) => !CREW.test(x.extra)) } };
+    const full = castFor(people, 'full').length, light = castFor(people, 'light').length;
     ok(light >= 5 && light < full && full <= 17, `${tag}: a phone keeps the scene with fewer (${light} of ${full})`);
+    ok(castFor({ stage: { cast: crew } }, 'full').length <= 7 && castFor({ stage: { cast: crew } }, 'light').length <= 2, `${tag}: the fire companies' men, fewer on a phone (${crew.length})`);
+    firemen(p, tag, c, crew);
     traffic(p, tag, c, v, minute);
     for (const pr of p.stage.props) ok(stillKinds.has(pr.kind), `${tag}: the ${pr.kind} set down is the stage's`);
   }
@@ -226,7 +260,7 @@ ok(kinds.has('ahead') && kinds.has('fleeing'), `ahead of it and running from it 
     const only = st.teams ? 'none' : 'traffic';
     const p = fsc.planScenes({ visitor: v, minute: st.m, catchAt, finder, seq: 1, only });
     if (st.teams) ok(!p.stage, `${st.id}: the stop's own teams are the street's traffic (${p.why})`);
-    else if (p.stage) ok(p.stage.cast.every((x) => x.mount) && !p.stage.props.length, `${st.id}: beside the scene, only the street's traffic (${p.stage.cast.length} riders, ${p.stage.teams.length} teams)`);
+    else if (p.stage) ok(p.stage.cast.every((x) => x.mount || CREW.test(x.extra)) && !p.stage.props.length, `${st.id}: beside the scene, only the street's traffic (${p.stage.cast.length} riders, ${p.stage.teams.length} teams)`);
     // No team taken twice: the stop's and the traffic's.
     const ids = [...(st.stage.teams ?? []).map((t) => t.team), ...(p.stage?.teams ?? []).map((t) => t.team)];
     ok(new Set(ids).size === ids.length, `${st.id}: no team taken twice`);
@@ -257,5 +291,84 @@ ok(kinds.has('ahead') && kinds.has('fleeing'), `ahead of it and running from it 
   ok(!fsc.planHolds(p, { ...at, minute: due - fsc.HURRY_MIN + 1, visitor: v, clock: 10 }), 'in the last quarter hour, made again to hurry');
   const q = fsc.planScenes({ visitor: v, minute: due - 5, catchAt, finder });
   ok(q.stage.cast.filter((x) => x.beats.some((b) => b.walk)).every((x) => x.beats.find((b) => b.walk).pace >= 1.5), 'within a quarter hour, they hurry');
+}
+
+// ── T-3830: the fire companies ────────────────────────────────────────────────────────────────
+{
+  ok(engineStreets >= 3, `engines pass on the streets ahead of the fire (${engineStreets} plans)`);
+  ok(fsc.MOVERS.engine.engine && fsc.MOVERS.hose.engine && fsc.MOVERS.engine.toward && fsc.MOVERS.hose.tier === 'desktop', 'engine and hose carriage go toward the fire; the hose carriage is the desktop\'s');
+  for (const k of ['engine', 'hose']) ok(fsc.TRAFFIC.ahead.includes(k) && fsc.TRAFFIC.hurry.includes(k) && !fsc.TRAFFIC.fleeing.includes(k), `${k}: ahead of the fire, never among those running from it`);
+  // The river: the street bridges' ends, the water found from the deck (a stub for the terrain's
+  // isWater: the swing span's half-length round the deck's middle).
+  const rows = new Map(ctx.bridges.map((b) => [b.id, b]));
+  const decks = ctx.walk_decks.filter((d) => d.kind === 'bridge' && d.axis_endpoints?.length === 2 && rows.get(d.id)?.use !== 'rail')
+    .map((d) => ({ id: d.id, ends: d.axis_endpoints, y: d.y, width_m: rows.get(d.id)?.width_m ?? 12, roadway_m: rows.get(d.id)?.roadway_m ?? 9 }));
+  // (The river's breadth across the deck: half the swing span each side of the middle, 40 m to either side of it.)
+  const mids = decks.map((d) => { const [a, b] = d.ends, L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    return { m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], u: [(b[0] - a[0]) / L, (b[1] - a[1]) / L], r: (rows.get(d.id)?.swing_span_m ?? 40) / 2 + 4 }; });
+  const isWater = (e, n) => mids.some(({ m, u, r }) => { const x = e - m[0], y = n - m[1], al = x * u[0] + y * u[1], ac = -x * u[1] + y * u[0]; return Math.abs(al) <= r && Math.abs(ac) <= 40; });
+  // (The buildings: the context city's footprints, as city-context.js containsBuilding reads them.)
+  const cells = new Map(), CELL = 40;
+  for (const b of ctx.buildings) {
+    const r = { e: b.e, n: b.n, w: b.width_m, d: b.depth_m, cos: Math.cos(-b.bearing_deg * Math.PI / 180), sin: Math.sin(-b.bearing_deg * Math.PI / 180) };
+    const R = Math.hypot(r.w, r.d) / 2;
+    for (let i = Math.floor((b.e - R) / CELL); i <= Math.floor((b.e + R) / CELL); i++) for (let j = Math.floor((b.n - R) / CELL); j <= Math.floor((b.n + R) / CELL); j++) {
+      const k = `${i},${j}`; cells.set(k, [...(cells.get(k) ?? []), r]);
+    }
+  }
+  const inside = (e, n, pad = 0.6) => (cells.get(`${Math.floor(e / CELL)},${Math.floor(n / CELL)}`) ?? []).some((r) => {
+    const dx = e - r.e, dz = -(n - r.n), x = r.cos * dx - r.sin * dz, z = r.sin * dx + r.cos * dz;
+    return Math.abs(x) < r.w / 2 + pad && Math.abs(z) < r.d / 2 + pad;
+  });
+  const all = fsc.riverBanks(decks, isWater), banks = fsc.riverBanks(decks, isWater, (e, n) => !inside(e, n));
+  ok(decks.length >= 10 && all.length >= 2 * decks.length - 2, `both ends of the street bridges (${all.length} of ${decks.length} decks)`);
+  ok(banks.length >= 8 && banks.length <= all.length, `room on the quay for an engine at ${banks.length} of them`);
+  for (const b of banks) {
+    const d = fsc.draftingEngine(b), [P] = [d.team.at];
+    ok(!inside(P[0], P[1]) && d.hoses[0].path.every(([e, n]) => !inside(e, n) && !isWater(e, n)), `${b.id}: the engine and its line on open ground`);
+    const off = Math.abs((P[0] - b.end[0]) * -b.ax[1] + (P[1] - b.end[1]) * b.ax[0]);
+    ok(off >= b.width / 2 + 2, `${b.id}: beside the deck, on the quay (${off.toFixed(1)} m off its line)`);
+    const ahead = (q) => (q[0] - b.end[0]) * b.ax[0] + (q[1] - b.end[1]) * b.ax[1];
+    ok(!isWater(P[0], P[1]) && ahead(P) <= b.water - 3, `${b.id}: the engine stands on the bank (${ahead(P).toFixed(1)} of ${b.water} m)`);
+    const to = d.suction[0].to;
+    ok(isWater(to.e, to.n) && to.y < 0.5, `${b.id}: its suction drawn from the river`);
+    ok(Math.hypot(to.e - P[0], to.n - P[1]) <= 10, `${b.id}: within a suction's reach (${Math.hypot(to.e - P[0], to.n - P[1]).toFixed(1)} m)`);
+    const facing = [Math.sin(d.team.heading * Math.PI / 180), Math.cos(d.team.heading * Math.PI / 180)];
+    ok(facing[0] * b.ax[0] + facing[1] * b.ax[1] < -0.9, `${b.id}: facing back from the water`);
+    const pipe = d.cast.find((x) => x.hands === 'pipe'), h = d.hoses[0];
+    ok(pipe && h.pipe === pipe.extra && h.path.at(-1).join() === pipe.at.join() && h.laid === 'all' && h.aim.y > 2, `${b.id}: a line laid to its pipeman, his stream on the fronts`);
+    ok(d.cast.every((x) => x.dress === fsc.FIREMAN_DRESS && x.wear === fsc.FIREMAN_WEAR && /^A .*\(unnamed\)$/.test(x.name)), `${b.id}: its men, firemen, unnamed`);
+    ok(castFor({ stage: { cast: d.cast } }, 'light').length === 2, `${b.id}: a phone keeps the engineer and the pipeman`);
+  }
+  // Before the Water Works falls, at a bridge's end: nothing drafts. After: an engine works there.
+  // After the rain: none.
+  const b0 = banks.find((b) => b.id === 'clark_street_bridge') ?? banks[0];
+  const stand = { e: b0.end[0] - b0.ax[0] * 25, n: b0.end[1] - b0.ax[1] * 25 };
+  const at = (m) => fsc.planScenes({ visitor: stand, minute: m, catchAt, finder, seq: 1, banks });
+  const early = at(fsc.WATER_WORKS_MIN - 40), late = at(fsc.WATER_WORKS_MIN + 40), rain = at(fsc.RAIN_MIN + 20);
+  ok(!early.draft && early.ww === false, `${b0.id} at 2:40: no engine drafting yet (${early.kind})`);
+  ok(late.draft === b0.id && late.ww && late.stage.suction?.length === 1 && late.stage.hoses?.length === 1, `${b0.id} at 4:00: an engine drafting from the river (${late.kind})`);
+  ok(late.stage.teams.filter((t) => t.team === fsc.MOVERS.engine.team).length === 1, `${b0.id}: the drafting engine does not pass as well`);
+  ok(!rain.draft && !(rain.stage?.teams ?? []).some((t) => fsc.MOVERS[t.mover]?.engine), `${b0.id} after the rain: no engines`);
+  ok(!fsc.planHolds(early, { visitor: stand, minute: fsc.WATER_WORKS_MIN + 1, clock: 10, catchAt, finder }), 'the Water Works falls: planned again');
+  ok(!fsc.planHolds(late, { visitor: stand, minute: fsc.RAIN_MIN + 1, clock: 10, catchAt, finder }), 'the rain: planned again');
+  // Engines on a street near the river after 3:20 head for the river; far from it, none pass.
+  let toRiver = 0, farNone = 0;
+  const near = (q) => Math.min(...banks.map((b) => Math.hypot(b.end[0] - q[0], b.end[1] - q[1])));
+  for (const c of finder.chains) {
+    if (c.len < 200) continue;
+    const [e, n] = alongChain(c, c.len / 2), m = fsc.WATER_WORKS_MIN + 30, dB = near([e, n]);
+    if (dB <= fsc.DRAFT_NEAR_M + 5) continue;
+    const p = fsc.planScenes({ visitor: { e, n }, minute: m, catchAt, finder, seq: 2, banks });
+    const eng = (p.stage?.teams ?? []).filter((t) => fsc.MOVERS[t.mover]?.engine);
+    if (dB > fsc.RIVER_NEAR_M + 60) { if (p.stage) { ok(!eng.length, `${p.street} far from the river after 3:20: no engines`); farNone++; } continue; }
+    for (const t of eng) {
+      const w = moving(t)[0].walk;
+      ok(near(w.at(-1)) < near(t.at), `${p.street} after 3:20: the ${t.mover} heads for the river (${near(t.at).toFixed(0)} to ${near(w.at(-1)).toFixed(0)} m)`);
+      toRiver++;
+    }
+    if (toRiver >= 6 && farNone >= 6) break;
+  }
+  ok(toRiver >= 2 && farNone >= 2, `after 3:20, engines to the river (${toRiver}), none far off (${farNone})`);
 }
 console.log(`fire scenes: ${checks} checks pass`);

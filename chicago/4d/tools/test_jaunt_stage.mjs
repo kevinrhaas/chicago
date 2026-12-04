@@ -866,6 +866,8 @@ console.log('PASS the 1812 fort\'s goods are carried out and piled, its kegs and
           const a = castAt(w, t), b = castAt(w, t + 0.2);
           if (Math.hypot(b.e - a.e, b.n - a.n) < 0.05) continue;
           for (const c of s.stage.cast) {
+            // (T-3830: one riding a team is aboard it, not in another's way on foot.)
+            if (c.ride && !(t >= (c.ride.until ?? Infinity))) continue;
             const p = castAt(c, t);
             if (p.hidden) continue;
             const g = boxGap(p, a, box);
@@ -996,3 +998,27 @@ console.log('PASS the council\'s guns run out of the blockhouse ports and are la
   }
 }
 console.log('PASS the men at their chores march out of the fort in the company\'s coats, still themselves');
+
+// T-3830: the Little Giant at the O'Leary barn, in every telling of the Great Fire: the engine at
+// the plug, its suction on it, two lines through the lot each run out by its pipeman and held,
+// their streams on the fire, Musham and Campion riding up and getting down to run them.
+{
+  for (const f of fs.readdirSync(new URL('../data/jaunts/', import.meta.url)).filter((x) => /^the-great-fire(-.*)?\.json$/.test(x))) {
+    const s = read(`data/jaunts/${f}`).stops.find((x) => x.id === 'oleary-barn').stage;
+    const engine = s.teams.find((t) => t.body === 'steamer'), cart = s.teams.find((t) => t.body === 'hose_carriage');
+    assert.ok(engine && cart && Number.isFinite(engine.working), `${f}: the steamer and its hose carriage, the steamer set to work`);
+    const at = castAt(engine, engine.working);
+    assert.ok(Math.hypot(at.e - engine.beats.at(-1).walk.at(-1)[0], at.n - engine.beats.at(-1).walk.at(-1)[1]) < 0.05, `${f}: at work where it stopped`);
+    const plug = s.props.find((p) => p.kind === 'hydrant');
+    assert.ok(plug && s.suction?.length === 1 && s.suction[0].team === engine.team && Math.hypot(s.suction[0].to.e - plug.at[0], s.suction[0].to.n - plug.at[1]) < 1.0, `${f}: its suction on the plug`);
+    assert.equal(s.hoses?.length, 2, `${f}: two lines`);
+    for (const h of s.hoses) {
+      const pipe = s.cast.find((c) => c.extra === h.pipe);
+      assert.ok(pipe && pipe.beats.some((b) => b.hands === 'pipe'), `${f}: ${h.pipe} takes the pipe`);
+      assert.ok(pipe.ride?.until > 0 && pipe.ride.team && s.teams.some((t) => t.team === pipe.ride.team), `${f}: ${h.pipe} rides up and gets down`);
+      assert.ok(h.team === engine.team && h.stream > engine.working && h.aim && h.path.length >= 4, `${f}: a line from the engine, its stream on the fire once at work`);
+      for (const id of h.holders ?? []) assert.ok(s.cast.find((c) => c.extra === id)?.beats.some((b) => b.hands === 'line'), `${f}: ${id} holds the line`);
+    }
+  }
+}
+console.log('PASS the Little Giant at the barn: at the plug, two lines run through the lot and held, streams on the fire');
