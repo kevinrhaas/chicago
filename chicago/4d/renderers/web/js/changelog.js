@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3570, ts: '2026-12-04T23:58:41.036Z', date: 'Dec 4, 2026, 5:58 PM CT', title: '1871 matched to the bird\'s-eye views', kind: 'feature',
+    items: [
+      'The Illinois Central runs on its trestle in the lake, breakwater alongside; Lake Park\'s basin ends in a rounded head.',
+      'The depot yard\'s track fan shows, full of standing cars.',
+      'St. Mary\'s and First Presbyterian rebuilt as the views draw them; Holy Name, Holy Family, St. Patrick\'s and nine more churches, blocks and works added.',
+    ] },
   { v: 3569, ts: '2026-12-04T22:47:23.276Z', date: 'Dec 4, 2026, 4:47 PM CT', title: 'People fade out, not vanish; jaunt figures clear of walls', kind: 'fix',
     items: [
       'Townspeople leaving the street during a jaunt dissolve where they stand instead of blinking out.',
