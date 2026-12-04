@@ -1,0 +1,23 @@
+{
+  "id": "nr_washington_square_1991",
+  "type": "article",
+  "citation": "\"Washington Square\", National Register of Historic Places Registration Form (Chicago Park District, 1991), sections 7 and 8.",
+  "author": "Chicago Park District",
+  "date": "1991",
+  "describes_date": "1842-1991",
+  "repository": "Internet Archive, National Register nominations for Chicago",
+  "url": "https://archive.org/download/NationalRegisterNominationsForChicago/WashingtonSqPkNrNom_text.pdf",
+  "locator": "Section 7: 'the property had few improvements prior to 1869. At that time the city planted a few trees, constructed the diagonal walks which stretch from corner to corner across the site, placed a perimeter of limestone coping at the border of the park, and erected a simple board fence around the site. After the 1871 fire, the fence was not reconstructed.'",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-04 (T-3985) in the Internet Archive's text of the nomination.",
+  "what_it_supplies": [
+    "the square's 1869 improvements: a few trees, two diagonal walks corner to corner, limestone coping, a simple board fence"
+  ],
+  "what_it_does_not_supply": [
+    "the trees' number or places",
+    "the fence's height or form"
+  ]
+}
