@@ -429,6 +429,41 @@ console.log('PASS the burning of the fort: the brands to the buildings, the visi
 }
 console.log('PASS a staged figure goes in and out by a swinging door, and a stop opens and shuts its gates');
 
+// T-3553 (the owner, 2026-12-04: "people disappearing"): one standing at a hung door who is
+// hidden (no walk) goes in through it, the door opening, not out of sight where they stand;
+// one hidden away from any door is gone at once, as before.
+{
+  const made = [];
+  const fig = (instance) => {
+    const a = { instance, e: 0, n: 0, heading: 0, posture: null, indoors: false, disposed: false, body: {}, path: null, walks: [],
+      root: { visible: true, position: { clone() { return { x: a.e, z: -a.n }; } } },
+      setState() {}, place() {}, setIndoors(v) { a.indoors = v; }, turnTo() {}, setPosture() {}, update() {}, dispose() {},
+      walkPath(pts, o = {}) { a.path = pts; a.walks.push(pts.map((q) => [q.e, q.n])); a.arrive = () => { a.path = null; const q = pts.at(-1); a.e = q.e; a.n = q.n; o.onArrive?.(); }; return true; } };
+    made.push(a); return a;
+  };
+  const humans = { shown: true, get: () => null, createActor: (i) => fig(i) };
+  const leaf = { e: 0, n: 0 };
+  const passage = { id: 'h:front', held: new Set(), hold(k) { this.held.add(k); }, release(k) { this.held.delete(k); }, isOpen() { return this.held.size > 0; },
+    way() { const w = [{ e: 0, n: -2 }, { e: 0, n: -1 }, leaf, { e: 0, n: 0.6 }]; w.door = 1; w.leaf = leaf; return w; } };
+  const stop = { id: 'k', stage: { caption: 'x', liberty: 'L-x', cast: [
+    { extra: 'doctor', dress: 'potawatomi_man_1812', at: [0, -1.5], beats: [{ t: 0.5, hide: true }] },
+    { extra: 'away', dress: 'potawatomi_man_1812', at: [30, 30], beats: [{ t: 0.5, hide: true }] },
+  ] } };
+  const st = createJauntStage({ humans, parent: { add() {} }, eye: () => ({ x: 0, y: 1.6, z: 0 }), doors: () => ({ passages: [passage] }) });
+  st.sync(stop, { arrived: true });
+  const [doc, away] = made;
+  doc.e = 0; doc.n = -1.5; away.e = 30; away.n = 30;
+  st.update(0.6);
+  assert.ok(!doc.indoors && doc.walks.length === 1, 'hidden at a door, the doctor is still out, walking in');
+  assert.deepEqual(doc.walks[0].at(-1), [0, 0.6], '... through the door, past its leaf');
+  assert.ok(passage.held.size >= 1, '... the door held open for him');
+  doc.arrive(); st.update(0.1);
+  assert.ok(doc.indoors, 'through it, he is in');
+  assert.ok(away.indoors && away.walks.length === 0, 'one hidden away from any door is out of sight at once');
+  st.release();
+}
+console.log('PASS a staged figure hidden at a swinging door goes in through it');
+
 // A castmate crosses in a drawn boat, sitting in it, and steps ashore on the far bank; the boat
 // is laid back when the stop is let go. The dead are carried on a bier at the bearers' hands, head
 // first, and set down (the owner, 2026-11-16: "he just disappears in front of your eyes"; "they
