@@ -1,0 +1,30 @@
+[
+  {
+    "id": "north-lounge",
+    "local_e": 1.325,
+    "local_n": 0.275,
+    "yaw_deg": 4.4,
+    "pitch_deg": -27.5
+  },
+  {
+    "id": "north-window-detail",
+    "local_e": 1.025,
+    "local_n": 1.325,
+    "yaw_deg": 50,
+    "pitch_deg": -33.5
+  },
+  {
+    "id": "south-lounge",
+    "local_e": 1.325,
+    "local_n": -0.075,
+    "yaw_deg": 175.7,
+    "pitch_deg": -27
+  },
+  {
+    "id": "south-window-detail",
+    "local_e": 1.025,
+    "local_n": -1.025,
+    "yaw_deg": 133.9,
+    "pitch_deg": -33.9
+  }
+]

@@ -5,6 +5,7 @@ import { placeRecord, walkGrid } from './places.js';
 import { inspectObjects } from './places-objects.js';
 import { createCleanupEditor } from './places-cleanup-editor.js';
 import { createCleanupView } from './places-cleanup-view.js';
+import { installPlaceDrag } from './places-drag.js';
 import { signInGate, showAccount } from './sign-in.js';
 import { SIGN_IN } from './sign-in-config.js';
 import { showSavedData } from './student-data.js';
@@ -244,8 +245,9 @@ async function boot() {
   $('year-badge').addEventListener('click', () => navigatorUi.select('home'));
   $('year-badge').setAttribute('aria-label', 'Open the Navigator');
   $('year-badge').setAttribute('aria-controls', 'navigator');
-  panelOpen = () => exit.open || hud.panelOpen() || navigatorUi.level > 0 || navigation.fullOpen;
-  Object.assign(api, { record, walker, intent, hud, navigator: navigatorUi, navigation, gamepad });
+  const otherPanelOpen = () => exit.open || hud.panelOpen() || navigation.fullOpen;
+  panelOpen = () => otherPanelOpen() || navigatorUi.level > 0;
+  Object.assign(api, { record, terrain, walker, intent, hud, navigator: navigatorUi, navigation, gamepad });
 
   const mouse = createPointerLockBackend({
     intent, domElement: canvas, dragLook: params.get('look') === 'drag',
@@ -260,7 +262,8 @@ async function boot() {
   let cleanup;
   let cleanupEditor;
   const appPanelOpen = panelOpen;
-  panelOpen = () => !!inspection?.active || !!cleanup?.active || !!cleanupEditor?.active || appPanelOpen();
+  panelOpen = () => !!inspection?.active || !!cleanupEditor?.active || (cleanupEditor?.walking
+    ? otherPanelOpen() : !!cleanup?.active || appPanelOpen());
   canvas.addEventListener('pointerdown', (event) => {
     if (!started || panelOpen()) return;
     if (event.pointerType === 'touch') backends.activate(touch);
@@ -271,7 +274,7 @@ async function boot() {
     const rect = canvas.getBoundingClientRect();
     const point = { x: (event.clientX - rect.left) * 2 / rect.width - 1,
       y: 1 - (event.clientY - rect.top) * 2 / rect.height };
-    if (!inspection?.open(point)) mouse.lock();
+    if (cleanupEditor?.walking || !inspection?.open(point)) mouse.lock();
   });
   canvas.addEventListener('webglcontextlost', () => {
     started = false;
@@ -350,6 +353,14 @@ async function boot() {
       yaw_deg: walker.bearingDeg, pitch_deg: walker.state.pitch * 180 / Math.PI }),
     restorePose: (saved) => walker.teleport(saved),
     showEntry: snapBack,
+    previewLayout: terrain.previewLayout,
+    useDraftFloor(layout) {
+      terrain.setDraftFloor(layout);
+      if (!layout) return;
+      const { e, n } = walker.state;
+      if (!Number.isFinite(terrain.walkHeight(e, n))) snapBack();
+      else walker.resettle();
+    },
     showObject(entry) {
       const target = terrain.approachObject(entry, walker.enu, WALK.eyeHeight);
       if (target) walker.teleport(target);
@@ -357,32 +368,20 @@ async function boot() {
     redraw() { dirty = true; },
   });
   if (cleanup) {
-    cleanupEditor = createCleanupEditor({ record, replay: cleanup, prepare() {
-      intent.clear();
-      if (document.pointerLockElement) document.exitPointerLock();
-    } });
+    cleanupEditor = createCleanupEditor({
+      record, replay: cleanup, prepare() {
+        intent.clear();
+        if (document.pointerLockElement) document.exitPointerLock();
+      },
+      prepareWalk() {
+        intent.clear();
+        backends.activate(coarse ? touch : mouse);
+        canvas.focus({ preventScroll: true });
+      },
+    });
     apps.push(cleanupEditor.app);
     navigatorUi.register(cleanupEditor.app);
-    const ray = new THREE.Raycaster();
-    const point = new THREE.Vector2();
-    let click;
-    canvas.addEventListener('pointerdown', (event) => {
-      if (cleanup.active && event.isPrimary && event.button === 0) {
-        click = { id: event.pointerId, x: event.clientX, y: event.clientY };
-      }
-    });
-    canvas.addEventListener('pointercancel', () => { click = null; });
-    canvas.addEventListener('pointerup', (event) => {
-      const down = click;
-      click = null;
-      if (!down || down.id !== event.pointerId || Math.hypot(event.clientX - down.x, event.clientY - down.y) > 6) return;
-      const rect = canvas.getBoundingClientRect();
-      point.set((event.clientX - rect.left) / rect.width * 2 - 1, 1 - (event.clientY - rect.top) / rect.height * 2);
-      camera.updateMatrixWorld();
-      ray.setFromCamera(point, camera);
-      const id = cleanup.pick((meshes) => ray.intersectObjects(meshes, false)[0]?.object);
-      if (id) cleanupEditor.select(id);
-    });
+    installPlaceDrag({ canvas, camera, cleanup, editor: cleanupEditor, cell: record.walk.cell });
   }
   renderer.render(world, camera);
   if (gl.isContextLost()) return;
@@ -411,7 +410,7 @@ async function boot() {
     cleanup?.advance(dt);
     backends.active?.update(dt);
     const inspect = intent.takeInteract();
-    if (!panelOpen() && inspect) inspection?.open(inspect.point);
+    if (!cleanup?.active && !panelOpen() && inspect) inspection?.open(inspect.point);
     if (!panelOpen()) walker.update(dt, intent);
     else intent.clearLook();
     navigation.update(pose());

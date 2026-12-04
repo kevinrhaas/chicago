@@ -1,7 +1,7 @@
-"""Scratch Blender smoke for the Places build-side cleanup replay.
+"""Blender smoke for the Places build-side cleanup replay.
 
-Copy this blob to a scratch Python file and run it with the Chicago 4D
-repository root as its first argument. Uses installed Blender and Pillow.
+From the repository root, run this file with the repository path as its first
+argument. Uses installed Blender and Pillow.
 """
 import hashlib
 import io
@@ -36,21 +36,33 @@ def tagged(model, label="placeObject"):
 
 def geometry(model, data, node):
     primitives = model["meshes"][node["mesh"]]["primitives"]
-    assert len(primitives) == 1 and not ({"scale", "rotation", "matrix"} & node.keys()), node
+    assert len(primitives) == 1 and not ({"scale", "matrix"} & node.keys()), node
     attributes = primitives[0]["attributes"]
 
-    def vectors(attribute, width, translation):
+    def vectors(attribute, width):
         accessor = model["accessors"][attributes[attribute]]
         assert accessor["componentType"] == 5126 and accessor.get("byteOffset", 0) == 0
-        values = struct.iter_unpack("<" + "f" * width, buffer(model, data, accessor["bufferView"]))
-        return sorted(set(tuple(round(a + b, 5) for a, b in zip(vec, translation)) for vec in values))
+        return struct.iter_unpack("<" + "f" * width, buffer(model, data, accessor["bufferView"]))
 
-    return vectors("POSITION", 3, node.get("translation", [0, 0, 0])), vectors("TEXCOORD_0", 2, [0, 0])
+    qx, qy, qz, qw = node.get("rotation", [0, 0, 0, 1])
+    assert abs(qx) < 1e-6 and abs(qz) < 1e-6
+    sine, cosine = 2 * qy * qw, 1 - 2 * qy ** 2
+    tx, ty, tz = node.get("translation", [0, 0, 0])
+    points = {(round(tx + x * cosine + z * sine, 5), round(ty + y, 5), round(tz - x * sine + z * cosine, 5))
+              for x, y, z in vectors("POSITION", 3)}
+    uv = {tuple(round(value, 5) for value in pair) for pair in vectors("TEXCOORD_0", 2)}
+    return sorted(points), sorted(uv)
 
 
-def shifted(geometry, east, north):
+def turned(geometry, node, east, north, degrees):
     points, uv = geometry
-    return sorted((round(x + east, 5), y, round(z - north, 5)) for x, y, z in points), uv
+    px, _, pz = node.get("translation", [0, 0, 0])
+    angle = math.radians(degrees)
+    sine, cosine = math.sin(angle), math.cos(angle)
+    return sorted((round(px + east + (x - px) * cosine + (z - pz) * sine, 5),
+                   y,
+                   round(pz - north - (x - px) * sine + (z - pz) * cosine, 5))
+                  for x, y, z in points), uv
 
 
 def photographed_surface(model, data, node):
@@ -91,7 +103,7 @@ def make_fixture(archive):
         bundle.writestr("image.mtl", "\n".join(library))
 
     pin = {"version": 1, "sourceSha256": hashlib.sha256(archive.read_bytes()).hexdigest()}
-    edits = []
+    edits, archetypes = [], {}
     for name, (e, n, z) in coords.items():
         region = {"min": [e - .01, n - .01, z - .01], "max": [e + .42, n + .47, z + .01]}
         edit = {"id": name, "action": "remove" if name == "capture" else "replace",
@@ -101,15 +113,23 @@ def make_fixture(archive):
             edit.update(parts=[{"shape": "box", "center": [e + .33, n + .31, z - .19],
                                 "size": [.25, .28, .32], "texture": texture}],
                         offset=[.31, .22, 0], catalog={"name": name, "description": f"The {name} sample."})
+            if name == "refined":
+                part, = edit.pop("parts")
+                part.update(center=[.33, .31, -.19], size=[.57, .24, .32])
+                archetypes["sample-table"] = {"parts": [part]}
+                edit.update(archetype="sample-table", placement={"at": [e, n, z], "yaw": 90}, yaw=90)
         edits.append(edit)
     patch = {"id": "permanent-floor-patch", "center": [2.4, 2.35, .015], "size": [.45, .40], "plane": "xy",
              "textures": [{"material": "floor", "min": [.17, .19], "max": [.89, .87]}]}
     donor = {**patch, "id": "donor-floor-patch", "center": [3.4, 2.35, .015], "feather": .23, "repeat": [2, 3],
              "textures": [{**patch["textures"][0], "material": "refined"}]}
-    reviewed = {**pin, "objects": edits, "surfaces": [patch, donor], "route": [{"name": "Entry", "at": [2.0, 1.6]}],
+    group = {"id": "store-floor", "name": "Store floor", "patches": [patch["id"], donor["id"]]}
+    reviewed = {**pin, "objects": edits, "archetypes": archetypes, "surfaces": [patch, donor], "surfaceGroups": [group],
+                "route": [{"name": "Entry", "at": [2.0, 1.6]}],
                 "navigation": {"cell": .10, "radius": .24, "dynamicObjects": True}}
     choices = {**pin, "decisions": {"kept": "keep", "removed": "remove", "refined": "refine"},
                "moves": {"kept": [.3, -.18], "refined": [-.42, .26]},
+               "rotations": {"kept": 90, "refined": -90},
                "surfaceEdits": {patch["id"]: {"textureFrom": donor["id"], "tint": "#8040ff"}}}
     return reviewed, choices
 
@@ -137,7 +157,9 @@ def smoke(tools, proof):
     ]
     assert delta["objects"][2]["action"] == "remove" and "catalog" not in delta["objects"][2]
     assert delta["objects"][0]["action"] == "keep" and delta["objects"][0]["offset"] == [.3, -.18, 0]
-    assert delta["objects"][1]["action"] == "replace" and delta["objects"][3:] == reviewed["objects"][3:]
+    assert delta["objects"][0]["yaw"] == 90
+    assert delta["objects"][1]["action"] == "replace" and delta["objects"][1]["yaw"] == 0
+    assert delta["objects"][3:] == reviewed["objects"][3:] and delta["surfaceGroups"] == reviewed["surfaceGroups"]
 
     def build(recipe, out, *args):
         run("import_matterpak.py", archive, "--output", out, "--slug", "fixture", "--title", "Review Fixture",
@@ -150,7 +172,8 @@ def smoke(tools, proof):
     before = json.loads((preview / "place.json").read_text())
     after = json.loads((out / "place.json").read_text())
     assert before["cleanupReview"] == {"model": "place-review.glb", "objects": ["kept", "refined", "removed"],
-                                      "stops": reviewed["route"], "surfaces": [
+                                      "stops": reviewed["route"], "surfaceGroups": reviewed["surfaceGroups"],
+                                      "surfaces": [
                                           {"id": patch["id"], "name": "Permanent floor patch", "plane": "xy",
                                            "center": patch["center"]},
                                           {"id": donor["id"], "name": "Donor floor patch", "plane": "xy",
@@ -172,12 +195,23 @@ def smoke(tools, proof):
     assert not any("capture" in node["name"] for node in raw["nodes"])
     originals, retained, authored_nodes = tagged(raw), tagged(final), tagged(refined)
     assert set(originals) == {"kept", "refined", "removed"} and set(retained) == {"kept", "refined"}
+    assert all("rotation" not in node for node in originals.values())
+    for ident, baseline, data, node in (
+        ("kept", raw, raw_data, originals["kept"]),
+        ("refined", refined, refined_data, authored_nodes["refined"]),
+    ):
+        authored_geometry = geometry(baseline, data, node)
+        actual = geometry(final, final_data, retained[ident])
+        assert turned(authored_geometry, node, *choices["moves"][ident], choices["rotations"][ident]) == actual
+        e, up, negative_n = zip(*actual[0])
+        card = next(entry for entry in after["objects"] if entry["id"] == ident)
+        assert card["bounds"] == {
+            "min": [round(min(e), 4), round(-max(negative_n), 4), round(min(up), 4)],
+            "max": [round(max(e), 4), round(-min(negative_n), 4), round(max(up), 4)],
+        }
     kept_geometry = geometry(raw, raw_data, originals["kept"])
-    assert shifted(kept_geometry, *choices["moves"]["kept"]) == geometry(final, final_data, retained["kept"])
     assert kept_geometry != geometry(refined, refined_data, authored_nodes["kept"])
     assert kept_geometry[1] == [(.07, .89), (.13, .17), (.85, .08), (.91, .88)]
-    refined_geometry = geometry(refined, refined_data, authored_nodes["refined"])
-    assert shifted(refined_geometry, *choices["moves"]["refined"]) == geometry(final, final_data, retained["refined"])
     assert not tagged(raw, "placeSurface")
     before_surfaces = tagged(refined, "placeSurface")
     after_surfaces = tagged(final, "placeSurface")
@@ -198,7 +232,7 @@ def smoke(tools, proof):
     for image in raw["images"]:
         with Image.open(io.BytesIO(buffer(raw, raw_data, image["bufferView"]))) as decoded:
             assert max(decoded.size) == 128
-    print("Verified original shell, moved authored and scanned meshes, removed textures, tagged and tinted photo infill")
+    print("Verified original shell, moved and rotated meshes, removed textures, grouped and tinted photo infill")
 
 
 if __name__ == "__main__":
