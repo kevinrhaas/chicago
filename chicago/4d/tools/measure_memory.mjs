@@ -158,6 +158,17 @@ const WALKS = {
     { local_e: 1390.6, local_n: -3220, yaw_deg: 265 },
     { local_e: 1410, local_n: -3218, yaw_deg: 265 },
   ] },
+  // The owner's phone, 2026-12-01..02: 1871 at Light died walking downtown after the "Make 1871
+  // perfect" round. His crash logs' last places, each faced two ways (the worst view at 824,201 was
+  // south over the rail yards), then the far south stop and back to the first. A walk ceiling
+  // (memory_ceilings.json `walks`) holds the most any station reads.
+  'downtown-1871': { year: '1871', stations: [
+    { local_e: 834, local_n: -77, yaw_deg: 0 }, { local_e: 834, local_n: -77, yaw_deg: 180 },
+    { local_e: 824, local_n: 201, yaw_deg: 180 }, { local_e: 824, local_n: 201, yaw_deg: 270 },
+    { local_e: 330, local_n: 65, yaw_deg: 90 }, { local_e: 330, local_n: 65, yaw_deg: 180 },
+    { local_e: 1187, local_n: -36, yaw_deg: 270 }, { local_e: 1187, local_n: -36, yaw_deg: 180 },
+    { local_e: -311, local_n: -1962, yaw_deg: 0 }, { local_e: 834, local_n: -77, yaw_deg: 0 },
+  ] },
 };
 if (WALK && !WALKS[WALK]) { console.error(`no walk named ${WALK}: ${Object.keys(WALKS).join(', ')}`); process.exit(2); }
 const YEARS = SELF_TEST ? ['1835'] : WALK ? [WALKS[WALK].year]
@@ -932,7 +943,11 @@ if (WALK) {
     + 'each station, residency let finish its uploads, 3 frames; GPU from a WebGL allocation meter';
   if (jsonOut) fs.writeFileSync(jsonOut, `${JSON.stringify(reading, null, 2)}\n`);
   let red = 0;
+  const walkCeilings = JSON.parse(fs.readFileSync(CEILINGS_PATH, 'utf8')).walks?.[WALK] ?? {};
   for (const row of rows) {
+    const wc = walkCeilings[row.viewport];
+    if (wc && row.maxTotal > wc.total_bytes) { red += 1; console.log(`::error::${WALK} ${row.viewport}: the walk read ${MB(row.maxTotal)} MB at its worst station, over its ceiling of ${MB(wc.total_bytes)} MB`); }
+    else if (wc) console.log(`ok ${WALK} ${row.viewport}: ${MB(row.maxTotal)} MB at its worst station, ceiling ${MB(wc.total_bytes)} MB`);
     if (row.over) { red += 1; console.log(`::error::${row.viewport}: residency held more than its budget at ${row.over} station(s)`); }
     if (row.errors.length) { red += 1; console.log(`::error::${row.viewport}: ${row.errors.length} pageerror(s): ${row.errors[0]}`); }
     // A pick may make nothing that lasts: no texture, render target, renderbuffer,

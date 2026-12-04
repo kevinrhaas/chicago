@@ -106,11 +106,14 @@ jobs:
     # T-3169: pinned — Playwright 1.56.1 cannot install chromium on ubuntu-26.04,
     # which `ubuntu-latest` became on 2026-10-26 (tools/check_runner_images.py).
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    # 1871 boots slowest (a phone's reading took up to 16 minutes on a cloud runner).
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        year: ['1812', '1835', '1904']
+        # The owner's phone, 2026-12-02: 1871 crashed after a round that grew it, and no
+        # ceiling held 1871. It is read and held like the other years now.
+        year: ['1812', '1835', '1871', '1904']
         # T-3537 / T-3552: `shared` is a desktop on integrated graphics (?device=weak:
         # Balanced + the phone's memory diet), the owner's Inspiron 3880, every year.
         # T-3675: `chromebook` is a classroom set's low-end Chromebook, emulated (ChromeOS
@@ -119,6 +122,12 @@ jobs:
         include:
           - year: '1835'
             viewport: self-test
+          # The 1871 phone and the integrated-GPU desktop walked through the places the
+          # owner's phone died downtown (measure_memory.mjs WALKS['downtown-1871']).
+          - year: '1871'
+            viewport: walk-mobile
+          - year: '1871'
+            viewport: walk-shared
     steps:
       - uses: actions/checkout@v4
         with:
@@ -164,7 +173,7 @@ jobs:
         run: bash tools/publish.sh
 
       - name: Hold the memory ceiling
-        if: matrix.viewport != 'self-test'
+        if: matrix.viewport != 'self-test' && !startsWith(matrix.viewport, 'walk-')
         working-directory: chicago/4d
         run: node tools/measure_memory.mjs --gate --year ${{ matrix.year }} --only ${{ matrix.viewport }} --json memory-${{ matrix.year }}-${{ matrix.viewport }}.json
 
@@ -173,6 +182,11 @@ jobs:
         if: matrix.viewport == 'self-test'
         working-directory: chicago/4d
         run: node tools/measure_memory.mjs --self-test --json memory-${{ matrix.year }}-${{ matrix.viewport }}.json
+
+      - name: Walk 1871 downtown
+        if: startsWith(matrix.viewport, 'walk-')
+        working-directory: chicago/4d
+        run: node tools/measure_memory.mjs --walk downtown-1871 --only ${{ matrix.viewport == 'walk-mobile' && 'mobile' || 'shared' }} --json memory-${{ matrix.year }}-${{ matrix.viewport }}.json
 
       - name: Keep the reading
         if: always()
