@@ -682,7 +682,7 @@
       "from": 5.75,
       "to": 6.12,
       "indoors": false,
-      "at": "front",
+      "at": "yard",
       "activity": "work",
       "doing": "splitting wood and carrying water before work"
      },
@@ -780,7 +780,7 @@
       "from": 5.75,
       "to": 6.5,
       "indoors": false,
-      "at": "front",
+      "at": "yard",
       "activity": "work",
       "doing": "splitting wood and carrying water before work"
      },

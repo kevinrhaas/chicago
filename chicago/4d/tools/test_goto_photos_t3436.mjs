@@ -100,7 +100,7 @@ assert(GO_TO_KINDS.some(([id, l]) => id === 'photo' && l === 'Photos'));
 // ---- going there: travel stands a photo where its camera stood, at its tilt ---------------------
 const travel = read('renderers/web/js/travel.js');
 assert(/target\.kind === 'photo' && p\) \{\s*teleport\?\.\(\{ local_e: p\.e, local_n: p\.n, yaw_deg: target\.yaw_deg \?\? 0, pitch_deg: target\.pitch_deg \?\? 0 \}\)/.test(travel), 'Go instantly stands at the camera');
-assert(/\(r\.kind === 'photo' \|\| r\.kind === 'anchor'\) && Number\.isFinite\(r\.target\?\.pitch_deg\)/.test(travel), 'a ride settles to the camera\'s tilt');
+assert(/\(r\.kind === 'photo' \|\| r\.kind === 'anchor'(?: \|\| r\.kind === 'place')?\) && Number\.isFinite\(r\.target\?\.pitch_deg\)/.test(travel), 'a ride settles to the camera\'s tilt');
 const main = read('renderers/web/js/main.js');
 assert(/photos: \(\) => ensurePictures\(\)/.test(main), 'Go to reads the cards\' pictures file');
 // The owner, 2026-11-06: "you already have from this spot so that should be doing most of the
