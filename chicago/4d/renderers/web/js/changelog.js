@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3531, ts: '2026-12-04T00:21:55.681Z', date: 'Dec 3, 2026, 6:21 PM CT', title: 'Children talk and tell their stories aloud', kind: 'feature',
+    items: [
+      'Children on Prairie Avenue greet you, chat with each other, their nurse, the coachman and the cook, and answer your questions aloud.',
+      'Children in 1812, 1835 and 1871 tell their stories aloud too, and 1871\'s children greet you in the street.',
+      'Their voices speak in an older manner: a well-to-do 1904 accent on the Avenue, plain old-fashioned manners elsewhere.',
+    ] },
   { v: 3530, ts: '2026-12-03T21:57:44.371Z', date: 'Dec 3, 2026, 3:57 PM CT', title: 'Stories told aloud in 1812 and 1835; jaunts invite exploring', kind: 'feature',
     items: [
       'People of 1812 and 1835 tell their stories and answers aloud, in voices fit to who they are.',
