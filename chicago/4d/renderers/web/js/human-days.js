@@ -528,7 +528,7 @@ export function planDay(people, date, { clear = () => true, standClear = null } 
       // Alone: at a job about the place, two spots a little off it (clear of buildings).
       const span = first.span, rand = seededRandom(`potter:${first.key}:${span.from}`);
       const job = jobAbout(atOf(span), Number.isFinite(span.at.heading_deg) ? span.at.heading_deg : 0, rand, clear);
-      Object.assign(play(span), { activity: 'work', spots: job.spots.map((q) => local(q)) });
+      Object.assign(play(span), { activity: 'work', spots: job.spots.map((q) => local(q)), potter: true });
     }
   }
   // Every knot, written or a company: its people in a ring about its place, unless they already
@@ -656,7 +656,7 @@ export function planDay(people, date, { clear = () => true, standClear = null } 
     if (!s.knot || (knots.get(s.knot)?.size ?? 0) < 2 || (!centres.has(s.knot) && !spots?.has(x.key))) {
       const job = jobAbout(at, face0, rand, clear);
       const p = play(x.span);
-      p.activity = 'work'; p.spots = job.spots.map((q) => local(q)); delete p.knot;
+      p.activity = 'work'; p.spots = job.spots.map((q) => local(q)); p.potter = true; delete p.knot;
       continue;
     }
     if (spots) {
@@ -665,7 +665,7 @@ export function planDay(people, date, { clear = () => true, standClear = null } 
       const job = jobAbout(own0, face0, rand, clear, { off: child ? PLAY.off_m : POTTER.off_m, n: child ? PLAY.spots : POTTER.spots });
       const own = { from: s.from, to: s.to, indoors: false, doing: s.doing, at: local(job.anchor, job.face) };
       if (child && job.spots.length) Object.assign(own, { activity: 'walk', to_point: local(job.spots.at(-1)) });
-      else Object.assign(own, { activity: 'work', spots: job.spots.map((q) => local(q)) });
+      else Object.assign(own, { activity: 'work', spots: job.spots.map((q) => local(q)), potter: true });
       const p = play(x.span), r = spots.get(x.key);
       p.at = local(r, r.heading_deg);
       p.round = { knot: s.knot, own };
@@ -682,7 +682,7 @@ export function planDay(people, date, { clear = () => true, standClear = null } 
     if (child && job.spots.length) {
       Object.assign(own, { activity: 'walk', to_point: local(job.spots.at(-1)) });
       if (job.spots.length > 1 && clear(job.spots[0], job.spots[1])) own.via = [local(job.spots[0])];
-    } else Object.assign(own, { activity: 'work', spots: job.spots.map((q) => local(q)) });
+    } else Object.assign(own, { activity: 'work', spots: job.spots.map((q) => local(q)), potter: true });
     play(x.span).round = { knot: s.knot, own };
   }
   if (standClear) standClearOfStairs(outs, out, play, standClear);
@@ -771,6 +771,8 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
   const TASKS = tasks?.TASKS ?? {};
   const taskFor = tasks?.taskFor ?? (() => null), idleTask = tasks?.idleTask ?? (() => null);
   const taskNow = tasks?.taskNow ?? ((k) => k), taskUnfit = tasks?.taskUnfit ?? (() => null);
+  // T-3553: work on hard ground (a broom, a scrubbing brush) is done only where its span says.
+  const keepsPlace = tasks?.keepsPlace ?? (() => false);
   const Vec = three?.Vector3;
   let people = [];
   const workSourcePeople = new Map();
@@ -1266,9 +1268,15 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     if (act === 'work') {
       // Work done sitting, kneeling or at a block, a mortar or a kettle stays at the one place.
       const still = !!task && (!!TASKS[task]?.props || STILL_TASKS.has(task));
-      const nearby = !span.spots && !still
+      // Work on hard ground (sweeping, scrubbing: human-tasks.js TASK_GROUND) keeps to the places
+      // its span writes, which the records lay on paving, and never goes to places a day invents
+      // about them (planDay's `potter` spots, jobAbout here): those fall on the lawn beside the
+      // walk as often as on it (the owner, 2026-12-04: "lots of maids sweeping the lawn").
+      const keeps = keepsPlace(spanTask) || keepsPlace(task);
+      const own = keeps && span.potter ? null : span.spots;
+      const nearby = !own && !still && !keeps
         ? jobAbout(pt(span.at), span.at.heading_deg ?? 0, p.rand, clear).spots : [];
-      const spots = [pt(span.at), ...(span.spots && !still ? span.spots.map(pt) : nearby)];
+      const spots = [pt(span.at), ...(own && !still ? own.map(pt) : nearby)];
       p.job = { kind: 'work', spots, at: 0, until: clock + between(p, WORK.first_s), moving: false,
         face: span.at.heading_deg, task: spanTask };
     } else if (act === 'walk' && span.to_point) {
