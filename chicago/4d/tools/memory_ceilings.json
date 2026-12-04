@@ -799,6 +799,16 @@
         "build": "cb933d34e",
         "reading": "CI run 47173448616"
       }
+    },
+    "prairie-street": {
+      "what": "measure_memory.mjs --walk prairie-street: the 1904 Prairie Avenue district walked on the phone from north of 16th to south of 22nd Street every 40 m, the most any station reads (no forced GC). Set by T-2163, the district draft's phone walk, for the per-building refinement tickets to stay under.",
+      "mobile": {
+        "total_bytes": 891289600,
+        "reading_mb": 769.9,
+        "tier": "light",
+        "build": "dev 8e7f652b6+T-2163",
+        "reading": "docs/measurements/T-2163-memory-walk-mobile.json (cloud container, SwiftShader)"
+      }
     }
   }
 }
