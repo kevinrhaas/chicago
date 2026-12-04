@@ -160,6 +160,17 @@ export const BODY_TALL_M = 2.05;
 export const EYE_CLEAR_M = 0.45;
 /** T-3553: the ground a figure's feet cover turning on the spot, metres a radian (a foot's reach from its middle). */
 export const TURN_STEP_M = 0.22;
+/** T-3553: a path's last height this near the ground's is the ground (metres). */
+export const GROUND_EPS_M = 0.04;
+/** T-3553: a step up or down a kerb: the run it takes (m), the tallest it is taken over that run,
+ *  ground changes too small to step, the least a frame closes, and a jump that is not walked. */
+export const STEP_RUN_M = 0.4;
+export const STEP_MAX_M = 0.6;
+export const STEP_FLAT_M = 0.03;
+export const STEP_CREEP_M = 0.01;
+export const STEP_SNAP_M = 2;
+/** T-3553: the most a drawn figure turns in one frame, degrees (PATH_TURN_DEG_S at ~16 fps). */
+export const TURN_FRAME_MAX_DEG = 14;
 export const RECHECK_S = 0.5;
 /** T-3439: seconds a level drawn before is kept, parked, for a swap back to it. */
 export const PARK_S = 180;
@@ -605,6 +616,18 @@ const standaloneExpressions = new Map();
 function standaloneExpressionPool(tier) {
   if (!standaloneExpressions.has(tier)) standaloneExpressions.set(tier, createExpressionPool({ detail: tier }));
   return standaloneExpressions.get(tier);
+}
+
+/**
+ * T-3553 (the owner, 2026-12-04: "people 30 to 60 m away can still turn sharply in one frame"):
+ * the most a figure turns this frame, degrees. A walk turns at PATH_TURN_DEG_S, but a long
+ * frame (a load, a hitch, a weak machine) handed the whole of its time to one turn: a quarter
+ * second came round 55 degrees at once. Drawn, no frame turns more than TURN_FRAME_MAX_DEG
+ * and the rest of the turn is taken over the frames after; unseen, the turn loses no time.
+ */
+function turnLimit(actor, dt) {
+  const most = PATH_TURN_DEG_S * dt;
+  return actor.root?.visible && actor.inRange ? Math.min(most, TURN_FRAME_MAX_DEG) : most;
 }
 
 export class HumanActor {
@@ -1397,13 +1420,43 @@ export class HumanActor {
     return { e: p.x, n: -p.z, y: p.y };
   }
 
+  /**
+   * T-3553 (the owner, 2026-12-04: at the 1871 Sherman House stop "people pop up or down 0.5 m
+   * at the edge of a raised plank walk"): the ground under a walker can rise or fall a curb's
+   * height between one frame and the next. Drawn and walking, the feet go up a rise over the
+   * STEP_RUN_M before it (the ground ahead is read) and down a drop over the STEP_RUN_M after,
+   * as a person steps up onto a kerb or off it; a figure moved further than STEP_SNAP_M at once,
+   * not drawn, or on level ground stands where the ground is.
+   */
+  stepGround(e, n) {
+    const h = this.heightAt(e, n);
+    const was = this.stepped;
+    const seen = !!this.root?.visible && this.inRange !== false;
+    if (!Number.isFinite(h) || !was || !seen) { this.stepped = Number.isFinite(h) ? { e, n, y: h } : null; return h; }
+    const m = Math.hypot(e - was.e, n - was.n);
+    if (m > STEP_SNAP_M) { this.stepped = { e, n, y: h }; return h; }
+    let to = h;
+    if (m > 1e-4) {
+      const ahead = this.heightAt(e + (e - was.e) / m * STEP_RUN_M, n + (n - was.n) / m * STEP_RUN_M);
+      if (Number.isFinite(ahead) && ahead > to && ahead - h > STEP_FLAT_M) to = ahead;
+    }
+    let y = was.y;
+    const dy = to - y;
+    if (Math.abs(dy) <= STEP_FLAT_M) y = to;
+    else { const most = Math.max(m * STEP_MAX_M / STEP_RUN_M, STEP_CREEP_M); y += Math.sign(dy) * Math.min(Math.abs(dy), most); }
+    // never below the ground under the feet
+    if (y < h) y = h;
+    this.stepped = { e, n, y };
+    return y;
+  }
+
   place() {
     // T-3442: on a walked path the path says how high each point is (a tread, a sill).
     // T-3504: off a walked path, a step aside from whoever else stands here (human-spacing.js).
-    if (this.standY != null) { enuToWorld(this.e, this.n, this.standY, this.root.position); }
+    if (this.standY != null) { enuToWorld(this.e, this.n, this.standY, this.root.position); this.stepped = null; }
     else {
       const e = this.e + (this.spaceE ?? 0), n = this.n + (this.spaceN ?? 0);
-      enuToWorld(e, n, this.heightAt(e, n), this.root.position);
+      enuToWorld(e, n, this.stepGround(e, n), this.root.position);
     }
     // T-3553: lying down tips the whole figure about its feet, face down along its heading
     // (+90) or face up with its head to its heading (-90), lifted by the body's depth.
@@ -2001,7 +2054,7 @@ export class HumanActor {
     if (this.posture?.task && this.taskState?.w > 0.02 && !p.arrived) return;
     const turnToward = (want) => {
       const diff = ((want - this.heading + 540) % 360) - 180;
-      const turn = Math.sign(diff) * Math.min(Math.abs(diff), PATH_TURN_DEG_S * dt);
+      const turn = Math.sign(diff) * Math.min(Math.abs(diff), turnLimit(this, dt));
       this.heading = (this.heading + turn + 360) % 360;
       return Math.abs(diff - turn);
     };
@@ -2052,6 +2105,12 @@ export class HumanActor {
     if (p.leg >= p.pts.length - 1) {
       p.arrived = true;
       this.pathV = 0;
+      // T-3553 (the owner, 2026-12-04: children "overlap briefly at the garrison door"): a walk
+      // out of a door carries the sill's heights to its end; ended on open ground, where the
+      // path's height is the ground's, the figure stands on the ground again. Held at a path
+      // height it counted as on a tread, which human-spacing.js never moves, and the next one
+      // out of the door walked into it.
+      if (this.standY != null && typeof this.heightAt === 'function' && Math.abs(this.standY - this.heightAt(this.e, this.n)) < GROUND_EPS_M) this.standY = null;
       this.setState('standing');
     }
     this.place();
@@ -2081,7 +2140,7 @@ export class HumanActor {
       const a = this.route[this.leg], b = this.route[(this.leg + 1) % this.route.length];
       const want = ((Math.atan2(b.local_e - a.local_e, b.local_n - a.local_n) * 180) / Math.PI + 360) % 360;
       const diff = ((want - this.heading + 540) % 360) - 180;
-      const turn = Math.sign(diff) * Math.min(Math.abs(diff), PATH_TURN_DEG_S * dt);
+      const turn = Math.sign(diff) * Math.min(Math.abs(diff), turnLimit(this, dt));
       this.heading = (this.heading + turn + 360) % 360;
       left *= Math.max(0, Math.cos(Math.min(90, Math.abs(diff - turn) * 90 / PATH_STAND_TURN_DEG) * Math.PI / 180));
     }
