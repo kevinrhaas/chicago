@@ -34,6 +34,19 @@
  * THE FIRE. When a fire time is set (a jaunt's fire stop: main.js api.fire), a depot the fire's
  * clock reaches sends no train out and takes none in from `fire.close_before_catch_min` before it
  * catches; trains already on the road run on out. Depots it never reaches keep running.
+ *
+ * THE VISITOR ABOARD (T-3945 ride; the owner, 2026-12-01: "I need to be able to board and ride or
+ * drive any of the trains"). train-ride-1871.js works the visitor's side; this file keeps the train.
+ * Each trip runs on its own clock, `lag` seconds behind the day's, which runs at `rate` (0..1): a
+ * train waved down, asked to stop, boarding the visitor, at the end of the line on the map with the
+ * visitor aboard, or with the visitor's train in its way, eases its rate to nought at its brake and
+ * back to one at its pull, so it pulls up and moves off as it would and its time-table simply runs
+ * late. The visitor's train is never drawn away under them; trains coming up behind it, or at it
+ * while it stands or is driven, pull up short of it, and a train appearing waits clear of it. A train
+ * the visitor drives (`take`) leaves its time-table: they move its head (`move`) inside its way's
+ * limits, short of whatever stands in its path (`ahead`), and handing it back (`handBack`) puts it
+ * on its time-table where that time-table has it at its head, eased in over three seconds. The car
+ * the visitor sits in is not drawn from outside while the eye is inside it (`setInside`).
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -630,7 +643,8 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     const t0 = x.t * 60;
     // the trip's span on the day's clock: [start, end] seconds relative to t0
     const span = x.dir === 'out' ? [-preS, table.T] : [-table.T, standS];
-    return { ...x, way: w, cons, table, t0, span, state: 'idle', head: null, speed: 0, roll: 0, smokeAt: 0, station: doc.routes[x.road]?.[x.dir] };
+    return { ...x, way: w, cons, table, t0, span, state: 'idle', head: null, speed: 0, roll: 0, smokeAt: 0, station: doc.routes[x.road]?.[x.dir],
+      lag: 0, rate: 1, vs: 0, motion: 0, flag: 0, stopAsked: false, boarding: false, driven: false, blend: null };
   }).filter(Boolean);
 
   // the switching engines: each works its beat back and forth all day, never coming or going
@@ -641,8 +655,10 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     const table = runTable(l.a_s, l.b_s, () => l.speed_m_s, { accel: sp.accel_m_s2, brake: sp.brake_m_s2, fromRest: true, toRest: true });
     const period = 2 * (table.T + l.dwell_s);
     trips.push({ id: l.id, road: l.road, dir: 'out', kind: 'local', local: l, way: w, cons, table, period, t0: 0, span: [-DAY, DAY],
-      state: 'shown', head: l.a_s, speed: 0, roll: 0, smokeAt: 0 });
+      state: 'shown', head: l.a_s, speed: 0, roll: 0, smokeAt: 0,
+      lag: 0, rate: 1, vs: 0, motion: 0, flag: 0, stopAsked: false, boarding: false, driven: false, blend: null });
   }
+  const tripById = new Map(trips.map(x => [x.id, x]));
   /** A switching engine's head at clock c (seconds): stand, run out, stand, run back. */
   function localHead(x, c) {
     const l = x.local, T = x.table.T, dw = l.dwell_s;
@@ -720,11 +736,14 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   }
 
   function advance(x, dt) {
+    // T-3945 ride: a train under the visitor's hand on the throttle is moved by `move`, not the clock
+    if (x.driven) return;
     if (x.local) {
       // the fire: a switching engine whose depot has closed stands where it is
-      const head = depotClosed(x.road) && x.head !== null ? x.head : localHead(x, clock);
-      const moved = x.head === null ? 0 : Math.abs(head - x.head);
-      x.speed = dt > 0 ? moved / dt : 0; x.roll += moved; x.head = head; x.state = 'shown';
+      const closed = depotClosed(x.road) && x.head !== null;
+      if (!closed) pace(x, dt, clock - x.lag);
+      const head = closed ? x.head : localHead(x, clock - x.lag);
+      moveTo(x, blended(x, head, dt), dt); x.state = 'shown';
       return;
     }
     const rel = daySpan(x.t0, clock);
@@ -736,12 +755,15 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
       const head = headAt(x, rel);
       const [lo, hi] = spanOf(x, head);
       if (!init && !unseen(x.way, lo, hi)) return;
-      if (!clear(x.way.shed, lo, hi, x)) { if (init) x.state = 'done'; return; }
-      x.state = 'shown'; x.head = head; x.roll = 0;
+      // T-3945 ride: nor where the visitor's train stands or runs
+      if (!clear(x.way.shed, lo, hi, x) || nearVisitor(x, lo, hi)) { if (init) x.state = 'done'; return; }
+      x.state = 'shown'; x.head = head; x.roll = 0; x.lag = 0; x.rate = 1; x.vs = 0; x.motion = 0;
       return;
     }
-    // shown
-    let head = headAt(x, rel);
+    // shown: on its own clock, `lag` behind the day's (T-3945 ride)
+    pace(x, dt, rel - x.lag);
+    const relL = rel - x.lag;
+    let head = headAt(x, relL);
     if (x.dir === 'in') {
       // stop behind a train still standing on the platform
       for (const o of trips) {
@@ -750,17 +772,187 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
         const [olo] = spanOf(o, o.head);
         if (olo < x.head && head < ohi + 14) head = Math.max(head, ohi + 14);
       }
-      if (rel >= standS && unseen(x.way, ...spanOf(x, head))) { x.state = 'done'; x.head = null; return; }
-    } else if (rel >= x.span[1] && (!x.way.portal || unseen(x.way, ...spanOf(x, head)))) { x.state = 'done'; x.head = null; return; }
-    const moved = x.head === null ? 0 : Math.abs(head - x.head);
-    x.speed = dt > 0 ? moved / dt : 0;
-    x.roll += moved;
+      if (x !== vtrip && relL >= standS && unseen(x.way, ...spanOf(x, head))) { retire(x); return; }
+    } else if (x !== vtrip && relL >= x.span[1] && (!x.way.portal || unseen(x.way, ...spanOf(x, head)))) { retire(x); return; }
+    moveTo(x, blended(x, head, dt), dt);
+  }
+  /** A trip gone from the scene: its own clock back to the day's. */
+  function retire(x) {
+    x.state = 'done'; x.head = null;
+    x.lag = 0; x.rate = 1; x.vs = 0; x.motion = 0; x.flag = 0; x.stopAsked = false; x.boarding = false; x.blend = null;
+  }
+  /** Its head to `head` this frame: its speed along its way (`vs`, signed), which way it goes (`motion`: +1 the way its
+   *  engine faces, -1 backing, 0 standing) and its wheels' turn. */
+  function moveTo(x, head, dt) {
+    const d = x.head === null ? 0 : head - x.head, sg = x.dir === 'out' ? 1 : -1;
+    x.vs = dt > 0 ? d / dt : 0;
+    x.speed = Math.abs(x.vs);
+    x.motion = Math.abs(d) > 1e-5 ? Math.sign(d) * sg : 0;
+    x.roll += d * sg;
     x.head = head;
   }
   function headAt(x, rel) {
     if (x.local) return localHead(x, x.t0 + rel);
     if (x.dir === 'out') return rel < 0 ? x.way.stop + x.cons.length : x.table.sAt(rel);
     return rel < 0 ? x.table.sAt(rel + x.table.T) : x.way.stop;
+  }
+
+  // ---- T-3945 ride: the visitor's train, and the trains about it ----
+  let vtrip = null;          // the trip the visitor is aboard or boarding, or null
+  let inside = null;         // { trip, car } | { standing }: the car the eye is inside, not drawn from outside
+  /** How far short of another train, a car standing or the end of its line a train pulls up (m). */
+  const GAP_M = 14;
+  const FREE_STEP = 3, CG = 32;
+  const carGrid = new Map();   // last frame's moving cars by 32 m cell
+  const cellKey = (i, j) => `${i},${j}`;
+  const tmpF = {}, tmpG = {};
+  /** Its head's limits with the visitor aboard: from the buffer stop at the depot to short of the city's edge. */
+  function bounds(x) {
+    const L = x.cons.length, w = x.way;
+    if (x.local) return [L + 2, w.length - 2];
+    if (x.dir === 'out') return [w.stop + L, w.cityEnd - 15];
+    return [w.stop, w.cityEnd - L - 15];
+  }
+  /** Is a car in the way of a train at (pe, pn) going (me, mn)? `who` 'visitor': only the visitor's train counts;
+   *  'others': every other train and car. A train coming the other way is passed (as the time-table runs them),
+   *  except where the visitor drives one of the two. */
+  function hits(c, pe, pn, me, mn, strict) {
+    const dx = pe - c.e, dy = pn - c.n, fe = Math.sin(c.yaw), fn = -Math.cos(c.yaw);
+    if (Math.abs(dx * fn - dy * fe) > 2.4 || Math.abs(dx * fe + dy * fn) > c.length / 2 + 1) return false;
+    if (strict || !c.x || !c.x.motion) return true;
+    return (fe * me + fn * mn) * c.x.motion > -0.3;
+  }
+  function blockedAt(pe, pn, x, who, me, mn, strict) {
+    const gi = Math.floor(pe / CG), gj = Math.floor(pn / CG);
+    for (let a = gi - 1; a <= gi + 1; a++) for (let b = gj - 1; b <= gj + 1; b++) {
+      for (const c of carGrid.get(cellKey(a, b)) ?? []) {
+        if (c.x === x || (who === 'visitor' && c.x !== vtrip)) continue;
+        if (hits(c, pe, pn, me, mn, strict)) return true;
+      }
+    }
+    if (who !== 'others') return false;
+    const si = Math.floor(pe / GRID), sj = Math.floor(pn / GRID);
+    for (let a = si - 1; a <= si + 1; a++) for (let b = sj - 1; b <= sj + 1; b++) {
+      for (const i of grid.get(`${a},${b}`) ?? []) if (hits(standing[i], pe, pn, me, mn, true)) return true;
+    }
+    return false;
+  }
+  /**
+   * Metres clear along x's way from its leading end going `dirS` (+1 up its way, -1 down it), up to `maxM`:
+   * { m, why } (why: 'train', 'end' — the end of the line on the map — 'buffer', or null when clear).
+   */
+  function freeAhead(x, head, dirS, maxM, who) {
+    const [lo, hi] = spanOf(x, head);
+    const front = dirS > 0 ? hi : lo, w = x.way;
+    const f = w.at(front, tmpF), me = f.de * dirS, mn = f.dn * dirS;
+    const strict = who === 'visitor' ? !!vtrip?.driven : x.driven;
+    let lim = maxM, why = null;
+    if (who === 'others') {
+      // the end of the line on the map ahead of it; and, driven, the buffer stop behind (a time-table stops there itself)
+      const [b0, b1] = bounds(x), room = dirS > 0 ? b1 - head : head - b0;
+      const end = dirS * (x.dir === 'out' ? 1 : -1) > 0 ? 'end' : 'buffer';
+      if (room < lim && (end === 'end' || x.driven)) { lim = Math.max(0, room); why = end; }
+    }
+    for (let s = FREE_STEP; s <= lim; s += FREE_STEP) {
+      const p = w.at(front + dirS * s, tmpG);
+      if (blockedAt(p.e, p.n, x, who, me, mn, strict)) return { m: s - FREE_STEP, why: 'train' };
+    }
+    return { m: lim, why };
+  }
+  /** Would a train whose cars span lo..hi of its way stand on or close to the visitor's train? */
+  function nearVisitor(x, lo, hi) {
+    if (!vtrip || vtrip === x) return false;
+    for (let s = lo - 40; s <= hi + 40; s += FREE_STEP) {
+      const p = x.way.at(s, tmpG);
+      if (blockedAt(p.e, p.n, x, 'visitor', 0, 0, true)) return true;
+    }
+    return false;
+  }
+  /**
+   * How fast its own clock runs: it eases to nought at its brake (waved down, asked to stop, the visitor
+   * boarding, the visitor's train in its way, or the end of the line on the map with the visitor aboard)
+   * and back to one at its pull. While it is below one the train's time-table runs late (`lag`).
+   */
+  function pace(x, dt, relL) {
+    if (!(vtrip || x.flag > 0 || x.stopAsked || x.boarding || x.rate < 1) || !(dt > 0) || x.head === null) return;
+    const h0 = headAt(x, relL), h1 = headAt(x, relL + 1);
+    const vT = Math.abs(h1 - h0), dirS = Math.sign(h1 - h0);
+    let want = 1;
+    if (x.boarding || x.stopAsked || x.flag > 0) want = 0;
+    else if (dirS !== 0 && vtrip) {
+      const v = vT * x.rate, need = v * v / (2 * sp.brake_m_s2) + GAP_M;
+      // a train far from the visitor's goes on unasked (the cheap test first)
+      const vc = vtrip.head === null ? null : vtrip.way.at(vtrip.head, tmpF);
+      const p = x.way.at(x.head, tmpG);
+      if (x === vtrip || (vc && Math.hypot(vc.e - p.e, vc.n - p.n) < need + vtrip.cons.length + x.cons.length + 60)) {
+        const free = freeAhead(x, x.head, dirS, need + 6, x === vtrip ? 'others' : 'visitor');
+        if (free.m < (free.why === 'end' ? need - GAP_M + 2 : need)) want = 0;
+      }
+    }
+    if (x.flag > 0 && x.rate < 0.02) x.flag = Math.max(0, x.flag - dt);   // it waits its while for the visitor, then goes on
+    const k = dt * (want < x.rate ? sp.brake_m_s2 : sp.accel_m_s2) / Math.max(0.3, vT);
+    x.rate = want < x.rate ? Math.max(want, x.rate - k) : Math.min(want, x.rate + k);
+    x.lag += dt * (1 - x.rate);
+  }
+  /** Handed back: three seconds from where the visitor left it (going on at their speed) onto its time-table. */
+  function blended(x, head, dt) {
+    const b = x.blend;
+    if (!b) return head;
+    b.t += Math.max(0, dt);
+    const u = Math.min(1, b.t / 3), k = u * u * (3 - 2 * u), free = b.h0 + b.v0 * b.t * (1 - u / 2);
+    if (u >= 1) x.blend = null;
+    return free + (head - free) * k;
+  }
+  /** Its own clock set where its time-table has its head nearest where the visitor left it. */
+  function rejoin(x) {
+    const h = x.head;
+    if (x.local) {
+      let best = clock, bd = Infinity;
+      for (let c = clock - x.period; c <= clock; c += 1) { const d = Math.abs(localHead(x, c) - h) + 1e-4 * (clock - c); if (d < bd) { bd = d; best = c; } }
+      for (let c = best - 1; c <= best + 1; c += 0.05) { const d = Math.abs(localHead(x, c) - h) + 1e-4 * (clock - c); if (d < bd) { bd = d; best = c; } }
+      x.lag = clock - best;
+    } else {
+      const rel = daySpan(x.t0, clock);
+      const [lo, hi] = x.dir === 'out' ? [x.span[0], x.table.T] : [-x.table.T, standS];
+      let best = rel, bd = Infinity;
+      const at = (r) => Math.abs(headAt(x, r) - h) + 1e-4 * Math.abs(r - rel);
+      for (let r = lo; r <= hi; r += 1) { const d = at(r); if (d < bd) { bd = d; best = r; } }
+      for (let r = best - 1; r <= best + 1; r += 0.05) { const d = at(r); if (d < bd) { bd = d; best = r; } }
+      x.lag = rel - best;
+    }
+    x.blend = { t: 0, h0: h, v0: x.vs };
+    x.rate = 1;
+  }
+  /** Car `ci` of trip x where its head is now: { e, n, y, yaw, length, kind }. */
+  function tripCar(x, ci, out) {
+    const sgn = x.dir === 'out' ? 1 : -1, car = x.cons.cars[ci];
+    const front = x.head - sgn * car.u, rear = front - sgn * car.length, inset = car.length * 0.22;
+    carPose(x.way, front - sgn * inset, rear + sgn * inset, out);
+    out.length = car.length; out.kind = car.kind;
+    return out;
+  }
+  // the tracks the trains run on, by 16 m cell, for a visitor put down beside the line (never on it)
+  let trackCells = null;
+  function tracksIndex() {
+    trackCells = new Map();
+    const add = (a, b) => {
+      const i0 = Math.floor(Math.min(a[0], b[0]) / 16), i1 = Math.floor(Math.max(a[0], b[0]) / 16);
+      const j0 = Math.floor(Math.min(a[1], b[1]) / 16), j1 = Math.floor(Math.max(a[1], b[1]) / 16);
+      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = cellKey(i, j); if (!trackCells.has(k)) trackCells.set(k, []); trackCells.get(k).push([a, b]); }
+    };
+    const lines = [...new Set([...ways.values()].map(w => w.route.pts)), ...(doc.locals ?? []).map(l => l.pts)];
+    for (const pts of lines) for (let i = 1; i < pts.length; i++) add(pts[i - 1], pts[i]);
+  }
+  function trackNear(e, n, r) {
+    if (!trackCells) tracksIndex();
+    for (let i = Math.floor((e - r) / 16); i <= Math.floor((e + r) / 16); i++) for (let j = Math.floor((n - r) / 16); j <= Math.floor((n + r) / 16); j++) {
+      for (const [a, b] of trackCells.get(cellKey(i, j)) ?? []) {
+        const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy;
+        const t = L2 ? Math.max(0, Math.min(1, ((e - a[0]) * dx + (n - a[1]) * dy) / L2)) : 0;
+        if (Math.hypot(e - a[0] - t * dx, n - a[1] - t * dy) < r) return true;
+      }
+    }
+    return false;
   }
 
   // one car's pose from its two truck points on the way
@@ -832,8 +1024,9 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     for (let k = 0; k < PUFFS; k++) {
       const born = Math.floor(now / every - k) * every, age = now - born;
       if (age > life || age < 0) continue;
-      const rel = daySpan(x.t0, born);
-      const hd = x.state === 'shown' ? (rel < x.span[0] ? null : headAt(x, rel)) : null;
+      // T-3945 ride: on its own clock; one driven, or easing back onto its time-table, puffs where it was
+      const rel = daySpan(x.t0, born) - x.lag;
+      const hd = x.state !== 'shown' ? null : x.driven || x.blend ? x.head - x.vs * age : (rel < x.span[0] ? null : headAt(x, rel));
       if (hd === null) continue;
       const sgn = x.dir === 'out' ? 1 : -1;
       const p = x.way.at(hd - sgn * (L0 - 3.6), tmpA);
@@ -853,6 +1046,14 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   }
 
   const carTmp = {};
+  /** A jump of the clock re-places every train; the visitor's own keeps its place (its time-table jumps with the clock). */
+  function replace(was) {
+    for (const x of trips) {
+      if (x === vtrip || x.driven) { if (was !== null && was !== undefined) x.lag += daySpan(was, clock); continue; }
+      x.state = 'idle'; x.head = null;
+      x.lag = 0; x.rate = 1; x.vs = 0; x.motion = 0; x.flag = 0; x.stopAsked = false; x.boarding = false; x.blend = null;
+    }
+  }
   function update(dt, camera, { paused = false } = {}) {
     if (!Number.isFinite(dt) || dt < 0) dt = 0;
     hide = hidden();
@@ -861,7 +1062,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     // the clock: the scene's hour, then our own seconds; a jump of the scene's clock re-places everything
     const h = hour();
     if (Number.isFinite(h)) {
-      if (clock === null || lastHour === null || Math.abs(daySpan(lastHour * 3600, h * 3600)) > 90) { clock = h * 3600; init = true; for (const x of trips) { x.state = 'idle'; x.head = null; } }
+      if (clock === null || lastHour === null || Math.abs(daySpan(lastHour * 3600, h * 3600)) > 90) { const was = clock; clock = h * 3600; init = true; replace(was); }
       lastHour = h;
     } else if (clock === null) { clock = 16 * 3600; init = true; }
     if (!paused) clock = (clock + dt + DAY) % DAY;
@@ -875,23 +1076,30 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     const tier = coarse ? 'light' : (detail() === 'light' ? 'light' : detail() === 'balanced' ? 'balanced' : 'full');
     for (const k of Object.keys(cursor)) cursor[k] = 0;
     // standing cars
-    for (const c of standing) drawCar(c.kind, c.road, c.m, c.e, c.n, c.color, tier);
+    for (let i = 0; i < standing.length; i++) {
+      const c = standing[i];
+      if (inside && inside.standing === i) continue;
+      drawCar(c.kind, c.road, c.m, c.e, c.n, c.color, tier);
+    }
     // moving trains
-    movingCars.length = 0;
+    movingCars.length = 0; carGrid.clear();
     for (const x of trips) {
       if (x.state !== 'shown' || x.head === null) continue;
-      const sgn = x.dir === 'out' ? 1 : -1;
-      for (const car of x.cons.cars) {
-        const front = x.head - sgn * car.u, rear = front - sgn * car.length;
-        const inset = car.length * 0.22;
-        carPose(x.way, front - sgn * inset, rear + sgn * inset, carTmp);
+      for (let ci = 0; ci < x.cons.cars.length; ci++) {
+        const car = x.cons.cars[ci];
+        tripCar(x, ci, carTmp);
         tmpQ.setFromAxisAngle(UP, carTmp.yaw);
         tmpP.set(carTmp.e, carTmp.y, -carTmp.n);
         tmpM.compose(tmpP, tmpQ, tmpS);
         const part = car.kind === 'loco' || car.kind === 'tender' ? 'loco' : (car.kind === 'coach' || car.kind === 'baggage') ? 'coach' : 'freight';
         const color = liveryOf(x.road, part);
-        drawCar(car.kind, x.road, tmpM, carTmp.e, carTmp.n, color, tier, x.roll, car.kind === 'loco');
-        movingCars.push({ e: carTmp.e, n: carTmp.n, y: carTmp.y, yaw: carTmp.yaw, length: car.length });
+        // T-3945 ride: the car the visitor's eye is inside is not drawn from outside (its inside is train-ride-1871.js's)
+        if (!(inside && inside.trip === x && inside.car === ci)) drawCar(car.kind, x.road, tmpM, carTmp.e, carTmp.n, color, tier, x.roll, car.kind === 'loco');
+        const mc = { e: carTmp.e, n: carTmp.n, y: carTmp.y, yaw: carTmp.yaw, length: car.length, x, ci, kind: car.kind };
+        movingCars.push(mc);
+        const k = cellKey(Math.floor(mc.e / CG), Math.floor(mc.n / CG));
+        if (!carGrid.has(k)) carGrid.set(k, []);
+        carGrid.get(k).push(mc);
       }
       if (Math.hypot(x.way.at(x.head, tmpB).e - cam.x, tmpB.n + cam.z) < SMOKE_M[tier]) puffs(x, tier, camera);
     }
@@ -929,6 +1137,37 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     return out;
   }
 
+  /** T-3945 ride: a trip as the ride reads it, or null when it is not on the scene. */
+  function tripInfo(id) {
+    const x = tripById.get(id);
+    if (!x || x.state !== 'shown' || x.head === null) return null;
+    const relL = x.local ? null : daySpan(x.t0, clock) - x.lag;
+    return { id: x.id, road: x.road, dir: x.dir, kind: x.kind ?? null, local: !!x.local, t: x.t ?? null, name: x.local?.name ?? null,
+      speed: x.speed, vs: x.vs, motion: x.motion, rate: x.rate, driven: x.driven, waved: x.flag > 0, asked: x.stopAsked,
+      // made up at its platform, not yet gone (an outgoing train before its time)
+      madeUp: x.dir === 'out' && !x.local && relL !== null && relL < 0,
+      cars: x.cons.cars.map(c => c.kind), forward: x.dir === 'out' ? 1 : -1 };
+  }
+
+  /** T-3945 ride: handed back, on its time-table from where its time-table has it at its head (eased in). */
+  function handBack(id) {
+    const x = tripById.get(id);
+    if (!x?.driven) return false;
+    x.driven = false;
+    rejoin(x);
+    return true;
+  }
+  /** T-3945 ride: the visitor is off; the train goes on (a driven one handed back to its time-table first). */
+  function alightNow() {
+    const x = vtrip;
+    inside = null;
+    if (!x) return false;
+    if (x.driven) handBack(x.id);
+    x.boarding = false; x.stopAsked = false; x.flag = 0;
+    vtrip = null;
+    return true;
+  }
+
   return {
     group, doc, update, bodiesNear,
     snapshot() {
@@ -952,11 +1191,125 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     },
     /** Set the clock (seconds past midnight) as a jump: everything re-placed. */
     setClock(s) {
+      const was = clock;
       clock = ((s % DAY) + DAY) % DAY;
       // the scene's hour as it is now, so the next update takes this as the clock and not as a jump of the hour
       const h = hour(); lastHour = Number.isFinite(h) ? h : null;
-      init = true; for (const x of trips) { x.state = 'idle'; x.head = null; }
+      init = true; replace(was);
     },
+
+    // ---- T-3945 ride: what train-ride-1871.js asks and tells ----
+    /** Is the layer hidden (the Confidence view, Settings › Show)? A visitor aboard is put down. */
+    get hidden() { return hide; },
+    /**
+     * The coach or locomotive nearest (e, n) within r of its side (`kinds`), standing in a yard or in a train:
+     * { ref, kind, road, roadName, e, n, y, yaw, length, side: { e, n } (the point of its side nearest), d,
+     *   trip: { id, speed, … } | null }.
+     */
+    carNear(e, n, r = 4, kinds = ['coach', 'loco']) {
+      if (hide) return null;
+      let best = null;
+      const take = (c, ref, x) => {
+        if (!kinds.includes(c.kind)) return;
+        const fe = Math.sin(c.yaw), fn = -Math.cos(c.yaw), dx = e - c.e, dy = n - c.n;
+        const along = Math.max(-c.length / 2 + 0.4, Math.min(c.length / 2 - 0.4, dx * fe + dy * fn));
+        const pe = c.e + fe * along, pn = c.n + fn * along, d = Math.hypot(e - pe, n - pn) - 1.45;
+        if (d > r || (best && d >= best.d)) return;
+        const lat = Math.hypot(e - pe, n - pn) || 1;
+        best = { ref, kind: c.kind, road: c.road ?? x?.road, e: c.e, n: c.n, y: c.y, yaw: c.yaw, length: c.length, d,
+          side: { e: pe + (e - pe) / lat * 1.5, n: pn + (n - pn) / lat * 1.5 }, x };
+      };
+      for (let gi = Math.floor((e - 20) / GRID); gi <= Math.floor((e + 20) / GRID); gi++)
+        for (let gj = Math.floor((n - 20) / GRID); gj <= Math.floor((n + 20) / GRID); gj++)
+          for (const i of grid.get(`${gi},${gj}`) ?? []) take(standing[i], { standing: i }, null);
+      for (const c of movingCars) take(c, { trip: c.x.id, car: c.ci }, c.x);
+      if (!best) return null;
+      const roadOf = roadsList[roadIndex.get(best.road)];
+      best.roadName = roadOf?.name ?? 'the railway';
+      best.trip = best.x ? tripInfo(best.x.id) : null;
+      delete best.x;
+      return best;
+    },
+    /** A trip as the ride reads it, or null when it is not on the scene. */
+    trip: tripInfo,
+    /** Where a car is now ({ trip, car } or { standing }): { e, n, y, yaw, length, kind }, or null when gone. */
+    poseOf(ref, out = {}) {
+      if (!ref) return null;
+      if (Number.isInteger(ref.standing)) {
+        const c = standing[ref.standing];
+        if (!c) return null;
+        out.e = c.e; out.n = c.n; out.y = c.y; out.yaw = c.yaw; out.length = c.length; out.kind = c.kind;
+        return out;
+      }
+      const x = tripById.get(ref.trip);
+      if (!x || x.state !== 'shown' || x.head === null || !x.cons.cars[ref.car]) return null;
+      return tripCar(x, ref.car, out);
+    },
+    /** Wave a moving train down: it pulls up and waits a while (`wait` s once stood) for the visitor. */
+    waveDown(id, wait = 45) { const x = tripById.get(id); if (!x || x.state !== 'shown') return false; x.flag = wait; return true; },
+    /** The visitor asks it to stop (true) or lets it go on (false). */
+    askStop(id, on = true) { const x = tripById.get(id); if (!x) return false; x.stopAsked = !!on; return true; },
+    /** True once it stands (a car in a yard always does). */
+    stood(ref) {
+      if (!ref || Number.isInteger(ref.standing)) return true;
+      const x = tripById.get(ref.trip ?? ref);
+      return !x || (x.speed < 0.05 && (x.driven || x.rate < 0.02 || x.motion === 0));
+    },
+    /**
+     * The visitor boards (or is boarding) this car's train: it is theirs while they are aboard, never drawn
+     * away under them, and the trains about it are held clear of it. `boarding`: it stands until `seated`.
+     */
+    board(ref, { boarding = true } = {}) {
+      if (vtrip && vtrip.id !== ref?.trip) alightNow();
+      const x = ref && !Number.isInteger(ref.standing) ? tripById.get(ref.trip) : null;
+      vtrip = x ?? null;
+      if (x) { x.boarding = !!boarding; x.flag = 0; }
+      return !!x || Number.isInteger(ref?.standing);
+    },
+    /** Aboard: a train made up at its platform leaves within `soon` seconds (the visitor need not wait out its time). */
+    seated({ soon = 12 } = {}) {
+      const x = vtrip;
+      if (!x) return false;
+      x.boarding = false;
+      if (!x.local && x.dir === 'out') {
+        const rel = daySpan(x.t0, clock);
+        if (rel - x.lag < -soon) x.lag = rel + soon;
+      }
+      return true;
+    },
+    /** The visitor is off: the train goes on (a driven one handed back to its time-table first). */
+    alight: () => alightNow(),
+    /** The car the visitor's eye is inside (not drawn from outside), or null. */
+    setInside(ref) { inside = ref ? (Number.isInteger(ref.standing) ? { standing: ref.standing } : { trip: tripById.get(ref.trip), car: ref.car }) : null; },
+    /** The visitor takes the throttle: out of its time-table until handed back. Returns its speed forward (m/s). */
+    take(id) {
+      const x = tripById.get(id);
+      if (!x || x.state !== 'shown' || x.head === null) return null;
+      x.driven = true; x.blend = null; x.stopAsked = false; x.flag = 0; x.boarding = false;
+      if (x !== vtrip) vtrip = x;
+      return x.vs * (x.dir === 'out' ? 1 : -1);
+    },
+    /** Driven: `ds` metres the way its engine faces (negative backs it), this frame of `dt` s. Kept in its limits. */
+    move(id, ds, dt) {
+      const x = tripById.get(id);
+      if (!x?.driven || x.head === null) return null;
+      const [b0, b1] = bounds(x);
+      const head = Math.max(b0, Math.min(b1, x.head + ds * (x.dir === 'out' ? 1 : -1)));
+      moveTo(x, head, dt);
+      return head;
+    },
+    /** Driven: metres clear the way it is going (`forward` +1 the way its engine faces, -1 backing): { m, why }. */
+    ahead(id, forward, maxM = 200) {
+      const x = tripById.get(id);
+      if (!x || x.head === null) return { m: 0, why: 'train' };
+      return freeAhead(x, x.head, forward * (x.dir === 'out' ? 1 : -1), maxM, 'others');
+    },
+    /** Handed back: on its time-table from where its time-table has it at its head (eased in). */
+    handBack,
+    /** Is (e, n) within r of a running track? (A visitor is never put down on one.) */
+    trackNear,
+    /** The trip the visitor is aboard, for the smoke and the console. */
+    get visitorTrip() { return vtrip?.id ?? null; },
     dispose() {
       for (const g of Object.values(kinds)) g.dispose();
       for (const m of [farBox, locoFar, drivers, smoke, letters].filter(Boolean)) m.geometry.dispose();

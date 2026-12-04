@@ -813,6 +813,8 @@ step "1871's trains are what lay_trains_1871.py writes from their spec onto the 
   python3 tools/lay_trains_1871.py --check
 step "1871's trains: ways past the edge, the timetable read, the stock, none appearing in view, solid to the walker (T-3945)" \
   node tools/test_trains_1871.mjs
+step "Any 1871 train can be boarded, ridden and driven: a yard coach boarded and left, a made-up train leaves with the visitor inside its coach, the cab's throttle taken, kept to an 1871 engine's pace and brought up short of the line's end, handed back, a moving train waved down, the visitor put down off the track (T-3945)" \
+  node tools/test_train_ride_1871.mjs
 step "The town's riders and stabled saddle horses are what their layer writes: rounds on the worked streets, hours, seasons and stables (T-3560)" \
   node tools/lay_town_riders.mjs --check
 step "The two more 1904 carriages' rows are what their layer writes: lanes off the street grid, counter-clockwise, their coachmen, stops and finishes (T-3555)" \
@@ -5125,6 +5127,10 @@ step "1871 directory firms sit on their calibrated faces with their listings (T-
 # building's source resolves.
 step "1871 street walls stand on their rows and sources (T-3804)" \
   python3 -I tools/build_1871_street_walls.py --check
+step "No 1871 filler building stands more than half a metre inside a landmark or another building: the generated rows, the added fronts and the river lots that survive city-context.js's drop rules, tested over their whole plan (Kevin, 2026-12-04)" \
+  python3 -I tools/check_1871_filler_overlaps.py
+selftest "The filler-overlap check refuses what it is for: a row reaching into a landmark is dropped, two fronts crossing in a plus are refused, a row touching a landmark's line is kept" \
+  python3 -I tools/check_1871_filler_overlaps.py --self-test
 
 step "1871 buildings, crossings and generated surfaces are spatially coherent" \
   python3 tools/check_city_1871.py

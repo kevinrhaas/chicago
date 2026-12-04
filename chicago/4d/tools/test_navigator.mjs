@@ -159,6 +159,22 @@ const json = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
     assert.equal(w.at(sm[0] + 0.5, sm[1] + 70)?.place, 'State Street, between Madison and Washington');
     const cw = doc1871.junctions.find((j) => j.includes('Clark Street') && j.includes('Washington Street'));
     assert.equal(w.at(cw[0] + 0.5, cw[1] + 60)?.place, 'Clark Street, between Washington and Randolph');
+    // Kevin (2026-12-04): on a block the directory numbers, the THEN line gives the old number,
+    // odd on State Street's east side, even on its west, between Washington's 108 and Madison's 142.
+    {
+      const dir1871 = json('data/context/1871/directory_fronts.json');
+      const listed = new Set(dir1871.firms.map((f) => f.face));
+      const wn = createWhere({ lines, junctions: doc1871.junctions, fronts: dir1871.faces.filter((f) => listed.has(f.id)) });
+      assert.ok(!listed.has('randolph_s_clark_lasalle'), 'the Court House square\'s Randolph side lists no firm, so names no number');
+      const east = wn.at(sm[0] + 4, sm[1] + 70), west = wn.at(sm[0] - 4, sm[1] + 70);
+      assert.equal(east?.place, 'State Street, between Madison and Washington');
+      assert.match(east?.address ?? '', /^\d+ State Street$/);
+      assert.ok(east.number % 2 === 1 && east.number > 108 && east.number < 142, `east side ${east.number}`);
+      assert.ok(west.number % 2 === 0 && west.number > 108 && west.number < 142, `west side ${west.number}`);
+      assert.ok(Math.abs(wn.at(sm[0] + 4, sm[1] + 40).number - 142) < Math.abs(wn.at(sm[0] + 4, sm[1] + 100).number - 142), 'numbers fall going north');
+      assert.equal(wn.at(cw[0] + 0.5, cw[1] + 60)?.number % 2, 1, 'Clark Street across from the Court House square, its east side, is odd');
+      assert.equal(wn.at(sm[0] + 4, sm[1] + 6)?.address, undefined, 'at the corner the THEN line names the intersection');
+    }
     assert.ok(!doc1871.streets.some((s) => /reconstructed/i.test(s.name ?? '')), 'no 1871 street is named as a reconstruction');
     // Kevin's stands at 148 E Wacker Dr, on the river bank by Michigan Avenue.
     for (const [e, n] of [[1196, 100], [1196, 60]]) assert.match(w.at(e, n)?.place ?? '', /Michigan Avenue/);

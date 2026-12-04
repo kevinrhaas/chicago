@@ -1,0 +1,34 @@
+{
+ "_doc": "Written by tools/paint_landmark_sheets.py from data/landmarks/sheets/cnw_wells_street_depot_1871.json: each board's UV rectangle [u0, v0, u1, v1] in the sheet (glTF's, v down from the top).",
+ "sheet": "cnw_wells_street_depot_1871.jpg",
+ "px": [
+  2048,
+  1024
+ ],
+ "boards": {
+  "head_east": [
+   0.002197,
+   0.831543,
+   0.64624,
+   0.89502
+  ],
+  "head_south": [
+   0.002197,
+   0.903809,
+   0.947021,
+   0.967285
+  ],
+  "roundel": [
+   0.951416,
+   0.903809,
+   0.981689,
+   0.964355
+  ],
+  "screen": [
+   0.002197,
+   0.004395,
+   0.703369,
+   0.822754
+  ]
+ }
+}

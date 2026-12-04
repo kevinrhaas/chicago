@@ -4614,7 +4614,7 @@ async function boot() {
     })).filter((l) => l.name);
   })();
   const eraWhere = createWhere({ streets, grid: streetGrid?.grid ?? null, lines: contextStreetLines,
-    junctions: contextCity?.junctions?.() ?? [] });
+    junctions: contextCity?.junctions?.() ?? [], fronts: contextCity?.directoryFaces?.() ?? [] });
   const navigation = createNavigation({
     root: hudRoot, terrain, registry: loaded.registry, streets, year: loaded.scene.id ?? YEAR, where: eraWhere,
     // T-3896: 1871's streets are its context city's, so the maps draw them and its houses.
@@ -5071,6 +5071,7 @@ async function boot() {
   // steam railways' trains, standing in the yards and running in and out of the depots
   // (trains-1871.js). Read without holding up the boot.
   api.trains1871 = null;
+  api.trainRide = null;
   if (String(YEAR) === '1871') {
     import('./trains-1871.js').then(({ mountTrains1871 }) => mountTrains1871({
       dataBase: bases.dataBase, confidence, problems, coarse: lowMem,
@@ -5078,8 +5079,30 @@ async function boot() {
       hour: () => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; },
       hidden: () => confidence.hidden.reconstructed || !shownLayers.vehicles,
       trackLaid: Boolean(layerBase('railway')),
-    })).then((trains) => { if (trains) { api.trains1871 = trains; scene3d.add(trains.group); } })
-      .catch((error) => { problems.push(`trains: ${error.message}`); });
+    })).then((trains) => {
+      if (!trains) return null;
+      api.trains1871 = trains; scene3d.add(trains.group);
+      // T-3945 ride (owner, 2026-12-01: "I need to be able to board and ride or drive any of the
+      // trains"): Interact by a coach boards it, by an engine climbs into the cab, by a train on the
+      // move waves it down; in the cab the movement keys are the throttle and brake (train-ride-1871.js).
+      return import('./train-ride-1871.js').then(({ createTrainRide }) => {
+        const ride = createTrainRide({
+          trains, confidence,
+          visitor: () => ({ e: walker.state.e, n: walker.state.n, y: walker.state.eyeY, bearing: walker.bearingDeg, flying: walker.state.flying }),
+          standable: standableAt,
+          groundAt: (e, n) => walker.surfaceAt?.(e, n) ?? terrain.surfaceHeight(e, n),
+          walkEye: () => WALK.eyeHeight,
+          say: (text) => hud.say(text),
+          onBoard: (on) => {
+            if (!on) return;
+            api.travel?.stop?.('train');
+            if (api.follow?.active) api.follow.stop('train');
+          },
+        });
+        for (const thing of ride.things) interactions.add(thing);
+        api.trainRide = ride;
+      });
+    }).catch((error) => { problems.push(`trains: ${error.message}`); });
   }
 
   // T-3560 (owner, 2026-11-17: "definite prioritize the horse riding"): a saddle horse near
@@ -8614,7 +8637,7 @@ async function boot() {
   api.metFound = createMetFoundWatch({ year: String(loaded.scene.id ?? YEAR).slice(0, 4),
     walker: () => {
       const pose = metFoundPose, ws = walker.state;
-      pose.e = ws.e; pose.n = ws.n; pose.flying = !!ws.flying; pose.aboard = !!api.townTransport?.ride?.aboard;
+      pose.e = ws.e; pose.n = ws.n; pose.flying = !!ws.flying; pose.aboard = !!api.townTransport?.ride?.aboard || !!api.trainRide?.active;
       pose.riding = !!api.riding?.active; pose.piloting = !!api.pilot?.active; pose.inspecting = inspectingByHand(); pose.gate = gateOpen;
       return pose;
     },
@@ -8622,6 +8645,12 @@ async function boot() {
   interactions.on((thing, event) => { if (event === 'done') try { api.metFound.talked(thing, thing.last?.id); } catch { /* nor a talk */ } });
   /** T-3557: Get down, from the travel bar's key: true when the visitor was aboard. */
   api.getDown = () => {
+    // T-3945 ride: aboard a train, the bar's key is Get off (Climb down from a cab).
+    if (api.trainRide?.active) {
+      const res = interactions.act('train:aboard', 'get-off');
+      if (res.refused) hud.say(res.why);
+      return true;
+    }
     // T-3612: at the helm of a boat, the bar's key is Go ashore.
     if (api.pilot?.active) { api.pilot.leave(); return true; }
     // T-3560: in the saddle, the bar's key is Get down.
@@ -8684,6 +8713,31 @@ async function boot() {
     const key = JSON.stringify(state);
     if (key === pilotPainted && (pilotPaintAt += elapsed) < .5) return;
     pilotPainted = key; pilotPaintAt = 0;
+    hud.travelBanner(state);
+  }
+  /** T-3945 ride: the travel bar aboard a train: which train, its speed, the throttle's keys, Get off. */
+  let trainPainted = '', trainPaintAt = 0;
+  function paintTrain(elapsed) {
+    const ride = api.trainRide;
+    if (!ride?.active) {
+      if (trainPainted) { trainPainted = ''; if (travel?.state?.phase === 'idle') hud.travelBanner(null); }
+      return;
+    }
+    const touch = backends.name === 'touch' || (backends.name === 'none' && coarse);
+    const cab = ride.kind === 'loco';
+    const notes = [t('hud.train.speed', { mph: Math.round(ride.speed * 2.23694) })];
+    if (ride.driving) {
+      if (ride.held) notes.push(t('hud.train.held', { why: t(`hud.train.why.${ride.held}`, null, ride.held) }));
+      notes.push(t(touch ? 'hud.train.stick' : 'hud.train.keys'));
+    }
+    // The train in a few words on the bar ("the 4:50 p.m. express"); its whole name is the bar's tooltip:
+    // on a phone the whole one pushed Get off past the screen's edge.
+    const name = ride.car?.name ?? '';
+    const state = { kind: 'ride', verb: t(ride.driving ? 'hud.train.driving' : cab ? 'hud.train.cab' : 'hud.train.aboard'),
+      dest: ride.car?.short || name, destTitle: name, note: notes.join(' · '), stop: t(cab ? 'hud.train.down' : 'hud.train.off') };
+    const key = JSON.stringify(state);
+    if (key === trainPainted && (trainPaintAt += elapsed) < .5) return;
+    trainPainted = key; trainPaintAt = 0;
     hud.travelBanner(state);
   }
   /** T-3560: the travel bar in the saddle: the horse, its gait, the keys, Get down. */
@@ -9491,7 +9545,7 @@ async function boot() {
     if (teamRide?.actor && (travel.state.phase !== 'idle' || follow.active)) teamRide.release('travel', { land: false });
     // The touch stick writes the intent only when the thumb moves, so the walk is kept from it
     // for this frame and it is put back after: a thumb held to the side keeps the team turning.
-    const heldStick = teamRide?.actor && backends.name === 'touch'
+    const heldStick = (teamRide?.actor || api.trainRide?.active) && backends.name === 'touch'
       ? { forward: intent.forward, strafe: intent.strafe, sprint: intent.sprint } : null;
     teamRide?.drive(intent);
     // T-3612: at the helm, a Go to or a walk with someone puts the visitor ashore; else the keys steer.
@@ -9500,6 +9554,10 @@ async function boot() {
     // T-3560: in the saddle, a Go to or a walk with someone puts the visitor down; else the keys are the reins.
     if (api.riding?.active && (travel.state.phase !== 'idle' || follow.active)) api.riding.leave();
     api.riding?.drive(intent);
+    // T-3945 ride: aboard a train, a Go to or a walk with someone puts the visitor down beside it;
+    // else the movement keys are the throttle and brake in the cab (or nothing).
+    if (api.trainRide?.active && (travel.state.phase !== 'idle' || follow.active)) api.trainRide.release('travel', true);
+    api.trainRide?.drive(intent);
     const walkSteps = Math.max(1, Math.ceil(frameDt / 0.05));
     const walkDt = frameDt / walkSteps;
     if (!gateOpen) for (let i = 0; i < walkSteps; i++) {
@@ -9525,6 +9583,8 @@ async function boot() {
     // T-3560: every saddle horse near the visitor; the one ridden carries the eye.
     api.riding?.update(visualDt, camera.position, { paused: animationHold || gateOpen || document.hidden });
     if (api.riding?.hold(walker, WALK)) visitorCarried = true;
+    // T-3945 ride: a moving train carries the eye too (it is placed after the trains move, below).
+    if (api.trainRide?.carried) visitorCarried = true;
     // T-3553: carried, the shadow box rides with the visitor (world.js setCarried).
     world.setCarried?.(visitorCarried);
     // T-3575: in a headset, the reference space follows the walker (controls/xr.js).
@@ -9582,7 +9642,11 @@ async function boot() {
     // T-3806: the horse cars on their runs (their own clock, the scene's hour).
     api.horseRailway?.update(visualDt, camera.position, { paused: animationHold || gateOpen || document.hidden });
     // T-3945: the 1871 trains on their timetable (their own clock from the scene's hour).
+    // T-3945 ride: the train the visitor drives, and the car they stand by, before the trains move;
+    // after, the eye on its seat or on its way aboard or off.
+    api.trainRide?.update(visualDt, { paused: animationHold || gateOpen || document.hidden });
     api.trains1871?.update(visualDt, camera, { paused: animationHold || gateOpen || document.hidden });
+    if (api.trainRide?.hold(walker, WALK)) { setNearFor(walker.state.altitude); world.follow(camera.position); }
     api.trafficCards?.update(visualDt, camera, { hidden: confidence.hidden.reconstructed || !shownLayers.vehicles || document.hidden,
       hour: (() => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; })() });
     // T-3557: the team has moved this frame; the eye goes with it, and the bar says so.
@@ -9590,6 +9654,7 @@ async function boot() {
     paintRide(teamRide, elapsed);
     paintPilot(elapsed);
     paintRiding(elapsed);
+    paintTrain(elapsed);
     // Contacts follow the loaded horses' accepted gait advance in this frame.
     // Held/hidden frames clear the baseline rather than replaying missed steps.
     api.sound?.transportFrame({ active: !visualHeld && visualDt > 0 });
