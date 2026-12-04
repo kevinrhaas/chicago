@@ -1432,9 +1432,9 @@ export class HumanActor {
     const h = this.heightAt(e, n);
     const was = this.stepped;
     const seen = !!this.root?.visible && this.inRange !== false;
-    if (!Number.isFinite(h) || !was || !seen) { this.stepped = Number.isFinite(h) ? { e, n, y: h } : null; return h; }
+    if (!Number.isFinite(h) || !was || !seen) { this.stepped = Number.isFinite(h) ? this.keepStep(e, n, h) : null; return h; }
     const m = Math.hypot(e - was.e, n - was.n);
-    if (m > STEP_SNAP_M) { this.stepped = { e, n, y: h }; return h; }
+    if (m > STEP_SNAP_M) { this.keepStep(e, n, h); return h; }
     let to = h;
     if (m > 1e-4) {
       const ahead = this.heightAt(e + (e - was.e) / m * STEP_RUN_M, n + (n - was.n) / m * STEP_RUN_M);
@@ -1446,8 +1446,15 @@ export class HumanActor {
     else { const most = Math.max(m * STEP_MAX_M / STEP_RUN_M, STEP_CREEP_M); y += Math.sign(dy) * Math.min(Math.abs(dy), most); }
     // never below the ground under the feet
     if (y < h) y = h;
-    this.stepped = { e, n, y };
+    this.keepStep(e, n, y);
     return y;
+  }
+
+  /** stepGround's last foot, kept in one object per figure (place() runs every frame). */
+  keepStep(e, n, y) {
+    const s = this.stepGroundAt || (this.stepGroundAt = { e: 0, n: 0, y: 0 });
+    s.e = e; s.n = n; s.y = y;
+    return (this.stepped = s);
   }
 
   place() {
