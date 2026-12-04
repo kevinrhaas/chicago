@@ -769,6 +769,13 @@ function withLandmarks(out, marks) {
   out.group.add(marks.group);
   out.census = { ...(out.census ?? {}), landmarks: marks.census };
   out.landmarks = marks;
+  // T-4001: the landmarks' ground keeps its own reach by tier (landmarks.js GROUND_REACH_M)
+  if (typeof marks.update === 'function') {
+    const update = out.update;
+    out.update = (dt, camera) => { update?.(dt, camera); marks.update(camera); };
+    const setDetail = out.setDetail;
+    out.setDetail = (level) => { setDetail?.(level); marks.setDetail?.(level); };
+  }
   const skyline = out.skyline;
   out.skyline = () => [...(skyline?.() ?? []), ...marks.skyline()];
   const pick = out.pickAt;
