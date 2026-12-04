@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3554, ts: '2026-12-04T14:14:46.968Z', date: 'Dec 4, 2026, 8:14 AM CT', title: '1871 parks and squares as the sources show them', kind: 'improvement',
+    items: [
+      'Union, Jefferson and Lincoln parks have their ponds, bridges, drives, walks and trees; Dearborn Park its iron railing and Washington Square its fence and concrete walks.',
+      'Vernon and Wicker parks are open ground again, and the houses that stood in Washington Square and Vernon Park are gone.',
+      'The Wabash Avenue side of the blocks behind Michigan Avenue\'s houses is houses too, Washington to Twelfth Street, where shops stood.',
+    ] },
   { v: 3553, ts: '2026-12-04T14:05:05.119Z', date: 'Dec 4, 2026, 8:05 AM CT', title: 'More ways to explore Places', kind: 'feature',
     items: [
       'Window view turns with your phone or tablet while you stay in the room.',
