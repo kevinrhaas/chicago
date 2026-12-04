@@ -49303,3 +49303,14 @@ State Street viaduct's walkable underside (`renderers/web/js/viaduct-1871.js`).
 **Ticket:** T-3553.
 **Review:** `renderers/web/js/fleet-helm.js` (`HELM_KINDS`, `helmOf`, `createFleetHelm`), `renderers/web/js/swing-bridges-1871.js` (`swingBridgeRows`, `bridgeObstacles`, `buildSpanGeometry`), `renderers/web/js/vessel-model.js` (`SHADER_WEAR`), `renderers/web/js/fleet-model.js` (`ROLE`).
 **Recorded:** 2026-12-04 (T-3553).
+### L-prairie-draft-grounds-2163 — The last two unbounded Prairie Avenue lots closed on the street line: an iron fence before 1635, a builder's board fence before 2126
+
+**Decision:** the district grounds pass (T-2163, the owner's 2026-10-08 draft pass; worked on his 2026-12-04 pick). Walking the whole 1904 draft at 390x780 and 1280x800, both sidewalks 16th to 22nd Street and all seven alleys, found every Prairie Avenue house lot bounded by its own ticket's fence, coping wall, railing or open lawn except two district drafts that build no grounds: 1635 (the Forsyth house, standing empty) and 2126 (the Robbins house, rising). The draft builder now lays a `street_boundary` feature (`generators/archetypes/prairie_draft.py`, named per frontage in `data/components/prairie_1904/draft_prairie_1904.json`):
+- 1635: the district's commonest front, an iron spear fence on a stone curb, its posts every 2.4 m, across the lot's street line, with a stone pier either side of a gateway on the door's line, the gate standing open.
+- 2126: a close-boarded builder's fence 2.4 m high on the street line, weathered pine with its posts and rails inside, and a pair of wagon leaves, shut, where the razed house's front walk met the street.
+**Not invented:** the spear-on-curb front is the K11 kit's `spear_on_curb`, read off the photographed fronts of 1600-1636 on the same block face (T-2319, T-2366); 1635 standing empty on 1 July 1904 is T-2443's ruling (census row s20-vacant-east-1625-1637); 2126 building on that date is census ruling r35-robbins-2126.
+**What is reconstructed:** both fronts in full: their kind, height, line, gateway and gate. No picture of either lot in 1904 is known. The open lots north of 1635 (Robinson 1886's lots 3-5) are left unfenced as the plate draws them.
+**How to resolve:** a photograph of either front before 1911; for 2126, the 1904 building permit or a dated progress photograph (with T-1926's refinement of the house); for 1635, T-2443's refinement.
+**Ticket:** T-2163.
+**Review:** `python3 tools/draft_prairie_1904.py --check`, `python3 generators/draft_emit.py --check`, `node tools/qa_prairie_walk_t2163.mjs`.
+**Recorded:** 2026-12-04 (T-2163).
