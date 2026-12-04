@@ -1,4 +1,32 @@
 export const CHANGELOG = [ // newest first
+  { v: 3548, ts: '2026-12-04T09:19:51.429Z', date: 'Dec 4, 2026, 3:19 AM CT', title: 'Clear and rearrange rooms in Places', kind: 'feature',
+    items: [
+      'Compare the scan with the tidied Wine Store lounge and its repaired floors and walls.',
+      'Drag and turn furniture, check walking routes, and save named arrangements.',
+      'Empty the room, keep its finishes, and undo to bring the furniture back.',
+    ] },
+  { v: 3547, ts: '2026-12-04T08:57:26.750Z', date: 'Dec 4, 2026, 2:57 AM CT', title: 'Trains, horse cars and dock goods look worked and weathered', kind: 'improvement',
+    items: [
+      '1871 locomotives, cars, horse cars and omnibuses carry soot, road dust, rust and faded, chipped paint.',
+      'Car trucks, horse cars and dock drays roll on spoked wheels instead of solid discs.',
+      'Freight, barrels and coal or lumber heaps on the docks are grimed and weathered.',
+    ] },
+  { v: 3546, ts: '2026-12-04T08:30:05.245Z', date: 'Dec 4, 2026, 2:30 AM CT', title: 'Maids sweep the front walk, not the lawn', kind: 'fix',
+    items: [
+      'Prairie Avenue maids sweep their front walk or the sidewalk before the house.',
+      'Anyone sweeping or scrubbing, in every year, stays on the step, walk or deck.',
+      '1835 labourers split their wood in the yard; deckhands scrub decks instead of grooming horses.',
+    ] },
+  { v: 3545, ts: '2026-12-04T08:24:22.059Z', date: 'Dec 4, 2026, 2:24 AM CT', title: 'Go to lists 1871\'s tunnels, depots, docks and bridges', kind: 'feature',
+    items: [
+      'Go to takes you to the river tunnels\' entrances and the Lake Tunnel shaft, where the ride to the crib starts.',
+      'Also listed: the depots, the docks on both banks, every swing bridge, the parks, piers, churches and works.',
+      'Each lands you outside, facing the place; 1904 adds Sinai Temple.',
+    ] },
+  { v: 3544, ts: '2026-12-04T07:29:03.401Z', date: 'Dec 4, 2026, 1:29 AM CT', title: '1812 soldiers\' work clothes in many shades', kind: 'improvement',
+    items: [
+      'Soldiers at work around Fort Dearborn wear their own shades of linen, from white to grey, beige and well-worn brown.',
+    ] },
   { v: 3543, ts: '2026-12-04T06:18:26.188Z', date: 'Dec 4, 2026, 12:18 AM CT', title: 'Hands hold every tool with an easy wrist', kind: 'fix',
     items: [
       'Axes, pestles, ladles, knives, rods, brushes, spoons and pipes are held with the wrist near straight, not bent back.',

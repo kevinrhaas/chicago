@@ -237,6 +237,105 @@ def outdoor_points(pid, door, rings, taken=()):
     return None
 
 
+# T-3553 (the owner, 2026-12-04: "I have seen lots of maids sweeping the lawn which does not make
+# sense"): a maid sweeping the entrance stands on paving, never on the lawn, and moves along it as
+# she sweeps. Her places are read off what was BUILT: the house's own front walk (the GLB's
+# k14.yard.front_walk legs, tools/check_house_walks.py) from the stoop's foot out to the street,
+# then the public walk across its mouth (data/street_grid/1904.json's row_66 band: 6 ft of walk from
+# 1 ft off the lot line, which the front walk's `public_walk` socket meets). She faces out along it,
+# toward the street, standing a little to the left of its middle, because the stroke carries the
+# broom's head out to her right (human-tasks.js `sweep`, Muybridge's woman sweeping).
+SWEEP_LEFT_M = 0.3      # her body off the walk's middle, to her left, as she faces the street
+SWEEP_EDGE_M = 0.12     # her body's middle at least this far inside the walk's long edges
+SWEEP_FOOT_M = 0.7      # first place this far out from the stoop's foot (STAND_M off its bottom step)
+SWEEP_ALONG_M = (2.5, 2.0, 1.5, 3.0, 1.2, 0.9, 0.7)   # how far on along the paving her second place lies
+PUBLIC_WALK_M = 6 * 0.3048                  # the public walk's width (row_66 'walk' band, 1-7 ft)
+
+
+def front_walks():
+    """{house id: (legs, placement, edge u)} for every worked 1904 house whose GLB carries a front
+    walk: its legs (u0, u1, s0, s1) in the house's frame (check_house_walks.walk_legs), the sidecar
+    placement that carries them into the scene, and u of the public walk's inner edge."""
+    import check_house_walks as hw
+    sidecars = hw.load_sidecars()
+    out = {}
+    for sid, phase, yard_m in hw.worked_houses():
+        try:
+            inst = list(hw.instances(hw._real_extras(sid, phase)))
+        except OSError:
+            continue
+        legs = hw.walk_legs(inst)
+        if not legs or sid not in sidecars:
+            continue
+        pub = next(sk['public_walk'] for cid, _f, _p, sk in inst if cid == 'k14.yard.front_walk')
+        front = next((sk['base'][0] for cid, _f, _p, sk in inst if cid == 'k01.wall.street_front'), None)
+        edge = front + yard_m if front is not None and yard_m is not None else pub[0]
+        out[sid] = (legs, sidecars[sid]['placement'], max(edge, max(l[1] for l in legs)))
+    return out
+
+
+def paved_at(walk, e, n, inset=0.0):
+    """True where (e, n) lies on the house's front walk or the public walk across its mouth, at
+    least `inset` inside their edges."""
+    import check_house_walks as hw
+    legs, pl, edge = walk
+    u, s = hw.to_frame(pl)(e, n)
+    for u0, u1, s0, s1 in legs:
+        if min(u0, u1) + inset <= u <= max(u0, u1) - inset and min(s0, s1) + inset <= s <= max(s0, s1) - inset:
+            return True
+    axis = (legs[-1][2] + legs[-1][3]) / 2
+    return edge + inset <= u <= edge + PUBLIC_WALK_M - inset and abs(s - axis) <= 6.0
+
+
+def sweep_points(pid, door, walk, rings, taken=()):
+    """Where a maid sweeping the entrance stands and sweeps on to: (at, end, heading_deg) in local
+    E/N, both on paving (`paved_at`), clear of what is built (STAND_M), the way out to `at` from
+    the door's answering place and the way between them keeping a skirt's width off it, `at`
+    APART_M from every place already given; None where the walk has no such place."""
+    import check_house_walks as hw
+    legs, pl, edge = walk
+    world = hw.to_world(pl)
+    first = legs[0]
+    axis = (first[2] + first[3]) / 2
+    half = abs(first[3] - first[2]) / 2
+    widest = min(SWEEP_LEFT_M, max(0.0, half - SWEEP_EDGE_M))
+    a, b = world(first[0], axis), world(first[0] + 1, axis)
+    de, dn = b[0] - a[0], b[1] - a[1]     # +u, out of the house toward the street
+    left = (-dn, de)     # her left as she faces +u (out to the street)
+    heading = round(math.degrees(math.atan2(de, dn)) % 360, 1)
+    def body(u, s, off):
+        p = world(u, s)
+        return (round(p[0] + left[0] * off, 2), round(p[1] + left[1] * off, 2))
+    # Out along each leg from the stoop's foot, then along the public walk either side of the mouth.
+    cands = []
+    for u0, u1, s0, s1 in legs:
+        mid = (s0 + s1) / 2
+        lo, hi = min(u0, u1), max(u0, u1)
+        u = lo + (SWEEP_FOOT_M if (u0, u1, s0, s1) == first else 0.4)
+        while u <= hi - 0.2:
+            cands.append(((u, mid), 'leg'))
+            u += 0.4
+    end_axis = (legs[-1][2] + legs[-1][3]) / 2
+    for k in (0, 1, -1, 2, -2, 3, -3, 4, -4):
+        cands.append(((edge + 0.6, end_axis + k * 0.8), 'public'))
+    own = lambda q: all(math.hypot(q[0] - t[0], q[1] - t[1]) >= APART_M for t in taken)
+    base = (door['step']['local_e'], door['step']['local_n'])
+    # Where the way out from the stoop's foot to her left of the middle is pinched (a stoop's cheek,
+    # a gate), nearer the middle.
+    for off in sorted({widest, widest / 2, 0.0}, reverse=True):
+        for (u, s), where in cands:
+            at = body(u, s, off)
+            if (not paved_at(walk, *at, inset=0.05) or not own(at) or not rings.clear_point(at, STAND_M)
+                    or not rings.clear_leg(base, at)):
+                continue
+            for d in SWEEP_ALONG_M:
+                for sign in (1, -1):
+                    q = body(u + sign * d, s, off) if where == 'leg' else body(u, s + sign * d, off)
+                    if paved_at(walk, *q, inset=0.05) and rings.clear_point(q, STAND_M) and rings.clear_leg(at, q):
+                        return at, q, heading
+    return None
+
+
 def scene_rings(door_data):
     """Every 1904 building's walls and every Prairie house's barriers, as prairie_barriers.Rings."""
     import prairie_barriers as pb
@@ -255,10 +354,19 @@ def scene_rings(door_data):
     return pb.Rings(rings)
 
 
-def routine(pid, home, door, role, age=None, rings=None, taken=None):
+def routine(pid, home, door, role, age=None, rings=None, taken=None, walk=None):
     # All outdoor points are beyond the answering place, along its frontage, clear of what is built
-    # there, and (T-3553) apart from those already given (`taken`).
-    got = outdoor_points(pid, door, rings, taken if taken is not None else ()) if rings is not None else None
+    # there, and (T-3553) apart from those already given (`taken`). A maid's are on the paving she
+    # sweeps (`walk`, front_walks), not the lawn beside it.
+    heading = door['outward_deg']
+    swept = sweep_points(pid, door, walk, rings, taken if taken is not None else ()) if role == 'maid' and walk and rings is not None else None
+    if swept:
+        got, heading = (swept[0], swept[1]), swept[2]
+    else:
+        got = outdoor_points(pid, door, rings, taken if taken is not None else ()) if rings is not None else None
+    # A maid with no paving she can reach before her door sees to the entrance; she does not sweep
+    # the lawn (human-tasks.js reads 'seeing to' as looking it over).
+    chore = 'sweeping the entrance' if swept or role != 'maid' or rings is None else 'seeing to the entrance'
     if got is None and rings is not None:
         raise ValueError(f'{pid}: no clear outdoor place before {door["id"]}')
     if got is None:
@@ -268,7 +376,7 @@ def routine(pid, home, door, role, age=None, rings=None, taken=None):
         got = (got[0], (round(got[0][0] + 3 * dn, 2), round(got[0][1] - 3 * de, 2)))
     if taken is not None:
         taken.append(got[0])
-    at = {'local_e': got[0][0], 'local_n': got[0][1], 'heading_deg': door['outward_deg']}
+    at = {'local_e': got[0][0], 'local_n': got[0][1], 'heading_deg': heading}
     end = {'local_e': got[1][0], 'local_n': got[1][1]}
     if role in CHILD_HEIGHT:
         def inside(a, b, doing):
@@ -292,7 +400,7 @@ def routine(pid, home, door, role, age=None, rings=None, taken=None):
     work = {'gentleman': 'taking a walk along the house frontage', 'lady': 'taking the air and visiting along the frontage',
             'coachman': 'checking the approach before the next carriage trip',
             'stable_helper': 'checking the carriage approach', 'steward': 'checking for household deliveries',
-            'maid': 'sweeping the entrance', 'cook': 'checking kitchen deliveries at the entrance',
+            'maid': chore, 'cook': 'checking kitchen deliveries at the entrance',
             'companion': 'taking a short walk near the house'}[role]
     def indoors(a, b, doing):
         return {'from': a, 'to': b, 'indoors': True, 'where': home, 'doing': doing}
@@ -300,6 +408,8 @@ def routine(pid, home, door, role, age=None, rings=None, taken=None):
         s = {'from': a, 'to': b, 'indoors': False, 'at': at, 'activity': activity, 'doing': doing}
         if activity == 'walk':
             s['to_point'] = end
+        elif swept and activity == 'work':
+            s['spots'] = [end]     # on along the paving as she sweeps, never off it (human-days.js)
         return s
     days = []
     shift = int(draw(pid, 'shift') * 4) / 2
@@ -394,9 +504,12 @@ def generate():
         raise ValueError(errors)
     byhome = {x['structure']: x['doors'] for x in door_data['structures']}
     rings = scene_rings(door_data)
+    walks = front_walks()
     roles = {x['person']: x.get('role') for x in catalog}
     taken = []
-    for entry in inside + care:
+    # The maids are placed first (T-3553), so the little paving before a door is theirs to sweep
+    # and not already stood on by the rest of the household, who stand where they like.
+    for entry in sorted(inside + care, key=lambda x: roles.get(x['person']) != 'maid'):
         ds = byhome[entry['home']]
         door = next((d for d in ds if d['id'] == entry['door']), ds[0])
         entry['door'] = door['id']
@@ -404,7 +517,7 @@ def generate():
             entry['day'] = [{'spans': [{'from': a, 'to': b, 'indoors': True, 'where': entry['home'], 'doing': doing} for a, b, doing in [(0, 7, 'sleeping in household care'), (7, 10, 'being fed and cared for'), (10, 12, 'playing quietly in household care'), (12, 15, 'being fed or taking a nap'), (15, 18, 'awake with a household caregiver'), (18, 24, 'receiving evening care or sleeping')]]}]
         else:
             entry['day'] = routine(entry['person'], entry['home'], door, roles[entry['person']], entry.get('age_1904'), rings,
-                                   taken)
+                                   taken, walks.get(entry['home']) if door['id'].endswith(':front') else None)
         entry.setdefault('routine_liberty', LIBERTY)
     # Keep the door compiler's canonical byte representation as well as its values.
     outputs['data/humans/doors_1904.json'] = json.dumps(door_data, indent=1) + '\n'

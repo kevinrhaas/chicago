@@ -950,6 +950,8 @@ step "Everyday trousers fall straight from the knee and boys' jackets hang from 
   node tools/test_human_ease.mjs
 step "No head or hair comes out through the crown of any made hat a dress file gives, every year and season, near and far (T-3553)" \
   node tools/test_human_hat_clear.mjs
+step "The 1812 garrison's men at their chores each in his own shade of fatigue linen, white to grey to beige, no two alike, waistcoats light, nobody else changed (T-3553)" \
+  node tools/test_human_fatigue_shades.mjs
 step "The 1812 private wears the regulars' coat: skirts below the coatee's and tape on his breast button holes, at every level, standing and walking; the 1835 garrison as drawn (T-3553)" \
   node tools/test_human_regulars.mjs
 step "John J. Glessner's frock coat stops at the knee, is taken in at the waist, opens on the shirt front, has a white standing collar and a back vent, standing and walking, at every level (T-3553)" \
@@ -5437,6 +5439,15 @@ step "every viewpoint the app offers stands on modelled, dry, unbuilt ground" \
 
 selftest "…and the anchor-ground rules still hold on synthetic ground" \
   node tools/measure_anchors.mjs --self-test
+
+# T-3993 (Kevin 2026-12-04, "all of the notable stops in the go to list"): the places Go to
+# lists that no structure record carries (tunnel entrances, depots, docks, bridges, parks, the
+# skyline's churches and works). Each stand is re-derived from the layers it reads and refused
+# when it falls in a wall, in the water or off the modelled ground.
+step "Go to's places re-derive, every stand dry and clear of every wall" \
+  node tools/build_goto_places.mjs --check
+step "Go to lists the tunnel entrances, depots and docks under Places, each at its own stand" \
+  node tools/test_goto_places_t3993.mjs
 
 # T-0466. The ground's culling grid used to be the literals 12 x 3, and those two
 # numbers were a measurement of a 2,020 x 800 m box with its long axis east-west.

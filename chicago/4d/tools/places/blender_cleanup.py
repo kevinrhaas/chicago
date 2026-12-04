@@ -420,6 +420,12 @@ def cleanup(recipe, *, review=None):
             if action == "repair":
                 surface.smooth(**edit["smooth"])
             model = install(ident, surface.mesh(ident), offset, tagged="catalog" in edit)
+        if yaw := edit.get("yaw"):
+            # Turn in world east/north after placement and movement, leaving the node pivot fixed.
+            pivot = model.matrix_world.translation.copy()
+            turned = Matrix.Rotation(math.radians(yaw), 4, "Z") @ model.matrix_world
+            turned.translation = pivot
+            model.matrix_world = turned
         if "catalog" in edit:
             entry = {"id": ident, **edit["catalog"], "bounds": object_bounds(model)}
             if "archetype" in edit:

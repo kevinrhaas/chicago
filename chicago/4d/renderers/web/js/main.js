@@ -5300,10 +5300,18 @@ async function boot() {
     }
     return null;
   })();
+  // T-3993: the places the town draws as layers (tunnel entrances, depots, docks, bridges, parks),
+  // each with its stand (tools/build_goto_places.mjs). Go to works without them.
+  const gotoPlaces = await (async () => {
+    try {
+      const res = await fetch(new URL(`goto/${loaded.scene.id}.json`, bases.dataBase), { cache: 'no-cache' });
+      return res.ok ? res.json() : null;
+    } catch { return null; }
+  })();
   const destinations = createDestinations({
     scene: loaded.scene, index: loaded.index, registry: loaded.registry, people,
     businesses: api.businessIndex, positionOf: structurePosition,
-    standFor: framing, router, terrain,
+    standFor: framing, router, terrain, places: gotoPlaces,
   });
   api.destinations = destinations;
   const hud = createHud({

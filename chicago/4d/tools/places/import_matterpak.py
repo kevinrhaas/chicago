@@ -318,7 +318,7 @@ def convert(args):
         if args.review_model:
             review_ids = review_object_ids(recipe)
             if not review_ids:
-                raise ValueError("--review-model requires a reviewed recipe with cataloged replacement objects")
+                raise ValueError("--review-model requires a reviewed recipe with cataloged objects")
             cmd += ["--review", str(review_raw)]
         with (temporary / "blender.log").open("w+") as log:
             result = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, text=True)
@@ -385,6 +385,8 @@ def convert(args):
                      "plane": patch["plane"], "center": patch["center"]}
                     for patch in surface_patches
                 ]
+            if groups := recipe.get("surfaceGroups"):
+                record["cleanupReview"]["surfaceGroups"] = groups
             if args.split_desktop and (parts := split_model(review_model)):
                 record["cleanupReview"]["parts"] = parts
         if args.split_desktop:

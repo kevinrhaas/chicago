@@ -24,6 +24,50 @@ function maskedFloor(shell, blocks, hidden) {
   });
 }
 
+/** Reproject the baked clearance cells into the edited object pose. */
+function movedSpans(spans, { east, north, cell, columns, rows }, { pivot, move = [0, 0], rotation = 0 }) {
+  if (!spans.length) return spans;
+  const occupied = new Uint8Array(columns * rows);
+  let left = columns, right = 0, bottom = rows, top = 0;
+  for (let i = 0; i < spans.length; i += 2) {
+    const [start, length] = [spans[i], spans[i + 1]];
+    occupied.fill(1, start, start + length);
+    for (let index = start; index < start + length; index++) {
+      const x = index % columns, y = Math.floor(index / columns);
+      left = Math.min(left, x);
+      right = Math.max(right, x + 1);
+      bottom = Math.min(bottom, y);
+      top = Math.max(top, y + 1);
+    }
+  }
+  const p = (pivot[0] - east) / cell, q = (pivot[1] - north) / cell;
+  const dx = move[0] / cell, dy = move[1] / cell;
+  const cos = Math.cos(rotation / DEGREES), sin = Math.sin(rotation / DEGREES);
+  const corners = [[left, bottom], [left, top], [right, bottom], [right, top]].map(([x, y]) =>
+    [p + dx + cos * (x - p) - sin * (y - q), q + dy + sin * (x - p) + cos * (y - q)]);
+  const x0 = Math.max(0, Math.floor(Math.min(...corners.map(([x]) => x))));
+  const x1 = Math.min(columns, Math.ceil(Math.max(...corners.map(([x]) => x))));
+  const y0 = Math.max(0, Math.floor(Math.min(...corners.map(([, y]) => y))));
+  const y1 = Math.min(rows, Math.ceil(Math.max(...corners.map(([, y]) => y))));
+  const dest = [];
+  for (let y = y0; y < y1; y++) {
+    let start = -1;
+    for (let x = x0; x < x1; x++) {
+      const a = x + 0.5 - p - dx, b = y + 0.5 - q - dy;
+      const sx = Math.floor(p + cos * a + sin * b), sy = Math.floor(q - sin * a + cos * b);
+      const blocked = sx >= 0 && sx < columns && sy >= 0 && sy < rows && occupied[sy * columns + sx];
+      if (blocked) {
+        if (start < 0) start = x;
+      } else if (start >= 0) {
+        dest.push(y * columns + start, x - start);
+        start = -1;
+      }
+    }
+    if (start >= 0) dest.push(y * columns + start, x1 - start);
+  }
+  return dest;
+}
+
 /** The same four neighbours and step limit as the Blender bake. */
 function componentFrom(floor, columns, start) {
   const seen = new Uint8Array(floor.length);
@@ -51,7 +95,8 @@ function componentFrom(floor, columns, start) {
 export function walkGrid({
   east, north, cell, columns, rows, floor_mm: heights, shell_mm: shell, object_blocks: blocks,
 }, { spawn } = {}) {
-  let floor = heights;
+  let visitorFloor = heights;
+  let draftFloor = null;
   const cellAt = (e, n) => {
     const col = Math.floor((e - east) / cell);
     const row = Math.floor((n - north) / cell);
@@ -59,7 +104,7 @@ export function walkGrid({
   };
   const entry = spawn ? cellAt(spawn.local_e, spawn.local_n) : heights.findIndex(Number.isFinite);
   const walkHeight = (e, n) => {
-    const mm = floor[cellAt(e, n)];
+    const mm = (draftFloor ?? visitorFloor)[cellAt(e, n)];
     return Number.isFinite(mm) ? mm / 1000 : Infinity;
   };
 
@@ -69,11 +114,30 @@ export function walkGrid({
     const next = hidden.size ? maskedFloor(shell, blocks, hidden) : heights;
     const reachable = componentFrom(next, columns, entry);
     if (!reachable[entry] || (at && !reachable[cellAt(at.e, at.n)])) return false;
-    floor = next.map((height, i) => reachable[i] ? height : null);
+    visitorFloor = next.map((height, i) => reachable[i] ? height : null);
     return true;
   }
 
+  function previewLayout({ hiddenIds = [], transforms = new Map(), stops = [] } = {}) {
+    if (!shell || !blocks) return { available: false, entryOpen: false, blocked: [] };
+    const hidden = new Set(hiddenIds);
+    const frame = { east, north, cell, columns, rows };
+    const placed = blocks.map((block) => {
+      const edit = transforms.get(block.id);
+      if (!edit || hidden.has(block.id)) return block;
+      return { ...block, spans: movedSpans(block.spans, frame, edit) };
+    });
+    const next = maskedFloor(shell, placed, hidden);
+    const reachable = componentFrom(next, columns, entry);
+    const blocked = stops.filter(({ at }) => !reachable[cellAt(...at)]).map(({ name }) => name);
+    return {
+      available: true, entryOpen: !!reachable[entry], blocked,
+      floor: next.map((height, i) => reachable[i] ? height : null),
+    };
+  }
+
   function approachObject({ bounds }, at, eyeHeight = 1.68, sightLine) {
+    const floor = draftFloor ?? visitorFloor;
     const start = at ? cellAt(at.e, at.n) : entry;
     const reachable = componentFrom(floor, columns, start);
     const [lowE, lowN, lowZ] = bounds.min;
@@ -143,6 +207,8 @@ export function walkGrid({
   return {
     walkHeight,
     applyObjectVisibility,
+    previewLayout,
+    setDraftFloor(layout) { draftFloor = layout?.entryOpen ? layout.floor : null; },
     approachObject,
     // Sample a sprint as well as its landing cell. Each step is on a single axis.
     walkSegment(e0, n0, e1, n1, maxStep) {
@@ -167,7 +233,8 @@ function validateObjects(objects) {
     const text = (value, max) => typeof value === 'string' && !!value.trim() && value.length <= max;
     const point = (value) => Array.isArray(value) && value.length === 3 && value.every(Number.isFinite);
     if (!validSlug(id) || id.length > 64 || seen.has(id) || !text(name, 80) || !text(description, 550)
-        || !point(bounds?.min) || !point(bounds?.max) || bounds.min.some((lo, axis) => lo >= bounds.max[axis])) {
+        || !point(bounds?.min) || !point(bounds?.max) || bounds.min.some((lo, axis) => lo > bounds.max[axis])
+        || bounds.min.filter((lo, axis) => lo < bounds.max[axis]).length < 2) {
       throw new Error('Invalid Places object or bounds');
     }
     seen.add(id);
@@ -230,9 +297,9 @@ export function placeRecord(record, slug) {
         || review.objects.some((id) => !objects.has(id))) {
       throw new Error('Invalid Places cleanup review');
     }
+    const surfaces = new Set();
     if (review.surfaces !== undefined) {
       if (!Array.isArray(review.surfaces) || review.surfaces.length > 128) throw new Error('Invalid Places cleanup surfaces');
-      const surfaces = new Set();
       for (const item of review.surfaces) {
         const { id, name, plane, center } = item ?? {};
         if (!validSlug(id) || id.length > 64 || objects.has(id) || surfaces.has(id) || !text(name) || name.length > 80
@@ -240,6 +307,19 @@ export function placeRecord(record, slug) {
           throw new Error('Invalid Places cleanup surface');
         }
         surfaces.add(id);
+      }
+    }
+    if (review.surfaceGroups !== undefined) {
+      if (!Array.isArray(review.surfaceGroups) || review.surfaceGroups.length > 128) throw new Error('Invalid Places surface groups');
+      const groups = new Set();
+      for (const item of review.surfaceGroups) {
+        const { id, name, patches } = item ?? {};
+        if (!validSlug(id) || id.length > 64 || objects.has(id) || surfaces.has(id) || groups.has(id)
+            || !text(name) || name.length > 80 || !Array.isArray(patches) || !patches.length
+            || new Set(patches).size !== patches.length || patches.some((patch) => !surfaces.has(patch))) {
+          throw new Error('Invalid Places surface group');
+        }
+        groups.add(id);
       }
     }
     if (review.parts !== undefined) {
