@@ -68,7 +68,7 @@ export function actionStyle(action) {
   if (/food|cook|meal|hearth/i.test(text)) return { icon: 'food', tone: 'task', order: 0 };
   if (/horse|stable/i.test(text)) return { icon: 'horse', tone: 'task', order: 0 };
   if (/walk|round|stroll|visit|show|patrol/i.test(text)) return { icon: 'walk', tone: 'move', order: 0 };
-  return { icon: action.iconName ?? 'Livelihood', tone: 'task', order: 0 };
+  return { icon: action.iconName ?? 'chore', tone: 'task', order: 0 };
 }
 
 /**
