@@ -173,7 +173,8 @@ export const TOOLS = Object.freeze({
     P(g, 'box', 'edge', [0.02, 0.1, 0.03], [0, 0.7, 0.115]);
   },
   // A wooden pestle as long as a man, thick at its foot, hands near its middle.
-  pestle(g) { handle(g, -0.38, 0.5, 0.028, 'oak'); P(g, 'cyl', 'oak', [0.085, 0.3, 0.085], [0, 0.65, 0]); },
+  // T-3553: its shaft worked down to a hand's grip, 4 cm through (at 5.6 cm the fingers met it before they closed round it).
+  pestle(g) { handle(g, -0.38, 0.5, 0.02, 'oak'); P(g, 'cyl', 'oak', [0.085, 0.3, 0.085], [0, 0.65, 0]); },
   // A ladle: an iron bowl on a long handle.
   ladle(g) { handle(g, -0.06, 0.38, 0.009, 'dark'); P(g, 'ball', 'iron', [0.08, 0.05, 0.08], [0, 0.41, 0.02]); },
   // T-3553: a hearth ladle, its handle long enough to stir the kettle standing (a woman in a full skirt).

@@ -234,6 +234,10 @@ export function pathBearing(p, e, n) {
 /** T-3553: seconds a person takes to get down to their work (human-tasks.js) and up from it. */
 export const TASK_EASE_S = 0.7;
 const TASK_Q = new THREE.Quaternion(), TASK_A = new THREE.Vector3(), TASK_P = new THREE.Vector3(), TASK_F = new THREE.Vector3();
+// T-3553: how far the pail's bail lies under its origin (task-props.js pail), so a hanging pail's bail goes through the fist.
+const PAIL_BAIL = 0.02;
+// T-3553: how far down a haul's stoop (haulDepth) a pail is on the ground rather than in the fist.
+const PAIL_DOWN = 0.97;
 const TASK_V = new THREE.Vector3(), TASK_V2 = new THREE.Vector3(), TASK_V3 = new THREE.Vector3(), TASK_Q2 = new THREE.Quaternion(), TASK_M1 = new THREE.Matrix4();
 const HAUL_V = new THREE.Vector3(), SCALE_V = new THREE.Vector3();
 /** T-3553: where a long tool's head and upper hand start from as the work is taken up from the carry. */
@@ -961,7 +965,10 @@ export class HumanActor {
         out.world = { r: { pos, axis: fwd, palm: left, bail: true } };
         out.worldW = Math.min(1, depth * 3);
         s.pailAt = pos;
-      } else s.pailAt = null;
+        // T-3553: set down only at the bottom of the stoop; on the way down and up it is in the fist
+        // (the arm could not follow its path up, and the pail rose 10 to 16 cm out of the hand).
+        s.pailDown = depth > PAIL_DOWN;
+      } else { s.pailAt = null; s.pailDown = false; }
     }
     // A hand pushed out from the skirt (keepToolOut: what it holds is too near the cloth for turning to clear).
     for (const side of ['r', 'l']) {
@@ -1265,8 +1272,13 @@ export class HumanActor {
         // A pail hangs plumb from the fist by its bail, whatever the wrist does; set down, it stands.
         if (!s.pailAt) s.pailHang = f.pos.clone();
         const o = this.spotPoint(0, 0, 0);
-        placeTool(g, { pos: s.pailAt ?? f.pos, a: TASK_A.set(0, 1, 0), f: this.spotPoint(0, 0, 1).sub(o).setY(0).normalize(),
-          p: this.spotPoint(1, 0, 0).sub(o).setY(0).normalize(), scale: k });
+        // T-3553: its bail along the fist's own grip, level (it hung fore and aft across a fist that held
+        // it another way, the bail outside the fingers), and up through the fist's middle, not under it.
+        const bail = TASK_F.copy(f.a).setY(0);
+        if (bail.lengthSq() < 0.04) bail.copy(this.spotPoint(0, 0, 1)).sub(o).setY(0);
+        bail.normalize();
+        placeTool(g, { pos: s.pailAt && s.pailDown ? s.pailAt : TASK_V.copy(f.pos).addScaledVector(TASK_A.set(0, 1, 0), PAIL_BAIL * k), a: TASK_A.set(0, 1, 0), f: bail,
+          p: TASK_P.copy(TASK_A).cross(bail), scale: k });
         // Held out from the skirt: the arm goes out as far as the pail has to (taskHands).
         this.keepThingOut(g, kind, 'pailPush', SKIRT_MAX.pail, dt);
         continue;

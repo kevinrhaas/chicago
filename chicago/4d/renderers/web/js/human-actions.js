@@ -103,7 +103,11 @@ const HAND_APART = 0.09;
 // (pronation, supination). Chosen by eye against the gesture; liberty L-human-actions-3415.
 const ROLL = Object.freeze({ step: 10 * DEG, swivel: 90 * DEG, per: 8, better: 4, all: Object.freeze([-135, -90, -45, 0, 45, 90, 135, 180].map((d) => d * DEG)), slants: Object.freeze([16, 24, 32, 45].map((d) => d * DEG)), swivels: Object.freeze([-50, 0, 50].map((d) => d * DEG)) });
 const GRASPS = Object.freeze([false, true].flatMap((flip) => ROLL.all.flatMap((roll) => ROLL.slants.flatMap((slant) => ROLL.swivels.map((swivel) => Object.freeze({ flip, roll, swivel, slant }))))));
+// The holds with the thumb toward the asked end only (fist `flip` false).
+const GRASPS_ON = Object.freeze(GRASPS.filter((g) => !g.flip));
 const TWIST = Object.freeze({ fore: 0.7 });
+// T-3553: what a degree of a keyed hand turned about its tool's handle from the keyed palm costs (fist `turn`).
+const KEY_TURN = 0.3;
 // The thumb of a power grip, each bone as (along the hand, toward the palm, toward the index): round
 // the radial side of the handle and over the index's and middle finger's middle bones.
 const GRIP_THUMB = Object.freeze([['01', [0.5, 0.6, 0.62]], ['02', [0.3, 0.85, -0.45]], ['03', [0.1, 0.45, -0.9]]]);
@@ -571,25 +575,35 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
    */
   function gripKeys(task, w) {
     const sh = { r: L.shR, l: L.shL };
-    const grips = {};
     for (const s of ['r', 'l']) {
-      const k = task[s];
-      if (!k || k.fore !== undefined || s === hold?.side) continue;
-      grips[s] = k;
-    }
-    if (task.l?.fore !== undefined && task.r?.at && hold?.side !== 'l') {
-      const axis = new THREE.Vector3(...task.r.axis).normalize();
-      const at = new THREE.Vector3(...task.r.at).add(L.shR).addScaledVector(axis, task.l.fore).sub(L.shL);
-      const palm = new THREE.Vector3(...task.r.palm).negate();
-      grips.l = { at: at.toArray(), axis: task.r.axis, palm: palm.toArray(), pole: [0.9, -0.4, -0.2] };
-    }
-    for (const [s, k] of Object.entries(grips)) {
+      let k = task[s];
+      if (!k || s === hold?.side) continue;
+      // T-3553: the second hand on a two-handed tool (`fore`) goes on its handle where the first hand
+      // put it (gripFrame), not where the first hand was keyed to: a key the arm could not quite reach,
+      // or a hold turned for an easier wrist, left it beside the pestle (3 to 5 cm off).
+      if (k.fore !== undefined) {
+        const r = task.r?.at && hold?.side !== 'r' ? gripNow('r') : null;
+        if (!r) continue;
+        const pole = toWorldDir(new THREE.Vector3(0.9, -0.4, -0.2));
+        fist(s, r.pos.clone().addScaledVector(r.a, k.fore * r.scale), r.a.clone(), r.p.clone().negate(), pole, w, true,
+          { girth: task.r.girth ?? null, flip: false, turn: task.r.turn ?? KEY_TURN });
+        continue;
+      }
       const axis = new THREE.Vector3(...k.axis).normalize();
       const palm = new THREE.Vector3(...k.palm).addScaledVector(axis, -new THREE.Vector3(...k.palm).dot(axis));
       if (palm.lengthSq() < 1e-6) continue;
       palm.normalize();
       const grip = toWorldPos(new THREE.Vector3(...k.at).add(sh[s]));
-      if (!k.open) { fist(s, grip, toWorldDir(axis), toWorldDir(palm), toWorldDir(new THREE.Vector3(...k.pole)), w); continue; }
+      // T-3553 ("we want these hands to work well here so we can use them all over the place", the
+      // owner, 2026-12-04): a hand on a keyed tool looks for its easiest wrist as one on a broom does
+      // (fist's hold), the tool laid as keyed and the hand turned round it: never thumb the other way
+      // unless the key lets it (`flip`), and turned from the keyed palm only as far as it is worth
+      // (`turn`, KEY_TURN); `girth` the handle's radius where it is not a tool's usual.
+      if (!k.open) {
+        fist(s, grip, toWorldDir(axis), toWorldDir(palm), toWorldDir(new THREE.Vector3(...k.pole)), w, true,
+          { girth: k.girth ?? null, flip: !!k.flip, turn: k.turn ?? KEY_TURN });
+        continue;
+      }
       // An open hand (a rag, a brush's back): flat on it, the fingers loosely out.
       const f = (s === 'r' ? palm.clone().cross(axis) : axis.clone().cross(palm)).normalize();
       const kk = va.setFromMatrixColumn(sceneM, 0).length() || 1;
@@ -636,7 +650,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
 
   /** Lay side `s`'s asked curl and thumb on its fingers, once, at the end of the frame. */
   function shapeHand(s) {
-    const k = handAsk[s].curl, g = clamp(handAsk[s].grip, 0, 1), G = g > 1e-3 ? gripShape(s, handSlant[s]) : null;
+    const k = handAsk[s].curl, g = clamp(handAsk[s].grip, 0, 1), G = g > 1e-3 ? gripShape(s, handSlant[s], handHold[s].girth) : null;
     // The fingers bend straight down from their knuckles, side by side as the model holds
     // them: turned in toward each other or drawn fuller (tried, T-3496), the little finger
     // and the index kinked at the root, the skin there pinched.
@@ -701,7 +715,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
   function wrapThumb(s, w) {
     const at = gripNow(s);
     if (!at) return;
-    const o = at.pos, a = at.a, want = (GRIP.radius + GRIP.thumb) * L.handLen * at.scale;
+    const girth = handHold[s].girth, o = at.pos, a = at.a, want = ((girth > 0 ? girth : GRIP.radius * L.handLen) + GRIP.thumb * L.handLen) * at.scale;
     const n2 = `thumb_02_${s}`, n3 = `thumb_03_${s}`;
     if (!bones[n2] || !bones[n3] || !held[n3]) return;
     const flat = (v) => { const d = v.clone().sub(o); return d.addScaledVector(a, -d.dot(a)); };
@@ -747,8 +761,8 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
    * the fingers by their own bones: each joint bent from straight until its segment, a finger thick,
    * meets the handle, so a long hand and a short one each close round it.
    */
-  function gripShape(s, slant = GRIP.slant) {
-    const key = `${s}${Math.round(slant / DEG)}`;
+  function gripShape(s, slant = GRIP.slant, girth = null) {
+    const key = `${s}${Math.round(slant / DEG)}${girth > 0 ? `g${Math.round(girth * 1000)}` : ''}`;
     if (grips[key]) return grips[key];
     const ax = local[`hand_${s}`], H = L.handLen;
     const along = ax.along.clone(), palm = ax.palm.clone(), across = (s === 'r' ? along.clone().cross(palm) : palm.clone().cross(along)).normalize();
@@ -777,8 +791,11 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
     });
     if (!Number.isFinite(skin) || skin <= 0 || skin > 0.2 * H) skin = 0.06 * H;
     grips[`${s}skin`] = skin;
-    const R = GRIP.radius * H, rf = GRIP.finger * H;
-    const off = skin + R * (1 - GRIP.squeeze);
+    const R0 = GRIP.radius * H, R = girth > 0 ? girth : R0, rf = GRIP.finger * H;
+    // A handle thicker than a tool's usual lies on the same line through the hand, sunk the further into
+    // the palm's flesh: set out from it by its thickness, the fingers met its near side before they had
+    // closed round it (a pestle, 2026-12-04).
+    const off = skin + Math.min(R, R0) * (1 - GRIP.squeeze);
     const at = along.clone().multiplyScalar(A).addScaledVector(palm, off);
     const axis = across.clone().multiplyScalar(Math.cos(slant)).addScaledVector(along, Math.sin(slant)).normalize();
     const reachOf = (P) => { const d = P.clone().sub(at); return d.addScaledVector(axis, -d.dot(axis)).length(); };
@@ -833,19 +850,27 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
   /**
    * Where hand `s` grips now, in the world: the point the fist closes on and its axes (`a`
    * out of the thumb side, `f` along the hand from wrist to knuckles, `p` the palm's facing),
-   * read off the posed hand bone, so a weapon laid on it goes where the hand went.
+   * read off the posed hand bone, so a weapon laid on it goes where the hand went. A hand that took
+   * its thing another way round than it was asked (fist's hold: thumb the other way, turned about
+   * the handle) gives the frame it was asked for, so the thing lies as asked and the hand round it.
    */
   function gripNow(s) {
     if (!bound || !bones[`hand_${s}`]) return null;
     const h = bones[`hand_${s}`], ax = local[`hand_${s}`];
     h.updateWorldMatrix(true, false);
     const q = h.getWorldQuaternion(new THREE.Quaternion());
-    const f = ax.along.clone().applyQuaternion(q).normalize(), p = ax.palm.clone().applyQuaternion(q).normalize();
+    let f = ax.along.clone().applyQuaternion(q).normalize(), p = ax.palm.clone().applyQuaternion(q).normalize();
     const across = s === 'r' ? f.clone().cross(p).normalize() : p.clone().cross(f).normalize();
     // T-3553: the handle's line through the closed hand (gripShape): slanted across the palm.
-    const sl = handSlant[s], a = across.multiplyScalar(Math.cos(sl)).addScaledVector(f, Math.sin(sl)).normalize();
-    const k = new THREE.Vector3().setFromMatrixColumn(sceneM, 0).length() || 1, G = gripShape(s, sl);
+    const sl = handSlant[s], hh = handHold[s];
+    let a = across.multiplyScalar(Math.cos(sl)).addScaledVector(f, Math.sin(sl)).normalize();
+    const k = new THREE.Vector3().setFromMatrixColumn(sceneM, 0).length() || 1, G = gripShape(s, sl, hh.girth);
     const pos = h.getWorldPosition(new THREE.Vector3()).addScaledVector(f, G.along * k).addScaledVector(p, G.palm * k);
+    if (hh.flip || hh.roll) {
+      if (hh.roll) p.applyAxisAngle(a, -hh.roll);
+      if (hh.flip) a.negate();
+      f = gripFrameFor(s, a, p, sl).f;
+    }
     return { pos, a, f, p, scale: k };
   }
   /**
@@ -866,13 +891,13 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
    * world `palm`, the elbow toward world `pole`; blended by `w`. The wrist goes where the hand puts the
    * handle's middle there (gripShape).
    */
-  function fist(s, grip, axis, palm, pole, w, free = false) {
+  function fist(s, grip, axis, palm, pole, w, free = false, { girth = null, flip = true, turn = 0 } = {}) {
     if (!(w > 1e-4)) return;
     const k = va.setFromMatrixColumn(sceneM, 0).length() || 1;
     const sh = bones[`upperarm_${s}`].getWorldPosition(new THREE.Vector3());
     const reachAx = grip.clone().sub(sh).normalize();
     const place = (c) => {
-      const G = gripShape(s, c.slant);
+      const G = gripShape(s, c.slant, girth);
       const ax = c.flip ? axis.clone().negate().normalize() : axis.clone().normalize();
       const pr = c.roll ? palm.clone().applyAxisAngle(ax, c.roll) : palm;
       const { f, p } = gripFrameFor(s, ax, pr, c.slant);
@@ -903,14 +928,19 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
         // A change from the last hold is paid for as far as the hand turns for it, so the hand changes
         // its hold on the handle only for a clearly easier wrist, never back and forth frame to frame.
         const moved = was ? ((t.flip !== was.flip ? 25 : 0) + (0.2 * Math.abs(t.roll - was.roll) + 0.25 * Math.abs(t.slant - was.slant) + 0.1 * Math.abs(t.swivel - was.swivel)) / DEG) : 0;
-        const v = wristStrain(s) + elbowStrain(s) + 0.25 * Math.abs(t.swivel) / DEG + 0.3 * (t.slant - GRIP.slant) / DEG + moved;
+        // `turn`: what a degree of the hand turned about the handle from the palm it was asked for costs
+        // (a tool with a face, a blade or a bowl is best held the way it was keyed).
+        const v = wristStrain(s) + elbowStrain(s) + 0.25 * Math.abs(t.swivel) / DEG + 0.3 * (t.slant - GRIP.slant) / DEG + turn * Math.abs(Math.atan2(Math.sin(t.roll), Math.cos(t.roll))) / DEG + moved;
         arm.forEach((b, i) => b.quaternion.copy(keep[i]));
         return v;
       };
+      // A thing that may not be taken thumb the other way (`flip` false: a knife, a spoon, a pipe).
+      if (!flip && R.c?.flip) R.c = R.was = null;
       const tries = [];
-      if (!R.c) tries.push(...GRASPS);
+      if (!R.c) tries.push(...(flip ? GRASPS : GRASPS_ON));
       else {
-        tries.push({ ...R.c }, { ...R.c, flip: !R.c.flip });
+        tries.push({ ...R.c });
+        if (flip) tries.push({ ...R.c, flip: !R.c.flip });
         if (R.was && R.was !== R.c) tries.push({ ...R.was });
         for (const d of [-1, 1]) {
           tries.push({ ...R.c, roll: R.c.roll + d * ROLL.step });
@@ -927,7 +957,9 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       if (R.c && first) {
         let bar = cost(c, null) - ROLL.better;
         for (let i = 0; i < ROLL.per; i++) {
-          const t = GRASPS[R.next = (R.next + 1) % GRASPS.length], v = cost(t, null);
+          const t = GRASPS[R.next = (R.next + 1) % GRASPS.length];
+          if (t.flip && !flip) continue;
+          const v = cost(t, null);
           if (v < bar) { bar = v; c = t; R.was = t; }
         }
       }
@@ -935,6 +967,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
     }
     place(c);
     handSlant[s] = c.slant;
+    Object.assign(handHold[s], { flip: c.flip, roll: c.roll, girth });
     unTwist(s, w);
     fistAsk(s, w);
   }
@@ -993,6 +1026,9 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
   const grasp = { l: { c: null, t: -Infinity, at: NaN, was: null, next: 0 }, r: { c: null, t: -Infinity, at: NaN, was: null, next: 37 } };
   // How slantwise each hand last took a handle across its palm (gripShape, gripFrame).
   const handSlant = { l: GRIP.slant, r: GRIP.slant };
+  // T-3553: and this frame, how it took it against how it was asked (thumb the other way, turned about
+  // the handle), and the handle's own radius where it is not a tool's usual (gripShape `girth`).
+  const handHold = { l: { flip: false, roll: 0, girth: null }, r: { flip: false, roll: 0, girth: null } };
   const clothDir = new THREE.Vector3();
   // T-3553: hands clasped behind over a skirt lie on it, not in it ("their hands sweep through
   // the dress", the owner, 2026-12-04): how far back (figure metres) the clasp must go for the wrists
@@ -1189,6 +1225,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       dt = Number.isFinite(dt) && dt > 0 ? Math.min(dt, 0.1) : 0;
       time += dt;
       rebase();
+      for (const s of SIDES) Object.assign(handHold[s], { flip: false, roll: 0, girth: null });
       body.updateWorldMatrix(true, false);
       body.getWorldQuaternion(sceneQ); sceneM.copy(body.matrixWorld);
       // T-3553: looking things over at work (human-tasks.js `inspect`) stands with the hands held as standing.
