@@ -80,20 +80,21 @@
       "where": "GitHub-hosted ubuntu-latest, .github/workflows/chicago-4d-frame-time.yml",
       "tiers": {
         "full": {
-          "desktop": 13750,
+          "desktop": 16500,
           "mobile": 9500
         },
         "balanced": {
-          "desktop": 10500,
+          "desktop": 14000,
           "mobile": 7000
         },
         "light": {
-          "desktop": 7000,
+          "desktop": 9750,
           "mobile": 4250
         }
       },
       "measured": {
         "on": "2026-10-04, this branch on dev @ 29fa96f2, chicago-4d-frame-time.yml runs 37237661272 (both viewports) and 37239085079 (desktop); the higher of the two desktop readings",
+   "desktop_raised": "2026-12-04 (owner's choice on a card, T-4001 thread): the 1835 scene had grown since October (3,044,501 triangles at full) and every run on this CPU read over its desktop lines with the scene unchanged between passing and failing runs; raised by the rule to the worst of chicago-4d-frame-time.yml runs 47390195498, 47359547531, 47342866611: full 14,964, balanced 12,720, light 8,717 ms (+10 %, up to 250). Phone lines unchanged.",
         "desktop": {
           "full": {
             "frame_ms": 12440

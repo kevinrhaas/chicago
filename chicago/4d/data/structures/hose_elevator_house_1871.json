@@ -1,0 +1,183 @@
+{
+ "id": "hose_elevator_house_1871",
+ "name": "Hose Elevator House, Franklin and Washington Streets",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "engine_house",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2"
+  ],
+  "note": "Hose Elevator No. 2 (James Enright, foreman). Corner of Franklin and Washington Streets."
+ },
+ "built": {
+  "value": 1870,
+  "confidence": "inferred",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2"
+  ],
+  "note": "In use there by 1870: vol. 2, 'The Paid Fire Department', the companies one by one (pp. 95-99)."
+ },
+ "research_note": "HOSE ELEVATOR HOUSE, FRANKLIN AND WASHINGTON STREETS, built by T-3955 (Kevin 2026-12-04: 'I assume there are firehouses and police stations and hospitals from before the fire also and they burn too'; 'And also any jails?'). Hose Elevator No. 2 (James Enright, foreman). Corner of Franklin and Washington Streets. Read in: City and County Record, 'Fire Department', 'Name and Location of Apparatus' (printed p. 34; Internet Archive OCR djvu.txt lines 2295-2347); vol. 2, 'The Paid Fire Department', the companies one by one (pp. 95-99). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-houses-3955).",
+ "phases": [
+  {
+   "id": "engine_house_1871",
+   "documented_range": {
+    "from": "1870-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2"
+    ],
+    "note": "Standing by 1870 (inferred) and listed in the 1871 directory; burned in the fire of 8-10 October 1871."
+   },
+   "position": {
+    "utm_e": 447268.1,
+    "utm_n": 4637018.3,
+    "rotation_deg": 269.22,
+    "symbolic_location": "Corner of Franklin and Washington Streets.",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2"
+    ],
+    "note": "'Corner Franklin and Washington streets' (the directory; Andreas: the hose elevator put there in August 1870). Which corner is reconstructed. Its middle stands at local E 195.4 N -377.5, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. TWO TRACINGS OF ONE STREET. The corridor is the 1835 plat's Franklin Street, derived from the street control; this house fronts the building line of the 1871 scene's Franklin Street (traced from Mitchell's 1870 map), the street a visitor walks in front of it, and the two tracings disagree by about 9 m here, a measurement about the plat and the georeference rather than a house in the road. The only escape (8.9 m west) would set it back from the walk it fronts and then lap Washington Street. Refused rather than repaired (T-3955).",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      -3.8,
+      -7.5
+     ],
+     [
+      3.8,
+      -7.5
+     ],
+     [
+      3.8,
+      7.5
+     ],
+     [
+      -3.8,
+      7.5
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2"
+    ],
+    "note": "7.6 m across the front by 15.0 m deep: the period's type for its use, reconstructed."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "blocks": [
+       {
+        "name": "the hose elevator's house",
+        "box": [
+         -3.8,
+         -7.5,
+         3.8,
+         7.5
+        ],
+        "storeys": [
+         5.6
+        ],
+        "wall": "brick_red",
+        "trim": "stone_trim",
+        "water_table": 0.3,
+        "belts": [],
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.45,
+         "brackets": 0.45
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "parapet": 0.6,
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            3.8
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "door_round",
+            "w": 3.6,
+            "h": 4.8,
+            "sill": 0.0,
+            "hood": "arch"
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "n": 3,
+           "margin": 2.5
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 0.85,
+            "h": 1.8,
+            "sill": 1.6,
+            "hood": "none"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 3,
+           "margin": 2.5
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 0.85,
+            "h": 1.8,
+            "sill": 1.6,
+            "hood": "none"
+           }
+          ]
+         },
+         "N": "blank"
+        }
+       }
+      ],
+      "fire": {
+       "fate": "burned",
+       "left": "walls",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "Within the burnt district (data/fire/1871.json); burned with its quarter. What stood afterwards is reconstructed."
+      },
+      "note": "No picture of this building is read: its form is the period's type for a engine house at the size its use needs (recipes.py), reconstructed; see L-1871-civic-houses-3955.",
+      "sources": [
+       "edwards_chicago_directory_1871",
+       "andreas_1885_v2"
+      ]
+     },
+     "confidence": "reconstructed",
+     "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+     ],
+     "note": "The period's type for its use, at its use's size; see L-1871-civic-houses-3955."
+    }
+   }
+  }
+ ]
+}

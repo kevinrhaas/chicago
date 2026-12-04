@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1390,
+  "count": 1391,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -20,6 +20,14 @@
     {
       "id": "agency_striker_log_house",
       "name": "The agency striker's log house"
+    },
+    {
+      "id": "alexian_brothers_hospital_1871",
+      "name": "Alexian Brothers' Hospital, North Franklin Street"
+    },
+    {
+      "id": "archer_police_station_1871",
+      "name": "Twenty-second Street Police Sub-Station, Archer Avenue"
     },
     {
       "id": "armour_corwith_house_1945_prairie",
@@ -142,6 +150,10 @@
       "name": "The Chicago Democrat Office"
     },
     {
+      "id": "chicago_engine_house_1871",
+      "name": "Chicago Engine and America Hose House, Blue Island Avenue"
+    },
+    {
       "id": "chicago_historical_society_1871",
       "name": "The Chicago Historical Society"
     },
@@ -164,6 +176,10 @@
     {
       "id": "chicago_water_tower_1871",
       "name": "The Water Tower (W. W. Boyington, 1869), Chicago Avenue at Pine Street"
+    },
+    {
+      "id": "city_bridewell_1871",
+      "name": "City Bridewell, Fifth Avenue and Polk Street"
     },
     {
       "id": "clinton_mather_drug_store_1871",
@@ -210,8 +226,16 @@
       "name": "First Cook County court-house"
     },
     {
+      "id": "cook_county_hospital_1871",
+      "name": "Cook County Hospital, Eighteenth and Arnold Streets"
+    },
+    {
       "id": "corner_block_2133_indiana",
       "name": "2133 Indiana Avenue and 202-210 East 22nd Street — five-storey corner block of stores and flats, Rueckert's saloon on the corner"
+    },
+    {
+      "id": "cottage_grove_police_station_1871",
+      "name": "Cottage Grove Police Sub-Station"
     },
     {
       "id": "council_house",
@@ -224,6 +248,10 @@
     {
       "id": "court_house_square_1871",
       "name": "Court House Square"
+    },
+    {
+      "id": "coventry_engine_house_1871",
+      "name": "A. C. Coventry Engine House, Michigan Street"
     },
     {
       "id": "crosbys_opera_house_1871",
@@ -240,6 +268,10 @@
     {
       "id": "dalton_shed_1871",
       "name": "Dalton's shed"
+    },
+    {
+      "id": "deaconess_hospital_1871",
+      "name": "Protestant Deaconess' Hospital, North Dearborn Street"
     },
     {
       "id": "dearborn_51_55_block_1871",
@@ -290,6 +322,10 @@
       "name": "The Drake Block, Wabash Avenue and Washington Street"
     },
     {
+      "id": "economy_engine_house_1871",
+      "name": "Economy Engine House, Twenty-second Street"
+    },
+    {
       "id": "edson_keith_house_1906_prairie",
       "name": "1906 Prairie Avenue — the Edson Keith house (Italianate stone front; attached 1908)"
     },
@@ -328,6 +364,10 @@
     {
       "id": "exchange_coffee_house_stable",
       "name": "The Exchange Coffee House's Stable"
+    },
+    {
+      "id": "eye_ear_infirmary_1871",
+      "name": "Illinois Charitable Eye and Ear Infirmary, Pearson Street"
     },
     {
       "id": "farwell_hall_1871",
@@ -642,6 +682,10 @@
       "name": "Green Tree Tavern"
     },
     {
+      "id": "gund_engine_house_1871",
+      "name": "Fred. Gund Engine House, Chicago Avenue"
+    },
+    {
       "id": "h_jones_store",
       "name": "Jones's Grocery and Provision Store"
     },
@@ -692,6 +736,10 @@
     {
       "id": "hogan_store",
       "name": "Hogan's Store"
+    },
+    {
+      "id": "hose_elevator_house_1871",
+      "name": "Hose Elevator House, Franklin and Washington Streets"
     },
     {
       "id": "house_1600_prairie",
@@ -1402,6 +1450,10 @@
       "name": "217 East Twentieth Street — red brick corner rowhouse with a copper oriel"
     },
     {
+      "id": "huck_hose_house_1871",
+      "name": "J. A. Huck Hose House, North Dearborn Street"
+    },
+    {
       "id": "huntoon_house_1871",
       "name": "The Huntoon Place, Harrison and Clinton Streets"
     },
@@ -1420,6 +1472,10 @@
     {
       "id": "illinois_central_land_department_1871",
       "name": "The Illinois Central Land Department, Michigan Avenue"
+    },
+    {
+      "id": "illinois_engine_house_1871",
+      "name": "Illinois Engine House, Twenty-second and May Streets"
     },
     {
       "id": "illinois_river_elevator_1871",
@@ -1558,6 +1614,10 @@
       "name": "Col. Jean Baptiste Beaubien's Homestead"
     },
     {
+      "id": "jewish_hospital_1871",
+      "name": "Jewish Hospital, North LaSalle Street"
+    },
+    {
       "id": "jh_kinzie_forwarding_store",
       "name": "J. H. Kinzie's Store"
     },
@@ -1642,6 +1702,10 @@
       "name": "The Kinzie stable, east of the house"
     },
     {
+      "id": "lake_hospital_1871",
+      "name": "The Lake (Small-pox) Hospital, North Avenue"
+    },
+    {
       "id": "lake_house_construction",
       "name": "Lake House (under construction)"
     },
@@ -1660,6 +1724,10 @@
     {
       "id": "landing_camp_west",
       "name": "The emigrants' tents at the landing"
+    },
+    {
+      "id": "larrabee_police_station_1871",
+      "name": "Larrabee Street Police Station, North Avenue"
     },
     {
       "id": "lasalle_lake_house",
@@ -1710,6 +1778,10 @@
       "name": "Le Mai's house, the westernmost of the three houses west of the Kinzie house, at the field the draught letters 'Mr Coursell'"
     },
     {
+      "id": "little_giant_engine_house_1871",
+      "name": "Little Giant Engine House, Maxwell Street"
+    },
+    {
       "id": "livery_2123_indiana",
       "name": "2123 S. Indiana Avenue — the livery stable at 2123-2125, its wagon shed on 2123"
     },
@@ -1724,6 +1796,10 @@
     {
       "id": "log_jail_keeper_house",
       "name": "John Beach’s house at the log jail"
+    },
+    {
+      "id": "long_john_engine_house_1871",
+      "name": "Long John Engine House, LaSalle Street"
     },
     {
       "id": "madison_dearborn_sw_corner_block_1871",
@@ -1752,6 +1828,10 @@
     {
       "id": "marine_bank_building_1871",
       "name": "Marine Bank Building, Lake and LaSalle Streets"
+    },
+    {
+      "id": "marine_hospital_1871",
+      "name": "United States Marine Hospital, Michigan Avenue"
     },
     {
       "id": "mark_kimball_house_2108_prairie",
@@ -1814,6 +1894,10 @@
       "name": "The Merchants' Insurance Company's Building, LaSalle and Washington Streets"
     },
     {
+      "id": "mercy_hospital_1871",
+      "name": "Mercy Hospital, Calumet Avenue and Twenty-sixth Street"
+    },
+    {
       "id": "miami_escort_camp_1812",
       "name": "The Miami escort's camp, August 1812"
     },
@@ -1840,6 +1924,10 @@
     {
       "id": "miller_tanyard_drying_shed",
       "name": "The drying shed at Miller and Hall's tanyard"
+    },
+    {
+      "id": "milwaukee_police_station_1871",
+      "name": "Chicago Avenue Police Sub-Station, near Milwaukee Avenue"
     },
     {
       "id": "moulton_lowden_house_1912_prairie",
@@ -2048,6 +2136,10 @@
     {
       "id": "potawatomi_trading_lodges_1812",
       "name": "The Potawatomi lodges by the river, 1812"
+    },
+    {
+      "id": "protection_hook_ladder_1871",
+      "name": "Protection Hook and Ladder House, South Clinton Street"
     },
     {
       "id": "pruyne_kimball_drugstore",
@@ -3694,8 +3786,20 @@
       "name": "2110 Prairie Avenue — the Harriet Rees house, a pale limestone front under a tall coped gable, its bow capped in copper below a five-arched loggia, the round-arched door at the head of a high stoop"
     },
     {
+      "id": "rehm_engine_house_1871",
+      "name": "Jacob Rehm Engine House, Larrabee Street and North Avenue"
+    },
+    {
       "id": "reid_house_2013_prairie",
       "name": "2013 Prairie Avenue — William H. Reid house (Beers, Clay & Dutton, 1894)"
+    },
+    {
+      "id": "rescue_hook_ladder_1871",
+      "name": "Rescue Hook and Ladder House, Chicago Avenue"
+    },
+    {
+      "id": "rice_engine_house_1871",
+      "name": "J. B. Rice Engine House, State Street"
     },
     {
       "id": "robbins_house_2126_prairie",
@@ -3762,6 +3866,10 @@
       "name": "1815 S. Prairie Avenue — the alley building of the house at 1815"
     },
     {
+      "id": "second_precinct_police_station_1871",
+      "name": "Second Precinct Police Station, Madison and Union Streets"
+    },
+    {
       "id": "second_presbyterian_church_1871",
       "name": "Second Presbyterian Church, Wabash Avenue and Washington Street"
     },
@@ -3776,6 +3884,10 @@
     {
       "id": "shed_1834_1900_prairie",
       "name": "The strip between 1834 and 1900 Prairie Avenue: the one-storey open frame shed on the alley"
+    },
+    {
+      "id": "sherman_engine_house_1871",
+      "name": "Frank Sherman Engine House, Cottage Grove Avenue"
     },
     {
       "id": "sherman_house_1871",
@@ -3810,6 +3922,10 @@
       "name": "The second freight shed on the south bank below the Dearborn draw"
     },
     {
+      "id": "south_branch_police_station_1871",
+      "name": "South Branch Police Sub-Station, Archer Avenue"
+    },
+    {
       "id": "south_branch_raft_bridge",
       "name": "South Branch Bridge"
     },
@@ -3828,6 +3944,10 @@
     {
       "id": "st_james_episcopal_church_1871",
       "name": "St. James' Church (Episcopal), Cass and Huron Streets"
+    },
+    {
+      "id": "st_lukes_hospital_1871",
+      "name": "St. Luke's Hospital, Indiana Avenue"
     },
     {
       "id": "st_marys_church",
@@ -3878,6 +3998,14 @@
       "name": "Dennis Sullivan's house, 134 DeKoven Street"
     },
     {
+      "id": "tb_brown_engine_house_1871",
+      "name": "T. B. Brown Engine House, West Lake Street"
+    },
+    {
+      "id": "tempest_hose_house_1871",
+      "name": "Tempest Hose House, Clinton and Washington Streets"
+    },
+    {
       "id": "temple_building",
       "name": "Temple Building"
     },
@@ -3890,12 +4018,20 @@
       "name": "Terrace Row, Michigan Avenue"
     },
     {
+      "id": "third_precinct_police_station_1871",
+      "name": "Third Precinct Police Station, Huron Street"
+    },
+    {
       "id": "third_presbyterian_church_1871",
       "name": "Third Presbyterian Church, West Washington and Carpenter Streets"
     },
     {
       "id": "thomas_church_store",
       "name": "Thomas Church's Store"
+    },
+    {
+      "id": "titsworth_engine_house_1871",
+      "name": "A. D. Titsworth Engine House, Dearborn Street"
     },
     {
       "id": "tolman_house_2031_prairie",
@@ -3932,6 +4068,10 @@
     {
       "id": "tucker_smith_house_2140_prairie_coach_house",
       "name": "2140 Prairie Avenue: the brick stable standing free in the yard"
+    },
+    {
+      "id": "union_park_police_station_1871",
+      "name": "Union Park Police Sub-Station, West Lake and Paulina Streets"
     },
     {
       "id": "unity_church_unitarian_1871",
@@ -4022,6 +4162,18 @@
       "name": "The White Stockings' ball grounds"
     },
     {
+      "id": "williams_engine_house_1871",
+      "name": "R. A. Williams Engine House, West Lake Street"
+    },
+    {
+      "id": "winnebago_engine_house_1871",
+      "name": "Winnebago Engine House, Thirty-first Street"
+    },
+    {
+      "id": "wm_james_engine_house_1871",
+      "name": "William James Engine House, West Chicago Avenue"
+    },
+    {
       "id": "wolf_point_tavern",
       "name": "Wolf Point Tavern"
     },
@@ -4032,6 +4184,10 @@
     {
       "id": "wolf_point_trading_camp",
       "name": "The trading camp at Wolf Point"
+    },
+    {
+      "id": "womens_childrens_hospital_1871",
+      "name": "Chicago Hospital for Women and Children, North State Street"
     },
     {
       "id": "woods_museum_1871",
@@ -18759,14 +18915,14 @@
       "covers": [],
       "scope": {
         "enumeration": "structures.land_owner[constructed_section_grid]",
-        "count": 150
+        "count": 157
       },
       "recorded": "2026-09-04",
       "revised": null,
       "fields": [
         {
           "label": "Scope",
-          "text": "structures.land owner[constructed section grid] — 150 structures (147 until later work's George F. Rumsey house, North Presbyterian Church and St. James' Church in the 1871 scene, 2026-12-04, all three on the north fraction of section 10; 141 until later work's Second Presbyterian Church, later work's Illinois Central Land Department and later work's blocks north and east of Field, Leiter & Co., north of the church and west of Wabash in the 1871 scene, 2026-11-30, all east of State Street on the reservation tract's ground like Field, Leiter & Co.; 139 until later work's Rush Medical College and Chicago Historical Society in the 1871 scene, 2026-11-30, both on the North Side ground Alexander Wolcott entered in 1830; 138 until later work's White Stockings ball ground in the 1871 scene, 2026-11-30, whose west fence stands on the same reservation tract's ground; 136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
+          "text": "structures.land owner[constructed section grid] — 157 structures (150 until later work's Coventry, Gund and Rescue engine and ladder houses, Huck hose house, Third Precinct police station, Deaconess Hospital and U.S. Marine Hospital in the 1871 scene, 2026-12-04; 147 until later work's George F. Rumsey house, North Presbyterian Church and St. James' Church in the 1871 scene, 2026-12-04, all three on the north fraction of section 10; 141 until later work's Second Presbyterian Church, later work's Illinois Central Land Department and later work's blocks north and east of Field, Leiter & Co., north of the church and west of Wabash in the 1871 scene, 2026-11-30, all east of State Street on the reservation tract's ground like Field, Leiter & Co.; 139 until later work's Rush Medical College and Chicago Historical Society in the 1871 scene, 2026-11-30, both on the North Side ground Alexander Wolcott entered in 1830; 138 until later work's White Stockings ball ground in the 1871 scene, 2026-11-30, whose west fence stands on the same reservation tract's ground; 136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
         },
         {
           "label": "Decision",
@@ -18782,7 +18938,7 @@
         },
         {
           "label": "How to resolve",
-          "text": "a traced section line — the GLO township plat of T39N R14E, or a second committed corner a mile from the first — would replace the nominal mile with a measurement and lift the whole population a row, and would also say by how much the construction was wrong. The School Section Addition's 1833 plat would separately unlock the 150 rows this entry refuses. Related: “A quarter of the modelled land was federal ground or a sand bar, and nothing refused a house on either” (the reservation boundary, from the same corner and the same bearing) · “The end rule's criterion becomes the walk to the drawbridge, and the rule gains a floor” (Madison's centreline, likewise) · “The one lot-and-block address in the corpus is seated on a roof nothing says is that house” (the other placement that rests on lot lines drawn from no sheet) · earlier work (this), earlier work (the reading it spends)."
+          "text": "a traced section line — the GLO township plat of T39N R14E, or a second committed corner a mile from the first — would replace the nominal mile with a measurement and lift the whole population a row, and would also say by how much the construction was wrong. The School Section Addition's 1833 plat would separately unlock the 157 rows this entry refuses. Related: “A quarter of the modelled land was federal ground or a sand bar, and nothing refused a house on either” (the reservation boundary, from the same corner and the same bearing) · “The end rule's criterion becomes the walk to the drawbridge, and the rule gains a floor” (Madison's centreline, likewise) · “The one lot-and-block address in the corpus is seated on a roof nothing says is that house” (the other placement that rests on lot lines drawn from no sheet) · earlier work (this), earlier work (the reading it spends)."
         },
         {
           "label": "Count restated 2026-09-28",
@@ -77530,6 +77686,10 @@
         {
           "label": "Resolved in part",
           "text": "2026-11-30, later work: the south wing's cut south-west corner is now built: a face of its own from grade to the wing's wall top, 1.0 m off the west face (where the camera's solve put its arris) and 1.8 m off the south face (where the print's paler cut face meets the darker south face), the photograph's light standing on it on the ground and the principal storey, the gable and the eave carried on square over it and closed under on the wall top (K01's new rear wings[].cut corner). Read, not invented: both arrises and the lights' place, off the print through its camera; the sheet's \"about a metre\" is the west face's. Invented: the cut's top storey built blank (the print has it in the gable's shadow) and the plain boarded soffit under the gable's corner. The rest of what is built otherwise than the evidence stands as written above."
+        },
+        {
+          "label": "Owner ruling",
+          "text": "2026-12-04, later work: the yard stays level with the street. Read through the solved camera, the pickets' feet fall toward the street the whole way from behind the house (about 0.1 m under the house's grade beside the south wing, 0.5 m under it 3 m before the front) and the eye on the avenue's far walk stands only 0.73 m over the house's grade, so the lot stood on a terrace about 0.6 m over the walk. The owner kept the level yard (decision card \"Raise 2021 Prairie's lot above the street, or keep it level?\": \"Keep it level\"); the pickets therefore print about half a metre higher than the photograph's, and the match record carries it as `owner ruling`. To resolve: raise the committed ground under the lot and slope the yards to the walk, with the pickets following it."
         }
       ],
       "work_refs": [
@@ -89511,6 +89671,711 @@
       ],
       "work_refs": [
         "T-3830"
+      ]
+    },
+    {
+      "id": "L-1871-civic-houses-3955",
+      "title": "The 1871 city's engine, hook-and-ladder and hose houses, police stations, Bridewell and hospitals, at their directory addresses, in the period's forms",
+      "section": "per_subject",
+      "subjects": [
+        "alexian_brothers_hospital_1871",
+        "archer_police_station_1871",
+        "chicago_engine_house_1871",
+        "city_bridewell_1871",
+        "cook_county_hospital_1871",
+        "cottage_grove_police_station_1871",
+        "coventry_engine_house_1871",
+        "deaconess_hospital_1871",
+        "economy_engine_house_1871",
+        "eye_ear_infirmary_1871",
+        "gund_engine_house_1871",
+        "hose_elevator_house_1871",
+        "huck_hose_house_1871",
+        "illinois_engine_house_1871",
+        "jewish_hospital_1871",
+        "lake_hospital_1871",
+        "larrabee_police_station_1871",
+        "little_giant_engine_house_1871",
+        "long_john_engine_house_1871",
+        "marine_hospital_1871",
+        "mercy_hospital_1871",
+        "milwaukee_police_station_1871",
+        "protection_hook_ladder_1871",
+        "rehm_engine_house_1871",
+        "rescue_hook_ladder_1871",
+        "rice_engine_house_1871",
+        "second_precinct_police_station_1871",
+        "sherman_engine_house_1871",
+        "south_branch_police_station_1871",
+        "st_lukes_hospital_1871",
+        "tb_brown_engine_house_1871",
+        "tempest_hose_house_1871",
+        "third_precinct_police_station_1871",
+        "titsworth_engine_house_1871",
+        "union_park_police_station_1871",
+        "williams_engine_house_1871",
+        "winnebago_engine_house_1871",
+        "wm_james_engine_house_1871",
+        "womens_childrens_hospital_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "alexian_brothers_hospital_1871",
+          "phase": "hospital_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "alexian_brothers_hospital_1871",
+          "phase": "hospital_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "archer_police_station_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "archer_police_station_1871",
+          "phase": "police_station_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "archer_police_station_1871",
+          "phase": "police_station_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "archer_police_station_1871",
+          "phase": "police_station_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "chicago_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "chicago_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "city_bridewell_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "city_bridewell_1871",
+          "phase": "jail_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "city_bridewell_1871",
+          "phase": "jail_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "cook_county_hospital_1871",
+          "phase": "hospital_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "cook_county_hospital_1871",
+          "phase": "hospital_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "cook_county_hospital_1871",
+          "phase": "hospital_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "cottage_grove_police_station_1871",
+          "phase": "police_station_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "cottage_grove_police_station_1871",
+          "phase": "police_station_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "cottage_grove_police_station_1871",
+          "phase": "police_station_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "coventry_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "coventry_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "deaconess_hospital_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "deaconess_hospital_1871",
+          "phase": "hospital_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "deaconess_hospital_1871",
+          "phase": "hospital_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "economy_engine_house_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "economy_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "economy_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "economy_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "eye_ear_infirmary_1871",
+          "phase": "hospital_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "eye_ear_infirmary_1871",
+          "phase": "hospital_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "gund_engine_house_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "gund_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "gund_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "hose_elevator_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "hose_elevator_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "huck_hose_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "huck_hose_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "huck_hose_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "illinois_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "illinois_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "jewish_hospital_1871",
+          "phase": "hospital_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "lake_hospital_1871",
+          "phase": "hospital_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "lake_hospital_1871",
+          "phase": "hospital_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "larrabee_police_station_1871",
+          "phase": "police_station_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "larrabee_police_station_1871",
+          "phase": "police_station_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "little_giant_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "little_giant_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "long_john_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "long_john_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "marine_hospital_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "marine_hospital_1871",
+          "phase": "hospital_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "marine_hospital_1871",
+          "phase": "hospital_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "marine_hospital_1871",
+          "phase": "hospital_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "mercy_hospital_1871",
+          "phase": "hospital_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "mercy_hospital_1871",
+          "phase": "hospital_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "milwaukee_police_station_1871",
+          "phase": "police_station_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "milwaukee_police_station_1871",
+          "phase": "police_station_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "milwaukee_police_station_1871",
+          "phase": "police_station_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "protection_hook_ladder_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "protection_hook_ladder_1871",
+          "phase": "engine_house_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "protection_hook_ladder_1871",
+          "phase": "engine_house_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "protection_hook_ladder_1871",
+          "phase": "engine_house_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "rehm_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "rehm_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "rescue_hook_ladder_1871",
+          "phase": "engine_house_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "rescue_hook_ladder_1871",
+          "phase": "engine_house_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "rice_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "rice_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "second_precinct_police_station_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "second_precinct_police_station_1871",
+          "phase": "police_station_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "second_precinct_police_station_1871",
+          "phase": "police_station_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "sherman_engine_house_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "sherman_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "sherman_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "sherman_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "south_branch_police_station_1871",
+          "phase": "police_station_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "south_branch_police_station_1871",
+          "phase": "police_station_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "south_branch_police_station_1871",
+          "phase": "police_station_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_lukes_hospital_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_lukes_hospital_1871",
+          "phase": "hospital_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_lukes_hospital_1871",
+          "phase": "hospital_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_lukes_hospital_1871",
+          "phase": "hospital_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "tb_brown_engine_house_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "tb_brown_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "tb_brown_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "tb_brown_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "tempest_hose_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "tempest_hose_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "third_precinct_police_station_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "third_precinct_police_station_1871",
+          "phase": "police_station_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "third_precinct_police_station_1871",
+          "phase": "police_station_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "third_precinct_police_station_1871",
+          "phase": "police_station_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "titsworth_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "titsworth_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "union_park_police_station_1871",
+          "phase": "police_station_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "union_park_police_station_1871",
+          "phase": "police_station_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "williams_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "williams_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "winnebago_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "winnebago_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "wm_james_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "wm_james_engine_house_1871",
+          "phase": "engine_house_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "womens_childrens_hospital_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "womens_childrens_hospital_1871",
+          "phase": "hospital_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "womens_childrens_hospital_1871",
+          "phase": "hospital_1871",
+          "aspect": "form.composition"
+        }
+      ],
+      "recorded": "2026-12-04",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-04: \"And I assume there are firehouses and police stations and hospitals from before the fire also and they burn too\", and \"And also any jails? There may have been some jails\". Build the city's fire, police, jail and hospital buildings of 1871 as their own buildings at the places the sources give, each burning or standing as the accounts say, folded into this work."
+        },
+        {
+          "label": "What is attested",
+          "text": "the list of the houses and their addresses: Edwards' 1871 Chicago directory (its City and County Record's fire department apparatus and police stations, its fire-alarm boxes, its hospitals list) and Andreas's History of Chicago vol. 2 (the paid fire department's companies, the police precincts and sub-stations, the hospitals). The hours the hospitals and the Bridewell burned (Andreas vol. 2, pp. 535-547 and 729-730); the Jewish Hospital's 80 by 40 ft, the County Hospital's two buildings and the Lake (small-pox) Hospital's main building and wings (Andreas vol. 2, pp. 535-537); the Bridewell's buildings 'of wood' (Andreas p. 730)."
+        },
+        {
+          "label": "What is inferred",
+          "text": "the places along a street, from the directory's old house numbers read on the scene's own numbering of downtown faces (the directory fronts data) or through the city's 1909 renumbering table; which buildings burned, from the burnt district the scene draws (the 1871 fire data)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every building's form: no picture of any of them has been read, so each is the period's type for its use at its use's size (an engine house of two storeys with its apparatus doors, a hose tower and bell; a precinct station of brick, a frame sub-station; the Bridewell's frame sheds; a hospital's block in brick or frame), in walls, trims and roofs the scene already paints (the research notes on civic houses 1871). Places along a block where the directory gives no number, which corner of a crossing, which side of a street; where the plan draws no street (Maxwell east of Clinton, North Avenue east of Clark, Twenty-fifth and Twenty-sixth Streets, Union Street at Madison, May Street at Twenty-second, Archer Avenue at Halsted) the place is set on the grid's reading; five houses slid up to 14 m along their street to clear a lane or a building already standing (each record's position note says so). The Lake Hospital set back 9 m from North Avenue. Dates of building where the sources give only the company's first listing there."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph or engraving of any of these houses before October 1871 (Andreas prints some later engine houses; the Chicago History Museum's fire department photographs); a fire-insurance atlas of 1867-1871 for the lots; the Board of Police and Fire Commissioners' annual reports for the houses' sizes."
+        },
+        {
+          "label": "Covers",
+          "text": "`long_john_engine_house_1871.engine_house_1871.footprint`, `long_john_engine_house_1871.engine_house_1871.form.composition`, `titsworth_engine_house_1871.engine_house_1871.footprint`, `titsworth_engine_house_1871.engine_house_1871.form.composition`, `rice_engine_house_1871.engine_house_1871.footprint`, `rice_engine_house_1871.engine_house_1871.form.composition`, `sherman_engine_house_1871.built`, `sherman_engine_house_1871.engine_house_1871.position`, `sherman_engine_house_1871.engine_house_1871.footprint`, `sherman_engine_house_1871.engine_house_1871.form.composition`, `economy_engine_house_1871.built`, `economy_engine_house_1871.engine_house_1871.position`, `economy_engine_house_1871.engine_house_1871.footprint`, `economy_engine_house_1871.engine_house_1871.form.composition`, `winnebago_engine_house_1871.engine_house_1871.footprint`, `winnebago_engine_house_1871.engine_house_1871.form.composition`, `williams_engine_house_1871.engine_house_1871.footprint`, `williams_engine_house_1871.engine_house_1871.form.composition`, `tb_brown_engine_house_1871.built`, `tb_brown_engine_house_1871.engine_house_1871.position`, `tb_brown_engine_house_1871.engine_house_1871.footprint`, `tb_brown_engine_house_1871.engine_house_1871.form.composition`, `chicago_engine_house_1871.engine_house_1871.footprint`, `chicago_engine_house_1871.engine_house_1871.form.composition`, `little_giant_engine_house_1871.engine_house_1871.footprint`, `little_giant_engine_house_1871.engine_house_1871.form.composition`, `wm_james_engine_house_1871.engine_house_1871.footprint`, `wm_james_engine_house_1871.engine_house_1871.form.composition`, `illinois_engine_house_1871.engine_house_1871.footprint`, `illinois_engine_house_1871.engine_house_1871.form.composition`, `protection_hook_ladder_1871.built`, `protection_hook_ladder_1871.engine_house_1871.position`, `protection_hook_ladder_1871.engine_house_1871.footprint`, `protection_hook_ladder_1871.engine_house_1871.form.composition`, `tempest_hose_house_1871.engine_house_1871.footprint`, `tempest_hose_house_1871.engine_house_1871.form.composition`, `coventry_engine_house_1871.engine_house_1871.footprint`, `coventry_engine_house_1871.engine_house_1871.form.composition`, `gund_engine_house_1871.built`, `gund_engine_house_1871.engine_house_1871.footprint`, `gund_engine_house_1871.engine_house_1871.form.composition`, `rescue_hook_ladder_1871.engine_house_1871.footprint`, `rescue_hook_ladder_1871.engine_house_1871.form.composition`, `rehm_engine_house_1871.engine_house_1871.footprint`, `rehm_engine_house_1871.engine_house_1871.form.composition`, `huck_hose_house_1871.engine_house_1871.position`, `huck_hose_house_1871.engine_house_1871.footprint`, `huck_hose_house_1871.engine_house_1871.form.composition`, `hose_elevator_house_1871.engine_house_1871.footprint`, `hose_elevator_house_1871.engine_house_1871.form.composition`, `second_precinct_police_station_1871.built`, `second_precinct_police_station_1871.police_station_1871.footprint`, `second_precinct_police_station_1871.police_station_1871.form.composition`, `third_precinct_police_station_1871.built`, `third_precinct_police_station_1871.police_station_1871.position`, `third_precinct_police_station_1871.police_station_1871.footprint`, `third_precinct_police_station_1871.police_station_1871.form.composition`, `larrabee_police_station_1871.police_station_1871.footprint`, `larrabee_police_station_1871.police_station_1871.form.composition`, `union_park_police_station_1871.police_station_1871.footprint`, `union_park_police_station_1871.police_station_1871.form.composition`, `milwaukee_police_station_1871.police_station_1871.position`, `milwaukee_police_station_1871.police_station_1871.footprint`, `milwaukee_police_station_1871.police_station_1871.form.composition`, `cottage_grove_police_station_1871.police_station_1871.position`, `cottage_grove_police_station_1871.police_station_1871.footprint`, `cottage_grove_police_station_1871.police_station_1871.form.composition`, `archer_police_station_1871.built`, `archer_police_station_1871.police_station_1871.position`, `archer_police_station_1871.police_station_1871.footprint`, `archer_police_station_1871.police_station_1871.form.composition`, `south_branch_police_station_1871.police_station_1871.position`, `south_branch_police_station_1871.police_station_1871.footprint`, `south_branch_police_station_1871.police_station_1871.form.composition`, `city_bridewell_1871.built`, `city_bridewell_1871.jail_1871.footprint`, `city_bridewell_1871.jail_1871.form.composition`, `cook_county_hospital_1871.hospital_1871.position`, `cook_county_hospital_1871.hospital_1871.footprint`, `cook_county_hospital_1871.hospital_1871.form.composition`, `mercy_hospital_1871.hospital_1871.footprint`, `mercy_hospital_1871.hospital_1871.form.composition`, `st_lukes_hospital_1871.built`, `st_lukes_hospital_1871.hospital_1871.position`, `st_lukes_hospital_1871.hospital_1871.footprint`, `st_lukes_hospital_1871.hospital_1871.form.composition`, `womens_childrens_hospital_1871.built`, `womens_childrens_hospital_1871.hospital_1871.footprint`, `womens_childrens_hospital_1871.hospital_1871.form.composition`, `deaconess_hospital_1871.built`, `deaconess_hospital_1871.hospital_1871.footprint`, `deaconess_hospital_1871.hospital_1871.form.composition`, `jewish_hospital_1871.hospital_1871.form.composition`, `alexian_brothers_hospital_1871.hospital_1871.footprint`, `alexian_brothers_hospital_1871.hospital_1871.form.composition`, `lake_hospital_1871.hospital_1871.footprint`, `lake_hospital_1871.hospital_1871.form.composition`, `eye_ear_infirmary_1871.hospital_1871.footprint`, `eye_ear_infirmary_1871.hospital_1871.form.composition`, `marine_hospital_1871.built`, `marine_hospital_1871.hospital_1871.position`, `marine_hospital_1871.hospital_1871.footprint`, `marine_hospital_1871.hospital_1871.form.composition`"
+        },
+        {
+          "label": "Review",
+          "text": "python3 the research notes on civic houses 1871 --probe, then python3 the landmark 1871 emit generator --only Long John Engine House, LaSalle Street,A. D. Titsworth Engine House, Dearborn Street,J. B. Rice Engine House, State Street,Frank Sherman Engine House, Cottage Grove Avenue,Economy Engine House, Twenty-second Street,Winnebago Engine House, Thirty-first Street,R. A. Williams Engine House, West Lake Street,T. B. Brown Engine House, West Lake Street,Chicago Engine and America Hose House, Blue Island Avenue,Little Giant Engine House, Maxwell Street,William James Engine House, West Chicago Avenue,Illinois Engine House, Twenty-second and May Streets,Protection Hook and Ladder House, South Clinton Street,Tempest Hose House, Clinton and Washington Streets,A. C. Coventry Engine House, Michigan Street,Fred. Gund Engine House, Chicago Avenue,Rescue Hook and Ladder House, Chicago Avenue,Jacob Rehm Engine House, Larrabee Street and North Avenue,J. A. Huck Hose House, North Dearborn Street,Hose Elevator House, Franklin and Washington Streets,Second Precinct Police Station, Madison and Union Streets,Third Precinct Police Station, Huron Street,Larrabee Street Police Station, North Avenue,Union Park Police Sub-Station, West Lake and Paulina Streets,Chicago Avenue Police Sub-Station, near Milwaukee Avenue,Cottage Grove Police Sub-Station,Twenty-second Street Police Sub-Station, Archer Avenue,South Branch Police Sub-Station, Archer Avenue,City Bridewell, Fifth Avenue and Polk Street,Cook County Hospital, Eighteenth and Arnold Streets,Mercy Hospital, Calumet Avenue and Twenty-sixth Street,St. Luke's Hospital, Indiana Avenue,Chicago Hospital for Women and Children, North State Street,Protestant Deaconess' Hospital, North Dearborn Street,Jewish Hospital, North LaSalle Street,Alexian Brothers' Hospital, North Franklin Street,The Lake (Small-pox) Hospital, North Avenue,Illinois Charitable Eye and Ear Infirmary, Pearson Street,United States Marine Hospital, Michigan Avenue."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-04 (T-3955)."
+        }
+      ],
+      "work_refs": [
+        "T-3955"
       ]
     },
     {

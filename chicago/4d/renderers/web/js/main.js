@@ -2740,6 +2740,11 @@ async function boot() {
     // T-3312: the colour twins are cut only for a tier below `full`, which is the
     // only place they are drawn; a desktop at `full` carries none of them.
     colourTwins: detailLevel !== 'full', farColourTier,
+    // T-4001: 1871's buildings also get a coarser far twin, cut only for a `light` boot
+    // (the phones' tier); far-colour.js COARSE_CELL_M. And a phone in 1871 lets a twin stand in
+    // where its edges move up to a pixel and a half, not one.
+    coarseTwins: YEAR === '1871' && detailLevel === 'light',
+    farColourMaxPixels: YEAR === '1871' && detailLevel === 'light' ? 1.5 : undefined,
     glass: glassForDetail(detailLevel, GLASS_REQUEST),
     checkpoint: bootCheckpoint,
     onProgress: (done, total) => bootController.progress('buildings', done, total),

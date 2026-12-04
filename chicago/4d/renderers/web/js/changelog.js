@@ -1,4 +1,21 @@
 export const CHANGELOG = [ // newest first
+  { v: 3568, ts: '2026-12-04T21:56:56.040Z', date: 'Dec 4, 2026, 3:56 PM CT', title: '1871 firehouses, police stations, the Bridewell and hospitals', kind: 'feature',
+    items: [
+      'Twenty fire engine, ladder and hose houses stand at their 1871 directory addresses.',
+      'Eight police stations, the City Bridewell jail and ten hospitals join them.',
+      'Each burns or survives the Great Fire as the accounts say; the hospitals burn at their reported hours.',
+    ] },
+  { v: 3567, ts: '2026-12-04T21:56:56.040Z', date: 'Dec 4, 2026, 3:56 PM CT', title: '2021 Prairie signed off against its photograph', kind: 'fix',
+    items: [
+      '2021 Prairie, the Adams/High house, and its neighbour 2017 now match their photographs everywhere the pictures show them.',
+      'Its yard stays level with the street by the owner\'s ruling; the photograph shows the lot standing about half a metre above the walk.',
+    ] },
+  { v: 3566, ts: '2026-12-04T20:55:23.526Z', date: 'Dec 4, 2026, 2:55 PM CT', title: '1871 downtown runs lighter on phones', kind: 'improvement',
+    items: [
+      'On phones, the distant 1871 city draws less detail you could not see anyway: far railway trestles, kerbs, small sheds and landmark grounds.',
+      'Downtown 1871 now stays inside a phone\'s drawing budget at every corner we checked, and uses less memory.',
+      'Computers on Full or Balanced look the same; people, horses, carriages and wagons are all still there.',
+    ] },
   { v: 3565, ts: '2026-12-04T20:18:05.776Z', date: 'Dec 4, 2026, 2:18 PM CT', title: 'Firemen fight the Great Fire', kind: 'feature',
     items: [
       'The Little Giant gallops up to the O\'Leary barn, runs two lines through the lot and plays its streams on the fire.',

@@ -67,7 +67,7 @@
   ],
   "flora_sha256": "b460116ecbebd20802123d795dd7167d65352ade978f33870b8c356cf2e1d7d4",
   "side_by_side": "docs/RESEARCH/photo-match/high_house_2021_prairie/chicagology_photo-side-by-side.jpg",
-  "verdict": "differs",
+  "verdict": "matches",
   "differences": [
     {
       "what": "massing: the draft's 14.25 x 10 m box with a generic corner tower and flat-roofed bay is now the sheet's plan: the 7.8 x 9.25 m front block under its steep front gable, the round turret at the front's north corner, the south wing standing 4.15 m out from the south flank under its own south-facing gable, and the body and '2B'/'1B' ranges behind; the front's south corner prints at x 920 px as the photograph's, the wing's junction at x 1287 against 1275",
@@ -142,8 +142,8 @@
       "status": "fixed"
     },
     {
-      "what": "the side yard's fall toward the street: the photograph's pickets stand lower than the yard at the house, their foot below the print's edge (y over 1738 px) and their top at y 1630 px at the first post, about 1610 at x 1600; K14 lays the yard level at the house's grade, so the render's 0.9 m pickets on that grade print their top at y 1566 px at the first post, about 0.5 m higher in place, though alike in height on the print (about 95 px against 100+). The fence is right; the ground under it is not (the camera's own solve reads the street lower than the yard)",
-      "status": "open"
+      "what": "the side yard's fall toward the street: the photograph's pickets stand lower than the yard at the house, their foot below the print's edge (y over 1738 px) and their top at y 1630 px at the first post, about 1610 at x 1600; K14 lays the yard level at the house's grade, so the render's 0.9 m pickets on that grade print their top at y 1566 px at the first post, about 0.5 m higher in place, though alike in height on the print (about 95 px against 100+). The fence is right; the ground under it is not (the camera's own solve reads the street lower than the yard). Re-read through the solved camera (T-3634, 2026-12-04), the pickets' feet step down toward the street the whole way from behind the house (about -0.09 m at u -0.7, -0.25 at 4.9, -0.34 at 7.5, -0.51 at 11.0) and the eye stands only 0.73 m over the house's grade on the avenue's far walk: the lot stands on a terrace about 0.6 m over the walk, falling to it, not a dip in the side strip. Owner ruling, 2026-12-04 (decision card \"Raise 2021 Prairie's lot above the street, or keep it level?\", answer \"Keep it level (your ruling)\"): the yard stays level with the street as the committed heightfield lays it; the snow hides the ground, so the terrace's height is an estimate",
+      "status": "owner ruling"
     },
     {
       "what": "colour: the halftone is monochrome; the red brick and grey slate are reconstructed",
