@@ -47,7 +47,7 @@
   "stations": [
     {"id": "great_central", "name": "The Great Central Depot", "landmark": "great_central_depot_1871", "inner": "north"},
     {"id": "wells_street", "name": "The North-Western's Wells Street depot", "landmark": "northwestern_wells_depot_1871", "structure": "cnw_wells_street_depot_1871", "inner": "east"},
-    {"id": "lasalle_street", "name": "The Michigan Southern and Rock Island depot", "landmark": "michigan_southern_depot_1871", "inner": "north"},
+    {"id": "lasalle_street", "name": "The Michigan Southern and Rock Island depot", "landmark": "michigan_southern_depot_1871", "structure": "michigan_southern_rock_island_depot_1871", "inner": "north"},
     {"id": "union_depot", "name": "The Union Depot", "landmark": "union_depot_train_shed_1871", "inner": "north"}
   ],
   "freight": {

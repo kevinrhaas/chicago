@@ -8,10 +8,12 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { placeRecord, validSlug } from '../renderers/web/js/places.js';
+import { readFurnitureCatalog, readFurnishedPlan } from '../renderers/web/js/places-furniture-data.js';
 import { door } from './write_entry_pages.mjs';
 
 const renderer = fileURLToPath(new URL('../renderers/web/', import.meta.url));
 const defaultImports = fileURLToPath(new URL('../places/packages/', import.meta.url));
+const defaultFurniture = fileURLToPath(new URL('../places/furniture/', import.meta.url));
 const repository = fileURLToPath(new URL('../../../', import.meta.url));
 const read = (filename) => readFileSync(filename, 'utf8');
 const escape = (text) => String(text).replace(/[&<>"']/g,
@@ -30,7 +32,7 @@ function packages(root, privatePreview) {
     }).filter(Boolean).sort((a, b) => a.record.title.localeCompare(b.record.title));
 }
 
-function placePage(walk, record, walkBase, files, back, reviewBase) {
+function placePage(walk, record, walkBase, files, back, { modelBase, reviewBase, library, furnishedPlan }) {
   const name = escape(record.title);
   const module = './js/main.js';
   if (!walk.includes('src="' + module + '"')) throw new Error('Shared walkthrough module is missing');
@@ -39,7 +41,10 @@ function placePage(walk, record, walkBase, files, back, reviewBase) {
     .replace(/<title>.*?<\/title>/, '<title>' + name + ' · Chicago 4D Places</title>')
     .replace('</head>', '<link rel="stylesheet" href="./css/places.css">\n'
       + '<meta name="c4d-place" content="' + files + 'place.json" data-slug="' + record.slug + '"'
-      + (reviewBase ? ' data-review-base="' + escape(reviewBase) + '"' : '') + '>\n</head>')
+      + (modelBase ? ' data-model-base="' + escape(modelBase) + '"' : '')
+      + (reviewBase ? ' data-review-base="' + escape(reviewBase) + '"' : '')
+      + (library ? ' data-furniture-catalog="../places/_furniture/catalog.json"' : '')
+      + (furnishedPlan ? ' data-furnished-plan="furnished-plan.json"' : '') + '>\n</head>')
     .replace('src="' + module + '"', 'src="./js/places-viewer.js"')
     .replace(' data-str="arrival.title.0">Preparing your arrival</h1>', '>' + name + '</h1>')
     .replace(' data-str="arrival.eyebrow">4D Chicago · Arrival</p>', '>Chicago 4D · Places</p>')
@@ -110,10 +115,19 @@ function catalogPage(source, base, items, links, preview) {
   return door(html, base);
 }
 
-function copyModel(src, dest, model, parts) {
+const partName = (model, i) => model + '.part-' + String(i).padStart(2, '0');
+
+function copyModel(src, dest, model, parts, integrity) {
   const target = dest && path.join(dest, model);
   if (!parts) {
-    copyFileSync(path.join(src, model), target);
+    const source = path.join(src, model);
+    if (integrity) {
+      const data = readFileSync(source);
+      if (data.length !== integrity.bytes || createHash('sha256').update(data).digest('hex') !== integrity.sha256) {
+        throw new Error('GLB fails verification for ' + model);
+      }
+    }
+    if (target) copyFileSync(source, target);
     return;
   }
   const { count, bytes, sha256 } = parts;
@@ -124,7 +138,7 @@ function copyModel(src, dest, model, parts) {
   const hash = createHash('sha256');
   let length = 0;
   for (let i = 0; i < count; i++) {
-    const name = model + '.part-' + String(i).padStart(2, '0');
+    const name = partName(model, i);
     const data = readFileSync(path.join(src, name));
     length += data.length;
     hash.update(data);
@@ -133,30 +147,63 @@ function copyModel(src, dest, model, parts) {
   if (length !== bytes || hash.digest('hex') !== sha256) throw new Error('GLB parts fail verification for ' + model);
 }
 
-function repositoryReview(src, review) {
+function repositoryModelBase(src, models) {
   const relative = path.relative(repository, src);
-  if (!relative.startsWith('chicago/4d/places/packages/')) throw new Error('Repository review models require a tracked Places package');
+  if (!relative.startsWith('chicago/4d/places/packages/')) throw new Error('Repository models require a tracked Places package');
   const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repository, encoding: 'utf8' }).trim();
-  const parts = Array.from({ length: review.parts.count }, (_, i) =>
-    path.posix.join(relative, review.model + '.part-' + String(i).padStart(2, '0')));
-  const tracked = execFileSync('git', ['ls-tree', '-rz', '--name-only', revision, '--', ...parts], { cwd: repository, encoding: 'utf8' })
+  const files = [...new Set(models.flatMap(({ model, parts }) => parts
+    ? Array.from({ length: parts.count }, (_, i) => partName(model, i)) : [model]))]
+    .map((file) => path.posix.join(relative, file));
+  const tracked = execFileSync('git', ['ls-tree', '-rz', '--name-only', revision, '--', ...files], { cwd: repository, encoding: 'utf8' })
     .split('\0').filter(Boolean);
-  if (tracked.length !== parts.length) throw new Error('Repository review model parts must be committed first');
-  execFileSync('git', ['diff', '--quiet', revision, '--', ...parts], { cwd: repository });
-  copyModel(src, null, review.model, review.parts);
+  if (tracked.length !== files.length) throw new Error('Repository models must be committed first');
+  execFileSync('git', ['diff', '--quiet', revision, '--', ...files], { cwd: repository });
+  for (const { model, parts, integrity } of models) copyModel(src, null, model, parts, integrity);
   return `https://raw.githubusercontent.com/kevinrhaas/chicago/${revision}/${relative}/`;
 }
 
-export function writePlaces(site, { imports = defaultImports, privatePreview = false } = {}) {
+function readLibrary(directory) {
+  const catalog = path.join(directory, 'catalog.json');
+  if (!existsSync(catalog)) return null;
+  const pieces = readFurnitureCatalog(JSON.parse(read(catalog)));
+  for (const piece of pieces) {
+    const filename = path.join(directory, piece.model);
+    if (!lstatSync(filename).isFile()) throw new Error('Invalid Places furniture file ' + piece.model);
+    const data = readFileSync(filename);
+    if (data.length !== piece.bytes || data.subarray(0, 4).toString() !== 'glTF'
+        || data.readUInt32LE(4) !== 2 || data.readUInt32LE(8) !== data.length
+        || createHash('sha256').update(data).digest('hex') !== piece.sha256) {
+      throw new Error('Places furniture model fails verification for ' + piece.id);
+    }
+  }
+  return { directory, pieces };
+}
+
+export function writePlaces(site, { imports = defaultImports, privatePreview = false, furniture = defaultFurniture } = {}) {
   const walk = read(path.join(site, 'walk/index.html'));
   const catalog = read(path.join(renderer, 'portal/index.html'));
   const items = packages(imports, privatePreview);
+  const library = items.length ? readLibrary(furniture) : null;
   // Check all inputs before replacing either generated route tree.
   for (const item of items) {
     const { src, record } = item;
+    const review = record.cleanupReview;
+    if (record.assetDelivery === 'repository') {
+      const models = [{ model: record.model, parts: record.desktopParts }, { model: record.mobileModel }];
+      if (review) models.push({ model: review.model, parts: review.parts });
+      item.modelBase = repositoryModelBase(src, models.map((asset) => ({
+        ...asset, integrity: record.modelIntegrity[asset.model],
+      })));
+      if (review) item.reviewBase = item.modelBase;
+    } else if (review?.delivery === 'repository') {
+      item.reviewBase = repositoryModelBase(src, [review]);
+    }
     const models = record.desktopParts ? [record.mobileModel] : [record.model, record.mobileModel];
-    if (record.cleanupReview?.delivery === 'repository') item.reviewBase = repositoryReview(src, record.cleanupReview);
-    if (record.cleanupReview && !record.cleanupReview.parts) models.push(record.cleanupReview.model);
+    if (review && !review.parts) models.push(review.model);
+    item.furnishedPlan = existsSync(path.join(src, 'furnished-plan.json'));
+    if (item.furnishedPlan) {
+      readFurnishedPlan(JSON.parse(read(path.join(src, 'furnished-plan.json'))), record, library?.pieces ?? []);
+    }
     for (const name of models) {
       if (!existsSync(path.join(src, name))) throw new Error('Missing ' + name + ' for ' + record.slug);
     }
@@ -190,17 +237,28 @@ export function writePlaces(site, { imports = defaultImports, privatePreview = f
       const page = catalogPage(catalog, relativeSite, items, ownLinks, privatePreview)
         .replaceAll('src="' + ownLinks, 'src="' + assetLinks);
       writeFileSync(path.join(staged, 'index.html'), page);
-      for (const { src, record, thumb, reviewBase } of items) {
+      if (nested && library) {
+        const dest = path.join(staged, '_furniture');
+        mkdirSync(dest);
+        for (const name of new Set(['catalog.json', ...library.pieces.map((piece) => piece.model)])) {
+          copyFileSync(path.join(library.directory, name), path.join(dest, name));
+        }
+      }
+      for (const { src, record, thumb, modelBase, reviewBase, furnishedPlan } of items) {
         const dest = path.join(staged, record.slug);
         mkdirSync(dest, { recursive: true });
         const files = '../places/' + record.slug + '/';
         const back = (nested ? '../' : '../../') + 'places/';
-        const html = placePage(walk, record, '../' + relativeSite + 'walk/', files, back, reviewBase);
+        const html = placePage(walk, record, '../' + relativeSite + 'walk/', files, back,
+          { modelBase, reviewBase, library, furnishedPlan });
         writeFileSync(path.join(dest, 'index.html'), html);
         if (nested) {
-          copyModel(src, dest, record.model, record.desktopParts);
+          if (!modelBase) copyModel(src, dest, record.model, record.desktopParts);
           if (record.cleanupReview && !reviewBase) copyModel(src, dest, record.cleanupReview.model, record.cleanupReview.parts);
-          const assets = ['place.json', record.mobileModel, ...(thumb ? ['thumbnail.webp'] : [])];
+          const assets = ['place.json'];
+          if (!modelBase) assets.push(record.mobileModel);
+          if (thumb) assets.push('thumbnail.webp');
+          if (furnishedPlan) assets.push('furnished-plan.json');
           for (const name of new Set(assets)) {
             copyFileSync(path.join(src, name), path.join(dest, name));
           }

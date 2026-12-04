@@ -148,9 +148,29 @@ at its saved position. **Edit placement** opens the move and rotation
 controls. The walking check updates as you furnish the room, and the same
 arrangement can be saved in the browser or exported for baking.
 
+Open **Shared library** to place a café table, club armchair, round stool,
+open shelving unit, or floor lamp in any prepared Place with editable walking
+surfaces. Each piece can be dragged, rotated, duplicated, hidden, or removed.
+Turn on **Snap to grid** for drag alignment, and use **Walk this layout** to
+try the route with furniture in place. Saved and exported plans include the
+instance positions and the source and cleanup checksums.
+
+Pass an exported plan to `prepare_place.py --plan` to bake those instances.
+The tool reads `places/furniture/catalog.json` and its sibling GLBs by default.
+Use `--furniture-catalog` with an alternate catalog. To build or verify
+the shared catalog from its approved photos, run:
+
+```bash
+python3 tools/places/build_furniture.py Wine_Store_MatterPak.zip --check
+```
+
+Omit `--check` to regenerate the GLBs and manifest. `--recipe` and
+`--output` accept another reviewed set of pieces and destination.
+
 Use `--empty` with a reviewed recipe to prepare a room shell without opening
-the viewer. Add `--plan` to keep the plan's surface choices. The command records
-the resolved removal plan and preserves the reviewed wall, floor and route data.
+the viewer. Add `--plan` to keep the plan's surface choices. The command clears
+shared furniture placements, records the removal plan, and preserves the
+reviewed wall, floor and route data.
 With `--keep-blend`, the result includes an editable Blender scene where you can
 link or import furniture with the original photographs already in place.
 
@@ -172,19 +192,17 @@ on demand.
 
 ### Compare the Wine Store lounge
 
-The Wine Store lounge fragment and camera poses are inputs to the same
-scripts. Run preparation against the approved source archive.
+The installed Wine Store recipe includes the reviewed lounge and shell
+repairs. Run preparation against the approved source archive.
 
 ```bash
 python3 tools/places/prepare_place.py Wine_Store_MatterPak.zip \
   --output /tmp/places-lounge --slug wine-store --title 'Wine Store' \
   --recipe places/packages/wine-store/cleanup-recipe.json \
-  --fragment places/recipes/wine-store-lounge.json \
-  --fragment places/recipes/wine-store-shell-cleanup.json \
   --spawn 1.1 -1.7 270 --mobile-texture-size 440 \
   --source-url https://static.matterport.com/misc/matterpak_JUEtVPHg3Ud.zip \
   --license 'Chicago 4D project owner approved public sharing of this sample.' \
-  --ktx-quality 128 --meshopt --split-desktop
+  --ktx-quality 128 --meshopt --split-desktop --repository-assets
 ```
 
 Publish a local preview of the resulting package. With Playwright's Chromium
@@ -195,5 +213,38 @@ JSON file and Places URL to use the same tool for another scan.
 node tools/places/compare_place.mjs \
   --url http://127.0.0.1:8000/4d/places/wine-store/ \
   --views places/recipes/wine-store-lounge-views.json \
-  --output /tmp/wine-store-comparison --viewport both
+  --output /tmp/wine-store-comparison --viewport both --refurnished \
+  --package places/packages/wine-store
 ```
+
+Open the output's `index.html` for the matched views. `captures.json` records the
+place checksums and measured camera poses for every frame. `--refurnished`
+captures the raw scan, restored room, empty shell, and reference furniture layout.
+Run without that flag to compare the raw scan, editing draft, and empty shell.
+`--package` supplies the matching local models when previewing an unpublished
+Git revision.
+
+### Prepare the Aon Lobby
+
+The Aon Lobby recipe separates two photographed tables and three lounge
+chairs and checks four walking stops. Its refurnished view reuses the same
+café table and armchairs as the Wine Store.
+
+```bash
+python3 tools/places/prepare_place.py matterpak_UoqjwziqrZs-aon-1.zip \
+  --output /tmp/places-aon --slug aon-lobby --title 'Aon Lobby' \
+  --recipe places/packages/aon-lobby/cleanup-recipe.json \
+  --spawn 3.5 -23.5 315 --mobile-texture-size 512 \
+  --credit 'Matterport Aon Lobby (Pro3 sample)' \
+  --source-url 'https://my.matterport.com/show/?m=UoqjwziqrZs' \
+  --license 'Chicago 4D project owner approved sharing this exact uploaded Matterport sample.' \
+  --ktx-quality 128 --meshopt --split-desktop --repository-assets
+```
+
+With `--repository-assets`, the publisher serves the approved models from the
+exact Git revision. The viewer verifies each model's bytes and SHA-256. This
+keeps both full-resolution scans within the site publication budget.
+
+Use `places/recipes/aon-lobby-views.json` with the same comparison command to
+capture the lobby's four views. If a download wraps the MatterPak inside an
+outer archive, pass the inner ZIP containing the mesh, material file and photos.

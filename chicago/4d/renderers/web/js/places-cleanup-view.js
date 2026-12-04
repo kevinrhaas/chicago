@@ -1,5 +1,6 @@
 import { Box3, Quaternion, Vector3 } from 'three';
 import { cleanupDecisions, createCleanupReplay } from './places-cleanup-replay.js';
+import { furniturePlacements } from './places-furniture-data.js';
 
 const SURFACE_PREFIX = 'place-surface-';
 const unavailableLayout = { available: false, entryOpen: false, blocked: [] };
@@ -66,7 +67,7 @@ function poseObject(item, move, rotation) {
   }
 }
 
-function reviewEdits(plan, entries, surfaces, sourceSha256) {
+function reviewEdits(plan, entries, surfaces, sourceSha256, catalog, reserved) {
   const decisions = cleanupDecisions(plan, sourceSha256, entries);
   for (const optional of [plan.moves, plan.rotations, plan.surfaceEdits]) {
     if (optional !== undefined && (!optional || typeof optional !== 'object' || Array.isArray(optional))) {
@@ -95,12 +96,15 @@ function reviewEdits(plan, entries, surfaces, sourceSha256) {
       throw new Error('Invalid cleanup finish for ' + id);
     }
   }
-  return { decisions, moves, rotations, finishes };
+  const placements = furniturePlacements(plan.placements, catalog);
+  if (placements.some(({ id }) => reserved.has(id))) throw new Error('Furniture instance ID overlaps a scan item');
+  return { decisions, moves, rotations, finishes, placements };
 }
 
 export function createCleanupView({
   record, refinedScene, world, loadOriginal, capturePose, restorePose, showEntry, showObject, redraw,
-  previewLayout = () => unavailableLayout, useDraftFloor = () => {},
+  previewLayout = () => unavailableLayout, useDraftFloor = () => {}, furniture, furnitureCatalog = [],
+  shellHeight = () => Infinity, suggestFurniture = () => null,
 }) {
   const review = record.cleanupReview;
   if (!review?.objects.length) return null;
@@ -108,6 +112,8 @@ export function createCleanupView({
   const entries = new Map(record.objects.filter(({ id }) => eligible.has(id)).map((entry) => [entry.id, entry]));
   const surfaces = new Map((review.surfaces ?? []).map((entry) => [entry.id, entry]));
   const surfaceGroups = new Map((review.surfaceGroups ?? []).map((entry) => [entry.id, entry]));
+  const catalog = new Map(furnitureCatalog.map((piece) => [piece.id, piece]));
+  const reserved = new Set([...record.objects.map(({ id }) => id), ...surfaces.keys(), ...surfaceGroups.keys()]);
   const refined = sceneLayers(refinedScene, surfaces);
   const styled = new Map();
   let source;
@@ -168,6 +174,7 @@ export function createCleanupView({
     source = null;
     routeStatus = unavailableLayout;
     useDraftFloor(null);
+    furniture?.clear();
     if (!saved) return;
     for (const [node, visible] of saved.visibility) node.visible = visible;
     for (const items of refined.objects.values()) for (const item of items) poseObject(item);
@@ -178,7 +185,13 @@ export function createCleanupView({
     redraw();
   }
 
-  function present(choices, edits, { original = false, hidden = new Set(), applied = null, finishes = true } = {}) {
+  function visibleFurniture(edits, hidden) {
+    return edits.placements.filter(({ id }) => !hidden.has(id));
+  }
+
+  function present(choices, edits, {
+    original = false, hidden = new Set(), applied = null, finishes = true, showFurniture = true,
+  } = {}) {
     for (const node of source.layers.shell) node.visible = original;
     for (const node of refined.shell) node.visible = !original && saved.visibility.get(node);
     for (const [id, items] of refined.objects) {
@@ -201,6 +214,7 @@ export function createCleanupView({
       node.visible = !original && !hidden.has(id) && saved.visibility.get(node);
       styleSurface(id, !original && finishes ? edits.finishes.get(id) : undefined);
     }
+    furniture?.show(!original && showFurniture ? visibleFurniture(edits, hidden) : []);
   }
 
   function focus(id, choice) {
@@ -217,6 +231,9 @@ export function createCleanupView({
         max: [box.max.x, -box.min.z, box.max.y],
       };
       showObject({ ...entry, bounds });
+    } else {
+      const entry = furniture?.focusEntry(id);
+      if (entry) showObject(entry);
     }
   }
 
@@ -228,7 +245,7 @@ export function createCleanupView({
       const finished = frame.status === 'complete';
       const original = !finished && !Object.values(frame.choices).some((choice) => choice !== 'keep')
         && ![...applied].some((id) => replayEdits.moves.has(id) || replayEdits.rotations.has(id));
-      present(frame.choices, replayEdits, { original, applied, finishes: finished });
+      present(frame.choices, replayEdits, { original, applied, finishes: finished, showFurniture: finished });
       if (lastGroup !== frame.group) {
         lastGroup = frame.group;
         if (frame.focus) focus(frame.focus.id, frame.choices[frame.focus.id]);
@@ -254,12 +271,17 @@ export function createCleanupView({
     return pending;
   }
 
-  async function begin(plan, display) {
-    const edits = reviewEdits(plan, eligible, surfaces, record.source.sha256);
+  const editsFor = (plan) => reviewEdits(plan, eligible, surfaces, record.source.sha256, catalog, reserved);
+
+  async function begin(plan, display, { showFurniture = true } = {}) {
+    const edits = editsFor(plan);
     const attempt = ++generation;
     loading = !source;
     try {
-      if (!source) await prepareSource();
+      const loads = [];
+      if (!source) loads.push(prepareSource());
+      if (showFurniture && furniture && edits.placements.length) loads.push(furniture.preload(edits.placements));
+      if (loads.length) await Promise.all(loads);
       if (attempt !== generation) return false;
       if (!saved) {
         const nodes = [...refined.shell, ...refined.surfaces.values()].map((item) => item.node ?? item);
@@ -279,7 +301,7 @@ export function createCleanupView({
     }
   }
 
-  function checkLayout(edits, hidden) {
+  function layoutArgs(edits, hidden, showFurniture = true) {
     const transforms = new Map();
     const removed = new Set(hidden);
     for (const [id, choice] of Object.entries(edits.decisions)) {
@@ -294,7 +316,10 @@ export function createCleanupView({
       transforms.set(id, { pivot: [from.x, -from.z],
         move: [to.x - from.x + (move?.[0] ?? 0), from.z - to.z + (move?.[1] ?? 0)], rotation });
     }
-    return previewLayout({ hiddenIds: removed, transforms, stops: review.stops });
+    const additions = showFurniture ? visibleFurniture(edits, hidden).map((placement) => ({
+      ...placement, footprint: catalog.get(placement.catalogId).footprint,
+    })) : [];
+    return { hiddenIds: removed, transforms, stops: review.stops, furniture: additions };
   }
 
   function reviewPlan(plan, {
@@ -304,19 +329,37 @@ export function createCleanupView({
       mode = 'review';
       player.pause();
       const hidden = new Set(empty ? refined.objects.keys() : hiddenIds);
-      present(edits.decisions, edits, { original, hidden });
+      const showFurniture = !original && !empty;
+      present(edits.decisions, edits, { original, hidden, showFurniture });
       if (original) routeStatus = unavailableLayout;
-      else if (checkRoutes || walking) routeStatus = checkLayout(edits, hidden);
+      else if (checkRoutes || walking) routeStatus = previewLayout(layoutArgs(edits, hidden, showFurniture));
       useDraftFloor(walking && routeStatus.entryOpen ? routeStatus : null);
       if (selectedId && visit) focus(selectedId, original ? 'keep' : edits.decisions[selectedId]);
       redraw();
-    });
+    }, { showFurniture: !original && !empty });
   }
 
   return {
     get active() { return loading || !!mode; },
     get state() { return player.state; },
     get routeStatus() { return routeStatus; },
+    furnitureCatalog,
+    canPlaceFurniture(catalogId, at) {
+      return catalog.has(catalogId) && Array.isArray(at) && at.length === 2
+        && at.every(Number.isFinite) && Number.isFinite(shellHeight(...at));
+    },
+    suggestFurniture(catalogId, plan, { near, rotation = 0, hiddenIds = [] } = {}) {
+      const piece = catalog.get(catalogId);
+      if (!source || !piece || !Number.isFinite(rotation) || Math.abs(rotation) > 180) return null;
+      const pose = capturePose();
+      const from = [pose.local_e, pose.local_n];
+      const bearing = pose.yaw_deg * Math.PI / 180;
+      const target = near ?? [from[0] + 1.6 * Math.sin(bearing), from[1] + 1.6 * Math.cos(bearing)];
+      if (!Array.isArray(target) || target.length !== 2 || !target.every(Number.isFinite)) return null;
+      return suggestFurniture(piece.footprint, {
+        ...layoutArgs(editsFor(plan), new Set(hiddenIds)), near: target, from, rotation,
+      });
+    },
     preview: (plan) => reviewPlan(plan, { original: true }),
     review: reviewPlan,
     start: (plan) => begin(plan, (edits) => {
@@ -334,14 +377,18 @@ export function createCleanupView({
     pick(intersect) {
       if (mode !== 'review' || !source) return null;
       const meshes = [];
-      for (const scene of [refinedScene, source.scene]) {
+      const scenes = [refinedScene, source.scene];
+      if (furniture) scenes.push(furniture.scene);
+      for (const scene of scenes) {
         scene.updateMatrixWorld(true);
-        scene.traverseVisible((node) => { if (node.isMesh) meshes.push(node); });
+        scene.traverseVisible((node) => {
+          if (node.isMesh && !node.userData.placeContactShadow) meshes.push(node);
+        });
       }
       for (let node = intersect(meshes); node; node = node.parent) {
         const { placeObject } = node.userData;
         const placeSurface = surfaceId(node);
-        if (entries.has(placeObject)) return placeObject;
+        if (entries.has(placeObject) || furniture?.has(placeObject)) return placeObject;
         if (surfaces.has(placeSurface)) return placeSurface;
       }
       return null;
