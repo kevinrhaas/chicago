@@ -1,0 +1,49 @@
+{
+  "structure_id": "michigan_southern_rock_island_depot_1871",
+  "view": "jevne_almini_p164",
+  "glb": "assets/gltf/michigan_southern_rock_island_depot_1871__depot_1867_1871.glb",
+  "glb_sha256": "e7db5a70916f6a2338aefa06334b460b25fb37bff39b178ddbc422668a5e1afb",
+  "camera_sha256": "87312fd7410dc0baaaa4f6452aea86f6b150554873d8977768e3f4af90366b37",
+  "photo_sha256": "7aa0036c6087e40e9ff855027f3cd35dd945419e60686ee5e49e650a9add9fac",
+  "side_by_side": "docs/RESEARCH/photo-match/michigan_southern_rock_island_depot_1871/jevne_almini_p164-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The head house stands where the plate draws it: its Jackson Street front with the north-east tower, the two wings, the central tower over the entrance and the north-west tower, the east side with the slim south-east tower, all within a few pixels through the solved camera, scaled to Sheahan's 173-foot front (52.7 m; head house 20.3 m deep, wing cornice 17.1 m); the car-shed runs away south on the left as drawn, its far end (held at Van Buren Street's building line) now past the plate's left edge.",
+      "status": "fixed"
+    },
+    {
+      "what": "Three storeys of round-headed windows under arched hoods, paired windows in the towers, the arched entrance, bracketed cornices, the towers' tall curved mansards with dormers and iron cresting (the central one highest, with a chimney and the flag), the wings' low mansard attic.",
+      "status": "fixed"
+    },
+    {
+      "what": "The car-shed: an arcade of narrow round-headed openings under a pent roof, a long slated roof slope (Sheahan) with a row of white dormers at its foot and ventilators along the ridge; first built with hipped ends that cut its ridge short, now a gable ridge the shed's whole length.",
+      "status": "fixed"
+    },
+    {
+      "what": "The shed roof's ridge falls away more slowly in the render than in the plate, whose shed is foreshortened more steeply than one centre of projection allows (some 30-50 px at its far end); the ridge is held at Andreas's 'over sixty feet'.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Sheahan's 'large triplet Dormer windows' and 'French roofs above the walls' of the shed are built as single dormers at the foot of one plain slope, as the plate draws them at this distance.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The roofs are slate, grey-green, as Sheahan's letterpress gives the shed's; the plate's colourist washed the roofs ochre and brown. The stone is pale cream as drawn.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The plate's rusticated tower corners, window groups of three in the towers (built as pairs), the wings' varying window counts and the carved ornament over the cornices are plainer here; each under a foot at the plate's distance.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The flag flies in the app as cloth (flags.js) and is not drawn by this review render.",
+      "status": "not shown"
+    },
+    {
+      "what": "The street's carriages, wagons, horsemen and figures, and the building at the plate's right edge across Sherman Street, are not part of this structure.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

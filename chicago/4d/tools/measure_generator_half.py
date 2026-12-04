@@ -759,8 +759,11 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # 1219 -> 1239 on 2026-12-04 (T-3955): twenty more 1871 buildings from the Chicago
 # Illustrated plates and the stereographs (churches, freight depots, the Marine Bank, Park Row),
 # on the same archetype.
+# 1239 -> 1240 on 2026-12-04 (T-3996): the Michigan Southern and Rock Island passenger depot
+# from its Chicago Illustrated plate, in its block between Jackson and Van Buren streets,
+# on the same archetype.
 STATED = {
-    "assets": 1239,
+    "assets": 1240,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,

@@ -202,7 +202,7 @@ python3 tools/places/prepare_place.py Wine_Store_MatterPak.zip \
   --spawn 1.1 -1.7 270 --mobile-texture-size 440 \
   --source-url https://static.matterport.com/misc/matterpak_JUEtVPHg3Ud.zip \
   --license 'Chicago 4D project owner approved public sharing of this sample.' \
-  --ktx-quality 128 --meshopt --split-desktop
+  --ktx-quality 128 --meshopt --split-desktop --repository-assets
 ```
 
 Publish a local preview of the resulting package. With Playwright's Chromium
@@ -243,7 +243,7 @@ python3 tools/places/prepare_place.py matterpak_UoqjwziqrZs-aon-1.zip \
 
 With `--repository-assets`, the publisher serves the approved models from the
 exact Git revision. The viewer verifies each model's bytes and SHA-256. This
-keeps the lobby's full-resolution scan within the site publication budget.
+keeps both full-resolution scans within the site publication budget.
 
 Use `places/recipes/aon-lobby-views.json` with the same comparison command to
 capture the lobby's four views. If a download wraps the MatterPak inside an

@@ -37,7 +37,7 @@
    "white_block": 3,
    "white_roman": 1
   },
-  "skipped": 108
+  "skipped": 109
  },
  "numbers": [
   {
@@ -373,6 +373,10 @@
   },
   {
    "structure": "michigan_avenue_hotel_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "michigan_southern_rock_island_depot_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
