@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3545, ts: '2026-12-04T08:24:22.059Z', date: 'Dec 4, 2026, 2:24 AM CT', title: 'Go to lists 1871\'s tunnels, depots, docks and bridges', kind: 'feature',
+    items: [
+      'Go to takes you to the river tunnels\' entrances and the Lake Tunnel shaft, where the ride to the crib starts.',
+      'Also listed: the depots, the docks on both banks, every swing bridge, the parks, piers, churches and works.',
+      'Each lands you outside, facing the place; 1904 adds Sinai Temple.',
+    ] },
   { v: 3544, ts: '2026-12-04T07:29:03.401Z', date: 'Dec 4, 2026, 1:29 AM CT', title: '1812 soldiers\' work clothes in many shades', kind: 'improvement',
     items: [
       'Soldiers at work around Fort Dearborn wear their own shades of linen, from white to grey, beige and well-worn brown.',
