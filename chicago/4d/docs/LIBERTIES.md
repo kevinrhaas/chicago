@@ -49145,3 +49145,11 @@ State Street viaduct's walkable underside (`renderers/web/js/viaduct-1871.js`).
 **Review:** `docs/RESEARCH/photo-match/high_house_2021_prairie/chicagology_photo-side-by-side.jpg`.
 **Ticket:** T-3634.
 **Recorded:** 2026-12-02 (T-3634).
+
+### L-separate-garments-3553 — Townsmen's and boys' garments of separate cloths, hung loose, hats over the head
+
+**Liberty:** the 1835 and 1871 towns' men and boys wear coat or jacket, waistcoat, shirt and trousers each dealt from its own cloth, and a cloth is drawn again where it comes within 0.16 (sRGB distance) of one worn with it, so nobody's trousers match his jacket, vest or shirt by accident (`choose_apart` in `tools/town_people_1871.py` and `tools/town_people_1835.py`); 30% of 1835 boys keep a skeleton suit of one stuff. The 1871 cloth cap is a soft peaked cap (`kind: cap`), not a 5.5 cm felt crown. Everyday trousers fall straight from the knee and a boy's jacket hangs from the chest, its hem a little flared (`renderers/web/js/human-ease.js`), and every made hat's crown stands at least 1.2 cm over the head under it (`TOP_CLEAR_M` in `renderers/web/js/human-hats.js`). The wagon drivers of both years keep their dress: their rows sit in the shared persons table, which the photo-face library pins by hash.
+**Evidence:** separate coat and trousers of contrasting cloths in `met_ci_1833_tailcoat_and_trousers` and `met_ci_1870_black_silk_vest`; working men's odd shirts, waistcoats and trousers in `met_mount_1837_the_raffle`, `met_mount_1841_cider_making` and `mount_1835_bar_room_scene`; straight-cut trousers in `met_ci_1890_1895_black_frock_coat_suit`; the 1871 street in `loc_leslies_1871_wells_street_briggs_house`. No record says what any reconstructed person wore; the colours are draws.
+**How to resolve:** a census of trouser and coat colours in dated Chicago street photographs of 1865-75 could weight the cloths and the share of whole suits.
+**Ticket:** T-3553.
+**Recorded:** 2026-12-04 (T-3553).

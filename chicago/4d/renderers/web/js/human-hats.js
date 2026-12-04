@@ -42,6 +42,11 @@ import { headFrame, metricSurface } from './human-hair.js';
 
 /** Bearings round the head, by level: a far level needs fewer. */
 const SEGMENTS = [32, 28, 20, 14];
+/** T-3553: the least a crown's top stands over the head under it. */
+export const TOP_CLEAR_M = .012;
+/** A knitted cap's rows rise this far over the head's top (T-3553: .012 let the back of the crown
+ * through where the fall leaves the top ring). */
+export const KNIT_TOP_M = .02;
 
 const made = new WeakMap();   // cap geometry -> Map(person|kind -> { geometry, R })
 
@@ -145,6 +150,7 @@ function lathe(spec, pts, f, seg) {
   const clear = spec.kind === 'knit' || spec.kind === 'cap' ? .006 : .009;
   const ring0 = smoothRing(bearings.map(th => radiusAt(pts, bandY(th), th, cz, seg)), .085).map(r => r + clear);
   const position = [], index = [], groupsAt = [];
+  let crownH = spec.crown;
   const P = (x, y, z) => { const p = f.o.clone().addScaledVector(f.x, x).addScaledVector(f.y, y).addScaledVector(f.z, z); position.push(p.x, p.y, p.z); return position.length / 3 - 1; };
   const ringAt = (fn) => bearings.map((th, k) => { const [r, y, dz = 0, dy = 0] = fn(th, k); return P(Math.sin(th) * r, y + dy, cz + dz + Math.cos(th) * r); });
   const strip = (a, b) => { for (let k = 0; k < seg; k++) { const k1 = (k + 1) % seg; index.push(a[k], b[k], a[k1], a[k1], b[k], b[k1]); } };
@@ -152,13 +158,15 @@ function lathe(spec, pts, f, seg) {
 
   if (spec.kind === 'knit') {
     // Close over the crown: rings at the head's own radius, then a soft top falling back.
-    const top = Math.max(.1, ...pts.filter(([x, , z]) => Math.hypot(x, z - cz) < .03).map(([, y]) => y));
+    // T-3553: the head's top over a wider disc (a narrow one missed the crown's rise behind the
+    // axis, which came out through the cap's top ring).
+    const top = Math.max(.1, ...pts.filter(([x, , z]) => Math.hypot(x, z - cz) < .05).map(([, y]) => y));
     const rows = [];
     const heights = [0, .25, .5, .7, .85];
     rows.push(ringAt((th, k) => [ring0[k], bandY(th)]));
     for (const t of heights.slice(1)) {
       rows.push(ringAt((th, k) => {
-        const y = bandY(th) + (top + .012 - bandY(th)) * t;
+        const y = bandY(th) + (top + KNIT_TOP_M - bandY(th)) * t;
         const r = (radiusAt(pts, y, th, cz, seg) || ring0[k] * (1 - t * t)) + clear;
         return [Math.max(.02, r), y];
       }));
@@ -168,7 +176,7 @@ function lathe(spec, pts, f, seg) {
     // to the way the tube runs.
     const tail = spec.tail, steps = 5;
     const r1 = ring0.reduce((a, b) => a + b, 0) / seg * .5;
-    const spine = u => [top + .006 + tail * (.32 * Math.sin(u * Math.PI * .75) - .45 * u * u), -tail * Math.sin(u * 1.35)];
+    const spine = u => [top + KNIT_TOP_M - .006 + tail * (.32 * Math.sin(u * Math.PI * .75) - .45 * u * u), -tail * Math.sin(u * 1.35)];
     let prev = rows[rows.length - 1];
     for (let s = 1; s <= steps; s++) {
       const u = s / steps, [y, dz] = spine(u), [ya, za] = spine(u - .05), [yb, zb] = spine(Math.min(1, u + .05));
@@ -182,7 +190,26 @@ function lathe(spec, pts, f, seg) {
     fan(prev, P(0, ye - .004, cz + ze - .006));
     groupsAt.push(index.length);
   } else {
-    const H = spec.crown;
+    // T-3553 (the owner, 2026-12-04: "peter and franz webers head pops out breaks through the top
+    // of their hat"): a hat is worn over the head, so its crown is never lower than the head
+    // under it. Every point of this head inside the crown's ring stands at least TOP_CLEAR_M
+    // under the crown's top (the top's fan runs from the band's height at the ring to the middle,
+    // so a point near the ring is held under that ring's own height). A low crown stays low where
+    // the head allows; a cloth cap's crown was 5.5 cm over a head 9 cm above its band.
+    const mid = (front + back) / 2, lift = spec.kind === 'straw' ? .008 : spec.kind === 'sailor' ? 0 : .003;
+    let H = spec.crown;
+    if (spec.kind !== 'cap' && spec.kind !== 'toque') {
+      for (const [x, y, z] of pts) {
+        const rho = Math.hypot(x, z - cz), th = Math.atan2(x, z - cz);
+        const k = ((Math.round((th + Math.PI) / (2 * Math.PI) * seg) % seg) + seg) % seg;
+        if (rho >= ring0[k]) continue;
+        const share = Math.min(1, rho / (ring0[k] * Math.min(1, spec.taper) * .9));
+        // The top's height over this point, for a crown of H: the ring's at its edge, the middle's
+        // (plus its lift) at the axis.
+        const under = bandY(bearings[k]) * share + (mid + lift) * (1 - share);
+        H = Math.max(H, y + TOP_CLEAR_M - under);
+      }
+    }
     // The brim, from the band out; the roll lifts it at the sides, the droop lowers it before
     // and behind (a negative droop cocks it up there).
     const brimRows = [];
@@ -238,16 +265,19 @@ function lathe(spec, pts, f, seg) {
           return [ring0[k] * puff * (t === 1 ? .55 : 1), y - (t === 1 ? (H - bandH) * .05 : 0)];
         }
         const shoulder = spec.kind === 'straw' && t === 1 ? .9 : spec.kind === 'sailor' && t === 1 ? .97 : t === 1 ? .985 : 1;
-        return [ring0[k] * (1 + (spec.taper - 1) * (bandH + (H - bandH) * t) / H) * shoulder, y];
+        // T-3553: and never in through the head's side where the crown draws in (a taper under 1).
+        const head = t < 1 ? radiusAt(pts, y, th, cz, seg) : 0;
+        return [Math.max(ring0[k] * (1 + (spec.taper - 1) * (bandH + (H - bandH) * t) / H) * shoulder, head ? head + clear : 0), y];
       }));
     }
     for (let j = 0; j + 1 < crownRows.length; j++) strip(crownRows[j], crownRows[j + 1]);
     const topY = spec.kind === 'cap' ? capTop + .014 : (front + back) / 2 + H + (spec.kind === 'straw' ? .008 : spec.kind === 'sailor' ? 0 : .003);
     fan(crownRows[crownRows.length - 1], P(0, topY, cz - .003 + spec.pull));
     if (!spec.band) groupsAt.push(index.length);
+    crownH = H;
   }
   // T-3553: the trimming, as its own small mesh laid on the band and crown.
-  const trim = spec.trim ? trimming(spec, { ring0, bandY, bearings, cz, H: spec.crown, f, seg }) : null;
+  const trim = spec.trim ? trimming(spec, { ring0, bandY, bearings, cz, H: crownH, f, seg }) : null;
   // The band is its own mesh on the same points: one material a mesh, as every reader of a
   // worn hat (the hair's cut, the greeting's brim) takes a mesh's material by its name.
   const pos = new THREE.Float32BufferAttribute(position, 3);
