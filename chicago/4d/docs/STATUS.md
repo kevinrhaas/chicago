@@ -21,6 +21,12 @@ uses the shared reconstruction rules for the rear yard. The 1911 Sanborn trace a
 later building. The Reid residence and the adjacent alley stables still stand in
 the scene.
 
+## T-3830 — Firemen at the Great Fire (4 December 2026)
+
+The Great Fire jaunt's first stop now shows the Little Giant, Engine No. 6, coming up Jefferson Street. The engine stops at the DeKoven Street plug, where Musham and Campion run two lines of hose through the lot to the barn and two neighbours help hold them (Andreas, vol. 2, p. 711). The steam engine and hose carriage are new bodies on the town's wagon teams. The hose is laid as the pipemen walk it out, and each pipe plays a stream on the fire. The same scene plays in free roam at the barn's hour. That wiring had been lost in an earlier batch merge, so this change also restores every staged stop's scene in free roam.
+
+In free roam on fire night, engines and hose carriages pass with their crews riding and running, toward the fire. After 3:20 a.m., when the Water Works had burned, they head for the river. An engine drafts from the river at the end of the nearest street bridge, with its suction hose in the water and a line run back to a pipeman (Andreas, p. 710). There are no engines after the rain. Chicago No. 5 at the Forquer Street plug is not staged because Forquer Street is not drawn on the 1871 plan. The reconstruction is recorded in the liberty L-1871-firemen-3830.
+
 ## T-3965 - Visitor history in the console (2 December 2026)
 
 Cloud Play could replace successful Firestore reads with an earlier site view. The console now keeps its Firestore and starter results available to all three site views. The existing visit history is read in place. Launch-page sign-ins update the visitor profile and year entries update the profile and log together.
