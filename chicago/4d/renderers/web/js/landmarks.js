@@ -22,6 +22,7 @@
  */
 import * as THREE from 'three';
 import { patchSeason } from './season.js';
+import { weather } from './weathering.js';
 import { WATER_Y } from './terrain.js';
 import { buildDress } from './landmark-dress.js';
 import { buildDockHeaps } from './dock-heaps-1871.js';
@@ -923,6 +924,9 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   const material = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.95, metalness: 0, name: 'context-landmarks' });
   // T-3951: brick, stone, boards, shingle, slate and iron photographed in each face's own plane
   patchPhotoSurface(material, { assetBase: photoAssetBase(), bump: detail !== 'light' });
+  // T-3994: wear over the photographed surface, so a painted shed, a water tank or a watchman's
+  // box is not one clean colour (blotched grime, rain streaks, faded paint, rust on the iron)
+  weather(material, 'structure');
   confidence?.patch(material);
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = `landmarks:${doc.scene}`;
