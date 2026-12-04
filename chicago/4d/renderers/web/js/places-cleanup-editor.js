@@ -11,6 +11,10 @@ const nameLimit = 48;
 const copy = LANG === 'es' ? {
   cleanup: 'Editar lugar', find: 'Buscar objetos', findSurfaces: 'Buscar superficies',
   noMatch: 'No hay resultados para tu búsqueda.', objects: 'Objetos', surfaces: 'Superficies',
+  furniture: 'Muebles', findFurniture: 'Buscar muebles', category: 'Categoría',
+  allCategories: 'Todas las categorías', otherPieces: 'Otras piezas',
+  available: 'Disponible', inRoom: 'En la sala', addToRoom: 'Añadir a la sala',
+  editPlacement: 'Editar ubicación',
   room: 'Sala', allRooms: 'Todas las salas', back: 'Volver a la lista', treatment: 'Tratamiento',
   keep: 'Conservar escaneo', refine: 'Mejorar y conservar', remove: 'Retirar',
   position: 'Desplazamiento', east: 'Este (m)', north: 'Norte (m)', resetPosition: 'Restablecer posición',
@@ -43,6 +47,10 @@ const copy = LANG === 'es' ? {
 } : {
   cleanup: 'Edit place', find: 'Find objects', findSurfaces: 'Find surfaces',
   noMatch: 'Nothing matches your search.', objects: 'Objects', surfaces: 'Surfaces',
+  furniture: 'Furniture', findFurniture: 'Find furniture', category: 'Category',
+  allCategories: 'All categories', otherPieces: 'Other pieces',
+  available: 'Available', inRoom: 'In room', addToRoom: 'Add to room',
+  editPlacement: 'Edit placement',
   room: 'Room', allRooms: 'All rooms', back: 'Back to list', treatment: 'Treatment',
   keep: 'Keep scanned', refine: 'Refine and keep', remove: 'Remove',
   position: 'Position offset', east: 'East (m)', north: 'North (m)', resetPosition: 'Reset position',
@@ -220,6 +228,7 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
   const patchesFor = (id) => surfaceGroups.get(id) ?? (surfaces.has(id) ? [id] : []);
   const draft = draftFor(record, objects, surfaces);
   const hidden = new Set();
+  const availableToFurnish = (id) => draft.decisions.get(id) === 'remove' || hidden.has(id);
   const history = [];
 
   const film = document.createElement('dialog');
@@ -369,7 +378,7 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
     }
   }
 
-  function edited(change, { persist = true, repaint = true } = {}) {
+  function edited(change, { persist = true, repaint = true, focus = false } = {}) {
     if (!reviewOpen || transform || emptying) return;
     const before = snapshot();
     change();
@@ -379,7 +388,7 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
     walkFailed = false;
     setWalking(false);
     if (repaint) paintInspector();
-    void present();
+    void present({ focus });
   }
 
   function chooseView(next) {
@@ -520,16 +529,24 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
           <section class="place-edit-picker">
             <div class="place-edit-kinds">
               <button type="button" class="recall-cancel" data-kind="objects" data-copy="objects" aria-pressed="true"></button>
+              <button type="button" class="recall-cancel" data-kind="furniture" data-copy="furniture" aria-pressed="false"></button>
               <button type="button" class="recall-cancel" data-kind="surfaces" data-copy="surfaces" aria-pressed="false"></button>
             </div>
             <label class="place-object-find"><span></span><input type="search" autocomplete="off"></label>
-            <label class="place-edit-room"><span data-copy="room"></span><select></select></label>
+            <label class="place-edit-room">
+              <span id="place-edit-filter-name" data-copy="room"></span>
+              <select aria-labelledby="place-edit-filter-name"></select>
+            </label>
             <p class="place-object-status" data-no-match data-copy="noMatch" hidden></p>
             <ul class="place-object-results place-edit-results" role="list"></ul>
           </section>
           <section class="place-edit-inspector" aria-labelledby="place-edit-item" hidden>
             <button type="button" class="recall-cancel place-edit-back" data-action="back" data-copy="back"></button>
             <h3 id="place-edit-item" class="nav-place" tabindex="-1"></h3>
+            <div class="place-edit-properties" data-properties="furniture" hidden>
+              <p class="place-object-status" data-furniture-description></p>
+              <button type="button" class="nav-key nav-primary" data-action="furnish" aria-describedby="place-edit-route"></button>
+            </div>
             <div class="place-edit-properties" data-properties="object">
               <label><span data-copy="treatment"></span><select data-treatment></select></label>
               <fieldset data-position>
@@ -572,8 +589,10 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
       const search = get('input[type="search"]');
       const searchName = get('.place-object-find span');
       const roomField = get('.place-edit-room');
+      const filterName = roomField.querySelector('span');
       const room = roomField.querySelector('select');
       const kinds = get('.place-edit-kinds');
+      if (!surfaces.size) get('[data-kind="surfaces"]').remove();
       const kindButtons = [...kinds.querySelectorAll('button')];
       const main = get('.place-edit-main');
       const list = get('.place-edit-results');
@@ -582,6 +601,8 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
       const noMatch = get('[data-no-match]');
       const inspector = get('.place-edit-inspector');
       const title = get('#place-edit-item');
+      const furnishButton = action('furnish');
+      const description = get('[data-furniture-description]');
       const treatment = get('[data-treatment]');
       const position = get('[data-position]');
       const offsets = [...position.querySelectorAll('[data-offset]')];
@@ -611,10 +632,9 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
       turnRight.setAttribute('aria-label', copy.turnRight);
       get('.place-edit-arrangements').hidden = !draft.canSaveArrangements;
       emptyRoomButton.hidden = !draft.canSaveArrangements;
-      kinds.hidden = !surfaces.size;
-
       const rows = [...items.values()].sort((a, b) => a.name.localeCompare(b.name)).map((entry) => {
         const group = replay.groupFor?.(entry.id) ?? '';
+        const category = entry.category || copy.otherPieces;
         const row = document.createElement('li');
         const button = document.createElement('button');
         button.type = 'button';
@@ -623,24 +643,29 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
         name.textContent = entry.name;
         const badge = document.createElement('span');
         button.append(name, badge);
-        button.addEventListener('click', () => { if (!transform) chooseItem(entry.id, true); });
+        button.addEventListener('click', () => {
+          if (!transform) chooseItem(entry.id, true, { browseFurniture: kind === 'furniture' });
+        });
         row.append(button);
         list.append(row);
         const terms = [entry.name, entry.id, entry.category, entry.archetype, group, ...(entry.tags ?? [])];
         const index = normal(terms.filter((term) => typeof term === 'string').join(' '));
-        return { id: entry.id, kind: isSurface(entry.id) ? 'surfaces' : 'objects', row, button, badge, index, group };
+        return { id: entry.id, kind: isSurface(entry.id) ? 'surfaces' : 'objects', row, button, badge, index, group, category };
       });
 
       function paintList() {
         const terms = normal(search.value).trim().split(/\s+/);
+        const furniture = kind === 'furniture';
+        const itemKind = furniture ? 'objects' : kind;
         let found = false;
-        for (const { id, kind: rowKind, row, group, button, badge, index } of rows) {
-          row.hidden = rowKind !== kind || (!!room.value && group !== room.value)
+        for (const { id, kind: rowKind, row, group, category, button, badge, index } of rows) {
+          row.hidden = rowKind !== itemKind || (!!room.value && (furniture ? category : group) !== room.value)
             || !terms.every((term) => index.includes(term));
           if (id === selectedId) button.setAttribute('aria-current', 'true');
           else button.removeAttribute('aria-current');
           const decision = draft.decisions.get(id);
-          badge.textContent = decision === 'remove' ? copy.remove : hidden.has(id) ? copy.hidden
+          badge.textContent = furniture ? (availableToFurnish(id) ? copy.available : copy.inRoom)
+            : decision === 'remove' ? copy.remove : hidden.has(id) ? copy.hidden
             : decision === 'keep' ? copy.keep : patchesFor(id).some((patch) => draft.finishes.has(patch)) ? copy.editedFinish : '';
           badge.hidden = !badge.textContent;
           found ||= !row.hidden;
@@ -689,9 +714,14 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
         if (!entry) return;
         title.textContent = entry.name;
         const surface = isSurface(selectedId);
-        get('[data-properties="object"]').hidden = surface;
+        const furniture = kind === 'furniture';
+        get('[data-properties="object"]').hidden = surface || furniture;
         get('[data-properties="surface"]').hidden = !surface;
-        if (surface) paintFinish();
+        get('[data-properties="furniture"]').hidden = !furniture;
+        if (furniture) {
+          description.textContent = entry.description ?? '';
+          furnishButton.textContent = availableToFurnish(selectedId) ? copy.addToRoom : copy.editPlacement;
+        } else if (surface) paintFinish();
         else {
           treatment.value = draft.decisions.get(selectedId);
           paintTransform();
@@ -700,9 +730,14 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
 
       function paintKind() {
         for (const button of kindButtons) button.setAttribute('aria-pressed', String(button.dataset.kind === kind));
-        searchName.textContent = kind === 'objects' ? copy.find : copy.findSurfaces;
-        const groups = [...new Set(rows.filter((row) => row.kind === kind && row.group).map((row) => row.group))].sort();
-        room.replaceChildren(new Option(copy.allRooms, ''));
+        const furniture = kind === 'furniture';
+        const itemKind = furniture ? 'objects' : kind;
+        const groupKey = furniture ? 'category' : 'group';
+        searchName.textContent = { objects: copy.find, surfaces: copy.findSurfaces, furniture: copy.findFurniture }[kind];
+        filterName.textContent = furniture ? copy.category : copy.room;
+        const groups = [...new Set(rows.filter((row) => row.kind === itemKind && row[groupKey])
+          .map((row) => row[groupKey]))].sort((a, b) => a.localeCompare(b));
+        room.replaceChildren(new Option(furniture ? copy.allCategories : copy.allRooms, ''));
         for (const group of groups) room.add(new Option(group, group));
         roomField.hidden = groups.length < 2;
       }
@@ -736,6 +771,7 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
         hide.textContent = hidden.has(selectedId) ? copy.show : copy.hide;
 
         const editable = ready && view === 'tidied' && !walking && !transform && !emptying;
+        furnishButton.disabled = !ready || pending || walking || !!transform || emptying || film.open;
         const { move, rotation: degrees } = draft.transformFor(selectedId);
         const removed = draft.decisions.get(selectedId) === 'remove';
         treatment.disabled = tint.disabled = texture.disabled = !editable;
@@ -758,9 +794,9 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
         if (routeFeedback.textContent !== routeMessage) routeFeedback.textContent = routeMessage;
         paintList();
       };
-      chooseItem = (id, focus, { preview = true } = {}) => {
+      chooseItem = (id, focus, { preview = true, browseFurniture = false } = {}) => {
         if (emptying) return;
-        const nextKind = isSurface(id) ? 'surfaces' : 'objects';
+        const nextKind = browseFurniture ? 'furniture' : isSurface(id) ? 'surfaces' : 'objects';
         if (nextKind !== kind) {
           kind = nextKind;
           search.value = '';
@@ -771,7 +807,7 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
         paintInspector();
         panel.scrollTop = 0;
         if (focus) title.focus({ preventScroll: true });
-        if (preview) void present({ focus });
+        if (preview) void present({ focus: focus && !browseFurniture });
       };
 
       kinds.addEventListener('click', (event) => {
@@ -786,6 +822,18 @@ export function createCleanupEditor({ record, replay, prepare = () => {}, prepar
       });
       search.addEventListener('input', paintList);
       room.addEventListener('change', paintList);
+      furnishButton.addEventListener('click', () => {
+        const id = selectedId;
+        if (kind !== 'furniture' || furnishButton.disabled || !draft.decisions.has(id)) return;
+        if (!availableToFurnish(id)) {
+          chooseItem(id, true);
+          return;
+        }
+        edited(() => {
+          draft.decisions.set(id, 'refine');
+          hidden.delete(id);
+        }, { focus: true });
+      });
       action('back').addEventListener('click', () => {
         if (transform || emptying) return;
         const row = rows.find(({ id }) => id === selectedId);
