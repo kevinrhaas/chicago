@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3541, ts: '2026-12-04T05:57:35.606Z', date: 'Dec 3, 2026, 11:57 PM CT', title: 'A pail for outdoor chores', kind: 'fix',
+    items: [
+      'Outdoor tasks and other chores show a pail in the Nearby menu and on the Interact key, not the hard-to-read anvil.',
+    ] },
   { v: 3540, ts: '2026-12-04T05:26:13.303Z', date: 'Dec 3, 2026, 11:26 PM CT', title: 'Hands grip brooms and tools, and stay out of dresses', kind: 'fix',
     items: [
       'Hands close round a broom, hoe or rake handle as a real fist, the wrist kept near straight.',
