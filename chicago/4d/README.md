@@ -142,6 +142,12 @@ Use **Empty the room** to remove the editable objects in one step and keep
 the floor and wall finishes. Undo brings the previous arrangement back.
 You can name and export this draft for a permanent bake.
 
+Open **Furniture** to browse the prepared catalog by category or search by
+name. **Add to room** restores a piece as its refined, photographed model
+at its saved position. **Edit placement** opens the move and rotation
+controls. The walking check updates as you furnish the room, and the same
+arrangement can be saved in the browser or exported for baking.
+
 Use `--empty` with a reviewed recipe to prepare a room shell without opening
 the viewer. Add `--plan` to keep the plan's surface choices. The command records
 the resolved removal plan and preserves the reviewed wall, floor and route data.

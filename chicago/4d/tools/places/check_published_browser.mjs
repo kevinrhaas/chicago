@@ -251,16 +251,20 @@ async function checkCleanupEditor(page, models) {
     if (review.surfaces?.length) assert.deepEqual(plan.surfaceEdits[floor], { textureFrom: donor, tint: '#c9b28d' });
 
     if (review.recipePinned) {
+      const showOnly = (expected) => page.waitForFunction(({ ids, expected }) => {
+        const scene = window.__placesEditorProof.scene;
+        if (!scene) return false;
+        const catalog = new Set(ids);
+        const visible = new Set();
+        scene.traverseVisible((node) => {
+          if (catalog.has(node.userData.placeObject)) visible.add(node.userData.placeObject);
+        });
+        return visible.size === expected.length && expected.every((id) => visible.has(id));
+      }, { ids: review.objects, expected });
       const emptyPose = await pose();
       await editor.getByRole('button', { name: 'Empty the room', exact: true }).click();
       await editor.getByText('Room emptied. You can undo this change.', { exact: true }).waitFor();
-      await page.waitForFunction((ids) => {
-        const scene = window.__placesEditorProof.scene;
-        let furnished = false;
-        const pieces = new Set(ids);
-        scene?.traverseVisible((node) => { furnished ||= pieces.has(node.userData.placeObject); });
-        return scene && !furnished;
-      }, review.objects);
+      await showOnly([]);
       assert.deepEqual(await pose(), emptyPose, 'emptying the room holds the camera');
       await editor.getByText('All walkthrough stops are reachable.', { exact: true }).waitFor();
       const clearedDownload = page.waitForEvent('download');
@@ -273,8 +277,50 @@ async function checkCleanupEditor(page, models) {
       assert.equal(cleared.moves, undefined);
       assert.equal(cleared.rotations, undefined);
       assert.deepEqual(cleared.surfaceEdits, plan.surfaceEdits);
+
+      if (await back.isVisible()) await back.click();
+      await editor.getByRole('button', { name: 'Furniture', exact: true }).click();
+      const category = editor.getByLabel('Category', { exact: true });
+      const findFurniture = editor.getByRole('searchbox', { name: 'Find furniture' });
+      await category.selectOption('Tables');
+      await findFurniture.fill(chairName);
+      await editor.getByText('Nothing matches your search.', { exact: true }).waitFor();
+      await category.selectOption('Seating');
+      await editor.getByRole('button', { name: chairName + ' Available', exact: true }).click();
+      await editor.getByRole('button', { name: 'Add to room', exact: true }).click();
+      const editPlacement = editor.getByRole('button', { name: 'Edit placement', exact: true });
+      await editPlacement.waitFor();
+      await showOnly([chair]);
+      await editor.getByText('All walkthrough stops are reachable.', { exact: true }).waitFor();
+      await editPlacement.click();
+      assert.equal(await editor.getByLabel('Treatment').inputValue(), 'refine');
+      assert.equal(await editor.getByRole('spinbutton', { name: 'East (m)' }).inputValue(), '0.24');
+
+      const furnishedDownload = page.waitForEvent('download');
+      await editor.getByRole('button', { name: 'Export plan' }).click();
+      const furnished = JSON.parse(readFileSync(await (await furnishedDownload).path(), 'utf8'));
+      assert.deepEqual(furnished, {
+        ...cleared,
+        decisions: { ...cleared.decisions, [chair]: 'refine' },
+        moves: { [chair]: [0.24, 0.12] },
+      });
+
+      const savedArrangements = editor.getByText('Saved arrangements', { exact: true });
+      await savedArrangements.click();
+      await editor.getByLabel('Arrangement name').fill('Refurnished lounge');
+      await editor.getByRole('button', { name: 'Save arrangement' }).click();
+      await editor.getByText('Arrangement saved in this browser.').waitFor();
+      await editor.getByRole('button', { name: 'Undo', exact: true }).click();
+      await showOnly([]);
+      await editor.getByRole('button', { name: 'Load', exact: true }).click();
+      await editor.getByText('Arrangement loaded.', { exact: true }).waitFor();
+      await showOnly([chair]);
+      await savedArrangements.click();
+      await editor.getByRole('button', { name: 'Undo', exact: true }).click();
+      await showOnly([]);
       await editor.getByRole('button', { name: 'Undo', exact: true }).click();
       await waitForChair(original[0] + 0.24, original[1] + 0.12);
+      console.log('Published Furniture catalog passed search, category, placement, walking routes, arrangements, undo and export');
     }
 
     await editor.getByRole('button', { name: 'Replay cleanup', exact: true }).click();
