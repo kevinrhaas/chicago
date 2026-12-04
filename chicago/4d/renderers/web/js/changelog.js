@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3556, ts: '2026-12-04T16:30:20.832Z', date: 'Dec 4, 2026, 10:30 AM CT', title: 'Restore and furnish rooms in Places', kind: 'feature',
+    items: [
+      'Explore the Wine Store\'s repaired glazing, trim and floor.',
+      'Furnish cleared rooms and compare the Wine Store in four matched views.',
+      'Walk through Aon Lobby, a second Matterport scan.',
+    ] },
   { v: 3555, ts: '2026-12-04T15:42:48.926Z', date: 'Dec 4, 2026, 9:42 AM CT', title: 'The Rock Island depot stands at the head of LaSalle', kind: 'feature',
     items: [
       'The Michigan Southern and Rock Island\'s stone depot stands between Jackson and Van Buren, with its towers and long car-shed.',
