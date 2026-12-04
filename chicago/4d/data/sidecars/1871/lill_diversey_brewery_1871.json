@@ -1,0 +1,773 @@
+{
+  "id": "lill_diversey_brewery_1871",
+  "phase": "brewery_1857_1871",
+  "name": "Lill & Diversey's Chicago Brewery, Chicago Avenue and Pine Street",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/lill_diversey_brewery_1871__brewery_1857_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1857-12-31",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "andreas_1884_v1",
+      "andreas_1885_v2"
+    ],
+    "note": "The block was covered by 1857 (Andreas vol. 1, p. 564); burned on 9 October 1871 (vol. 2, p. 741). Its buildings were added to over the years; the range opens where Andreas first describes them whole."
+  },
+  "change_note": "",
+  "placement": {
+    "local_e": 1156.4,
+    "local_n": 1004.0,
+    "rotation_deg": 359.33,
+    "position_confidence": "attested",
+    "position_sources": [
+      "andreas_1885_v2",
+      "andreas_1884_v1"
+    ],
+    "position_note": "'Lill's brewery occupied a corresponding block on the south side of the avenue ... from Pine Street to the lake' (Andreas vol. 2, p. 741). The block's west side on the east building line of Pine Street and its north side on the south building line of Chicago Avenue (11 m and 12.2 m off the 1871 plan's centrelines, data/context/1871.json junction Pine/Chicago at local E 1145.4 N 1103.4), its south side on Superior Street's north building line (local N 1004), its east end 150 m from Pine Street, short of the plan's shore. The footprint's origin is local E 1156.4 N 1004.0.",
+    "symbolic_location": "The block on the south side of Chicago Avenue from Pine Street to the lake, North Side.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        24.0
+      ],
+      [
+        32.0,
+        24.0
+      ],
+      [
+        32.0,
+        67.0
+      ],
+      [
+        104.0,
+        67.0
+      ],
+      [
+        104.0,
+        52.0
+      ],
+      [
+        150.0,
+        52.0
+      ],
+      [
+        150.0,
+        87.0
+      ],
+      [
+        0,
+        87.0
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "ruger_1868_chicago_panorama",
+      "andreas_1885_v2"
+    ],
+    "note": "The block is the sources'; the buildings on it and their sizes are reconstructed from Ruger's 1868 view."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "inferred",
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "andreas_1885_v2_north_division_plates",
+            "andreas_1885_v2"
+          ],
+          "note": "Burned on the morning of 9 October 1871; the plate 'Ruins of Lill & Diversy's Brewery' (Andreas vol. 2, p. 743) shows its brick walls of four and five storeys standing."
+        },
+        "blocks": [
+          {
+            "name": "the long brewery along Chicago Avenue, four storeys of brick under a slate roof",
+            "box": [
+              0.0,
+              67.0,
+              104.0,
+              87.0
+            ],
+            "storeys": [
+              4.4,
+              4.0,
+              4.0,
+              3.8
+            ],
+            "wall": "brick_red",
+            "trim": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "ruger_1868_chicago_panorama",
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1885_v2"
+            ],
+            "water_table": 0.5,
+            "belts": [
+              1
+            ],
+            "cornice": {
+              "kind": "light",
+              "proj": 0.35,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 4.5,
+              "eave": 0.4,
+              "covering": "slate",
+              "ridge": "x"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "n": 26,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.4,
+                    "sill": 0.9,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.2,
+                    "sill": 0.9,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.2,
+                    "sill": 0.9,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 0.9,
+                    "hood": "none"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      12,
+                      13
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "door_round",
+                    "w": 2.6,
+                    "h": 3.4,
+                    "sill": 0.0
+                  }
+                ]
+              },
+              "S": {
+                "bays": {
+                  "n": 26,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.4,
+                    "sill": 0.9,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.2,
+                    "sill": 0.9,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.2,
+                    "sill": 0.9,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 0.9,
+                    "hood": "none"
+                  }
+                ],
+                "confidence": "reconstructed"
+              },
+              "W": {
+                "bays": {
+                  "n": 5,
+                  "margin": 2.4
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.4,
+                    "sill": 0.9,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.2,
+                    "sill": 0.9,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.2,
+                    "sill": 0.9,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 0.9,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "n": 5,
+                  "margin": 2.4
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.4,
+                    "sill": 0.9,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.2,
+                    "sill": 0.9,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.2,
+                    "sill": 0.9,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 0.9,
+                    "hood": "none"
+                  }
+                ],
+                "confidence": "reconstructed"
+              }
+            },
+            "note": "Ruger draws a long four-storey range on the avenue and Andreas's ruins plate shows its brick walls; the slate roof is read from the plate's roof line."
+          },
+          {
+            "name": "the malt house on Pine Street, five storeys, behind the brewery",
+            "box": [
+              0.0,
+              24.0,
+              32.0,
+              67.0
+            ],
+            "storeys": [
+              4.2,
+              3.6,
+              3.6,
+              3.6,
+              3.4
+            ],
+            "wall": "brick_red",
+            "trim": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1885_v2"
+            ],
+            "water_table": 0.5,
+            "cornice": {
+              "kind": "light",
+              "proj": 0.3,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 4.0,
+              "eave": 0.35,
+              "covering": "slate",
+              "ridge": "y"
+            },
+            "faces": {
+              "W": {
+                "bays": {
+                  "n": 9,
+                  "margin": 2.2
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 1.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 1.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 1.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 1.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 1.0,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "n": 9,
+                  "margin": 2.2
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 1.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 1.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 1.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 1.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 1.0,
+                    "hood": "none"
+                  }
+                ],
+                "confidence": "reconstructed"
+              },
+              "S": {
+                "bays": {
+                  "n": 6,
+                  "margin": 2.4
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 1.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 1.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 1.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 1.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 1.0,
+                    "hood": "none"
+                  }
+                ],
+                "confidence": "reconstructed"
+              },
+              "N": "none"
+            },
+            "note": "Andreas's ruins plate draws a taller house behind the avenue range on Pine Street, read as the malt house the text names."
+          },
+          {
+            "name": "the lower store and ice houses toward the lake",
+            "box": [
+              104.0,
+              52.0,
+              150.0,
+              87.0
+            ],
+            "storeys": [
+              5.0,
+              4.2
+            ],
+            "wall": "brick_red",
+            "trim": "stone_trim",
+            "confidence": "reconstructed",
+            "sources": [
+              "ruger_1868_chicago_panorama"
+            ],
+            "water_table": 0.4,
+            "cornice": {
+              "kind": "light",
+              "proj": 0.3,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 3.4,
+              "eave": 0.35,
+              "covering": "slate",
+              "ridge": "x"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "n": 10,
+                  "margin": 2.4
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 1.2,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 1.8,
+                    "sill": 1.0,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "n": 6,
+                  "margin": 2.4
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 2.6,
+                    "h": 3.2,
+                    "sill": 0.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 1.8,
+                    "sill": 1.0,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "S": {
+                "bays": {
+                  "n": 10,
+                  "margin": 2.4
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 1.2,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 1.8,
+                    "sill": 1.0,
+                    "hood": "none"
+                  }
+                ],
+                "confidence": "reconstructed"
+              },
+              "W": "none"
+            }
+          }
+        ],
+        "towers": [
+          {
+            "name": "the cupola over the brewery's Pine Street end",
+            "at": [
+              8.0,
+              77.0
+            ],
+            "z0": 18.6,
+            "plan": "square",
+            "wall": "boards",
+            "stages": [
+              {
+                "w": 4.4,
+                "h": 4.6,
+                "openings": {
+                  "kind": "round",
+                  "count": 2,
+                  "w": 0.7,
+                  "h": 2.2,
+                  "sill": 1.2,
+                  "louvre": true
+                },
+                "cornice_proj": 0.3
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 4.2,
+              "covering": "tin_dark"
+            },
+            "finial": 1.0,
+            "confidence": "inferred",
+            "sources": [
+              "ruger_1868_chicago_panorama"
+            ],
+            "note": "Ruger draws a cupola over the range's Pine Street end."
+          },
+          {
+            "name": "the boiler-house stack",
+            "at": [
+              70.0,
+              58.0
+            ],
+            "z0": 0.0,
+            "plan": "round",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 2.4,
+                "h": 30.0,
+                "cornice_proj": 0.25
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "reconstructed",
+            "sources": [
+              "ruger_1868_chicago_panorama",
+              "davis_harpers_1871_birds_eye_view"
+            ]
+          }
+        ],
+        "note": "The buildings covered a whole block on the south side of Chicago Avenue, Pine Street to the lake (Andreas vol. 1, p. 564; vol. 2, p. 741). Ruger's view of 1868 draws the long brewery of four storeys along the avenue with a cupola at its Pine Street end, a taller block behind it and lower buildings toward the lake; the plate of the ruin (Andreas vol. 2, p. 743) shows brick walls of four and five storeys. Reconstructed: every size, the plan's parts, the windows, the stack (Davis draws tall stacks at the water-works corner) and the roofs.",
+        "sources": [
+          "andreas_1884_v1",
+          "andreas_1885_v2",
+          "ruger_1868_chicago_panorama",
+          "andreas_1885_v2_north_division_plates",
+          "davis_harpers_1871_birds_eye_view"
+        ]
+      },
+      "confidence": "inferred",
+      "sources": [
+        "ruger_1868_chicago_panorama",
+        "andreas_1885_v2_north_division_plates",
+        "andreas_1884_v1",
+        "andreas_1885_v2"
+      ],
+      "note": "Massed from Ruger's view and the plate of the ruin; see the research note and L-1871-birdseye-match-4005."
+    },
+    "function": {
+      "value": "factory",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1884_v1",
+        "andreas_1885_v2"
+      ],
+      "note": "The Chicago Brewery of Lill & Diversey, 'by 1857 ... the most extensive establishment of the kind in the West' (Andreas vol. 1, p. 564); the brewery burned on the North Side's first night (vol. 2, p. 741)."
+    },
+    "built": {
+      "value": 1857,
+      "confidence": "attested",
+      "sources": [
+        "andreas_1884_v1",
+        "andreas_1885_v2"
+      ],
+      "note": "William Lill began brewing at the corner of Pine Street and Chicago Avenue in 1839; under Lill & Diversey the Chicago Brewery 'grew by 1857 to be the most extensive establishment of the kind in the West ... the buildings covering a whole block' (Andreas vol. 1, p. 564). The value is the year Andreas first describes the whole block."
+    },
+    "land_owner": {
+      "value": "The ground was entered by Robert A Kenzie, 7 May 1831",
+      "confidence": "inferred",
+      "sources": [
+        "isa_public_domain_land_tract_sales"
+      ],
+      "note": "KINZIE'S ADDITION. The north fraction of section 10 is the section north of the river, which is why the register prints 102.29 acres and not a quarter's 160. It is resolved as the section's own grid box clipped to the committed north bank of the main stem (`e1834_harbor_cut/shoreline.geojson`), so no boundary here is authored. The two rows the register carries for it — one plain, one with the school-section marker — are the same entry printed twice. THE REGISTER SPELLS THE PURCHASER MORE THAN ONE WAY for this same tract — Robert A Kenzie; Robert A Kinzie — and the spellings are carried rather than merged, which is the land_sales crosswalk's standing rule: tract agreement is where two spellings MIGHT be one man and is never proof that they are. THE MARGIN IS 78 m: this footprint stands that far inside the tract's nearest boundary, which is more than twice the working horizontal uncertainty of anything traced off the 1834 sheets (about 20 m), so the assignment survives the error the construction carries. WHAT THIS ROW CLAIMS AND WHAT IT DOES NOT. It claims that the tract the Illinois State Archives' land-sale register describes contains this structure's committed position — the patent for this ground was ENTERED by this man on this date. It does not claim he still held the ground on 1 July 1835, that he lived here, or that he ever stood on it: a sale is a transaction, and the register's only column about residence names a county. THE SECTION LINES ARE CONSTRUCTED, NOT TRACED (L219): the grid is carried from the single PLSS corner at State & Madison, on the plat's own east-west bearing, in nominal one-mile squares."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1884_v1",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 1. Chicago: A. T. Andreas, 1884.",
+      "url": "https://archive.org/details/historyofchicago01andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)"
+    },
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "andreas_1885_v2_north_division_plates",
+      "citation": "Wood engravings of North Division buildings before and after the fire of 1871, in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885): 'Cathedral of the Holy Name' and 'Ruins, Cathedral of the Holy Name' (p. 404); 'Ruins, St. Joseph's Church' (p. 406); 'New England Church' and 'Ruins, New England Church' (p. 429); 'Ruins of Lill & Diversy's Brewery' (p. 743).",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "the Cathedral of the Holy Name's composition: front tower, aisle gables, buttressed and pinnacled sides, pointed windows",
+        "St. Joseph's round-arched style, its three-arched porch and the Benedictines' house beside it",
+        "the New England Church's cruciform plan, rose windows, great doorway and slate roof",
+        "that Lill & Diversey's brewery was of brick in buildings of four and five storeys"
+      ],
+      "what_it_does_not_supply": [
+        "measured dimensions (engravings), colours, the far sides and backs",
+        "the Holy Name's spire above its belfry, which the plate's frame cuts off (its height is Andreas vol. 1, p. 297)"
+      ]
+    },
+    {
+      "source_id": "davis_harpers_1871_birds_eye_view",
+      "citation": "Theodore R. Davis. Bird's-eye view of Chicago as it was before the Great Fire. Harper's Weekly, 1871, pp. 984-985. Library of Congress 74693213.",
+      "url": "https://www.loc.gov/item/74693213/",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "The pre-fire city as one picture: the North Side and the West Side beyond the business district drawn as streets lined with dense trees, the business district without them.",
+        "A keyed list of 49 places the engraver judged landmarks."
+      ],
+      "what_it_does_not_supply": [
+        "Any single tree's place, kind or size; lot-by-lot buildings; measured heights.",
+        "A surveyed perspective: it is an artist's view drawn after the fire of the city before it."
+      ]
+    },
+    {
+      "source_id": "isa_public_domain_land_tract_sales",
+      "citation": "Illinois State Archives, Illinois Public Domain Land Tract Sales Database (Springfield: Office of the Secretary of State).",
+      "url": "https://apps.ilsos.gov/isa/landSalesSearch.do",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness"
+    },
+    {
+      "source_id": "ruger_1868_chicago_panorama",
+      "citation": "A. Ruger. Chicago in 1868 from Schiller Street north side to 12th Street south side. Chicago Lithographing Co., 1868. Library of Congress 73693350.",
+      "url": "https://www.loc.gov/item/73693350/",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Contemporary pictorial context: dense commercial buildings, low gabled dwellings, churches, warehouses, railway facilities and waterfront activity.",
+        "Central-city spatial relationships from Schiller Street to Twelfth Street."
+      ],
+      "what_it_does_not_supply": [
+        "Surveyed footprints, accurate heights, calibrated roof pitches or unchanged October 1871 appearance for individual properties.",
+        "Photographic color or an exhaustive citywide building inventory."
+      ]
+    }
+  ],
+  "research_note": "LILL & DIVERSEY'S CHICAGO BREWERY, built by T-4005 for the 1871 scene. Andreas vol. 1, p. 564: William Lill and William Haas began brewing in September 1839, set up by William B. Ogden at the corner of Pine Street and Chicago Avenue, at first about nine barrels a week; Michael Diversey became Lill's partner, and under Lill & Diversey the 'Chicago Brewery' grew by 1857 to be the most extensive of its kind in the West, 'the buildings covering a whole block'. Andreas vol. 2, p. 741, on the night of the fire: the pumping works stood on the block north of Chicago Avenue; 'Lill's brewery occupied a corresponding block on the south side of the avenue. This immense establishment extended from Pine Street to the lake.' A small paint and carpenter shop the company had built on piles eighty feet out in the lake, 775 feet east of Pine Street, was the first building on the North Side to take fire, from brands blown across the river. The ruins are engraved on p. 743. Ruger's view of 1868 draws the brewery's long four-storey range on the avenue with a cupola at its Pine Street end. It replaces the generic works massing data/landmarks/research.json held here (lill_brewery_1871).",
+  "research_doc": "",
+  "review_required": false
+}

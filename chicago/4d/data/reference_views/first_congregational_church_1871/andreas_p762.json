@@ -1,0 +1,23 @@
+{
+ "structure_id": "first_congregational_church_1871",
+ "scene": "1871",
+ "source_id": "andreas_1885_v2_west_division_plates",
+ "photo": "../../sources/assets/landmarks_1871_t4005_west/andreas_1885_v2_p762_first_congregational.jpg",
+ "image_px": [
+  1095,
+  1145
+ ],
+ "principal_px": [
+  547.5,
+  773.06
+ ],
+ "focal_px": 1227.01,
+ "eye": [
+  -23.97,
+  -45.51,
+  5.37
+ ],
+ "yaw_deg": 31.42,
+ "sky": "overcast",
+ "solve": "Fitted by T-4005 to the engraving 'First Congregational Church' in Andreas vol. 2, p. 762, cropped from the Internet Archive's page image and committed at 1095 x 1145 px. The view is from the street corner south-west of the church: the front to Washington Street at right, the long side to Ann Street receding at left. No text gives the church's size, so the front is taken at a reconstructed 24 m and the side's five bays at 30 m to the cross-gable. A level camera with its principal point on the crop's centre column was solved by least squares on seven points (the front's two feet and eaves, the gable's apex, the side's far foot and eave) with the eave and apex heights free: it returns the eaves 17.6 m and the apex 31.7 m, which the record takes. Residuals up to 21 px. The engraving's perspective is drawn, not optical. UNCERTAINTY: high; every size scales with the reconstructed 24-m front."
+}

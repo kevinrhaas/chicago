@@ -762,8 +762,14 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # 1239 -> 1240 on 2026-12-04 (T-3996): the Michigan Southern and Rock Island passenger depot
 # from its Chicago Illustrated plate, in its block between Jackson and Van Buren streets,
 # on the same archetype.
+# 1244 -> 1250 on 2026-12-04 (T-4005, west division): First Congregational, Holy Family and
+# St. Ignatius College, St. Patrick's, Union Park Congregational and the People's Gas works,
+# six West Division buildings of the bird's-eye views on the same archetype.
+# 1250 -> 1254 on 2026-12-04 (T-4005, north division): the Cathedral of the Holy Name,
+# the New England Church, St. Joseph's and Lill & Diversey's brewery, four North Division
+# buildings of the bird's-eye views on the same archetype.
 STATED = {
-    "assets": 1240,
+    "assets": 1254,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,
