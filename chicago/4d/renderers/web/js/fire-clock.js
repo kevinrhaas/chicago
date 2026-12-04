@@ -55,8 +55,10 @@ export const MOMENTS = Object.freeze([
   { id: 'crosbys', at: '1871-10-09T02:20', anchor: 'fire_crosbys' },
   { id: 'north-side', at: '1871-10-09T02:30', anchor: 'fire_state_kinzie' },
   { id: 'water-works', at: '1871-10-09T03:20', anchor: 'fire_water_works' },
+  { id: 'the-sands', at: '1871-10-09T07:00', anchor: 'fire_the_sands' },
   { id: 'tribune', at: '1871-10-09T07:30', anchor: 'fire_tribune' },
   { id: 'state-street', at: '1871-10-09T08:00', anchor: 'fire_field_leiter' },
+  { id: 'harrison-street', at: '1871-10-09T10:00', anchor: 'fire_harrison_wabash' },
   { id: 'ogden-house', at: '1871-10-09T12:00', anchor: 'fire_ogden_house' },
   { id: 'old-cemetery', at: '1871-10-09T18:30', anchor: 'fire_old_cemetery' },
 ]);

@@ -1208,8 +1208,10 @@ export default {
   "m.crosbys": "La Ópera de Crosby, lunes 2:20 a. m.",
   "m.north-side": "State y Kinzie, lunes 2:30 a. m.",
   "m.water-works": "La planta de agua, lunes 3:20 a. m.",
+  "m.the-sands": "Gente en el lago, lunes 7:00 a. m.",
   "m.tribune": "El edificio del Tribune, lunes 7:30 a. m.",
   "m.state-street": "Field, Leiter & Co., lunes 8:00 a. m.",
+  "m.harrison-street": "La pólvora en Harrison Street, lunes 10:00 a. m.",
   "m.ogden-house": "La casa de Ogden, lunes al mediodía",
   "m.old-cemetery": "El viejo cementerio, lunes 6:30 p. m.",
   "only1871": "Esto funciona en 1871. Elige 1871 en Otros años para recorrer la ciudad durante el incendio."
