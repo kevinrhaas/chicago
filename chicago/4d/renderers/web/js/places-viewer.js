@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { placeRecord, walkGrid } from './places.js';
 import { inspectObjects } from './places-objects.js';
+import { createCleanupEditor } from './places-cleanup-editor.js';
+import { createCleanupView } from './places-cleanup-view.js';
 import { signInGate, showAccount } from './sign-in.js';
 import { SIGN_IN } from './sign-in-config.js';
 import { showSavedData } from './student-data.js';
@@ -95,6 +97,29 @@ async function account() {
     onStatus: (value) => { line.hidden = false; line.textContent = cloudSaveLine(value); },
   });
   await Promise.race([api.cloudSave.ready.catch(() => {}), new Promise((resolve) => setTimeout(resolve, 3000))]);
+}
+
+async function loadReviewModel(loader, file, url, repositoryBase, parts) {
+  if (!repositoryBase) return (await loader.loadAsync(new URL(file, url).href)).scene;
+  const buffers = await Promise.all(Array.from({ length: parts.count }, async (_, i) => {
+    const name = file + '.part-' + String(i).padStart(2, '0');
+    const response = await fetch(new URL(name, repositoryBase));
+    if (!response.ok) throw new Error('The original scan part could not be opened: ' + name);
+    return new Uint8Array(await response.arrayBuffer());
+  }));
+  if (buffers.reduce((sum, buffer) => sum + buffer.byteLength, 0) !== parts.bytes) {
+    throw new Error('Original scan parts do not match the review package length');
+  }
+  const model = new Uint8Array(parts.bytes);
+  let offset = 0;
+  for (const buffer of buffers) {
+    model.set(buffer, offset);
+    offset += buffer.byteLength;
+  }
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', model));
+  const hash = Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  if (hash !== parts.sha256) throw new Error('Original scan parts do not match the review package checksum');
+  return (await loader.parseAsync(model.buffer, repositoryBase)).scene;
 }
 
 async function boot() {
@@ -232,8 +257,10 @@ async function boot() {
     ui: { layer: $('touch-layer'), stick: $('stick'), knob: $('stick-knob') },
   });
   let inspection;
+  let cleanup;
+  let cleanupEditor;
   const appPanelOpen = panelOpen;
-  panelOpen = () => !!inspection?.active || appPanelOpen();
+  panelOpen = () => !!inspection?.active || !!cleanup?.active || !!cleanupEditor?.active || appPanelOpen();
   canvas.addEventListener('pointerdown', (event) => {
     if (!started || panelOpen()) return;
     if (event.pointerType === 'touch') backends.activate(touch);
@@ -248,6 +275,7 @@ async function boot() {
   });
   canvas.addEventListener('webglcontextlost', () => {
     started = false;
+    cleanup?.exit();
     backends.activate(null);
     hud.setPanel(false);
     $('hud').hidden = true;
@@ -316,6 +344,46 @@ async function boot() {
     apps.push(inspection.app);
     navigatorUi.register(inspection.app);
   }
+  cleanup = createCleanupView({ record, refinedScene: gltf.scene, world,
+    loadOriginal: (file) => loadReviewModel(loader, file, url, config.dataset.reviewBase, record.cleanupReview.parts),
+    capturePose: () => ({ local_e: walker.state.e, local_n: walker.state.n,
+      yaw_deg: walker.bearingDeg, pitch_deg: walker.state.pitch * 180 / Math.PI }),
+    restorePose: (saved) => walker.teleport(saved),
+    showEntry: snapBack,
+    showObject(entry) {
+      const target = terrain.approachObject(entry, walker.enu, WALK.eyeHeight);
+      if (target) walker.teleport(target);
+    },
+    redraw() { dirty = true; },
+  });
+  if (cleanup) {
+    cleanupEditor = createCleanupEditor({ record, replay: cleanup, prepare() {
+      intent.clear();
+      if (document.pointerLockElement) document.exitPointerLock();
+    } });
+    apps.push(cleanupEditor.app);
+    navigatorUi.register(cleanupEditor.app);
+    const ray = new THREE.Raycaster();
+    const point = new THREE.Vector2();
+    let click;
+    canvas.addEventListener('pointerdown', (event) => {
+      if (cleanup.active && event.isPrimary && event.button === 0) {
+        click = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      }
+    });
+    canvas.addEventListener('pointercancel', () => { click = null; });
+    canvas.addEventListener('pointerup', (event) => {
+      const down = click;
+      click = null;
+      if (!down || down.id !== event.pointerId || Math.hypot(event.clientX - down.x, event.clientY - down.y) > 6) return;
+      const rect = canvas.getBoundingClientRect();
+      point.set((event.clientX - rect.left) / rect.width * 2 - 1, 1 - (event.clientY - rect.top) / rect.height * 2);
+      camera.updateMatrixWorld();
+      ray.setFromCamera(point, camera);
+      const id = cleanup.pick((meshes) => ray.intersectObjects(meshes, false)[0]?.object);
+      if (id) cleanupEditor.select(id);
+    });
+  }
   renderer.render(world, camera);
   if (gl.isContextLost()) return;
   api.ready = true;
@@ -340,6 +408,7 @@ async function boot() {
   draw = (dt) => {
     if (!started) return;
     elapsed += dt;
+    cleanup?.advance(dt);
     backends.active?.update(dt);
     const inspect = intent.takeInteract();
     if (!panelOpen() && inspect) inspection?.open(inspect.point);

@@ -480,6 +480,8 @@ export default {
   "train.down": "Bajar de la cabina",
   "riding.verb": "Cabalgando",
   "riding.standing": "quieto",
+  "transit.riding": "Viajando en",
+  "transit.getOff": "Bajarse",
   "riding.walk": "al paso",
   "riding.trot": "al trote",
   "riding.canter": "a medio galope",

@@ -275,10 +275,13 @@ def install(ident, mesh_and_origin, transform, *, tagged):
     obj = bpy.data.objects.new(prefix + ident, mesh)
     bpy.context.collection.objects.link(obj)
     obj.matrix_world = transform @ Matrix.Translation(origin)
-    if not tagged:
-        return None
-    obj["placeObject"] = ident
-    vertices = [obj.matrix_world @ vertex.co for vertex in mesh.vertices]
+    if tagged:
+        obj["placeObject"] = ident
+    return obj
+
+
+def object_bounds(obj):
+    vertices = [obj.matrix_world @ vertex.co for vertex in obj.data.vertices]
     return {key: [round(op(p[i] for p in vertices), 4) for i in range(3)]
             for key, op in (("min", min), ("max", max))}
 
@@ -318,10 +321,86 @@ def replacement(edit, archetypes, materials, models, pieces, offset):
     return install(ident, surface.mesh(ident), offset, tagged=tagged)
 
 
-def cleanup(recipe):
+def discard_faces(mesh, indices):
+    if not indices:
+        return
+    bm = bmesh.new()
+    try:
+        bm.from_mesh(mesh)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[bm.faces[i] for i in indices], context="FACES")
+        bm.to_mesh(mesh)
+        mesh.update()
+    finally:
+        bm.free()
+
+
+def export_review(recipe, originals, pieces, path):
+    """Export the raw shell and editable items before applying the authored cleanup."""
+    from cleanup_recipe import review_object_ids
+
+    editable = review_object_ids(recipe)
+    discarded = {obj: [] for obj in originals}
+    for ident in [*editable, *(edit["id"] for edit in recipe["objects"] if edit["action"] == "remove")]:
+        for obj, indices, _ in pieces[ident]:
+            discarded[obj].extend(indices)
+
+    view = bpy.context.view_layer
+    active = view.objects.active
+    selected = list(bpy.context.selected_objects)
+    names, meshes, shell = [], [], []
+    try:
+        for obj in selected:
+            obj.select_set(False)
+        for original, indices in discarded.items():
+            if len(indices) == len(original.data.polygons):
+                continue
+            mesh = original.data.copy()
+            meshes.append(mesh)
+            discard_faces(mesh, indices)
+            obj = bpy.data.objects.new("place-scan-shell", mesh)
+            bpy.context.collection.objects.link(obj)
+            names.append(obj.name)
+            obj.matrix_world = original.matrix_world
+            obj.select_set(True)
+            shell.append(obj)
+        if not shell:
+            raise ValueError("The original review has no remaining scan shell")
+        view.objects.active = shell[0]
+        if len(shell) > 1:
+            bpy.ops.object.join()
+        shell[0]["placeScanShell"] = True
+        for ident in editable:
+            part = Surface()
+            for obj, indices, _ in pieces[ident]:
+                part.copy(obj, indices)
+            model = part.mesh(ident)
+            meshes.append(model[0])
+            obj = install(ident, model, Matrix.Identity(4), tagged=True)
+            names.append(obj.name)
+            obj.select_set(True)
+        view.update()
+        bpy.ops.export_scene.gltf(filepath=str(path), export_format="GLB", use_selection=True,
+                                  export_keep_originals=True, export_image_format="AUTO", export_normals=False,
+                                  export_cameras=False, export_lights=False, export_extras=True)
+    finally:
+        for name in names:
+            if obj := bpy.data.objects.get(name):
+                bpy.data.objects.remove(obj, do_unlink=True)
+        for mesh in meshes:
+            if not mesh.users:
+                bpy.data.meshes.remove(mesh)
+        view.objects.active = active
+        for obj in selected:
+            obj.select_set(True)
+
+
+def cleanup(recipe, *, review=None):
     objects = [obj for obj in bpy.context.scene.objects if obj.type == "MESH"]
     materials = {material.name: material for obj in objects for material in obj.data.materials if material}
     pieces = source_pieces(recipe, objects)
+    if review:
+        export_review(recipe, objects, pieces, review)
     discard = {obj: [] for obj in objects}
     catalog = []
     models = {}
@@ -333,32 +412,21 @@ def cleanup(recipe):
             continue
         offset = Matrix.Translation(Vector(edit.get("offset", [0, 0, 0])))
         if action == "replace":
-            bounds = replacement(edit, recipe.get("archetypes", {}), materials, models, pieces[ident], offset)
+            model = replacement(edit, recipe.get("archetypes", {}), materials, models, pieces[ident], offset)
         else:
             surface = Surface()
             for obj, indices, _ in pieces[ident]:
                 surface.copy(obj, indices)
             if action == "repair":
                 surface.smooth(**edit["smooth"])
-            bounds = install(ident, surface.mesh(ident), offset, tagged="catalog" in edit)
+            model = install(ident, surface.mesh(ident), offset, tagged="catalog" in edit)
         if "catalog" in edit:
-            entry = {"id": ident, **edit["catalog"], "bounds": bounds}
+            entry = {"id": ident, **edit["catalog"], "bounds": object_bounds(model)}
             if "archetype" in edit:
                 entry["archetype"] = edit["archetype"]
             catalog.append(entry)
     for obj, indices in discard.items():
-        if not indices:
-            continue
-        mesh = obj.data
-        bm = bmesh.new()
-        try:
-            bm.from_mesh(mesh)
-            bm.faces.ensure_lookup_table()
-            bmesh.ops.delete(bm, geom=[bm.faces[i] for i in indices], context="FACES")
-            bm.to_mesh(mesh)
-            mesh.update()
-        finally:
-            bm.free()
+        discard_faces(obj.data, indices)
     if patches := recipe.get("surfaces"):
         from blender_infill import install_surfaces
         install_surfaces(patches, materials)

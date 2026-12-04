@@ -71,6 +71,9 @@ export default register('hud', {
   // T-3560: in the saddle (riding.js), on the travel bar.
   'riding.verb': 'Riding',
   'riding.standing': 'standing',
+  // T-3978: aboard a train, a horse car or an omnibus (transit-ride.js), on the travel bar.
+  'transit.riding': 'Riding',
+  'transit.getOff': 'Get off',
   'riding.walk': 'walking',
   'riding.trot': 'trotting',
   'riding.canter': 'cantering',
