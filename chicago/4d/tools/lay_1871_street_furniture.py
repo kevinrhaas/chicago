@@ -353,6 +353,40 @@ def lake_park_trees():
     return out, card
 
 
+#: T-3996: no tree stands on a laid railway track (data/railway/1871.json, tools/lay_railways_1871.py):
+#: a street or yard tree whose trunk is nearer a track's centreline than this is left out, as the
+#: city's own trees are (generators/city_1871_emit.py, 1.6 m from the trunk's box). 2.2 m is half
+#: a car's width and a little: the owner found a tree on the line where it crosses Harrison Street.
+TRACK_TREE_CLEAR_M = 2.2
+#: T-3996: a lamp, post or hydrant keeps this far (plus its own radius) from a track's centreline.
+TRACK_ITEM_CLEAR_M = 1.6
+
+
+def track_bins_1871():
+    """The laid tracks' centreline segments, binned by 50 m (none while the railway is not laid)."""
+    path = ROOT / "data/railway/1871.json"
+    bins = defaultdict(list)
+    if not path.exists():
+        return bins
+    for t in json.loads(path.read_text())["tracks"]:
+        P = t["centreline_local_m"]
+        for a, b in zip(P, P[1:]):
+            for i in range(int(min(a[0], b[0]) // 50) - 1, int(max(a[0], b[0]) // 50) + 2):
+                for j in range(int(min(a[1], b[1]) // 50) - 1, int(max(a[1], b[1]) // 50) + 2):
+                    bins[(i, j)].append((a, b))
+    return bins
+
+
+def on_track(bins, e, n, clear=TRACK_TREE_CLEAR_M) -> bool:
+    for a, b in bins.get((int(e // 50), int(n // 50)), ()):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        L = dx * dx + dy * dy or 1e-9
+        f = max(0.0, min(1.0, ((e - a[0]) * dx + (n - a[1]) * dy) / L))
+        if math.hypot(e - a[0] - dx * f, n - a[1] - dy * f) < clear:
+            return True
+    return False
+
+
 def phase(text: str) -> float:
     return int(hashlib.sha1(text.encode()).hexdigest()[:8], 16) / 0xFFFFFFFF
 
@@ -879,6 +913,13 @@ def build() -> dict:
             t += TREE_SPACING_M
             k += 1
     yard = yard_trees(ctx, core, house_district)
+    # T-3996: no tree on a laid track (TRACK_TREE_CLEAR_M)
+    tbins = track_bins_1871()
+    railed = len(trees) + len(outer) + len(yard)
+    trees = [tr for tr in trees if not on_track(tbins, tr["e"], tr["n"])]
+    outer = [tr for tr in outer if not on_track(tbins, tr["e"], tr["n"])]
+    yard = [tr for tr in yard if not on_track(tbins, tr["e"], tr["n"])]
+    LAST.update(trees_on_track=railed - len(trees) - len(outer) - len(yard))
     bad = check_trees(trees, walks, ways, ccell, solid) + check_trees(outer, outer_walks, oways, ccell, solid) \
         + check_yard_trees(yard, ctx)
     outer += yard
@@ -1011,6 +1052,11 @@ def build() -> dict:
         },
     }
     kinds.update(dress_kinds())
+    # T-3996: no hitching post on a laid track (the lamps and poles carry the street signs and wires,
+    # so they keep their places; a dress item already keeps clear in build_dress's clear()).
+    rail = track_bins_1871()
+    items = [it for it in items
+             if not (it["kind"] == "hitching_post" and on_track(rail, it["e"], it["n"], TRACK_ITEM_CLEAR_M))]
     count = defaultdict(int)
     for it in items:
         count[it["kind"]] += 1
@@ -1443,7 +1489,11 @@ def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None):
     for q in pts:
         grid[(int(q[0] // 10), int(q[1] // 10))].append(q)
 
+    rail = track_bins_1871()
+
     def clear(p, r, group=None):
+        if on_track(rail, p[0], p[1], TRACK_ITEM_CLEAR_M + r):  # T-3996: nothing stands on a track
+            return False
         for i in range(int((p[0] - 3) // 10), int((p[0] + 3) // 10) + 1):
             for k in range(int((p[1] - 3) // 10), int((p[1] + 3) // 10) + 1):
                 for q in grid[(i, k)]:
