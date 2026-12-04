@@ -47,6 +47,9 @@ const BOOT_MS = Number(process.env.QA_BOOT_MS) || 900000;
 const STOP_FILTER = process.env.QA_STOPS ? new Set(process.env.QA_STOPS.split(',').map(Number)) : null;
 const TOWN = (process.env.QA_TOWN ?? '').split(',').filter(Boolean).map(Number);
 const SHOTS = !!process.env.QA_SHOTS;
+// QA_VIEWS="jaunt#stop=e,n,yaw,pitch;..." : after that stop's run, a picture from each view too
+// (the eye moved there and back; the stop's figures as the run left them).
+const VIEWS = (process.env.QA_VIEWS ?? '').split(';').filter(Boolean).map((x) => { const [k, v] = x.split('='); return [k, v.split(',').map(Number)]; });
 // QA_TRACE=person,person: every frame's place, weight and tier of those people (and the crowd's read count, the day's hour).
 const TRACE = (process.env.QA_TRACE ?? '').split(',').filter(Boolean);
 
@@ -310,7 +313,22 @@ try {
       const stopId = await page.evaluate(() => { const st = window.__chicago4d.jaunts.state; return st?.visited?.[st.stopIndex]?.id ?? null; });
       // A staged stop is played until its last beat has had time to finish (its walks), up to STAGE_MAX_S.
       const staged = stageSpan(id, stopId);
-      if (!STOP_FILTER || STOP_FILTER.has(s)) { await load(); await runFrames(`${id}#${s}:${stopId}`, staged ? Math.min(STAGE_MAX_S, Math.max(SECONDS, staged + 8)) : SECONDS); }
+      if (!STOP_FILTER || STOP_FILTER.has(s)) {
+        await load(); await runFrames(`${id}#${s}:${stopId}`, staged ? Math.min(STAGE_MAX_S, Math.max(SECONDS, staged + 8)) : SECONDS);
+        for (const [k, v] of VIEWS.filter(([k]) => k === `${id}#${s}`)) {
+          const url = await page.evaluate((v) => {
+            const a = window.__chicago4d, w = a.walker, back = { local_e: w.state.e, local_n: w.state.n, yaw_deg: w.bearingDeg, pitch_deg: ((w.state.pitch ?? 0) * 180) / Math.PI };
+            w.teleport({ local_e: v[0], local_n: v[1], yaw_deg: v[2], pitch_deg: v[3] ?? 0 });
+            a.__qaMotion.frames(2, 1);
+            const shot = a.renderer.domElement.toDataURL('image/jpeg', 0.85);
+            w.teleport(back); a.__qaMotion.frames(1, 1000);
+            return shot;
+          }, v);
+          const file = path.join(out, `${SCENE}-${k.replace(/[^a-z0-9-]+/gi, '_')}-view.jpg`);
+          fs.writeFileSync(file, Buffer.from(url.split(',')[1], 'base64'));
+          console.log(`  wrote ${file}`);
+        }
+      }
       const more = await page.evaluate(() => {
         const a = window.__chicago4d, done = (p) => !p || ['ended', 'closing', 'outcome', 'complete', 'completed', 'idle', 'menu'].includes(p);
         const st = a.jaunts.state;

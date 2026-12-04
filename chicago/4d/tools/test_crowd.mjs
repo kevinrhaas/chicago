@@ -416,6 +416,11 @@ ok(sample.every((x) => !Object.prototype.hasOwnProperty.call(x, 'day')), 'readin
   listed.push({ person: 'c', at: { e: -5, n: 30, heading_deg: 0 } });
   run(2.75);
   ok(at('c') && Math.abs(at('c').e + 5) < 0.01, `at a cut (the hour set), one newly out is where his hour has him (${JSON.stringify(at('c'))})`);
+  // T-3553: the hour set again (a jaunt stop's), read on that frame, not READ_S later.
+  hour = 17;
+  listed.push({ person: 'f', at: { e: -7, n: 33, heading_deg: 0 } });
+  layer.update(0.05, camera, { e: 0, n: 0 });
+  ok(at('f') && Math.abs(at('f').e + 7) < 0.01, `a clock set is read on the frame it lands (${JSON.stringify(at('f'))})`);
   // T-3553 (owner, 2026-12-04: "people disappearing"): Eve, with no door to walk in at, is no
   // longer listed (a jaunt holds the town back): she dissolves out where she stands, never in a frame.
   listed.push({ person: 'e', at: { e: 8, n: 45, heading_deg: 0 } });

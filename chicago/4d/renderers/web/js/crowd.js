@@ -1539,7 +1539,13 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       const v = visitor && Number.isFinite(visitor.e) ? { e: visitor.e, n: visitor.n } : { e: eye.x, n: -eye.z };
       // A figure let go back to the crowd is drawn again at once, from its day.
       if ((days?.handedBack ?? 0) !== handedBack) { handedBack = days.handedBack; readAt = -Infinity; }
-      if (clock - readAt > READ_S || !readFrom || Math.hypot(v.e - readFrom.e, v.n - readFrom.n) > READ_MOVE_M) {
+      // T-3553 (the owner, 2026-12-04: "people disappearing"): a clock set (a jaunt stop's hour, a
+      // date chosen) is read on the frame it lands, with the light: the town stood on in the old
+      // hour for up to READ_S after the sky had changed, then was re-placed all at once.
+      const now = days?.when ?? null;
+      const clockSet = !!now && !!readWhen && ((now.date ?? null) !== (readWhen.date ?? null)
+        || (Number.isFinite(now.hour) && Number.isFinite(readWhen.hour) && Math.abs(now.hour - readWhen.hour) > CUT_H));
+      if (clockSet || clock - readAt > READ_S || !readFrom || Math.hypot(v.e - readFrom.e, v.n - readFrom.n) > READ_MOVE_M) {
         const r0 = performance.now();
         read(v); sortAt = -Infinity;
         stats.readMs = performance.now() - r0;
