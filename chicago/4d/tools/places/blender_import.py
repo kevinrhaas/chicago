@@ -123,7 +123,7 @@ def object_blocks(objects, shell, footprint, radius):
     return result
 
 
-def walk_grid(vertices, faces, requested_spawn, *, cell=GRID_M, radius=WALK_RADIUS_M, movable=None):
+def walk_grid(vertices, faces, requested_spawn, *, cell=GRID_M, radius=WALK_RADIUS_M, movable=None, furniture=()):
     """Sample floor, overhead clearance and shoulder room in the scan's local metres."""
     floor = floor_height(vertices, faces)
     east = round(math.floor(min(v.x for v in vertices) / cell) * cell, 3)
@@ -149,7 +149,15 @@ def walk_grid(vertices, faces, requested_spawn, *, cell=GRID_M, radius=WALK_RADI
 
     if movable is not None:
         shell = cells.copy()
-        blocks = object_blocks(movable, shell, (east, north, cell, columns, rows), radius)
+        grid = (east, north, cell, columns, rows)
+        blocks = object_blocks(movable, shell, grid, radius)
+        if furniture:
+            from blender_furniture_bake import floor_at, footprint_cells
+            for placement in furniture:
+                floor_at(placement, grid, shell)
+                spans = cell_spans(footprint_cells(placement, grid, shell, WALK_RADIUS_M))
+                if spans:
+                    blocks.append({"id": placement["id"], "spans": spans})
         for block in blocks:
             spans = block["spans"]
             for start, count in zip(spans[::2], spans[1::2]):
@@ -256,6 +264,7 @@ def main():
     parser.add_argument("--spawn", nargs=3, type=float)
     parser.add_argument("--recipe", type=Path)
     parser.add_argument("--review", type=Path)
+    parser.add_argument("--furniture", type=Path)
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -274,9 +283,10 @@ def main():
         retired_textures = source_colors - scan_color_paths()
     navigation = dict(recipe.get("navigation", {}))
     dynamic = navigation.pop("dynamicObjects", False)
-    shell, movable = navigation_meshes(catalog) if dynamic else (None, None)
+    furniture = json.loads(args.furniture.read_text()) if args.furniture else []
+    shell, movable = navigation_meshes(catalog) if dynamic or furniture else (None, None)
     vertices, faces = scan_geometry(shell)
-    walking = walk_grid(vertices, faces, args.spawn, movable=movable, **navigation)
+    walking = walk_grid(vertices, faces, args.spawn, movable=movable, furniture=furniture, **navigation)
     if retired_textures:
         walking["retiredSourceTextures"] = sorted(retired_textures)
     models = [obj for entries in movable.values() for obj in entries] if movable is not None else []
@@ -292,12 +302,16 @@ def main():
             if (not (0 <= col < grid["columns"] and 0 <= row < grid["rows"])
                     or grid["floor_mm"][row * grid["columns"] + col] is None):
                 raise ValueError(f"Cleanup route cannot reach {stop['name']} from the entry")
+        if furniture:
+            from blender_furniture_bake import install_furniture
+            catalog.extend(install_furniture(furniture, grid))
         if catalog:
             walking["objects"] = catalog
     args.navigation.write_text(json.dumps(walking))
     # Blender's keep-originals mode excludes generated patch images. The packager restores source bytes.
-    bpy.ops.export_scene.gltf(filepath=str(args.glb), export_format="GLB", export_keep_originals=not recipe.get("surfaces"),
-                              export_image_format="AUTO", export_normals=False,
+    bpy.ops.export_scene.gltf(filepath=str(args.glb), export_format="GLB",
+                              export_keep_originals=not (recipe.get("surfaces") or furniture),
+                              export_image_format="AUTO", export_normals=bool(furniture),
                               export_cameras=False, export_lights=False, export_extras=bool(args.recipe))
     if args.blend:
         bpy.ops.file.pack_all()
