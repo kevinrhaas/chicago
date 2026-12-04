@@ -126,6 +126,20 @@ export const LOOP_FADE_S = 1.2;
 /** T-3553: seconds a walker to and fro takes to turn round at an end, at the end of its pause there. */
 export const TURN_S = 0.9;
 /**
+ * T-3553 (the owner, 2026-12-04: "people 30 to 60 m away can still turn sharply in one frame"):
+ * a walker drawn here turns at a walk's rate (degrees a second, as humans.js PATH_TURN_DEG_S)
+ * and never more than TURN_FRAME_DEG in one frame, where its way bends at a corner or the
+ * figure it stands in for turns on a long frame. A person newly drawn, or after a gap, faces
+ * their way at once.
+ */
+export const TURN_DEG_S = 220;
+export const TURN_FRAME_DEG = 14;
+/** T-3553: a drawn walker's height follows a kerb at most KERB_RISE metres a metre walked (and
+ *  KERB_CREEP_M a frame standing); a move of KERB_SNAP_M or more at once is not walked. */
+export const KERB_RISE = 1.5;
+export const KERB_CREEP_M = 0.01;
+export const KERB_SNAP_M = 2;
+/**
  * T-3553 (the owner, 2026-11-29, the Great Fire: "mid distance people materializing out of thin
  * air"; at the fire's edge: "watch people materialize and fade in and out in front of me ... they
  * should not disappear or fade in and out to nothing"). A walker on a loop keeps the lap they are
@@ -1391,7 +1405,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   // the layer has drawn: no reading, no loading or baking, no new mesh, no write. A paused
   // scene is still (the smoke's restore captures wait for one); the town resumes with it.
   let wrote = false;
-  let frameNo = 0, lastFar = 0;
+  let frameNo = 0, lastFar = 0, drawNo = 0;
 
   /**
    * Where `k` people out at one point (a household at its door, a company at its muster) stand:
@@ -1475,7 +1489,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     },
     /** T-3816: the nearest `n` drawn now (where, how far, the weights), for the harness. */
     sample(n = 5) {
-      return order.slice(0, n).map((p) => ({ key: p.key, e: +p.e.toFixed(1), n: +p.n.toFixed(1), y: p.y == null ? null : +p.y.toFixed(2), d: +(p.d ?? -1).toFixed(1),
+      return order.slice(0, n).map((p) => ({ key: p.key, e: +p.e.toFixed(1), n: +p.n.toFixed(1), y: p.y == null ? null : +p.y.toFixed(2), yd: p.yd == null ? null : +p.yd.toFixed(2), d: +(p.d ?? -1).toFixed(1),
         wm: +(p.wm ?? 0).toFixed(2), wf: +(p.wf ?? 0).toFixed(2), body: p.body?.status ?? null, baked: !!p.body?.baked, fade: p.loopFade ?? null,
         built: !!p.built, actor: p.actor?.id ?? null, handing: p.handing?.id ?? null, refused: p.refused ?? null, going: !!p.going, gone: !!p.gone }));
     },
@@ -1601,6 +1615,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       const haveAtlas = ensureAtlas();
       let baked = 0, bakeMs = 0, groundMs = 0;
       const step = Math.max(0, dt || 0);
+      drawNo++;
       for (const p of order) {
         if (half && p.route && p.t >= 1 && p.tt >= 1 && p.v === p.tv && !p.handing) { p.lag = (p.lag ?? 0) + step; continue; }
         if (p.built) {
@@ -1656,9 +1671,23 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           groundMs += performance.now() - g0;
           p.y = Number.isFinite(h) ? h : 0; p.ye = p.e; p.yn = p.n;
         }
+        // T-3553 (the owner, 2026-12-04: people "pop up or down 0.5 m at the edge of a raised plank
+        // walk"): drawn, a walker's height follows the ground at a step's pace, KERB_RISE a metre
+        // walked, as humans.js stepGround does; on a way's own heights (standY), new, after a gap
+        // or moved further than a walk at once, it is where the ground is.
+        {
+          const moved = p.yd == null ? Infinity : Math.hypot(p.e - p.yde, p.n - p.ydn);
+          if (Number.isFinite(standY) || !(moved < KERB_SNAP_M) || drawNo - (p.ydAt ?? -9) > 3) p.yd = p.y;
+          else { const most = Math.max(moved * KERB_RISE, KERB_CREEP_M), d = p.y - p.yd; p.yd += Math.abs(d) <= most ? d : Math.sign(d) * most; }
+          p.ydAt = drawNo; p.yde = p.e; p.ydn = p.n;
+        }
         if (!p.look || (!p.look.looked && kit) || p.look.body !== b.body || p.look.season !== (humans?.season ?? 'summer')) p.look = looksOf(p.lookKey ?? p.key, b.body, p.dressOf ?? p.key,
           p.actor ?? { personId: p.key, instance: { appearance: { asset_id: p.assetId } } });
-        const yaw = Math.PI - ((p.heading ?? 0) * Math.PI) / 180;
+        const want = p.heading ?? 0;
+        if (p.hd == null || drawNo - (p.hdAt ?? -9) > 3) p.hd = want;
+        else { const d = ((want - p.hd + 540) % 360) - 180, most = Math.min(TURN_DEG_S * step, TURN_FRAME_DEG); p.hd = (p.hd + Math.max(-most, Math.min(most, d)) + 360) % 360; }
+        p.hdAt = drawNo;
+        const yaw = Math.PI - (p.hd * Math.PI) / 180;
         // The walk's frame: the stride's phase by the ground covered. T-3816: at the person's own
         // pace, a longer stride the faster (as the square root of the speed), and a run's frames
         // and stride past RUN_FROM_M_S where the body has them.
@@ -1672,7 +1701,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         if (p.wm > 0 && !(nMid < caps.mid && b.mesh && b.mesh.count < b.attrs.cap)) wf += p.wm;
         else if (p.wm > 0) {
           const i = b.mesh.count++;
-          w3.set(p.e, p.y, -p.n);
+          w3.set(p.e, p.yd, -p.n);
           q.setFromAxisAngle(up, yaw); s3.setScalar(p.look.scale);
           m4.compose(w3, q, s3);
           b.mesh.setMatrixAt(i, m4);
@@ -1689,7 +1718,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         }
         if (!half && wf > 0 && haveAtlas && b.baked && cardAttrs && nFar < Math.min(caps.far, cardAttrs.cap)) {
           const i = nFar++;
-          cardAttrs.pos.setXYZW(i, p.e, p.y, -p.n, yaw);
+          cardAttrs.pos.setXYZW(i, p.e, p.yd, -p.n, yaw);
           const pose = p.walk ? (p.cycle < 0.5 ? 1 : 2) : 0;
           cardAttrs.cell.setXYZW(i, p.look.scale, rows.get(p.assetId) * cardCols + pose * CARD_YAWS, Math.min(1, wf), p.look.shade);
           const dc = p.look.card;
@@ -1703,11 +1732,11 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           const l = loadMesh(p.load);
           if (l.mesh.count < l.cap) {
             const j = l.mesh.count++, sp = l.spec, sc = p.look.scale, hgt = (b.body.height || 1.7) * sc;
-            const hr = ((p.heading ?? 0) * Math.PI) / 180, fe = Math.sin(hr), fn = Math.cos(hr);
+            const hr = (p.hd * Math.PI) / 180, fe = Math.sin(hr), fn = Math.cos(hr);
             const right = sp.at[0], ahead = sp.at[2];
             const bob = p.load === 'trunk' ? 0 : 0.025 * Math.sin(p.cycle * Math.PI * 4);
             const le = p.e + fe * ahead + fn * right, ln = p.n + fn * ahead - fe * right;
-            loadP.set(le, p.y + sp.at[1] * hgt + bob, -ln);
+            loadP.set(le, p.yd + sp.at[1] * hgt + bob, -ln);
             loadQ.setFromAxisAngle(up, yaw);
             l.mesh.setMatrixAt(j, m4.compose(loadP, loadQ, loadS));
             const cs = sp.colours[p.loadHue ??= Math.floor(hash01(`load:${p.key}`) * sp.colours.length)];
