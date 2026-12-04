@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3569, ts: '2026-12-04T22:47:23.276Z', date: 'Dec 4, 2026, 4:47 PM CT', title: 'People fade out, not vanish; jaunt figures clear of walls', kind: 'fix',
+    items: [
+      'Townspeople leaving the street during a jaunt dissolve where they stand instead of blinking out.',
+      'Jaunt figures standing at a hung door walk in through it.',
+      'Eleven jaunt figures in 1812, 1871 and 1904 no longer start in or walk through a building.',
+    ] },
   { v: 3568, ts: '2026-12-04T21:56:56.040Z', date: 'Dec 4, 2026, 3:56 PM CT', title: '1871 firehouses, police stations, the Bridewell and hospitals', kind: 'feature',
     items: [
       'Twenty fire engine, ladder and hose houses stand at their 1871 directory addresses.',

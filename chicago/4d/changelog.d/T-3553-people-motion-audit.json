@@ -1,9 +1,0 @@
-{
-  "title": "People fade out, not vanish; jaunt figures clear of walls",
-  "kind": "fix",
-  "items": [
-    "Townspeople leaving the street during a jaunt dissolve where they stand instead of blinking out.",
-    "Jaunt figures standing at a hung door walk in through it.",
-    "Eleven jaunt figures in 1812, 1871 and 1904 no longer start in or walk through a building."
-  ]
-}
