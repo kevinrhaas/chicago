@@ -264,6 +264,9 @@ step "A VR headset walks the town through WebXR: hidden without one, booted as a
 step "A Bluetooth game controller walks, looks, flies and drives the menus, and its keys are the keyboard's own (T-3749)" \
   node tools/check_gamepad.mjs
 
+step "A moving train, horse car or omnibus offers Board within reach of its side; aboard, the eye rides it and Get off sets the visitor down beside it (T-3978)" \
+  node tools/test_transit_ride.mjs
+
 step "Window mode sets a phone or iPad down where it stands and turns with it: the datum projection, the compass, the GPS hysteresis (T-3577)" \
   node tools/check_window_mode.mjs
 

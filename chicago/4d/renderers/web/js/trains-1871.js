@@ -853,6 +853,29 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   }
 
   const carTmp = {};
+  /** T-3978: one car of a shown train, posed as update() draws it. */
+  function poseOfCar(x, car, out) {
+    const sgn = x.dir === 'out' ? 1 : -1;
+    const front = x.head - sgn * car.u, rear = front - sgn * car.length;
+    const inset = car.length * 0.22;
+    return carPose(x.way, front - sgn * inset, rear + sgn * inset, out);
+  }
+  /** T-3978: which of a train's cars a visitor rides: its coaches, else its baggage cars, else the engine. */
+  function rideCars(x) {
+    const by = (k) => x.cons.cars.map((c, i) => (c.kind === k ? i : -1)).filter((i) => i >= 0);
+    if (x.kind !== 'freight' && !x.local) {
+      const coaches = by('coach');
+      if (coaches.length) return coaches;
+      const baggage = by('baggage');
+      if (baggage.length) return baggage;
+    }
+    return by('loco');
+  }
+  const roadName = (road) => {
+    const s = String(road?.name ?? 'railroad');
+    if (/freight/i.test(s)) return s.replace(/,.*$/, '').replace(/ freight$/i, '');
+    return s.replace(/, [^,]*divisions?$/, '').replace(/ (Railroad|Railway)$/, '');
+  };
   function update(dt, camera, { paused = false } = {}) {
     if (!Number.isFinite(dt) || dt < 0) dt = 0;
     hide = hidden();
@@ -940,6 +963,61 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
         drawn: Object.fromEntries([...Object.values(meshes), farBox, locoFar, drivers, smoke, letters].filter(Boolean).map(m => [m.name, m.count])),
         closed: [...closedAt.entries()].filter(([, m]) => { const f = fireMinute(); return f !== null && f >= m; }).map(([k]) => k),
       };
+    },
+    /**
+     * T-3978: the cars a visitor near (e, n) could step onto (transit-ride.js): a passenger
+     * train's coaches (its baggage cars when it has none), a freight's or a switching engine's
+     * locomotive (the visitor rides in its cab). { id, kind, word, name, e, n, yaw, length, width, speed }.
+     */
+    boardable(e, n, r = 40) {
+      const out = [];
+      if (hide) return out;
+      for (const x of trips) {
+        if (x.state !== 'shown' || x.head === null) continue;
+        const hp = x.way.at(x.head, tmpB);
+        if (Math.hypot(hp.e - e, hp.n - n) > r + x.cons.length) continue;
+        const picks = rideCars(x);
+        for (const i of picks) {
+          const car = x.cons.cars[i];
+          const p = poseOfCar(x, car, {});
+          if (Math.hypot(p.e - e, p.n - n) > r + car.length / 2) continue;
+          const road = roadsList[roadIndex.get(x.road) ?? 0];
+          const engine = car.kind === 'loco';
+          out.push({ id: `train:${x.id}#${i}`, kind: 'train', word: engine ? 'engine' : 'train',
+            name: `${roadName(road)} ${engine ? (x.local ? 'switching engine' : 'freight engine') : 'train'}`,
+            e: p.e, n: p.n, y: p.y, height: stock[car.kind]?.height_m ?? 4.3,
+            yaw: p.yaw, length: car.length, width: stock[car.kind]?.width_m ?? 3, speed: x.speed ?? 0 });
+        }
+      }
+      return out;
+    },
+    /**
+     * T-3978: where a visitor riding car `id` stands this frame: on a coach's platform at the end
+     * nearer where they got on, or in an engine's cab. { e, n, y (their feet), heading, speed,
+     * halfWidth, end } (end: an outgoing train has run out to the city's drawn end of its track),
+     * or null when the train is gone.
+     */
+    seat(id, { u = null } = {}) {
+      const m = /^train:(.+)#(\d+)$/.exec(id);
+      if (!m) return null;
+      const x = trips.find((t) => t.id === m[1]);
+      if (!x || x.state !== 'shown' || x.head === null) return null;
+      const car = x.cons.cars[Number(m[2])];
+      if (!car) return null;
+      const p = poseOfCar(x, car, {});
+      const engine = car.kind === 'loco';
+      // the platform at the end they boarded nearer (u: along the car from its middle, forward +)
+      const end = (u ?? 1) >= 0 ? 1 : -1;
+      const z = engine ? -4.55 : end * (car.length / 2 - 0.4);
+      const xOff = engine ? 0.55 : 0.35;
+      const fe = Math.sin(p.yaw), fn = -Math.cos(p.yaw), re = -fn, rn = fe;
+      const floor = engine ? 1.55 : 1.3;
+      const heading = ((Math.atan2(fe, fn) * 180 / Math.PI) + 360) % 360;
+      const out = { e: p.e + fe * z + re * xOff, n: p.n + fn * z + rn * xOff, y: p.y + floor, heading, speed: x.speed ?? 0,
+        halfWidth: (stock[car.kind]?.width_m ?? 3) / 2, seated: false, end: false };
+      // an outgoing train past the city's drawn track (it runs on out of sight past the terrain's edge)
+      if (!x.local && x.dir === 'out' && x.head > x.way.length - 25) out.end = true;
+      return out;
     },
     /** The nearest shown train to (e, n): { id, e, n, d }. */
     nearest(e, n) {
