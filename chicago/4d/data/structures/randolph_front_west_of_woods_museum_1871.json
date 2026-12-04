@@ -1,0 +1,567 @@
+{
+ "id": "randolph_front_west_of_woods_museum_1871",
+ "name": "Baker's Wood Engraving Rooms block, Randolph Street",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "stores and offices",
+  "confidence": "attested",
+  "sources": [
+   "jevne_almini_1866_woods_museum_plate",
+   "jevne_almini_1866_chicago_illustrated"
+  ],
+  "note": "Stores below, offices and workrooms over them: the Pittsburgh, Fort Wayne & Chicago railway ticket office (Sheahan: at the Clark Street corner), Baker's wood engraving rooms, Isaac Hitt & Co. (real estate and war claims), a book bindery, G. G. Thomas (ivory turner) and Child's (engraver), as the plate letters them in 1866."
+ },
+ "built": {
+  "value": 1860,
+  "confidence": "reconstructed",
+  "sources": [
+   "jevne_almini_1866_woods_museum_plate"
+  ],
+  "note": "Standing when drawn in 1866; the year it was built is not known."
+ },
+ "research_note": "BAKER'S BLOCK, the three-storey front from the Clark Street corner to Wood's Museum on Randolph Street's north side, built by T-3955 to the plate 'Col. Wood's Museum' in Chicago Illustrated (1866-1867), whose letterpress puts the Pittsburgh, Fort Wayne & Chicago ticket office at the Clark Street corner. Its storeys, windows, cornice and boards are read through the museum's solved camera. The occupants are the plate's of 1866 and may have changed by 1871.",
+ "phases": [
+  {
+   "id": "front_1866_1871",
+   "documented_range": {
+    "from": "1866-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+     "jevne_almini_1866_woods_museum_plate"
+    ],
+    "note": "Drawn in 1866 beside Wood's Museum; taken as standing until the fire of 9 October 1871."
+   },
+   "build_note": "Built T-3955 (2026-12-04): stands in the 1871 scene on the landmark_1871 archetype beside Wood's Museum, read off the same plate, replacing the generated street fronts at its place.",
+   "position": {
+    "utm_e": 447664.58,
+    "utm_n": 4637154.37,
+    "rotation_deg": 0.0,
+    "symbolic_location": "North-east corner of Clark and Randolph Streets, Nos. 119 to 125 Randolph, to Wood's Museum.",
+    "confidence": "inferred",
+    "sources": [
+     "jevne_almini_1866_woods_museum_plate",
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "The front's west end, the footprint's origin, at local E 591.88 N -241.43 on the 1871 plan's north building line of Randolph Street (data/context/1871/directory_fronts.json, randolph_n_dearborn_clark: Clark's east line at E 591.88, Dearborn's west line at E 692.22). The plate's order along the street fixes it against Wood's Museum; its length is the plate's, through the museum's solved camera, fitted to the block.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's street lines in the order the plate draws the fronts; no traced footprint is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0,
+      0
+     ],
+     [
+      23.61,
+      0
+     ],
+     [
+      23.61,
+      20.0
+     ],
+     [
+      0,
+      20.0
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "jevne_almini_1866_woods_museum_plate"
+    ],
+    "note": "The front's 23.61 m is the plan's room between Clark Street's east line and the museum (the plate, through the camera, draws 24.6 m); the corner front's 3 m and the 20 m depth are reconstructed."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "attested",
+      "sheet": "randolph_front_west_of_woods_museum_1871",
+      "fire": {
+       "fate": "burned",
+       "left": "walls",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "The north side of Randolph Street between Clark and Dearborn burned on the night of 8-9 October 1871; that the brick walls stood afterwards is reconstructed."
+      },
+      "blocks": [
+       {
+        "name": "the four-storey corner building at Clark Street",
+        "box": [
+         0.0,
+         0.0,
+         3.0,
+         20.0
+        ],
+        "storeys": [
+         5.05,
+         4.4,
+         4.4,
+         4.45
+        ],
+        "wall": "limestone",
+        "trim": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ],
+        "cornice": {
+         "kind": "light",
+         "proj": 0.45,
+         "material": "stone_trim"
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "note": "The plate's corner front, four storeys, its narrow end on Randolph Street and its length on Clark Street; painted pale (drawn as stone).",
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            1.5
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "store",
+            "w": 2.0,
+            "h": 3.6,
+            "sill": 0.2,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 6,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "store",
+            "w": 2.0,
+            "h": 3.6,
+            "sill": 0.2,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "E": "blank",
+         "N": "blank"
+        }
+       },
+       {
+        "name": "the three-storey front to the museum, stores below and offices and workrooms over them",
+        "box": [
+         3.0,
+         0.0,
+         23.61,
+         20.0
+        ],
+        "storeys": [
+         5.05,
+         5.2,
+         5.25
+        ],
+        "wall": "limestone",
+        "trim": "stone_trim",
+        "water_table": 0.2,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ],
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.6,
+         "brackets": 0.7
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "note": "Three storeys painted pale (drawn as stone), eight windows a storey over the stores, a bracketed cornice, as the plate draws it.",
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            1.67,
+            3.97,
+            5.67,
+            7.97,
+            12.37,
+            14.27,
+            15.97,
+            18.47
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "store",
+            "w": 2.0,
+            "h": 3.6,
+            "sill": 0.2,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.9,
+            "sill": 1.1,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.9,
+            "sill": 1.1,
+            "hood": "cornice"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             2
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "flat",
+            "w": 1.3,
+            "h": 3.4,
+            "sill": 0.0,
+            "hood": "none"
+           }
+          ]
+         },
+         "W": "none",
+         "E": "blank",
+         "N": "blank"
+        }
+       }
+      ],
+      "face_boxes": [
+       {
+        "name": "the store fascia",
+        "block": 1,
+        "face": "S",
+        "s0": 0.1,
+        "s1": 20.509999999999998,
+        "z0": 4.35,
+        "z1": 5.0,
+        "d0": 0.0,
+        "d1": 0.12,
+        "material": "wood_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ]
+       },
+       {
+        "name": "the engraver's awning over the east store",
+        "block": 1,
+        "face": "S",
+        "s0": 12.62,
+        "s1": 18.92,
+        "z0": 4.2,
+        "z1": 4.35,
+        "d0": 0.0,
+        "d1": 2.0,
+        "material": "awning",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ]
+       },
+       {
+        "name": "the great board's back over the cornice",
+        "block": 1,
+        "face": "S",
+        "s0": 0.2,
+        "s1": 9.97,
+        "z0": 15.5,
+        "z1": 18.9,
+        "d0": 0.35,
+        "d1": 0.5,
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ]
+       }
+      ],
+      "lettered": [
+       {
+        "board": "bakers",
+        "line": [
+         [
+          3.2,
+          -0.52
+         ],
+         [
+          12.97,
+          -0.52
+         ]
+        ],
+        "z": [
+         13.8,
+         18.85
+        ],
+        "d": 0.0,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ],
+        "note": "BAKER'S WOOD ENGRAVING ROOMS on the great board over the west half of the cornice, as the plate letters it."
+       },
+       {
+        "board": "hitt",
+        "line": [
+         [
+          3.2,
+          -0.03
+         ],
+         [
+          7.67,
+          -0.03
+         ]
+        ],
+        "z": [
+         9.3,
+         10.45
+        ],
+        "d": 0.0,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ],
+        "note": "'ISAAC HITT & CO. REAL ESTATE & WAR CLAIMS' between the upper storeys."
+       },
+       {
+        "board": "bindery",
+        "line": [
+         [
+          7.96,
+          -0.03
+         ],
+         [
+          10.42,
+          -0.03
+         ]
+        ],
+        "z": [
+         10.6,
+         11.2
+        ],
+        "d": 0.0,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ],
+        "note": "BOOK BINDERY."
+       },
+       {
+        "board": "thomas",
+        "line": [
+         [
+          9.06,
+          -0.03
+         ],
+         [
+          12.61,
+          -0.03
+         ]
+        ],
+        "z": [
+         8.9,
+         10.1
+        ],
+        "d": 0.0,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ],
+        "note": "'G. G. THOMAS IVORY TURNER'."
+       },
+       {
+        "board": "railway",
+        "line": [
+         [
+          3.2,
+          -0.14
+         ],
+         [
+          9.33,
+          -0.14
+         ]
+        ],
+        "z": [
+         4.37,
+         5.0
+        ],
+        "d": 0.0,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ],
+        "note": "'PITTSBURGH FT. WAYNE & CHICAGO RAILWAY OFFICE' on the store fascia; Sheahan puts the road's ticket office at the Clark Street corner."
+       },
+       {
+        "board": "cleveland",
+        "line": [
+         [
+          0.15,
+          -0.14
+         ],
+         [
+          2.85,
+          -0.14
+         ]
+        ],
+        "z": [
+         4.37,
+         5.0
+        ],
+        "d": 0.0,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ],
+        "note": "'CLEVELAND ROAD LINE' over the corner store."
+       },
+       {
+        "board": "childs",
+        "line": [
+         [
+          20.82,
+          -0.03
+         ],
+         [
+          23.5,
+          -0.03
+         ]
+        ],
+        "z": [
+         14.3,
+         15.5
+        ],
+        "d": 0.0,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ],
+        "note": "CHILD'S at the cornice's east end."
+       },
+       {
+        "board": "childs_engraver",
+        "line": [
+         [
+          21.64,
+          -0.14
+         ],
+         [
+          23.5,
+          -0.14
+         ]
+        ],
+        "z": [
+         4.37,
+         5.0
+        ],
+        "d": 0.0,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ],
+        "note": "CHILD'S ENGRAVER on the fascia by the awning."
+       }
+      ],
+      "steps": [
+       {
+        "block": 1,
+        "face": "S",
+        "s0": 7.43,
+        "s1": 8.52,
+        "n": 3,
+        "confidence": "reconstructed"
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         1.5,
+         14.0
+        ],
+        "z0": 18.3,
+        "h": 1.8,
+        "w": 0.9,
+        "d": 0.6,
+        "material": "brick_wall",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ]
+       }
+      ],
+      "note": "Read off the left of the plate 'Col. Wood's Museum'. Drawn plainly: the open stair the plate runs up the front to the second-storey door (lettered W. D. BAKER) is left out, and only its foot steps are built; the corner building's other boards are cut by the plate's edge and not lettered.",
+      "sources": [
+       "jevne_almini_1866_woods_museum_plate",
+       "jevne_almini_1866_chicago_illustrated"
+      ]
+     },
+     "confidence": "attested",
+     "sources": [
+      "jevne_almini_1866_woods_museum_plate"
+     ],
+     "note": "Built to the plate 'Col. Wood's Museum' through its solved camera; see the research note and L-1871-missing-buildings-3955."
+    }
+   }
+  }
+ ]
+}

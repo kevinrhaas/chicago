@@ -391,6 +391,12 @@
       "asset": "gltf/madison_low_front_east_of_green_room_1871__shop_by_1871.glb"
     },
     {
+      "id": "matteson_house_1871",
+      "name": "Matteson House",
+      "sidecar": "sidecars/1871/matteson_house_1871.json",
+      "asset": "gltf/matteson_house_1871__hotel_1866_1871.glb"
+    },
+    {
       "id": "mcvickers_theatre_1871",
       "name": "McVicker's Theatre, Madison Street",
       "sidecar": "sidecars/1871/mcvickers_theatre_1871.json",
@@ -467,6 +473,18 @@
       "name": "The pumping works' grounds",
       "sidecar": "sidecars/1871/pumping_works_grounds_1871.json",
       "asset": "gltf/pumping_works_grounds_1871__grounds_1867_1871.glb"
+    },
+    {
+      "id": "randolph_front_west_of_woods_museum_1871",
+      "name": "Baker's Wood Engraving Rooms block, Randolph Street",
+      "sidecar": "sidecars/1871/randolph_front_west_of_woods_museum_1871.json",
+      "asset": "gltf/randolph_front_west_of_woods_museum_1871__front_1866_1871.glb"
+    },
+    {
+      "id": "randolph_fronts_east_of_woods_museum_1871",
+      "name": "Chase & Hild's and the hat store, Randolph Street",
+      "sidecar": "sidecars/1871/randolph_fronts_east_of_woods_museum_1871.json",
+      "asset": "gltf/randolph_fronts_east_of_woods_museum_1871__fronts_1866_1871.glb"
     },
     {
       "id": "reeds_temple_of_music_1871",
@@ -623,6 +641,12 @@
       "name": "The White Stockings' ball grounds",
       "sidecar": "sidecars/1871/white_stockings_ball_grounds_1871.json",
       "asset": "gltf/white_stockings_ball_grounds_1871__grounds_1871.glb"
+    },
+    {
+      "id": "woods_museum_1871",
+      "name": "Col. Wood's Museum, Randolph Street",
+      "sidecar": "sidecars/1871/woods_museum_1871.json",
+      "asset": "gltf/woods_museum_1871__museum_1864_1871.glb"
     },
     {
       "id": "wrights_stable_1871",

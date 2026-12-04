@@ -1,0 +1,28 @@
+{
+  "id": "jevne_almini_1866_woods_museum_plate",
+  "type": "illustration",
+  "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate 'Col. Wood's Museum', with its page of letterpress. Chicago Lithographing Co.",
+  "author": "Otto Jevne and Peter M. Almini, publishers; Chicago Lithographing Co., lithographers; James W. Sheahan, text",
+  "date": "1866",
+  "describes_date": "1866",
+  "repository": "Wikimedia Commons, 'Chicago Illustrated by Sheahan, Jevne & Almini, 1866-67.pdf', page 72 (the plate) and pages 73-74 (the letterpress), read as the Commons 1920 px page images. The same book's University of Michigan copy is source jevne_almini_1866_chicago_illustrated.",
+  "locator": "The whole plate: the north side of Randolph Street between Clark and Dearborn Streets, drawn (the letterpress says) from the north front of the Court House. Left to right: a four-storey corner front at Clark Street; a three-storey front lettered BAKER'S WOOD ENGRAVING ROOMS, ISAAC HITT & CO., BOOK BINDERY, G. G. THOMAS IVORY TURNER, PITTSBURGH FT. WAYNE & CHICAGO RAILWAY OFFICE, CHILD'S; Wood's Museum, its west wall painted '115. H. M. HIGGINS 117. PIANO FORTES & MUSIC STORE / BELTING PACKING & HOSE RUBBER GOODS 111', its great board 'Col. Wood's MUSEUM', a giant soldier on its lower balcony, flags on its roof; Chase & Hild's sign shop (SIGNS, PAPER HANGINGS); a hat store (HATS & CAPS, MORRIS & CO.) with a towered block behind; the Matteson House, lettered, at the Dearborn Street end.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1866-1867 in the United States; public domain. The Commons file is a scan of the public-domain book.",
+  "asset_use": "reference_image",
+  "verified": true,
+  "access_notes": "Read 2026-12-04 (T-3955). Page 72 fetched at 1920 x 1484 px (sha256 552597d0...), the picture cropped to 1510 x 1065 px and committed as data/sources/assets/landmarks_1871_t3955/jevne_almini_1866_woods_museum.jpg; a camera is solved on it in data/reference_views/woods_museum_1871/.",
+  "note": "A lithograph: read for elements, their count, order and lettering, and through its solved camera for heights. Its perspective toward Dearborn Street is drawn shorter than the 1871 plan's block allows, and its show-house front may be drawn taller than it stood. Sheahan's letterpress: the museum 'has a front of about seventy-five feet'; the stores of H. M. Higgins (pianos and music) and Ideson & Co. (rubber goods) below; the museum and its Lecture Room, 'nicely fitted up in the style of a Theatre', above; the Pittsburgh & Fort Wayne ticket office at the Clark Street corner and Chase & Hild's sign shop to the museum's right.",
+  "what_it_supplies": [
+    "the museum's front, boards, balconies, painted west wall and roof flags",
+    "the neighbouring fronts on the block, their storeys and boards",
+    "the Matteson House's front and lettering at the Dearborn Street end",
+    "the museum's 75 ft front (letterpress)"
+  ],
+  "what_it_does_not_supply": [
+    "measured proportions (it is a drawing)",
+    "the buildings' depths, rears or colours",
+    "the signs as they stood in October 1871"
+  ]
+}

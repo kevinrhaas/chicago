@@ -49199,3 +49199,15 @@ State Street viaduct's walkable underside (`renderers/web/js/viaduct-1871.js`).
 **How to resolve:** a census of trouser and coat colours in dated Chicago street photographs of 1865-75 could weight the cloths and the share of whole suits.
 **Ticket:** T-3553.
 **Recorded:** 2026-12-04 (T-3553).
+
+### L-1871-missing-buildings-3955 — Wood's Museum, its neighbours on Randolph Street and the Matteson House, from the Chicago Illustrated plate
+
+**Decision:** the owner, 2026-12-04, choosing "Missing 1871 buildings (T-3955)" and "Go for it": build the 1871 buildings the period picture books show and the scene lacks, each photo-matched, with its neighbours where the pictures show them.
+**What is attested:** the plate 'Col. Wood's Museum' in Jevne & Almini's Chicago Illustrated (1866-67) and Sheahan's letterpress to it: the museum's five-storey front of 'about seventy-five feet', its great board, iron balconies, giant soldier, flags and painted west wall (115-117 Higgins, 111 rubber goods); the stores of H. M. Higgins and Ideson & Co.; Baker's three-storey block and the corner front at Clark Street with their boards (the Pittsburgh, Fort Wayne & Chicago office at the corner, per Sheahan); Chase & Hild's sign shop, the hat store and the towered block behind it; the Matteson House, lettered, at the Dearborn Street end. Heights through the camera solved on the plate.
+**What is inferred:** the museum's place on the block from the numbers its wall paints, spaced evenly between the Clark and Dearborn building lines of the 1871 plan; each neighbour's place by the plate's order along the street.
+**What is reconstructed:** every depth, rear, side wall and colour; the museum's lecture room behind; the lengths of the fronts east of the museum (the plate draws them shorter than the plan's block leaves) and of the corner front; the giant soldier as plain blocks; the roof's other nations' flags flown as the national flag; the Ideson & Co. board's wording; that the 1866 fronts and occupants still stood in October 1871; the walls left standing after the fire.
+**How to resolve:** a photograph of Randolph Street between Clark and Dearborn before the fire; a fire-insurance atlas of 1867-1871 for the lot widths; the 1871 directory's listings for the block's occupants.
+**Covers:** `woods_museum_1871.museum_1864_1871.footprint`, `woods_museum_1871.museum_1864_1871.position`, `randolph_front_west_of_woods_museum_1871.built`, `randolph_front_west_of_woods_museum_1871.front_1866_1871.footprint`, `randolph_fronts_east_of_woods_museum_1871.built`, `randolph_fronts_east_of_woods_museum_1871.fronts_1866_1871.footprint`, `matteson_house_1871.built`, `matteson_house_1871.hotel_1866_1871.footprint`
+**Ticket:** T-3955.
+**Review:** `python3 generators/landmark_1871_emit.py --only woods_museum_1871,randolph_front_west_of_woods_museum_1871,randolph_fronts_east_of_woods_museum_1871,matteson_house_1871`, then `node tools/photo_match.mjs` on each `data/reference_views/<id>/jevne_almini_p72.json`.
+**Recorded:** 2026-12-04 (T-3955).

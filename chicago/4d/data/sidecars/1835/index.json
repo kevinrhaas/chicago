@@ -15778,6 +15778,7 @@
     "marshall_field_house_1905_prairie_coach_house",
     "marshall_field_house_1905_prairie_conservatory",
     "marshall_field_jr_house_1919_prairie",
+    "matteson_house_1871",
     "mayer_house_2009_prairie",
     "mayer_house_2009_prairie_coach_house",
     "mcvickers_theatre_1871",
@@ -15823,6 +15824,8 @@
     "pullman_house_1729_prairie_ranges",
     "pullman_lodge_1800_calumet",
     "pumping_works_grounds_1871",
+    "randolph_front_west_of_woods_museum_1871",
+    "randolph_fronts_east_of_woods_museum_1871",
     "ream_house_1901_prairie",
     "ream_house_1901_prairie_coach_house",
     "reeds_temple_of_music_1871",
@@ -15882,6 +15885,7 @@
     "wheeler_kohn_house_2018_calumet",
     "wheeler_kohn_house_2018_calumet_coach_house",
     "white_stockings_ball_grounds_1871",
+    "woods_museum_1871",
     "wrights_stable_1871"
   ]
 }

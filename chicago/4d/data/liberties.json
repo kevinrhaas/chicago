@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1379,
+  "count": 1380,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -1778,6 +1778,10 @@
       "name": "Matthias Mason & Co.'s Blacksmith Shop"
     },
     {
+      "id": "matteson_house_1871",
+      "name": "Matteson House"
+    },
+    {
       "id": "mayer_house_2009_prairie",
       "name": "2009 Prairie Avenue — the Max A. Meyer house, Burnham & Root's French Gothic rowhouse"
     },
@@ -2060,6 +2064,14 @@
     {
       "id": "pumping_works_grounds_1871",
       "name": "The pumping works' grounds"
+    },
+    {
+      "id": "randolph_front_west_of_woods_museum_1871",
+      "name": "Baker's Wood Engraving Rooms block, Randolph Street"
+    },
+    {
+      "id": "randolph_fronts_east_of_woods_museum_1871",
+      "name": "Chase & Hild's and the hat store, Randolph Street"
     },
     {
       "id": "ream_house_1901_prairie",
@@ -3980,6 +3992,10 @@
     {
       "id": "wolf_point_trading_camp",
       "name": "The trading camp at Wolf Point"
+    },
+    {
+      "id": "woods_museum_1871",
+      "name": "Col. Wood's Museum, Randolph Street"
     },
     {
       "id": "wright_building_to_let_a",
@@ -88850,6 +88866,106 @@
       ],
       "work_refs": [
         "T-3553"
+      ]
+    },
+    {
+      "id": "L-1871-missing-buildings-3955",
+      "title": "Wood's Museum, its neighbours on Randolph Street and the Matteson House, from the Chicago Illustrated plate",
+      "section": "per_subject",
+      "subjects": [
+        "matteson_house_1871",
+        "randolph_front_west_of_woods_museum_1871",
+        "randolph_fronts_east_of_woods_museum_1871",
+        "woods_museum_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "matteson_house_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "matteson_house_1871",
+          "phase": "hotel_1866_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "randolph_front_west_of_woods_museum_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "randolph_front_west_of_woods_museum_1871",
+          "phase": "front_1866_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "randolph_fronts_east_of_woods_museum_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "randolph_fronts_east_of_woods_museum_1871",
+          "phase": "fronts_1866_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "woods_museum_1871",
+          "phase": "museum_1864_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "woods_museum_1871",
+          "phase": "museum_1864_1871",
+          "aspect": "position"
+        }
+      ],
+      "recorded": "2026-12-04",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-04, choosing \"Missing 1871 buildings\" and \"Go for it\": build the 1871 buildings the period picture books show and the scene lacks, each photo-matched, with its neighbours where the pictures show them."
+        },
+        {
+          "label": "What is attested",
+          "text": "the plate 'Col. Wood's Museum' in Jevne & Almini's Chicago Illustrated (1866-67) and Sheahan's letterpress to it: the museum's five-storey front of 'about seventy-five feet', its great board, iron balconies, giant soldier, flags and painted west wall (115-117 Higgins, 111 rubber goods); the stores of H. M. Higgins and Ideson & Co.; Baker's three-storey block and the corner front at Clark Street with their boards (the Pittsburgh, Fort Wayne & Chicago office at the corner, per Sheahan); Chase & Hild's sign shop, the hat store and the towered block behind it; the Matteson House, lettered, at the Dearborn Street end. Heights through the camera solved on the plate."
+        },
+        {
+          "label": "What is inferred",
+          "text": "the museum's place on the block from the numbers its wall paints, spaced evenly between the Clark and Dearborn building lines of the 1871 plan; each neighbour's place by the plate's order along the street."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every depth, rear, side wall and colour; the museum's lecture room behind; the lengths of the fronts east of the museum (the plate draws them shorter than the plan's block leaves) and of the corner front; the giant soldier as plain blocks; the roof's other nations' flags flown as the national flag; the Ideson & Co. board's wording; that the 1866 fronts and occupants still stood in October 1871; the walls left standing after the fire."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph of Randolph Street between Clark and Dearborn before the fire; a fire-insurance atlas of 1867-1871 for the lot widths; the 1871 directory's listings for the block's occupants."
+        },
+        {
+          "label": "Covers",
+          "text": "`woods_museum_1871.museum_1864_1871.footprint`, `woods_museum_1871.museum_1864_1871.position`, `randolph_front_west_of_woods_museum_1871.built`, `randolph_front_west_of_woods_museum_1871.front_1866_1871.footprint`, `randolph_fronts_east_of_woods_museum_1871.built`, `randolph_fronts_east_of_woods_museum_1871.fronts_1866_1871.footprint`, `matteson_house_1871.built`, `matteson_house_1871.hotel_1866_1871.footprint`"
+        },
+        {
+          "label": "Review",
+          "text": "python3 the landmark 1871 emit generator --only Col. Wood's Museum, Randolph Street,Baker's Wood Engraving Rooms block, Randolph Street,Chase & Hild's and the hat store, Randolph Street,Matteson House, then node the photo match tool on each the jevne almini p72 data."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-04 (T-3955)."
+        }
+      ],
+      "work_refs": [
+        "T-3955"
       ]
     },
     {

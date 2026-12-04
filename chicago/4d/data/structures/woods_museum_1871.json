@@ -1,0 +1,850 @@
+{
+ "id": "woods_museum_1871",
+ "name": "Col. Wood's Museum, Randolph Street",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "museum",
+  "confidence": "attested",
+  "sources": [
+   "jevne_almini_1866_chicago_illustrated"
+  ],
+  "note": "Col. J. H. Wood's museum and its Lecture Room, a theatre with its own company, over the stores of H. M. Higgins and Ideson & Co. (Sheahan's letterpress to the plate)."
+ },
+ "built": {
+  "value": 1863,
+  "confidence": "inferred",
+  "sources": [
+   "jevne_almini_1866_chicago_illustrated"
+  ],
+  "note": "Sheahan (1866): 'Until 1862, nothing of this kind had been attempted in Chicago'; the museum opened in this building on Randolph Street in the early 1860s (1862 or 1864: the accounts differ). Taken as standing from 1864."
+ },
+ "research_note": "COL. WOOD'S MUSEUM, built by T-3955 for the 1871 scene to the plate 'Col. Wood's Museum' in Jevne & Almini's Chicago Illustrated (1866-1867), drawn from the north front of the Court House across Clark Street, and Sheahan's letterpress to it: the north side of Randolph Street from Clark Street, the museum 'the central point in the view', 'a front of about seventy-five feet', H. M. Higgins's piano and music store and Ideson & Co.'s rubber goods store below, the museum and its theatre-like Lecture Room filling the building above and behind. Its place is the plate's and the 1871 directory numbering's: the painted west wall reads 115-117 (Higgins) and 111 (rubber goods), which on the 1871 numbering of Randolph Street's north side between Dearborn and Clark (91 to 125) falls 23.6 to 46.5 m east of Clark Street's building line, the numbers spaced evenly between the Clark and Dearborn building lines. The lot's depth and the hall behind are reconstructed. It replaces the generated fronts that stood for it.",
+ "phases": [
+  {
+   "id": "museum_1864_1871",
+   "documented_range": {
+    "from": "1864-03-22",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+     "jevne_almini_1866_woods_museum_plate",
+     "jevne_almini_1866_chicago_illustrated"
+    ],
+    "note": "Drawn 1866; the museum burned in the fire of 9 October 1871."
+   },
+   "position": {
+    "utm_e": 447688.19,
+    "utm_n": 4637154.37,
+    "rotation_deg": 0.0,
+    "symbolic_location": "North side of Randolph Street between Clark and Dearborn Streets, Nos. 111 to 117, its front on the building line.",
+    "confidence": "inferred",
+    "sources": [
+     "jevne_almini_1866_woods_museum_plate",
+     "jevne_almini_1866_chicago_illustrated",
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "The front's west end, the footprint's origin, at local E 615.49 N -241.43 on the 1871 plan's north building line of Randolph Street; the numbers the plate paints on its west wall (111 to 117) read along that face's 1871 numbering (data/context/1871/directory_fronts.json, randolph_n_dearborn_clark: 125 at Clark Street's east line, E 591.88, to 91 at Dearborn Street's west line, E 692.22). The plate's own drawing of the fronts west of the museum, through the camera, puts the Clark Street corner within 3 m of that line. The camera the plate solves to stands at the Court House square's north-east corner, as Sheahan says it was drawn 'from the North front of the Court House'.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the numbers the plate paints; no traced footprint of the museum is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0,
+      0
+     ],
+     [
+      22.86,
+      0
+     ],
+     [
+      22.86,
+      50.0
+     ],
+     [
+      0,
+      50.0
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "jevne_almini_1866_chicago_illustrated",
+     "jevne_almini_1866_woods_museum_plate"
+    ],
+    "note": "The front's 22.86 m is Sheahan's 'about seventy-five feet'; the 50 m depth to the alley is reconstructed."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "attested",
+      "sheet": "woods_museum_1871",
+      "fire": {
+       "fate": "burned",
+       "left": "walls",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "The museum burned in the fire with all its collection; that its front wall stood afterwards is reconstructed."
+      },
+      "blocks": [
+       {
+        "name": "the museum's five-storey front on Randolph Street, Higgins's and Ideson's stores in its ground storey",
+        "box": [
+         0.0,
+         0.0,
+         22.86,
+         20.0
+        ],
+        "storeys": [
+         6.2,
+         6.8,
+         4.8,
+         4.7,
+         4.6
+        ],
+        "wall": "limestone_pale",
+        "trim": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ],
+        "quoins": true,
+        "belts": [
+         1,
+         2
+        ],
+        "water_table": 0.3,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 1.0,
+         "brackets": 1.0
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "note": "Seven windows a storey in three parts between pilaster strips, iron balconies across the front over the ground storey and over the second, whose tall sash makes it nearly all glass, a bracketed cornice; the stores of H. M. Higgins (pianos and music) and Ideson & Co. (rubber goods) and the museum's arched door below, as the plate draws them and Sheahan's letterpress names them.",
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            2.6,
+            5.4,
+            9.0,
+            11.43,
+            13.86,
+            17.46,
+            20.26
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "store",
+            "w": 2.3,
+            "h": 4.3,
+            "sill": 0.2,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 2.0,
+            "h": 5.2,
+            "sill": 0.5,
+            "hood": "none"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 3.0,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.9,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "segment"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             3
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_round",
+            "w": 2.8,
+            "h": 4.8,
+            "sill": 0.0,
+            "hood": "arch"
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 7.2,
+            "w": 0.7,
+            "proj": 0.14
+           },
+           {
+            "s": 15.66,
+            "w": 0.7,
+            "proj": 0.14
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "at": [
+            4.0,
+            10.0,
+            16.0
+           ]
+          },
+          "storeys": [
+           null,
+           null,
+           null,
+           null,
+           null
+          ],
+          "confidence": "reconstructed"
+         },
+         "E": {
+          "bays": {
+           "at": [
+            4.0,
+            10.0,
+            16.0
+           ]
+          },
+          "storeys": [
+           null,
+           null,
+           null,
+           null,
+           null
+          ],
+          "confidence": "reconstructed"
+         },
+         "N": "none"
+        }
+       },
+       {
+        "name": "the lecture room behind, 'fitted up in the style of a Theatre'",
+        "box": [
+         0.0,
+         20.0,
+         22.86,
+         50.0
+        ],
+        "storeys": [
+         7.0,
+         7.0
+        ],
+        "wall": "brick_red",
+        "water_table": 0.3,
+        "confidence": "reconstructed",
+        "sources": [
+         "jevne_almini_1866_chicago_illustrated"
+        ],
+        "cornice": {
+         "kind": "light",
+         "proj": 0.35,
+         "material": "stone_trim"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 3.2,
+         "eave": 0.3,
+         "covering": "tin_dark",
+         "ridge": "y"
+        },
+        "note": "Sheahan: the building above the stores 'in its height and depth' is the museum's and its Lecture Room's, 'nicely fitted up in the style of a Theatre'. The hall's size, height, roof and windows are reconstructed: no picture shows the back of the lot.",
+        "faces": {
+         "S": "none",
+         "N": "blank",
+         "E": {
+          "bays": {
+           "n": 5,
+           "margin": 3.0
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "round",
+            "w": 1.2,
+            "h": 3.2,
+            "sill": 1.4,
+            "hood": "arch"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 5,
+           "margin": 3.0
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "round",
+            "w": 1.2,
+            "h": 3.2,
+            "sill": 1.4,
+            "hood": "arch"
+           }
+          ]
+         }
+        }
+       }
+      ],
+      "balconies": [
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 0.25,
+        "s1": 22.61,
+        "z": 6.2,
+        "depth": 1.0,
+        "h": 1.0,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ]
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 0.25,
+        "s1": 22.61,
+        "z": 13.0,
+        "depth": 0.8,
+        "h": 1.0,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ]
+       }
+      ],
+      "face_boxes": [
+       {
+        "name": "the giant soldier on the lower balcony: its boots",
+        "block": 0,
+        "face": "S",
+        "s0": 0.75,
+        "s1": 1.2,
+        "z0": 6.3,
+        "z1": 7.9,
+        "d0": 0.45,
+        "d1": 1.25,
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ]
+       },
+       {
+        "name": "the giant soldier on the lower balcony: its boots",
+        "block": 0,
+        "face": "S",
+        "s0": 1.4,
+        "s1": 1.85,
+        "z0": 6.3,
+        "z1": 7.9,
+        "d0": 0.45,
+        "d1": 1.25,
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ]
+       },
+       {
+        "name": "the giant soldier on the lower balcony: its legs",
+        "block": 0,
+        "face": "S",
+        "s0": 0.75,
+        "s1": 1.2,
+        "z0": 7.9,
+        "z1": 10.3,
+        "d0": 0.45,
+        "d1": 1.25,
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ]
+       },
+       {
+        "name": "the giant soldier on the lower balcony: its legs",
+        "block": 0,
+        "face": "S",
+        "s0": 1.4,
+        "s1": 1.85,
+        "z0": 7.9,
+        "z1": 10.3,
+        "d0": 0.45,
+        "d1": 1.25,
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ]
+       },
+       {
+        "name": "the giant soldier on the lower balcony: its coat",
+        "block": 0,
+        "face": "S",
+        "s0": 0.3,
+        "s1": 2.3,
+        "z0": 10.1,
+        "z1": 13.2,
+        "d0": 0.45,
+        "d1": 1.25,
+        "material": "wood_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ]
+       },
+       {
+        "name": "the giant soldier on the lower balcony: its arm",
+        "block": 0,
+        "face": "S",
+        "s0": 0.0,
+        "s1": 0.3,
+        "z0": 10.4,
+        "z1": 13.0,
+        "d0": 0.45,
+        "d1": 1.05,
+        "material": "wood_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ]
+       },
+       {
+        "name": "the giant soldier on the lower balcony: its arm",
+        "block": 0,
+        "face": "S",
+        "s0": 2.3,
+        "s1": 2.6,
+        "z0": 10.4,
+        "z1": 13.0,
+        "d0": 0.45,
+        "d1": 1.05,
+        "material": "wood_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ]
+       },
+       {
+        "name": "the giant soldier on the lower balcony: its head",
+        "block": 0,
+        "face": "S",
+        "s0": 1.0,
+        "s1": 1.6,
+        "z0": 13.3,
+        "z1": 14.2,
+        "d0": 0.45,
+        "d1": 1.25,
+        "material": "canvas",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ]
+       },
+       {
+        "name": "the giant soldier on the lower balcony: its hat",
+        "block": 0,
+        "face": "S",
+        "s0": 0.9,
+        "s1": 1.7,
+        "z0": 14.2,
+        "z1": 15.3,
+        "d0": 0.45,
+        "d1": 1.25,
+        "material": "iron",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ]
+       },
+       {
+        "name": "the great board over the cornice",
+        "block": 0,
+        "face": "S",
+        "s0": 0.6,
+        "s1": 22.259999999999998,
+        "z0": 27.200000000000003,
+        "z1": 30.200000000000003,
+        "d0": 0.4,
+        "d1": 0.55,
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ]
+       },
+       {
+        "name": "its raised middle with the medallion",
+        "block": 0,
+        "face": "S",
+        "s0": 9.3,
+        "s1": 13.56,
+        "z0": 30.200000000000003,
+        "z1": 31.700000000000003,
+        "d0": 0.4,
+        "d1": 0.55,
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ]
+       },
+       {
+        "name": "the store signs' fascia over the ground storey",
+        "block": 0,
+        "face": "S",
+        "s0": 0.3,
+        "s1": 22.56,
+        "z0": 4.45,
+        "z1": 5.05,
+        "d0": 0.0,
+        "d1": 0.12,
+        "material": "wood_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ]
+       }
+      ],
+      "medallions": [
+       {
+        "at": [
+         11.43,
+         -0.55
+        ],
+        "normal": [
+         0.0,
+         -1.0
+        ],
+        "z": 30.1,
+        "r": 0.85,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ]
+       }
+      ],
+      "lettered": [
+       {
+        "board": "sign_left",
+        "line": [
+         [
+          0.9,
+          -0.56
+         ],
+         [
+          9.0,
+          -0.56
+         ]
+        ],
+        "z": [
+         27.6,
+         29.900000000000002
+        ],
+        "d": 0.0,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ],
+        "note": "'Col. Wood's' on the great board, as the plate letters it."
+       },
+       {
+        "board": "sign_right",
+        "line": [
+         [
+          13.86,
+          -0.56
+         ],
+         [
+          21.96,
+          -0.56
+         ]
+        ],
+        "z": [
+         27.6,
+         29.900000000000002
+        ],
+        "d": 0.0,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ],
+        "note": "'MUSEUM' on the great board's right half."
+       },
+       {
+        "board": "higgins",
+        "line": [
+         [
+          0.5,
+          -0.13
+         ],
+         [
+          6.6,
+          -0.13
+         ]
+        ],
+        "z": [
+         4.5,
+         5.0
+        ],
+        "d": 0.0,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ],
+        "note": "H. M. HIGGINS over the west store, as the plate letters it."
+       },
+       {
+        "board": "ideson",
+        "line": [
+         [
+          15.9,
+          -0.13
+         ],
+         [
+          22.36,
+          -0.13
+         ]
+        ],
+        "z": [
+         4.5,
+         5.0
+        ],
+        "d": 0.0,
+        "confidence": "reconstructed",
+        "sources": [
+         "jevne_almini_1866_chicago_illustrated"
+        ],
+        "note": "Ideson & Co.'s rubber goods store, which Sheahan names; its board is not legible in the plate."
+       },
+       {
+        "board": "west_wall",
+        "line": [
+         [
+          -0.03,
+          15.5
+         ],
+         [
+          -0.03,
+          1.0
+         ]
+        ],
+        "z": [
+         14.2,
+         25.6
+        ],
+        "d": 0.0,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ],
+        "note": "The painted west wall over the three-storey neighbour: '115. H. M. HIGGINS 117. PIANO FORTES & MUSIC STORE', 'BELTING PACKING & HOSE RUBBER GOODS 111', as the plate letters it."
+       },
+       {
+        "board": "roof_sign",
+        "line": [
+         [
+          0.4,
+          8.5
+         ],
+         [
+          0.4,
+          1.0
+         ]
+        ],
+        "z": [
+         27.400000000000002,
+         30.1
+        ],
+        "d": 0.0,
+        "back": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ],
+        "note": "The board on the roof at the west wall, 'Col. Wood's MUSEUM', facing up Randolph Street."
+       }
+      ],
+      "flagpoles": [
+       {
+        "at": [
+         11.43,
+         3.0,
+         31.700000000000003
+        ],
+        "h": 9.0,
+        "flag": [
+         3.6,
+         2.0
+        ],
+        "wave": "us_flag_37_star",
+        "board": "flag",
+        "toward": [
+         0.9,
+         0.44
+        ]
+       },
+       {
+        "at": [
+         3.0,
+         4.0,
+         27.1
+        ],
+        "h": 8.0,
+        "flag": [
+         3.0,
+         1.7
+        ],
+        "wave": "us_flag_37_star",
+        "board": "flag",
+        "toward": [
+         0.9,
+         0.44
+        ]
+       },
+       {
+        "at": [
+         20.0,
+         4.0,
+         27.1
+        ],
+        "h": 7.0,
+        "flag": [
+         3.0,
+         1.7
+        ],
+        "wave": "us_flag_37_star",
+        "board": "flag",
+        "toward": [
+         0.9,
+         0.44
+        ]
+       },
+       {
+        "at": [
+         7.0,
+         6.0,
+         27.1
+        ],
+        "h": 7.5,
+        "flag": [
+         2.6,
+         1.5
+        ],
+        "wave": "us_flag_37_star",
+        "board": "flag",
+        "toward": [
+         0.9,
+         0.44
+        ]
+       },
+       {
+        "at": [
+         15.5,
+         6.0,
+         27.1
+        ],
+        "h": 7.5,
+        "flag": [
+         2.6,
+         1.5
+        ],
+        "wave": "us_flag_37_star",
+        "board": "flag",
+        "toward": [
+         0.9,
+         0.44
+        ]
+       },
+       {
+        "at": [
+         17.8,
+         3.0,
+         27.1
+        ],
+        "h": 6.5,
+        "flag": [
+         2.4,
+         1.4
+        ],
+        "wave": "us_flag_37_star",
+        "board": "flag",
+        "toward": [
+         0.9,
+         0.44
+        ]
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         0.6,
+         16.5
+        ],
+        "z0": 27.1,
+        "h": 2.2,
+        "w": 1.0,
+        "d": 0.7,
+        "material": "brick_wall",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_woods_museum_plate"
+        ]
+       },
+       {
+        "at": [
+         22.259999999999998,
+         12.0
+        ],
+        "z0": 27.1,
+        "h": 2.0,
+        "w": 0.9,
+        "d": 0.7,
+        "material": "brick_wall",
+        "confidence": "reconstructed"
+       }
+      ],
+      "note": "The museum read off the plate 'Col. Wood's Museum' in Chicago Illustrated (1866-1867; camera solved, data/reference_views/woods_museum_1871/), with Sheahan's letterpress for its front (about 75 ft), its stores and its lecture room. Reconstructed: the depth of the lot and the lecture room, the side walls below the neighbours, the colours. Drawn plainly: the giant soldier the plate stands on the lower balcony is built of a few plain blocks, and the roof's six flags are all flown as the national flag (the plate's other flags are not legible). Not drawn: the show bill hung across Randolph Street, which was a passing poster, not part of the building.",
+      "sources": [
+       "jevne_almini_1866_woods_museum_plate",
+       "jevne_almini_1866_chicago_illustrated"
+      ]
+     },
+     "confidence": "attested",
+     "sources": [
+      "jevne_almini_1866_woods_museum_plate",
+      "jevne_almini_1866_chicago_illustrated"
+     ],
+     "note": "Built to the plate and its letterpress; see the research note and L-1871-missing-buildings-3955."
+    }
+   }
+  }
+ ]
+}

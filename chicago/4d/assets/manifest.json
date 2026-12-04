@@ -4269,6 +4269,16 @@
       "phase_id": "documented_1835",
       "structure_id": "mason_blacksmith_shop"
     },
+    "matteson_house_1871__hotel_1866_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1323936,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "820a05cdc90aa66ae5659c8c0d6c5ad96b1b4372e9b121d5aac57bb783cb87e8",
+      "kind": "generated",
+      "phase_id": "hotel_1866_1871",
+      "structure_id": "matteson_house_1871"
+    },
     "mayer_house_2009_prairie__as_mapped_1904.glb": {
       "archetype": "k01_frontage",
       "baked_ao": false,
@@ -4951,6 +4961,26 @@
       "kind": "generated",
       "phase_id": "grounds_1867_1871",
       "structure_id": "pumping_works_grounds_1871"
+    },
+    "randolph_front_west_of_woods_museum_1871__front_1866_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1126716,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "eb1d545e0085754c69ea652742cf838670a91d06d982eb530d2d1a9279c5aafd",
+      "kind": "generated",
+      "phase_id": "front_1866_1871",
+      "structure_id": "randolph_front_west_of_woods_museum_1871"
+    },
+    "randolph_fronts_east_of_woods_museum_1871__fronts_1866_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1182816,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "aa3502a283606793d5221d8f8003e650f520078af5b9a02c8b86f904ca878ad4",
+      "kind": "generated",
+      "phase_id": "fronts_1866_1871",
+      "structure_id": "randolph_fronts_east_of_woods_museum_1871"
     },
     "ream_house_1901_prairie__as_mapped_1904.glb": {
       "archetype": "k01_frontage",
@@ -11332,6 +11362,16 @@
       "kind": "generated",
       "phase_id": "camp_1835",
       "structure_id": "wolf_point_trading_camp"
+    },
+    "woods_museum_1871__museum_1864_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1563408,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "25a4c8a91ce0b34fa8bc2d473ee4a9a5abcb70cc175b4e41934037d57483d405",
+      "kind": "generated",
+      "phase_id": "museum_1864_1871",
+      "structure_id": "woods_museum_1871"
     },
     "wright_building_to_let_a__documented_1835.glb": {
       "archetype": "frame_dwelling",
