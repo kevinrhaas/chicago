@@ -1083,6 +1083,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       || (Number.isFinite(when?.hour) && Number.isFinite(readWhen?.hour) && Math.abs(when.hour - readWhen.hour) > CUT_H);
     readWhen = when;
     readAt = clock; readFrom = { e: v.e, n: v.n }; stats.reads++;
+    if (cut) stats.cuts = (stats.cuts ?? 0) + 1;
     const far = FAR[tier] ?? FAR.full;
     const seen = new Set();
     const keep = (key, make) => {
@@ -1159,6 +1160,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           heading, y: null, phase: hash01(`p:${o.person}`), walk: 0 }; });
         p.assetId = o.asset_id;
         p.dressOf = o.dress_of ?? o.person;
+        // T-3553: listed again while dissolving out (held, then let back): back in where they are.
+        if (p.fading) { p.fading = false; p.gone = false; }
         if (p.going) {
           // T-3553: on their way in, their hour has them out again: back out from where they are.
           p.going = null; p.gone = false;
@@ -1222,6 +1225,15 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       // its end (in the building their stretch ends in), not taken away where they are.
       if (p.route && !cut && (p.ending || p.v > 0) && !(p.gone && !(p.v > 0)) && !(p.d >= far - EDGE_M)) {
         p.ending = true;
+        continue;
+      }
+      // T-3553 (the owner, 2026-12-04: "people disappearing"): one drawn and no longer listed with
+      // no door to walk in at (a jaunt holding the town back from its stop, an hour taking them
+      // off), and not at a cut, dissolves out where they stand over FADE_S, as anyone leaving the
+      // tiers does, and is let go once gone: never taken from the street in one frame.
+      if (!p.built && !p.route && !cut && !builtNow.has(p.key) && !(p.d >= far - EDGE_M) && (p.fading || p.v > 0)) {
+        if (p.fading && !(p.v > 0)) { people.delete(k); continue; }
+        p.fading = true; p.gone = true; p.lead = null; p.to = null; p.walk = 0;
         continue;
       }
       people.delete(k);
@@ -1547,7 +1559,11 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             if (!a || a.disposed || a.indoors || humans.isHeld?.(a) || figureDrawn(a)) { p.tv = 0; p.v = 0; p.byFigure = !!a && figureDrawn(a); continue; }
             // T-3553 (owner, 2026-11-23, flying: a maid "appears and disappears on her route"):
             // in range with no body yet, they are drawn here as anyone not built is, until it stands.
-            waiting = !!a.inRange;
+            // T-3553 (the owner, 2026-12-04: "people disappearing"): and one inside its drawing
+            // range whose figure has not yet looked again (humans.js reads an out-of-range figure
+            // only every RECHECK_S) is drawn here too: drawn by neither, they blinked out for up
+            // to half a second and dissolved back in. Whoever the figure does not draw, this does.
+            waiting = true;
             // T-3553 (owner, 2026-11-29, 1729 Prairie: a blob drawn on Miss R. S. Robinson, the
             // stand-in of Henry Windish, whose day stands him on her very spot): with the room
             // the others make the figure (spaceE/N), as the figure itself will stand.

@@ -5171,6 +5171,14 @@ step "Great Fire jaunt stops show what their words say, at their hours (T-3751)"
 selftest "…and a stand off its corner or a landmark burnt before its stop is refused" \
   node tools/check_fire_jaunt.mjs --self-test
 
+# T-3553 (the owner, 2026-12-04: people "walking through objects or walls"): a stage drives its
+# figures in straight lines between their marks, which nothing at run time keeps out of a house.
+step "No staged jaunt figure stands in or walks through a building, in any year or telling (T-3553)" \
+  python3 tools/check_stage_walls.py --gate
+
+selftest "…and a figure stood in, shown in or walked through a house is refused" \
+  python3 tools/check_stage_walls.py --self-test
+
 # T-2747: the 1904 built-so-far walk is written from the building records, so a building
 # that gains detail without the walk being rewritten is red here, and the walk stays current.
 step "1904 built-so-far walk matches the building records (T-2747)" \
