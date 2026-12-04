@@ -369,7 +369,12 @@ class Compiler:
                     # Students see build-up and aftermath (2026-11-14): no weapon raised, no blow, no shot, no blood.
                     fights = [k for k in ('arm', 'act', 'wound') if k in c or any(k in b for b in c.get('beats', []))]
                     require(adults or not fights, f'{stop["id"]}: {who} has {"/".join(fights)}; only an adults jaunt stages the fighting')
-                    if c.get('person'): self.resolve({'kind': 'person', 'id': c['person']})
+                    if c.get('person'):
+                        self.resolve({'kind': 'person', 'id': c['person']})
+                        # T-3553: a person may stand in another's dress for the stop, both named.
+                        if c.get('dress') or c.get('dress_of'):
+                            require(c.get('dress') in self.figures() and c.get('dress_of'), f'{stop["id"]}: {who} wears another\'s dress: a figure (`dress`) and whose dress (`dress_of`), both')
+                            self.resolve({'kind': 'person', 'id': c['dress_of']})
                     else:
                         # A figure is its recipe (the GLB is built from it); the changelog fold's
                         # sparse checkout carries no GLBs, so the recipe is what it can see. T-3606:
@@ -426,7 +431,7 @@ class Compiler:
                     require(str(doc['scene']) in saddle['tack'], f'{stop["id"]}: no tack for {doc["scene"]}')
                     tk = c['mount'].get('tack')
                     require(tk is None or tk in saddle.get('tack_variants', {}), f'{stop["id"]}: {who} rides on {tk}, which is no tack variant')
-                    asset = (self.instance_asset(c['person']) if c.get('person') else c.get('dress'))
+                    asset = c.get('dress') or (self.instance_asset(c['person']) if c.get('person') else None)
                     riders = {saddle['rider']['assets'].get(str(doc['scene']))} | {r['asset'] for r in saddle.get('riders', [])} | set(saddle['rider'].get('also', {}).get(str(doc['scene']), []))
                     require(asset in riders, f'{stop["id"]}: {who} ({asset}) is not a figure tools/test_riding.mjs seats on a horse (saddle_horses.json rider.also)')
                     up_to = downs[0] if downs else float('inf')

@@ -961,3 +961,32 @@ console.log('PASS the fire night\'s one runaway gets away from its teamster at a
   assert.equal(cleared, 1, 'and takes them in when it is let go');
 }
 console.log('PASS the council\'s guns run out of the blockhouse ports and are laid on the assembly; Wells and the war party wear their faces blackened');
+
+// ---- T-3553 (the owner, 2026-12-04: "some guys in the column in solid white"): the men of the
+// company drawn at their chores in fatigue linen march out with it in its coats. A person may stand
+// in another man's dress for a stop (`dress` the body, `dress_of` whose dress); he is still himself.
+{
+  const made = [];
+  const fig = (instance) => { const a = { instance, cast: null, setState() {}, place() {}, setIndoors() {}, turnTo() {}, setPosture() {}, walkPath() { return true; },
+    actions: { setTalk() {}, greet() {} }, update() {}, dispose() {} }; made.push(a); return a; };
+  const humans = { shown: true, get: (id) => ({ instance: { id: `hi_${id}`, scene: '1812', appearance: { asset_id: 'settler_1812' } }, person: { id } }), createActor: (i) => fig(i) };
+  const st = createJauntStage({ humans, eye: () => ({ x: 0, y: 1.6, z: 0 }) });
+  st.sync({ id: 'm', stage: { cast: [{ person: 'latta_james', dress: 'private_first_infantry_1812', dress_of: 'adams_george', at: [0, 10] },
+    { person: 'smith_john_sr', at: [2, 10] }, { person: 'starr_james', dress: 'private_first_infantry_1812', at: [4, 10] }] } }, { arrived: true });
+  const [lat, smith, starr] = made.map((a) => a.instance);
+  assert.deepEqual([lat.person_id, lat.appearance.asset_id, lat.appearance.dress_of], ['latta_james', 'private_first_infantry_1812', 'adams_george'], 'in the company\'s coat, still himself');
+  assert.deepEqual([smith.appearance.asset_id, smith.appearance.dress_of], ['settler_1812', undefined], 'a person given no dress stands in his own');
+  assert.deepEqual([starr.appearance.asset_id, starr.appearance.dress_of], ['settler_1812', undefined], 'a body without whose dress it is is not taken');
+  // In the staged jaunts, every man of the company in the column is in its coat.
+  const garrison = read('data/humans/variation/dress_1812_garrison.json').persons;
+  const fatigue = new Set(Object.entries(garrison).filter(([, d]) => d.asset === 'settler_1812').map(([id]) => id));
+  for (const f of fs.readdirSync(new URL('../data/jaunts/', import.meta.url)).filter((n) => /^battle-of-fort-dearborn.*\.json$/.test(n))) {
+    for (const s of read(`data/jaunts/${f}`).stops.filter((s) => ['river-mouth', 'the-bank', 'cottonwoods'].includes(s.id))) {
+      for (const c of s.stage.cast.filter((c) => fatigue.has(c.person))) {
+        assert.equal(c.dress, 'private_first_infantry_1812', `${f} ${s.id}: ${c.person} marches in the company's coat`);
+        assert.equal(garrison[c.dress_of]?.asset, 'private_first_infantry_1812', `${f} ${s.id}: ${c.person} wears a private's dress`);
+      }
+    }
+  }
+}
+console.log('PASS the men at their chores march out of the fort in the company\'s coats, still themselves');

@@ -256,8 +256,11 @@ function lathe(spec, pts, f, seg) {
           const head = radiusAt(pts, yc, th, cz, seg);
           // The crown's cloth lies forward over the peak: full before, close behind.
           const full = 1 + spec.puff * Math.sin(Math.PI * Math.min(1, t * 1.1)) * Math.max(.15, Math.cos(th));
-          const r = Math.max(.012, (head ? head + clear + .007 : ring0[k] * (1 - t * t * .9)) * full);
-          return [t === 1 ? Math.min(r, ring0[k] * .45) : r, yc, spec.pull * t * t];
+          // Drawn forward, its back would come in over the back of the head (T-3553): what the
+          // crown is drawn forward is let out behind (none before, half at the temples).
+          const dz = spec.pull * t * t;
+          const r = Math.max(.012, (head ? head + clear + .007 : ring0[k] * (1 - t * t * .9)) * full) + dz * (1 - Math.cos(th)) / 2;
+          return [t === 1 ? Math.min(r, ring0[k] * .45 + dz * (1 - Math.cos(th)) / 2) : r, yc, dz];
         }
         if (spec.kind === 'toque') {
           // Ruched silk puffed out round the hair and drawn in over the top.
