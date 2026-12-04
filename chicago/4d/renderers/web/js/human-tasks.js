@@ -120,12 +120,12 @@ export const TASKS = Object.freeze({
     cycle: 1.7, label: 'hoeing', tool: { r: 'hoe' },
     body: (u, d) => standing(d, { tip: 14 + 8 * pulse(u, 0.42, 0.25), stance: 0.32, look: -24 }),
     hands: (u) => lineKeyed(u, 'r', [
-      [0, [-0.02, 0.46, 0.86], [0.1, -0.26, 0.2]],
-      [0.36, [-0.02, 0, 0.82], [0.1, -0.42, 0.3]],
-      [0.62, [-0.02, 0, 0.5], [0.08, -0.36, 0.12]],
-      [0.8, [-0.02, 0.1, 0.56], [0.09, -0.32, 0.12]],
-      [1, [-0.02, 0.46, 0.86], [0.1, -0.26, 0.2]],
-    ], { top: [0, -0.4, -1], low: [0, 0.5, 1] }),
+      [0, [-0.02, 0.46, 1.25], [0.1, -0.26, 0.2]],
+      [0.36, [-0.02, 0, 1.2], [0.1, -0.42, 0.3]],
+      [0.62, [-0.02, 0, 0.9], [0.08, -0.36, 0.12]],
+      [0.8, [-0.02, 0.1, 0.95], [0.09, -0.32, 0.12]],
+      [1, [-0.02, 0.46, 1.25], [0.1, -0.26, 0.2]],
+    ], { top: [0, -0.4, -1], low: [0, 0.5, 1], reach: 0.92 }),
   },
   // Raking: the head reached out onto the ground, drawn back toward the feet along it, lifted a
   // little and put out again.
@@ -133,11 +133,11 @@ export const TASKS = Object.freeze({
     cycle: 2.0, label: 'raking', tool: { r: 'rake' },
     body: (u, d) => standing(d, { tip: 12 + 7 * pulse(u, 0.12, 0.3), stance: 0.3, look: -24 }),
     hands: (u) => lineKeyed(u, 'r', [
-      [0, [0, 0, 1.0], [0.1, -0.34, 0.28]],
-      [0.55, [0, 0, 0.46], [0.08, -0.32, 0.06]],
-      [0.72, [0, 0.07, 0.5], [0.08, -0.3, 0.08]],
-      [1, [0, 0, 1.0], [0.1, -0.34, 0.28]],
-    ], { top: [0, -0.4, -1], low: [0, 0.5, 1] }),
+      [0, [0, 0, 1.35], [0.1, -0.34, 0.28]],
+      [0.55, [0, 0, 0.85], [0.08, -0.32, 0.06]],
+      [0.72, [0, 0.07, 0.9], [0.08, -0.3, 0.08]],
+      [1, [0, 0, 1.35], [0.1, -0.34, 0.28]],
+    ], { top: [0, -0.4, -1], low: [0, 0.5, 1], reach: 0.92 }),
   },
   // Sweeping, as Muybridge photographed a woman at it (Animal Locomotion, 1887; Library of Congress
   // 92502831): the broom held across the body, the left hand high on the handle before the chest, the
@@ -149,12 +149,12 @@ export const TASKS = Object.freeze({
     cycle: 1.35, label: 'sweeping', tool: { r: 'broom' },
     body: (u, d) => standing(d, { tip: 12 + 12 * pulse(u, 0.4, 0.32), stance: 0.3, look: -28, lean: -4 * pulse(u, 0.4, 0.32) }),
     hands: (u) => lineKeyed(u, 'l', [
-      [0, [-0.68, 0, 0.22], [-0.06, -0.24, 0.18]],
-      [0.2, [-0.58, 0, 0.4], [-0.05, -0.27, 0.22]],
-      [0.42, [-0.24, 0, 0.52], [-0.02, -0.31, 0.27]],
-      [0.5, [-0.17, 0.025, 0.55], [-0.02, -0.31, 0.27]],
-      [0.76, [-0.56, 0.025, 0.5], [-0.05, -0.27, 0.22]],
-      [1, [-0.68, 0, 0.22], [-0.06, -0.24, 0.18]],
+      [0, [-0.52, 0, 0.3], [-0.08, -0.12, 0.3]],
+      [0.2, [-0.46, 0, 0.44], [-0.07, -0.14, 0.33]],
+      [0.42, [-0.22, 0, 0.56], [-0.04, -0.17, 0.38]],
+      [0.5, [-0.16, 0.025, 0.58], [-0.04, -0.17, 0.38]],
+      [0.76, [-0.45, 0.025, 0.54], [-0.07, -0.14, 0.33]],
+      [1, [-0.52, 0, 0.3], [-0.08, -0.12, 0.3]],
     ], { top: [0.3, -0.3, -1], low: [-0.3, 0.2, 1] }),
   },
   // Splitting wood at a block: the axe up over the shoulder, a pause, down into the round, a
@@ -440,7 +440,8 @@ function keyed(u, keys) {
  * handle on the line from the head to `top`, and the other hand lower down the same handle, where
  * its shoulder reaches it best; humans.js lays the tool along the line from the head on the ground
  * to the upper fist, so the head is where it was keyed and both hands are on the handle.
- * `palms`: each hand's palm, figure frame (top and low).
+ * `palms`: each hand's palm, figure frame (top and low), and `reach` (optional): the lower arm hung that share
+ * of its length down the handle (human-actions.js).
  */
 function lineKeyed(u, top, keys, palms) {
   let i = 0;

@@ -98,6 +98,10 @@ export const LOD_HYSTERESIS = 0.12;
 export const FACE_M = 20;
 /** T-3902: expressive shaping is reserved for a nearby face, within the shared byte cap. */
 export const EXPRESSION_M = 8;
+// T-3553: hands are kept out of a skirt, and look for their easiest hold on a handle, only within this
+// many metres (a finger in a dress or a wrist's turn further off is under a pixel, and both cost per
+// hand per frame on every device).
+const CLOTH_HANDS_M = 25;
 const expressionEye = new THREE.Vector3();
 function humanHoldsEye(root, eye, probe) {
   const p = root.getWorldPosition(probe), dx = eye.x - p.x, dz = eye.z - p.z, dy = eye.y - p.y;
@@ -954,7 +958,7 @@ export class HumanActor {
         const left = this.spotPoint(1, 0, 0).sub(this.spotPoint(0, 0, 0)).setY(0).normalize();
         const fwd = new THREE.Vector3(0, 1, 0).cross(left).negate().normalize();
         // The fist round the bail (which runs fore and aft), the palm in toward the body.
-        out.world = { r: { pos, axis: fwd, palm: left } };
+        out.world = { r: { pos, axis: fwd, palm: left, bail: true } };
         out.worldW = Math.min(1, depth * 3);
         s.pailAt = pos;
       } else s.pailAt = null;
@@ -2131,7 +2135,8 @@ export class HumanActor {
       if (this.actions?.bound && !b.oneShot) {
         // T-3553: kneeling or seated, the hands reach from where the body is, and leave their standing poses.
         const posed = this.posture ? (this.posture.frame ? this.posture.frame.w : this.posture.w) : 0;
-        this.actions.apply(clipDt, { state: this.state, root: this.root, viewer: cameraPosition, gait, sink: this.life?.sink ?? 0, posed, plant: this.planted(), task: this.taskHands() });
+        this.actions.apply(clipDt, { state: this.state, root: this.root, viewer: cameraPosition, gait, sink: this.life?.sink ?? 0, posed, plant: this.planted(), task: this.taskHands(),
+          cloth: this.skirt?.bound && this.distance < CLOTH_HANDS_M ? this.skirt.depth : null, grasp: this.distance < CLOTH_HANDS_M });
         if (this.actions.takeNod()) { this.life?.nod(); this.emotion.greet(); }
       }
       if (this.taskState?.kind) this.placeTaskThings(clipDt);
