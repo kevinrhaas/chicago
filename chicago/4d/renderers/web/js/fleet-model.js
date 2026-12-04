@@ -82,34 +82,6 @@ class Rigging {
 }
 
 /* -------------------------------------------------------------------------- */
-/* the lines over a template                                                   */
-/* -------------------------------------------------------------------------- */
-
-/** How thick the lines are, in metres: shrouds and stays, the running gear, ratlines. */
-export const ROPE_W = Object.freeze({ standing: 0.035, running: 0.025, ratline: 0.02 });
-const ROPE_RGB = [0.055, 0.045, 0.035];   // hemp, tarred dark (vessel-model.js ropeMaterial)
-
-/**
- * T-3553 (Kevin, 2026-12-04: "the ships masts and ropes when walking up they pop on screen"):
- * the lines a template carries over its mesh. The rigging, and under every spar a line along its
- * axis, each with its real thickness `w` (metres), so fleet.js draws a line as much of a pixel as
- * it covers at its distance (a mast thinner than a pixel still reads as a faint line, a shroud
- * fades with distance) instead of a full dark pixel up to a cut and then nothing. `fine` marks
- * the small stuff (ratlines, running gear) that fades out with the near hulls; `spar` marks a
- * spar's line, which takes the spar's colour and the daylight. The lines are the same whichever
- * detail the mesh is built at, so nothing in them changes when a hull's mesh does.
- */
-class Rigging {
-  constructor() { this.pos = []; this.col = []; this.rope = []; }
-  line(a, b, { w = ROPE_W.standing, fine = 0, spar = 0, color = ROPE_RGB } = {}) {
-    this.pos.push(a[0], a[1], a[2], b[0], b[1], b[2]);
-    for (let i = 0; i < 2; i++) { this.col.push(color[0], color[1], color[2]); this.rope.push(w, fine, spar); }
-    return this;
-  }
-  spar(a, b, ra, rb, color = C.spar) { return this.line(a, b, { w: ra + rb, spar: 1, color }); }
-}
-
-/* -------------------------------------------------------------------------- */
 /* paint and wood                                                              */
 /* -------------------------------------------------------------------------- */
 
