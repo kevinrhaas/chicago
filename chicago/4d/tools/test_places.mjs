@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { writePlaces } from './write_places.mjs';
 import { placeRecord, walkGrid } from '../renderers/web/js/places.js';
+import './test_places_cleanup_replay.mjs';
 
 const slug = 'scan-test';
 const record = {
@@ -149,9 +150,43 @@ try {
   write('place.glb.part-01', 'top');
   assert.deepEqual(writePlaces(site, { imports }), [slug]);
   assert.equal(read('4d', 'places', slug, 'place.glb'), 'desktop');
+  const reviewed = { ...permitted, desktopParts, objects: [table],
+    source: { ...permitted.source, sha256: 'a'.repeat(64) },
+    cleanupReview: { model: 'place-review.glb', objects: [table.id],
+      stops: [{ name: 'Entry', at: [-0.9, 0.1] }],
+      surfaces: [{ id: 'entry-floor', name: 'Entry floor', plane: 'xy', center: [-0.9, 0.1, 0] }] } };
+  assert.throws(() => placeRecord({ ...reviewed,
+    cleanupReview: { ...reviewed.cleanupReview, objects: ['missing'] } }, slug), /cleanup review/);
+  assert.throws(() => placeRecord({ ...reviewed,
+    cleanupReview: { ...reviewed.cleanupReview, surfaces: [{ ...reviewed.cleanupReview.surfaces[0], id: table.id }] } }, slug), /cleanup surface/);
+  write('place.json', JSON.stringify(reviewed));
+  assert.throws(() => writePlaces(site, { imports }), /Missing place-review.glb/);
+  assert.equal(read('4d', 'places', slug, 'place.glb'), 'desktop', 'a missing review asset keeps the working site');
+  write('place-review.glb', 'original review meshes');
+  assert.deepEqual(writePlaces(site, { imports }), [slug]);
+  assert.equal(read('4d', 'places', slug, 'place-review.glb'), 'original review meshes');
+  const reviewModel = 'original review meshes';
+  const parts = { count: 2, bytes: reviewModel.length, sha256: createHash('sha256').update(reviewModel).digest('hex') };
+  write('place.json', JSON.stringify({ ...reviewed, cleanupReview: { ...reviewed.cleanupReview, parts } }));
+  rmSync(path.join(scan, 'place-review.glb'));
+  write('place-review.glb.part-00', 'original ');
+  write('place-review.glb.part-01', 'review meshes');
+  assert.deepEqual(writePlaces(site, { imports }), [slug]);
+  assert.equal(read('4d', 'places', slug, 'place-review.glb'), reviewModel);
+  write('place-review.glb.part-00', 'tampered ');
+  assert.throws(() => writePlaces(site, { imports }), /fail verification/);
+  assert.equal(read('4d', 'places', slug, 'place-review.glb'), reviewModel);
+  write('place-review.glb.part-00', 'original ');
   write('place.glb.part-01', 'tampered');
   assert.throws(() => writePlaces(site, { imports }), /fail verification/);
   assert.equal(read('4d', 'places', slug, 'place.glb'), 'desktop', 'failed publication keeps the working site');
+  if (cleaned.cleanupReview?.delivery === 'repository') {
+    assert.ok(writePlaces(site).includes('wine-store'));
+    assert.match(read('4d', 'places', 'wine-store', 'index.html'),
+      /data-review-base="https:\/\/raw\.githubusercontent\.com\/kevinrhaas\/chicago\/[a-f0-9]{40}\/chicago\/4d\/places\/packages\/wine-store\/"/);
+    assert.ok(!existsSync(path.join(site, 'places', 'wine-store', 'place-review.glb')));
+    assert.ok(!existsSync(path.join(site, 'places', 'wine-store', 'place-review.glb.part-00')));
+  }
 } finally {
   rmSync(root, { recursive: true, force: true });
 }
