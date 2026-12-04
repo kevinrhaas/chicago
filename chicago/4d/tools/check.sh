@@ -7420,6 +7420,16 @@ step "the 1904 roadways are ground decals drawn in their stacking order, fades o
 selftest "the 1904 paving-order check fires with the roadways' depthWrite or draw order taken out (T-3389)" \
   node tools/test_street_paving_order.mjs --self-test
 
+# T-4002. The owner, 2026-12-04, 1871 by the North Division's docks: "a big square flashing
+# ground when you walk it flickers". The business blocks' yard ground (a no-depth decal, pulled
+# hard toward the eye) lay 3 mm under the docks' working ground and was drawn after it, so it
+# lost near the eye and won past ~20 m, and the line between them walked with the visitor. The
+# yard now draws before the working ground; this holds the draw order and its wiring.
+step "the 1871 yard ground draws under the working ground, by draw order (T-4002)" \
+  node tools/test_ground_decal_order_1871.mjs
+selftest "the 1871 ground-order check fires with the yard back after the ground (T-4002)" \
+  node tools/test_ground_decal_order_1871.mjs --self-test
+
 # T-3231. A corner ramp's head corners lie exactly on its edge; where the parity test
 # put one outside the ramp and outside the face's bands it took the roadway's level
 # and the slab dropped off the curb. The test slices the shipped helpers out of

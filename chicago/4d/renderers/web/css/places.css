@@ -88,7 +88,7 @@
   gap: 8px;
 }
 .place-edit-inspector[hidden], .place-edit-properties[hidden],
-.place-edit-picker [hidden] { display: none; }
+.place-edit-picker [hidden], .place-edit-properties [hidden], .place-edit-views [hidden] { display: none; }
 .place-edit-results {
   max-block-size: min(55dvh, 26rem);
   overflow-y: auto;

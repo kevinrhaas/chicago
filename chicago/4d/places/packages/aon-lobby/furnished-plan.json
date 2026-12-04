@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "sourceSha256": "92ccabcce9ba64f73145370b917ee46eae126da9874e2324547e59946b05c485",
+  "recipeSha256": "c71cfeee6fbc320d12407793666e5fcb4ba12079f385e4da15411a6f58075b99",
+  "decisions": {
+    "lounge-coffee-table": "remove",
+    "lounge-side-table": "remove",
+    "lounge-west-chair": "remove",
+    "lounge-north-chair": "remove",
+    "lounge-south-chair": "remove"
+  },
+  "placements": [
+    {
+      "id": "furniture-aon-table",
+      "catalogId": "cafe-table",
+      "at": [
+        1.5,
+        -22.5
+      ],
+      "rotation": 20
+    },
+    {
+      "id": "furniture-aon-seat-west",
+      "catalogId": "armchair",
+      "at": [
+        0.5,
+        -22.9
+      ],
+      "rotation": -75
+    },
+    {
+      "id": "furniture-aon-seat-south",
+      "catalogId": "armchair",
+      "at": [
+        1.9,
+        -23.5
+      ],
+      "rotation": 10
+    }
+  ]
+}

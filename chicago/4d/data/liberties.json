@@ -1822,6 +1822,10 @@
       "name": "The Michigan Avenue Hotel, Michigan Avenue and Congress Street"
     },
     {
+      "id": "michigan_southern_rock_island_depot_1871",
+      "name": "The Michigan Southern and Rock Island passenger depot"
+    },
+    {
       "id": "miller_house",
       "name": "Miller House"
     },
@@ -87723,7 +87727,7 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "the owner, 2026-11-29 and 2026-12-01: *\"if you know where all the horse car lines are and what they were called and colors etc of the carriages and stops etc then fill all those out, the entire transit network\"*, then *\"Do it!\"*. “The 1871 city's horse railways: their tracks on every line a source names, and cars running on the four double-track lines”, -3844 and -3868 stand as written; this entry adds four things. **The omnibuses.** the lay horse railways 1871 tool lays four closed runs (the horse railways 1871 data `omnibus.runs`), each between one of the principal hotels the city builds and a railroad depot: the Tremont House to the Great Central depot at the foot of Lake Street, the Sherman House over the Wells Street bridge to the North Western's Wells Street depot, the Palmer House to the Michigan Southern and Rock Island depot on Van Buren Street, and the Briggs House over the Lake Street bridge to the Union depot on the West Side. Two omnibuses work each run. the walkthrough's horse railway 1871 code draws each as a box-bodied omnibus on four wheels (smaller fore wheels), five windows a side, a rear door and step, an arched roof with a baggage rail, and the driver seated on the box over a pair of horses; there is no conductor (the fare went in at the door). Each stands at the hotel's door and at the depot about a minute and a half, and runs at a walk and slow trot (about 2.6 m/s). **Edwards' departures.** The seven places Edwards' timetable says the cars leave from (State and Randolph; Twenty-second; the southern limits; the foot of North Water; the city limits on North Clark; Larrabee and Center; North Avenue and Sedgwick) are marked as stops, each with his words. **Graceland.** Edwards' hourly North Side car to Graceland is recorded as not laid: it runs on beyond Fullerton Avenue, the plan's northern edge. **The map.** The minimap and the Map draw every section of track in its company's colour (heavier where double), each line named by its service board, the omnibus runs dashed, the departures as stops, and a key."
+          "text": "the owner, 2026-11-29 and 2026-12-01: *\"if you know where all the horse car lines are and what they were called and colors etc of the carriages and stops etc then fill all those out, the entire transit network\"*, then *\"Do it!\"*. “The 1871 city's horse railways: their tracks on every line a source names, and cars running on the four double-track lines”, -3844 and -3868 stand as written; this entry adds four things. **The omnibuses.** the lay horse railways 1871 tool lays four closed runs (the horse railways 1871 data `omnibus.runs`), each between one of the principal hotels the city builds and a railroad depot: the Tremont House to the Great Central depot at the foot of Lake Street, the Sherman House over the Wells Street bridge to the North Western's Wells Street depot, the Palmer House to the Michigan Southern and Rock Island depot on Jackson Street at the head of LaSalle Street (on Van Buren Street), and the Briggs House over the Lake Street bridge to the Union depot on the West Side. Two omnibuses work each run. the walkthrough's horse railway 1871 code draws each as a box-bodied omnibus on four wheels (smaller fore wheels), five windows a side, a rear door and step, an arched roof with a baggage rail, and the driver seated on the box over a pair of horses; there is no conductor (the fare went in at the door). Each stands at the hotel's door and at the depot about a minute and a half, and runs at a walk and slow trot (about 2.6 m/s). **Edwards' departures.** The seven places Edwards' timetable says the cars leave from (State and Randolph; Twenty-second; the southern limits; the foot of North Water; the city limits on North Clark; Larrabee and Center; North Avenue and Sedgwick) are marked as stops, each with his words. **Graceland.** Edwards' hourly North Side car to Graceland is recorded as not laid: it runs on beyond Fullerton Avenue, the plan's northern edge. **The map.** The minimap and the Map draw every section of track in its company's colour (heavier where double), each line named by its service board, the omnibus runs dashed, the departures as stops, and a key."
         },
         {
           "label": "Not invented",
@@ -87747,7 +87751,8 @@
         }
       ],
       "work_refs": [
-        "T-3898"
+        "T-3898",
+        "T-3996"
       ]
     },
     {
@@ -87940,7 +87945,7 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "the 1871 scene's railways are laid as real track (hewn ties, iron rail at 4 ft 8½ in, a cinder bed, switches and ladders) on centrelines generated by the lay railways 1871 tool from the 1871 spec data and the 1870 plan's railway corridors (the plan data), written to the 1871 railway data with per-track ids, rail heights and the joins between pieces (the trains of run on them), and drawn by the walkthrough's railway code with the walkthrough's railway decks code: the Illinois Central from the city's south edge up its trestle across the lake and its causeway into the Great Central Depot's six shed tracks, its freight tracks and east tracks to the slips and its engine lead to a turntable; the North-Western along Kinzie Street and up the North Branch, through the Wells Street depot and on along North Water Street under the State Street viaduct to a bumper past State Street, with a freight siding west of State; the Michigan Southern and Rock Island up from the city's south edge in the line Mitchell's map labels \"C.& R.I.R.R.\", angling across Taylor Street into its Van Buren Street depot, joined by the south-western line over the South Branch at 16th Street; the Fort Wayne from the city's south edge past its roundhouse yard south of 12th Street and up the line of Canal Street into the Union Depot. Where the heightfield puts a track over water it stands on a deck: an open pile trestle (four round piles under a cap every 15 ft, sway braces, stringers) or, at a river, two girders on a crib pier between pile bents. Every track ends joined to another, at a depot's or yard's bumper (a timber buffer stop is drawn at each), at a turntable or at the city's edge, and the context city's generic buildings and trees that stood on a track, or within 2.4 m of its centreline or 5 m past a bumper, are dropped by the city 1871 emit generator (the lay railways 1871 tool --check fails on any that remain and on any other kind of end). The Great Central Depot is built as a structure (the record of The Great Central Depot, landmark 1871 archetype): the stone screen across its south end with three round arches, a stepped gable with a raised centre bay, a square pavilion at its west end, and behind it the wooden train shed with board walls, doors to the carriage way and a segmental roof with a smoke lantern along its crown. The made ground's edge against the lake, along the depot grounds and both sides of the causeway, is a wall of timber cribs filled with stone (squared timbers in courses with the fill between them, the cross-ties' ends, a cap level with the yard, fender piles before it and quarry stone dumped at its foot), on the line where the heightfield's bank is under water. The yard's water tank, coal stage and platforms are redrawn as a stave tank in hoops on a braced timber tower with its spout and pump house, a raised plank coal platform with heaps, aprons and a shanty, and low plank platforms. The State Street viaduct's street goes on under its high deck, its bents' posts solid."
+          "text": "the 1871 scene's railways are laid as real track (hewn ties, iron rail at 4 ft 8½ in, a cinder bed, switches and ladders) on centrelines generated by the lay railways 1871 tool from the 1871 spec data and the 1870 plan's railway corridors (the plan data), written to the 1871 railway data with per-track ids, rail heights and the joins between pieces (the trains of run on them), and drawn by the walkthrough's railway code with the walkthrough's railway decks code: the Illinois Central from the city's south edge up its trestle across the lake and its causeway into the Great Central Depot's six shed tracks, its freight tracks and east tracks to the slips and its engine lead to a turntable; the North-Western along Kinzie Street and up the North Branch, through the Wells Street depot and on along North Water Street under the State Street viaduct to a bumper past State Street, with a freight siding west of State; the Michigan Southern and Rock Island up from the city's south edge in the line Mitchell's map labels \"C.& R.I.R.R.\", angling north-west below Taylor Street into the line of LaSalle Street and up it into its depot between Van Buren and Jackson streets (until then it ran up the freight houses' track to Van Buren Street), its freight houses' tracks on the west of Sherman Street, joined by the south-western line over the South Branch at 16th Street; the Fort Wayne from the city's south edge past its roundhouse yard south of 12th Street and up the line of Canal Street into the Union Depot. Where the heightfield puts a track over water it stands on a deck: an open pile trestle (four round piles under a cap every 15 ft, sway braces, stringers) or, at a river, two girders on a crib pier between pile bents. Every track ends joined to another, at a depot's or yard's bumper (a timber buffer stop is drawn at each), at a turntable or at the city's edge, and the context city's generic buildings and trees that stood on a track, or within 2.4 m of its centreline or 5 m past a bumper, are dropped by the city 1871 emit generator (the lay railways 1871 tool --check fails on any that remain and on any other kind of end). The Great Central Depot is built as a structure (the record of The Great Central Depot, landmark 1871 archetype): the stone screen across its south end with three round arches, a stepped gable with a raised centre bay, a square pavilion at its west end, and behind it the wooden train shed with board walls, doors to the carriage way and a segmental roof with a smoke lantern along its crown. The made ground's edge against the lake, along the depot grounds and both sides of the causeway, is a wall of timber cribs filled with stone (squared timbers in courses with the fill between them, the cross-ties' ends, a cap level with the yard, fender piles before it and quarry stone dumped at its foot), on the line where the heightfield's bank is under water. The yard's water tank, coal stage and platforms are redrawn as a stave tank in hoops on a braced timber tower with its spout and pump house, a raised plank coal platform with heaps, aprons and a shanty, and low plank platforms. The State Street viaduct's street goes on under its high deck, its bents' posts solid."
         },
         {
           "label": "What it stands on",
@@ -87977,6 +87982,7 @@
       ],
       "work_refs": [
         "T-3945",
+        "T-3996",
         "T-3944"
       ]
     },
@@ -89159,7 +89165,7 @@
         },
         {
           "label": "Review",
-          "text": "python3 the landmark 1871 emit generator --only <id>, then node the photo match tool on the view under the <id> data; each view's.the match data lists its differences. Stopped, not built: Holy Family (no plate in the scanned copy; its massing stays) the First Congregational Church's old building (the congregation moved in 1870; the old church's fate is unknown); and the Michigan Southern and Rock Island depot, which Andreas puts between Jackson and Van Buren Streets at the head of LaSalle Street, where the scene's 1871 plan carries LaSalle Street on through the block and its railway ends the Rock Island tracks south of Van Buren Street a block to the west (its massing stays)."
+          "text": "python3 the landmark 1871 emit generator --only <id>, then node the photo match tool on the view under the <id> data; each view's.the match data lists its differences. Stopped, not built: Holy Family (no plate in the scanned copy; its massing stays) the First Congregational Church's old building (the congregation moved in 1870; the old church's fate is unknown). The Michigan Southern and Rock Island depot, stopped here at first, is built under “The Michigan Southern and Rock Island depot in its block, the line run into its train shed”."
         },
         {
           "label": "Recorded",
@@ -89168,6 +89174,50 @@
       ],
       "work_refs": [
         "T-3955"
+      ]
+    },
+    {
+      "id": "L-1871-rock-island-depot-3996",
+      "title": "The Michigan Southern and Rock Island depot in its block, the line run into its train shed",
+      "section": "per_subject",
+      "subjects": [
+        "michigan_southern_rock_island_depot_1871"
+      ],
+      "covers": [],
+      "recorded": "2026-12-04",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-04: \"Fix this Rock Island depot: the records put it on a block where the town's map runs LaSalle Street through, and the tracks end a block away. Fixing that is street and railway work\". The depot is built in the block Andreas names and the line is laid into its train shed."
+        },
+        {
+          "label": "What is attested",
+          "text": "the block, between Jackson and Van Buren streets with Sherman Street on the west and Griswold on the east, at the head of LaSalle Street (Andreas vol. 2; Edwards' 1871 directory: the Rock Island's depot \"Van Buren, head La Salle\"); the depot's front, towers and car-shed as the Chicago Illustrated plate draws them, its Joliet stone, three storeys and mansard, the head house's 173 feet and the car-shed's 180 feet (Sheahan, Andreas); Mitchell's 1870 map drawing LaSalle Street ending at Jackson Street, the tracks coming up the line of LaSalle Street from Harrison Street into the block, and the line angling north-west below Taylor Street from the line of Clark Street; the freight houses on the west of Sherman Street from Taylor Street to Van Buren Street (Andreas vol. 2, p. 730)."
+        },
+        {
+          "label": "What is inferred",
+          "text": "the depot's place on the scene's street lines round that block (the head house's north-east corner on Jackson Street's building line and the lane on Griswold Street's line); the car-shed cut at Van Buren Street's building line, since the block cannot hold the 542 feet Andreas and Sheahan give it; the line's place within Mitchell's strokes, its main pair through the shed's east arch and two depot tracks through its west arch."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the curve of the line below Taylor Street and where it leaves the line of Clark Street; the switches, the depot tracks' length and buffers; the freight houses' two tracks kept on the line the railway drew before (which was its main line until this change) and the Harrison Street freight house run on north to Van Buren Street where the depot's generic massing stood; the generic houses the context no longer builds on the line's ground between Taylor Street and Van Buren Street; the Palmer House omnibus's round by Van Buren Street, Fifth Avenue, Jackson Street and Clark Street, its stand at the depot's door under the central tower."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a fire-insurance atlas or the railways' own plans of 1867-1871 for the depot's lot, the shed's length and the tracks; a photograph of the shed's south end and the tracks across Van Buren Street."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the lay railways 1871 tool --check; python3 the landmark 1871 emit generator --only The Michigan Southern and Rock Island passenger depot, then node the photo match tool on the jevne almini p164 data."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-04 (T-3996)."
+        }
+      ],
+      "work_refs": [
+        "T-3996"
       ]
     },
     {
