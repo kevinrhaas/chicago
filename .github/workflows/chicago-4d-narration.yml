@@ -13,7 +13,8 @@ name: Chicago 4D — voice jaunt narration
 #
 # Runs when a voiced jaunt or the voice choices reach dev, or by hand (Actions → this
 # workflow → Run workflow): "plan" says what it would voice and the characters it would
-# spend; "voice" voices and uploads; "list-voices" prints your ElevenLabs voices and ids.
+# spend; "voice" voices and uploads; "list-voices" prints your ElevenLabs voices and ids;
+# "design-voices" designs and saves the voices data/narration/voices.json `designs` describes.
 #
 # NEEDS four repository secrets: ELEVENLABS_API_KEY, and an R2 API token's
 # R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_ENDPOINT (https://<account>.r2.cloudflarestorage.com),
@@ -32,9 +33,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'plan (what it would voice), voice (voice and upload), or list-voices'
+        description: 'plan (what it would voice), voice (voice and upload), list-voices, design-voices (voices.json designs), search-voices (the shared Voice Library, for the terms in jaunt), add-voices (voices.json library), or sample-voices (data/narration/samples.json, an artifact to hear)'
         type: choice
-        options: [plan, voice, list-voices]
+        options: [plan, voice, list-voices, design-voices, search-voices, add-voices, sample-voices]
         default: plan
       jaunt:
         description: 'Only this jaunt id (blank: every jaunt in data/narration/voices.json)'
@@ -45,8 +46,9 @@ on:
         required: false
         default: ''
 
+# Looking voices up (list, design, search) touches no clip or index, so it need not wait for a voicing run.
 concurrency:
-  group: chicago-4d-narration
+  group: ${{ (github.event_name == 'workflow_dispatch' && contains(fromJSON('["list-voices","design-voices","search-voices","add-voices","sample-voices"]'), inputs.mode)) && format('chicago-4d-voices-{0}', github.run_id) || 'chicago-4d-narration' }}
   cancel-in-progress: false
 
 permissions:
@@ -98,6 +100,29 @@ jobs:
         if: steps.secrets.outputs.ok == 'true' && env.MODE == 'list-voices'
         working-directory: chicago/4d
         run: node tools/narrate_jaunts.mjs --list-voices
+      - name: Add voices from the library
+        if: steps.secrets.outputs.ok == 'true' && env.MODE == 'add-voices'
+        working-directory: chicago/4d
+        run: node tools/narrate_jaunts.mjs --add-voices
+      - name: Sample voices in each direction
+        if: steps.secrets.outputs.ok == 'true' && env.MODE == 'sample-voices'
+        working-directory: chicago/4d
+        run: node tools/narrate_jaunts.mjs --sample-voices --out "$RUNNER_TEMP/voice-samples"
+      - name: Keep the samples to hear
+        if: steps.secrets.outputs.ok == 'true' && env.MODE == 'sample-voices'
+        uses: actions/upload-artifact@v4
+        with:
+          name: voice-samples
+          path: ${{ runner.temp }}/voice-samples
+          retention-days: 14
+      - name: Search the Voice Library
+        if: steps.secrets.outputs.ok == 'true' && env.MODE == 'search-voices'
+        working-directory: chicago/4d
+        run: node tools/narrate_jaunts.mjs --search-voices "${JAUNT:-child}"
+      - name: Design voices
+        if: steps.secrets.outputs.ok == 'true' && env.MODE == 'design-voices'
+        working-directory: chicago/4d
+        run: node tools/narrate_jaunts.mjs --design-voices
       - name: Plan
         if: steps.secrets.outputs.ok == 'true' && env.MODE == 'plan'
         working-directory: chicago/4d

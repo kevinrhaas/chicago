@@ -4,6 +4,10 @@
  *
  *   node tools/narrate_jaunts.mjs --plan                 what would be voiced, and its characters
  *   node tools/narrate_jaunts.mjs --list-voices          the owner's ElevenLabs voices and their ids
+ *   node tools/narrate_jaunts.mjs --design-voices        design and save voices.json `designs` not yet in the account
+ *   node tools/narrate_jaunts.mjs --add-voices           take voices.json `library` voices into the account
+ *   node tools/narrate_jaunts.mjs --sample-voices --out DIR   voice data/narration/samples.json's lines in each
+ *                                                        of its directions into DIR, to hear before choosing
  *   node tools/narrate_jaunts.mjs --voice --out DIR      voice what changed into DIR/narration/
  *   node tools/narrate_jaunts.mjs --verify DIR           check DIR's upload on the public media host
  *   node tools/narrate_jaunts.mjs --quota                the account's ElevenLabs credits used, limit, reset
@@ -419,6 +423,88 @@ export async function listVoices(key, fetcher = fetch) {
   return (await r.json()).voices.map(v => ({ name: v.name, id: v.voice_id, category: v.category }));
 }
 
+/**
+ * Voices designed (ElevenLabs Voice Design) from a written description, voices.json `designs`
+ * {"<voice name>": {description, text}}, and saved to the account under that name, which voices.json
+ * may then name. A name the account already has is left alone, so a design is made once. Returns a
+ * line per design. (2026-12-03: Voice Design refuses a child's voice, so the children speak in
+ * the youngest stock voices.)
+ */
+export async function designVoices(key, designs, fetcher = fetch) {
+  const have = new Set((await listVoices(key, fetcher)).map(v => v.name.trim().toLowerCase()));
+  const out = [];
+  for (const [name, d] of Object.entries(designs ?? {})) {
+    if (have.has(name.trim().toLowerCase())) { out.push(`  ${name}: already in the account`); continue; }
+    try {
+      const r = await fetcher(`${API}/v1/text-to-voice/design`, { method: 'POST', headers: { 'xi-api-key': key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ voice_description: d.description, text: d.text, model_id: d.model_id ?? 'eleven_multilingual_ttv_v2' }) });
+      if (!r.ok) throw Error(`design HTTP ${r.status} ${(await r.text().catch(() => '')).slice(0, 400)}`);
+      const preview = (await r.json()).previews?.[0];
+      if (!preview?.generated_voice_id) throw Error('design: no preview came back');
+      const c = await fetcher(`${API}/v1/text-to-voice`, { method: 'POST', headers: { 'xi-api-key': key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ voice_name: name, voice_description: d.description, generated_voice_id: preview.generated_voice_id }) });
+      if (!c.ok) throw Error(`save HTTP ${c.status} ${(await c.text().catch(() => '')).slice(0, 400)}`);
+      out.push(`  ${name}: designed and saved as ${(await c.json()).voice_id}`);
+    } catch (e) { out.push(`  ${name}: FAILED ${e.message}`); }
+  }
+  return out;
+}
+
+/** The shared Voice Library, searched (the owner, 2026-12-03: "help me find the children voices"):
+ *  each term once, the voices found, most used first, with what the library says of them. */
+export async function searchLibrary(key, terms, fetcher = fetch) {
+  const seen = new Map();
+  for (const term of terms) {
+    const u = new URL(`${API}/v1/shared-voices`);
+    u.searchParams.set('page_size', '100'); u.searchParams.set('search', term);
+    const r = await fetcher(u, { headers: { 'xi-api-key': key } });
+    if (!r.ok) throw Error(`shared voices "${term}": HTTP ${r.status} ${(await r.text().catch(() => '')).slice(0, 300)}`);
+    for (const v of (await r.json()).voices ?? []) if (!seen.has(v.voice_id)) seen.set(v.voice_id, { ...v, term });
+  }
+  return [...seen.values()].sort((a, b) => (b.cloned_by_count ?? 0) - (a.cloned_by_count ?? 0));
+}
+
+/** Voices taken from the shared Voice Library into the account (voices.json `library`:
+ *  {"<name in the account>": {owner, voice_id}}), once each: a name the account has is left. */
+export async function addLibraryVoices(key, library, fetcher = fetch) {
+  const have = new Set((await listVoices(key, fetcher)).map(v => v.name.trim().toLowerCase()));
+  const out = [];
+  for (const [name, v] of Object.entries(library ?? {})) {
+    if (have.has(name.trim().toLowerCase())) { out.push(`  ${name}: already in the account`); continue; }
+    const r = await fetcher(`${API}/v1/voices/add/${encodeURIComponent(v.owner)}/${encodeURIComponent(v.voice_id)}`, { method: 'POST',
+      headers: { 'xi-api-key': key, 'Content-Type': 'application/json' }, body: JSON.stringify({ new_name: name }) });
+    out.push(r.ok ? `  ${name}: added as ${(await r.json()).voice_id}` : `  ${name}: FAILED HTTP ${r.status} ${(await r.text().catch(() => '')).slice(0, 300)}`);
+  }
+  return out;
+}
+
+/** Samples to hear before choosing a direction (data/narration/samples.json; the owner, 2026-12-03:
+ *  "is there anything we can do in direction etc to make them sound less modern"): each voice says
+ *  its kind's lines once in every direction ({label, tag?, voice_settings?}), written as
+ *  <voice>-<direction>-<n>.mp3 into `out`. Nothing is indexed or uploaded to the media host. */
+export async function sampleVoices(key, config, samples, out, { fetcher = fetch, names = null } = {}) {
+  fs.mkdirSync(out, { recursive: true });
+  const made = [];
+  let chars = 0;
+  for (const [label, v] of Object.entries(samples.voices ?? {})) {
+    for (const d of samples.directions ?? [{ label: 'plain' }]) {
+      const entry = { voice: v.voice, voice_settings: d.voice_settings };
+      const resolved = voiceFor({ ...config, voices: { sample: entry } }, 'sample', names);
+      if (resolved.missing) { made.push(`  ${label} ${d.label}: skipped, ${resolved.missing}`); continue; }
+      const lines = samples.lines?.[v.kind] ?? [];
+      for (const [i, line] of lines.entries()) {
+        const spoken = d.tag ? `${d.tag} ${line}` : line;
+        const bytes = await synthesize(key, { jaunt: 'sample', id: `${label}-${d.label}-${i + 1}`, voice: resolved, spoken }, fetcher);
+        const file = `${label}-${d.label}-${i + 1}.mp3`;
+        fs.writeFileSync(path.join(out, file), bytes);
+        chars += spoken.length;
+        made.push(`  ${file} · ${d.tag ?? '(no tag)'} · ${JSON.stringify(d.voice_settings ?? {})} · "${line}"`);
+      }
+    }
+  }
+  return { made, chars };
+}
+
 /** The account's ElevenLabs quota (T-3696): credits used this billing period, its limit and when it
  *  resets. A key without the user_read permission gets null, and the run says so; it never fails a
  *  run, which still voices. Asked before and after voicing, the difference is what the run spent. */
@@ -494,7 +580,18 @@ export async function voice(work, index, out, key, { fetcher = fetch, now = () =
 }
 
 /** After upload: every made clip and the index are served, whole, from the public host. */
-export async function verify(out, base = publicBase(), fetcher = fetch) {
+/** The public host turns a burst away with 429 now and then (2026-12-03: the index, after 1,940
+ *  clips): a fetch that meets 429 or a 5xx waits and asks again, four more times. */
+export const patient = (fetcher, waits = [2000, 5000, 15000, 30000]) => async (url, o) => {
+  for (let i = 0; ; i++) {
+    const r = await fetcher(url, o);
+    if (!(r.status === 429 || r.status >= 500) || i >= waits.length) return r;
+    await new Promise(res => setTimeout(res, waits[i]));
+  }
+};
+
+export async function verify(out, base = publicBase(), fetch0 = fetch) {
+  const fetcher = patient(fetch0);
   const made = read(path.join(out, 'made.json')), local = read(path.join(out, INDEX_PATH)), errors = [];
   // T-3553: sixteen fetched at once (one at a time took 9 minutes for 2,027 clips).
   let at = 0;
@@ -528,11 +625,45 @@ function report(p, scripts, config) {
 async function main(argv) {
   const has = f => argv.includes(f), arg = f => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] : null; };
   const key = process.env.ELEVENLABS_API_KEY || null, summary = process.env.GITHUB_STEP_SUMMARY;
-  const note = text => { console.log(text); if (summary) fs.appendFileSync(summary, '```\n' + text + '\n```\n'); };
+  // The step summary holds 1 MB: a long plan is cut there (the log keeps it whole).
+  const note = text => { console.log(text); if (summary) fs.appendFileSync(summary, '```\n' + (text.length > 60000 ? `${text.slice(0, 60000)}\n… (cut; the run log has it all)` : text) + '\n```\n'); };
   if (has('--list-voices')) {
     if (!key) throw Error('--list-voices needs ELEVENLABS_API_KEY');
     const voices = await listVoices(key);
     note(['Your ElevenLabs voices (name · id · kind):', ...voices.map(v => `  ${v.name} · ${v.id} · ${v.category}`)].join('\n'));
+    return;
+  }
+  if (has('--design-voices')) {
+    if (!key) throw Error('--design-voices needs ELEVENLABS_API_KEY');
+    const lines = await designVoices(key, loadConfig().designs);
+    note(['Designed voices:', ...lines].join('\n'));
+    if (lines.some(l => l.includes('FAILED'))) throw Error('a voice design failed (above)');
+    return;
+  }
+  if (has('--add-voices')) {
+    if (!key) throw Error('--add-voices needs ELEVENLABS_API_KEY');
+    const lines = await addLibraryVoices(key, loadConfig().library);
+    note(['Voices from the library:', ...lines].join('\n'));
+    if (lines.some(l => l.includes('FAILED'))) throw Error('a library voice was not added (above)');
+    return;
+  }
+  if (has('--sample-voices')) {
+    if (!key) throw Error('--sample-voices needs ELEVENLABS_API_KEY');
+    const out = arg('--out'); if (!out) throw Error('--sample-voices needs --out DIR');
+    const config = loadConfig();
+    note(['Voices from the library:', ...await addLibraryVoices(key, config.library)].join('\n'));
+    const names = new Map((await listVoices(key)).map(v => [v.name.replace(/\s+/g, ' ').trim().toLowerCase(), v.id]));
+    const { made, chars } = await sampleVoices(key, config, read(path.join(ROOT, 'data/narration/samples.json')), out, { names });
+    note([`Samples (${chars} characters):`, ...made].join('\n'));
+    return;
+  }
+  if (has('--search-voices')) {
+    if (!key) throw Error('--search-voices needs ELEVENLABS_API_KEY');
+    const terms = (arg('--search-voices') ?? 'child').split(',').map(t => t.trim()).filter(Boolean);
+    const found = await searchLibrary(key, terms);
+    const row = v => [`  ${v.name} · ${v.voice_id} · owner ${v.public_owner_id} · ${v.gender ?? '?'}/${v.age ?? '?'}/${v.accent ?? '?'} · ${v.language ?? ''} · ${v.descriptive ?? ''} · ${v.use_case ?? ''} · ${v.category ?? ''} · used by ${v.cloned_by_count ?? 0} · free ${v.free_users_allowed} · term "${v.term}"`,
+      `      ${String(v.description ?? '').replace(/\s+/g, ' ').slice(0, 300)}`, `      preview ${v.preview_url ?? ''}`].join('\n');
+    note([`Voice Library (${found.length} voices for ${terms.join(', ')}):`, ...found.map(row)].join('\n'));
     return;
   }
   if (has('--quota')) {

@@ -119,7 +119,8 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
   for (const v of ['essayist', 'storyteller', 'nobody', undefined]) assert.equal(settingsCopy.normalNarrator(v), normalNarrator(v));
   const html = fs.readFileSync(path.join(ROOT, 'renderers/web/index.html'), 'utf8');
   for (const n of NARRATORS) assert.ok(html.includes(`<option value="${n.id}">${n.label}</option>`), `Settings › Sound offers ${n.label}`);
-  for (const v of Object.values(real.voices)) assert.ok(v, 'every Glessner household voice is chosen (owner, 2026-11-13)');
+  // 2026-12-03: the children's street voices wait for the owner's choice; every other voice is chosen.
+  for (const [k, v] of Object.entries(real.voices)) assert.ok(v || /^street:(?:boy|girl)2?$/.test(k), `${k}: chosen (owner, 2026-11-13)`);
   const wav = silentWav();
   assert.equal(String.fromCharCode(...wav.slice(0, 4)), 'RIFF'); assert.equal(wav.length, 844);
 }
@@ -253,7 +254,7 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
 {
   // A refusal part way (credits run out) keeps and indexes what was already voiced.
   const config = loadConfig(), all = await scriptsFor(config);
-  const names = new Map([...Object.values(config.voices).map(v => (typeof v === 'string' ? v : v.voice)), ...Object.values(config.narrators).map(n => n.voice)].map((v, i) => [v.replace(/\s+/g, ' ').trim().toLowerCase(), `v${String(i).padStart(19, '0')}`]));
+  const names = new Map([...Object.values(config.voices).filter(Boolean).map(v => (typeof v === 'string' ? v : v.voice)), ...Object.values(config.narrators).map(n => n.voice)].map((v, i) => [v.replace(/\s+/g, ' ').trim().toLowerCase(), `v${String(i).padStart(19, '0')}`]));
   const work = plan(all, config, { version: 1, clips: {} }, names).todo.slice(0, 3);
   assert.equal(work.length, 3);
   {
@@ -659,8 +660,9 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
     for (const id of Object.keys(loadConfig().voices)) assert.ok(!doc.people[id], `${id} speaks in their own voice, never a stock one`);
     for (const l of doc.lines) assert.ok(l.text.length <= B.MAX_CHARS && !/\[/.test(l.text), `${l.id}: short, plain words`);
   }
-  assert.equal(B.voiceOf(B.readTeller('child/m/a9')), null, 'children are not voiced');
-  assert.equal(B.voiceOf(B.readTeller('young_lady,child/f/a17')), null);
+  assert.equal(B.voiceOf(B.readTeller('child/m/a9')), 'boy', '2026-12-03: the Avenue\'s children are voiced');
+  assert.equal(B.voiceOf(B.readTeller('young_lady,child/f/a13')), 'girl');
+  assert.equal(B.voiceOf(B.readTeller('toddler/f/a3')), null, 'toddlers are not');
   assert.equal(B.voiceOf(B.readTeller('cook,maid/f/a45/oirish')), 'cook');
   assert.equal(B.voiceOf(B.readTeller('maid/f/a50')), 'cook', 'an older maid speaks in the older voice');
   assert.equal(B.voiceOf(B.readTeller('maid/f/a21/oirish')), 'maid');
@@ -713,7 +715,7 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
     assert.equal(B.voiceOf(B.readTeller('woman,german/f/a40/ogerman'), B.VOICES_1871), 'german_woman');
     assert.equal(B.voiceOf(B.readTeller('gentleman/m/a60/oamerican'), B.VOICES_1871), 'old_gent');
     assert.equal(B.voiceOf(B.readTeller('woman/f/a50/oamerican'), B.VOICES_1871), 'cook');
-    assert.equal(B.voiceOf(B.readTeller('youth,irish/m/a14/oirish'), B.VOICES_1871), null, 'children are not voiced');
+    assert.equal(B.voiceOf(B.readTeller('youth,irish/m/a14/oirish'), B.VOICES_1871), 'mannered_boy', 'children speak as children, not in an accent');
     assert.match(B.parseLines('irish_man greet | Hi.').problems[0], /no voice irish_man/, '1904 has no Irish voice');
     assert.deepEqual(B.parseLines('irish_man greet | Hi.', 'x', B.voiceIdsOf('1871')).problems, []);
   }
@@ -724,26 +726,64 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
       const doc = JSON.parse(fs.readFileSync(B.outPath(scene), 'utf8'));
       assert.deepEqual([doc.lines.length, doc.conversations.length], [0, 0], `${scene}: no street lines`);
       assert.ok(Object.keys(doc.people).length > 500, `${scene}: its people are cast`);
-      for (const p of Object.values(doc.people)) assert.ok(loadConfig().voices[`street:${p.split('/')[0]}`], `${p}: a recording voice`);
+      for (const p of Object.values(doc.people)) assert.ok(`street:${p.split('/')[0]}` in loadConfig().voices, `${p}: a recording voice (or one waiting to be chosen)`);
     }
     const V12 = B.VOICES_1812, V35 = B.VOICES_1835;
-    assert.equal(B.voiceOf(B.readTeller('potawatomi_child/f'), V12), 'girl');
+    assert.equal(B.voiceOf(B.readTeller('potawatomi_child/f'), V12), 'mannered_girl');
     assert.equal(B.voiceOf(B.readTeller('toddler/m'), V12), null, 'toddlers are not voiced');
     assert.equal(B.voiceOf(B.readTeller('potawatomi_elder,potawatomi_man/m'), V12), 'native_elder');
     assert.equal(B.voiceOf(B.readTeller('miami/m'), V12), 'native_man');
     assert.equal(B.voiceOf(B.readTeller('engage,settler_man/m'), V12), 'canadien_man');
     assert.equal(B.voiceOf(B.readTeller('militia,settler_man/m'), V12), 'soldier');
-    assert.equal(B.voiceOf(B.readTeller('youth,townsman/m/a14'), V35), 'boy', 'a youth under sixteen is a boy');
+    assert.equal(B.voiceOf(B.readTeller('youth,townsman/m/a14'), V35), 'mannered_boy', 'a youth under sixteen is a boy');
     assert.equal(B.voiceOf(B.readTeller('youth,townsman/m/a18'), V35), 'young_man');
     assert.equal(B.voiceOf(B.readTeller('irish,townsman,labourer/m/a30'), V35), 'irish_man');
     assert.equal(B.voiceOf(B.readTeller('mechanic,canadien/m'), V35), 'canadien_man');
     assert.equal(B.voiceOf(B.readTeller('townsman,labourer/m/a40'), V35), 'townsman');
-    assert.equal(B.voiceOf(B.readTeller('child/m/a9')), null, '1904 still voices no children');
+    assert.equal(B.voiceOf(B.readTeller('child/m/a9'), B.VOICES_1871), 'mannered_boy', '2026-12-03: 1871 children as 1812\'s');
     const cv = loadConfig();
     assert.equal(streetTag(cv, 'native_man'), null, 'no accent is put on a Potawatomi or Miami voice');
     assert.equal(streetTag(cv, 'canadien_man'), '[French accent]');
     const men = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map(id => B.variantOf('1812', id, 'native_man', null, cv.voices));
     assert.ok(men.includes('b') && men.includes(null), 'the commonest kinds are dealt one of two voices');
+  }
+  // Voice Design (2026-12-03): a design the account lacks is designed and saved under its name; one it has is left.
+  {
+    const { designVoices } = await import('./narrate_jaunts.mjs');
+    const calls = [];
+    const fetcher = async (url, o = {}) => {
+      calls.push(String(url).replace(/^.*\/v1/, ''));
+      if (String(url).endsWith('/v1/voices')) return new Response(JSON.stringify({ voices: [{ name: 'Street - Girl', voice_id: 'g', category: 'generated' }] }));
+      if (String(url).endsWith('/design')) return new Response(JSON.stringify({ previews: [{ generated_voice_id: 'tmp1' }] }));
+      return new Response(JSON.stringify({ voice_id: 'newboy' }));
+    };
+    const lines = await designVoices('k', { 'Street - Boy': { description: 'a boy', text: 'Hello.' }, 'Street - Girl': { description: 'a girl', text: 'Hi.' } }, fetcher);
+    assert.deepEqual(calls, ['/voices', '/text-to-voice/design', '/text-to-voice']);
+    assert.match(lines[0], /Street - Boy: designed and saved as newboy/); assert.match(lines[1], /already in the account/);
+    for (const [name, d] of Object.entries(loadConfig().designs ?? {})) assert.ok(d.description && d.text.length >= 100, `${name}: a description and enough words to hear it by`);
+    const { addLibraryVoices } = await import('./narrate_jaunts.mjs');
+    const asked = [];
+    const lib = await addLibraryVoices('k', { 'Street - Boy': { owner: 'o1', voice_id: 'v1' }, 'Street - Girl': { owner: 'o2', voice_id: 'v2' } },
+      async (url, o = {}) => { asked.push(new URL(url).pathname.replace(/^\/v1/, '') + (o.body ? ` ${o.body}` : ''));
+        return new Response(JSON.stringify(String(url).endsWith('/v1/voices') ? { voices: [{ name: 'Street - Girl', voice_id: 'g' }] } : { voice_id: 'acct1' })); });
+    assert.deepEqual(asked, ['/voices', '/voices/add/o1/v1 {"new_name":"Street - Boy"}']); assert.match(lib[0], /added as acct1/);
+    // Samples: every voice says its kind's lines in every direction, the tag said first.
+    const { sampleVoices } = await import('./narrate_jaunts.mjs');
+    const sampleDir = fs.mkdtempSync(path.join(os.tmpdir(), 'samples-'));
+    const sent = [];
+    const smp = await sampleVoices('k', loadConfig(), { voices: { boy: { voice: 'Street - Boy', kind: 'boy' } },
+      directions: [{ label: 'a' }, { label: 'b', tag: '[old-fashioned]', voice_settings: { stability: 1 } }], lines: { boy: ['Hello.', 'Good day.'] } },
+      sampleDir, { names: new Map([['street - boy', 'v1']]), fetcher: async (url, o) => { sent.push(JSON.parse(o.body)); return new Response(Buffer.alloc(2000)); } });
+    assert.equal(fs.readdirSync(sampleDir).length, 4);
+    assert.deepEqual(sent.map(b => b.text), ['Hello.', 'Good day.', '[old-fashioned] Hello.', '[old-fashioned] Good day.']);
+    assert.equal(sent[2].voice_settings.stability, 1); assert.equal(sent[0].voice_settings.stability, loadConfig().voice_settings.stability);
+    assert.equal(smp.chars, 'Hello.Good day.'.length * 1 + '[old-fashioned] Hello.[old-fashioned] Good day.'.length);
+    const samplesFile = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/narration/samples.json'), 'utf8'));
+    for (const v of Object.values(samplesFile.voices)) assert.ok(loadConfig().library[v.voice], `${v.voice} is taken from the library`);
+    const { patient } = await import('./narrate_jaunts.mjs');
+    let tries = 0;
+    const busy = patient(async () => new Response('', { status: ++tries < 3 ? 429 : 200 }), [1, 1, 1]);
+    assert.equal((await busy('x')).status, 200); assert.equal(tries, 3, 'a 429 is asked again');
   }
   // The echo: a question said back gently, in the teller's person, then a breath.
   {
