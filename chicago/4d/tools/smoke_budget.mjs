@@ -375,6 +375,7 @@ const COVERAGE = [
   ['renderers/web/js/fleet.js', [2], 'the 1871 port\'s crowd of vessels, drawn as instances (T-3877)'],
   ['renderers/web/js/fleet-model.js', [2], 'the 1871 fleet\'s hull templates (T-3877)'],
   ['renderers/web/js/boat-pilot.js', [2], 'taking the helm of a vessel or a crossing boat (T-3612)'],
+  ['renderers/web/js/fleet-decks.js', [2], 'the 1871 moored hulls\' decks and gangways as ground (T-3553)'],
   ['renderers/web/js/fleet-helm.js', [2], 'taking the helm of an 1871 hull, her hands and her way home (T-3553)'],
   ['renderers/web/js/swing-bridges-1871.js', [2], 'the 1871 swing bridges turned for a held hull (T-3553)'],
   ['renderers/web/js/confidence.js', [2, 3, 6], 'the confidence view, its card and its menu'],
