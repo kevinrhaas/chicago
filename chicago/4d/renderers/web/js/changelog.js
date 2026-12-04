@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3563, ts: '2026-12-04T19:47:42.333Z', date: 'Dec 4, 2026, 1:47 PM CT', title: 'Greet keeps you on the actions list', kind: 'fix',
+    items: [
+      'Greet from the Nearby menu greets and stays on its row; only Examine opens the person\'s card.',
+    ] },
   { v: 3562, ts: '2026-12-04T18:48:16.480Z', date: 'Dec 4, 2026, 12:48 PM CT', title: 'Take the helm of any 1871 boat; hulls weathered', kind: 'feature',
     items: [
       'Board any tug, propeller, schooner, bark or canal boat in 1871 and steer her; her crew comes along.',
