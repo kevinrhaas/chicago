@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1384,
+  "count": 1386,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -89256,6 +89256,85 @@
       ],
       "work_refs": [
         "T-3984"
+      ]
+    },
+    {
+      "id": "L-1871-parks-3985",
+      "title": "The city's parks and squares laid on their blocks: Dearborn, Washington Square, Union, Jefferson, Vernon, Wicker and Lincoln parks with their grass, walks, drives, ponds, fences and trees",
+      "section": "per_subject",
+      "subjects": [
+        "washington_square_1871"
+      ],
+      "covers": [],
+      "recorded": "2026-12-04",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-04: *\"dearborn park? are we missing any other parks in the city? be sure to put them in\"*. The context city had only the 1870 map's outlines of Lincoln, Union and Jefferson parks (Jefferson's 60 to 90 m west of its block, closing Adams and Loomis streets there) and the cemetery, as open ground with scattered trees; Washington Square, Vernon Park and Wicker Park were built over, and Dearborn Park was bare grass. Each park is now laid on its block between the streets' walks (the parks 1871 data, written by the research notes on parks 1871): the emitter keeps buildings and the lattice off it and closes the streets it interrupted (Polk Street at Vernon Park, the lattice streets through Union and Wicker parks), while every lot, tree and street id away from the parks keeps its draw (`City(parks=False)` is read back as earlier work reads the city without the North Division). Their grounds and fences are in the research data (*_ground 1871, `*_fence_*_1871`) and their trees in the lay 1871 street furniture tool (park trees 1871). - Dearborn Park: an iron railing round a thin lawn, open at the corners, trodden across corner to corner; eight young trees. - Washington Square: a pale board fence, two concrete walks from corner to corner crossing at the centre, 22 trees. - Jefferson Park: a winding pond in four reaches with three rustic bridges, its walks, about 55 trees, most of them young. - Union Park: a gravelled carriage drive round it, a perimeter walk and walks in to a pond of three circles with an island at its north end, two iron bridges across and a rustic bridge to the island; about 130 trees in clumps. - Vernon Park and Wicker Park: open grass, a trodden path; no trees. - Lincoln Park (the map's outline kept): two lakes and a pond, its drives and main walks, about 250 trees in clumps, a few on the open ground north of Webster Avenue."
+        },
+        {
+          "label": "Not invented",
+          "text": "the 1866 Strangers' Guide and the Tribune of 6 December 1868 (A Strangers' Guide to the City of Chicago (Chicago, February 1866), 'The Parks', \"Our Parks.\" Chicago Tribune, 6 December 1868) give each park's bounds, size and state: Dearborn's iron railing and its cutting across, Union's finished drives, walks, pond, two iron and two rustic bridges and seats, Jefferson as a bare square, Vernon as vacant ground 300 by 600 feet across Polk Street, Washington Square's fence, few trees and concrete walks. The National Register forms (Julia Sniderman Bachrach et al., \"The Historic Resources of the Chicago Park…, \"Washington Square\", National Register of Historic Places Registration Form…) give Union's three-circle pond with its iron bridges and the rustic bridge to an island, Washington Square's 1869 diagonal walks and board fence, and Dearborn Park barren until 1872. The Land Owner's view of January 1871 (\"Jefferson Park, Chicago — as it is being transformed.\" Wood engraving, The…) gives Jefferson Park's pond, bridges and walks, traced on the block; the 1870 plan of Lincoln Park (\"Plan of Lincoln Park, 1870\", scale 500 feet to one inch, printed beside \"Plat…) its lakes and drives, registered on five street corners (residuals 1 to 15 m). Wicker Park's gift in 1870 is from the Chicago Park District's history (Chicago Park District, \"Wicker (Charles, Joel) Park\", park page, 'History'.)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "each park's edge inside its streets' walks; Union Park's drive, walks, pond and bridge places (only their kinds and the pond's three circles are recorded); how much of Jefferson Park's planned layout was finished by October 1871 (drawn as finished); Lincoln Park's minor walks and the trace's fit; every tree's spot, count and kind (all drawn as the street trees' elm, though the sources count evergreens in Lincoln and Union parks); the fences' heights, posts and rails; Dearborn Park's few young trees (the 1866 guide says replanted, the 1990 form barren); Wicker Park's triangle, taken from the modern park and set against the reconstructed lattice, drawn without the fence and lake made later. Ellis Park (near the Douglas monument, about three acres, \"little improved\") lies south of the scene's extent and is not drawn; the private Groveland and Woodland parks are not drawn."
+        },
+        {
+          "label": "How to resolve",
+          "text": "the Board of Public Works' and park commissioners' reports of 1869 to 1871 for each park's works and planting; a photograph of Union or Jefferson Park before 1872; the Rascher insurance atlas sheets for the parks' edges."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the research notes on parks 1871, python3 the city 1871 emit generator --check (park lots cleared), node the parks shots 1871 tool."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-04 (T-3985)."
+        }
+      ],
+      "work_refs": [
+        "T-3896",
+        "T-3985"
+      ]
+    },
+    {
+      "id": "L-1871-wabash-houses-3985",
+      "title": "The Wabash Avenue side of the blocks behind Michigan Avenue's houses laid as houses, Washington to Twelfth Street",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-04",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-04, after Michigan Avenue's houses were laid (“Michigan Avenue's west face from Washington to Twelfth Street laid as houses behind railed yards, Dearborn Park left open”): *\"some shops remain deeper in the blocks behind the houses\"*. The generic shop rows on Wabash Avenue's east side and on the cross streets between Wabash and Michigan, from Washington Street to Twelfth Street, are cleared, and a row of houses faces Wabash Avenue on those blocks, laid like Michigan's (michigan houses, side \"east\", `\"avenue\": \"wabash\"`) on its own draws."
+        },
+        {
+          "label": "Not invented",
+          "text": "Edwards' 1871 directory (Edwards’ Annual Directory of the City of Chicago, 1871) gives about six hundred householders' residences at Wabash Avenue numbers past 150 (\"r. 506 Wabash av.\") against a handful of businesses, its shops (dry goods, millinery, mirrors and frames, wholesale hardware) at nos. 100-150 near Washington Street, and Wabash Avenue Methodist church at the Harrison Street corner."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every house's form, size, front, yard and place, as for Michigan's (the same run mix); the few shops the directory puts on Wabash near Washington Street are not drawn; the west side of Wabash Avenue keeps its generic rows. No house is an identified 1871 residence."
+        },
+        {
+          "label": "How to resolve",
+          "text": "the Rascher insurance sheets of the Wabash Avenue blocks before 1871, or a lot-by-lot directory reading of Wabash Avenue's numbers against its cross streets."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the city 1871 emit generator --check (wabash avenue houses, michigan band lots cleared)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-04 (T-3985)."
+        }
+      ],
+      "work_refs": [
+        "T-3985"
       ]
     },
     {

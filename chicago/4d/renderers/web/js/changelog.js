@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3553, ts: '2026-12-04T14:05:05.119Z', date: 'Dec 4, 2026, 8:05 AM CT', title: 'More ways to explore Places', kind: 'feature',
+    items: [
+      'Window view turns with your phone or tablet while you stay in the room.',
+      'Supported headsets can enter VR and walk or snap-turn inside a Place.',
+      'The first-visit tour introduces the keyboard, touch, and controller controls.',
+    ] },
   { v: 3552, ts: '2026-12-04T12:35:09.656Z', date: 'Dec 4, 2026, 6:35 AM CT', title: 'Refurnish a cleared Place from its catalog', kind: 'feature',
     items: [
       'Browse photographed pieces by category in Edit Place and bring individual models back into a cleared room.',

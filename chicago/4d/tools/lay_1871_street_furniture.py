@@ -218,6 +218,37 @@ def ground_trees():
     ch_trees, ch_card = court_house_square_trees()
     trees += ch_trees
     cards[COURT_HOUSE_SQUARE["id"]] = ch_card
+    pk_trees, pk_cards = park_trees_1871()
+    trees += pk_trees
+    cards.update(pk_cards)
+    return trees, cards
+
+
+# T-3985 (owner, 2026-12-04: "dearborn park? are we missing any other parks in the city? be sure to
+# put them in"): the trees of the city's parks and squares, each spot laid by the park's own record in
+# data/context/1871/parks_1871_trees.json (docs/RESEARCH/parks-1871-3985/build.py), clear of its walks,
+# drives and ponds.
+PARKS_1871 = ROOT / "data" / "context" / "1871" / "parks_1871_trees.json"
+
+
+def park_trees_1871():
+    if not PARKS_1871.exists():
+        return [], {}
+    doc = json.loads(PARKS_1871.read_text())
+    trees, cards = [], {}
+    for p in doc["parks"]:
+        if not p.get("trees"):
+            continue
+        for i, (e, n, kind) in enumerate(p["trees"]):
+            key = f"{p['id']}#{i}"
+            young = kind == "young"
+            trees.append({"id": f"{p['id']}.{i:03}", "ground": p["id"], "e": r2(e), "n": r2(n), "y_m": 3.2,
+                          "kind": kind, "variant": int(phase("var" + key) * 12) % 12,
+                          "yaw_deg": r2(phase("yaw" + key) * 360),
+                          "scale": r2((0.6 if young else 0.95) + phase("sc" + key) * 0.35)})
+        cards[p["id"]] = {"name": f"A tree of {p['name']}", "note": p["tree_note"], "structure": None,
+                          "sources": [s["id"] for s in p["sources"]], "tier": "attested", "position_tier": "reconstructed",
+                          "liberty": doc["liberty"], "trees": len(p["trees"])}
     return trees, cards
 
 

@@ -365,6 +365,27 @@ try {
     ['phone', { width: 390, height: 780 }, true, '/4d/places/'],
   ]) {
     const ctx = await browser.newContext({ viewport, isMobile: phone, hasTouch: phone });
+    await ctx.addInitScript((phone) => {
+      const pad = { index: 0, id: 'Wireless Controller', mapping: 'standard', connected: true,
+        axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+      window.testPad = pad;
+      Object.defineProperty(navigator, 'getGamepads', { value: () => [pad] });
+      // Newer Chromium exposes iOS's motion-permission prompt under phone emulation and
+      // answers it outside a real gesture; the test's sensor is simulated, so grant it.
+      if (phone && typeof DeviceOrientationEvent?.requestPermission === 'function') {
+        Object.defineProperty(DeviceOrientationEvent, 'requestPermission',
+          { configurable: true, writable: true, value: async () => 'granted' });
+      }
+      if (!phone) {
+        Object.defineProperty(navigator, 'xr', { value: {
+          isSessionSupported: async (mode) => mode === 'immersive-vr',
+          requestSession: async (mode) => {
+            window.testXRMode = mode;
+            throw new DOMException('The test has no physical headset', 'NotSupportedError');
+          },
+        } });
+      }
+    }, phone);
     const page = await ctx.newPage();
     const errors = [];
     try {
@@ -383,6 +404,7 @@ try {
       await signIn.waitFor();
       assert.deepEqual(models, []);
       await signIn.click();
+      await page.getByRole('button', { name: 'First time? Take the tour' }).waitFor();
       await page.getByRole('button', { name: 'Enter Wine Store' }).click({ timeout: 90000 });
       assert.equal(await page.evaluate(() => document.activeElement?.id), 'view');
       const snapshot = () => page.evaluate(() => ({ pose: window.__chicago4d.walker.enu, fov: window.__chicago4d.hud.settings.fov }));
@@ -399,7 +421,28 @@ try {
         await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - 40 }] });
         await page.waitForFunction((e) => Math.abs(window.__chicago4d.walker.enu.e - e) > 0.1, initial.pose.e);
         await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        const beforeWindow = await snapshot();
+        await page.getByRole('button', { name: 'Open Window view' }).tap();
+        await page.getByRole('button', { name: 'Close Window view' }).waitFor();
+        const beforeLook = await page.evaluate(() => window.__chicago4d.walker.state.yaw);
+        await page.evaluate(() => {
+          for (const alpha of [30, 60]) {
+            dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha, beta: 90, gamma: 0 }));
+          }
+        });
+        await page.waitForFunction((yaw) => Math.abs(window.__chicago4d.walker.state.yaw - yaw) > 0.2, beforeLook);
+        const afterWindow = await snapshot();
+        assert.equal(afterWindow.pose.e, beforeWindow.pose.e);
+        assert.equal(afterWindow.pose.n, beforeWindow.pose.n);
+        await page.getByRole('button', { name: 'Recenter the window' }).tap();
+        await page.getByRole('button', { name: 'Close Window view' }).tap();
+        await page.getByRole('button', { name: 'Open Window view' }).waitFor();
       } else {
+        await page.getByRole('button', { name: 'Enter VR', exact: true }).click();
+        await page.waitForFunction(() => window.testXRMode === 'immersive-vr');
+        await page.getByRole('button', { name: 'Enter VR', exact: true }).waitFor();
+        assert.equal(await page.evaluate(() => window.__chicago4d.xr.presenting), false);
+        await page.locator('#view').focus();
         await page.keyboard.down('w');
         await page.waitForFunction((e) => Math.abs(window.__chicago4d.walker.enu.e - e) > 0.1, initial.pose.e);
         await page.keyboard.up('w');
@@ -438,7 +481,7 @@ try {
       const reached = await walkReviewedRooms(page);
       assert.deepEqual(reached, routeStops.map(({ name }) => name));
       console.log(name + ' walked to each mapped room and back: ' + reached.join(', '));
-      await page.evaluate(() => {
+      const aimAtMonitor = () => page.evaluate(() => {
         const { walker, record } = window.__chicago4d;
         const { bounds } = record.objects.find(({ id }) => id === 'checkout-monitor');
         const [e, n, z] = bounds.min.map((low, axis) => (low + bounds.max[axis]) / 2);
@@ -448,6 +491,7 @@ try {
         walker.teleport({ ...start, yaw_deg: Math.atan2(de, dn) * 180 / Math.PI,
           pitch_deg: Math.atan2(z - walker.enu.y, Math.hypot(de, dn)) * 180 / Math.PI });
       });
+      await aimAtMonitor();
       const view = page.locator('#view');
       const frame = await view.boundingBox();
       const position = { x: frame.width / 2, y: frame.height / 2 };
@@ -549,6 +593,34 @@ try {
         await printCard.getByRole('button', { name: 'Close', exact: true }).click();
         console.log(name + ' approached and inspected the wall-mounted print');
       }
+
+      await page.evaluate(() => {
+        const { record, walker } = window.__chicago4d;
+        walker.teleport(record.spawn);
+      });
+      const guideTour = async () => {
+        await page.locator('#year-badge').click();
+        await page.getByRole('tab', { name: 'Guide', exact: true }).click();
+        await page.getByRole('button', { name: 'Take the tour' }).click();
+        await page.getByText('Task · Look around', { exact: true }).waitFor();
+      };
+      await guideTour();
+      await page.evaluate(() => { window.testPad.axes[2] = 0.8; });
+      await page.getByText('Task · Walk', { exact: true }).waitFor();
+      await page.evaluate(() => { window.testPad.axes[2] = 0; window.testPad.axes[1] = -0.8; });
+      await page.getByText('Task · Inspect an object', { exact: true }).waitFor();
+      await page.evaluate(() => { window.testPad.axes[1] = 0; });
+      await aimAtMonitor();
+      await page.evaluate(() => { window.testPad.buttons[0] = { pressed: true, value: 1 }; });
+      await objectCard.waitFor();
+      await page.evaluate(() => { window.testPad.buttons[0] = { pressed: false, value: 0 }; });
+      await objectCard.getByRole('button', { name: 'Close', exact: true }).click();
+      await page.getByText('Task · Open the Navigator', { exact: true }).waitFor();
+      await page.locator('#year-badge').click();
+      await page.locator('#tour').waitFor({ state: 'hidden' });
+      await guideTour();
+      await page.getByRole('button', { name: 'Skip', exact: true }).click();
+      await page.locator('#tour').waitFor({ state: 'hidden' });
 
       await checkCleanupEditor(page, models);
 
