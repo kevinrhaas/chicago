@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3547, ts: '2026-12-04T08:57:26.750Z', date: 'Dec 4, 2026, 2:57 AM CT', title: 'Trains, horse cars and dock goods look worked and weathered', kind: 'improvement',
+    items: [
+      '1871 locomotives, cars, horse cars and omnibuses carry soot, road dust, rust and faded, chipped paint.',
+      'Car trucks, horse cars and dock drays roll on spoked wheels instead of solid discs.',
+      'Freight, barrels and coal or lumber heaps on the docks are grimed and weathered.',
+    ] },
   { v: 3546, ts: '2026-12-04T08:30:05.245Z', date: 'Dec 4, 2026, 2:30 AM CT', title: 'Maids sweep the front walk, not the lawn', kind: 'fix',
     items: [
       'Prairie Avenue maids sweep their front walk or the sidewalk before the house.',
