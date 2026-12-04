@@ -180,6 +180,13 @@ try {
   write('place.glb.part-01', 'tampered');
   assert.throws(() => writePlaces(site, { imports }), /fail verification/);
   assert.equal(read('4d', 'places', slug, 'place.glb'), 'desktop', 'failed publication keeps the working site');
+  if (cleaned.cleanupReview?.delivery === 'repository') {
+    assert.ok(writePlaces(site).includes('wine-store'));
+    assert.match(read('4d', 'places', 'wine-store', 'index.html'),
+      /data-review-base="https:\/\/raw\.githubusercontent\.com\/kevinrhaas\/chicago\/[a-f0-9]{40}\/chicago\/4d\/places\/packages\/wine-store\/"/);
+    assert.ok(!existsSync(path.join(site, 'places', 'wine-store', 'place-review.glb')));
+    assert.ok(!existsSync(path.join(site, 'places', 'wine-store', 'place-review.glb.part-00')));
+  }
 } finally {
   rmSync(root, { recursive: true, force: true });
 }

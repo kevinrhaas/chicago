@@ -131,6 +131,10 @@ finishes. Export the draft to keep the archive pin, positions and finishes.
 Apply it to the source-matched recipe, then bake the approved arrangement. The
 importer rebuilds the walking grid and checks the recipe's required stops.
 
+For a bundled review split into committed files, `cleanupReview.delivery` can
+be `repository`. The published editor loads the original scan from that exact
+Git revision on demand. The visitor model is served with the Places site.
+
 ```bash
 python3 tools/places/cleanup_recipe.py --matterpak Wine_Store_MatterPak.zip \
   --base reviewed.json --choices places-cleanup-choices.json --output approved.json

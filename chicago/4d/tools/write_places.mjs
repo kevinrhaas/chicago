@@ -4,6 +4,7 @@ import {
   appendFileSync, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync,
 } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { placeRecord, validSlug } from '../renderers/web/js/places.js';
@@ -11,6 +12,7 @@ import { door } from './write_entry_pages.mjs';
 
 const renderer = fileURLToPath(new URL('../renderers/web/', import.meta.url));
 const defaultImports = fileURLToPath(new URL('../places/packages/', import.meta.url));
+const repository = fileURLToPath(new URL('../../../', import.meta.url));
 const read = (filename) => readFileSync(filename, 'utf8');
 const escape = (text) => String(text).replace(/[&<>"']/g,
   (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -28,7 +30,7 @@ function packages(root, privatePreview) {
     }).filter(Boolean).sort((a, b) => a.record.title.localeCompare(b.record.title));
 }
 
-function placePage(walk, record, walkBase, files, back) {
+function placePage(walk, record, walkBase, files, back, reviewBase) {
   const name = escape(record.title);
   const module = './js/main.js';
   if (!walk.includes('src="' + module + '"')) throw new Error('Shared walkthrough module is missing');
@@ -36,7 +38,8 @@ function placePage(walk, record, walkBase, files, back) {
     .replace('<html ', '<html data-places="viewer" ')
     .replace(/<title>.*?<\/title>/, '<title>' + name + ' · Chicago 4D Places</title>')
     .replace('</head>', '<link rel="stylesheet" href="./css/places.css">\n'
-      + '<meta name="c4d-place" content="' + files + 'place.json" data-slug="' + record.slug + '">\n</head>')
+      + '<meta name="c4d-place" content="' + files + 'place.json" data-slug="' + record.slug + '"'
+      + (reviewBase ? ' data-review-base="' + escape(reviewBase) + '"' : '') + '>\n</head>')
     .replace('src="' + module + '"', 'src="./js/places-viewer.js"')
     .replace(' data-str="arrival.title.0">Preparing your arrival</h1>', '>' + name + '</h1>')
     .replace(' data-str="arrival.eyebrow">4D Chicago · Arrival</p>', '>Chicago 4D · Places</p>')
@@ -108,7 +111,7 @@ function catalogPage(source, base, items, links, preview) {
 }
 
 function copyModel(src, dest, model, parts) {
-  const target = path.join(dest, model);
+  const target = dest && path.join(dest, model);
   if (!parts) {
     copyFileSync(path.join(src, model), target);
     return;
@@ -125,9 +128,23 @@ function copyModel(src, dest, model, parts) {
     const data = readFileSync(path.join(src, name));
     length += data.length;
     hash.update(data);
-    appendFileSync(target, data);
+    if (target) appendFileSync(target, data);
   }
   if (length !== bytes || hash.digest('hex') !== sha256) throw new Error('GLB parts fail verification for ' + model);
+}
+
+function repositoryReview(src, review) {
+  const relative = path.relative(repository, src);
+  if (!relative.startsWith('chicago/4d/places/packages/')) throw new Error('Repository review models require a tracked Places package');
+  const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repository, encoding: 'utf8' }).trim();
+  const parts = Array.from({ length: review.parts.count }, (_, i) =>
+    path.posix.join(relative, review.model + '.part-' + String(i).padStart(2, '0')));
+  const tracked = execFileSync('git', ['ls-tree', '-rz', '--name-only', revision, '--', ...parts], { cwd: repository, encoding: 'utf8' })
+    .split('\0').filter(Boolean);
+  if (tracked.length !== parts.length) throw new Error('Repository review model parts must be committed first');
+  execFileSync('git', ['diff', '--quiet', revision, '--', ...parts], { cwd: repository });
+  copyModel(src, null, review.model, review.parts);
+  return `https://raw.githubusercontent.com/kevinrhaas/chicago/${revision}/${relative}/`;
 }
 
 export function writePlaces(site, { imports = defaultImports, privatePreview = false } = {}) {
@@ -135,8 +152,10 @@ export function writePlaces(site, { imports = defaultImports, privatePreview = f
   const catalog = read(path.join(renderer, 'portal/index.html'));
   const items = packages(imports, privatePreview);
   // Check all inputs before replacing either generated route tree.
-  for (const { src, record } of items) {
+  for (const item of items) {
+    const { src, record } = item;
     const models = record.desktopParts ? [record.mobileModel] : [record.model, record.mobileModel];
+    if (record.cleanupReview?.delivery === 'repository') item.reviewBase = repositoryReview(src, record.cleanupReview);
     if (record.cleanupReview && !record.cleanupReview.parts) models.push(record.cleanupReview.model);
     for (const name of models) {
       if (!existsSync(path.join(src, name))) throw new Error('Missing ' + name + ' for ' + record.slug);
@@ -171,16 +190,16 @@ export function writePlaces(site, { imports = defaultImports, privatePreview = f
       const page = catalogPage(catalog, relativeSite, items, ownLinks, privatePreview)
         .replaceAll('src="' + ownLinks, 'src="' + assetLinks);
       writeFileSync(path.join(staged, 'index.html'), page);
-      for (const { src, record, thumb } of items) {
+      for (const { src, record, thumb, reviewBase } of items) {
         const dest = path.join(staged, record.slug);
         mkdirSync(dest, { recursive: true });
         const files = '../places/' + record.slug + '/';
         const back = (nested ? '../' : '../../') + 'places/';
-        const html = placePage(walk, record, '../' + relativeSite + 'walk/', files, back);
+        const html = placePage(walk, record, '../' + relativeSite + 'walk/', files, back, reviewBase);
         writeFileSync(path.join(dest, 'index.html'), html);
         if (nested) {
           copyModel(src, dest, record.model, record.desktopParts);
-          if (record.cleanupReview) copyModel(src, dest, record.cleanupReview.model, record.cleanupReview.parts);
+          if (record.cleanupReview && !reviewBase) copyModel(src, dest, record.cleanupReview.model, record.cleanupReview.parts);
           const assets = ['place.json', record.mobileModel, ...(thumb ? ['thumbnail.webp'] : [])];
           for (const name of new Set(assets)) {
             copyFileSync(path.join(src, name), path.join(dest, name));

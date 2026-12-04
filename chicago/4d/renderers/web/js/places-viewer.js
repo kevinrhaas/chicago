@@ -99,6 +99,29 @@ async function account() {
   await Promise.race([api.cloudSave.ready.catch(() => {}), new Promise((resolve) => setTimeout(resolve, 3000))]);
 }
 
+async function loadReviewModel(loader, file, url, repositoryBase, parts) {
+  if (!repositoryBase) return (await loader.loadAsync(new URL(file, url).href)).scene;
+  const buffers = await Promise.all(Array.from({ length: parts.count }, async (_, i) => {
+    const name = file + '.part-' + String(i).padStart(2, '0');
+    const response = await fetch(new URL(name, repositoryBase));
+    if (!response.ok) throw new Error('The original scan part could not be opened: ' + name);
+    return new Uint8Array(await response.arrayBuffer());
+  }));
+  if (buffers.reduce((sum, buffer) => sum + buffer.byteLength, 0) !== parts.bytes) {
+    throw new Error('Original scan parts do not match the review package length');
+  }
+  const model = new Uint8Array(parts.bytes);
+  let offset = 0;
+  for (const buffer of buffers) {
+    model.set(buffer, offset);
+    offset += buffer.byteLength;
+  }
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', model));
+  const hash = Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  if (hash !== parts.sha256) throw new Error('Original scan parts do not match the review package checksum');
+  return (await loader.parseAsync(model.buffer, repositoryBase)).scene;
+}
+
 async function boot() {
   await account();
   loading('Reading the place…');
@@ -322,7 +345,7 @@ async function boot() {
     navigatorUi.register(inspection.app);
   }
   cleanup = createCleanupView({ record, refinedScene: gltf.scene, world,
-    loadOriginal: async (file) => (await loader.loadAsync(new URL(file, url).href)).scene,
+    loadOriginal: (file) => loadReviewModel(loader, file, url, config.dataset.reviewBase, record.cleanupReview.parts),
     capturePose: () => ({ local_e: walker.state.e, local_n: walker.state.n,
       yaw_deg: walker.bearingDeg, pitch_deg: walker.state.pitch * 180 / Math.PI }),
     restorePose: (saved) => walker.teleport(saved),

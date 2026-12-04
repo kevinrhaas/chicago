@@ -103,7 +103,18 @@ async function walkIntoClearedFurnishing(page) {
 async function checkCleanupEditor(page, models) {
   const review = await page.evaluate(() => window.__chicago4d.record.cleanupReview);
   if (!review) return;
-  assert.ok(!models.some((url) => url.endsWith('place-review.glb')), 'the original scan loads only on demand');
+  const isReview = (url) => /\/place-review\.glb(?:\.part-\d+)?$/.test(new URL(url).pathname);
+  assert.ok(!models.some(isReview), 'the original scan loads only on demand');
+  if (review.delivery === 'repository') {
+    const expected = /^https:\/\/raw\.githubusercontent\.com\/kevinrhaas\/chicago\/[a-f0-9]{40}\/chicago\/4d\/places\/packages\/wine-store\/place-review\.glb\.part-\d{2}$/;
+    // The checkout contains the same immutable shards. Serve them locally so
+    // this browser test can exercise lazy loading and checksums without network access.
+    await page.route(expected, async (route) => {
+      const filename = path.posix.basename(new URL(route.request().url()).pathname);
+      const local = new URL('../../places/packages/wine-store/' + filename, import.meta.url);
+      await route.fulfill({ contentType: 'application/octet-stream', headers: { 'access-control-allow-origin': '*' }, body: readFileSync(local) });
+    });
+  }
   const pose = () => page.evaluate(() => {
     const { walker } = window.__chicago4d;
     return [walker.enu.e, walker.enu.n, walker.bearingDeg];
@@ -121,7 +132,7 @@ async function checkCleanupEditor(page, models) {
   try {
     const editor = page.locator('#nav-app-place-cleanup');
     await page.locator('#year-badge').click();
-    const originalAsset = page.waitForResponse((response) => response.ok() && response.url().endsWith('place-review.glb'));
+    const originalAsset = page.waitForResponse((response) => response.ok() && isReview(response.url()));
     await page.getByRole('tab', { name: 'Edit place', exact: true }).click();
     await (await originalAsset).finished();
     await editor.getByRole('button', { name: 'Replay cleanup', exact: true }).waitFor();
@@ -241,7 +252,7 @@ try {
     try {
       const models = [];
       page.on('pageerror', (error) => errors.push(error.message));
-      page.on('request', (request) => { if (request.url().endsWith('.glb')) models.push(request.url()); });
+      page.on('request', (request) => { if (/\.glb(?:\.part-\d+)?$/.test(new URL(request.url()).pathname)) models.push(request.url()); });
       await page.goto(origin + route + '?signin=preview');
       assert.equal(await page.locator('#preview, #early-cloud, #preview-mac, #preview-pc').count(), 0);
       await page.evaluate(() => localStorage.setItem('chicago4d.settings', JSON.stringify({ fov: 63, units: 'metric' })));

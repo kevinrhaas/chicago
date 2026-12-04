@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3533, ts: '2026-12-04T02:22:28.329Z', date: 'Dec 3, 2026, 8:22 PM CT', title: 'Today\'s street address shows again without Expert mode', kind: 'fix',
+    items: [
+      'The readout under the compass gives today\'s street and house number for everyone, as it did before.',
+      'Expert mode keeps the TODAY key that opens Google Street View from where you stand.',
+    ] },
   { v: 3532, ts: '2026-12-04T01:24:32.733Z', date: 'Dec 3, 2026, 7:24 PM CT', title: 'Find and rearrange Wine Store objects', kind: 'feature',
     items: [
       'Explore rebuilt tables, chairs, counters and shop fittings with photographic textures taken from the scan.',
