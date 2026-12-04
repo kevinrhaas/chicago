@@ -742,39 +742,57 @@
         }
       },
       "shared": {
-        "total_bytes": 734003200,
-        "reading_bytes": 640958240,
+        "total_bytes": 812646400,
+        "reading_bytes": 734212915,
         "tier": "balanced",
         "reading_mb": {
-          "total": 611.3,
-          "js_heap": 114.3,
-          "arraybuffers": 107.5,
-          "gpu_buffers": 241.4,
-          "gpu_textures": 148.1
+          "total": 700.2,
+          "js_heap": 126.7,
+          "arraybuffers": 130.2,
+          "gpu_buffers": 276.1,
+          "gpu_textures": 167.2
         },
         "raised_by": {
-          "ticket": "T-3708",
-          "on": "2026-11-20T18:08:57.964Z",
-          "build": "b008aa7f9",
-          "reading": "docs/measurements/T-3708-memory-1904-shared-phone.json",
-          "note": "Dev drifted over five rows while the frame-time job ran only nightly on main and on pushes that touch its own tools: main's 2026-11-17 run on 137da5c8a held every row, the 2026-11-18 and 11-19 runs on that same commit drifted (one sha, 1904 phone 438.4 -> 451.3), and main's 2026-11-20 run on c0d4f425a, the promotion that brought 810 dev commits across, read five rows over (run 44697689969). Every 4D PR carries that red, since a PR's frame-time run measures the tree it merges into dev (#2261, run 44749745188). CI 628.5 MB on main c0d4f425a and 620.2 on #2261's head; dev b008aa7f9 reads 611.3 here. Against 554.8 on 2026-11-17: structures' GPU geometry 115.6 -> 137.7 MB and their textures 203.4 -> 260.5 (742 -> 947, the Prairie Avenue houses onto K01), the name cards' sheet 5.3 MB, renderbuffers 3.0 -> 6.3, js heap 99.1 -> 114.3. Highest reading 628.5 x 1.1 rounded up to 25 MiB = 700 MiB.",
+          "on": "2026-12-04T14:10:00Z",
+          "build": "PR 2668 head 26909828c",
+          "reading": "CI run 47342600043",
+          "note": "The same 1904 house growth as the phone and Chromebook rows (about 90 Prairie Avenue house PRs since 2026-11-20); main's nightlies read 683-694 MB and this run 700.2. The owner chose to raise it with them (2026-12-04). 700.2 x 1.1 rounded up to 25 MiB.",
           "before": {
-            "total_bytes": 629145600,
-            "reading_bytes": 565795498,
+            "total_bytes": 734003200,
+            "reading_bytes": 640958240,
             "tier": "balanced",
             "reading_mb": {
-              "total": 539.6,
-              "js_heap": 95.4,
-              "arraybuffers": 88.1,
-              "gpu_buffers": 215.1,
-              "gpu_textures": 141.0
+              "total": 611.3,
+              "js_heap": 114.3,
+              "arraybuffers": 107.5,
+              "gpu_buffers": 241.4,
+              "gpu_textures": 148.1
             },
-            "set_by": {
-              "ticket": "T-3537",
-              "on": "2026-11-10T19:29:21.394Z",
-              "build": "565e5a35d+T-3537",
-              "reading": "docs/measurements/T-3537-memory-1904-shared.json",
-              "note": "A desktop on integrated graphics (?device=weak, 1920x1080): the owner's Inspiron 3880 (Intel UHD 630, 12 GB) crashed 1904 at Full ('Aw, Snap'). Same build before: Full 1292.3 MB, the old weak boot (Balanced, every page array kept) 1009.3. Now Balanced at Sharpness Low with the phone's memory diet (upload-release, lowSpec layers, light textures): 539.6 MB, with people, carriages, horses and wagons still drawn (owner, 2026-11-10: losing them is not an option). Reading x1.1 rounded up to 25 MiB."
+            "raised_by": {
+              "ticket": "T-3708",
+              "on": "2026-11-20T18:08:57.964Z",
+              "build": "b008aa7f9",
+              "reading": "docs/measurements/T-3708-memory-1904-shared-phone.json",
+              "note": "Dev drifted over five rows while the frame-time job ran only nightly on main and on pushes that touch its own tools: main's 2026-11-17 run on 137da5c8a held every row, the 2026-11-18 and 11-19 runs on that same commit drifted (one sha, 1904 phone 438.4 -> 451.3), and main's 2026-11-20 run on c0d4f425a, the promotion that brought 810 dev commits across, read five rows over (run 44697689969). Every 4D PR carries that red, since a PR's frame-time run measures the tree it merges into dev (#2261, run 44749745188). CI 628.5 MB on main c0d4f425a and 620.2 on #2261's head; dev b008aa7f9 reads 611.3 here. Against 554.8 on 2026-11-17: structures' GPU geometry 115.6 -> 137.7 MB and their textures 203.4 -> 260.5 (742 -> 947, the Prairie Avenue houses onto K01), the name cards' sheet 5.3 MB, renderbuffers 3.0 -> 6.3, js heap 99.1 -> 114.3. Highest reading 628.5 x 1.1 rounded up to 25 MiB = 700 MiB.",
+              "before": {
+                "total_bytes": 629145600,
+                "reading_bytes": 565795498,
+                "tier": "balanced",
+                "reading_mb": {
+                  "total": 539.6,
+                  "js_heap": 95.4,
+                  "arraybuffers": 88.1,
+                  "gpu_buffers": 215.1,
+                  "gpu_textures": 141.0
+                },
+                "set_by": {
+                  "ticket": "T-3537",
+                  "on": "2026-11-10T19:29:21.394Z",
+                  "build": "565e5a35d+T-3537",
+                  "reading": "docs/measurements/T-3537-memory-1904-shared.json",
+                  "note": "A desktop on integrated graphics (?device=weak, 1920x1080): the owner's Inspiron 3880 (Intel UHD 630, 12 GB) crashed 1904 at Full ('Aw, Snap'). Same build before: Full 1292.3 MB, the old weak boot (Balanced, every page array kept) 1009.3. Now Balanced at Sharpness Low with the phone's memory diet (upload-release, lowSpec layers, light textures): 539.6 MB, with people, carriages, horses and wagons still drawn (owner, 2026-11-10: losing them is not an option). Reading x1.1 rounded up to 25 MiB."
+                }
+              }
             }
           }
         }
