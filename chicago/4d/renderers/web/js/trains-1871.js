@@ -51,6 +51,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createFireMap, minutesOf } from './fire-map.js';
+import { weather, spokedWheelGeometry } from './weathering.js';
 
 /** How near the eye a car is drawn in full (else as its far box), its wheels turn, it smokes and is lettered. */
 export const NEAR_M = Object.freeze({ full: 340, balanced: 250, light: 160 });
@@ -121,10 +122,11 @@ function builder() {
   return api;
 }
 
-/** A four-wheel truck's plate wheels and frame at z, wheel centres ±half wheelbase. */
+/** A four-wheel truck's spoked cast-iron wheels and frame at z, wheel centres ±half wheelbase
+ * (solid discs until the owner's 2026-12-04 "machines with block wheels"). */
 function truck(B, z, wb = 0.8) {
   for (const dz of [-wb, wb]) {
-    for (const s of [-1, 1]) B.cyl('x', WHEEL_R, z + dz, s * GAUGE_HALF - 0.06, s * GAUGE_HALF + 0.06, WHEEL_R, WHEEL_R, IRON, 0, 12);
+    for (const s of [-1, 1]) B.add(spokedWheelGeometry(WHEEL_R, 0.12, { spokes: 6, seg: 10, hubSides: 6 }).translate(s * GAUGE_HALF, WHEEL_R, z + dz), IRON);
     B.cyl('x', WHEEL_R, z + dz, -GAUGE_HALF, GAUGE_HALF, 0.06, 0.06, IRON, 0, 6);
   }
   B.pair(GAUGE_HALF + 0.07, WHEEL_R - 0.12, z - wb - 0.35, GAUGE_HALF + 0.17, WHEEL_R + 0.22, z + wb + 0.35, DARK);
@@ -203,17 +205,21 @@ export function locoGeometry() {
 /** One driving wheel (to be turned about x): tyre, red centre, spokes, hub, counterweight and crank pin. */
 export function driverGeometry() {
   const B = builder();
-  B.cyl('x', 0, 0, -0.07, 0.07, DRIVER_R, DRIVER_R, IRON, 0, 20);
-  B.cyl('x', 0, 0, -0.035, 0.035, DRIVER_R - 0.05, DRIVER_R - 0.05, DARK, 0, 20);
-  B.cyl('x', 0, 0, -0.045, 0.045, DRIVER_R - 0.08, DRIVER_R - 0.08, RED, 0, 20);
+  // an open wheel: the iron tyre, the red rim inside it, the hub; the spokes between (no solid disc)
+  B.add(spokedWheelGeometry(DRIVER_R, 0.14, { spokes: 0, seg: 20, rim: 0.07, hub: 0.05 }), IRON);
+  B.add(spokedWheelGeometry(DRIVER_R - 0.05, 0.09, { spokes: 0, seg: 20, rim: 0.07, hub: 0.05 }), RED);
   B.cyl('x', 0, 0, -0.1, 0.1, 0.16, 0.16, RED, 0, 10);
   for (let k = 0; k < 12; k++) {
-    const g = new THREE.BoxGeometry(0.11, DRIVER_R - 0.14, 0.07);
-    g.translate(0.06, (DRIVER_R - 0.14) / 2 + 0.06, 0);
+    const g = new THREE.BoxGeometry(0.06, DRIVER_R - 0.14, 0.07);
+    g.translate(0, (DRIVER_R - 0.14) / 2 + 0.06, 0);
     g.rotateX(k * Math.PI / 6);
     B.add(g, C('#a3341f'));
   }
-  B.box(0.05, -0.62, -0.3, 0.1, -0.3, 0.3, C('#3a120b'));
+  for (const sg of [-1, 1]) {                                       // the counterweight: a crescent cast between the spokes
+    const g = new THREE.RingGeometry(0.3, DRIVER_R - 0.08, 8, 1, -Math.PI / 2 - 0.55, 1.1);
+    g.rotateY(sg * Math.PI / 2); g.translate(sg * 0.035, 0, 0);
+    B.add(g, C('#3a120b'));
+  }
   B.cyl('x', 0, 0.45, 0.06, 0.2, 0.06, 0.06, BRASS, 0, 6);
   return B.done();
 }
@@ -480,6 +486,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
         'vColor.rgb *= mix(vec3(1.0), instanceColor.rgb, aLivery);'));
   };
   bodyMat.customProgramCacheKey = () => 'trains1871-livery';
+  weather(bodyMat, 'rolling');     // soot, cinders, road dust, faded and chipped paint, rust (weathering.js)
   confidence?.patch?.(bodyMat);
   const shared = [bodyMat];
 

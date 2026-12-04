@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1379,
+  "count": 1380,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -88854,6 +88854,44 @@
       ],
       "work_refs": [
         "T-3553"
+      ]
+    },
+    {
+      "id": "L-weathering-3994",
+      "title": "The 1871 rolling stock, horse cars, drays and dock goods worn: soot, road dust, rust, faded and chipped paint, spoked wheels",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-04",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-04: \"The trains they look too clean shiny new perfect paint, and same with the equipment machines piles etc near all the trains, there are machines with block wheels and solid colors everywhere and you should be able to find or make a bunch of dirty textures to apply that will be very cheap to render for everyone\"; \"All the trains horse trains included\"."
+        },
+        {
+          "label": "Not invented",
+          "text": "nothing about any one locomotive, car or dray. That working wood-burning engines and their cars ran sooted and cinder-dusted, their paint sun-faded and their iron rusted, is what the period yard photographs show (the Great Central Depot stereographs of the 1860s, `“The 1871 trains: wood-burning American-type locomotives, their tenders, coaches, baggage, box and platform cars, standing in the yards and at the platforms, running in and out of the depots, freight on the other lines, and a switching engine under the State Street viaduct”`'s sources); cast-iron spoked car wheels and wooden spoked dray wheels were the common kinds of the 1860s and 1870s, beside plate wheels."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the wear itself, as a made pattern and not a photograph: one 256 px tile of tileable noise generated in the page (the walkthrough's weathering code, no bytes shipped) read in each face's own plane, the amounts per kind (`PRESETS`: rolling stock, street cars, goods, heaps), which colours count as paint, brass or iron, where the dust rises to on a car (up to 1.9 m over the rail), and the spoked wheels' spokes (six on a car truck, eight on a horse car or dray). Every car of a kind wears the same pattern. The light grade keeps the drays' solid wheels (about 90,000 triangles saved)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a dated photograph of a particular road's engines or cars settles their finish and their wheels; a road's paint and lettering records settle its colours, not their wear."
+        },
+        {
+          "label": "Review",
+          "text": "the walkthrough's weathering code (`grimePixels`, `PRESETS`, `weather`, `spokedWheelGeometry`), the walkthrough's trains 1871 code (`truck`, `driverGeometry`), the walkthrough's horse railway 1871 code (`carGeometry`), the walkthrough's river front 1871 code (`Buf.spoked`, `dray`)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-04 (T-3994)."
+        }
+      ],
+      "work_refs": [
+        "T-3994"
       ]
     },
     {
