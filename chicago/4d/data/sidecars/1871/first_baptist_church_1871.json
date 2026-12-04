@@ -1,0 +1,909 @@
+{
+  "id": "first_baptist_church_1871",
+  "phase": "church_1866_1871",
+  "name": "First Baptist Church, Wabash Avenue south of Hubbard Court",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/first_baptist_church_1871__church_1866_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "jevne_almini_1866_first_baptist_plate"
+    ]
+  },
+  "documented_range": {
+    "from": "1866-01-01",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+      "jevne_almini_1866_first_baptist_plate",
+      "andreas_1885_v2",
+      "andreas_1886_v3"
+    ],
+    "note": "Completed and occupied in 1866 (Sheahan; Andreas vol. 2); unharmed by the fire of 1871 (Andreas vol. 3). The phase opens at the picture and runs past the fire, the form the 1871 scene shows."
+  },
+  "change_note": "",
+  "placement": {
+    "local_e": 934.82,
+    "local_n": -1566.03,
+    "rotation_deg": 0.0,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "jevne_almini_1866_first_baptist_plate",
+      "andreas_1885_v2",
+      "andreas_1886_v3",
+      "edwards_chicago_directory_1871",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "THE TEXTS DISAGREE ON HOW FAR SOUTH. Sheahan: 'on Wabash Avenue, immediately south of Hubbard Court'; Andreas vol. 2 (pp. 434-435) has a lot bought 'at the corner of Wabash Avenue and Hubbard Court' and, in the Wabash Avenue Baptist Church's history, the church 'located on Wabash Avenue, just south of Hubbard Court'; the 1871 directory gives 'Southwest cor. Hubbard court' and 'Wabash av. bet. Hubbard and Peck cts.' But Andreas vol. 3 has Mr. White's handsome residence at the south-west corner of Wabash Avenue and Hubbard Court until its sale in October 1867, and the plate draws a three-storey house hard against the church's north side with no court between. So the church is set on the west side (the odd-numbered side, as the directory's numbers run), its front on Wabash Avenue's west building line from the 1871 plan, with a lot of about 16 m between it and Hubbard Court's south building line for the corner house: the 16 m is reconstructed. If the church held the corner itself it stands 16 m too far south.",
+    "symbolic_location": "West side of Wabash Avenue, just south of Hubbard Court, fronting east",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        36.58,
+        0
+      ],
+      [
+        36.58,
+        27.43
+      ],
+      [
+        0,
+        27.43
+      ]
+    ],
+    "confidence": "attested",
+    "sources": [
+      "jevne_almini_1866_first_baptist_plate"
+    ],
+    "note": "90 ft front by 120 ft deep, as the letterpress gives it."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "attested",
+        "fire": {
+          "fate": "survived",
+          "left": "whole",
+          "sources": [
+            "andreas_1886_v3",
+            "andreas_1885_v2"
+          ],
+          "note": "'The great fire left the church property of this society unharmed' (Andreas vol. 3, First Baptist Church); the fire of July 1874 destroyed it (vol. 2, p. 435; vol. 3)."
+        },
+        "blocks": [
+          {
+            "name": "the nave",
+            "box": [
+              0.0,
+              8.24,
+              36.58,
+              15.2
+            ],
+            "storeys": [
+              7.5,
+              11.0
+            ],
+            "wall": "limestone",
+            "water_table": 0.6,
+            "cornice": {
+              "kind": "light",
+              "proj": 0.3,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 5.4,
+              "eave": 0.3,
+              "covering": "slate",
+              "ridge": "x"
+            },
+            "faces": {
+              "E": {
+                "bays": {
+                  "at": [
+                    3.4799999999999995
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "door_pointed",
+                    "w": 2.4,
+                    "h": 6.2,
+                    "sill": 0.0,
+                    "hood": "crown"
+                  },
+                  {
+                    "kind": "pointed",
+                    "w": 4.6,
+                    "h": 9.5,
+                    "sill": 1.0,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "N": "blank",
+              "S": "blank",
+              "W": "blank"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_first_baptist_plate"
+            ],
+            "note": "The nave's gabled front between the towers: the pointed door under its canopy and the great traceried window over it, the gable's apex 23.9 m through the plate's camera, as the plate draws them. Its sides over the aisles and the rear are not drawn and are built plain."
+          },
+          {
+            "name": "the north aisle",
+            "box": [
+              0.0,
+              15.2,
+              36.08,
+              27.43
+            ],
+            "storeys": [
+              5.5,
+              6.5
+            ],
+            "wall": "limestone",
+            "water_table": 0.6,
+            "cornice": {
+              "kind": "light",
+              "proj": 0.3,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "hip",
+              "h": 7.7,
+              "eave": 0.3,
+              "covering": "slate"
+            },
+            "faces": {
+              "E": {
+                "levels": [
+                  12.0
+                ],
+                "bays": {
+                  "at": [
+                    8.0,
+                    10.8
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "pointed",
+                    "w": 1.1,
+                    "h": 7.6,
+                    "sill": 1.8,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "n": 6,
+                  "margin": [
+                    3.0,
+                    3.0
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "pointed",
+                    "w": 1.1,
+                    "h": 3.0,
+                    "sill": 1.2,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "pointed",
+                    "w": 1.3,
+                    "h": 4.6,
+                    "sill": 0.8,
+                    "hood": "none"
+                  }
+                ],
+                "confidence": "reconstructed"
+              },
+              "S": "none",
+              "W": "blank"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_first_baptist_plate"
+            ],
+            "note": "The lower north part of the front beyond the minor tower, two tall pointed windows under its slated roof, hipped toward the avenue (to 19.7 m), as the plate draws it. Its north side, behind the neighbouring house, is reconstructed."
+          },
+          {
+            "name": "the south aisle",
+            "box": [
+              0.0,
+              0.0,
+              28.339999999999996,
+              8.24
+            ],
+            "storeys": [
+              5.5,
+              6.5
+            ],
+            "wall": "limestone",
+            "water_table": 0.6,
+            "cornice": {
+              "kind": "light",
+              "proj": 0.3,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "hip",
+              "h": 5.0,
+              "eave": 0.3,
+              "covering": "slate"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "n": 5,
+                  "margin": [
+                    3.0,
+                    3.0
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "pointed",
+                    "w": 1.1,
+                    "h": 3.0,
+                    "sill": 1.2,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "pointed",
+                    "w": 1.3,
+                    "h": 4.6,
+                    "sill": 0.8,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "N": "none",
+              "E": "none",
+              "W": "blank"
+            },
+            "confidence": "reconstructed",
+            "note": "The south aisle behind the main tower: the plate hides it behind the tower and the trees, and it is built to match the north one."
+          }
+        ],
+        "towers": [
+          {
+            "name": "the main tower",
+            "at": [
+              32.46,
+              4.12
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 8.24,
+                "h": 6.0,
+                "openings": [
+                  {
+                    "kind": "door_pointed",
+                    "w": 1.8,
+                    "h": 4.6,
+                    "sill": 0.0,
+                    "faces": [
+                      3
+                    ]
+                  }
+                ],
+                "cornice": false
+              },
+              {
+                "w": 8.24,
+                "h": 18.0,
+                "openings": [
+                  {
+                    "kind": "pointed",
+                    "w": 1.4,
+                    "h": 8.8,
+                    "sill": 4.2,
+                    "faces": [
+                      3,
+                      2
+                    ]
+                  }
+                ],
+                "cornice_proj": 0.4
+              },
+              {
+                "w": 7.4,
+                "h": 9.3,
+                "openings": {
+                  "kind": "pointed",
+                  "w": 1.2,
+                  "h": 6.2,
+                  "sill": 1.4,
+                  "count": 2,
+                  "louvre": true
+                },
+                "cornice_proj": 0.3
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_first_baptist_plate"
+            ],
+            "note": "The main tower at the front's south corner, a door at its foot and a tall lancet in its shaft, and the belfry of paired louvred lancets, as the plate draws it; its belfry's cornice 33.9 m up through the plate's camera."
+          },
+          {
+            "name": "the main spire",
+            "at": [
+              32.46,
+              4.12
+            ],
+            "z0": 33.9,
+            "plan": "octagon",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 4.4,
+                "h": 0.6,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 31.0,
+              "covering": "stone_trim"
+            },
+            "finial": 3.0,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_first_baptist_plate"
+            ],
+            "note": "The stone spire with its lucarnes, its tip 68.5 m up: the letterpress gives the main tower 225 ft (68.6 m), 'entirely of stone'; the plate's camera reads 68.1 m."
+          },
+          {
+            "name": "the minor tower",
+            "at": [
+              33.379999999999995,
+              18.4
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 6.4,
+                "h": 7.5,
+                "openings": {
+                  "kind": "pointed",
+                  "w": 1.0,
+                  "h": 4.0,
+                  "sill": 2.0,
+                  "count": 2,
+                  "faces": [
+                    3
+                  ]
+                },
+                "cornice": false
+              },
+              {
+                "w": 6.4,
+                "h": 11.5,
+                "openings": {
+                  "kind": "pointed",
+                  "w": 1.1,
+                  "h": 6.0,
+                  "sill": 3.0,
+                  "count": 2,
+                  "faces": [
+                    3,
+                    0
+                  ]
+                },
+                "cornice_proj": 0.3
+              },
+              {
+                "w": 6.0,
+                "h": 9.8,
+                "openings": {
+                  "kind": "pointed",
+                  "w": 1.1,
+                  "h": 6.5,
+                  "sill": 1.6,
+                  "count": 2,
+                  "louvre": true
+                },
+                "cornice_proj": 0.3
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_first_baptist_plate"
+            ],
+            "note": "The minor tower north of the nave's front, paired pointed windows in two tiers and a belfry of paired louvred lancets, its pinnacles to 33-34 m: the letterpress gives it 104 ft (31.7 m)."
+          },
+          {
+            "name": "a main tower pinnacle",
+            "at": [
+              29.16,
+              0.82
+            ],
+            "z0": 33.9,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.8,
+                "h": 3.0,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.5,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_first_baptist_plate"
+            ],
+            "note": "The pinnacles at the belfry's corners round the spire's foot, as the plate draws them."
+          },
+          {
+            "name": "a main tower pinnacle",
+            "at": [
+              29.16,
+              7.42
+            ],
+            "z0": 33.9,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.8,
+                "h": 3.0,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.5,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_first_baptist_plate"
+            ],
+            "note": "The pinnacles at the belfry's corners round the spire's foot, as the plate draws them."
+          },
+          {
+            "name": "a main tower pinnacle",
+            "at": [
+              35.76,
+              0.82
+            ],
+            "z0": 33.9,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.8,
+                "h": 3.0,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.5,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_first_baptist_plate"
+            ],
+            "note": "The pinnacles at the belfry's corners round the spire's foot, as the plate draws them."
+          },
+          {
+            "name": "a main tower pinnacle",
+            "at": [
+              35.76,
+              7.42
+            ],
+            "z0": 33.9,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.8,
+                "h": 3.0,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.5,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_first_baptist_plate"
+            ],
+            "note": "The pinnacles at the belfry's corners round the spire's foot, as the plate draws them."
+          },
+          {
+            "name": "a main tower buttress",
+            "at": [
+              36.78,
+              0.4
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 1.0,
+                "h": 22.5,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 1.6,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_first_baptist_plate"
+            ],
+            "note": "The buttresses at the main tower's front corners, set back in stages to the belfry, as the plate draws them."
+          },
+          {
+            "name": "a main tower buttress",
+            "at": [
+              36.78,
+              7.84
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 1.0,
+                "h": 22.5,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 1.6,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_first_baptist_plate"
+            ],
+            "note": "The buttresses at the main tower's front corners, set back in stages to the belfry, as the plate draws them."
+          },
+          {
+            "name": "a minor tower pinnacle",
+            "at": [
+              30.68,
+              15.7
+            ],
+            "z0": 29.4,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.7,
+                "h": 1.6,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.2,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_first_baptist_plate"
+            ],
+            "note": "The pinnacles at the minor tower's corners, as the plate draws them."
+          },
+          {
+            "name": "a minor tower pinnacle",
+            "at": [
+              30.68,
+              21.1
+            ],
+            "z0": 29.4,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.7,
+                "h": 1.6,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.2,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_first_baptist_plate"
+            ],
+            "note": "The pinnacles at the minor tower's corners, as the plate draws them."
+          },
+          {
+            "name": "a minor tower pinnacle",
+            "at": [
+              36.08,
+              15.7
+            ],
+            "z0": 29.4,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.7,
+                "h": 1.6,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.2,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_first_baptist_plate"
+            ],
+            "note": "The pinnacles at the minor tower's corners, as the plate draws them."
+          },
+          {
+            "name": "a minor tower pinnacle",
+            "at": [
+              36.08,
+              21.1
+            ],
+            "z0": 29.4,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.7,
+                "h": 1.6,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.2,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_first_baptist_plate"
+            ],
+            "note": "The pinnacles at the minor tower's corners, as the plate draws them."
+          },
+          {
+            "name": "the minor tower's middle pinnacle",
+            "at": [
+              36.28,
+              18.4
+            ],
+            "z0": 29.4,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.8,
+                "h": 2.2,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.6,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_first_baptist_plate"
+            ],
+            "note": "The taller pinnacle over the middle of the minor tower's front, as the plate draws it."
+          }
+        ],
+        "finials": [
+          {
+            "at": [
+              36.68,
+              11.719999999999999,
+              23.9
+            ],
+            "h": 2.6,
+            "w": 0.6,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_first_baptist_plate"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "block": 0,
+            "face": "E",
+            "s0": 0.6,
+            "s1": 6.359999999999999,
+            "n": 4,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_first_baptist_plate"
+            ]
+          }
+        ],
+        "note": "Built T-3955 to Jevne & Almini's plate of 1866 (page 200) and Sheahan's letterpress (pages 201-202): stone, a front of 90 ft and 120 ft deep, a main tower of 225 ft entirely of stone and a minor tower of 104 ft; W. W. Boyington, architect. The two-storey lecture and Sunday-school building in the rear (the letterpress) is not drawn and not built.",
+        "sources": [
+          "jevne_almini_1866_first_baptist_plate",
+          "jevne_almini_1866_chicago_illustrated"
+        ]
+      },
+      "confidence": "attested",
+      "sources": [
+        "jevne_almini_1866_first_baptist_plate",
+        "jevne_almini_1866_chicago_illustrated"
+      ],
+      "note": "The composition is read from the plate (elements, their count and order) and through its solved camera for heights, checked against the letterpress's measurements; see each element's note."
+    },
+    "function": {
+      "value": "church",
+      "confidence": "attested",
+      "sources": [
+        "jevne_almini_1866_first_baptist_plate",
+        "andreas_1885_v2"
+      ],
+      "note": "The First Baptist Church (Sheahan's letterpress; Andreas vol. 2, pp. 434-435)."
+    },
+    "built": {
+      "value": 1866,
+      "confidence": "attested",
+      "sources": [
+        "jevne_almini_1866_first_baptist_plate",
+        "andreas_1885_v2"
+      ],
+      "note": "Corner-stone laid 13 September 1864 and the church dedicated in 1866 (Andreas vol. 2, pp. 434-435); Sheahan: 'in 1866 the church was completed and occupied'."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "andreas_1886_v3",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 3, From the Fire of 1871 until 1885. Chicago: A. T. Andreas, 1886.",
+      "url": "https://archive.org/details/historyofchicago03andruoft",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "the North Side horse-railway lines built after the fire, and their dates",
+        "the West Division Railway's fire losses (its tracks east of the river)"
+      ],
+      "what_it_does_not_supply": [
+        "the routes of 1871 themselves (vol. 2 and the 1871 directory give those)"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "jevne_almini_1866_chicago_illustrated",
+      "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan. Chicago: Jevne & Almini, 1866-1867. Lithographs by the Chicago Lithographing Co., 152 & 154 Clark Street.",
+      "url": "https://hdl.handle.net/2027/mdp.69015000002622",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the Chamber of Commerce's place, size, height, architect, date and cost",
+        "its Washington Street front and LaSalle Street side, drawn"
+      ],
+      "what_it_does_not_supply": [
+        "measured proportions (it is a drawing)",
+        "the east and south walls"
+      ]
+    },
+    {
+      "source_id": "jevne_almini_1866_first_baptist_plate",
+      "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate '1st Baptist Church', with its letterpress. Chicago Lithographing Co.",
+      "url": "",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the front, its two towers, gable, windows and door",
+        "the neighbouring house on its north",
+        "its front, depth and towers' heights (letterpress)"
+      ],
+      "what_it_does_not_supply": [
+        "measured proportions (it is a drawing)",
+        "the rear, the far side and the colours",
+        "the building as it stood in October 1871, five years on"
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    }
+  ],
+  "research_note": "THE FIRST BAPTIST CHURCH, built by T-3955 for the 1871 scene to Jevne & Almini's lithograph of 1866 and Sheahan's letterpress: of stone, 90 ft front by 120 ft, its main tower and stone spire 225 ft and a minor tower of 104 ft. Untouched by the fire of 1871, it burned in the fire of July 1874.",
+  "research_doc": "",
+  "review_required": false
+}

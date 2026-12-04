@@ -1,0 +1,814 @@
+{
+ "id": "unity_church_unitarian_1871",
+ "name": "Unity Church (Unitarian), Dearborn Avenue and Whiting Street",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "church",
+  "confidence": "attested",
+  "sources": [
+   "andreas_1885_v2",
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "Unity Church, the Unitarian society of the North Side, the Rev. Robert Collyer pastor (Andreas vol. 2, pp. 439-440); 'UNITY CHURCH— Dearborn, cor. Whitney' in Edwards's 1871 directory."
+ },
+ "built": {
+  "value": 1869,
+  "confidence": "attested",
+  "sources": [
+   "andreas_1885_v2"
+  ],
+  "note": "Corner-stone laid 29 August 1867; dedicated 20 June 1869 (Andreas vol. 2, p. 440)."
+ },
+ "research_note": "UNITY CHURCH, built by T-3955 for the 1871 scene. Andreas: the society bought 'a lot on the corner of Walton Place and Dearborn Avenue' and built a stone church there, corner-stone 29 August 1867, dedicated 20 June 1869, cost with lot and organ $210,000; burned 8-9 October 1871, 'only its massive walls and towers remained' (vol. 2, p. 440, with an engraving 'Unity Church and ruins' not read here). Edwards's 1871 directory: 'Dearborn, cor. Whitney'; the 1871 plan names the street Whiting Street. The church faced Washington Square from the east side of Dearborn Avenue, its north tower at the corner. It replaces the massing block data/landmarks/research.json held at this corner (unity_church_1871).",
+ "phases": [
+  {
+   "id": "church_1869_1871",
+   "documented_range": {
+    "from": "1869-06-20",
+    "to": "1871-10-09",
+    "confidence": "attested",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Dedicated 20 June 1869; burned 9 October 1871 (Andreas vol. 2, p. 440)."
+   },
+   "position": {
+    "utm_e": 447765.94,
+    "utm_n": 4638822.06,
+    "rotation_deg": 359.1,
+    "symbolic_location": "South-east corner of Dearborn Avenue and Whiting Street (Walton Place), facing Washington Square, North Side.",
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2",
+     "edwards_chicago_directory_1871",
+     "newberry_clark_1871_unity_church_ruins"
+    ],
+    "note": "The corner is Andreas's (Walton Place and Dearborn Avenue) and the directory's (Dearborn corner Whitney); the side of Dearborn and of Whiting is the massing block's and agrees with the photograph (the open square behind the camera, the burnt district beyond the north tower). Its front on the east building line of Dearborn Street and its north side on the south building line of Whiting Street, each 11 m off the 1871 plan's centrelines (data/context/1871.json, Dearborn Street local E 681.9 N 1448.0 to E 681.6 N 1459.6; Whiting Street from E 681.6 N 1459.6 east), as the neighbouring North Side records set them. The footprint's origin, the front's south end, is local E 693.24 N 1426.26.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's street lines at the corner Andreas and the directory name; no traced footprint of the church is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0,
+      0
+     ],
+     [
+      51.0,
+      0
+     ],
+     [
+      51.0,
+      22.5
+     ],
+     [
+      0,
+      22.5
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "newberry_clark_1871_unity_church_ruins"
+    ],
+    "note": "The front's 22.5 m is the width the massing block held (reconstructed; no figure is read); the towers, the porch and the windows are the photograph's at that scale. The 51 m depth is reconstructed (the engraving's nine bays at about 5 m)."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "attested",
+      "fire": {
+       "fate": "burned",
+       "left": "walls",
+       "sources": [
+        "andreas_1885_v2",
+        "newberry_clark_1871_unity_church_ruins",
+        "colbert_chamberlin_1871_unity_church_ruins"
+       ],
+       "note": "Burned on 9 October 1871: 'only its massive walls and towers remained' (Andreas vol. 2, p. 440), as Clark's photograph and Colbert & Chamberlin's engraving show them; the church was rebuilt within them in 1872-73."
+      },
+      "blocks": [
+       {
+        "name": "the north tower at the corner of Dearborn and Whiting Streets: its shaft, three pointed windows one over another on each face, to its cornice",
+        "box": [
+         0.0,
+         18.2,
+         4.3,
+         22.5
+        ],
+        "storeys": [
+         6.0,
+         8.5,
+         4.9
+        ],
+        "wall": "limestone",
+        "trim": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_1871_unity_church_ruins",
+         "colbert_chamberlin_1871_unity_church_ruins"
+        ],
+        "water_table": 0.6,
+        "belts": [
+         1,
+         2
+        ],
+        "cornice": {
+         "kind": "light",
+         "proj": 0.45,
+         "material": "stone_trim"
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "faces": {
+         "W": {
+          "bays": {
+           "n": 1,
+           "margin": 0.5
+          },
+          "storeys": [
+           {
+            "kind": "pointed",
+            "w": 1.3,
+            "h": 3.5,
+            "sill": 1.7,
+            "hood": "none"
+           },
+           {
+            "kind": "pointed",
+            "w": 1.7,
+            "h": 6.6,
+            "sill": 0.8,
+            "hood": "none"
+           },
+           {
+            "kind": "pointed",
+            "w": 0.55,
+            "h": 2.5,
+            "sill": 1.5,
+            "hood": "none"
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.3,
+            "w": 0.6,
+            "proj": 0.35
+           },
+           {
+            "s": 4.0,
+            "w": 0.6,
+            "proj": 0.35
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 1,
+           "margin": 0.5
+          },
+          "storeys": [
+           {
+            "kind": "pointed",
+            "w": 1.3,
+            "h": 3.5,
+            "sill": 1.7,
+            "hood": "none"
+           },
+           {
+            "kind": "pointed",
+            "w": 1.7,
+            "h": 6.6,
+            "sill": 0.8,
+            "hood": "none"
+           },
+           {
+            "kind": "pointed",
+            "w": 0.55,
+            "h": 2.5,
+            "sill": 1.5,
+            "hood": "none"
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.3,
+            "w": 0.6,
+            "proj": 0.35
+           },
+           {
+            "s": 4.0,
+            "w": 0.6,
+            "proj": 0.35
+           }
+          ],
+          "confidence": "attested",
+          "sources": [
+           "newberry_clark_1871_unity_church_ruins",
+           "colbert_chamberlin_1871_unity_church_ruins"
+          ]
+         },
+         "E": "blank",
+         "S": "none"
+        }
+       },
+       {
+        "name": "the south tower at the front's south corner, a little lower and broader than the north one",
+        "box": [
+         0.0,
+         0.0,
+         4.6,
+         4.6
+        ],
+        "storeys": [
+         6.0,
+         8.5,
+         4.2
+        ],
+        "wall": "limestone",
+        "trim": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_1871_unity_church_ruins",
+         "colbert_chamberlin_1871_unity_church_ruins"
+        ],
+        "water_table": 0.6,
+        "belts": [
+         1,
+         2
+        ],
+        "cornice": {
+         "kind": "light",
+         "proj": 0.45,
+         "material": "stone_trim"
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "faces": {
+         "W": {
+          "bays": {
+           "n": 1,
+           "margin": 0.5
+          },
+          "storeys": [
+           {
+            "kind": "pointed",
+            "w": 1.3,
+            "h": 3.5,
+            "sill": 1.7,
+            "hood": "none"
+           },
+           {
+            "kind": "pointed",
+            "w": 1.7,
+            "h": 6.6,
+            "sill": 0.8,
+            "hood": "none"
+           },
+           {
+            "kind": "pointed",
+            "w": 0.55,
+            "h": 2.3,
+            "sill": 1.5,
+            "hood": "none"
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.3,
+            "w": 0.6,
+            "proj": 0.35
+           },
+           {
+            "s": 4.3,
+            "w": 0.6,
+            "proj": 0.35
+           }
+          ]
+         },
+         "S": {
+          "bays": {
+           "n": 1,
+           "margin": 0.5
+          },
+          "storeys": [
+           {
+            "kind": "pointed",
+            "w": 1.3,
+            "h": 3.5,
+            "sill": 1.7,
+            "hood": "none"
+           },
+           {
+            "kind": "pointed",
+            "w": 1.7,
+            "h": 6.6,
+            "sill": 0.8,
+            "hood": "none"
+           },
+           {
+            "kind": "pointed",
+            "w": 0.55,
+            "h": 2.3,
+            "sill": 1.5,
+            "hood": "none"
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.3,
+            "w": 0.6,
+            "proj": 0.35
+           },
+           {
+            "s": 4.3,
+            "w": 0.6,
+            "proj": 0.35
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "E": "blank",
+         "N": "none"
+        }
+       },
+       {
+        "name": "the front between the towers: the great pointed window over the porch, a narrow pointed window to either side, under the gable",
+        "box": [
+         0.0,
+         4.6,
+         1.2,
+         18.2
+        ],
+        "storeys": [
+         6.0,
+         8.0
+        ],
+        "wall": "limestone",
+        "trim": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_1871_unity_church_ruins",
+         "colbert_chamberlin_1871_unity_church_ruins"
+        ],
+        "water_table": 0.6,
+        "belts": [
+         1
+        ],
+        "cornice": {
+         "kind": "light",
+         "proj": 0.2,
+         "material": "stone_trim"
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "faces": {
+         "W": {
+          "bays": {
+           "at": [
+            1.4,
+            6.8,
+            12.2
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "pointed",
+            "w": 1.0,
+            "h": 2.6,
+            "sill": 1.6,
+            "hood": "none"
+           },
+           null
+          ],
+          "override": [
+           {
+            "bays": [
+             1
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_pointed",
+            "w": 2.2,
+            "h": 4.0,
+            "sill": 0.0
+           },
+           {
+            "bays": [
+             1
+            ],
+            "storeys": [
+             1
+            ],
+            "kind": "pointed",
+            "w": 4.0,
+            "h": 7.0,
+            "sill": 0.5
+           }
+          ]
+         },
+         "N": "none",
+         "S": "none",
+         "E": "none"
+        }
+       },
+       {
+        "name": "the nave: its buttressed sides with tall pointed windows along Whiting Street and the south lot line, under a steep slate roof",
+        "box": [
+         1.2,
+         0.3,
+         51.0,
+         22.2
+        ],
+        "storeys": [
+         11.3
+        ],
+        "wall": "limestone",
+        "trim": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "colbert_chamberlin_1871_unity_church_ruins",
+         "newberry_clark_1871_unity_church_ruins"
+        ],
+        "water_table": 0.6,
+        "cornice": {
+         "kind": "light",
+         "proj": 0.35,
+         "material": "stone_trim"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 9.099999999999998,
+         "eave": 0.45,
+         "covering": "slate",
+         "ridge": "x"
+        },
+        "faces": {
+         "N": {
+          "bays": {
+           "n": 9,
+           "margin": 5.4
+          },
+          "storeys": [
+           {
+            "kind": "pointed",
+            "w": 2.0,
+            "h": 7.6,
+            "sill": 2.0,
+            "hood": "none"
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 7.84,
+            "w": 0.7,
+            "proj": 0.5
+           },
+           {
+            "s": 12.71,
+            "w": 0.7,
+            "proj": 0.5
+           },
+           {
+            "s": 17.59,
+            "w": 0.7,
+            "proj": 0.5
+           },
+           {
+            "s": 22.46,
+            "w": 0.7,
+            "proj": 0.5
+           },
+           {
+            "s": 27.34,
+            "w": 0.7,
+            "proj": 0.5
+           },
+           {
+            "s": 32.21,
+            "w": 0.7,
+            "proj": 0.5
+           },
+           {
+            "s": 37.09,
+            "w": 0.7,
+            "proj": 0.5
+           },
+           {
+            "s": 41.96,
+            "w": 0.7,
+            "proj": 0.5
+           }
+          ]
+         },
+         "S": {
+          "bays": {
+           "n": 9,
+           "margin": 5.4
+          },
+          "storeys": [
+           {
+            "kind": "pointed",
+            "w": 2.0,
+            "h": 7.6,
+            "sill": 2.0,
+            "hood": "none"
+           }
+          ],
+          "confidence": "reconstructed",
+          "pilasters": [
+           {
+            "s": 7.84,
+            "w": 0.7,
+            "proj": 0.5
+           },
+           {
+            "s": 12.71,
+            "w": 0.7,
+            "proj": 0.5
+           },
+           {
+            "s": 17.59,
+            "w": 0.7,
+            "proj": 0.5
+           },
+           {
+            "s": 22.46,
+            "w": 0.7,
+            "proj": 0.5
+           },
+           {
+            "s": 27.34,
+            "w": 0.7,
+            "proj": 0.5
+           },
+           {
+            "s": 32.21,
+            "w": 0.7,
+            "proj": 0.5
+           },
+           {
+            "s": 37.09,
+            "w": 0.7,
+            "proj": 0.5
+           },
+           {
+            "s": 41.96,
+            "w": 0.7,
+            "proj": 0.5
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "n": 3,
+           "margin": 5.0
+          },
+          "storeys": [
+           {
+            "kind": "pointed",
+            "w": 2.0,
+            "h": 7.0,
+            "sill": 2.5,
+            "hood": "none"
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "W": "none"
+        }
+       },
+       {
+        "name": "the gabled porch before the front, its deep pointed arch",
+        "box": [
+         -2.0,
+         9.1,
+         0.0,
+         13.2
+        ],
+        "storeys": [
+         5.5
+        ],
+        "wall": "limestone",
+        "trim": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_1871_unity_church_ruins",
+         "colbert_chamberlin_1871_unity_church_ruins"
+        ],
+        "cornice": {
+         "kind": "light",
+         "proj": 0.15,
+         "material": "stone_trim"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 2.8,
+         "eave": 0.2,
+         "covering": "slate",
+         "ridge": "x"
+        },
+        "faces": {
+         "W": {
+          "bays": {
+           "at": [
+            2.05
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "door_pointed",
+            "w": 2.6,
+            "h": 5.0,
+            "sill": 0.0,
+            "hood": "arch"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "at": [
+            1.0
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "pointed",
+            "w": 0.8,
+            "h": 2.4,
+            "sill": 1.4,
+            "hood": "none"
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "S": {
+          "bays": {
+           "at": [
+            1.0
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "pointed",
+            "w": 0.8,
+            "h": 2.4,
+            "sill": 1.4,
+            "hood": "none"
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "E": "none"
+        }
+       }
+      ],
+      "towers": [
+       {
+        "name": "the north tower's octagonal belfry, tall pointed openings, and its spire",
+        "at": [
+         2.15,
+         20.35
+        ],
+        "z0": 19.7,
+        "plan": "octagon",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 4.3,
+          "h": 1.7,
+          "cornice_proj": 0.15
+         },
+         {
+          "w": 3.9,
+          "h": 7.8,
+          "openings": {
+           "kind": "pointed",
+           "count": 1,
+           "w": 0.75,
+           "h": 5.0,
+           "sill": 0.8,
+           "louvre": true
+          },
+          "cornice_proj": 0.25
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 7.0,
+         "covering": "slate"
+        },
+        "finial": 1.0,
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_1871_unity_church_ruins",
+         "colbert_chamberlin_1871_unity_church_ruins"
+        ],
+        "note": "The octagonal belfry over the square shaft is the photograph's and the engraving's; the octagonal spire over it is reconstructed (both pictures show the ruin, its top burned away)."
+       },
+       {
+        "name": "the south tower's octagonal belfry and its spire",
+        "at": [
+         2.3,
+         2.3
+        ],
+        "z0": 19.0,
+        "plan": "octagon",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 4.4,
+          "h": 1.7,
+          "cornice_proj": 0.15
+         },
+         {
+          "w": 4.0,
+          "h": 7.8,
+          "openings": {
+           "kind": "pointed",
+           "count": 1,
+           "w": 0.75,
+           "h": 5.0,
+           "sill": 0.8,
+           "louvre": true
+          },
+          "cornice_proj": 0.25
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 7.0,
+         "covering": "slate"
+        },
+        "finial": 1.0,
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_1871_unity_church_ruins",
+         "colbert_chamberlin_1871_unity_church_ruins"
+        ],
+        "note": "The octagonal belfry over the square shaft is the photograph's and the engraving's; the octagonal spire over it is reconstructed (both pictures show the ruin, its top burned away)."
+       }
+      ],
+      "pediments": [
+       {
+        "name": "the front's gable between the towers",
+        "block": 2,
+        "face": "W",
+        "s": 6.8,
+        "w": 13.6,
+        "h": 6.399999999999999,
+        "z": 14.0,
+        "depth": 0.6,
+        "kind": "pediment",
+        "material": "stone_wall",
+        "covering": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "colbert_chamberlin_1871_unity_church_ruins",
+         "newberry_clark_1871_unity_church_ruins"
+        ]
+       }
+      ],
+      "steps": [
+       {
+        "block": 4,
+        "face": "W",
+        "s0": 0.4,
+        "s1": 3.7,
+        "n": 3,
+        "rise": 0.17,
+        "tread": 0.32,
+        "material": "stone_trim",
+        "confidence": "reconstructed",
+        "sources": [
+         "newberry_clark_1871_unity_church_ruins"
+        ]
+       }
+      ],
+      "note": "The church read off C. R. Clark's photograph of its ruin from across Dearborn Avenue (camera solved, data/reference_views/unity_church_unitarian_1871/), with Colbert & Chamberlin's engraving of the ruin from the north-west for the Whiting Street side: two square towers at the front's corners, each with three pointed windows one over another, corner buttresses, and an octagonal belfry of tall pointed openings; between them the front with its great pointed window, a narrow window to either side and the gable; the gabled porch with its deep pointed arch; the nave's buttressed side of nine tall pointed windows. Reconstructed: the scale (the front's 22.5 m), the depth (51 m), the spires and the roofs, which burned before either picture was made, the east end and the colour of the stone.",
+      "sources": [
+       "newberry_clark_1871_unity_church_ruins",
+       "colbert_chamberlin_1871_unity_church_ruins",
+       "andreas_1885_v2"
+      ]
+     },
+     "confidence": "attested",
+     "sources": [
+      "newberry_clark_1871_unity_church_ruins",
+      "colbert_chamberlin_1871_unity_church_ruins",
+      "andreas_1885_v2"
+     ],
+     "note": "Built to the photograph of the ruin; see the research note and L-1871-missing-buildings-3955."
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,879 @@
+{
+  "id": "wabash_avenue_methodist_church_1871",
+  "phase": "church_1857_1871",
+  "name": "Wabash Avenue Methodist Church, Wabash Avenue and Harrison Street",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/wabash_avenue_methodist_church_1871__church_1857_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "jevne_almini_1866_wabash_avenue_methodist_plate"
+    ]
+  },
+  "documented_range": {
+    "from": "1866-01-01",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+      "jevne_almini_1866_wabash_avenue_methodist_plate",
+      "andreas_1885_v2"
+    ],
+    "note": "Completed 1857 (Sheahan); standing after the fire (Andreas vol. 2, p. 390). The phase opens at the picture (1866), the form the 1871 scene shows."
+  },
+  "change_note": "",
+  "placement": {
+    "local_e": 938.91,
+    "local_n": -1364.78,
+    "rotation_deg": 0.0,
+    "position_confidence": "attested",
+    "position_sources": [
+      "jevne_almini_1866_wabash_avenue_methodist_plate",
+      "andreas_1885_v2",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "Sheahan's letterpress and Andreas (vol. 2, p. 390: 'the Wabash Avenue Methodist Church, at the northwest corner of Wabash Avenue and Harrison Street') put it on that corner, its front 65 ft on Wabash Avenue and 100 ft deep on Harrison Street; the plate agrees, drawing the side along the cross street at the front's left hand. Set with its front on Wabash Avenue's west building line and its south turrets on Harrison Street's north building line, both from the 1871 plan.",
+    "symbolic_location": "North-west corner of Wabash Avenue and Harrison Street",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        30.48,
+        0
+      ],
+      [
+        30.48,
+        19.8
+      ],
+      [
+        0,
+        19.8
+      ]
+    ],
+    "confidence": "attested",
+    "sources": [
+      "jevne_almini_1866_wabash_avenue_methodist_plate"
+    ],
+    "note": "65 x 100 ft, as the letterpress gives it: the nave 18.6 m wide between side walls, the corner turrets standing 0.6 m out of each side."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "attested",
+        "fire": {
+          "fate": "survived",
+          "left": "whole",
+          "sources": [
+            "andreas_1885_v2",
+            "andreas_1886_v3"
+          ],
+          "note": "The fire stopped at it: 'At the corner of Harrison and Wabash, the Methodist church stood, as if defying the flames' (Andreas vol. 2, the fire's course); it was 'the only South Side building, directly within the line of the right wing of the first great fire, that escaped', and the Post Office moved into it on 25 December 1871 (vol. 2, p. 390; vol. 3 calls it unharmed)."
+        },
+        "blocks": [
+          {
+            "name": "the church",
+            "box": [
+              0.0,
+              0.6,
+              30.48,
+              19.2
+            ],
+            "storeys": [
+              3.4,
+              10.2
+            ],
+            "wall": "limestone",
+            "water_table": 0.5,
+            "cornice": {
+              "kind": "light",
+              "proj": 0.35,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 10.5,
+              "eave": 0.45,
+              "covering": "slate",
+              "ridge": "x"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "at": [
+                    1.942,
+                    5.825,
+                    9.707,
+                    13.59,
+                    17.473,
+                    21.355,
+                    25.239
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "pointed",
+                    "w": 1.4,
+                    "h": 2.5,
+                    "sill": 0.5,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "pointed",
+                    "w": 1.9,
+                    "h": 7.8,
+                    "sill": 0.9,
+                    "hood": "none"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 0.45,
+                    "w": 0.8,
+                    "proj": 0.55,
+                    "joints": false
+                  },
+                  {
+                    "s": 3.883,
+                    "w": 0.8,
+                    "proj": 0.55,
+                    "joints": false
+                  },
+                  {
+                    "s": 7.766,
+                    "w": 0.8,
+                    "proj": 0.55,
+                    "joints": false
+                  },
+                  {
+                    "s": 11.649,
+                    "w": 0.8,
+                    "proj": 0.55,
+                    "joints": false
+                  },
+                  {
+                    "s": 15.531,
+                    "w": 0.8,
+                    "proj": 0.55,
+                    "joints": false
+                  },
+                  {
+                    "s": 19.414,
+                    "w": 0.8,
+                    "proj": 0.55,
+                    "joints": false
+                  },
+                  {
+                    "s": 23.297,
+                    "w": 0.8,
+                    "proj": 0.55,
+                    "joints": false
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "at": [
+                    28.538,
+                    24.655,
+                    20.773,
+                    16.89,
+                    13.007,
+                    9.125,
+                    5.241
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "pointed",
+                    "w": 1.4,
+                    "h": 2.5,
+                    "sill": 0.5,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "pointed",
+                    "w": 1.9,
+                    "h": 7.8,
+                    "sill": 0.9,
+                    "hood": "none"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 30.03,
+                    "w": 0.8,
+                    "proj": 0.55,
+                    "joints": false
+                  },
+                  {
+                    "s": 26.597,
+                    "w": 0.8,
+                    "proj": 0.55,
+                    "joints": false
+                  },
+                  {
+                    "s": 22.714,
+                    "w": 0.8,
+                    "proj": 0.55,
+                    "joints": false
+                  },
+                  {
+                    "s": 18.831,
+                    "w": 0.8,
+                    "proj": 0.55,
+                    "joints": false
+                  },
+                  {
+                    "s": 14.949,
+                    "w": 0.8,
+                    "proj": 0.55,
+                    "joints": false
+                  },
+                  {
+                    "s": 11.066,
+                    "w": 0.8,
+                    "proj": 0.55,
+                    "joints": false
+                  },
+                  {
+                    "s": 7.183,
+                    "w": 0.8,
+                    "proj": 0.55,
+                    "joints": false
+                  }
+                ],
+                "confidence": "reconstructed"
+              },
+              "E": {
+                "levels": [
+                  5.0,
+                  8.6
+                ],
+                "bays": {
+                  "at": [
+                    3.0,
+                    9.3,
+                    15.6
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "door_pointed",
+                    "w": 2.6,
+                    "h": 4.6,
+                    "sill": 0.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "pointed",
+                    "w": 4.4,
+                    "h": 8.0,
+                    "sill": 0.3,
+                    "hood": "none"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      0,
+                      2
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "blank"
+                  },
+                  {
+                    "bays": [
+                      0,
+                      2
+                    ],
+                    "storeys": [
+                      1
+                    ],
+                    "w": 0.9,
+                    "h": 4.2,
+                    "sill": 1.6
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 5.4,
+                    "w": 1.0,
+                    "proj": 0.7,
+                    "joints": false
+                  },
+                  {
+                    "s": 13.2,
+                    "w": 1.0,
+                    "proj": 0.7,
+                    "joints": false
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "at": [
+                    6.3,
+                    12.3
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "pointed",
+                    "w": 1.3,
+                    "h": 2.0,
+                    "sill": 0.5,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "pointed",
+                    "w": 1.8,
+                    "h": 7.4,
+                    "sill": 1.4,
+                    "hood": "none"
+                  }
+                ],
+                "confidence": "reconstructed"
+              }
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_wabash_avenue_methodist_plate"
+            ],
+            "note": "The church's one body: its side to Harrison Street of seven bays between buttresses, a pointed basement window under each tall pointed window, and its gabled front to Wabash Avenue, the pointed door under the great pointed window between two buttresses, a narrow lancet either side, as the plate draws them. The letterpress gives the walls 42 ft (12.8 m) and the roof's apex 75 ft (22.9 m); the plate's camera reads them higher (eaves 14.4 m, apex near 30 m), and the build takes eaves 13.6 m and the roof's ridge 24.2 m, with the front's steep gable rising free of the roof to 28.6 m as the plate draws it. The north side (to a vacant lot, Andreas) and the rear are not drawn; built as the south side and plain."
+          }
+        ],
+        "towers": [
+          {
+            "name": "the south-east turret",
+            "at": [
+              28.830000000000002,
+              1.65
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 3.3,
+                "h": 17.0,
+                "openings": {
+                  "kind": "pointed",
+                  "w": 0.5,
+                  "h": 1.8,
+                  "sill": 8.5
+                },
+                "cornice_proj": 0.15
+              },
+              {
+                "w": 2.9,
+                "h": 5.0,
+                "openings": {
+                  "kind": "pointed",
+                  "w": 0.55,
+                  "h": 3.0,
+                  "sill": 0.9
+                },
+                "cornice_proj": 0.3
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_wabash_avenue_methodist_plate"
+            ],
+            "note": "A corner turret, square to the roof's height, small lancets in its shaft and a taller one under its cornice, as the plate draws it; the letterpress gives the corner turrets 100 ft (30.5 m)."
+          },
+          {
+            "name": "the south-east turret's belfry and spire",
+            "at": [
+              28.830000000000002,
+              1.65
+            ],
+            "z0": 22.6,
+            "plan": "octagon",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 2.5,
+                "h": 5.0,
+                "openings": {
+                  "kind": "pointed",
+                  "w": 0.5,
+                  "h": 3.8,
+                  "sill": 0.5,
+                  "louvre": true
+                },
+                "cornice_proj": 0.25
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 6.5,
+              "covering": "slate"
+            },
+            "finial": 1.2,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_wabash_avenue_methodist_plate"
+            ],
+            "note": "The open octagonal belfry, gableted, and the slender spire with its finial over each turret, as the plate draws them; the tip 35.6 m up with its finial (the plate's camera reads 33.7 m, the letterpress 30.5 m)."
+          },
+          {
+            "name": "the north-east turret",
+            "at": [
+              28.830000000000002,
+              18.15
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 3.3,
+                "h": 17.0,
+                "openings": {
+                  "kind": "pointed",
+                  "w": 0.5,
+                  "h": 1.8,
+                  "sill": 8.5
+                },
+                "cornice_proj": 0.15
+              },
+              {
+                "w": 2.9,
+                "h": 5.0,
+                "openings": {
+                  "kind": "pointed",
+                  "w": 0.55,
+                  "h": 3.0,
+                  "sill": 0.9
+                },
+                "cornice_proj": 0.3
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_wabash_avenue_methodist_plate"
+            ],
+            "note": "A corner turret, square to the roof's height, small lancets in its shaft and a taller one under its cornice, as the plate draws it; the letterpress gives the corner turrets 100 ft (30.5 m)."
+          },
+          {
+            "name": "the north-east turret's belfry and spire",
+            "at": [
+              28.830000000000002,
+              18.15
+            ],
+            "z0": 22.6,
+            "plan": "octagon",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 2.5,
+                "h": 5.0,
+                "openings": {
+                  "kind": "pointed",
+                  "w": 0.5,
+                  "h": 3.8,
+                  "sill": 0.5,
+                  "louvre": true
+                },
+                "cornice_proj": 0.25
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 6.5,
+              "covering": "slate"
+            },
+            "finial": 1.2,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_wabash_avenue_methodist_plate"
+            ],
+            "note": "The open octagonal belfry, gableted, and the slender spire with its finial over each turret, as the plate draws them; the tip 35.6 m up with its finial (the plate's camera reads 33.7 m, the letterpress 30.5 m)."
+          },
+          {
+            "name": "the front's south buttress pinnacle",
+            "at": [
+              30.83,
+              6.0
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 1.0,
+                "h": 24.0,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 3.6,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_wabash_avenue_methodist_plate"
+            ],
+            "note": "A buttress either side of the great window rising past the gable's shoulder into a crocketed pinnacle, as the plate draws it.",
+            "finial": 0.8
+          },
+          {
+            "name": "the front's north buttress pinnacle",
+            "at": [
+              30.83,
+              13.8
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 1.0,
+                "h": 24.0,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 3.6,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_wabash_avenue_methodist_plate"
+            ],
+            "note": "A buttress either side of the great window rising past the gable's shoulder into a crocketed pinnacle, as the plate draws it.",
+            "finial": 0.8
+          },
+          {
+            "name": "the south-west corner pinnacle",
+            "at": [
+              -0.2,
+              0.4
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.8,
+                "h": 15.0,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 1.8,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_wabash_avenue_methodist_plate"
+            ],
+            "note": "The corner buttress at the rear rising into a small pinnacle, as the plate draws the south-west one; the north-west one is reconstructed to match."
+          },
+          {
+            "name": "the north-west corner pinnacle",
+            "at": [
+              -0.2,
+              19.4
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.8,
+                "h": 15.0,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 1.8,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_wabash_avenue_methodist_plate"
+            ],
+            "note": "The corner buttress at the rear rising into a small pinnacle, as the plate draws the south-west one; the north-west one is reconstructed to match."
+          }
+        ],
+        "chimneys": [
+          {
+            "at": [
+              0.7,
+              9.200000000000001
+            ],
+            "w": 0.55,
+            "d": 0.55,
+            "z0": 20.0,
+            "h": 7.0,
+            "material": "brick_wall",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_wabash_avenue_methodist_plate"
+            ]
+          },
+          {
+            "at": [
+              0.7,
+              10.6
+            ],
+            "w": 0.55,
+            "d": 0.55,
+            "z0": 20.0,
+            "h": 7.0,
+            "material": "brick_wall",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_wabash_avenue_methodist_plate"
+            ]
+          },
+          {
+            "at": [
+              5.0,
+              9.9
+            ],
+            "w": 0.6,
+            "d": 0.6,
+            "z0": 23.6,
+            "h": 1.4,
+            "material": "tin_dark",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_wabash_avenue_methodist_plate"
+            ]
+          },
+          {
+            "at": [
+              7.0,
+              9.9
+            ],
+            "w": 0.6,
+            "d": 0.6,
+            "z0": 23.6,
+            "h": 1.4,
+            "material": "tin_dark",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_wabash_avenue_methodist_plate"
+            ]
+          },
+          {
+            "at": [
+              14.5,
+              9.9
+            ],
+            "w": 0.6,
+            "d": 0.6,
+            "z0": 23.6,
+            "h": 1.4,
+            "material": "tin_dark",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_wabash_avenue_methodist_plate"
+            ]
+          },
+          {
+            "at": [
+              22.5,
+              9.9
+            ],
+            "w": 0.6,
+            "d": 0.6,
+            "z0": 23.6,
+            "h": 1.4,
+            "material": "tin_dark",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_wabash_avenue_methodist_plate"
+            ]
+          }
+        ],
+        "finials": [
+          {
+            "at": [
+              30.68,
+              9.9,
+              28.6
+            ],
+            "h": 2.4,
+            "w": 0.7,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_wabash_avenue_methodist_plate"
+            ]
+          }
+        ],
+        "pediments": [
+          {
+            "block": 0,
+            "face": "E",
+            "s": 9.3,
+            "w": 18.6,
+            "h": 15.0,
+            "z": 13.6,
+            "depth": 0.7,
+            "material": "stone_wall",
+            "covering": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_wabash_avenue_methodist_plate"
+            ],
+            "note": "The front's steep gable, standing free above the roof's slopes to a finial, as the plate draws it; its apex 28.6 m up (the plate's camera reads about 30 m)."
+          }
+        ],
+        "steps": [
+          {
+            "block": 0,
+            "face": "E",
+            "s0": 7.6,
+            "s1": 11.0,
+            "n": 3,
+            "confidence": "reconstructed"
+          }
+        ],
+        "note": "Built T-3955 to Jevne & Almini's plate of 1866 (page 28) and Sheahan's letterpress (pages 29-30): Gothic with old English detail, the fronts brush-hammered stone with cut-stone trim, two corner turrets on the Wabash Avenue front.",
+        "sources": [
+          "jevne_almini_1866_wabash_avenue_methodist_plate",
+          "jevne_almini_1866_chicago_illustrated"
+        ]
+      },
+      "confidence": "attested",
+      "sources": [
+        "jevne_almini_1866_wabash_avenue_methodist_plate",
+        "jevne_almini_1866_chicago_illustrated"
+      ],
+      "note": "The composition is read from the plate (elements, their count and order) and through its solved camera for heights, checked against the letterpress's measurements; see each element's note."
+    },
+    "function": {
+      "value": "church",
+      "confidence": "attested",
+      "sources": [
+        "jevne_almini_1866_wabash_avenue_methodist_plate",
+        "andreas_1885_v2"
+      ],
+      "note": "The Wabash Avenue Methodist Episcopal Church (Sheahan's letterpress to the plate; Andreas vol. 2, p. 390)."
+    },
+    "built": {
+      "value": 1857,
+      "confidence": "attested",
+      "sources": [
+        "jevne_almini_1866_wabash_avenue_methodist_plate"
+      ],
+      "note": "Sheahan's letterpress (Chicago Illustrated, 1866): the church was completed in 1857."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "andreas_1886_v3",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 3, From the Fire of 1871 until 1885. Chicago: A. T. Andreas, 1886.",
+      "url": "https://archive.org/details/historyofchicago03andruoft",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "the North Side horse-railway lines built after the fire, and their dates",
+        "the West Division Railway's fire losses (its tracks east of the river)"
+      ],
+      "what_it_does_not_supply": [
+        "the routes of 1871 themselves (vol. 2 and the 1871 directory give those)"
+      ]
+    },
+    {
+      "source_id": "jevne_almini_1866_chicago_illustrated",
+      "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan. Chicago: Jevne & Almini, 1866-1867. Lithographs by the Chicago Lithographing Co., 152 & 154 Clark Street.",
+      "url": "https://hdl.handle.net/2027/mdp.69015000002622",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the Chamber of Commerce's place, size, height, architect, date and cost",
+        "its Washington Street front and LaSalle Street side, drawn"
+      ],
+      "what_it_does_not_supply": [
+        "measured proportions (it is a drawing)",
+        "the east and south walls"
+      ]
+    },
+    {
+      "source_id": "jevne_almini_1866_wabash_avenue_methodist_plate",
+      "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate 'Wabash Avenue Methodist Church', with its letterpress. Chicago Lithographing Co.",
+      "url": "",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the church's two street fronts, their bays, windows, buttresses, turrets, pinnacles and roof",
+        "its place on the corner and the way it faces (with the letterpress)",
+        "its size and heights (letterpress)"
+      ],
+      "what_it_does_not_supply": [
+        "measured proportions (it is a drawing)",
+        "the rear, the far side and the colours",
+        "the building as it stood in October 1871, five years on"
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    }
+  ],
+  "research_note": "THE WABASH AVENUE METHODIST CHURCH, built by T-3955 for the 1871 scene to Jevne & Almini's lithograph of 1866 and Sheahan's letterpress: stone, Gothic, 65 ft on Wabash Avenue by 100 ft on Harrison Street, with corner turrets 100 ft high. The fire's southern edge stopped at it; it survived and housed the Post Office from Christmas 1871.",
+  "research_doc": "",
+  "review_required": false
+}

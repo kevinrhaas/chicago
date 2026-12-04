@@ -1,0 +1,23 @@
+{
+ "structure_id": "unity_church_unitarian_1871",
+ "scene": "1871",
+ "source_id": "newberry_clark_1871_unity_church_ruins",
+ "photo": "../../sources/assets/landmarks_1871_t3955/clark_1871_unity_church_ruins.jpg",
+ "image_px": [
+  1884,
+  1769
+ ],
+ "principal_px": [
+  942.0,
+  1435.0
+ ],
+ "focal_px": 2000.0,
+ "eye": [
+  -48.54,
+  7.35,
+  0.15
+ ],
+ "yaw_deg": 90.0,
+ "sky": "overcast",
+ "solve": "Fitted by T-3955 to C. R. Clark's photograph of the ruin of Unity Church (Newberry Library, NBY 1685), cropped from the CARLI image (2000 x 1877 px) to the print at 1884 x 1769 px. The camera stood in Dearborn Avenue, nearly square to the front and a little south of its middle, looking east. The front is taken at 22.5 m, the width of the massing block the scene held (reconstructed: no figure is read), from the north tower's outer face (x 318 px) to the south tower's (x 1245 px) above their buttresses: 41.2 px a metre at the front, so for an assumed lens of 2000 px the camera stood 48.5 m off it, and its sideways place puts the front's middle (x 781 px) 3.9 m north of the principal column. The horizon is the far ground of the burnt district beyond the north tower, y about 1435 px, level with the towers' feet (y 1440-1450): the camera stood in the street, about 1.5 m below the church's grade, and the eye is set 0.15 m above that grade. Heights were read at 41.2 px a metre: the north tower's cornice 19.4 m and the south tower's 18.7 m, the belfries' ruined tops about 29 and 28 m, the porch's gable 5.5 m at its eaves and 8.3 m at its apex, its arch 2.4 m wide and 4.2 m high; the towers' squares 4.3 and 4.6 m. A level camera with the principal point on the horizon; the towers' edges lean in a little upward, which it does not model. UNCERTAINTY: high for the scale, low for the front's proportions. It shows the ruin: the spires, the roofs and the gable over the great window had burned or fallen. LIGHT: overcast (the print shows no cast shadow on the front)."
+}

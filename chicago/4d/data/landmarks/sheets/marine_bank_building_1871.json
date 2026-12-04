@@ -1,0 +1,44 @@
+{
+  "_doc": "T-3955. The Marine Bank Building's lettered boards: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/marine_bank_building_1871.jpg (and its layout .json), which the landmark generator maps onto the quads the record places by each board's id.",
+  "structure_id": "marine_bank_building_1871",
+  "px_per_m": 64,
+  "sheet_px": [
+    2048,
+    256
+  ],
+  "grade": "attested",
+  "liberty": "L-1871-missing-buildings-3955",
+  "note": "The words as the plate 'Marine Bank Building' in Chicago Illustrated (1866-1867) letters them: CHICAGO MARINE & FIRE INSURANCE CO. along the band over the ground storey on LaSalle Street and MARINE BANK over the door on Lake Street. The face and the colours are reconstructed (the plate is tinted, not coloured): dark letters cut in the pale stone band.",
+  "boards": {
+    "insurance": {
+      "w_m": 19.8,
+      "h_m": 0.6,
+      "ground": "#d8d1bf",
+      "letter": "#2a2521",
+      "seams_m": 0,
+      "margin_m": 0.03,
+      "lines": [
+        {
+          "text": "CHICAGO MARINE & FIRE INSURANCE CO.",
+          "face": "roman",
+          "size": 0.82
+        }
+      ]
+    },
+    "marine_bank": {
+      "w_m": 2.7,
+      "h_m": 0.54,
+      "ground": "#d8d1bf",
+      "letter": "#2a2521",
+      "seams_m": 0,
+      "margin_m": 0.03,
+      "lines": [
+        {
+          "text": "MARINE BANK",
+          "face": "roman",
+          "size": 0.8
+        }
+      ]
+    }
+  }
+}

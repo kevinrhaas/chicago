@@ -3,7 +3,7 @@
  "name": "Baker's Wood Engraving Rooms block, Randolph Street",
  "archetype": "landmark_1871",
  "function": {
-  "value": "stores and offices",
+  "value": "store",
   "confidence": "attested",
   "sources": [
    "jevne_almini_1866_woods_museum_plate",

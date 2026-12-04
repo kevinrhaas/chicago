@@ -1,0 +1,41 @@
+{
+  "structure_id": "st_james_episcopal_church_1871",
+  "view": "greene_stereo",
+  "glb": "assets/gltf/st_james_episcopal_church_1871__church_1870_1871.glb",
+  "glb_sha256": "ea895c0c2b89bf1994f037d97fbcf3e82b6123db4c43a1b901e4e16f56ab3b37",
+  "camera_sha256": "06a9fc5526cbc2b0ad6b8d71d7761002bd99ce0a416a592d760fb6aac0790034",
+  "photo_sha256": "d7391158dbd4a0533ad805ecd0829e324bbf23c9438bbdd67415d6f5c88f4ecb",
+  "side_by_side": "docs/RESEARCH/photo-match/st_james_episcopal_church_1871/greene_stereo-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The square tower at the corner of Cass and Huron Streets: its pointed windows, string courses, louvred belfry of paired pointed openings, parapet and four corner pinnacles, the north-west one tallest, at the heights the photograph's camera gives (parapet 32 m, tallest pinnacle 39 m).",
+      "status": "fixed"
+    },
+    {
+      "what": "The gabled stone front to Cass Street: three pointed doors, five lancets over a string course, the pointed gable window, a tall pointed window in either side bay, the pinnacled buttresses either side of the middle and at the south corner.",
+      "status": "fixed"
+    },
+    {
+      "what": "The north side along Huron Street with its buttress pinnacles and pointed windows, and the slate roof behind the gable.",
+      "status": "fixed"
+    },
+    {
+      "what": "The tower's parapet is built crenellated where the photograph shows it pierced, and the gable window's tracery, the crockets and the tower's stepped corner buttresses are drawn plainly; under a foot at this distance.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The tower's parapet stands up to 11 px off the photograph at its near and far corners, a disagreement inside the camera fit itself, not the building.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Colour: the stereograph is a sepia print; the Athens stone is built in the pale limestone.",
+      "status": "not shown"
+    },
+    {
+      "what": "The house and fence south of the church, the street trees and the far side of Huron Street are not part of this building.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

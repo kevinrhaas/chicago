@@ -1,0 +1,41 @@
+{
+  "structure_id": "st_pauls_universalist_church_1871",
+  "view": "jevne_almini_p76",
+  "glb": "assets/gltf/st_pauls_universalist_church_1871__church_1857_1871.glb",
+  "glb_sha256": "c6a9c37e94fbd2f134f5eeff828b58a15b784522320dd1e24b14ad86e9b988e5",
+  "camera_sha256": "e6d45d341a40d5e27cd5df00e41074586cd40dc2d195931165cc948f8421cf74",
+  "photo_sha256": "485ec9d5b3c37fe9fb8070dded680dd7cd999cb4e35d61c140d0ba83aae29c7a",
+  "side_by_side": "docs/RESEARCH/photo-match/st_pauls_universalist_church_1871/jevne_almini_p76-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The central tower, its belfry and the tall spire with the four corner pinnacles round its foot stand where the plate draws them, the tip at the letterpress's 175 ft.",
+      "status": "fixed"
+    },
+    {
+      "what": "The tower was built too wide at first (7.4 m, the camera's reading at its foot) and stood over the front's side sections; narrowed to 6.4 m, the belfry 5.9 m, so the sections show either side as drawn.",
+      "status": "fixed"
+    },
+    {
+      "what": "The two corner turrets with their pinnacle clusters, the three front doors, the canopied windows and gablets, and the side's six buttressed bays in two tiers along Van Buren Street.",
+      "status": "fixed"
+    },
+    {
+      "what": "The spire is a plain octagon where the plate draws crockets and gableted lucarnes at its foot; the belfry's lancets are separate where the plate groups them in threes under one hood; under a foot at the plate's distance.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The front reads paler in the plate than the side: the lithographer's light; the stone is one stone (the letterpress: rock-faced stone throughout).",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The plate is monochrome: the stone's and slate's colours, and the chimneys' brick, are the kit's, not read from it.",
+      "status": "not shown"
+    },
+    {
+      "what": "The north side and rear, the houses across Van Buren Street and the long row beyond the church are not drawn or not part of this structure.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

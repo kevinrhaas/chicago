@@ -1,0 +1,33 @@
+{
+  "structure_id": "ic_round_house_1871",
+  "view": "jevne_almini_p144",
+  "glb": "assets/gltf/ic_round_house_1871__round_house_1866_1871.glb",
+  "glb_sha256": "f767b0d6e948792e5d4f7c649191e87da29c37909b10f78aefbc60ffbbf500e2",
+  "camera_sha256": "903b5628c63b40cd7ee89754447979f1de2251d069481c7c02ee6fb26e1abd88",
+  "photo_sha256": "3211ff5354b4b0768015d65899c6aad8d085fb9f30cdd124b229a1a50e5b9f6d",
+  "side_by_side": "docs/RESEARCH/photo-match/ic_round_house_1871/jevne_almini_p144-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The round house stands where and as large as the plate draws it through the solved camera: the ring's width, its wall head, the dome's crown and the spire's tip within about 10 px (ring 36 m across, wall 4.5 m, dome to 12 m, spire to 19.7 m).",
+      "status": "fixed"
+    },
+    {
+      "what": "The ring of stalls in pale stone with small windows and an arched engine door, the coned roof with smoke jacks round it, the dome with its cupola and spire, the lower range before the ring's south-west side; the ring's windows were first too few and are now about the plate's count.",
+      "status": "fixed"
+    },
+    {
+      "what": "The plate's smoke jacks are drawn as spiky pinnacles and its roof shows a raised band of openings round the dome's foot; here square capped jacks on a plain cone. Each under a foot at the plate's distance (about 250 m).",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The plan is twelve-sided where the plate's ring reads smoother; the colours are the plate's greys read as pale stone and slate.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The tall chimney stack beside the round house, the curved arcaded building with smoke jacks on the left, the trains, the breakwater and the beach are not part of this structure and are not built.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

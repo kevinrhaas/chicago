@@ -1,0 +1,14 @@
+{
+ "structure_id": "first_baptist_church_1871",
+ "scene": "1871",
+ "source_id": "jevne_almini_1866_first_baptist_plate",
+ "photo": "../../sources/assets/landmarks_1871_t3955/jevne_almini_1866_first_baptist.jpg",
+ "image_px": [1037, 1400],
+ "principal_px": [518.5, 816.62],
+ "focal_px": 788.02,
+ "eye": [86.58, 14.33, 19.34],
+ "yaw_deg": 267.6,
+ "sky": "overcast",
+ "solve": "Fitted by T-3955 to the lithograph '1st Baptist Church' in Jevne & Almini's Chicago Illustrated (1866-67), printed turned on the Wikimedia Commons page image (page 200), turned upright and cropped to the picture, committed at 1037 x 1400 px. The view is from across Wabash Avenue, nearly square to the front, looking west: the main tower at the left (south), the minor tower and the neighbouring house at the right (north). The church is taken at the letterpress's 90 ft front (27.43 m) and 120 ft depth (36.58 m). A level camera with its principal point at the crop's centre column was solved by least squares on eight points: the front's two feet, the spire's tip, the gable's apex, the minor tower's two edges and its middle pinnacle's tip, and the main tower's north edge, with the spire, gable, minor tower and the main tower's width free. A view square to a front cannot part the eye's distance from its height, so the distance was held at 50 m (tried at 50, 70 and 90 m: each fits within 6 px). It returns the spire's tip 68.1 m (the letterpress: 225 ft, 68.6 m), the gable 23.9 m, the minor tower's pinnacles 34.2 m and the main tower 8.2 m wide; residuals are up to 5 px. UNCERTAINTY: high for the eye (its distance is chosen, and its height of 19 m follows from it), moderate for the heights, which the spire's agreement with the letterpress checks.",
+ "also_render": []
+}

@@ -1,0 +1,29 @@
+{
+  "id": "jevne_almini_1866_second_baptist_plate",
+  "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate 'Second Baptist Church', with its two pages of letterpress. Chicago Lithographing Co.",
+  "type": "illustration",
+  "author": "Otto Jevne and Peter M. Almini, publishers; Chicago Lithographing Co., lithographers; James W. Sheahan, text",
+  "date": "1866",
+  "describes_date": "1866",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1866-1867 in the United States; public domain. The Commons file is a scan of the public-domain book.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "repository": "Wikimedia Commons, 'Chicago Illustrated by Sheahan, Jevne & Almini, 1866-67.pdf', page 108 (the plate) and pages 109-110 (the letterpress), read as the Commons 1920 px page images. The same book's University of Michigan copy is source jevne_almini_1866_chicago_illustrated.",
+  "locator": "The whole plate, captioned SECOND BAPTIST CHURCH: the church's front (to South Morgan Street) and its north side (to Monroe Street) across Morgan Street, the city's West Side reservoir on the left, a towered house between them. The letterpress: 'located at the south-west corner of South Morgan and Monroe Streets ... The view is taken from the corner of Sangamon and Monroe Streets, looking west'; 'of red brick, with stone trimmings, and in size measures 64 by 103 feet'; the basement story 'all of which is over ground'; the building is the First Baptist Church's, taken down at La Salle and Washington Streets in 1864, 'every portion marked', and re-erected here 'preserving its original shape, dimensions and arrangements'; the lecture room first occupied 30 October 1864, the church dedicated in January 1865; 'On the left of the picture is a view of one of the City Reservoirs ... Its capacity is 500,000 gallons'; between the reservoir and the church 'a distant view of the costly private residence built by the late Peter Schuttler'.",
+  "access_notes": "Read 2026-12-04 (T-3955). Page 108 fetched at 1920 x 1484 px (sha256 54429131...), the picture cropped to 1436 x 1018 px and committed as data/sources/assets/landmarks_1871_t3955/jevne_almini_1866_second_baptist.jpg; a camera is solved on it in data/reference_views/second_baptist_church_1871/.",
+  "note": "A lithograph, tinted not coloured: read for elements, their count and order, and through its solved camera for heights. The plate draws the church pale; the letterpress says red brick with stone trimmings, and the brick is built from the text.",
+  "what_it_supplies": [
+    "the church's front to Morgan Street: corner pilasters, the central pavilion and its pediment, the arched door, the tall paired windows and their hoods, the cornice and attic",
+    "its north side to Monroe Street, pilastered",
+    "the tower, belfry and spire behind the front",
+    "its corner, its size (64 by 103 ft), its brick and stone (letterpress)",
+    "the West Side reservoir at the south-east corner of Morgan and Monroe (in the picture; not built by this record)"
+  ],
+  "what_it_does_not_supply": [
+    "measured proportions (it is a drawing)",
+    "the south and west sides",
+    "the church as it stood in October 1871"
+  ]
+}

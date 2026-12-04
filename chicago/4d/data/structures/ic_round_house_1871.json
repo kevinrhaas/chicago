@@ -1,0 +1,578 @@
+{
+ "id": "ic_round_house_1871",
+ "name": "The Illinois Central round house",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "large_workshop",
+  "confidence": "attested",
+  "sources": [
+   "jevne_almini_1866_chicago_illustrated",
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "The Illinois Central Railroad's round house, beside its shops on the lake shore (Sheahan's letterpress to the plate); in 1871 the fire-alarm box 31 stood on 'Indiana avenue, near Ill. C. R. R. roundhouse' (Edwards 1871)."
+ },
+ "built": {
+  "value": 1860,
+  "confidence": "reconstructed",
+  "sources": [
+   "andreas_1885_v2"
+  ],
+  "note": "Andreas (vol. 2) has the company's 'magnificent stone round-house, with a huge dome and cupola' burned on 17 April 1860; that the house the 1866 plate draws is its rebuilding, and its year, are reconstructed."
+ },
+ "research_note": "THE ILLINOIS CENTRAL ROUND HOUSE, built by T-3955 for the 1871 scene to the plate 'Illinois Central Round House' in Jevne & Almini's Chicago Illustrated (1866-1867, page 144 of the Commons scan). Sheahan's letterpress (page 145): 'This view is taken from a point south of the Round House and shops of the Illinois Central Railroad, looking north. The buildings are about a mile and a quarter from the great Central Depot ... When erected, they were far beyond the inhabited part of the city, but are now three miles within its improved limits. The breakwater ... is extended continuously from the depot to this point, and for miles further south.' Mitchell's 1870 map draws one round house (a circle) and two long shops on made ground east of the Illinois Central's tracks near Fourteenth Street; the 1871 directory's fire-alarm list has box 31 on 'Indiana avenue, near Ill. C. R. R. roundhouse'. The plate shows, left of this domed house, a second curved building with an arcade of arches and smoke jacks, and a tall stack to its right; neither is built here.",
+ "phases": [
+  {
+   "id": "round_house_1866_1871",
+   "documented_range": {
+    "from": "1866-01-01",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+     "jevne_almini_1866_ic_round_house_plate",
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "Drawn standing in 1866 (the plate); named in the 1871 directory's fire-alarm list. When it was built and when it went are not established; the range is the two dates that attest it."
+   },
+   "position": {
+    "utm_e": 448477.7,
+    "utm_n": 4634750.8,
+    "rotation_deg": 0.0,
+    "symbolic_location": "On the Illinois Central's made ground by the lake, east of its tracks, near Fourteenth Street and Indiana Avenue.",
+    "confidence": "inferred",
+    "sources": [
+     "mitchell_1870_chicago_map",
+     "edwards_chicago_directory_1871",
+     "jevne_almini_1866_ic_round_house_plate"
+    ],
+    "note": "The ring's centre is the circle Mitchell's 1870 map draws east of the Illinois Central's tracks, read through the plan's map control (affine of data/context/1871/plan.json's map_control): page pixel about (1548, 2002), local E 1405.0 N -2645.0, some 125 m west of the scene's shore line. The 1871 scene draws Prairie Avenue on its modern line a little west of it, where Mitchell has the railway's tracks; the ring keeps clear of that street's building line and of the scene's Illinois Central rail line, which the plan generalizes 150 m east of here. Sheahan's 'about a mile and a quarter from the great Central Depot' is short of this place's 1.5 miles; the map's circle is taken.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Read off Mitchell's 1870 map at the plan's control; no traced footprint of the round house is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      -18.0,
+      -4.82
+     ],
+     [
+      -17.0,
+      -22.5
+     ],
+     [
+      -6.6,
+      -22.5
+     ],
+     [
+      4.82,
+      -18.0
+     ],
+     [
+      13.18,
+      -13.18
+     ],
+     [
+      18.0,
+      -4.82
+     ],
+     [
+      18.0,
+      4.82
+     ],
+     [
+      13.18,
+      13.18
+     ],
+     [
+      4.82,
+      18.0
+     ],
+     [
+      -4.82,
+      18.0
+     ],
+     [
+      -13.18,
+      13.18
+     ],
+     [
+      -18.0,
+      4.82
+     ]
+    ],
+    "confidence": "inferred",
+    "sources": [
+     "mitchell_1870_chicago_map",
+     "jevne_almini_1866_ic_round_house_plate"
+    ],
+    "note": "A ring 36 m across: Mitchell's circle reads about 34 m; the plate through its camera (whose focal length is assumed) gives the same within some metres. Drawn twelve-sided. The outline takes in the lower range before the ring's south-west side, placed as near as the plate's far, small view allows."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "attested",
+      "tint": {
+       "marble_wall": [
+        1.0,
+        0.98,
+        0.94
+       ]
+      },
+      "fire": {
+       "fate": "survived",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "South of the burned district, which ended near Harrison and Congress Streets on the lake front; the fire did not reach the Illinois Central's grounds at Fourteenth Street."
+      },
+      "blocks": [
+       {
+        "name": "the low range before the ring's south-west side, as the plate draws it",
+        "box": [
+         -17.0,
+         -22.5,
+         -6.6,
+         -14.5
+        ],
+        "storeys": [
+         4.5
+        ],
+        "wall": "limestone_pale",
+        "trim": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_ic_round_house_plate"
+        ],
+        "course_m": 0.45,
+        "cornice": {
+         "kind": "light",
+         "proj": 0.3
+        },
+        "roof": {
+         "kind": "hip",
+         "h": 2.2,
+         "eave": 0.4,
+         "covering": "slate"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "n": 4,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 1.0,
+            "h": 2.4,
+            "sill": 1.1
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 2,
+           "margin": 2.0
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 1.0,
+            "h": 2.4,
+            "sill": 1.1
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "E": "blank",
+         "N": "blank"
+        }
+       }
+      ],
+      "towers": [
+       {
+        "at": [
+         0.0,
+         0.0
+        ],
+        "plan": "round",
+        "wall": "limestone_pale",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_ic_round_house_plate",
+         "mitchell_1870_chicago_map"
+        ],
+        "note": "the ring of engine stalls: a low stone wall with windows and an arched engine door, under a coned roof",
+        "stages": [
+         {
+          "w": 36.0,
+          "h": 4.5,
+          "cornice_proj": 0.4,
+          "openings": [
+           {
+            "faces": [
+             8
+            ],
+            "kind": "door_round",
+            "count": 1,
+            "w": 3.8,
+            "h": 4.1,
+            "sill": 0.0
+           },
+           {
+            "kind": "flat",
+            "count": 3,
+            "w": 0.95,
+            "h": 1.7,
+            "sill": 1.5
+           }
+          ]
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 6.5,
+         "covering": "slate"
+        }
+       },
+       {
+        "at": [
+         0.0,
+         0.0
+        ],
+        "z0": 8.4,
+        "plan": "round",
+        "wall": "limestone_pale",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_ic_round_house_plate"
+        ],
+        "note": "the dome over the turntable, with a cupola and a spire",
+        "stages": [
+         {
+          "w": 13.0,
+          "h": 0.4,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "lantern_dome",
+         "h": 3.4,
+         "covering": "tin_dark",
+         "lantern_w": 3.8,
+         "lantern_h": 2.6
+        },
+        "finial": 2.6
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         11.28,
+         2.24
+        ],
+        "z0": 6.99,
+        "h": 2.1,
+        "w": 0.8,
+        "d": 0.8,
+        "material": "tin_dark",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_ic_round_house_plate"
+        ],
+        "note": "a smoke jack over an engine's stall"
+       },
+       {
+        "at": [
+         9.56,
+         6.39
+        ],
+        "z0": 6.99,
+        "h": 2.1,
+        "w": 0.8,
+        "d": 0.8,
+        "material": "tin_dark",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_ic_round_house_plate"
+        ],
+        "note": "a smoke jack over an engine's stall"
+       },
+       {
+        "at": [
+         6.39,
+         9.56
+        ],
+        "z0": 6.99,
+        "h": 2.1,
+        "w": 0.8,
+        "d": 0.8,
+        "material": "tin_dark",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_ic_round_house_plate"
+        ],
+        "note": "a smoke jack over an engine's stall"
+       },
+       {
+        "at": [
+         2.24,
+         11.28
+        ],
+        "z0": 6.99,
+        "h": 2.1,
+        "w": 0.8,
+        "d": 0.8,
+        "material": "tin_dark",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_ic_round_house_plate"
+        ],
+        "note": "a smoke jack over an engine's stall"
+       },
+       {
+        "at": [
+         -2.24,
+         11.28
+        ],
+        "z0": 6.99,
+        "h": 2.1,
+        "w": 0.8,
+        "d": 0.8,
+        "material": "tin_dark",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_ic_round_house_plate"
+        ],
+        "note": "a smoke jack over an engine's stall"
+       },
+       {
+        "at": [
+         -6.39,
+         9.56
+        ],
+        "z0": 6.99,
+        "h": 2.1,
+        "w": 0.8,
+        "d": 0.8,
+        "material": "tin_dark",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_ic_round_house_plate"
+        ],
+        "note": "a smoke jack over an engine's stall"
+       },
+       {
+        "at": [
+         -9.56,
+         6.39
+        ],
+        "z0": 6.99,
+        "h": 2.1,
+        "w": 0.8,
+        "d": 0.8,
+        "material": "tin_dark",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_ic_round_house_plate"
+        ],
+        "note": "a smoke jack over an engine's stall"
+       },
+       {
+        "at": [
+         -11.28,
+         2.24
+        ],
+        "z0": 6.99,
+        "h": 2.1,
+        "w": 0.8,
+        "d": 0.8,
+        "material": "tin_dark",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_ic_round_house_plate"
+        ],
+        "note": "a smoke jack over an engine's stall"
+       },
+       {
+        "at": [
+         -11.28,
+         -2.24
+        ],
+        "z0": 6.99,
+        "h": 2.1,
+        "w": 0.8,
+        "d": 0.8,
+        "material": "tin_dark",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_ic_round_house_plate"
+        ],
+        "note": "a smoke jack over an engine's stall"
+       },
+       {
+        "at": [
+         -9.56,
+         -6.39
+        ],
+        "z0": 6.99,
+        "h": 2.1,
+        "w": 0.8,
+        "d": 0.8,
+        "material": "tin_dark",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_ic_round_house_plate"
+        ],
+        "note": "a smoke jack over an engine's stall"
+       },
+       {
+        "at": [
+         -6.39,
+         -9.56
+        ],
+        "z0": 6.99,
+        "h": 2.1,
+        "w": 0.8,
+        "d": 0.8,
+        "material": "tin_dark",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_ic_round_house_plate"
+        ],
+        "note": "a smoke jack over an engine's stall"
+       },
+       {
+        "at": [
+         -2.24,
+         -11.28
+        ],
+        "z0": 6.99,
+        "h": 2.1,
+        "w": 0.8,
+        "d": 0.8,
+        "material": "tin_dark",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_ic_round_house_plate"
+        ],
+        "note": "a smoke jack over an engine's stall"
+       },
+       {
+        "at": [
+         2.24,
+         -11.28
+        ],
+        "z0": 6.99,
+        "h": 2.1,
+        "w": 0.8,
+        "d": 0.8,
+        "material": "tin_dark",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_ic_round_house_plate"
+        ],
+        "note": "a smoke jack over an engine's stall"
+       },
+       {
+        "at": [
+         6.39,
+         -9.56
+        ],
+        "z0": 6.99,
+        "h": 2.1,
+        "w": 0.8,
+        "d": 0.8,
+        "material": "tin_dark",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_ic_round_house_plate"
+        ],
+        "note": "a smoke jack over an engine's stall"
+       },
+       {
+        "at": [
+         9.56,
+         -6.39
+        ],
+        "z0": 6.99,
+        "h": 2.1,
+        "w": 0.8,
+        "d": 0.8,
+        "material": "tin_dark",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_ic_round_house_plate"
+        ],
+        "note": "a smoke jack over an engine's stall"
+       },
+       {
+        "at": [
+         11.28,
+         -2.24
+        ],
+        "z0": 6.99,
+        "h": 2.1,
+        "w": 0.8,
+        "d": 0.8,
+        "material": "tin_dark",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_ic_round_house_plate"
+        ],
+        "note": "a smoke jack over an engine's stall"
+       }
+      ],
+      "note": "The round house read off the plate 'Illinois Central Round House' in Chicago Illustrated (1866-1867; camera solved, data/reference_views/ic_round_house_1871/), seen small across the beach from the south: a ring of stalls in pale stone under a coned roof with smoke jacks, a dome over the middle with a cupola and spire, a lower range before it. The ring's size is Mitchell's circle; its heights are the plate's through the camera. The plan is drawn twelve-sided (the archetype's round), the stalls inside, the turntable and the shops beside it are not built.",
+      "sources": [
+       "jevne_almini_1866_ic_round_house_plate",
+       "jevne_almini_1866_chicago_illustrated",
+       "mitchell_1870_chicago_map",
+       "edwards_chicago_directory_1871"
+      ]
+     },
+     "confidence": "attested",
+     "sources": [
+      "jevne_almini_1866_ic_round_house_plate",
+      "jevne_almini_1866_chicago_illustrated",
+      "mitchell_1870_chicago_map"
+     ],
+     "note": "Built to the plate, small and far off; see the research note and L-1871-missing-buildings-3955."
+    }
+   }
+  }
+ ]
+}

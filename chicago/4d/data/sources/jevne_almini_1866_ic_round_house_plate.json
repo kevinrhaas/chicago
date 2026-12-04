@@ -1,0 +1,27 @@
+{
+  "id": "jevne_almini_1866_ic_round_house_plate",
+  "type": "illustration",
+  "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate 'Illinois Central Round House', with its letterpress 'Illinois Central Round House'. Chicago Lithographing Co.",
+  "author": "Otto Jevne and Peter M. Almini, publishers; Chicago Lithographing Co., lithographers; James W. Sheahan, text",
+  "date": "1866",
+  "describes_date": "1866",
+  "repository": "Wikimedia Commons, 'Chicago Illustrated by Sheahan, Jevne & Almini, 1866-67.pdf', page 144 (the plate) and page 145 (the letterpress), read as the Commons 1920 px page images (the scan is the University of Michigan copy, via HathiTrust). The same book's University of Michigan copy is source jevne_almini_1866_chicago_illustrated.",
+  "locator": "The whole plate, looking north along the lake shore from the beach south of the Illinois Central's round house and shops: the timber breakwater running north on the right with the lake breaking over it; in the middle distance a domed round house in pale stone, a ring of stalls under a coned roof with smoke jacks, a dome with a cupola and spire over its middle, a lower range before it and a tall chimney stack beside it; on the left a curved arcaded building with smoke jacks, a flag, a wheel on a mast, a locomotive and a train of cars; the city's spires along the horizon; figures on the beach.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1866-1867 in the United States; public domain. The Commons file is a scan of the public-domain book.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-04 (T-3955). Page 144 fetched at 1920 x 1484 px (sha256 1f0e7bf4...), the picture cropped to 1480 x 1023 px and committed as data/sources/assets/landmarks_1871_t3955/jevne_almini_1866_ic_round_house.jpg; a camera is solved on it in data/reference_views/ic_round_house_1871/. Page 145 (sha256 93ec4791...) is the letterpress.",
+  "note": "A lithograph, the buildings small and far off (the domed round house some 190 px wide): read for elements and their order more than for proportions. Sheahan's letterpress: 'This view is taken from a point south of the Round House and shops of the Illinois Central Railroad, looking north. The buildings are about a mile and a quarter from the great Central Depot, which has been described in a previous number. When erected, they were far beyond the inhabited part of the city, but are now three miles within its improved limits. The breakwater, so essential for the protection of the land and the railroad tracks, is extended continuously from the depot to this point, and for miles further south.' He defers any description of the buildings to his closing history.",
+  "what_it_supplies": [
+    "the round house's form: the ring of stalls, its coned roof and smoke jacks, the dome, cupola and spire, the lower range before it",
+    "its place south of the city on the lake shore, inside the breakwater (letterpress)",
+    "the round house's proportions through the solved camera, roughly"
+  ],
+  "what_it_does_not_supply": [
+    "measured dimensions or a ground plan",
+    "the stalls, turntable and shops' interiors",
+    "the date it was built"
+  ]
+}

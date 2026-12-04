@@ -1,0 +1,697 @@
+{
+ "id": "city_armory_1871",
+ "name": "The Armory, Franklin and Adams Streets",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "jail",
+  "confidence": "attested",
+  "sources": [
+   "jevne_almini_1866_chicago_illustrated",
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "Built by the city in 1856-1857 for the volunteer companies' arms; by 1866 'used for police business', the temporary prison and the police court (Sheahan's letterpress to the plate). In 1871 the Armory Police Station of the first precinct and the Police Court (Edwards 1871: 'Armory Police Station, M. C. Hickey, capt. 1st prect. Franklin, sw. cor. Adams')."
+ },
+ "built": {
+  "value": 1857,
+  "confidence": "attested",
+  "sources": [
+   "jevne_almini_1866_chicago_illustrated"
+  ],
+  "note": "Sheahan: 'It was built in 1856-7'."
+ },
+ "research_note": "THE ARMORY, built by T-3955 for the 1871 scene to the plate 'Armory & Gas Works' in Jevne & Almini's Chicago Illustrated (1866-1867), with Sheahan's letterpress to it (the city's armory of 1856-1857, now the police station, prison and police court, 'in the very center of the abodes of crime'). Its corner is the 1871 directory's: 'Armory Police Station ... Franklin, sw. cor. Adams' (Edwards 1871), and Andreas (vol. 2, pp. 84-85) has the First Precinct Station in 'the Armory Building on the corner of Franklin and Adams streets'. The plate looks west along Adams Street from Franklin Street, the Armory on the left, the gas works' long house on the right, the river's masts at the street's end. Its size is the plate's through the solved camera, scaled on the scene's Adams Street, 20 m between building lines.",
+ "phases": [
+  {
+   "id": "armory_1857_1871",
+   "documented_range": {
+    "from": "1857-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+     "jevne_almini_1866_chicago_illustrated",
+     "andreas_1885_v2"
+    ],
+    "note": "Built 1856-1857 (Sheahan); burned in the fire of 9 October 1871, which fired the gas works beside it soon after crossing to the South Side."
+   },
+   "position": {
+    "utm_e": 447282.1,
+    "utm_n": 4636567.8,
+    "rotation_deg": 359.29,
+    "symbolic_location": "South-west corner of Franklin and Adams Streets, its front on Franklin Street, its side on Adams Street.",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2",
+     "jevne_almini_1866_armory_gas_works_plate"
+    ],
+    "note": "The footprint's origin is the building's north-east corner, where the 1871 scene's west building line of Franklin Street meets the south building line of Adams Street, local E 209.4 N -828.0: 10 m (half the 13 m carriageway and a 3.5 m walk) off each street's centreline, as the scene's platted streets are drawn (generators/city_1871_emit.py, on data/context/1871/modern_clip.json); the corner is the directory's, the sides the plate's. Turned to the plan's grid (0.71 degrees).",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's street lines at the corner the directory names; no traced footprint of the Armory is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      -26.3,
+      -26.6
+     ],
+     [
+      0,
+      -26.6
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      -26.3,
+      0
+     ]
+    ],
+    "confidence": "inferred",
+    "sources": [
+     "jevne_almini_1866_armory_gas_works_plate"
+    ],
+    "note": "26.6 m on Franklin Street by 26.3 m on Adams Street, through the plate's solved camera scaled on Adams Street's width; a lithograph's proportions, so uncertain by some metres."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "attested",
+      "tint": {
+       "marble_wall": [
+        0.95,
+        0.93,
+        0.87
+       ]
+      },
+      "fire": {
+       "fate": "burned",
+       "left": "walls",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "The gas works' tar works 'situated on Adams Street, near the Armory' were fired soon after the fire crossed to the South Side (Andreas vol. 2, pp. 720-721), and the whole quarter burned; that the Armory's stone walls stood afterwards is reconstructed."
+      },
+      "blocks": [
+       {
+        "name": "the Armory: three storeys of coursed stone, five bays on Franklin Street, six on Adams Street",
+        "box": [
+         -26.3,
+         -26.6,
+         0.0,
+         0.0
+        ],
+        "storeys": [
+         5.95,
+         5.65,
+         6.5
+        ],
+        "wall": "limestone_pale",
+        "trim": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_armory_gas_works_plate"
+        ],
+        "course_m": 0.4,
+        "belts": [
+         1,
+         2
+        ],
+        "water_table": 0.4,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.55,
+         "brackets": 0.6
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "parapet": 1.45,
+        "note": "As the plate draws it: coursed stone, pilaster strips dividing the front into five bays and the side into six, round-arched openings in heavy voussoirs, a corbelled cornice under a parapet with a pinnacle on each strip, and a raised gable over the middle bay.",
+        "faces": {
+         "E": {
+          "bays": {
+           "at": [
+            2.85,
+            7.75,
+            13.29,
+            18.83,
+            23.74
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 2.33,
+            "h": 3.67,
+            "sill": 0.5,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.85,
+              7.75,
+              10.25,
+              13.29,
+              16.33,
+              18.83,
+              23.74
+             ]
+            }
+           },
+           {
+            "kind": "flat",
+            "w": 1.42,
+            "h": 3.25,
+            "sill": 0.75,
+            "hood": "cornice"
+           },
+           {
+            "kind": "round",
+            "w": 1.58,
+            "h": 4.17,
+            "sill": 0.42,
+            "hood": "arch"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             2
+            ],
+            "storeys": [
+             1,
+             2
+            ],
+            "kind": "pair_round",
+            "w": 2.5,
+            "h": 3.58,
+            "sill": 0.67,
+            "hood": "arch"
+           },
+           {
+            "bays": [
+             2
+            ],
+            "storeys": [
+             2
+            ],
+            "w": 3.0,
+            "h": 4.5,
+            "sill": 0.33
+           },
+           {
+            "bays": [
+             0,
+             6
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_round",
+            "w": 2.5,
+            "h": 4.17,
+            "sill": 0.0
+           },
+           {
+            "bays": [
+             2,
+             4
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_round",
+            "w": 1.0,
+            "h": 2.83,
+            "sill": 0.0
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.45,
+            "w": 0.85,
+            "proj": 0.18
+           },
+           {
+            "s": 5.25,
+            "w": 0.85,
+            "proj": 0.18
+           },
+           {
+            "s": 10.25,
+            "w": 0.85,
+            "proj": 0.18,
+            "from": 1
+           },
+           {
+            "s": 16.33,
+            "w": 0.85,
+            "proj": 0.18,
+            "from": 1
+           },
+           {
+            "s": 21.33,
+            "w": 0.85,
+            "proj": 0.18
+           },
+           {
+            "s": 26.15,
+            "w": 0.85,
+            "proj": 0.18
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "at": [
+            2.56,
+            6.8,
+            11.04,
+            15.27,
+            19.5,
+            23.73
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 1.83,
+            "h": 3.5,
+            "sill": 0.5,
+            "hood": "arch"
+           },
+           {
+            "kind": "flat",
+            "w": 1.17,
+            "h": 3.0,
+            "sill": 0.83,
+            "hood": "cornice"
+           },
+           {
+            "kind": "round",
+            "w": 1.25,
+            "h": 3.83,
+            "sill": 0.58,
+            "hood": "arch"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             0
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_round",
+            "w": 2.0,
+            "h": 3.67,
+            "sill": 0.0,
+            "hood": "arch"
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.45,
+            "w": 0.75,
+            "proj": 0.16
+           },
+           {
+            "s": 4.68,
+            "w": 0.75,
+            "proj": 0.16
+           },
+           {
+            "s": 8.92,
+            "w": 0.75,
+            "proj": 0.16
+           },
+           {
+            "s": 13.15,
+            "w": 0.75,
+            "proj": 0.16
+           },
+           {
+            "s": 17.38,
+            "w": 0.75,
+            "proj": 0.16
+           },
+           {
+            "s": 21.62,
+            "w": 0.75,
+            "proj": 0.16
+           },
+           {
+            "s": 25.85,
+            "w": 0.75,
+            "proj": 0.16
+           }
+          ]
+         },
+         "S": {
+          "bays": {
+           "at": [
+            23.73,
+            19.5,
+            15.27,
+            11.04,
+            6.8,
+            2.56
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "flat",
+            "w": 1.17,
+            "h": 3.0,
+            "sill": 0.83,
+            "hood": "cornice"
+           },
+           {
+            "kind": "round",
+            "w": 1.25,
+            "h": 3.83,
+            "sill": 0.58,
+            "hood": "arch"
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "W": {
+          "bays": {
+           "n": 5,
+           "margin": 3.4
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 1.83,
+            "h": 3.5,
+            "sill": 0.5,
+            "hood": "arch"
+           },
+           {
+            "kind": "flat",
+            "w": 1.17,
+            "h": 3.0,
+            "sill": 0.83,
+            "hood": "cornice"
+           },
+           {
+            "kind": "round",
+            "w": 1.25,
+            "h": 3.83,
+            "sill": 0.58,
+            "hood": "arch"
+           }
+          ],
+          "confidence": "reconstructed"
+         }
+        }
+       }
+      ],
+      "pediments": [
+       {
+        "block": 0,
+        "face": "E",
+        "s": 13.3,
+        "w": 6.5,
+        "h": 2.2,
+        "kind": "pediment",
+        "depth": 0.5,
+        "z": 19.25,
+        "material": "stone_trim",
+        "covering": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_armory_gas_works_plate"
+        ],
+        "note": "the low gable the parapet rises to over the middle bay"
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         -0.1,
+         -26.150000000000002
+        ],
+        "z0": 18.1,
+        "h": 2.5999999999999996,
+        "w": 0.95,
+        "d": 0.95,
+        "material": "stone_wall",
+        "cap": true,
+        "cap_material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_armory_gas_works_plate"
+        ],
+        "note": "a pinnacle on a pilaster strip"
+       },
+       {
+        "at": [
+         -0.1,
+         -21.35
+        ],
+        "z0": 18.1,
+        "h": 2.5999999999999996,
+        "w": 0.95,
+        "d": 0.95,
+        "material": "stone_wall",
+        "cap": true,
+        "cap_material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_armory_gas_works_plate"
+        ],
+        "note": "a pinnacle on a pilaster strip"
+       },
+       {
+        "at": [
+         -0.1,
+         -16.35
+        ],
+        "z0": 18.1,
+        "h": 2.5999999999999996,
+        "w": 0.95,
+        "d": 0.95,
+        "material": "stone_wall",
+        "cap": true,
+        "cap_material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_armory_gas_works_plate"
+        ],
+        "note": "a pinnacle on a pilaster strip"
+       },
+       {
+        "at": [
+         -0.1,
+         -10.270000000000003
+        ],
+        "z0": 18.1,
+        "h": 2.5999999999999996,
+        "w": 0.95,
+        "d": 0.95,
+        "material": "stone_wall",
+        "cap": true,
+        "cap_material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_armory_gas_works_plate"
+        ],
+        "note": "a pinnacle on a pilaster strip"
+       },
+       {
+        "at": [
+         -0.1,
+         -5.270000000000003
+        ],
+        "z0": 18.1,
+        "h": 2.5999999999999996,
+        "w": 0.95,
+        "d": 0.95,
+        "material": "stone_wall",
+        "cap": true,
+        "cap_material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_armory_gas_works_plate"
+        ],
+        "note": "a pinnacle on a pilaster strip"
+       },
+       {
+        "at": [
+         -0.1,
+         -0.45000000000000284
+        ],
+        "z0": 18.1,
+        "h": 2.5999999999999996,
+        "w": 0.95,
+        "d": 0.95,
+        "material": "stone_wall",
+        "cap": true,
+        "cap_material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_armory_gas_works_plate"
+        ],
+        "note": "a pinnacle on a pilaster strip"
+       },
+       {
+        "at": [
+         -4.68,
+         -0.1
+        ],
+        "z0": 18.1,
+        "h": 2.5999999999999996,
+        "w": 0.92,
+        "d": 0.92,
+        "material": "stone_wall",
+        "cap": true,
+        "cap_material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_armory_gas_works_plate"
+        ]
+       },
+       {
+        "at": [
+         -8.92,
+         -0.1
+        ],
+        "z0": 18.1,
+        "h": 2.5999999999999996,
+        "w": 0.92,
+        "d": 0.92,
+        "material": "stone_wall",
+        "cap": true,
+        "cap_material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_armory_gas_works_plate"
+        ]
+       },
+       {
+        "at": [
+         -13.15,
+         -0.1
+        ],
+        "z0": 18.1,
+        "h": 2.5999999999999996,
+        "w": 0.92,
+        "d": 0.92,
+        "material": "stone_wall",
+        "cap": true,
+        "cap_material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_armory_gas_works_plate"
+        ]
+       },
+       {
+        "at": [
+         -17.38,
+         -0.1
+        ],
+        "z0": 18.1,
+        "h": 2.5999999999999996,
+        "w": 0.92,
+        "d": 0.92,
+        "material": "stone_wall",
+        "cap": true,
+        "cap_material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_armory_gas_works_plate"
+        ]
+       },
+       {
+        "at": [
+         -21.62,
+         -0.1
+        ],
+        "z0": 18.1,
+        "h": 2.5999999999999996,
+        "w": 0.92,
+        "d": 0.92,
+        "material": "stone_wall",
+        "cap": true,
+        "cap_material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_armory_gas_works_plate"
+        ]
+       },
+       {
+        "at": [
+         -25.85,
+         -0.1
+        ],
+        "z0": 18.1,
+        "h": 2.5999999999999996,
+        "w": 0.92,
+        "d": 0.92,
+        "material": "stone_wall",
+        "cap": true,
+        "cap_material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_armory_gas_works_plate"
+        ]
+       },
+       {
+        "at": [
+         -25.85,
+         -26.150000000000002
+        ],
+        "z0": 18.1,
+        "h": 2.5999999999999996,
+        "w": 0.92,
+        "d": 0.92,
+        "material": "stone_wall",
+        "cap": true,
+        "cap_material": "stone_trim",
+        "confidence": "reconstructed"
+       }
+      ],
+      "flagpoles": [
+       {
+        "at": [
+         -6.0,
+         -10.0,
+         18.1
+        ],
+        "h": 11.0,
+        "flag": [
+         4.2,
+         2.5
+        ],
+        "wave": "us_flag_37_star",
+        "toward": [
+         -0.5,
+         0.86
+        ]
+       }
+      ],
+      "note": "The Armory read off the plate 'Armory & Gas Works' in Chicago Illustrated (1866-1867; camera solved, data/reference_views/city_armory_1871/) and Sheahan's letterpress to it: the city's building, built 1856-1857 to keep the volunteer companies' arms, by 1866 the police station, the temporary prison and the police court. Its size is the plate's through the camera, scaled on Adams Street's width; its south and west walls, which no picture shows, are reconstructed, and so is the stone's colour.",
+      "sources": [
+       "jevne_almini_1866_armory_gas_works_plate",
+       "jevne_almini_1866_chicago_illustrated"
+      ]
+     },
+     "confidence": "attested",
+     "sources": [
+      "jevne_almini_1866_armory_gas_works_plate",
+      "jevne_almini_1866_chicago_illustrated"
+     ],
+     "note": "Built to the plate and its letterpress; see the research note and L-1871-missing-buildings-3955."
+    }
+   }
+  }
+ ]
+}

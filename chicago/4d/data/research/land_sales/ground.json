@@ -35,18 +35,18 @@
       "block_not_on_the_sheet": 0,
       "description_not_read": 3
     },
-    "structures_placed": 1152,
-    "structures_reached": 147,
+    "structures_placed": 1172,
+    "structures_reached": 150,
     "structures_reached_by_grade": {
-      "inferred": 38,
+      "inferred": 41,
       "reconstructed": 109
     },
     "structures_unreached_by_section": {
-      "09": 619,
+      "09": 620,
       "10": 4,
-      "15": 2,
-      "16": 80,
-      "outside the four sections": 300
+      "15": 8,
+      "16": 83,
+      "outside the four sections": 307
     },
     "school_section": {
       "parcels": {
@@ -2760,6 +2760,10 @@
           "margin_m": 39.8
         },
         {
+          "id": "george_f_rumsey_house_1871",
+          "margin_m": 159.8
+        },
+        {
           "id": "kelsey_boarding_house",
           "margin_m": 194.4
         },
@@ -2802,6 +2806,10 @@
         {
           "id": "north_pier",
           "margin_m": 3.3
+        },
+        {
+          "id": "north_presbyterian_church_1871",
+          "margin_m": 101.4
         },
         {
           "id": "recon_1835_blk_indiana_north_cass_a1_08",
@@ -3030,6 +3038,10 @@
         {
           "id": "recon_1835_north_w5_040",
           "margin_m": 6.5
+        },
+        {
+          "id": "st_james_episcopal_church_1871",
+          "margin_m": 93.6
         },
         {
           "id": "steamboat_hotel",
@@ -3077,6 +3089,10 @@
           "margin_m": 39.8
         },
         {
+          "id": "george_f_rumsey_house_1871",
+          "margin_m": 159.8
+        },
+        {
           "id": "kelsey_boarding_house",
           "margin_m": 194.4
         },
@@ -3119,6 +3135,10 @@
         {
           "id": "north_pier",
           "margin_m": 3.3
+        },
+        {
+          "id": "north_presbyterian_church_1871",
+          "margin_m": 101.4
         },
         {
           "id": "recon_1835_blk_indiana_north_cass_a1_08",
@@ -3347,6 +3367,10 @@
         {
           "id": "recon_1835_north_w5_040",
           "margin_m": 6.5
+        },
+        {
+          "id": "st_james_episcopal_church_1871",
+          "margin_m": 93.6
         },
         {
           "id": "steamboat_hotel",
@@ -40090,6 +40114,7 @@
       "madore_beaubien_house",
       "mansion_house",
       "mansion_house_stable",
+      "marine_bank_building_1871",
       "mason_blacksmith_shop",
       "matteson_house_1871",
       "mckee_log_house",
@@ -40634,8 +40659,14 @@
       "south_pier"
     ],
     "15": [
+      "first_baptist_church_1871",
       "michigan_avenue_hotel_1871",
-      "terrace_row_1871"
+      "park_row_1871",
+      "plymouth_congregational_church_1871",
+      "st_pauls_universalist_church_1871",
+      "terrace_row_1871",
+      "trinity_episcopal_church_1871",
+      "wabash_avenue_methodist_church_1871"
     ],
     "16": [
       "academy_of_design_1871",
@@ -40647,6 +40678,7 @@
       "batehams_west_mill_1871",
       "batehams_yard_1871",
       "bigelow_house_1871",
+      "city_armory_1871",
       "clinton_mather_drug_store_1871",
       "clinton_mather_se_row_1871",
       "clinton_street_row_1871",
@@ -40655,6 +40687,8 @@
       "dearborn_front_south_of_tribune_1871",
       "farwell_hall_1871",
       "forbes_cottage_1871",
+      "fort_wayne_freight_depot_north_1871",
+      "fort_wayne_freight_depot_south_1871",
       "grand_pacific_hotel_1871",
       "green_room_saloon_1871",
       "heacock_house_monroe",
@@ -40727,6 +40761,7 @@
       "buckingham_house_2036_prairie",
       "buckingham_house_2036_prairie_coach_house",
       "cemetery_dead_house_1871",
+      "centenary_methodist_church_1871",
       "chicago_pumping_station_1871",
       "chicago_water_tower_1871",
       "coleman_ames_house_1811_prairie",
@@ -40740,6 +40775,7 @@
       "doane_house_1827_prairie_coach_house",
       "edson_keith_house_1906_prairie",
       "edson_keith_house_1906_prairie_coach_house",
+      "eighth_presbyterian_church_1871",
       "elbridge_keith_house_1900_prairie",
       "elbridge_keith_house_1900_prairie_coach_house",
       "first_presbyterian_church_2029_indiana",
@@ -40940,6 +40976,7 @@
       "house_215_e20th",
       "house_217_e20th",
       "ic_16th_street_station_1605_prairie",
+      "ic_round_house_1871",
       "ice_cream_works_1605_indiana",
       "jones_house_1834_prairie",
       "jones_house_1834_prairie_coach_house",
@@ -40994,22 +41031,26 @@
       "rothschild_house_2112_prairie_coach_house",
       "sears_meeker_house_1815_prairie",
       "sears_meeker_house_1815_prairie_coach_house",
+      "second_baptist_church_1871",
       "second_presbyterian_church_1936_michigan",
       "shed_1834_1900_prairie",
       "sherman_house_2100_prairie",
       "sherman_house_2100_prairie_coach_house",
       "shortall_gregory_house_1638_prairie_coach_house",
       "shortall_gregory_house_1638_prairie_front",
+      "soldiers_home_1871",
       "spalding_house_1637_prairie",
       "spalding_house_1637_prairie_coach_house",
       "st_michaels_church_1871",
       "stone_house_2035_prairie",
       "stone_house_2035_prairie_rear_building",
+      "third_presbyterian_church_1871",
       "tolman_house_2031_prairie",
       "tolman_house_2031_prairie_coach_house",
       "tucker_smith_house_2140_prairie",
       "tucker_smith_house_2140_prairie_alley_building",
       "tucker_smith_house_2140_prairie_coach_house",
+      "unity_church_unitarian_1871",
       "university_grounds_1871",
       "university_of_chicago_1871",
       "walker_house_1720_prairie",

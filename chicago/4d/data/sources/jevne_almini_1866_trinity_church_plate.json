@@ -1,0 +1,27 @@
+{
+ "id": "jevne_almini_1866_trinity_church_plate",
+ "type": "illustration",
+ "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate 'Trinity Church', with its letterpress. Chicago Lithographing Co.",
+ "author": "Otto Jevne and Peter M. Almini, publishers; Chicago Lithographing Co., lithographers; James W. Sheahan, text",
+ "date": "1866",
+ "describes_date": "1866",
+ "repository": "Wikimedia Commons, 'Chicago Illustrated by Sheahan, Jevne & Almini, 1866-67.pdf', page 60 (the plate) and pages 61-62 (the letterpress), read as the Commons 1920 px page images. The same book's University of Michigan copy is source jevne_almini_1866_chicago_illustrated.",
+ "locator": "The whole plate: the church on the south side of Jackson Street seen from the street to the north-east, its front between two square towers with round-arched belfries, octagonal lanterns and bulbous domes, the arcade of three round arches at its foot, three tall round-arched windows and a rose in the gable between the towers; its long brick side, without windows, and its roof running back to the left over an open fenced lot; brick houses beyond on both hands.",
+ "tier": 1,
+ "rights_status": "public_domain",
+ "rights_note": "Published 1866-1867 in the United States; public domain. The Commons file is a scan of the public-domain book (the University of Michigan copy, HathiTrust mdp.69015000002622).",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Read 2026-12-04 (T-3955). Page 60 fetched at 1920 x 1484 px (sha256 41c73c8f...), the picture cropped to 1502 x 1035 px and committed as data/sources/assets/landmarks_1871_t3955/jevne_almini_1866_trinity_church.jpg; a camera is solved on it in data/reference_views/.",
+ "note": "A lithograph: read for elements, their count, order and shape, and through its solved camera for heights. Sheahan's letterpress: 'located on Jackson street, fronting north, between Wabash and Michigan avenues. It has a front of seventy-one feet, and is one hundred and fifty feet deep. The front and the lower sections of the towers are built of Athens stone, and the side and rear walls of brick. Between the towers, in front, is an arched arcade ... The vestibule is sixteen feet deep ... The auditorium is lighted exclusively from the roof, there being no side windows ... T. V. Wadskier, Esq., of Chicago, was the architect. ... commenced in August, 1860, and completed in the following spring.'",
+ "what_it_supplies": [
+  "the front, its towers, arcade, windows, rose and domes",
+  "the windowless brick side and the roof",
+  "the front's width and the depth (letterpress)"
+ ],
+ "what_it_does_not_supply": [
+  "measured proportions (it is a drawing)",
+  "the rear, the far side and the colours",
+  "the building as it stood in October 1871, five years on"
+ ]
+}

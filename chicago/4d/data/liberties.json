@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1380,
+  "count": 1381,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -592,6 +592,10 @@
     {
       "id": "galena_elevator_1871",
       "name": "Galena Elevator"
+    },
+    {
+      "id": "george_f_rumsey_house_1871",
+      "name": "George F. Rumsey's house, Huron and Rush Streets"
     },
     {
       "id": "george_glessner_house_1706_prairie",
@@ -1406,6 +1410,10 @@
       "name": "1605 S. Prairie Avenue — the Illinois Central's 16th Street station"
     },
     {
+      "id": "ic_round_house_1871",
+      "name": "The Illinois Central round house"
+    },
+    {
       "id": "ice_cream_works_1605_indiana",
       "name": "1605–1613 Indiana Avenue — the Thompson-Reid and Collins Bros. ice-cream works, building"
     },
@@ -1742,6 +1750,10 @@
       "name": "The Mansion House's Stable"
     },
     {
+      "id": "marine_bank_building_1871",
+      "name": "Marine Bank Building, Lake and LaSalle Streets"
+    },
+    {
       "id": "mark_kimball_house_2108_prairie",
       "name": "2108 Prairie Avenue — the Mark Kimball house, two storeys of brick behind a pale stone front over a high basement, its round-arched door at the head of an iron-railed stoop"
     },
@@ -1902,6 +1914,10 @@
       "name": "North Pier"
     },
     {
+      "id": "north_presbyterian_church_1871",
+      "name": "North Presbyterian Church (the Fourth Presbyterian Church's from 1871), Cass and Indiana Streets"
+    },
+    {
       "id": "north_side_school_1833",
       "name": "North Side School House"
     },
@@ -1944,6 +1960,10 @@
     {
       "id": "palmer_house_1871",
       "name": "The Palmer House, State and Quincy Streets"
+    },
+    {
+      "id": "park_row_1871",
+      "name": "Park Row, Michigan Avenue to the lake"
     },
     {
       "id": "parmelee_stables_1871",
@@ -3778,6 +3798,10 @@
       "name": "The Slough Log Bridge, State Street"
     },
     {
+      "id": "soldiers_home_1871",
+      "name": "The old Soldiers' Home, Douglas Place"
+    },
+    {
       "id": "south_bank_shed_dearborn_e2",
       "name": "The second freight shed on the south bank below the Dearborn draw"
     },
@@ -3796,6 +3820,10 @@
     {
       "id": "spalding_house_1637_prairie_coach_house",
       "name": "1637 Prairie Avenue: the two-storey brick stable by the tracks"
+    },
+    {
+      "id": "st_james_episcopal_church_1871",
+      "name": "St. James' Church (Episcopal), Cass and Huron Streets"
     },
     {
       "id": "st_marys_church",
@@ -3858,6 +3886,10 @@
       "name": "Terrace Row, Michigan Avenue"
     },
     {
+      "id": "third_presbyterian_church_1871",
+      "name": "Third Presbyterian Church, West Washington and Carpenter Streets"
+    },
+    {
       "id": "thomas_church_store",
       "name": "Thomas Church's Store"
     },
@@ -3896,6 +3928,10 @@
     {
       "id": "tucker_smith_house_2140_prairie_coach_house",
       "name": "2140 Prairie Avenue: the brick stable standing free in the yard"
+    },
+    {
+      "id": "unity_church_unitarian_1871",
+      "name": "Unity Church (Unitarian), Dearborn Avenue and Whiting Street"
     },
     {
       "id": "university_grounds_1871",
@@ -18719,14 +18755,14 @@
       "covers": [],
       "scope": {
         "enumeration": "structures.land_owner[constructed_section_grid]",
-        "count": 147
+        "count": 150
       },
       "recorded": "2026-09-04",
       "revised": null,
       "fields": [
         {
           "label": "Scope",
-          "text": "structures.land owner[constructed section grid] — 147 structures (141 until later work's Second Presbyterian Church, later work's Illinois Central Land Department and later work's blocks north and east of Field, Leiter & Co., north of the church and west of Wabash in the 1871 scene, 2026-11-30, all east of State Street on the reservation tract's ground like Field, Leiter & Co.; 139 until later work's Rush Medical College and Chicago Historical Society in the 1871 scene, 2026-11-30, both on the North Side ground Alexander Wolcott entered in 1830; 138 until later work's White Stockings ball ground in the 1871 scene, 2026-11-30, whose west fence stands on the same reservation tract's ground; 136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
+          "text": "structures.land owner[constructed section grid] — 150 structures (147 until later work's George F. Rumsey house, North Presbyterian Church and St. James' Church in the 1871 scene, 2026-12-04, all three on the north fraction of section 10; 141 until later work's Second Presbyterian Church, later work's Illinois Central Land Department and later work's blocks north and east of Field, Leiter & Co., north of the church and west of Wabash in the 1871 scene, 2026-11-30, all east of State Street on the reservation tract's ground like Field, Leiter & Co.; 139 until later work's Rush Medical College and Chicago Historical Society in the 1871 scene, 2026-11-30, both on the North Side ground Alexander Wolcott entered in 1830; 138 until later work's White Stockings ball ground in the 1871 scene, 2026-11-30, whose west fence stands on the same reservation tract's ground; 136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
         },
         {
           "label": "Decision",
@@ -18754,6 +18790,7 @@
         }
       ],
       "work_refs": [
+        "T-3955",
         "T-3918",
         "T-3920",
         "T-3924",
@@ -88920,12 +88957,6 @@
           "structure": "woods_museum_1871",
           "phase": "museum_1864_1871",
           "aspect": "footprint"
-        },
-        {
-          "domain": "structure",
-          "structure": "woods_museum_1871",
-          "phase": "museum_1864_1871",
-          "aspect": "position"
         }
       ],
       "recorded": "2026-12-04",
@@ -88953,11 +88984,140 @@
         },
         {
           "label": "Covers",
-          "text": "`woods_museum_1871.museum_1864_1871.footprint`, `woods_museum_1871.museum_1864_1871.position`, `randolph_front_west_of_woods_museum_1871.built`, `randolph_front_west_of_woods_museum_1871.front_1866_1871.footprint`, `randolph_fronts_east_of_woods_museum_1871.built`, `randolph_fronts_east_of_woods_museum_1871.fronts_1866_1871.footprint`, `matteson_house_1871.built`, `matteson_house_1871.hotel_1866_1871.footprint`"
+          "text": "`woods_museum_1871.museum_1864_1871.footprint`, `randolph_front_west_of_woods_museum_1871.built`, `randolph_front_west_of_woods_museum_1871.front_1866_1871.footprint`, `randolph_fronts_east_of_woods_museum_1871.built`, `randolph_fronts_east_of_woods_museum_1871.fronts_1866_1871.footprint`, `matteson_house_1871.built`, `matteson_house_1871.hotel_1866_1871.footprint`"
         },
         {
           "label": "Review",
           "text": "python3 the landmark 1871 emit generator --only Col. Wood's Museum, Randolph Street,Baker's Wood Engraving Rooms block, Randolph Street,Chase & Hild's and the hat store, Randolph Street,Matteson House, then node the photo match tool on each the jevne almini p72 data."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-04 (T-3955)."
+        }
+      ],
+      "work_refs": [
+        "T-3955"
+      ]
+    },
+    {
+      "id": "L-1871-pictured-buildings-3955",
+      "title": "Twenty 1871 buildings from Chicago Illustrated and the stereographs",
+      "section": "per_subject",
+      "subjects": [
+        "george_f_rumsey_house_1871",
+        "ic_round_house_1871",
+        "marine_bank_building_1871",
+        "north_presbyterian_church_1871",
+        "park_row_1871",
+        "soldiers_home_1871",
+        "st_james_episcopal_church_1871",
+        "third_presbyterian_church_1871",
+        "unity_church_unitarian_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "george_f_rumsey_house_1871",
+          "phase": "house_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "ic_round_house_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "marine_bank_building_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "north_presbyterian_church_1871",
+          "phase": "church_1866_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "park_row_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "park_row_1871",
+          "phase": "row_1866_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "park_row_1871",
+          "phase": "row_1866_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "soldiers_home_1871",
+          "phase": "home_1866_1885",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "soldiers_home_1871",
+          "phase": "home_1866_1885",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_james_episcopal_church_1871",
+          "phase": "church_1870_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "third_presbyterian_church_1871",
+          "phase": "church_1858_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "unity_church_unitarian_1871",
+          "phase": "church_1869_1871",
+          "aspect": "footprint"
+        }
+      ],
+      "recorded": "2026-12-04",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-04, choosing \"Missing 1871 buildings\", \"Go for it\" and \"You can use multiple agents to work all this in parallel\": every 1871 building the period picture books and stereographs show and the scene lacked, built as a named structure and photo-matched."
+        },
+        {
+          "label": "What is attested",
+          "text": "each building's front as its picture draws it (Jevne & Almini's Chicago Illustrated plates of 1866-67, Carbutt's Park Row stereograph, Greene's stereographs, the 1871 ruin photographs of Unity Church), and what Sheahan's letterpress, Andreas and Edwards' 1871 directory say of it: the corner or block, the material, the stated sizes (Centenary 76 x 118 ft, Second Baptist 64 x 103 ft, Eighth Presbyterian 54 x 107 ft with its 170 ft spire, Plymouth, Trinity, First Baptist, St. Paul's and the Wabash Avenue Methodist church), the year each was built, the architect where named (North Presbyterian, Boyington), and which burned in the fire (the Marine Bank, the Armory, the Rumsey house, North Presbyterian, St. James', St. Paul's, Trinity and Unity) and which stood after it (the Fort Wayne freight depots, saved the night before; the West Side churches; First Baptist, Plymouth and the Wabash Avenue Methodist church, where the fire stopped; the round house and Park Row)."
+        },
+        {
+          "label": "What is inferred",
+          "text": "each building's place on its corner or block from the words and the 1870 plan's street lines; the heights and the lengths the sources do not state, from the camera solved on each picture; that the 1866 fronts still stood in October 1871; the round house's spot on the Illinois Central's made ground; the Marine Bank's year (the plate's 1858 against Andreas); Park Row's houses' year; the Soldiers' Home building standing in 1871 after the Home moved to Evanston (sold June 1870, moved February 1871)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every wall a picture does not show (sides, rears, the far ends), every depth the sources do not give, set-backs, steps, side doors, colours behind the pictured front (Centenary's cream brick behind, Trinity's red side, Second Baptist's red brick against a pale plate), nave windows, roofs, chimneys and spires' upper stages where the picture is cut; Park Row's depths, rears, doors, colours and its scale (set by the row's length on Mitchell's map); the George F. Rumsey house drawn square to the street against an oblique picture; Unity Church's spires, roofs and east end over its ruin photographs; the Fort Wayne freight depot south of Monroe Street drawn from the north depot's plate without its own picture; St. Paul's corner (Sheahan says south-west; the plate's view fits the north-west); First Baptist's distance south of Hubbard Court where the sources disagree."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a fire-insurance atlas of 1867-1871 (lot lines, depths, materials); photographs of each building's other sides; Mitchell's or Rascher's large-scale plates for the depots, the round house and Park Row; the churches' own histories for their measured plans."
+        },
+        {
+          "label": "Covers",
+          "text": "`george_f_rumsey_house_1871.house_1871.footprint`, `ic_round_house_1871.built`, `marine_bank_building_1871.built`, `north_presbyterian_church_1871.church_1866_1871.footprint`, `park_row_1871.built`, `park_row_1871.row_1866_1871.footprint`, `park_row_1871.row_1866_1871.position`, `soldiers_home_1871.home_1866_1885.footprint`, `soldiers_home_1871.home_1866_1885.position`, `st_james_episcopal_church_1871.church_1870_1871.footprint`, `third_presbyterian_church_1871.church_1858_1871.footprint`, `unity_church_unitarian_1871.church_1869_1871.footprint`"
+        },
+        {
+          "label": "Review",
+          "text": "python3 the landmark 1871 emit generator --only <id>, then node the photo match tool on the view under the <id> data; each view's.the match data lists its differences. Stopped, not built: Holy Family (no plate in the scanned copy; its massing stays) the First Congregational Church's old building (the congregation moved in 1870; the old church's fate is unknown); and the Michigan Southern and Rock Island depot, which Andreas puts between Jackson and Van Buren Streets at the head of LaSalle Street, where the scene's 1871 plan carries LaSalle Street on through the block and its railway ends the Rock Island tracks south of Van Buren Street a block to the west (its massing stays)."
         },
         {
           "label": "Recorded",

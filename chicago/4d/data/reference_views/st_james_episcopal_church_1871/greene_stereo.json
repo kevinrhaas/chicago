@@ -1,0 +1,23 @@
+{
+ "structure_id": "st_james_episcopal_church_1871",
+ "scene": "1871",
+ "source_id": "greene_1871_st_james_church_stereo",
+ "photo": "../../sources/assets/landmarks_1871_t3955/greene_1871_st_james_church.jpg",
+ "image_px": [
+  1005,
+  1035
+ ],
+ "principal_px": [
+  502.5,
+  853.94
+ ],
+ "focal_px": 1575.67,
+ "eye": [
+  -67.5,
+  53.14,
+  1.72
+ ],
+ "yaw_deg": 115.77,
+ "sky": "overcast",
+ "solve": "Fitted by T-3955 to the left half of P. B. Greene's stereograph 'St. James Church' (Newberry Library, CARLI nby_chicago 6846), cropped to the picture and committed at 1005 x 1035 px. The photograph looks south-east from across the corner of Cass and Huron Streets: the front faces the camera with the tower at its left (north-west) corner and the north side running away to the left along Huron Street. A level camera with its principal point at the crop's centre column was solved by least squares on nine points: the tower's three visible corners at their feet and two of them at the parapet, the front's south end at its foot, the front gable's apex, and the feet and head of the man standing before the north door, taken 1.72 m tall, which scales the picture; the eye was held near 1.6 m and the focal length near 1500 px (a stereo lens of the period on this crop), since the far camera gives the picture little perspective to fix them. It returns the front 26.1 m wide with the tower 6.25 m square, the tower's parapet 32 m and its tallest pinnacle 39 m, the front gable's apex 24.2 m, the front's eaves 14.6 m at its corners and the north side's eave 9.2 m; residuals are up to 11 px, on the tower's parapet, whose near and far corners the photograph draws more nearly level than the fit allows. The light is soft and casts no hard shadows. UNCERTAINTY: high on scale (one figure) and moderate on proportions."
+}

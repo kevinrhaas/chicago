@@ -1,0 +1,24 @@
+{
+ "structure_id": "ic_round_house_1871",
+ "scene": "1871",
+ "source_id": "jevne_almini_1866_ic_round_house_plate",
+ "photo": "../../sources/assets/landmarks_1871_t3955/jevne_almini_1866_ic_round_house.jpg",
+ "image_px": [
+  1480,
+  1023
+ ],
+ "principal_px": [
+  740.0,
+  645.0
+ ],
+ "focal_px": 1300.0,
+ "eye": [
+  28.39,
+  -250.04,
+  0.5
+ ],
+ "yaw_deg": 0.0,
+ "sky": "overcast",
+ "solve": "Fitted by T-3955 to the lithograph 'Illinois Central Round House' in Jevne & Almini's Chicago Illustrated (1866-67), cropped from the Wikimedia Commons page image (page 144) to the picture and committed at 1480 x 1023 px. The round house stands small in the middle distance (about 190 px across), so the camera is fixed more by assumption than by measure: the heading is due north, as the letterpress says the view looks; the horizon is the plate's lake horizon (y 645); the focal length is assumed at 1300 px (a natural view for the plate's width), and the scale is the ring's 36 m from Mitchell's 1870 map. A level camera with its principal point at the crop's centre column was solved by least squares on eight points: the ring's two silhouette tangents at foot and eave, its nearest foot and eave on the axis, the dome's crown and the spire's tip. Free: the eye (some 250 m south of the ring's centre, 28 m east of it, 0.5 m above its grade: the beach lies below the made ground), the wall's height (4.5 m), the dome's crown (12.0 m) and the spire's tip (19.7 m). Residuals are up to 10 px. UNCERTAINTY: very high; with the focal length assumed and the building this small, its distance and every size rest on the map's circle, and heights may be off by a quarter.",
+ "also_render": []
+}

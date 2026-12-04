@@ -1,0 +1,14 @@
+{
+ "structure_id": "st_pauls_universalist_church_1871",
+ "scene": "1871",
+ "source_id": "jevne_almini_1866_universalist_church_plate",
+ "photo": "../../sources/assets/landmarks_1871_t3955/jevne_almini_1866_universalist_church.jpg",
+ "image_px": [1499, 1032],
+ "principal_px": [749.5, 839.65],
+ "focal_px": 1521.84,
+ "eye": [110.11, -45.2, 1.9],
+ "yaw_deg": 307.54,
+ "sky": "overcast",
+ "solve": "Fitted by T-3955 to the lithograph 'Universalist Church' in Jevne & Almini's Chicago Illustrated (1866-67), cropped from the Wikimedia Commons page image (page 76) to the picture and committed at 1499 x 1032 px. The view is from across Wabash Avenue to the south-east, looking north-west: the side along Van Buren Street runs away to the left and the front with its central tower faces the viewer. The church is taken at the letterpress's 70 ft front and 108 ft depth (21.34 x 32.92 m). A level camera with its principal point at the crop's centre column was solved by least squares on nine points: the spire's tip, the two turrets' pinnacle tops, the side's eave and foot at the rear corner, the side's foot at the south turret, the tower's foot and its two edges, with the eaves, turret tops, tower width and spire height free. It returns the eaves 12.7 m, the turrets' pinnacles 22.0 m, the tower 7.4 m wide and the spire's tip 54.2 m against the letterpress's 175 ft (53.3 m); residuals are up to 11 px. UNCERTAINTY: moderate; the spire's height agrees with the letterpress, but the eye's distance and height trade against each other along the view, and the lithographer's side recedes faster than the front.",
+ "also_render": []
+}

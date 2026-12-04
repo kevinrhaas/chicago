@@ -1,0 +1,14 @@
+{
+ "structure_id": "trinity_episcopal_church_1871",
+ "scene": "1871",
+ "source_id": "jevne_almini_1866_trinity_church_plate",
+ "photo": "../../sources/assets/landmarks_1871_t3955/jevne_almini_1866_trinity_church.jpg",
+ "image_px": [1502, 1035],
+ "principal_px": [751.0, 795.53],
+ "focal_px": 1270.03,
+ "eye": [81.74, 86.01, 0.5],
+ "yaw_deg": 234.64,
+ "sky": "overcast",
+ "solve": "Fitted by T-3955 to the lithograph 'Trinity Church' in Jevne & Almini's Chicago Illustrated (1866-67), cropped from the Wikimedia Commons page image (page 60) to the picture and committed at 1502 x 1035 px. The view is from Jackson Street to the north-east, looking south-west: the brick east side runs away to the left over an open lot and the front with its two towers faces the viewer. The church is taken at the letterpress's 71 ft front and 150 ft depth (21.64 x 45.72 m). A level camera with its principal point at the crop's centre column was solved by least squares on ten points: the front's four feet (the corners and the towers' inner edges), the east tower's main cornice, the side's eave at the east tower, the two finials' tips, the gable's apex and the side's eave far back, with the eaves, the tower cornice, the finials, the gable and the towers' width free. It returns the towers' cornice 20.9 m, their finials 43.4 m, the gable's apex 25.8 m and the towers 5.5 m wide; the side's eaves run to the solve's 20 m bound. Residuals are up to 18 px. The eye's height runs to its 0.5 m bound. UNCERTAINTY: high; the plate's side recedes faster than its front, the eye's height is at its bound, and no measured height in the letterpress checks the camera.",
+ "also_render": []
+}

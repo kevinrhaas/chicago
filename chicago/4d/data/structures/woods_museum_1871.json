@@ -3,7 +3,7 @@
  "name": "Col. Wood's Museum, Randolph Street",
  "archetype": "landmark_1871",
  "function": {
-  "value": "museum",
+  "value": "library_and_museum",
   "confidence": "attested",
   "sources": [
    "jevne_almini_1866_chicago_illustrated"

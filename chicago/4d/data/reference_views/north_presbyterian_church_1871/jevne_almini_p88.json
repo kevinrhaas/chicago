@@ -1,0 +1,27 @@
+{
+ "structure_id": "north_presbyterian_church_1871",
+ "scene": "1871",
+ "source_id": "jevne_almini_1866_north_presbyterian_plate",
+ "photo": "../../sources/assets/landmarks_1871_t3955/jevne_almini_1866_north_presbyterian.jpg",
+ "image_px": [
+  1462,
+  1045
+ ],
+ "principal_px": [
+  731.0,
+  846.73
+ ],
+ "focal_px": 1886.66,
+ "eye": [
+  -91.05,
+  90.98,
+  1.85
+ ],
+ "yaw_deg": 131.02,
+ "sun_uvy": [
+  -0.7,
+  -0.3,
+  0.65
+ ],
+ "solve": "Fitted by T-3955 to the lithograph 'North Presbyterian Church' in Jevne & Almini's Chicago Illustrated (1866-67), cropped from the Wikimedia Commons page image (page 88) to the picture and committed at 1462 x 1045 px. The plate draws the church from the north-west, across Cass Street: the front faces the viewer, the tower stands at its left (north) corner on Indiana Street, and the nave's side runs away to the left along Indiana Street. The plate draws no scale: it was solved with the front at 22 m and the camera, with the model, then scaled by 1.18 to the letterpress's figures (page 89), the front 25.96 m (85 ft); the eye below is the scaled one. A level camera with its principal point at the crop's centre column was solved by least squares on eleven points: the tower's two north corners at their feet and at the shaft's cornice, the front's south corner (the stair turret's) at its foot and cornice, the front gable's apex, the spire's top, and the north wall's eave and foot at the tower and where the lower rear block begins, with the tower's width, the nave's length and the heights free and the eye held near 1.6 m (the ground line of the front is nearly level in the plate, so the horizon is low). At 22 m it returned the tower 4.4 m square with its shaft 17.2 m, the spire's top 41.4 m, the gable's apex 21.4 m, the turret's cornice 16.2 m, the nave's eave 11.6 m and its side 14.8 m long to the rear block; residuals are up to 8 px. The light falls on the front from the south-west; the tower's and the nave's north faces are in shade. UNCERTAINTY: high; the camera stands farther off (about 110 m) than the street allows, which is the lithographer's widened view, and the plate draws the side along Indiana Street short. At the letterpress's scale the spire is carried to its 194 ft, about 10 m above the plate's, and the nave runs 5.6 m longer than the plate draws it."
+}
