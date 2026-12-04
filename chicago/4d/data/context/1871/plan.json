@@ -6244,6 +6244,67 @@
       "raster_reading_note": "Read on the 1870 raster at six times its scale (x 1190-1510, y 1250-1380): the street lettered 'Water' runs straight along the north bank one block south of Kinzie at raster y 1305-1308 from the North Branch to State Street, with the river lots between it and the river lettered 'Elevator' (Andreas vol. 2 pp. 333, 374 put the Adams Mills and the Galena Elevator between the river and North Water Street), then turns north-east along the bend past Rush Street towards the point where today's East North Water Street begins. West of Wells Street the North-Western's depot yard holds the line, so the street is laid from Wells eastward. The North-Western's track runs in the street (Andreas vol. 2 p. 374, 'on the Galena & Chicago Union Railroad track'). Points are the drawn line's centre, moved onto dry ground as the liberty says. Its source pixels are those points read back through the map fit, to a thousandth of a pixel (within 0.05 px of the reading).",
       "overlay": "T-3947",
       "through_core": true
+    },
+    {
+      "id": "forquer_street_1870",
+      "name": "Forquer Street",
+      "points": [
+        [
+          -1065.4,
+          -1806.3
+        ],
+        [
+          -764.0,
+          -1801.7
+        ],
+        [
+          -374.0,
+          -1794.6
+        ],
+        [
+          -125.0,
+          -1791.9
+        ],
+        [
+          23.3,
+          -1789.6
+        ]
+      ],
+      "width_m": 13,
+      "walk_m": 3.5,
+      "surface": "dirt",
+      "source_pixels": [
+        [
+          942.78,
+          1797.05
+        ],
+        [
+          1016.784,
+          1795.955
+        ],
+        [
+          1112.544,
+          1794.259
+        ],
+        [
+          1173.681,
+          1793.623
+        ],
+        [
+          1210.094,
+          1793.075
+        ]
+      ],
+      "sources": [
+        "mitchell_1870_chicago_map",
+        "andreas_1885_v2"
+      ],
+      "grade": "inferred",
+      "liberties": "L-1871-forquer-street. The course and its ends are read from the 1870 map; the line is set between the 1871 context's own Ewing and Taylor Streets where the map draws it (a little south of the middle of those blocks, 0.477 of the way from Ewing to Taylor), because the context draws those two streets from today's centrelines and the map's own fit is good only to about 40 m here. Width, walks and surface are the city's common street reconstruction.",
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "raster_reading_note": "T-3830: read on the 1870 raster at six to seven times its scale (x 940-1240, y 1750-1840). The street lettered 'Forquer' runs east-west one block north of W. Taylor and one south of Ewing: west of Halsted as a narrow street from Blue Island Avenue (its horse railway) east to Halsted, with the label between its two lines; east of Halsted on through Union, Desplaines, Jefferson, Clinton and Canal to Beach Street and on one block more to Ellsworth Street, where a whole block closes it before the river. Block outlines in the columns x 1050, 1125, 1155 and 1190 put the street opening at y 1794-1799 (centre 1796.5), Ewing's at 1779-1783 and Taylor's at 1811-1816, so Forquer stands 0.477 of the way from Ewing to Taylor; west of Halsted (x 960) its opening is at y 1796-1800. The 1871 context draws no Ellsworth Street, so the line ends at the context's Lumber Street, the line of the map's Beach Street. Andreas (vol. 2, p. 712) puts 'the plug at the corner of Forquer and Jefferson'; vol. 2 also has a lot 'on Forquer Street, near Blue Island Avenue'. Its source pixels are these points read back through the map fit.",
+      "overlay": "T-3830",
+      "through_core": true
     }
   ],
   "grid": {

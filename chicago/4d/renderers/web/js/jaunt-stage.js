@@ -920,7 +920,14 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
   }
 
   /** T-3830: whether team `w` is a fire engine at work now (from its `working` second). */
-  function working(w) { return !!w.dress && Number.isFinite(w.c.working) && clock >= w.c.working && (!Number.isFinite(w.c.done) || clock < w.c.done); }
+  // T-3830: `working` is the second the engine's steam is up (to `done`), or its spells of work,
+  // [[from, to], ...] (No. 5 broke down and went again until its coal was out; a spell's `to` may be null).
+  function working(w) {
+    if (!w.dress) return false;
+    const W = w.c.working;
+    if (Array.isArray(W)) return W.some((s) => Array.isArray(s) && Number.isFinite(s[0]) && clock >= s[0] && (!Number.isFinite(s[1]) || clock < s[1]));
+    return Number.isFinite(W) && clock >= W && (!Number.isFinite(w.c.done) || clock < w.c.done);
+  }
 
   /** T-3830: where castmate `m` holds a pipe or a line: the right fist, the left and the way along it (world). */
   function heldLine(m) {
