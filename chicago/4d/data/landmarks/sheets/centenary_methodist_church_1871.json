@@ -1,0 +1,34 @@
+{
+  "_doc": "T-3955. Centenary Methodist Episcopal Church's painted board: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/centenary_methodist_church_1871.jpg (and its layout .json), which the landmark generator maps onto the quad the record places by the board's id.",
+  "structure_id": "centenary_methodist_church_1871",
+  "px_per_m": 64,
+  "sheet_px": [
+    256,
+    128
+  ],
+  "grade": "attested",
+  "liberty": "L-1871-missing-buildings-3955",
+  "note": "The board beside the left door as the plate 'Centenary M. E. Church' in Chicago Illustrated (1866-1867) letters it, in two lines: CENTENARY / M. E. CH. The face and the colours are reconstructed (the plate is tinted, not coloured).",
+  "boards": {
+    "sign": {
+      "w_m": 2.4,
+      "h_m": 1.3,
+      "ground": "#ece6d6",
+      "letter": "#1f1b18",
+      "seams_m": 0,
+      "margin_m": 0.05,
+      "lines": [
+        {
+          "text": "CENTENARY",
+          "face": "roman",
+          "size": 0.42
+        },
+        {
+          "text": "M. E. CH.",
+          "face": "roman",
+          "size": 0.34
+        }
+      ]
+    }
+  }
+}

@@ -752,8 +752,15 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # the shared rows.
 # 1215 -> 1214 on 2026-12-02 (T-1938): the Reid coach house draft is excluded from the
 # 1904 scene because the National Register nomination dates it to 1910.
+# 1214 -> 1215 on 2026-12-04 (T-3944): the North-Western's Wells Street depot from Carbutt's
+# photographs, a structure on the 1871 landmark archetype, restaling on none of the shared rows.
+# 1215 -> 1219 on 2026-12-04 (T-3955): Wood's Museum, the fronts either side of it and the
+# Matteson House from the Chicago Illustrated plate, four structures on the same archetype.
+# 1219 -> 1239 on 2026-12-04 (T-3955): twenty more 1871 buildings from the Chicago
+# Illustrated plates and the stereographs (churches, freight depots, the Marine Bank, Park Row),
+# on the same archetype.
 STATED = {
-    "assets": 1214,
+    "assets": 1239,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,

@@ -69,7 +69,10 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # pictures, the elevators', river front's and street fronts' engravings and photographs, the ruins
 # of the Clark album, the 1870 map's North Water Street) read 356 485; 364 000, the compressed
 # first-open limit unchanged, nothing cut.
-INDEX_BUDGET = 364_000
+# T-3955 (2026-12-04): twenty-two new records for the 1871 buildings the Chicago Illustrated plates
+# and the stereographs show (each plate's crop, Greene's and Clark's pictures) read 369 606; 374 000,
+# the compressed first-open limit unchanged, nothing cut.
+INDEX_BUDGET = 374_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}

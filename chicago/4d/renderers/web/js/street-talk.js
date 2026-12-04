@@ -407,8 +407,9 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
     /** T-3553: `personId` tells the visitor these words (a story's or an answer's paragraphs, as
      *  the card shows them), each from its recording in their voice. Only when every paragraph
      *  is recorded in one voice of theirs: a story half said aloud and half not is not told aloud. */
-    async speak(personId, texts) {
+    async speak(personId, texts, { lead = null } = {}) {
       const words = (texts ?? []).map((t) => String(t ?? '').trim()).filter(Boolean);
+      const echo = String(lead ?? '').trim();
       if (!words.length) return false;
       const asked = hushed;
       await load();
@@ -416,12 +417,17 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
       const actor = humans?.get?.(personId);
       if (!actor || actor.disposed || actor.indoors) return false;
       const shas = await Promise.all(words.map((t) => textKey(t, subtle)));
+      const echoSha = echo ? await textKey(echo, subtle) : null;
       if (asked !== hushed) return false;
       for (const speaker of speakersOf(doc, personId)) {
         const clips = shas.map((k) => clipAt(sayKey(k, speaker)));
         if (!clips.every(Boolean)) continue;
+        // T-3553 (the owner, 2026-12-03): an answer opens on its question said back, where that is
+        // recorded in the same voice; without it, the answer alone.
+        const first = echoSha ? clipAt(sayKey(echoSha, speaker)) : null;
         stop();
-        telling = { c: { id: personId, actor, who: personVoice(doc, personId) }, clips, texts: words, i: 0, wait: clock };
+        telling = { c: { id: personId, actor, who: personVoice(doc, personId) },
+          clips: first ? [first, ...clips] : clips, texts: first ? [echo, ...words] : words, i: 0, wait: clock };
         return true;
       }
       return false;

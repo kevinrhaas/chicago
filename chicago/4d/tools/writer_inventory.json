@@ -2609,7 +2609,7 @@
       "write_mode": "(bare)",
       "measured": "2026-12-01",
       "finding": "Reproduces: a bare write rewrote data/transport/trains_1871.json with identical bytes (sha256 80c9439f both runs) and left git status unchanged; a deliberately perturbed output (a trip's figure) failed --check, and the bare write repaired it byte-exact (--check then passed).",
-      "placed": "Reads data/transport/trains_1871_spec.json, data/railway/1871.json, the 1871 plan, data/landmarks/1871.json, data/context/1871.json and viaducts_1871.json; writes data/transport/trains_1871.json, which nothing else derives from. Its slot is after lay_railways_1871.py and before publish's transport copy; settle that order before it joins the manifest (T-3945)."
+      "placed": "Reads data/transport/trains_1871_spec.json, data/railway/1871.json, the 1871 plan, data/landmarks/1871.json, the 1871 sidecar of a depot built as its own structure (T-3944: data/sidecars/1871/cnw_wells_street_depot_1871.json), data/context/1871.json and viaducts_1871.json; writes data/transport/trains_1871.json, which nothing else derives from. Its slot is after lay_railways_1871.py and before publish's transport copy; settle that order before it joins the manifest (T-3945)."
     },
     "build_river_front_1871.py": {
       "placement": "pending",
@@ -2630,6 +2630,13 @@
       "write_mode": "(bare)",
       "measured": "2026-12-01",
       "finding": "Cannot rebuild in the tree: the bare write reads the CC0 originals kept outside the repository ($PHOTO_1871_ORIGINALS, the evidence tree), so a clean clone has nothing to rebuild from; --check only re-hashes the committed maps against the SHA-256 their material.json records, and writes nothing. T-3951."
+    },
+    "build_goto_places.mjs": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-04",
+      "finding": "Reproduces: a bare write rewrote data/goto/<scene>.json with identical bytes and changed no other file; a deliberately perturbed output (count edited) failed --check, and the bare write repaired it byte-exact (--check then passed).",
+      "placed": "Reads the scene files, data/context/1871(.json, plan, street_walls), data/context/1904.json, data/landmarks, data/tunnels/1871.json, data/boats/vessels_1871.json, data/railway/1871.json and the sidecars' outlines; writes data/goto/<scene>.json, which nothing else derives from. Its slot is after those layers' own builders and before publish; settle that order before it joins the manifest (T-3993)."
     }
   }
 }

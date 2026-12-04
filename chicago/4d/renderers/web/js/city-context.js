@@ -487,9 +487,21 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     e0: Math.min(...f.pts.map(p => p[0])), e1: Math.max(...f.pts.map(p => p[0])),
     n0: Math.min(...f.pts.map(p => p[1])), n1: Math.max(...f.pts.map(p => p[1])),
   }));
+  // A generic lot whose middle falls just outside a structure's footprint can still stand
+  // metres inside it: the filler front on Randolph Street inside the Court House square, the two
+  // beside the Chamber of Commerce sunk into its walls (Kevin, 2026-12-04). So a lot is dropped
+  // too when a corner, taken REACH_M in from its own walls, lies inside the footprint; a lot that
+  // only touches a structure's line keeps its place, and so does a row a named building of
+  // street_walls.json is built on (the St. James Hotel's back wall meets Crosby's).
+  const REACH_M = 0.5;   // 57 lots in 1871 reach a structure this far (35 structures)
+  const innerCorners = r => [[-1,-1],[1,-1],[1,1],[-1,1]].map(([sx,sz]) => {
+    const x=sx*Math.max(r.w/2-REACH_M,0), z=sz*Math.max(r.d/2-REACH_M,0);
+    return [r.e+r.cos*x+r.sin*z, r.n+r.sin*x-r.cos*z];
+  });
   const droppedByStructure = r => placed.some(f => r.e+r.radius >= f.e0 && r.e-r.radius <= f.e1
     && r.n+r.radius >= f.n0 && r.n-r.radius <= f.n1 && (inside(r.e,r.n,f.pts)
-      || f.pts.some(([e,n]) => contains(r,e,n,0))));
+      || f.pts.some(([e,n]) => contains(r,e,n,0))
+      || !r.wall?.building && innerCorners(r).some(([e,n]) => inside(e,n,f.pts)) && (out.census.reaching = (out.census.reaching ?? 0) + 1)));
   function contains(r,e,n,pad=.25) {
     const dx=e-r.e, dz=-(n-r.n);
     const x=r.cos*dx-r.sin*dz, z=r.sin*dx+r.cos*dz;
@@ -851,6 +863,10 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     if (rings.directory_fronts) {
       try {
         const directory=await json(new URL(rings.directory_fronts,new URL(doc.detail_rings,dataBase)));
+        // where.js reads its 1871 numbers off the faces the directory lists a firm on (the Court
+        // House square's sides list none: its frontage had no numbers).
+        const listed=new Set((directory.firms ?? []).map(f=>f.face));
+        out.directoryFaces=()=>(directory.faces ?? []).filter(f=>listed.has(f.id));
         const frames=shopFrames({rows,rings,detail,value,blockers:placed});
         const cellOf=new Map(frames.map(f=>[f.r.id,f.cell]));
         // T-3885: the downtown fronts outside the rings, matched with the rings' in one pass.

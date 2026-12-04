@@ -1,0 +1,29 @@
+{
+ "structure_id": "park_row_1871",
+ "scene": "1871",
+ "source_id": "loc_stereo_1s47903_carbutt_park_row",
+ "photo": "../../sources/assets/landmarks_1871_t3955/carbutt_133_park_row.jpg",
+ "image_px": [
+  2470,
+  2160
+ ],
+ "principal_px": [
+  1235.0,
+  1266.81
+ ],
+ "focal_px": 5110.91,
+ "eye": [
+  -61.65,
+  40.74,
+  1.35
+ ],
+ "yaw_deg": 114.96,
+ "sky": "sun",
+ "solve": "Fitted by T-3955 to the left frame of John Carbutt's stereograph '133. Park Rowe, Michigan Avenue' (Library of Congress LC-DIG-stereo-1s47903, from the Library's 5938 x 3031 px master TIFF), cropped to the picture and committed at 2470 x 2160 px. The frame is x east from the brick villa's west wall, y north from the houses' front line, z up from the walk before them. A level camera with its principal point at the crop's centre column was solved by least squares on fifteen points, the houses' heights, the terrace's and stone houses' corners and the fence's foot free: the villa's west corner under its frieze and at its yard, two points on its west side's frieze, the white stone house's west corner and the bowed house's corner at their cornices, the terrace's east end and a corner within it at cornice and foot, and five points along the foot of the iron fence before the front yards (taken to stand 4 m out from the fronts, on the walk's level). The scale is set by the row's length: the terrace's east end 105 m from the villa's west wall, Mitchell's 1870 block being about 114 m from Michigan Avenue to the shore. It returns the camera 1.35 m up, 61.7 m west of the villa's wall and 40.7 m north of the fronts, looking 115 degrees east of north, a 27-degree field; the villa's wall head 12.7 m over the walk (its yard 2.1 m up), the terrace's 15.8 m and the white stone house's 17.8 m; residuals are up to 8 px. UNCERTAINTY: moderate in direction, high in scale: every length scales with the assumed 105 m (about 10 percent either way), and the villa's front does not lie quite in the row's plane (its cornice disagrees with the row's by 40 to 100 px), so the houses are built square to the row and to the camera's mean plane. The sun is set from the west-north-west and about 33 degrees up, as the villa's shadow on the white stone house's west wall and the lit west faces show it (an afternoon light).",
+ "also_render": [],
+ "sun_uvy": [
+  -0.8,
+  0.25,
+  0.55
+ ]
+}

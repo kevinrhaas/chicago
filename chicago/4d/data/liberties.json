@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1374,
+  "count": 1383,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -184,6 +184,10 @@
     {
       "id": "clybourn_slaughterhouse",
       "name": "Archibald Clybourne's Log Slaughter-House"
+    },
+    {
+      "id": "cnw_wells_street_depot_1871",
+      "name": "The North-Western's Wells Street depot"
     },
     {
       "id": "cobweb_castle",
@@ -588,6 +592,10 @@
     {
       "id": "galena_elevator_1871",
       "name": "Galena Elevator"
+    },
+    {
+      "id": "george_f_rumsey_house_1871",
+      "name": "George F. Rumsey's house, Huron and Rush Streets"
     },
     {
       "id": "george_glessner_house_1706_prairie",
@@ -1402,6 +1410,10 @@
       "name": "1605 S. Prairie Avenue — the Illinois Central's 16th Street station"
     },
     {
+      "id": "ic_round_house_1871",
+      "name": "The Illinois Central round house"
+    },
+    {
       "id": "ice_cream_works_1605_indiana",
       "name": "1605–1613 Indiana Avenue — the Thompson-Reid and Collins Bros. ice-cream works, building"
     },
@@ -1738,6 +1750,10 @@
       "name": "The Mansion House's Stable"
     },
     {
+      "id": "marine_bank_building_1871",
+      "name": "Marine Bank Building, Lake and LaSalle Streets"
+    },
+    {
       "id": "mark_kimball_house_2108_prairie",
       "name": "2108 Prairie Avenue — the Mark Kimball house, two storeys of brick behind a pale stone front over a high basement, its round-arched door at the head of an iron-railed stoop"
     },
@@ -1772,6 +1788,10 @@
     {
       "id": "mason_blacksmith_shop",
       "name": "Matthias Mason & Co.'s Blacksmith Shop"
+    },
+    {
+      "id": "matteson_house_1871",
+      "name": "Matteson House"
     },
     {
       "id": "mayer_house_2009_prairie",
@@ -1894,6 +1914,10 @@
       "name": "North Pier"
     },
     {
+      "id": "north_presbyterian_church_1871",
+      "name": "North Presbyterian Church (the Fourth Presbyterian Church's from 1871), Cass and Indiana Streets"
+    },
+    {
       "id": "north_side_school_1833",
       "name": "North Side School House"
     },
@@ -1936,6 +1960,10 @@
     {
       "id": "palmer_house_1871",
       "name": "The Palmer House, State and Quincy Streets"
+    },
+    {
+      "id": "park_row_1871",
+      "name": "Park Row, Michigan Avenue to the lake"
     },
     {
       "id": "parmelee_stables_1871",
@@ -2056,6 +2084,14 @@
     {
       "id": "pumping_works_grounds_1871",
       "name": "The pumping works' grounds"
+    },
+    {
+      "id": "randolph_front_west_of_woods_museum_1871",
+      "name": "Baker's Wood Engraving Rooms block, Randolph Street"
+    },
+    {
+      "id": "randolph_fronts_east_of_woods_museum_1871",
+      "name": "Chase & Hild's and the hat store, Randolph Street"
     },
     {
       "id": "ream_house_1901_prairie",
@@ -3762,6 +3798,10 @@
       "name": "The Slough Log Bridge, State Street"
     },
     {
+      "id": "soldiers_home_1871",
+      "name": "The old Soldiers' Home, Douglas Place"
+    },
+    {
       "id": "south_bank_shed_dearborn_e2",
       "name": "The second freight shed on the south bank below the Dearborn draw"
     },
@@ -3780,6 +3820,10 @@
     {
       "id": "spalding_house_1637_prairie_coach_house",
       "name": "1637 Prairie Avenue: the two-storey brick stable by the tracks"
+    },
+    {
+      "id": "st_james_episcopal_church_1871",
+      "name": "St. James' Church (Episcopal), Cass and Huron Streets"
     },
     {
       "id": "st_marys_church",
@@ -3842,6 +3886,10 @@
       "name": "Terrace Row, Michigan Avenue"
     },
     {
+      "id": "third_presbyterian_church_1871",
+      "name": "Third Presbyterian Church, West Washington and Carpenter Streets"
+    },
+    {
       "id": "thomas_church_store",
       "name": "Thomas Church's Store"
     },
@@ -3880,6 +3928,10 @@
     {
       "id": "tucker_smith_house_2140_prairie_coach_house",
       "name": "2140 Prairie Avenue: the brick stable standing free in the yard"
+    },
+    {
+      "id": "unity_church_unitarian_1871",
+      "name": "Unity Church (Unitarian), Dearborn Avenue and Whiting Street"
     },
     {
       "id": "university_grounds_1871",
@@ -3976,6 +4028,10 @@
     {
       "id": "wolf_point_trading_camp",
       "name": "The trading camp at Wolf Point"
+    },
+    {
+      "id": "woods_museum_1871",
+      "name": "Col. Wood's Museum, Randolph Street"
     },
     {
       "id": "wright_building_to_let_a",
@@ -18699,14 +18755,14 @@
       "covers": [],
       "scope": {
         "enumeration": "structures.land_owner[constructed_section_grid]",
-        "count": 147
+        "count": 150
       },
       "recorded": "2026-09-04",
       "revised": null,
       "fields": [
         {
           "label": "Scope",
-          "text": "structures.land owner[constructed section grid] — 147 structures (141 until later work's Second Presbyterian Church, later work's Illinois Central Land Department and later work's blocks north and east of Field, Leiter & Co., north of the church and west of Wabash in the 1871 scene, 2026-11-30, all east of State Street on the reservation tract's ground like Field, Leiter & Co.; 139 until later work's Rush Medical College and Chicago Historical Society in the 1871 scene, 2026-11-30, both on the North Side ground Alexander Wolcott entered in 1830; 138 until later work's White Stockings ball ground in the 1871 scene, 2026-11-30, whose west fence stands on the same reservation tract's ground; 136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
+          "text": "structures.land owner[constructed section grid] — 150 structures (147 until later work's George F. Rumsey house, North Presbyterian Church and St. James' Church in the 1871 scene, 2026-12-04, all three on the north fraction of section 10; 141 until later work's Second Presbyterian Church, later work's Illinois Central Land Department and later work's blocks north and east of Field, Leiter & Co., north of the church and west of Wabash in the 1871 scene, 2026-11-30, all east of State Street on the reservation tract's ground like Field, Leiter & Co.; 139 until later work's Rush Medical College and Chicago Historical Society in the 1871 scene, 2026-11-30, both on the North Side ground Alexander Wolcott entered in 1830; 138 until later work's White Stockings ball ground in the 1871 scene, 2026-11-30, whose west fence stands on the same reservation tract's ground; 136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
         },
         {
           "label": "Decision",
@@ -18734,6 +18790,7 @@
         }
       ],
       "work_refs": [
+        "T-3955",
         "T-3918",
         "T-3920",
         "T-3924",
@@ -72202,12 +72259,17 @@
         {
           "label": "The touch of the hat, 2026-11-08",
           "text": "the owner, \"when the coachman or glessner greet you their hand goes through their hat, if people in any time period greet you and tip their hat their hand should not penetrate\". The greeting had put the fingertips at a fixed point by the brow, inside every crown. A man in a hat now takes his brim where it is: the edge of the lowest part of the hat he is wearing, read off its own mesh, 55 degrees round from straight ahead toward his right hand, at its underside; his fingertip pads come to it from outside and below, the fingers up and a little in, the palm toward his head, and every part of the hand (balls laid along the skin of each finger, a glove's where he wears one) is kept 3 mm off every triangle of the hat, stepping out where a brim turns up or a cocked hat's side flares. A man bareheaded keeps the touch to the brow. The bearing, the clearance and the hand's angles are chosen by eye against the gesture, not measured from any person or picture."
+        },
+        {
+          "label": "Hands on handles and clear of dresses, 2026-12-04",
+          "text": "the owner, \"the maids are sweeping and sometimes their arms and hands sweep through their clothing... the way they hold a broom with their hands looks wildly unnatural and everyone in general there is a problem with their hands\". A hand on a broom, hoe, rake, pail bail, weapon or other closed grip now takes a power grip after Napier (1956): the handle lies across the palm under the knuckles, slanted toward the index, and the fingers close round it by set joint shares until each meets it, the thumb over them, worked out once per body from that body's own finger bones and palm skin. On a long tool both fists lie on the handle's line, at least a hand's breadth apart. A free hand (hanging, swinging, clasped, moving between poses) is kept about a centimetre outside the skirt's outer surface, forearm, fingers and thumb included, and loosely closed while it is put out. The handle's size, the slant, the squeeze, the joint shares and the clearances are chosen by eye against the gesture, not measured from any person or picture. Second round, same day, from the owner's notes on the pictures (\"look at her wrist, its completely twisted\"; \"you have fingers and a wrist but no hand\"; of the hoe, \"again this does not look natural\"; of a woman's hand behind her, \"this still seems like her hand is slicing through\"): a fist on a round handle may take it thumb either way, turned about it, more or less slantwise across the palm (16 to 45 degrees, Napier's oblique grip) and with the elbow swung round the reach, and takes whichever of those leaves the wrist least bent, most of any twist going to the forearm; it changes hold only for a clearly easier wrist, looking over a few holds a frame, and only within 25 m. No finger closes less than four fifths as far as the middle finger, the last joint closes until the fingertip meets the handle, and the thumb's last two bones turn round the handle until they lie on it. The maid's upper hand is higher on the broom with the elbow down by her side; the hoe's and rake's blades lie further out, so the upper hand holds near the handle's end, and the lower arm hangs nearly straight. A woman's hands clasped behind her lie on the back of what she wears at the waist (a jacket's skirts) as read off the garments once a body. The holds, slants, swivels, thresholds and the new tool positions are chosen by eye, not measured. Third round, same day (the owner: \"we want these hands to work well here so we can use them all over the place\"): every hand keyed on a tool or a thing at work (an axe, a pestle, a ladle, a knife, a needle, a gun's rod, a rag, a brush, a fishing rod, a pipe, a spoon, a carried tool) looks for its easiest wrist as a hand on a broom does, the tool laid as keyed and the hand turned round it: never thumb the other way unless the thing is the same at either end (a pestle, a rod), and turned from the keyed palm only as far as the wrist gains by it, a round handle more freely than one with a blade or a face. The second hand on a two-handed tool goes where the first hand put the handle. A pestle's shaft is 4 cm through, not 5.6, a fist round a thick handle sinks it into the palm, and a fist round a thin rod closes tighter. The rag is rubbed on the strap, the cook's free hand lies on her knee, and a pail's bail lies along the fist and stays in it on the way down to the ground and up. The weights and sizes are chosen by eye."
         }
       ],
       "work_refs": [
         "T-3419",
         "T-3415",
-        "T-3515"
+        "T-3515",
+        "T-3553"
       ]
     },
     {
@@ -75907,6 +75969,74 @@
       "work_refs": [
         "T-3553",
         "T-3812"
+      ]
+    },
+    {
+      "id": "L-street-voices-1812-1835",
+      "title": "The people of 1812 and 1835 tell their stories aloud in stock voices of their kinds, and every answer opens on its question said back",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-03",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-03: *\"can you cast street voices for the other years and start recording? start with 1812, then 1871 and finish with 1835\"*, then *\"when you give an answer, gently restate the question and then answer... and if you can do that add that splice that into the existing question answers\"*. The people of 1812 and 1835 are cast, by the roles, sex and age the tales library holds for them (the street talk generator voices 1812, voices 1835), into stock ElevenLabs voices of their kinds (the voices data `street:<kind>`), and their stories and answers are recorded in them as 1904's and 1871's are (“The people of 1904 say short things aloud as you pass or greet them”). They have no street lines and no conversations: only what a visitor asks or is told. An answer now opens with its question said back in the teller's person and a breath (\"What's my favourite colour? Hmm.\"), made from the question's words by the walkthrough's asks code echoOf and recorded as its own short clip, so answers recorded before keep their clips and the echo plays before them where it has been recorded."
+        },
+        {
+          "label": "Invented",
+          "text": "every voice. Which stock voice speaks for a kind (Potawatomi and Miami men, women and elders; boys and girls; soldiers; settlers; French Canadian engagés and Canadiens; townsmen and townswomen) is a casting choice, and the commonest kinds are dealt one of two voices by a hash of the person's id. Potawatomi and Miami people speak the tales library's plain English with no accent put on them: no recording of how any of them sounded exists, and an imitated accent would be a caricature rather than evidence (the project's rules's standing constraint on Native depictions). The French Canadians speak in a French accent (an eleven v3 tag), as 1871's Irish and German townspeople speak in theirs. The said-back question and its breath are the app's, not anyone's recorded words."
+        },
+        {
+          "label": "Not invented",
+          "text": "who the people are and what they tell (their own tellers and stories, with their own grades and sources in the <scene> data)."
+        },
+        {
+          "label": "Children (2026-12-03)",
+          "text": "the owner: *\"i also noticed children conversations and voices were missing from 1904\"*. The children of 1904 (4 to 15; toddlers never) speak too, as a boy or a girl (the street talk generator VOICES), with greetings, remarks and eleven conversations of their own in the research notes on street talk, kept to what the children's tales and asks already tell (the pony, the Fourth, dancing school, the lake past the tracks, the circus, Lincoln Park, ice cream, the coachman's box, the statue), and they tell their stories and answers aloud. The stock voices hold no child's voice, and ElevenLabs Voice Design refuses to make one (tried 2026-12-03), so the owner chose four children's voices from the ElevenLabs Voice Library (2026-12-03), taken into the account as Street - Boy, Boy 2, Girl and Girl 2. They sounded too modern to him (\"is there anything we can do in direction etc to make them sound less modern\"), so each is performed in a direction he chose from recorded samples (the samples data): the Avenue's children of 1904 in a Mid-Atlantic accent, the clipped, half-British speech of well-off Americans taught in Eastern schools, a guess at how these wealthy families' children sounded, not a record; the children of 1812, 1835 and 1871 (mannered boy, mannered girl; 1871 at the owner's word the same evening: \"i suppose 1871 children would be like C\") told to speak polite, well-mannered and old-fashioned, with no accent put on them; both held steady (stability 1). No recording of any of these children exists. The voices and every child's line are invented."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "a recording or description of how a person of either town spoke, which replaces their kind's voice."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-03."
+        }
+      ],
+      "work_refs": [
+        "T-3553"
+      ]
+    },
+    {
+      "id": "L-jaunt-explore-lines-3755",
+      "title": "A jaunt says once that every stop may be explored, then sends you on directly, and names what there is to do where there is more",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-03",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-03: *\"introduce that at the beginning of the jaunt that if they want to look around they can, because honestly sometimes there is not a lot to see so once you have said that at the first one or two jaunt steps then after that you can be more direct about when you're ready... and also it might be nice if you were at certain stops that there are things to explore more interesting things like the fort, maybe you could say that and or point that out in the narration... avoid re-recording everything\"*. The narrator's line after a jaunt's opening says every stop may be explored (the walkthrough's narration code invite lines); the first two stops keep their closing lines, after which a stop closes with a short direct line, or with nothing where its own words already send the visitor on; a stop at a place with more to do than look names it, once a jaunt (explore spots): the first fort's and the 1835 fort's gates and parade, a boat at the 1812 river bank or the schooners below the 1835 drawbridge, the LaSalle Street tunnel near the 1871 Court House, the Lake Tunnel from the 1871 pumping works."
+        },
+        {
+          "label": "Invented",
+          "text": "the words of every line, the narrator's, shared by all jaunts and recorded once each. Which places count, and the distances that make a boat or a tunnel \"close by\" (berths within about 60 m, a tunnel's end within about 200 m), are this project's choices; what is there is the town's own (the walkthrough's fort gates code fort gates, the vessels <scene> data, the 1871 tunnels data)."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "a stop or a place that gains something more to do, which gives it a line."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-03."
+        }
+      ],
+      "work_refs": [
+        "T-3755"
       ]
     },
     {
@@ -85713,11 +85843,11 @@
       "subjects": [],
       "covers": [],
       "recorded": "2026-11-29",
-      "revised": null,
+      "revised": "2026-12-04",
       "fields": [
         {
           "label": "Decision",
-          "text": "the owner, 2026-11-29, of a maid sweeping before a Prairie Avenue stoop in 1904: *\"their brooms disappear into the ground if people are working the tools they are using should be photographic match and they should not disappear while using it\"*; *\"that does not look like realistic sweeping she is not holding the broom correctly and it sometimes disappears. work sequences must look photographic video realistic\"*; and of a cook lifting a box out of nothing: *\"she should either be carrying it between places or picking up and putting down or moving it from one place to another\"*. Added to “People at work do the work their day names, with its tools”, which stands as written. A broom, a hoe and a rake are keyed by where the head is (on the ground, or lifted off it), not by where the hand is: the upper hand is put on the handle on the line from the head to where that hand is asked to be, the lower hand down the same handle where its shoulder reaches it best, and the tool is laid from the head to the upper fist (the walkthrough's task props code `lineFrame`), so the head stands on the ground there and both hands are on the handle in every frame. Every tool stays in the hand from the moment the work is given until its worker goes indoors or is given other work: carried at the side on the walk between the work's places (a broom, hoe or rake by the handle with the head down clear of the ground, a pail by its bail, plumb), and carried off when the work ends. A box, an armful of wood or a pail is a haul: at each place the walk stops, a load in the hands is set down on the pile there (a new pile begun where there is none), empty hands take one up off the pile there, and at the first place there is a pile waiting (the delivery, the woodpile); the body stoops as low as the pile is, the knees bent, and the thing changes hands at the bottom of the stoop. **What is read, not invented.** The sweep's grip and stroke from Eadweard Muybridge's *Animal Locomotion* plate of a woman sweeping (1887; Library of Congress 92502831): the broom across the body, the left hand high on the handle before the chest, the right hand lower down it, the head out to the right on the ground, the stroke drawn round toward the feet with the body bending into it. The broom from Lewis Hine's photograph of sweepers in the Bennett Mill, 1912 (Library of Congress 2018676934), and the Midvale Steel works, 1914 (92522617): a long thin turned handle, a long fan of broomcorn wider at its foot than its shoulder, sewn through in rows below a bound shoulder, ragged at the ends. **What is reconstructed.** Every key, timing and amplitude; that the head is lifted about an inch on the broom's return; the hoe's and rake's make; how high piles stack (three boxes, five layers of wood) and how many a first pile holds; the box's make; that a haul's piles stay where they were set while the worker keeps at the work. Seeded per person."
+          "text": "the owner, 2026-11-29, of a maid sweeping before a Prairie Avenue stoop in 1904: *\"their brooms disappear into the ground if people are working the tools they are using should be photographic match and they should not disappear while using it\"*; *\"that does not look like realistic sweeping she is not holding the broom correctly and it sometimes disappears. work sequences must look photographic video realistic\"*; and of a cook lifting a box out of nothing: *\"she should either be carrying it between places or picking up and putting down or moving it from one place to another\"*. Added to “People at work do the work their day names, with its tools”, which stands as written. A broom, a hoe and a rake are keyed by where the head is (on the ground, or lifted off it), not by where the hand is: the upper hand is put on the handle on the line from the head to where that hand is asked to be, the lower hand down the same handle where its shoulder reaches it best, and the tool is laid from the head to the upper fist (the walkthrough's task props code `lineFrame`), so the head stands on the ground there and both hands are on the handle in every frame. Every tool stays in the hand from the moment the work is given until its worker goes indoors or is given other work: carried at the side on the walk between the work's places (a broom, hoe or rake by the handle with the head down clear of the ground, a pail by its bail, plumb), and carried off when the work ends. A box, an armful of wood or a pail is a haul: at each place the walk stops, a load in the hands is set down on the pile there (a new pile begun where there is none), empty hands take one up off the pile there, and at the first place there is a pile waiting (the delivery, the woodpile); the body stoops as low as the pile is, the knees bent, and the thing changes hands at the bottom of the stoop. **What is read, not invented.** The sweep's grip and stroke from Eadweard Muybridge's *Animal Locomotion* plate of a woman sweeping (1887; Library of Congress 92502831): the broom across the body, the left hand high on the handle before the chest, the right hand lower down it, the head out to the right on the ground, the stroke drawn round toward the feet with the body bending into it. The broom from Lewis Hine's photograph of sweepers in the Bennett Mill, 1912 (Library of Congress 2018676934), and the Midvale Steel works, 1914 (92522617): a long thin turned handle, a long fan of broomcorn wider at its foot than its shoulder, sewn through in rows below a bound shoulder, ragged at the ends. **What is reconstructed.** Every key, timing and amplitude; that the head is lifted about an inch on the broom's return; the hoe's and rake's make; how high piles stack (three boxes, five layers of wood) and how many a first pile holds; the box's make; that a haul's piles stay where they were set while the worker keeps at the work. Seeded per person. **Where the work is done (2026-12-04).** The owner, 2026-12-04: *\"I have seen lots of maids sweeping the lawn which does not make sense\"*. A broom and a scrubbing brush are for paving, a step or a deck; a hoe, a rake and the weeding for earth (the walkthrough's human tasks code task ground). Sweeping and scrubbing are done only at the places their span writes, never at the places a day invents about them (the walkthrough's human days code). A 1904 Prairie Avenue maid sweeping the entrance stands on her house's front walk as built (the GLB's front-walk legs) or the public walk across its mouth, a little left of its middle, facing the street, and sweeps on along it (the prairie people tool sweep points); one with no such place she can reach before her door sees to the entrance instead. An 1835 labourer splits his wood in the yard, not before the door. Reconstructed: which paving each maid sweeps and where along it; that the sidewalk before the house was the household's to sweep."
         },
         {
           "label": "How to resolve",
@@ -85726,6 +85856,10 @@
         {
           "label": "Recorded",
           "text": "2026-11-29."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-12-04."
         }
       ],
       "work_refs": [
@@ -88651,6 +88785,427 @@
       ],
       "work_refs": [
         "T-3634"
+      ]
+    },
+    {
+      "id": "L-1871-train-ride-3945",
+      "title": "Boarding, riding and driving any 1871 train",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-03",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-01: *\"I need to be able to board and ride or drive any of the trains\"*. the walkthrough's train ride 1871 code lets a visitor on foot work any train of “The 1871 trains: wood-burning American-type locomotives, their tenders, coaches, baggage, box and platform cars, standing in the yards and at the platforms, running in and out of the depots, freight on the other lines, and a switching engine under the State Street viaduct” with the Interact key, the way a team and a boat are worked. Beside a coach, standing in a yard or in a train at rest, Interact boards it: the eye climbs the platform steps, goes through the end door and takes a window seat in the half it came in by, and the coach is drawn from inside (varnished walls and piers, red plush benches facing forward, the clerestory's deck lights, two hanging lamps). Beside an engine it climbs into the cab, to the engineer's side. A train on the move is waved down: it pulls up at its brake and waits about three quarters of a minute. A train made up at its platform leaves about twelve seconds after the visitor sits down instead of at its time. Aboard, Get off (from a cab, Climb down) asks the train to stop and puts the visitor down on clear ground beside the car, never on a track, in a building, on water or on a car; where there is none the train goes on. In the cab, Take the throttle makes the movement keys the throttle and brake: it opens a notch at a time and holds, S shuts off and brakes and, held from a stand, backs; the train keeps its own road through every switch; it runs to about 28 miles an hour and is brought up of itself short of another train, a car standing, the buffer stop and the end of the line on the map. Hand back the throttle, or getting off, gives it back to its time-table where its time-table has it, eased in over three seconds. Trains running toward or behind the visitor's train pull up short of it."
+        },
+        {
+          "label": "Not invented",
+          "text": "the trains, their roads, depots and time-tables, as “The 1871 trains: wood-burning American-type locomotives, their tenders, coaches, baggage, box and platform cars, standing in the yards and at the platforms, running in and out of the depots, freight on the other lines, and a switching engine under the State Street viaduct” has them; that the period's coaches had open end platforms with steps, an end door, a centre aisle between forward-facing seats in pairs and a clerestory roof with deck lights; that the American-type engine's cab stood over the firebox behind the boiler, the engineer on its right."
+        },
+        {
+          "label": "Liberties within it",
+          "text": "that a visitor may ride or drive at all: no journey, piece of work, fare, conductor's or engineer's leave, or person aboard is claimed; that a train waits for a visitor who waves it down, leaves its platform early for one, and runs late after; the inside's colours, the benches' spacing and the lamps (from the type, not from a drawing of any one car); the throttle's response, the brake's and the 28 miles an hour; that a driven train stops of itself short of anything in its road; that the visitor is put down where the line is clear."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "a builder's drawing or photograph of the inside of a Chicago road's coach of 1865-1871; an account of riding in or on one of the city's trains in 1871."
+        },
+        {
+          "label": "Review",
+          "text": "node the train ride 1871 test."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-03 (T-3945)."
+        }
+      ],
+      "work_refs": [
+        "T-3945",
+        "T-3557",
+        "T-3612"
+      ]
+    },
+    {
+      "id": "L-1871-cnw-depot-3944",
+      "title": "The North-Western's Wells Street depot built to Carbutt's two photographs, with its lettered front and the yard round it",
+      "section": "per_subject",
+      "subjects": [
+        "cnw_wells_street_depot_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "cnw_wells_street_depot_1871",
+          "phase": "depot_1865_1871",
+          "aspect": "footprint"
+        }
+      ],
+      "recorded": "2026-12-03",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-01, of the depot in the distance of Carbutt's No. 195: *\"that looks like a very great shot of one to rebuild\"*, *\"The whole structure and the text on the face of the building\"* and *\"all the auxiliary structures around it\"*. The depot is built as its own structure, the record of The North-Western's Wells Street depot (landmark 1871 archetype), and earlier work's generic massing (northwestern wells depot 1871 in the research data) is withdrawn from 1871 and kept as the record of its first reading. Built: the train shed's arched wooden front with its two track arches and closed north bay, painted and lettered CHICAGO & NORTH WESTERN RAILWAY over PASSENGER DEPOT along the arch (the cnw wells street depot 1871 data, painted by the paint landmark sheets tool); the long board shed behind it with an open arcade and a tin roof; the three-storey brick head house on Wells Street with its round-arched windows, quoins, belts, pediments, its lettered band (GALENA DIVISION, CHICAGO & NORTH WESTERN RAILWAY) and its open belvedere; the long two-storey building south of the shed with its chimney; the low brick building against the front's north end; two tall iron stacks; the cast-iron lamp on its fluted pedestal beside the track east of the depot; two signal posts with their disc boards and the signals' ground frame; two switch stands at the throat; a low pile of sleepers."
+        },
+        {
+          "label": "What it stands on",
+          "text": "Carbutt's No. 195 (John Carbutt, '195.—Directors Car, Elevator and Depot, C. & N. W. R. R.'…) for the front's arches, its lettering and its proportions, the lamp, the signals, the long building and its chimney, the stacks and the low brick building, through a camera solved on the front (the carbutt 195 data); Carbutt's No. 193 (John Carbutt, '193.—Depot of the Chicago and N. W. R. R.', stereograph, Views…) for the head house's storeys, bays, windows, quoins, pediments, belvedere and the lettering of its Wells Street end, and for the long low shed beside it (the carbutt 193 data); Andreas (vol. 2, pp. 157 and 753) for the depot on Wells Street and its burning."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the front's width is scaled from its two tracks under the wide arch; the shed's 100 m length, its arcade and roof; the head house's 15 by 24 m plan and where it stood against the shed; the long building's and the low brick building's depths; the stacks' feet; the lettering's face and every colour (both photographs are monochrome); the long side's lettered band, unreadable at the copy's size, is lettered with the railway's name; the switch stands and the sleepers."
+        },
+        {
+          "label": "Covers",
+          "text": "`cnw_wells_street_depot_1871.depot_1865_1871.footprint`"
+        },
+        {
+          "label": "Re-opens on",
+          "text": "a plan or larger print of the depot, a description of its shed, or a coloured view."
+        },
+        {
+          "label": "Review",
+          "text": "the research notes on photo match."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-03 (T-3944)."
+        }
+      ],
+      "work_refs": [
+        "T-3871",
+        "T-3944"
+      ]
+    },
+    {
+      "id": "L-separate-garments-3553",
+      "title": "Townsmen's and boys' garments of separate cloths, hung loose, hats over the head",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-04",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Liberty",
+          "text": "the 1835 and 1871 towns' men and boys wear coat or jacket, waistcoat, shirt and trousers each dealt from its own cloth, and a cloth is drawn again where it comes within 0.16 (sRGB distance) of one worn with it, so nobody's trousers match his jacket, vest or shirt by accident (choose apart in the town people 1871 tool and the town people 1835 tool); 30% of 1835 boys keep a skeleton suit of one stuff. The 1871 cloth cap is a soft peaked cap (`kind: cap`), not a 5.5 cm felt crown. Everyday trousers fall straight from the knee and a boy's jacket hangs from the chest, its hem a little flared (the walkthrough's human ease code), and every made hat's crown stands at least 1.2 cm over the head under it (top clear m in the walkthrough's human hats code). The wagon drivers of both years keep their dress: their rows sit in the shared persons table, which the photo-face library pins by hash. In 1812 the thirteen men of Heald's company drawn at their chores in fatigue linen (“The 1812 garrison dressed by rank and duty, and its muskets carried by duty”) march in the column of 15 August (the battle jaunt's river-mouth, bank and cottonwoods stops) in the private's dress the rest of the company wears, a stage's `dress` and dress of; that they wore their coats that morning is ours: Heald's report has the whole garrison march out with its arms, and no account says what they wore. At their chores those men no longer wear one colouring of fatigue linen: each man's shirt, waistcoat and trousers take their own shade, drawn apart, from white and unbleached through light grey to beige and soiled brown, the waistcoat kept light (`fatigueShades` in the walkthrough's human wear code). The shades are ours. Secondary accounts of the army's clothing in 1812-13 (R. Barbuto in MagWeb no. 99; the Pritzker Military Museum; the American Battlefield Trust) say that recruits' linen came white or light grey and trousers white or unbleached, that clothing reached troops months or a year after it was ordered, and that arsenals issued what they had. None of them is entered as a source, and none speaks of Fort Dearborn."
+        },
+        {
+          "label": "Evidence",
+          "text": "separate coat and trousers of contrasting cloths in Coat, British, ca. 1833, silk (1981.210.4), and trousers, British, ca. 1833… and Vest, American, ca. 1870, silk. The Metropolitan Museum of Art, The Costume…; working men's odd shirts, waistcoats and trousers in William Sidney Mount, The Raffle (Raffling for the Goose), 1837, oil on mahogany, William Sidney Mount, Cider Making, 1840-41, oil on canvas and William Sidney Mount, Bar-room Scene,1835, Art Institute of Chicago, accession…; straight-cut trousers in Suit, probably American, 1890–95, wool; the 1871 street in 'The Great fire at Chicago. Scene in Wells Street - the terrified populace in…. No record says what any reconstructed person wore; the colours are draws."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a census of trouser and coat colours in dated Chicago street photographs of 1865-75 could weight the cloths and the share of whole suits."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-04 (T-3553)."
+        }
+      ],
+      "work_refs": [
+        "T-3553"
+      ]
+    },
+    {
+      "id": "L-weathering-3994",
+      "title": "The 1871 rolling stock, horse cars, drays and dock goods worn: soot, road dust, rust, faded and chipped paint, spoked wheels",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-04",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-04: \"The trains they look too clean shiny new perfect paint, and same with the equipment machines piles etc near all the trains, there are machines with block wheels and solid colors everywhere and you should be able to find or make a bunch of dirty textures to apply that will be very cheap to render for everyone\"; \"All the trains horse trains included\"."
+        },
+        {
+          "label": "Not invented",
+          "text": "nothing about any one locomotive, car or dray. That working wood-burning engines and their cars ran sooted and cinder-dusted, their paint sun-faded and their iron rusted, is what the period yard photographs show (the Great Central Depot stereographs of the 1860s, `“The 1871 trains: wood-burning American-type locomotives, their tenders, coaches, baggage, box and platform cars, standing in the yards and at the platforms, running in and out of the depots, freight on the other lines, and a switching engine under the State Street viaduct”`'s sources); cast-iron spoked car wheels and wooden spoked dray wheels were the common kinds of the 1860s and 1870s, beside plate wheels."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the wear itself, as a made pattern and not a photograph: one 256 px tile of tileable noise generated in the page (the walkthrough's weathering code, no bytes shipped) read in each face's own plane, the amounts per kind (`PRESETS`: rolling stock, street cars, goods, heaps), which colours count as paint, brass or iron, where the dust rises to on a car (up to 1.9 m over the rail), and the spoked wheels' spokes (six on a car truck, eight on a horse car or dray). Every car of a kind wears the same pattern. The light grade keeps the drays' solid wheels (about 90,000 triangles saved)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a dated photograph of a particular road's engines or cars settles their finish and their wheels; a road's paint and lettering records settle its colours, not their wear."
+        },
+        {
+          "label": "Review",
+          "text": "the walkthrough's weathering code (`grimePixels`, `PRESETS`, `weather`, `spokedWheelGeometry`), the walkthrough's trains 1871 code (`truck`, `driverGeometry`), the walkthrough's horse railway 1871 code (`carGeometry`), the walkthrough's river front 1871 code (`Buf.spoked`, `dray`)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-04 (T-3994)."
+        }
+      ],
+      "work_refs": [
+        "T-3994"
+      ]
+    },
+    {
+      "id": "L-1871-missing-buildings-3955",
+      "title": "Wood's Museum, its neighbours on Randolph Street and the Matteson House, from the Chicago Illustrated plate",
+      "section": "per_subject",
+      "subjects": [
+        "matteson_house_1871",
+        "randolph_front_west_of_woods_museum_1871",
+        "randolph_fronts_east_of_woods_museum_1871",
+        "woods_museum_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "matteson_house_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "matteson_house_1871",
+          "phase": "hotel_1866_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "randolph_front_west_of_woods_museum_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "randolph_front_west_of_woods_museum_1871",
+          "phase": "front_1866_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "randolph_fronts_east_of_woods_museum_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "randolph_fronts_east_of_woods_museum_1871",
+          "phase": "fronts_1866_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "woods_museum_1871",
+          "phase": "museum_1864_1871",
+          "aspect": "footprint"
+        }
+      ],
+      "recorded": "2026-12-04",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-04, choosing \"Missing 1871 buildings\" and \"Go for it\": build the 1871 buildings the period picture books show and the scene lacks, each photo-matched, with its neighbours where the pictures show them."
+        },
+        {
+          "label": "What is attested",
+          "text": "the plate 'Col. Wood's Museum' in Jevne & Almini's Chicago Illustrated (1866-67) and Sheahan's letterpress to it: the museum's five-storey front of 'about seventy-five feet', its great board, iron balconies, giant soldier, flags and painted west wall (115-117 Higgins, 111 rubber goods); the stores of H. M. Higgins and Ideson & Co.; Baker's three-storey block and the corner front at Clark Street with their boards (the Pittsburgh, Fort Wayne & Chicago office at the corner, per Sheahan); Chase & Hild's sign shop, the hat store and the towered block behind it; the Matteson House, lettered, at the Dearborn Street end. Heights through the camera solved on the plate."
+        },
+        {
+          "label": "What is inferred",
+          "text": "the museum's place on the block from the numbers its wall paints, spaced evenly between the Clark and Dearborn building lines of the 1871 plan; each neighbour's place by the plate's order along the street."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every depth, rear, side wall and colour; the museum's lecture room behind; the lengths of the fronts east of the museum (the plate draws them shorter than the plan's block leaves) and of the corner front; the giant soldier as plain blocks; the roof's other nations' flags flown as the national flag; the Ideson & Co. board's wording; that the 1866 fronts and occupants still stood in October 1871; the walls left standing after the fire."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph of Randolph Street between Clark and Dearborn before the fire; a fire-insurance atlas of 1867-1871 for the lot widths; the 1871 directory's listings for the block's occupants."
+        },
+        {
+          "label": "Covers",
+          "text": "`woods_museum_1871.museum_1864_1871.footprint`, `randolph_front_west_of_woods_museum_1871.built`, `randolph_front_west_of_woods_museum_1871.front_1866_1871.footprint`, `randolph_fronts_east_of_woods_museum_1871.built`, `randolph_fronts_east_of_woods_museum_1871.fronts_1866_1871.footprint`, `matteson_house_1871.built`, `matteson_house_1871.hotel_1866_1871.footprint`"
+        },
+        {
+          "label": "Review",
+          "text": "python3 the landmark 1871 emit generator --only Col. Wood's Museum, Randolph Street,Baker's Wood Engraving Rooms block, Randolph Street,Chase & Hild's and the hat store, Randolph Street,Matteson House, then node the photo match tool on each the jevne almini p72 data."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-04 (T-3955)."
+        }
+      ],
+      "work_refs": [
+        "T-3955"
+      ]
+    },
+    {
+      "id": "L-1871-pictured-buildings-3955",
+      "title": "Twenty 1871 buildings from Chicago Illustrated and the stereographs",
+      "section": "per_subject",
+      "subjects": [
+        "george_f_rumsey_house_1871",
+        "ic_round_house_1871",
+        "marine_bank_building_1871",
+        "north_presbyterian_church_1871",
+        "park_row_1871",
+        "soldiers_home_1871",
+        "st_james_episcopal_church_1871",
+        "third_presbyterian_church_1871",
+        "unity_church_unitarian_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "george_f_rumsey_house_1871",
+          "phase": "house_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "ic_round_house_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "marine_bank_building_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "north_presbyterian_church_1871",
+          "phase": "church_1866_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "park_row_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "park_row_1871",
+          "phase": "row_1866_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "park_row_1871",
+          "phase": "row_1866_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "soldiers_home_1871",
+          "phase": "home_1866_1885",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "soldiers_home_1871",
+          "phase": "home_1866_1885",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_james_episcopal_church_1871",
+          "phase": "church_1870_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "third_presbyterian_church_1871",
+          "phase": "church_1858_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "unity_church_unitarian_1871",
+          "phase": "church_1869_1871",
+          "aspect": "footprint"
+        }
+      ],
+      "recorded": "2026-12-04",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-04, choosing \"Missing 1871 buildings\", \"Go for it\" and \"You can use multiple agents to work all this in parallel\": every 1871 building the period picture books and stereographs show and the scene lacked, built as a named structure and photo-matched."
+        },
+        {
+          "label": "What is attested",
+          "text": "each building's front as its picture draws it (Jevne & Almini's Chicago Illustrated plates of 1866-67, Carbutt's Park Row stereograph, Greene's stereographs, the 1871 ruin photographs of Unity Church), and what Sheahan's letterpress, Andreas and Edwards' 1871 directory say of it: the corner or block, the material, the stated sizes (Centenary 76 x 118 ft, Second Baptist 64 x 103 ft, Eighth Presbyterian 54 x 107 ft with its 170 ft spire, Plymouth, Trinity, First Baptist, St. Paul's and the Wabash Avenue Methodist church), the year each was built, the architect where named (North Presbyterian, Boyington), and which burned in the fire (the Marine Bank, the Armory, the Rumsey house, North Presbyterian, St. James', St. Paul's, Trinity and Unity) and which stood after it (the Fort Wayne freight depots, saved the night before; the West Side churches; First Baptist, Plymouth and the Wabash Avenue Methodist church, where the fire stopped; the round house and Park Row)."
+        },
+        {
+          "label": "What is inferred",
+          "text": "each building's place on its corner or block from the words and the 1870 plan's street lines; the heights and the lengths the sources do not state, from the camera solved on each picture; that the 1866 fronts still stood in October 1871; the round house's spot on the Illinois Central's made ground; the Marine Bank's year (the plate's 1858 against Andreas); Park Row's houses' year; the Soldiers' Home building standing in 1871 after the Home moved to Evanston (sold June 1870, moved February 1871)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every wall a picture does not show (sides, rears, the far ends), every depth the sources do not give, set-backs, steps, side doors, colours behind the pictured front (Centenary's cream brick behind, Trinity's red side, Second Baptist's red brick against a pale plate), nave windows, roofs, chimneys and spires' upper stages where the picture is cut; Park Row's depths, rears, doors, colours and its scale (set by the row's length on Mitchell's map); the George F. Rumsey house drawn square to the street against an oblique picture; Unity Church's spires, roofs and east end over its ruin photographs; the Fort Wayne freight depot south of Monroe Street drawn from the north depot's plate without its own picture; St. Paul's corner (Sheahan says south-west; the plate's view fits the north-west); First Baptist's distance south of Hubbard Court where the sources disagree."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a fire-insurance atlas of 1867-1871 (lot lines, depths, materials); photographs of each building's other sides; Mitchell's or Rascher's large-scale plates for the depots, the round house and Park Row; the churches' own histories for their measured plans."
+        },
+        {
+          "label": "Covers",
+          "text": "`george_f_rumsey_house_1871.house_1871.footprint`, `ic_round_house_1871.built`, `marine_bank_building_1871.built`, `north_presbyterian_church_1871.church_1866_1871.footprint`, `park_row_1871.built`, `park_row_1871.row_1866_1871.footprint`, `park_row_1871.row_1866_1871.position`, `soldiers_home_1871.home_1866_1885.footprint`, `soldiers_home_1871.home_1866_1885.position`, `st_james_episcopal_church_1871.church_1870_1871.footprint`, `third_presbyterian_church_1871.church_1858_1871.footprint`, `unity_church_unitarian_1871.church_1869_1871.footprint`"
+        },
+        {
+          "label": "Review",
+          "text": "python3 the landmark 1871 emit generator --only <id>, then node the photo match tool on the view under the <id> data; each view's.the match data lists its differences. Stopped, not built: Holy Family (no plate in the scanned copy; its massing stays) the First Congregational Church's old building (the congregation moved in 1870; the old church's fate is unknown); and the Michigan Southern and Rock Island depot, which Andreas puts between Jackson and Van Buren Streets at the head of LaSalle Street, where the scene's 1871 plan carries LaSalle Street on through the block and its railway ends the Rock Island tracks south of Van Buren Street a block to the west (its massing stays)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-04 (T-3955)."
+        }
+      ],
+      "work_refs": [
+        "T-3955"
+      ]
+    },
+    {
+      "id": "L-1871-michigan-avenue-houses-3984",
+      "title": "Michigan Avenue's west face from Washington to Twelfth Street laid as houses behind railed yards, Dearborn Park left open",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-04",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-04, of the buildings facing Lake Park: *\"you have a lot of businesses and frontages not on michigan and i was wondering if there were residential there, i thought there was\"*. The context city had laid the avenue's west face like any business street: shop rows, warehouses and generic fronts at the walk. From Washington Street to Twelfth Street it now stands as about a hundred houses (michigan houses in the city 1871 emit generator): stone- and brick-fronted terraces and mansard houses of three storeys over a raised basement, villas standing free with coach houses behind, and a few frame villas, each behind a shallow yard railed in iron on a stone coping (frame villas in wood pickets), with gaps and vacant lots between runs. The half block behind them keeps no shop row. Dearborn Park, between Randolph and Washington, keeps no building and its grass (yard keep in the walkthrough's street surfaces 1871 code). North of Randolph the wholesale fronts stand as before."
+        },
+        {
+          "label": "Not invented",
+          "text": "Edwards' 1871 directory (Edwards’ Annual Directory of the City of Chicago, 1871) numbers the avenue on its west side only: wholesale houses and railway offices from the river to Randolph, Dearborn Park \"bet. Randolph and Washington, Michigan av. and Dearborn pl.\", and from no. 110 south householders' residences (\"r.\"), a few boarding houses, the Chicago Club House, Terrace Row and the Michigan Avenue Hotel. Carbutt's stereographs of the avenue from Jackson and from Adams (John Carbutt, '175.—Michigan Avenue from Jackson Street.', stereograph…, John Carbutt, '176.—Michigan Avenue from Adams Street.', stereograph (Chicago…) and of Park Row (John Carbutt, '133.—Park Rowe, Michigan Avenue', stereograph (Chicago: J.…), Whitefield's \"Michigan Terrace\" (Edwin Whitefield, 'Michigan Terrace, Chicago', lithograph, Chicago, 1863) and the Chicago Illustrated plates (Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan) show the houses: stone and brick fronts over raised basements with high stoops, in terraces and standing free, behind shallow yards with iron railings, under the avenue's trees. Ruger's view of 1868 (A. Ruger. Chicago in 1868 from Schiller Street north side to 12th Street south…) draws the avenue as a row of houses facing the park."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every house's form, width, height, depth, front material, yard depth and place, the share of terraces, mansards and villas, the gaps between runs, the coach houses and the fence kinds. No house is an identified 1871 residence; the named buildings (Terrace Row, the Michigan Avenue Hotel) stand as their own structures and the generic houses give way to them. The zone behind the avenue cleared of shop rows (85 m back from the avenue's centreline) is this project's line; deeper in the Michigan–Wabash blocks some generic commercial rows remain. Dearborn Park's ground is the context city's grass: its walks, fence and trees are not drawn."
+        },
+        {
+          "label": "How to resolve",
+          "text": "the Rascher or Sanborn insurance sheets of the avenue before 1871, or a lot-by-lot directory reading, to place each house by its number and kind; a photograph of Dearborn Park to plant and fence it."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the city 1871 emit generator --check (michigan avenue houses, michigan band lots cleared), node the michigan avenue shots 1871 tool."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-04 (T-3984)."
+        }
+      ],
+      "work_refs": [
+        "T-3984"
       ]
     },
     {

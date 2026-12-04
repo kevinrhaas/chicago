@@ -1,0 +1,108 @@
+{
+  "structure_id": "matteson_house_1871",
+  "view": "jevne_almini_p72",
+  "glb": "assets/gltf/matteson_house_1871__hotel_1866_1871.glb",
+  "glb_sha256": "d2076ed9bf163c1c9f2fea4dad619a8bf434def64e4d4bb132ca559928bd25fd",
+  "camera_sha256": "d29d2f40e5ee7944641398dcc101484a41c4e62ffc04e1b9e16e7fc3e2953ba0",
+  "photo_sha256": "f8dac235bb463da83cde5952d48b52370784df698e596e2ec74d51b65e5e4b63",
+  "rendered_members": [
+    {
+      "structure_id": "matteson_house_1871",
+      "glb": "assets/gltf/matteson_house_1871__hotel_1866_1871.glb",
+      "placement": {
+        "local_e": 658.65,
+        "local_n": -241.43,
+        "rotation_deg": 0,
+        "scene": "1871",
+        "target_date": "1871-10-08",
+        "phase": "hotel_1866_1871"
+      },
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation_y": 0,
+      "glb_sha256": "d2076ed9bf163c1c9f2fea4dad619a8bf434def64e4d4bb132ca559928bd25fd"
+    },
+    {
+      "structure_id": "woods_museum_1871",
+      "glb": "assets/gltf/woods_museum_1871__museum_1864_1871.glb",
+      "placement": {
+        "local_e": 615.49,
+        "local_n": -241.43,
+        "rotation_deg": 0,
+        "scene": "1871",
+        "target_date": "1871-10-08",
+        "phase": "museum_1864_1871"
+      },
+      "position": [
+        -43.15999999999997,
+        0,
+        0
+      ],
+      "rotation_y": 0,
+      "glb_sha256": "980f0e16267438b96203663e9a7639b1bf4d4f7ea39bb45103ac5a502f47221f"
+    },
+    {
+      "structure_id": "randolph_front_west_of_woods_museum_1871",
+      "glb": "assets/gltf/randolph_front_west_of_woods_museum_1871__front_1866_1871.glb",
+      "placement": {
+        "local_e": 591.88,
+        "local_n": -241.43,
+        "rotation_deg": 0,
+        "scene": "1871",
+        "target_date": "1871-10-08",
+        "phase": "front_1866_1871"
+      },
+      "position": [
+        -66.76999999999998,
+        0,
+        0
+      ],
+      "rotation_y": 0,
+      "glb_sha256": "c9fcb576b2aff011701e947c3b0bd813b24fde438f30b940043b2acffbb39f1d"
+    },
+    {
+      "structure_id": "randolph_fronts_east_of_woods_museum_1871",
+      "glb": "assets/gltf/randolph_fronts_east_of_woods_museum_1871__fronts_1866_1871.glb",
+      "placement": {
+        "local_e": 638.35,
+        "local_n": -241.43,
+        "rotation_deg": 0,
+        "scene": "1871",
+        "target_date": "1871-10-08",
+        "phase": "fronts_1866_1871"
+      },
+      "position": [
+        -20.299999999999955,
+        0,
+        0
+      ],
+      "rotation_y": 0,
+      "glb_sha256": "b4627ecf7d71ecb810b7be2f449a4e3db7f0b1b9d60ef59ee12492a25a5a9da3"
+    }
+  ],
+  "group_sha256": "5710f5681d534f7fd7fc5c80511537975ae6c0ecbf945272a16c9c874890557a",
+  "side_by_side": "docs/RESEARCH/photo-match/matteson_house_1871/jevne_almini_p72-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The hotel at the Dearborn Street end, four storeys over its stores with a cornice at 17.9 m through the camera, the low pediment over the middle, the balcony over the entrance and MATTESON HOUSE lettered across the front between the second and third storeys.",
+      "status": "fixed"
+    },
+    {
+      "what": "Its length is the rest of the 1871 plan's block (33.6 m); the plate draws it shorter and edge-on, so its window columns are spaced wider than the plate's. The plate and the plan disagree.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The window heads and the pilaster strips are plain; under a foot at the plate's distance.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The Dearborn Street side and the depth are not in the plate.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

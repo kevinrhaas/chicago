@@ -1,0 +1,45 @@
+{
+  "structure_id": "wabash_avenue_methodist_church_1871",
+  "view": "jevne_almini_p28",
+  "glb": "assets/gltf/wabash_avenue_methodist_church_1871__church_1857_1871.glb",
+  "glb_sha256": "84cbe39357ac0a3b25e33f0827bd34e3e33987ba6299062c05a6a00b7808a1b1",
+  "camera_sha256": "068efe7c56175847e97b82aac59dd76f79616b9f33e6fa2bcc508ef98170ab8a",
+  "photo_sha256": "391180b7ec1027e8f6095192525d64815f90d7271d369c9476195ca03f28b935",
+  "side_by_side": "docs/RESEARCH/photo-match/wabash_avenue_methodist_church_1871/jevne_almini_p28-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The side to Harrison Street of seven buttressed bays, each a pointed basement window under a tall pointed window, its eaves and the slated gable roof stand where the plate draws them.",
+      "status": "fixed"
+    },
+    {
+      "what": "The front's steep gable stood free above the roof (first build ended it at the roof); now a stone gable to 28.6 m with its finial, the great pointed window and pointed door under it, a lancet either side.",
+      "status": "fixed"
+    },
+    {
+      "what": "The two corner turrets: raised 2.5 m after the first render (tips now level with the plate's) - a square shaft with lancets, an upper stage, the octagonal belfry and spire.",
+      "status": "fixed"
+    },
+    {
+      "what": "The buttress pinnacles flanking the gable: lengthened to stand clear above its shoulders as drawn.",
+      "status": "fixed"
+    },
+    {
+      "what": "The turrets' belfries are plain octagons where the plate draws gablets and crockets, and the side buttresses are plain where it draws them stepped; under a foot at the plate's distance.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The roof is built 10.5 m high to a 24.2 m ridge, between the letterpress (75 ft, 22.9 m, to the apex) and the plate, which draws it steeper; on the side-by-side the ridge lines agree within about a foot.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The plate is monochrome: the stone's and slate's colours, and the chimneys' brick, are the kit's, not read from it.",
+      "status": "not shown"
+    },
+    {
+      "what": "The north side, the rear and the houses, trees and Wabash Avenue's distant spire beyond are not drawn or not part of this structure.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

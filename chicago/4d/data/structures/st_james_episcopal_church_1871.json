@@ -1,0 +1,1079 @@
+{
+  "id": "st_james_episcopal_church_1871",
+  "name": "St. James' Church (Episcopal), Cass and Huron Streets",
+  "archetype": "landmark_1871",
+  "function": {
+    "value": "church",
+    "confidence": "attested",
+    "sources": [
+      "andreas_1885_v2"
+    ],
+    "note": "St. James' Church, the first Episcopal church organized in Chicago, in its building on the south-east corner of Cass and Huron Streets from 27 December 1857 (Andreas vol. 2, p. 409)."
+  },
+  "built": {
+    "value": 1857,
+    "confidence": "attested",
+    "sources": [
+      "andreas_1885_v2"
+    ],
+    "note": "The new building of Athens stone was first used on 27 December 1857; the tower on its north-west corner and the stone front carried to the street line, with a vestibule and a chapel over it, were built in 1868-1870 and the church celebrated their completion on Christmas eve 1870 (Andreas vol. 2, pp. 409-410)."
+  },
+  "research_note": "ST. JAMES' CHURCH, built by T-3955 for the 1871 scene to P. B. Greene's stereograph 'St. James Church' (Views in Chicago & Vicinity Before and After the Fire; Newberry Library) and C. R. Clark's photograph of it before the fire (Newberry Library). Andreas (vol. 2, pp. 409-410): a handsome edifice of Athens stone on the south-east corner of Cass and Huron Streets, occupied from December 1857; in 1868 the congregation 'resolved to place a tower on the northwest corner of the building, and to carry a massive stone facade to the street line, forming a spacious vestibule, and over it a commodious chapel'; finished Christmas eve 1870; destroyed by the fire, the tower 'remained standing, and almost intact'. Both photographs show the tower and the new front, so they show the church as it stood in 1871. It replaces the massing block data/landmarks/research.json held at this corner (st_james_episcopal_cass_huron_1871).",
+  "phases": [
+    {
+      "id": "church_1870_1871",
+      "documented_range": {
+        "from": "1870-12-24",
+        "to": "1871-10-09",
+        "confidence": "attested",
+        "sources": [
+          "andreas_1885_v2"
+        ],
+        "note": "From the completion of the tower and front, Christmas eve 1870, to the fire of 9 October 1871 (Andreas vol. 2, p. 410)."
+      },
+      "position": {
+        "utm_e": 448015.25,
+        "utm_n": 4638259.56,
+        "rotation_deg": 359.23,
+        "symbolic_location": "South-east corner of Cass and Huron Streets, North Side, its front to Cass Street.",
+        "confidence": "inferred",
+        "sources": [
+          "andreas_1885_v2",
+          "greene_1871_st_james_church_stereo"
+        ],
+        "note": "Its front on the east building line of Cass Street, carried to the street line in 1868-70 (Andreas), its tower at the north-west corner on Huron Street's south building line, as the stereograph shows it from across the corner. The building lines are 11 m off the 1871 plan's centrelines (data/context/1871.json junction Cass/Huron, local E 931.2 N 900.9), as the neighbouring North Side records set them. The footprint's origin, the front's south end, is local E 942.55 N 863.76. CORRIDOR (T-3955): TWO TRACINGS OF ONE STREET, ABOUT ELEVEN METRES APART. The corridor is the plat's Cass Street, derived from the street control; St. James' Cass Street front stands on the east building line of the 1871 plan's Cass Street (traced from Mitchell's 1870 map, the street the 1871 scene draws and a visitor walks). St. James' stood on the south-east corner of Cass and Huron Streets (Andreas; Greene's stereograph shows its tower on the corner). The only escape (12.8 m east, then lapping Erie Street) would set it far back from the corner. Refused rather than repaired; argued in the record's own position.note.",
+        "derivation": {
+          "method": "not_derivable",
+          "reason": "Set on the 1871 plan's street lines at the corner Andreas names; no traced footprint of the church is in data/traces."
+        }
+      },
+      "footprint": {
+        "polygon": [
+          [
+            0,
+            0
+          ],
+          [
+            42.0,
+            0
+          ],
+          [
+            42.0,
+            26.14
+          ],
+          [
+            0,
+            26.14
+          ]
+        ],
+        "confidence": "reconstructed",
+        "sources": [
+          "greene_1871_st_james_church_stereo",
+          "andreas_1885_v2"
+        ],
+        "note": "The front's 26.1 m (86 ft) is the stereograph's through its camera, scaled by a man standing before the north door; the 42 m depth is reconstructed (the pictures show only the north side's first bays)."
+      },
+      "form": {
+        "composition": {
+          "value": {
+            "confidence": "attested",
+            "fire": {
+              "fate": "burned",
+              "left": "walls",
+              "sources": [
+                "andreas_1885_v2"
+              ],
+              "note": "'The beautiful church-edifice was destroyed by the great fire of 1871. The tower, however, remained standing, and almost intact' (Andreas vol. 2, p. 410, with an engraving of the ruins)."
+            },
+            "blocks": [
+              {
+                "name": "the stone front carried to Cass Street's line in 1868-1870, over the vestibule and the Sunday-school chapel: three pointed doors, five lancets in the middle under the gable's traceried window, a tall pointed window either side",
+                "box": [
+                  0.0,
+                  2.0,
+                  6.0,
+                  19.89
+                ],
+                "storeys": [
+                  6.6,
+                  8.04
+                ],
+                "wall": "limestone",
+                "trim": "stone_trim",
+                "confidence": "attested",
+                "sources": [
+                  "greene_1871_st_james_church_stereo",
+                  "newberry_clark_prefire_st_james_church"
+                ],
+                "water_table": 0.6,
+                "belts": [
+                  1
+                ],
+                "cornice": {
+                  "kind": "light",
+                  "proj": 0.3,
+                  "material": "stone_trim"
+                },
+                "roof": {
+                  "kind": "gable",
+                  "h": 9.56,
+                  "eave": 0.3,
+                  "covering": "slate",
+                  "ridge": "x"
+                },
+                "faces": {
+                  "W": {
+                    "bays": {
+                      "at": [
+                        2.7,
+                        6.4,
+                        7.5,
+                        8.7,
+                        9.9,
+                        11.0,
+                        15.8
+                      ]
+                    },
+                    "storeys": [
+                      null,
+                      {
+                        "kind": "pointed",
+                        "w": 0.75,
+                        "h": 5.0,
+                        "sill": 1.1,
+                        "hood": "none"
+                      }
+                    ],
+                    "override": [
+                      {
+                        "bays": [
+                          0
+                        ],
+                        "storeys": [
+                          0
+                        ],
+                        "kind": "door_pointed",
+                        "w": 1.9,
+                        "h": 5.4,
+                        "sill": 0.0
+                      },
+                      {
+                        "bays": [
+                          3
+                        ],
+                        "storeys": [
+                          0
+                        ],
+                        "kind": "door_pointed",
+                        "w": 2.6,
+                        "h": 6.2,
+                        "sill": 0.0
+                      },
+                      {
+                        "bays": [
+                          6
+                        ],
+                        "storeys": [
+                          0
+                        ],
+                        "kind": "door_pointed",
+                        "w": 1.8,
+                        "h": 5.4,
+                        "sill": 0.0
+                      },
+                      {
+                        "bays": [
+                          0,
+                          6
+                        ],
+                        "storeys": [
+                          1
+                        ],
+                        "kind": "pointed",
+                        "w": 1.6,
+                        "h": 5.1,
+                        "sill": 1.1
+                      }
+                    ]
+                  },
+                  "N": "none",
+                  "S": {
+                    "bays": {
+                      "at": [
+                        3.0
+                      ]
+                    },
+                    "storeys": [
+                      null,
+                      {
+                        "kind": "pointed",
+                        "w": 1.4,
+                        "h": 4.6,
+                        "sill": 1.4,
+                        "hood": "none"
+                      }
+                    ],
+                    "confidence": "reconstructed"
+                  },
+                  "E": "none"
+                }
+              },
+              {
+                "name": "the front's south corner buttress",
+                "box": [
+                  0.0,
+                  0.0,
+                  6.0,
+                  2.0
+                ],
+                "storeys": [
+                  6.6,
+                  8.04
+                ],
+                "wall": "limestone",
+                "trim": "stone_trim",
+                "confidence": "attested",
+                "sources": [
+                  "greene_1871_st_james_church_stereo"
+                ],
+                "water_table": 0.6,
+                "cornice": {
+                  "kind": "light",
+                  "proj": 0.2,
+                  "material": "stone_trim"
+                },
+                "roof": {
+                  "kind": "flat",
+                  "covering": "tin"
+                },
+                "faces": {
+                  "W": "blank",
+                  "S": "blank",
+                  "N": "none",
+                  "E": "none"
+                }
+              },
+              {
+                "name": "the tower on the north-west corner, of 1868-1870, which stood through the fire",
+                "box": [
+                  0.0,
+                  19.89,
+                  6.25,
+                  26.14
+                ],
+                "storeys": [
+                  6.6,
+                  8.65,
+                  6.2
+                ],
+                "wall": "limestone",
+                "trim": "stone_trim",
+                "confidence": "attested",
+                "sources": [
+                  "greene_1871_st_james_church_stereo",
+                  "newberry_clark_prefire_st_james_church",
+                  "andreas_1885_v2"
+                ],
+                "water_table": 0.6,
+                "belts": [
+                  1,
+                  2
+                ],
+                "cornice": {
+                  "kind": "light",
+                  "proj": 0.25,
+                  "material": "stone_trim"
+                },
+                "roof": {
+                  "kind": "flat",
+                  "covering": "tin"
+                },
+                "faces": {
+                  "W": {
+                    "bays": {
+                      "at": [
+                        3.125
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "pointed",
+                        "w": 1.0,
+                        "h": 2.8,
+                        "sill": 1.4,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "pointed",
+                        "w": 1.4,
+                        "h": 4.7,
+                        "sill": 1.4,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "pointed",
+                        "w": 0.8,
+                        "h": 1.0,
+                        "sill": 2.6,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "N": {
+                    "bays": {
+                      "at": [
+                        3.125
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "pointed",
+                        "w": 1.0,
+                        "h": 2.8,
+                        "sill": 1.4,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "pointed",
+                        "w": 1.4,
+                        "h": 4.7,
+                        "sill": 1.4,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "pointed",
+                        "w": 0.8,
+                        "h": 1.0,
+                        "sill": 2.6,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "S": "none",
+                  "E": "blank"
+                }
+              },
+              {
+                "name": "the church of 1857 behind, its buttressed sides and tall pointed windows",
+                "box": [
+                  6.0,
+                  0.0,
+                  42.0,
+                  26.14
+                ],
+                "storeys": [
+                  9.2
+                ],
+                "wall": "limestone",
+                "trim": "stone_trim",
+                "confidence": "attested",
+                "sources": [
+                  "greene_1871_st_james_church_stereo",
+                  "andreas_1885_v2"
+                ],
+                "water_table": 0.6,
+                "cornice": {
+                  "kind": "light",
+                  "proj": 0.35,
+                  "material": "stone_trim"
+                },
+                "roof": {
+                  "kind": "gable",
+                  "h": 11.0,
+                  "eave": 0.4,
+                  "covering": "slate",
+                  "ridge": "x"
+                },
+                "faces": {
+                  "N": {
+                    "bays": {
+                      "at": [
+                        3.0,
+                        10.0,
+                        17.4,
+                        24.8,
+                        32.0
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "pointed",
+                        "w": 1.6,
+                        "h": 5.6,
+                        "sill": 1.8,
+                        "hood": "none"
+                      }
+                    ],
+                    "pilasters": [
+                      {
+                        "s": 6.4,
+                        "w": 0.9,
+                        "proj": 0.7,
+                        "joints": false
+                      },
+                      {
+                        "s": 13.6,
+                        "w": 0.9,
+                        "proj": 0.7,
+                        "joints": false
+                      },
+                      {
+                        "s": 21.0,
+                        "w": 0.9,
+                        "proj": 0.7,
+                        "joints": false
+                      },
+                      {
+                        "s": 28.6,
+                        "w": 0.9,
+                        "proj": 0.7,
+                        "joints": false
+                      }
+                    ]
+                  },
+                  "S": {
+                    "bays": {
+                      "at": [
+                        4.0,
+                        11.2,
+                        18.6,
+                        25.8,
+                        33.0
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "pointed",
+                        "w": 1.6,
+                        "h": 5.6,
+                        "sill": 1.8,
+                        "hood": "none"
+                      }
+                    ],
+                    "pilasters": [
+                      {
+                        "s": 7.6,
+                        "w": 0.9,
+                        "proj": 0.7,
+                        "joints": false
+                      },
+                      {
+                        "s": 15.0,
+                        "w": 0.9,
+                        "proj": 0.7,
+                        "joints": false
+                      },
+                      {
+                        "s": 22.2,
+                        "w": 0.9,
+                        "proj": 0.7,
+                        "joints": false
+                      },
+                      {
+                        "s": 29.4,
+                        "w": 0.9,
+                        "proj": 0.7,
+                        "joints": false
+                      }
+                    ],
+                    "confidence": "reconstructed"
+                  },
+                  "E": {
+                    "bays": {
+                      "at": [
+                        13.07
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "pointed",
+                        "w": 4.0,
+                        "h": 7.0,
+                        "sill": 1.6,
+                        "hood": "none"
+                      }
+                    ],
+                    "confidence": "reconstructed"
+                  },
+                  "W": "none"
+                }
+              }
+            ],
+            "towers": [
+              {
+                "name": "the belfry stage, paired louvred pointed openings on each face, under an open parapet",
+                "at": [
+                  3.125,
+                  23.015
+                ],
+                "z0": 21.45,
+                "plan": "square",
+                "wall": "limestone",
+                "stages": [
+                  {
+                    "w": 6.25,
+                    "h": 8.46,
+                    "openings": {
+                      "kind": "pointed",
+                      "count": 2,
+                      "w": 1.0,
+                      "h": 4.7,
+                      "sill": 1.8,
+                      "louvre": true
+                    },
+                    "cornice_proj": 0.35,
+                    "battlement": {
+                      "h": 1.3,
+                      "base": 0.3,
+                      "merlon": 0.5,
+                      "gap": 0.35,
+                      "depth": 0.35
+                    }
+                  }
+                ],
+                "cap": {
+                  "kind": "flat"
+                },
+                "confidence": "attested",
+                "sources": [
+                  "greene_1871_st_james_church_stereo",
+                  "newberry_clark_prefire_st_james_church"
+                ]
+              },
+              {
+                "at": [
+                  0.5,
+                  25.64
+                ],
+                "z0": 30.3,
+                "plan": "octagon",
+                "wall": "limestone",
+                "stages": [
+                  {
+                    "w": 1.1,
+                    "h": 2.6,
+                    "cornice_proj": 0.08
+                  }
+                ],
+                "cap": {
+                  "kind": "pyramid",
+                  "h": 6.0,
+                  "covering": "stone_trim"
+                },
+                "finial": 0.7,
+                "confidence": "attested",
+                "sources": [
+                  "greene_1871_st_james_church_stereo"
+                ]
+              },
+              {
+                "at": [
+                  5.75,
+                  25.64
+                ],
+                "z0": 30.3,
+                "plan": "octagon",
+                "wall": "limestone",
+                "stages": [
+                  {
+                    "w": 1.0,
+                    "h": 2.2,
+                    "cornice_proj": 0.08
+                  }
+                ],
+                "cap": {
+                  "kind": "pyramid",
+                  "h": 5.0,
+                  "covering": "stone_trim"
+                },
+                "finial": 0.7,
+                "confidence": "attested",
+                "sources": [
+                  "greene_1871_st_james_church_stereo"
+                ]
+              },
+              {
+                "at": [
+                  0.5,
+                  20.39
+                ],
+                "z0": 30.3,
+                "plan": "octagon",
+                "wall": "limestone",
+                "stages": [
+                  {
+                    "w": 1.0,
+                    "h": 2.2,
+                    "cornice_proj": 0.08
+                  }
+                ],
+                "cap": {
+                  "kind": "pyramid",
+                  "h": 4.8,
+                  "covering": "stone_trim"
+                },
+                "finial": 0.7,
+                "confidence": "attested",
+                "sources": [
+                  "greene_1871_st_james_church_stereo"
+                ]
+              },
+              {
+                "at": [
+                  5.75,
+                  20.39
+                ],
+                "z0": 30.3,
+                "plan": "octagon",
+                "wall": "limestone",
+                "stages": [
+                  {
+                    "w": 1.0,
+                    "h": 2.2,
+                    "cornice_proj": 0.08
+                  }
+                ],
+                "cap": {
+                  "kind": "pyramid",
+                  "h": 4.8,
+                  "covering": "stone_trim"
+                },
+                "finial": 0.7,
+                "confidence": "reconstructed",
+                "sources": [
+                  "greene_1871_st_james_church_stereo"
+                ]
+              },
+              {
+                "at": [
+                  -0.2,
+                  15.5
+                ],
+                "z0": 0.0,
+                "plan": "square",
+                "wall": "limestone",
+                "stages": [
+                  {
+                    "w": 1.0,
+                    "h": 21.5,
+                    "cornice_proj": 0.08
+                  }
+                ],
+                "cap": {
+                  "kind": "pyramid",
+                  "h": 3.3,
+                  "covering": "stone_trim"
+                },
+                "finial": 0.7,
+                "confidence": "attested",
+                "sources": [
+                  "greene_1871_st_james_church_stereo"
+                ]
+              },
+              {
+                "at": [
+                  -0.2,
+                  7.3
+                ],
+                "z0": 0.0,
+                "plan": "square",
+                "wall": "limestone",
+                "stages": [
+                  {
+                    "w": 1.0,
+                    "h": 21.5,
+                    "cornice_proj": 0.08
+                  }
+                ],
+                "cap": {
+                  "kind": "pyramid",
+                  "h": 3.3,
+                  "covering": "stone_trim"
+                },
+                "finial": 0.7,
+                "confidence": "attested",
+                "sources": [
+                  "greene_1871_st_james_church_stereo"
+                ]
+              },
+              {
+                "at": [
+                  0.6,
+                  1.0
+                ],
+                "z0": 0.0,
+                "plan": "square",
+                "wall": "limestone",
+                "stages": [
+                  {
+                    "w": 1.4,
+                    "h": 17.8,
+                    "cornice_proj": 0.08
+                  }
+                ],
+                "cap": {
+                  "kind": "pyramid",
+                  "h": 4.0,
+                  "covering": "stone_trim"
+                },
+                "finial": 0.7,
+                "confidence": "attested",
+                "sources": [
+                  "greene_1871_st_james_church_stereo"
+                ]
+              },
+              {
+                "at": [
+                  13.4,
+                  26.59
+                ],
+                "z0": 0.0,
+                "plan": "square",
+                "wall": "limestone",
+                "stages": [
+                  {
+                    "w": 0.8,
+                    "h": 10.8,
+                    "cornice_proj": 0.08
+                  }
+                ],
+                "cap": {
+                  "kind": "pyramid",
+                  "h": 2.0,
+                  "covering": "stone_trim"
+                },
+                "finial": 0.7,
+                "confidence": "attested",
+                "sources": [
+                  "greene_1871_st_james_church_stereo"
+                ]
+              },
+              {
+                "at": [
+                  20.8,
+                  26.59
+                ],
+                "z0": 0.0,
+                "plan": "square",
+                "wall": "limestone",
+                "stages": [
+                  {
+                    "w": 0.8,
+                    "h": 10.8,
+                    "cornice_proj": 0.08
+                  }
+                ],
+                "cap": {
+                  "kind": "pyramid",
+                  "h": 2.0,
+                  "covering": "stone_trim"
+                },
+                "finial": 0.7,
+                "confidence": "attested",
+                "sources": [
+                  "greene_1871_st_james_church_stereo"
+                ]
+              },
+              {
+                "at": [
+                  28.4,
+                  26.59
+                ],
+                "z0": 0.0,
+                "plan": "square",
+                "wall": "limestone",
+                "stages": [
+                  {
+                    "w": 0.8,
+                    "h": 10.8,
+                    "cornice_proj": 0.08
+                  }
+                ],
+                "cap": {
+                  "kind": "pyramid",
+                  "h": 2.0,
+                  "covering": "stone_trim"
+                },
+                "finial": 0.7,
+                "confidence": "attested",
+                "sources": [
+                  "greene_1871_st_james_church_stereo"
+                ]
+              },
+              {
+                "at": [
+                  35.6,
+                  26.59
+                ],
+                "z0": 0.0,
+                "plan": "square",
+                "wall": "limestone",
+                "stages": [
+                  {
+                    "w": 0.8,
+                    "h": 10.8,
+                    "cornice_proj": 0.08
+                  }
+                ],
+                "cap": {
+                  "kind": "pyramid",
+                  "h": 2.0,
+                  "covering": "stone_trim"
+                },
+                "finial": 0.7,
+                "confidence": "attested",
+                "sources": [
+                  "greene_1871_st_james_church_stereo"
+                ]
+              },
+              {
+                "at": [
+                  13.4,
+                  -0.45
+                ],
+                "z0": 0.0,
+                "plan": "square",
+                "wall": "limestone",
+                "stages": [
+                  {
+                    "w": 0.8,
+                    "h": 10.8,
+                    "cornice_proj": 0.08
+                  }
+                ],
+                "cap": {
+                  "kind": "pyramid",
+                  "h": 2.0,
+                  "covering": "stone_trim"
+                },
+                "finial": 0.7,
+                "confidence": "reconstructed",
+                "sources": [
+                  "greene_1871_st_james_church_stereo"
+                ]
+              },
+              {
+                "at": [
+                  20.8,
+                  -0.45
+                ],
+                "z0": 0.0,
+                "plan": "square",
+                "wall": "limestone",
+                "stages": [
+                  {
+                    "w": 0.8,
+                    "h": 10.8,
+                    "cornice_proj": 0.08
+                  }
+                ],
+                "cap": {
+                  "kind": "pyramid",
+                  "h": 2.0,
+                  "covering": "stone_trim"
+                },
+                "finial": 0.7,
+                "confidence": "reconstructed",
+                "sources": [
+                  "greene_1871_st_james_church_stereo"
+                ]
+              },
+              {
+                "at": [
+                  28.4,
+                  -0.45
+                ],
+                "z0": 0.0,
+                "plan": "square",
+                "wall": "limestone",
+                "stages": [
+                  {
+                    "w": 0.8,
+                    "h": 10.8,
+                    "cornice_proj": 0.08
+                  }
+                ],
+                "cap": {
+                  "kind": "pyramid",
+                  "h": 2.0,
+                  "covering": "stone_trim"
+                },
+                "finial": 0.7,
+                "confidence": "reconstructed",
+                "sources": [
+                  "greene_1871_st_james_church_stereo"
+                ]
+              },
+              {
+                "at": [
+                  35.6,
+                  -0.45
+                ],
+                "z0": 0.0,
+                "plan": "square",
+                "wall": "limestone",
+                "stages": [
+                  {
+                    "w": 0.8,
+                    "h": 10.8,
+                    "cornice_proj": 0.08
+                  }
+                ],
+                "cap": {
+                  "kind": "pyramid",
+                  "h": 2.0,
+                  "covering": "stone_trim"
+                },
+                "finial": 0.7,
+                "confidence": "reconstructed",
+                "sources": [
+                  "greene_1871_st_james_church_stereo"
+                ]
+              }
+            ],
+            "face_boxes": [
+              {
+                "name": "the traceried window in the gable over the lancets: its jambs",
+                "block": 0,
+                "face": "W",
+                "s0": 7.05,
+                "s1": 10.35,
+                "z0": 14.9,
+                "z1": 17.4,
+                "d0": 0.0,
+                "d1": 0.06,
+                "material": "backing",
+                "confidence": "attested",
+                "sources": [
+                  "greene_1871_st_james_church_stereo"
+                ]
+              },
+              {
+                "name": "the gable window's hood moulding",
+                "block": 0,
+                "face": "W",
+                "s0": 6.85,
+                "s1": 10.55,
+                "z0": 14.75,
+                "z1": 14.95,
+                "d0": 0.0,
+                "d1": 0.15,
+                "material": "stone_trim",
+                "confidence": "attested",
+                "sources": [
+                  "greene_1871_st_james_church_stereo"
+                ]
+              },
+              {
+                "name": "the string course under the lancets",
+                "block": 0,
+                "face": "W",
+                "s0": 5.6,
+                "s1": 11.8,
+                "z0": 7.35,
+                "z1": 7.6,
+                "d0": 0.0,
+                "d1": 0.2,
+                "material": "stone_trim",
+                "confidence": "attested",
+                "sources": [
+                  "greene_1871_st_james_church_stereo"
+                ]
+              }
+            ],
+            "pediments": [
+              {
+                "name": "the gable window's pointed head",
+                "block": 0,
+                "face": "W",
+                "s": 8.7,
+                "w": 3.3,
+                "h": 1.9,
+                "z": 17.4,
+                "depth": 0.06,
+                "kind": "pediment",
+                "material": "backing",
+                "covering": "stone_trim",
+                "confidence": "attested",
+                "sources": [
+                  "greene_1871_st_james_church_stereo"
+                ]
+              }
+            ],
+            "steps": [
+              {
+                "block": 0,
+                "face": "W",
+                "s0": 7.1,
+                "s1": 10.3,
+                "n": 3,
+                "rise": 0.17,
+                "tread": 0.35,
+                "confidence": "attested",
+                "sources": [
+                  "greene_1871_st_james_church_stereo"
+                ]
+              },
+              {
+                "block": 0,
+                "face": "W",
+                "s0": 1.5,
+                "s1": 3.9,
+                "n": 3,
+                "rise": 0.17,
+                "tread": 0.35,
+                "confidence": "attested",
+                "sources": [
+                  "greene_1871_st_james_church_stereo"
+                ]
+              },
+              {
+                "block": 0,
+                "face": "W",
+                "s0": 14.7,
+                "s1": 16.9,
+                "n": 3,
+                "rise": 0.17,
+                "tread": 0.35,
+                "confidence": "attested",
+                "sources": [
+                  "greene_1871_st_james_church_stereo"
+                ]
+              }
+            ],
+            "note": "The church as finished at Christmas 1870, read off P. B. Greene's stereograph from the north-west across Cass and Huron Streets (camera solved, data/reference_views/st_james_episcopal_church_1871/) and C. R. Clark's photograph from the south-west: the square tower at the corner with its pointed windows, louvred belfry, open parapet and corner pinnacles, the near one tallest; the gabled stone front with three pointed doors, five lancets and the traceried gable window between pinnacled buttresses; the buttressed north side with its pointed windows. Reconstructed: the scale (a figure at the north door), the depth of the church and its east end and south side, which neither picture shows whole. Drawn plainly: the gable window as a dark panel and the tracery and crockets left off.",
+            "sources": [
+              "greene_1871_st_james_church_stereo",
+              "newberry_clark_prefire_st_james_church",
+              "andreas_1885_v2"
+            ]
+          },
+          "confidence": "attested",
+          "sources": [
+            "greene_1871_st_james_church_stereo",
+            "newberry_clark_prefire_st_james_church",
+            "andreas_1885_v2"
+          ],
+          "note": "Built to the photographs; see the research note and L-1871-missing-buildings-3955."
+        }
+      }
+    }
+  ],
+  "land_owner": {
+    "value": "The ground was entered by Robert A Kenzie, 7 May 1831",
+    "confidence": "inferred",
+    "sources": [
+      "isa_public_domain_land_tract_sales"
+    ],
+    "note": "KINZIE'S ADDITION. The north fraction of section 10 is the section north of the river, which is why the register prints 102.29 acres and not a quarter's 160. It is resolved as the section's own grid box clipped to the committed north bank of the main stem (`e1834_harbor_cut/shoreline.geojson`), so no boundary here is authored. The two rows the register carries for it — one plain, one with the school-section marker — are the same entry printed twice. THE REGISTER SPELLS THE PURCHASER MORE THAN ONE WAY for this same tract — Robert A Kenzie; Robert A Kinzie — and the spellings are carried rather than merged, which is the land_sales crosswalk's standing rule: tract agreement is where two spellings MIGHT be one man and is never proof that they are. THE MARGIN IS 94 m: this footprint stands that far inside the tract's nearest boundary, which is more than twice the working horizontal uncertainty of anything traced off the 1834 sheets (about 20 m), so the assignment survives the error the construction carries. WHAT THIS ROW CLAIMS AND WHAT IT DOES NOT. It claims that the tract the Illinois State Archives' land-sale register describes contains this structure's committed position — the patent for this ground was ENTERED by this man on this date. It does not claim he still held the ground on 1 July 1835, that he lived here, or that he ever stood on it: a sale is a transaction, and the register's only column about residence names a county. THE SECTION LINES ARE CONSTRUCTED, NOT TRACED (L219): the grid is carried from the single PLSS corner at State & Madison, on the plat's own east-west bearing, in nominal one-mile squares.",
+    "tract": "the north fraction of section 10",
+    "entries": [
+      "ls0058",
+      "ls0059"
+    ],
+    "date_purchased": "1831-05-07",
+    "type_of_sale": "federal land sale (cash entry)",
+    "margin_m": 93.6,
+    "generated_by": "tools/resolve_land_tracts.py --build"
+  }
+}

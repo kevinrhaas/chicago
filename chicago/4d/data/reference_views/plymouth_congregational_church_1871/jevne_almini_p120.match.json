@@ -1,0 +1,41 @@
+{
+  "structure_id": "plymouth_congregational_church_1871",
+  "view": "jevne_almini_p120",
+  "glb": "assets/gltf/plymouth_congregational_church_1871__church_1867_1871.glb",
+  "glb_sha256": "bdaf9cc8ae9f0768576a3c5c5ea9820ab53183ab978bb7d2d7260290763d661a",
+  "camera_sha256": "fe0ffca7506d2633f3a685deebfa238c69d29cd9e74964736556a29343c23172",
+  "photo_sha256": "741c9b74c14c80e1117e1947a89d4e3497c0ef493b0f2e0ce38fcd47f30ed8ae",
+  "side_by_side": "docs/RESEARCH/photo-match/plymouth_congregational_church_1871/jevne_almini_p120-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The front's middle rising to its gable between the two buttress towers with their gableted stages and spires, the four tall round-arched windows, the round window and the lettered board PLYMOUTH / CONGREGATIONAL CHURCH, and the aisles' doors and windows either side, stand where the plate draws them.",
+      "status": "fixed"
+    },
+    {
+      "what": "The side along Eldridge Court of six buttressed bays in two tiers and the north transept's gable at the rear with its tall windows; the buttresses were first built 0.6 m deep and hid the side's windows at this angle, now 0.35 m.",
+      "status": "fixed"
+    },
+    {
+      "what": "The porch of the great door: its gable is now trimmed so it reads against the front (first built in the wall's stone, it vanished into it).",
+      "status": "fixed"
+    },
+    {
+      "what": "The board is built straight where the plate arches it; the round window reads round-headed at this size; the gable's corbel table, the small lancets in the aisles' raking parapets and the crockets are not modelled; each under a foot at the plate's distance.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The side's windows read darker and the side a little longer in the plate than through its solved camera: the lithograph's side recedes more slowly than its front (residuals up to 8 px).",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The plate is monochrome: the stone's and slate's colours are the kit's. The brick of the south side, the south transept and the rear (letterpress) is not in view.",
+      "status": "not shown"
+    },
+    {
+      "what": "The houses beyond, the trees and Eldridge Court's lamps are not part of this structure.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

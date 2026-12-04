@@ -1,0 +1,28 @@
+{
+  "id": "newberry_clark_1871_unity_church_ruins",
+  "type": "photograph",
+  "citation": "C. R. (Charles R.) Clark, 'Chicago Fire of 1871: Unity Church', mounted photograph in the C. R. Clark photograph book of Chicago before and after the fire of 1871. The Newberry Library, Chicago, Midwest MS Clark, Box 1, Folder 35.",
+  "author": "Charles R. Clark, compiler of the album; the photographer is not named",
+  "date": "1871 (the Newberry's date; after the fire of 9 October 1871)",
+  "describes_date": "1871",
+  "repository": "The Newberry Library, through the CARLI digital collections (collection nby_chicago, item 1685, file mms_clark_bx_1_fl_035_o2.jpg).",
+  "url": "https://collections.carli.illinois.edu/digital/collection/nby_chicago/id/1685",
+  "locator": "The whole print: the ruin from across Dearborn Avenue, nearly square to the front: the two square towers at the front's corners with corner buttresses, three pointed windows one over another on each, a bevelled cornice and an octagonal belfry of tall pointed openings, burned open at the top; the front between them broken down above the porch; the gabled porch with a finial and a deep pointed arch; a narrow pointed window either side of the porch; a picket fence before it and a shed to the south.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A photograph made in 1871 and mounted in the album; public domain. The Newberry makes its digital collections available for any lawful purpose.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-04 (T-3955) from the CARLI IIIF image server at 2000 x 1877 px (sha256 209d89e4...); the print cropped to 1884 x 1769 px and committed as data/sources/assets/landmarks_1871_t3955/clark_1871_unity_church_ruins.jpg; a camera is set on it in data/reference_views/unity_church_unitarian_1871/.",
+  "note": "It shows the ruin, which Andreas says kept its walls and towers: read for the front's elements, their order and proportions, and the towers' heights to their belfries. The spires, the roofs and the gable had burned or fallen.",
+  "what_it_supplies": [
+    "the front: the two towers, their windows, buttresses and belfries, the porch and the front's windows",
+    "heights through its camera at a reconstructed scale"
+  ],
+  "what_it_does_not_supply": [
+    "measured dimensions",
+    "the spires and the roofs (burned)",
+    "the sides and the east end",
+    "colour"
+  ]
+}

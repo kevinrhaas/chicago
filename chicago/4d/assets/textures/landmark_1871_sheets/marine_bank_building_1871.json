@@ -1,0 +1,22 @@
+{
+ "_doc": "Written by tools/paint_landmark_sheets.py from data/landmarks/sheets/marine_bank_building_1871.json: each board's UV rectangle [u0, v0, u1, v1] in the sheet (glTF's, v down from the top).",
+ "sheet": "marine_bank_building_1871.jpg",
+ "px": [
+  2048,
+  256
+ ],
+ "boards": {
+  "insurance": [
+   0.002197,
+   0.017578,
+   0.620361,
+   0.162109
+  ],
+  "marine_bank": [
+   0.624756,
+   0.017578,
+   0.70874,
+   0.150391
+  ]
+ }
+}

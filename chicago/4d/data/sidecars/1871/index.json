@@ -175,6 +175,12 @@
       "asset": "gltf/cemetery_dead_house_1871__dead_house_1860_1871.glb"
     },
     {
+      "id": "centenary_methodist_church_1871",
+      "name": "Centenary Methodist Episcopal Church, West Monroe Street",
+      "sidecar": "sidecars/1871/centenary_methodist_church_1871.json",
+      "asset": "gltf/centenary_methodist_church_1871__church_1867_1871.glb"
+    },
+    {
       "id": "central_elevator_a_1871",
       "name": "Illinois Central Elevator A",
       "sidecar": "sidecars/1871/central_elevator_a_1871.json",
@@ -217,6 +223,12 @@
       "asset": "gltf/chicago_water_tower_1871__tower_1869_1871.glb"
     },
     {
+      "id": "city_armory_1871",
+      "name": "The Armory, Franklin and Adams Streets",
+      "sidecar": "sidecars/1871/city_armory_1871.json",
+      "asset": "gltf/city_armory_1871__armory_1857_1871.glb"
+    },
+    {
       "id": "clinton_mather_drug_store_1871",
       "name": "The drug store at the north-west corner of Clinton and Mather Streets",
       "sidecar": "sidecars/1871/clinton_mather_drug_store_1871.json",
@@ -233,6 +245,12 @@
       "name": "The row north of the drug store, Clinton Street west side, north of Mather",
       "sidecar": "sidecars/1871/clinton_street_row_1871.json",
       "asset": "gltf/clinton_street_row_1871__row_1871.glb"
+    },
+    {
+      "id": "cnw_wells_street_depot_1871",
+      "name": "The North-Western's Wells Street depot",
+      "sidecar": "sidecars/1871/cnw_wells_street_depot_1871.json",
+      "asset": "gltf/cnw_wells_street_depot_1871__depot_1865_1871.glb"
     },
     {
       "id": "cook_county_court_house_1871",
@@ -295,6 +313,12 @@
       "asset": "gltf/drake_block_1871__block_1871.glb"
     },
     {
+      "id": "eighth_presbyterian_church_1871",
+      "name": "Eighth Presbyterian Church, West Washington and Robey Streets",
+      "sidecar": "sidecars/1871/eighth_presbyterian_church_1871.json",
+      "asset": "gltf/eighth_presbyterian_church_1871__church_1867_1871.glb"
+    },
+    {
       "id": "farwell_hall_1871",
       "name": "Farwell Hall, Madison Street",
       "sidecar": "sidecars/1871/farwell_hall_1871.json",
@@ -305,6 +329,12 @@
       "name": "Field, Leiter & Co., State and Washington Streets",
       "sidecar": "sidecars/1871/field_leiter_1871.json",
       "asset": "gltf/field_leiter_1871__store_1868_1871.glb"
+    },
+    {
+      "id": "first_baptist_church_1871",
+      "name": "First Baptist Church, Wabash Avenue south of Hubbard Court",
+      "sidecar": "sidecars/1871/first_baptist_church_1871.json",
+      "asset": "gltf/first_baptist_church_1871__church_1866_1871.glb"
     },
     {
       "id": "first_national_bank_1871",
@@ -319,10 +349,28 @@
       "asset": "gltf/forbes_cottage_1871__cottage_1871.glb"
     },
     {
+      "id": "fort_wayne_freight_depot_north_1871",
+      "name": "The Fort Wayne freight depot, Madison Street to Monroe Street",
+      "sidecar": "sidecars/1871/fort_wayne_freight_depot_north_1871.json",
+      "asset": "gltf/fort_wayne_freight_depot_north_1871__freight_depot_1862_1871.glb"
+    },
+    {
+      "id": "fort_wayne_freight_depot_south_1871",
+      "name": "The Fort Wayne freight depot, Monroe Street to Adams Street",
+      "sidecar": "sidecars/1871/fort_wayne_freight_depot_south_1871.json",
+      "asset": "gltf/fort_wayne_freight_depot_south_1871__freight_depot_1862_1871.glb"
+    },
+    {
       "id": "galena_elevator_1871",
       "name": "Galena Elevator",
       "sidecar": "sidecars/1871/galena_elevator_1871.json",
       "asset": "gltf/galena_elevator_1871__elevator_1871.glb"
+    },
+    {
+      "id": "george_f_rumsey_house_1871",
+      "name": "George F. Rumsey's house, Huron and Rush Streets",
+      "sidecar": "sidecars/1871/george_f_rumsey_house_1871.json",
+      "asset": "gltf/george_f_rumsey_house_1871__house_1871.glb"
     },
     {
       "id": "grand_pacific_hotel_1871",
@@ -347,6 +395,12 @@
       "name": "The Huntoon Place, Harrison and Clinton Streets",
       "sidecar": "sidecars/1871/huntoon_house_1871.json",
       "asset": "gltf/huntoon_house_1871__house_1838_1871.glb"
+    },
+    {
+      "id": "ic_round_house_1871",
+      "name": "The Illinois Central round house",
+      "sidecar": "sidecars/1871/ic_round_house_1871.json",
+      "asset": "gltf/ic_round_house_1871__round_house_1866_1871.glb"
     },
     {
       "id": "illinois_central_land_department_1871",
@@ -385,6 +439,18 @@
       "asset": "gltf/madison_low_front_east_of_green_room_1871__shop_by_1871.glb"
     },
     {
+      "id": "marine_bank_building_1871",
+      "name": "Marine Bank Building, Lake and LaSalle Streets",
+      "sidecar": "sidecars/1871/marine_bank_building_1871.json",
+      "asset": "gltf/marine_bank_building_1871__bank_1858_1871.glb"
+    },
+    {
+      "id": "matteson_house_1871",
+      "name": "Matteson House",
+      "sidecar": "sidecars/1871/matteson_house_1871.json",
+      "asset": "gltf/matteson_house_1871__hotel_1866_1871.glb"
+    },
+    {
       "id": "mcvickers_theatre_1871",
       "name": "McVicker's Theatre, Madison Street",
       "sidecar": "sidecars/1871/mcvickers_theatre_1871.json",
@@ -413,6 +479,12 @@
       "name": "National Elevator",
       "sidecar": "sidecars/1871/national_elevator_1871.json",
       "asset": "gltf/national_elevator_1871__elevator_1871.glb"
+    },
+    {
+      "id": "north_presbyterian_church_1871",
+      "name": "North Presbyterian Church (the Fourth Presbyterian Church's from 1871), Cass and Indiana Streets",
+      "sidecar": "sidecars/1871/north_presbyterian_church_1871.json",
+      "asset": "gltf/north_presbyterian_church_1871__church_1866_1871.glb"
     },
     {
       "id": "ogden_house_1871",
@@ -445,10 +517,22 @@
       "asset": "gltf/palmer_house_1871__hotel_1870_1871.glb"
     },
     {
+      "id": "park_row_1871",
+      "name": "Park Row, Michigan Avenue to the lake",
+      "sidecar": "sidecars/1871/park_row_1871.json",
+      "asset": "gltf/park_row_1871__row_1866_1871.glb"
+    },
+    {
       "id": "parmelee_stables_1871",
       "name": "The Parmelee Omnibus and Stage Company's new stable, Jackson and Franklin Streets",
       "sidecar": "sidecars/1871/parmelee_stables_1871.json",
       "asset": "gltf/parmelee_stables_1871__stable_1871.glb"
+    },
+    {
+      "id": "plymouth_congregational_church_1871",
+      "name": "Plymouth Congregational Church, Wabash Avenue and Eldridge Court",
+      "sidecar": "sidecars/1871/plymouth_congregational_church_1871.json",
+      "asset": "gltf/plymouth_congregational_church_1871__church_1867_1871.glb"
     },
     {
       "id": "post_office_custom_house_1871",
@@ -461,6 +545,18 @@
       "name": "The pumping works' grounds",
       "sidecar": "sidecars/1871/pumping_works_grounds_1871.json",
       "asset": "gltf/pumping_works_grounds_1871__grounds_1867_1871.glb"
+    },
+    {
+      "id": "randolph_front_west_of_woods_museum_1871",
+      "name": "Baker's Wood Engraving Rooms block, Randolph Street",
+      "sidecar": "sidecars/1871/randolph_front_west_of_woods_museum_1871.json",
+      "asset": "gltf/randolph_front_west_of_woods_museum_1871__front_1866_1871.glb"
+    },
+    {
+      "id": "randolph_fronts_east_of_woods_museum_1871",
+      "name": "Chase & Hild's and the hat store, Randolph Street",
+      "sidecar": "sidecars/1871/randolph_fronts_east_of_woods_museum_1871.json",
+      "asset": "gltf/randolph_fronts_east_of_woods_museum_1871__fronts_1866_1871.glb"
     },
     {
       "id": "reeds_temple_of_music_1871",
@@ -493,6 +589,12 @@
       "asset": "gltf/rush_medical_college_1871__college_1867_1871.glb"
     },
     {
+      "id": "second_baptist_church_1871",
+      "name": "Second Baptist Church, Morgan and Monroe Streets",
+      "sidecar": "sidecars/1871/second_baptist_church_1871.json",
+      "asset": "gltf/second_baptist_church_1871__church_1864_1871.glb"
+    },
+    {
       "id": "second_presbyterian_church_1871",
       "name": "Second Presbyterian Church, Wabash Avenue and Washington Street",
       "sidecar": "sidecars/1871/second_presbyterian_church_1871.json",
@@ -509,6 +611,18 @@
       "name": "The Sherman House (W. W. Boyington, 1861), Clark and Randolph Streets",
       "sidecar": "sidecars/1871/sherman_house_1871.json",
       "asset": "gltf/sherman_house_1871__sherman_1861_1871.glb"
+    },
+    {
+      "id": "soldiers_home_1871",
+      "name": "The old Soldiers' Home, Douglas Place",
+      "sidecar": "sidecars/1871/soldiers_home_1871.json",
+      "asset": "gltf/soldiers_home_1871__home_1866_1885.glb"
+    },
+    {
+      "id": "st_james_episcopal_church_1871",
+      "name": "St. James' Church (Episcopal), Cass and Huron Streets",
+      "sidecar": "sidecars/1871/st_james_episcopal_church_1871.json",
+      "asset": "gltf/st_james_episcopal_church_1871__church_1870_1871.glb"
     },
     {
       "id": "st_michaels_church_1871",
@@ -535,6 +649,12 @@
       "asset": "gltf/st_pauls_school_1871__school_1868_1871.glb"
     },
     {
+      "id": "st_pauls_universalist_church_1871",
+      "name": "St. Paul's Universalist Church, Wabash Avenue and Van Buren Street",
+      "sidecar": "sidecars/1871/st_pauls_universalist_church_1871.json",
+      "asset": "gltf/st_pauls_universalist_church_1871__church_1857_1871.glb"
+    },
+    {
       "id": "state_street_block_north_of_field_leiter_1871",
       "name": "Brick store block north of Field, Leiter & Co., State Street",
       "sidecar": "sidecars/1871/state_street_block_north_of_field_leiter_1871.json",
@@ -559,6 +679,12 @@
       "asset": "gltf/terrace_row_1871__terrace_1856_1871.glb"
     },
     {
+      "id": "third_presbyterian_church_1871",
+      "name": "Third Presbyterian Church, West Washington and Carpenter Streets",
+      "sidecar": "sidecars/1871/third_presbyterian_church_1871.json",
+      "asset": "gltf/third_presbyterian_church_1871__church_1858_1871.glb"
+    },
+    {
       "id": "tremont_house_1871",
       "name": "The Tremont House, Lake and Dearborn Streets",
       "sidecar": "sidecars/1871/tremont_house_1871.json",
@@ -571,6 +697,18 @@
       "asset": "gltf/tribune_building_1871__office_1869_1871.glb"
     },
     {
+      "id": "trinity_episcopal_church_1871",
+      "name": "Trinity Church (Episcopal), Jackson Street",
+      "sidecar": "sidecars/1871/trinity_episcopal_church_1871.json",
+      "asset": "gltf/trinity_episcopal_church_1871__church_1861_1871.glb"
+    },
+    {
+      "id": "unity_church_unitarian_1871",
+      "name": "Unity Church (Unitarian), Dearborn Avenue and Whiting Street",
+      "sidecar": "sidecars/1871/unity_church_unitarian_1871.json",
+      "asset": "gltf/unity_church_unitarian_1871__church_1869_1871.glb"
+    },
+    {
       "id": "university_grounds_1871",
       "name": "The University of Chicago's grounds",
       "sidecar": "sidecars/1871/university_grounds_1871.json",
@@ -581,6 +719,12 @@
       "name": "The University of Chicago",
       "sidecar": "sidecars/1871/university_of_chicago_1871.json",
       "asset": "gltf/university_of_chicago_1871__university_1866_1871.glb"
+    },
+    {
+      "id": "wabash_avenue_methodist_church_1871",
+      "name": "Wabash Avenue Methodist Church, Wabash Avenue and Harrison Street",
+      "sidecar": "sidecars/1871/wabash_avenue_methodist_church_1871.json",
+      "asset": "gltf/wabash_avenue_methodist_church_1871__church_1857_1871.glb"
     },
     {
       "id": "washington_block_west_of_wabash_1871",
@@ -617,6 +761,12 @@
       "name": "The White Stockings' ball grounds",
       "sidecar": "sidecars/1871/white_stockings_ball_grounds_1871.json",
       "asset": "gltf/white_stockings_ball_grounds_1871__grounds_1871.glb"
+    },
+    {
+      "id": "woods_museum_1871",
+      "name": "Col. Wood's Museum, Randolph Street",
+      "sidecar": "sidecars/1871/woods_museum_1871.json",
+      "asset": "gltf/woods_museum_1871__museum_1864_1871.glb"
     },
     {
       "id": "wrights_stable_1871",

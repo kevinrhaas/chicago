@@ -17,7 +17,8 @@
   "note": "The only photograph of a North Water Street elevator found for the 1871 scene. The wall is fine-coursed brick with the tie-rod plates of the timber cribbing in regular rows through it and a downpipe; the body is windowless to a moulded eave; the cupola set on it has small shuttered windows in staggered pairs and stops short of the body's far end. Which of the two elevators on that track it shows (the Galena elevator or Munger & Armour's, Andreas vol. 2, p. 374) the caption does not say; the record that cites it says how it is read.",
   "what_it_supplies": [
     "the North-Western's elevator's brick wall, eave and cupola, and its windows",
-    "the track beside it, its cars, and the depot's place at the end of the track"
+    "the track beside it, its cars, and the depot's place at the end of the track",
+    "the Wells Street depot's arched front, its lettering ('CHICAGO & NORTH WESTERN RAILWAY' over 'PASSENGER DEPOT'), the lamp beside the track, the signals and the buildings beside the front (data/structures/cnw_wells_street_depot_1871.json; the detail is committed at data/sources/assets/landmarks_1871_t3944/carbutt_195_cnw_depot_detail.jpg)"
   ],
   "what_it_does_not_supply": [
     "the elevator's name, its length or its river face",

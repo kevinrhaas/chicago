@@ -319,7 +319,13 @@ WIDE_RANGE_YEARS = 12
 # (953.674 MiB). 740 + 190.935 = 930.935 MiB, 22.7 MiB under it, kept as room for the
 # landing page to grow. The dev site carries only this tree. docs/SITE-BUDGET.md §19.
 # Boot, frame, Light, memory, warning and duplicate gates unchanged.
-SITE_BUDGET_MB = 740
+# T-3955, 2026-12-04, 740 -> 746 MiB: conscious measured re-budget. Twenty-four more 1871
+# buildings from the Chicago Illustrated plates publish about 3.4 MiB of GLB (their kit maps
+# are shipped once by share_glb_sheets.mjs) plus their sheets and sidecars; with dev's growth
+# under it the local part-1 gate read 742.5. Since T-3611 (SITE-BUDGET §20) production's other
+# content is about 138.5 MiB, so 746 + 138.5 = 884.5 MiB, 69 MiB under the deploy's 953.674 MiB
+# limit. docs/SITE-BUDGET.md §21.
+SITE_BUDGET_MB = 746
 # Warn at 90 % of it. See run_site_check for why this band exists (T-0722).
 SITE_WARN_FRACTION = 0.90
 # Identical files smaller than this are not worth a merge refusal (T-0722).

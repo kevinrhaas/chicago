@@ -72,6 +72,7 @@ import { dressCollars } from './human-collar.js';
 import { fitCoats } from './human-coat.js';
 import { fitSleeves } from './human-sleeve.js';
 import { tailor1835 } from './human-tailor-1835.js';
+import { easeCloth } from './human-ease.js';
 import { fitRegulars } from './human-regulars.js';
 import { fitFrockCoat } from './human-frockcoat.js';
 import { fitGown } from './human-gown.js';
@@ -97,6 +98,10 @@ export const LOD_HYSTERESIS = 0.12;
 export const FACE_M = 20;
 /** T-3902: expressive shaping is reserved for a nearby face, within the shared byte cap. */
 export const EXPRESSION_M = 8;
+// T-3553: hands are kept out of a skirt, and look for their easiest hold on a handle, only within this
+// many metres (a finger in a dress or a wrist's turn further off is under a pixel, and both cost per
+// hand per frame on every device).
+const CLOTH_HANDS_M = 25;
 const expressionEye = new THREE.Vector3();
 function humanHoldsEye(root, eye, probe) {
   const p = root.getWorldPosition(probe), dx = eye.x - p.x, dz = eye.z - p.z, dy = eye.y - p.y;
@@ -153,6 +158,8 @@ export const LOD_BANDS_BY_TIER = Object.freeze({ full: Object.freeze([12, 30, 60
 export const BODY_R_M = 0.3;
 export const BODY_TALL_M = 2.05;
 export const EYE_CLEAR_M = 0.45;
+/** T-3553: the ground a figure's feet cover turning on the spot, metres a radian (a foot's reach from its middle). */
+export const TURN_STEP_M = 0.22;
 export const RECHECK_S = 0.5;
 /** T-3439: seconds a level drawn before is kept, parked, for a swap back to it. */
 export const PARK_S = 180;
@@ -167,6 +174,8 @@ const FADE_S = 0.25;
  *  slows to a stand while it turns further than PATH_STAND_TURN_DEG, so it turns, then goes. */
 export const PATH_TURN_DEG_S = 220;
 const PATH_STAND_TURN_DEG = 75;
+/** T-3553: a drawn figure's walk starts where it is drawn when that is nearer its way's start than this (m). */
+export const START_JOIN_M = 2.5;
 /** T-3553: a path walked faster than this (a run) is gathered over about RUN_GATHER_S (the time
  *  constant) from a walking pace, and run down at RUN_STOP_M_S2 into its end (reconstructed:
  *  a few strides to get up to a run, a couple of metres to pull up). */
@@ -229,6 +238,10 @@ export function pathBearing(p, e, n) {
 /** T-3553: seconds a person takes to get down to their work (human-tasks.js) and up from it. */
 export const TASK_EASE_S = 0.7;
 const TASK_Q = new THREE.Quaternion(), TASK_A = new THREE.Vector3(), TASK_P = new THREE.Vector3(), TASK_F = new THREE.Vector3();
+// T-3553: how far the pail's bail lies under its origin (task-props.js pail), so a hanging pail's bail goes through the fist.
+const PAIL_BAIL = 0.02;
+// T-3553: how far down a haul's stoop (haulDepth) a pail is on the ground rather than in the fist.
+const PAIL_DOWN = 0.97;
 const TASK_V = new THREE.Vector3(), TASK_V2 = new THREE.Vector3(), TASK_V3 = new THREE.Vector3(), TASK_Q2 = new THREE.Quaternion(), TASK_M1 = new THREE.Matrix4();
 const HAUL_V = new THREE.Vector3(), SCALE_V = new THREE.Vector3();
 /** T-3553: where a long tool's head and upper hand start from as the work is taken up from the carry. */
@@ -411,7 +424,7 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
     // edge, five bodies are tailored to their period pictures (1830s trousers and shirt, the
     // 1812 regular's coat, a 1904 frock coat and gown), a belted waist sits on the body, and
     // trade silver is engraved, once per parse, before any figure is cloned (human-collar.js,
-    // human-seat.js, human-coat.js, human-sleeve.js, human-tailor-1835.js, human-regulars.js,
+    // human-seat.js, human-coat.js, human-sleeve.js, human-tailor-1835.js, human-ease.js, human-regulars.js,
     // human-frockcoat.js, human-gown.js, human-waist.js, human-silver.js).
     if (!globalThis.CHICAGO_NO_DRAPE) await sliced(drapeGarmentsSteps(gltf.scene));
     dressCollars(gltf.scene);
@@ -419,6 +432,7 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
     fitCoats(gltf.scene);
     fitSleeves(gltf.scene);
     tailor1835(gltf.scene);
+    easeCloth(gltf.scene);
     fitRegulars(gltf.scene, { sceneId });
     markTies(gltf.scene); fitFrockCoat(gltf.scene);
     fitGown(gltf.scene);
@@ -952,10 +966,13 @@ export class HumanActor {
         const left = this.spotPoint(1, 0, 0).sub(this.spotPoint(0, 0, 0)).setY(0).normalize();
         const fwd = new THREE.Vector3(0, 1, 0).cross(left).negate().normalize();
         // The fist round the bail (which runs fore and aft), the palm in toward the body.
-        out.world = { r: { pos, axis: fwd, palm: left } };
+        out.world = { r: { pos, axis: fwd, palm: left, bail: true } };
         out.worldW = Math.min(1, depth * 3);
         s.pailAt = pos;
-      } else s.pailAt = null;
+        // T-3553: set down only at the bottom of the stoop; on the way down and up it is in the fist
+        // (the arm could not follow its path up, and the pail rose 10 to 16 cm out of the hand).
+        s.pailDown = depth > PAIL_DOWN;
+      } else { s.pailAt = null; s.pailDown = false; }
     }
     // A hand pushed out from the skirt (keepToolOut: what it holds is too near the cloth for turning to clear).
     for (const side of ['r', 'l']) {
@@ -1259,8 +1276,13 @@ export class HumanActor {
         // A pail hangs plumb from the fist by its bail, whatever the wrist does; set down, it stands.
         if (!s.pailAt) s.pailHang = f.pos.clone();
         const o = this.spotPoint(0, 0, 0);
-        placeTool(g, { pos: s.pailAt ?? f.pos, a: TASK_A.set(0, 1, 0), f: this.spotPoint(0, 0, 1).sub(o).setY(0).normalize(),
-          p: this.spotPoint(1, 0, 0).sub(o).setY(0).normalize(), scale: k });
+        // T-3553: its bail along the fist's own grip, level (it hung fore and aft across a fist that held
+        // it another way, the bail outside the fingers), and up through the fist's middle, not under it.
+        const bail = TASK_F.copy(f.a).setY(0);
+        if (bail.lengthSq() < 0.04) bail.copy(this.spotPoint(0, 0, 1)).sub(o).setY(0);
+        bail.normalize();
+        placeTool(g, { pos: s.pailAt && s.pailDown ? s.pailAt : TASK_V.copy(f.pos).addScaledVector(TASK_A.set(0, 1, 0), PAIL_BAIL * k), a: TASK_A.set(0, 1, 0), f: bail,
+          p: TASK_P.copy(TASK_A).cross(bail), scale: k });
         // Held out from the skirt: the arm goes out as far as the pail has to (taskHands).
         this.keepThingOut(g, kind, 'pailPush', SKIRT_MAX.pail, dt);
         continue;
@@ -1919,6 +1941,21 @@ export class HumanActor {
     let pts = (points ?? []).map((p) => ({ e: p.e ?? p.local_e ?? p[0], n: p.n ?? p.local_n ?? p[1], y: Number.isFinite(p.y) ? p.y : null }))
       .filter((p) => Number.isFinite(p.e) && Number.isFinite(p.n));
     if (pts.length < 2) return false;
+    // T-3553 (the owner, 2026-12-04: people moving "oddly"): a drawn figure walks off from where
+    // it is drawn. It stood a step aside from its place (human-spacing.js `spaceE/N`, which a way
+    // with heights of its own does not add) or a little off the way's start, and leapt there:
+    // 0.5-1.3 m in one frame at the Kinzie and garrison doors in 1812. Nearer than START_JOIN_M,
+    // the walk starts where the body is; the step aside is folded into it.
+    const seen = ((this.root?.visible && this.inRange && !!this.body) || !!this.crowdShown) && !this.indoors;
+    const sp = this.standY == null ? Math.hypot(this.spaceE ?? 0, this.spaceN ?? 0) : 0;
+    if (seen) {
+      const here = { e: this.e + (this.standY == null ? this.spaceE ?? 0 : 0), n: this.n + (this.standY == null ? this.spaceN ?? 0 : 0), y: this.standY ?? null };
+      const off = Math.hypot(pts[0].e - here.e, pts[0].n - here.n);
+      if (off > 0.02 && off < START_JOIN_M) {
+        if (Math.hypot(pts[0].e - this.e, pts[0].n - this.n) < 0.02) pts[0] = here; else pts.unshift(here);
+        this.spaceE = 0; this.spaceN = 0;
+      } else if (off <= 0.02 && sp > 0) { this.spaceE = 0; this.spaceN = 0; }
+    }
     pts = smoothPathPoints(pts);
     this.path = { pts, leg: 0, t: 0, endHeading, onArrive, speed, arrived: false };
     this.e = pts[0].e;
@@ -2034,7 +2071,20 @@ export class HumanActor {
     const clip = this.body && findClip(this.body.clips, 'walk');
     const speed = this.gait?.bound ? this.gait.speed * this.gait.pace : clip?.userData?.speed_m_s ?? this.walkSpeed ?? 1.3;
     if (this.gait?.bound || clip?.userData?.speed_m_s) this.walkSpeed = speed; // kept for walking on unseen, body or none
+    // T-3553 (the owner, 2026-12-04): drawn, a looped route's corners are turned at a walk's turn
+    // rate, slowing to turn about where it doubles back, as a path's are (followPath); set straight
+    // to each leg, a sentry's beat (Peterson's, Sherror's at the fort) flipped round in one frame.
+    // Out of range, nobody sees the turn: on round the corner at once, no time lost (T-3639).
+    const near = !!this.inRange;
     let left = speed * dt;
+    if (near) {
+      const a = this.route[this.leg], b = this.route[(this.leg + 1) % this.route.length];
+      const want = ((Math.atan2(b.local_e - a.local_e, b.local_n - a.local_n) * 180) / Math.PI + 360) % 360;
+      const diff = ((want - this.heading + 540) % 360) - 180;
+      const turn = Math.sign(diff) * Math.min(Math.abs(diff), PATH_TURN_DEG_S * dt);
+      this.heading = (this.heading + turn + 360) % 360;
+      left *= Math.max(0, Math.cos(Math.min(90, Math.abs(diff - turn) * 90 / PATH_STAND_TURN_DEG) * Math.PI / 180));
+    }
     while (left > 0) {
       const a = this.route[this.leg];
       const b = this.route[(this.leg + 1) % this.route.length];
@@ -2044,8 +2094,8 @@ export class HumanActor {
       left -= step;
       this.e = a.local_e + (b.local_e - a.local_e) * this.legT;
       this.n = a.local_n + (b.local_n - a.local_n) * this.legT;
-      this.heading = ((Math.atan2(b.local_e - a.local_e, b.local_n - a.local_n) * 180) / Math.PI + 360) % 360;
-      if (this.legT >= 1 - 1e-9) { this.leg = (this.leg + 1) % this.route.length; this.legT = 0; }
+      if (!near) this.heading = ((Math.atan2(b.local_e - a.local_e, b.local_n - a.local_n) * 180) / Math.PI + 360) % 360;
+      if (this.legT >= 1 - 1e-9) { this.leg = (this.leg + 1) % this.route.length; this.legT = 0; if (near) break; }
       if (step <= 0) break;
     }
     this.place();
@@ -2062,7 +2112,7 @@ export class HumanActor {
     this.clock += dt;
     // T-3481: a figure on a looped route walks it out of range too, so she comes round again.
     // T-3497: a towed teamster is put beside his team first, so his range is read where he is.
-    const e0 = this.e, n0 = this.n;
+    const e0 = this.e, n0 = this.n, h0 = this.heading;
     // Requested trips and doorway approaches must finish beyond drawing range too.
     // They keep only their logical position/path; meshes and animation still stay culled.
     const walkedAway = !!this.tow || (!this.inRange && (!!this.route || !!this.path));
@@ -2094,11 +2144,16 @@ export class HumanActor {
     if (!this.body && this.interim == null) this.interimFor(lod);
     if (!walkedAway) this.walk(dt);
     // T-3472: the ground covered this frame, which is what the gait's phase advances by.
+    // T-3553 (the owner, 2026-12-04): turning where it stands on a walk (to a new leg, a corner
+    // doubled back), a figure stepped round on frozen legs; the turn's ground is a foot's
+    // circle about the body, so the feet keep stepping as it comes round.
+    const turned = this.state === 'walking' && Number.isFinite(h0) ? Math.abs(((this.heading - h0 + 540) % 360) - 180) * (Math.PI / 180) : 0;
     const moved = Math.hypot(this.e - e0, this.n - n0);
+    this.animTurned = (this.animTurned || 0) + Math.max(0, turned * TURN_STEP_M - moved);
     const b = this.body;
     this.stepTask(dt);
     if (this.posture) { if (!risenAway) this.stepPosture(dt); this.place(); }
-    if (!b) { this.visualIdleBody = null; return true; }
+    if (!b) { this.visualIdleBody = null; this.animTurned = 0; return true; }
     const every = animateEvery(this.distance);
     // T-3639: past 30 m a figure is posed every second or third frame, with the time between.
     const poseNow = this.distance < (this.animateM ?? ANIMATE_M) && (every === 1 || (this.animTurn = (this.animTurn | 0) + 1) % every === 0);
@@ -2119,7 +2174,8 @@ export class HumanActor {
       b.mixer.update(clipDt);
       // The walk first (pelvis and legs), then life and the arms over it, reading its phase.
       const gait = this.gait?.bound && !b.oneShot ? this.gait : null;
-      if (gait) gait.apply(clipDt, { state: this.state, root: this.root, moved: stepped });
+      if (gait) gait.apply(clipDt, { state: this.state, root: this.root, moved: stepped, turned: this.animTurned || 0 });
+      this.animTurned = 0;
       // Life rides the clip's own clock, so a held clip holds it too.
       if (this.life?.bound && !b.oneShot) this.life.apply(clipDt, { state: this.state, root: this.root, viewer: cameraPosition, gait, posture: this.posture });
       if (!this.expressionPool) this.emotion.setPool(standaloneExpressionPool(this.tier));
@@ -2129,7 +2185,8 @@ export class HumanActor {
       if (this.actions?.bound && !b.oneShot) {
         // T-3553: kneeling or seated, the hands reach from where the body is, and leave their standing poses.
         const posed = this.posture ? (this.posture.frame ? this.posture.frame.w : this.posture.w) : 0;
-        this.actions.apply(clipDt, { state: this.state, root: this.root, viewer: cameraPosition, gait, sink: this.life?.sink ?? 0, posed, plant: this.planted(), task: this.taskHands() });
+        this.actions.apply(clipDt, { state: this.state, root: this.root, viewer: cameraPosition, gait, sink: this.life?.sink ?? 0, posed, plant: this.planted(), task: this.taskHands(),
+          cloth: this.skirt?.bound && this.distance < CLOTH_HANDS_M ? this.skirt.depth : null, grasp: this.distance < CLOTH_HANDS_M });
         if (this.actions.takeNod()) { this.life?.nod(); this.emotion.greet(); }
       }
       if (this.taskState?.kind) this.placeTaskThings(clipDt);
@@ -2137,7 +2194,7 @@ export class HumanActor {
       if (this.skirt?.bound) this.skirt.apply(clipDt, { state: this.state, root: this.root, gait });
       this.visualIdleBody = naturalStanding ? b : null;
       this.counters.animated++;
-    } else { this.visualIdleBody = null; this.emotion.release(); }
+    } else { this.visualIdleBody = null; this.animTurned = 0; this.emotion.release(); }
     if (this.distance < FACE_M && b.faces.length) {
       // A deterministic blink, so a near face is alive and a still one is a choice: the
       // life layer's irregular one (T-3402) where it is bound, else every 4 s.

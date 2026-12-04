@@ -1,0 +1,28 @@
+{
+ "structure_id": "matteson_house_1871",
+ "scene": "1871",
+ "source_id": "jevne_almini_1866_woods_museum_plate",
+ "photo": "../../sources/assets/landmarks_1871_t3955/jevne_almini_1866_woods_museum.jpg",
+ "image_px": [
+  1510,
+  1065
+ ],
+ "principal_px": [
+  755.0,
+  805.64
+ ],
+ "focal_px": 1316.76,
+ "eye": [
+  -96.05,
+  -41.75,
+  3.15
+ ],
+ "yaw_deg": 63.01,
+ "sky": "overcast",
+ "solve": "The camera solved by T-3955 on Wood's Museum in the same plate (data/reference_views/woods_museum_1871/jevne_almini_p72.json), moved into this record's footprint frame. This front is read off the same picture beside the museum; the plate draws the fronts toward Dearborn Street shorter than the 1871 plan's block leaves, so their places along the street are the plan's and their heights the camera's. UNCERTAINTY: high, a lithograph's perspective at the far end of a street.",
+ "also_render": [
+  "woods_museum_1871",
+  "randolph_front_west_of_woods_museum_1871",
+  "randolph_fronts_east_of_woods_museum_1871"
+ ]
+}

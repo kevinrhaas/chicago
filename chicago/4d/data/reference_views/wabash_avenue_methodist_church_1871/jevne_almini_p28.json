@@ -1,0 +1,14 @@
+{
+ "structure_id": "wabash_avenue_methodist_church_1871",
+ "scene": "1871",
+ "source_id": "jevne_almini_1866_wabash_avenue_methodist_plate",
+ "photo": "../../sources/assets/landmarks_1871_t3955/jevne_almini_1866_wabash_avenue_methodist.jpg",
+ "image_px": [1476, 1027],
+ "principal_px": [738.0, 716.08],
+ "focal_px": 1041.23,
+ "eye": [60.11, -43.33, 5.97],
+ "yaw_deg": 338.72,
+ "sky": "overcast",
+ "solve": "Fitted by T-3955 to the lithograph 'Wabash Avenue Methodist Church' in Jevne & Almini's Chicago Illustrated (1866-67), cropped from the Wikimedia Commons page image (page 28) to the picture and committed at 1476 x 1027 px. The view is from across the Wabash and Harrison crossing to the south-east, looking north-north-west: the side along Harrison Street runs away to the left and the front to Wabash Avenue faces right. The church is taken at the letterpress's 100 ft depth (30.48 m) and a nave 18.6 m wide between the turrets. A level camera with its principal point at the crop's centre column was solved by least squares on fourteen points: the eight buttresses' heads along the side's cornice, the side's foot at the south-east turret and mid-length, the two turrets' tips, the gable's apex and the north-east turret's cornice, with the eaves, apex and turret heights free. It returns the eaves 14.4 m, the gable's apex 30 m (at its bound) and the turrets' tips 33.7 m against the letterpress's 42 ft (12.8 m) walls, 75 ft (22.9 m) apex and 100 ft (30.5 m) turrets; residuals are up to 25 px, at the south-east turret's tip. UNCERTAINTY: high; the lithographer steepened the roof and stretched the turrets, as such views do, and no camera fits the drawing's perspective everywhere.",
+ "also_render": []
+}

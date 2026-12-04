@@ -18,7 +18,7 @@ from pathlib import Path, PurePosixPath
 from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image
-from cleanup_recipe import load_recipe
+from cleanup_recipe import load_recipe, review_object_ids
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ktx2_glb import ETC1S, encode, colour_images, ktx_binary  # noqa: E402
@@ -138,7 +138,7 @@ def write_glb(path, model, binary):
         stream.write(binary)
 
 
-def prepare_models(raw, output, source_textures, mobile_size, *, ktx2, ktx_quality):
+def restore_scan_images(raw, source_textures, *, allowed_omissions=()):
     """Keep the original color images and avoid double lighting baked textures."""
     model, binary = read_glb(raw)
     views = model["bufferViews"]
@@ -152,7 +152,7 @@ def prepare_models(raw, output, source_textures, mobile_size, *, ktx2, ktx_quali
     if len(names) != len(source_textures):
         raise ValueError("Color textures must have distinct names for GLB export")
 
-    images_by_view = {image["bufferView"]: image for image in model["images"]}
+    images_by_view = {image["bufferView"]: image for image in model.get("images", [])}
     for image in images_by_view.values():
         # Blender can retain a source path alongside the embedded image.
         # The glTF image has exactly one source, and the archive is portable.
@@ -166,33 +166,36 @@ def prepare_models(raw, output, source_textures, mobile_size, *, ktx2, ktx_quali
             restored[index] = original.read_bytes()
             image["mimeType"] = "image/png" if original.suffix.lower() == ".png" else "image/jpeg"
             matched.add(original)
-    if absent := source_textures - matched:
+    if absent := source_textures.difference(matched, allowed_omissions):
         raise ValueError(f"Could not identify {len(absent)} original color textures in the GLB")
 
     model.setdefault("extensionsUsed", []).append("KHR_materials_unlit")
-    for material in model["materials"]:
+    for material in model.get("materials", []):
         material.setdefault("extensions", {})["KHR_materials_unlit"] = {}
-
-    def repack():
-        packed = bytearray()
-        for index, view in enumerate(views):
-            packed.extend(b"\x00" * (-len(packed) % 4))
-            view["byteOffset"] = len(packed)
-            view["byteLength"] = len(chunks[index])
-            packed.extend(chunks[index])
-        model["buffers"][0]["byteLength"] = len(packed)
-        return packed
 
     # Take the slices before rewriting the offsets. Texture bytes are replaced only
     # after the exporter has made the UV and material links.
     chunks = [restored.get(i) or view_bytes(view) for i, view in enumerate(views)]
-    write_glb(output / "place-original.glb", model, repack())
-    desktop_chunks = chunks.copy()
+    return model, chunks, images_by_view, len(matched)
+
+
+def pack_buffers(model, chunks):
+    packed = bytearray()
+    for view, chunk in zip(model["bufferViews"], chunks):
+        packed.extend(b"\x00" * (-len(packed) % 4))
+        view["byteOffset"] = len(packed)
+        view["byteLength"] = len(chunk)
+        packed.extend(chunk)
+    model["buffers"][0]["byteLength"] = len(packed)
+    return packed
+
+
+def resize_images(chunks, images_by_view, max_size):
     for index, image in images_by_view.items():
         with Image.open(io.BytesIO(chunks[index])) as pixels:
-            if max(pixels.size) <= mobile_size:
+            if max(pixels.size) <= max_size:
                 continue
-            pixels.thumbnail((mobile_size, mobile_size), Image.Resampling.LANCZOS)
+            pixels.thumbnail((max_size, max_size), Image.Resampling.LANCZOS)
             encoded = io.BytesIO()
             # Preserve alpha in optional PNG textures.
             if "A" in pixels.getbands():
@@ -202,7 +205,14 @@ def prepare_models(raw, output, source_textures, mobile_size, *, ktx2, ktx_quali
                 pixels.convert("RGB").save(encoded, "JPEG", quality=90)
                 image["mimeType"] = "image/jpeg"
             chunks[index] = encoded.getvalue()
-    write_glb(output / "place-mobile.glb", model, repack())
+
+
+def prepare_models(raw, output, source_textures, mobile_size, *, ktx2, ktx_quality, allowed_omissions=()):
+    model, chunks, images_by_view, matched = restore_scan_images(raw, source_textures, allowed_omissions=allowed_omissions)
+    write_glb(output / "place-original.glb", model, pack_buffers(model, chunks))
+    desktop_chunks = chunks.copy()
+    resize_images(chunks, images_by_view, mobile_size)
+    write_glb(output / "place-mobile.glb", model, pack_buffers(model, chunks))
     if ktx2:
         exe, env = ktx_binary()
         colour = colour_images(model)
@@ -224,15 +234,21 @@ def prepare_models(raw, output, source_textures, mobile_size, *, ktx2, ktx_quali
             texture.setdefault("extensions", {})["KHR_texture_basisu"] = {"source": texture.pop("source")}
         model["extensionsUsed"].append("KHR_texture_basisu")
         model.setdefault("extensionsRequired", []).append("KHR_texture_basisu")
-        write_glb(output / "place.glb", model, repack())
+        write_glb(output / "place.glb", model, pack_buffers(model, chunks))
     else:
         # Keep the portable master distinct from the file picked by the viewer.
         shutil.copyfile(output / "place-mobile.glb", output / "place.glb")
-    return len(matched)
+    return matched
 
 
-def split_desktop(model):
-    """Store a desktop GLB in upload-sized pieces with an identity for the complete file."""
+def prepare_review(raw, output, source_textures, mobile_size):
+    model, chunks, images_by_view, _ = restore_scan_images(raw, source_textures, allowed_omissions=source_textures)
+    resize_images(chunks, images_by_view, mobile_size)
+    write_glb(output, model, pack_buffers(model, chunks))
+
+
+def split_model(model):
+    """Store a GLB in upload-sized pieces with an identity for the complete file."""
     part_size = 9 * 1024 * 1024
     count = (model.stat().st_size + part_size - 1) // part_size
     if count < 2:
@@ -245,17 +261,27 @@ def split_desktop(model):
     return identity
 
 
-def verify_catalog(model_path, catalog):
+def verify_catalog(model_path, object_ids, *, surface_ids=(), scan_shell=False):
     model, _ = read_glb(model_path)
-    nodes = [node.get("extras", {}).get("placeObject") for node in model["nodes"] if "mesh" in node]
-    for entry in catalog:
-        if nodes.count(entry["id"]) != 1:
-            raise ValueError(f"{model_path.name} does not have one mesh for {entry['id']}")
+    tags = [node.get("extras", {}) for node in model["nodes"] if "mesh" in node]
+    ids = [node.get("placeObject") for node in tags]
+    for ident in object_ids:
+        if ids.count(ident) != 1:
+            raise ValueError(f"{model_path.name} does not have one mesh for {ident}")
+    surfaces = [node["placeSurface"] for node in tags if "placeSurface" in node]
+    if len(surfaces) != len(surface_ids) or set(surfaces) != set(surface_ids):
+        raise ValueError(f"{model_path.name} does not have one mesh for each reviewed surface")
+    if scan_shell:
+        shells = [node for node in tags if node.get("placeScanShell") is True]
+        if len(shells) != 1 or "placeObject" in shells[0] or len(tags) != len(object_ids) + 1:
+            raise ValueError(f"{model_path.name} must have one original shell and only the reviewed objects")
 
 
 def convert(args):
     archive = args.matterpak.resolve(strict=True)
     source_sha = digest_file(archive)
+    if args.review_model and not args.recipe:
+        raise ValueError("--review-model requires --recipe")
     if args.recipe:
         load_recipe(args.recipe, source_sha)
     target = args.output.resolve()
@@ -271,6 +297,9 @@ def convert(args):
         obj, source_textures = unpack_mesh(archive, scratch)
         raw = temporary / "raw.glb"
         navigation = temporary / "navigation.json"
+        review_raw = temporary / "review.glb"
+        recipe = {}
+        review_ids = []
         worker = Path(__file__).with_name("blender_import.py")
         cmd = [
             args.blender, "--background", "--factory-startup", "--disable-autoexec",
@@ -284,8 +313,13 @@ def convert(args):
         if args.recipe:
             saved_recipe = staged / "cleanup-recipe.json"
             shutil.copyfile(args.recipe, saved_recipe)
-            load_recipe(saved_recipe, source_sha)
+            recipe = load_recipe(saved_recipe, source_sha)
             cmd += ["--recipe", str(saved_recipe)]
+        if args.review_model:
+            review_ids = review_object_ids(recipe)
+            if not review_ids:
+                raise ValueError("--review-model requires a reviewed recipe with cataloged objects")
+            cmd += ["--review", str(review_raw)]
         with (temporary / "blender.log").open("w+") as log:
             result = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, text=True)
             log.seek(0)
@@ -295,12 +329,18 @@ def convert(args):
             for line in lines:
                 if line.startswith(("MatterPak mesh:", "Place cleanup ")):
                     print(line)
+        walking = json.loads(navigation.read_text())
+        retired = {Path(name) for name in walking.pop("retiredSourceTextures", [])}
         texture_count = prepare_models(
             raw, staged, source_textures, args.mobile_texture_size,
-            ktx2=not args.skip_ktx2, ktx_quality=args.ktx_quality,
+            ktx2=not args.skip_ktx2, ktx_quality=args.ktx_quality, allowed_omissions=retired,
         )
+        browser_models = ["place.glb", "place-mobile.glb"]
+        if review_ids:
+            prepare_review(review_raw, staged / "place-review.glb", source_textures, args.mobile_texture_size)
+            browser_models.append("place-review.glb")
         if args.meshopt:
-            for name in ("place.glb", "place-mobile.glb"):
+            for name in browser_models:
                 compact = temporary / name
                 subprocess.run(
                     ["npx", "--yes", "--package", "@gltf-transform/cli@4.5.0", "gltf-transform",
@@ -309,10 +349,13 @@ def convert(args):
                     check=True,
                 )
                 compact.replace(staged / name)
-        walking = json.loads(navigation.read_text())
-        if catalog := walking.get("objects"):
+        catalog = walking.get("objects", [])
+        surface_patches = recipe.get("surfaces", [])
+        if catalog or surface_patches:
+            object_ids = [entry["id"] for entry in catalog]
+            surface_ids = [patch["id"] for patch in surface_patches]
             for name in ("place-original.glb", "place.glb", "place-mobile.glb"):
-                verify_catalog(staged / name, catalog)
+                verify_catalog(staged / name, object_ids, surface_ids=surface_ids)
         record = {
             "version": 1,
             "slug": args.slug,
@@ -330,8 +373,24 @@ def convert(args):
         }
         if args.recipe:
             record["cleanup"] = {"version": 1, "sha256": digest_file(saved_recipe)}
+        if review_ids:
+            review_model = staged / "place-review.glb"
+            verify_catalog(review_model, review_ids, scan_shell=True)
+            record["cleanupReview"] = {"model": "place-review.glb", "objects": review_ids}
+            if stops := recipe.get("route"):
+                record["cleanupReview"]["stops"] = stops
+            if surface_patches:
+                record["cleanupReview"]["surfaces"] = [
+                    {"id": patch["id"], "name": patch["id"].replace("-", " ").capitalize(),
+                     "plane": patch["plane"], "center": patch["center"]}
+                    for patch in surface_patches
+                ]
+            if groups := recipe.get("surfaceGroups"):
+                record["cleanupReview"]["surfaceGroups"] = groups
+            if args.split_desktop and (parts := split_model(review_model)):
+                record["cleanupReview"]["parts"] = parts
         if args.split_desktop:
-            parts = split_desktop(staged / record["model"])
+            parts = split_model(staged / record["model"])
             if parts:
                 record["desktopParts"] = parts
         (staged / "place.json").write_text(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
@@ -350,13 +409,14 @@ def main():
     parser.add_argument("--credit", default="Matterport")
     parser.add_argument("--source-url")
     parser.add_argument("--license", help="Documented reuse license or permission for public delivery")
-    parser.add_argument("--split-desktop", action="store_true", help="Store the desktop model in 9 MiB upload pieces")
+    parser.add_argument("--split-desktop", action="store_true", help="Store desktop and review models in 9 MiB upload pieces")
     parser.add_argument("--meshopt", action="store_true", help="Compress web geometry with the pinned glTF Transform CLI")
     parser.add_argument("--ktx-quality", type=int, choices=range(1, 256), metavar="1–255",
                         help="Override the Chicago 4D KTX2 color quality")
     parser.add_argument("--skip-ktx2", action="store_true", help="Use the smaller JPEG web model on all devices")
     parser.add_argument("--keep-blend", action="store_true", help="Also save the editable Blender scene")
     parser.add_argument("--recipe", type=Path, help="Replay a reviewed cleanup recipe matched to the source archive")
+    parser.add_argument("--review-model", action="store_true", help="Also package the original shell and editable scan selections")
     parser.add_argument("--blender", default="blender")
     parser.add_argument("--mobile-texture-size", type=int, default=512)
     parser.add_argument("--spawn", nargs=3, type=float, metavar=("EAST", "NORTH", "BEARING"))

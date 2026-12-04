@@ -264,6 +264,9 @@ step "A VR headset walks the town through WebXR: hidden without one, booted as a
 step "A Bluetooth game controller walks, looks, flies and drives the menus, and its keys are the keyboard's own (T-3749)" \
   node tools/check_gamepad.mjs
 
+step "A moving train, horse car or omnibus offers Board within reach of its side; aboard, the eye rides it and Get off sets the visitor down beside it (T-3978)" \
+  node tools/test_transit_ride.mjs
+
 step "Window mode sets a phone or iPad down where it stands and turns with it: the datum projection, the compass, the GPS hysteresis (T-3577)" \
   node tools/check_window_mode.mjs
 
@@ -813,6 +816,8 @@ step "1871's trains are what lay_trains_1871.py writes from their spec onto the 
   python3 tools/lay_trains_1871.py --check
 step "1871's trains: ways past the edge, the timetable read, the stock, none appearing in view, solid to the walker (T-3945)" \
   node tools/test_trains_1871.mjs
+step "Any 1871 train can be boarded, ridden and driven: a yard coach boarded and left, a made-up train leaves with the visitor inside its coach, the cab's throttle taken, kept to an 1871 engine's pace and brought up short of the line's end, handed back, a moving train waved down, the visitor put down off the track (T-3945)" \
+  node tools/test_train_ride_1871.mjs
 step "The town's riders and stabled saddle horses are what their layer writes: rounds on the worked streets, hours, seasons and stables (T-3560)" \
   node tools/lay_town_riders.mjs --check
 step "The two more 1904 carriages' rows are what their layer writes: lanes off the street grid, counter-clockwise, their coachmen, stops and finishes (T-3555)" \
@@ -941,6 +946,12 @@ step "Sleeve hems and cuffs bend with the wrist as one band, no ragged edge; the
   node tools/test_human_sleeve.mjs
 step "Townsmen's 1830s trousers are full at the waistband, pleated, tapered to the ankle and strapped under the shoe; the shirt is white linen gathered into a wristband, nothing through, standing and walking, at every level, no mesh added (T-3553)" \
   node tools/test_human_tailor_1835.mjs
+step "Everyday trousers fall straight from the knee and boys' jackets hang from the chest, outward only, sleeves untouched, buttons carried, at every level, in both cloth paths (T-3553)" \
+  node tools/test_human_ease.mjs
+step "No head or hair comes out through the crown of any made hat a dress file gives, every year and season, near and far (T-3553)" \
+  node tools/test_human_hat_clear.mjs
+step "The 1812 garrison's men at their chores each in his own shade of fatigue linen, white to grey to beige, no two alike, waistcoats light, nobody else changed (T-3553)" \
+  node tools/test_human_fatigue_shades.mjs
 step "The 1812 private wears the regulars' coat: skirts below the coatee's and tape on his breast button holes, at every level, standing and walking; the 1835 garrison as drawn (T-3553)" \
   node tools/test_human_regulars.mjs
 step "John J. Glessner's frock coat stops at the knee, is taken in at the waist, opens on the shirt front, has a white standing collar and a back vent, standing and walking, at every level (T-3553)" \
@@ -5125,6 +5136,10 @@ step "1871 directory firms sit on their calibrated faces with their listings (T-
 # building's source resolves.
 step "1871 street walls stand on their rows and sources (T-3804)" \
   python3 -I tools/build_1871_street_walls.py --check
+step "No 1871 filler building stands more than half a metre inside a landmark or another building: the generated rows, the added fronts and the river lots that survive city-context.js's drop rules, tested over their whole plan (Kevin, 2026-12-04)" \
+  python3 -I tools/check_1871_filler_overlaps.py
+selftest "The filler-overlap check refuses what it is for: a row reaching into a landmark is dropped, two fronts crossing in a plus are refused, a row touching a landmark's line is kept" \
+  python3 -I tools/check_1871_filler_overlaps.py --self-test
 
 step "1871 buildings, crossings and generated surfaces are spatially coherent" \
   python3 tools/check_city_1871.py
@@ -5424,6 +5439,15 @@ step "every viewpoint the app offers stands on modelled, dry, unbuilt ground" \
 
 selftest "…and the anchor-ground rules still hold on synthetic ground" \
   node tools/measure_anchors.mjs --self-test
+
+# T-3993 (Kevin 2026-12-04, "all of the notable stops in the go to list"): the places Go to
+# lists that no structure record carries (tunnel entrances, depots, docks, bridges, parks, the
+# skyline's churches and works). Each stand is re-derived from the layers it reads and refused
+# when it falls in a wall, in the water or off the modelled ground.
+step "Go to's places re-derive, every stand dry and clear of every wall" \
+  node tools/build_goto_places.mjs --check
+step "Go to lists the tunnel entrances, depots and docks under Places, each at its own stand" \
+  node tools/test_goto_places_t3993.mjs
 
 # T-0466. The ground's culling grid used to be the literals 12 x 3, and those two
 # numbers were a measurement of a 2,020 x 800 m box with its long axis east-west.

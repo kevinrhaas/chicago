@@ -356,7 +356,7 @@ def face_frame(box, face):
 def _arc(o, a, b, zt):
     """The head of an opening a-b whose rectangle stops at zt: points left to right."""
     w = b - a
-    kind = o["kind"]
+    kind = o["kind"].removeprefix("open_")   # T-3944: an open archway has its head's shape
     if kind in ("round", "pair_round", "door_round", "oculus"):
         r = w / 2
         n = 8
@@ -382,7 +382,7 @@ def _arc(o, a, b, zt):
 
 
 def _rise(o, w):
-    k = o["kind"]
+    k = o["kind"].removeprefix("open_")
     if k in ("round", "pair_round", "door_round", "oculus"):
         return w / 2
     if k == "segment":
@@ -454,8 +454,12 @@ def opening_fill(m: Mesh, fr: Frame, o, conf, trim="stone_trim"):
         mid = ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2)
         hint_s, hint_z = cx - mid[0], cz - mid[1]
         hint = (fr.t[0] * hint_s, fr.t[1] * hint_s, hint_z)
+        if kind.startswith("open_") and abs(p0[1] - zs) < 1e-9 and abs(p1[1] - zs) < 1e-9:
+            continue   # T-3944: an open archway has no sill; the track runs through it
         m.quad(o.get("reveal", "stone_wall"), fr.p(p0[0], p0[1], 0), fr.p(p1[0], p1[1], 0),
                fr.p(p1[0], p1[1], -depth), fr.p(p0[0], p0[1], -depth), conf, hint)
+    if kind.startswith("open_"):
+        return   # T-3944: a train shed's track arch is open — no glass, sash, sill or head
     back = [fr.p(q[0], q[1], -depth) for q in ring]
     if kind.startswith("door"):
         m.face("door", back, conf, fr.out)
@@ -1376,6 +1380,22 @@ def lettered(m, p, conf, sheet):
     z0, z1 = p["z"]
     d = p.get("d", 0.0)
     u0, v0, u1, v1 = sheet_layout(sheet)["boards"][p["board"]]
+    if p.get("arch_rise"):
+        # T-3944: a board whose head is a segmental arch rising `arch_rise` to z[1] at its
+        # middle (a train shed's lettered arch face); the sheet's cell is laid flat across it
+        rise = p["arch_rise"]
+        R = (L * L / 4 + rise * rise) / (2 * rise)
+        zc = z1 - R
+        th0 = math.asin(min(1.0, (L / 2) / R))
+        n = 16
+        arc = [(L / 2 + R * math.sin(th0 - 2 * th0 * i / n), zc + R * math.cos(th0 - 2 * th0 * i / n))
+               for i in range(n + 1)]   # right to left
+        pts2 = [(0.0, z0), (L, z0)] + arc
+
+        def _uv(s, z):
+            return (u0 + (u1 - u0) * s / L, v1 - (v1 - v0) * (z - z0) / (z1 - z0))
+        m.face_uv("lettered", [fr.p(s, z, d) for s, z in pts2], [_uv(s, z) for s, z in pts2], conf, fr.out)
+        return
     m.face_uv("lettered", [fr.p(0.0, z0, d), fr.p(L, z0, d), fr.p(L, z1, d), fr.p(0.0, z1, d)],
               [(u0, v1), (u1, v1), (u1, v0), (u0, v0)], conf, fr.out)
     if p.get("back"):
@@ -1383,6 +1403,94 @@ def lettered(m, p, conf, sheet):
         # them past a few tens of metres, and the letters shredded against the board as a walker
         # passed (Kevin 2026-12-01, the ball ground's ENTRANCE and LADIES' ENTRANCE)
         fr.fbox(m, p["back"], -0.05, L + 0.05, z0 - 0.05, z1 + 0.05, d - 0.08, d - 0.02, conf)
+
+
+def _screen_head(o, s):
+    """The underside of opening `o` (s, w, h, rise) at s: its jamb height, then its segmental head."""
+    a, w = o["s"] - o["w"] / 2, o["w"]
+    rise = min(o.get("rise", w / 2), w / 2)
+    zt = o["h"] - rise
+    R = (w * w / 4 + rise * rise) / (2 * rise)
+    dx = s - (a + w / 2)
+    return zt - (R - rise) + math.sqrt(max(0.0, R * R - dx * dx))
+
+
+def arch_screen(m, sc, conf, sheet):
+    """A train shed's arched front (T-3944): one thin wall along the ground line `line`, square
+    to `spring` at its two ends and rising in a segmental arc to `crown` in its middle, cut by
+    `openings` (each s, w, h to its crown, rise; `open` archways through it, else a recessed
+    panel). Its front is painted from the sheet's cell `board`, laid over the whole wall
+    (0..L by 0..crown), so its lettering follows the arch; its back, edges and soffits are
+    plain. A coping runs over the arc."""
+    fr, L = line_frame(*sc["line"])
+    zs, zc_ = sc["spring"], sc["crown"]
+    t = sc.get("thick", 0.6)
+    rise = zc_ - zs
+    R = (L * L / 4 + rise * rise) / (2 * rise)
+
+    def top(s):
+        return zc_ - R + math.sqrt(max(0.0, R * R - (s - L / 2) ** 2))
+    ops = sorted(sc["openings"], key=lambda o: o["s"])
+    cuts = {0.0, L}
+    for i in range(25):
+        cuts.add(L * i / 24)
+    for o in ops:
+        a, b = o["s"] - o["w"] / 2, o["s"] + o["w"] / 2
+        for i in range(13):
+            cuts.add(a + (b - a) * i / 12)
+    cuts = sorted(cuts)
+    u0, v0, u1, v1 = sheet_layout(sheet)["boards"][sc["board"]] if sheet and sc.get("board") else (0, 0, 1, 1)
+    back = sc.get("back", "boards")
+    edge = sc.get("edge", "wood_trim")
+
+    def uv(s, z):
+        return (u0 + (u1 - u0) * s / L, v1 - (v1 - v0) * z / zc_)
+
+    def under(s):
+        for o in ops:
+            if o["s"] - o["w"] / 2 - 1e-9 <= s <= o["s"] + o["w"] / 2 + 1e-9:
+                return o
+        return None
+    for sa, sb in zip(cuts, cuts[1:]):
+        if sb - sa < 1e-6:
+            continue
+        sm = (sa + sb) / 2
+        o = under(sm)
+        lo_a = _screen_head(o, sa) if o else 0.0
+        lo_b = _screen_head(o, sb) if o else 0.0
+        q = [(sa, lo_a), (sb, lo_b), (sb, top(sb)), (sa, top(sa))]
+        m.face_uv("lettered" if sheet and sc.get("board") else back, [fr.p(s, z, 0.0) for s, z in q],
+                  [uv(s, z) for s, z in q], conf, fr.out)
+        m.face(back, [fr.p(s, z, -t) for s, z in q], conf, _mul(fr.out, -1))
+        # the coping over the arc, a little proud of both faces
+        ta, tb = top(sa), top(sb)
+        m.box(edge, [fr.p(sa, ta - 0.02, 0.12), fr.p(sb, tb - 0.02, 0.12), fr.p(sb, tb - 0.02, -t - 0.12),
+                     fr.p(sa, ta - 0.02, -t - 0.12), fr.p(sa, ta + 0.2, 0.12), fr.p(sb, tb + 0.2, 0.12),
+                     fr.p(sb, tb + 0.2, -t - 0.12), fr.p(sa, ta + 0.2, -t - 0.12)], conf)
+        if o:   # the soffit of the arch's head
+            hint = (0.0, 0.0, -1.0)
+            m.face(edge, [fr.p(sa, lo_a, 0.0), fr.p(sb, lo_b, 0.0), fr.p(sb, lo_b, -t), fr.p(sa, lo_a, -t)], conf, hint)
+    for s in (0.0, L):   # the two ends, and the jambs of every opening
+        m.face(edge, [fr.p(s, 0.0, 0.0), fr.p(s, 0.0, -t), fr.p(s, top(s), -t), fr.p(s, top(s), 0.0)], conf,
+               (fr.t[0] * (1 if s else -1), fr.t[1] * (1 if s else -1), 0.0))
+    for o in ops:
+        a, b = o["s"] - o["w"] / 2, o["s"] + o["w"] / 2
+        for s, sign in ((a, 1), (b, -1)):
+            zj = _screen_head(o, s)
+            m.face(edge, [fr.p(s, 0.0, 0.0), fr.p(s, 0.0, -t), fr.p(s, zj, -t), fr.p(s, zj, 0.0)], conf,
+                   (fr.t[0] * sign, fr.t[1] * sign, 0.0))
+        if not o.get("open", True):   # a closed bay: a dark-painted panel set back in it
+            dp = -min(0.3, t * 0.5)
+            ring = [(a, 0.0), (b, 0.0)] + [(a + (b - a) * (12 - i) / 12, _screen_head(o, a + (b - a) * (12 - i) / 12))
+                                         for i in range(13)]
+            m.face(o.get("fill", "door"), [fr.p(s, z, dp) for s, z in ring], conf, fr.out)
+            for wn in o.get("windows") or []:   # its window: glass in a white frame
+                ws, ww, wz, wh = wn["s"], wn["w"], wn["z"], wn["h"]
+                fr.fbox(m, "wood_white", ws - ww / 2 - 0.08, ws + ww / 2 + 0.08, wz - 0.08, wz + wh + 0.08, dp, dp + 0.04, conf)
+                m.quad("glass", fr.p(ws - ww / 2, wz, dp + 0.05), fr.p(ws + ww / 2, wz, dp + 0.05),
+                       fr.p(ws + ww / 2, wz + wh, dp + 0.05), fr.p(ws - ww / 2, wz + wh, dp + 0.05), conf, fr.out)
+    for imp in sc.get("imposts") or []:   # the moulded caps at the arch's springing
+        fr.fbox(m, edge, imp["s0"], imp["s1"], imp["z0"], imp["z1"], -t - imp.get("out", 0.15), imp.get("out", 0.15), conf)
 
 
 def flag(m, f, conf, sheet=None):
@@ -1466,11 +1574,18 @@ def lamp(m, la, conf):
 
     def ring(r, n=6):
         return [(x + r * math.cos(2 * math.pi * k / n), y + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
-    m.prism("iron", ring(0.13), z0, z0 + 0.6, conf)
-    m.prism("iron", ring(0.055), z0 + 0.6, z0 + h - 0.55, conf, top=False)
-    m.prism("iron", [(x - 0.28, y - 0.025), (x + 0.28, y - 0.025), (x + 0.28, y + 0.025), (x - 0.28, y + 0.025)],
+    ph = la.get("pedestal_h")   # T-3944: a tall fluted pedestal (the North-Western's lamp, No. 195)
+    if ph:
+        m.prism("iron", ring(0.16, 8), z0, z0 + 0.25, conf)
+        m.prism("iron", ring(0.12, 8), z0 + 0.25, z0 + ph - 0.15, conf, top=False)
+        m.prism("iron", ring(0.09, 8), z0 + ph - 0.15, z0 + ph, conf)
+    else:
+        m.prism("iron", ring(0.13), z0, z0 + 0.6, conf)
+    m.prism("iron", ring(la.get("post_r", 0.055)), z0 + (ph or 0.6), z0 + h - 0.55, conf, top=False)
+    bar = la.get("bar", 0.28)
+    m.prism("iron", [(x - bar, y - 0.025), (x + bar, y - 0.025), (x + bar, y + 0.025), (x - bar, y + 0.025)],
             z0 + h - 0.7, z0 + h - 0.65, conf, bottom=True)
-    q = 0.17
+    q = la.get("lantern", 0.17)
     sq = [(x - q, y - q), (x + q, y - q), (x + q, y + q), (x - q, y + q)]
     m.prism("glass", [(x - q * 0.7, y - q * 0.7), (x + q * 0.7, y - q * 0.7), (x + q * 0.7, y + q * 0.7), (x - q * 0.7, y + q * 0.7)],
             z0 + h - 0.55, z0 + h - 0.08, conf, top=False)
@@ -1674,6 +1789,8 @@ def build(params: LandmarkParams) -> Mesh:
         crate(m, k, CONF.get(k.get("confidence"), base_conf))
     for p in c.get("lettered") or []:
         lettered(m, face_line(blocks, p), CONF.get(p.get("confidence"), base_conf), c["sheet"])
+    for sc in c.get("arch_screens") or []:   # T-3944: a train shed's lettered arched front
+        arch_screen(m, sc, CONF.get(sc.get("confidence"), base_conf), c.get("sheet"))
     street_detail(m, c, blocks, base_conf)   # T-3949
     return m
 

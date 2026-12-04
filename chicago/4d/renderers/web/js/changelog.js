@@ -1,4 +1,138 @@
 export const CHANGELOG = [ // newest first
+  { v: 3552, ts: '2026-12-04T12:35:09.656Z', date: 'Dec 4, 2026, 6:35 AM CT', title: 'Refurnish a cleared Place from its catalog', kind: 'feature',
+    items: [
+      'Browse photographed pieces by category in Edit Place and bring individual models back into a cleared room.',
+      'Move restored pieces, check walking routes, and save or export the arrangement.',
+    ] },
+  { v: 3551, ts: '2026-12-04T11:31:04.754Z', date: 'Dec 4, 2026, 5:31 AM CT', title: '1871 Michigan Avenue lined with houses, not shops', kind: 'improvement',
+    items: [
+      'From Washington to Twelfth Street the avenue facing Lake Park is stone and brick row houses, mansard houses and villas behind iron-railed yards.',
+      'Dearborn Park stays open between Randolph and Washington; the wholesale fronts north of Randolph stand as before.',
+    ] },
+  { v: 3550, ts: '2026-12-04T10:22:46.351Z', date: 'Dec 4, 2026, 4:22 AM CT', title: 'Missing 1871 buildings rebuilt from period pictures', kind: 'feature',
+    items: [
+      'Wood\'s Museum and its Randolph Street block, the Matteson House and the Marine Bank.',
+      'Twelve churches, George Rumsey\'s house and the old Soldiers\' Home, each matched to its picture.',
+      'Park Row facing Lake Park, the Fort Wayne freight depots, the round house and the Armory.',
+    ] },
+  { v: 3549, ts: '2026-12-04T10:10:39.139Z', date: 'Dec 4, 2026, 4:10 AM CT', title: 'People move more like people', kind: 'fix',
+    items: [
+      'Someone standing who is eased aside now shuffles their feet instead of sliding over the ground.',
+      'People turning on the spot step round; walkers no longer snap round or jump as they set off.',
+      'A household or company out together stands in a ring clear of the building, not half inside it.',
+    ] },
+  { v: 3548, ts: '2026-12-04T09:19:51.429Z', date: 'Dec 4, 2026, 3:19 AM CT', title: 'Clear and rearrange rooms in Places', kind: 'feature',
+    items: [
+      'Compare the scan with the tidied Wine Store lounge and its repaired floors and walls.',
+      'Drag and turn furniture, check walking routes, and save named arrangements.',
+      'Empty the room, keep its finishes, and undo to bring the furniture back.',
+    ] },
+  { v: 3547, ts: '2026-12-04T08:57:26.750Z', date: 'Dec 4, 2026, 2:57 AM CT', title: 'Trains, horse cars and dock goods look worked and weathered', kind: 'improvement',
+    items: [
+      '1871 locomotives, cars, horse cars and omnibuses carry soot, road dust, rust and faded, chipped paint.',
+      'Car trucks, horse cars and dock drays roll on spoked wheels instead of solid discs.',
+      'Freight, barrels and coal or lumber heaps on the docks are grimed and weathered.',
+    ] },
+  { v: 3546, ts: '2026-12-04T08:30:05.245Z', date: 'Dec 4, 2026, 2:30 AM CT', title: 'Maids sweep the front walk, not the lawn', kind: 'fix',
+    items: [
+      'Prairie Avenue maids sweep their front walk or the sidewalk before the house.',
+      'Anyone sweeping or scrubbing, in every year, stays on the step, walk or deck.',
+      '1835 labourers split their wood in the yard; deckhands scrub decks instead of grooming horses.',
+    ] },
+  { v: 3545, ts: '2026-12-04T08:24:22.059Z', date: 'Dec 4, 2026, 2:24 AM CT', title: 'Go to lists 1871\'s tunnels, depots, docks and bridges', kind: 'feature',
+    items: [
+      'Go to takes you to the river tunnels\' entrances and the Lake Tunnel shaft, where the ride to the crib starts.',
+      'Also listed: the depots, the docks on both banks, every swing bridge, the parks, piers, churches and works.',
+      'Each lands you outside, facing the place; 1904 adds Sinai Temple.',
+    ] },
+  { v: 3544, ts: '2026-12-04T07:29:03.401Z', date: 'Dec 4, 2026, 1:29 AM CT', title: '1812 soldiers\' work clothes in many shades', kind: 'improvement',
+    items: [
+      'Soldiers at work around Fort Dearborn wear their own shades of linen, from white to grey, beige and well-worn brown.',
+    ] },
+  { v: 3543, ts: '2026-12-04T06:18:26.188Z', date: 'Dec 4, 2026, 12:18 AM CT', title: 'Hands hold every tool with an easy wrist', kind: 'fix',
+    items: [
+      'Axes, pestles, ladles, knives, rods, brushes, spoons and pipes are held with the wrist near straight, not bent back.',
+      'Both hands close on a pestle, an axe or a fishing rod, the second hand on the handle itself.',
+      'A pail\'s handle stays in the hand, and the rag rubs the harness strap.',
+    ] },
+  { v: 3542, ts: '2026-12-04T06:18:26.188Z', date: 'Dec 4, 2026, 12:18 AM CT', title: 'Marching soldiers\' cards match their coats', kind: 'fix',
+    items: [
+      'In the 1812 battle story, a soldier who marches in the company\'s coat now has a card describing the coat, not his work clothes.',
+    ] },
+  { v: 3541, ts: '2026-12-04T05:57:35.606Z', date: 'Dec 3, 2026, 11:57 PM CT', title: 'A pail for outdoor chores', kind: 'fix',
+    items: [
+      'Outdoor tasks and other chores show a pail in the Nearby menu and on the Interact key, not the hard-to-read anvil.',
+    ] },
+  { v: 3540, ts: '2026-12-04T05:26:13.303Z', date: 'Dec 3, 2026, 11:26 PM CT', title: 'Hands grip brooms and tools, and stay out of dresses', kind: 'fix',
+    items: [
+      'Hands close round a broom, hoe or rake handle as a real fist, the wrist kept near straight.',
+      'The hoe and rake are held near the end of the handle.',
+      'Arms and hands no longer pass through skirts, aprons or a jacket\'s back.',
+    ] },
+  { v: 3539, ts: '2026-12-04T04:46:55.772Z', date: 'Dec 3, 2026, 10:46 PM CT', title: 'No 1871 filler building stands inside a landmark', kind: 'fix',
+    items: [
+      'The oyster house in the Court House square, the Chamber\'s saloon and the Palmer House\'s wood and coal yard are gone, with 54 like them.',
+      'A landmark on a block corner keeps its corner; the St. James Hotel stops short of Crosby\'s.',
+      'On the downtown blocks the directory numbers, the THEN line gives the 1871 street number.',
+    ] },
+  { v: 3538, ts: '2026-12-04T04:46:55.772Z', date: 'Dec 3, 2026, 10:46 PM CT', title: 'Board, ride and drive the 1871 trains', kind: 'feature',
+    items: [
+      'Walk up to any coach and press Interact to board it, take a window seat and ride; wave down a train on the move.',
+      'Climb into an engine\'s cab and take the throttle: W opens it, S brakes and backs.',
+      'Get off whenever you like; the train stops and sets you down beside the line.',
+    ] },
+  { v: 3537, ts: '2026-12-04T04:46:55.772Z', date: 'Dec 3, 2026, 10:46 PM CT', title: 'The North-Western\'s Wells Street depot rebuilt from Carbutt\'s photographs', kind: 'feature',
+    items: [
+      'Its arched train-shed front reads CHICAGO & NORTH WESTERN RAILWAY over PASSENGER DEPOT, as photographed.',
+      'The three-storey head house on Wells Street, with its lettered band and belvedere, stands beside it.',
+      'Around it: the lamp by the track, signal posts, switch stands, two iron stacks and the neighbouring buildings.',
+    ] },
+  { v: 3536, ts: '2026-12-04T04:11:32.958Z', date: 'Dec 3, 2026, 10:11 PM CT', title: 'Townspeople\'s clothes in separate colours, hats that fit', kind: 'improvement',
+    items: [
+      '1835 and 1871 men and boys wear jackets, waistcoats, shirts and trousers of different cloths.',
+      'Trousers fall straight from the knee; boys\' jackets hang loose from the chest.',
+      'Heads no longer poke through hat crowns, and 1871 cloth caps are proper peaked caps.',
+      'In the 1812 battle story, the soldiers who were in white work clothes now march out in the company\'s blue coats.',
+    ] },
+  { v: 3535, ts: '2026-12-04T03:14:36.815Z', date: 'Dec 3, 2026, 9:14 PM CT', title: 'Nearby menu on the right; board 1871 trains and omnibuses', kind: 'feature',
+    items: [
+      'R, the Nearby key or a controller opens one menu on the right: people and buildings with Examine, then Around you. Actions return to it.',
+      'Walk up to a moving train, horse car or omnibus and Board leads the menu; a click on it offers it too.',
+      'Story and question cards fold and drag; omnibus wheels turn.',
+    ] },
+  { v: 3534, ts: '2026-12-04T03:02:51.521Z', date: 'Dec 3, 2026, 9:02 PM CT', title: 'Edit and replay Places cleanup', kind: 'feature',
+    items: [
+      'Compare the original Wine Store scan and refine, move or remove its furnishings.',
+      'Adjust photographed floor and wall finishes, then replay and export the arrangement.',
+    ] },
+  { v: 3533, ts: '2026-12-04T02:22:28.329Z', date: 'Dec 3, 2026, 8:22 PM CT', title: 'Today\'s street address shows again without Expert mode', kind: 'fix',
+    items: [
+      'The readout under the compass gives today\'s street and house number for everyone, as it did before.',
+      'Expert mode keeps the TODAY key that opens Google Street View from where you stand.',
+    ] },
+  { v: 3532, ts: '2026-12-04T01:24:32.733Z', date: 'Dec 3, 2026, 7:24 PM CT', title: 'Find and rearrange Wine Store objects', kind: 'feature',
+    items: [
+      'Explore rebuilt tables, chairs, counters and shop fittings with photographic textures taken from the scan.',
+      'Use Go To to find an object or click it in the room to read about it.',
+      'Hide or restore objects individually, or clear the furnishings and walk through the newly opened space.',
+    ] },
+  { v: 3531, ts: '2026-12-04T00:21:55.681Z', date: 'Dec 3, 2026, 6:21 PM CT', title: 'Children talk and tell their stories aloud', kind: 'feature',
+    items: [
+      'Children on Prairie Avenue greet you, chat with each other, their nurse, the coachman and the cook, and answer your questions aloud.',
+      'Children in 1812, 1835 and 1871 tell their stories aloud too, and 1871\'s children greet you in the street.',
+      'Their voices speak in an older manner: a well-to-do 1904 accent on the Avenue, plain old-fashioned manners elsewhere.',
+    ] },
+  { v: 3530, ts: '2026-12-03T21:57:44.371Z', date: 'Dec 3, 2026, 3:57 PM CT', title: 'Stories told aloud in 1812 and 1835; jaunts invite exploring', kind: 'feature',
+    items: [
+      'People of 1812 and 1835 tell their stories and answers aloud, in voices fit to who they are.',
+      'Every answer first says your question back, gently, then answers it.',
+      'Jaunts say once that every stop can be explored, then send you on directly, and point out forts, boats and tunnels to explore.',
+    ] },
+  { v: 3529, ts: '2026-12-03T21:55:47.419Z', date: 'Dec 3, 2026, 3:55 PM CT', title: 'Play here leads the launch page', kind: 'change',
+    items: [
+      'Each year\'s Play here button is bigger, and the cloud waitlist is a small link under it.',
+      'Early access is one quiet line of links under the years.',
+    ] },
   { v: 3528, ts: '2026-12-03T20:55:27.104Z', date: 'Dec 3, 2026, 2:55 PM CT', title: 'Explore the cleaned Wine Store and its back rooms', kind: 'feature',
     items: [
       'Walk past checkout into the mapped rear rooms. Inspect the monitor, furniture and other objects to read about them.',

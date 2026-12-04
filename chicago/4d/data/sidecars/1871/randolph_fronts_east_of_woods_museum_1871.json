@@ -1,0 +1,594 @@
+{
+  "id": "randolph_fronts_east_of_woods_museum_1871",
+  "phase": "fronts_1866_1871",
+  "name": "Chase & Hild's and the hat store, Randolph Street",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/randolph_fronts_east_of_woods_museum_1871__fronts_1866_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "jevne_almini_1866_woods_museum_plate"
+    ]
+  },
+  "documented_range": {
+    "from": "1866-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "jevne_almini_1866_woods_museum_plate"
+    ],
+    "note": "Drawn in 1866 beside Wood's Museum; taken as standing until the fire of 9 October 1871."
+  },
+  "change_note": "",
+  "placement": {
+    "local_e": 638.35,
+    "local_n": -241.43,
+    "rotation_deg": 0.0,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "jevne_almini_1866_woods_museum_plate",
+      "edwards_chicago_directory_1871"
+    ],
+    "position_note": "The front's west end, the footprint's origin, at local E 638.35 N -241.43 on the 1871 plan's north building line of Randolph Street (data/context/1871/directory_fronts.json, randolph_n_dearborn_clark: Clark's east line at E 591.88, Dearborn's west line at E 692.22). The plate's order along the street fixes it against Wood's Museum; its length is the plate's, through the museum's solved camera, fitted to the block.",
+    "symbolic_location": "North side of Randolph Street between Clark and Dearborn Streets, east of Wood's Museum.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        20.299999999999997,
+        0
+      ],
+      [
+        20.299999999999997,
+        24.0
+      ],
+      [
+        0,
+        24.0
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "jevne_almini_1866_woods_museum_plate"
+    ],
+    "note": "Chase & Hild's 5.1 m and the hat store's 15.2 m are the plate's widths stretched to the plan's block; the depths are reconstructed."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "attested",
+        "sheet": "randolph_fronts_east_of_woods_museum_1871",
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "The north side of Randolph Street between Clark and Dearborn burned on the night of 8-9 October 1871; that the brick walls stood afterwards is reconstructed."
+        },
+        "blocks": [
+          {
+            "name": "Chase & Hild's narrow sign shop",
+            "box": [
+              0.0,
+              0.0,
+              5.1,
+              20.0
+            ],
+            "storeys": [
+              4.6,
+              3.8,
+              3.7,
+              3.6
+            ],
+            "wall": "lockport_weathered",
+            "trim": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_woods_museum_plate",
+              "jevne_almini_1866_chicago_illustrated"
+            ],
+            "cornice": {
+              "kind": "light",
+              "proj": 0.4,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "note": "Four storeys, two windows a storey; Sheahan names Chase & Hild's sign shop on the museum's right.",
+            "faces": {
+              "S": {
+                "bays": {
+                  "at": [
+                    1.4,
+                    3.7
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "store",
+                    "w": 2.0,
+                    "h": 3.6,
+                    "sill": 0.2,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 2.2,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 2.1,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "W": "blank",
+              "E": "blank",
+              "N": "blank"
+            }
+          },
+          {
+            "name": "the hat store's front",
+            "box": [
+              5.1,
+              0.0,
+              20.299999999999997,
+              9.0
+            ],
+            "storeys": [
+              4.6,
+              3.3,
+              3.3,
+              3.4
+            ],
+            "wall": "limestone",
+            "trim": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_woods_museum_plate"
+            ],
+            "cornice": {
+              "kind": "light",
+              "proj": 0.45,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "note": "Four storeys over the stores, the HATS & CAPS board over the second storey, MORRIS & CO. on the fascia.",
+            "faces": {
+              "S": {
+                "bays": {
+                  "n": 6,
+                  "margin": 1.4
+                },
+                "storeys": [
+                  {
+                    "kind": "store",
+                    "w": 2.0,
+                    "h": 3.6,
+                    "sill": 0.2,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 2.2,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "W": "blank",
+              "E": "blank",
+              "N": "none"
+            }
+          },
+          {
+            "name": "the taller block behind it, with the tower",
+            "box": [
+              5.1,
+              9.0,
+              20.299999999999997,
+              24.0
+            ],
+            "storeys": [
+              4.6,
+              4.3,
+              4.3,
+              4.4
+            ],
+            "wall": "brick_red",
+            "trim": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_woods_museum_plate"
+            ],
+            "cornice": {
+              "kind": "light",
+              "proj": 0.35,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "note": "The dark brick mass the plate draws rising behind the hat store, its tower at the west end.",
+            "faces": {
+              "S": {
+                "bays": {
+                  "n": 5,
+                  "margin": 1.6
+                },
+                "storeys": [
+                  null,
+                  null,
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 2.2,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "W": "blank",
+              "E": "blank",
+              "N": "blank"
+            }
+          }
+        ],
+        "towers": [
+          {
+            "name": "the belvedere tower with its flagstaff",
+            "at": [
+              7.699999999999999,
+              12.0
+            ],
+            "z0": 17.6,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 4.2,
+                "h": 4.2,
+                "openings": {
+                  "count": 2,
+                  "kind": "round",
+                  "w": 0.8,
+                  "h": 2.2,
+                  "hood": "arch"
+                },
+                "battlement": {
+                  "h": 0.6
+                }
+              }
+            ],
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_woods_museum_plate"
+            ]
+          }
+        ],
+        "flagpoles": [
+          {
+            "at": [
+              7.699999999999999,
+              12.0,
+              22.1
+            ],
+            "h": 6.0,
+            "flag": [
+              2.8,
+              1.6
+            ],
+            "wave": "us_flag_37_star",
+            "board": "flag",
+            "toward": [
+              0.9,
+              0.44
+            ]
+          }
+        ],
+        "face_boxes": [
+          {
+            "name": "the stores' fascia",
+            "block": 0,
+            "face": "S",
+            "s0": 0.1,
+            "s1": 20.199999999999996,
+            "z0": 4.4,
+            "z1": 5.0,
+            "d0": 0.0,
+            "d1": 0.12,
+            "material": "wood_trim",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_woods_museum_plate"
+            ]
+          },
+          {
+            "name": "the hat store's awning",
+            "block": 1,
+            "face": "S",
+            "s0": 0.6,
+            "s1": 4.2,
+            "z0": 4.15,
+            "z1": 4.3,
+            "d0": 0.0,
+            "d1": 1.8,
+            "material": "awning",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_woods_museum_plate"
+            ]
+          }
+        ],
+        "lettered": [
+          {
+            "board": "chase_hild",
+            "line": [
+              [
+                0.4,
+                -2.6
+              ],
+              [
+                0.4,
+                -0.3
+              ]
+            ],
+            "z": [
+              14.8,
+              16.3
+            ],
+            "d": 0.0,
+            "back": "wood_white",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_woods_museum_plate"
+            ],
+            "note": "CHASE & HILD on a board at right angles to the front, as the plate draws it."
+          },
+          {
+            "board": "signs",
+            "line": [
+              [
+                0.25,
+                -0.95
+              ],
+              [
+                0.25,
+                -0.15
+              ]
+            ],
+            "z": [
+              6.4,
+              14.8
+            ],
+            "d": 0.0,
+            "back": "wood_white",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_woods_museum_plate"
+            ],
+            "note": "SIGNS lettered down a narrow board at right angles to the front."
+          },
+          {
+            "board": "paper",
+            "line": [
+              [
+                0.2,
+                -0.14
+              ],
+              [
+                4.9,
+                -0.14
+              ]
+            ],
+            "z": [
+              4.5,
+              6.05
+            ],
+            "d": 0.0,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_woods_museum_plate"
+            ],
+            "note": "PAPER HANGINGS over the shop front."
+          },
+          {
+            "board": "hats",
+            "line": [
+              [
+                5.5,
+                -0.03
+              ],
+              [
+                12.3,
+                -0.03
+              ]
+            ],
+            "z": [
+              12.0,
+              13.3
+            ],
+            "d": 0.0,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_woods_museum_plate"
+            ],
+            "note": "HATS & CAPS over the second storey."
+          },
+          {
+            "board": "morris",
+            "line": [
+              [
+                5.5,
+                -0.14
+              ],
+              [
+                12.3,
+                -0.14
+              ]
+            ],
+            "z": [
+              4.42,
+              5.0
+            ],
+            "d": 0.0,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_woods_museum_plate"
+            ],
+            "note": "MORRIS & CO. on the fascia."
+          }
+        ],
+        "note": "Read off the plate 'Col. Wood's Museum', right of the museum: Chase & Hild's narrow front (which Sheahan names) and the hat store with the taller brick block and its tower behind. Their lengths along the block are reconstructed: the plate draws the far fronts shorter than the 1871 plan leaves room for.",
+        "sources": [
+          "jevne_almini_1866_woods_museum_plate",
+          "jevne_almini_1866_chicago_illustrated"
+        ]
+      },
+      "confidence": "attested",
+      "sources": [
+        "jevne_almini_1866_woods_museum_plate"
+      ],
+      "note": "Built to the plate 'Col. Wood's Museum' through its solved camera; see the research note and L-1871-missing-buildings-3955."
+    },
+    "function": {
+      "value": "store",
+      "confidence": "attested",
+      "sources": [
+        "jevne_almini_1866_woods_museum_plate",
+        "jevne_almini_1866_chicago_illustrated"
+      ],
+      "note": "Chase & Hild's sign shop (Sheahan) with paper hangings below; a hat and cap store and Morris & Co. in the next front, as the plate letters them in 1866."
+    },
+    "built": {
+      "value": 1860,
+      "confidence": "reconstructed",
+      "sources": [
+        "jevne_almini_1866_woods_museum_plate"
+      ],
+      "note": "Standing when drawn in 1866; the year built is not known."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "jevne_almini_1866_chicago_illustrated",
+      "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan. Chicago: Jevne & Almini, 1866-1867. Lithographs by the Chicago Lithographing Co., 152 & 154 Clark Street.",
+      "url": "https://hdl.handle.net/2027/mdp.69015000002622",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the Chamber of Commerce's place, size, height, architect, date and cost",
+        "its Washington Street front and LaSalle Street side, drawn"
+      ],
+      "what_it_does_not_supply": [
+        "measured proportions (it is a drawing)",
+        "the east and south walls"
+      ]
+    },
+    {
+      "source_id": "jevne_almini_1866_woods_museum_plate",
+      "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate 'Col. Wood's Museum', with its page of letterpress. Chicago Lithographing Co.",
+      "url": "",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the museum's front, boards, balconies, painted west wall and roof flags",
+        "the neighbouring fronts on the block, their storeys and boards",
+        "the Matteson House's front and lettering at the Dearborn Street end",
+        "the museum's 75 ft front (letterpress)"
+      ],
+      "what_it_does_not_supply": [
+        "measured proportions (it is a drawing)",
+        "the buildings' depths, rears or colours",
+        "the signs as they stood in October 1871"
+      ]
+    }
+  ],
+  "research_note": "THE FRONTS EAST OF WOOD'S MUSEUM, built by T-3955 to the plate 'Col. Wood's Museum' in Chicago Illustrated (1866-1867): Chase & Hild's narrow sign shop, which Sheahan's letterpress names on the museum's right, and the hat store with a taller brick block and a belvedere tower behind it. Read through the museum's solved camera; the plate draws these fronts shorter than the plan's block leaves, so their lengths are stretched to meet the Matteson House.",
+  "research_doc": "",
+  "review_required": false
+}

@@ -1,0 +1,1051 @@
+{
+ "id": "eighth_presbyterian_church_1871",
+ "name": "Eighth Presbyterian Church, West Washington and Robey Streets",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "church",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2"
+  ],
+  "note": "'EIGHTH PRESBYTERIAN CHURCH-Robey, nw. cor. W. Washington, Rev. Lewis H. Reid, pastor' (Edwards's 1871 directory, churches)."
+ },
+ "built": {
+  "value": 1867,
+  "confidence": "attested",
+  "sources": [
+   "andreas_1885_v2"
+  ],
+  "note": "The basement finished and occupied for worship in December 1866 and the main audience room in June 1867, the whole costing about $32,000; 'surmounted by a steeple containing a bell ... \"The Children's Bell\"' (Andreas vol. 2, p. 422)."
+ },
+ "research_note": "THE EIGHTH PRESBYTERIAN CHURCH, built by T-3955 for the 1871 scene to the plate '8th Presbyterian Church' in Jevne & Almini's Chicago Illustrated (1866-1867), drawn from the south-east across the corner, and Sheahan's letterpress to it: 'located at the north-west corner of West Washington and Robey Streets ... west of Union Park', 'built of wood', 'a front of fifty-four feet' and 'one hundred and seven feet in depth', 'the main tower is on the corner, and is surmounted by a graceful spire, which rises to the height of one hundred and seventy feet', entrances from Washington Street and from Robey Street and a rear one from Robey Street, the audience room 62 by 80 feet seating 750, the first storey eleven feet high. Andreas (vol. 2, p. 422) and Edwards's 1871 directory give the same corner.",
+ "phases": [
+  {
+   "id": "church_1867_1871",
+   "documented_range": {
+    "from": "1867-06-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2",
+     "jevne_almini_1866_eighth_presbyterian_plate",
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "The audience room occupied in June 1867 (Andreas vol. 2, p. 422); listed in Edwards's 1871 directory; the fire passed far to the south-east of it, and the scene's phase ends with the fire."
+   },
+   "build_note": "Built T-3955 (2026-12-04): stands in the 1871 scene on the landmark_1871 archetype, read off its Chicago Illustrated plate.",
+   "position": {
+    "utm_e": 443853.771,
+    "utm_n": 4636985.051,
+    "rotation_deg": 359.53,
+    "symbolic_location": "North-west corner of West Washington and Robey Streets (Robey is today's Damen Avenue).",
+    "confidence": "inferred",
+    "sources": [
+     "jevne_almini_1866_eighth_presbyterian_plate",
+     "andreas_1885_v2",
+     "edwards_chicago_directory_1871",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "The tower's east face 2 m inside Robey Street's west building line (the 1871 plan's street at local E -3187.27, its half-width 8.3 m; Robey is about 2000 west on the later numbering) and the porch's front 1 m inside West Washington Street's north building line (its centreline on the plan, 24 m wide with 3 m walks), at the corner Sheahan, Andreas and the directory name. The plate draws the long side down the side street and the tower at the corner, so the front faces Washington Street. The setbacks are reconstructed (the plate draws a narrow yard and a fence). The footprint's origin is local E -3218.93 N -410.75.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the corner the texts name; no traced footprint of the church is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0.0,
+      3.6
+     ],
+     [
+      4.9,
+      3.6
+     ],
+     [
+      4.9,
+      3.0
+     ],
+     [
+      6.43,
+      3.0
+     ],
+     [
+      6.43,
+      0.0
+     ],
+     [
+      14.93,
+      0.0
+     ],
+     [
+      14.93,
+      3.0
+     ],
+     [
+      21.36,
+      3.0
+     ],
+     [
+      21.36,
+      35.61
+     ],
+     [
+      0.0,
+      35.61
+     ]
+    ],
+    "confidence": "inferred",
+    "sources": [
+     "jevne_almini_1866_chicago_illustrated",
+     "jevne_almini_1866_eighth_presbyterian_plate"
+    ],
+    "note": "The 54-ft front (the west turret's corner to the tower's east face) and the 107-ft depth are Sheahan's; the west aisle's width (as the tower's) and the porch's projection are read off the plate through its camera."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "attested",
+      "tint": {
+       "clapboard": [
+        0.98,
+        0.93,
+        0.8
+       ],
+       "wood_white": [
+        1.0,
+        0.97,
+        0.88
+       ]
+      },
+      "fire": {
+       "fate": "survived",
+       "left": "whole",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "West of Union Park, far north of where the fire crossed the West Division (south of Van Buren Street; Andreas vol. 2, pp. 717-718); its pastor served on to 1874 (vol. 2, p. 422)."
+      },
+      "blocks": [
+       {
+        "name": "the nave, its gable front to Washington Street",
+        "box": [
+         4.9,
+         3.0,
+         16.46,
+         35.61
+        ],
+        "storeys": [
+         3.35,
+         12.85
+        ],
+        "wall": "clapboard",
+        "water_table": 0.4,
+        "cornice": {
+         "kind": "light",
+         "proj": 0.35,
+         "material": "wood_white"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 3.95,
+         "eave": 0.5,
+         "covering": "shingle",
+         "ridge": "y"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_eighth_presbyterian_plate",
+         "jevne_almini_1866_chicago_illustrated"
+        ],
+        "note": "The gabled front between the west turret and the tower: three tall round-headed windows over the porch, the middle one highest under a round light, as the plate draws them; the eaves 16.2 m and the peak 20.2 m through the plate's camera.",
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            3.3,
+            5.78,
+            8.26
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 1.4,
+            "sill": 1.2,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 1.6,
+            "h": 5.4,
+            "sill": 4.4,
+            "hood": "none"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             1
+            ],
+            "storeys": [
+             1
+            ],
+            "kind": "round",
+            "w": 2.2,
+            "h": 7.4,
+            "sill": 3.9,
+            "hood": "arch"
+           },
+           {
+            "bays": [
+             1
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "blank"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 3,
+           "margin": 2.5
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "round",
+            "w": 1.4,
+            "h": 5.0,
+            "sill": 4.0,
+            "hood": "none"
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "E": "blank",
+         "W": "blank"
+        }
+       },
+       {
+        "name": "the east aisle behind the tower, its side to Robey Street",
+        "box": [
+         11.56,
+         7.9,
+         21.36,
+         35.61
+        ],
+        "storeys": [
+         3.35,
+         8.03
+        ],
+        "wall": "clapboard",
+        "water_table": 0.4,
+        "cornice": {
+         "kind": "light",
+         "proj": 0.35,
+         "material": "wood_white"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 4.0,
+         "eave": 0.45,
+         "covering": "shingle",
+         "ridge": "y"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_eighth_presbyterian_plate",
+         "jevne_almini_1866_chicago_illustrated"
+        ],
+        "note": "The long side on Robey Street: five tall round-headed windows over the low windows of the eleven-foot first storey, and the rear entrance from Robey Street Sheahan names; its west half lies inside the nave, so that its roof carries the nave's slope down to the 11.4 m eaves the plate draws.",
+        "faces": {
+         "E": {
+          "bays": {
+           "at": [
+            3.7,
+            8.3,
+            12.9,
+            17.5,
+            22.1,
+            25.9
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 1.9,
+            "sill": 1.0,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 1.2,
+            "h": 4.2,
+            "sill": 1.7,
+            "hood": "none"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             5
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_flat",
+            "w": 1.4,
+            "h": 2.9,
+            "sill": 0.0,
+            "hood": "cornice"
+           },
+           {
+            "bays": [
+             5
+            ],
+            "storeys": [
+             1
+            ],
+            "kind": "blank"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "at": [
+            2.45
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "round",
+            "w": 1.2,
+            "h": 4.2,
+            "sill": 1.7,
+            "hood": "none"
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "S": "none",
+         "W": "none"
+        }
+       },
+       {
+        "name": "the west aisle",
+        "box": [
+         0.0,
+         3.6,
+         4.9,
+         35.61
+        ],
+        "storeys": [
+         3.35,
+         9.25
+        ],
+        "wall": "clapboard",
+        "water_table": 0.4,
+        "cornice": {
+         "kind": "light",
+         "proj": 0.35,
+         "material": "wood_white"
+        },
+        "roof": {
+         "kind": "hip",
+         "h": 2.4,
+         "eave": 0.45,
+         "covering": "shingle"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_eighth_presbyterian_plate"
+        ],
+        "note": "The lower west aisle beside the nave, its front a little behind the turret with one tall round-headed window over a low one and a hipped roof, as the plate draws it; its west side, which the plate does not show, is built as the east one.",
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            2.3
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 1.6,
+            "sill": 1.0,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 1.1,
+            "h": 4.4,
+            "sill": 1.6,
+            "hood": "none"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "at": [
+            4.0,
+            8.6,
+            13.2,
+            17.8,
+            22.4,
+            27.0
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 1.9,
+            "sill": 1.0,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 1.2,
+            "h": 4.2,
+            "sill": 1.7,
+            "hood": "none"
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "N": {
+          "bays": {
+           "at": [
+            2.45
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "round",
+            "w": 1.2,
+            "h": 4.2,
+            "sill": 1.7,
+            "hood": "none"
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "E": "none"
+        }
+       },
+       {
+        "name": "the gabled entrance porch on Washington Street",
+        "box": [
+         6.43,
+         0.0,
+         14.93,
+         3.0
+        ],
+        "storeys": [
+         5.0
+        ],
+        "wall": "clapboard",
+        "water_table": 0.3,
+        "cornice": {
+         "kind": "light",
+         "proj": 0.25,
+         "material": "wood_white"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 3.2,
+         "eave": 0.35,
+         "covering": "shingle",
+         "ridge": "y"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_eighth_presbyterian_plate",
+         "jevne_almini_1866_chicago_illustrated"
+        ],
+        "note": "The projecting porch with its round-arched doorway, the entrance 'opening from Washington street' that Sheahan names; its gable's peak 8.2 m through the camera.",
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            4.25
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "door_round",
+            "w": 3.4,
+            "h": 4.3,
+            "sill": 0.0,
+            "hood": "arch"
+           }
+          ]
+         },
+         "E": "blank",
+         "W": "blank",
+         "N": "none"
+        }
+       },
+       {
+        "name": "the belfry stage",
+        "box": [
+         16.71,
+         3.25,
+         21.11,
+         7.65
+        ],
+        "z0": 16.25,
+        "storeys": [
+         6.55
+        ],
+        "wall": "clapboard",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.25,
+         "material": "wood_white"
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "shingle"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_eighth_presbyterian_plate"
+        ],
+        "note": "The belfry over the tower's shaft, its paired pointed openings on each face, as the plate draws them.",
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            1.35,
+            3.05
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "pointed",
+            "w": 0.8,
+            "h": 3.9,
+            "sill": 0.55,
+            "hood": "none"
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "at": [
+            1.35,
+            3.05
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "pointed",
+            "w": 0.8,
+            "h": 3.9,
+            "sill": 0.55,
+            "hood": "none"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "at": [
+            1.35,
+            3.05
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "pointed",
+            "w": 0.8,
+            "h": 3.9,
+            "sill": 0.55,
+            "hood": "none"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "at": [
+            1.35,
+            3.05
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "pointed",
+            "w": 0.8,
+            "h": 3.9,
+            "sill": 0.55,
+            "hood": "none"
+           }
+          ]
+         }
+        }
+       }
+      ],
+      "towers": [
+       {
+        "name": "the tower",
+        "at": [
+         18.91,
+         5.45
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "clapboard",
+        "stages": [
+         {
+          "w": 4.9,
+          "h": 3.35,
+          "cornice": false,
+          "openings": [
+           {
+            "faces": [
+             3
+            ],
+            "kind": "door_round",
+            "w": 1.5,
+            "h": 3.0,
+            "sill": 0.05
+           },
+           {
+            "kind": "round",
+            "w": 0.8,
+            "h": 1.3,
+            "sill": 1.2
+           }
+          ]
+         },
+         {
+          "w": 4.9,
+          "h": 4.6,
+          "cornice": false,
+          "openings": {
+           "kind": "round",
+           "w": 1.0,
+           "h": 2.6,
+           "sill": 1.35
+          }
+         },
+         {
+          "w": 4.9,
+          "h": 2.6,
+          "cornice": false,
+          "openings": {
+           "kind": "round",
+           "w": 0.45,
+           "h": 1.1,
+           "sill": 0.85,
+           "count": 4
+          }
+         },
+         {
+          "w": 4.9,
+          "h": 5.4,
+          "cornice_proj": 0.35,
+          "openings": {
+           "kind": "round",
+           "w": 0.6,
+           "h": 1.0,
+           "sill": 2.3
+          }
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_eighth_presbyterian_plate",
+         "jevne_almini_1866_chicago_illustrated"
+        ],
+        "note": "'The main tower is on the corner' (Sheahan): its shaft to a cornice 16.0 m up through the camera, a round-headed window in each stage and an arcade of four small arches, and the Robey Street entrance in its east face."
+       },
+       {
+        "name": "the spire",
+        "at": [
+         18.91,
+         5.45
+        ],
+        "z0": 22.9,
+        "plan": "octagon",
+        "wall": "clapboard",
+        "stages": [
+         {
+          "w": 3.7,
+          "h": 0.4,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 26.92,
+         "covering": "shingle"
+        },
+        "finial": 1.6,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_eighth_presbyterian_plate",
+         "jevne_almini_1866_chicago_illustrated"
+        ],
+        "note": "'Surmounted by a graceful spire, which rises to the height of one hundred and seventy feet' (Sheahan): its cross at 51.8 m. The plate, through its camera, draws it a little taller."
+       },
+       {
+        "name": "a belfry corner pinnacle",
+        "at": [
+         16.71,
+         3.25
+        ],
+        "z0": 22.8,
+        "plan": "square",
+        "wall": "clapboard",
+        "stages": [
+         {
+          "w": 0.45,
+          "h": 2.4,
+          "cornice_proj": 0.1
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 2.5,
+         "covering": "shingle"
+        },
+        "finial": 0.5,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_eighth_presbyterian_plate"
+        ],
+        "note": "The four pinnacles round the spire's foot, between the gablets, as the plate draws them."
+       },
+       {
+        "name": "a belfry corner pinnacle",
+        "at": [
+         21.11,
+         3.25
+        ],
+        "z0": 22.8,
+        "plan": "square",
+        "wall": "clapboard",
+        "stages": [
+         {
+          "w": 0.45,
+          "h": 2.4,
+          "cornice_proj": 0.1
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 2.5,
+         "covering": "shingle"
+        },
+        "finial": 0.5,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_eighth_presbyterian_plate"
+        ],
+        "note": "The four pinnacles round the spire's foot, between the gablets, as the plate draws them."
+       },
+       {
+        "name": "a belfry corner pinnacle",
+        "at": [
+         21.11,
+         7.65
+        ],
+        "z0": 22.8,
+        "plan": "square",
+        "wall": "clapboard",
+        "stages": [
+         {
+          "w": 0.45,
+          "h": 2.4,
+          "cornice_proj": 0.1
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 2.5,
+         "covering": "shingle"
+        },
+        "finial": 0.5,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_eighth_presbyterian_plate"
+        ],
+        "note": "The four pinnacles round the spire's foot, between the gablets, as the plate draws them."
+       },
+       {
+        "name": "a belfry corner pinnacle",
+        "at": [
+         16.71,
+         7.65
+        ],
+        "z0": 22.8,
+        "plan": "square",
+        "wall": "clapboard",
+        "stages": [
+         {
+          "w": 0.45,
+          "h": 2.4,
+          "cornice_proj": 0.1
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 2.5,
+         "covering": "shingle"
+        },
+        "finial": 0.5,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_eighth_presbyterian_plate"
+        ],
+        "note": "The four pinnacles round the spire's foot, between the gablets, as the plate draws them."
+       },
+       {
+        "name": "the west turret",
+        "at": [
+         3.95,
+         3.95
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "clapboard",
+        "stages": [
+         {
+          "w": 1.9,
+          "h": 18.3,
+          "cornice_proj": 0.2
+         },
+         {
+          "w": 1.6,
+          "h": 2.3,
+          "openings": {
+           "kind": "pointed",
+           "w": 0.5,
+           "h": 1.6,
+           "sill": 0.35
+          },
+          "cornice_proj": 0.15
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 4.0,
+         "covering": "shingle"
+        },
+        "finial": 0.6,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_eighth_presbyterian_plate"
+        ],
+        "note": "The square turret at the front's west corner, between the nave and the west aisle, its open lantern and spirelet rising to about 25.5 m through the camera."
+       },
+       {
+        "name": "the rear corner pinnacle",
+        "at": [
+         20.76,
+         35.01
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "clapboard",
+        "stages": [
+         {
+          "w": 1.2,
+          "h": 15.4,
+          "cornice_proj": 0.1
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 7.8,
+         "covering": "shingle"
+        },
+        "finial": 0.5,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_eighth_presbyterian_plate"
+        ],
+        "note": "The pinnacled buttress at the back of the Robey Street side, its spirelet's tip about 24 m through the camera."
+       }
+      ],
+      "pediments": [
+       {
+        "block": 4,
+        "face": "S",
+        "s": 2.2,
+        "w": 4.4,
+        "h": 2.6,
+        "depth": 0.3,
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_eighth_presbyterian_plate"
+        ]
+       },
+       {
+        "block": 4,
+        "face": "E",
+        "s": 2.2,
+        "w": 4.4,
+        "h": 2.6,
+        "depth": 0.3,
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_eighth_presbyterian_plate"
+        ]
+       },
+       {
+        "block": 4,
+        "face": "N",
+        "s": 2.2,
+        "w": 4.4,
+        "h": 2.6,
+        "depth": 0.3,
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_eighth_presbyterian_plate"
+        ]
+       },
+       {
+        "block": 4,
+        "face": "W",
+        "s": 2.2,
+        "w": 4.4,
+        "h": 2.6,
+        "depth": 0.3,
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_eighth_presbyterian_plate"
+        ]
+       }
+      ],
+      "medallions": [
+       {
+        "at": [
+         18.91,
+         3.25
+        ],
+        "normal": [
+         0.0,
+         -1.0
+        ],
+        "z": 24.35,
+        "r": 0.45,
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_eighth_presbyterian_plate"
+        ]
+       },
+       {
+        "at": [
+         21.11,
+         5.45
+        ],
+        "normal": [
+         1.0,
+         0.0
+        ],
+        "z": 24.35,
+        "r": 0.45,
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_eighth_presbyterian_plate"
+        ]
+       }
+      ],
+      "steps": [
+       {
+        "block": 3,
+        "face": "S",
+        "s0": 1.5,
+        "s1": 7.0,
+        "n": 3,
+        "rise": 0.17,
+        "tread": 0.32,
+        "material": "stone_trim",
+        "confidence": "reconstructed"
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         2.6,
+         7.0
+        ],
+        "z0": 12.6,
+        "h": 2.6,
+        "w": 0.7,
+        "d": 0.7,
+        "material": "brick_wall",
+        "cap": true,
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_eighth_presbyterian_plate"
+        ]
+       }
+      ],
+      "finials": [
+       {
+        "at": [
+         10.68,
+         3.1,
+         20.15
+        ],
+        "h": 2.4,
+        "w": 0.6,
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_eighth_presbyterian_plate"
+        ]
+       },
+       {
+        "at": [
+         10.68,
+         0.1,
+         8.2
+        ],
+        "h": 1.3,
+        "w": 0.4,
+        "material": "wood_white",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_eighth_presbyterian_plate"
+        ]
+       }
+      ],
+      "note": "The church read off the plate '8th Presbyterian Church' in Chicago Illustrated (1866-1867; camera solved, data/reference_views/eighth_presbyterian_church_1871/) with Sheahan's letterpress: 'built of wood', a front of 54 feet and a depth of 107, 'the main tower ... on the corner' with its spire of 170 feet, the entrances from Washington and Robey Streets and the first storey eleven feet high. Painted, as the plate colours it, cream with white trim; its walls are drawn in the plate with the vertical lines of board-and-batten and built as painted clapboard. Reconstructed: the west and north walls, the porch steps, and the roofs' and spire's covering, built as weathered shingle for the dark grey the plate colours them. Not built: the fences and the trees.",
+      "sources": [
+       "jevne_almini_1866_eighth_presbyterian_plate",
+       "jevne_almini_1866_chicago_illustrated"
+      ]
+     },
+     "confidence": "attested",
+     "sources": [
+      "jevne_almini_1866_eighth_presbyterian_plate",
+      "jevne_almini_1866_chicago_illustrated"
+     ],
+     "note": "Built to the plate and its letterpress; see the research note."
+    }
+   }
+  }
+ ]
+}

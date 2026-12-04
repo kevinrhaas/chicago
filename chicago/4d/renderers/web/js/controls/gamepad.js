@@ -380,6 +380,8 @@ export function createGamepadBackend({
       if (active && active !== doc.body && active.matches?.(FOCUSABLE) && visible(active)) { mark(true); active.click(); } else focusFirst();
     }
     if (down[BUTTON.B]) back();
+    // T-3978: the Nearby button closes the Nearby menu it opened (R at the focused row).
+    if (down[BUTTON.X] && doc.activeElement?.closest?.('.nearby-menu')) press('interact');
     if (down[BUTTON.LB] && !stepTabs(-1)) jauntStep(-1);
     if (down[BUTTON.RB] && !stepTabs(1)) jauntStep(1);
     scrollBy(s.ry * SCROLL_RATE * dt);

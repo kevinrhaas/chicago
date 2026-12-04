@@ -169,39 +169,6 @@
    "note": "The directory names the corner of the two streets, not which of its four; the south-west is this project's choice."
   },
   {
-   "id": "first_baptist_wabash_1871",
-   "name": "First Baptist Church",
-   "kind": "church",
-   "years": [
-    "1871"
-   ],
-   "at": {
-    "division": "s",
-    "ns": "Wabash",
-    "ew": "Hubbard Court",
-    "corner": "sw"
-   },
-   "where": "Wabash av. SW cor. Hubbard ct.",
-   "form": {
-    "size": "large",
-    "front": "e",
-    "mat": "stone_pale"
-   },
-   "sources": [
-    {
-     "id": "edwards_chicago_directory_1871",
-     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
-    },
-    {
-     "id": "andreas_1885_v2",
-     "locator": "Religious History, the sketch of the First Baptist Church, p. 434 (the subscription for its tower)"
-    }
-   ],
-   "grade": "documented",
-   "position_grade": "documented",
-   "form_grade": "reconstructed"
-  },
-  {
    "id": "church_of_the_messiah_1871",
    "name": "Church of the Messiah (Unitarian)",
    "kind": "church",
@@ -236,7 +203,6 @@
    "name": "Plymouth Congregational Church",
    "kind": "church",
    "years": [
-    "1871",
     "1904"
    ],
    "at": {
@@ -268,49 +234,11 @@
    "grade": "inferred",
    "position_grade": "reconstructed",
    "form_grade": "reconstructed",
-   "note": "The same corner in both directories: St. Mary's congregation, burned out of Madison Street in 1871, worshipped here by 1902. Which corner is this project's choice.",
+   "note": "The same corner in both directories: St. Mary's congregation, burned out of Madison Street in 1871, worshipped here by 1902. Which corner is this project's choice. From T-3955 the 1871 scene draws Plymouth Church as a built structure (data/structures/plymouth_congregational_church_1871.json), so this massing stands for 1904's St. Mary's only.",
    "names": {
     "1871": "Plymouth Congregational Church",
     "1904": "St. Mary's Church (Catholic)"
    }
-  },
-  {
-   "id": "wabash_avenue_methodist_1871",
-   "name": "Wabash Avenue Methodist Church",
-   "kind": "church",
-   "years": [
-    "1871"
-   ],
-   "at": {
-    "division": "s",
-    "ns": "Wabash",
-    "ew": "Harrison",
-    "corner": "nw"
-   },
-   "where": "the north-west corner of the Avenue and Harrison Street",
-   "form": {
-    "size": "large",
-    "front": "e",
-    "mat": "stone_pale"
-   },
-   "sources": [
-    {
-     "id": "andreas_1885_v2",
-     "locator": "The Burning of Chicago, p. 740: 'the Wabash-avenue Methodist Church, standing on the northwest corner of the Avenue and Harrison Street', among the few buildings left north of Harrison Street"
-    },
-    {
-     "id": "edwards_chicago_directory_1871",
-     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
-    },
-    {
-     "id": "andreas_1885_v2",
-     "locator": "Religious History, the sketch of the Wabash Avenue Methodist Church, p. 426"
-    }
-   ],
-   "grade": "documented",
-   "position_grade": "documented",
-   "form_grade": "reconstructed",
-   "form_note": "It stood when the fire stopped at Harrison Street (Andreas)."
   },
   {
    "id": "first_presbyterian_wabash_1871",
@@ -349,40 +277,6 @@
    "form_grade": "reconstructed",
    "burned_1871": true,
    "note": "The directory gives the block; which side of the avenue is this project's choice."
-  },
-  {
-   "id": "st_pauls_universalist_1871",
-   "name": "St. Paul's Universalist Church",
-   "kind": "church",
-   "years": [
-    "1871"
-   ],
-   "at": {
-    "division": "s",
-    "ns": "Wabash",
-    "ew": "Van Buren",
-    "corner": "se"
-   },
-   "where": "Wabash av. corner Van Buren",
-   "form": {
-    "size": "large",
-    "front": "w",
-    "mat": "stone_pale"
-   },
-   "sources": [
-    {
-     "id": "edwards_chicago_directory_1871",
-     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
-    },
-    {
-     "id": "andreas_1885_v2",
-     "locator": "Religious History, the Universalist churches, pp. 440-442"
-    }
-   ],
-   "grade": "inferred",
-   "position_grade": "reconstructed",
-   "form_grade": "reconstructed",
-   "burned_1871": true
   },
   {
    "id": "sinai_congregation_1871",
@@ -858,39 +752,6 @@
    "form_note": "Begun in 1870 (Andreas); its tower is drawn unfinished."
   },
   {
-   "id": "third_presbyterian_1871",
-   "name": "Third Presbyterian Church",
-   "kind": "church",
-   "years": [
-    "1871"
-   ],
-   "at": {
-    "division": "w",
-    "ns": "Carpenter",
-    "ew": "Washington",
-    "corner": "ne"
-   },
-   "where": "W. Washington corner Carpenter",
-   "form": {
-    "size": "large",
-    "front": "s",
-    "mat": "brick"
-   },
-   "sources": [
-    {
-     "id": "edwards_chicago_directory_1871",
-     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
-    },
-    {
-     "id": "andreas_1885_v2",
-     "locator": "Religious History, the sketch of the Third Presbyterian Church, p. 418"
-    }
-   ],
-   "grade": "inferred",
-   "position_grade": "reconstructed",
-   "form_grade": "reconstructed"
-  },
-  {
    "id": "cathedral_ss_peter_paul_1871",
    "name": "Cathedral of SS. Peter and Paul (Episcopal)",
    "kind": "church",
@@ -913,39 +774,6 @@
     {
      "id": "edwards_chicago_directory_1871",
      "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
-    }
-   ],
-   "grade": "inferred",
-   "position_grade": "reconstructed",
-   "form_grade": "reconstructed"
-  },
-  {
-   "id": "second_baptist_1871",
-   "name": "Second Baptist Church",
-   "kind": "church",
-   "years": [
-    "1871"
-   ],
-   "at": {
-    "division": "w",
-    "ns": "Morgan",
-    "ew": "Monroe",
-    "corner": "ne"
-   },
-   "where": "W. Monroe corner Morgan",
-   "form": {
-    "size": "large",
-    "front": "s",
-    "mat": "brick"
-   },
-   "sources": [
-    {
-     "id": "edwards_chicago_directory_1871",
-     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
-    },
-    {
-     "id": "andreas_1885_v2",
-     "locator": "Religious History, the Baptist churches, p. 434"
     }
    ],
    "grade": "inferred",
@@ -1052,48 +880,6 @@
    "form_note": "Its spire was a mark the fire's watchers named (Andreas)."
   },
   {
-   "id": "st_james_episcopal_cass_huron_1871",
-   "name": "St. James' Church (Episcopal)",
-   "kind": "church",
-   "years": [
-    "1871"
-   ],
-   "at": {
-    "division": "n",
-    "ns": "Cass",
-    "ew": "Huron",
-    "corner": "se"
-   },
-   "where": "the south-east corner of Cass and Huron",
-   "form": {
-    "size": "large",
-    "front": "w",
-    "mat": "stone_pale",
-    "tower": "flat",
-    "tower_at": "left",
-    "tower_h": 30
-   },
-   "sources": [
-    {
-     "id": "andreas_1885_v2",
-     "locator": "Religious History, the sketch of St. James', p. 409: Athens stone, the tower at the north-west corner, which 'remained standing' after the fire"
-    },
-    {
-     "id": "edwards_chicago_directory_1871",
-     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
-    },
-    {
-     "id": "lakeside_city_directory_1902",
-     "locator": "the directory's list of churches (Miscellaneous Information): 'St. James' Church, Cass so. cor. Huron'"
-    }
-   ],
-   "grade": "documented",
-   "position_grade": "documented",
-   "form_grade": "reconstructed",
-   "burned_1871": true,
-   "form_note": "Of Athens stone, its square tower at the corner of the two streets; the tower stood through the fire (Andreas)."
-  },
-  {
    "id": "st_josephs_chicago_cass_1871",
    "name": "St. Joseph's Church (German Catholic)",
    "kind": "church",
@@ -1117,36 +903,6 @@
      "id": "andreas_1885_v2",
      "locator": "Religious History, the sketch of St. Joseph's, p. 406"
     },
-    {
-     "id": "edwards_chicago_directory_1871",
-     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
-    }
-   ],
-   "grade": "documented",
-   "position_grade": "documented",
-   "form_grade": "reconstructed",
-   "burned_1871": true
-  },
-  {
-   "id": "fourth_presbyterian_1871",
-   "name": "Fourth Presbyterian Church",
-   "kind": "church",
-   "years": [
-    "1871"
-   ],
-   "at": {
-    "division": "n",
-    "ns": "Cass",
-    "ew": "Indiana",
-    "corner": "se"
-   },
-   "where": "Cass SE. cor. Indiana",
-   "form": {
-    "size": "large",
-    "front": "w",
-    "mat": "stone_pale"
-   },
-   "sources": [
     {
      "id": "edwards_chicago_directory_1871",
      "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
@@ -1191,44 +947,6 @@
    "form_grade": "reconstructed",
    "burned_1871": true,
    "note": "Facing Washington Square across Dearborn Street, the corner this project's choice."
-  },
-  {
-   "id": "unity_church_1871",
-   "name": "Unity Church (Unitarian)",
-   "kind": "church",
-   "years": [
-    "1871"
-   ],
-   "at": {
-    "division": "n",
-    "ns": "Dearborn",
-    "ew": "Whitney",
-    "corner": "se"
-   },
-   "where": "Dearborn corner Whitney",
-   "form": {
-    "size": "large",
-    "front": "w",
-    "tower": "twin",
-    "mat": "stone_pale",
-    "tower_h": 30,
-    "spire_h": 20
-   },
-   "sources": [
-    {
-     "id": "edwards_chicago_directory_1871",
-     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
-    },
-    {
-     "id": "andreas_1885_v2",
-     "locator": "Religious History, the sketch of Unity Church, p. 439 (built 1867-69), and its plate 'Unity Church and ruins', p. 440"
-    }
-   ],
-   "grade": "inferred",
-   "position_grade": "inferred",
-   "form_grade": "reconstructed",
-   "burned_1871": true,
-   "form_note": "Built 1867-69; its massive walls and towers stood after the fire (Andreas)."
   },
   {
    "id": "ascension_lasalle_elm_1871",
@@ -2797,9 +2515,7 @@
    "id": "northwestern_wells_depot_1871",
    "name": "The North-Western's Wells Street depot",
    "kind": "shed",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "local": [
      248,
@@ -2826,7 +2542,8 @@
    "grade": "documented",
    "position_grade": "inferred",
    "form_grade": "reconstructed",
-   "burned_1871": true
+   "burned_1871": true,
+   "note": "Withdrawn from 1871 by T-3944 (2026-12-03): the depot is built as its own structure, data/structures/cnw_wells_street_depot_1871.json (landmark_1871 archetype), to Carbutt's stereographs No. 195 and No. 193; this generic massing is kept as the record of its first reading."
   },
   {
    "id": "northwestern_freight_1871",
@@ -4150,90 +3867,6 @@
    "grade": "inferred",
    "position_grade": "reconstructed",
    "form_grade": "reconstructed"
-  },
-  {
-   "id": "fort_wayne_freight_house_1871",
-   "name": "The Fort Wayne freight house, Madison to Monroe",
-   "kind": "shed",
-   "years": [
-    "1871"
-   ],
-   "at": {
-    "local": [
-     -89.31,
-     -610.44
-    ],
-    "bearing": 171.42,
-    "basis": "along the South Branch's west bank from Madison Street to Monroe Street, 4.5 m back from the plan's quays"
-   },
-   "where": "the river bank, Madison Street to Adams Street, the West Side",
-   "form": {
-    "w": 17,
-    "d": 114.3,
-    "eave": 7,
-    "rise": 3.5,
-    "mat": "brick",
-    "freight": {
-     "track_side": 1
-    }
-   },
-   "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's.",
-   "sources": [
-    {
-     "id": "andreas_1885_v2",
-     "locator": "Railroad history, p. 148: 'During the fall of 1862, the Fort Wayne Company extended the new freight house several hundred feet south, and, finally, from Madison Street, along the river bank, to Adams Street'"
-    },
-    {
-     "id": "andreas_1885_v2",
-     "locator": "The Burning of Chicago, pp. 705-706: the freight and passenger depots south of Madison Street, saved on the Saturday night by pulling down the outstanding sheds"
-    }
-   ],
-   "grade": "documented",
-   "position_grade": "documented",
-   "form_grade": "reconstructed",
-   "note": "The 1870 plan draws Monroe Street through to the river, so the house is drawn in two lengths either side of it; whether the street was open there in 1871 is not settled by the sources read."
-  },
-  {
-   "id": "fort_wayne_freight_house_south_1871",
-   "name": "The Fort Wayne freight house, Monroe to Adams",
-   "kind": "shed",
-   "years": [
-    "1871"
-   ],
-   "at": {
-    "local": [
-     -69.81,
-     -749.66
-    ],
-    "bearing": 171.42,
-    "basis": "along the South Branch's west bank from Monroe Street to Adams Street, 4.5 m back from the plan's quays"
-   },
-   "where": "the river bank, Monroe Street to Adams Street, the West Side",
-   "form": {
-    "w": 20,
-    "d": 120.3,
-    "eave": 7,
-    "rise": 3.5,
-    "mat": "brick",
-    "freight": {
-     "track_side": 1
-    }
-   },
-   "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's.",
-   "sources": [
-    {
-     "id": "andreas_1885_v2",
-     "locator": "Railroad history, p. 148: 'During the fall of 1862, the Fort Wayne Company extended the new freight house several hundred feet south, and, finally, from Madison Street, along the river bank, to Adams Street'"
-    },
-    {
-     "id": "andreas_1885_v2",
-     "locator": "The Burning of Chicago, pp. 705-706: the freight and passenger depots south of Madison Street, saved on the Saturday night by pulling down the outstanding sheds"
-    }
-   ],
-   "grade": "documented",
-   "position_grade": "documented",
-   "form_grade": "reconstructed",
-   "note": "The 1870 plan draws Monroe Street through to the river, so the house is drawn in two lengths either side of it; whether the street was open there in 1871 is not settled by the sources read."
   },
   {
    "id": "panhandle_kinzie_depot_1871",
@@ -12327,7 +11960,7 @@
     "bearing": 0.0,
     "basis": "on the outer edge of Michigan Avenue's east walk as the 1870 plan's avenue is drawn, open where each cross street meets the avenue"
    },
-   "where": "along the park side of Michigan Avenue's east walk, from Harmon Court to Twelfth Street",
+   "where": "along the park side of Michigan Avenue's east walk, from Harmon Court to Park Place",
    "form": {
     "rail_fences": [
      {
@@ -12337,16 +11970,8 @@
         96.15
        ],
        [
-        1.24,
-        -54.82
-       ],
-       [
-        1.24,
-        -54.97
-       ],
-       [
-        -1.24,
-        -96.15
+        0.46,
+        14.55
        ]
       ],
       "post_m": 2.44,
@@ -12401,12 +12026,12 @@
    "at": {
     "local": [
      1220.79,
-     -2136.0
+     -2025.0
     ],
     "bearing": 0.0,
-    "basis": "on the outer edge of Michigan Avenue's east walk as the 1870 plan's avenue is drawn, open where each cross street meets the avenue"
+    "basis": "on the outer edge of Michigan Avenue's east walk as the 1870 plan's avenue is drawn, open where each cross street meets the avenue; on Park Place's north line, Park Row's houses facing it from the street's south side (T-3955)"
    },
-   "where": "across the park's south end at Twelfth Street, from the avenue's walk to the basin",
+   "where": "across the park's south end on Park Place's north side, from the avenue's walk to the basin",
    "form": {
     "rail_fences": [
      {
@@ -12416,36 +12041,7 @@
         0.0
        ],
        [
-        65.54,
-        0.0
-       ]
-      ],
-      "post_m": 2.44,
-      "post": [
-       0.16,
-       1.15
-      ],
-      "boards": [
-       [
-        0.42,
-        0.2
-       ],
-       [
-        0.86,
-        0.2
-       ]
-      ],
-      "board_t": 0.05,
-      "mat": "frame_white"
-     },
-     {
-      "line": [
-       [
-        69.54,
-        0.0
-       ],
-       [
-        76.54,
+        52.0,
         0.0
        ]
       ],
@@ -12940,36 +12536,12 @@
        -1994.0
       ],
       [
-       1145.4,
-       -2035.0
+       1145.3,
+       -2025.0
       ],
       [
-       1146.1,
-       -2094.4
-      ],
-      [
-       1146.1,
-       -2094.5
-      ],
-      [
-       1143.6,
-       -2136.0
-      ],
-      [
-       1290.3,
-       -2136.0
-      ],
-      [
-       1283.5,
-       -2094.5
-      ],
-      [
-       1283.5,
-       -2094.4
-      ],
-      [
-       1273.6,
-       -2035.0
+       1269.6,
+       -2025.0
       ],
       [
        1257.2,
@@ -13508,36 +13080,12 @@
        -1994.0
       ],
       [
-       1270.0,
-       -2035.0
+       1266.0,
+       -2025.0
       ],
       [
-       1279.9,
-       -2094.4
-      ],
-      [
-       1279.9,
-       -2094.5
-      ],
-      [
-       1285.7,
-       -2130.0
-      ],
-      [
-       1288.9,
-       -2130.0
-      ],
-      [
-       1283.1,
-       -2094.5
-      ],
-      [
-       1283.1,
-       -2094.4
-      ],
-      [
-       1273.2,
-       -2035.0
+       1269.2,
+       -2025.0
       ],
       [
        1256.8,
@@ -13670,13 +13218,13 @@
      ]
     }
    ],
-   "where": "east of Michigan Avenue from the ball grounds to Twelfth Street, the avenue's walk to the made ground at the basin",
+   "where": "east of Michigan Avenue from the ball grounds to Park Place, the avenue's walk to the made ground at the basin",
    "surface": "the park's grass, kept short, with trodden paths from the avenue's gates to a walk along the basin",
    "says": "Lake Park as the pictures of 1863 to 1870 show it: an open grass common between Michigan Avenue and the basin, fenced along the avenue with a row of shade trees inside the fence, crossed by trodden paths.",
    "grade": "documented",
    "position_grade": "documented",
    "surface_grade": "inferred",
-   "placed_by": "Michigan Avenue's east walk on the 1870 plan to nine metres short of the lagoon's west edge; the paths from the cross streets' ends, their lines this project's",
+   "placed_by": "Michigan Avenue's east walk on the 1870 plan to nine metres short of the lagoon's west edge; the paths from the cross streets' ends, their lines this project's; its south end on Park Place's north line (T-3955: Park Row's houses stand between Park Place and Twelfth Street)",
    "sources": [
     {
      "id": "loc_whitefield_1863_michigan_terrace",

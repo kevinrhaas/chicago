@@ -295,6 +295,41 @@ for (const [asset, age, sex] of [['child_toddler_1812', 3, 'female'], ['bardwell
   }
 }
 
+// T-3553 (the owner, 2026-12-04: people moving "oddly"): a person standing who is eased aside
+// (the spacing layer parts a knot at 0.9 m/s) shuffles: the feet stay planted, then step to the
+// new place, never skating over the ground with the body. A shove of a few centimetres is
+// carried (the clip's own sway), and a jump (a teleport) is not walked.
+const { SHUFFLE } = await import(data(await js('human-gait.js')));
+for (const [asset, age, sex] of [['bardwell_otis_1835', 30, 'male'], ['child_toddler_1812', 3, 'female']]) {
+  const gltf = await load(asset, 2);
+  const root = new THREE.Group(); root.add(gltf.scene);
+  const mixer = new THREE.AnimationMixer(gltf.scene);
+  mixer.clipAction(gltf.animations.find(a => a.name === 'idle')).play(); mixer.update(0); root.updateMatrixWorld(true);
+  const gait = createHumanGait({ id: asset, scene: gltf.scene, profile: { sex, age } });
+  const B = {}; gltf.scene.traverse(o => { if (o.isBone) B[o.name] = o; });
+  const W = n => B[n].getWorldPosition(new THREE.Vector3());
+  const dt = 1 / 60, at = 1, push = 0.6;   // 0.6 m aside in 0.67 s
+  let closed = false, prev = null, base = null;
+  const skate = { l: 0, r: 0 };
+  for (let f = 0; f < 60 * 4; f++) {
+    const t = f * dt;
+    if (t > at && t <= at + push / 0.9) root.position.x += 0.9 * dt;
+    root.updateMatrixWorld(true); mixer.update(dt); gait.apply(dt, { state: 'standing', root, moved: 0 }); gltf.scene.updateMatrixWorld(true);
+    if (gait.mode === 'close') closed = true;
+    const feet = { l: W('foot_l'), r: W('foot_r') };
+    base ??= { l: feet.l.y, r: feet.r.y };
+    // A foot on the ground (not lifted in a step) that moves over it is skating.
+    if (prev && t > at) for (const s of ['l', 'r']) if (feet[s].y < base[s] + 0.012 && prev[s].y < base[s] + 0.012) skate[s] += Math.hypot(feet[s].x - prev[s].x, feet[s].z - prev[s].z);
+    prev = feet;
+  }
+  const end = { l: W('foot_l'), r: W('foot_r') }, mid = (end.l.x + end.r.x) / 2 - root.position.x;
+  assert.ok(closed, `${asset} eased ${push} m aside standing: takes steps`);
+  assert.ok(Math.max(skate.l, skate.r) < 0.4 * push, `${asset} eased ${push} m aside standing: feet skate ${skate.l.toFixed(2)} / ${skate.r.toFixed(2)} m over the ground`);
+  assert.ok(Math.abs(mid) < SHUFFLE.again_m + 0.05, `${asset} eased aside standing: the feet end ${mid.toFixed(2)} m from the body`);
+  assert.equal(gait.mode, 'idle', `${asset} eased aside standing: settles`);
+  console.log(`${asset} eased ${push} m aside standing: shuffles over (feet skate ${(skate.l * 100).toFixed(0)} / ${(skate.r * 100).toFixed(0)} cm, end ${(Math.abs(mid) * 100).toFixed(0)} cm off): PASS`);
+}
+
 // T-3553: running. Past about 2 m/s the walk becomes a run: each foot is down for about a third
 // of the cycle and both are off the ground between the steps; the stance knee bends to about 40
 // degrees and the swing knee folds past 90; the stride is the measured one for the runner's

@@ -1,0 +1,28 @@
+{
+  "id": "jevne_almini_1866_third_presbyterian_plate",
+  "type": "illustration",
+  "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate 'Third Presbyterian Church', with its pages of letterpress. Chicago Lithographing Co., 152 & 154 Clark St.",
+  "author": "Otto Jevne and Peter M. Almini, publishers; Chicago Lithographing Co., lithographers; James W. Sheahan, text",
+  "date": "1866-1867",
+  "describes_date": "1866-1867",
+  "repository": "Wikimedia Commons, 'Chicago Illustrated by Sheahan, Jevne & Almini, 1866-67.pdf' (a scan of the University of Michigan copy, HathiTrust mdp.69015000002622), page 152 (the plate) and pages 153-154 (the letterpress), read as the Commons 1920 px page images. The same book's University of Michigan copy is source jevne_almini_1866_chicago_illustrated.",
+  "locator": "The whole plate: the church from the south-east across West Washington Street; its long south side of five tall round-arched windows between buttresses behind a fenced lawn, a tall pinnacle at each corner, and at the right the Carpenter Street front with its central tower, corbelled stage, belfry and octagonal spire. Letterpress pages 153-154.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1866-1867 in the United States; public domain. The Commons file is a scan of the public-domain book.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-04 (T-3955). Page 152 fetched at 1920 px (sha256 96dd94da...), the picture cropped to its border and committed at 1464 x 1078 px as data/sources/assets/landmarks_1871_t3955/jevne_almini_1866_third_presbyterian.jpg; a camera is solved on it in data/reference_views/third_presbyterian_church_1871/. Pages 153 and 154 (letterpress) read at 1920 px.",
+  "note": "A tinted lithograph: read for elements, their count and order, and through its solved camera for heights (scaled by a reconstructed length: no text read gives the church's size). Sheahan's letterpress: 'situated upon the North-west corner of West Washington and South Carpenter Streets'; 'built of stone - the Athens stone of Illinois. The walls are rock faced, while the towers and trimmings are of dressed stone'; 'the front is divided into three entrances, the main one in the centre, with a smaller door-way upon the right and left'; the main tower, steeple and spire praised for their symmetry. The plate's perspective is not one camera's (the side is drawn nearly square-on while its lines converge), and its spire leans a little.",
+  "what_it_supplies": [
+    "the church's south side, its windows, buttresses and corner pinnacles, the front's tower, belfry and spire",
+    "its colouring (pale stone, dark roofs)",
+    "its corner, material and entrances (letterpress)"
+  ],
+  "what_it_does_not_supply": [
+    "its dimensions (none stated; the plate is a drawing)",
+    "the north and west walls",
+    "the chapel added on the west side in the summer of 1871",
+    "the church as it stood in October 1871"
+  ]
+}

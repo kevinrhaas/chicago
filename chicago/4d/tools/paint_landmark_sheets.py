@@ -180,7 +180,103 @@ def _pennant(b, ppm, rng):
     return im
 
 
-PAINT = {"lettered": _lettered, "scoreboard": _scoreboard, "us_flag": _us_flag, "pennant": _pennant}
+def _arch_screen(b, ppm, rng):
+    """T-3944: a train shed's arched front, painted whole (w_m by h_m, ground line at the
+    bottom): its ground, the moulding along the arc, the archivolts round its openings, and
+    lines of letters set along arcs concentric with its head, as the North-Western's
+    'CHICAGO & NORTH WESTERN RAILWAY / PASSENGER DEPOT'. `spring_m` is the wall's height at
+    its two ends; each line's `below_m` is how far under the head its letters' tops ride."""
+    import math
+    w, h = round(b["w_m"] * ppm), round(b["h_m"] * ppm)
+    ground = _rgb(b["ground"])
+    im = Image.new("RGB", (w, h), ground)
+    d = ImageDraw.Draw(im)
+    for _ in range(int(w * h / 60)):   # the paint's grain, faint: no board seams on a plastered face
+        d.point((rng.randrange(w), rng.randrange(h)),
+                fill=_mix(ground, (60, 54, 46) if rng.random() < 0.6 else (250, 246, 236), rng.uniform(0.03, 0.12)))
+    letter, trim = _rgb(b["letter"]), _rgb(b.get("trim", b["letter"]))
+    L, H = b["w_m"], b["h_m"]
+    rise = H - b["spring_m"]
+    R = (L * L / 4 + rise * rise) / (2 * rise)
+    cx, cz = L / 2, H - R   # the head's centre, metres (z up from the ground line)
+
+    def px(s, z):
+        return (s * ppm, (H - z) * ppm)
+    # the moulded band under the coping, and a thin line under it
+    for off, wid in ((0.16, 0.10), (0.36, 0.035)):
+        pts = []
+        for i in range(97):
+            th = -math.asin((L / 2) / R) + 2 * math.asin((L / 2) / R) * i / 96
+            r = R - off
+            pts.append(px(cx + r * math.sin(th), cz + r * math.cos(th)))
+        d.line(pts, fill=trim, width=max(1, round(wid * ppm)))
+    # the archivolts round the openings, and the pilaster lines between them
+    for o in b.get("openings") or []:
+        a, ow, oh = o["s"] - o["w"] / 2, o["w"], o["h"]
+        orise = min(o.get("rise", ow / 2), ow / 2)
+        oR = (ow * ow / 4 + orise * orise) / (2 * orise)
+        ozc = oh - oR
+        th0 = math.asin((ow / 2) / oR)
+        for off, wid in ((0.22, 0.09), (0.42, 0.03)):
+            pts = [px(o["s"] + (oR + off) * math.sin(-th0 + 2 * th0 * i / 48),
+                      ozc + (oR + off) * math.cos(-th0 + 2 * th0 * i / 48)) for i in range(49)]
+            d.line(pts, fill=trim, width=max(1, round(wid * ppm)))
+        zj = oh - orise
+        for e in (a, a + ow):
+            for off in (-0.12, 0.12):
+                d.line([px(e + off, 0), px(e + off, zj)], fill=_mix(ground, trim, 0.5), width=1)
+    # the letters, one at a time along their arcs
+    for ln in b["lines"]:
+        text, size = ln["text"], ln["size_m"]
+        r_mid = R - ln["below_m"] - size / 2
+        face = FONTS / FACE.get(ln.get("face", "roman"), FACE["roman"])
+        fpx = size * ppm / 0.70   # the face's capitals stand about 0.7 of its size
+        track = ln.get("track_m", 0.12) * ppm
+        span = ln.get("span_m")   # the arc length the line fills: smaller letters if it overruns
+        while True:
+            f = ImageFont.truetype(str(face), max(6, round(fpx)))
+            widths = [d.textlength(ch, font=f) + track for ch in text]
+            total = sum(widths) - track
+            if not span or total <= span * ppm or fpx < 8:
+                break
+            fpx *= 0.96
+        if span:   # open the tracking to fill the arc
+            extra = (span * ppm - total) / max(1, len(text) - 1)
+            widths = [x + extra for x in widths]
+            total = span * ppm
+        ang = -total / 2 / (r_mid * ppm)
+        for ch, cw in zip(text, widths):
+            mid = ang + (cw - track) / 2 / (r_mid * ppm)
+            if ch != " ":
+                bb = f.getbbox(ch)
+                gw, gh = int(bb[2] - bb[0]) + 6, int(bb[3] - bb[1]) + 6
+                g = Image.new("L", (gw, gh), 0)
+                ImageDraw.Draw(g).text((3 - bb[0], 3 - bb[1]), ch, font=f, fill=255)
+                g = g.rotate(-math.degrees(mid), resample=Image.Resampling.BICUBIC, expand=True)
+                x, y = px(cx + r_mid * math.sin(mid), cz + r_mid * math.cos(mid))
+                im.paste(Image.new("RGB", g.size, letter), (round(x - g.size[0] / 2), round(y - g.size[1] / 2)), g)
+            ang += cw / (r_mid * ppm)
+    return im
+
+
+def _roundel(b, ppm, rng):
+    """T-3944: a signal's disc board: a pale disc ringed and centred dark, on its post's ground."""
+    w, h = round(b["w_m"] * ppm), round(b["h_m"] * ppm)
+    ground = _rgb(b["ground"])
+    im = Image.new("RGB", (w, h), ground)
+    d = ImageDraw.Draw(im)
+    disc, ring = _rgb(b["disc"]), _rgb(b["ring"])
+    r = min(w, h) / 2 - 1
+    d.ellipse([w / 2 - r, h / 2 - r, w / 2 + r, h / 2 + r], fill=ring)
+    r2 = r * 0.82
+    d.ellipse([w / 2 - r2, h / 2 - r2, w / 2 + r2, h / 2 + r2], fill=disc)
+    r3 = r * b.get("eye", 0.34)
+    d.ellipse([w / 2 - r3, h / 2 - r3, w / 2 + r3, h / 2 + r3], fill=ring)
+    return im
+
+
+PAINT = {"lettered": _lettered, "scoreboard": _scoreboard, "us_flag": _us_flag, "pennant": _pennant,
+         "arch_screen": _arch_screen, "roundel": _roundel}
 
 
 def paint(name: str) -> None:

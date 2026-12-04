@@ -280,8 +280,12 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
       const real = humans?.get?.(c.person);
       const own = real?.instance ?? resolve(c.person)?.instance ?? null;
       if (!own) return null;
+      // T-3553 (the owner, 2026-12-04: "some guys in the column in solid white"): a person may
+      // stand in another man's dress for this stop (`dress` the body, `dress_of` whose dress): the
+      // men at their chores in fatigue linen march out with the company in its coats.
+      const wears = c.dress && c.dress_of ? { asset_id: c.dress, dress_of: c.dress_of } : {};
       return { instance: { ...own, ...base, id: `stage:${stopKey}:${i}:${c.person}`, scene: own.scene, person_id: c.person, placement,
-        appearance: { ...own.appearance, ...(c.paint ? { paint: c.paint } : {}) } }, person: real?.person ?? resolve(c.person)?.person ?? null };
+        appearance: { ...own.appearance, ...wears, ...(c.paint ? { paint: c.paint } : {}) } }, person: real?.person ?? resolve(c.person)?.person ?? null };
     }
     if (c.extra && c.dress) {
       return { instance: { ...base, id: `stage:${stopKey}:${i}:${c.extra}`, scene: String(c.scene ?? ''), placement,
@@ -867,6 +871,12 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
     /** The owner, 2026-11-16: how long the stage plays, to its last beat (the stop's meter). */
     get length() { let end = 0; for (const m of cast) for (const b of m.beats ?? []) if (Number.isFinite(b.t) && b.t > end) end = b.t; return end; },
     get cast() { return cast.map((m) => m.actor); },
+    /** T-3553 (the owner, 2026-12-04: the card should say what he is shown in): whose dress a
+     *  person of this stop stands in, when it is not his own (`dress_of`), else null. */
+    dressOf(personId) {
+      const m = personId ? cast.find((x) => x.c.person === personId && x.c.dress && x.c.dress_of) : null;
+      return m ? m.c.dress_of : null;
+    },
     /** T-3614: the castmates the name cards name: a person by their own name, an extra by the cast's. */
     get named() {
       // An extra stands in no record of their own: reconstructed.
