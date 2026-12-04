@@ -398,6 +398,9 @@ OMNIBUS_RUNS = [
              "shed's side, out through the Water Street gate and down the back lane, and west along Lake Street, round by Dearborn, "
              "Randolph and Clark to the hotel's door again.")},
     {"id": "omnibus_sherman_wells", "hotel": "sherman_house_1871", "depot": "northwestern_wells_depot_1871",
+     # the head house at the depot ground's north-east corner on Wells Street (the depot is a
+     # structure since T-3944, data/structures/cnw_wells_street_depot_1871.json, not a landmark)
+     "depot_door": [306.0, 228.0],
      "board": "SHERMAN HOUSE — N. W. DEPOT", "cars": 2,
      "name": "The Sherman House to the North-Western's Wells Street depot",
      # Westbound on Randolph, the outer lane grazes the Sherman House and crosses the

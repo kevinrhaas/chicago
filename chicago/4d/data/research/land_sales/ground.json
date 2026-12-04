@@ -35,14 +35,14 @@
       "block_not_on_the_sheet": 0,
       "description_not_read": 3
     },
-    "structures_placed": 1147,
+    "structures_placed": 1148,
     "structures_reached": 147,
     "structures_reached_by_grade": {
       "inferred": 38,
       "reconstructed": 109
     },
     "structures_unreached_by_section": {
-      "09": 614,
+      "09": 615,
       "10": 4,
       "15": 2,
       "16": 80,
@@ -40021,6 +40021,7 @@
       "chicago_democrat_office",
       "chicago_times_building_1871",
       "clybourn_cabins",
+      "cnw_wells_street_depot_1871",
       "cobweb_castle",
       "cook_county_court_house_1871",
       "cook_county_courthouse_1835",

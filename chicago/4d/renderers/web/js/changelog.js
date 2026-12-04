@@ -1,4 +1,11 @@
 export const CHANGELOG = [ // newest first
+  { v: 3536, ts: '2026-12-04T04:11:32.958Z', date: 'Dec 3, 2026, 10:11 PM CT', title: 'Townspeople\'s clothes in separate colours, hats that fit', kind: 'improvement',
+    items: [
+      '1835 and 1871 men and boys wear jackets, waistcoats, shirts and trousers of different cloths.',
+      'Trousers fall straight from the knee; boys\' jackets hang loose from the chest.',
+      'Heads no longer poke through hat crowns, and 1871 cloth caps are proper peaked caps.',
+      'In the 1812 battle story, the soldiers who were in white work clothes now march out in the company\'s blue coats.',
+    ] },
   { v: 3535, ts: '2026-12-04T03:14:36.815Z', date: 'Dec 3, 2026, 9:14 PM CT', title: 'Nearby menu on the right; board 1871 trains and omnibuses', kind: 'feature',
     items: [
       'R, the Nearby key or a controller opens one menu on the right: people and buildings with Examine, then Around you. Actions return to it.',

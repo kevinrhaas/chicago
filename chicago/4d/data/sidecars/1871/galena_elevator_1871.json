@@ -2688,7 +2688,8 @@
       "tier_label": "period/eyewitness",
       "what_it_supplies": [
         "the North-Western's elevator's brick wall, eave and cupola, and its windows",
-        "the track beside it, its cars, and the depot's place at the end of the track"
+        "the track beside it, its cars, and the depot's place at the end of the track",
+        "the Wells Street depot's arched front, its lettering ('CHICAGO & NORTH WESTERN RAILWAY' over 'PASSENGER DEPOT'), the lamp beside the track, the signals and the buildings beside the front (data/structures/cnw_wells_street_depot_1871.json; the detail is committed at data/sources/assets/landmarks_1871_t3944/carbutt_195_cnw_depot_detail.jpg)"
       ],
       "what_it_does_not_supply": [
         "the elevator's name, its length or its river face",

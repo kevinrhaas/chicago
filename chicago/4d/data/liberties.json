@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1377,
+  "count": 1379,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -184,6 +184,10 @@
     {
       "id": "clybourn_slaughterhouse",
       "name": "Archibald Clybourne's Log Slaughter-House"
+    },
+    {
+      "id": "cnw_wells_street_depot_1871",
+      "name": "The North-Western's Wells Street depot"
     },
     {
       "id": "cobweb_castle",
@@ -88724,6 +88728,98 @@
       ],
       "work_refs": [
         "T-3634"
+      ]
+    },
+    {
+      "id": "L-1871-train-ride-3945",
+      "title": "Boarding, riding and driving any 1871 train",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-03",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-01: *\"I need to be able to board and ride or drive any of the trains\"*. the walkthrough's train ride 1871 code lets a visitor on foot work any train of “The 1871 trains: wood-burning American-type locomotives, their tenders, coaches, baggage, box and platform cars, standing in the yards and at the platforms, running in and out of the depots, freight on the other lines, and a switching engine under the State Street viaduct” with the Interact key, the way a team and a boat are worked. Beside a coach, standing in a yard or in a train at rest, Interact boards it: the eye climbs the platform steps, goes through the end door and takes a window seat in the half it came in by, and the coach is drawn from inside (varnished walls and piers, red plush benches facing forward, the clerestory's deck lights, two hanging lamps). Beside an engine it climbs into the cab, to the engineer's side. A train on the move is waved down: it pulls up at its brake and waits about three quarters of a minute. A train made up at its platform leaves about twelve seconds after the visitor sits down instead of at its time. Aboard, Get off (from a cab, Climb down) asks the train to stop and puts the visitor down on clear ground beside the car, never on a track, in a building, on water or on a car; where there is none the train goes on. In the cab, Take the throttle makes the movement keys the throttle and brake: it opens a notch at a time and holds, S shuts off and brakes and, held from a stand, backs; the train keeps its own road through every switch; it runs to about 28 miles an hour and is brought up of itself short of another train, a car standing, the buffer stop and the end of the line on the map. Hand back the throttle, or getting off, gives it back to its time-table where its time-table has it, eased in over three seconds. Trains running toward or behind the visitor's train pull up short of it."
+        },
+        {
+          "label": "Not invented",
+          "text": "the trains, their roads, depots and time-tables, as “The 1871 trains: wood-burning American-type locomotives, their tenders, coaches, baggage, box and platform cars, standing in the yards and at the platforms, running in and out of the depots, freight on the other lines, and a switching engine under the State Street viaduct” has them; that the period's coaches had open end platforms with steps, an end door, a centre aisle between forward-facing seats in pairs and a clerestory roof with deck lights; that the American-type engine's cab stood over the firebox behind the boiler, the engineer on its right."
+        },
+        {
+          "label": "Liberties within it",
+          "text": "that a visitor may ride or drive at all: no journey, piece of work, fare, conductor's or engineer's leave, or person aboard is claimed; that a train waits for a visitor who waves it down, leaves its platform early for one, and runs late after; the inside's colours, the benches' spacing and the lamps (from the type, not from a drawing of any one car); the throttle's response, the brake's and the 28 miles an hour; that a driven train stops of itself short of anything in its road; that the visitor is put down where the line is clear."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "a builder's drawing or photograph of the inside of a Chicago road's coach of 1865-1871; an account of riding in or on one of the city's trains in 1871."
+        },
+        {
+          "label": "Review",
+          "text": "node the train ride 1871 test."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-03 (T-3945)."
+        }
+      ],
+      "work_refs": [
+        "T-3945",
+        "T-3557",
+        "T-3612"
+      ]
+    },
+    {
+      "id": "L-1871-cnw-depot-3944",
+      "title": "The North-Western's Wells Street depot built to Carbutt's two photographs, with its lettered front and the yard round it",
+      "section": "per_subject",
+      "subjects": [
+        "cnw_wells_street_depot_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "cnw_wells_street_depot_1871",
+          "phase": "depot_1865_1871",
+          "aspect": "footprint"
+        }
+      ],
+      "recorded": "2026-12-03",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-01, of the depot in the distance of Carbutt's No. 195: *\"that looks like a very great shot of one to rebuild\"*, *\"The whole structure and the text on the face of the building\"* and *\"all the auxiliary structures around it\"*. The depot is built as its own structure, the record of The North-Western's Wells Street depot (landmark 1871 archetype), and earlier work's generic massing (northwestern wells depot 1871 in the research data) is withdrawn from 1871 and kept as the record of its first reading. Built: the train shed's arched wooden front with its two track arches and closed north bay, painted and lettered CHICAGO & NORTH WESTERN RAILWAY over PASSENGER DEPOT along the arch (the cnw wells street depot 1871 data, painted by the paint landmark sheets tool); the long board shed behind it with an open arcade and a tin roof; the three-storey brick head house on Wells Street with its round-arched windows, quoins, belts, pediments, its lettered band (GALENA DIVISION, CHICAGO & NORTH WESTERN RAILWAY) and its open belvedere; the long two-storey building south of the shed with its chimney; the low brick building against the front's north end; two tall iron stacks; the cast-iron lamp on its fluted pedestal beside the track east of the depot; two signal posts with their disc boards and the signals' ground frame; two switch stands at the throat; a low pile of sleepers."
+        },
+        {
+          "label": "What it stands on",
+          "text": "Carbutt's No. 195 (John Carbutt, '195.—Directors Car, Elevator and Depot, C. & N. W. R. R.'…) for the front's arches, its lettering and its proportions, the lamp, the signals, the long building and its chimney, the stacks and the low brick building, through a camera solved on the front (the carbutt 195 data); Carbutt's No. 193 (John Carbutt, '193.—Depot of the Chicago and N. W. R. R.', stereograph, Views…) for the head house's storeys, bays, windows, quoins, pediments, belvedere and the lettering of its Wells Street end, and for the long low shed beside it (the carbutt 193 data); Andreas (vol. 2, pp. 157 and 753) for the depot on Wells Street and its burning."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the front's width is scaled from its two tracks under the wide arch; the shed's 100 m length, its arcade and roof; the head house's 15 by 24 m plan and where it stood against the shed; the long building's and the low brick building's depths; the stacks' feet; the lettering's face and every colour (both photographs are monochrome); the long side's lettered band, unreadable at the copy's size, is lettered with the railway's name; the switch stands and the sleepers."
+        },
+        {
+          "label": "Covers",
+          "text": "`cnw_wells_street_depot_1871.depot_1865_1871.footprint`"
+        },
+        {
+          "label": "Re-opens on",
+          "text": "a plan or larger print of the depot, a description of its shed, or a coloured view."
+        },
+        {
+          "label": "Review",
+          "text": "the research notes on photo match."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-03 (T-3944)."
+        }
+      ],
+      "work_refs": [
+        "T-3871",
+        "T-3944"
       ]
     },
     {
