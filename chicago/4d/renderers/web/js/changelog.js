@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3552, ts: '2026-12-04T12:35:09.656Z', date: 'Dec 4, 2026, 6:35 AM CT', title: 'Refurnish a cleared Place from its catalog', kind: 'feature',
+    items: [
+      'Browse photographed pieces by category in Edit Place and bring individual models back into a cleared room.',
+      'Move restored pieces, check walking routes, and save or export the arrangement.',
+    ] },
   { v: 3551, ts: '2026-12-04T11:31:04.754Z', date: 'Dec 4, 2026, 5:31 AM CT', title: '1871 Michigan Avenue lined with houses, not shops', kind: 'improvement',
     items: [
       'From Washington to Twelfth Street the avenue facing Lake Park is stone and brick row houses, mansard houses and villas behind iron-railed yards.',
