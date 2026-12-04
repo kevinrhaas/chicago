@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3544, ts: '2026-12-04T07:29:03.401Z', date: 'Dec 4, 2026, 1:29 AM CT', title: '1812 soldiers\' work clothes in many shades', kind: 'improvement',
+    items: [
+      'Soldiers at work around Fort Dearborn wear their own shades of linen, from white to grey, beige and well-worn brown.',
+    ] },
   { v: 3543, ts: '2026-12-04T06:18:26.188Z', date: 'Dec 4, 2026, 12:18 AM CT', title: 'Hands hold every tool with an easy wrist', kind: 'fix',
     items: [
       'Axes, pestles, ladles, knives, rods, brushes, spoons and pipes are held with the wrist near straight, not bent back.',
