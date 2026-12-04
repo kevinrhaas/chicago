@@ -107,28 +107,27 @@ function catalogPage(source, base, items, links, preview) {
   return door(html, base);
 }
 
-function copyDesktop(src, dest, record) {
-  const target = path.join(dest, record.model);
-  const parts = record.desktopParts;
+function copyModel(src, dest, model, parts) {
+  const target = path.join(dest, model);
   if (!parts) {
-    copyFileSync(path.join(src, record.model), target);
+    copyFileSync(path.join(src, model), target);
     return;
   }
   const { count, bytes, sha256 } = parts;
   if (!Number.isInteger(count) || count < 2 || count > 100 || !Number.isSafeInteger(bytes)
       || bytes < 1 || !/^[a-f0-9]{64}$/.test(sha256)) {
-    throw new Error('Invalid desktop GLB parts for ' + record.slug);
+    throw new Error('Invalid GLB parts for ' + model);
   }
   const hash = createHash('sha256');
   let length = 0;
   for (let i = 0; i < count; i++) {
-    const name = record.model + '.part-' + String(i).padStart(2, '0');
+    const name = model + '.part-' + String(i).padStart(2, '0');
     const data = readFileSync(path.join(src, name));
     length += data.length;
     hash.update(data);
     appendFileSync(target, data);
   }
-  if (length !== bytes || hash.digest('hex') !== sha256) throw new Error('Desktop GLB parts fail verification for ' + record.slug);
+  if (length !== bytes || hash.digest('hex') !== sha256) throw new Error('GLB parts fail verification for ' + model);
 }
 
 export function writePlaces(site, { imports = defaultImports, privatePreview = false } = {}) {
@@ -137,7 +136,9 @@ export function writePlaces(site, { imports = defaultImports, privatePreview = f
   const items = packages(imports, privatePreview);
   // Check all inputs before replacing either generated route tree.
   for (const { src, record } of items) {
-    for (const name of record.desktopParts ? [record.mobileModel] : [record.model, record.mobileModel]) {
+    const models = record.desktopParts ? [record.mobileModel] : [record.model, record.mobileModel];
+    if (record.cleanupReview && !record.cleanupReview.parts) models.push(record.cleanupReview.model);
+    for (const name of models) {
       if (!existsSync(path.join(src, name))) throw new Error('Missing ' + name + ' for ' + record.slug);
     }
   }
@@ -178,8 +179,10 @@ export function writePlaces(site, { imports = defaultImports, privatePreview = f
         const html = placePage(walk, record, '../' + relativeSite + 'walk/', files, back);
         writeFileSync(path.join(dest, 'index.html'), html);
         if (nested) {
-          copyDesktop(src, dest, record);
-          for (const name of new Set(['place.json', record.mobileModel, ...(thumb ? ['thumbnail.webp'] : [])])) {
+          copyModel(src, dest, record.model, record.desktopParts);
+          if (record.cleanupReview) copyModel(src, dest, record.cleanupReview.model, record.cleanupReview.parts);
+          const assets = ['place.json', record.mobileModel, ...(thumb ? ['thumbnail.webp'] : [])];
+          for (const name of new Set(assets)) {
             copyFileSync(path.join(src, name), path.join(dest, name));
           }
         }
