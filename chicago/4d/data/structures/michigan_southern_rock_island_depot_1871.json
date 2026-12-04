@@ -1,0 +1,1696 @@
+{
+ "id": "michigan_southern_rock_island_depot_1871",
+ "name": "The Michigan Southern and Rock Island passenger depot",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "railway_station",
+  "confidence": "attested",
+  "sources": [
+   "andreas_1885_v2",
+   "jevne_almini_1866_michigan_southern_depot_plate"
+  ],
+  "note": "The joint passenger depot of the Michigan Southern & Northern Indiana and the Chicago, Rock Island & Pacific railroads (the plate's title; Andreas's 'Union Depot Building', vol. 2): the passenger room shared by the two roads, general offices on the second floor."
+ },
+ "built": {
+  "value": 1867,
+  "confidence": "attested",
+  "sources": [
+   "andreas_1885_v2"
+  ],
+  "note": "Andreas: commenced April 1866; 'not entirely completed until the next spring'; designed by W. W. Boyington; cost about $225,000."
+ },
+ "research_note": "THE MICHIGAN SOUTHERN AND ROCK ISLAND PASSENGER DEPOT, built by T-3955 for the 1871 scene to the plate 'M.S.&N.I. & C.R.I.&P. R.R. Dep.' in Jevne & Almini's Chicago Illustrated (1866-1867, page 164 of the Commons scan). Andreas (vol. 2, 'Union Depot Building') places it 'between Jackson and Van Buren streets, with Sherman street on the west and Griswold on the east', of Joliet stone, three storeys with a mansard roof and three towers, the central higher, the car-shed 542 feet long and over sixty feet to the top of its roof, designed by W. W. Boyington, commenced April 1866 and completed the next spring. The plate looks south-west from Jackson Street and the lane on Griswold Street's line: the head house's Jackson Street front with its three towers faces the viewer, the car-shed runs away south on the left. The central tower stands on the axis of LaSalle Street, which ended at Jackson Street opposite the Grand Pacific Hotel. Sheahan's letterpress to the plate (page 165): the depot begun 16 April 1866 and now completed, 'of the Franco-Italian style', 542 by 160 feet (180 with the platforms under the general roof), the roof 60 feet high from the platforms, fronting on Sherman and Griswold Streets; 'The front of this vast building,—being the part shown in this view,—is in addition to the depot building proper. It is 173 feet wide by 63 deep, making the entire length of the edifice 605 feet', with a central entrance hall, the Michigan Southern's offices on its east side. Supersedes the research massing michigan_southern_depot_1871.",
+ "phases": [
+  {
+   "id": "depot_1867_1871",
+   "documented_range": {
+    "from": "1867-05-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Completed in the spring of 1867 (Andreas; the month is reconstructed); burned in the fire of 9 October 1871."
+   },
+   "position": {
+    "utm_e": 447568.3,
+    "utm_n": 4636428.8,
+    "rotation_deg": 359.29,
+    "symbolic_location": "The block bounded by Jackson Street, Sherman Street, Van Buren Street and Griswold Street's line, its front on Jackson Street at the head of LaSalle Street.",
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2",
+     "mitchell_1870_chicago_map",
+     "jevne_almini_1866_michigan_southern_depot_plate"
+    ],
+    "note": "The footprint's origin is the head house's north-east corner, local E 495.6 N -967.0: Jackson Street's south building line in the 1871 scene (10 m off today's centreline: half the 13 m carriageway and a 3.5 m walk) and the west building line of the scene's unnamed 7 m lane on Griswold Street's line between Jackson and Van Buren (5.5 m off its centreline). The block is Andreas's; Mitchell's 1870 map draws the tracks running into it from the south as far as Jackson Street; the front's side, the towers' order and the shed's place are the plate's. Turned to the plan's grid (0.71 degrees). The railway's frame ms_shed (data/railway/1871_spec.json) is this footprint's: the two main tracks run in through the shed's east arch and the two depot tracks through its west arch, to buffers 24 m from Jackson Street's building line; the line comes up the line of LaSalle Street from below Harrison Street, as Mitchell draws it.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 scene's street lines round the block Andreas names; no traced footprint of the depot is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      -54.9,
+      -120.0
+     ],
+     [
+      0,
+      -120.0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      -52.7,
+      0
+     ],
+     [
+      -52.7,
+      -20.26
+     ],
+     [
+      -54.9,
+      -20.26
+     ]
+    ],
+    "confidence": "inferred",
+    "sources": [
+     "jevne_almini_1866_michigan_southern_depot_plate",
+     "jevne_almini_1866_chicago_illustrated",
+     "andreas_1885_v2"
+    ],
+    "note": "The head house 52.7 m on Jackson Street (Sheahan's 173 feet) by 20.3 m (the plate through its camera; Sheahan gives 63 feet, 19.2 m), set against the lane on Griswold Street's line, 5 m short of Sherman Street's building line; the car-shed behind it 54.9 m wide (Sheahan's 180 feet with the platforms under its roof), run to Van Buren Street's building line, 120 m from Jackson Street's. Sheahan gives the shed 542 feet and the whole 605 feet (184 m) and Andreas the shed 542 feet, which the block between Jackson and Van Buren Streets cannot hold; whether the shed ran on across Van Buren Street is not established, and the scene keeps Van Buren Street open, so the shed is cut at its building line."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "attested",
+      "tint": {
+       "marble_wall": [
+        1.0,
+        0.97,
+        0.9
+       ]
+      },
+      "fire": {
+       "fate": "burned",
+       "left": "walls",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "Andreas (vol. 2, The Burning of Chicago): the freight houses 'terminating on VanBuren Street in the magnificent passenger depot' burned, and 'the massive stone passenger depot was toppling to ruin'; which of its walls stood afterwards is reconstructed."
+      },
+      "blocks": [
+       {
+        "name": "the head house: three storeys of Joliet stone under a mansard attic, between the towers",
+        "box": [
+         -52.15,
+         -20.26,
+         -0.55,
+         -0.55
+        ],
+        "storeys": [
+         5.72,
+         5.41,
+         5.95
+        ],
+        "wall": "limestone_pale",
+        "trim": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate",
+         "andreas_1885_v2"
+        ],
+        "course_m": 0.45,
+        "belts": [
+         1,
+         2
+        ],
+        "water_table": 0.55,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.73,
+         "brackets": 0.64
+        },
+        "roof": {
+         "kind": "mansard",
+         "h": 2.73,
+         "inset": 0.27,
+         "run": 0.82,
+         "curve": 0.05,
+         "covering": "slate",
+         "dormers": {
+          "N": {
+           "kind": "arched",
+           "w": 1.0,
+           "h": 1.64,
+           "at": [
+            11.4,
+            16.13,
+            34.48,
+            38.66
+           ]
+          }
+         }
+        },
+        "note": "As the plate draws it: coursed pale stone in heavy horizontal joints, round-headed windows under arched hoods in three storeys, a bracketed cornice and a low mansard attic; Andreas: 'an imposing three story structure, with mansard roof', of Joliet stone.",
+        "faces": {
+         "N": {
+          "bays": {
+           "at": [
+            9.04,
+            11.4,
+            13.77,
+            16.13,
+            18.49,
+            32.39,
+            34.48,
+            36.57,
+            38.66,
+            40.75
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 1.18,
+            "h": 2.91,
+            "sill": 1.45,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.18,
+            "h": 3.0,
+            "sill": 1.18,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.09,
+            "h": 3.09,
+            "sill": 1.36,
+            "hood": "arch"
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "at": [
+            8.09,
+            10.36,
+            12.63
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 1.18,
+            "h": 2.91,
+            "sill": 1.45,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.18,
+            "h": 3.0,
+            "sill": 1.18,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.09,
+            "h": 3.09,
+            "sill": 1.36,
+            "hood": "arch"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 6,
+           "margin": 2.27
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 1.18,
+            "h": 2.91,
+            "sill": 1.45,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.18,
+            "h": 3.0,
+            "sill": 1.18,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.09,
+            "h": 3.09,
+            "sill": 1.36,
+            "hood": "arch"
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "S": {
+          "bays": {
+           "n": 12,
+           "margin": 2.73
+          },
+          "storeys": [
+           null,
+           null,
+           {
+            "kind": "round",
+            "w": 1.09,
+            "h": 3.09,
+            "sill": 1.36,
+            "hood": "arch"
+           }
+          ],
+          "confidence": "reconstructed"
+         }
+        }
+       },
+       {
+        "name": "the north-east tower at the corner of Jackson Street and the lane, its mansard the plate's tallest but the middle one's",
+        "box": [
+         -8.27,
+         -6.18,
+         0.0,
+         0.0
+        ],
+        "storeys": [
+         5.72,
+         5.41,
+         5.95,
+         2.0
+        ],
+        "wall": "limestone_pale",
+        "trim": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate",
+         "andreas_1885_v2"
+        ],
+        "course_m": 0.45,
+        "belts": [
+         1,
+         2,
+         3
+        ],
+        "water_table": 0.55,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.86,
+         "brackets": 0.73
+        },
+        "roof": {
+         "kind": "mansard",
+         "h": 8.36,
+         "inset": 0.32,
+         "run": 1.36,
+         "curve": 0.27,
+         "covering": "slate",
+         "cresting": true,
+         "dormers": {
+          "N": {
+           "kind": "arched",
+           "w": 1.45,
+           "h": 2.54,
+           "at": [
+            2.73,
+            5.54
+           ]
+          },
+          "E": {
+           "kind": "arched",
+           "w": 1.45,
+           "h": 2.54,
+           "at": [
+            3.09
+           ]
+          }
+         }
+        },
+        "faces": {
+         "N": {
+          "bays": {
+           "at": [
+            4.13
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 2.18,
+            "h": 3.45,
+            "sill": 0.91,
+            "hood": "arch"
+           },
+           {
+            "kind": "pair_round",
+            "w": 2.54,
+            "h": 3.09,
+            "sill": 1.18,
+            "hood": "arch"
+           },
+           {
+            "kind": "pair_round",
+            "w": 2.54,
+            "h": 3.27,
+            "sill": 1.45,
+            "hood": "arch"
+           },
+           null
+          ],
+          "pilasters": [
+           {
+            "s": 0.41,
+            "w": 0.82,
+            "proj": 0.18
+           },
+           {
+            "s": 7.86,
+            "w": 0.82,
+            "proj": 0.18
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "at": [
+            3.09
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 2.18,
+            "h": 3.45,
+            "sill": 0.91,
+            "hood": "arch"
+           },
+           {
+            "kind": "pair_round",
+            "w": 2.54,
+            "h": 3.09,
+            "sill": 1.18,
+            "hood": "arch"
+           },
+           {
+            "kind": "pair_round",
+            "w": 2.54,
+            "h": 3.27,
+            "sill": 1.45,
+            "hood": "arch"
+           },
+           null
+          ],
+          "pilasters": [
+           {
+            "s": 0.41,
+            "w": 0.82,
+            "proj": 0.18
+           },
+           {
+            "s": 5.77,
+            "w": 0.82,
+            "proj": 0.18
+           }
+          ]
+         },
+         "W": "blank",
+         "S": "blank"
+        }
+       },
+       {
+        "name": "the central tower over the entrance, higher than the others, under a domed mansard with a flag",
+        "box": [
+         -32.26,
+         -11.81,
+         -20.35,
+         0.0
+        ],
+        "storeys": [
+         5.72,
+         5.41,
+         5.95,
+         3.54
+        ],
+        "wall": "limestone_pale",
+        "trim": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate",
+         "andreas_1885_v2"
+        ],
+        "course_m": 0.45,
+        "belts": [
+         1,
+         2,
+         3
+        ],
+        "water_table": 0.55,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.86,
+         "brackets": 0.73
+        },
+        "roof": {
+         "kind": "mansard",
+         "h": 9.45,
+         "inset": 0.32,
+         "run": 2.09,
+         "curve": 0.5,
+         "covering": "slate",
+         "cresting": true,
+         "dormers": {
+          "N": {
+           "kind": "arched",
+           "w": 1.54,
+           "h": 2.91,
+           "at": [
+            3.27,
+            8.63
+           ]
+          },
+          "E": {
+           "kind": "arched",
+           "w": 1.54,
+           "h": 2.91,
+           "at": [
+            5.91
+           ]
+          },
+          "W": {
+           "kind": "arched",
+           "w": 1.54,
+           "h": 2.91,
+           "at": [
+            5.91
+           ]
+          },
+          "S": {
+           "kind": "arched",
+           "w": 1.54,
+           "h": 2.91,
+           "at": [
+            5.91
+           ]
+          }
+         }
+        },
+        "faces": {
+         "N": {
+          "bays": {
+           "at": [
+            2.09,
+            4.63,
+            7.27,
+            9.81
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 1.18,
+            "h": 2.91,
+            "sill": 1.45,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.82,
+              5.95,
+              10.09
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 1.18,
+            "h": 3.0,
+            "sill": 1.18,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.18,
+            "h": 3.0,
+            "sill": 1.18,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.09,
+            "h": 2.36,
+            "sill": 0.73,
+            "hood": "arch"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             1
+            ],
+            "storeys": [
+             0.0
+            ],
+            "kind": "door_round",
+            "w": 2.73,
+            "h": 4.91,
+            "sill": 0.0,
+            "hood": "arch"
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.41,
+            "w": 0.82,
+            "proj": 0.18
+           },
+           {
+            "s": 11.49,
+            "w": 0.82,
+            "proj": 0.18
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "at": [
+            3.18,
+            5.91,
+            8.63
+           ]
+          },
+          "storeys": [
+           null,
+           null,
+           {
+            "kind": "round",
+            "w": 1.09,
+            "h": 3.09,
+            "sill": 1.36,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.09,
+            "h": 2.36,
+            "sill": 0.73,
+            "hood": "arch"
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.41,
+            "w": 0.82,
+            "proj": 0.18
+           },
+           {
+            "s": 11.4,
+            "w": 0.82,
+            "proj": 0.18
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "at": [
+            3.18,
+            5.91,
+            8.63
+           ]
+          },
+          "storeys": [
+           null,
+           null,
+           {
+            "kind": "round",
+            "w": 1.09,
+            "h": 3.09,
+            "sill": 1.36,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.09,
+            "h": 2.36,
+            "sill": 0.73,
+            "hood": "arch"
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "S": {
+          "bays": {
+           "at": [
+            3.18,
+            5.91,
+            8.63
+           ]
+          },
+          "storeys": [
+           null,
+           null,
+           {
+            "kind": "round",
+            "w": 1.09,
+            "h": 3.09,
+            "sill": 1.36,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.09,
+            "h": 2.36,
+            "sill": 0.73,
+            "hood": "arch"
+           }
+          ],
+          "confidence": "reconstructed"
+         }
+        }
+       },
+       {
+        "name": "the north-west tower at Sherman Street's corner, lower and plainer in the plate than the north-east one",
+        "box": [
+         -52.7,
+         -8.18,
+         -41.98,
+         0.0
+        ],
+        "storeys": [
+         5.72,
+         5.41,
+         5.95
+        ],
+        "wall": "limestone_pale",
+        "trim": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate",
+         "andreas_1885_v2"
+        ],
+        "course_m": 0.45,
+        "belts": [
+         1,
+         2,
+         3
+        ],
+        "water_table": 0.55,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.86,
+         "brackets": 0.73
+        },
+        "roof": {
+         "kind": "mansard",
+         "h": 6.09,
+         "inset": 0.32,
+         "run": 1.09,
+         "curve": 0.23,
+         "covering": "slate",
+         "cresting": true,
+         "dormers": {
+          "N": {
+           "kind": "arched",
+           "w": 1.27,
+           "h": 2.18,
+           "at": [
+            3.54,
+            7.18
+           ]
+          }
+         }
+        },
+        "faces": {
+         "N": {
+          "bays": {
+           "at": [
+            3.09,
+            5.36,
+            7.63
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 1.18,
+            "h": 2.91,
+            "sill": 1.45,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.18,
+            "h": 3.0,
+            "sill": 1.18,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.09,
+            "h": 3.09,
+            "sill": 1.36,
+            "hood": "arch"
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.41,
+            "w": 0.82,
+            "proj": 0.18
+           },
+           {
+            "s": 10.31,
+            "w": 0.82,
+            "proj": 0.18
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "at": [
+            2.73,
+            5.45
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 1.18,
+            "h": 2.91,
+            "sill": 1.45,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.18,
+            "h": 3.0,
+            "sill": 1.18,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.09,
+            "h": 3.09,
+            "sill": 1.36,
+            "hood": "arch"
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "E": "blank",
+         "S": "blank"
+        }
+       },
+       {
+        "name": "the slim tower at the head house's south-east corner, where the car-shed begins",
+        "box": [
+         -5.0,
+         -20.26,
+         0.0,
+         -13.63
+        ],
+        "storeys": [
+         5.72,
+         5.41,
+         5.95,
+         1.82
+        ],
+        "wall": "limestone_pale",
+        "trim": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate",
+         "andreas_1885_v2"
+        ],
+        "course_m": 0.45,
+        "belts": [
+         1,
+         2,
+         3
+        ],
+        "water_table": 0.55,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.86,
+         "brackets": 0.73
+        },
+        "roof": {
+         "kind": "mansard",
+         "h": 5.18,
+         "inset": 0.32,
+         "run": 0.91,
+         "curve": 0.23,
+         "covering": "slate",
+         "cresting": true,
+         "dormers": {
+          "E": {
+           "kind": "oculus",
+           "w": 1.0,
+           "h": 1.27,
+           "at": [
+            3.32
+           ]
+          }
+         }
+        },
+        "faces": {
+         "E": {
+          "bays": {
+           "at": [
+            3.32
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 1.0,
+            "h": 2.91,
+            "sill": 1.45,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 0.91,
+            "h": 3.0,
+            "sill": 1.18,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 0.91,
+            "h": 3.09,
+            "sill": 1.36,
+            "hood": "arch"
+           },
+           null
+          ],
+          "pilasters": [
+           {
+            "s": 0.41,
+            "w": 0.82,
+            "proj": 0.18
+           },
+           {
+            "s": 6.22,
+            "w": 0.82,
+            "proj": 0.18
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "at": [
+            2.5
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "round",
+            "w": 0.91,
+            "h": 3.0,
+            "sill": 1.18,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 0.91,
+            "h": 3.09,
+            "sill": 1.36,
+            "hood": "arch"
+           },
+           null
+          ]
+         },
+         "S": "blank",
+         "W": "blank"
+        }
+       },
+       {
+        "name": "the car-shed: a stone arcade wall under a pent, a dormered roof with ventilators along the ridge",
+        "box": [
+         -54.9,
+         -120.0,
+         0.0,
+         -20.26
+        ],
+        "storeys": [
+         5.0,
+         3.7
+        ],
+        "wall": "limestone_pale",
+        "trim": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate",
+         "andreas_1885_v2"
+        ],
+        "course_m": 0.45,
+        "belts": [
+         1
+        ],
+        "cornice": {
+         "kind": "light",
+         "proj": 0.45
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 10.3,
+         "ridge": "y",
+         "eave": 0.5,
+         "covering": "slate"
+        },
+        "note": "As the plate draws its east side: an arcade of narrow round-headed openings in a stone wall, a pent roof along it, a frieze, then a long roof slope with a row of arched dormers at its foot and small ventilators along its ridge. Andreas: 'The car-shed was five hundred and forty-two feet in length, being over sixty feet from the ground to the top of the arched roof. Dormer windows gave the necessary light.' Sheahan's letterpress (page 165): a slate roof on Howe trusses, 'Running along the centre and between each truss is a sky-light and tunnel ventilation. On the sides are French roofs above the walls, and large triplet Dormer windows'; the dormers are built single, and the roof's middle is drawn as one gable under the ventilators.",
+        "faces": {
+         "E": {
+          "bays": {
+           "n": 31,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 1.0,
+            "h": 3.0,
+            "sill": 1.2,
+            "hood": "none"
+           },
+           null
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 31,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 1.0,
+            "h": 3.0,
+            "sill": 1.2,
+            "hood": "none"
+           },
+           null
+          ],
+          "confidence": "reconstructed"
+         },
+         "S": {
+          "levels": [
+           8.7
+          ],
+          "bays": {
+           "at": [
+            14.5,
+            43.5
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "open_round",
+            "w": 11.0,
+            "h": 8.0,
+            "sill": 0.0,
+            "hood": "none"
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "N": "blank"
+        }
+       }
+      ],
+      "face_boxes": [
+       {
+        "block": 5,
+        "face": "E",
+        "at": [
+         2.4,
+         5.45,
+         8.5,
+         11.55,
+         14.6,
+         17.65,
+         20.7,
+         23.75,
+         26.8,
+         29.85,
+         32.9,
+         35.95,
+         39.0,
+         42.05,
+         45.1,
+         48.15,
+         51.2,
+         54.25,
+         57.3,
+         60.35,
+         63.4,
+         66.45,
+         69.5,
+         72.55,
+         75.6,
+         78.65,
+         81.7,
+         84.75,
+         87.8,
+         90.85,
+         93.9
+        ],
+        "w": 1.9,
+        "z0": 8.75,
+        "z1": 10.9,
+        "d0": -3.2,
+        "d1": -0.55,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "a dormer at the roof's foot"
+       },
+       {
+        "block": 5,
+        "face": "W",
+        "at": [
+         2.4,
+         5.45,
+         8.5,
+         11.55,
+         14.6,
+         17.65,
+         20.7,
+         23.75,
+         26.8,
+         29.85,
+         32.9,
+         35.95,
+         39.0,
+         42.05,
+         45.1,
+         48.15,
+         51.2,
+         54.25,
+         57.3,
+         60.35,
+         63.4,
+         66.45,
+         69.5,
+         72.55,
+         75.6,
+         78.65,
+         81.7,
+         84.75,
+         87.8,
+         90.85,
+         93.9
+        ],
+        "w": 1.9,
+        "z0": 8.75,
+        "z1": 10.9,
+        "d0": -3.2,
+        "d1": -0.55,
+        "material": "stone_trim",
+        "confidence": "reconstructed",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "a dormer at the roof's foot"
+       },
+       {
+        "block": 5,
+        "face": "E",
+        "at": [
+         2.4,
+         5.45,
+         8.5,
+         11.55,
+         14.6,
+         17.65,
+         20.7,
+         23.75,
+         26.8,
+         29.85,
+         32.9,
+         35.95,
+         39.0,
+         42.05,
+         45.1,
+         48.15,
+         51.2,
+         54.25,
+         57.3,
+         60.35,
+         63.4,
+         66.45,
+         69.5,
+         72.55,
+         75.6,
+         78.65,
+         81.7,
+         84.75,
+         87.8,
+         90.85,
+         93.9
+        ],
+        "w": 1.1,
+        "z0": 9.05,
+        "z1": 10.55,
+        "d0": -0.6,
+        "d1": -0.5,
+        "material": "backing",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "its light"
+       },
+       {
+        "block": 5,
+        "face": "W",
+        "at": [
+         2.4,
+         5.45,
+         8.5,
+         11.55,
+         14.6,
+         17.65,
+         20.7,
+         23.75,
+         26.8,
+         29.85,
+         32.9,
+         35.95,
+         39.0,
+         42.05,
+         45.1,
+         48.15,
+         51.2,
+         54.25,
+         57.3,
+         60.35,
+         63.4,
+         66.45,
+         69.5,
+         72.55,
+         75.6,
+         78.65,
+         81.7,
+         84.75,
+         87.8,
+         90.85,
+         93.9
+        ],
+        "w": 1.1,
+        "z0": 9.05,
+        "z1": 10.55,
+        "d0": -0.6,
+        "d1": -0.5,
+        "material": "backing",
+        "confidence": "reconstructed",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "its light"
+       },
+       {
+        "block": 5,
+        "face": "E",
+        "s0": 0.0,
+        "s1": 99.74,
+        "z0": 4.85,
+        "z1": 5.15,
+        "d0": 0.0,
+        "d1": 1.7,
+        "material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "the pent roof along the shed's east wall"
+       },
+       {
+        "block": 5,
+        "face": "W",
+        "s0": 0.0,
+        "s1": 99.74,
+        "z0": 4.85,
+        "z1": 5.15,
+        "d0": 0.0,
+        "d1": 1.7,
+        "material": "tin_dark",
+        "confidence": "reconstructed"
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         -27.45,
+         -22.76
+        ],
+        "z0": 18.9,
+        "h": 1.6,
+        "w": 0.9,
+        "d": 0.9,
+        "material": "wood_white",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "a ventilator on the shed's ridge"
+       },
+       {
+        "at": [
+         -27.45,
+         -27.26
+        ],
+        "z0": 18.9,
+        "h": 1.6,
+        "w": 0.9,
+        "d": 0.9,
+        "material": "wood_white",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "a ventilator on the shed's ridge"
+       },
+       {
+        "at": [
+         -27.45,
+         -31.76
+        ],
+        "z0": 18.9,
+        "h": 1.6,
+        "w": 0.9,
+        "d": 0.9,
+        "material": "wood_white",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "a ventilator on the shed's ridge"
+       },
+       {
+        "at": [
+         -27.45,
+         -36.26
+        ],
+        "z0": 18.9,
+        "h": 1.6,
+        "w": 0.9,
+        "d": 0.9,
+        "material": "wood_white",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "a ventilator on the shed's ridge"
+       },
+       {
+        "at": [
+         -27.45,
+         -40.76
+        ],
+        "z0": 18.9,
+        "h": 1.6,
+        "w": 0.9,
+        "d": 0.9,
+        "material": "wood_white",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "a ventilator on the shed's ridge"
+       },
+       {
+        "at": [
+         -27.45,
+         -45.26
+        ],
+        "z0": 18.9,
+        "h": 1.6,
+        "w": 0.9,
+        "d": 0.9,
+        "material": "wood_white",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "a ventilator on the shed's ridge"
+       },
+       {
+        "at": [
+         -27.45,
+         -49.76
+        ],
+        "z0": 18.9,
+        "h": 1.6,
+        "w": 0.9,
+        "d": 0.9,
+        "material": "wood_white",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "a ventilator on the shed's ridge"
+       },
+       {
+        "at": [
+         -27.45,
+         -54.26
+        ],
+        "z0": 18.9,
+        "h": 1.6,
+        "w": 0.9,
+        "d": 0.9,
+        "material": "wood_white",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "a ventilator on the shed's ridge"
+       },
+       {
+        "at": [
+         -27.45,
+         -58.76
+        ],
+        "z0": 18.9,
+        "h": 1.6,
+        "w": 0.9,
+        "d": 0.9,
+        "material": "wood_white",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "a ventilator on the shed's ridge"
+       },
+       {
+        "at": [
+         -27.45,
+         -63.26
+        ],
+        "z0": 18.9,
+        "h": 1.6,
+        "w": 0.9,
+        "d": 0.9,
+        "material": "wood_white",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "a ventilator on the shed's ridge"
+       },
+       {
+        "at": [
+         -27.45,
+         -67.76
+        ],
+        "z0": 18.9,
+        "h": 1.6,
+        "w": 0.9,
+        "d": 0.9,
+        "material": "wood_white",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "a ventilator on the shed's ridge"
+       },
+       {
+        "at": [
+         -27.45,
+         -72.26
+        ],
+        "z0": 18.9,
+        "h": 1.6,
+        "w": 0.9,
+        "d": 0.9,
+        "material": "wood_white",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "a ventilator on the shed's ridge"
+       },
+       {
+        "at": [
+         -27.45,
+         -76.76
+        ],
+        "z0": 18.9,
+        "h": 1.6,
+        "w": 0.9,
+        "d": 0.9,
+        "material": "wood_white",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "a ventilator on the shed's ridge"
+       },
+       {
+        "at": [
+         -27.45,
+         -81.26
+        ],
+        "z0": 18.9,
+        "h": 1.6,
+        "w": 0.9,
+        "d": 0.9,
+        "material": "wood_white",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "a ventilator on the shed's ridge"
+       },
+       {
+        "at": [
+         -27.45,
+         -85.76
+        ],
+        "z0": 18.9,
+        "h": 1.6,
+        "w": 0.9,
+        "d": 0.9,
+        "material": "wood_white",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "a ventilator on the shed's ridge"
+       },
+       {
+        "at": [
+         -27.45,
+         -90.26
+        ],
+        "z0": 18.9,
+        "h": 1.6,
+        "w": 0.9,
+        "d": 0.9,
+        "material": "wood_white",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "a ventilator on the shed's ridge"
+       },
+       {
+        "at": [
+         -27.45,
+         -94.76
+        ],
+        "z0": 18.9,
+        "h": 1.6,
+        "w": 0.9,
+        "d": 0.9,
+        "material": "wood_white",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "a ventilator on the shed's ridge"
+       },
+       {
+        "at": [
+         -27.45,
+         -99.26
+        ],
+        "z0": 18.9,
+        "h": 1.6,
+        "w": 0.9,
+        "d": 0.9,
+        "material": "wood_white",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "a ventilator on the shed's ridge"
+       },
+       {
+        "at": [
+         -27.45,
+         -103.76
+        ],
+        "z0": 18.9,
+        "h": 1.6,
+        "w": 0.9,
+        "d": 0.9,
+        "material": "wood_white",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "a ventilator on the shed's ridge"
+       },
+       {
+        "at": [
+         -27.45,
+         -108.26
+        ],
+        "z0": 18.9,
+        "h": 1.6,
+        "w": 0.9,
+        "d": 0.9,
+        "material": "wood_white",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "a ventilator on the shed's ridge"
+       },
+       {
+        "at": [
+         -27.45,
+         -112.76
+        ],
+        "z0": 18.9,
+        "h": 1.6,
+        "w": 0.9,
+        "d": 0.9,
+        "material": "wood_white",
+        "cap": true,
+        "cap_material": "tin_dark",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "a ventilator on the shed's ridge"
+       },
+       {
+        "at": [
+         -25.35,
+         -3.63
+        ],
+        "z0": 29.44,
+        "h": 2.4,
+        "w": 1.0,
+        "d": 1.0,
+        "material": "stone_wall",
+        "cap": true,
+        "cap_material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ],
+        "note": "the chimney on the central tower's mansard"
+       }
+      ],
+      "flagpoles": [
+       {
+        "at": [
+         -26.3,
+         -5.91,
+         30.08
+        ],
+        "h": 13.0,
+        "flag": [
+         6.0,
+         3.6
+        ],
+        "wave": "us_flag_37_star",
+        "toward": [
+         -0.6,
+         -0.8
+        ],
+        "confidence": "attested",
+        "sources": [
+         "jevne_almini_1866_michigan_southern_depot_plate"
+        ]
+       }
+      ],
+      "note": "The depot read off the plate 'M.S.&N.I. & C.R.I.&P. R.R. Dep.' in Chicago Illustrated (1866-1867; camera solved, data/reference_views/michigan_southern_rock_island_depot_1871/), with Andreas's account of the 'Union Depot Building': three storeys of Joliet stone with a mansard roof and three towers, the central one higher, and a car-shed behind with dormer windows. The plate's two outer towers differ (the north-east one taller); built as drawn. The head house's front is Sheahan's 173 feet; its other sizes are the plate's through the camera, scaled on that front. The shed is cut at Van Buren Street's building line (see the footprint's note); its west wall, its south end and the colours are reconstructed.",
+      "sources": [
+       "jevne_almini_1866_michigan_southern_depot_plate",
+       "jevne_almini_1866_chicago_illustrated",
+       "andreas_1885_v2"
+      ]
+     },
+     "confidence": "attested",
+     "sources": [
+      "jevne_almini_1866_michigan_southern_depot_plate",
+      "jevne_almini_1866_chicago_illustrated",
+      "andreas_1885_v2"
+     ],
+     "note": "Built to the plate and Andreas's description; see the research note and L-1871-missing-buildings-3955."
+    }
+   }
+  }
+ ]
+}

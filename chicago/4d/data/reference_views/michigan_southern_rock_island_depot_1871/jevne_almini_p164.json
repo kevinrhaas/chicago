@@ -1,0 +1,24 @@
+{
+ "structure_id": "michigan_southern_rock_island_depot_1871",
+ "scene": "1871",
+ "source_id": "jevne_almini_1866_michigan_southern_depot_plate",
+ "photo": "../../sources/assets/landmarks_1871_t3955/jevne_almini_1866_michigan_southern_depot.jpg",
+ "image_px": [
+  1470,
+  1062
+ ],
+ "principal_px": [
+  735.0,
+  756.33
+ ],
+ "focal_px": 4001.0,
+ "eye": [
+  151.21,
+  193.91,
+  8.79
+ ],
+ "yaw_deg": 216.58,
+ "sky": "overcast",
+ "solve": "Fitted by T-3955 to the lithograph 'M.S.&N.I. & C.R.I.&P. R.R. Dep.' in Jevne & Almini's Chicago Illustrated (1866-67), cropped from the Wikimedia Commons page image (page 164) to the picture and committed at 1470 x 1062 px. The plate looks south-west from Jackson Street: the head house's front with its three towers faces the viewer and recedes gently to the right, its east side and the long car-shed recede steeply to the left. A level camera with its principal point at the crop's centre column was solved by least squares on sixteen points: the front's two ends (feet and tower cornices), the central tower's two sides (feet and cornice), the feet and cornice heads of both wings, the east side's foot at the north-east tower's back and at the south-east turret (with the turret's wall head), and the car-shed's far foot. The front was held to 58 m (the block's width between Sherman Street and the lane on Griswold Street's line) and the whole to 120 m deep (Jackson Street's building line to Van Buren Street's); the solution was then scaled about the front's north-east corner by 52.7/58, to Sheahan's 173-foot front (letterpress, page 165), the eye with it, which leaves the picture unchanged except that the shed's far end (held at 120 m) now runs out past the left edge. Free: the eye, yaw and horizon, the cornice heights (after the scaling: wings 17.1 m, central tower 20.3-22 m, north-east tower 20.3 m, north-west 16.3 m), the towers' and wings' widths along the front and the head house's depth (20.3 m after the scaling; Sheahan gives 63 feet, 19.2 m). Left free the focal length runs away to a near-orthographic view (the lithograph's perspective is weak and not consistent: the north-west tower is drawn lower and the shed's far end higher than one centre of projection allows); it is held at 4000 px (the eye some 270 m off, which keeps the shed's far end inside the review render's 500 m range), where the residuals are up to 19 px (on the tower cornices) and 9 px elsewhere. UNCERTAINTY: high; the eye's distance and the shed's foreshortening are poorly fixed (a focal length of 4000-8000 px fits about as well), the scale rests on Sheahan's front, and the plate's two outer towers disagree with each other by some 2-3 m in height.",
+ "also_render": []
+}

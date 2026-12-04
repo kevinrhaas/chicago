@@ -1,4 +1,17 @@
 export const CHANGELOG = [ // newest first
+  { v: 3555, ts: '2026-12-04T15:42:48.926Z', date: 'Dec 4, 2026, 9:42 AM CT', title: 'The Rock Island depot stands at the head of LaSalle', kind: 'feature',
+    items: [
+      'The Michigan Southern and Rock Island\'s stone depot stands between Jackson and Van Buren, with its towers and long car-shed.',
+      'Its trains now come up LaSalle Street\'s line on a cinder bed and run into the shed.',
+      'The Palmer House omnibus waits at its door on Jackson Street.',
+      'No tree or hitching post stands on a railway track any more.',
+    ] },
+  { v: 3554, ts: '2026-12-04T14:14:46.968Z', date: 'Dec 4, 2026, 8:14 AM CT', title: '1871 parks and squares as the sources show them', kind: 'improvement',
+    items: [
+      'Union, Jefferson and Lincoln parks have their ponds, bridges, drives, walks and trees; Dearborn Park its iron railing and Washington Square its fence and concrete walks.',
+      'Vernon and Wicker parks are open ground again, and the houses that stood in Washington Square and Vernon Park are gone.',
+      'The Wabash Avenue side of the blocks behind Michigan Avenue\'s houses is houses too, Washington to Twelfth Street, where shops stood.',
+    ] },
   { v: 3553, ts: '2026-12-04T14:05:05.119Z', date: 'Dec 4, 2026, 8:05 AM CT', title: 'More ways to explore Places', kind: 'feature',
     items: [
       'Window view turns with your phone or tablet while you stay in the room.',
