@@ -378,6 +378,9 @@ const COVERAGE = [
   ['renderers/web/js/fleet.js', [2], 'the 1871 port\'s crowd of vessels, drawn as instances (T-3877)'],
   ['renderers/web/js/fleet-model.js', [2], 'the 1871 fleet\'s hull templates (T-3877)'],
   ['renderers/web/js/boat-pilot.js', [2], 'taking the helm of a vessel or a crossing boat (T-3612)'],
+  ['renderers/web/js/fleet-decks.js', [2], 'the 1871 moored hulls\' decks and gangways as ground (T-3553)'],
+  ['renderers/web/js/fleet-helm.js', [2], 'taking the helm of an 1871 hull, her hands and her way home (T-3553)'],
+  ['renderers/web/js/swing-bridges-1871.js', [2], 'the 1871 swing bridges turned for a held hull (T-3553)'],
   ['renderers/web/js/confidence.js', [2, 3, 6], 'the confidence view, its card and its menu'],
   ['data/frontage/', [2], 'the frontage records'],
   ['data/wharves/', [2], 'the wharf records'],
@@ -826,6 +829,7 @@ const COVERAGE = [
   ['tools/lay_trains_1871.py', NONE, 'the 1871 trains\u2019 writer \u2014 read by no renderer: its own --check in check.sh'],
   ['tools/test_trains_1871.mjs', NONE, 'the 1871 trains\u2019 test, run by check.sh'],
   ['tools/train_shots_1871.mjs', NONE, 'the 1871 trains\u2019 before-and-after camera (T-3945), a diagnostic'],
+  ['tools/fleet_shots_1871.mjs', NONE, 'the 1871 hulls\u2019 before-and-after camera (T-3553), a diagnostic'],
   // T-3887: the 1871 river tunnels, the Lake Tunnel and the crib mount only in 1871 (main.js,
   // YEAR === '1871'); the smoke body walks 1835 and never loads them. test_tunnels_1871.mjs
   // (check.sh) walks them; tunnel_shots_1871.mjs renders them.
