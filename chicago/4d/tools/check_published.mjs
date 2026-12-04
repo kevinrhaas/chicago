@@ -54,6 +54,8 @@ const COPIES = [
   ['tickets.json', 'tickets/tickets.json'],
   ['data/scenes/', 'data/scenes/'],
   ['data/datum.json', 'data/datum.json'],
+  // T-3993: Go to's places drawn by layers (tools/build_goto_places.mjs).
+  ['data/goto/', 'data/goto/'],
   // T-2741: today's streets, for the compass readout and the maps in every year.
   ['data/modern/', 'data/modern/'],
   // T-3674: the on-site tour, fetched when Window mode starts in 1904.

@@ -306,6 +306,12 @@ export function createTravel({
       return arrived(true, callbacks);
     }
     // T-3436: a photo view stands you where its camera stood, looking its way and its tilt.
+    // T-3993: a Go to place (a tunnel entrance, a depot, the docks) stands you on its own stand,
+    // facing the place.
+    if (target.kind === 'place' && p) {
+      teleport?.({ local_e: p.e, local_n: p.n, yaw_deg: target.yaw_deg ?? 0, pitch_deg: target.pitch_deg ?? 0 });
+      return arrived(true, callbacks);
+    }
     if (target.kind === 'photo' && p) {
       teleport?.({ local_e: p.e, local_n: p.n, yaw_deg: target.yaw_deg ?? 0, pitch_deg: target.pitch_deg ?? 0 });
       return arrived(true, callbacks);
@@ -466,7 +472,8 @@ export function createTravel({
     } else if (Number.isFinite(r.target?.yaw_deg)) yaw = bearingToYaw(r.target.yaw_deg);
     // T-3436: a photo view settles to its camera's tilt, and a viewpoint to its own (a church
     // spire is looked up at); every other arrival looks level.
-    const pitch = (r.kind === 'photo' || r.kind === 'anchor') && Number.isFinite(r.target?.pitch_deg) ? r.target.pitch_deg * DEG : 0;
+    // T-3993: so does a Go to place (a church's spire, a tunnel's cut).
+    const pitch = (r.kind === 'photo' || r.kind === 'anchor' || r.kind === 'place') && Number.isFinite(r.target?.pitch_deg) ? r.target.pitch_deg * DEG : 0;
     r.arrive = { point, yaw, yawOff, pitchOff, pitch, t: ARRIVE_TURN_S, startYaw: s.yaw };
   }
 

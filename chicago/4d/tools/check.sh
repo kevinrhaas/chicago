@@ -5440,6 +5440,15 @@ step "every viewpoint the app offers stands on modelled, dry, unbuilt ground" \
 selftest "…and the anchor-ground rules still hold on synthetic ground" \
   node tools/measure_anchors.mjs --self-test
 
+# T-3993 (Kevin 2026-12-04, "all of the notable stops in the go to list"): the places Go to
+# lists that no structure record carries (tunnel entrances, depots, docks, bridges, parks, the
+# skyline's churches and works). Each stand is re-derived from the layers it reads and refused
+# when it falls in a wall, in the water or off the modelled ground.
+step "Go to's places re-derive, every stand dry and clear of every wall" \
+  node tools/build_goto_places.mjs --check
+step "Go to lists the tunnel entrances, depots and docks under Places, each at its own stand" \
+  node tools/test_goto_places_t3993.mjs
+
 # T-0466. The ground's culling grid used to be the literals 12 x 3, and those two
 # numbers were a measurement of a 2,020 x 800 m box with its long axis east-west.
 # The southern field turned the box's long axis north-south and the literals could
