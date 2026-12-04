@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3546, ts: '2026-12-04T08:30:05.245Z', date: 'Dec 4, 2026, 2:30 AM CT', title: 'Maids sweep the front walk, not the lawn', kind: 'fix',
+    items: [
+      'Prairie Avenue maids sweep their front walk or the sidewalk before the house.',
+      'Anyone sweeping or scrubbing, in every year, stays on the step, walk or deck.',
+      '1835 labourers split their wood in the yard; deckhands scrub decks instead of grooming horses.',
+    ] },
   { v: 3545, ts: '2026-12-04T08:24:22.059Z', date: 'Dec 4, 2026, 2:24 AM CT', title: 'Go to lists 1871\'s tunnels, depots, docks and bridges', kind: 'feature',
     items: [
       'Go to takes you to the river tunnels\' entrances and the Lake Tunnel shaft, where the ride to the crib starts.',
