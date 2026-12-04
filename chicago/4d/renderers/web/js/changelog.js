@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3548, ts: '2026-12-04T09:19:51.429Z', date: 'Dec 4, 2026, 3:19 AM CT', title: 'Clear and rearrange rooms in Places', kind: 'feature',
+    items: [
+      'Compare the scan with the tidied Wine Store lounge and its repaired floors and walls.',
+      'Drag and turn furniture, check walking routes, and save named arrangements.',
+      'Empty the room, keep its finishes, and undo to bring the furniture back.',
+    ] },
   { v: 3547, ts: '2026-12-04T08:57:26.750Z', date: 'Dec 4, 2026, 2:57 AM CT', title: 'Trains, horse cars and dock goods look worked and weathered', kind: 'improvement',
     items: [
       '1871 locomotives, cars, horse cars and omnibuses carry soot, road dust, rust and faded, chipped paint.',
