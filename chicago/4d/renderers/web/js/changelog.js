@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3549, ts: '2026-12-04T10:10:39.139Z', date: 'Dec 4, 2026, 4:10 AM CT', title: 'People move more like people', kind: 'fix',
+    items: [
+      'Someone standing who is eased aside now shuffles their feet instead of sliding over the ground.',
+      'People turning on the spot step round; walkers no longer snap round or jump as they set off.',
+      'A household or company out together stands in a ring clear of the building, not half inside it.',
+    ] },
   { v: 3548, ts: '2026-12-04T09:19:51.429Z', date: 'Dec 4, 2026, 3:19 AM CT', title: 'Clear and rearrange rooms in Places', kind: 'feature',
     items: [
       'Compare the scan with the tidied Wine Store lounge and its repaired floors and walls.',
