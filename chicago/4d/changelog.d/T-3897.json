@@ -1,8 +1,0 @@
-{
-  "title": "Today's street address shows again without Expert mode",
-  "kind": "fix",
-  "items": [
-    "The readout under the compass gives today's street and house number for everyone, as it did before.",
-    "Expert mode keeps the TODAY key that opens Google Street View from where you stand."
-  ]
-}
