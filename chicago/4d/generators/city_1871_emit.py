@@ -499,6 +499,56 @@ UNBUILT_GROUND = [{"id": "lake_park_1871", "name": "Lake Park, Michigan Avenue t
     "note": "Mitchell's 1870 map prints LAKE PARK on the strip east of Michigan Avenue from Randolph Street to Park Place (by Twelfth Street), with the Illinois Central breakwater and trestle beyond it. No generic building is placed there; the depot ground north of Randolph and the built avenues south of Twelfth keep theirs."}]
 
 
+# T-3984 (the owner, 2026-12-04: "you have a lot of businesses and frontages not on
+# michigan and i was wondering if there were residential there"). Edwards' 1871 directory
+# numbers Michigan Avenue from the river on its west side only: wholesale houses and
+# railway offices at nos. 1-104 (river to Randolph: Hibbard & Spencer 92 and 94, J. W.
+# Doane 49, the Pullman Palace Car Co. 102 and 104), no number in Dearborn Park ("bet.
+# Randolph and Washington, Michigan av. and Dearborn pl."), and from no. 110 south
+# householders ("Palmer Potter ... r. 157 Michigan av."), a few boarding houses, the Chicago
+# Club House at 163, Terrace Row at about 195-215 ("CONGRESS, fr. 215 Michigan av.") and the
+# Michigan Avenue Hotel at the Congress corner. Carbutt's stereographs nos. 175 and 176
+# (Michigan Avenue from Jackson and from Adams Street) and 133 (Park Row), Whitefield's 1863
+# "Michigan Terrace" and the Chicago Illustrated plate of 1866 show the houses: stone and brick
+# fronts of three storeys over a raised basement with high stoops, attached in terraces or
+# standing free as villas, behind shallow yards railed in iron on stone copings, under the
+# avenue's trees; Ruger's 1868 view draws the avenue as a tree-lined row of houses. So from
+# Washington Street to Twelfth Street the avenue's west face is laid as those houses
+# (michigan_houses) and the half block behind them keeps no shop row, and Dearborn Park keeps
+# no building. North of Randolph the wholesale fronts stand as before. Every house's form,
+# size, front, yard and place is generic (L-1871-michigan-avenue-houses-3984); no house is an
+# identified 1871 residence.
+MICHIGAN = {"street": "Michigan Avenue", "north": "Washington Street", "south": "Twelfth Street",
+            "park_north": "Randolph Street", "congress": "Congress Street",
+            # centreline to the back of the avenue's lots and their cross-street flanks (a
+            # little past Dearborn Place, the alley the 1871 network draws 75 m west of the
+            # avenue between Randolph and Madison, and past the middle of the Wabash-Michigan
+            # blocks below it, whose Wabash fronts end about 100 m from the avenue), and to
+            # Dearborn Place's east side
+            "back_m": 85., "park_back_m": 71.5}
+# The avenue's house runs (michigan_houses): kit, its share north and south of Congress
+# Street, how many in a run, frontage, eave, depth, yard (house front to the walk's outer
+# edge), the gap before the run, the faces it wears and the share with a coach house behind.
+# Terraces of three-storey fronts over a raised basement (Carbutt nos. 175, 176; Terrace Row,
+# Park Row): the rowhouse kit at 12-13.6 m to the eave stands its principal floor about
+# 1.9 m up a stoop. The directory's numbering, about 17 numbers to a 140 m block, puts most
+# fronts at 7-9 m.
+MICHIGAN_RUNS = {
+    "terrace": {"kit": "brick_rowhouse", "share": (.55, .32), "count": (2, 8), "width": (7.0, 8.6), "eave": (12.0, 13.6),
+                "depth": (16., 20.), "yard": (4.0, 6.0), "gap": (1.5, 5.0), "facades": (("stone", .55), ("brick", .35), ("painted", .10)),
+                "coach": .2, "fence": "iron"},
+    "mansard": {"kit": "brick_mansard", "share": (.20, .20), "count": (2, 5), "width": (7.5, 9.5), "eave": (9.2, 10.8),
+                "depth": (15., 19.), "yard": (4.5, 6.5), "gap": (2.0, 6.0), "facades": (("stone", .5), ("brick", .5)),
+                "coach": .2, "fence": "iron"},
+    "villa": {"kit": "villa_hip", "share": (.20, .30), "count": (1, 1), "width": (12., 17.), "eave": (8.6, 10.4),
+              "depth": (14., 19.), "yard": (7.0, 12.0), "gap": (4.0, 9.0), "facades": (("stone", .45), ("brick", .35), ("painted", .20)),
+              "coach": .6, "fence": "iron"},
+    "frame_villa": {"kit": "timber_hip", "share": (.0, .12), "count": (1, 1), "width": (10., 13.), "eave": (6.6, 7.6),
+                    "depth": (12., 16.), "yard": (6.0, 10.0), "gap": (4.0, 8.0), "facades": (), "coach": .5, "fence": "wood"},
+    "vacant": {"kit": None, "share": (.05, .06), "count": (1, 1), "width": (0., 0.), "eave": (0., 0.),
+               "depth": (0., 0.), "yard": (0., 0.), "gap": (10., 22.), "facades": (), "coach": 0., "fence": None}}
+
+
 def filled_water(w):
     """T-3888: a water polygon whose ground north of `filled_north_of_n_m` was filled before the scene's
     date is cut at that line, each vertex north of it moved along its edge to the line (toward an
@@ -1586,6 +1636,117 @@ class City:
                     if abs(street_u-u)<45:found.append((abs(street_u-u),street_u,r.get("width_m",14)/2+r.get("walk_m",2.3)+5))
         return min(found)[1:] if found else (u,14)
 
+    def michigan_frame(self):
+        """T-3984: Michigan Avenue's centreline as an east reading at any north, and the
+        north of its crossings with the band's streets, read from the platted core."""
+        lines=collections.defaultdict(list)
+        for s in self.core:
+            if s.get("name") and len(s.get("points",[]))>=2:lines[s["name"]].append(s["points"])
+        avenue=[(a,b) for pts in lines[MICHIGAN["street"]] for a,b in zip(pts,pts[1:]) if abs(b[1]-a[1])>.01]
+        def along(n):
+            for a,b in avenue:
+                if min(a[1],b[1])<=n<=max(a[1],b[1]):return a[0]+(b[0]-a[0])*(n-a[1])/(b[1]-a[1])
+            return None
+        def crossing(name):
+            best=None
+            for pts in lines[name]:
+                for a,b in zip(pts,pts[1:]):
+                    for p in (a,b):
+                        e=along(p[1])
+                        if e is not None and e-160<p[0]<=e+2 and (best is None or e-p[0]<best[0]):best=(e-p[0],p[1])
+            if best is None:raise ValueError(f"T-3984: {name} does not meet {MICHIGAN['street']} in the platted core")
+            return best[1]
+        self.michigan={"along":along,**{k:crossing(MICHIGAN[k]) for k in ("north","south","park_north","congress")}}
+        self.michigan_cleared=0;self.michigan_laid=set()
+
+    def michigan_zone(self,e,n):
+        """'houses' on the avenue's half block from Washington to Twelfth, 'park' in Dearborn
+        Park (Randolph to Washington, the avenue to Dearborn Place), else None."""
+        m=getattr(self,"michigan",None)
+        if m is None:return None
+        if m["south"]<=n<=m["north"]:
+            x=m["along"](n)
+            if x is not None and x-MICHIGAN["back_m"]<=e<=x:return "houses"
+        elif m["north"]<n<=m["park_north"]:
+            x=m["along"](n)
+            if x is not None and x-MICHIGAN["park_back_m"]<=e<=x:return "park"
+        return None
+
+    def michigan_run(self,draw,n):
+        """One run of the avenue's houses (MICHIGAN_RUNS), drawn north or south of Congress."""
+        south=n<self.michigan["congress"]
+        x=draw.random()
+        for name,r in MICHIGAN_RUNS.items():
+            x-=r["share"][south]
+            if x<0:break
+        facade=None
+        if r["facades"]:
+            y=draw.random()
+            for facade,share in r["facades"]:
+                y-=share
+                if y<0:break
+        lo,hi=r["count"]
+        return {"name":name,"kit":r["kit"],"left":draw.randint(lo,hi),"width":draw.uniform(*r["width"]),"eave":draw.uniform(*r["eave"]),
+                "depth":draw.uniform(*r["depth"]),"yard":draw.uniform(*r["yard"]),"gap":draw.uniform(*r["gap"]),"facade":facade,
+                "tone":draw.randrange(12),"coach":r["coach"],"fence":r["fence"],"attached":hi>1}
+
+    def michigan_houses(self,place,street,si):
+        """T-3984: the avenue's west face from Washington to Twelfth as its houses stood:
+        terraces of stoop-fronted town houses, mansard rows and detached villas, each behind
+        its yard and squared to the avenue where it stands, a run never crossing a street,
+        and a coach house behind some (MICHIGAN_RUNS). Laid along the street's whole line
+        with their own draws, so no other lot in the city moves."""
+        pts=street["points"]
+        walk=street.get("width_m",14)/2+street.get("walk_m",2.3)
+        draw=random.Random(f"1871-michigan-houses-{street['id']}")
+        cum=[0.]
+        for p,q in zip(pts,pts[1:]):cum.append(cum[-1]+math.dist(p,q))
+        L=cum[-1]
+        def at(t):
+            t=max(0.,min(L,t))
+            for i in range(len(pts)-1):
+                if cum[i+1]>=t and cum[i+1]>cum[i]:
+                    p,q=pts[i],pts[i+1];g=cum[i+1]-cum[i];k=(t-cum[i])/g
+                    tan=((q[0]-p[0])/g,(q[1]-p[1])/g)
+                    # the normal on the avenue's west side
+                    w=(-tan[1],tan[0]) if -tan[1]<0 else (tan[1],-tan[0])
+                    return (p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k),w
+            return pts[-1],(-1.,0.)
+        def lot(t,width,off,depth):
+            (c,w)=at(t);e,n=c[0]+w[0]*(off+depth/2),c[1]+w[1]*(off+depth/2)
+            bearing=math.degrees(math.atan2(-w[0],-w[1]))
+            return (e,n,bearing),corners(e,n,width,depth,bearing)
+        t=1.;k=0;run=None
+        while t<L-1:
+            n=at(t)[0][1]
+            if not self.michigan["south"]<=n<=self.michigan["north"]:
+                t+=1.;run=None;continue
+            if run is None or run["left"]<=0:
+                run=self.michigan_run(draw,n);t+=run["gap"]
+                if run["kit"] is None:run=None
+                continue
+            width,depth,yard=run["width"],run["depth"],run["yard"]
+            (e,nn,bearing),fp=lot(t+width/2,width,walk+yard,depth)
+            if not self.michigan["south"]<=nn<=self.michigan["north"] or not self.lot_clear(fp):
+                # A street (or the band's end) between: the run ends; start again past it.
+                t+=1.;run=None;continue
+            k+=1
+            rec={"id":f"context1871_michigan_{si:04}_{k:03}","e":round(e,2),"n":round(nn,2),"width_m":round(width,2),
+                 "depth_m":round(depth,2),"eave_m":round(run["eave"],2),"bearing_deg":round(bearing,2),"kit":run["kit"],
+                 "tone":run["tone"] if run["attached"] else draw.randrange(12),
+                 "district":"south_residential","base_m":GRADE,"yard_m":round(yard,1),"avenue":"michigan","fence":run["fence"]}
+            if run["facade"]:rec["facade"]=run["facade"]
+            if place(rec) and draw.random()<run["coach"]:
+                w2,d2=draw.uniform(5.,8.),draw.uniform(6.,7.5)
+                (e2,n2,_),p2=lot(t+width/2,w2,walk+yard+depth+draw.uniform(10.,18.),d2)
+                if self.michigan_zone(e2,n2)=="houses" and self.lot_clear(p2):
+                    place({"id":rec["id"]+"_coach","e":round(e2,2),"n":round(n2,2),"width_m":round(w2,2),"depth_m":round(d2,2),
+                           "eave_m":round(draw.uniform(4.,5.),2),"bearing_deg":rec["bearing_deg"],"kit":"stable","tone":draw.randrange(12),
+                           "district":"south_residential","base_m":GRADE,"avenue":"michigan"})
+            t+=width;run["left"]-=1
+            if not run["attached"]:
+                t+=draw.uniform(*MICHIGAN_RUNS[run["name"]]["gap"]);run["left"]=0
+
     def buildings(self,us,vs,record=None,replay=None):
         """record/replay (T-3896): the random draws each lattice block and each
         curving street began with in the city laid without the North Division,
@@ -1593,7 +1754,13 @@ class City:
         out=[];rng=self.rng
         occupied=collections.defaultdict(list)
         self.placement_overlap_omissions=0
+        self.michigan_frame()
         def place(rec,probe=False):
+            # T-3984: the avenue's half block from Washington to Twelfth holds only its
+            # houses, and Dearborn Park nothing.
+            if "avenue" not in rec and self.michigan_zone(rec["e"],rec["n"]):
+                if not probe:self.michigan_cleared+=1
+                return False
             # Mapped frontage rows can shift within their generic blocks. Keep
             # the first valid parcel, and leave space where two resulting lots
             # would otherwise overlap; never move a mapped street to fit them.
@@ -1888,6 +2055,12 @@ class City:
                 else:continue
                 for side in (-1,1):
                     mid=(ua+du*.5,va+dv*.5);district=self.district(*en(*mid))
+                    if street.get("name")==MICHIGAN["street"] and side<0 and street["id"] not in self.michigan_laid:
+                        # T-3984: the houses from Washington to Twelfth, along the street's
+                        # whole line. The faces' own lots are still drawn below (place()
+                        # refuses those in the band), so every later street's draws stand.
+                        self.michigan_laid.add(street["id"])
+                        self.michigan_houses(place,street,si)
                     if district=="central_business" or (math.hypot(*mid)<2600 and strip(street) and district!="outer_settlement"):
                         self.core_row(place,street,si,gi,side,axis,(ua,va),(du,dv),L,edge,district,fronts)
                         continue
@@ -2873,7 +3046,7 @@ def generate():
         return True
     trees=[t for t in trees if unoccupied(t)]
     names={"central_business":"Central business district","river_industry":"River warehouses and industrial yards","south_residential":"South Side residential streets","north_residential":"North Division mixed residential streets","west_residential":"West Division working neighborhoods","mixed_neighborhood":"Mixed shops and dwellings","outer_settlement":"Sparse outer settlement and platted streets"}
-    stats={"buildings":len(buildings),"overlapping_generic_lots_omitted":city.placement_overlap_omissions,"bridge_clearance_omissions":city.bridge_clearance_omissions,"slip_omissions":city.slip_omissions,"rail_clearance_omissions":city.rail_clearance_omissions,"trees":len(trees),"street_segments":len(segments),"named_street_segments":sum(1 for x in segments if x.get("name")),"junctions":len(city.junctions),"street_km":round(length/1000,2),"sidewalk_km":round(length*2/1000,2),"bridges":len(city.bridges),"quay_bays":sum(d.get("kind")=="quay" for d in city.walk_decks),"railways":len(city.rails),"by_kit":dict(sorted(collections.Counter(b["kit"] for b in buildings).items())),"by_district":dict(sorted(collections.Counter(b["district"] for b in buildings).items()))}
+    stats={"buildings":len(buildings),"overlapping_generic_lots_omitted":city.placement_overlap_omissions,"michigan_band_lots_cleared":city.michigan_cleared,"michigan_avenue_houses":sum(1 for b in buildings if b.get("avenue")=="michigan" and b["kit"]!="stable"),"bridge_clearance_omissions":city.bridge_clearance_omissions,"slip_omissions":city.slip_omissions,"rail_clearance_omissions":city.rail_clearance_omissions,"trees":len(trees),"street_segments":len(segments),"named_street_segments":sum(1 for x in segments if x.get("name")),"junctions":len(city.junctions),"street_km":round(length/1000,2),"sidewalk_km":round(length*2/1000,2),"bridges":len(city.bridges),"quay_bays":sum(d.get("kind")=="quay" for d in city.walk_decks),"railways":len(city.rails),"by_kit":dict(sorted(collections.Counter(b["kit"] for b in buildings).items())),"by_district":dict(sorted(collections.Counter(b["district"] for b in buildings).items()))}
     doc={"kind":"city_context_1871","ticket":"T-3654","scene":"1871","target_date":"1871-10-08","target_time":"16:00 local mean solar","generated_by":GENERATOR,"inputs_sha256":digest,"liberty":LIBERTY,"confidence":"reconstructed","sources":SOURCES,"kit_glb":"context/1871/kit.glb","kit_definition":"context/1871/kit.json","infrastructure_glbs":["context/1871/streets.glb","context/1871/bridges.glb","context/1871/rail.glb"],"tile_m":500,"extent":{"e":list(BOUNDS[:2]),"n":list(BOUNDS[2:])},"boundary":city.boundary,"districts":{k:{"name":v,"confidence":"reconstructed","sources":SOURCES[:3],"note":"Generic district context; each building's exact parcel, use, proprietor and appearance remain unestablished."} for k,v in names.items()},"limits":["The map fixes city geography; generated lots do not identify individual 1871 buildings or addresses.","The 1869 municipal outline bounds context; Mitchell's 1870 sheet does not cover every western and southern annexation, so peripheral street and settlement patterns are reconstructed.","Generic period building forms, textures, vegetation and center-pivot bridge details are bounded reconstructions, not photographic matches.","City population, households and building totals are separate historical quantities; the contextual instance count is not a census count."],"statistics":stats,"buildings":buildings,"trees":trees,"streets":segments,"unbuilt_ground":UNBUILT_GROUND,"bridges":city.bridges,"bridge_omissions":plan.get("bridge_omissions",[]),"walk_decks":city.walk_decks,"walk_surfaces":city.walk_surfaces,"junctions":city.junctions,"arterial_easing":{r["id"]:r["eased"] for r in city.arterial_runs if r.get("eased")},"street_names":{"rules":"data/context/1871/street_names_1871.json","clip":"data/context/1871/modern_clip.json","liberty":NETWORK_LIBERTY,"bases":city.name_bases,"core_polygon":[[round(v,2) for v in q] for q in city.core_polygon],"note":"T-3684. Inside the core polygon every street is a platted line named from 1870-71 sources (name_basis on each segment: edwards_1871, mitchell_1870, plat; unread = drawn on the 1870 map, name not legible, name null). Outside it the mapped arterials run on splines through their traced points; the lattice (name null, name_basis reconstructed) fills whole blocks between them."},"surface_heights_m":{"ground":GRADE,"road":ROAD_Y,"walk":PLANK_Y,"crossing":CROSSING_Y,"bridge":DECK_Y,"quay":WALK_Y},"paving":{"rules":"data/context/1871/paving_1871.json","liberty":SURFACE_LIBERTY,"lengths_m":city.paving_lengths,"unlocated":city.paving_unlocated,"note":"T-3685. surface_basis on each segment: report_1871 = a stretch the Board of Public Works' 1871 report names as wooden-block paved; principal_thoroughfare = wood block drawn to make up the report's per-division wooden-block mileage, which it does not list by street; river_street = boulder pavement on the river streets, bounded by the report's lineal feet of boulders; unpaved = dirt. Walks are raised plank walks with a kerb board; crossings are planks laid across dirt streets."}}
     # T-3686: where the fronts are built at full detail (a list the jaunt stops extend).
     doc["detail_rings"]="context/1871/detail-rings.json"

@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1382,
+  "count": 1383,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -89168,6 +89168,44 @@
       ],
       "work_refs": [
         "T-3955"
+      ]
+    },
+    {
+      "id": "L-1871-michigan-avenue-houses-3984",
+      "title": "Michigan Avenue's west face from Washington to Twelfth Street laid as houses behind railed yards, Dearborn Park left open",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-04",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-04, of the buildings facing Lake Park: *\"you have a lot of businesses and frontages not on michigan and i was wondering if there were residential there, i thought there was\"*. The context city had laid the avenue's west face like any business street: shop rows, warehouses and generic fronts at the walk. From Washington Street to Twelfth Street it now stands as about a hundred houses (michigan houses in the city 1871 emit generator): stone- and brick-fronted terraces and mansard houses of three storeys over a raised basement, villas standing free with coach houses behind, and a few frame villas, each behind a shallow yard railed in iron on a stone coping (frame villas in wood pickets), with gaps and vacant lots between runs. The half block behind them keeps no shop row. Dearborn Park, between Randolph and Washington, keeps no building and its grass (yard keep in the walkthrough's street surfaces 1871 code). North of Randolph the wholesale fronts stand as before."
+        },
+        {
+          "label": "Not invented",
+          "text": "Edwards' 1871 directory (Edwards’ Annual Directory of the City of Chicago, 1871) numbers the avenue on its west side only: wholesale houses and railway offices from the river to Randolph, Dearborn Park \"bet. Randolph and Washington, Michigan av. and Dearborn pl.\", and from no. 110 south householders' residences (\"r.\"), a few boarding houses, the Chicago Club House, Terrace Row and the Michigan Avenue Hotel. Carbutt's stereographs of the avenue from Jackson and from Adams (John Carbutt, '175.—Michigan Avenue from Jackson Street.', stereograph…, John Carbutt, '176.—Michigan Avenue from Adams Street.', stereograph (Chicago…) and of Park Row (John Carbutt, '133.—Park Rowe, Michigan Avenue', stereograph (Chicago: J.…), Whitefield's \"Michigan Terrace\" (Edwin Whitefield, 'Michigan Terrace, Chicago', lithograph, Chicago, 1863) and the Chicago Illustrated plates (Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan) show the houses: stone and brick fronts over raised basements with high stoops, in terraces and standing free, behind shallow yards with iron railings, under the avenue's trees. Ruger's view of 1868 (A. Ruger. Chicago in 1868 from Schiller Street north side to 12th Street south…) draws the avenue as a row of houses facing the park."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every house's form, width, height, depth, front material, yard depth and place, the share of terraces, mansards and villas, the gaps between runs, the coach houses and the fence kinds. No house is an identified 1871 residence; the named buildings (Terrace Row, the Michigan Avenue Hotel) stand as their own structures and the generic houses give way to them. The zone behind the avenue cleared of shop rows (85 m back from the avenue's centreline) is this project's line; deeper in the Michigan–Wabash blocks some generic commercial rows remain. Dearborn Park's ground is the context city's grass: its walks, fence and trees are not drawn."
+        },
+        {
+          "label": "How to resolve",
+          "text": "the Rascher or Sanborn insurance sheets of the avenue before 1871, or a lot-by-lot directory reading, to place each house by its number and kind; a photograph of Dearborn Park to plant and fence it."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the city 1871 emit generator --check (michigan avenue houses, michigan band lots cleared), node the michigan avenue shots 1871 tool."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-04 (T-3984)."
+        }
+      ],
+      "work_refs": [
+        "T-3984"
       ]
     },
     {
