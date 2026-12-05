@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3580, ts: '2026-12-05T12:25:46.503Z', date: 'Dec 5, 2026, 6:25 AM CT', title: '1871 rebuilt on 25-foot lots, with named residents', kind: 'feature',
+    items: [
+      'Houses stand on the period\'s 25-foot lots, matching 1871\'s building count in each division.',
+      'The West Side between the river and Halsted is houses now, as Ruger\'s 1868 view shows.',
+      'A house\'s card names the people the 1871 directory lists there, and a household like those the 1870 census counted.',
+    ] },
   { v: 3579, ts: '2026-12-05T11:32:51.495Z', date: 'Dec 5, 2026, 5:32 AM CT', title: 'Set a comfortable indoor walking pace', kind: 'feature',
     items: [
       'Places starts at 1.2 m/s. Adjust Walk speed in Move or reset it to the indoor default.',
