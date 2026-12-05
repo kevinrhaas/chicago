@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3586, ts: '2026-12-05T23:19:45.218Z', date: 'Dec 5, 2026, 5:19 PM CT', title: 'Men in caps keep their arm when greeting you', kind: 'fix',
+    items: [
+      'A man in a cap who touched it to greet you lost his right arm, sleeve and shoulder for good; he now tips his cap.',
+      'No pose can leave anyone\'s arm or leg drawn nowhere, in any year.',
+    ] },
   { v: 3585, ts: '2026-12-05T23:04:25.394Z', date: 'Dec 5, 2026, 5:04 PM CT', title: 'Leaving the Great Fire jaunt keeps the fire night', kind: 'fix',
     items: [
       'End the Great Fire jaunt and you stay in The Great Fire roam, at the same hour and place.',
