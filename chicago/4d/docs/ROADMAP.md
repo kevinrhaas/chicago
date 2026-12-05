@@ -30,6 +30,10 @@ Keep the visitor list and year entries available while Cloud Play loads. Include
 
 Move the in-year sign-out control to Settings → You so visitors can find it beside their profile. Reuse the year's entry screen after sign-out and offer a retry if the session cannot be ended.
 
+## T-4006 — Public Places editing and export (4 December 2026)
+
+Keep four scene views in the Places Navigator. Offer furnishing presets and the shared catalog inside Restored. A local GLB export should reproduce the visitor’s displayed arrangement, shell and finishes with attribution. The cleanup plan remains available for replay. Additional formats and private-import worker export require separate verification. The public editor has no Firebase deployment dependency.
+
 ## T-3970 — Places and MatterPak (2 December 2026)
 
 The first scan pilot walks the Wine Store through the existing Chicago 4D launcher and controls. The converter runs as a local or cloud CPU job. The owner confirmed public sharing of this sample, recorded in the Wine Store package metadata. Multi-floor routing can follow once the single-floor process is established. See [the import and preview instructions](PLACES.md).

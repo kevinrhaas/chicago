@@ -2885,13 +2885,16 @@ async function boot() {
   // projected past them), so Prairie Avenue reads in full colour against a sketch of the
   // city around it. Each gives way to any placed structure whose footprint it touches.
   // Built before the parkway elms, which draw its trees as their own (T-2833).
-  const buildCityContext = (level, diagnostics) => createContext({
+  const buildCityContext = (level, diagnostics, splitNearTiles = true) => createContext({
     dataBase: layerBase('context'), sceneId: loaded.scene.id ?? YEAR, terrain, footprints,
-    confidence, problems: diagnostics, detail: level,
+    confidence, problems: diagnostics, detail: level, splitNearTiles,
     // T-3944: a scene that lays its railways (data/railway/<scene>.json) drops the context's own rail strips
     trackLaid: Boolean(layerBase('railway')),
   });
-  let contextCity = await buildCityContext(detailLevel, layerProblems('context'));
+  // A native touch Light boot keeps the kit's original tile batches: finer culling
+  // creates over twenty thousand more Three meshes for the same 1871 rows.
+  const nativeTouchLight = coarse && detailLevel === 'light';
+  let contextCity = await buildCityContext(detailLevel, layerProblems('context'), !nativeTouchLight);
   scene3d.add(contextCity.group);
   api.contextCity = contextCity;
   // T-3654: bridge surfaces share the walker’s deck contract; nearby context

@@ -81,6 +81,10 @@ MIX = {
     "north_branch_canal": {"schooner": 0.45, "canal_boat": 0.35, "tug": 0.2},
 }
 FORKS = (-34.16, -33.42)
+# T-4005: the hulls along the Illinois Central's slips at the mouth (plan.json `slips` whose id
+# starts ic_): grain vessels at the elevators, propellers at the freight houses. Reconstructed.
+SLIP_MIX = {"schooner": 0.3, "schooner3": 0.25, "propeller": 0.25, "bark": 0.12, "tug": 0.08}
+SLIP_FILL = 0.85        # the share of each wall's berths taken
 PAINT = {   # sRGB topsides, with weights (the lakes' general practice: L-fleet-1871-3877)
     "sail": [([222, 218, 206], 0.45), ([30, 29, 28], 0.35), ([36, 54, 44], 0.1), ([118, 120, 116], 0.1)],
     "bark": [([30, 29, 28], 0.7), ([222, 218, 206], 0.3)],
@@ -469,6 +473,53 @@ def build():
                 i += span
             else:
                 i += 1
+
+    # --- along the walls of the Illinois Central's slips (T-4005) ---------------------------------
+    # Davis 1871 and Ruger 1868 draw the railway's slips at the mouth full of vessels lying along
+    # their walls, at the elevators and the freight houses. Each wall's berths are laid from the
+    # slip's head toward the river, a hull's length and a few metres apart, her side as near the
+    # wall as the bank under it lets her float; her own seed, so no other draw moves.
+    srng = random.Random(SEED + 4005)
+    plan = json.loads((DATA / "context/1871/plan.json").read_text())
+    for sl in [x for x in plan.get("slips", []) if x["id"].startswith("ic_")]:
+        (me, mn), (he, hn) = sl["points"][0], sl["points"][-1]
+        ax, ay = me - he, mn - hn
+        L0 = math.hypot(ax, ay)
+        ax, ay = ax / L0, ay / L0                    # from the head toward the mouth
+        nx, ny = ay, -ax                             # to the right of that
+        axis_b = math.degrees(math.atan2(ax, ay)) % 360
+        for side in (-1, 1):
+            t = 6.0
+            serial = 0
+            while True:
+                kind = pick(srng, SLIP_MIX)
+                k = KINDS[kind]
+                if t + k["L"] > L0 - 12:             # keep the slip's mouth open to the river
+                    break
+                c = t + k["L"] / 2
+                take = srng.random() < SLIP_FILL
+                if take:
+                    laid = None
+                    for off in (2.5, 3.5, 4.5, 5.5, 6.5):
+                        lateral = sl["width_m"] / 2 - k["B"] / 2 - off
+                        cx, cy = he + ax * c + nx * side * lateral, hn + ay * c + ny * side * lateral
+                        b = axis_b if srng.random() < 0.5 else (axis_b + 180) % 360
+                        serial += 1
+                        vid = f"v1871_{sl['id']}_{'e' if side > 0 else 'w'}_{serial:02d}"
+                        if try_lay(cx, cy, b, kind, vid):
+                            laid = (cx, cy, b, vid)
+                            break
+                    if laid:
+                        cx, cy, b, vid = laid
+                        wall = (he + ax * c + nx * side * sl["width_m"] / 2, hn + ay * c + ny * side * sl["width_m"] / 2)
+                        vessels.append({
+                            "id": vid, "kind": kind, "state": "moored", "e": r2(cx), "n": r2(cy), "bearing": r2(b),
+                            "paint": list(rng_paint(srng, kind)), "reach": sl["id"], "slip": sl["id"],
+                            "bank": [r2(wall[0]), r2(wall[1])], "presence": "reconstructed",
+                            "fate": "towed" if W.burnt_at(wall) else "spared",
+                            "sources": ["andreas_73", "colbert_130", "ruger"],
+                        })
+                t += k["L"] + srng.uniform(3.0, 7.0)
 
     # --- at anchor in the outer basin and the offing ----------------------------------------------
     for area_id, area in ANCHOR_AREAS.items():

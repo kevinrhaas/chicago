@@ -515,7 +515,8 @@ export function createFleet({
     const says = (r.sources ?? []).map((s) => sources[s]?.locator).filter(Boolean).join(' ');
     const fireNow = fireMin !== null && v.catchMin != null && r.fate === 'burned' && v.char > 0.05;
     const doing = fireNow ? 'Burning where she lies, and left a black hulk.'
-      : r.state === 'moored' ? (season() === 'winter' ? 'Laid up at a quay for the winter.' : 'Moored at a quay of the river.')
+      : r.state === 'moored' ? (season() === 'winter' ? `Laid up ${r.slip ? 'in the Illinois Central\'s slip' : 'at a quay'} for the winter.`
+        : r.slip ? 'Moored along the wall of the Illinois Central\'s slip, by the Central elevators.' : 'Moored at a quay of the river.')
         : r.state === 'anchored' ? (r.reach === 'outer_basin' ? 'At anchor in the outer basin, inside the breakwater.' : 'At anchor in the offing, head to the wind.')
           : r.state === 'towed' ? 'On a tug\'s line, through the harbour.'
             : r.kind === 'tug' ? 'Steaming her round of the harbour, out between the piers and in again.'

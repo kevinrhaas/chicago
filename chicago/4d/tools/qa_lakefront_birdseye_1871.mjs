@@ -79,6 +79,14 @@ const STANDS = [
   // The Illinois Central on its breakwater, and its yard north of the ball ground.
   { name: 'ic-breakwater-close', eye: [1380, -760, 45], target: [1300, -450, 0] },
   { name: 'ic-yard-close', eye: [1480, -380, 90], target: [1280, -120, 0] },
+  // Davis key 1 and 38: the river's mouth from over the lake, the Central elevators, the
+  // depot's slips and the piers either side of the harbour's entrance.
+  { name: 'davis-river-mouth', eye: [2150, 300, 300], target: [1400, 80, 0] },
+  { name: 'river-mouth-south', eye: [1900, -250, 160], target: [1450, 120, 0] },
+  { name: 'river-mouth-close', eye: [1720, 40, 70], target: [1420, 130, 0] },
+  { name: 'north-pier-close', eye: [1800, 330, 90], target: [1600, 160, 0] },
+  { name: 'slips-top', eye: [1560, -20, 330], target: [1560, 60, 0] },
+  { name: 'outer-slip-south', eye: [1830, -480, 110], target: [1640, -180, 0] },
   // Dearborn Park at a walker's eye from Michigan Avenue.
   { name: 'dearborn-park-walk', walk: { local_e: 1085, local_n: -300, yaw_deg: 270, pitch_deg: 3 } },
 ];

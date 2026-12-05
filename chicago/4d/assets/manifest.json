@@ -303,9 +303,9 @@
     "central_elevator_a_1871__elevator_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 394432,
+      "bytes": 394396,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "b07b51042216cdbbf8a733ecf7d32a34027292372a4d519191e85fea87251517",
+      "inputs_sha256": "f70108027f67d980b96a4b4b33717eb1de255fe528803c9396cfe37be555619c",
       "kind": "generated",
       "phase_id": "elevator_1871",
       "structure_id": "central_elevator_a_1871"
@@ -11612,9 +11612,9 @@
     },
     "terrain__e1871_prefire.glb": {
       "baked_ao": false,
-      "bytes": 20958720,
+      "bytes": 21190464,
       "generator": "generators/city_1871_emit.py",
-      "inputs_sha256": "536c67c4c9d029f59f13f75b47eac064629028db95da5173479f09feb9b837c0",
+      "inputs_sha256": "f872e1146c78791a7c7d7e8e1f6143e2e25140fa3d7715c374ccb9d3b4f6921a",
       "kind": "generated",
       "terrain_epoch": "e1871_prefire"
     },
@@ -11926,7 +11926,7 @@
       "baked_ao": false,
       "bytes": 1780,
       "generator": "generators/city_1871_emit.py",
-      "inputs_sha256": "536c67c4c9d029f59f13f75b47eac064629028db95da5173479f09feb9b837c0",
+      "inputs_sha256": "f872e1146c78791a7c7d7e8e1f6143e2e25140fa3d7715c374ccb9d3b4f6921a",
       "kind": "generated",
       "terrain_epoch": "e1871_prefire"
     },

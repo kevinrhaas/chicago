@@ -20,6 +20,8 @@ const modURL=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64')
 const spatialSource=await readFile(path.join(sourceRoot,'renderers/web/js/spatial-batch.js'),'utf8');
 const jobsURL=pathToFileURL(path.join(sourceRoot,'renderers/web/js/jobs/')).href;
 const {spatialBatch,spatialBatchAsync}=await import(modURL(spatialSource.replace("from 'three'",`from '${threeURL}'`).replaceAll("from './jobs/",`from '${jobsURL}`).replace("from './batch-coalesce.js'",`from '${pathToFileURL(path.join(sourceRoot,'renderers/web/js/batch-coalesce.js')).href}'`)));
+const ghostSource=await readFile(path.join(sourceRoot,'renderers/web/js/ghost-ground.js'),'utf8');
+const {registerGhostGround}=await import(modURL(ghostSource.replace("from 'three'",`from '${threeURL}'`)));
 const terrainSource=await readFile(path.join(sourceRoot,'renderers/web/js/terrain.js'),'utf8');
 const baseStride=Number(terrainSource.match(/const GROUND_BASE_STEP = (\d+)/)[1]);
 const baseOffset=Number(terrainSource.match(/groundBase\.position\.y = (-?[\d.]+)/)[1]);
@@ -208,13 +210,14 @@ await check('batching and repeated crossing protection preserve placement and re
  assert.ok(protect&&batch,'both actual terrain APIs exist');
  const build=(geometry,mat)=>{const mesh=spatialBatch(geometry,mat);track(mesh.geometry);return mesh;};
  const buildAsync=async(geometry,mat)=>{const mesh=await spatialBatchAsync(geometry,mat);track(mesh.geometry);return mesh;};
- const api=new Function('groundBase','heightfield','gridGeometry','GROUND_BASE_STEP','disposables','spatialBatch','spatialBatchAsync','group',
-  `let baseReplay=null;return {protect(footprints){${protect}},async batch(){${batch}},current:()=>groundBase};`)(initial,{loaded:true},make,baseStride,disposables,build,buildAsync,group);
+ const api=new Function('groundBase','heightfield','gridGeometry','GROUND_BASE_STEP','disposables','spatialBatch','spatialBatchAsync','group','registerGhostGround','sceneId',
+  `let baseReplay=null;return {protect(footprints){${protect}},async batch(){${batch}},current:()=>groundBase};`)(initial,{loaded:true},make,baseStride,disposables,build,buildAsync,group,registerGhostGround,'1835');
  api.protect([]);assert.equal(await api.batch(),true);assert.equal(await api.batch(),false);
  api.protect([]);api.protect([]);
  const current=api.current();
  assert.equal(disposables.length,1);assert.equal(disposables[0],current);
  assert.equal(group.children.length,1);assert.equal(group.children[0],current);
+ assert.equal(typeof current.userData.useGhostGround,'function');
  assert.equal(current.name,'protected-base');assert.equal(current.position.y,-.03);
  assert.equal(current.material,material);assert.equal(current.receiveShadow,true);
  current.dispose();material.dispose();

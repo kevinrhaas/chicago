@@ -121,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1848 in Virginia and came to Chicago about 1858. He lodges in a boarding house of river men on the West Side by the river, near Canal Street, and works as a freight handler. In the shipping season he trucks the goods up and down the dock between the vessels and the warehouses; this week, a propeller at her quay on the South Branch."
+     "He was born about 1848 in Virginia and came to Chicago about 1858. He lodges in a boarding house of river men on the West Side by the river, near Canal Street, and works as a freight handler. In the shipping season he works the cargoes in and out of the vessels at the river's quays; this week, a propeller at her quay on the South Branch."
     ]
    }
   },
@@ -144,7 +144,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "lumber shover",
+    "value": "freight handler",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -189,12 +189,12 @@
     },
     {
      "label": "Work",
-     "value": "Lumber shover",
+     "value": "Freight handler",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A three-masted schooner at her quay on the South Branch",
+     "value": "A propeller at her quay on the South Branch",
      "grade": "reconstructed"
     }
    ],
@@ -205,7 +205,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1833 in Tennessee. He lodges in a boarding house of river men on the West Side by the river, near Canal Street, and works as a lumber shover. In the shipping season he unloads the lumber vessels at the docks of the branches; this week, a three-masted schooner at her quay on the South Branch."
+     "He was born about 1833 in Tennessee. He lodges in a boarding house of river men on the West Side by the river, near Canal Street, and works as a freight handler. In the shipping season he trucks the goods up and down the dock between the vessels and the warehouses; this week, a propeller at her quay on the South Branch."
     ]
    }
   },
@@ -221,14 +221,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "45-45",
-    "low": 45,
-    "high": 45,
+    "value": "38-38",
+    "low": 38,
+    "high": 38,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "canal boatman",
+    "value": "freight handler",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -258,7 +258,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 45",
+     "value": "About 38",
      "grade": "reconstructed"
     },
     {
@@ -273,7 +273,7 @@
     },
     {
      "label": "Work",
-     "value": "Canal boatman",
+     "value": "Freight handler",
      "grade": "reconstructed"
     },
     {
@@ -289,7 +289,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1826 in Ohio. He lodges in a boarding house of river men on the West Side by the river, near Canal Street, and works as a canal boatman. He works aboard a canal boat at her quay on the South Branch, come up the Illinois and Michigan Canal."
+     "He was born about 1833 in Ohio. He lodges in a boarding house of river men on the West Side by the river, near Canal Street, and works as a freight handler. In the shipping season he works the cargoes in and out of the vessels at the river's quays; this week, a canal boat at her quay on the South Branch."
     ]
    }
   },
@@ -362,7 +362,7 @@
     },
     {
      "label": "Works at",
-     "value": "A bark at her quay on the South Branch",
+     "value": "A three-masted schooner at her quay on the South Branch",
      "grade": "reconstructed"
     }
    ],
@@ -373,7 +373,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1831 in Kentucky. He lodges in a boarding house of river men on the West Side by the river, near Canal Street, and works as a lumber shover. In the shipping season he unloads the lumber vessels at the docks of the branches; this week, a bark at her quay on the South Branch."
+     "He was born about 1831 in Kentucky. He lodges in a boarding house of river men on the West Side by the river, near Canal Street, and works as a lumber shover. In the shipping season he unloads the lumber vessels at the docks of the branches; this week, a three-masted schooner at her quay on the South Branch."
     ]
    }
   },
@@ -389,14 +389,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "36-36",
-    "low": 36,
-    "high": 36,
+    "value": "44-44",
+    "low": 44,
+    "high": 44,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "longshoreman",
+    "value": "canal boatman",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -426,7 +426,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 36",
+     "value": "About 44",
      "grade": "reconstructed"
     },
     {
@@ -441,7 +441,7 @@
     },
     {
      "label": "Work",
-     "value": "Longshoreman",
+     "value": "Canal boatman",
      "grade": "reconstructed"
     },
     {
@@ -457,7 +457,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1835 in Maryland. He lodges in a boarding house of river men on the West Side by the river, near Canal Street, and works as a longshoreman. In the shipping season he works the cargoes in and out of the vessels at the river's quays; this week, a canal boat at her quay on the South Branch."
+     "He was born about 1827 in Maryland. He lodges in a boarding house of river men on the West Side by the river, near Canal Street, and works as a canal boatman. He works aboard a canal boat at her quay on the South Branch, come up the Illinois and Michigan Canal."
     ]
    }
   },
@@ -473,14 +473,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "27-27",
-    "low": 27,
-    "high": 27,
+    "value": "31-31",
+    "low": 31,
+    "high": 31,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "lumber shover",
+    "value": "canal boatman",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -510,7 +510,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 27",
+     "value": "About 31",
      "grade": "reconstructed"
     },
     {
@@ -525,12 +525,12 @@
     },
     {
      "label": "Work",
-     "value": "Lumber shover",
+     "value": "Canal boatman",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A three-masted schooner at her quay on the South Branch",
+     "value": "A canal boat at her quay on the South Branch",
      "grade": "reconstructed"
     }
    ],
@@ -541,7 +541,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1844 in Tennessee. He lodges in a boarding house of river men on the West Side by the river, near Canal Street, and works as a lumber shover. In the shipping season he unloads the lumber vessels at the docks of the branches; this week, a three-masted schooner at her quay on the South Branch."
+     "He was born about 1840 in Tennessee. He lodges in a boarding house of river men on the West Side by the river, near Canal Street, and works as a canal boatman. He works aboard a canal boat at her quay on the South Branch, come up the Illinois and Michigan Canal."
     ]
    }
   },
@@ -564,7 +564,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "freight handler",
+    "value": "lumber shover",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -609,12 +609,12 @@
     },
     {
      "label": "Work",
-     "value": "Freight handler",
+     "value": "Lumber shover",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A canal boat at her quay on the South Branch",
+     "value": "A three-masted schooner at her quay on the South Branch",
      "grade": "reconstructed"
     }
    ],
@@ -625,7 +625,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1832 in Indiana. He lodges in a boarding house of river men on the West Side by the river, near Canal Street, and works as a freight handler. In the shipping season he works the cargoes in and out of the vessels at the river's quays; this week, a canal boat at her quay on the South Branch."
+     "He was born about 1832 in Indiana. He lodges in a boarding house of river men on the West Side by the river, near Canal Street, and works as a lumber shover. In the shipping season he unloads the lumber vessels at the docks of the branches; this week, a three-masted schooner at her quay on the South Branch."
     ]
    }
   },
@@ -648,7 +648,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "canal boatman",
+    "value": "longshoreman",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -693,7 +693,7 @@
     },
     {
      "label": "Work",
-     "value": "Canal boatman",
+     "value": "Longshoreman",
      "grade": "reconstructed"
     },
     {
@@ -709,7 +709,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1852 in Illinois and born in Chicago. He lodges in a boarding house of river men on the West Side by the river, near Canal Street, and works as a canal boatman. He works aboard a canal boat at her quay on the South Branch, come up the Illinois and Michigan Canal."
+     "He was born about 1852 in Illinois and born in Chicago. He lodges in a boarding house of river men on the West Side by the river, near Canal Street, and works as a longshoreman. In the shipping season he works the cargoes in and out of the vessels at the river's quays; this week, a canal boat at her quay on the South Branch."
     ]
    }
   }

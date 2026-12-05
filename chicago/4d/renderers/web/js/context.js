@@ -448,11 +448,12 @@ function touchesStructure(fps, e, n, w, d, bearing, grow = 1.0) {
  * @param {Array}  [o.footprints] placed structures' plan footprints ({pts}) to give way to
  * @param {object} [o.confidence] the confidence view
  * @param {string} [o.detail]     full | balanced | light: light draws a nearer ring and fewer trees
+ * @param {boolean} [o.splitNearTiles] split the 1871 Light near batches into smaller frustum groups
  * @param {string[]} [o.problems]
  */
 export async function createContext({
   dataBase, sceneId, terrain, footprints = [], confidence = null, detail = 'full', problems = [],
-  trackLaid = false,
+  trackLaid = false, splitNearTiles = true,
 } = {}) {
   // T-3732: the empty layer is built in inert-layers.js, the one source main.js stands in from.
   const out = inertContext();
@@ -475,7 +476,7 @@ export async function createContext({
   if (marks) footprints = footprints.concat(marks.footprints, marks.clears ?? []);
   if (doc.kind === 'city_context_1871') {
     const { createCityContext } = await import('./city-context.js');
-    return withLandmarks(await createCityContext({ doc, dataBase, terrain, footprints, confidence, detail, problems, trackLaid }), marks);
+    return withLandmarks(await createCityContext({ doc, dataBase, terrain, footprints, confidence, detail, problems, trackLaid, splitNearTiles }), marks);
   }
   const F = doc.fields?.buildings ?? [];
   const at = Object.fromEntries(F.map((k, i) => [k, i]));

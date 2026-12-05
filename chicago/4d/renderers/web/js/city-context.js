@@ -313,7 +313,7 @@ function capKitTextures(root, max) {
 }
 
 export async function createCityContext({ doc, dataBase, terrain, confidence = null,
-  detail = 'full', footprints = [], problems = [], trackLaid = false } = {}) {
+  detail = 'full', footprints = [], problems = [], trackLaid = false, splitNearTiles = true } = {}) {
   const group = new THREE.Group(); group.name = 'context:1871';
   const out = {
     group, doc, decks: doc.walk_decks ?? [],
@@ -797,7 +797,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       // Smaller groups let the normal frustum test reject off-screen buildings
       // without changing the near/far boundary, geometry, material or pick rows.
       let nearGroups = [tileRows];
-      if (detail === 'light' && tileRows.length >= 8) {
+      if (splitNearTiles && detail === 'light' && tileRows.length >= 8) {
         const cells = new Map();
         for (const row of tileRows) {
           const key = `${Math.floor(row.e / 75)},${Math.floor(row.n / 75)}`;
