@@ -325,13 +325,17 @@ def homes_of(ctx):
         hc = json.loads(HOUSING.read_text())
         ten = {r[0]: r[1] for r in hc.get("tenements", [])}
     cap = {}
+    rivers, south = H.load_rivers(), H.SouthWards()
     for b in ctx["buildings"]:
         kit = b["kit"]
         lodge = occ.get(b["id"])
         if lodge in LODGING_HEADS:
             cap[b["id"]] = LODGING_HEADS[lodge]
             continue
-        dw, fam = (H.DOWNTOWN.get(kit) if b["district"] == "central_business" else None) or H.DWELLING.get(kit, (0, 0))
+        dw, fam = 0, 0
+        if kit in H.DWELLING or kit in H.DOWNTOWN:
+            div = H.division_of(rivers, b["e"], b["n"])
+            dw, fam = H.dwellings_of(kit, b["district"], div, south.ward(b["e"], b["n"]) if div == "South" else None)
         if not dw:
             continue
         fam = ten.get(b["id"], dw * fam)
