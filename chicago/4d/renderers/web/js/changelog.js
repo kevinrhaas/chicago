@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3573, ts: '2026-12-05T02:45:46.900Z', date: 'Dec 4, 2026, 8:45 PM CT', title: '1904 ladies\' skirts hang smooth over the seat walking away', kind: 'fix',
+    items: [
+      'A lady\'s skirt now hangs straight across the seat instead of following it, at every distance and on phones.',
+      'The back of a close skirt moves as one on the walk, so nothing flashes in and out behind.',
+    ] },
   { v: 3572, ts: '2026-12-05T02:25:47.295Z', date: 'Dec 4, 2026, 8:25 PM CT', title: '1871\'s businesses, works and churches stand where the directory says', kind: 'feature',
     items: [
       'Shops and works across the city say who worked there, from Edwards\' 1871 directory; others show an estimated trade.',
