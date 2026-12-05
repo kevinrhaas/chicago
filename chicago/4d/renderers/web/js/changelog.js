@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3581, ts: '2026-12-05T14:21:32.090Z', date: 'Dec 5, 2026, 8:21 AM CT', title: 'Everyone at home in 1871, by name', kind: 'feature',
+    items: [
+      'About 8,200 more 1871 directory names now live in the city: those listed by corner, block or street alone, or with a garbled number.',
+      'Cards say where about 2,300 people worked, and a workplace lists who worked there.',
+      'Every household is named, with names drawn from the directory and marked reconstructed.',
+    ] },
   { v: 3580, ts: '2026-12-05T12:25:46.503Z', date: 'Dec 5, 2026, 6:25 AM CT', title: '1871 rebuilt on 25-foot lots, with named residents', kind: 'feature',
     items: [
       'Houses stand on the period\'s 25-foot lots, matching 1871\'s building count in each division.',
