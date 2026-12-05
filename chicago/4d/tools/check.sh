@@ -5161,6 +5161,13 @@ selftest "1871 residents check refuses an invented source, a person in no home o
   python3 -I tools/build_1871_residents.py --self-test
 step "1871 house cards name their residents: attested names with page and line, the house graded by its placement (T-4014)" \
   node tools/test_1871_residents_card.mjs
+# T-4014: Chicago's 1870 households as counts from the IPUMS full count (fetched in Actions with the
+# owner's key; IPUMS's terms forbid keeping its records): the committed file holds counts only, no
+# cell under ten households.
+step "1870 Chicago household counts hold counts only, every cell of ten or more households (T-4014)" \
+  python3 -I tools/ipums_1870_households.py --check
+selftest "1870 household check refuses kept records, a small cell and an invented source (T-4014)" \
+  python3 -I tools/ipums_1870_households.py --self-test
 
 # T-3804. The street walls round the 1871 jaunt stops: every restyled row is a standing generated
 # row, every added front keeps off the landmarks and its neighbours, and every profile and named

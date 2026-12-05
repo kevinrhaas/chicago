@@ -42,7 +42,7 @@ VARIABLES = ["SERIAL", "PERNUM", "GQ", "RELATE", "AGE", "SEX", "BPL", "OCC1950",
 # RELATE general codes (IPUMS USA): 1 head, 2 spouse, 3 child, 4 child-in-law, 5 parent, 6 parent-in-law,
 # 7 sibling, 8 sibling-in-law, 9 grandchild, 10 other relatives, 11 partner/friend/visitor, 12 other non-relatives
 # (boarders, lodgers, employees), 13 institutional inmates. Detailed: 1201 boarder, 1202 lodger... 1210 employee,
-# 1211 servant (by IPUMS's detailed list); the general code is read here, and RELATED (detailed) when present.
+# 1211 servant (by IPUMS's detailed list); the general code is read here, and servants by their occupation.
 BPL_GROUP = {  # IPUMS BPL general codes
     "us": range(1, 100), "canada": [150], "england_scotland_wales": [410, 411, 412, 413], "ireland": [414],
     "scandinavia": [400, 401, 404, 405], "germany": [453], "bohemia_austria": [450, 452, 459], "france": [421],
@@ -93,8 +93,11 @@ def shape(members):
     kids_old = sum(1 for m in members if m["RELATE"] == "3" and int(m["AGE"] or 0) >= 15)
     spouse = any(m["RELATE"] == "2" for m in members)
     rel = sum(1 for m in members if m["RELATE"] in ("4", "5", "6", "7", "8", "9", "10"))
-    det = lambda m: m.get("RELATED", "")
-    servants = sum(1 for m in members if m["RELATE"] == "12" and det(m)[:4] in ("1210", "1211", "1212", "1213"))
+    # A servant is a non-relative in private household work (OCC1950 700-720: housekeepers, laundresses,
+    # private household workers): the 1870 schedules print no relationship, so IPUMS's RELATE is
+    # constructed, and its detailed codes do not single servants out there.
+    servants = sum(1 for m in members if m["RELATE"] == "12" and (m["OCC1950"] or "0").isdigit()
+                   and 700 <= int(m["OCC1950"]) <= 720)
     boarders = sum(1 for m in members if m["RELATE"] == "12") - servants
     other = sum(1 for m in members if m["RELATE"] in ("11", "13"))
     return {"head_sex": "male" if head["SEX"] == "1" else "female", "spouse": spouse,
