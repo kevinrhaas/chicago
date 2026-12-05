@@ -1845,7 +1845,7 @@
    "fate": "survives",
    "note": "T-3917: Andreas p. 739: the church 'stood its ground nobly' behind the houses blown up on its west, and 'nothing took fire except the ornamental tower on the northeast corner of the building', put out by a citizen volunteer; p. 740: it was still standing on the northwest corner of Wabash Avenue and Harrison Street after the fire."
   },
-  "context1871_core_0088_000_n_03": {
+  "context1871_core_0088_000_n_06": {
    "fate": "collapses",
    "note": "T-3917: the small frame house on Harrison Street's north side, by the Wabash Avenue Methodist Church in the account (the 1871 town's own cottage on the lot next east of the corner stands for it, its make reconstructed): 'an extremely dangerous customer', blown up 'not until after it had so far been enveloped in flame as to seriously endanger the church' (Andreas p. 739).",
    "burning_by": {
@@ -1980,8 +1980,7 @@
   "marine_hospital_1871": {
    "fate": "walls_stand",
    "note": "Brick: burned out, its walls left standing. T-3955."
-  }
-,
+  },
   "jones_school_1871": {
    "fate": "walls_stand",
    "note": "Brick: burned out, its walls left standing. T-3955.",
@@ -2184,7 +2183,7 @@
    "id": "harrison_state_corner",
    "label": "The wooden building on the north-east corner of State and Harrison",
    "buildings": [
-    "context1871_core_0088_000_n_02"
+    "context1871_core_0088_000_n_03"
    ],
    "t": "1871-10-09T09:45",
    "grade": "attested",
@@ -2212,7 +2211,7 @@
    "id": "harrison_frame_by_church",
    "label": "The small frame building between the double brick and the Methodist church",
    "buildings": [
-    "context1871_core_0088_000_n_03"
+    "context1871_core_0088_000_n_06"
    ],
    "t": "1871-10-09T10:06",
    "grade": "attested",

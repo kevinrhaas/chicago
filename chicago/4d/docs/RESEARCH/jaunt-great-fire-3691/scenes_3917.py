@@ -124,7 +124,7 @@ HARRISON_STAND, HARRISON_TARGET = (885.0, -1384.5), (905.0, -1352.0)
 # (data/fire/1871.json `blasts`): the corner at State Street, gone before the hour; the double
 # brick, whose lot against the church the town does not draw; and the small frame, drawn as the
 # cottage next east of the corner, which the stage blows up at BLAST_T.
-BY_CHURCH = 'context1871_core_0088_000_n_03'
+BY_CHURCH = 'context1871_core_0088_000_n_06'
 BLAST_T = 26.0
 POWDER_TEAM = 'express_wagon_south_clark_1871'
 KEGS = [(893.7, -1357.9), (895.1, -1358.1), (896.5, -1357.9)]

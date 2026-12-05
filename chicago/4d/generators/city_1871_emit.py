@@ -70,6 +70,16 @@ ATTACHED_STREETS = ("lake_street", "randolph_street", "clark_street", "wells_str
                     "madison_street", "canal_street", "milwaukee_avenue", "north_clark_street")
 # Front bays of each commercial form (kit-recipe.json). A front is sized to
 # 2.2-3.3 m a bay, so a window is never stretched into a shop-wide opening.
+# T-4014: lots a period account names, which the 25 ft fill's draw must never leave empty, and
+# whose house is frame when the account says wooden. Andreas, vol. 2 p. 739 (andreas_1885_v2):
+# on Harrison Street's north side east of State, "the wooden building, on the northeast corner
+# of State and Harrison", then "a small frame building" before the Methodist church, both blown
+# up on the fire's Monday morning (data/fire/1871.json `blasts`). A forced lot's own draws come
+# from its own seed, so every other lot's draws stand.
+ATTESTED_LOTS = [
+    {"id": "harrison_state_corner", "at": (876.0, -1349.0), "frame": True},
+    {"id": "harrison_frame_by_church", "at": (896.0, -1346.0), "frame": True},
+]
 HOUSE_KITS = ("timber_cottage","timber_house","timber_hip","brick_cottage","brick_rowhouse","brick_mansard","villa_hip")
 FRONT_BAYS = {"commercial_2": 3, "commercial_3": 3, "commercial_4": 4, "commercial_5": 5,
               "commercial_6": 6, "frame_shop": 3}
@@ -581,6 +591,33 @@ def filled_water(w):
     if closed:out.append(out[0])
     return dict(w,polygon=out)
 
+
+# T-4014 (owner, 2026-12-04: "Yes let's do it", on rebuilding with 25 foot lots). The
+# city's house lots were 25 ft (7.62 m) to the front; the avenues' better houses took
+# a lot and a half or two.
+LOT_25FT_M = 7.62
+def period_lot(district, rng):
+    if district == "south_residential":
+        return LOT_25FT_M * (2 if rng.random() < .5 else 1.5)
+    return LOT_25FT_M
+
+# Each division's house lots filled so its buildings come to Edwards's 1871 count (Colbert &
+# Chamberlin p. 167: North 13,800, South 16,300, West 29,400): the West's 25 ft lots
+# stood a third empty, the North's fuller than its district recipes. The business centre and
+# the river's works keep their own recipes (the count is of every building; the works are
+# where the city worked).
+DIVISION_FILL = {"North": 1.22, "South": 1.0, "West": 0.625}
+_RIVERS = None
+def division_fill(e, n):
+    global _RIVERS
+    import sys as _sys
+    _sys.path.insert(0, str(ROOT / "tools"))
+    from lay_1871_lots import division_of, load_rivers
+    if _RIVERS is None:
+        _RIVERS = load_rivers()
+    return DIVISION_FILL[division_of(_RIVERS, e, n)]
+
+
 class SpatialLines:
     """Small uniform index: per-lot exclusions never scan the whole city's roads."""
     def __init__(self, lines, cell=200):
@@ -951,6 +988,8 @@ class City:
             kind=zone["type"]
             if kind=="commercial":return "central_business"
             if kind in ("industrial","lumber"):return "river_industry"
+            # T-4014: a working district: its river's banks are works, the rest its working people's homes.
+            if kind=="working":return "river_industry" if self.river_distance((e,n))<zone.get("river_band_m",160) else "west_residential"
             if kind=="mixed_commercial":return "mixed_neighborhood"
             if kind=="villa":return "south_residential"
             if kind=="outskirts":return "outer_settlement"
@@ -1984,9 +2023,9 @@ class City:
                 e,n=en((u0+u1)/2,(v0+v1)/2)
                 if not self.town((e,n)) or any(inside((e,n),k["polygon"]) for k in self.lot_parks):continue
                 if self.in_core((e,n)):continue
-                district=self.district(e,n);density,kits=recipes[district]
+                district=self.district(e,n);density,kits=recipes[district];density=density if district in ("central_business","river_industry") else min(.97,density*division_fill(e,n))
                 commercial=district=="central_business"; industrial=district=="river_industry"
-                lot=14 if commercial else 23 if industrial else 17.5 if district=="south_residential" else 15.5
+                lot=14 if commercial else 23 if industrial else period_lot(district,rng)
                 um,vm=(u0+u1)/2,(v0+v1)/2
                 faces={"w":fronting("ns",u0,vm),"e":fronting("ns",u1,vm),"s":fronting("ew",um,v0),"n":fronting("ew",um,v1)}
                 # The shop streets ran out into houses and yards: rows stop about
@@ -2112,9 +2151,9 @@ class City:
                 while s0<L-12:
                     (p,t)=at(s0)
                     if not self.town(p,8):s0+=20;continue
-                    district=self.district(*p);density,kits=recipes[district]
+                    district=self.district(*p);density,kits=recipes[district];density=density if district in ("central_business","river_industry") else min(.97,density*division_fill(*p))
                     commercial=district=="central_business";industrial=district=="river_industry"
-                    lot=14 if commercial else 23 if industrial else 17.5 if district=="south_residential" else 15.5
+                    lot=14 if commercial else 23 if industrial else period_lot(district,rng)
                     width=lot*rng.uniform(.8,1.05)
                     if s0+width>L-12:break
                     mid=s0+width/2;s0+=width;k+=1
@@ -2131,7 +2170,7 @@ class City:
                     back=edge+setback+depth/2
                     e,n=c[0]+nrm[0]*back,c[1]+nrm[1]*back
                     bearing=math.degrees(math.atan2(-nrm[0],-nrm[1]))
-                    w=width*.94
+                    w=width*(.94 if width>12 else .8)
                     if not self.lot_clear(corners(e,n,w,depth,bearing)):continue
                     h=heights[kit]*rng.uniform(.91,1.09)
                     place({"id":f"context1871_curve_{si:04}_{'l' if side>0 else 'r'}_{k:03}","e":round(e,2),"n":round(n,2),"width_m":round(w,2),"depth_m":round(depth,2),"eave_m":round(h,2),"bearing_deg":round(bearing,2),"kit":kit,"tone":rng.randrange(12),"district":district,"base_m":GRADE})
@@ -2177,33 +2216,46 @@ class City:
                     s0=9.;k=0
                     while s0<L-9:
                         mid=(ua+du*(s0/L),va+dv*(s0/L))
-                        district=self.district(*en(*mid));density,kits=recipes[district]
+                        district=self.district(*en(*mid));density,kits=recipes[district];density=density if district in ("central_business","river_industry") else min(.97,density*division_fill(*en(*mid)))
                         commercial=district=="central_business";industrial=district=="river_industry"
-                        lot=14 if commercial else 23 if industrial else 17.5 if district=="south_residential" else 15.5
+                        lot=14 if commercial else 23 if industrial else period_lot(district,rng)
                         width=min(lot*rng.uniform(.8,1.05),L-9-s0)
                         if width<6:break
                         s0+=width;k+=1
-                        if rng.random()>density:continue
-                        kit=rng.choice(kits)
+                        at=s0-width/2;c=(ua+du*at/L,va+dv*at/L)
+                        pin=self.attested_lot(c,axis,side,width)
+                        draws=rng
+                        if rng.random()>density:
+                            if not pin:continue
+                            draws=random.Random(f"1871-attested-{pin['id']}")
+                        kit=draws.choice(kits)
                         if kit in FRAME_OF and random.Random(f"1871-fabric-core-{si}-{gi}-{side}-{k}").random()<FRAME_SHARE[district]:
                             kit=FRAME_OF[kit]
-                        depth=rng.uniform(23,39) if commercial or industrial else rng.uniform(13,23)
-                        setback=rng.uniform(0.8,2.5) if commercial else rng.uniform(3,9)
-                        at=s0-width/2;c=(ua+du*at/L,va+dv*at/L)
+                        if pin and pin.get("frame"):kit=FRAME_OF.get(kit,kit)
+                        depth=draws.uniform(23,39) if commercial or industrial else draws.uniform(13,23)
+                        setback=draws.uniform(0.8,2.5) if commercial else draws.uniform(3,9)
                         back=edge+setback+depth/2
                         if axis=="ew":
-                            u,v=c[0],c[1]+side*back;eu,ev=width*.94,depth
+                            u,v=c[0],c[1]+side*back;eu,ev=width*(.94 if width>12 else .8),depth
                             bearing=-math.degrees(ANGLE)+(180 if side>0 else 0)
                         else:
-                            u,v=c[0]+side*back,c[1];eu,ev=depth,width*.94
+                            u,v=c[0]+side*back,c[1];eu,ev=depth,width*(.94 if width>12 else .8)
                             bearing=-math.degrees(ANGLE)+(-90 if side>0 else 90)
                         pts4=[en(u+x,v+y) for x,y in [(-eu/2,-ev/2),(eu/2,-ev/2),(eu/2,ev/2),(-eu/2,ev/2),(0,0)]]
                         if not self.lot_clear(pts4):continue
-                        e,n=en(u,v);h=heights[kit]*rng.uniform(.91,1.09)
-                        rec={"id":f"context1871_core_{si:04}_{gi:03}_{'n' if side>0 else 's'}_{k:02}","e":round(e,2),"n":round(n,2),"width_m":round(width*.94,2),"depth_m":round(depth,2),"eave_m":round(h,2),"bearing_deg":round(bearing,2),"kit":kit,"tone":rng.randrange(12),"district":district,"base_m":GRADE}
+                        e,n=en(u,v);h=heights[kit]*draws.uniform(.91,1.09)
+                        rec={"id":f"context1871_core_{si:04}_{gi:03}_{'n' if side>0 else 's'}_{k:02}","e":round(e,2),"n":round(n,2),"width_m":round(width*(.94 if width>12 else .8),2),"depth_m":round(depth,2),"eave_m":round(h,2),"bearing_deg":round(bearing,2),"kit":kit,"tone":rng.randrange(12),"district":district,"base_m":GRADE}
                         # T-3686: a house's front yard, its front to the walk's outer edge.
                         if kit in HOUSE_KITS:rec["yard_m"]=round(setback+5,1)
                         place(rec)
+
+    def attested_lot(self,c,axis,side,width):
+        """T-4014: the ATTESTED_LOTS pin whose house stands on this lot (its front point c, in u/v)."""
+        for pin in ATTESTED_LOTS:
+            pu,pv=uv(*pin["at"])
+            along,across=(pu-c[0],pv-c[1]) if axis=="ew" else (pv-c[1],pu-c[0])
+            if abs(along)<=width/2 and 0<across*side<45:return pin
+        return None
 
     def core_row(self,place,street,si,gi,side,axis,a,d,L,edge,district,fronts):
         """T-3686 on a platted face: attached fronts fill the face from corner

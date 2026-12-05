@@ -2632,6 +2632,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/build_1871_residents.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/build_1871_street_walls.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -4427,6 +4431,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/ipums_1870_households.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/jaunt_built_so_far.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -5855,6 +5863,10 @@
       "wrote_ignored": []
     },
     "tools/test_1871_occupancy_card.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_1871_residents_card.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
