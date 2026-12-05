@@ -8,6 +8,7 @@ import { authDomainFor, configured, gateMode, validEmail, signInGate, cloudPass,
 import { entryWrites, recordEntry, fromFields, deviceClass, autoId, MESSAGE_FIELDS } from '../renderers/web/js/visitor-store.js';
 import { SIGN_IN } from '../renderers/web/js/sign-in-config.js';
 import { ACCOUNT_DOCS, ACCOUNT_ROWS, ACCOUNT_TREES, ACCOUNT_CLASSES, ACCOUNT_BY_EMAIL, cloudFeaturesOn, deleteMyData, rowsQuery, showSavedData } from '../renderers/web/js/student-data.js';
+import { placesDevRules } from './places/private/dev-rules.mjs';
 import { rulesFromDoc, collectionsOf, ownerEmailOf } from './publish_firestore_rules.mjs';
 
 const FULL = { apiKey: 'k', authDomain: 'p.firebaseapp.com', projectId: 'p', appId: 'a' };
@@ -119,7 +120,8 @@ for (const bad of ['', 'nope', 'a@b', 'a b@c.com', '@example.com', `${'x'.repeat
 
 // What it writes matches the rules' field lists.
 const doc = readFileSync(new URL('../docs/SIGN-IN.md', import.meta.url), 'utf8');
-const lists = [...doc.matchAll(/hasOnly\(\[([^\]]*)\]\)/g)].map(m => m[1].match(/'([^']+)'/g).map(s => s.slice(1, -1)).sort());
+const devRules = placesDevRules(rulesFromDoc(doc));
+const lists = [...devRules.matchAll(/hasOnly\(\[([^\]]*)\]\)/g)].map(m => m[1].match(/'([^']+)'/g).map(s => s.slice(1, -1)).sort());
 // T-3645 added readers/<uid> (the reading age), whose list tools/test_reading_level.mjs holds;
 // T-3644 people/<uid>'s, the visitor's own person (tools/test_visitor_person.mjs holds its write).
 // T-3741 messages/<id>, the public contact page's (site/js/contact.js), checked below.
@@ -135,7 +137,7 @@ const lists = [...doc.matchAll(/hasOnly\(\[([^\]]*)\]\)/g)].map(m => m[1].match(
 // Console phase 3: register/<id> and costs/<month>, the register and the bills (tools/test_console_costs.mjs holds their writes).
 // Console phase 2: blocks/<email>, erasures/<id>, settings/retention and audit/<id> (tools/test_console_control.mjs holds their writes).
 // T-3956: previewlist/<email>, the Mac and PC preview's waitlist (tools/test_preview.mjs holds its write).
-assert.equal(lists.length, 29, 'docs/SIGN-IN.md holds the supported field and value lists, including visitor sites');
+assert.equal(lists.length, 31, 'the dev rules hold the candidate field and value lists, including visitor sites');
 assert.ok(lists.some(fields => fields.join() === 'dev,live,local'), 'visitor sites are restricted to the same site values as year entries');
 const visitorRule = lists.find((l) => l.includes('firstSeen'));
 const visitRule = lists.find((l) => l.includes('uid') && !l.includes('kind'));
@@ -153,6 +155,16 @@ assert.deepEqual(w.every[0].currentDocument, { exists: true }, 'an update cannot
 assert.deepEqual(w.every[0].updateMask.fieldPaths.sort(), Object.keys(w.every[0].update.fields).sort(), 'the update touches only what it sends');
 assert.equal(w.every[1].update.fields.uid.stringValue, 'u1', 'a visit names its own visitor (the rule checks it)');
 assert.deepEqual(w.first[1], w.every[1], 'both commits use the same year entry to prevent duplicate counting');
+
+// The shared project's existing rules accept historical year rows. A public Place
+// can refresh the shared profile, but cannot create a falsely attributed entry there.
+const sharedVisit = { projectId: 'chicago-61643', uid: 'u1', email: 'fixture@example.com', visitId: 'v1' };
+const oldYear = entryWrites({ ...sharedVisit, year: '1835' }).every[1].update.fields;
+assert.equal(oldYear.year.stringValue, '1835');
+assert.ok(!('surface' in oldYear) && !('destination' in oldYear));
+const sharedPlace = entryWrites({ ...sharedVisit, place: 'wine-store' });
+assert.equal(sharedPlace.every.length, 1);
+assert.ok(!sharedPlace.every[0].updateTransforms.some(t => t.fieldPath === 'visits'));
 
 const launchArrival = { projectId: 'p', uid: 'u1', email: 'a@b.co', method: 'email', device: 'phone', site: 'dev' };
 const arrival = entryWrites(launchArrival);
@@ -220,7 +232,7 @@ assert.ok(visitorsPage.includes('"https://www.gstatic.com/firebasejs/13.3.0/": "
   const policy = readFileSync(new URL('../docs/STUDENT-DATA.md', import.meta.url), 'utf8');
   for (const c of [...kept, 'users', ...ACCOUNT_CLASSES]) assert.ok(policy.includes(`| \`${c}/`), `docs/STUDENT-DATA.md lists ${c}`);
   const privacy = readFileSync(new URL('../renderers/web/privacy.html', import.meta.url), 'utf8');
-  assert.deepEqual([...privacy.matchAll(/data-collection="([a-z]+)"/g)].map((m) => m[1]).sort(), [...kept, 'users', 'classes', ...ACCOUNT_BY_EMAIL].sort(), 'privacy.html names every collection kept');
+  assert.deepEqual([...privacy.matchAll(/data-collection="([A-Za-z]+)"/g)].map((m) => m[1]).sort(), [...kept, 'users', 'classes', ...ACCOUNT_BY_EMAIL].sort(), 'privacy.html names every collection kept');
   assert.ok(page.includes('href="./privacy.html"'), 'Settings › About links What we keep');
   assert.ok(readFileSync(new URL('../renderers/web/js/sign-in.js', import.meta.url), 'utf8').includes('href="./privacy.html"'), 'the sign-in panel links it before anything is kept');
 
@@ -289,7 +301,11 @@ assert.ok(visitorsPage.includes('"https://www.gstatic.com/firebasejs/13.3.0/": "
 // rules block, with every collection the app writes, and carries the live owner address
 // across rather than reading it from the repo.
 {
-  const rules = rulesFromDoc(doc);
+  const sharedRules = rulesFromDoc(doc);
+  assert.doesNotMatch(sharedRules, /match \/placesImport(Waitlist|Access)\//);
+  assert.throws(() => placesDevRules(sharedRules.replace('match /visits/', 'match /other/')), /shared visit rules changed/);
+  assert.throws(() => placesDevRules(sharedRules.replace('match /messages/', 'match /placesImportAccess/')), /already contain/);
+  const rules = devRules;
   // T-3797: access/<email> and waitlist/<email> (deleted by address), and launch/cloud (the owner's switch, no one's data).
   // T-3850: invites/<id>, an admin's invitation emails, which the mail function removes with the person's access row.
   // T-3780: classes/<id>/live/lead, the teacher's lead, deleted with the class (no one's data but the teacher's).

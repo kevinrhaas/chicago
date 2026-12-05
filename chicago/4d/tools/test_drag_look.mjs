@@ -75,6 +75,14 @@ const release = () => win.fire('pointerup', { button: 0, buttons: 0, target: can
   assert.equal(locks, 1, 'without it a click still takes the pointer lock');
   press(100, 100); move(200, 100);
   assert.equal(intent.yawDelta, 0, 'and a drag does nothing');
+  // Losing the active document may reject after the click handler has returned.
+  const requestLock = canvas.requestPointerLock;
+  canvas.requestPointerLock = () => Promise.reject(new DOMException('Document detached', 'WrongDocumentError'));
+  b.lock();
+  await new Promise(resolve => setImmediate(resolve));
+  canvas.requestPointerLock = requestLock;
+  b.lock();
+  assert.equal(locks, 2, 'a later click can still acquire the lock');
   b.disable();
 }
 // The wiring: the town reads ?look=drag, its clicks pick, and the cloud machine asks for it.
