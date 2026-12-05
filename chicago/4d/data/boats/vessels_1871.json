@@ -3888,18 +3888,18 @@
   }
  },
  "census": {
-  "vessels": 281,
+  "vessels": 277,
   "by_kind": {
-   "bark": 21,
+   "bark": 18,
    "canal_boat": 43,
    "propeller": 34,
    "schooner": 104,
-   "schooner3": 40,
+   "schooner3": 39,
    "tug": 39
   },
   "by_state": {
    "anchored": 21,
-   "moored": 252,
+   "moored": 248,
    "towed": 1,
    "underway": 7
   },
@@ -10113,7 +10113,7 @@
    "kind": "bark",
    "state": "moored",
    "e": 1637.1,
-   "n": -272.5,
+   "n": -194.5,
    "bearing": 180.0,
    "paint": [
     222,
@@ -10124,7 +10124,7 @@
    "slip": "ic_outer_slip",
    "bank": [
     1630.0,
-    -272.5
+    -194.5
    ],
    "presence": "reconstructed",
    "fate": "towed",
@@ -10139,7 +10139,7 @@
    "kind": "schooner",
    "state": "moored",
    "e": 1636.5,
-   "n": -231.29,
+   "n": -153.29,
    "bearing": 180.0,
    "paint": [
     30,
@@ -10150,7 +10150,7 @@
    "slip": "ic_outer_slip",
    "bank": [
     1630.0,
-    -231.29
+    -153.29
    ],
    "presence": "reconstructed",
    "fate": "towed",
@@ -10165,7 +10165,7 @@
    "kind": "schooner3",
    "state": "moored",
    "e": 1636.9,
-   "n": -190.91,
+   "n": -112.91,
    "bearing": 180.0,
    "paint": [
     30,
@@ -10176,7 +10176,7 @@
    "slip": "ic_outer_slip",
    "bank": [
     1630.0,
-    -190.91
+    -112.91
    ],
    "presence": "reconstructed",
    "fate": "towed",
@@ -10191,7 +10191,7 @@
    "kind": "schooner",
    "state": "moored",
    "e": 1636.5,
-   "n": -150.02,
+   "n": -72.02,
    "bearing": 0.0,
    "paint": [
     118,
@@ -10202,7 +10202,7 @@
    "slip": "ic_outer_slip",
    "bank": [
     1630.0,
-    -150.02
+    -72.02
    ],
    "presence": "reconstructed",
    "fate": "towed",
@@ -10217,7 +10217,7 @@
    "kind": "propeller",
    "state": "moored",
    "e": 1637.3,
-   "n": -100.27,
+   "n": -22.27,
    "bearing": 180.0,
    "paint": [
     226,
@@ -10228,7 +10228,7 @@
    "slip": "ic_outer_slip",
    "bank": [
     1630.0,
-    -100.27
+    -22.27
    ],
    "presence": "reconstructed",
    "fate": "towed",
@@ -10243,7 +10243,7 @@
    "kind": "schooner",
    "state": "moored",
    "e": 1636.5,
-   "n": -51.13,
+   "n": 26.87,
    "bearing": 180.0,
    "paint": [
     36,
@@ -10254,7 +10254,7 @@
    "slip": "ic_outer_slip",
    "bank": [
     1630.0,
-    -51.13
+    26.87
    ],
    "presence": "reconstructed",
    "fate": "towed",
@@ -10269,7 +10269,7 @@
    "kind": "propeller",
    "state": "moored",
    "e": 1637.3,
-   "n": -0.84,
+   "n": 77.16,
    "bearing": 180.0,
    "paint": [
     226,
@@ -10280,59 +10280,7 @@
    "slip": "ic_outer_slip",
    "bank": [
     1630.0,
-    -0.84
-   ],
-   "presence": "reconstructed",
-   "fate": "towed",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_ic_outer_slip_w_08",
-   "kind": "schooner",
-   "state": "moored",
-   "e": 1636.5,
-   "n": 49.09,
-   "bearing": 0.0,
-   "paint": [
-    118,
-    120,
-    116
-   ],
-   "reach": "ic_outer_slip",
-   "slip": "ic_outer_slip",
-   "bank": [
-    1630.0,
-    49.09
-   ],
-   "presence": "reconstructed",
-   "fate": "towed",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_ic_outer_slip_w_09",
-   "kind": "schooner3",
-   "state": "moored",
-   "e": 1636.9,
-   "n": 90.43,
-   "bearing": 0.0,
-   "paint": [
-    30,
-    29,
-    28
-   ],
-   "reach": "ic_outer_slip",
-   "slip": "ic_outer_slip",
-   "bank": [
-    1630.0,
-    90.43
+    77.16
    ],
    "presence": "reconstructed",
    "fate": "towed",
@@ -10344,21 +10292,21 @@
   },
   {
    "id": "v1871_ic_outer_slip_e_01",
-   "kind": "tug",
+   "kind": "schooner",
    "state": "moored",
-   "e": 1678.8,
-   "n": -283.0,
-   "bearing": 0.0,
+   "e": 1677.5,
+   "n": -199.5,
+   "bearing": 180.0,
    "paint": [
-    28,
-    27,
-    26
+    222,
+    218,
+    206
    ],
    "reach": "ic_outer_slip",
    "slip": "ic_outer_slip",
    "bank": [
     1684.0,
-    -283.0
+    -199.5
    ],
    "presence": "reconstructed",
    "fate": "towed",
@@ -10370,21 +10318,21 @@
   },
   {
    "id": "v1871_ic_outer_slip_e_02",
-   "kind": "schooner",
+   "kind": "propeller",
    "state": "moored",
-   "e": 1677.5,
-   "n": -250.79,
+   "e": 1676.7,
+   "n": -148.95,
    "bearing": 180.0,
    "paint": [
-    118,
-    120,
-    116
+    196,
+    182,
+    150
    ],
    "reach": "ic_outer_slip",
    "slip": "ic_outer_slip",
    "bank": [
     1684.0,
-    -250.79
+    -148.95
    ],
    "presence": "reconstructed",
    "fate": "towed",
@@ -10399,8 +10347,8 @@
    "kind": "tug",
    "state": "moored",
    "e": 1678.8,
-   "n": -220.04,
-   "bearing": 180.0,
+   "n": -103.67,
+   "bearing": 0.0,
    "paint": [
     28,
     27,
@@ -10410,7 +10358,7 @@
    "slip": "ic_outer_slip",
    "bank": [
     1684.0,
-    -220.04
+    -103.67
    ],
    "presence": "reconstructed",
    "fate": "towed",
@@ -10422,21 +10370,21 @@
   },
   {
    "id": "v1871_ic_outer_slip_e_04",
-   "kind": "schooner3",
+   "kind": "schooner",
    "state": "moored",
-   "e": 1677.1,
-   "n": -185.2,
-   "bearing": 0.0,
+   "e": 1677.5,
+   "n": -71.46,
+   "bearing": 180.0,
    "paint": [
-    30,
-    29,
-    28
+    118,
+    120,
+    116
    ],
    "reach": "ic_outer_slip",
    "slip": "ic_outer_slip",
    "bank": [
     1684.0,
-    -185.2
+    -71.46
    ],
    "presence": "reconstructed",
    "fate": "towed",
@@ -10448,21 +10396,21 @@
   },
   {
    "id": "v1871_ic_outer_slip_e_05",
-   "kind": "schooner3",
+   "kind": "tug",
    "state": "moored",
-   "e": 1677.1,
-   "n": -139.62,
+   "e": 1678.8,
+   "n": -40.71,
    "bearing": 180.0,
    "paint": [
-    222,
-    218,
-    206
+    28,
+    27,
+    26
    ],
    "reach": "ic_outer_slip",
    "slip": "ic_outer_slip",
    "bank": [
     1684.0,
-    -139.62
+    -40.71
    ],
    "presence": "reconstructed",
    "fate": "towed",
@@ -10474,11 +10422,11 @@
   },
   {
    "id": "v1871_ic_outer_slip_e_06",
-   "kind": "bark",
+   "kind": "schooner3",
    "state": "moored",
-   "e": 1676.9,
-   "n": -57.16,
-   "bearing": 180.0,
+   "e": 1677.1,
+   "n": -5.87,
+   "bearing": 0.0,
    "paint": [
     30,
     29,
@@ -10488,7 +10436,7 @@
    "slip": "ic_outer_slip",
    "bank": [
     1684.0,
-    -57.16
+    -5.87
    ],
    "presence": "reconstructed",
    "fate": "towed",
@@ -10500,73 +10448,21 @@
   },
   {
    "id": "v1871_ic_outer_slip_e_07",
-   "kind": "bark",
+   "kind": "schooner3",
    "state": "moored",
-   "e": 1676.9,
-   "n": -10.66,
-   "bearing": 0.0,
+   "e": 1677.1,
+   "n": 39.71,
+   "bearing": 180.0,
    "paint": [
-    30,
-    29,
-    28
+    222,
+    218,
+    206
    ],
    "reach": "ic_outer_slip",
    "slip": "ic_outer_slip",
    "bank": [
     1684.0,
-    -10.66
-   ],
-   "presence": "reconstructed",
-   "fate": "towed",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_ic_outer_slip_e_08",
-   "kind": "propeller",
-   "state": "moored",
-   "e": 1676.7,
-   "n": 45.95,
-   "bearing": 0.0,
-   "paint": [
-    30,
-    29,
-    28
-   ],
-   "reach": "ic_outer_slip",
-   "slip": "ic_outer_slip",
-   "bank": [
-    1684.0,
-    45.95
-   ],
-   "presence": "reconstructed",
-   "fate": "towed",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_ic_outer_slip_e_09",
-   "kind": "bark",
-   "state": "moored",
-   "e": 1676.9,
-   "n": 102.69,
-   "bearing": 0.0,
-   "paint": [
-    30,
-    29,
-    28
-   ],
-   "reach": "ic_outer_slip",
-   "slip": "ic_outer_slip",
-   "bank": [
-    1684.0,
-    102.69
+    39.71
    ],
    "presence": "reconstructed",
    "fate": "towed",

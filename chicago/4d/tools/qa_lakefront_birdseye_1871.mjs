@@ -86,6 +86,7 @@ const STANDS = [
   { name: 'river-mouth-close', eye: [1720, 40, 70], target: [1420, 130, 0] },
   { name: 'north-pier-close', eye: [1800, 330, 90], target: [1600, 160, 0] },
   { name: 'slips-top', eye: [1560, -20, 330], target: [1560, 60, 0] },
+  { name: 'outer-slip-south', eye: [1830, -480, 110], target: [1640, -180, 0] },
   // Dearborn Park at a walker's eye from Michigan Avenue.
   { name: 'dearborn-park-walk', walk: { local_e: 1085, local_n: -300, yaw_deg: 270, pitch_deg: 3 } },
 ];

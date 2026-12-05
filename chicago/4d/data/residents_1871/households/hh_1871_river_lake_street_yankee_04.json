@@ -396,7 +396,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "tug captain",
+    "value": "tugman",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -441,7 +441,7 @@
     },
     {
      "label": "Work",
-     "value": "Tug captain",
+     "value": "Tugman",
      "grade": "reconstructed"
     },
     {
@@ -457,7 +457,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1833 in Indiana. He lodges in a boarding house of river men near Lake Street and the river, and works as a tug captain. He is one of the crew of a tug at her quay on the river, and lives aboard her, waiting on the tows."
+     "He was born about 1833 in Indiana. He lodges in a boarding house of river men near Lake Street and the river, and works as a tugman. He is one of the crew of a tug at her quay on the river, and lives aboard her, waiting on the tows."
     ]
    }
   },
@@ -564,7 +564,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "tug captain",
+    "value": "mate on a lake vessel",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -609,12 +609,12 @@
     },
     {
      "label": "Work",
-     "value": "Tug captain",
+     "value": "Mate on a lake vessel",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A tug at her quay on the river",
+     "value": "A three-masted schooner at her quay on the river",
      "grade": "reconstructed"
     }
    ],
@@ -625,7 +625,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1841 in Illinois and born in Chicago. He lodges in a boarding house of river men near Lake Street and the river, and works as a tug captain. He is one of the crew of a tug at her quay on the river, and lives aboard her, waiting on the tows."
+     "He was born about 1841 in Illinois and born in Chicago. He lodges in a boarding house of river men near Lake Street and the river, and works as a mate on a lake vessel. In the shipping season he is the mate aboard a three-masted schooner at her quay on the river, and sees her cargo over the side."
     ]
    }
   },
@@ -648,7 +648,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "tugman",
+    "value": "bridge tender",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -693,12 +693,12 @@
     },
     {
      "label": "Work",
-     "value": "Tugman",
+     "value": "Bridge tender",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A tug at her quay on the river",
+     "value": "The Wells Street bridge",
      "grade": "reconstructed"
     }
    ],
@@ -709,7 +709,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1822 in Illinois. He lodges in a boarding house of river men near Lake Street and the river, and works as a tugman. He is one of the crew of a tug at her quay on the river, and lives aboard her, waiting on the tows."
+     "He was born about 1822 in Illinois. He lodges in a boarding house of river men near Lake Street and the river, and works as a bridge tender. He tends the Wells Street bridge, swinging it for the vessels and the tugs, on the day watch."
     ]
    }
   }
