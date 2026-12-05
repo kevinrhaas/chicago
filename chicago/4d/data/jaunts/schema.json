@@ -1176,7 +1176,8 @@
                                 "keg",
                                 "muskets",
                                 "blanket_bale",
-                                "bucket"
+                                "bucket",
+                                "boards"
                               ]
                             },
                             {
@@ -1184,6 +1185,20 @@
                             }
                           ],
                           "description": "T-3814: take up a thing to carry (a GOODS kind), or put it down (null: out of sight, into the wagon or the house)."
+                        },
+                        "hands": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "pipe",
+                                "line"
+                              ]
+                            },
+                            {
+                              "const": null
+                            }
+                          ],
+                          "description": "T-3830: both the castmate's hands on a fireman's branch pipe ('pipe', held before him; a stage's `hoses` line ends in it and its stream comes from it) or on a line of hose ('line', holding it up behind the pipeman); null lets go."
                         }
                       },
                       "required": [
@@ -1234,6 +1249,12 @@
                         "type": "number",
                         "minimum": -180,
                         "maximum": 360
+                      },
+                      "until": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 900,
+                        "description": "T-3830: the castmate rides only until this stage second (a fireman jumping down at the fire), and is on their feet from then where a beat at that second places them."
                       }
                     },
                     "required": [
@@ -1256,7 +1277,8 @@
                       "keg",
                       "muskets",
                       "blanket_bale",
-                      "bucket"
+                      "bucket",
+                      "boards"
                     ],
                     "description": "T-3814: what the castmate carries from the start (renderers/web/js/stage-props.js GOODS): a bundle or a bolt of cloth on the shoulder, a shawl bundle, a bird cage, a basket or tied papers in the hand, a feather bed on the back, a trunk dragged on a cord. Reconstructed make, from the accounts' lists (L-1871-fire-night-3814); and for 1812 (T-3553) a keg, an armful of muskets or a bale of trade blankets on the shoulder (L-1812-staged-jaunts-3553). T-3817: a bucket of water, in the hand."
                   },
@@ -1275,6 +1297,20 @@
                       "black_red_eyes",
                       "black_red_brow"
                     ]
+                  },
+                  "hands": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "pipe",
+                          "line"
+                        ]
+                      },
+                      {
+                        "const": null
+                      }
+                    ],
+                    "description": "T-3830: both the castmate's hands on a fireman's branch pipe ('pipe', held before him; a stage's `hoses` line ends in it and its stream comes from it) or on a line of hose ('line', holding it up behind the pipeman); null lets go."
                   }
                 },
                 "required": [
@@ -1432,6 +1468,25 @@
                     "maximum": 900,
                     "description": "T-3817: from this stage second the team's `load` is gone off its bed: emptied (\"the ex-prisoners swarmed upon it, emptied it of its contents\", Andreas II p. 725)."
                   },
+                  "body": {
+                    "enum": [
+                      "steamer",
+                      "hose_carriage"
+                    ],
+                    "description": "T-3830: the team is the fire department's for the scene: dressed as a horse-drawn steam fire engine or a hose carriage (renderers/web/js/fire-engines.js) on its own wheels, its teamster on foot put out of sight (its crew are castmates who `ride` it). Reconstructed make (L-1871-firemen-3830)."
+                  },
+                  "working": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 900,
+                    "description": "T-3830: from this stage second the engine is at work (its stack smoking hard; a line's stream runs only while it is)."
+                  },
+                  "done": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 900,
+                    "description": "T-3830: from this stage second the engine has stopped work."
+                  },
                   "wade": {
                     "type": "number",
                     "minimum": 0,
@@ -1528,7 +1583,10 @@
                       "blanket_bale",
                       "bolt",
                       "bolt_blue",
-                      "well"
+                      "well",
+                      "hydrant",
+                      "fence_boards",
+                      "coal"
                     ]
                   },
                   "at": {
@@ -1649,6 +1707,147 @@
                   "along",
                   "aim",
                   "t"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "hoses": {
+              "description": "T-3830: lines of hose from a stage team dressed as a steam fire engine (`team`, its discharge gate on side `side`, l or r) laid along `path` (local ENU metres, on the ground) to the branch pipe in the hands of castmate `pipe` (hands 'pipe'): laid out as far along the path as he has come, held up by `holders` (castmates with hands 'line'), and its stream thrown at `aim` (`y` metres over the ground there) from stage second `stream` while the engine is working. `from`: shown from this stage second. Reconstructed (L-1871-firemen-3830).",
+              "type": "array",
+              "maxItems": 6,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "team": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_]+$",
+                    "maxLength": 90
+                  },
+                  "side": {
+                    "enum": [
+                      "l",
+                      "r"
+                    ]
+                  },
+                  "path": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "minItems": 2,
+                    "maxItems": 40
+                  },
+                  "pipe": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_]+$",
+                    "maxLength": 90
+                  },
+                  "holders": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9_]+$",
+                      "maxLength": 90
+                    },
+                    "maxItems": 4
+                  },
+                  "aim": {
+                    "type": "object",
+                    "properties": {
+                      "e": {
+                        "type": "number"
+                      },
+                      "n": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 30
+                      }
+                    },
+                    "required": [
+                      "e",
+                      "n"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "stream": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 900
+                  },
+                  "from": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 900
+                  },
+                  "laid": {
+                    "enum": [
+                      "all"
+                    ]
+                  }
+                },
+                "required": [
+                  "team",
+                  "path"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "suction": {
+              "description": "T-3830: the hard suction hose from a stage team dressed as a steam fire engine (`team`, its pump's inlet on side `side`) to where it draws its water: a plug (a `hydrant` prop) or the river (`to`, local ENU metres, `y` the water's height when given). `from`: shown from this stage second. Reconstructed (L-1871-firemen-3830).",
+              "type": "array",
+              "maxItems": 6,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "team": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_]+$",
+                    "maxLength": 90
+                  },
+                  "side": {
+                    "enum": [
+                      "l",
+                      "r"
+                    ]
+                  },
+                  "to": {
+                    "type": "object",
+                    "properties": {
+                      "e": {
+                        "type": "number"
+                      },
+                      "n": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": -5,
+                        "maximum": 30
+                      }
+                    },
+                    "required": [
+                      "e",
+                      "n"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "from": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 900
+                  }
+                },
+                "required": [
+                  "team",
+                  "to"
                 ],
                 "additionalProperties": false
               }

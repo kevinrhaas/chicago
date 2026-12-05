@@ -23,6 +23,8 @@ grade-band tellings and the 18+ telling are words files built by
 docs/RESEARCH/jaunt-grade-versions-3621/versions.py from this base.
 """
 import json
+import copy
+import functools
 import math
 import re
 import subprocess
@@ -470,6 +472,325 @@ def burning_load(team, start, end, heading, t, load='load_household', pace=3.2):
             'beats': [{'t': t, 'walk': [end], 'pace': pace}]}
 
 
+# ── T-3830: the Little Giant at the barn ────────────────────────────────────────────────────
+# Andreas II p. 711: William Musham, foreman of the "Little Giant" No. 6 (its house at Maxwell and
+# Canal), had a still alarm, and "in two and a half minutes the engine was in position at the
+# corner of DeKoven and Jefferson streets. With John Campion, assistant, they laid a line through
+# Patrick O'Leary's lot ... A second line was quickly laid from the same engine"; "one man could not
+# hold the pipe"; Campion: "no one but Foreman Musham and himself to do the pipe-work", and "The men
+# were obliged to call for such aid as could be obtained, in carrying and holding their hose and
+# pipes." Here the engine comes up Jefferson Street at a gallop with its hose carriage behind,
+# swings into DeKoven Street and stands at the corner on the plug (the claim 'little-giant': "took
+# the plug at DeKoven and Jefferson streets"); Musham and Campion jump down and run the two lines
+# east along the street and up the passage beside the cottage, one round into the yard behind it
+# and one along the back of the lots to the barn's east side; two neighbours come and take hold of
+# the hose behind them. The scene runs its twenty minutes (9:15 to about 9:35) in under a minute,
+# and the engine's make, the teams, the crew's places, the hose's ways and the neighbours are the
+# staging's (L-1871-firemen-3830).
+GIANT = 'hay_wagon_dekoven_1871'             # the town team the stage dresses as the steamer (milk_wagon_dekoven_1871's
+                                            # own round fails the hoof-support check, so it is never built)
+GIANT_HOSE = 'express_wagon_state_madison_1871'  # ... and as its hose carriage (at the State Street stop at eight next morning)
+GIANT_AT, GIANT_HEADING = [-358.0, -1968.6], 90.0
+GIANT_WAY = [[-367.8, -1982.0], [-364.0, -1971.0], GIANT_AT]
+HOSE_CART_AT = [-367.9, -1985.5]
+GIANT_PACE = 4.5                            # a trot pressed to a gallop (m/s), under the stage's 6
+JUMP = 10.5                                 # Musham and Campion jump down (s)
+# The two lines: from the engine's gates on the ground, east along the street's north side and up
+# the passage east of the cottage ("through the O'Leary lot, or the one adjoining it", Campion),
+# then north along the backs of the lots: Campion's to the barn's east side, Musham's on round into
+# the alley behind it. Open ground (drawn_clearance) all the way.
+LINE_1 = [[-358.6, -1966.9], [-356.8, -1960.6], [-316.2, -1959.7], [-311.6, -1957.2], [-311.3, -1947.2],
+          [-308.4, -1946.0], [-308.3, -1933.0], [-308.0, -1923.0], [-311.6, -1921.3]]
+LINE_2 = [[-358.4, -1970.0], [-361.3, -1970.2], [-361.3, -1962.4], [-318.0, -1961.6], [-309.6, -1958.6],
+          [-309.5, -1947.6], [-307.7, -1945.6], [-307.6, -1934.0], [-307.8, -1931.2], [-311.0, -1931.1]]
+AIM_1 = {'e': -318.6, 'n': -1925.5, 'y': 3.2}
+AIM_2 = {'e': -317.2, 'n': -1927.4, 'y': 2.8}
+FIREMAN = 'anonymous_working_driver_1904'
+
+
+@functools.lru_cache(maxsize=None)
+def little_giant():
+    """The Little Giant at the corner, its hose carriage, its crew and the two lines: (cast, teams,
+    hoses, suction, props)."""
+    for p in LINE_1 + LINE_2:
+        assert drawn_clearance(p) >= 0.25, ('hose', p, round(drawn_clearance(p), 2))
+    L = lambda way: sum(math.hypot(q[0] - p[0], q[1] - p[1]) for p, q in zip(way, way[1:]))
+    start = [-367.3, -2004.0]
+    run_s = L([start] + GIANT_WAY) / GIANT_PACE
+    cart_start = [-367.1, -2022.0]
+    cart_t = round(1.0 + 18.0 / GIANT_PACE, 1)
+    arrive = round(1.0 + run_s, 1)
+    teams = [
+        {'team': GIANT, 'at': start, 'heading': 0.0, 'body': 'steamer', 'working': round(arrive + 6.0, 1),
+         'beats': [{'t': 1.0, 'walk': GIANT_WAY, 'pace': GIANT_PACE, 'heading': GIANT_HEADING}]},
+        {'team': GIANT_HOSE, 'at': cart_start, 'heading': 0.0, 'body': 'hose_carriage',
+         'beats': [{'t': cart_t, 'walk': [HOSE_CART_AT], 'pace': GIANT_PACE, 'heading': 0.0}]},
+    ]
+    about = 'The engine\'s {}: unnamed; his place on the engine is reconstructed.'
+    crew = lambda key, name, **kw: {'extra': f'fire_little_giant_{key}', 'dress': FIREMAN, 'wear': 'fireman_1871', 'name': name, **kw}
+    jump = JUMP
+    # Musham off the back step, Campion off the box; each to his gate, takes up the pipe, and runs the line out.
+    m_off, c_off = [-360.1, -1967.4], [-357.2, -1970.3]
+    m_spot, c_spot = LINE_1[-1], LINE_2[-1]
+    m_run = round(jump + 0.9, 1)
+    c_run = round(jump + 1.3, 1)
+    cast = [
+        crew('driver', 'The Little Giant\'s driver (unnamed)', about=about.format('driver'), at=GIANT_AT, heading=0.0,
+             ride={'team': GIANT, 'seat': [0.2, 1.49, 1.16], 'heading': 0.0}),
+        crew('engineer', 'The Little Giant\'s engineer (unnamed)', about='He keeps the fire and the steam; unnamed, his place on the engine is reconstructed.',
+             at=GIANT_AT, heading=0.0, pose='stand', ride={'team': GIANT, 'seat': [0.22, 0.52, -1.66], 'heading': 0.0}),
+        crew('hose_driver', 'The hose carriage\'s driver (unnamed)', about='He drives the company\'s hose carriage; unnamed, his place is reconstructed.',
+             at=HOSE_CART_AT, heading=0.0, ride={'team': GIANT_HOSE, 'seat': [0.0, 1.59, 1.04], 'heading': 0.0}),
+        {'extra': 'fire_little_giant_musham', 'dress': FIREMAN, 'wear': 'fireman_1871', 'look': 'faded', 'name': 'William Musham',
+         'about': 'Foreman of the "Little Giant" No. 6, who laid the first line through the O\'Leary lot (Andreas, vol. 2, p. 711); his figure is reconstructed.',
+         'at': m_off, 'heading': 0.0, 'pose': 'stand', 'ride': {'team': GIANT, 'seat': [-0.22, 0.52, -1.66], 'heading': 0.0, 'until': jump},
+         'beats': [{'t': jump, 'place': m_off, 'heading': hd(m_off, LINE_1[0])},
+                   {'t': round(jump + 0.2, 1), 'walk': [LINE_1[0]], 'pace': 'run'},
+                   {'t': m_run, 'hands': 'pipe', 'walk': LINE_1[1:], 'pace': 'flee', 'heading': hd(m_spot, [AIM_1['e'], AIM_1['n']])}]},
+        {'extra': 'fire_little_giant_campion', 'dress': FIREMAN, 'wear': 'fireman_1871', 'name': 'John Campion',
+         'about': 'Assistant foreman of the "Little Giant" No. 6, who with Musham did "the pipe-work" (Andreas, vol. 2, p. 711); his figure is reconstructed.',
+         'at': c_off, 'heading': 0.0, 'pose': 'sit', 'ride': {'team': GIANT, 'seat': [-0.2, 1.49, 1.16], 'heading': 0.0, 'until': jump},
+         'beats': [{'t': jump, 'place': c_off, 'heading': hd(c_off, LINE_2[0])},
+                   {'t': round(jump + 0.2, 1), 'walk': [LINE_2[0]], 'pace': 'run'},
+                   {'t': c_run, 'hands': 'pipe', 'walk': LINE_2[1:], 'pace': 'flee', 'heading': hd(c_spot, [AIM_2['e'], AIM_2['n']])}]},
+    ]
+    def reach_t(c):
+        t = 0.0
+        while t < 120:
+            if at_time(c, t)[:2] == tuple(c['beats'][-1]['walk'][-1]): return t
+            t += 0.1
+        raise AssertionError(c['extra'])
+    m_at, c_at = reach_t(cast[3]), reach_t(cast[4])
+    # Two neighbours from the sidewalk take hold of the hose behind the pipemen ("such aid as could be obtained").
+    holders = []
+    for i, (home, line, mouth, ahead, at_s) in enumerate([([-305.6, -1957.6], LINE_1, 3, m_spot, m_at), ([-304.2, -1958.2], LINE_2, 4, c_spot, c_at)]):
+        # (Each comes up the passage after the pipeman and stands on his line behind him.)
+        a, b = line[-2], line[-1]
+        d = math.hypot(b[0] - a[0], b[1] - a[1])
+        hold = [round(b[0] - (b[0] - a[0]) * 1.7 / d, 2), round(b[1] - (b[1] - a[1]) * 1.7 / d, 2)]
+        way = [p for p in line[mouth:-1]] + [hold]
+        # Off after him once he is past them up the passage, there a few seconds after he is.
+        pc = cast[3 + i]
+        t_mouth = next(t / 10 for t in range(0, 1200) if math.hypot(at_time(pc, t / 10)[0] - line[mouth][0], at_time(pc, t / 10)[1] - line[mouth][1]) < 0.3)
+        run = sum(math.hypot(q[0] - p[0], q[1] - p[1]) for p, q in zip([home] + way, way)) / PACE['run']
+        go = round(max(t_mouth + 1.0, at_s + 2.5 - run), 1)
+        holders.append({'extra': f'fire_oleary_neighbour_hose_{i}', 'dress': ['peck_philip_1835', 'mahoney_patrick_1835'][i],
+                        'name': 'A neighbour holding the hose (unnamed)',
+                        'about': 'One of the men the firemen called on "in carrying and holding their hose and pipes" (Andreas, vol. 2, p. 711).',
+                        'at': home, 'heading': hd(home, frame('fire_oleary_barn')[1]),
+                        'beats': [{'t': go, 'walk': way, 'pace': 'run', 'heading': hd(hold, ahead)},
+                                  {'t': round(go + 0.2 + sum(math.hypot(q[0] - p[0], q[1] - p[1]) for p, q in zip([home] + way, way)) / PACE['run'] + 0.6, 1), 'hands': 'line'}]})
+        for p in [home] + way:
+            assert drawn_clearance(p) >= 0.25, ('holder', i, p, round(drawn_clearance(p), 2))
+    cast += holders
+    stream_1, stream_2 = round(m_at + 1.0, 1), round(c_at + 1.0, 1)
+    hoses = [{'team': GIANT, 'side': 'l', 'path': LINE_1, 'pipe': 'fire_little_giant_musham', 'holders': ['fire_oleary_neighbour_hose_0'],
+              'aim': AIM_1, 'stream': stream_1},
+             {'team': GIANT, 'side': 'r', 'path': LINE_2, 'pipe': 'fire_little_giant_campion', 'holders': ['fire_oleary_neighbour_hose_1'],
+              'aim': AIM_2, 'stream': stream_2}]
+    plug = [-355.6, -1972.9]
+    suction = [{'team': GIANT, 'side': 'r', 'to': {'e': plug[0], 'n': plug[1]}, 'from': round(arrive + 2.0, 1)}]
+    props = [{'kind': 'hydrant', 'at': plug, 'heading': 0.0}]
+    return cast, teams, hoses, suction, props
+
+
+# ── T-3830: the "Chicago" No. 5 at Forquer and Jefferson (free roam's scene there) ─────────────
+# The owner, 2026-12-04, asked where Forquer Street was and chose to have it drawn and No. 5 put at
+# its plug. Andreas II p. 712 (claims.py 'chicago-no5'): No. 5 came "through Taylor to Jefferson",
+# the hose-truck first, the engine "soon after", and was "attached to the plug at the corner of
+# Forquer and Jefferson"; "Hose was strung to a point on Taylor east of Jefferson", where the
+# pipemen "stood about one hundred feet east of Jefferson, on the south side of Taylor"; then the
+# engine "became disabled", Schimmels "ran to the machine", and "The men tore up the sidewalk and
+# took boards from the fence near by to use as quick fuel and when the engine was once more
+# running, the supply of coal gave out." Schimmels had it working "by 9:35", so the scene plays at
+# 21:35 in free roam (fire-scenes.js roamScenes), not as a stop of the jaunt: the barn stop's
+# Little Giant "battled alone" for thirty minutes. The engine leads up Jefferson from Taylor and
+# the hose carriage follows (the account has the truck first), the crew's places, the line's way,
+# the sidewalk and the timings are the staging's (L-1871-firemen-3830); the same two town teams as
+# the barn's (never both at once: free roam plays one stop scene at a time).
+NO5 = GIANT
+NO5_HOSE = GIANT_HOSE
+NO5_AT = [-370.6, -1806.0]            # on Jefferson, its horses at Forquer Street's south walk
+NO5_HOSE_AT = [-370.6, -1821.0]
+NO5_PLUG = [-366.6, -1803.0]          # the corner of Forquer and Jefferson (the south-east one)
+NO5_LINE = [[-369.9, -1806.6], [-366.2, -1807.8], [-366.2, -1876.0], [-362.0, -1889.0], [-344.5, -1890.0]]
+NO5_AIM = {'e': -344.0, 'n': -1912.0, 'y': 3.0}     # the fronts on Taylor's south side, burning
+NO5_STAND = [-363.0, -1872.0]         # where free roam plays it from (Taylor and Jefferson)
+NO5_WORKING = [[21.0, 60.0], [124.0, 152.0]]   # steam; disabled; going again; the coal gone
+
+
+@functools.lru_cache(maxsize=None)
+def chicago_no5():
+    """No. 5's scene: (cast, teams, hoses, suction, props)."""
+    for p in NO5_LINE[1:]:
+        assert drawn_clearance(p) >= 0.25, ('no5 line', p, round(drawn_clearance(p), 2))
+    pace = GIANT_PACE
+    e_start, c_start = [-371.0, -1872.0], [-371.0, -1884.5]
+    arrive = round(1.0 + math.hypot(NO5_AT[0] - e_start[0], NO5_AT[1] - e_start[1]) / pace, 1)
+    c_go = 2.6
+    c_arrive = round(c_go + math.hypot(NO5_HOSE_AT[0] - c_start[0], NO5_HOSE_AT[1] - c_start[1]) / pace, 1)
+    teams = [
+        {'team': NO5, 'at': e_start, 'heading': 0.0, 'body': 'steamer', 'working': NO5_WORKING,
+         'beats': [{'t': 1.0, 'walk': [NO5_AT], 'pace': pace, 'heading': 0.0}]},
+        {'team': NO5_HOSE, 'at': c_start, 'heading': 0.0, 'body': 'hose_carriage',
+         'beats': [{'t': c_go, 'walk': [NO5_HOSE_AT], 'pace': pace, 'heading': 0.0}]},
+    ]
+    crew = lambda key, name, about, **kw: {'extra': f'fire_no5_{key}', 'dress': FIREMAN, 'wear': 'fireman_1871', 'name': name, 'about': about, **kw}
+    a712 = '(Andreas, vol. 2, p. 712); his figure and his place are reconstructed.'
+    # The fireman (the stoker) and Schimmels off the engine, Kenyon and Conway off the hose carriage.
+    jump, c_jump = round(arrive + 0.8, 1), round(c_arrive + 0.8, 1)
+    back = [-371.3, -1808.9]          # behind the engine, at the firebox door
+    stoke = [-369.9, -1809.4]
+    k_off, w_off = [-368.4, -1823.2], [-372.6, -1823.2]   # off the hose carriage's two rear steps
+    plen = lambda pts: sum(math.hypot(q[0] - p[0], q[1] - p[1]) for p, q in zip(pts, pts[1:]))
+    line_start = NO5_LINE[0]
+    k_way = [[-366.4, -1822.0], [-366.4, -1810.0], line_start]
+    k_take = round(c_jump + 0.2 + plen([k_off] + k_way) / PACE['run'] + 0.3, 1)
+    k_end = NO5_LINE[-1]
+    a, b = NO5_LINE[-2], NO5_LINE[-1]
+    d = math.hypot(b[0] - a[0], b[1] - a[1])
+    hold = [round(b[0] - (b[0] - a[0]) * 1.7 / d, 2), round(b[1] - (b[1] - a[1]) * 1.7 / d, 2)]
+    corner = [-363.4, -1878.6]        # Schimmels at the north-east corner of Taylor and Jefferson
+    walk_a, walk_b = [-382.3, -1814.0], [-382.3, -1818.5]   # Jefferson's west walk, torn up
+    cast = [
+        crew('driver', 'No. 5\'s driver (unnamed)', 'He drives the "Chicago" No. 5; unnamed, his place on the engine is reconstructed.',
+             at=e_start, heading=0.0, ride={'team': NO5, 'seat': [0.2, 1.49, 1.16], 'heading': 0.0}),
+        crew('coleman', 'Henry V. Coleman', 'Engineer of the "Chicago" No. 5, who put the engine in repair when it broke down ' + a712,
+             at=e_start, heading=0.0, pose='stand', ride={'team': NO5, 'seat': [0.22, 0.52, -1.66], 'heading': 0.0}),
+        crew('stoker', 'No. 5\'s fireman (unnamed)', 'The engine\'s fireman, found "drawing the fire from the box" when it broke down ' + a712,
+             at=back, heading=0.0, pose='stand', ride={'team': NO5, 'seat': [-0.22, 0.52, -1.66], 'heading': 0.0, 'until': jump},
+             beats=[{'t': jump, 'place': stoke, 'heading': 0.0}]),
+        crew('schimmels', 'Christian Schimmels', 'Foreman of the "Chicago" No. 5, who "ran to the machine" when it broke down ' + a712,
+             at=[-372.4, -1806.3], heading=0.0, pose='sit', ride={'team': NO5, 'seat': [-0.2, 1.49, 1.16], 'heading': 0.0, 'until': jump},
+             beats=[{'t': jump, 'place': [-372.6, -1806.0], 'heading': hd([-372.6, -1806.0], corner)},
+                    {'t': round(jump + 0.2, 1), 'walk': [[-374.5, -1812.0], [-374.5, -1830.0], corner], 'pace': 'run', 'heading': hd(corner, [NO5_AIM['e'], NO5_AIM['n']])}]),
+        crew('hose_driver', 'No. 5\'s hose carriage driver (unnamed)', 'He drives the company\'s hose carriage; unnamed, his place is reconstructed.',
+             at=c_start, heading=0.0, ride={'team': NO5_HOSE, 'seat': [0.0, 1.59, 1.04], 'heading': 0.0}),
+        crew('kenyon', 'David B. Kenyon', 'Of the "Chicago" No. 5, who "rode on the hose-truck" and strung the hose to Taylor Street ' + a712,
+             at=k_off, heading=0.0, pose='stand', ride={'team': NO5_HOSE, 'seat': [-0.34, 0.5, -1.62], 'heading': 0.0, 'until': c_jump},
+             beats=[{'t': c_jump, 'place': k_off, 'heading': hd(k_off, k_way[0])},
+                    {'t': round(c_jump + 0.2, 1), 'walk': k_way, 'pace': 'run'},
+                    {'t': k_take, 'hands': 'pipe', 'walk': NO5_LINE[1:], 'pace': 'flee', 'heading': hd(k_end, [NO5_AIM['e'], NO5_AIM['n']])}]),
+        crew('conway', 'Michael W. Conway', 'Of the "Chicago" No. 5, who left his sore eyes at home and "went to the spot" ' + a712,
+             at=w_off, heading=0.0, pose='stand', ride={'team': NO5_HOSE, 'seat': [0.34, 0.5, -1.62], 'heading': 0.0, 'until': c_jump},
+             beats=[]),
+    ]
+    k = cast[5]
+    def reach_t(c, p, after=0.0):
+        t = after
+        while t < 200:
+            q = at_time(c, t)
+            if math.hypot(q[0] - p[0], q[1] - p[1]) < 0.3: return t
+            t += 0.1
+        raise AssertionError((c['extra'], p))
+    k_at = reach_t(k, k_end, k_take)
+    # Conway after him down the line, to stand on it behind the pipe.
+    way = NO5_LINE[2:-1] + [hold]
+    t_mouth = reach_t(k, NO5_LINE[2], k_take)
+    go = round(t_mouth + 1.0, 1)
+    w_wait = [-364.4, -1826.0]   # on the east walk, off the line's way until Kenyon has passed
+    run = plen([w_wait] + way) / PACE['run']
+    cast[6]['beats'] = [{'t': c_jump, 'place': w_off, 'heading': 180.0},
+                        {'t': round(c_jump + 0.2, 1), 'walk': [[-372.6, -1825.4], w_wait], 'pace': 'walk', 'heading': 0.0},
+                        {'t': go, 'walk': way, 'pace': 'run', 'heading': hd(hold, k_end)},
+                        {'t': round(go + run + 0.6, 1), 'hands': 'line'}]
+    # The breakdown: Schimmels runs back to the engine; he and the fireman tear up the west walk's
+    # boards and feed them in, two loads each; the engine goes again, and stops when the coal is out.
+    down, again = NO5_WORKING[0][1], NO5_WORKING[1][0]
+    s = cast[3]
+    s_back = [-371.9, -1810.6]
+    s_way = [[-374.5, -1830.0], [-374.5, -1812.0], s_back]
+    s['beats'].append({'t': round(down + 1.0, 1), 'walk': s_way, 'pace': 'run', 'heading': 0.0})
+    t = round(down + 1.0 + plen([corner] + s_way) / PACE['run'] + 1.5, 1)
+    for who, spot, home in ((s, walk_a, s_back), (cast[2], walk_b, stoke)):
+        tt = t if who is s else round(t + 1.0, 1)
+        for r in range(2):
+            dist = math.hypot(spot[0] - home[0], spot[1] - home[1])
+            who['beats'].append({'t': tt, 'walk': [spot], 'pace': 'hurry', 'heading': 270.0})
+            tt = round(tt + dist / PACE['hurry'] + 1.6, 1)
+            who['beats'].append({'t': tt, 'carry': 'boards'})
+            who['beats'].append({'t': round(tt + 0.5, 1), 'walk': [home], 'pace': 'brisk', 'heading': 0.0})
+            tt = round(tt + 0.5 + dist / PACE['brisk'] + 0.6, 1)
+            who['beats'].append({'t': tt, 'carry': None})
+            tt = round(tt + 0.8, 1)
+        assert tt <= again + 0.5, (who['extra'], tt, again)
+    for c in cast:
+        for p in [c['at']] + [q for bt in c.get('beats', []) for q in bt.get('walk', []) + ([bt['place']] if 'place' in bt else [])]:
+            assert drawn_clearance(p) >= 0.25, (c['extra'], p, round(drawn_clearance(p), 2))
+    # Two neighbours at the Taylor corner, watching the engine come and the stream go on the houses.
+    target = [NO5_AIM['e'], NO5_AIM['n']]
+    cast += [{'extra': 'fire_no5_neighbour_0', 'dress': MEN[1], 'name': 'A neighbour watching (unnamed)', 'tier': 'desktop',
+              'about': 'One of the people of the blocks round the fire; unnamed, reconstructed.',
+              'at': [-384.6, -1876.4], 'heading': hd([-384.6, -1876.4], target)},
+             {'extra': 'fire_no5_neighbour_1', 'dress': WOMEN[0], 'name': 'A neighbour watching (unnamed)', 'tier': 'desktop',
+              'about': 'One of the people of the blocks round the fire; unnamed, reconstructed.',
+              'at': [-386.2, -1877.6], 'heading': hd([-386.2, -1877.6], target)}]
+    hoses = [{'team': NO5, 'side': 'r', 'path': NO5_LINE, 'pipe': 'fire_no5_kenyon', 'holders': ['fire_no5_conway'],
+              'aim': NO5_AIM, 'stream': round(k_at + 1.0, 1)}]
+    suction = [{'team': NO5, 'side': 'r', 'to': {'e': NO5_PLUG[0], 'n': NO5_PLUG[1]}, 'from': round(arrive + 2.0, 1)}]
+    props = [{'kind': 'hydrant', 'at': NO5_PLUG, 'heading': 0.0}]
+    return cast, teams, hoses, suction, props
+
+
+ROAM_PATH = ROOT / 'data/fire/1871_scenes.json'
+
+
+def roam_doc():
+    """T-3830: free roam's own fire scenes, played where and when they stood (fire-scenes.js
+    roamScenes): not stops of the jaunt."""
+    cast, teams, hoses, suction, props = chicago_no5()
+    for pr in props:
+        gap = _clear_of_cast(pr['at'], cast)
+        assert gap >= 1.2, ('no5', pr['kind'], round(gap, 2))
+    staging = C.staging(TITLE)
+    ev = ['chicago-no5', 'wind']
+    return {
+        '_doc': 'Generated by docs/RESEARCH/jaunt-great-fire-3691/build.py (T-3830). Free roam on the night of the Great Fire plays '
+                'each scene here when the visitor is near its stand in its hour (renderers/web/js/fire-scenes.js roamScenes), the '
+                'way it plays the jaunt\'s stops; its stage is a jaunt stage (renderers/web/js/jaunt-stage.js).',
+        'scene': '1871',
+        'scenes': [{
+            'id': 'chicago-no5', 'title': 'The "Chicago" No. 5 at Forquer and Jefferson', 'date': '1871-10-08', 'hour': '21:35',
+            'stand': {'e': NO5_STAND[0], 'n': NO5_STAND[1]},
+            'evidence': [({'id': cid} | staging[cid]) if cid in staging else ({'id': cid} | C.CLAIMS[cid]) for cid in ev],
+            'stage': {'caption': 'The "Chicago" No. 5 takes the plug at Forquer and Jefferson and plays a stream on the houses burning on '
+                                 'Taylor Street. Then the engine breaks down, and its men tear up the sidewalk for fuel.',
+                      'liberty': 'L-1871-firemen-3830', 'cast': cast, 'teams': teams, 'hoses': hoses, 'suction': suction, 'props': props},
+        }],
+    }
+
+
+def _seg_gap(p, way):
+    best = 1e9
+    for a, b in zip(way, way[1:]):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / ((dx * dx + dy * dy) or 1)))
+        best = min(best, math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy))
+    return best
+
+
+def make_way_for_lines(cast, hoses, clear=1.3):
+    """T-3830: whoever stands where the firemen run their lines steps aside onto the sidewalk east of
+    the passage as the engine comes up, and stays there watching (the lines lie where they stood)."""
+    target = frame('fire_oleary_barn')[1]
+    spots = [[-303.6, -1957.1], [-302.2, -1957.5], [-300.8, -1957.0], [-299.4, -1957.6], [-298.0, -1957.1]]
+    taken, out = [], []
+    # From when the pipemen reach the passage on, nobody stands on a line.
+    reach = JUMP + 0.2 + math.hypot(LINE_1[1][0] - LINE_1[0][0], LINE_1[1][1] - LINE_1[0][1]) / PACE['flee']
+    reach += math.hypot(LINE_1[2][0] - LINE_1[1][0], LINE_1[2][1] - LINE_1[1][1]) / PACE['flee']
+    on_line = lambda c, t0: any(min(_seg_gap(at_time(c, t)[:2], h['path']) for h in hoses) < clear for t in [t0 + 0.5 * k for k in range(160)])
+    for c in cast:
+        if not on_line(c, reach):
+            out.append(c); continue
+        to = next(q for q in spots if q not in taken and drawn_clearance(q) >= 0.6)
+        taken.append(to)
+        later = [b for b in c.get('beats', []) if b['t'] > JUMP - 1.0]
+        assert not any('walk' in b for b in later), (c['extra'], 'walks onto a line after the engine comes')
+        beats = [b for b in c.get('beats', []) if b['t'] <= JUMP - 1.0] + [{'t': round(JUMP - 1.0, 1), 'walk': [to], 'pace': 'brisk', 'heading': hd(to, target)}] + later
+        out.append(c | {'beats': beats})
+    return out
+
+
 # ── T-3817: the scenes the accounts set at the stops ───────────────────────────────────────
 # The Court House (Andreas II p. 725): Captain Hickey has the cells unlocked, "and in a moment the
 # released prisoners, all bareheaded, many barefooted, rushed into the street ... A large truck,
@@ -598,7 +919,7 @@ OPENING = ("JAUNT: THE GREAT CHICAGO FIRE. Sunday night, 8 October 1871, at the 
 
 STOPS = [
     dict(id='oleary-barn', anchor='fire_oleary_barn', date='1871-10-08', hour='21:00', hour_evidence=['lee'],
-         evidence=['barn', 'legend', 'inquiry', 'sullivan', 'lee', 'alarm', 'wind'],
+         evidence=['barn', 'legend', 'inquiry', 'sullivan', 'lee', 'alarm', 'wind', 'little-giant', 'little-giant-lines'],
          text="Sunday 8 October 1871, about nine at night, on DeKoven Street. Behind the cottage at No. 137 stands the barn of "
               "Patrick and Catherine O'Leary, who keep cows and sell the milk to the neighbours. The "
               "loft \"had recently been filled with hay\". According to legend, Mrs. O'Leary was milking when her cow kicked over "
@@ -607,7 +928,10 @@ STOPS = [
               "wooden leg\", and he ran anyway. He got out a calf: \"The hair on its back was on fire\". William Lee, "
               "two doors along, runs to the drug store for the alarm key and is refused it. \"The clock struck nine.\" "
               "Across the river, in the Court House tower, the watchman has not yet seen the light.",
-         caption="Neighbours come out into DeKoven Street to watch the barn burn, and families carry what they can out of the cottages behind it.",
+         caption="Neighbours watch the barn burn and carry out what they can. The Little Giant gallops up; Musham and Campion run two lines of hose "
+                 "through the lot, and neighbours help hold them.",
+         teams=lambda: copy.deepcopy(little_giant()[1]), hoses=lambda: copy.deepcopy(little_giant()[2]),
+         suction=lambda: copy.deepcopy(little_giant()[3]), props=lambda: copy.deepcopy(little_giant()[4]), crew=lambda: copy.deepcopy(little_giant()[0]),
          cast=lambda: crowd('fire_oleary_barn', [(8, -6, 'm'), (9, -2, 'w'), (7, 3, 'm'), (10, 7, 'c'), (5, 10, 'w')],
                             [(40, -12, -8, -30, 2, 'hurry', 'w', 'shawl_bundle'), (38, 14, -10, 26, 4, 'hurry', 'm', 'trunk'), (36, 6, -6, 18, 7, 'brisk', 'c', 'basket'),
                              (42, -4, -9, -16, 10, 'hurry', 'm', 'bundle', 'd'), (39, 10, -8, 12, 13, 'brisk', 'w', 'featherbed', 'd')], 0)),
@@ -915,6 +1239,11 @@ def build():
             stop['stage']['teams'] = s['teams']()
             # T-3815: nobody is in a moving team's way when it comes.
             give_way(stop['stage']['cast'], stop['stage']['teams'], frame(s['anchor'])[1])
+        # T-3830: a fire company's crew rides and runs with its own engine (not stepped out of its way).
+        if 'crew' in s:
+            stop['stage']['cast'] = make_way_for_lines(stop['stage']['cast'], s['hoses']()) + s['crew']()
+        for key in ('hoses', 'suction'):
+            if key in s: stop['stage'][key] = s[key]()
         if 'props' in s:
             stop['stage']['props'] = s['props']()
             # T-3814: nothing is set down where someone stands or walks.
@@ -945,7 +1274,7 @@ def build():
         'ambience': {'season': 'fall'},
         'opening': {'text': OPENING, 'read_s': read_s(OPENING)},
         'stops': stops, 'legs': legs, 'endings': endings, 'keepsake': KEEPSAKE,
-        'evidence': evidence, 'liberties': [C.LIBERTY, 'L-1871-fire-night-3814'],
+        'evidence': evidence, 'liberties': [C.LIBERTY, 'L-1871-fire-night-3814', 'L-1871-firemen-3830'],
     }
     assert len(PREMISE) <= 260, len(PREMISE)
     for s in stops:
@@ -1029,7 +1358,8 @@ def main(check=False):
         perf = {k: (perf[k] if k in perf else tuned[k]) for k in order}
     dbody = json.dumps(perf, indent=2, ensure_ascii=False) + '\n'
     sbody = json.dumps(scene_with_anchors(), indent=2, ensure_ascii=False) + '\n'
-    outs = [(path, body), (dpath, dbody), (SCENE_PATH, sbody)]
+    rbody = json.dumps(roam_doc(), indent=2, ensure_ascii=False) + '\n'
+    outs = [(path, body), (dpath, dbody), (SCENE_PATH, sbody), (ROAM_PATH, rbody)]
     if check:
         stale = [str(p.relative_to(ROOT)) for p, b in outs if not p.exists() or p.read_text() != b]
         if stale: raise SystemExit('stale: ' + ', '.join(stale) + '; run build.py')

@@ -305,14 +305,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "50-50",
-    "low": 50,
-    "high": 50,
+    "value": "41-41",
+    "low": 41,
+    "high": 41,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "bridge tender",
+    "value": "freight handler",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -342,7 +342,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 50",
+     "value": "About 41",
      "grade": "reconstructed"
     },
     {
@@ -357,12 +357,12 @@
     },
     {
      "label": "Work",
-     "value": "Bridge tender",
+     "value": "Freight handler",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "The Clark Street bridge",
+     "value": "A propeller at her quay on the river",
      "grade": "reconstructed"
     }
    ],
@@ -373,7 +373,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1821 in Mecklenburg. He lodges in a boarding house of river men near Lake Street and the river, and works as a bridge tender. He tends the Clark Street bridge, swinging it for the vessels and the tugs, on the night watch."
+     "He was born about 1830 in Mecklenburg. He lodges in a boarding house of river men near Lake Street and the river, and works as a freight handler. In the shipping season he trucks the goods up and down the dock between the vessels and the warehouses; this week, a propeller at her quay on the river."
     ]
    }
   },
@@ -396,7 +396,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "porter",
+    "value": "freight handler",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -441,12 +441,12 @@
     },
     {
      "label": "Work",
-     "value": "Porter",
+     "value": "Freight handler",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A commission house on South Water Street",
+     "value": "A propeller at her quay on the river",
      "grade": "reconstructed"
     }
    ],
@@ -457,7 +457,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1852 in Württemberg. He lodges in a boarding house of river men near Lake Street and the river, and works as a porter. He works for a commission house on South Water Street, at the door and on the walk among the barrels, crates and drays."
+     "He was born about 1852 in Württemberg. He lodges in a boarding house of river men near Lake Street and the river, and works as a freight handler. In the shipping season he trucks the goods up and down the dock between the vessels and the warehouses; this week, a propeller at her quay on the river."
     ]
    }
   },
@@ -473,14 +473,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "31-31",
-    "low": 31,
-    "high": 31,
+    "value": "28-28",
+    "low": 28,
+    "high": 28,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "drayman",
+    "value": "sailor",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -510,7 +510,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 31",
+     "value": "About 28",
      "grade": "reconstructed"
     },
     {
@@ -525,12 +525,12 @@
     },
     {
      "label": "Work",
-     "value": "Drayman",
+     "value": "Sailor",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A warehouse on South Water Street",
+     "value": "A propeller at her quay on the river",
      "grade": "reconstructed"
     }
    ],
@@ -541,7 +541,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1840 in Hanover. He lodges in a boarding house of river men near Lake Street and the river, and works as a drayman. He works for a warehouse on South Water Street, at the door and on the walk among the barrels, crates and drays."
+     "He was born about 1843 in Hanover. He lodges in a boarding house of river men near Lake Street and the river, and works as a sailor. In the shipping season he is a hand aboard a propeller at her quay on the river, and lives aboard her while she lies in port."
     ]
    }
   },
@@ -557,14 +557,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "30-30",
-    "low": 30,
-    "high": 30,
+    "value": "27-27",
+    "low": 27,
+    "high": 27,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "porter",
+    "value": "freight handler",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -594,7 +594,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 30",
+     "value": "About 27",
      "grade": "reconstructed"
     },
     {
@@ -609,12 +609,12 @@
     },
     {
      "label": "Work",
-     "value": "Porter",
+     "value": "Freight handler",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A commission house on South Water Street",
+     "value": "A propeller at her quay on the river",
      "grade": "reconstructed"
     }
    ],
@@ -625,7 +625,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1841 in Westphalia. He lodges in a boarding house of river men near Lake Street and the river, and works as a porter. He works for a commission house on South Water Street, at the door and on the walk among the barrels, crates and drays."
+     "He was born about 1844 in Westphalia. He lodges in a boarding house of river men near Lake Street and the river, and works as a freight handler. In the shipping season he works the cargoes in and out of the vessels at the river's quays; this week, a propeller at her quay on the river."
     ]
    }
   },
@@ -648,7 +648,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "porter",
+    "value": "freight handler",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -693,12 +693,12 @@
     },
     {
      "label": "Work",
-     "value": "Porter",
+     "value": "Freight handler",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A wholesale grocer's on South Water Street",
+     "value": "A propeller at her quay on the river",
      "grade": "reconstructed"
     }
    ],
@@ -709,7 +709,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1850 in Prussia. He lodges in a boarding house of river men near Lake Street and the river, and works as a porter. He works for a wholesale grocer's on South Water Street, at the door and on the walk among the barrels, crates and drays."
+     "He was born about 1850 in Prussia. He lodges in a boarding house of river men near Lake Street and the river, and works as a freight handler. In the shipping season he trucks the goods up and down the dock between the vessels and the warehouses; this week, a propeller at her quay on the river."
     ]
    }
   }

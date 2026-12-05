@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { placeRecord, walkGrid } from './places.js';
 import { inspectObjects } from './places-objects.js';
+import { placeModes } from './places-modes.js';
 import { createCleanupEditor } from './places-cleanup-editor.js';
 import { createCleanupView } from './places-cleanup-view.js';
 import { installPlaceDrag } from './places-drag.js';
@@ -93,7 +94,7 @@ function loading(message, fraction = null) {
   }
 }
 
-function placesTour({ record, walker, navigatorUi, say }) {
+function placesTour({ record, walker, navigatorUi, prepareWalk, say }) {
   const overlay = createTourOverlay({ onSkip: finish });
   const point = () => ({ ...walker.enu, yaw: walker.bearingDeg });
   const gamepad = () => backends.name === 'gamepad';
@@ -129,7 +130,10 @@ function placesTour({ record, walker, navigatorUi, say }) {
   }
   function finish() { step = -1; overlay.paint(null); }
   return {
-    start() { navigatorUi.dock(); canvas.focus({ preventScroll: true }); show(0); },
+    start() {
+      if (!prepareWalk()) return;
+      navigatorUi.dock(); canvas.focus({ preventScroll: true }); show(0);
+    },
     escape() { if (step >= 0) finish(); },
     tick() {
       if (step < 0) return;
@@ -374,7 +378,7 @@ async function boot() {
     ui: { layer: $('touch-layer'), stick: $('stick'), knob: $('stick-knob') },
   });
   const normalControls = () => started ? (coarse ? touch : mouse) : null;
-  const tour = placesTour({ record, walker, navigatorUi, say: (line) => hud.say(line) });
+  const tour = placesTour({ record, walker, navigatorUi, prepareWalk: () => !cleanupEditor || cleanupEditor.resumeWalk(), say: (line) => hud.say(line) });
   $('guide-tour-title').textContent = 'Explore a place';
   $('guide-tour').querySelector('.nav-sub').textContent = 'Try the controls one step at a time. Skip whenever you like.';
   $('tour-start').addEventListener('click', () => { hud.setPanel(false); tour.start(); });
@@ -439,21 +443,33 @@ async function boot() {
   void offerVR();
   let inspection;
   let cleanup;
-  let cleanupEditor;
+  let cleanupEditor, modes;
+  let pointerType = '', objectGesture = false;
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && document.pointerLockElement === canvas) document.exitPointerLock();
+  }, { capture: true });
   const appPanelOpen = panelOpen;
   panelOpen = () => !!inspection?.active || !!cleanupEditor?.active || (cleanupEditor?.walking
     ? otherPanelOpen() : !!cleanup?.active || appPanelOpen());
   canvas.addEventListener('pointerdown', (event) => {
+    pointerType = event.pointerType; objectGesture = false;
     if (!started || panelOpen() || xrMode?.presenting || windowMode.on) return;
     if (event.pointerType === 'touch') backends.activate(touch);
     else if (event.pointerType === 'mouse') backends.activate(mouse);
   }, { capture: true });
   canvas.addEventListener('click', (event) => {
-    if (!started || panelOpen() || backends.active !== mouse || mouse.isLocked || mouse.dragged) return;
+    if (!started || pointerType !== 'mouse' || event.button !== 0 || event.defaultPrevented || objectGesture
+        || windowMode.on || xrMode?.presenting || otherPanelOpen() || document.querySelector('dialog[open]')
+        || mouse.isLocked || mouse.dragged) return;
+    if (navigatorUi.level || cleanup?.active && !cleanupEditor?.walking) {
+      if (!cleanupEditor?.resumeWalk()) return;
+      navigatorUi.dock(); backends.activate(mouse); mouse.lock(); return;
+    }
+    if (panelOpen() || backends.active !== mouse) return;
     const rect = canvas.getBoundingClientRect();
     const point = { x: (event.clientX - rect.left) * 2 / rect.width - 1,
       y: 1 - (event.clientY - rect.top) * 2 / rect.height };
-    if (cleanupEditor?.walking || !inspection?.open(point)) mouse.lock();
+    if ((cleanupEditor?.walking && cleanupEditor.view !== 'original') || !inspection?.open(point)) mouse.lock();
   });
   canvas.addEventListener('webglcontextlost', () => {
     started = false;
@@ -539,12 +555,15 @@ async function boot() {
     world, catalog: furnitureCatalog, shellHeight: terrain.shellHeight,
     loadModel: (piece) => loadFurnitureModel(loader, piece, catalogURL),
   }) : null;
+  const capturePose = () => ({ local_e: walker.state.e, local_n: walker.state.n,
+    yaw_deg: walker.bearingDeg, pitch_deg: walker.state.pitch * 180 / Math.PI });
+  const restorePose = pose => walker.teleport(pose);
   cleanup = createCleanupView({ record, refinedScene: gltf.scene, world,
+    onSourceReady: scene => inspection?.useScannedModel(scene),
+    scannedHidden: () => inspection?.hiddenIds || [],
     loadOriginal: async (file) => (await loadPlaceModel(loader, file, url, config.dataset.reviewBase,
       record.cleanupReview.parts ?? record.modelIntegrity?.[file])).scene,
-    capturePose: () => ({ local_e: walker.state.e, local_n: walker.state.n,
-      yaw_deg: walker.bearingDeg, pitch_deg: walker.state.pitch * 180 / Math.PI }),
-    restorePose: (saved) => walker.teleport(saved),
+    capturePose, restorePose,
     showEntry: snapBack,
     furniture, furnitureCatalog,
     shellHeight: terrain.shellHeight,
@@ -566,7 +585,8 @@ async function boot() {
   // Editor draft restoration needs the declared catalog to preserve saved placements.
   if (cleanup && !catalogUnavailable) {
     cleanupEditor = createCleanupEditor({
-      record, replay: cleanup, furnitureCatalog, furnishedPlan, prepare() {
+      record, replay: cleanup, furnitureCatalog, furnishedPlan, catalogURL, capturePose, restorePose,
+      onMode: mode => modes?.select(mode), onLibrary: () => modes?.library(), prepare() {
         intent.clear();
         if (document.pointerLockElement) document.exitPointerLock();
       },
@@ -579,7 +599,11 @@ async function boot() {
     });
     apps.push(cleanupEditor.app);
     navigatorUi.register(cleanupEditor.app);
-    installPlaceDrag({ canvas, camera, cleanup, editor: cleanupEditor, cell: record.walk.cell });
+    modes = placeModes({ root: $('navigator'), navigatorUi, editor: cleanupEditor, record, spanish: LANG === 'es' });
+    installPlaceDrag({ canvas, camera, cleanup, editor: cleanupEditor, cell: record.walk.cell,
+      canEdit: () => !windowMode.on && !xrMode?.presenting && !otherPanelOpen() && !document.querySelector('dialog[open]'),
+      consume: () => { objectGesture = true; } });
+    if (!await cleanupEditor.baseline()) throw new Error('The scanned source could not be opened.');
   }
   renderer.render(world, camera);
   if (gl.isContextLost()) return;
@@ -615,6 +639,7 @@ async function boot() {
     started = true;
     backends.activate(coarse ? touch : mouse);
     canvas.focus({ preventScroll: true });
+    if (cleanupEditor && !withTour) cleanupEditor.resumeWalk();
     if (withTour) tour.start();
     if (!coarse && !mouse.dragLook && backends.active === mouse) mouse.lock();
     if (editStatus) hud.say(editStatus, 7000);
@@ -631,7 +656,7 @@ async function boot() {
     cleanup?.advance(dt);
     backends.active?.update(dt);
     const inspect = intent.takeInteract();
-    if (!cleanup?.active && !panelOpen() && inspect) inspection?.open(inspect.point);
+    if ((!cleanup?.active || cleanupEditor?.view === 'original') && !panelOpen() && inspect) inspection?.open(inspect.point);
     if (!panelOpen()) walker.update(dt, intent);
     else intent.clearLook();
     navigation.update(pose());

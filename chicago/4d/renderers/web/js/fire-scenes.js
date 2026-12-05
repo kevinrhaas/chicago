@@ -145,6 +145,20 @@ export const FLEE_MIN = 45;
  * would do), kept the same plan to plan so a team is not built again.
  */
 export const MOVERS = Object.freeze({
+  // T-3830 (the owner, 2026-11-28: "like the firemen could be on a loop / So you could stand and see
+  // them pass"): a steam fire engine and a hose carriage (fire-engines.js on a town team), their
+  // companies riding on them and, beside the carriage, running; toward the fire until the Water
+  // Works has burned, and after it toward the river (`engine`: their lane is the river's then,
+  // riverLane): "seventeen steam engines, fifty-four hose carts" (A p. 702); "After the Water Works
+  // burned, the firemen could do little good with their engines, except on the banks of the river"
+  // (A p. 710). Their crews (`crew`: where each rides, vehicle-local; `run`: beside it on foot). A
+// phone keeps the engine with its driver and engineer; the hose carriage is the desktop tiers'.
+  engine: { team: 'brewery_wagon_canal_1871', body: 'steamer', pace: 4.2, toward: true, engine: true, after: 'A pp. 702, 710',
+    crew: [{ key: 'driver', seat: [0.2, 1.49, 1.16] }, { key: 'engineer', seat: [0.22, 0.52, -1.66], pose: 'stand' },
+      { key: 'box', seat: [-0.2, 1.49, 1.16], tier: 'desktop' }] },
+  hose: { team: 'grocer_wagon_lake_street_1871', body: 'hose_carriage', pace: 4.2, toward: true, engine: true, tier: 'desktop', after: 'A pp. 702, 710',
+    crew: [{ key: 'driver', seat: [0, 1.59, 1.04] }, { key: 'step_l', seat: [0.3, 0.5, -1.62], pose: 'stand' },
+      { key: 'step_r', seat: [-0.3, 0.5, -1.62], pose: 'stand', tier: 'desktop' }, { key: 'runner', run: [1.6, -2.4], tier: 'desktop' }] },
   express: { team: 'express_wagon_south_clark_1871', load: 'load_household', pace: 3.0, after: 'A p. 729' },
   dray: { team: 'grocer_wagon_twelfth_1871', load: 'load_dry_goods', pace: 1.7, after: 'A pp. 725, 756' },
   burning: { team: 'livery_wagon_south_wabash_1871', load: 'load_household', burning: true, pace: 2.6, tier: 'desktop', after: 'A p. 736' },
@@ -154,11 +168,22 @@ export const MOVERS = Object.freeze({
 });
 /** The movers by what the street is (and, ahead of the fire, by how near it is). */
 export const TRAFFIC = Object.freeze({
-  ahead: ['express', 'dray', 'empty', 'rider'],
-  hurry: ['express', 'burning', 'dray', 'rider', 'empty'],
+  ahead: ['engine', 'hose', 'express', 'dray', 'empty', 'rider'],
+  hurry: ['engine', 'hose', 'express', 'burning', 'dray', 'rider', 'empty'],
   fleeing: ['express', 'burning', 'rider', 'runaway'],
-  watching: ['express', 'empty', 'rider'],
+  watching: ['engine', 'hose', 'express', 'empty', 'rider'],
 });
+/** T-3830: the Water Works burned at 3:20 Monday morning (the Board of Public Works' report, A p. 742). */
+export const WATER_WORKS_MIN = minutesOf('1871-10-09T03:20');
+/** T-3830: the rain that ended the fire, 11 Monday night (A p. 742): no engines after it. */
+export const RAIN_MIN = minutesOf('1871-10-09T23:00');
+/** T-3830: after the Water Works, engines pass on a street only this near the river (m). */
+export const RIVER_NEAR_M = 500;
+/** T-3830: after the Water Works, a visitor this near a bridge's end finds an engine drafting there (m). */
+export const DRAFT_NEAR_M = 70;
+/** T-3830: the firemen's figure and dress. */
+export const FIREMAN_DRESS = 'anonymous_working_driver_1904';
+export const FIREMAN_WEAR = 'fireman_1871';
 /** The movers' stretch: from this far behind the visitor (toward the fire) to this far ahead (m). */
 export const TEAM_BACK_M = 70;
 export const TEAM_AHEAD_M = 80;
@@ -200,6 +225,23 @@ export function stopScenes(jaunt, anchorAt) {
     if (!Number.isFinite(m) || !a || !Array.isArray(st.stage?.cast) || !st.stage.cast.length) continue;
     out.push({ id: st.id, anchor: { e: a.local_e ?? a.e, n: a.local_n ?? a.n }, m, stage: st.stage, caption: st.stage.caption ?? null,
       teams: Array.isArray(st.stage.teams) && st.stage.teams.length > 0 });
+  }
+  return out;
+}
+
+/**
+ * T-3830 (the owner, 2026-12-04, on Forquer Street): free roam's own fire scenes, the ones that are
+ * no stop of the jaunt (data/fire/1871_scenes.json, written by the jaunt's build.py: the "Chicago"
+ * No. 5 at its plug at Forquer and Jefferson at 9:35). Each is played as a stop's scene is, from
+ * its stand at its hour: the same { id, anchor, m, stage, caption, teams }.
+ */
+export function roamScenes(doc) {
+  const out = [];
+  for (const sc of doc?.scenes ?? []) {
+    const m = minutesOf(`${sc.date}T${sc.hour}`), at = sc.stand;
+    if (!Number.isFinite(m) || !Number.isFinite(at?.e) || !Number.isFinite(at?.n) || !Array.isArray(sc.stage?.cast) || !sc.stage.cast.length) continue;
+    out.push({ id: `roam:${sc.id}`, anchor: { e: at.e, n: at.n }, m, stage: sc.stage, caption: sc.stage.caption ?? null,
+      teams: Array.isArray(sc.stage.teams) && sc.stage.teams.length > 0 });
   }
   return out;
 }
@@ -301,6 +343,119 @@ export function towardFire(e, n, minute, catchAt) {
   return null;
 }
 
+/** T-3830: a way moved `left` m to its left and `along` m on (its first leg's line). */
+function offsetWay(way, left, along) {
+  const out = [];
+  for (let i = 0; i < way.length; i++) {
+    const a = way[Math.max(0, i - 1)], b = way[Math.min(way.length - 1, i === 0 ? 1 : i)];
+    const de = b[0] - a[0], dn = b[1] - a[1], L = Math.hypot(de, dn) || 1, fe = de / L, fn = dn / L;
+    out.push([round2(way[i][0] - fn * left + fe * along), round2(way[i][1] + fe * left + fn * along)]);
+  }
+  return out;
+}
+
+/** T-3830: how far off the deck's edge onto the quay a drafting engine stands (m), how far short of
+ *  the water's edge along the deck (m), and the lengths of line tried back toward the street (m). */
+export const QUAY_M = 3.2;
+export const DRAFT_BACK_M = 5;
+export const DRAFT_LINES_M = [22, 16, 11, 8];
+
+/** A drafting engine's ground plan at `bank` on `side` (1 right of the deck's way out over the
+ *  water, -1 left), its line `reach` m long: the engine (facing back from the water), its footprint
+ *  and line points, the suction's end and the pipe's aim. Pure. */
+function draftPlan(bank, side, reach) {
+  const fe = -bank.ax[0], fn = -bank.ax[1];              // the engine faces back from the water
+  const re = fn, rn = -fe;                                // its right
+  const along = Math.max(0, bank.water - DRAFT_BACK_M), lat = side * (bank.width / 2 + QUAY_M);
+  // (The deck's right, looking out over the water, is the engine's left: it faces back.)
+  const P = [round2(bank.end[0] + bank.ax[0] * along - re * lat), round2(bank.end[1] + bank.ax[1] * along - rn * lat)];
+  const s = -side;                                        // away from the deck, in the engine's frame
+  const pt = (f, r) => [round2(P[0] + fe * f + re * r), round2(P[1] + fn * f + rn * r)];
+  const foot = [];
+  for (const f of [-2, 0, 2, 4, 5.5]) for (const r of [-1.2, 0, 1.2]) foot.push(pt(f, r));
+  const line = [pt(-0.2, s * 0.9), pt(1.5, s * 1.4), ...(reach > 12 ? [pt(12, s * 1.4)] : []), pt(reach, s * 1.3)];
+  const pipe = line[line.length - 1], hold = pt(reach - 1.7, s * 1.35);
+  const W = pt(-(DRAFT_BACK_M + 2.5), 0);
+  const aim = { e: round2(pipe[0] + fe * 5 + re * s * 9), n: round2(pipe[1] + fn * 5 + rn * s * 9), y: 5.5 };
+  return { P, heading: round2(deg(fe, fn)), hand: s > 0 ? 'r' : 'l', foot, line, pipe, hold, W, aim };
+}
+
+/**
+ * T-3830: the street bridges' ends where an engine can draw from the river: for each deck end
+ * (city-context.js bridgeDecks), the way out over the water (`ax`, unit), how far along it the
+ * water begins (`water`, m, found with `isWater(e, n)`), and the deck's widths; then, where
+ * `open(e, n)` (no building there) is given, the quay beside the deck an engine stands on (`side`)
+ * and the line it can run back (`reach`): an end with no room on either side is left out. Pure.
+ */
+export function riverBanks(decks, isWater, open = null) {
+  const out = [];
+  for (const d of decks ?? []) {
+    const [p, q] = d.ends ?? [];
+    if (!p || !q) continue;
+    const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (!(L > 10)) continue;
+    for (const [a, b] of [[p, q], [q, p]]) {
+      const ax = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
+      let water = null;
+      for (let x = 0; x <= L / 2; x += 1) if (isWater(a[0] + ax[0] * x, a[1] + ax[1] * x)) { water = x; break; }
+      if (water === null) continue;
+      const bank = { id: d.id, end: [round2(a[0]), round2(a[1])], ax: [round2(ax[0] * 1e4) / 1e4, round2(ax[1] * 1e4) / 1e4], water, y: d.y ?? null,
+        width: d.width_m ?? 12, roadway: d.roadway_m ?? 9, side: 1, reach: DRAFT_LINES_M[0] };
+      if (typeof open === 'function') {
+        const dry = ([e, n]) => open(e, n) && !isWater(e, n);
+        let fit = null;
+        for (const side of [1, -1]) {
+          for (const reach of DRAFT_LINES_M) {
+            const g = draftPlan(bank, side, reach);
+            if (g.foot.every(dry) && g.line.every(dry) && dry(g.hold) && isWater(g.W[0], g.W[1])) { fit = { side, reach }; break; }
+          }
+          if (fit) break;
+        }
+        if (!fit) continue;
+        Object.assign(bank, fit);
+      }
+      out.push(bank);
+    }
+  }
+  return out;
+}
+
+/** T-3830: which of a street's lanes leads to the river ('away': head to foot; 'toward': foot to
+ *  head), from where its stretch's two ends are to the nearest bridge end; null far from it. */
+export function riverLane(c, s, dir, banks) {
+  if (!Array.isArray(banks) || !banks.length) return null;
+  const near = (e, n) => Math.min(...banks.map((b) => Math.hypot(b.end[0] - e, b.end[1] - n)));
+  const [e, n] = alongChain(c, s);
+  if (near(e, n) > RIVER_NEAR_M) return null;
+  const head = Math.max(1, Math.min(c.len - 1, s - dir * TEAM_BACK_M)), foot = Math.max(1, Math.min(c.len - 1, s + dir * TEAM_AHEAD_M));
+  const [he, hn] = alongChain(c, head), [fe, fn] = alongChain(c, foot);
+  return near(fe, fn) <= near(he, hn) ? 'away' : 'toward';
+}
+
+/**
+ * T-3830: an engine at a bridge's end drafting from the river (A p. 710): it stands on the quay
+ * beside the deck, facing back from the water, its suction hose over the edge into the river, its
+ * line run back toward the street to a pipeman (and a man holding the hose behind him) wetting the
+ * fronts across the way. `bank` a riverBanks entry. Returns the stage's { team, cast, hoses, suction }.
+ */
+export function draftingEngine(bank) {
+  const M = MOVERS.engine;
+  const g = draftPlan(bank, bank.side ?? 1, bank.reach ?? DRAFT_LINES_M[0]);
+  const { P, heading, pipe, hold, aim } = g;
+  const face = round2(deg(aim.e - pipe[0], aim.n - pipe[1]));
+  const who = (key, name, x) => ({ extra: `fire_roam_draft_${key}`, dress: FIREMAN_DRESS, wear: FIREMAN_WEAR, name, after: M.after, ...x });
+  return {
+    team: { team: M.team, mover: 'draft', at: P, heading, body: 'steamer', working: 1, after: M.after, beats: [] },
+    cast: [
+      who('engineer', 'A steam engineer (unnamed)', { at: P, heading, pose: 'stand', ride: { team: M.team, seat: [0.22, 0.52, -1.66], heading: 0 }, beats: [] }),
+      who('pipeman', 'A pipeman (unnamed)', { at: pipe, heading: face, hands: 'pipe', beats: [] }),
+      who('holder', 'A fireman holding the hose (unnamed)', { at: hold, heading: round2(deg(pipe[0] - hold[0], pipe[1] - hold[1])), hands: 'line', tier: 'desktop', beats: [] }),
+    ],
+    hoses: [{ team: M.team, side: g.hand, path: g.line, pipe: 'fire_roam_draft_pipeman', holders: ['fire_roam_draft_holder'], aim, stream: 2, laid: 'all' }],
+    suction: [{ team: M.team, side: g.hand === 'r' ? 'l' : 'r', to: { e: g.W[0], n: g.W[1], y: 0.1 } }],
+  };
+}
+
 const pathLen = (p) => { let L = 0; for (let i = 1; i < p.length; i++) L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return L; };
 
 /**
@@ -312,10 +467,15 @@ const pathLen = (p) => { let L = 0; for (let i = 1; i < p.length; i++) L += Math
  * sets off once the last in its lane is TEAM_GAP_M on, and late enough that it is still that far
  * behind when the one ahead reaches the foot. Empty where the street is too short for a team.
  */
-export function planTraffic({ c, s, dir, kind, dm, seed }) {
-  const out = { teams: [], riders: [] };
-  const list = kind === 'ahead' && finite(dm) && dm <= HURRY_MIN ? TRAFFIC.hurry : TRAFFIC[kind];
+export function planTraffic({ c, s, dir, kind, dm, seed, minute = null, banks = null, skip = [] }) {
+  const out = { teams: [], riders: [], crew: [] };
+  let list = kind === 'ahead' && finite(dm) && dm <= HURRY_MIN ? TRAFFIC.hurry : TRAFFIC[kind];
   if (!list || !c) return out;
+  // T-3830: the engines go toward the fire, and once the Water Works has burned toward the river,
+  // on a street near it; none after the rain.
+  const river = finite(minute) && minute >= WATER_WORKS_MIN ? riverLane(c, s, dir, banks) : null;
+  const engines = !finite(minute) || (minute < RAIN_MIN && (minute < WATER_WORKS_MIN || river));
+  list = list.filter((k) => !skip.includes(k) && (!MOVERS[k].engine || engines));
   const head = Math.max(1, Math.min(c.len - 1, s - dir * TEAM_BACK_M)), foot = Math.max(1, Math.min(c.len - 1, s + dir * TEAM_AHEAD_M));
   if (Math.abs(s - head) < TEAM_END_CLEAR_M || Math.abs(foot - s) < TEAM_END_CLEAR_M) return out;
   // The lane on the roadway's right, a quarter of its width out from the middle.
@@ -327,7 +487,8 @@ export function planTraffic({ c, s, dir, kind, dm, seed }) {
   // Each lane's passes, in order: { t, pace } (their own way's length L).
   const passes = { away: [], toward: [] };
   const free = {};          // when each mover is back at its head, hidden
-  const lanes = { away: list.filter((k) => !MOVERS[k].toward), toward: list.filter((k) => MOVERS[k].toward) };
+  const laneOf = (k) => (MOVERS[k].engine && river ? river : MOVERS[k].toward ? 'toward' : 'away');
+  const lanes = { away: list.filter((k) => laneOf(k) === 'away'), toward: list.filter((k) => laneOf(k) === 'toward') };
   const beats = {};
   for (const side of ['away', 'toward']) {
     const movers = lanes[side];
@@ -360,7 +521,7 @@ export function planTraffic({ c, s, dir, kind, dm, seed }) {
   for (const k of list) {
     const M = MOVERS[k], b = beats[k];
     if (!b?.length) continue;
-    const way = ways[M.toward ? 'toward' : 'away'];
+    const way = ways[laneOf(k)];
     const start = way[0], heading = round2(deg(way[1][0] - start[0], way[1][1] - start[1]));
     const seq = [];
     if (b[0].t > 0.5) seq.push({ t: 0, hide: true });
@@ -371,7 +532,25 @@ export function planTraffic({ c, s, dir, kind, dm, seed }) {
         mount: { horse: RIDER_COAT }, ...tier, after: M.after, beats: seq });
     } else {
       out.teams.push({ team: M.team, mover: k, at: start, heading, ...(M.load ? { load: M.load } : {}), ...(M.burning ? { burning: true } : {}),
-        ...(M.loose ? { loose: b[0].t } : {}), ...tier, after: M.after, hidden: b[0].t > 0.5, beats: seq });
+        ...(M.loose ? { loose: b[0].t } : {}), ...(M.body ? { body: M.body, working: 0 } : {}), ...tier, after: M.after, hidden: b[0].t > 0.5, beats: seq });
+      // T-3830: its company, shown and hidden with it, riding where they ride or running beside it.
+      for (const cr of M.crew ?? []) {
+        const who = { extra: `fire_roam_${k}_${cr.key}`, dress: FIREMAN_DRESS, wear: FIREMAN_WEAR, name: `A fireman of the ${k === 'engine' ? 'engine' : 'hose carriage'} (unnamed)`,
+          ...(cr.tier ? { tier: cr.tier } : M.tier ? { tier: M.tier } : {}), after: M.after };
+        if (cr.run) {
+          // On foot beside it: its way, `run[0]` m to its left and `run[1]` m along from its root.
+          const runWay = offsetWay(way, cr.run[0], cr.run[1]);
+          const rs = [];
+          if (b[0].t > 0.5) rs.push({ t: 0, hide: true });
+          for (const x of b) rs.push(x.hide ? x : { t: x.t, place: runWay[0], heading, show: true, walk: runWay.slice(1), pace: x.pace });
+          out.crew.push({ ...who, at: runWay[0], heading, beats: rs });
+          continue;
+        }
+        const cs = [];
+        if (b[0].t > 0.5) cs.push({ t: 0, hide: true });
+        for (const x of b) cs.push(x.hide ? x : { t: x.t, show: true });
+        out.crew.push({ ...who, at: start, heading, ...(cr.pose ? { pose: cr.pose } : {}), ride: { team: M.team, seat: cr.seat, heading: 0 }, beats: cs });
+      }
     }
   }
   return out;
@@ -383,7 +562,7 @@ export function planTraffic({ c, s, dir, kind, dm, seed }) {
  * Returns { id, kind, anchor: { e, n }, dm, street, stage } or { kind: 'none', anchor } where
  * nothing is staged.
  */
-export function planScenes({ visitor, minute, catchAt = () => null, finder, seq = 0, only = null } = {}) {
+export function planScenes({ visitor, minute, catchAt = () => null, finder, seq = 0, only = null, banks = null } = {}) {
   const anchor = visitor && Number.isFinite(visitor.e) && Number.isFinite(visitor.n) ? { e: visitor.e, n: visitor.n } : null;
   const none = (why) => ({ id: null, kind: 'none', why, anchor, stage: null, ...(only ? { only } : {}) });
   if (!anchor || !finder) return none('nowhere');
@@ -396,14 +575,27 @@ export function planScenes({ visitor, minute, catchAt = () => null, finder, seq 
   const here = catchAt(se, sn);
   const dm = finite(here) ? here - minute : null;
   const kind = streetKind(dm, minute);
-  if (kind === 'none') return { ...none(minute < FIRE_START_MIN ? 'before the fire' : 'burnt'), dm };
+  // T-3830: after the Water Works has burned, an engine drafting from the river at the bridge's end
+  // the visitor stands near (its team is the passing engine's: that one does not pass then). It
+  // works on a bank the fire has already crossed too, wetting what still stands.
+  const ww = finite(minute) && minute >= WATER_WORKS_MIN;
+  const bank = ww && minute < RAIN_MIN && Array.isArray(banks)
+    ? banks.map((b) => ({ b, d: Math.hypot(b.end[0] - anchor.e, b.end[1] - anchor.n) })).filter((x) => x.d <= DRAFT_NEAR_M).sort((x, y) => x.d - y.d)[0]?.b ?? null : null;
+  const draft = bank ? draftingEngine(bank) : null;
+  const draftOnly = () => ({ id: `fire-roam:${c.id}:draft:${bank.id}:${seq}`, kind, anchor, ...(only ? { only } : {}), dm: finite(dm) ? Math.round(dm) : null, street: c.name ?? c.id,
+    draft: bank.id, ww, stage: { liberty: 'L-1871-fire-night-3814', cast: draft.cast, props: [], teams: [draft.team], hoses: draft.hoses, suction: draft.suction } });
+  if (kind === 'none') return draft && only !== 'traffic' ? draftOnly() : { ...none(minute < FIRE_START_MIN ? 'before the fire' : 'burnt'), dm, ww };
   const toward = towardFire(se, sn, minute, catchAt);
   const dir = awayAlong(c, s, catchAt, toward);
   // The stretch, walked away from the fire: from behind the visitor to ahead of them.
   const head = Math.max(1, Math.min(c.len - 1, s - dir * BACK_M)), foot = Math.max(1, Math.min(c.len - 1, s + dir * AHEAD_M));
   const span = Math.abs(foot - head);
   // Shown and hidden out of the visitor's near view: at a street's end, none here.
-  if (span < MIN_STRETCH_M || Math.abs(s - head) < END_CLEAR_M || Math.abs(foot - s) < END_CLEAR_M) return { ...none('a short street'), dm };
+  if (span < MIN_STRETCH_M || Math.abs(s - head) < END_CLEAR_M || Math.abs(foot - s) < END_CLEAR_M) {
+    // (At a bridge's end the street stops: the engine drafting there is all its scene.)
+    if (draft) return draftOnly();
+    return { ...none('a short street'), dm, ww };
+  }
   const key = `${c.id}:${Math.round(s / 10)}:${kind}`;
   const seed = (k) => hash01(`${key}:${seq}:${k}`);
   const walkOff = c.width / 2 + Math.max(0.9, (c.walk || 2.4) / 2);
@@ -468,12 +660,15 @@ export function planScenes({ visitor, minute, catchAt = () => null, finder, seq 
     }
   }
   // The street's traffic, in its roadway (T-3816, the last part).
-  const traffic = planTraffic({ c, s, dir, kind, dm, seed });
-  cast.push(...traffic.riders);
+  const traffic = planTraffic({ c, s, dir, kind, dm, seed, minute, banks, skip: draft ? ['engine'] : [] });
+  cast.push(...traffic.riders, ...traffic.crew);
+  const teams = [...traffic.teams];
+  const extra = {};
+  if (draft) { teams.push(draft.team); cast.push(...draft.cast); extra.hoses = draft.hoses; extra.suction = draft.suction; }
   // Nothing to put in beside a jaunt scene: held as the street's kind, so it is not planned again each frame.
-  if (!cast.length && !traffic.teams.length) return { ...none('a jaunt scene'), dm, held: kind };
-  return { id: `fire-roam:${key}:${seq}`, kind, anchor, ...(only ? { only } : {}), dm: finite(dm) ? Math.round(dm) : null, street: c.name ?? c.id,
-    stage: { liberty: 'L-1871-fire-night-3814', cast, props, teams: traffic.teams } };
+  if (!cast.length && !teams.length) return { ...none('a jaunt scene'), dm, held: kind, ww };
+  return { id: `fire-roam:${key}:${seq}`, kind, anchor, ...(only ? { only } : {}), dm: finite(dm) ? Math.round(dm) : null, street: c.name ?? c.id, ww,
+    ...(draft ? { draft: bank.id } : {}), stage: { liberty: 'L-1871-fire-night-3814', cast, props, teams, ...extra } };
 }
 
 /**
@@ -485,6 +680,9 @@ export function planHolds(plan, { visitor, minute, clock = 0, catchAt = () => nu
   if (!plan?.anchor || !visitor) return false;
   if (Math.hypot(visitor.e - plan.anchor.e, visitor.n - plan.anchor.n) > REPLAN_M) return false;
   if (plan.kind !== 'none' && clock >= LOOP_S - 5) return false;
+  // T-3830: the Water Works burning sends the engines to the river; the rain sends them home.
+  if (finite(minute) && (plan.ww ?? false) !== (minute >= WATER_WORKS_MIN) && plan.ww !== undefined) return false;
+  if (finite(minute) && plan.draft && minute >= RAIN_MIN) return false;
   // A jaunt stop's own scene is the street: held while the visitor stays (main.js replans when it ends).
   if (plan.only === 'none') return true;
   const near = finder?.nearest?.(plan.anchor.e, plan.anchor.n);

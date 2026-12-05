@@ -25,15 +25,16 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 1301.768,
-    "local_n": 138.872,
-    "rotation_deg": 92.29,
+    "local_e": 1506.87,
+    "local_n": 36.064,
+    "rotation_deg": 3.69,
     "position_confidence": "inferred",
     "position_sources": [
       "andreas_1885_v2",
+      "usace_chicago_harbor_august_1869",
       "mitchell_1870_chicago_map"
     ],
-    "position_note": "Andreas: Sturges and the Buckinghams 'leased from the Illinois Central Railroad the ground where the Central elevators now stand' (vol. 2, p. 374), at the mouth; the engraving draws A to the west of B behind the railway's depot. Its spot along the bank, where T-3859 first set it, is the project's. Its river face is on the dock line 38 m off the channel's centre on the 1871 plan's river (traced from Mitchell's 1870 map), its long side along the bank. The footprint's origin is local E 1301.77 N 138.87.",
+    "position_note": "Andreas: Sturges and the Buckinghams 'leased from the Illinois Central Railroad the ground where the Central elevators now stand' (vol. 2, p. 374), at the mouth; the engraving draws A to the west of B behind the railway's depot. T-4005 set it where the Corps of Engineers' chart of August 1869 draws a house of its size (35 by 65 m on the chart, 1 inch to 300 feet): on the pier between the railway's two slips, its long side north and south along them, a little west of B. The chart is set on the 1871 plan by one shift (L-1871-river-mouth-slips-4005), so its spot is good to some tens of metres. Its water face is on the slip's wall, its siding on the side away from it. The footprint's origin is local E 1506.87 N 36.06.",
     "symbolic_location": "On the Illinois Central's ground at the mouth of the river, its south bank, west of B.",
     "uncertainty_m": 20,
     "placement_provisional": false,
@@ -47,19 +48,19 @@
         0
       ],
       [
-        30.48,
+        6.48,
         0
       ],
       [
+        6.48,
+        -12.0
+      ],
+      [
         30.48,
-        72.96
+        -12.0
       ],
       [
-        6.48,
-        72.96
-      ],
-      [
-        6.48,
+        30.48,
         60.96
       ],
       [
@@ -72,7 +73,7 @@
       "andreas_1885_v2",
       "harpers_weekly_1859_illinois_central_depot"
     ],
-    "note": "Andreas gives the elevator rebuilt on the same ground in 1873 as '100 by 200 feet on the ground' (vol. 2, p. 374); the 1871 house is taken at that size (inferred). Its heights are the engraving's proportions to that width: the shoulders' wall 9.5 m, the bin house 17 m wide to its eave at 23.5 m, its ridge 27 m. The engine house adjoins at its east end, on the land side."
+    "note": "Andreas gives the elevator rebuilt on the same ground in 1873 as '100 by 200 feet on the ground' (vol. 2, p. 374); the 1871 house is taken at that size (inferred). Its heights are the engraving's proportions to that width: the shoulders' wall 9.5 m, the bin house 17 m wide to its eave at 23.5 m, its ridge 27 m. The engine house adjoins at its south end, on the land side."
   },
   "attributes": {
     "composition": {
@@ -308,9 +309,9 @@
             "name": "the engine house",
             "box": [
               6.48,
-              60.96,
+              -12.0,
               30.48,
-              72.96
+              0.0
             ],
             "storeys": [
               6.0
@@ -326,7 +327,7 @@
               "ridge": "x"
             },
             "faces": {
-              "N": {
+              "S": {
                 "bays": {
                   "n": 2,
                   "margin": 2.0
@@ -471,7 +472,7 @@
           {
             "at": [
               18.48,
-              71.36
+              -10.4
             ],
             "w": 1.8,
             "d": 1.8,
@@ -486,7 +487,7 @@
           {
             "at": [
               18.48,
-              71.36
+              -10.4
             ],
             "w": 2.1,
             "d": 2.1,
@@ -849,6 +850,27 @@
       "what_it_does_not_supply": [
         "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
         "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    },
+    {
+      "source_id": "usace_chicago_harbor_august_1869",
+      "citation": "U.S. Harbor Improvements — Lake Michigan — Chicago Harbor in August 1869. 1869-08. https://catalog.archives.gov/id/86744439",
+      "url": "https://catalog.archives.gov/id/86744439",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Both banks of river mouth",
+        "North pier, lighthouse enclosure and U.S. pier",
+        "Chicago Dock & Canal Co basin and water soundings",
+        "U.S. south pier labeled built in 1869",
+        "Illinois Central docks, slips and building outlines",
+        "Area explicitly marked in progress of being filled with earth",
+        "Earlier shorelines, including line labeled 1821",
+        "True meridian and graphic scale"
+      ],
+      "what_it_does_not_supply": [
+        "A validated WGS84 positional accuracy; dates of unrecorded construction between survey and 8 October 1871."
       ]
     }
   ],

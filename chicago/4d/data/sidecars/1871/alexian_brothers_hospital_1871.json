@@ -1,0 +1,363 @@
+{
+  "id": "alexian_brothers_hospital_1871",
+  "phase": "hospital_1871",
+  "name": "Alexian Brothers' Hospital, North Franklin Street",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/alexian_brothers_hospital_1871__hospital_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1868-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "note": "Standing by 1868 (inferred) and listed in the 1871 directory; burned in the fire of 8-10 October 1871."
+  },
+  "change_note": "",
+  "placement": {
+    "local_e": 114.263,
+    "local_n": 2356.616,
+    "rotation_deg": 269.14,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "position_note": "No. 546 North Franklin Street (the directory; Andreas: moved there in 1868, 'the house faced, in those days, upon Franklin'). Numbered like Dearborn Avenue in the 1909 table (old 538 = new 1416), No. 546 is just north of Schiller Street, west (even) side. Its middle stands at local E 114.3 N 2356.6, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "symbolic_location": "West side of North Franklin Street just north of Schiller Street.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        -10.5,
+        -7.5
+      ],
+      [
+        10.5,
+        -7.5
+      ],
+      [
+        10.5,
+        7.5
+      ],
+      [
+        -10.5,
+        7.5
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "note": "21.0 m across the front by 15.0 m deep: the period's type for its use, reconstructed."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "blocks": [
+          {
+            "name": "the hospital, enlarged about 1869",
+            "box": [
+              -10.5,
+              -7.5,
+              10.5,
+              7.5
+            ],
+            "storeys": [
+              4.0,
+              3.8,
+              3.6
+            ],
+            "wall": "brick_red",
+            "trim": "stone_trim",
+            "water_table": 0.4,
+            "belts": [
+              1
+            ],
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.6,
+              "brackets": 0.6
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 4.0,
+              "eave": 0.5,
+              "covering": "slate",
+              "ridge": "x"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "n": 7,
+                  "margin": 1.8
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.6,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.5,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.3,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      3
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "door_round",
+                    "w": 1.7,
+                    "h": 3.3,
+                    "sill": 0.0,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "n": 4,
+                  "margin": 1.8
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.6,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.5,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.3,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 4,
+                  "margin": 1.8
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.6,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.5,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.3,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "n": 7,
+                  "margin": 1.8
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.6,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.5,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.05,
+                    "h": 2.3,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "towers": [
+          {
+            "name": "the chapel's bell-cote over the front",
+            "at": [
+              0.0,
+              -6.7
+            ],
+            "z0": 11.4,
+            "plan": "square",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 1.8,
+                "h": 4.6,
+                "openings": {
+                  "kind": "round",
+                  "w": 0.7,
+                  "h": 1.5,
+                  "sill": 2.6,
+                  "hood": "none",
+                  "count": 1
+                },
+                "cornice": true,
+                "cornice_proj": 0.15
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.2,
+              "covering": "slate"
+            },
+            "finial": 0.9
+          }
+        ],
+        "steps": [
+          {
+            "block": 0,
+            "face": "S",
+            "s0": 9.5,
+            "s1": 11.5,
+            "n": 5,
+            "rise": 0.18,
+            "tread": 0.24
+          }
+        ],
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "Andreas p. 537: 'the fire reaching the building at 4 o'clock p. m., on Monday'"
+        },
+        "note": "No picture of this building is read: its form is the period's type for a hospital at the size its use needs (recipes.py), reconstructed; see L-1871-civic-houses-3955.",
+        "sources": [
+          "edwards_chicago_directory_1871",
+          "andreas_1885_v2"
+        ]
+      },
+      "confidence": "reconstructed",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "The period's type for its use, at its use's size; see L-1871-civic-houses-3955."
+    },
+    "function": {
+      "value": "hospital",
+      "confidence": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "The Alexian Brothers (Bro. Paul, superior); room for about seventy-five patients, twelve brothers. No. 546 North Franklin Street."
+    },
+    "built": {
+      "value": 1868,
+      "confidence": "inferred",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "In use there by 1868: vol. 2, 'Medical History', the hospitals (pp. 535-539)."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    }
+  ],
+  "research_note": "ALEXIAN BROTHERS' HOSPITAL, NORTH FRANKLIN STREET, built by T-3955 (Kevin 2026-12-04: 'I assume there are firehouses and police stations and hospitals from before the fire also and they burn too'; 'And also any jails?'). The Alexian Brothers (Bro. Paul, superior); room for about seventy-five patients, twelve brothers. No. 546 North Franklin Street. Read in: 'Hospitals and Asylums' (front matter; djvu.txt lines 5691-5723); vol. 2, 'Medical History', the hospitals (pp. 535-539); the city's 1909 'Plan of Re-numbering', Table Showing New and Old House Numbers, 'Dearborn Avenue' (p. 33). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-houses-3955).",
+  "research_doc": "",
+  "review_required": false
+}

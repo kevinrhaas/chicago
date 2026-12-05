@@ -1,3 +1,4 @@
+import { hasPlacesRules } from '../js/places-firebase.js';
 import { firestoreClient, usable, emailOk, emailId } from '../js/launch-rights.js';
 import { privateImportsEnabled } from './places-import-config.js';
 
@@ -8,6 +9,7 @@ function createRow(root, collection, email) {
 }
 
 export async function invitation({ account, projectId, endpoint }, join = false) {
+  if (!hasPlacesRules(projectId)) return 'setup';
   if (!account) return 'join';
   if (!usable(account) || !emailOk(account.email)) return 'verify';
   const db = firestoreClient({ projectId, account }), email = emailId(account.email);
@@ -37,6 +39,7 @@ export function importApprovals(account, projectId) {
   msg.setAttribute('role', 'status'); list.className = 'admin-people';
   section.append(title, list, msg);
   async function refresh() {
+    if (!hasPlacesRules(projectId)) { section.hidden = true; return; }
     const result = await db.list(waiting);
     if (!result.ok) { msg.textContent = 'Could not read import requests.'; return; }
     list.replaceChildren();

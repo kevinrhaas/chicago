@@ -1,0 +1,946 @@
+{
+  "id": "holy_family_church_1871",
+  "phase": "church_1866_1871",
+  "name": "Church of the Holy Family (Jesuit), Twelfth and May Streets",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/holy_family_church_1871__church_1866_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1866-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871",
+      "holy_family_parish_architectural_notes"
+    ],
+    "note": "Dedicated 15 August 1860 (Andreas vol. 2, p. 403); its nave lengthened to the south with a new front in 1866 (the parish's architectural notes), which is the state built here; listed at '12th, cor. May' in Edwards's 1871 directory. Its tower followed in 1874. The scene's phase ends with the fire, which it survived."
+  },
+  "change_note": "",
+  "history": "Father Arnold Damen's Jesuit church, begun in 1857 on open prairie, became one of the largest congregations in the city. The fire of October 1871 started about a mile to its east and burned away from it.",
+  "placement": {
+    "local_e": -1418.03,
+    "local_n": -2184.96,
+    "rotation_deg": 359.06,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "'HOLY FAMILY- 12th, cor. May' (Edwards 1871); 'on Twelfth Street, between May Street and Blue Island Avenue' (Andreas vol. 2, p. 403). Its front 0.5 m inside Twelfth Street's north building line on the 1871 plan (20 m with 2.5 m walks); its west transept on May Street's east building line, May Street taken at 1132 west on the address grid between the plan's Halsted and Ashland lines (as tools/build_landmarks.py does) with a 66-ft street's half-width, the plan not drawing it. The footprint's origin is local E -1418.03 N -2184.96.",
+    "symbolic_location": "North side of Twelfth Street at the north-east corner of May Street.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        6.1,
+        0.0
+      ],
+      [
+        32.0,
+        0.0
+      ],
+      [
+        32.0,
+        38.4
+      ],
+      [
+        38.1,
+        38.4
+      ],
+      [
+        38.1,
+        50.4
+      ],
+      [
+        32.0,
+        50.4
+      ],
+      [
+        32.0,
+        54.9
+      ],
+      [
+        6.1,
+        54.9
+      ],
+      [
+        6.1,
+        50.4
+      ],
+      [
+        0.0,
+        50.4
+      ],
+      [
+        0.0,
+        38.4
+      ],
+      [
+        6.1,
+        38.4
+      ]
+    ],
+    "confidence": "inferred",
+    "sources": [
+      "wikipedia_holy_family_church_chicago"
+    ],
+    "note": "85 feet (25.9 m) wide and, after 1866, 180 feet (54.9 m) long, 125 feet (38.1 m) across the transepts (Wikipedia, 'Holy Family Catholic Church (Chicago)'). The transepts' 12 m depth and their place toward the chancel are reconstructed."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "inferred",
+        "fire": {
+          "fate": "survived",
+          "left": "whole",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "Outside the burnt district: the fire crossed the West Division only south of Van Buren Street and east of Jefferson Street (Andreas vol. 2, pp. 717-718), and this building stood after it."
+        },
+        "blocks": [
+          {
+            "name": "the west aisle",
+            "box": [
+              6.1,
+              0.0,
+              13.55,
+              54.9
+            ],
+            "storeys": [
+              1.5,
+              12.0
+            ],
+            "wall": "brick_red",
+            "water_table": 0.6,
+            "cornice": {
+              "kind": "light",
+              "proj": 0.3,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 3.8,
+              "eave": 0.3,
+              "covering": "slate",
+              "ridge": "y"
+            },
+            "faces": {
+              "S": {
+                "levels": [
+                  1.5,
+                  5.0,
+                  7.0
+                ],
+                "bays": {
+                  "at": [
+                    3.7
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "door_pointed",
+                    "w": 1.8,
+                    "h": 4.0,
+                    "sill": 0.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "pointed",
+                    "w": 1.3,
+                    "h": 4.6,
+                    "sill": 1.6,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "at": [
+                    1.8999999999999986,
+                    20.4,
+                    24.9,
+                    29.4,
+                    33.9,
+                    38.4,
+                    42.9,
+                    47.4,
+                    51.9
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 0.9,
+                    "h": 0.8,
+                    "sill": 0.35,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "pointed",
+                    "w": 1.6,
+                    "h": 7.2,
+                    "sill": 2.4,
+                    "hood": "none"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": -0.3500000000000014,
+                    "w": 0.7,
+                    "proj": 0.4,
+                    "joints": false
+                  },
+                  {
+                    "s": 18.15,
+                    "w": 0.7,
+                    "proj": 0.4,
+                    "joints": false
+                  },
+                  {
+                    "s": 22.65,
+                    "w": 0.7,
+                    "proj": 0.4,
+                    "joints": false
+                  },
+                  {
+                    "s": 27.15,
+                    "w": 0.7,
+                    "proj": 0.4,
+                    "joints": false
+                  },
+                  {
+                    "s": 31.65,
+                    "w": 0.7,
+                    "proj": 0.4,
+                    "joints": false
+                  },
+                  {
+                    "s": 36.15,
+                    "w": 0.7,
+                    "proj": 0.4,
+                    "joints": false
+                  },
+                  {
+                    "s": 40.65,
+                    "w": 0.7,
+                    "proj": 0.4,
+                    "joints": false
+                  },
+                  {
+                    "s": 45.15,
+                    "w": 0.7,
+                    "proj": 0.4,
+                    "joints": false
+                  },
+                  {
+                    "s": 49.65,
+                    "w": 0.7,
+                    "proj": 0.4,
+                    "joints": false
+                  }
+                ],
+                "confidence": "reconstructed"
+              },
+              "E": "none",
+              "N": "blank"
+            },
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_west_division_plates"
+            ],
+            "note": "The west aisle's gabled front with its pointed doorway and lancet, as the engraving draws it left of the nave; the long side's lancets between buttresses are reconstructed after the east side the engraving shows."
+          },
+          {
+            "name": "the nave",
+            "box": [
+              13.55,
+              0.0,
+              24.55,
+              54.9
+            ],
+            "storeys": [
+              1.5,
+              15.0
+            ],
+            "wall": "brick_red",
+            "water_table": 0.6,
+            "cornice": {
+              "kind": "light",
+              "proj": 0.3,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 5.0,
+              "eave": 0.3,
+              "covering": "slate",
+              "ridge": "y"
+            },
+            "faces": {
+              "S": {
+                "levels": [
+                  1.5,
+                  6.0,
+                  5.5,
+                  3.5
+                ],
+                "bays": {
+                  "at": [
+                    5.5
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "door_pointed",
+                    "w": 3.2,
+                    "h": 5.0,
+                    "sill": 0.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "pointed",
+                    "w": 2.6,
+                    "h": 4.8,
+                    "sill": 0.5,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "oculus",
+                    "w": 2.2,
+                    "h": 2.2,
+                    "sill": 0.6,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "E": "blank",
+              "W": "blank",
+              "N": "blank"
+            },
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_west_division_plates"
+            ],
+            "note": "The nave's tall gabled front between the aisles: the main doorway, the pointed window over it and the round traceried light under the gable, as the engraving draws it."
+          },
+          {
+            "name": "the east aisle",
+            "box": [
+              24.55,
+              0.0,
+              32.0,
+              54.9
+            ],
+            "storeys": [
+              1.5,
+              12.0
+            ],
+            "wall": "brick_red",
+            "water_table": 0.6,
+            "cornice": {
+              "kind": "light",
+              "proj": 0.3,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 3.8,
+              "eave": 0.3,
+              "covering": "slate",
+              "ridge": "y"
+            },
+            "faces": {
+              "S": {
+                "levels": [
+                  1.5,
+                  5.0,
+                  7.0
+                ],
+                "bays": {
+                  "at": [
+                    3.7
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "door_pointed",
+                    "w": 1.8,
+                    "h": 4.0,
+                    "sill": 0.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "pointed",
+                    "w": 1.3,
+                    "h": 4.6,
+                    "sill": 1.6,
+                    "hood": "none"
+                  }
+                ],
+                "confidence": "reconstructed"
+              },
+              "E": {
+                "bays": {
+                  "at": [
+                    3.0,
+                    7.5,
+                    12.0,
+                    16.5,
+                    21.0,
+                    25.5,
+                    30.0,
+                    34.5,
+                    53.0
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 0.9,
+                    "h": 0.8,
+                    "sill": 0.35,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "pointed",
+                    "w": 1.6,
+                    "h": 7.2,
+                    "sill": 2.4,
+                    "hood": "none"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 0.75,
+                    "w": 0.7,
+                    "proj": 0.4,
+                    "joints": false
+                  },
+                  {
+                    "s": 5.25,
+                    "w": 0.7,
+                    "proj": 0.4,
+                    "joints": false
+                  },
+                  {
+                    "s": 9.75,
+                    "w": 0.7,
+                    "proj": 0.4,
+                    "joints": false
+                  },
+                  {
+                    "s": 14.25,
+                    "w": 0.7,
+                    "proj": 0.4,
+                    "joints": false
+                  },
+                  {
+                    "s": 18.75,
+                    "w": 0.7,
+                    "proj": 0.4,
+                    "joints": false
+                  },
+                  {
+                    "s": 23.25,
+                    "w": 0.7,
+                    "proj": 0.4,
+                    "joints": false
+                  },
+                  {
+                    "s": 27.75,
+                    "w": 0.7,
+                    "proj": 0.4,
+                    "joints": false
+                  },
+                  {
+                    "s": 32.25,
+                    "w": 0.7,
+                    "proj": 0.4,
+                    "joints": false
+                  },
+                  {
+                    "s": 50.75,
+                    "w": 0.7,
+                    "proj": 0.4,
+                    "joints": false
+                  }
+                ]
+              },
+              "W": "none",
+              "N": "blank"
+            },
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_west_division_plates"
+            ],
+            "note": "Where the engraving draws the tower of 1874, the east aisle's front is built as the west one's, which the church must have had before the tower stood (reconstructed); its long side of lancets between buttresses is the side the engraving shows behind the tower."
+          },
+          {
+            "name": "the transepts",
+            "box": [
+              0.0,
+              38.4,
+              38.1,
+              50.4
+            ],
+            "storeys": [
+              1.5,
+              14.0
+            ],
+            "wall": "brick_red",
+            "water_table": 0.6,
+            "cornice": {
+              "kind": "light",
+              "proj": 0.3,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 6.0,
+              "eave": 0.3,
+              "covering": "slate",
+              "ridge": "x"
+            },
+            "faces": {
+              "W": {
+                "bays": {
+                  "at": [
+                    6.0
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "pointed",
+                    "w": 3.8,
+                    "h": 8.5,
+                    "sill": 2.5,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "at": [
+                    6.0
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "pointed",
+                    "w": 3.8,
+                    "h": 8.5,
+                    "sill": 2.5,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "S": {
+                "bays": {
+                  "at": [
+                    3.05,
+                    35.05
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "pointed",
+                    "w": 1.6,
+                    "h": 7.0,
+                    "sill": 2.4,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "at": [
+                    3.05,
+                    35.05
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "pointed",
+                    "w": 1.6,
+                    "h": 7.0,
+                    "sill": 2.4,
+                    "hood": "none"
+                  }
+                ]
+              }
+            },
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2",
+              "wikipedia_holy_family_church_chicago",
+              "holy_family_parish_architectural_notes"
+            ],
+            "note": "The transepts added in 1862 that widened the church to 125 feet (Wikipedia, 'Holy Family Catholic Church (Chicago)'); their place along the church and their windows are reconstructed, as no picture read shows them."
+          }
+        ],
+        "towers": [
+          {
+            "name": "the west corner turret",
+            "at": [
+              5.0,
+              0.4
+            ],
+            "z0": 0.0,
+            "plan": "octagon",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 2.6,
+                "h": 15.5,
+                "cornice_proj": 0.2
+              },
+              {
+                "w": 2.3,
+                "h": 4.0,
+                "openings": {
+                  "kind": "pointed",
+                  "w": 0.6,
+                  "h": 2.6,
+                  "sill": 0.8,
+                  "louvre": true
+                },
+                "cornice_proj": 0.2
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 7.5,
+              "covering": "slate"
+            },
+            "confidence": "attested",
+            "note": "The slender turret and spirelet at the front's west corner, as the engraving draws it.",
+            "finial": 0.8,
+            "sources": [
+              "andreas_1885_v2_west_division_plates"
+            ]
+          },
+          {
+            "name": "the east corner turret",
+            "at": [
+              33.1,
+              0.4
+            ],
+            "z0": 0.0,
+            "plan": "octagon",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 2.6,
+                "h": 15.5,
+                "cornice_proj": 0.2
+              },
+              {
+                "w": 2.3,
+                "h": 4.0,
+                "openings": {
+                  "kind": "pointed",
+                  "w": 0.6,
+                  "h": 2.6,
+                  "sill": 0.8,
+                  "louvre": true
+                },
+                "cornice_proj": 0.2
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 7.5,
+              "covering": "slate"
+            },
+            "confidence": "reconstructed",
+            "note": "A turret at the east corner to answer the west one (reconstructed: the tower of 1874 stands there in the engraving).",
+            "finial": 0.8,
+            "sources": [
+              "andreas_1885_v2_west_division_plates"
+            ]
+          },
+          {
+            "name": "a nave-front pier",
+            "at": [
+              13.55,
+              -0.2
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 0.9,
+                "h": 17.2,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.4,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "note": "The piers either side of the nave's front, rising into pinnacles, as the engraving draws them.",
+            "finial": 0.4,
+            "sources": [
+              "andreas_1885_v2_west_division_plates"
+            ]
+          },
+          {
+            "name": "a nave-front pier",
+            "at": [
+              24.55,
+              -0.2
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 0.9,
+                "h": 17.2,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.4,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "note": "The piers either side of the nave's front, rising into pinnacles, as the engraving draws them.",
+            "finial": 0.4,
+            "sources": [
+              "andreas_1885_v2_west_division_plates"
+            ]
+          },
+          {
+            "name": "the cross on the gable",
+            "at": [
+              19.05,
+              0.4
+            ],
+            "z0": 21.5,
+            "plan": "square",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 0.45,
+                "h": 2.2,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 0.3,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "note": "The cross on the nave's gable.",
+            "sources": [
+              "andreas_1885_v2_west_division_plates"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "block": 1,
+            "face": "S",
+            "s0": 3.2,
+            "s1": 7.8,
+            "n": 8,
+            "rise": 0.19,
+            "tread": 0.32,
+            "material": "stone_trim",
+            "confidence": "reconstructed"
+          },
+          {
+            "block": 0,
+            "face": "S",
+            "s0": 2.5,
+            "s1": 4.9,
+            "n": 8,
+            "rise": 0.19,
+            "tread": 0.3,
+            "material": "stone_trim",
+            "confidence": "reconstructed"
+          },
+          {
+            "block": 2,
+            "face": "S",
+            "s0": 2.5,
+            "s1": 4.9,
+            "n": 8,
+            "rise": 0.19,
+            "tread": 0.3,
+            "material": "stone_trim",
+            "confidence": "reconstructed"
+          }
+        ],
+        "note": "The church of 1860, lengthened to the south with a new front in 1866 and widened by transepts in 1862, as it stood before its tower: the front read off the engraving 'Church of the Holy Family' in Andreas vol. 2, p. 401 (drawn after the tower of 1874 was built) with that tower left out and the east aisle's front built as the west one's. Its sizes are the parish's and Wikipedia's (85 feet wide, 180 long, 125 across the transepts); its heights are read off the engraving against the 85-foot front. Reconstructed: the east front, the transepts' place, the side windows and the brick's colour.",
+        "sources": [
+          "andreas_1885_v2_west_division_plates",
+          "andreas_1885_v2",
+          "wikipedia_holy_family_church_chicago",
+          "holy_family_parish_architectural_notes"
+        ]
+      },
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1885_v2_west_division_plates",
+        "andreas_1885_v2",
+        "wikipedia_holy_family_church_chicago",
+        "holy_family_parish_architectural_notes"
+      ],
+      "note": "The 1871 church read off the 1885 engraving without its 1874 tower; see the research note."
+    },
+    "function": {
+      "value": "church",
+      "confidence": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "'HOLY FAMILY- 12th, cor. May. Res. 433 W. 12th. Very Rev. Arnold Damen, S. J., superior' (Edwards's 1871 directory, Catholic churches)."
+    },
+    "built": {
+      "value": 1860,
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "note": "Corner-stone blessed 25 August 1857, dedicated 15 August 1860 (Andreas vol. 2, p. 403)."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "andreas_1885_v2_west_division_plates",
+      "citation": "Wood engravings in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885): 'Church of the Holy Family', p. 401; 'First Congregational Church' (signed Blomgren Bros.), p. 762.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "the Holy Family church's front: its corner turret, aisle and nave gables, doorways, windows and the nave's long side",
+        "St. Ignatius College's front: the pavilion, stair, gable and cupola, the wing's bays, storeys and mansard",
+        "the First Congregational Church's front, long side and cross-gable: doorways, windows, buttresses, basement lights",
+        "the proportions of each, as drawn"
+      ],
+      "what_it_does_not_supply": [
+        "measured sizes",
+        "the sides and backs the draughtsman did not draw",
+        "colour",
+        "the Holy Family church's front before its 1874 tower"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "holy_family_parish_architectural_notes",
+      "citation": "Holy Family Church, Chicago, 'Architectural notes' (the parish's web page).",
+      "url": "https://19111.sites.ecatholic.com/architectural-notes",
+      "archived_url": "",
+      "tier": 4,
+      "tier_label": "later scholarship",
+      "what_it_supplies": [
+        "that the front of 1866 stood at the south end, and that the tower was built in 1874 (so the 1871 church had none)"
+      ],
+      "what_it_does_not_supply": [
+        "what the 1866 front looked like",
+        "the church's dimensions"
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    },
+    {
+      "source_id": "wikipedia_holy_family_church_chicago",
+      "citation": "Wikipedia, \"Holy Family Catholic Church (Chicago)\".",
+      "url": "https://en.wikipedia.org/wiki/Holy_Family_Catholic_Church_(Chicago)",
+      "archived_url": "",
+      "tier": 4,
+      "tier_label": "later scholarship",
+      "what_it_supplies": [
+        "the church's width (85 ft), its length after 1866 (180 ft) and across the transepts (125 ft)",
+        "the transepts' date (1862), the nave's extension (1866), the tower's date (1874)",
+        "its brick and stone"
+      ],
+      "what_it_does_not_supply": [
+        "the 1866 front's design",
+        "heights",
+        "the transepts' place along the church"
+      ]
+    }
+  ],
+  "research_note": "THE CHURCH OF THE HOLY FAMILY, built by T-4005 for the 1871 scene: the Jesuits' church on Twelfth Street at May Street, its corner-stone blessed 25 August 1857 and dedicated 15 August 1860 (Andreas vol. 2, p. 403), a church 'of plain Gothic style' seating two thousand (p. 402). Transepts were added in 1862 and the nave lengthened to 180 feet with a new front in 1866; the tall tower, 236 feet, came only in 1874 (Wikipedia; the parish's architectural notes), so the 1871 church stands here without it. Its front is read off Andreas's engraving (p. 401), drawn after the tower was built. It replaces the landmark massing holy_family_twelfth_may in 1871.",
+  "research_doc": "",
+  "review_required": false
+}

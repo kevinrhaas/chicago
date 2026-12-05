@@ -1,6 +1,6 @@
 /** Walk both published Places and exercise their editors on desktop and phone. */
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { serveRepositoryModels } from './published_models.mjs';
 import { createReadStream, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import path from 'node:path';
@@ -104,82 +104,6 @@ async function walkIntoClearedFurnishing(page) {
 const isReview = (url) => /\/place-review\.glb(?:\.part-\d+)?$/.test(new URL(url).pathname);
 const isFurniture = (url) => /\/places\/_furniture\/[^/]+\.glb$/.test(new URL(url).pathname);
 
-function assetNames(file, parts) {
-  assert.match(file, /^[a-z0-9][a-z0-9-]*\.glb$/);
-  if (!parts) return [file];
-  assert.ok(Number.isInteger(parts.count) && parts.count >= 2 && parts.count <= 100);
-  return Array.from({ length: parts.count }, (_, i) => `${file}.part-${String(i).padStart(2, '0')}`);
-}
-
-async function serveRepositoryModels(page, slug) {
-  assert.match(slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-  const dir = `chicago/4d/places/packages/${slug}/`;
-  const repository = new URL('../../../../', import.meta.url);
-  const record = JSON.parse(readFileSync(new URL(dir + 'place.json', repository)));
-  assert.equal(record.slug, slug);
-  const { modelBase, reviewBase, localBase } = await page.locator('meta[name="c4d-place"]').evaluate((node) => ({
-    modelBase: node.dataset.modelBase,
-    reviewBase: node.dataset.reviewBase,
-    localBase: new URL('.', new URL(node.content, document.baseURI)).href,
-  }));
-  const review = record.cleanupReview;
-  const repositoryDelivery = record.assetDelivery === 'repository';
-  assert.equal(!!modelBase, repositoryDelivery, 'the viewer follows the walkthrough delivery setting');
-  assert.equal(!!reviewBase, !!review && (repositoryDelivery || review.delivery === 'repository'),
-    'the viewer follows the original scan delivery setting');
-  if (modelBase && reviewBase) assert.equal(modelBase, reviewBase, 'both scans come from the same immutable package');
-
-  const replacements = new Map();
-  const served = new Set();
-  function urlsFor(file, base, parts) {
-    const names = assetNames(file, base ? parts : null);
-    const urls = names.map((name) => new URL(name, base ?? localBase).href);
-    if (!base) return urls;
-    const prefix = 'https://raw.githubusercontent.com/kevinrhaas/chicago/';
-    const revision = base.slice(prefix.length, prefix.length + 40);
-    assert.match(revision, /^[a-f0-9]{40}$/);
-    assert.equal(base, `${prefix}${revision}/${dir}`, 'repository models pin the exact Place and commit');
-    const files = names.map((name) => dir + name);
-    const git = { cwd: fileURLToPath(repository), encoding: 'utf8' };
-    const tracked = execFileSync('git', ['ls-tree', '-rz', '--name-only', revision, '--', ...files], git)
-      .split('\0').filter(Boolean);
-    assert.deepEqual(tracked.sort(), [...files].sort(), 'each fixture file exists at the published revision');
-    execFileSync('git', ['diff', '--quiet', revision, '--', ...files], git);
-    for (const [i, url] of urls.entries()) replacements.set(url, new URL(files[i], repository));
-    return urls;
-  }
-
-  const scans = new Map([
-    [record.model, urlsFor(record.model, modelBase, record.desktopParts)],
-    [record.mobileModel, urlsFor(record.mobileModel, modelBase)],
-  ]);
-  const originals = review ? urlsFor(review.model, reviewBase, review.parts) : [];
-  if (replacements.size) {
-    // Feed the pinned checkout bytes at the exact URLs the viewer will fetch. The
-    // viewer still assembles and verifies the published manifest's length and digest.
-    await page.route((url) => replacements.has(url.href), async (route) => {
-      const request = route.request();
-      const url = request.url();
-      assert.equal(request.method(), 'GET');
-      await route.fulfill({ contentType: 'application/octet-stream', headers: { 'access-control-allow-origin': '*' },
-        path: fileURLToPath(replacements.get(url)) });
-      served.add(url);
-    });
-  }
-
-  function assertLoaded(models, expected) {
-    assert.ok(expected?.length, 'the selected asset has a published variant');
-    for (const url of expected) {
-      assert.ok(models.includes(url), `the browser requested ${url}`);
-      if (replacements.has(url)) assert.ok(served.has(url), `the fixture served ${url} from the pinned checkout`);
-    }
-  }
-  return {
-    assertScan: (models, modelFile) => assertLoaded(models, scans.get(modelFile)),
-    assertOriginal: (models) => assertLoaded(models, originals),
-  };
-}
-
 const cameraPose = (page) => page.evaluate(() => {
   const { walker, hud } = window.__chicago4d;
   return [walker.enu.e, walker.enu.n, walker.bearingDeg, walker.state.pitch, hud.settings.fov];
@@ -197,9 +121,13 @@ async function observeScene(page) {
   });
 }
 
+function placeMode(page, label) {
+  return page.getByRole('navigation', { name: 'Place views' }).getByRole('button', { name: label, exact: true });
+}
+
 async function exportDraft(page, editor) {
   const downloaded = page.waitForEvent('download');
-  await editor.getByRole('button', { name: 'Export plan' }).click();
+  await editor.getByRole('button', { name: 'Download edit plan' }).click();
   return JSON.parse(readFileSync(await (await downloaded).path(), 'utf8'));
 }
 
@@ -219,10 +147,10 @@ async function checkSharedFurniture(page, { comparison = false } = {}) {
   }, expected);
 
   if (await button('Back to list').isVisible()) await button('Back to list').click();
-  await button('Shared library').click();
+  await button('Furniture library').click();
   await editor.getByLabel('Category', { exact: true }).selectOption('Tables');
   await editor.getByRole('searchbox', { name: 'Find library furniture' }).fill('cafe');
-  await button('Café table').click();
+  await editor.locator('.place-gallery-item .nav-choice').filter({hasText:'Café table'}).click();
   const model = page.waitForResponse((response) => response.ok() && isFurniture(response.url()));
   await button('Add to room').click();
   assert.match((await model).url(), /\/cafe-table\.glb$/);
@@ -267,13 +195,21 @@ async function checkSharedFurniture(page, { comparison = false } = {}) {
       return response.json();
     });
     assert.equal(demo.placements.length, 7);
-    for (const [label, count] of [['Compare with scan', 0], ['Restored', 0], ['Empty', 0],
-      ['Refurnished', demo.placements.length], ['Tidied', 2]]) {
-      await button(label).click();
+    for (const [label, count] of [['Scanned', 0], ['Tidied', 0], ['Emptied', 0], ['Restored', 2]]) {
+      await placeMode(page,label).click();
       await settled();
-      assert.equal(await button(label).getAttribute('aria-pressed'), 'true');
+      assert.equal(await placeMode(page,label).getAttribute('aria-pressed'), 'true');
       await countModels(count);
       assert.deepEqual(await cameraPose(page), pose, label + ' holds the matched camera');
+    }
+    for (const [label, count] of [['Recreated originals',0], ['Furnished preset',demo.placements.length]]) {
+      await button(label).click();
+      await settled();
+      await countModels(count);
+      await button('Undo').click();
+      await settled();
+      await countModels(2);
+      assert.deepEqual(await cameraPose(page), pose);
     }
     assert.deepEqual(await exportDraft(page, editor), plan, 'comparison preserves the visitor draft');
   }
@@ -284,6 +220,11 @@ async function checkSharedFurniture(page, { comparison = false } = {}) {
   await button('Save arrangement').click();
   await editor.getByText('Arrangement saved in this browser.').waitFor();
   await arrangements.click();
+  if (!await button('Remove furniture').isVisible()) {
+    await editor.locator('button[data-kind="objects"]').click();
+    await editor.getByRole('searchbox').fill('Café table');
+    await editor.locator('.place-edit-results li:visible .nav-choice').last().click();
+  }
   await button('Remove furniture').click();
   await settled();
   await countModels(1);
@@ -291,7 +232,7 @@ async function checkSharedFurniture(page, { comparison = false } = {}) {
   await settled();
   await countModels(2);
   assert.deepEqual(await exportDraft(page, editor), plan, 'undo restores the same model IDs and poses');
-  await button('Empty the room').click();
+  await button('Blank arrangement').click();
   await settled();
   await countModels(0);
   await arrangements.click();
@@ -308,17 +249,14 @@ async function checkCleanupEditor(page, models, assets) {
     return cleanupReview && { ...cleanupReview, recipePinned: cleanup?.sha256 };
   });
   assert.ok(review, 'the released Wine Store has editable scan layers');
-  assert.ok(!models.some(isReview), 'the original scan loads only on demand');
+  assert.ok(models.some(isReview), 'Scanned opens with its source model');
   assert.ok(!models.some(isFurniture), 'library models load only when selected');
   const pose = async () => (await cameraPose(page)).slice(0, 3);
   const before = await pose();
   await observeScene(page);
   try {
     const editor = page.locator('#nav-app-place-cleanup');
-    await page.locator('#year-badge').click();
-    const originalAsset = page.waitForResponse((response) => response.ok() && isReview(response.url()));
-    await page.getByRole('tab', { name: 'Edit place', exact: true }).click();
-    await (await originalAsset).finished();
+    await placeMode(page, 'Restored').click();
     await editor.getByRole('button', { name: 'Replay cleanup', exact: true }).waitFor();
     await editor.locator('.place-edit-workspace[aria-busy="false"]').waitFor();
     assets.assertOriginal(models);
@@ -345,13 +283,14 @@ async function checkCleanupEditor(page, models, assets) {
     }, { id: chair, e, n });
     const findObject = editor.getByRole('searchbox', { name: 'Find objects' });
     await findObject.fill(chairName);
-    await editor.getByRole('button', { name: chairName, exact: true }).click();
-    const compare = editor.getByRole('button', { name: 'Compare with scan' });
-    await compare.click();
-    await editor.getByText('Original scan', { exact: true }).waitFor();
+    await editor.locator('.place-edit-results .nav-choice:visible').filter({hasText:chairName}).click();
+    await placeMode(page, 'Scanned').click();
+    await editor.locator('[data-source-credit]').waitFor();
     const original = await chairAt();
     assert.ok(original?.every(Number.isFinite));
-    await compare.click();
+    await placeMode(page, 'Restored').click();
+    await findObject.fill(chairName);
+    await editor.locator('.place-edit-results .nav-choice:visible').filter({hasText:chairName}).click();
     await editor.getByLabel('Treatment').selectOption('keep');
     await editor.getByRole('spinbutton', { name: 'East (m)' }).fill('0.24');
     await editor.getByRole('spinbutton', { name: 'North (m)' }).fill('0.12');
@@ -379,7 +318,7 @@ async function checkCleanupEditor(page, models, assets) {
     await editor.getByRole('button', { name: 'Undo', exact: true }).click();
     assert.equal(await editor.getByRole('spinbutton', { name: 'Rotation (°)' }).inputValue(), '0');
 
-    const empty = editor.getByRole('button', { name: 'Empty', exact: true });
+    const empty = placeMode(page,'Emptied');
     await empty.click();
     await page.waitForFunction((id) => {
       let found = false;
@@ -387,7 +326,9 @@ async function checkCleanupEditor(page, models, assets) {
       return !found;
     }, chair);
     assert.deepEqual(await pose(), movedPose, 'comparing empty holds the camera');
-    await editor.getByRole('button', { name: 'Tidied', exact: true }).click();
+    await placeMode(page,'Restored').click();
+    await findObject.fill(chairName);
+    await editor.locator('.place-edit-results .nav-choice:visible').filter({hasText:chairName}).click();
     await waitForChair(original[0] + 0.24, original[1] + 0.12);
 
     if (review.recipePinned) {
@@ -425,7 +366,7 @@ async function checkCleanupEditor(page, models, assets) {
     }
 
     const downloaded = page.waitForEvent('download');
-    await editor.getByRole('button', { name: 'Export plan' }).click();
+    await editor.getByRole('button', { name: 'Download edit plan' }).click();
     const plan = JSON.parse(readFileSync(await (await downloaded).path(), 'utf8'));
     assert.equal(plan.sourceSha256, await page.evaluate(() => window.__chicago4d.record.source.sha256));
     assert.equal(plan.recipeSha256, review.recipePinned);
@@ -445,13 +386,13 @@ async function checkCleanupEditor(page, models, assets) {
         return visible.size === expected.length && expected.every((id) => visible.has(id));
       }, { ids: review.objects, expected });
       const emptyPose = await pose();
-      await editor.getByRole('button', { name: 'Empty the room', exact: true }).click();
+      await editor.getByRole('button', { name: 'Blank arrangement', exact: true }).click();
       await editor.getByText('Room emptied. You can undo this change.', { exact: true }).waitFor();
       await showOnly([]);
       assert.deepEqual(await pose(), emptyPose, 'emptying the room holds the camera');
       await editor.getByText('All walkthrough stops are reachable.', { exact: true }).waitFor();
       const clearedDownload = page.waitForEvent('download');
-      await editor.getByRole('button', { name: 'Export plan' }).click();
+      await editor.getByRole('button', { name: 'Download edit plan' }).click();
       const cleared = JSON.parse(readFileSync(await (await clearedDownload).path(), 'utf8'));
       assert.equal(cleared.recipeSha256, plan.recipeSha256);
       assert.equal(cleared.sourceSha256, plan.sourceSha256);
@@ -480,7 +421,7 @@ async function checkCleanupEditor(page, models, assets) {
       assert.equal(await editor.getByRole('spinbutton', { name: 'East (m)' }).inputValue(), '0.24');
 
       const furnishedDownload = page.waitForEvent('download');
-      await editor.getByRole('button', { name: 'Export plan' }).click();
+      await editor.getByRole('button', { name: 'Download edit plan' }).click();
       const furnished = JSON.parse(readFileSync(await (await furnishedDownload).path(), 'utf8'));
       assert.deepEqual(furnished, {
         ...cleared,
@@ -562,18 +503,15 @@ async function checkAonLobby(page, models) {
   assert.equal(source.sha256, '92ccabcce9ba64f73145370b917ee46eae126da9874e2324547e59946b05c485');
   assert.equal(originalTextures, 80);
   assets.assertScan(models, modelFile);
-  assert.ok(!models.some(isReview) && !models.some(isFurniture));
+  assert.ok(models.some(isReview) && !models.some(isFurniture));
   assert.ok(cleanupReview.stops.length > 1, 'the lobby has reviewed walking stops');
   assert.deepEqual(await walkReviewedRooms(page, cleanupReview.stops), cleanupReview.stops.map(({ name }) => name));
   await observeScene(page);
-  await page.locator('#year-badge').click();
-  const original = page.waitForResponse((response) => response.ok() && isReview(response.url()));
-  await page.getByRole('tab', { name: 'Edit place', exact: true }).click();
-  await (await original).finished();
+  await placeMode(page,'Restored').click();
   const editor = page.locator('#nav-app-place-cleanup');
   await editor.locator('.place-edit-workspace[aria-busy="false"]').waitFor();
   assets.assertOriginal(models);
-  await editor.getByRole('button', { name: 'Empty the room', exact: true }).click();
+  await editor.getByRole('button', { name: 'Blank arrangement', exact: true }).click();
   await editor.getByText('Room emptied. You can undo this change.', { exact: true }).waitFor();
   await checkSharedFurniture(page);
 }

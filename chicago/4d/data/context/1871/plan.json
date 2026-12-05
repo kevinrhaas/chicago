@@ -3442,8 +3442,117 @@
       ],
       "projection": "mitchell_1870_affine_28fit_8check",
       "raster_reading_note": "Re-read the water between Lake Park and the Illinois Central embankment. East water bank is near pixel 1519, track centre near 1523 and outer lake edge near 1534; these distinct printed lines were previously conflated. Southern lagoon tapers closed near Park Place (pixel y1853), before Twelfth Street. Widths remain small-scale map interpretation, not an engineering survey.",
-      "filled_north_of_n_m": -440.0,
-      "fill_note": "T-3888: the polygon is Mitchell's 1870 reading, its north end at Randolph Street; by the spring of 1871 the water north of local N -440 m (south of Washington Street) was filled, and the generator cuts the lagoon there, moving each vertex north of the line along its edge to the line. The base-ball club's grounds, granted in Lake Park in March 1871 'between Randolph and Madison streets' (Chicago Tribune, 28 January 1871) and drawn by Davis across Michigan Avenue from Dearborn Park, stood on the filled ground (Colbert and Chamberlin p. 140: some fourteen acres filled). Reconstructed: where the fill ended."
+      "filled_north_of_n_m": -560.0,
+      "fill_note": "T-3888: the polygon is Mitchell's 1870 reading, its north end at Randolph Street; by the spring of 1871 the water north of the basin's head was filled, and the generator cuts the lagoon at local N -560 m (moving each vertex north of the line along its edge to the line); the basin's rounded head north of that line is lake_park_basin_head_1871's (T-4005). The base-ball club's grounds, granted in Lake Park in March 1871 'between Randolph and Madison streets' (Chicago Tribune, 28 January 1871) and drawn by Davis across Michigan Avenue from Dearborn Park, stood on the filled ground (Colbert and Chamberlin p. 140: some fourteen acres filled). Reconstructed: where the fill ended."
+    },
+    {
+      "id": "lake_park_basin_head_1871",
+      "polygon": [
+        [
+          1174.6,
+          -600.0
+        ],
+        [
+          1174.0,
+          -525.0
+        ],
+        [
+          1178.0,
+          -500.0
+        ],
+        [
+          1189.0,
+          -482.0
+        ],
+        [
+          1205.0,
+          -470.0
+        ],
+        [
+          1224.0,
+          -465.0
+        ],
+        [
+          1244.0,
+          -467.0
+        ],
+        [
+          1262.0,
+          -474.0
+        ],
+        [
+          1278.0,
+          -484.0
+        ],
+        [
+          1294.0,
+          -492.0
+        ],
+        [
+          1310.0,
+          -495.0
+        ],
+        [
+          1335.0,
+          -497.0
+        ],
+        [
+          1365.0,
+          -497.0
+        ],
+        [
+          1365.0,
+          -2140.0
+        ],
+        [
+          1300.0,
+          -2140.0
+        ],
+        [
+          1293.0,
+          -2094.0
+        ],
+        [
+          1287.0,
+          -2035.0
+        ],
+        [
+          1282.6,
+          -2014.48
+        ],
+        [
+          1277.5,
+          -1797.04
+        ],
+        [
+          1275.3,
+          -1325.25
+        ],
+        [
+          1272.2,
+          -660.64
+        ],
+        [
+          1272.0,
+          -600.0
+        ],
+        [
+          1174.6,
+          -600.0
+        ]
+      ],
+      "water_level_m": 0,
+      "sources": [
+        "davis_harpers_1871_birds_eye_view",
+        "flint_1872_chicago_before_conflagration",
+        "ruger_1868_chicago_panorama",
+        "loc_stereo_1s47908_carbutt_view_from_breakwater",
+        "us_reports_146_387_illinois_central_v_illinois"
+      ],
+      "grade": "reconstructed",
+      "ticket": "T-4005",
+      "liberties": "The basin's head and the water under the Illinois Central's trestle, as the period views draw them; no map of 1871 draws either. Its rounded head about 50 m south of the ball ground's fence and its line are read off Davis 1871 and Flint 1872 (the head round, open made ground between it and the ball ground); the water east of the lagoon's mapped edge out to the railway's breakwater is the open water the trestle stood in (Carbutt's 'View from the Breakwater'; Ruger 1868 draws the pile trestle and the breakwater beyond it; the Supreme Court's statement of the case, 146 U.S. 387 at 403: 'The tracks northward from Twelfth street were laid upon piling placed in the waters of the lake'). The breakwater itself is laid by tools/lay_railways_1871.py (data/railway/1871_spec.json `breakwater`). The court says the company later filled the space between the breakwater and its tracks, 'or nearly all of it'; when is not read, and the 1868-1871 views draw water there. Reconstructed (L-1871-birdseye-match-4005).",
+      "note": "Joined to lake_park_lagoon (cut at local N -560 m; this overlaps it to -600 m so the cut is inside water) and to the lake past the Mitchell shore; its east side lies beyond the shore on purpose. Not a reading of the Mitchell raster: it carries no source_pixels."
     }
   ],
   "streets": [
@@ -6244,6 +6353,67 @@
       "raster_reading_note": "Read on the 1870 raster at six times its scale (x 1190-1510, y 1250-1380): the street lettered 'Water' runs straight along the north bank one block south of Kinzie at raster y 1305-1308 from the North Branch to State Street, with the river lots between it and the river lettered 'Elevator' (Andreas vol. 2 pp. 333, 374 put the Adams Mills and the Galena Elevator between the river and North Water Street), then turns north-east along the bend past Rush Street towards the point where today's East North Water Street begins. West of Wells Street the North-Western's depot yard holds the line, so the street is laid from Wells eastward. The North-Western's track runs in the street (Andreas vol. 2 p. 374, 'on the Galena & Chicago Union Railroad track'). Points are the drawn line's centre, moved onto dry ground as the liberty says. Its source pixels are those points read back through the map fit, to a thousandth of a pixel (within 0.05 px of the reading).",
       "overlay": "T-3947",
       "through_core": true
+    },
+    {
+      "id": "forquer_street_1870",
+      "name": "Forquer Street",
+      "points": [
+        [
+          -1065.4,
+          -1806.3
+        ],
+        [
+          -764.0,
+          -1801.7
+        ],
+        [
+          -374.0,
+          -1794.6
+        ],
+        [
+          -125.0,
+          -1791.9
+        ],
+        [
+          23.3,
+          -1789.6
+        ]
+      ],
+      "width_m": 13,
+      "walk_m": 3.5,
+      "surface": "dirt",
+      "source_pixels": [
+        [
+          942.78,
+          1797.05
+        ],
+        [
+          1016.784,
+          1795.955
+        ],
+        [
+          1112.544,
+          1794.259
+        ],
+        [
+          1173.681,
+          1793.623
+        ],
+        [
+          1210.094,
+          1793.075
+        ]
+      ],
+      "sources": [
+        "mitchell_1870_chicago_map",
+        "andreas_1885_v2"
+      ],
+      "grade": "inferred",
+      "liberties": "L-1871-forquer-street. The course and its ends are read from the 1870 map; the line is set between the 1871 context's own Ewing and Taylor Streets where the map draws it (a little south of the middle of those blocks, 0.477 of the way from Ewing to Taylor), because the context draws those two streets from today's centrelines and the map's own fit is good only to about 40 m here. Width, walks and surface are the city's common street reconstruction.",
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "raster_reading_note": "T-3830: read on the 1870 raster at six to seven times its scale (x 940-1240, y 1750-1840). The street lettered 'Forquer' runs east-west one block north of W. Taylor and one south of Ewing: west of Halsted as a narrow street from Blue Island Avenue (its horse railway) east to Halsted, with the label between its two lines; east of Halsted on through Union, Desplaines, Jefferson, Clinton and Canal to Beach Street and on one block more to Ellsworth Street, where a whole block closes it before the river. Block outlines in the columns x 1050, 1125, 1155 and 1190 put the street opening at y 1794-1799 (centre 1796.5), Ewing's at 1779-1783 and Taylor's at 1811-1816, so Forquer stands 0.477 of the way from Ewing to Taylor; west of Halsted (x 960) its opening is at y 1796-1800. The 1871 context draws no Ellsworth Street, so the line ends at the context's Lumber Street, the line of the map's Beach Street. Andreas (vol. 2, p. 712) puts 'the plug at the corner of Forquer and Jefferson'; vol. 2 also has a lot 'on Forquer Street, near Blue Island Avenue'. Its source pixels are these points read back through the map fit.",
+      "overlay": "T-3830",
+      "through_core": true
     }
   ],
   "grid": {
@@ -8468,9 +8638,87 @@
       "liberty": "L-lumber-slips-3880",
       "liberties": "Centreline read from the slip Mitchell 1870 draws and names, head to its mouth on the South Branch's north bank. Width 20 m is the printed slip's (about five pixels between its edges); no survey of the slips is used. Water at the shared zero datum; depth is the context river bed.",
       "raster_reading_note": "Read at six times enlargement between the slip's two printed edges, head first; where the printed slip turns before it meets the river the bend is a point of its own."
+    },
+    {
+      "id": "ic_slip_a",
+      "name": "The Illinois Central's Slip A",
+      "points": [
+        [
+          1486.5,
+          150.0
+        ],
+        [
+          1479.0,
+          -45.0
+        ]
+      ],
+      "width_m": 42,
+      "projection": "usace_1869_chart_local_metres_registered_to_the_1871_plan",
+      "sources": [
+        "usace_chicago_harbor_august_1869",
+        "andreas_1885_v2",
+        "ruger_1868_chicago_panorama",
+        "davis_harpers_1871_birds_eye_view"
+      ],
+      "grade": "reconstructed",
+      "ticket": "T-4005",
+      "liberty": "L-1871-river-mouth-slips-4005",
+      "liberties": "The west slip of the two the chart draws cut south from the river into the railway's ground, its mouth 55 m and its head 39 m wide, about 180 m long; Andreas names a 'Slip A' with the Illinois Central's freight house west of it on the map of 1858 (vol. 2, p. 70). Read off the Corps of Engineers' chart 'Chicago Harbor in August 1869' (1 inch to 300 feet; data/traces/harbor_1869/metric_trace.geojson, the south_river_quay_and_slips and illinois_central_outer_fill_enclosure lines, metres about the chart's light-house) and set on the 1871 plan by one shift, E + 2065 m and N + 210 m: N so the chart's river centre lies on the plan's main stem, E so the Illinois Central freight house stands just west of the first slip, as Andreas (vol. 2, p. 70) puts it. The chart has no absolute registration (data/traces/harbor_1869/registration_audit.json); the shift is this project's and good to some tens of metres. This slip and its neighbour are set a further 14 m east of that shift, so that the freight house's track keeps its ground beside Slip A. Water at the shared zero datum; depth is the context river bed."
+    },
+    {
+      "id": "ic_slip_b",
+      "name": "The Illinois Central's Slip B",
+      "points": [
+        [
+          1573.5,
+          150.0
+        ],
+        [
+          1556.0,
+          -43.0
+        ]
+      ],
+      "width_m": 44,
+      "projection": "usace_1869_chart_local_metres_registered_to_the_1871_plan",
+      "sources": [
+        "usace_chicago_harbor_august_1869",
+        "andreas_1885_v2",
+        "ruger_1868_chicago_panorama",
+        "davis_harpers_1871_birds_eye_view"
+      ],
+      "grade": "reconstructed",
+      "ticket": "T-4005",
+      "liberty": "L-1871-river-mouth-slips-4005",
+      "liberties": "The east slip of the two, its mouth 47 m and its head 40 m wide, about 170 m long, leaning a few degrees west of north as the chart draws it. That it was called B is this project's. Read off the Corps of Engineers' chart 'Chicago Harbor in August 1869' (1 inch to 300 feet; data/traces/harbor_1869/metric_trace.geojson, the south_river_quay_and_slips and illinois_central_outer_fill_enclosure lines, metres about the chart's light-house) and set on the 1871 plan by one shift, E + 2065 m and N + 210 m: N so the chart's river centre lies on the plan's main stem, E so the Illinois Central freight house stands just west of the first slip, as Andreas (vol. 2, p. 70) puts it. The chart has no absolute registration (data/traces/harbor_1869/registration_audit.json); the shift is this project's and good to some tens of metres. This slip and its neighbour are set a further 14 m east of that shift, so that the freight house's track keeps its ground beside Slip A. Water at the shared zero datum; depth is the context river bed."
+    },
+    {
+      "id": "ic_outer_slip",
+      "name": "The Illinois Central's outer slip",
+      "points": [
+        [
+          1657.0,
+          150.0
+        ],
+        [
+          1657.0,
+          -300.0
+        ]
+      ],
+      "width_m": 54,
+      "projection": "usace_1869_chart_local_metres_registered_to_the_1871_plan",
+      "sources": [
+        "usace_chicago_harbor_august_1869",
+        "andreas_1885_v2",
+        "ruger_1868_chicago_panorama",
+        "davis_harpers_1871_birds_eye_view"
+      ],
+      "grade": "reconstructed",
+      "ticket": "T-4005",
+      "liberty": "L-1871-river-mouth-slips-4005",
+      "liberties": "The water between the railway's east dock and the enclosure the chart marks 'in progress of being filled with earth', open to the river and running south past the chart's frame; the enclosure itself (its walls 81 m apart) is the made ground east of it. Ruger 1868 draws the enclosure still open water inside its timber walls, Davis 1871 and Flint 1872 a long pier with vessels moored inside it; that the fill was done by October 1871 is this project's. Read off the Corps of Engineers' chart 'Chicago Harbor in August 1869' (1 inch to 300 feet; data/traces/harbor_1869/metric_trace.geojson, the south_river_quay_and_slips and illinois_central_outer_fill_enclosure lines, metres about the chart's light-house) and set on the 1871 plan by one shift, E + 2065 m and N + 210 m: N so the chart's river centre lies on the plan's main stem, E so the Illinois Central freight house stands just west of the first slip, as Andreas (vol. 2, p. 70) puts it. The chart has no absolute registration (data/traces/harbor_1869/registration_audit.json); the shift is this project's and good to some tens of metres. Water at the shared zero datum; depth is the context river bed."
     }
   ],
-  "slips_note": "T-3880. The lumber district's slips: Colbert & Chamberlin (1871) p. 119, 'In 1862 the South Branch Dock Company began to excavate the row of slips between Halstead and Reuben Streets, on the north bank of the south branch'; p. 163; Andreas (1885) v. 2 p. 582. Mitchell's 1870 map draws and names six of them. Each is water to its 20 m width (L-lumber-slips-3880).",
+  "slips_note": "T-3880. The lumber district's slips: Colbert & Chamberlin (1871) p. 119, 'In 1862 the South Branch Dock Company began to excavate the row of slips between Halstead and Reuben Streets, on the north bank of the south branch'; p. 163; Andreas (1885) v. 2 p. 582. Mitchell's 1870 map draws and names six of them. Each is water to its 20 m width (L-lumber-slips-3880). T-4005: three more, cut into the Illinois Central's made ground at the river's mouth (Slip A, Slip B and the outer slip), from the Corps of Engineers' August 1869 harbour chart (L-1871-river-mouth-slips-4005).",
   "hand_trees": {
     "_doc": "T-3888: trees planted by hand where a landmark's own pictures show them, added to the city's scattered trees (generators/city_1871_emit.py trees()). Positions and sizes reconstructed from the pictures named; kind deciduous.",
     "groups": [
@@ -8633,5 +8881,39 @@
         ]
       }
     ]
-  }
+  },
+  "made_ground": [
+    {
+      "id": "ic_made_ground_1871",
+      "name": "The Illinois Central's made ground at the river's mouth",
+      "polygon": [
+        [
+          1555.0,
+          140.0
+        ],
+        [
+          1765.0,
+          140.0
+        ],
+        [
+          1765.0,
+          -268.0
+        ],
+        [
+          1555.0,
+          -262.0
+        ]
+      ],
+      "sources": [
+        "usace_chicago_harbor_august_1869",
+        "andreas_1885_v2",
+        "ruger_1868_chicago_panorama",
+        "davis_harpers_1871_birds_eye_view"
+      ],
+      "grade": "reconstructed",
+      "ticket": "T-4005",
+      "liberty": "L-1871-river-mouth-slips-4005",
+      "liberties": "The 1870 map's shore stops the railway's ground about 1570 m east; the Corps of Engineers' August 1869 chart draws its east dock 60 m further out and, beyond a slip, the enclosure 'in progress of being filled with earth' to a wall 81 m out again, where the U.S. pier of 1869 begins. This is that ground, the enclosure taken as filled by October 1871 (this project's reading of Davis 1871 and Flint 1872, which draw a long pier there); its north edge runs into the river and the river's own bank cuts it. The shoreline stays the 1870 map's reading."
+    }
+  ]
 }

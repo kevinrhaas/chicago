@@ -72,6 +72,20 @@ export const CELL_M = 0.08;
 /** A twin is kept only at or under this share of its piece's triangles (the sun's
  *  is 0.5; a colour twin keeps every face over a cell, so more of them land between). */
 export const KEEP_RATIO = 0.8;
+/**
+ * T-4001 (the owner's phone in 1871, 2026-12-04): a second, coarser twin, for the farther view.
+ * 1871's landmark models are one piece a material, so a whole building's cornices, hoods and
+ * belt courses are one piece, and its 8 cm twin keeps nearly all of them: at the downtown stands
+ * on a phone at `light` the structures drew 548,000-626,000 triangles, most of it far off. Cut
+ * by the same pools at 60 cm, a face over that keeps its normal and every moulding under it
+ * closes up; it is swapped in on the same test, where its own reach (1.04 m) projects to at
+ * most MAX_PIXELS: past about 675 m of depth on a 390x780 phone, the 8 cm twin between. Read at
+ * four downtown stands, two bearings each, the structures' colour pass at 824,201 looking south:
+ *   coarse cell   none      25 cm     40 cm     60 cm
+ *   triangles     625,933   437,734   319,928   261,073
+ * Cut only where main.js asks (`coarseTwins`: 1871 booted at `light`), so no other year carries it.
+ */
+export const COARSE_CELL_M = 0.6;
 
 export function farColourFromSearch(search) {
   try { return new URLSearchParams(search ?? '').get('farcolour') !== '0'; } catch { return true; }
@@ -96,15 +110,19 @@ function swapFar(batch, renderer, camera, pairs, swapped, maxPixels, control) {
     // view depth is -z in the camera frame; the nearest a fragment can sit is the sphere's near side
     const nearest = -_sphere.center.applyMatrix4(view).z - _sphere.radius;
     if (!(nearest > 0)) continue;
-    if (p.reachM * pixels / nearest > maxPixels) continue;
+    // T-4001: the coarser twin where its own reach passes the test, else the fine one where its does
+    const twin = p.coarse && p.coarse.reachM * pixels / nearest <= maxPixels ? p.coarse.twin
+      : (p.twin !== null && p.reachM * pixels / nearest <= maxPixels ? p.twin : null);
+    if (twin === null) continue;
     // follow the piece if anything moved it since load, and wear its paint
-    batch.getMatrixAt(p.twin, _mTwin);
-    if (!_mTwin.equals(_m)) batch.setMatrixAt(p.twin, _m);
+    batch.getMatrixAt(twin, _mTwin);
+    if (!_mTwin.equals(_m)) batch.setMatrixAt(twin, _m);
     batch.getColorAt(p.piece, _colour);
-    if (!batch.getColorAt(p.twin, _colourTwin).equals(_colour)) batch.setColorAt(p.twin, _colour);
+    if (!batch.getColorAt(twin, _colourTwin).equals(_colour)) batch.setColorAt(twin, _colour);
     batch.setVisibleAt(p.piece, false);
     // the harness's positive control draws neither: what the swap could have changed at most
-    batch.setVisibleAt(p.twin, !control);
+    batch.setVisibleAt(twin, !control);
+    p.shown = twin;
     swapped.push(p);
   }
   return swapped;
@@ -112,7 +130,7 @@ function swapFar(batch, renderer, camera, pairs, swapped, maxPixels, control) {
 
 function restore(batch, swapped) {
   for (const p of swapped) {
-    batch.setVisibleAt(p.twin, false);
+    batch.setVisibleAt(p.shown ?? p.twin, false);
     batch.setVisibleAt(p.piece, true);
   }
 }
@@ -142,7 +160,7 @@ export function drawFarColourAsTwins(batch, state) {
     } finally {
       state.swapped = swapped.length;
       let saved = 0;
-      for (const p of swapped) saved += p.saved;
+      for (const p of swapped) saved += p.shown === p.coarse?.twin ? p.coarse.saved : p.saved;
       state.saved = saved;
       restore(this, swapped);
       swapped.length = 0;

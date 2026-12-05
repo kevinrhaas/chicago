@@ -1,3 +1,4 @@
+import { hasPlacesRules } from './places-firebase.js';
 import { PUBLIC_PLACES } from './visit-destination.js';
 /**
  * T-3576: the visitor list, written and read over Firestore's REST API.
@@ -65,7 +66,8 @@ export function entryWrites({ projectId, uid, email, name, method, year = '', pl
   const events = [];
   if (year && !/^[0-9]{4}$/.test(year)) throw new Error('Invalid year.');
   if (place && (year || !PUBLIC_PLACES.includes(place))) throw new Error('Invalid public place.');
-  if (year || place) {
+  const attributed = hasPlacesRules(projectId);
+  if (year || (place && attributed)) {
     updateTransforms.push({ fieldPath: 'visits', increment: { integerValue: '1' } });
     if (year) {
       fields.lastYear = str(year);
@@ -75,7 +77,8 @@ export function entryWrites({ projectId, uid, email, name, method, year = '', pl
       update: {
         name: docName(projectId, `visits/${visitId}`),
         fields: { uid: str(uid), email: str(email), method: str(method), ...(year ? { year: str(year) } : {}),
-          surface: str(year ? 'years' : 'places'), destination: str(year || place), device: str(device), site: str(site) },
+          ...(attributed ? { surface: str(year ? 'years' : 'places'), destination: str(year || place) } : {}),
+          device: str(device), site: str(site) },
       },
       updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }],
       currentDocument: { exists: false },

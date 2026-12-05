@@ -583,10 +583,10 @@ async function refreshInvitation(join = false) {
   if (version !== invitationVersion || context.account !== state.account) return;
   invitationState = result;
   button.textContent = ({ ready: 'Import Model', pending: 'Import request pending', offline: 'Check importer availability',
-    error: 'Retry import access check', verify: 'Verified sign-in required' })[result] || 'Join the import waitlist';
-  button.disabled = ['pending', 'verify'].includes(result);
+    setup: 'Join the import waitlist', error: 'Retry import access check', verify: 'Verified sign-in required' })[result] || 'Join the import waitlist';
+  button.disabled = ['setup', 'pending', 'verify'].includes(result);
   $('#import-invitation').textContent = ({ offline: 'Approved. The private importer is currently unavailable.',
-    pending: 'Your request is waiting for admin approval.', error: 'Could not confirm your import access.',
+    setup: 'The import waitlist is not open on this site yet.', pending: 'Your request is waiting for admin approval.', error: 'Could not confirm your import access.',
     verify: 'Use a verified account to request import access.' })[result] || '';
 }
 if (placesCatalog) {

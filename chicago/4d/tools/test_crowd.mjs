@@ -351,6 +351,14 @@ ok(sample.every((x) => !Object.prototype.hasOwnProperty.call(x, 'day')), 'readin
   robinson.inRange = false; robinson.n = 150;
   layer.update(0.5, camera, { e: 0, n: 0 });
   ok(layer.sample(10).some((p) => p.key === 'robinson'), 'a figure going out of range is drawn here at once');
+  // T-3553 (owner, 2026-12-04: "people disappearing"): Ada, built 35 m off and inside her figure's
+  // drawing range, whose figure has not looked again yet (not in range, no body): drawn here.
+  const ada = fig('ada', 0, 35, { inRange: false });
+  humans.actors.push(ada);
+  for (let i = 0; i < 40; i++) layer.update(0.1, camera, { e: 0, n: 0 });   // past the next read (READ_S)
+  const ad = layer.sample(20).find((p) => p.key === 'ada');
+  ok(ad && ad.wm + ad.wf > 0.99, `a built figure inside its range that its figure does not draw yet is drawn here (${JSON.stringify(ad)})`);
+  humans.actors.pop();
   // Henry's figure stands, and he walks far off: the level kept for him is let go.
   henry.body = {}; henry.n = 200;
   for (let i = 0; i < 4; i++) layer.update(0.5, camera, { e: 0, n: 0 });
@@ -408,6 +416,32 @@ ok(sample.every((x) => !Object.prototype.hasOwnProperty.call(x, 'day')), 'readin
   listed.push({ person: 'c', at: { e: -5, n: 30, heading_deg: 0 } });
   run(2.75);
   ok(at('c') && Math.abs(at('c').e + 5) < 0.01, `at a cut (the hour set), one newly out is where his hour has him (${JSON.stringify(at('c'))})`);
+  // T-3553: the hour set again (a jaunt stop's), read on that frame, not READ_S later.
+  hour = 17;
+  listed.push({ person: 'f', at: { e: -7, n: 33, heading_deg: 0 } });
+  layer.update(0.05, camera, { e: 0, n: 0 });
+  ok(at('f') && Math.abs(at('f').e + 7) < 0.01, `a clock set is read on the frame it lands (${JSON.stringify(at('f'))})`);
+  // T-3553 (owner, 2026-12-04: "people disappearing"): Eve, with no door to walk in at, is no
+  // longer listed (a jaunt holds the town back): she dissolves out where she stands, never in a frame.
+  listed.push({ person: 'e', at: { e: 8, n: 45, heading_deg: 0 } });
+  run(5);
+  ok(at('e') && at('e').wm + at('e').wf > 0.99, `one with no door is out and whole (${JSON.stringify(at('e'))})`);
+  listed = listed.filter((o) => o.person !== 'e');
+  let fell = 0, prevW = 1, sawPart = false, place = null;
+  for (let t = 0; t < 6; t += 0.05) {
+    layer.update(0.05, camera, { e: 0, n: 0 });
+    const q = at('e'), w = q ? q.wm + q.wf : 0;
+    if (q && w > 0.01) place = place ?? { e: q.e, n: q.n };
+    if (w > 0.01 && w < 0.99) sawPart = true;
+    fell = Math.max(fell, prevW - w); prevW = w;
+  }
+  ok(sawPart && fell < 0.5, `one no longer listed with no door dissolves out, not in one frame (largest step ${fell.toFixed(2)})`);
+  ok(place && Math.abs(place.e - 8) < 0.05 && Math.abs(place.n - 45) < 0.05, `and where she stood (${JSON.stringify(place)})`);
+  ok(!at('e') || at('e').wm + at('e').wf < 0.01, 'and is gone after');
+  // Listed again: back where she is, drawn again.
+  listed.push({ person: 'e', at: { e: 8, n: 45, heading_deg: 0 } });
+  run(5);
+  ok(at('e') && at('e').wm + at('e').wf > 0.99, `listed again, she is drawn again (${JSON.stringify(at('e'))})`);
   layer.dispose();
 }
 

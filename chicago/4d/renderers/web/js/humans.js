@@ -943,10 +943,27 @@ export class HumanActor {
     return { pos, yaw: yawHold + dy * depth, w, held: ph.mode === 'take' ? !before : before };
   }
 
+  /**
+   * T-3830: both hands on a thing a jaunt stage gives a figure to hold (a fireman's branch pipe,
+   * a line of hose): `handsOn` is { r, l: [x, y, z], axis: [x, y, z] } in the figure's frame
+   * (+x its left, y up from its ground, +z ahead), or null. The fists close round the axis, the
+   * right palm turned in from the right, the left from the left (human-actions.js `task.world`).
+   */
+  heldHands() {
+    const h = this.handsOn;
+    if (!h || this.indoors || !Array.isArray(h.r) || !Array.isArray(h.l)) return null;
+    const o = this.spotPoint(0, 0, 0, new THREE.Vector3());
+    const ax = this.spotPoint(...(h.axis ?? [0, 0, 1]), new THREE.Vector3()).sub(o).normalize();
+    const left = this.spotPoint(1, 0, 0, new THREE.Vector3()).sub(o).setY(0).normalize();
+    return { w: 0, worldW: 1, world: {
+      r: { pos: this.spotPoint(...h.r, new THREE.Vector3()), axis: ax.clone(), palm: left.clone() },
+      l: { pos: this.spotPoint(...h.l, new THREE.Vector3()), axis: ax.clone(), palm: left.clone().negate() } } };
+  }
+
   /** T-3553: the hands the work asks of human-actions.js this frame (null: none). */
   taskHands() {
     const s = this.taskState;
-    if (!s?.kind || this.indoors) return null;
+    if (!s?.kind || this.indoors) return this.heldHands();
     const T = TASKS[s.kind];
     const out = { w: 0 };
     const at = this.task && s.pose ? s.w : 0;

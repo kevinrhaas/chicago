@@ -17,6 +17,10 @@ Resolve the last east-alley draft at 2013 Prairie against the July 1904 target.
 The National Register nomination dates the coach house to 1910, so the scene
 uses the dated exclusion and a reconstructed rear yard.
 
+## T-3830 — Firemen at the Great Fire (4 December 2026)
+
+Done: the Little Giant at work at the O'Leary barn (jaunt and free roam), engines and hose carriages passing on fire-night streets, engines drafting at bridge ends after the Water Works fell, the stop scenes restored in free roam, and (owner's ask, 4 December) Forquer Street drawn on the 1871 plan with Chicago No. 5 at its plug in free roam at 9:35. Not done: the idle engines at Harrison Street; Ewing Street west of Desplaines and Ellsworth Street are not drawn.
+
 ## T-3965 - Visitor records in People (2 December 2026)
 
 Keep the visitor list and year entries available while Cloud Play loads. Include signed-in launch visitors in People and count entries when a year opens.
@@ -25,6 +29,10 @@ Keep the visitor list and year entries available while Cloud Play loads. Include
 ## T-3966 — Sign out from your profile (2 December 2026)
 
 Move the in-year sign-out control to Settings → You so visitors can find it beside their profile. Reuse the year's entry screen after sign-out and offer a retry if the session cannot be ended.
+
+## T-4006 — Public Places editing and export (4 December 2026)
+
+Keep four scene views in the Places Navigator. Offer furnishing presets and the shared catalog inside Restored. A local GLB export should reproduce the visitor’s displayed arrangement, shell and finishes with attribution. The cleanup plan remains available for replay. Additional formats and private-import worker export require separate verification. The public editor has no Firebase deployment dependency.
 
 ## T-4003 — Private Places import
 

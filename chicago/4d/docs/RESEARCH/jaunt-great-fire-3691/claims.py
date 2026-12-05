@@ -85,6 +85,24 @@ CLAIMS = {
         'The "Little Giant", engine No. 6, took the plug at DeKoven and Jefferson streets and laid its hose through Patrick '
         'O\'Leary\'s lot: "For more than thirty minutes this engine battled alone." Its foreman, William Musham: "It was too much '
         'for us."'),
+    # T-3830: the Little Giant's men at the barn (the statements Andreas prints, p. 711).
+    'little-giant-lines': att(A, f'p. 711, {AV}: the statements of William Musham and John Campion, of the "Little Giant" No. 6',
+        'Musham: "the engine was in position at the corner of DeKoven and Jefferson streets. With John Campion, assistant, they laid '
+        'a line through Patrick O\'Leary\'s lot". "A second line was quickly laid from the same engine". "When we took out the '
+        'single-line there was so much propelling power that one man could not hold the pipe". Campion: there was "no one but '
+        'Foreman Musham and himself to do the pipe-work", and "The men were obliged to call for such aid as could be obtained, in '
+        'carrying and holding their hose and pipes."'),
+    # T-3830 (the owner, 2026-12-04, on Forquer Street): the "Chicago" No. 5 at its plug, free roam's scene there.
+    'chicago-no5': att(A, f'p. 712, {AV}: the statements of Christian Schimmels, Michael W. Conway, David B. Kenyon and Henry V. Coleman, of the "Chicago" No. 5',
+        'Schimmels, foreman: "They went through Taylor to Jefferson, and took the plug at Forquer and Taylor streets. Their '
+        'pipemen stood about one hundred feet east of Jefferson, on the south side of Taylor, where five buildings facing Taylor '
+        'Street were on fire." "No. 5 was but fairly started when it became disabled. Schimmels ran to the machine, and found the '
+        'fireman drawing the fire from the box." "The men tore up the sidewalk and took boards from the fence near by to use as '
+        'quick fuel and when the engine was once more running, the supply of coal gave out." He was "in fine position, with '
+        'apparent control of the enemy, by 9:35." Kenyon "rode on the hose-truck"; "Their engine came up soon after, and was '
+        'attached to the plug at the corner of Forquer and Jefferson. Hose was strung to a point on Taylor east of Jefferson". '
+        'Coleman, the engineer: "A line of hose was laid to a position on Taylor." Conway, of the company, "joined his company, '
+        'however, and went to the spot."'),
     'riley': att(A, f'pp. 715-716, {AV}: the statement of Richard Riley',
         'Richard Riley, "a railroad contractor", watched from a pile of lumber at Taylor and Canal streets: "A large mass of '
         'fire, seemingly two feet in length and one foot in thickness, arose from a spot just north of Taylor Street, and went '

@@ -40,7 +40,9 @@ const streetDoc=read('data/street_trees/1871.json');
 // T-3996: the Rock Island line, re-laid up LaSalle Street's line to its depot, leaves the Griswold
 // Street walk without houses, and no street tree stands on a laid track (6802 -> 6746); the trees
 // taken off the track sort ahead of the probe pair (.01182/.01183 are now .01158/.01159, same places).
-assert.equal(doc.trees.length,3428,'the current context planting is preserved');
+// T-4005: Lake Park's basin ends in a rounded head below the ball ground, so the one scattered
+// context tree that stood where its water now is is left out (3428 -> 3427).
+assert.equal(doc.trees.length,3427,'the current context planting is preserved');
 assert.equal(streetDoc.trees.length,6746,'the current street planting is preserved');
 assert.equal(streetDoc.withdrawn?.length ?? 0,0,'superseded prototype deletions are absent');
 // T-3740 moves .01162 1.2 m along its walk, out of the house's way in;

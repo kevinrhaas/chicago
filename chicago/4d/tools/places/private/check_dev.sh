@@ -16,9 +16,9 @@ cleanup() {
 }
 trap cleanup EXIT
 node --input-type=module - "$scratch/firestore.rules" <<'JS'
-import { readFileSync, writeFileSync } from 'node:fs';
-import { rulesFromDoc } from './tools/publish_firestore_rules.mjs';
-const rules = rulesFromDoc(readFileSync('docs/SIGN-IN.md', 'utf8'));
+import { writeFileSync } from 'node:fs';
+import { placesDevRules } from './tools/places/private/dev-rules.mjs';
+const rules = placesDevRules();
 writeFileSync(process.argv[2], rules.replaceAll("'OWNER_EMAIL'", "'owner@example.com'"));
 JS
 port=$(python3 - <<'PY'

@@ -39,6 +39,26 @@
       "phase_id": "log_1830",
       "structure_id": "agency_striker_log_house"
     },
+    "alexian_brothers_hospital_1871__hospital_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 860220,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "901547a3a06ada5b81a8b1bd60c8a4c81dcb2eae80762e2464ea8e9742cab85c",
+      "kind": "generated",
+      "phase_id": "hospital_1871",
+      "structure_id": "alexian_brothers_hospital_1871"
+    },
+    "archer_police_station_1871__police_station_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 400448,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "3214d83a82078376c7dad346e52f44c3a1a749dde7a5a9552ef3ad27ec266b70",
+      "kind": "generated",
+      "phase_id": "police_station_1871",
+      "structure_id": "archer_police_station_1871"
+    },
     "armour_corwith_house_1945_prairie__as_mapped_1904.glb": {
       "archetype": "k01_frontage",
       "baked_ao": false,
@@ -283,9 +303,9 @@
     "central_elevator_a_1871__elevator_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 394432,
+      "bytes": 394396,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "b07b51042216cdbbf8a733ecf7d32a34027292372a4d519191e85fea87251517",
+      "inputs_sha256": "f70108027f67d980b96a4b4b33717eb1de255fe528803c9396cfe37be555619c",
       "kind": "generated",
       "phase_id": "elevator_1871",
       "structure_id": "central_elevator_a_1871"
@@ -336,6 +356,16 @@
       "kind": "generated",
       "phase_id": "frame_1833",
       "structure_id": "chicago_democrat_office"
+    },
+    "chicago_engine_house_1871__engine_house_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 602224,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "63439575790bcc689d83ee862693e79a7663cf12deefc9a5d935be85c1a6f963",
+      "kind": "generated",
+      "phase_id": "engine_house_1871",
+      "structure_id": "chicago_engine_house_1871"
     },
     "chicago_historical_society_1871__society_1868_1871.glb": {
       "archetype": "landmark_1871",
@@ -404,6 +434,16 @@
       "kind": "generated",
       "phase_id": "armory_1857_1871",
       "structure_id": "city_armory_1871"
+    },
+    "city_bridewell_1871__jail_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 316588,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "6a9667d1b6d2f2b39e8f105c127cc93d141f5894cfb6825930f8ca88c8b0fbf3",
+      "kind": "generated",
+      "phase_id": "jail_1871",
+      "structure_id": "city_bridewell_1871"
     },
     "clinton_mather_drug_store_1871__store_1871.glb": {
       "archetype": "landmark_1871",
@@ -502,6 +542,16 @@
       "phase_id": "court_house_1870_1871",
       "structure_id": "cook_county_court_house_1871"
     },
+    "cook_county_hospital_1871__hospital_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1475284,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "09ad963ea71d5cea8525283ed637eeff0b4bf2c695a344c9db0e98cbd64c82b3",
+      "kind": "generated",
+      "phase_id": "hospital_1871",
+      "structure_id": "cook_county_hospital_1871"
+    },
     "corner_block_2133_indiana__draft_1904.glb": {
       "archetype": "prairie_draft",
       "baked_ao": false,
@@ -511,6 +561,16 @@
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "corner_block_2133_indiana"
+    },
+    "cottage_grove_police_station_1871__police_station_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 400468,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "365e9d6fd0b5494bbf19920c8df1e2b4bb454f8b462b746b23b0eec0814cd575",
+      "kind": "generated",
+      "phase_id": "police_station_1871",
+      "structure_id": "cottage_grove_police_station_1871"
     },
     "council_house__log_1834.glb": {
       "archetype": "log_dwelling",
@@ -539,6 +599,16 @@
       "kind": "generated",
       "phase_id": "square_1853_1871",
       "structure_id": "court_house_square_1871"
+    },
+    "coventry_engine_house_1871__engine_house_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 578556,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "f524366cc036536fa9784d154134d7205a8521190053410da91ec39b0870ed0d",
+      "kind": "generated",
+      "phase_id": "engine_house_1871",
+      "structure_id": "coventry_engine_house_1871"
     },
     "crosbys_opera_house_1871__opera_house_1865_1871.glb": {
       "archetype": "landmark_1871",
@@ -579,6 +649,16 @@
       "kind": "generated",
       "phase_id": "shed_1871",
       "structure_id": "dalton_shed_1871"
+    },
+    "deaconess_hospital_1871__hospital_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 695720,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "10dd5a5f9d370ec246c45b713a8fe1c189e133070a1cee0728bb02bbc3abbff6",
+      "kind": "generated",
+      "phase_id": "hospital_1871",
+      "structure_id": "deaconess_hospital_1871"
     },
     "dearborn_51_55_block_1871__block_1866_1871.glb": {
       "archetype": "landmark_1871",
@@ -698,6 +778,16 @@
       "phase_id": "block_1871",
       "structure_id": "drake_block_1871"
     },
+    "economy_engine_house_1871__engine_house_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 578556,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "1f06677a7c12bfc4576a792a348c7affec956e432348a7b951c2859f98ee8782",
+      "kind": "generated",
+      "phase_id": "engine_house_1871",
+      "structure_id": "economy_engine_house_1871"
+    },
     "edson_keith_house_1906_prairie__as_mapped_1904.glb": {
       "archetype": "k01_frontage",
       "baked_ao": false,
@@ -793,6 +883,16 @@
       "phase_id": "stable_1834",
       "structure_id": "exchange_coffee_house_stable"
     },
+    "eye_ear_infirmary_1871__hospital_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 401672,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "8294e8223bbce403738bf071b8de7fe30328e4caa18becc8edcabf3ce0fe9d7b",
+      "kind": "generated",
+      "phase_id": "hospital_1871",
+      "structure_id": "eye_ear_infirmary_1871"
+    },
     "farwell_hall_1871__hall_1869_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
@@ -822,6 +922,16 @@
       "kind": "generated",
       "phase_id": "church_1866_1871",
       "structure_id": "first_baptist_church_1871"
+    },
+    "first_congregational_church_1871__church_1870_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 784732,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "a079f5d1c41a00013119bc4bd81951765315235516373feba916f1488ebb0355",
+      "kind": "generated",
+      "phase_id": "church_1870_1871",
+      "structure_id": "first_congregational_church_1871"
     },
     "first_fort_covered_way_bank_lower__first_fort_1803.glb": {
       "archetype": "palisade",
@@ -1102,6 +1212,16 @@
       "kind": "generated",
       "phase_id": "bank_1868_1871",
       "structure_id": "first_national_bank_1871"
+    },
+    "first_presbyterian_church_1871__church_1868_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1000956,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "b1b0dcd0b9aa061b1603fd8894b69959e5546b7bb81dce371f1c85b2db95f374",
+      "kind": "generated",
+      "phase_id": "church_1868_1871",
+      "structure_id": "first_presbyterian_church_1871"
     },
     "first_presbyterian_church_2029_indiana__draft_1904.glb": {
       "archetype": "prairie_draft",
@@ -1565,6 +1685,16 @@
       "phase_id": "frame_1833",
       "structure_id": "green_tree_tavern"
     },
+    "gund_engine_house_1871__engine_house_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 578544,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "ce240501f948609ba8de1c2ed0fb4a2dbb21a52f0a14876cc33ad6392f4de6d7",
+      "kind": "generated",
+      "phase_id": "engine_house_1871",
+      "structure_id": "gund_engine_house_1871"
+    },
     "h_jones_store__frame_1833.glb": {
       "archetype": "frame_storefront",
       "baked_ao": false,
@@ -1689,6 +1819,46 @@
       "kind": "generated",
       "phase_id": "log_1831",
       "structure_id": "hogan_store"
+    },
+    "holy_family_church_1871__church_1866_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 730988,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "9ccbc1cb5594041b3b6131cbd4cad19a25925361a0945083ae7e27a2b36aada0",
+      "kind": "generated",
+      "phase_id": "church_1866_1871",
+      "structure_id": "holy_family_church_1871"
+    },
+    "holy_name_cathedral_1871__cathedral_church_1854_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 785644,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "3af4abe388eaa178e38af5877319d68533143ca898961d78d10f4161468aa06e",
+      "kind": "generated",
+      "phase_id": "cathedral_church_1854_1871",
+      "structure_id": "holy_name_cathedral_1871"
+    },
+    "honore_block_1871__block_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1987544,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "e313379de466e2b9838632d2d5f499448fbc5527e3fc8690cc903668ed302ebc",
+      "kind": "generated",
+      "phase_id": "block_1871",
+      "structure_id": "honore_block_1871"
+    },
+    "hose_elevator_house_1871__engine_house_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 441884,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "56e3bb088ae10450b5eb97047e9f4e5cca21fb0041bc1358feb483a99268cf62",
+      "kind": "generated",
+      "phase_id": "engine_house_1871",
+      "structure_id": "hose_elevator_house_1871"
     },
     "house_1600_prairie__as_mapped_1904.glb": {
       "archetype": "k01_frontage",
@@ -3460,6 +3630,16 @@
       "phase_id": "as_mapped_1904",
       "structure_id": "house_217_e20th"
     },
+    "huck_hose_house_1871__engine_house_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 511704,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "930258f470784e240c9ac65c298603c119e5f5b28e0508ec6c790a41d5e827ec",
+      "kind": "generated",
+      "phase_id": "engine_house_1871",
+      "structure_id": "huck_hose_house_1871"
+    },
     "huntoon_house_1871__house_1838_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
@@ -3509,6 +3689,16 @@
       "kind": "generated",
       "phase_id": "office_1871",
       "structure_id": "illinois_central_land_department_1871"
+    },
+    "illinois_engine_house_1871__engine_house_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 578556,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "fd41de18302f1dea113e7a901a48b0252651270827f8c3b277359133b763fe48",
+      "kind": "generated",
+      "phase_id": "engine_house_1871",
+      "structure_id": "illinois_engine_house_1871"
     },
     "illinois_river_elevator_1871__elevator_1871.glb": {
       "archetype": "landmark_1871",
@@ -3808,6 +3998,16 @@
       "phase_id": "log_1822",
       "structure_id": "jb_beaubien_homestead"
     },
+    "jewish_hospital_1871__hospital_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 777736,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "cac351f679cc5d1257e843a54ea53dc4894e6ab15f12d37c58b21391af7892d9",
+      "kind": "generated",
+      "phase_id": "hospital_1871",
+      "structure_id": "jewish_hospital_1871"
+    },
     "jh_kinzie_forwarding_store__frame_1830s.glb": {
       "archetype": "frame_storefront",
       "baked_ao": false,
@@ -4005,6 +4205,16 @@
       "phase_id": "kinzie_1804",
       "structure_id": "kinzie_stable_1812"
     },
+    "lake_hospital_1871__hospital_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 384516,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "567a89adead5dcebd0c217c290818f82f9b4f3e93d5ba47abbc7106ea54bc0ff",
+      "kind": "generated",
+      "phase_id": "hospital_1871",
+      "structure_id": "lake_hospital_1871"
+    },
     "lake_house_construction__shell_1835.glb": {
       "archetype": "fort_structure",
       "baked_ao": false,
@@ -4050,6 +4260,16 @@
       "kind": "generated",
       "phase_id": "camp_1835",
       "structure_id": "landing_camp_west"
+    },
+    "larrabee_police_station_1871__police_station_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 400452,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "d88e0fe96e243bdfe25283b9af05b9b290fb7137c4560eeddd38b4ce2f1ffa4c",
+      "kind": "generated",
+      "phase_id": "police_station_1871",
+      "structure_id": "larrabee_police_station_1871"
     },
     "lasalle_lake_house__documented_1834.glb": {
       "archetype": "frame_dwelling",
@@ -4165,6 +4385,26 @@
       "phase_id": "lemai_1812",
       "structure_id": "lemai_house_1812"
     },
+    "lill_diversey_brewery_1871__brewery_1857_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 2151636,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "077a947c13ec9713e2c07a76c33902775d102de73ab7c138ab653c6b9a0bca59",
+      "kind": "generated",
+      "phase_id": "brewery_1857_1871",
+      "structure_id": "lill_diversey_brewery_1871"
+    },
+    "little_giant_engine_house_1871__engine_house_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 578568,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "057c48e0e81da681a71f2cdd0bb0358f85732fde1e4fff052ae5183799ceda0a",
+      "kind": "generated",
+      "phase_id": "engine_house_1871",
+      "structure_id": "little_giant_engine_house_1871"
+    },
     "livery_2123_indiana__draft_1904.glb": {
       "archetype": "prairie_draft",
       "baked_ao": false,
@@ -4202,6 +4442,16 @@
       "kind": "generated",
       "phase_id": "frame_1835",
       "structure_id": "log_jail_keeper_house"
+    },
+    "long_john_engine_house_1871__engine_house_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 605344,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "e5114767f6d8d9b46dbd5721a7c08939c6b004896b632a295e66a0fe8fcb7c5b",
+      "kind": "generated",
+      "phase_id": "engine_house_1871",
+      "structure_id": "long_john_engine_house_1871"
     },
     "madison_dearborn_sw_corner_block_1871__block_by_1871.glb": {
       "archetype": "landmark_1871",
@@ -4269,6 +4519,16 @@
       "kind": "generated",
       "phase_id": "bank_1858_1871",
       "structure_id": "marine_bank_building_1871"
+    },
+    "marine_hospital_1871__hospital_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 985976,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "0dfa4b3ac0cf8395c4d22ddad3d403bd6b04ae9dfc921825addfc628974620f4",
+      "kind": "generated",
+      "phase_id": "hospital_1871",
+      "structure_id": "marine_hospital_1871"
     },
     "mark_kimball_house_2108_prairie__as_mapped_1904.glb": {
       "archetype": "k01_frontage",
@@ -4418,6 +4678,26 @@
       "phase_id": "office_1870_1871",
       "structure_id": "merchants_insurance_building_1871"
     },
+    "mercy_hospital_1871__hospital_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1594488,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "939880915e0ba809734fc28d8d34db3fa526829c59349b50adff7f041ec4f9d8",
+      "kind": "generated",
+      "phase_id": "hospital_1871",
+      "structure_id": "mercy_hospital_1871"
+    },
+    "methodist_church_block_1871__block_1859_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1188248,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "9482fa4507bf4935a2970cb1c9e1d229261fccca4606cf022086c623f78275ef",
+      "kind": "generated",
+      "phase_id": "block_1859_1871",
+      "structure_id": "methodist_church_block_1871"
+    },
     "miami_escort_camp_1812__camp_1812.glb": {
       "archetype": "lodge_camp",
       "baked_ao": false,
@@ -4484,6 +4764,16 @@
       "phase_id": "yard_1831",
       "structure_id": "miller_tanyard_drying_shed"
     },
+    "milwaukee_police_station_1871__police_station_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 400456,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "ae3804202045e0be6bd3a70d9c9220ba532b98e8574bd681719bd7fc58eec461",
+      "kind": "generated",
+      "phase_id": "police_station_1871",
+      "structure_id": "milwaukee_police_station_1871"
+    },
     "moulton_lowden_house_1912_prairie__as_mapped_1904.glb": {
       "archetype": "k01_frontage",
       "baked_ao": false,
@@ -4543,6 +4833,16 @@
       "kind": "generated",
       "phase_id": "elevator_1871",
       "structure_id": "national_elevator_1871"
+    },
+    "new_england_congregational_church_1871__church_1867_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 543160,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "3f612984a004a8deafae3863d2f62a723bcaf38caba2fdf44ac6782118e043b1",
+      "kind": "generated",
+      "phase_id": "church_1867_1871",
+      "structure_id": "new_england_congregational_church_1871"
     },
     "new_york_house__frame_1834.glb": {
       "archetype": "frame_tavern",
@@ -4806,6 +5106,16 @@
       "phase_id": "frame_1833",
       "structure_id": "peck_store"
     },
+    "peoples_gas_works_1871__gas_works_1868_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 687008,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "c157d837d7e6d855ac0bc008e5220be390fc70e29653012be1a702bcfb284db0",
+      "kind": "generated",
+      "phase_id": "gas_works_1868_1871",
+      "structure_id": "peoples_gas_works_1871"
+    },
     "philo_carpenter_log_shop__log_1832.glb": {
       "archetype": "log_dwelling",
       "baked_ao": false,
@@ -4992,6 +5302,16 @@
       "kind": "generated",
       "phase_id": "camp_1812",
       "structure_id": "potawatomi_trading_lodges_1812"
+    },
+    "protection_hook_ladder_1871__engine_house_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 587836,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "a888b1efb3227234880cf0517170fe7c25f687706335a49f809b3fb26324ef72",
+      "kind": "generated",
+      "phase_id": "engine_house_1871",
+      "structure_id": "protection_hook_ladder_1871"
     },
     "pruyne_kimball_drugstore__frame_1830s.glb": {
       "archetype": "frame_storefront",
@@ -10615,6 +10935,16 @@
       "phase_id": "as_mapped_1904",
       "structure_id": "rees_house_2110_prairie"
     },
+    "rehm_engine_house_1871__engine_house_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 578544,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "c30caebd677dc2e64a938ec2146c04ec994911a2252e5d2f8cf1b30874610f26",
+      "kind": "generated",
+      "phase_id": "engine_house_1871",
+      "structure_id": "rehm_engine_house_1871"
+    },
     "reid_house_2013_prairie__as_mapped_1904.glb": {
       "archetype": "k01_frontage",
       "baked_ao": false,
@@ -10624,6 +10954,26 @@
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "reid_house_2013_prairie"
+    },
+    "rescue_hook_ladder_1871__engine_house_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 587820,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "9b4052283b3aebce8dea9d89e6f9c1f8fd03c9c88fa477ae3647b9e4fc5888dd",
+      "kind": "generated",
+      "phase_id": "engine_house_1871",
+      "structure_id": "rescue_hook_ladder_1871"
+    },
+    "rice_engine_house_1871__engine_house_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 578544,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "f43c3d3aadb79fa14353f7014da569e8553be7b7d5f15fe14c4011c074a7800b",
+      "kind": "generated",
+      "phase_id": "engine_house_1871",
+      "structure_id": "rice_engine_house_1871"
     },
     "robbins_house_2126_prairie__draft_1904.glb": {
       "archetype": "prairie_draft",
@@ -10791,6 +11141,16 @@
       "phase_id": "church_1864_1871",
       "structure_id": "second_baptist_church_1871"
     },
+    "second_precinct_police_station_1871__police_station_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 898780,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "831a48a502aa82f0c34458fa1b6d786befcffd07ce637482bdb268b5893eff84",
+      "kind": "generated",
+      "phase_id": "police_station_1871",
+      "structure_id": "second_precinct_police_station_1871"
+    },
     "second_presbyterian_church_1871__church_1851_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
@@ -10830,6 +11190,16 @@
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "shed_1834_1900_prairie"
+    },
+    "sherman_engine_house_1871__engine_house_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 578556,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "8d062063fd1abeb327ee76ebf22e5a0bfe0a07d9f20e65fddba3b101eca39578",
+      "kind": "generated",
+      "phase_id": "engine_house_1871",
+      "structure_id": "sherman_engine_house_1871"
     },
     "sherman_house_1871__sherman_1861_1871.glb": {
       "archetype": "landmark_1871",
@@ -10909,6 +11279,16 @@
       "phase_id": "shed_1835",
       "structure_id": "south_bank_shed_dearborn_e2"
     },
+    "south_branch_police_station_1871__police_station_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 400464,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "6af21cef61ebe128219aa41978b08018383a70edf319efdebc14dbd067e360cb",
+      "kind": "generated",
+      "phase_id": "police_station_1871",
+      "structure_id": "south_branch_police_station_1871"
+    },
     "south_branch_raft_bridge__log_1833.glb": {
       "archetype": "bridge_timber",
       "baked_ao": false,
@@ -10947,6 +11327,16 @@
       "phase_id": "as_standing_1904",
       "structure_id": "spalding_house_1637_prairie_coach_house"
     },
+    "st_ignatius_college_1871__college_1870_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1855088,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "fc12d1f0f3368f932f854fee8ac9b4b0e15a15c88376e0ff3966c7ac78502682",
+      "kind": "generated",
+      "phase_id": "college_1870_1871",
+      "structure_id": "st_ignatius_college_1871"
+    },
     "st_james_episcopal_church_1871__church_1870_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
@@ -10956,6 +11346,36 @@
       "kind": "generated",
       "phase_id": "church_1870_1871",
       "structure_id": "st_james_episcopal_church_1871"
+    },
+    "st_josephs_church_1871__church_1865_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 853044,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "da6b0b8ad856add42a8ae09a884fc92596a8b6650e09bf31eec7d7582bb3a5c5",
+      "kind": "generated",
+      "phase_id": "church_1865_1871",
+      "structure_id": "st_josephs_church_1871"
+    },
+    "st_lukes_hospital_1871__hospital_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 695720,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "daaddcea66d3b22c98cf67337ecfad6fa5599aef6edbc86fb9a4b968619dc346",
+      "kind": "generated",
+      "phase_id": "hospital_1871",
+      "structure_id": "st_lukes_hospital_1871"
+    },
+    "st_marys_church_1871__church_1843_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 983688,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "898e574f0f8d521fc726485d1d988ba8c7b22589a090f11cd799a362f3f29135",
+      "kind": "generated",
+      "phase_id": "church_1843_1871",
+      "structure_id": "st_marys_church_1871"
     },
     "st_marys_church__frame_1833.glb": {
       "archetype": "frame_dwelling",
@@ -10975,6 +11395,16 @@
       "kind": "generated",
       "phase_id": "church_1869_1871",
       "structure_id": "st_michaels_church_1871"
+    },
+    "st_patricks_church_1871__church_1856_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 622252,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "54cb513fc019c8ecacfc1f8f742211205b3f21e2f8fe46755a0f08625e5f3874",
+      "kind": "generated",
+      "phase_id": "church_1856_1871",
+      "structure_id": "st_patricks_church_1871"
     },
     "st_pauls_church_1871__church_1868_1871.glb": {
       "archetype": "landmark_1871",
@@ -11084,6 +11514,26 @@
       "phase_id": "house_1871",
       "structure_id": "sullivan_house_1871"
     },
+    "tb_brown_engine_house_1871__engine_house_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 578556,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "a719814c314f5513b9539a1654dccc5e85d8ae46c773b5bed5ded77a194b435a",
+      "kind": "generated",
+      "phase_id": "engine_house_1871",
+      "structure_id": "tb_brown_engine_house_1871"
+    },
+    "tempest_hose_house_1871__engine_house_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 511716,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "a039998bd2ec6911e24d1c6f7500110b7e965eb5377daf3c18c130612e8fa38f",
+      "kind": "generated",
+      "phase_id": "engine_house_1871",
+      "structure_id": "tempest_hose_house_1871"
+    },
     "temple_building__frame_1833.glb": {
       "archetype": "frame_dwelling",
       "baked_ao": false,
@@ -11162,11 +11612,21 @@
     },
     "terrain__e1871_prefire.glb": {
       "baked_ao": false,
-      "bytes": 21035700,
+      "bytes": 21180312,
       "generator": "generators/city_1871_emit.py",
-      "inputs_sha256": "1f15f5f6dd0821c68914722daca81f677e2f6f42bad32d1a9fc7eb5316260452",
+      "inputs_sha256": "16386c9829b3ba19bc096a460f4526a690200e501e766aa4b4b147594e99059d",
       "kind": "generated",
       "terrain_epoch": "e1871_prefire"
+    },
+    "third_precinct_police_station_1871__police_station_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 898776,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "41ab3a4dfda93009af123affdcc77b31db9a9e5c0f1bb5e390a4e27e41d8ce5e",
+      "kind": "generated",
+      "phase_id": "police_station_1871",
+      "structure_id": "third_precinct_police_station_1871"
     },
     "third_presbyterian_church_1871__church_1858_1871.glb": {
       "archetype": "landmark_1871",
@@ -11186,6 +11646,16 @@
       "kind": "generated",
       "phase_id": "frame_1834",
       "structure_id": "thomas_church_store"
+    },
+    "titsworth_engine_house_1871__engine_house_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 578560,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "f08d6c7534d85a5e7e1773d73c185c3e7a38b2f836d4398cf7cb3a1a0b452543",
+      "kind": "generated",
+      "phase_id": "engine_house_1871",
+      "structure_id": "titsworth_engine_house_1871"
     },
     "tolman_house_2031_prairie__as_mapped_1904.glb": {
       "archetype": "k01_frontage",
@@ -11284,6 +11754,26 @@
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "tucker_smith_house_2140_prairie_coach_house"
+    },
+    "union_park_congregational_church_1871__church_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1010232,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "9dc3f507e097e9ce3b0320b724f7ed01c701e471e5801fe15861c417d4eae077",
+      "kind": "generated",
+      "phase_id": "church_1871",
+      "structure_id": "union_park_congregational_church_1871"
+    },
+    "union_park_police_station_1871__police_station_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 400460,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "b25d0f69a7d7f3e238bbbad64538d2b5006d33627b9a6867dbf9d15ac252e47e",
+      "kind": "generated",
+      "phase_id": "police_station_1871",
+      "structure_id": "union_park_police_station_1871"
     },
     "unity_church_unitarian_1871__church_1869_1871.glb": {
       "archetype": "landmark_1871",
@@ -11436,7 +11926,7 @@
       "baked_ao": false,
       "bytes": 1780,
       "generator": "generators/city_1871_emit.py",
-      "inputs_sha256": "1f15f5f6dd0821c68914722daca81f677e2f6f42bad32d1a9fc7eb5316260452",
+      "inputs_sha256": "16386c9829b3ba19bc096a460f4526a690200e501e766aa4b4b147594e99059d",
       "kind": "generated",
       "terrain_epoch": "e1871_prefire"
     },
@@ -11546,6 +12036,36 @@
       "phase_id": "grounds_1871",
       "structure_id": "white_stockings_ball_grounds_1871"
     },
+    "williams_engine_house_1871__engine_house_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 578556,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "4f1d1698c8053a7c0f6d3519550c3ec5ccaecb0cb1c03da9cba65e73ee0eaed1",
+      "kind": "generated",
+      "phase_id": "engine_house_1871",
+      "structure_id": "williams_engine_house_1871"
+    },
+    "winnebago_engine_house_1871__engine_house_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 578560,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "9595dc86d7123daecdccbcc32f0992247ea7441af6cacaa8565e09837e5b8485",
+      "kind": "generated",
+      "phase_id": "engine_house_1871",
+      "structure_id": "winnebago_engine_house_1871"
+    },
+    "wm_james_engine_house_1871__engine_house_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 578556,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "712d2aa4a26cdcfbf4a9bda5b9c9934088caec196fa1eeb53954b977e709db5b",
+      "kind": "generated",
+      "phase_id": "engine_house_1871",
+      "structure_id": "wm_james_engine_house_1871"
+    },
     "wolf_point_tavern__log_frame_1828.glb": {
       "archetype": "log_dwelling",
       "baked_ao": false,
@@ -11572,6 +12092,16 @@
       "kind": "generated",
       "phase_id": "camp_1835",
       "structure_id": "wolf_point_trading_camp"
+    },
+    "womens_childrens_hospital_1871__hospital_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 695744,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "23d45d5f412c1f2e5a380bd3946ff393e5282bfa6e7fef1e2e8f95a8bdf997c0",
+      "kind": "generated",
+      "phase_id": "hospital_1871",
+      "structure_id": "womens_childrens_hospital_1871"
     },
     "woods_museum_1871__museum_1864_1871.glb": {
       "archetype": "landmark_1871",

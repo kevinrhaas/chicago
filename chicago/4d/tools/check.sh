@@ -5109,6 +5109,12 @@ step "1871 street furniture and street trees re-lay from the city (T-3686)" \
 step "1871 house lots re-lay from the city and its households (T-3895)" \
   python3 tools/lay_1871_lots.py --check
 
+# T-4007 (owner, 2026-12-04: "Do we have a place to live for all 300k people in chicago?"). The 1871
+# city's homes counted against the 1870 census (families and dwellings, Table XXI; occupations, Table
+# XXXII) and Colbert & Chamberlin's 1871 divisions; the committed count is what the tool writes.
+step "1871 housing and workplace count re-derives from the city, its lots and its occupancy (T-4007)" \
+  python3 tools/count_1871_housing.py --check
+
 # T-3805: the street dress round the jaunt stops is laid clear of doorways, board crossings,
 # carriage ways and the walk's through-path; the furniture check refuses each of those.
 # T-3740: and the street trees' boxes clear of the houses' doors, gates and steps, the board
@@ -5132,6 +5138,17 @@ selftest "1871 wire check refuses a wire to nowhere, a span or guy through a bui
 # numbering carries its evidence, and every listing keeps its page and line.
 step "1871 directory firms sit on their calibrated faces with their listings (T-3803)" \
   python3 -I tools/build_1871_directory_fronts.py --check
+
+# T-4007. Every 1871 shop, business block and works carries a use: the business Edwards' 1871
+# classified directory lists at its number, or an estimated trade from its street's listings.
+# The occupancy reproduces byte for byte from the committed extraction and the 1871 city, and
+# every listed building's listing keeps its page, line and placement.
+step "1871 occupancy reproduces from its directory extraction and keeps its listings (T-4007)" \
+  python3 -I tools/build_1871_occupancy.py --check
+selftest "1871 occupancy check refuses an invented source, an estimate passed off as a listing and a lost line (T-4007)" \
+  python3 -I tools/build_1871_occupancy.py --self-test
+step "1871 cards carry their occupancy: a listing attested with page and line, an estimate reconstructed, firm-lettered fronts unchanged (T-4007)" \
+  node tools/test_1871_occupancy_card.mjs
 
 # T-3804. The street walls round the 1871 jaunt stops: every restyled row is a standing generated
 # row, every added front keeps off the landmarks and its neighbours, and every profile and named
@@ -5170,6 +5187,14 @@ step "Great Fire jaunt stops show what their words say, at their hours (T-3751)"
 
 selftest "…and a stand off its corner or a landmark burnt before its stop is refused" \
   node tools/check_fire_jaunt.mjs --self-test
+
+# T-3553 (the owner, 2026-12-04: people "walking through objects or walls"): a stage drives its
+# figures in straight lines between their marks, which nothing at run time keeps out of a house.
+step "No staged jaunt figure stands in or walks through a building, in any year or telling (T-3553)" \
+  python3 tools/check_stage_walls.py --gate
+
+selftest "…and a figure stood in, shown in or walked through a house is refused" \
+  python3 tools/check_stage_walls.py --self-test
 
 # T-2747: the 1904 built-so-far walk is written from the building records, so a building
 # that gains detail without the walk being rewritten is red here, and the walk stays current.

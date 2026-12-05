@@ -21,6 +21,16 @@ uses the shared reconstruction rules for the rear yard. The 1911 Sanborn trace a
 later building. The Reid residence and the adjacent alley stables still stand in
 the scene.
 
+## T-3830 — Forquer Street and Chicago No. 5 (4 December 2026)
+
+Forquer Street is now on the 1871 plan, from Blue Island Avenue to Lumber Street, one block north of Taylor. It was read from the 1870 map and set between the context's Ewing and Taylor Streets (L-1871-forquer-street); 17 generic lots on its course were dropped. In free roam at 9:35, the "Chicago" No. 5 comes up Jefferson from Taylor to its plug at the corner of Forquer. Kenyon runs its line down to Taylor with Conway behind him, and the stream goes on the houses there. The engine then breaks down, and Schimmels and the fireman carry sidewalk boards to the firebox before it goes again (Andreas, vol. 2, p. 712). The scene is free roam's, from `data/fire/1871_scenes.json`, and not a stop of the jaunt: the barn stop's Little Giant "battled alone". The east end stops at Lumber Street because the context has no Ellsworth Street; Ewing Street west of Desplaines is still missing, too.
+
+## T-3830 — Firemen at the Great Fire (4 December 2026)
+
+The Great Fire jaunt's first stop now shows the Little Giant, Engine No. 6, coming up Jefferson Street. The engine stops at the DeKoven Street plug, where Musham and Campion run two lines of hose through the lot to the barn and two neighbours help hold them (Andreas, vol. 2, p. 711). The steam engine and hose carriage are new bodies on the town's wagon teams. The hose is laid as the pipemen walk it out, and each pipe plays a stream on the fire. The same scene plays in free roam at the barn's hour. That wiring had been lost in an earlier batch merge, so this change also restores every staged stop's scene in free roam.
+
+In free roam on fire night, engines and hose carriages pass with their crews riding and running, toward the fire. After 3:20 a.m., when the Water Works had burned, they head for the river. An engine drafts from the river at the end of the nearest street bridge, with its suction hose in the water and a line run back to a pipeman (Andreas, p. 710). There are no engines after the rain. Chicago No. 5 at the Forquer Street plug is not staged because Forquer Street is not drawn on the 1871 plan. The reconstruction is recorded in the liberty L-1871-firemen-3830.
+
 ## T-3965 - Visitor history in the console (2 December 2026)
 
 Cloud Play could replace successful Firestore reads with an earlier site view. The console now keeps its Firestore and starter results available to all three site views. The existing visit history is read in place. Launch-page sign-ins update the visitor profile and year entries update the profile and log together.
@@ -28,6 +38,14 @@ Cloud Play could replace successful Firestore reads with an earlier site view. T
 ## T-3966 — Sign out from your profile (2 December 2026)
 
 Settings → You shows the current account above the character editor in every year. Sign out returns to that year's sign-in screen after the session ends. If sign-out fails, the visitor can retry in place.
+
+## T-4006 — Public Places Navigator and edited GLB (4 December 2026)
+
+The dev candidate opens Wine Store and Aon Lobby in Scanned. Tidied and Emptied preserve the visitor’s Restored layout. Restored includes original furnishings, presets, browser-local named arrangements and a gallery of five public catalog models. Export model writes a textured GLB locally. Download edit plan retains the source-bound JSON.
+
+The local public launcher was exercised with desktop Chromium and Chromium touch emulation. In both rooms a real pointer drag moved a catalog chair and preserved mouse selection. Blender reopened the downloaded GLBs and matched the moved coordinates, 30-degree rotation and intended omissions. Wine Store’s exported floor used the selected photo texture and tint. Both rooms retained named layouts after reload. The desktop gallery occupied 700 of 1280 pixels. The narrow capture used a 390-pixel viewport with a scrollable sheet.
+
+Full headed-desktop, physical-device and exact-head release verification remain outstanding. This public-viewer change is independent of the held T-4003/T-4004 private import, waitlist and Visitors release.
 
 ## T-4003 — Private Places import
 
