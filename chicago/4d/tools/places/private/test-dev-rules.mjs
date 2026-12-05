@@ -62,3 +62,23 @@ console.log('Dev rules publisher fixture checks passed for target, billing, read
 
 assert.equal(await invitation({ projectId: 'chicago-61643', account: { get idToken() { assert.fail('shared account token requested'); } } }, true), 'setup');
 assert.equal(await invitation({ projectId: '', account: null }, true), 'setup');
+
+// Only a staged dev or loopback build may use the isolated web app. In particular,
+// neither the public hostname nor a lookalike receives any Firebase configuration.
+const { previewConfigSource } = await import('./dev-preview-config.mjs');
+const firebase = { projectId:'chicago-places-dev-t4003', appId:'1:650369308307:web:0007d531c68c83120b9f66',
+  authDomain:'chicago-places-dev-t4003.firebaseapp.com', apiKey:'AIza' + '0'.repeat(35) };
+for (const property of ['projectId','appId','apiKey','authDomain'])
+  assert.throws(() => previewConfigSource({ ...firebase, [property]:'wrong' }));
+const source = previewConfigSource({ ...firebase, databaseURL:'unexpected' });
+for (const hostname of ['dev.chicago.polecat.live','localhost','127.0.0.1','chicago.polecat.live','dev.chicago.polecat.live.example']) {
+  globalThis.location = { hostname };
+  const { SIGN_IN } = await import('data:text/javascript,' + encodeURIComponent(source) + '#' + hostname);
+  const allowed = ['dev.chicago.polecat.live','localhost','127.0.0.1'].includes(hostname);
+  assert.equal(SIGN_IN.enabled, allowed);
+  assert.equal(SIGN_IN.firebase.projectId, allowed ? firebase.projectId : undefined);
+  assert.equal(SIGN_IN.firebase.databaseURL, undefined);
+  assert.equal(SIGN_IN.streamStarter, '');
+}
+delete globalThis.location;
+console.log('Isolated web app, exact preview hosts, disabled shared services and public host refusal pass.');
