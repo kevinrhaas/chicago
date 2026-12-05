@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3579, ts: '2026-12-05T11:32:51.495Z', date: 'Dec 5, 2026, 5:32 AM CT', title: 'Set a comfortable indoor walking pace', kind: 'feature',
+    items: [
+      'Places starts at 1.2 m/s. Adjust Walk speed in Move or reset it to the indoor default.',
+    ] },
   { v: 3578, ts: '2026-12-05T09:19:27.054Z', date: 'Dec 5, 2026, 3:19 AM CT', title: '1871 schools, orphanages, North Market Hall and livery stables', kind: 'feature',
     items: [
       'Thirty-six public schools and eighteen parish schools stand at their 1871 addresses.',
