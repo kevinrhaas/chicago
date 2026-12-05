@@ -44,6 +44,14 @@ context city's house lots are the period's 25 ft (7.6 m), and each division's bu
 to Edwards's 1871 count, so a drawn house is one of the period's; the FRONTAGE READING still counts a
 wider front as more than one lot, at each division's own 1870 persons per dwelling.
 
+THE SOUTH SIDE BY WARD (T-4016, the owner's audit of 2026-12-05). The South Division's buildings and
+lot homes are also counted in the act of 1869's six wards (illinois_private_laws_1869, sec. 4; the lines
+read on the City's centrelines of Monroe, Harrison, Sixteenth, Twenty-sixth and Clark), each against its
+own people in June 1870 and June 1871 (sheahan_upton_1871_great_conflagration p. 50) and its dwellings
+in June 1870 (Table XXI): `by_south_ward`, with each ward's houses, mixed-use buildings (a shop or block
+with a family in it) and non-residential ones, and the dwellings its 1871 people need at its own 1870
+persons per dwelling. The emitter fills the South's house lots ward by ward to it (WARD_FILL).
+
 WORKPLACES (report only). The workers the occupancy estimate puts in the shops, blocks and works
 (occupancy.json `workers`), by trade group, against Table XXXII's 112,960 scaled to 1871, and against
 the part of them that worked at such a place (less the servants, laundresses, peddlers, teamsters,

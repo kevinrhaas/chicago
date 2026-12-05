@@ -80635,8 +80635,12 @@
           "text": "each line's 1870 position to the metre (today's centreline, not an 1870 survey); the channel threshold (30 grey levels) that decides a faint line; the reach of a reading (1,500 m along its own line) that carries a name past the next lettering; the North/South prefix the directory's convention gives every north-south street of the West Division. Other streets the map prints that no line of today follows (Eleventh, Snider, Hope, Kendall, Chestnut and Alma near Western, Nixon, Plumb and Spruce among them) are not drawn yet."
         },
         {
+          "label": "Below Twenty-second Street",
+          "text": "the owner's South Side housing audit, 2026-12-05, asked for the streets below Twenty-second Street to be drawn before the wards are counted. From Twenty-second Street to Thirty-first, Western Avenue to the lake (the streets 1870 south data `polygon`), the city had been the mapped arterials and the reconstructed lattice; it is now read off the 1870 map as the West Division is, from today's centrelines in a clip of their own (the modern clip south data, cut on the inner clip's own line so not one inner street moves). The map's frame cuts it at Thirty-first Street, so the city below that, to the limits at Thirty-ninth, stays the lattice. 633 of 954 segments are drawn; 321 are left out, among them the whole tract of the Sixth Ward east of Halsted Street below Twenty-sixth, which the map prints as one unplatted block, and the Stevenson and Dan Ryan expressways (`overrides`). Names come from 29 hand readings (the streets 1870 readings south data), read only where the line is sure: the numbered streets Twenty-third to Thirty-first (the South Side's numbers have not changed; each reading names both of today's halves), Wentworth Avenue, Cottage Grove Avenue, and in Bridgeport Bonfield, Farrell, Mary, Lyman, Lock and Fuller streets on the lines that still carry those names, Joseph Street on today's Stark Street and Main Street on today's Throop Street south of the river (a reading's `where`). State, Wabash, Michigan, Indiana, Prairie, Calumet, Halsted and Archer keep the core's names (`through`); the rest is drawn unread. The map's lettering of Bushnell, McGregor, Napoleon and Swift places, Hanover, Hickory, Quinn, Lime, Murray, Sanger, Butler and Kossuth, and the diagonal subdivision streets near Western Avenue (Hoosier, Sharp, Kedzie, Amelia, Mayflower, Reynolds and the rest) is not tied to a line: either no line of today follows it or its line is not sure. Those streets are not drawn yet."
+        },
+        {
           "label": "Review",
-          "text": "the city 1871 emit generator (core streets, close gaps, prune stubs, arterial pieces, lattice pieces, `infrastructure`), the street names 1871 data, the streets 1871 generator, the 1870 streets reader, the streets 1870 readings data, the city 1871 check, the walkthrough's where code."
+          "text": "the city 1871 emit generator (core streets, close gaps, prune stubs, arterial pieces, lattice pieces, `infrastructure`), the street names 1871 data, the streets 1871 generator, the 1870 streets reader, the streets 1870 readings data, the streets 1870 readings south data, the city 1871 check, the walkthrough's where code."
         },
         {
           "label": "Recorded",
@@ -80646,7 +80650,8 @@
       "work_refs": [
         "T-3684",
         "T-3896",
-        "T-4015"
+        "T-4015",
+        "T-4016"
       ]
     },
     {
@@ -91179,6 +91184,10 @@
           "text": "the owner, 2026-12-04: *\"To house everyone, the city has to be rebuilt on 25 ft lots... What would happen is we rebuilt with 25 foot lots?\"*, then *\"Yes let's do it\"*. the city 1871 emit generator now cuts every house lot of the context city at 25 ft (7.62 m) to the front (period lot; the South Side's better avenues a lot and a half or two), where it had cut 15.5 to 17.5 m; the business centre's and the river works' own lot pitches are unchanged. Each division's house lots are filled (division fill) so its buildings come to the count Edwards's 1871 canvass gives (Elias Colbert and Everett Chamberlin, Chicago and the Great Conflagration p. 167: North 13,800, South 16,300, West 29,400); the drawn city has 13,715, 16,408 and 29,560 (the West refitted at 0.625 of its lots once drew its streets west of Halsted). The plan's West Division river zone (the plan data, west river industry), which had drawn everything from the river to beyond Halsted as warehouses and works, is now a working district: works within 160 m of the river, the West Division's working neighbourhoods behind them."
         },
         {
+          "label": "The South Side by ward",
+          "text": "the owner's housing audit, 2026-12-05: *\"The ward boundaries are right. The South Side model has too few dwellings, not too few buildings... I'd start with Ward 6\"*, and not to move buildings between divisions, raise the occupancy cap to hit a target, or treat frontage as a count of homes. the count 1871 housing tool now counts the South Division in the act of 1869's six wards (Private Laws of the State of Illinois, Passed by the Twenty-Sixth General… sec. 4, read on today's centrelines of Monroe, Harrison, Sixteenth, Twenty-sixth and Clark projected south) against each ward's people in 1870 and 1871 (Sheahan, James W., and George P. Upton p. 50) and its 1870 dwellings (Table XXI), with its houses, mixed-use and non-residential buildings (by south ward). Once the streets below Twenty-second Street were drawn from the 1870 map (“The 1871 streets: today's platted lines, the 1871 names, splined arterials and a lattice in whole blocks”), the South's house lots are filled ward by ward (ward fill) so each ward's dwellings come near its 1871 people at its own 1870 persons per dwelling: the Fifth Ward's outer lots filled to 2.1 of the division's rate, the Sixth's left at it, the First to Fourth as full as their recipes allow (a lot is never more than 97% likely to be built). The South draws 16,321 buildings (Edwards 16,300) and 10,403 dwellings (the census's 11,975 in 1870): the Fifth Ward 2,756 and the Sixth 3,856, about what their 1871 people need (2,600 and 3,648); the Fourth 1,617 of 2,173, its avenue lots a lot and a half or two wide; the business centre, the First to Third wards, 2,174 of 5,167, because a store block is read as a fraction of a dwelling (“The 1871 city's homes behind the fronts, its shanties, summer kitchens and glass houses, its privies, and its housing counted against the census”) where the census counted every building anyone slept in."
+        },
+        {
           "label": "What is attested",
           "text": "the 25 ft lot of the period's Chicago subdivisions (the plats the 1870 map draws); the division counts of buildings and people (Colbert & Chamberlin p. 167); that the West Division between the river and Halsted was built up with small frame houses to within a block of the water (Ruger's \"Chicago in 1868\", A. Ruger. Chicago in 1868 from Schiller Street north side to 12th Street south…, read at full size), and that its Seventh to Ninth Wards held 13,593 families in 1870 (United States Census Office, Ninth Census, Volume I: The Statistics of the…, Table XXI)."
         },
@@ -91201,6 +91210,7 @@
       ],
       "work_refs": [
         "T-4015",
+        "T-4016",
         "T-4014"
       ]
     },

@@ -1,0 +1,293 @@
+{
+ "_doc": "T-4016: hand readings of the 1870 Mitchell map below Twenty-second Street, in the format of streets_1870_readings.json (T-4015): each label is a name lettered on the scan at a pixel, tied to the modern line it is lettered on. A numbered street's label is listed once for each of today's halves (W and E), which are one 1871 street. Only names whose line is sure are read; the rest of the drawn streets are unread (on the map, name not read). The map's frame cuts it at Thirty-first Street, so the city below that is not read.",
+ "ticket": "T-4016",
+ "source": "mitchell_1870_chicago_map",
+ "labels": [
+  {
+   "modern": "W 23rd St",
+   "read": "Twenty-third Street",
+   "pixel": [
+    1360,
+    2311.7
+   ]
+  },
+  {
+   "modern": "E 23rd St",
+   "read": "Twenty-third Street",
+   "pixel": [
+    1360,
+    2311.7
+   ]
+  },
+  {
+   "modern": "W 24th St",
+   "read": "Twenty-fourth Street",
+   "pixel": [
+    1288.3,
+    2355
+   ]
+  },
+  {
+   "modern": "E 24th St",
+   "read": "Twenty-fourth Street",
+   "pixel": [
+    1288.3,
+    2355
+   ]
+  },
+  {
+   "modern": "W 25th St",
+   "read": "Twenty-fifth Street",
+   "pixel": [
+    1263.3,
+    2415
+   ]
+  },
+  {
+   "modern": "E 25th St",
+   "read": "Twenty-fifth Street",
+   "pixel": [
+    1263.3,
+    2415
+   ]
+  },
+  {
+   "modern": "W 26th St",
+   "read": "Twenty-sixth Street",
+   "pixel": [
+    1258.3,
+    2457.7
+   ]
+  },
+  {
+   "modern": "E 26th St",
+   "read": "Twenty-sixth Street",
+   "pixel": [
+    1258.3,
+    2457.7
+   ]
+  },
+  {
+   "modern": "W 27th St",
+   "read": "Twenty-seventh Street",
+   "pixel": [
+    1260,
+    2490.7
+   ]
+  },
+  {
+   "modern": "E 27th St",
+   "read": "Twenty-seventh Street",
+   "pixel": [
+    1260,
+    2490.7
+   ]
+  },
+  {
+   "modern": "E 28th St",
+   "read": "Twenty-eighth Street",
+   "pixel": [
+    1440,
+    2510
+   ]
+  },
+  {
+   "modern": "W 28th St",
+   "read": "Twenty-eighth Street",
+   "pixel": [
+    1440,
+    2510
+   ]
+  },
+  {
+   "modern": "E 29th St",
+   "read": "Twenty-ninth Street",
+   "pixel": [
+    1460,
+    2538.3
+   ]
+  },
+  {
+   "modern": "W 29th St",
+   "read": "Twenty-ninth Street",
+   "pixel": [
+    1460,
+    2538.3
+   ]
+  },
+  {
+   "modern": "E 30th St",
+   "read": "Thirtieth Street",
+   "pixel": [
+    1446.7,
+    2613.3
+   ]
+  },
+  {
+   "modern": "W 30th St",
+   "read": "Thirtieth Street",
+   "pixel": [
+    1446.7,
+    2613.3
+   ]
+  },
+  {
+   "modern": "W 31st St",
+   "read": "Thirty-first Street",
+   "pixel": [
+    1346.7,
+    2653.3
+   ]
+  },
+  {
+   "modern": "E 31st St",
+   "read": "Thirty-first Street",
+   "pixel": [
+    1346.7,
+    2653.3
+   ]
+  },
+  {
+   "modern": "S Wentworth Ave",
+   "read": "Wentworth Avenue",
+   "pixel": [
+    1305,
+    2546.7
+   ]
+  },
+  {
+   "modern": "S Cottage Grove Ave",
+   "read": "Cottage Grove Avenue",
+   "pixel": [
+    1561.7,
+    2380
+   ]
+  },
+  {
+   "modern": "S Bonfield St",
+   "read": "Bonfield Street",
+   "pixel": [
+    806.3,
+    2520
+   ]
+  },
+  {
+   "modern": "S Farrell St",
+   "read": "Farrell Street",
+   "pixel": [
+    825,
+    2500
+   ]
+  },
+  {
+   "modern": "S Mary St",
+   "read": "Mary Street",
+   "pixel": [
+    887.5,
+    2447.5
+   ]
+  },
+  {
+   "modern": "S Lyman St",
+   "read": "Lyman Street",
+   "pixel": [
+    772.5,
+    2637.5
+   ]
+  },
+  {
+   "modern": "S Lock St",
+   "read": "Lock Street",
+   "pixel": [
+    732.5,
+    2630
+   ]
+  },
+  {
+   "modern": "W Fuller St",
+   "read": "Fuller Street",
+   "pixel": [
+    736.7,
+    2546.7
+   ]
+  },
+  {
+   "modern": "S Throop St",
+   "read": "Main Street",
+   "pixel": [
+    880,
+    2550
+   ],
+   "where": {
+    "n": [
+     -1000000.0,
+     -4500
+    ]
+   }
+  },
+  {
+   "modern": "S Stark St",
+   "read": "Joseph Street",
+   "pixel": [
+    870,
+    2477.5
+   ]
+  },
+  {
+   "modern": "S Wallace St",
+   "read": "Wallace Street",
+   "pixel": [
+    1106,
+    2447.5
+   ]
+  }
+ ],
+ "through": [
+  "S State St",
+  "S Wabash Ave",
+  "S Michigan Ave",
+  "S Indiana Ave",
+  "S Prairie Ave",
+  "S Calumet Ave",
+  "S Halsted St",
+  "S Archer Ave"
+ ],
+ "overrides": [
+  {
+   "modern": "W Stevenson Expy IB",
+   "drawn": false,
+   "note": "the Stevenson Expressway, 1964"
+  },
+  {
+   "modern": "W Stevenson Expy OB",
+   "drawn": false,
+   "note": "the Stevenson Expressway, 1964"
+  },
+  {
+   "modern": "E Stevenson Expy OB",
+   "drawn": false,
+   "note": "the Stevenson Expressway, 1964"
+  },
+  {
+   "modern": "E Stevenson Ib Lsd Nb Er",
+   "drawn": false,
+   "note": "the Stevenson Expressway's ramp to the Lake Shore Drive, 1964"
+  },
+  {
+   "modern": "S Dan Ryan Express Expy IB",
+   "drawn": false,
+   "note": "the Dan Ryan Expressway, 1962"
+  },
+  {
+   "modern": "S Dan Ryan Express Expy OB",
+   "drawn": false,
+   "note": "the Dan Ryan Expressway, 1962"
+  },
+  {
+   "modern": "W Marketplace Access Rd",
+   "drawn": false,
+   "note": "a modern service road"
+  }
+ ],
+ "carry": []
+}

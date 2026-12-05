@@ -35,6 +35,11 @@ PAVING = ROOT / "data/context/1871/paving_1871.json"
 # today's lines the 1870 map prints and what it calls them (tools/read_1870_streets.py).
 WEST = ROOT / "data/context/1871/streets_1870_west.json"
 WEST_READINGS = ROOT / "data/context/1871/streets_1870_readings.json"
+# T-4016: below Twenty-second Street, Western Avenue to the lake, down to Thirty-first Street
+# where the 1870 map's frame cuts it: its own clip of today's lines, read the same way.
+SOUTH = ROOT / "data/context/1871/streets_1870_south.json"
+SOUTH_READINGS = ROOT / "data/context/1871/streets_1870_readings_south.json"
+CLIP_SOUTH = ROOT / "data/context/1871/modern_clip_south.json"
 # T-3985: the city's parks and squares laid on the 1871 streets, the ground each keeps
 # clear of buildings and of the streets it closed (docs/RESEARCH/parks-1871-3985/build.py).
 PARKS = ROOT / "data/context/1871/parks_1871.json"
@@ -219,7 +224,7 @@ def on_track(poly, bins, clear=RAIL_CLEAR_M):
 def inputs_sha():
     """One recipe stamp for all products; used by the repository's stale gate."""
     h = hashlib.sha256(b"city-context-1871-v1\0")
-    for p in (Path(__file__), PLAN, ROOT / "data/datum.json", CLIP, NAMES, STREETS_1835, PAVING) + ((WEST, WEST_READINGS) if WEST.exists() else ()) + ((RAILWAY_1871,) if RAILWAY_1871.exists() else ()) + ((PARKS,) if PARKS.exists() else ()):
+    for p in (Path(__file__), PLAN, ROOT / "data/datum.json", CLIP, NAMES, STREETS_1835, PAVING) + ((WEST, WEST_READINGS) if WEST.exists() else ()) + ((SOUTH, SOUTH_READINGS, CLIP_SOUTH) if SOUTH.exists() else ()) + ((RAILWAY_1871,) if RAILWAY_1871.exists() else ()) + ((PARKS,) if PARKS.exists() else ()):
         h.update(p.relative_to(ROOT).as_posix().encode() + b"\0")
         h.update(p.read_bytes())
     return h.hexdigest()
@@ -607,15 +612,28 @@ def period_lot(district, rng):
 # the river's works keep their own recipes (the count is of every building; the works are
 # where the city worked).
 DIVISION_FILL = {"North": 1.22, "South": 1.0, "West": 0.625}
+# T-4016 (the owner's audit, 2026-12-05: count the South Side by ward, the act of 1869's six
+# wards, before choosing changes): the South Division's house lots are filled ward by ward, so
+# each ward's drawn dwellings come near its 1871 people at its own 1870 persons per dwelling
+# (Sheahan and Upton p. 50 over the census's Table XXI; tools/count_1871_housing.py reports
+# it). No building crosses a division; no family-per-dwelling cap is raised.
+WARD_FILL = {1: 1.35, 2: 1.35, 3: 1.35, 4: 1.35, 5: 2.1, 6: 1.0}
 _RIVERS = None
+_WARDS = None
 def division_fill(e, n):
-    global _RIVERS
+    global _RIVERS, _WARDS
     import sys as _sys
     _sys.path.insert(0, str(ROOT / "tools"))
     from lay_1871_lots import division_of, load_rivers
     if _RIVERS is None:
         _RIVERS = load_rivers()
-    return DIVISION_FILL[division_of(_RIVERS, e, n)]
+    div = division_of(_RIVERS, e, n)
+    if div == "South":
+        if _WARDS is None:
+            from count_1871_housing import SouthWards
+            _WARDS = SouthWards()
+        return DIVISION_FILL[div] * WARD_FILL[_WARDS.ward(e, n)]
+    return DIVISION_FILL[div]
 
 
 class SpatialLines:
@@ -823,6 +841,9 @@ class City:
         # T-4015: west=False is the city before the West Division's streets were
         # read off the 1870 map; generate() lays it only to read its draws back.
         self.west_enabled=west and WEST.exists();self.west_polygon=[]
+        # T-4016: the South Side's streets below Twenty-second are read with the West's, and
+        # left out with them in the city laid only to read its draws back.
+        self.south_enabled=west and SOUTH.exists();self.south_polygon=[]
         grid=plan["grid"]
         ANCHOR=tuple(grid["anchor"]);ANGLE=math.radians(grid["angle_deg"])
         C,S=math.cos(ANGLE),math.sin(ANGLE)
@@ -1229,6 +1250,38 @@ class City:
             if lost:raise ValueError(f"T-4015: {len(lost)} drawn West Side segments are not in the clip; run tools/read_1870_streets.py --write")
             self.west_core_count=len(out)
             out+=self.merge_streets(west,"wside_")
+        # T-4016: below Twenty-second Street, read off the same map the same way, from its own
+        # clip; appended after the West Side, so no street above it changes its id.
+        if self.south_enabled:
+            doc=json.loads(SOUTH.read_text())
+            self.south_polygon=[tuple(p) for p in doc["polygon"]]
+            self.core_edges.append(self.south_polygon+[self.south_polygon[0]])
+            drawn={tuple(r["key"]):r for r in doc["segments"] if r["drawn"]}
+            notes={"mitchell_1870":"T-4016: lettered on the 1870 map along this line (data/context/1871/streets_1870_readings_south.json).",
+                   "unread":"T-4016: printed on the 1870 map; its lettering is not read here, so it carries no name."}
+            sclip=json.loads(CLIP_SOUTH.read_text());snames=sclip["names"]
+            schains=collections.defaultdict(list)
+            for s in sclip["segments"]:schains[snames[s[0]]].append([(s[9][i],s[9][i+1]) for i in range(0,len(s[9]),2)])
+            south=[];found=set()
+            for name,segs in sorted(schains.items()):
+                inner=[g for g in segs if tuple(round(v,1) for v in (g[0][0],g[0][1],g[-1][0],g[-1][1])) in drawn]
+                if not inner:continue
+                es=[q[0] for g in inner for q in g];ns=[q[1] for g in inner for q in g]
+                de,dn=max(es)-min(es),max(ns)-min(ns)
+                axis="ns" if dn>de*2 else "ew" if de>dn*2 else "diag"
+                for g in inner:
+                    k=tuple(round(v,1) for v in (g[0][0],g[0][1],g[-1][0],g[-1][1]));r=drawn[k]
+                    if r["modern"]!=name:continue
+                    found.add(k)
+                    mid=g[len(g)//2] if len(g)>2 else ((g[0][0]+g[-1][0])/2,(g[0][1]+g[-1][1])/2)
+                    if inside(mid,self.core_polygon) or self.in_north(mid) or (self.west_polygon and inside(mid,self.west_polygon)):continue
+                    core_rule=self.name_rule(name,mid)
+                    note=notes.get(r["basis"]) or (core_rule or {}).get("note") or ""
+                    south.append(({"name":r["name"],"basis":r["basis"],"note":note},name,g,mid,axis))
+            lost=set(drawn)-found
+            if lost:raise ValueError(f"T-4016: {len(lost)} drawn South Side segments are not in the clip; run tools/read_1870_streets.py --write")
+            self.south_core_count=len(out)
+            out+=self.merge_streets(south,"sside_")
         return out
 
     def merge_streets(self,pending,prefix):
@@ -1496,10 +1549,10 @@ class City:
             lines=[x for k,x in enumerate(lines) if k not in (i,j)]+[a+b]
 
     def in_core(self,p):
-        return inside(p,self.core_polygon) or (bool(self.north_polygon) and inside(p,self.north_polygon)) or (bool(self.west_polygon) and inside(p,self.west_polygon))
+        return inside(p,self.core_polygon) or (bool(self.north_polygon) and inside(p,self.north_polygon)) or (bool(self.west_polygon) and inside(p,self.west_polygon)) or (bool(self.south_polygon) and inside(p,self.south_polygon))
 
     def core_rings(self):
-        return [ring+[ring[0]] for ring in (self.core_polygon,self.north_polygon,self.west_polygon) if ring]
+        return [ring+[ring[0]] for ring in (self.core_polygon,self.north_polygon,self.west_polygon,self.south_polygon) if ring]
 
     # ---- T-3684: arterials outside the inner city ---------------------
     def arterial_pieces(self,core,rows=None):

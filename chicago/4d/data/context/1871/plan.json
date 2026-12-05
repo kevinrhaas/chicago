@@ -6494,6 +6494,62 @@
       "raster_reading_note": "T-4015: the 1870 map letters 'W. Sixteenth' on the street running on west to Western Avenue beside the Chicago, Burlington & Quincy track; it is drawn on the line of today's Sixteenth Street to its east (the map's own fit is good only to about 40-60 m here), meeting that line at its west end.",
       "overlay": "T-4015",
       "through_core": true
+    },
+    {
+      "id": "cottage_grove_avenue_1870_north",
+      "name": "Cottage Grove Avenue",
+      "points": [
+        [
+          1253.97,
+          -3749.86
+        ],
+        [
+          1397.96,
+          -4057.5
+        ],
+        [
+          1665.01,
+          -4549.71
+        ],
+        [
+          1809.06,
+          -4869.66
+        ],
+        [
+          1900.2,
+          -5074.8
+        ]
+      ],
+      "width_m": 24,
+      "walk_m": 2.5,
+      "surface": "packed_earth",
+      "source_pixels": [
+        [
+          1510.0,
+          2271.0
+        ],
+        [
+          1545.0,
+          2346.0
+        ],
+        [
+          1610.0,
+          2466.0
+        ],
+        [
+          1645.0,
+          2544.0
+        ]
+      ],
+      "sources": [
+        "mitchell_1870_chicago_map"
+      ],
+      "grade": "inferred",
+      "liberties": "L-1871-street-network (T-4016). Cottage Grove Avenue from Twenty-second Street by Indiana Avenue south-south-east to where today's line of it begins, below Twenty-ninth Street, on the plan's cottage_grove_avenue trace of the 1870 map's printed line, where no line of today survives. Width, walks and surface are the plan's arterial reconstruction.",
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "raster_reading_note": "T-4016: the plan's cottage_grove_avenue trace (T-3868) as far as its fourth point, then on to the north end of today's Cottage Grove Avenue, which carries it to Thirty-first Street. The horse railway's Cottage Grove cars run on it.",
+      "overlay": "T-4016",
+      "through_core": true
     }
   ],
   "grid": {
