@@ -221,7 +221,13 @@ export function createDestinations({ scene, index, registry, people, positionOf,
     if (home && !home.owner && !home.vacant) home.owner = p.name;
   }
   const rows = businesses?.businesses ?? (Array.isArray(businesses) ? businesses : null);
-  for (const row of directoryRows) targets.push({ ...row, search: normal(row.search) });
+  for (const row of directoryRows) {
+    const premises = structureAt(row.directory?.research?.modeled_structure_id);
+    const location = positioned(premises) ? {
+      at: premises.id, e: premises.e, n: premises.n, mapE: premises.e, mapN: premises.n, limit: null
+    } : {};
+    targets.push({ ...row, ...location, search: normal(row.search) });
+  }
   if (rows) {
     for (const b of rows) {
       const w = b.where ?? {};
@@ -313,6 +319,13 @@ export function createDestinations({ scene, index, registry, people, positionOf,
     if (!positioned(t)) return null;
     // T-3993: a place's stand was measured clear of every wall when the file was built; a
     // drawn thing since (a parked wagon, a fence) moves it to the nearest open spot.
+    if (t.directory && t.at) {
+      if (!router?.blockedAt || !(standFor || router.standOff)) return null;
+      const building = resolve(structureAt(t.at), { card });
+      if (!building || terrain?.isWater?.(building.standOff.e, building.standOff.n)) return null;
+      return { ...t, local_e: building.standOff.e, local_n: building.standOff.n,
+        standOff: building.standOff, structureId: building.id, limit: null };
+    }
     if (t.kind === 'place' || t.directory) {
       if (t.directory && !router?.blockedAt) return null;
       const open = openNear(t.e, t.n, !!t.directory);

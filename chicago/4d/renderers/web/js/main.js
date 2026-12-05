@@ -121,7 +121,7 @@ import { createWharves } from './wharves.js';
 import { createWorkingBank } from './working-bank.js';
 import { createBoats } from './boats.js';
 import { createVessels } from './vessels.js';
-import { insideDeck } from './deck-surface.js';
+import { hasLandingDeck, insideDeck } from './deck-surface.js';
 import { mountHumans, useFightMotions } from './humans.js';
 import { createCrowd } from './crowd.js';
 import { createFireCrowd } from './fire-crowd.js';
@@ -3632,7 +3632,7 @@ async function boot() {
   api.vessels = vessels;
   /** Where a visitor stepping off a boat can be put down: a deck, or dry ground outside every wall. */
   const standableAt = (e, n) => {
-    if (decks.some((d) => insideDeck(e, n, d.pts))) return true;
+    if (hasLandingDeck(decks, e, n)) return true;
     if (terrain.isWater(e, n)) return false;
     if (api.router?.built) return !api.router.blockedAt(e, n);
     return !footprints.some((f) => insideDeck(e, n, f.pts));

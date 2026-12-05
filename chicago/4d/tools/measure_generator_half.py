@@ -774,8 +774,11 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # 1289 -> 1293 on 2026-12-04 (T-4005, north division): the Cathedral of the Holy Name,
 # the New England Church, St. Joseph's and Lill & Diversey's brewery, four North Division
 # buildings of the bird's-eye views on the same archetype.
+# 1293 -> 1383 on 2026-12-04 (T-3955): the 1871 city's public and parish schools, asylums and
+# homes, North Market Hall and its named livery stables, ninety structures on the same archetype,
+# restaling on none of the shared rows.
 STATED = {
-    "assets": 1293,
+    "assets": 1383,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,

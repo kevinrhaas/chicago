@@ -14,10 +14,11 @@ export function directoryBusinesses(directory, catalog, people, rendered, eviden
   return [...firms.values()].map(f => {
     const placement = evidence?.placements?.[f.id];
     const disputed = placement?.grade === 'attested_address' || f.location_status === 'unlocated';
-    const front = disputed ? null : rendered?.get(f.id);
+    const modeled = f.research?.modeled_structure_id;
+    const front = disputed || modeled ? null : rendered?.get(f.id);
     const face = disputed ? null : faces.get(f.face);
     let pin = front;
-    if (!pin && face && Number.isFinite(f.along)) {
+    if (!modeled && !pin && face && Number.isFinite(f.along)) {
       const dx = face.b[0] - face.a[0], dy = face.b[1] - face.a[1];
       const length = Math.hypot(dx, dy);
       const along = face.cross_half_m[0] + f.along * (length - face.cross_half_m[0] - face.cross_half_m[1]);
@@ -26,14 +27,14 @@ export function directoryBusinesses(directory, catalog, people, rendered, eviden
         n: face.a[1] + dy * along / length + side[1] * face.half_m };
     }
     const associates = people?.firms?.[f.id] ?? [];
-    const position = front ? 'Inferred location on a reconstructed storefront' : face ? 'Inferred block face; storefront unresolved' : 'Location unresolved';
+    const position = modeled ? 'Modeled stable on the documented block; exact lot unresolved' : front ? 'Inferred location on a reconstructed storefront' : face ? 'Inferred block face; storefront unresolved' : 'Location unresolved';
     return { kind: 'business', group: 'businesses', id: f.id, label: f.name,
-      directory: f, associates, placement, mapE: pin?.e, mapN: pin?.n, presence: 'attested', position: front || face ? 'inferred' : null,
+      directory: f, associates, placement, mapE: pin?.e, mapN: pin?.n, presence: 'attested', position: modeled ? 'reconstructed' : front || face ? 'inferred' : null,
       roleId: front?.roleId, e: front?.e, n: front?.n,
       sub: [f.trade, f.address, f.floor === 'upstairs' && 'Upstairs office', 'Documented listing', placement?.label, position].filter(Boolean).join(' · '),
       address: f.address ? { text: f.address, number: f.number ?? f.numbers?.[0], street: f.street ?? f.address.replace(/^\d+\s*/, '') } : null,
       owner: associates.map(p => p.name).join(', ') || null, limit: front ? null : 'Open directory record',
-      search: [f.name, f.trade, f.address, f.floor, ...(f.aliases ?? []), ...associates.map(p => p.name)].filter(Boolean).join(' ') };
+      search: [f.name, f.trade, f.address, f.floor, f.research?.attributes?.modeled_premises?.value, ...(f.aliases ?? []), ...associates.map(p => p.name)].filter(Boolean).join(' ') };
   });
 }
 

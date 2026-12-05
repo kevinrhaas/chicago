@@ -143,6 +143,31 @@ assert.equal(directoryRecord(corrected).sidecar.citations.length,2);
 assert.match(directoryRecord(corrected).sidecar.attributes.name_reading.note,/Indexed OCR form: Dewitt C. Poole/);
 
 const directoryCatalog = JSON.parse(fs.readFileSync(new URL('../data/context/1871/business_catalog.json', import.meta.url)));
+// The directory and the modeled stable each keep their card. A generated sign
+// is never a second walking destination for the same identified premises.
+for (const [firmId, stableId, address] of [
+  ['w_w_egleston_co_147_state', 'egleston_stable_1871', '147 State'],
+  ['william_newton_co_54_madison', 'newton_stable_1871', '54 Madison'],
+]) {
+  const stable = JSON.parse(fs.readFileSync(new URL('../data/sidecars/1871/' + stableId + '.json', import.meta.url)));
+  const advertised = new Map([[firmId, {e: 1, n: 2, roleId: 'context:example'}]]);
+  const row = directoryBusinesses(directory, directoryCatalog, null, advertised).find(r => r.id === firmId);
+  assert.equal(row.roleId, undefined);
+  assert.equal(row.address.text, address);
+  assert.equal(row.mapE, undefined);
+  assert.equal(directoryRecord(row).sidecar.attributes.modeled_premises.confidence, 'reconstructed');
+  const stand = {e: 11, n: 12};
+  const options = {directoryRows: [row], registry: new Map([[stableId, {sidecar: stable}]]), router,
+    standFor: id => id === stableId ? stand : null};
+  const paired = createDestinations(options);
+  const target = paired.byId('business', firmId);
+  assert.equal(target.at, stableId);
+  assert.deepEqual([target.mapE, target.mapN], [stable.placement.local_e, stable.placement.local_n]);
+  assert.deepEqual([paired.resolve(target).local_e, paired.resolve(target).local_n], [stand.e, stand.n]);
+  assert.ok(paired.byId('structure', stableId));
+  assert.equal(createDestinations({...options, router: null}).resolve(target), null);
+  assert.equal(createDestinations({directoryRows: [row]}).resolve(target), null);
+}
 const hotels = directoryBusinesses(null, directoryCatalog).filter(row => row.search.includes('DuPage House'));
 assert.equal(hotels.length, 1);
 const [hotel] = hotels;

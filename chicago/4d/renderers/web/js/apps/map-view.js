@@ -213,6 +213,7 @@ export function mount(el, ctx = {}) {
   function selectFirm() {
     selectedFirm = matches.find(r => r.id === choices.value);
     inspect.disabled = !selectedFirm;
+    visit.textContent = selectedFirm?.directory?.research?.modeled_structure_id ? 'Go to modeled stable' : 'Go to storefront';
     visit.disabled = !selectedFirm || !api.destinations.resolve(selectedFirm);
     note.textContent = selectedFirm?.sub ?? (matches.length + ' listings');
   }

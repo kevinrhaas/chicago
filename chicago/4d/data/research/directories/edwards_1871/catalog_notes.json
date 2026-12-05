@@ -31,5 +31,45 @@
         "url": "https://collections.newberry.org/asset-management/2KXJ8Z8MD2ZH7"
       }
     ]
+  },
+  "w_w_egleston_co_147_state": {
+    "modeled_structure_id": "egleston_stable_1871",
+    "attributes": {
+      "modeled_premises": {
+        "value": "W. W. Egleston & Co.’s Livery Stable",
+        "confidence": "reconstructed",
+        "sources": [
+          "edwards_chicago_directory_1871"
+        ],
+        "note": "Edwards lists the stable at 147 State. To clear Newton’s stable, the model places it farther south on the same side of State. Its exact lot and entrance are unresolved."
+      }
+    },
+    "citations": [
+      {
+        "source_id": "edwards_chicago_directory_1871",
+        "citation": "Edwards’ 1871 directory, p. 1044, Livery, Boarding and Sale Stables, OCR line 275150.",
+        "url": "https://archive.org/details/edwardsannualdir141871chic"
+      }
+    ]
+  },
+  "william_newton_co_54_madison": {
+    "modeled_structure_id": "newton_stable_1871",
+    "attributes": {
+      "modeled_premises": {
+        "value": "William Newton & Co.’s Livery Stable",
+        "confidence": "reconstructed",
+        "sources": [
+          "edwards_chicago_directory_1871"
+        ],
+        "note": "Both directory entries give 54 Madison. The model places the stable back from the State Street corner to clear the walk. Its exact lot and entrance are unresolved."
+      }
+    },
+    "citations": [
+      {
+        "source_id": "edwards_chicago_directory_1871",
+        "citation": "Edwards’ 1871 directory, p. 665, alphabetical entry, OCR line 174911, and p. 1044, Livery, Boarding and Sale Stables, OCR line 275169.",
+        "url": "https://archive.org/details/edwardsannualdir141871chic"
+      }
+    ]
   }
 }

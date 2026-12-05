@@ -52,7 +52,14 @@ for (const [line, numbers, formerBuilding] of [
   assert.ok(doc.fillers.every(row => !row[3].includes(idx) && !row[4].includes(idx)));
   const use = occupancyOf(occ, formerBuilding);
   const oldCard = cityContextCard({...r, id: formerBuilding}, city, {}, null, null, use).sidecar;
-  assert.ok(!oldCard.attributes.occupant);
+  for (const field of ['occupant', 'upstairs_offices']) {
+    const note = oldCard.attributes[field]?.note ?? '';
+    assert.ok(!note.includes(`(OCR line ${line})`));
+  }
+  for (const other of use?.listings ?? []) {
+    assert.ok(oldCard.attributes.occupant.value.includes(other.name));
+    assert.ok(oldCard.attributes.occupant.note.includes(`(OCR line ${other.line})`));
+  }
 }
 
 // A front the signs letter with a firm: unchanged by the occupancy.

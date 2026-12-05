@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { definitelyCutByRedMask, isPedestrianSurface, createMaskedPedestrianHeight } from '../renderers/web/js/pedestrian-ground.js';
-import { deckGroundHeight, figureGroundHeight } from '../renderers/web/js/deck-surface.js';
+import { deckGroundHeight, figureGroundHeight, hasLandingDeck } from '../renderers/web/js/deck-surface.js';
 import { createLazyRoadTriangleHeight } from '../renderers/web/js/road-triangle-height.js';
 
 if (process.argv.slice(2).some(arg => arg !== '--check')) throw new Error('Only --check is supported');
@@ -101,6 +101,13 @@ check(support.heightAt(1395.2,-3245.955)===null && support.reading().owned_buffe
 
 const terrain={surfaceHeight:()=>6,isWater:()=>false};
 const deck={y:6.4,pts:[[-2,-2],[2,-2],[2,2],[-2,2]]};
+const stairs = { ...deck, heightAt: e => e < 0 ? 0.4 : null };
+check(hasLandingDeck([deck], 0, 0), 'a solid wharf can receive a passenger');
+check(hasLandingDeck([stairs], -1, 0), 'a sampled stair tread can receive a passenger');
+check(!hasLandingDeck([stairs], 1, 0), 'a void within the merged stair bounds cannot receive a passenger');
+check(!hasLandingDeck([{ ...stairs, wall: true }], -1, 0), 'a wall is not a landing floor');
+check(!hasLandingDeck([deck, stairs], 4, 4), 'open water outside every deck cannot receive a passenger');
+
 near(figureGroundHeight(terrain,[],0,0,0,null),6,'no admitted street keeps raw terrain');
 near(figureGroundHeight(terrain,[],0,0,0,5.97),5.97,'zero yard lift cannot reinstate hidden terrain');
 near(figureGroundHeight(terrain,[deck],0,0,0,5.97),6.4,'higher scalar deck remains authoritative');

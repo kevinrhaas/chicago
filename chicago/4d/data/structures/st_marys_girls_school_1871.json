@@ -1,0 +1,311 @@
+{
+ "id": "st_marys_girls_school_1871",
+ "name": "St. Mary's School for Girls, Wabash Avenue",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "school",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "St. Mary's parish school for girls. Nos. 131 and 133 Wabash Avenue."
+ },
+ "built": {
+  "value": 1865,
+  "confidence": "reconstructed",
+  "sources": [
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "No date of building is read; 1865 is reconstructed, bounded by its listing at the place in the 1871 directory."
+ },
+ "research_note": "ST. MARY'S SCHOOL FOR GIRLS, WABASH AVENUE, built by T-3955 (Kevin 2026-12-04, asked what civic buildings were missing: 'Schools, asylums, markets next'; 'Oh plus the parochial schools too'; of stables, 'i am wondering if we are missing a bunch of those'). St. Mary's parish school for girls. Nos. 131 and 133 Wabash Avenue. Read in: 'Schools Independent of the Board of Education': the Catholic parochial schools, the German Lutheran schools and others (djvu.txt lines 5446-5560). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-schools-3955).",
+ "phases": [
+  {
+   "id": "school_1871",
+   "documented_range": {
+    "from": "1865-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "Standing by 1865 (reconstructed) and listed in the 1871 directory; burned in the fire of 8-10 October 1871."
+   },
+   "position": {
+    "utm_e": 448068.31,
+    "utm_n": 4636823.25,
+    "rotation_deg": 88.96,
+    "symbolic_location": "Wabash Avenue between Madison and Monroe Streets.",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "'St. Mary's, (for girls) - 131 and 133 Wabash av.' (the directory). Wabash Avenue's old numbers are not modelled; read on the numbering of State, its neighbour (Madison at 142, odd east), 131-133 is just north of Madison, but St. Mary's church stood at Wabash and Madison, so the school is set on the east side a little south of the corner. Inferred block, reconstructed place. Its middle stands at local E 995.6 N -572.6, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      -6.5,
+      -12.0
+     ],
+     [
+      6.5,
+      -12.0
+     ],
+     [
+      6.5,
+      12.0
+     ],
+     [
+      -6.5,
+      12.0
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "13.0 m across the front by 24.0 m deep: the period's type for its use, reconstructed."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "blocks": [
+       {
+        "name": "the parish school",
+        "box": [
+         -6.5,
+         -12.0,
+         6.5,
+         12.0
+        ],
+        "storeys": [
+         4.2,
+         4.0,
+         3.8
+        ],
+        "wall": "brick_red",
+        "trim": "stone_trim",
+        "water_table": 0.4,
+        "belts": [
+         1
+        ],
+        "cornice": {
+         "kind": "light",
+         "proj": 0.35,
+         "material": "stone_trim"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 4.16,
+         "eave": 0.4,
+         "covering": "slate",
+         "ridge": "y"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "n": 5,
+           "margin": 1.7
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             2
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_round",
+            "w": 1.8,
+            "h": 3.3,
+            "sill": 0.0,
+            "hood": "arch"
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "n": 8,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 8,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 3,
+           "margin": 2.0
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.05,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         }
+        }
+       }
+      ],
+      "towers": [
+       {
+        "name": "the bell-cote on the gable",
+        "at": [
+         0.0,
+         -11.4
+        ],
+        "z0": 15.56,
+        "plan": "square",
+        "wall": "brick_red",
+        "stages": [
+         {
+          "w": 1.8,
+          "h": 2.6,
+          "openings": {
+           "kind": "round",
+           "w": 0.7,
+           "h": 1.5,
+           "sill": 0.6,
+           "hood": "none",
+           "count": 1
+          },
+          "cornice": true,
+          "cornice_proj": 0.15
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.8,
+         "covering": "slate"
+        },
+        "finial": 1.0
+       }
+      ],
+      "steps": [
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 5.3,
+        "s1": 7.7,
+        "n": 5,
+        "rise": 0.16,
+        "tread": 0.24
+       }
+      ],
+      "fire": {
+       "fate": "burned",
+       "left": "walls",
+       "sources": [
+        "edwards_chicago_directory_1871"
+       ],
+       "note": "Within the burnt district (data/fire/1871.json); burned with its quarter. What stood afterwards is reconstructed."
+      },
+      "note": "No picture of this building is read: its form is the period's type for a school-house at the size its use needs (forms.py), reconstructed; see L-1871-civic-schools-3955.",
+      "sources": [
+       "edwards_chicago_directory_1871"
+      ]
+     },
+     "confidence": "reconstructed",
+     "sources": [
+      "edwards_chicago_directory_1871"
+     ],
+     "note": "The period's type for its use, at its use's size; see L-1871-civic-schools-3955."
+    }
+   }
+  }
+ ]
+}

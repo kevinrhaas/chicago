@@ -116,12 +116,13 @@ function archetypeKey(spec) {
  */
 export class TreeInstances {
   constructor({ level = 'full', shadowM = null, variants = null, name = 'timber', levels = null, cull = false,
-    fadeS = null, castFar = false } = {}) {
+    fadeS = null, castFar = false, cullPerM = null } = {}) {
     this.name = name;
     this.castFar = castFar;
     this.level = LEVELS[level] ? level : 'full';
     this.fadeS = fadeS ?? (this.level === 'full' ? 0.22 : 0);
-    this.cullPerM = cull ? CULL_PER_M[this.level] : Infinity;
+    // T-4014: a caller that does not otherwise cull may still name its own small-stem reach.
+    this.cullPerM = cullPerM ?? (cull ? CULL_PER_M[this.level] : Infinity);
     this.dist = levels?.[this.level] ?? LEVELS[this.level];
     // T-2833: a caller's own rings may name a `distant` reach without culling.
     this.distantM = cull ? DISTANT_M[this.level] : (this.dist.distant ?? Infinity);
