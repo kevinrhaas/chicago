@@ -32,15 +32,15 @@
     "note": "Standing by 1866 (reconstructed) and listed in the 1871 directory; burned in the fire of 8-10 October 1871."
    },
    "position": {
-    "utm_e": 447934.136,
-    "utm_n": 4636844.583,
-    "rotation_deg": 178.63,
+    "utm_e": 447949.633,
+    "utm_n": 4636844.799,
+    "rotation_deg": 179.46,
     "symbolic_location": "South side of Madison Street just east of State Street.",
     "confidence": "reconstructed",
     "sources": [
      "edwards_chicago_directory_1871"
     ],
-    "note": "'Newton William & Co. 54 Madison' (the classified list). Placed on the scene's own model of the 1871 street numbers (data/context/1871/directory_fronts.json `numbering`): Wabash at 22, State at 56, even south. The model's No. 54 falls on State Street's walk, so the stable is set at its No. 50, the first lot clear of the walk; its place along the block is reconstructed. Its middle stands at local E 861.4 N -551.2, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "note": "'Newton William & Co. 54 Madison' (the classified list). Placed on the scene's own model of the 1871 street numbers (data/context/1871/directory_fronts.json `numbering`): Wabash at 22, State at 56, even south. The model's No. 54 falls on State Street's walk, so the stable is set at its No. 46, a lot back from the corner, clear of the walk and of the corner ground where the scene's State-and-Madison stand looks north; its place along the block is reconstructed. Its middle stands at local E 876.9 N -551.0, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."

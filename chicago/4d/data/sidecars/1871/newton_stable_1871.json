@@ -23,14 +23,14 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 861.436,
-    "local_n": -551.217,
-    "rotation_deg": 178.63,
+    "local_e": 876.933,
+    "local_n": -551.001,
+    "rotation_deg": 179.46,
     "position_confidence": "reconstructed",
     "position_sources": [
       "edwards_chicago_directory_1871"
     ],
-    "position_note": "'Newton William & Co. 54 Madison' (the classified list). Placed on the scene's own model of the 1871 street numbers (data/context/1871/directory_fronts.json `numbering`): Wabash at 22, State at 56, even south. The model's No. 54 falls on State Street's walk, so the stable is set at its No. 50, the first lot clear of the walk; its place along the block is reconstructed. Its middle stands at local E 861.4 N -551.2, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'Newton William & Co. 54 Madison' (the classified list). Placed on the scene's own model of the 1871 street numbers (data/context/1871/directory_fronts.json `numbering`): Wabash at 22, State at 56, even south. The model's No. 54 falls on State Street's walk, so the stable is set at its No. 46, a lot back from the corner, clear of the walk and of the corner ground where the scene's State-and-Madison stand looks north; its place along the block is reconstructed. Its middle stands at local E 876.9 N -551.0, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "symbolic_location": "South side of Madison Street just east of State Street.",
     "uncertainty_m": 20,
     "placement_provisional": false,

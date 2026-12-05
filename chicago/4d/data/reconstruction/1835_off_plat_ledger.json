@@ -50,7 +50,7 @@
    "unsubdivided": 22
   },
   "may_raise_a_slot": 5,
-  "carrying_a_roof": 34,
+  "carrying_a_roof": 35,
   "principal_roofs_standing": 169,
   "ground_m2": 7257850.1
  },
@@ -2584,8 +2584,12 @@
    "slot_headroom": 0,
    "may_raise_a_slot": false,
    "why_no_slot": "the 665-roof programme's schedule carries no row for this ground, so there is no committed family plan to raise a roof inside and no headroom to draw on",
-   "standing": [],
-   "standing_families": {},
+   "standing": [
+    "scammon_school_1871"
+   ],
+   "standing_families": {
+    "scammon_school_1871": null
+   },
    "principal_roofs_standing": 0
   },
   {
@@ -5812,6 +5816,7 @@
     "inf_labourer_shanty_north_a",
     "inf_labourer_shanty_north_b",
     "inf_mason_dwelling_north",
+    "kinzie_school_1871",
     "north_branch_bridge",
     "recon_1835_north_a1_036",
     "recon_1835_north_a2_059",
@@ -5869,6 +5874,7 @@
     "inf_labourer_shanty_north_a": "D2",
     "inf_labourer_shanty_north_b": "D2",
     "inf_mason_dwelling_north": "D4",
+    "kinzie_school_1871": null,
     "north_branch_bridge": null,
     "recon_1835_north_a1_036": "A1",
     "recon_1835_north_a2_059": "A2",
