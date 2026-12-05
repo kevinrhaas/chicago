@@ -64,20 +64,24 @@ export async function checkWalkSpeed(page, phone, slug) {
     assert.ok(Math.abs(actual[0] - 0.6) < 0.002);
     console.log('Default 0.5 s walk, full and half input:', actual);
     if (phone) {
-      const b = await slider.boundingBox();
-      await page.touchscreen.tap(b.x + b.width - 2, b.y + b.height / 2);
+      const position = await slider.evaluate((input) => ({
+        x: input.clientWidth - 2,
+        y: input.clientHeight / 2,
+      }));
+      await slider.tap({ position });
     } else {
       await slider.focus();
       await page.keyboard.press('End');
     }
     assert.equal(await slider.inputValue(), '3');
     await slider.focus();
-    if (!phone) {
-      await page.evaluate(() => window.pressPlacesPad(14, true));
-      await page.waitForTimeout(95);
-      await page.evaluate(() => window.pressPlacesPad(14, false));
-    } else await page.keyboard.press('ArrowLeft');
-    await page.waitForFunction(() => document.querySelector('#s-speed').value === '2.9');
+    if (phone) await page.keyboard.press('ArrowLeft');
+    else await page.evaluate(() => window.pressPlacesPad(14, true));
+    try {
+      await page.waitForFunction(() => document.querySelector('#s-speed').value === '2.9');
+    } finally {
+      if (!phone) await page.evaluate(() => window.pressPlacesPad(14, false));
+    }
     const alternate = await measure();
     assert.ok(Math.abs(alternate[0] - 1.45) < 0.002);
     console.log('Alternate 0.5 s walk, full and half input:', alternate);
