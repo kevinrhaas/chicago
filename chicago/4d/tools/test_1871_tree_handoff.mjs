@@ -43,10 +43,11 @@ const streetDoc=read('data/street_trees/1871.json');
 // T-4005: Lake Park's basin ends in a rounded head below the ball ground, so the one scattered
 // context tree that stood where its water now is is left out (3428 -> 3427).
 // T-4015: the West Side's streets drawn from the 1870 map meet the core at Halsted Street; a few
-// trees at that edge move along their walks, and the diagonal walk just east of Halsted at Milwaukee
-// Avenue loses six (6746 -> 6740).
+// trees at that edge move along their walks, the diagonal walk just east of Halsted at Milwaukee
+// Avenue loses six, and the walks beside the West Side churches and works moved off the new streets
+// replant; net 6746 -> 6748.
 assert.equal(doc.trees.length,3427,'the current context planting is preserved');
-assert.equal(streetDoc.trees.length,6740,'the current street planting is preserved');
+assert.equal(streetDoc.trees.length,6748,'the current street planting is preserved');
 assert.equal(streetDoc.withdrawn?.length ?? 0,0,'superseded prototype deletions are absent');
 // T-3740 moves .01162 1.2 m along its walk, out of the house's way in;
 // both formerly withdrawn IDs still stand, with their original identities.

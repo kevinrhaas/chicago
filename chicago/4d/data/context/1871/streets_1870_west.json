@@ -955,8 +955,8 @@
 ]
 ],
 "counts":{
-"drawn":2126,
-"left_out":319
+"drawn":2101,
+"left_out":344
 },
 "segments":[
 {
@@ -33226,7 +33226,7 @@
 "drawn":false,
 "name":null,
 "basis":null,
-"why":"not_on_map"
+"why":"override: one roadway of today's divided Randolph Street; the 1870 street is drawn on its main line, W Randolph St"
 },
 {
 "key":[
@@ -33237,10 +33237,10 @@
 ],
 "modern":"W Randolph St N",
 "score":47.8,
-"drawn":true,
-"name":"Randolph Street",
-"basis":"plat",
-"why":"printed channel"
+"drawn":false,
+"name":null,
+"basis":null,
+"why":"override: one roadway of today's divided Randolph Street; the 1870 street is drawn on its main line, W Randolph St"
 },
 {
 "key":[
@@ -33251,10 +33251,10 @@
 ],
 "modern":"W Randolph St N",
 "score":68.6,
-"drawn":true,
-"name":"Randolph Street",
-"basis":"plat",
-"why":"printed channel"
+"drawn":false,
+"name":null,
+"basis":null,
+"why":"override: one roadway of today's divided Randolph Street; the 1870 street is drawn on its main line, W Randolph St"
 },
 {
 "key":[
@@ -33265,10 +33265,10 @@
 ],
 "modern":"W Randolph St N",
 "score":37.9,
-"drawn":true,
-"name":"Randolph Street",
-"basis":"plat",
-"why":"printed channel"
+"drawn":false,
+"name":null,
+"basis":null,
+"why":"override: one roadway of today's divided Randolph Street; the 1870 street is drawn on its main line, W Randolph St"
 },
 {
 "key":[
@@ -33279,10 +33279,10 @@
 ],
 "modern":"W Randolph St N",
 "score":129.6,
-"drawn":true,
-"name":"Randolph Street",
-"basis":"plat",
-"why":"printed channel"
+"drawn":false,
+"name":null,
+"basis":null,
+"why":"override: one roadway of today's divided Randolph Street; the 1870 street is drawn on its main line, W Randolph St"
 },
 {
 "key":[
@@ -33293,10 +33293,10 @@
 ],
 "modern":"W Randolph St N",
 "score":113.3,
-"drawn":true,
-"name":"Randolph Street",
-"basis":"plat",
-"why":"printed channel"
+"drawn":false,
+"name":null,
+"basis":null,
+"why":"override: one roadway of today's divided Randolph Street; the 1870 street is drawn on its main line, W Randolph St"
 },
 {
 "key":[
@@ -33307,10 +33307,10 @@
 ],
 "modern":"W Randolph St N",
 "score":65.5,
-"drawn":true,
-"name":"Randolph Street",
-"basis":"plat",
-"why":"printed channel"
+"drawn":false,
+"name":null,
+"basis":null,
+"why":"override: one roadway of today's divided Randolph Street; the 1870 street is drawn on its main line, W Randolph St"
 },
 {
 "key":[
@@ -33321,10 +33321,10 @@
 ],
 "modern":"W Randolph St N",
 "score":62.6,
-"drawn":true,
-"name":"Randolph Street",
-"basis":"plat",
-"why":"printed channel"
+"drawn":false,
+"name":null,
+"basis":null,
+"why":"override: one roadway of today's divided Randolph Street; the 1870 street is drawn on its main line, W Randolph St"
 },
 {
 "key":[
@@ -33335,10 +33335,10 @@
 ],
 "modern":"W Randolph St N",
 "score":45.1,
-"drawn":true,
-"name":"Randolph Street",
-"basis":"plat",
-"why":"printed channel"
+"drawn":false,
+"name":null,
+"basis":null,
+"why":"override: one roadway of today's divided Randolph Street; the 1870 street is drawn on its main line, W Randolph St"
 },
 {
 "key":[
@@ -33349,10 +33349,10 @@
 ],
 "modern":"W Randolph St N",
 "score":54.5,
-"drawn":true,
-"name":"Randolph Street",
-"basis":"plat",
-"why":"printed channel"
+"drawn":false,
+"name":null,
+"basis":null,
+"why":"override: one roadway of today's divided Randolph Street; the 1870 street is drawn on its main line, W Randolph St"
 },
 {
 "key":[
@@ -33363,10 +33363,10 @@
 ],
 "modern":"W Randolph St N",
 "score":62.4,
-"drawn":true,
-"name":"Randolph Street",
-"basis":"plat",
-"why":"printed channel"
+"drawn":false,
+"name":null,
+"basis":null,
+"why":"override: one roadway of today's divided Randolph Street; the 1870 street is drawn on its main line, W Randolph St"
 },
 {
 "key":[
@@ -33377,10 +33377,10 @@
 ],
 "modern":"W Randolph St N",
 "score":70.9,
-"drawn":true,
-"name":"Randolph Street",
-"basis":"plat",
-"why":"printed channel"
+"drawn":false,
+"name":null,
+"basis":null,
+"why":"override: one roadway of today's divided Randolph Street; the 1870 street is drawn on its main line, W Randolph St"
 },
 {
 "key":[
@@ -33391,10 +33391,10 @@
 ],
 "modern":"W Randolph St N",
 "score":62.0,
-"drawn":true,
-"name":"Randolph Street",
-"basis":"plat",
-"why":"printed channel"
+"drawn":false,
+"name":null,
+"basis":null,
+"why":"override: one roadway of today's divided Randolph Street; the 1870 street is drawn on its main line, W Randolph St"
 },
 {
 "key":[
@@ -33405,10 +33405,10 @@
 ],
 "modern":"W Randolph St S",
 "score":53.4,
-"drawn":true,
-"name":"Randolph Street",
-"basis":"plat",
-"why":"printed channel"
+"drawn":false,
+"name":null,
+"basis":null,
+"why":"override: one roadway of today's divided Randolph Street; the 1870 street is drawn on its main line, W Randolph St"
 },
 {
 "key":[
@@ -33419,10 +33419,10 @@
 ],
 "modern":"W Randolph St S",
 "score":132.2,
-"drawn":true,
-"name":"Randolph Street",
-"basis":"plat",
-"why":"printed channel"
+"drawn":false,
+"name":null,
+"basis":null,
+"why":"override: one roadway of today's divided Randolph Street; the 1870 street is drawn on its main line, W Randolph St"
 },
 {
 "key":[
@@ -33433,10 +33433,10 @@
 ],
 "modern":"W Randolph St S",
 "score":116.3,
-"drawn":true,
-"name":"Randolph Street",
-"basis":"plat",
-"why":"printed channel"
+"drawn":false,
+"name":null,
+"basis":null,
+"why":"override: one roadway of today's divided Randolph Street; the 1870 street is drawn on its main line, W Randolph St"
 },
 {
 "key":[
@@ -33447,10 +33447,10 @@
 ],
 "modern":"W Randolph St S",
 "score":104.5,
-"drawn":true,
-"name":"Randolph Street",
-"basis":"plat",
-"why":"printed channel"
+"drawn":false,
+"name":null,
+"basis":null,
+"why":"override: one roadway of today's divided Randolph Street; the 1870 street is drawn on its main line, W Randolph St"
 },
 {
 "key":[
@@ -33461,10 +33461,10 @@
 ],
 "modern":"W Randolph St S",
 "score":121.1,
-"drawn":true,
-"name":"Randolph Street",
-"basis":"plat",
-"why":"printed channel"
+"drawn":false,
+"name":null,
+"basis":null,
+"why":"override: one roadway of today's divided Randolph Street; the 1870 street is drawn on its main line, W Randolph St"
 },
 {
 "key":[
@@ -33475,10 +33475,10 @@
 ],
 "modern":"W Randolph St S",
 "score":117.2,
-"drawn":true,
-"name":"Randolph Street",
-"basis":"plat",
-"why":"printed channel"
+"drawn":false,
+"name":null,
+"basis":null,
+"why":"override: one roadway of today's divided Randolph Street; the 1870 street is drawn on its main line, W Randolph St"
 },
 {
 "key":[
@@ -33489,10 +33489,10 @@
 ],
 "modern":"W Randolph St S",
 "score":140.7,
-"drawn":true,
-"name":"Randolph Street",
-"basis":"plat",
-"why":"printed channel"
+"drawn":false,
+"name":null,
+"basis":null,
+"why":"override: one roadway of today's divided Randolph Street; the 1870 street is drawn on its main line, W Randolph St"
 },
 {
 "key":[
@@ -33503,10 +33503,10 @@
 ],
 "modern":"W Randolph St S",
 "score":137.3,
-"drawn":true,
-"name":"Randolph Street",
-"basis":"plat",
-"why":"printed channel"
+"drawn":false,
+"name":null,
+"basis":null,
+"why":"override: one roadway of today's divided Randolph Street; the 1870 street is drawn on its main line, W Randolph St"
 },
 {
 "key":[
@@ -33517,10 +33517,10 @@
 ],
 "modern":"W Randolph St S",
 "score":137.1,
-"drawn":true,
-"name":"Randolph Street",
-"basis":"plat",
-"why":"printed channel"
+"drawn":false,
+"name":null,
+"basis":null,
+"why":"override: one roadway of today's divided Randolph Street; the 1870 street is drawn on its main line, W Randolph St"
 },
 {
 "key":[
@@ -33531,10 +33531,10 @@
 ],
 "modern":"W Randolph St S",
 "score":105.3,
-"drawn":true,
-"name":"Randolph Street",
-"basis":"plat",
-"why":"printed channel"
+"drawn":false,
+"name":null,
+"basis":null,
+"why":"override: one roadway of today's divided Randolph Street; the 1870 street is drawn on its main line, W Randolph St"
 },
 {
 "key":[
@@ -33545,10 +33545,10 @@
 ],
 "modern":"W Randolph St S",
 "score":115.0,
-"drawn":true,
-"name":"Randolph Street",
-"basis":"plat",
-"why":"printed channel"
+"drawn":false,
+"name":null,
+"basis":null,
+"why":"override: one roadway of today's divided Randolph Street; the 1870 street is drawn on its main line, W Randolph St"
 },
 {
 "key":[
@@ -33559,10 +33559,10 @@
 ],
 "modern":"W Randolph St S",
 "score":107.1,
-"drawn":true,
-"name":"Randolph Street",
-"basis":"plat",
-"why":"printed channel"
+"drawn":false,
+"name":null,
+"basis":null,
+"why":"override: one roadway of today's divided Randolph Street; the 1870 street is drawn on its main line, W Randolph St"
 },
 {
 "key":[
@@ -33573,10 +33573,10 @@
 ],
 "modern":"W Randolph St S",
 "score":124.5,
-"drawn":true,
-"name":"Randolph Street",
-"basis":"plat",
-"why":"printed channel"
+"drawn":false,
+"name":null,
+"basis":null,
+"why":"override: one roadway of today's divided Randolph Street; the 1870 street is drawn on its main line, W Randolph St"
 },
 {
 "key":[
