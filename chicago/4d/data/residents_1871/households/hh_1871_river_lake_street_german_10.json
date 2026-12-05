@@ -1,0 +1,633 @@
+{
+ "id": "hh_1871_river_lake_street_german_10",
+ "scene": "1871",
+ "name": "A boarding house of river men near Lake Street and the river",
+ "head": "hh_1871_river_lake_street_german_10_1",
+ "division": "lake_street",
+ "present_on_scene_date": {
+  "value": "present",
+  "confidence": "reconstructed",
+  "sources": [
+   "census_1870_us_vol1"
+  ],
+  "note": "A reconstructed household of the 1870 census's city."
+ },
+ "associated_with": [
+  {
+   "kind": "home",
+   "place_or_structure_id": "lake_street",
+   "resolves_to": "neighbourhood",
+   "tier": "reconstructed",
+   "source_id": "mitchell_1870_chicago_map",
+   "note": "Lives near Lake Street and the river; the house is an anonymous building of the context city (L-1871-city-baseline), found at run time on the street nearest the household's place."
+  }
+ ],
+ "arrival": {
+  "value": "1863",
+  "precision": "year",
+  "tier": "reconstructed"
+ },
+ "card_evidence": [
+  {
+   "source_id": "census_1870_us_vol1",
+   "locator": "Population of Chicago, 1870",
+   "quote": "the 1870 Census counted 298,977 people living in Chicago, Illinois",
+   "claim": "The city's count; this card is one of the reconstructed households drawn at about one person in eighty-five."
+  },
+  {
+   "source_id": "edwards_chicago_directory_1871",
+   "locator": "the directory's occupations",
+   "claim": "The trades are in the directory's words; no listing is claimed for this household."
+  }
+ ],
+ "persons": [
+  {
+   "id": "hh_1871_river_lake_street_german_10_1",
+   "name": "Friedrich Roth",
+   "relationship": "head",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "31-31",
+    "low": 31,
+    "high": 31,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "commission clerk",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3553",
+    "liberty": "L-river-work-1871-3553",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 31",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Saxony",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "German",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Commission clerk",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A commission house on South Water Street",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1840 in Saxony and came to Chicago about 1863. He lodges in a boarding house of river men near Lake Street and the river, and works as a commission clerk. He works for a commission house on South Water Street, at the door and on the walk among the barrels, crates and drays."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_river_lake_street_german_10_2",
+   "name": "Philipp Haas",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "33-33",
+    "low": 33,
+    "high": 33,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "drayman",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3553",
+    "liberty": "L-river-work-1871-3553",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 33",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Westphalia",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "German",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Drayman",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale grocer's on South Water Street",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1838 in Westphalia. He lodges in a boarding house of river men near Lake Street and the river, and works as a drayman. He works for a wholesale grocer's on South Water Street, at the door and on the walk among the barrels, crates and drays."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_river_lake_street_german_10_3",
+   "name": "Conrad Koch",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "48-48",
+    "low": 48,
+    "high": 48,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "porter",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3553",
+    "liberty": "L-river-work-1871-3553",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 48",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Hesse-Darmstadt",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "German",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Porter",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A commission house on South Water Street",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1823 in Hesse-Darmstadt. He lodges in a boarding house of river men near Lake Street and the river, and works as a porter. He works for a commission house on South Water Street, at the door and on the walk among the barrels, crates and drays."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_river_lake_street_german_10_4",
+   "name": "Christian Seidel",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "28-28",
+    "low": 28,
+    "high": 28,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "porter",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3553",
+    "liberty": "L-river-work-1871-3553",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 28",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Saxony",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "German",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Porter",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A warehouse on South Water Street",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1843 in Saxony. He lodges in a boarding house of river men near Lake Street and the river, and works as a porter. He works for a warehouse on South Water Street, at the door and on the walk among the barrels, crates and drays."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_river_lake_street_german_10_5",
+   "name": "Heinrich Krause",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "31-31",
+    "low": 31,
+    "high": 31,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "porter",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3553",
+    "liberty": "L-river-work-1871-3553",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 31",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Holstein",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "German",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Porter",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A warehouse on South Water Street",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1840 in Holstein. He lodges in a boarding house of river men near Lake Street and the river, and works as a porter. He works for a warehouse on South Water Street, at the door and on the walk among the barrels, crates and drays."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_river_lake_street_german_10_6",
+   "name": "Conrad Meyer",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "21-21",
+    "low": 21,
+    "high": 21,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "freight handler",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3553",
+    "liberty": "L-river-work-1871-3553",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 21",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Bavaria",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "German",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Freight handler",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale house on South Water Street",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1850 in Bavaria. He lodges in a boarding house of river men near Lake Street and the river, and works as a freight handler. He works for a wholesale house on South Water Street, at the door and on the walk among the barrels, crates and drays."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_river_lake_street_german_10_7",
+   "name": "Conrad Krause",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "46-46",
+    "low": 46,
+    "high": 46,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "freight handler",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3553",
+    "liberty": "L-river-work-1871-3553",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 46",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "the Rhine Province of Prussia",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "German",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Freight handler",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A produce house on South Water Street",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1825 in the Rhine Province of Prussia. He lodges in a boarding house of river men near Lake Street and the river, and works as a freight handler. He works for a produce house on South Water Street, at the door and on the walk among the barrels, crates and drays."
+    ]
+   }
+  }
+ ]
+}

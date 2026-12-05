@@ -68,6 +68,7 @@ HARPER = "harpers_weekly_1859_illinois_central_depot"
 CARBUTT = "loc_stereo_1s47911_carbutt_cnw_elevator"
 MITCHELL = "mitchell_1870_chicago_map"
 COLBERT = "colbert_chamberlin_1871_great_conflagration"
+CHART = "usace_chicago_harbor_august_1869"
 
 TABLE_DESTROYED = "p. 373, the table 'Elevators destroyed by fire, October 9, 1871'"
 TABLE_REMAINING = "p. 373, the table 'Elevators remaining, October 9, 1871'"
@@ -81,9 +82,9 @@ TABLE_REMAINING = "p. 373, the table 'Elevators remaining, October 9, 1871'"
 ELEVATORS = [
     {
         "id": "central_elevator_a_1871", "name": "Illinois Central Elevator A",
-        "form": "shouldered", "at": ["main_stem", [1331, 107], "right", 0.0],
+        "form": "shouldered", "at": ["frame", [1524.04, 65.5], 3.69],
         "W": 100 * FT, "L": 200 * FT, "eave": 9.5, "sh": 16.5, "tw": 17.0, "te": 23.5, "tr": 3.6,
-        "engine": {"end": "E", "w": 24.0, "d": 12.0, "eave": 6.0, "stack": 26.0},
+        "engine": {"end": "S", "w": 24.0, "d": 12.0, "eave": 6.0, "stack": 26.0},
         "legs": 3, "doors": 6, "cars": 2, "lantern": False,
         "capacity": 700000, "proprietors": "J. & E. Buckingham", "received": "Illinois Central R. R. and Canal",
         "built": [1856, "attested", "'The first year [1855-56] they put up an elevator with a capacity of 700,000 bushels, designating it by the letter \"A\"' (Andreas vol. 2, p. 374)."],
@@ -92,13 +93,13 @@ ELEVATORS = [
         "size_note": "Andreas gives the elevator rebuilt on the same ground in 1873 as '100 by 200 feet on the ground' (vol. 2, p. 374); the 1871 house is taken at that size (inferred). Its heights are the engraving's proportions to that width: the shoulders' wall 9.5 m, the bin house 17 m wide to its eave at 23.5 m, its ridge 27 m.",
         "where": "On the Illinois Central's ground at the mouth of the river, its south bank, west of B.",
         "pos_grade": "inferred",
-        "pos_note": "Andreas: Sturges and the Buckinghams 'leased from the Illinois Central Railroad the ground where the Central elevators now stand' (vol. 2, p. 374), at the mouth; the engraving draws A to the west of B behind the railway's depot. Its spot along the bank, where T-3859 first set it, is the project's.",
+        "pos_note": "Andreas: Sturges and the Buckinghams 'leased from the Illinois Central Railroad the ground where the Central elevators now stand' (vol. 2, p. 374), at the mouth; the engraving draws A to the west of B behind the railway's depot. T-4005 set it where the Corps of Engineers' chart of August 1869 draws a house of its size (35 by 65 m on the chart, 1 inch to 300 feet): on the pier between the railway's two slips, its long side north and south along them, a little west of B. The chart is set on the 1871 plan by one shift (L-1871-river-mouth-slips-4005), so its spot is good to some tens of metres.",
     },
     {
         "id": "central_elevator_b_1871", "name": "Illinois Central Elevator B",
-        "form": "shouldered", "at": ["main_stem", [1501, 98], "right", 0.0],
+        "form": "shouldered", "at": ["frame", [1599.48, 3.72], 5.18],
         "W": 100 * FT, "L": 300 * FT, "eave": 16.0, "sh": 21.5, "tw": 15.2, "te": 34.0, "tr": 3.0,
-        "engine": {"end": "W", "w": 9.0, "d": 12.0, "eave": 6.0, "stack": 30.0},
+        "engine": {"end": "S", "w": 9.0, "d": 12.0, "eave": 6.0, "stack": 30.0},
         "legs": 4, "doors": 9, "cars": 3, "lantern": True,
         "capacity": 1600000, "proprietors": "J. & E. Buckingham", "received": "Illinois Central R. R. and Canal",
         "built": [1858, "attested", "'Two years later they built another, of equal size, which they called elevator \"B\"'; enlarged in 1869 'to a capacity of one million five hundred thousand bushels' (Andreas vol. 2, pp. 374-375)."],
@@ -107,7 +108,7 @@ ELEVATORS = [
         "size_note": "'Elevator \"B\" is 100 by 300 feet on the ground' (Andreas vol. 2, p. 375). Its heights are the 1859 engraving's proportions to its 100-foot width (the shoulders' wall 16 m, the bin house 15 m wide to its eave at 34 m, its ridge 37 m, the small lantern on the ridge); the engraving was made ten years before the 1869 enlargement, so its length is Andreas's and its height the picture's.",
         "where": "On the Illinois Central's ground at the mouth of the river, its south bank, east of A.",
         "pos_grade": "inferred",
-        "pos_note": "Beside A at the mouth on the railway's ground (Andreas vol. 2, p. 374), east of it as the engraving draws them; 'the Illinois Central elevator, just north of the once magnificent depot of the company', the one building left standing there (p. 739). Its spot along the bank, where T-3859 first set it, is the project's.",
+        "pos_note": "Beside A at the mouth on the railway's ground (Andreas vol. 2, p. 374), east of it as the engraving draws them; 'the Illinois Central elevator, just north of the once magnificent depot of the company', the one building left standing there (p. 739). T-4005 set it where the Corps of Engineers' chart of August 1869 draws a house beside the railway's east slip, at that slip's head, its long side north and south along the slip's east wall; the chart draws it about 200 feet long, before the 1869 enlargement Andreas gives, so its south end is the chart's and it runs on north along the slip to its 300 feet. Davis's 1871 view draws the Central elevator (his key 1) so, its long side to the lake front and its end at the water. The chart is set on the 1871 plan by one shift (L-1871-river-mouth-slips-4005), so its spot is good to some tens of metres.",
     },
     {
         "id": "galena_elevator_1871", "name": "Galena Elevator",
@@ -264,6 +265,18 @@ def _at(pts, s):
 
 def place(e, rivers, datum):
     """The footprint's origin (its river face's upstream corner in the frame) and bearing."""
+    if e["at"][0] == "frame":
+        # T-4005: set by its centre and the bearing of its long side (the v-axis); its water
+        # face (u = 0) is the west side, on the slip, its siding (u = W) the east.
+        (ce, cn), bearing = e["at"][1], e["at"][2]
+        t = math.radians(bearing)
+        nl = (math.cos(t), -math.sin(t))
+        v = (math.sin(t), math.cos(t))
+        W, L = e["W"], e["L"]
+        o = (ce - nl[0] * W / 2 - v[0] * L / 2, cn - nl[1] * W / 2 - v[1] * L / 2)
+        return {"local": (round(o[0], 2), round(o[1], 2)), "rotation": round(bearing % 360.0, 2),
+                "utm": (round(o[0] + datum["origin_utm_e"], 3), round(o[1] + datum["origin_utm_n"], 3)),
+                "v": v, "nl": nl}
     rid, near, side, shift = e["at"]
     pts = rivers[rid]
     s = _nearest(pts, near) + shift
@@ -541,10 +554,14 @@ def record(e, rivers, datum):
             "position": {
                 "utm_e": pl["utm"][0], "utm_n": pl["utm"][1], "rotation_deg": pl["rotation"],
                 "symbolic_location": e["where"], "confidence": e["pos_grade"],
-                "sources": [A, MITCHELL] + ([e["picture"]] if e["picture"] == CARBUTT else []),
-                "note": e["pos_note"] + f" Its river face is on the dock line {e.get('dock', DOCK_M):g} m off the channel's centre on the 1871 plan's river (traced from Mitchell's 1870 map), its long side along the bank. The footprint's origin is local E {pl['local'][0]} N {pl['local'][1]}.",
+                "sources": ([A, CHART, MITCHELL] if e["at"][0] == "frame" else [A, MITCHELL]) + ([e["picture"]] if e["picture"] == CARBUTT else []),
+                "note": e["pos_note"] + (f" Its water face is on the slip's wall, its siding on the side away from it. The footprint's origin is local E {pl['local'][0]} N {pl['local'][1]}."
+                                         if e["at"][0] == "frame" else
+                                         f" Its river face is on the dock line {e.get('dock', DOCK_M):g} m off the channel's centre on the 1871 plan's river (traced from Mitchell's 1870 map), its long side along the bank. The footprint's origin is local E {pl['local'][0]} N {pl['local'][1]}."),
                 "derivation": {"method": "not_derivable",
-                               "reason": f"Set on the 1871 plan's river line by tools/elevators_1871.py from the station its note argues; no traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."},
+                               "reason": ("Set by tools/elevators_1871.py where the Corps of Engineers' 1869 chart draws it (data/traces/harbor_1869/), the chart set on the 1871 plan by the shift L-1871-river-mouth-slips-4005 states; the chart has no absolute registration to recompute it from."
+                                          if e["at"][0] == "frame" else
+                                          f"Set on the 1871 plan's river line by tools/elevators_1871.py from the station its note argues; no traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from.")},
             },
             "footprint": {
                 "polygon": poly, "confidence": "attested" if e["id"] == "central_elevator_b_1871" else ("inferred" if e["id"] == "central_elevator_a_1871" else "reconstructed"),

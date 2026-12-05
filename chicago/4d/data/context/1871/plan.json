@@ -8640,9 +8640,87 @@
       "liberty": "L-lumber-slips-3880",
       "liberties": "Centreline read from the slip Mitchell 1870 draws and names, head to its mouth on the South Branch's north bank. Width 20 m is the printed slip's (about five pixels between its edges); no survey of the slips is used. Water at the shared zero datum; depth is the context river bed.",
       "raster_reading_note": "Read at six times enlargement between the slip's two printed edges, head first; where the printed slip turns before it meets the river the bend is a point of its own."
+    },
+    {
+      "id": "ic_slip_a",
+      "name": "The Illinois Central's Slip A",
+      "points": [
+        [
+          1486.5,
+          150.0
+        ],
+        [
+          1479.0,
+          -45.0
+        ]
+      ],
+      "width_m": 42,
+      "projection": "usace_1869_chart_local_metres_registered_to_the_1871_plan",
+      "sources": [
+        "usace_chicago_harbor_august_1869",
+        "andreas_1885_v2",
+        "ruger_1868_chicago_panorama",
+        "davis_harpers_1871_birds_eye_view"
+      ],
+      "grade": "reconstructed",
+      "ticket": "T-4005",
+      "liberty": "L-1871-river-mouth-slips-4005",
+      "liberties": "The west slip of the two the chart draws cut south from the river into the railway's ground, its mouth 55 m and its head 39 m wide, about 180 m long; Andreas names a 'Slip A' with the Illinois Central's freight house west of it on the map of 1858 (vol. 2, p. 70). Read off the Corps of Engineers' chart 'Chicago Harbor in August 1869' (1 inch to 300 feet; data/traces/harbor_1869/metric_trace.geojson, the south_river_quay_and_slips and illinois_central_outer_fill_enclosure lines, metres about the chart's light-house) and set on the 1871 plan by one shift, E + 2065 m and N + 210 m: N so the chart's river centre lies on the plan's main stem, E so the Illinois Central freight house stands just west of the first slip, as Andreas (vol. 2, p. 70) puts it. The chart has no absolute registration (data/traces/harbor_1869/registration_audit.json); the shift is this project's and good to some tens of metres. This slip and its neighbour are set a further 14 m east of that shift, so that the freight house's track keeps its ground beside Slip A. Water at the shared zero datum; depth is the context river bed."
+    },
+    {
+      "id": "ic_slip_b",
+      "name": "The Illinois Central's Slip B",
+      "points": [
+        [
+          1573.5,
+          150.0
+        ],
+        [
+          1556.0,
+          -43.0
+        ]
+      ],
+      "width_m": 44,
+      "projection": "usace_1869_chart_local_metres_registered_to_the_1871_plan",
+      "sources": [
+        "usace_chicago_harbor_august_1869",
+        "andreas_1885_v2",
+        "ruger_1868_chicago_panorama",
+        "davis_harpers_1871_birds_eye_view"
+      ],
+      "grade": "reconstructed",
+      "ticket": "T-4005",
+      "liberty": "L-1871-river-mouth-slips-4005",
+      "liberties": "The east slip of the two, its mouth 47 m and its head 40 m wide, about 170 m long, leaning a few degrees west of north as the chart draws it. That it was called B is this project's. Read off the Corps of Engineers' chart 'Chicago Harbor in August 1869' (1 inch to 300 feet; data/traces/harbor_1869/metric_trace.geojson, the south_river_quay_and_slips and illinois_central_outer_fill_enclosure lines, metres about the chart's light-house) and set on the 1871 plan by one shift, E + 2065 m and N + 210 m: N so the chart's river centre lies on the plan's main stem, E so the Illinois Central freight house stands just west of the first slip, as Andreas (vol. 2, p. 70) puts it. The chart has no absolute registration (data/traces/harbor_1869/registration_audit.json); the shift is this project's and good to some tens of metres. This slip and its neighbour are set a further 14 m east of that shift, so that the freight house's track keeps its ground beside Slip A. Water at the shared zero datum; depth is the context river bed."
+    },
+    {
+      "id": "ic_outer_slip",
+      "name": "The Illinois Central's outer slip",
+      "points": [
+        [
+          1657.0,
+          150.0
+        ],
+        [
+          1657.0,
+          -222.0
+        ]
+      ],
+      "width_m": 54,
+      "projection": "usace_1869_chart_local_metres_registered_to_the_1871_plan",
+      "sources": [
+        "usace_chicago_harbor_august_1869",
+        "andreas_1885_v2",
+        "ruger_1868_chicago_panorama",
+        "davis_harpers_1871_birds_eye_view"
+      ],
+      "grade": "reconstructed",
+      "ticket": "T-4005",
+      "liberty": "L-1871-river-mouth-slips-4005",
+      "liberties": "The water between the railway's east dock and the enclosure the chart marks 'in progress of being filled with earth', open to the river and closed at its south end by the crib wall the chart draws along its frame, from the railway's dock to the enclosure's corner (so it never cut through to the lake); the enclosure itself (its walls 81 m apart) is the made ground east of it. Ruger 1868 draws the enclosure still open water inside its timber walls, Davis 1871 and Flint 1872 a long pier with vessels moored inside it; that the fill was done by October 1871 is this project's. Read off the Corps of Engineers' chart 'Chicago Harbor in August 1869' (1 inch to 300 feet; data/traces/harbor_1869/metric_trace.geojson, the south_river_quay_and_slips and illinois_central_outer_fill_enclosure lines, metres about the chart's light-house) and set on the 1871 plan by one shift, E + 2065 m and N + 210 m: N so the chart's river centre lies on the plan's main stem, E so the Illinois Central freight house stands just west of the first slip, as Andreas (vol. 2, p. 70) puts it. The chart has no absolute registration (data/traces/harbor_1869/registration_audit.json); the shift is this project's and good to some tens of metres. Water at the shared zero datum; depth is the context river bed."
     }
   ],
-  "slips_note": "T-3880. The lumber district's slips: Colbert & Chamberlin (1871) p. 119, 'In 1862 the South Branch Dock Company began to excavate the row of slips between Halstead and Reuben Streets, on the north bank of the south branch'; p. 163; Andreas (1885) v. 2 p. 582. Mitchell's 1870 map draws and names six of them. Each is water to its 20 m width (L-lumber-slips-3880).",
+  "slips_note": "T-3880. The lumber district's slips: Colbert & Chamberlin (1871) p. 119, 'In 1862 the South Branch Dock Company began to excavate the row of slips between Halstead and Reuben Streets, on the north bank of the south branch'; p. 163; Andreas (1885) v. 2 p. 582. Mitchell's 1870 map draws and names six of them. Each is water to its 20 m width (L-lumber-slips-3880). T-4005: three more, cut into the Illinois Central's made ground at the river's mouth (Slip A, Slip B and the outer slip), from the Corps of Engineers' August 1869 harbour chart (L-1871-river-mouth-slips-4005).",
   "hand_trees": {
     "_doc": "T-3888: trees planted by hand where a landmark's own pictures show them, added to the city's scattered trees (generators/city_1871_emit.py trees()). Positions and sizes reconstructed from the pictures named; kind deciduous.",
     "groups": [
@@ -8805,5 +8883,39 @@
         ]
       }
     ]
-  }
+  },
+  "made_ground": [
+    {
+      "id": "ic_made_ground_1871",
+      "name": "The Illinois Central's made ground at the river's mouth",
+      "polygon": [
+        [
+          1555.0,
+          140.0
+        ],
+        [
+          1765.0,
+          140.0
+        ],
+        [
+          1765.0,
+          -268.0
+        ],
+        [
+          1555.0,
+          -262.0
+        ]
+      ],
+      "sources": [
+        "usace_chicago_harbor_august_1869",
+        "andreas_1885_v2",
+        "ruger_1868_chicago_panorama",
+        "davis_harpers_1871_birds_eye_view"
+      ],
+      "grade": "reconstructed",
+      "ticket": "T-4005",
+      "liberty": "L-1871-river-mouth-slips-4005",
+      "liberties": "The 1870 map's shore stops the railway's ground about 1570 m east; the Corps of Engineers' August 1869 chart draws its east dock 60 m further out and, beyond a slip, the enclosure 'in progress of being filled with earth' to a wall 81 m out again, where the U.S. pier of 1869 begins. This is that ground, the enclosure taken as filled by October 1871 (this project's reading of Davis 1871 and Flint 1872, which draw a long pier there); its north edge runs into the river and the river's own bank cuts it. The shoreline stays the 1870 map's reading."
+    }
+  ]
 }

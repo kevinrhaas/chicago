@@ -11612,9 +11612,9 @@
     },
     "terrain__e1871_prefire.glb": {
       "baked_ao": false,
-      "bytes": 20958720,
+      "bytes": 21190464,
       "generator": "generators/city_1871_emit.py",
-      "inputs_sha256": "dbe875828e05799cafdccb241b9165f3a99efa93a79b4914f00295b6dbe394f6",
+      "inputs_sha256": "777781aa015c1d33adc60915c4847d94d473e9700858dad33c6454daa178d8d6",
       "kind": "generated",
       "terrain_epoch": "e1871_prefire"
     },
@@ -11926,7 +11926,7 @@
       "baked_ao": false,
       "bytes": 1780,
       "generator": "generators/city_1871_emit.py",
-      "inputs_sha256": "dbe875828e05799cafdccb241b9165f3a99efa93a79b4914f00295b6dbe394f6",
+      "inputs_sha256": "777781aa015c1d33adc60915c4847d94d473e9700858dad33c6454daa178d8d6",
       "kind": "generated",
       "terrain_epoch": "e1871_prefire"
     },

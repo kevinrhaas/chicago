@@ -105,6 +105,7 @@ export function createCleanupView({
   record, refinedScene, world, loadOriginal, capturePose, restorePose, showEntry, showObject, redraw,
   previewLayout = () => unavailableLayout, useDraftFloor = () => {}, furniture, furnitureCatalog = [],
   shellHeight = () => Infinity, suggestFurniture = () => null,
+  onSourceReady = () => {}, scannedHidden = () => [],
 }) {
   const review = record.cleanupReview;
   if (!review?.objects.length) return null;
@@ -266,6 +267,7 @@ export function createCleanupView({
         return;
       }
       source = { scene, layers };
+      onSourceReady(scene);
       world.add(scene);
     }).finally(() => { pending = null; });
     return pending;
@@ -328,7 +330,7 @@ export function createCleanupView({
     return begin(plan, (edits) => {
       mode = 'review';
       player.pause();
-      const hidden = new Set(empty ? refined.objects.keys() : hiddenIds);
+      const hidden = new Set(empty ? refined.objects.keys() : original ? scannedHidden() : hiddenIds);
       const showFurniture = !original && !empty;
       present(edits.decisions, edits, { original, hidden, showFurniture });
       if (original) routeStatus = unavailableLayout;
@@ -341,6 +343,12 @@ export function createCleanupView({
 
   return {
     get active() { return loading || !!mode; },
+    async exportModel(plan) {
+      if (loading || mode !== 'review' || !source) throw new Error('Wait for the room preview to finish.');
+      const { exportVisibleRoom } = await import('./places-export.js');
+      return exportVisibleRoom({roots:[refinedScene,source.scene,...(furniture?.scene.parent ? [furniture.scene] : [])],
+        record, plan, catalog:furnitureCatalog});
+    },
     get state() { return player.state; },
     get routeStatus() { return routeStatus; },
     furnitureCatalog,

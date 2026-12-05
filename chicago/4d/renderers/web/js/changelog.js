@@ -1,4 +1,20 @@
 export const CHANGELOG = [ // newest first
+  { v: 3576, ts: '2026-12-05T07:11:48.180Z', date: 'Dec 5, 2026, 1:11 AM CT', title: 'The Illinois Central\'s outer slip is closed at its south end', kind: 'fix',
+    items: [
+      'The outer slip at the river\'s mouth no longer runs through to the lake: the 1869 harbour chart draws a crib wall across its south end, so it opens only to the river.',
+    ] },
+  { v: 3575, ts: '2026-12-05T05:05:41.611Z', date: 'Dec 4, 2026, 11:05 PM CT', title: 'The river\'s mouth matches the 1871 bird\'s-eye views', kind: 'feature',
+    items: [
+      'The Illinois Central\'s three slips are cut into its ground at the mouth, with vessels moored along their walls.',
+      'The Central elevators stand north and south beside the slips, where the 1869 harbour chart puts them.',
+      'The railway\'s made ground runs out to the south pier.',
+    ] },
+  { v: 3574, ts: '2026-12-05T03:39:35.845Z', date: 'Dec 4, 2026, 9:39 PM CT', title: 'Explore and furnish Places in four views', kind: 'feature',
+    items: [
+      'Open the scanned source, review tidying, preview the empty shell or restore furnishings.',
+      'Expand the Navigator to browse furniture photos and place pieces.',
+      'Download your edited room as a textured GLB.',
+    ] },
   { v: 3573, ts: '2026-12-05T02:45:46.900Z', date: 'Dec 4, 2026, 8:45 PM CT', title: '1904 ladies\' skirts hang smooth over the seat walking away', kind: 'fix',
     items: [
       'A lady\'s skirt now hangs straight across the seat instead of following it, at every distance and on phones.',

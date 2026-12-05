@@ -12,6 +12,8 @@ source      https://registry.npmjs.org/three/-/three-0.185.1.tgz
 tarball_sha256  a2143f5bf978bd3470a51024b2b6bdd581913ba8f36ff1538d433f3a95adf2df
 vendored_on 2026-08-09
 
+The Places model download uses GLTFExporter and WebGLTextureUtils from the same pinned tarball to write visible room meshes and embed compressed materials as portable images.
+
 Only the modules actually imported are vendored. three.module.js re-exports from
 three.core.js (upstream split, not ours). GLTFLoader pulls BufferGeometryUtils and
 SkeletonUtils; meshopt_decoder is dynamically imported only when a web derivative
