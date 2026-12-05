@@ -53623,7 +53623,7 @@
 ["core_0115_001_s_06",60],
 ["core_0115_001_s_07",1,66],
 ["core_0115_001_s_08",223,84],
-["core_0115_007_n_03",3],
+["core_0115_007_n_03",3,0],
 ["core_0115_007_n_05",2,237],
 ["core_0115_007_n_06",159],
 ["core_0115_007_s_03",45,29],
@@ -85597,4 +85597,4 @@
 ["wabash_0209_098",0],
 ["wabash_0209_099",1],
 ["wabash_0209_100",0],
-["wabash_0209_101",1]],"stats":{"homes":48237,"families":64975,"people":294914}},"stats":{"residences_printed":81152,"placed":26467,"by_outcome":{"block_full":5225,"no_home_near_number":3021,"number_beyond_drawn_street":6780,"placed_a":2688,"placed_o":9865,"placed_r":13145,"placed_s":769,"printed_without_a_number":24334,"street_not_drawn":11977,"street_not_numbered":3188,"street_without_homes":160},"homes_with_names":10529,"homes":48312,"named_places_in_homes":163017}}
+["wabash_0209_101",1]],"stats":{"homes":48237,"families":64976,"people":294917}},"stats":{"residences_printed":81152,"placed":26467,"by_outcome":{"block_full":5225,"no_home_near_number":3021,"number_beyond_drawn_street":6780,"placed_a":2688,"placed_o":9865,"placed_r":13145,"placed_s":769,"printed_without_a_number":24334,"street_not_drawn":11977,"street_not_numbered":3188,"street_without_homes":160},"homes_with_names":10529,"homes":48312,"named_places_in_homes":163018}}
