@@ -217,7 +217,17 @@ def south_polygon(ch, plan):
     se = min(thirty_first, key=lambda q: abs(q[0] - se[0])) if thirty_first[-1][0] >= se[0] else (se[0], thirty_first[-1][1])
     nw = at(western, top, 1)
     ne = at(shore, top, 1)
-    poly = ([nw] + [p for p in western if sw[1] < p[1] < top] + [sw]
+    # Today's Thirty-first Street stops well short of Western Avenue. Over that gap the
+    # edge runs 40 m north of the plan's own trace of Thirty-first off the 1870 map, so
+    # that trace stays the street there and meets today's line where it begins.
+    gap = []
+    first = min((p for p in thirty_first if p[0] > sw[0]), key=lambda p: p[0])
+    trace = sorted(next(r["points"] for r in plan["streets"] if r["id"] == "thirty_first_street"), key=lambda p: p[0])
+    if first[0] - sw[0] > 100 and at(trace, sw[0], 0) and at(trace, first[0], 0):
+        c1 = (sw[0], at(trace, sw[0], 0)[1] + 40)
+        sw = at(western, c1[1], 1) or c1
+        gap = [(first[0], at(trace, first[0], 0)[1] + 40)]
+    poly = ([nw] + [p for p in western if sw[1] < p[1] < top] + [sw] + gap
             + [p for p in thirty_first if sw[0] < p[0] < se[0]] + [se]
             + [p for p in shore if se[1] < p[1] < top] + [ne])
     return [(round(x, 2), round(y, 2)) for x, y in poly]

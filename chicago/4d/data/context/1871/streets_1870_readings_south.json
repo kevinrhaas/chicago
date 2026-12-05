@@ -287,7 +287,23 @@
    "modern": "W Marketplace Access Rd",
    "drawn": false,
    "note": "a modern service road"
+  },
+  {
+   "modern": "S Ashland Ave",
+   "drawn": false,
+   "note": "T-4016: the plan's own trace of Reuben Street off the 1870 map (reuben_street___ashland_avenue, through_areas south) carries this line and its South Branch bridge below Twenty-second Street, as it did before; today's line lies some 35 m west of that registered trace here, and drawing both would double the street"
   }
  ],
- "carry": []
+ "carry": [
+  {
+   "modern": "W 31st St",
+   "name": "Thirty-first Street",
+   "note": "the map letters Thirty-first once, east of Halsted, and prints the same unbroken street west along its frame to the city limits"
+  },
+  {
+   "modern": "E 31st St",
+   "name": "Thirty-first Street",
+   "note": "the same unbroken street east to the lake, unlettered beyond Cottage Grove Avenue"
+  }
+ ]
 }

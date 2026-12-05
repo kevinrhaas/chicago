@@ -4854,7 +4854,11 @@
         "ashland_cermak"
       ],
       "projection": "mitchell_1870_affine_28fit_8check",
-      "raster_reading_note": "Re-read Reuben alignment through its West Branch crossing and along the west side of the South Fork. Retained all earlier fit-control anchors; no reserved check is used."
+      "raster_reading_note": "Re-read Reuben alignment through its West Branch crossing and along the west side of the South Fork. Retained all earlier fit-control anchors; no reserved check is used.",
+      "through_areas": [
+        "south"
+      ],
+      "through_areas_note": "T-4016: below Twenty-second Street this trace stays the street, across the South Branch on its bridge; the streets read there from the 1870 map leave today's Ashland Avenue undrawn (streets_1870_readings_south.json)."
     },
     {
       "id": "halsted_street",

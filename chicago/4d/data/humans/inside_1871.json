@@ -7048,7 +7048,7 @@
   "rv_1871_north_halsted_street_bridge": {"name":"the North Halsted Street bridge","near":[-810.38,1261.13],"bridge":"north_halsted_street_bridge"},
   "rv_1871_polk_street_bridge": {"name":"the Polk Street bridge","near":[204.89,-1616.28],"bridge":"polk_street_bridge"},
   "rv_1871_randolph_street_bridge": {"name":"the Randolph Street bridge","near":[-39.04,-251.37],"bridge":"randolph_street_bridge"},
-  "rv_1871_reuben_street_bridge": {"name":"the Reuben Street bridge","near":[-2320.24,-4594.22],"bridge":"reuben_street_bridge"},
+  "rv_1871_reuben_street_bridge": {"name":"the Reuben Street bridge","near":[-2319.99,-4594.36],"bridge":"reuben_street_bridge"},
   "rv_1871_rush_street_bridge": {"name":"the Rush Street bridge","near":[1054.21,215.17],"bridge":"rush_street_bridge"},
   "rv_1871_south_branch_185": {"name":"a canal boat at her quay on the South Branch","near":[10.33,-190.71],"vessel":"v1871_south_branch_185"},
   "rv_1871_south_branch_186": {"name":"a canal boat at her quay on the South Branch","near":[9.0,-294.88],"vessel":"v1871_south_branch_186"},

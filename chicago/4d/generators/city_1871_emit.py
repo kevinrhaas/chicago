@@ -1548,8 +1548,9 @@ class City:
             a=lines[i] if ea==-1 else list(reversed(lines[i]));b=lines[j] if eb==0 else list(reversed(lines[j]))
             lines=[x for k,x in enumerate(lines) if k not in (i,j)]+[a+b]
 
-    def in_core(self,p):
-        return inside(p,self.core_polygon) or (bool(self.north_polygon) and inside(p,self.north_polygon)) or (bool(self.west_polygon) and inside(p,self.west_polygon)) or (bool(self.south_polygon) and inside(p,self.south_polygon))
+    def in_core(self,p,skip=()):
+        # T-4016: a plan trace with `through_areas` keeps running across those areas.
+        return inside(p,self.core_polygon) or (bool(self.north_polygon) and inside(p,self.north_polygon)) or (bool(self.west_polygon) and inside(p,self.west_polygon)) or ("south" not in skip and bool(self.south_polygon) and inside(p,self.south_polygon))
 
     def core_rings(self):
         return [ring+[ring[0]] for ring in (self.core_polygon,self.north_polygon,self.west_polygon,self.south_polygon) if ring]
@@ -1577,7 +1578,7 @@ class City:
             rings=self.core_rings()
             # North Water Street: an overlay read from the 1870 map INSIDE the core, where no
             # modern centreline survives to carry it (`through_core`), is laid whole.
-            in_core=(lambda p:False) if r.get("through_core") else self.in_core
+            in_core=(lambda p:False) if r.get("through_core") else (lambda p,skip=tuple(r.get("through_areas",())):self.in_core(p,skip))
             runs=[];prev=in_core(pts[0]);run=[] if prev else [pts[0]]
             for a,b in zip(pts,pts[1:]):
                 now=in_core(b)
@@ -1670,6 +1671,8 @@ class City:
             for end in (0,-1):
                 p=pts[end];q=pts[1] if end==0 else pts[-2]
                 if min(distance(p,e) for e in self.core_edges)<5:continue
+                # T-4016: an end already eased onto its own platted street stays there.
+                if any(math.dist(p,(x,y))<.01 for x,y,_ in r.get("eased",[])):continue
                 L=math.dist(p,q)
                 if L<1e-6:continue
                 d=((p[0]-q[0])/L,(p[1]-q[1])/L)
