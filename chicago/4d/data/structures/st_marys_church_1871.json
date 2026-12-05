@@ -1,0 +1,425 @@
+{
+  "id": "st_marys_church_1871",
+  "name": "St. Mary's Church (Catholic), Wabash Avenue and Madison Street",
+  "archetype": "landmark_1871",
+  "function": {
+    "value": "church",
+    "confidence": "attested",
+    "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "note": "St. Mary's Church, the first Catholic cathedral of Chicago (Andreas vol. 1, p. 291; the 1871 directory's list of churches: 'St. Mary's, Wabash Avenue and Madison Street')."
+  },
+  "built": {
+    "value": 1843,
+    "confidence": "attested",
+    "sources": [
+      "andreas_1884_v1"
+    ],
+    "note": "Begun in 1843 by Rev. Maurice de St. Palais and opened for divine service on 25 December 1843; consecrated by Bishop Quarter in 1845 (Andreas vol. 1, p. 291)."
+  },
+  "research_note": "ST. MARY'S CHURCH: the brick church of 1843 at Wabash Avenue and Madison Street, Chicago's first Catholic cathedral, 55 by 112 feet with a portico of Ionic columns to Wabash Avenue, and a tower and spire behind its pediment. Next to it stood the convent of the Sisters of Mercy. Everything perishable of the parish burned in the fire, except the records.",
+  "phases": [
+    {
+      "id": "church_1843_1871",
+      "documented_range": {
+        "from": "1843-12-25",
+        "to": "1871-10-09",
+        "confidence": "attested",
+        "sources": [
+          "andreas_1884_v1",
+          "andreas_1885_v2"
+        ],
+        "note": "Opened 25 December 1843 (Andreas vol. 1, p. 291); burned 9 October 1871 (vol. 2, p. 399)."
+      },
+      "position": {
+        "utm_e": 447996.67,
+        "utm_n": 4636844.25,
+        "rotation_deg": 0.0,
+        "symbolic_location": "South-west corner of Wabash Avenue and Madison Street, fronting east on Wabash Avenue",
+        "confidence": "inferred",
+        "sources": [
+          "andreas_1884_v1",
+          "andreas_1885_v2",
+          "edwards_chicago_directory_1871",
+          "davis_harpers_1871_birds_eye_view",
+          "ruger_1868_chicago_panorama",
+          "mitchell_1870_chicago_map"
+        ],
+        "note": "The texts name the corner of Wabash Avenue and Madison Street (Andreas vol. 1, p. 291; the 1871 directory), and Andreas vol. 2 (p. 2, the schools) has St. Mary's school for girls 'under St. Mary's Church, Nos. 131 and 133 Wabash' - odd numbers, the avenue's west side, as the directory's numbers run - so the south-west corner. The front faces Wabash Avenue and the long side Madison Street, as Davis (looking west, the pediment to the viewer) and Ruger (from the north-east, the portico and the long north side seen together) both draw it. A massing block in data/landmarks/research.json had it fronting north on Madison Street.",
+        "derivation": {
+          "method": "not_derivable",
+          "reason": "Set on the 1871 scene's own street lines (data/context/1871.json, the city context traced from Mitchell's 1870 map) at the corner or block face the texts name; no traced footprint of this building is in data/traces."
+        }
+      },
+      "footprint": {
+        "polygon": [
+          [
+            0,
+            0
+          ],
+          [
+            34.14,
+            0
+          ],
+          [
+            34.14,
+            16.76
+          ],
+          [
+            0,
+            16.76
+          ]
+        ],
+        "confidence": "attested",
+        "sources": [
+          "andreas_1884_v1"
+        ],
+        "note": "55 ft wide by 112 ft long including the 12-ft portico (Andreas vol. 1, p. 291)."
+      },
+      "form": {
+        "composition": {
+          "value": {
+            "confidence": "inferred",
+            "fire": {
+              "fate": "burned",
+              "left": "nothing",
+              "sources": [
+                "andreas_1885_v2"
+              ],
+              "note": "'This fire burned everything perishable pertaining to the church property, except the records' (Andreas vol. 2, p. 399). The parish worshipped after the fire in the old Plymouth church at Wabash Avenue and Eldridge Court."
+            },
+            "blocks": [
+              {
+                "name": "the church",
+                "box": [
+                  0.0,
+                  0.0,
+                  30.48,
+                  16.76
+                ],
+                "storeys": [
+                  1.6,
+                  8.76
+                ],
+                "wall": "brick_red",
+                "water_table": 1.6,
+                "trim": "stone_trim",
+                "cornice": {
+                  "kind": "light",
+                  "proj": 0.45,
+                  "material": "stone_trim"
+                },
+                "roof": {
+                  "kind": "gable",
+                  "h": 3.3,
+                  "eave": 0.45,
+                  "covering": "shingle",
+                  "ridge": "x"
+                },
+                "faces": {
+                  "N": {
+                    "bays": {
+                      "n": 7,
+                      "margin": [
+                        2.6,
+                        2.6
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "flat",
+                        "w": 1.0,
+                        "h": 1.1,
+                        "sill": 0.25,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.6,
+                        "h": 5.6,
+                        "sill": 1.5,
+                        "hood": "arch"
+                      }
+                    ]
+                  },
+                  "S": {
+                    "bays": {
+                      "n": 7,
+                      "margin": [
+                        2.6,
+                        2.6
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "flat",
+                        "w": 1.0,
+                        "h": 1.1,
+                        "sill": 0.25,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.6,
+                        "h": 5.6,
+                        "sill": 1.5,
+                        "hood": "arch"
+                      }
+                    ],
+                    "confidence": "reconstructed"
+                  },
+                  "E": {
+                    "bays": {
+                      "at": [
+                        3.6,
+                        8.38,
+                        13.16
+                      ]
+                    },
+                    "storeys": [
+                      null,
+                      {
+                        "kind": "door_flat",
+                        "w": 1.8,
+                        "h": 4.4,
+                        "sill": 0.0,
+                        "hood": "cornice"
+                      }
+                    ]
+                  },
+                  "W": "blank"
+                },
+                "confidence": "inferred",
+                "sources": [
+                  "andreas_1884_v1",
+                  "davis_harpers_1871_birds_eye_view",
+                  "ruger_1868_chicago_panorama"
+                ],
+                "note": "The brick church on its stone foundation, 55 ft wide and 112 ft long with the portico, its side walls 34 ft high (Andreas vol. 1, pp. 291 and 505-506). Ruger draws the Madison Street side with a row of tall windows; their number (seven) and round heads are reconstructed, and so is the south side, which no view shows. The three doors behind the portico are reconstructed."
+              },
+              {
+                "name": "the portico's floor",
+                "box": [
+                  30.48,
+                  0.0,
+                  34.14,
+                  16.76
+                ],
+                "storeys": [
+                  1.6
+                ],
+                "wall": "limestone",
+                "faces": {
+                  "E": "blank",
+                  "N": "blank",
+                  "S": "blank",
+                  "W": "none"
+                },
+                "roof": {
+                  "kind": "flat",
+                  "covering": "stone_trim"
+                },
+                "confidence": "reconstructed",
+                "note": "The portico stands on the church's stone foundation, raised a flight of steps above the street; the height is the basement's."
+              },
+              {
+                "name": "the portico's entablature and roof",
+                "box": [
+                  30.48,
+                  0.0,
+                  34.14,
+                  16.76
+                ],
+                "z0": 9.26,
+                "storeys": [
+                  1.1
+                ],
+                "wall": "limestone",
+                "trim": "stone_trim",
+                "cornice": {
+                  "kind": "light",
+                  "proj": 0.45,
+                  "material": "stone_trim"
+                },
+                "roof": {
+                  "kind": "gable",
+                  "h": 3.3,
+                  "eave": 0.45,
+                  "covering": "shingle",
+                  "ridge": "x"
+                },
+                "faces": {
+                  "E": "blank",
+                  "N": "blank",
+                  "S": "blank",
+                  "W": "none"
+                },
+                "confidence": "attested",
+                "sources": [
+                  "davis_harpers_1871_birds_eye_view",
+                  "ruger_1868_chicago_panorama",
+                  "flint_1872_chicago_before_conflagration"
+                ],
+                "note": "The portico's entablature and the pediment over it, its gable to Wabash Avenue, as Davis, Ruger and Flint each draw it: a temple front. The entablature is painted white in Ruger's and Flint's colours; built in pale stone."
+              }
+            ],
+            "towers": [
+              {
+                "name": "the tower",
+                "at": [
+                  27.28,
+                  8.38
+                ],
+                "z0": 10.36,
+                "plan": "square",
+                "wall": "brick_red",
+                "stages": [
+                  {
+                    "w": 4.6,
+                    "h": 5.0,
+                    "openings": {
+                      "kind": "round",
+                      "w": 1.2,
+                      "h": 2.6,
+                      "sill": 1.4,
+                      "faces": [
+                        3,
+                        0,
+                        2
+                      ]
+                    },
+                    "cornice_proj": 0.35
+                  },
+                  {
+                    "w": 4.0,
+                    "h": 4.2,
+                    "openings": {
+                      "kind": "round",
+                      "w": 1.3,
+                      "h": 2.8,
+                      "sill": 0.8,
+                      "louvre": true
+                    },
+                    "cornice_proj": 0.3
+                  }
+                ],
+                "cap": {
+                  "kind": "flat"
+                },
+                "confidence": "attested",
+                "sources": [
+                  "davis_harpers_1871_birds_eye_view",
+                  "ruger_1868_chicago_panorama",
+                  "flint_1872_chicago_before_conflagration"
+                ],
+                "note": "The square tower rising from the roof behind the pediment, in two stages, the upper a belfry (Andreas vol. 1, p. 291: a bell given in 1845), as Davis, Ruger and Flint draw it. Its stages' heights are reconstructed."
+              },
+              {
+                "name": "the spire",
+                "at": [
+                  27.28,
+                  8.38
+                ],
+                "z0": 20.16,
+                "plan": "octagon",
+                "wall": "brick_red",
+                "stages": [
+                  {
+                    "w": 3.4,
+                    "h": 0.6,
+                    "cornice": false
+                  }
+                ],
+                "cap": {
+                  "kind": "pyramid",
+                  "h": 14.6,
+                  "covering": "shingle"
+                },
+                "finial": 1.6,
+                "confidence": "inferred",
+                "sources": [
+                  "davis_harpers_1871_birds_eye_view",
+                  "ruger_1868_chicago_panorama",
+                  "flint_1872_chicago_before_conflagration"
+                ],
+                "note": "The slender spire, its cross about 37 m up: Ruger's drawing puts the tip about two and a half times the pediment's apex above the street; Davis draws it taller still, Flint lower. No text gives its height, so the figure is read off Ruger."
+              }
+            ],
+            "porches": [
+              {
+                "block": 0,
+                "face": "E",
+                "s0": 0.3,
+                "s1": 16.46,
+                "h": 7.66,
+                "depth": 3.66,
+                "z0": 1.6,
+                "columns": 4,
+                "column_r": 0.42,
+                "capitals": true,
+                "slab": 0.01,
+                "material": "stone_trim",
+                "confidence": "inferred",
+                "sources": [
+                  "andreas_1884_v1",
+                  "ruger_1868_chicago_panorama"
+                ],
+                "note": "The portico's columns: four Ionic columns (Andreas vol. 1, p. 291; on p. 505 the same history says six), as Ruger draws four across the front; set on the portico's front line."
+              }
+            ],
+            "steps": [
+              {
+                "block": 1,
+                "face": "E",
+                "s0": 2.0,
+                "s1": 14.76,
+                "n": 9,
+                "rise": 0.178,
+                "tread": 0.3,
+                "confidence": "reconstructed"
+              }
+            ],
+            "pediments": [
+              {
+                "block": 2,
+                "face": "E",
+                "s": 8.38,
+                "w": 16.76,
+                "h": 3.3,
+                "z": 10.36,
+                "depth": 0.6,
+                "material": "stone_trim",
+                "covering": "shingle",
+                "confidence": "attested",
+                "sources": [
+                  "davis_harpers_1871_birds_eye_view",
+                  "ruger_1868_chicago_panorama",
+                  "flint_1872_chicago_before_conflagration"
+                ],
+                "note": "The pediment over the portico, as the three views draw it."
+              }
+            ],
+            "note": "Built to the three bird's-eye views (Davis 1871, Ruger 1868, Flint 1872), which agree on a temple front to Wabash Avenue, a pedimented portico of columns, and a square tower and spire behind the pediment, and to Andreas's account of the brick church of 1843: 55 by 112 ft with a 12-ft portico of Ionic columns, side walls 34 ft high, on a stone foundation.",
+            "sources": [
+              "andreas_1884_v1",
+              "davis_harpers_1871_birds_eye_view",
+              "ruger_1868_chicago_panorama",
+              "flint_1872_chicago_before_conflagration"
+            ]
+          },
+          "confidence": "inferred",
+          "sources": [
+            "andreas_1884_v1",
+            "davis_harpers_1871_birds_eye_view",
+            "ruger_1868_chicago_panorama",
+            "flint_1872_chicago_before_conflagration"
+          ],
+          "note": "The composition is read from the three bird's-eye views (elements, their order and rough proportion) and Andreas's dimensions; see each element's note."
+        }
+      },
+      "build_note": "Built T-4005 (2026-12-04) on the landmark_1871 archetype to the bird's-eye views of Davis (1871), Ruger (1868) and Flint (1872), which all draw its temple front and spire on Wabash Avenue, and to Andreas's account; replaces the generic massing st_marys_madison_wabash_1871 (data/landmarks/research.json, withdrawn from 1871)."
+    }
+  ]
+}

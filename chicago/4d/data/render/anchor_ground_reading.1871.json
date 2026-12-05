@@ -171,7 +171,7 @@
       "dry": true,
       "stands_on": null,
       "deck_m": null,
-      "margin_m": 400,
+      "margin_m": null,
       "inside_a_roof": null
     },
     {
@@ -353,7 +353,7 @@
       "dry": true,
       "stands_on": null,
       "deck_m": null,
-      "margin_m": 350,
+      "margin_m": 360,
       "inside_a_roof": null
     },
     {

@@ -1,0 +1,581 @@
+{
+ "id": "union_park_congregational_church_1871",
+ "name": "Union Park Congregational Church, Ashland Avenue and Washington Street",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "church",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2"
+  ],
+  "note": "'UNION PARK- Washington, cor. Ashland av.' among the Congregational churches of Edwards's 1871 directory; organized 22 May 1860 (Andreas vol. 2, pp. 430-431)."
+ },
+ "built": {
+  "value": 1871,
+  "confidence": "attested",
+  "sources": [
+   "andreas_1885_v2",
+   "nrhp_union_park_congregational_church"
+  ],
+  "note": "Corner-stone 7 August 1869, dedicated 12 November 1871 (Andreas vol. 2, p. 431); Gurdon P. Randall, architect (the nomination)."
+ },
+ "research_note": "UNION PARK CONGREGATIONAL CHURCH, built by T-4005 for the 1871 scene: Gurdon P. Randall's church on the south-west corner of Ashland Avenue and Washington Street, facing Union Park, begun in August 1869 after the old frame church burned and dedicated 12 November 1871, seating two thousand and costing about $125,000 (Andreas vol. 2, pp. 430-431, who calls its stone Lake Superior sandstone; the National Register nomination, rusticated Lemont limestone). It stands today as the First Baptist Congregational Church. It replaces the landmark massing union_park_congregational_1871, which stood across Washington Street.",
+ "phases": [
+  {
+   "id": "church_1871",
+   "documented_range": {
+    "from": "1869-08-07",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2",
+     "nrhp_union_park_congregational_church"
+    ],
+    "note": "Its corner-stone laid 7 August 1869 and dedicated 12 November 1871 (Andreas vol. 2, p. 431): building through the scene's date, standing near finished at it (reconstructed). The scene's phase ends with the fire, which it survived."
+   },
+   "build_note": "Built T-4005 (2026-12-04): replaces the landmark massing union_park_congregational_1871, which stood on the north-west corner; the nomination puts the church on the south-west corner.",
+   "history": "The society's frame church burned in February 1869, and it resolved to build 'one of the finest in the city' on the same ground. After the Great Fire, relief offices were set up here for the burnt-out.",
+   "position": {
+    "utm_e": 444630.46,
+    "utm_n": 4636932.47,
+    "rotation_deg": 359.54,
+    "symbolic_location": "South-west corner of Ashland Avenue and West Washington Street, its front to Ashland Avenue.",
+    "confidence": "attested",
+    "sources": [
+     "nrhp_union_park_congregational_church",
+     "edwards_chicago_directory_1871",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "'Located on the southwest corner of Ashland and Washington Boulevard at 60 North Ashland Avenue', its front facing Ashland Avenue and Union Park (the nomination); 'Washington, cor. Ashland av.' (Edwards 1871). Its front 1 m inside Ashland Avenue's west building line on the 1871 plan (the plan's 26 m avenue line) and its north side 1 m inside Washington Street's south building line. The footprint's origin is local E -2442.24 N -463.33.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 scene's street lines at the corner the nomination names; no traced footprint of the church is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0.0,
+      2.5
+     ],
+     [
+      13.0,
+      2.5
+     ],
+     [
+      13.0,
+      0.0
+     ],
+     [
+      25.0,
+      0.0
+     ],
+     [
+      25.0,
+      2.5
+     ],
+     [
+      35.7,
+      2.5
+     ],
+     [
+      35.7,
+      9.2
+     ],
+     [
+      36.6,
+      9.2
+     ],
+     [
+      36.6,
+      13.2
+     ],
+     [
+      35.7,
+      13.2
+     ],
+     [
+      35.7,
+      27.4
+     ],
+     [
+      0.0,
+      27.4
+     ]
+    ],
+    "confidence": "attested",
+    "sources": [
+     "nrhp_union_park_congregational_church"
+    ],
+    "note": "'About 90 feet wide and 117 feet long' (the nomination), with its front to Ashland Avenue: 35.7 m deep and 27.4 m across the cross-gables. The cross-gables' 12 m width is reconstructed."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "inferred",
+      "fire": {
+       "fate": "survived",
+       "left": "whole",
+       "sources": [
+        "nrhp_union_park_congregational_church",
+        "andreas_1885_v2"
+       ],
+       "note": "Outside the burnt district: the fire crossed the West Division only south of Van Buren Street and east of Jefferson Street (Andreas vol. 2, pp. 717-718), and this building stood after it. The church stands today."
+      },
+      "blocks": [
+       {
+        "name": "the church, its gable to Ashland Avenue",
+        "box": [
+         0.0,
+         2.5,
+         35.7,
+         24.9
+        ],
+        "storeys": [
+         2.4,
+         14.0
+        ],
+        "wall": "limestone",
+        "water_table": 0.6,
+        "belts": [
+         1
+        ],
+        "cornice": {
+         "kind": "light",
+         "proj": 0.35,
+         "material": "stone_trim"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 9.0,
+         "eave": 0.4,
+         "covering": "slate",
+         "ridge": "x"
+        },
+        "faces": {
+         "E": {
+          "levels": [
+           2.4,
+           5.6,
+           8.4
+          ],
+          "bays": {
+           "at": [
+            11.2
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "bays": {
+             "at": [
+              5.0,
+              11.2,
+              17.4
+             ]
+            },
+            "kind": "segment",
+            "w": 1.4,
+            "h": 2.6,
+            "sill": 1.4,
+            "hood": "none"
+           },
+           {
+            "kind": "pointed",
+            "w": 5.5,
+            "h": 7.6,
+            "sill": 0.4,
+            "hood": "arch"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             1
+            ],
+            "storeys": [
+             1
+            ],
+            "kind": "door_pointed",
+            "w": 3.0,
+            "h": 4.6,
+            "sill": 0.2,
+            "hood": "arch"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "at": [
+            4.0,
+            8.5,
+            27.2,
+            31.7
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.0,
+            "h": 1.2,
+            "sill": 0.6,
+            "hood": "none"
+           },
+           {
+            "kind": "pointed",
+            "w": 1.6,
+            "h": 6.5,
+            "sill": 3.0,
+            "hood": "arch"
+           }
+          ]
+         },
+         "S": {
+          "bays": {
+           "at": [
+            4.0,
+            8.5,
+            27.2,
+            31.7
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.0,
+            "h": 1.2,
+            "sill": 0.6,
+            "hood": "none"
+           },
+           {
+            "kind": "pointed",
+            "w": 1.6,
+            "h": 6.5,
+            "sill": 3.0,
+            "hood": "arch"
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "W": "blank"
+        },
+        "confidence": "inferred",
+        "sources": [
+         "nrhp_union_park_congregational_church"
+        ],
+        "note": "The front to Ashland Avenue as the nomination describes it: the high front gable with a cross at its apex and a small oculus under it, the great pointed window over the entrance, the recessed doorway with a segmental-arched window either side; faced with rusticated limestone over a stone water table. The side windows are reconstructed."
+       },
+       {
+        "name": "the cross-gables to Washington Street and the south",
+        "box": [
+         13.0,
+         0.0,
+         25.0,
+         27.4
+        ],
+        "storeys": [
+         2.4,
+         12.0
+        ],
+        "wall": "limestone",
+        "water_table": 0.6,
+        "cornice": {
+         "kind": "light",
+         "proj": 0.35,
+         "material": "stone_trim"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 7.5,
+         "eave": 0.4,
+         "covering": "slate",
+         "ridge": "y"
+        },
+        "faces": {
+         "N": {
+          "bays": {
+           "at": [
+            6.0
+           ]
+          },
+          "storeys": [
+           {
+            "bays": {
+             "at": [
+              2.0,
+              4.0,
+              6.0,
+              8.0,
+              10.0
+             ]
+            },
+            "kind": "segment",
+            "w": 1.0,
+            "h": 1.2,
+            "sill": 0.6,
+            "hood": "none"
+           },
+           {
+            "kind": "pointed",
+            "w": 5.0,
+            "h": 8.0,
+            "sill": 2.0,
+            "hood": "arch"
+           }
+          ]
+         },
+         "S": {
+          "bays": {
+           "at": [
+            6.0
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "pointed",
+            "w": 5.0,
+            "h": 8.0,
+            "sill": 2.0,
+            "hood": "arch"
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "E": "blank",
+         "W": "blank"
+        },
+        "confidence": "inferred",
+        "sources": [
+         "nrhp_union_park_congregational_church"
+        ],
+        "note": "The lower cross-gables facing north and south; the north one to Washington Street with a great window like the front's and five segmental-arched openings under the water table (the nomination)."
+       },
+       {
+        "name": "the entrance gable",
+        "box": [
+         35.7,
+         9.2,
+         36.6,
+         13.2
+        ],
+        "storeys": [
+         2.4,
+         6.4
+        ],
+        "wall": "limestone",
+        "roof": {
+         "kind": "gable",
+         "h": 2.2,
+         "eave": 0.15,
+         "covering": "stone_trim",
+         "ridge": "x"
+        },
+        "faces": {
+         "E": "blank",
+         "N": "blank",
+         "S": "blank",
+         "W": "none"
+        },
+        "confidence": "inferred",
+        "sources": [
+         "nrhp_union_park_congregational_church"
+        ],
+        "note": "'The gabled composition of the main entrance protrudes about three feet from the wall and is capped with a finial.'"
+       }
+      ],
+      "towers": [
+       {
+        "name": "the north-east tower",
+        "at": [
+         32.2,
+         23.9
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 7.0,
+          "h": 6.5,
+          "openings": {
+           "kind": "segment",
+           "w": 1.4,
+           "h": 2.2,
+           "sill": 3.0,
+           "louvre": true
+          },
+          "cornice_proj": 0.2
+         },
+         {
+          "w": 7.0,
+          "h": 6.5,
+          "openings": {
+           "kind": "pointed",
+           "w": 1.5,
+           "h": 4.2,
+           "sill": 1.2
+          },
+          "cornice_proj": 0.2
+         },
+         {
+          "w": 7.0,
+          "h": 5.5,
+          "openings": {
+           "kind": "oculus",
+           "w": 2.2,
+           "h": 2.2,
+           "sill": 1.6
+          },
+          "cornice_proj": 0.25
+         },
+         {
+          "w": 6.4,
+          "h": 6.5,
+          "openings": {
+           "kind": "pointed",
+           "w": 1.1,
+           "h": 4.2,
+           "sill": 1.0,
+           "count": 2,
+           "louvre": true
+          },
+          "cornice_proj": 0.4
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "inferred",
+        "note": "'The spire rests upon a 4 story stone tower; each story is divided by stone courses. The upper story is the lantern, with two Gothic-arched louver windows on each side ... A rose window is located on each side of the tower's third story' (the nomination).",
+        "sources": [
+         "nrhp_union_park_congregational_church"
+        ]
+       },
+       {
+        "name": "the great spire",
+        "at": [
+         32.2,
+         23.9
+        ],
+        "z0": 26.2,
+        "plan": "octagon",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 5.6,
+          "h": 0.6,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 33.0,
+         "covering": "slate"
+        },
+        "confidence": "inferred",
+        "note": "The tall spire over the tower, 'reaching over 200 feet in height from the ground' (the nomination); its six sides are built as eight.",
+        "finial": 2.0,
+        "sources": [
+         "nrhp_union_park_congregational_church"
+        ]
+       },
+       {
+        "name": "the smaller spire",
+        "at": [
+         34.1,
+         4.1
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 3.0,
+          "h": 17.0,
+          "cornice": false
+         },
+         {
+          "w": 2.6,
+          "h": 3.2,
+          "openings": {
+           "kind": "pointed",
+           "w": 0.7,
+           "h": 2.4,
+           "sill": 0.4,
+           "louvre": true
+          },
+          "cornice_proj": 0.2
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 7.0,
+         "covering": "slate"
+        },
+        "confidence": "inferred",
+        "note": "The smaller spire at the front's south corner, 'about the same height as the cross', with louvered Gothic-arched openings and crockets (the nomination).",
+        "finial": 0.6,
+        "sources": [
+         "nrhp_union_park_congregational_church"
+        ]
+       },
+       {
+        "name": "the cross on the gable",
+        "at": [
+         35.400000000000006,
+         13.7
+        ],
+        "z0": 25.4,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 0.45,
+          "h": 2.2,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 0.3,
+         "covering": "stone_trim"
+        },
+        "confidence": "inferred",
+        "note": "The cross at the front gable's apex (the nomination).",
+        "sources": [
+         "nrhp_union_park_congregational_church"
+        ]
+       }
+      ],
+      "steps": [
+       {
+        "block": 2,
+        "face": "E",
+        "s0": -0.5,
+        "s1": 4.5,
+        "n": 4,
+        "rise": 0.18,
+        "tread": 0.32,
+        "material": "stone_trim",
+        "confidence": "reconstructed"
+       }
+      ],
+      "note": "Built from the National Register nomination's description of the church as it stands (it is little changed): 90 by 117 feet, almost square in plan with low cross-gables, rusticated stone, the front gable to Ashland Avenue, the four-storey tower and great spire at the north-east corner and the smaller spire at the south-east. Dedicated 12 November 1871 (Andreas vol. 2, p. 431), five weeks after the scene's date: its walls, roof and spire are built as standing finished on 8 October (reconstructed; no source dates the spire's completion). The 1869 Carpenter Chapel south and west of it is not built.",
+      "sources": [
+       "nrhp_union_park_congregational_church",
+       "andreas_1885_v2"
+      ]
+     },
+     "confidence": "inferred",
+     "sources": [
+      "nrhp_union_park_congregational_church",
+      "andreas_1885_v2"
+     ],
+     "note": "Built from the nomination's description; see the research note."
+    }
+   }
+  }
+ ]
+}

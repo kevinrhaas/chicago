@@ -1,0 +1,41 @@
+{
+  "structure_id": "first_congregational_church_1871",
+  "view": "andreas_p762",
+  "glb": "assets/gltf/first_congregational_church_1871__church_1870_1871.glb",
+  "glb_sha256": "64e768ac4a5b22b6de8c5c7a48d2bbe0387add03abb727511c7c1a28191a4fb7",
+  "camera_sha256": "39b1d56ef80dbbd9a005485124480e889fdaa5ee4f226d243502ae71fdb9b19e",
+  "photo_sha256": "9f1c890a22931d8d480ac9138c70c1f3bac89fe3c2c9008385bf525c48c428f4",
+  "side_by_side": "docs/RESEARCH/photo-match/first_congregational_church_1871/andreas_p762-side-by-side.jpg",
+  "verdict": "differs",
+  "differences": [
+    {
+      "what": "The auditorium's gabled front on Washington Street, its great pointed window over the three entrances, the corner piers and the long west side under its steep roof stand where the engraving draws them through the solved camera.",
+      "status": "fixed"
+    },
+    {
+      "what": "The engraving's gabled dormers on the roof (three a side) and the rear cross-gable's dormer are not built.",
+      "status": "open"
+    },
+    {
+      "what": "The three porches are drawn as gabled hoods on paired columns; the build has flat pent roofs over plain doors.",
+      "status": "open"
+    },
+    {
+      "what": "The great window's tracery and the star-shaped light in the gable are glazed openings without their stone pattern.",
+      "status": "open"
+    },
+    {
+      "what": "The corner pinnacles and the cross at the apex are lower and plainer than the engraving's.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The west side's lancets are narrower than the engraving's, and its basement storey of small windows under them is not drawn.",
+      "status": "open"
+    },
+    {
+      "what": "The engraving's houses beside the church on Ann Street and its street furniture belong to the city filler, not to this building.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

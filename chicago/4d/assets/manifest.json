@@ -923,6 +923,16 @@
       "phase_id": "church_1866_1871",
       "structure_id": "first_baptist_church_1871"
     },
+    "first_congregational_church_1871__church_1870_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 784732,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "a079f5d1c41a00013119bc4bd81951765315235516373feba916f1488ebb0355",
+      "kind": "generated",
+      "phase_id": "church_1870_1871",
+      "structure_id": "first_congregational_church_1871"
+    },
     "first_fort_covered_way_bank_lower__first_fort_1803.glb": {
       "archetype": "palisade",
       "baked_ao": false,
@@ -1202,6 +1212,16 @@
       "kind": "generated",
       "phase_id": "bank_1868_1871",
       "structure_id": "first_national_bank_1871"
+    },
+    "first_presbyterian_church_1871__church_1868_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1000956,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "b1b0dcd0b9aa061b1603fd8894b69959e5546b7bb81dce371f1c85b2db95f374",
+      "kind": "generated",
+      "phase_id": "church_1868_1871",
+      "structure_id": "first_presbyterian_church_1871"
     },
     "first_presbyterian_church_2029_indiana__draft_1904.glb": {
       "archetype": "prairie_draft",
@@ -1799,6 +1819,36 @@
       "kind": "generated",
       "phase_id": "log_1831",
       "structure_id": "hogan_store"
+    },
+    "holy_family_church_1871__church_1866_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 730988,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "9ccbc1cb5594041b3b6131cbd4cad19a25925361a0945083ae7e27a2b36aada0",
+      "kind": "generated",
+      "phase_id": "church_1866_1871",
+      "structure_id": "holy_family_church_1871"
+    },
+    "holy_name_cathedral_1871__cathedral_church_1854_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 785644,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "3af4abe388eaa178e38af5877319d68533143ca898961d78d10f4161468aa06e",
+      "kind": "generated",
+      "phase_id": "cathedral_church_1854_1871",
+      "structure_id": "holy_name_cathedral_1871"
+    },
+    "honore_block_1871__block_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1987544,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "e313379de466e2b9838632d2d5f499448fbc5527e3fc8690cc903668ed302ebc",
+      "kind": "generated",
+      "phase_id": "block_1871",
+      "structure_id": "honore_block_1871"
     },
     "hose_elevator_house_1871__engine_house_1871.glb": {
       "archetype": "landmark_1871",
@@ -4335,6 +4385,16 @@
       "phase_id": "lemai_1812",
       "structure_id": "lemai_house_1812"
     },
+    "lill_diversey_brewery_1871__brewery_1857_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 2151636,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "077a947c13ec9713e2c07a76c33902775d102de73ab7c138ab653c6b9a0bca59",
+      "kind": "generated",
+      "phase_id": "brewery_1857_1871",
+      "structure_id": "lill_diversey_brewery_1871"
+    },
     "little_giant_engine_house_1871__engine_house_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
@@ -4628,6 +4688,16 @@
       "phase_id": "hospital_1871",
       "structure_id": "mercy_hospital_1871"
     },
+    "methodist_church_block_1871__block_1859_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1188248,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "9482fa4507bf4935a2970cb1c9e1d229261fccca4606cf022086c623f78275ef",
+      "kind": "generated",
+      "phase_id": "block_1859_1871",
+      "structure_id": "methodist_church_block_1871"
+    },
     "miami_escort_camp_1812__camp_1812.glb": {
       "archetype": "lodge_camp",
       "baked_ao": false,
@@ -4763,6 +4833,16 @@
       "kind": "generated",
       "phase_id": "elevator_1871",
       "structure_id": "national_elevator_1871"
+    },
+    "new_england_congregational_church_1871__church_1867_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 543160,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "3f612984a004a8deafae3863d2f62a723bcaf38caba2fdf44ac6782118e043b1",
+      "kind": "generated",
+      "phase_id": "church_1867_1871",
+      "structure_id": "new_england_congregational_church_1871"
     },
     "new_york_house__frame_1834.glb": {
       "archetype": "frame_tavern",
@@ -5025,6 +5105,16 @@
       "kind": "generated",
       "phase_id": "frame_1833",
       "structure_id": "peck_store"
+    },
+    "peoples_gas_works_1871__gas_works_1868_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 687008,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "c157d837d7e6d855ac0bc008e5220be390fc70e29653012be1a702bcfb284db0",
+      "kind": "generated",
+      "phase_id": "gas_works_1868_1871",
+      "structure_id": "peoples_gas_works_1871"
     },
     "philo_carpenter_log_shop__log_1832.glb": {
       "archetype": "log_dwelling",
@@ -11237,6 +11327,16 @@
       "phase_id": "as_standing_1904",
       "structure_id": "spalding_house_1637_prairie_coach_house"
     },
+    "st_ignatius_college_1871__college_1870_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1855088,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "fc12d1f0f3368f932f854fee8ac9b4b0e15a15c88376e0ff3966c7ac78502682",
+      "kind": "generated",
+      "phase_id": "college_1870_1871",
+      "structure_id": "st_ignatius_college_1871"
+    },
     "st_james_episcopal_church_1871__church_1870_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
@@ -11247,6 +11347,16 @@
       "phase_id": "church_1870_1871",
       "structure_id": "st_james_episcopal_church_1871"
     },
+    "st_josephs_church_1871__church_1865_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 853044,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "da6b0b8ad856add42a8ae09a884fc92596a8b6650e09bf31eec7d7582bb3a5c5",
+      "kind": "generated",
+      "phase_id": "church_1865_1871",
+      "structure_id": "st_josephs_church_1871"
+    },
     "st_lukes_hospital_1871__hospital_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
@@ -11256,6 +11366,16 @@
       "kind": "generated",
       "phase_id": "hospital_1871",
       "structure_id": "st_lukes_hospital_1871"
+    },
+    "st_marys_church_1871__church_1843_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 983688,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "898e574f0f8d521fc726485d1d988ba8c7b22589a090f11cd799a362f3f29135",
+      "kind": "generated",
+      "phase_id": "church_1843_1871",
+      "structure_id": "st_marys_church_1871"
     },
     "st_marys_church__frame_1833.glb": {
       "archetype": "frame_dwelling",
@@ -11275,6 +11395,16 @@
       "kind": "generated",
       "phase_id": "church_1869_1871",
       "structure_id": "st_michaels_church_1871"
+    },
+    "st_patricks_church_1871__church_1856_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 622252,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "54cb513fc019c8ecacfc1f8f742211205b3f21e2f8fe46755a0f08625e5f3874",
+      "kind": "generated",
+      "phase_id": "church_1856_1871",
+      "structure_id": "st_patricks_church_1871"
     },
     "st_pauls_church_1871__church_1868_1871.glb": {
       "archetype": "landmark_1871",
@@ -11482,9 +11612,9 @@
     },
     "terrain__e1871_prefire.glb": {
       "baked_ao": false,
-      "bytes": 21035700,
+      "bytes": 20958720,
       "generator": "generators/city_1871_emit.py",
-      "inputs_sha256": "c26606191e92c67e5a6ab5da7e0f369ed8d643cd70fdf26bf446b701e13d4c8a",
+      "inputs_sha256": "536c67c4c9d029f59f13f75b47eac064629028db95da5173479f09feb9b837c0",
       "kind": "generated",
       "terrain_epoch": "e1871_prefire"
     },
@@ -11624,6 +11754,16 @@
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "tucker_smith_house_2140_prairie_coach_house"
+    },
+    "union_park_congregational_church_1871__church_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1010232,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "9dc3f507e097e9ce3b0320b724f7ed01c701e471e5801fe15861c417d4eae077",
+      "kind": "generated",
+      "phase_id": "church_1871",
+      "structure_id": "union_park_congregational_church_1871"
     },
     "union_park_police_station_1871__police_station_1871.glb": {
       "archetype": "landmark_1871",
@@ -11786,7 +11926,7 @@
       "baked_ao": false,
       "bytes": 1780,
       "generator": "generators/city_1871_emit.py",
-      "inputs_sha256": "c26606191e92c67e5a6ab5da7e0f369ed8d643cd70fdf26bf446b701e13d4c8a",
+      "inputs_sha256": "536c67c4c9d029f59f13f75b47eac064629028db95da5173479f09feb9b837c0",
       "kind": "generated",
       "terrain_epoch": "e1871_prefire"
     },

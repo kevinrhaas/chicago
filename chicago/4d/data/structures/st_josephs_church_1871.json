@@ -1,0 +1,700 @@
+{
+  "id": "st_josephs_church_1871",
+  "name": "St. Joseph's Church (German Catholic), Chicago Avenue and Cass Street",
+  "archetype": "landmark_1871",
+  "function": {
+    "value": "church",
+    "confidence": "attested",
+    "sources": [
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "St. Joseph's Church, the German Catholic parish of the North Side in the charge of the Benedictine Fathers from 1861, on the north-east corner of Chicago Avenue and Cass Street (Andreas vol. 2, p. 406; the 1871 directory)."
+  },
+  "built": {
+    "value": 1865,
+    "confidence": "attested",
+    "sources": [
+      "andreas_1885_v2"
+    ],
+    "note": "Commenced in 1862 and far enough completed for worship late that year; dedicated on 19 March 1865, when it would seat a thousand people and had cost $60,000 (Andreas vol. 2, p. 406)."
+  },
+  "research_note": "ST. JOSEPH'S CHURCH, built by T-4005 for the 1871 scene from the plate of its ruin in Andreas vol. 2, p. 406. Andreas: during the pastorate of Rev. Louis M. Fink 'a church-building was erected on the northeast corner of Chicago Avenue and Cass Street. It was commenced in 1862, and so far completed as to be used for public worship in the latter part of that year. On the 2d of November, during religious services, the gallery gave way' and its people fell to the floor below, injuring many but killing none. 'The building, when completed, would seat one thousand people, and cost $60,000. It was dedicated March 19, 1865.' Under Rev. Leander Schnerr 'the great fire destroyed the church, inflicting a loss on the parish of about $100,000.' The 1871 directory lists St. Joseph's (German), Cass corner Chicago av., with four Benedictine priests, and the Convent of the Benedictine Fathers at the same corner, whose house the plate shows against the church's front. It replaces the massing block data/landmarks/research.json held at this corner (st_josephs_chicago_cass_1871).",
+  "phases": [
+    {
+      "id": "church_1865_1871",
+      "documented_range": {
+        "from": "1865-03-19",
+        "to": "1871-10-09",
+        "confidence": "attested",
+        "sources": [
+          "andreas_1885_v2"
+        ],
+        "note": "From its dedication, 19 March 1865, to the fire of 9 October 1871 (Andreas vol. 2, p. 406)."
+      },
+      "position": {
+        "utm_e": 448012.8,
+        "utm_n": 4638508.7,
+        "rotation_deg": 359.33,
+        "symbolic_location": "North-east corner of Chicago Avenue and Cass Street, North Side, its front to Cass Street and its side along Chicago Avenue.",
+        "confidence": "inferred",
+        "sources": [
+          "andreas_1885_v2",
+          "edwards_chicago_directory_1871",
+          "andreas_1885_v2_north_division_plates"
+        ],
+        "note": "On the north-east corner of Chicago Avenue and Cass Street (Andreas; the directory). The plate draws the porch front to one street and the long side to the other, with the Benedictines' house against the front's far end; the front to Cass Street and the side along Chicago Avenue is this record's reading of it, the house then standing north of the church on Cass Street. Its front on the east building line of Cass Street, 11 m off the 1871 plan's centreline, and its side on the north building line of Chicago Avenue, 12.2 m off (the avenue is 16 m wide with 4.2 m walks on the 1871 plan; data/context/1871.json junction Cass/Chicago at local E 929.1 N 1100.7). The footprint's origin is local E 940.1 N 1112.9.",
+        "derivation": {
+          "method": "not_derivable",
+          "reason": "Set on the 1871 plan's street lines at the corner the sources name; no traced footprint of the building is in data/traces."
+        }
+      },
+      "footprint": {
+        "polygon": [
+          [
+            0,
+            4.0
+          ],
+          [
+            4.0,
+            4.0
+          ],
+          [
+            4.0,
+            0
+          ],
+          [
+            52.0,
+            0
+          ],
+          [
+            52.0,
+            24.0
+          ],
+          [
+            18.0,
+            24.0
+          ],
+          [
+            18.0,
+            38.0
+          ],
+          [
+            0,
+            38.0
+          ]
+        ],
+        "confidence": "reconstructed",
+        "sources": [
+          "andreas_1885_v2_north_division_plates",
+          "andreas_1885_v2"
+        ],
+        "note": "The plan's parts are the plate's; their sizes are reconstructed (24 by 48 m for a church of a thousand seats, the house 18 by 14 m)."
+      },
+      "form": {
+        "composition": {
+          "value": {
+            "confidence": "attested",
+            "fire": {
+              "fate": "burned",
+              "left": "walls",
+              "sources": [
+                "andreas_1885_v2_north_division_plates",
+                "andreas_1885_v2"
+              ],
+              "note": "The great fire destroyed the church, a loss to the parish of about $100,000 (Andreas vol. 2, p. 406); the plate of the ruin shows the porch, the side walls and the Benedictines' house standing roofless."
+            },
+            "blocks": [
+              {
+                "name": "the porch on the Cass Street front, three round arches under a cornice",
+                "box": [
+                  0.0,
+                  4.0,
+                  4.0,
+                  20.0
+                ],
+                "storeys": [
+                  8.0
+                ],
+                "wall": "brick_red",
+                "trim": "stone_trim",
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_north_division_plates",
+                  "andreas_1885_v2"
+                ],
+                "water_table": 0.6,
+                "cornice": {
+                  "kind": "heavy",
+                  "proj": 0.5,
+                  "material": "stone_trim"
+                },
+                "roof": {
+                  "kind": "flat",
+                  "covering": "tin"
+                },
+                "faces": {
+                  "W": {
+                    "bays": {
+                      "n": 3,
+                      "margin": 2.9
+                    },
+                    "storeys": [
+                      {
+                        "kind": "open_round",
+                        "w": 3.4,
+                        "h": 6.4,
+                        "sill": 0.0,
+                        "hood": "none"
+                      }
+                    ],
+                    "pilasters": [
+                      {
+                        "s": 0.4,
+                        "w": 0.9,
+                        "proj": 0.4
+                      },
+                      {
+                        "s": 15.6,
+                        "w": 0.9,
+                        "proj": 0.4
+                      }
+                    ]
+                  },
+                  "S": {
+                    "bays": {
+                      "n": 1
+                    },
+                    "storeys": [
+                      {
+                        "kind": "open_round",
+                        "w": 2.2,
+                        "h": 5.6,
+                        "sill": 0.0,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "N": "none",
+                  "E": "none"
+                }
+              },
+              {
+                "name": "the nave, its clerestory of round-headed windows over the aisles, under a slate roof",
+                "box": [
+                  4.0,
+                  5.0,
+                  52.0,
+                  19.0
+                ],
+                "storeys": [
+                  6.6,
+                  8.6
+                ],
+                "wall": "brick_red",
+                "trim": "stone_trim",
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_north_division_plates",
+                  "andreas_1885_v2"
+                ],
+                "water_table": 0.6,
+                "belts": [
+                  1
+                ],
+                "cornice": {
+                  "kind": "light",
+                  "proj": 0.4,
+                  "material": "stone_trim"
+                },
+                "roof": {
+                  "kind": "gable",
+                  "h": 7.0,
+                  "eave": 0.45,
+                  "covering": "slate",
+                  "ridge": "x"
+                },
+                "faces": {
+                  "W": {
+                    "bays": {
+                      "at": [
+                        3.5,
+                        7.0,
+                        10.5
+                      ]
+                    },
+                    "storeys": [
+                      null,
+                      {
+                        "kind": "round",
+                        "w": 1.6,
+                        "h": 5.0,
+                        "sill": 1.8,
+                        "hood": "none"
+                      }
+                    ],
+                    "override": [
+                      {
+                        "bays": [
+                          1
+                        ],
+                        "storeys": [
+                          1
+                        ],
+                        "kind": "round",
+                        "w": 2.4,
+                        "h": 6.4,
+                        "sill": 1.2
+                      }
+                    ]
+                  },
+                  "S": {
+                    "bays": {
+                      "n": 12,
+                      "margin": 2.0
+                    },
+                    "storeys": [
+                      null,
+                      {
+                        "kind": "round",
+                        "w": 1.2,
+                        "h": 2.6,
+                        "sill": 3.0,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "N": {
+                    "bays": {
+                      "n": 12,
+                      "margin": 2.0
+                    },
+                    "storeys": [
+                      null,
+                      {
+                        "kind": "round",
+                        "w": 1.2,
+                        "h": 2.6,
+                        "sill": 3.0,
+                        "hood": "none"
+                      }
+                    ],
+                    "confidence": "reconstructed"
+                  },
+                  "E": {
+                    "bays": {
+                      "n": 1
+                    },
+                    "storeys": [
+                      null,
+                      {
+                        "kind": "round",
+                        "w": 2.4,
+                        "h": 6.0,
+                        "sill": 1.8,
+                        "hood": "none"
+                      }
+                    ],
+                    "confidence": "reconstructed"
+                  }
+                }
+              },
+              {
+                "name": "the south aisle along Chicago Avenue, tall round-arched windows between pilaster buttresses",
+                "box": [
+                  4.0,
+                  0.0,
+                  52.0,
+                  5.0
+                ],
+                "storeys": [
+                  7.0
+                ],
+                "wall": "brick_red",
+                "trim": "stone_trim",
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_north_division_plates",
+                  "andreas_1885_v2"
+                ],
+                "water_table": 0.6,
+                "cornice": {
+                  "kind": "light",
+                  "proj": 0.35,
+                  "material": "stone_trim"
+                },
+                "roof": {
+                  "kind": "flat",
+                  "covering": "tin"
+                },
+                "faces": {
+                  "S": {
+                    "bays": {
+                      "n": 8,
+                      "margin": 3.0
+                    },
+                    "storeys": [
+                      {
+                        "kind": "round",
+                        "w": 2.0,
+                        "h": 4.6,
+                        "sill": 1.6,
+                        "hood": "none"
+                      }
+                    ],
+                    "pilasters": [
+                      {
+                        "s": 0.5,
+                        "w": 1.2,
+                        "proj": 0.6,
+                        "joints": false
+                      },
+                      {
+                        "s": 6.5,
+                        "w": 1.2,
+                        "proj": 0.6,
+                        "joints": false
+                      },
+                      {
+                        "s": 12.5,
+                        "w": 1.2,
+                        "proj": 0.6,
+                        "joints": false
+                      },
+                      {
+                        "s": 18.5,
+                        "w": 1.2,
+                        "proj": 0.6,
+                        "joints": false
+                      },
+                      {
+                        "s": 24.5,
+                        "w": 1.2,
+                        "proj": 0.6,
+                        "joints": false
+                      },
+                      {
+                        "s": 30.5,
+                        "w": 1.2,
+                        "proj": 0.6,
+                        "joints": false
+                      },
+                      {
+                        "s": 36.5,
+                        "w": 1.2,
+                        "proj": 0.6,
+                        "joints": false
+                      },
+                      {
+                        "s": 42.5,
+                        "w": 1.2,
+                        "proj": 0.6,
+                        "joints": false
+                      },
+                      {
+                        "s": 48.5,
+                        "w": 1.2,
+                        "proj": 0.6,
+                        "joints": false
+                      }
+                    ]
+                  },
+                  "W": {
+                    "bays": {
+                      "n": 1
+                    },
+                    "storeys": [
+                      {
+                        "kind": "round",
+                        "w": 1.4,
+                        "h": 3.6,
+                        "sill": 1.6,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "E": "blank",
+                  "N": "none"
+                }
+              },
+              {
+                "name": "the north aisle",
+                "box": [
+                  4.0,
+                  19.0,
+                  52.0,
+                  24.0
+                ],
+                "storeys": [
+                  7.0
+                ],
+                "wall": "brick_red",
+                "trim": "stone_trim",
+                "confidence": "reconstructed",
+                "sources": [
+                  "andreas_1885_v2_north_division_plates",
+                  "andreas_1885_v2"
+                ],
+                "water_table": 0.6,
+                "cornice": {
+                  "kind": "light",
+                  "proj": 0.35,
+                  "material": "stone_trim"
+                },
+                "roof": {
+                  "kind": "flat",
+                  "covering": "tin"
+                },
+                "faces": {
+                  "N": {
+                    "bays": {
+                      "n": 8,
+                      "margin": 3.0
+                    },
+                    "storeys": [
+                      {
+                        "kind": "round",
+                        "w": 2.0,
+                        "h": 4.6,
+                        "sill": 1.6,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "W": {
+                    "bays": {
+                      "n": 1
+                    },
+                    "storeys": [
+                      {
+                        "kind": "round",
+                        "w": 1.4,
+                        "h": 3.6,
+                        "sill": 1.6,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "E": "blank",
+                  "S": "none"
+                }
+              },
+              {
+                "name": "the house of the Benedictine Fathers against the front's north end, three storeys of round-headed windows",
+                "box": [
+                  0.0,
+                  24.0,
+                  18.0,
+                  38.0
+                ],
+                "storeys": [
+                  4.4,
+                  4.0,
+                  4.0
+                ],
+                "wall": "brick_red",
+                "trim": "stone_trim",
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_north_division_plates",
+                  "andreas_1885_v2",
+                  "edwards_chicago_directory_1871"
+                ],
+                "water_table": 0.6,
+                "belts": [
+                  1,
+                  2
+                ],
+                "cornice": {
+                  "kind": "heavy",
+                  "proj": 0.5,
+                  "material": "stone_trim"
+                },
+                "roof": {
+                  "kind": "hip",
+                  "h": 3.0,
+                  "eave": 0.4,
+                  "covering": "slate"
+                },
+                "faces": {
+                  "W": {
+                    "bays": {
+                      "n": 3,
+                      "margin": 2.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "round",
+                        "w": 1.1,
+                        "h": 2.4,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.1,
+                        "h": 2.4,
+                        "sill": 0.8,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.0,
+                        "h": 2.2,
+                        "sill": 0.8,
+                        "hood": "none"
+                      }
+                    ],
+                    "override": [
+                      {
+                        "bays": [
+                          1
+                        ],
+                        "storeys": [
+                          0
+                        ],
+                        "kind": "door_round",
+                        "w": 1.5,
+                        "h": 3.2,
+                        "sill": 0.0
+                      }
+                    ]
+                  },
+                  "N": {
+                    "bays": {
+                      "n": 4,
+                      "margin": 2.2
+                    },
+                    "storeys": [
+                      {
+                        "kind": "round",
+                        "w": 1.1,
+                        "h": 2.4,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.1,
+                        "h": 2.4,
+                        "sill": 0.8,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.0,
+                        "h": 2.2,
+                        "sill": 0.8,
+                        "hood": "none"
+                      }
+                    ],
+                    "confidence": "reconstructed"
+                  },
+                  "E": {
+                    "bays": {
+                      "n": 3,
+                      "margin": 2.4
+                    },
+                    "storeys": [
+                      {
+                        "kind": "flat",
+                        "w": 1.0,
+                        "h": 2.2,
+                        "sill": 0.9,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "flat",
+                        "w": 1.0,
+                        "h": 2.2,
+                        "sill": 0.8,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "flat",
+                        "w": 1.0,
+                        "h": 2.0,
+                        "sill": 0.8,
+                        "hood": "none"
+                      }
+                    ],
+                    "confidence": "reconstructed"
+                  },
+                  "S": "none"
+                }
+              }
+            ],
+            "towers": [
+              {
+                "at": [
+                  52.3,
+                  5.6
+                ],
+                "z0": 15.2,
+                "plan": "square",
+                "wall": "brick_red",
+                "stages": [
+                  {
+                    "w": 1.0,
+                    "h": 1.6,
+                    "cornice_proj": 0.08
+                  }
+                ],
+                "cap": {
+                  "kind": "pyramid",
+                  "h": 2.4,
+                  "covering": "stone_trim"
+                },
+                "finial": 0.6,
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_north_division_plates",
+                  "andreas_1885_v2"
+                ]
+              },
+              {
+                "at": [
+                  52.3,
+                  18.4
+                ],
+                "z0": 15.2,
+                "plan": "square",
+                "wall": "brick_red",
+                "stages": [
+                  {
+                    "w": 1.0,
+                    "h": 1.6,
+                    "cornice_proj": 0.08
+                  }
+                ],
+                "cap": {
+                  "kind": "pyramid",
+                  "h": 2.4,
+                  "covering": "stone_trim"
+                },
+                "finial": 0.6,
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_north_division_plates",
+                  "andreas_1885_v2"
+                ]
+              }
+            ],
+            "note": "Read off the plate 'Ruins, St. Joseph's Church' (Andreas vol. 2, p. 406), drawn from the south-west: the three-arched porch on the Cass Street front, the long side along Chicago Avenue, a low aisle of tall round-arched windows between pilaster buttresses under the nave's clerestory of small round-headed windows, a pinnacle at the east end, and the three-storey house of the Benedictine Fathers against the front's north end (the 1871 directory: Convent of the Benedictine Fathers, Chicago av. ne. cor. Cass). The plate shows the walls after the fire; the roof is reconstructed, as are the sizes (set so that the nave holds the thousand people Andreas says it seated), the north side, the back and the brick's colour. No tower is built: the ruin shows none.",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1885_v2",
+              "edwards_chicago_directory_1871"
+            ]
+          },
+          "confidence": "attested",
+          "sources": [
+            "andreas_1885_v2_north_division_plates",
+            "andreas_1885_v2"
+          ],
+          "note": "Built to the plate of the ruin; see the research note and L-1871-birdseye-match-4005."
+        }
+      }
+    }
+  ]
+}

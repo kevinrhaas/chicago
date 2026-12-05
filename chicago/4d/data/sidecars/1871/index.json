@@ -397,10 +397,22 @@
       "asset": "gltf/first_baptist_church_1871__church_1866_1871.glb"
     },
     {
+      "id": "first_congregational_church_1871",
+      "name": "First Congregational Church, West Washington and Ann Streets",
+      "sidecar": "sidecars/1871/first_congregational_church_1871.json",
+      "asset": "gltf/first_congregational_church_1871__church_1870_1871.glb"
+    },
+    {
       "id": "first_national_bank_1871",
       "name": "The First National Bank, State and Washington Streets",
       "sidecar": "sidecars/1871/first_national_bank_1871.json",
       "asset": "gltf/first_national_bank_1871__bank_1868_1871.glb"
+    },
+    {
+      "id": "first_presbyterian_church_1871",
+      "name": "First Presbyterian Church, Wabash Avenue and Congress Street",
+      "sidecar": "sidecars/1871/first_presbyterian_church_1871.json",
+      "asset": "gltf/first_presbyterian_church_1871__church_1868_1871.glb"
     },
     {
       "id": "forbes_cottage_1871",
@@ -455,6 +467,24 @@
       "name": "Fred. Gund Engine House, Chicago Avenue",
       "sidecar": "sidecars/1871/gund_engine_house_1871.json",
       "asset": "gltf/gund_engine_house_1871__engine_house_1871.glb"
+    },
+    {
+      "id": "holy_family_church_1871",
+      "name": "Church of the Holy Family (Jesuit), Twelfth and May Streets",
+      "sidecar": "sidecars/1871/holy_family_church_1871.json",
+      "asset": "gltf/holy_family_church_1871__church_1866_1871.glb"
+    },
+    {
+      "id": "holy_name_cathedral_1871",
+      "name": "The Cathedral of the Holy Name, State and Superior Streets",
+      "sidecar": "sidecars/1871/holy_name_cathedral_1871.json",
+      "asset": "gltf/holy_name_cathedral_1871__cathedral_church_1854_1871.glb"
+    },
+    {
+      "id": "honore_block_1871",
+      "name": "The Honoré Block, Dearborn and Monroe Streets",
+      "sidecar": "sidecars/1871/honore_block_1871.json",
+      "asset": "gltf/honore_block_1871__block_1871.glb"
     },
     {
       "id": "hose_elevator_house_1871",
@@ -523,6 +553,12 @@
       "asset": "gltf/larrabee_police_station_1871__police_station_1871.glb"
     },
     {
+      "id": "lill_diversey_brewery_1871",
+      "name": "Lill & Diversey's Chicago Brewery, Chicago Avenue and Pine Street",
+      "sidecar": "sidecars/1871/lill_diversey_brewery_1871.json",
+      "asset": "gltf/lill_diversey_brewery_1871__brewery_1857_1871.glb"
+    },
+    {
       "id": "little_giant_engine_house_1871",
       "name": "Little Giant Engine House, Maxwell Street",
       "sidecar": "sidecars/1871/little_giant_engine_house_1871.json",
@@ -589,6 +625,12 @@
       "asset": "gltf/mercy_hospital_1871__hospital_1871.glb"
     },
     {
+      "id": "methodist_church_block_1871",
+      "name": "The Methodist Church Block, Clark and Washington Streets",
+      "sidecar": "sidecars/1871/methodist_church_block_1871.json",
+      "asset": "gltf/methodist_church_block_1871__block_1859_1871.glb"
+    },
+    {
       "id": "michigan_avenue_hotel_1871",
       "name": "The Michigan Avenue Hotel, Michigan Avenue and Congress Street",
       "sidecar": "sidecars/1871/michigan_avenue_hotel_1871.json",
@@ -617,6 +659,12 @@
       "name": "National Elevator",
       "sidecar": "sidecars/1871/national_elevator_1871.json",
       "asset": "gltf/national_elevator_1871__elevator_1871.glb"
+    },
+    {
+      "id": "new_england_congregational_church_1871",
+      "name": "The New England Congregational Church, Dearborn and White Streets",
+      "sidecar": "sidecars/1871/new_england_congregational_church_1871.json",
+      "asset": "gltf/new_england_congregational_church_1871__church_1867_1871.glb"
     },
     {
       "id": "north_presbyterian_church_1871",
@@ -665,6 +713,12 @@
       "name": "The Parmelee Omnibus and Stage Company's new stable, Jackson and Franklin Streets",
       "sidecar": "sidecars/1871/parmelee_stables_1871.json",
       "asset": "gltf/parmelee_stables_1871__stable_1871.glb"
+    },
+    {
+      "id": "peoples_gas_works_1871",
+      "name": "The People's Gas Light and Coke Company's works, Centre Avenue",
+      "sidecar": "sidecars/1871/peoples_gas_works_1871.json",
+      "asset": "gltf/peoples_gas_works_1871__gas_works_1868_1871.glb"
     },
     {
       "id": "plymouth_congregational_church_1871",
@@ -799,10 +853,22 @@
       "asset": "gltf/south_branch_police_station_1871__police_station_1871.glb"
     },
     {
+      "id": "st_ignatius_college_1871",
+      "name": "St. Ignatius College, Twelfth Street",
+      "sidecar": "sidecars/1871/st_ignatius_college_1871.json",
+      "asset": "gltf/st_ignatius_college_1871__college_1870_1871.glb"
+    },
+    {
       "id": "st_james_episcopal_church_1871",
       "name": "St. James' Church (Episcopal), Cass and Huron Streets",
       "sidecar": "sidecars/1871/st_james_episcopal_church_1871.json",
       "asset": "gltf/st_james_episcopal_church_1871__church_1870_1871.glb"
+    },
+    {
+      "id": "st_josephs_church_1871",
+      "name": "St. Joseph's Church (German Catholic), Chicago Avenue and Cass Street",
+      "sidecar": "sidecars/1871/st_josephs_church_1871.json",
+      "asset": "gltf/st_josephs_church_1871__church_1865_1871.glb"
     },
     {
       "id": "st_lukes_hospital_1871",
@@ -811,10 +877,22 @@
       "asset": "gltf/st_lukes_hospital_1871__hospital_1871.glb"
     },
     {
+      "id": "st_marys_church_1871",
+      "name": "St. Mary's Church (Catholic), Wabash Avenue and Madison Street",
+      "sidecar": "sidecars/1871/st_marys_church_1871.json",
+      "asset": "gltf/st_marys_church_1871__church_1843_1871.glb"
+    },
+    {
       "id": "st_michaels_church_1871",
       "name": "St. Michael's Church (German Catholic), Hurlbut and Linden Streets",
       "sidecar": "sidecars/1871/st_michaels_church_1871.json",
       "asset": "gltf/st_michaels_church_1871__church_1869_1871.glb"
+    },
+    {
+      "id": "st_patricks_church_1871",
+      "name": "St. Patrick's Church (Catholic), Adams and Desplaines Streets",
+      "sidecar": "sidecars/1871/st_patricks_church_1871.json",
+      "asset": "gltf/st_patricks_church_1871__church_1856_1871.glb"
     },
     {
       "id": "st_pauls_church_1871",
@@ -911,6 +989,12 @@
       "name": "Trinity Church (Episcopal), Jackson Street",
       "sidecar": "sidecars/1871/trinity_episcopal_church_1871.json",
       "asset": "gltf/trinity_episcopal_church_1871__church_1861_1871.glb"
+    },
+    {
+      "id": "union_park_congregational_church_1871",
+      "name": "Union Park Congregational Church, Ashland Avenue and Washington Street",
+      "sidecar": "sidecars/1871/union_park_congregational_church_1871.json",
+      "asset": "gltf/union_park_congregational_church_1871__church_1871.glb"
     },
     {
       "id": "union_park_police_station_1871",
