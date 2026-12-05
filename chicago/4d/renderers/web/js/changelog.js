@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3571, ts: '2026-12-05T00:56:55.865Z', date: 'Dec 4, 2026, 6:56 PM CT', title: 'Forquer Street drawn, and Chicago No. 5 at its plug', kind: 'feature',
+    items: [
+      'Forquer Street is on the 1871 map now, one block north of Taylor from Blue Island Avenue to Lumber Street.',
+      'At 9:35 on fire night, No. 5 works the plug at Forquer and Jefferson, breaks down, and its men burn sidewalk boards.',
+    ] },
   { v: 3570, ts: '2026-12-04T23:58:41.036Z', date: 'Dec 4, 2026, 5:58 PM CT', title: '1871 matched to the bird\'s-eye views', kind: 'feature',
     items: [
       'The Illinois Central runs on its trestle in the lake, breakwater alongside; Lake Park\'s basin ends in a rounded head.',
