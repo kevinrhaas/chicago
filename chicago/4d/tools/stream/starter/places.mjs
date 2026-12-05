@@ -29,9 +29,14 @@ export function privatePlacesGateway({ address, origins }) {
     const ready = url.pathname === '/places/ready';
     const collection = url.pathname === '/places';
     const item = /^\/places\/[a-f0-9-]{36}(?:\/(model|save))?$/.exec(url.pathname);
-    if (url.search || (!ready && !collection && !item)) return message(404, 'Place unavailable.');
+    const review = /^\/places\/[a-f0-9-]{36}\/geometry(?:\/(propose|apply|job|shell|piece-[a-z0-9-]{1,56}))?$/.exec(url.pathname);
+    if (url.search || (!ready && !collection && !item && !review)) return message(404, 'Place unavailable.');
     if (req.method === 'OPTIONS') { res.writeHead(204, headers); res.end(); return true; }
-    const allowed = ready ? ['GET'] : collection ? ['GET','POST'] : item[1] === 'model' ? ['GET'] : item[1] === 'save' ? ['POST'] : ['GET','DELETE'];
+    let allowed = ['GET'];
+    if (collection) allowed = ['GET', 'POST'];
+    if (item && !item[1]) allowed = ['GET', 'DELETE'];
+    if (item?.[1] === 'save' || ['propose', 'apply'].includes(review?.[1])) allowed = ['POST'];
+    if (review?.[1] === 'job') allowed = ['DELETE'];
     if (!allowed.includes(req.method)) return message(405, 'Unsupported operation.');
     if (!upstream) return message(503, 'The private CPU import service is not enabled.');
     if (!/^Bearer \S+$/.test(req.headers.authorization || '')) return message(401, 'Sign in to use your private library.');
@@ -50,7 +55,7 @@ export function privatePlacesGateway({ address, origins }) {
         options.body = req; options.duplex = 'half';
       }
       const reply = await fetch(new URL(url.pathname, upstream), options);
-      res.writeHead(reply.status, { ...headers, 'Content-Type': reply.ok && item?.[1] === 'model' ? 'model/gltf-binary' : 'application/json' });
+      res.writeHead(reply.status, { ...headers, 'Content-Type': reply.ok && (item?.[1] === 'model' || review?.[1] === 'shell' || review?.[1]?.startsWith('piece-')) ? 'model/gltf-binary' : 'application/json' });
       if (reply.body) await pipeline(Readable.fromWeb(reply.body), res);
       else res.end();
     } catch {

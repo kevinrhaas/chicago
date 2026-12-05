@@ -7123,3 +7123,5 @@ published desktop/mobile validation are recorded on the PR and T-3961 before the
 
 Restore the south flank and wing’s masonry bands at the existing floor levels and check them against the solved street photograph. The remaining photo-match work is to grade the south side yard and seat the pickets on that grade.
 
+
+T-4012 tracks the local owner-scoped CPU geometry review and textured derivatives on the private import branch. Hosted rollout depends on dev isolation.

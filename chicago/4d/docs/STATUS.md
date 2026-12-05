@@ -28669,3 +28669,5 @@ See [the validation notes](RESEARCH/T-3961-rooftop-flags.md).
 
 The 2021 Prairie render now shows low and middle masonry bands on the south flank and wing and the upper band wrapping the angled corner. The side yard and pickets still stand about half a metre too high in the photo comparison. The refreshed 2017 Prairie comparison still matches.
 
+
+T-4012 tracks the local owner-scoped CPU geometry review and textured derivatives on the private import branch. Hosted rollout depends on dev isolation.

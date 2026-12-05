@@ -1,5 +1,6 @@
 /** Single-host CPU service. Run with a private persistent directory and Node 22.13+ on Linux. */
 import http from 'node:http';
+import { geometryService } from './geometry-service.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, realpath, rm, writeFile, stat, readdir } from 'node:fs/promises';
@@ -60,7 +61,7 @@ export async function importService({ root, origins, projectId, fetchFn = fetch,
     state TEXT NOT NULL, created INTEGER NOT NULL, inventory TEXT, model BLOB, flags TEXT DEFAULT '[]',
     UNIQUE(owner,digest))`);
   const columns = new Set(db.prepare('PRAGMA table_info(places)').all().map(column => column.name));
-  for (const [name, type] of [['failed_stage', 'TEXT'], ['previewed_at', 'INTEGER'], ['saved_at', 'INTEGER']]) {
+  for (const [name, type] of [['failed_stage', 'TEXT'], ['previewed_at', 'INTEGER'], ['saved_at', 'INTEGER'], ['source_archive','BLOB']]) {
     if (!columns.has(name)) db.exec('ALTER TABLE places ADD COLUMN ' + name + ' ' + type);
   }
   const one = (sql, ...args) => db.prepare(sql).get(...args);
@@ -69,6 +70,8 @@ export async function importService({ root, origins, projectId, fetchFn = fetch,
   change("UPDATE places SET failed_stage=state, state='interrupted' WHERE state IN ('scanning','converting')");
   for (const name of await readdir(root)) if (/^job-[A-Za-z0-9]+$/.test(name)) await rm(path.join(root, name), { recursive: true, force: true });
   let busy = false;
+  const geometry = geometryService({ db,root,python,worker,body,failure,
+    reserve() { if(busy) return false; busy=true; return true; }, release() { busy=false; } });
   const fields = 'id,meta,state,inventory,flags,failed_stage';
   function record(row) {
     return { id: row.id, ...JSON.parse(row.meta), state: row.state, failedStage: row.failed_stage, inventory: JSON.parse(row.inventory), flags: JSON.parse(row.flags) };
@@ -113,7 +116,7 @@ export async function importService({ root, origins, projectId, fetchFn = fetch,
       if (!account.uid || account.blocked || !account.placesImport) throw failure(403, 'This account needs a Places import invitation.');
       const owner = account.uid, url = new URL(req.url, 'http://localhost');
       if (url.pathname === '/places/ready' && req.method === 'GET') return send(200, { ready: true });
-      change("DELETE FROM places WHERE state NOT IN ('saved','scanning','converting') AND created < ?", Date.now() - day);
+      change("DELETE FROM places WHERE state NOT IN ('saved','scanning','converting') AND created < ? AND id NOT IN (SELECT place FROM geometry_reviews WHERE stage IN ('proposing','applying'))", Date.now() - day);
       if (url.pathname === '/places' && req.method === 'GET') {
         return send(200, { places: db.prepare(`SELECT ${fields} FROM places WHERE owner=? ORDER BY created DESC`).all(owner).map(record) });
       }
@@ -140,8 +143,8 @@ export async function importService({ root, origins, projectId, fetchFn = fetch,
           dir = await mkdtemp(path.join(root, 'job-'));
           await writeFile(path.join(dir, 'source.zip'), bytes);
           await writeFile(path.join(dir, 'metadata.json'), JSON.stringify(meta));
-          change(`INSERT INTO places(id,owner,digest,meta,state,created) VALUES(?,?,?,?,'scanning',?)
-            ON CONFLICT(id) DO UPDATE SET state='scanning',failed_stage=NULL,meta=excluded.meta,created=excluded.created`, id, owner, digest, JSON.stringify(meta), Date.now());
+          change(`INSERT INTO places(id,owner,digest,meta,state,created,source_archive) VALUES(?,?,?,?,'scanning',?,?)
+            ON CONFLICT(id) DO UPDATE SET state='scanning',failed_stage=NULL,meta=excluded.meta,created=excluded.created,source_archive=excluded.source_archive`, id, owner, digest, JSON.stringify(meta), Date.now(), bytes);
           launched = true;
           void convert(id, dir).catch(() => console.error('Private scratch cleanup failed. Restart the service to retry.'));
           return send(202, { id, state: 'scanning' });
@@ -149,12 +152,18 @@ export async function importService({ root, origins, projectId, fetchFn = fetch,
           if (!launched) { if (dir) await rm(dir, { recursive: true, force: true }); busy = false; }
         }
       }
+      const review=/^\/places\/([a-f0-9-]{36})\/geometry(?:\/([a-z0-9-]+))?$/.exec(url.pathname);
+      if(review) return await geometry.handle(req,send,owner,review[1],review[2],async () => {
+        const authorized=await player(token,projectId,fetchFn);
+        return authorized.uid===owner && authorized.placesImport && !authorized.blocked;
+      });
       const match = /^\/places\/([a-f0-9-]{36})(?:\/(model|save))?$/.exec(url.pathname);
       const row = match && one(`SELECT ${fields} FROM places WHERE id=? AND owner=?`, match[1], owner);
       if (!row) throw failure(404, 'Place unavailable.');
       const item = record(row);
       if (!match[2] && req.method === 'GET') return send(200, item);
       if (!match[2] && req.method === 'DELETE' && !['scanning','converting'].includes(item.state)) {
+        if(geometry.activeFor(item.id)) throw failure(409,'Cancel the geometry job before removing this place.');
         change('DELETE FROM places WHERE owner=? AND id=?', owner, item.id);
         return send(200, { removed: true });
       }

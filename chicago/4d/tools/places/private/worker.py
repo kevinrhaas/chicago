@@ -21,6 +21,11 @@ from scan_matterpak import scan_obj
 if sys.argv[1:] == ["--check"]:
     sys.exit(0 if shutil.which("blender") else "Blender is required.")
 
+if sys.argv[1:] == ["--separate"]:
+    from separation import run
+    run()
+    sys.exit(0)
+
 archive = Path("source.zip")
 with tempfile.TemporaryDirectory() as folder:
     obj, textures = unpack_mesh(archive, Path(folder))

@@ -2,7 +2,20 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 export async function renderPreview(bytes) {
-  const { scene: model } = await new GLTFLoader().parseAsync(bytes, '');
+  const model = new THREE.Group();
+  const meshes = new Map();
+  for (const buffer of Array.isArray(bytes) ? bytes : [bytes]) {
+    const gltf = await new GLTFLoader().parseAsync(buffer, '');
+    model.add(gltf.scene);
+    gltf.scene.traverse(object => {
+      if (!object.isMesh) return;
+      let parent = object;
+      while (parent && gltf.parser.associations.get(parent)?.nodes === undefined) parent = parent.parent;
+      const node = gltf.parser.associations.get(parent)?.nodes;
+      const primitive = gltf.parser.associations.get(object)?.primitives ?? 0;
+      if (node !== undefined) meshes.set(node + '/' + primitive, object);
+    });
+  }
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(640, 400, false);
   renderer.setClearColor(0x263038);
@@ -33,7 +46,45 @@ export async function renderPreview(bytes) {
     }
     renderer.render(scene, camera);
   }
-  return { canvas: renderer.domElement, draw, dispose() {
+  let wire;
+  function highlight(spans, ids) {
+    if (wire) { scene.remove(wire); wire.geometry.dispose(); wire.material.dispose(); wire=null; }
+    const vertices=[];
+    for (const [node,primitive,lo,hi] of spans) {
+      const mesh=meshes.get(node+'/'+primitive);
+      if (!mesh) continue;
+      const geometry=mesh.geometry;
+      for (const id of ids) {
+        if (id<lo || id>=hi) continue;
+        const points=[0,1,2].map(corner=>{
+          const index=(id-lo)*3+corner;
+          const v=new THREE.Vector3().fromBufferAttribute(geometry.attributes.position,
+            geometry.index ? geometry.index.getX(index) : index);
+          return mesh.localToWorld(v).toArray();
+        });
+        vertices.push(...points[0],...points[1],...points[1],...points[2],...points[2],...points[0]);
+      }
+    }
+    if(vertices.length) {
+      const geo=new THREE.BufferGeometry();
+      geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+      wire=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:0xffbd39,depthTest:false}));
+      wire.renderOrder=12;scene.add(wire);
+    }
+    renderer.render(scene,camera);
+  }
+  function pick(event,spans) {
+    const rect=renderer.domElement.getBoundingClientRect();
+    const ray=new THREE.Raycaster();
+    ray.setFromCamera(new THREE.Vector2(2*(event.clientX-rect.left)/rect.width-1,
+      1-2*(event.clientY-rect.top)/rect.height),camera);
+    const hit=ray.intersectObject(model,true).find(h=>h.point.y<=cut.constant);
+    if(!hit) return null;
+    for(const [node,primitive,lo,hi] of spans)
+      if(meshes.get(node+'/'+primitive)===hit.object && lo+hit.faceIndex<hi) return lo+hit.faceIndex;
+    return null;
+  }
+  return { canvas: renderer.domElement, draw, highlight, pick, dispose() {
     scene.traverse(obj => {
       obj.geometry?.dispose();
       for (const mat of [].concat(obj.material || [])) {
