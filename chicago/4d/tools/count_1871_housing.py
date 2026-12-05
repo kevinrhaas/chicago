@@ -39,9 +39,10 @@ are marked TENEMENTS (a family a floor and one behind; the card reads the list),
 order, until the division's families per dwelling reach those of its own densest ward in Table XXI
 (the 2nd on the South Side, 1.49; the 8th on the West, 1.50; the 18th on the North, 1.74); no
 further, because that is the most the census shows any part of that division doing.
-What still remains is said, and why (a modeled capacity, neither census's count): the context city draws a house about every 13 m of street where
-the period's lot was 25 ft (7.6 m), so each drawn house stands for about 1.7 of the period's; the
-FRONTAGE READING counts them that way, at each division's own 1870 persons per dwelling.
+What still remains is said, and why (a modeled capacity, neither census's count). Since T-4014 the
+context city's house lots are the period's 25 ft (7.6 m), and each division's buildings are filled
+to Edwards's 1871 count, so a drawn house is one of the period's; the FRONTAGE READING still counts a
+wider front as more than one lot, at each division's own 1870 persons per dwelling.
 
 WORKPLACES (report only). The workers the occupancy estimate puts in the shops, blocks and works
 (occupancy.json `workers`), by trade group, against Table XXXII's 112,960 scaled to 1871, and against

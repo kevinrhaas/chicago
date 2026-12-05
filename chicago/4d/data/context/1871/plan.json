@@ -7086,7 +7086,9 @@
     },
     {
       "id": "west_river_industry",
-      "type": "industrial",
+      "type": "working",
+      "working_note": "T-4014: Ruger's 1868 view shows the West Division between the river and Halsted built up with small frame houses to within a block of the water, works and freight houses only along the banks (the 1870 census's Seventh to Ninth Wards, 13,593 families). So only the riverside band (river_band_m) keeps the river works; the rest is the West Division's working neighbourhoods.",
+      "river_band_m": 160,
       "polygon": [
         [
           -1300,
