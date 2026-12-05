@@ -11,17 +11,17 @@ in 1835". This is the count only: no person is placed.
 
 WHAT IT COUNTS AGAINST (each figure opened and read, not remembered):
 
-  * The census of 1870, vol. I, Table XXI (p. 598, "Families and dwellings of fifty principal cities"):
-    Chicago 298,977 people, 59,497 families (5.03 to a family), 44,620 dwellings (6.70 to a dwelling);
-    and by ward (the ward rows as the scan prints them; their families add to 58,885, the OCR or the
-    print 612 short of the summary).
+  * The federal census of June 1870, vol. I, Table XXI (p. 598, "Families and dwellings of fifty
+    principal cities"): Chicago 298,977 people, 59,497 families (5.03 to a family), 44,620 dwellings
+    (6.70 to a dwelling); and by ward (p. 599), whose twenty rows add exactly to those two totals
+    (ward_totals_check holds it; five cells first mis-transcribed were corrected from the scan).
   * The census of 1870, vol. I, Table XXXII (p. 782, "Selected occupations ... the city of Chicago"):
     112,960 persons in all occupations; 533 in agriculture, 42,063 in professional and personal
     services (12,279 domestic servants, 17,717 laborers, 3,741 hotel and restaurant keepers and
     employés, 550 boarding-house keepers), 29,806 in trade and transportation, and the 40,558 left
     in manufactures and mining.
   * Colbert and Chamberlin, Chicago and the Great Conflagration (1871), p. 167: the city in 1871 by
-    division, from Edwards's census of that year: North 77,758 people and 13,800 buildings, South
+    division, from Edwards's local canvass of that year (not the federal census): North 77,758 people and 13,800 buildings, South
     91,417 and 16,300, West 165,095 and 29,400; 334,270 people, 59,500 buildings.
 
 HOW A DRAWN BUILDING IS READ AS HOMES (reconstructed, L-1871-homes-4007). Every house form is one
@@ -37,9 +37,9 @@ THEN THE SHORTFALL, AND WHAT FILLS IT. Each division's 1871 people over 5.03 is 
 house. Where the drawn homes hold fewer, frame houses, shops and store blocks on its working streets
 are marked TENEMENTS (a family a floor and one behind; the card reads the list), drawn by a seeded
 order, until the division's families per dwelling reach those of its own densest ward in Table XXI
-(the 2nd on the South Side, 1.49; the 8th on the West, 1.50; the 17th on the North, 1.88); no
+(the 2nd on the South Side, 1.49; the 8th on the West, 1.50; the 18th on the North, 1.74); no
 further, because that is the most the census shows any part of that division doing.
-What still remains is said, and why: the context city draws a house about every 13 m of street where
+What still remains is said, and why (a modeled capacity, neither census's count): the context city draws a house about every 13 m of street where
 the period's lot was 25 ft (7.6 m), so each drawn house stands for about 1.7 of the period's; the
 FRONTAGE READING counts them that way, at each division's own 1870 persons per dwelling.
 
@@ -71,12 +71,14 @@ LIBERTY = "L-1871-homes-4007"
 
 CENSUS_1870 = {
     "source": "census_1870_us_vol1",
-    "locator": "vol. I, Table XXI, p. 598 (summary) and the Chicago ward rows; read from the Internet Archive scan, identifier 1870census",
+    "locator": "vol. I, Table XXI, p. 598 (summary) and p. 599 (the Chicago ward rows); census.gov 1870a-54.pdf, page 3, and the Internet Archive scan, identifier 1870census",
     "population": 298977, "families": 59497, "dwellings": 44620, "persons_per_family": 5.03, "persons_per_dwelling": 6.70,
-    # Ward rows as printed (families, dwellings). Their families add to 58,885, not the summary's 59,497.
-    "wards": {1: (1324, 970), 2: (2219, 1494), 3: (3337, 2523), 4: (2117, 1887), 5: (2279, 2006), 6: (4120, 3095),
-              7: (2966, 2094), 8: (4807, 3208), 9: (5820, 4515), 10: (2470, 1900), 11: (2678, 1810), 12: (2059, 2404),
-              13: (1620, 1681), 14: (1870, 1661), 15: (4575, 3168), 16: (3006, 2131), 17: (3888, 2072), 18: (3703, 2128),
+    # Ward rows as printed (families, dwellings), Table XXI, printed p. 599. Five cells were mis-transcribed at
+    # first (wards 6, 12 and 13 families, 10 and 17 dwellings; the owner, checking the scan, PR 2688); read
+    # right, the twenty rows add exactly to the printed totals, which ward_totals_check() holds.
+    "wards": {1: (1324, 970), 2: (2219, 1494), 3: (3337, 2523), 4: (2117, 1887), 5: (2279, 2006), 6: (4126, 3095),
+              7: (2966, 2094), 8: (4807, 3208), 9: (5820, 4515), 10: (2470, 1960), 11: (2678, 1810), 12: (2659, 2404),
+              13: (1626, 1681), 14: (1870, 1661), 15: (4575, 3168), 16: (3006, 2131), 17: (3888, 2672), 18: (3703, 2128),
               19: (1740, 1395), 20: (2287, 1818)},
 }
 OCCUPATIONS_1870 = {
@@ -113,6 +115,18 @@ PERSONS_PER_FAMILY = CENSUS_1870["persons_per_family"]
 WARD_DIVISION = {w: ("South" if w <= 6 else "West" if w <= 15 else "North") for w in range(1, 21)}
 WARD_DIVISION_BASIS = ("inferred from the order Rauch's 1873 report walks the wards (rauch_1873_sewerage_report): "
                        "First to Sixth South, Seventh to Fifteenth West, Sixteenth to Twentieth North")
+
+
+def ward_totals_check():
+    """The ward rows add exactly to Table XXI's printed city totals (June 1870 federal census)."""
+    fam = sum(f for f, _ in CENSUS_1870["wards"].values())
+    dw = sum(d for _, d in CENSUS_1870["wards"].values())
+    if (fam, dw) != (CENSUS_1870["families"], CENSUS_1870["dwellings"]):
+        raise SystemExit(f"1870 ward rows add to {fam:,} families and {dw:,} dwellings, not the printed "
+                         f"{CENSUS_1870['families']:,} and {CENSUS_1870['dwellings']:,}: a row is mis-transcribed")
+
+
+ward_totals_check()
 
 
 def division_rates():
