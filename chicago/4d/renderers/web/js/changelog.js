@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3574, ts: '2026-12-05T03:39:35.845Z', date: 'Dec 4, 2026, 9:39 PM CT', title: 'Explore and furnish Places in four views', kind: 'feature',
+    items: [
+      'Open the scanned source, review tidying, preview the empty shell or restore furnishings.',
+      'Expand the Navigator to browse furniture photos and place pieces.',
+      'Download your edited room as a textured GLB.',
+    ] },
   { v: 3573, ts: '2026-12-05T02:45:46.900Z', date: 'Dec 4, 2026, 8:45 PM CT', title: '1904 ladies\' skirts hang smooth over the seat walking away', kind: 'fix',
     items: [
       'A lady\'s skirt now hangs straight across the seat instead of following it, at every distance and on phones.',
