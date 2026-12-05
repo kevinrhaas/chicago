@@ -24,15 +24,15 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": -2395.882,
-    "local_n": -1485.415,
-    "rotation_deg": 268.97,
+    "local_e": -2406.162,
+    "local_n": -1499.002,
+    "rotation_deg": 269.11,
     "position_confidence": "inferred",
     "position_sources": [
       "edwards_chicago_directory_1871",
       "andreas_1885_v2"
     ],
-    "position_note": "'Clark School - Ashland av. bet. Sampson and [Leavitt]' (the directory; its district runs from Taylor and Ashland west along Harrison); Andreas: completed 1 January 1869. Sampson Street is not on any plan read here: set on Ashland Avenue (1600 W) just south of Harrison by the address grid; place, side and height are reconstructed. Slid 16 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E -2395.9 N -1485.4, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'Clark School - Ashland av. bet. Sampson and [Leavitt]' (the directory; its district runs from Taylor and Ashland west along Harrison); Andreas: completed 1 January 1869. Sampson Street is not on any plan read here: set on Ashland Avenue (1600 W) just south of Harrison by the address grid; place, side and height are reconstructed. Slid 16 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E -2406.2 N -1499.0, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "symbolic_location": "Ashland Avenue south of Harrison Street.",
     "uncertainty_m": 20,
     "placement_provisional": false,

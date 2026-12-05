@@ -23,14 +23,14 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": -1984.953,
-    "local_n": 1201.934,
-    "rotation_deg": 359.29,
+    "local_e": -2005.249,
+    "local_n": 1280.748,
+    "rotation_deg": 359.21,
     "position_confidence": "reconstructed",
     "position_sources": [
       "edwards_chicago_directory_1871"
     ],
-    "position_note": "'St. Bonifacius - Cornell, ne. cor. Noble' (the directory). Noble (1400 W) and Cornell (taken as about 860 N, by St. Boniface's church on Chestnut) are set on the address grid. Its middle stands at local E -1985.0 N 1201.9, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'St. Bonifacius - Cornell, ne. cor. Noble' (the directory). Noble (1400 W) and Cornell (taken as about 860 N, by St. Boniface's church on Chestnut) are set on the address grid. Its middle stands at local E -2005.2 N 1280.7, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "symbolic_location": "North-east corner of Cornell and Noble Streets.",
     "uncertainty_m": 20,
     "placement_provisional": false,

@@ -23,14 +23,14 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": -2510.105,
-    "local_n": -581.775,
+    "local_e": -2518.92,
+    "local_n": -588.038,
     "rotation_deg": 180.0,
     "position_confidence": "reconstructed",
     "position_sources": [
       "edwards_chicago_directory_1871"
     ],
-    "position_note": "'Washingtonian Home - Madison, cor. South-western plank road' (the directory); the alarm list's box 272 is 'Madison street and Southwestern plank road'. The plank road is Ogden Avenue, which crosses Madison by Ashland; set on Madison by the address grid there. Side and place reconstructed. Its middle stands at local E -2510.1 N -581.8, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'Washingtonian Home - Madison, cor. South-western plank road' (the directory); the alarm list's box 272 is 'Madison street and Southwestern plank road'. The plank road is Ogden Avenue, which crosses Madison by Ashland; set on Madison by the address grid there. Side and place reconstructed. Its middle stands at local E -2518.9 N -588.0, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "symbolic_location": "West Madison Street at the Southwestern Plank Road (Ogden Avenue).",
     "uncertainty_m": 20,
     "placement_provisional": false,

@@ -23,14 +23,14 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": -3379.431,
-    "local_n": 111.634,
-    "rotation_deg": 359.29,
+    "local_e": -3408.621,
+    "local_n": 47.689,
+    "rotation_deg": 359.2,
     "position_confidence": "inferred",
     "position_sources": [
       "edwards_chicago_directory_1871"
     ],
-    "position_note": "'German Evangelical Lutheran School, attached to St. John's Church - Fulton, cor. Hoyne' (the directory). Hoyne (2100 W) and Fulton (300 N) are set on the address grid; corner and frame reconstructed. Its middle stands at local E -3379.4 N 111.6, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'German Evangelical Lutheran School, attached to St. John's Church - Fulton, cor. Hoyne' (the directory). Hoyne (2100 W) and Fulton (300 N) are set on the address grid; corner and frame reconstructed. Its middle stands at local E -3408.6 N 47.7, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "symbolic_location": "Corner of Fulton and Hoyne Streets.",
     "uncertainty_m": 20,
     "placement_provisional": false,

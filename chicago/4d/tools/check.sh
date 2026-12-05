@@ -5093,6 +5093,10 @@ step "1871 portable period kit is reproducible" \
 
 # T-3896: when it is not, tools/explain_1871_emit.py names the meshes and the first vertex
 # that moved, so a red on a runner the sandboxes cannot reproduce says where to look.
+# T-4015. The West Division's streets are the 1870 map's: which of today's lines it prints and
+# the names lettered on them, read off the scan by tools/read_1870_streets.py.
+step "1871 West Side streets are the 1870 map's reading of today's lines, current with its scan and hand readings (T-4015)" \
+  python3 tools/read_1870_streets.py --check
 step "1871 city, infrastructure and terrain are reproducible" \
   bash -c 'python3 generators/city_1871_emit.py --check || { python3 tools/explain_1871_emit.py; exit 1; }'
 

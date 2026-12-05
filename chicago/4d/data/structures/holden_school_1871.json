@@ -36,7 +36,7 @@
    },
    "position": {
     "utm_e": 445735.621,
-    "utm_n": 4632037.906,
+    "utm_n": 4632037.601,
     "rotation_deg": 359.29,
     "symbolic_location": "Corner of Deering and Thirty-first Streets, Bridgeport.",
     "confidence": "inferred",
@@ -44,7 +44,7 @@
      "edwards_chicago_directory_1871",
      "andreas_1885_v2"
     ],
-    "note": "'Holden School - Cor. of Deering and 31st' (the directory); Andreas: dedicated 2 May 1868, 'a four-story brick structure' costing over $70,000. Deering Street is set on the address grid (about 1100 W); the corner is reconstructed. Its middle stands at local E -1337.1 N -5357.9, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "note": "'Holden School - Cor. of Deering and 31st' (the directory); Andreas: dedicated 2 May 1868, 'a four-story brick structure' costing over $70,000. Deering Street is set on the address grid (about 1100 W); the corner is reconstructed. Its middle stands at local E -1337.1 N -5358.2, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."

@@ -24,15 +24,15 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": -1209.456,
-    "local_n": 713.241,
-    "rotation_deg": 269.29,
+    "local_e": -1202.1,
+    "local_n": 683.0,
+    "rotation_deg": 266.22,
     "position_confidence": "inferred",
     "position_sources": [
       "andreas_1885_v2",
       "edwards_chicago_directory_1871"
     ],
-    "position_note": "Andreas: 'A new building was erected for the Washington School in the summer of 1871, on Morgan Street, between Erie and Ohio. This structure, four stories high, built of brick, was one of the most imposing school buildings in the city.' The directory still lists the school at its old corner (W. Indiana and Sangamon), where the Sangamon-street School then met. Morgan Street is set on the address grid (1000 W) between Ohio (600 N) and Erie (660 N); the side is reconstructed. Its middle stands at local E -1209.5 N 713.2, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "Andreas: 'A new building was erected for the Washington School in the summer of 1871, on Morgan Street, between Erie and Ohio. This structure, four stories high, built of brick, was one of the most imposing school buildings in the city.' The directory still lists the school at its old corner (W. Indiana and Sangamon), where the Sangamon-street School then met. The 1871 plan's West Side trace (Mitchell's 1870 map) draws North Morgan Street south of Ohio Street's line and north of Erie's (local N 499 and 750) but not the block between, so the school fronts Morgan's line carried across that block (local E -1180.5), midway between Ohio's line (N 620) and Erie's (N 745); the side is reconstructed. Its middle stands at local E -1202.1 N 683.0, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "symbolic_location": "Morgan Street between West Erie and West Ohio Streets.",
     "uncertainty_m": 20,
     "placement_provisional": false,

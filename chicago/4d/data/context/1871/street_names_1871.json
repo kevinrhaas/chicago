@@ -53,6 +53,11 @@
   }
  },
  "arterials": {
+  "ogden_avenue": {
+   "name": "Southwestern Avenue",
+   "basis": "mitchell_1870",
+   "note": "T-4015: the 1870 map letters this diagonal 'S. Western Av.', the old Southwestern Plank Road; Ogden is its later name"
+  },
   "reuben_street___ashland_avenue": {
    "name": "Reuben Street",
    "basis": "mitchell_1870",

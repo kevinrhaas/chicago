@@ -23,14 +23,14 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": -1207.846,
-    "local_n": -299.938,
-    "rotation_deg": 179.29,
+    "local_e": -1194.445,
+    "local_n": -278.098,
+    "rotation_deg": 179.37,
     "position_confidence": "reconstructed",
     "position_sources": [
       "edwards_chicago_directory_1871"
     ],
-    "position_note": "'Chicago Foundlings' Home - 266 and 268 W. Randolph' (the directory). The 1909 table's West Chicago Avenue gives old 227 as new 1113 W; the West Division's other cross streets taken to number alike, old 266 is about new 1010 W, even numbers south as on West Chicago Avenue. Inferred from the neighbouring street's table, so reconstructed in place. Its middle stands at local E -1207.8 N -299.9, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'Chicago Foundlings' Home - 266 and 268 W. Randolph' (the directory). The 1909 table's West Chicago Avenue gives old 227 as new 1113 W; the West Division's other cross streets taken to number alike, old 266 is about new 1010 W, even numbers south as on West Chicago Avenue. Inferred from the neighbouring street's table, so reconstructed in place. Its middle stands at local E -1194.4 N -278.1, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "symbolic_location": "West Randolph Street west of Halsted Street.",
     "uncertainty_m": 20,
     "placement_provisional": false,

@@ -23,14 +23,14 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": -739.616,
-    "local_n": -2146.048,
-    "rotation_deg": 0.29,
+    "local_e": -831.681,
+    "local_n": -2144.657,
+    "rotation_deg": 359.11,
     "position_confidence": "reconstructed",
     "position_sources": [
       "edwards_chicago_directory_1871"
     ],
-    "position_note": "'St. Francis - W. 12th, cor. Newberry' and 'St. Francis', (for girls) - W. 12th, cor. Newberry' (the directory), drawn as one house. Newberry Avenue is taken as about 832 W on the address grid; the corner is reconstructed. Its middle stands at local E -739.6 N -2146.0, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'St. Francis - W. 12th, cor. Newberry' and 'St. Francis', (for girls) - W. 12th, cor. Newberry' (the directory), drawn as one house. Newberry Avenue is taken as about 832 W on the address grid; the corner is reconstructed. Its middle stands at local E -831.7 N -2144.7, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "symbolic_location": "Corner of West Twelfth Street and Newberry Avenue.",
     "uncertainty_m": 20,
     "placement_provisional": false,

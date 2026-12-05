@@ -24,15 +24,15 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": -1579.403,
-    "local_n": 1300.238,
-    "rotation_deg": 89.29,
+    "local_e": -1634.05,
+    "local_n": 841.846,
+    "rotation_deg": 269.43,
     "position_confidence": "reconstructed",
     "position_sources": [
       "edwards_chicago_directory_1871",
       "andreas_1885_v2"
     ],
-    "position_note": "'Carpenter School - Cor. Centre av. and 2d' (the directory); Andreas: erected 1868, four storeys, the lot 'a frontage of two hundred and thirteen feet on Centre Avenue, and ran back on Second Street ... two hundred and five feet'. Centre Avenue (1200 W) and Second Street (taken as about 900 N) are set on the address grid; the corner is reconstructed. Its middle stands at local E -1579.4 N 1300.2, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'Carpenter School - Cor. Centre av. and 2d' (the directory); Andreas: erected 1868, four storeys, the lot 'a frontage of two hundred and thirteen feet on Centre Avenue, and ran back on Second Street ... two hundred and five feet'. The 1871 plan's West Side trace (Mitchell's 1870 map) draws Second Street from the west as far as the line it names North Ann Street (local E -1612, N 864) and names no Centre Avenue north of Kinzie, so the school is taken as standing on that corner, fronting the north-south line and backing on Second Street; the corner is reconstructed. Its middle stands at local E -1634.0 N 841.8, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "symbolic_location": "Corner of Centre Avenue and Second Street.",
     "uncertainty_m": 20,
     "placement_provisional": false,

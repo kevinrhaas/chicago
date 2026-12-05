@@ -25,14 +25,14 @@
   "change_note": "",
   "placement": {
     "local_e": -2439.399,
-    "local_n": 2935.093,
+    "local_n": 2935.326,
     "rotation_deg": 269.29,
     "position_confidence": "inferred",
     "position_sources": [
       "edwards_chicago_directory_1871",
       "andreas_1885_v2"
     ],
-    "position_note": "'Rolling Mill Primary School - Ashland av. cor. Wabansia av.' (the directory); Andreas: the first No. Twelve school-house, a two-storey wooden house of 1855 built on the Brown School lot, moved here in 1867, with a wooden addition. Ashland (1600 W) and Wabansia (1700 N) are set on the address grid. Its middle stands at local E -2439.4 N 2935.1, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'Rolling Mill Primary School - Ashland av. cor. Wabansia av.' (the directory); Andreas: the first No. Twelve school-house, a two-storey wooden house of 1855 built on the Brown School lot, moved here in 1867, with a wooden addition. Ashland (1600 W) and Wabansia (1700 N) are set on the address grid. Its middle stands at local E -2439.4 N 2935.3, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "symbolic_location": "Corner of Ashland and Wabansia Avenues.",
     "uncertainty_m": 20,
     "placement_provisional": false,

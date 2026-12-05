@@ -32,15 +32,15 @@
     "note": "Standing by 1871 (reconstructed) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
    },
    "position": {
-    "utm_e": 445864.854,
-    "utm_n": 4637095.862,
-    "rotation_deg": 179.29,
+    "utm_e": 445878.255,
+    "utm_n": 4637117.702,
+    "rotation_deg": 179.37,
     "symbolic_location": "West Randolph Street west of Halsted Street.",
     "confidence": "reconstructed",
     "sources": [
      "edwards_chicago_directory_1871"
     ],
-    "note": "'Chicago Foundlings' Home - 266 and 268 W. Randolph' (the directory). The 1909 table's West Chicago Avenue gives old 227 as new 1113 W; the West Division's other cross streets taken to number alike, old 266 is about new 1010 W, even numbers south as on West Chicago Avenue. Inferred from the neighbouring street's table, so reconstructed in place. Its middle stands at local E -1207.8 N -299.9, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "note": "'Chicago Foundlings' Home - 266 and 268 W. Randolph' (the directory). The 1909 table's West Chicago Avenue gives old 227 as new 1113 W; the West Division's other cross streets taken to number alike, old 266 is about new 1010 W, even numbers south as on West Chicago Avenue. Inferred from the neighbouring street's table, so reconstructed in place. Its middle stands at local E -1194.4 N -278.1, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."

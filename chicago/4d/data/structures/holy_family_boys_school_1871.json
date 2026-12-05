@@ -32,15 +32,15 @@
     "note": "Standing by 1868 (reconstructed) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
    },
    "position": {
-    "utm_e": 445931.954,
-    "utm_n": 4635228.533,
-    "rotation_deg": 359.29,
+    "utm_e": 445993.8,
+    "utm_n": 4635250.222,
+    "rotation_deg": 359.06,
     "symbolic_location": "Morgan Street just north of Twelfth Street.",
     "confidence": "reconstructed",
     "sources": [
      "edwards_chicago_directory_1871"
     ],
-    "note": "'Holy Family - (For boys) - Morgan, near 12th' (the directory). The plan draws no Morgan Street there: set on West Twelfth Street's north side at Morgan's place on the address grid (1000 W), its front to Twelfth; place reconstructed in place. Its middle stands at local E -1140.7 N -2167.3, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "note": "'Holy Family - (For boys) - Morgan, near 12th' (the directory). The plan draws no Morgan Street there: set on West Twelfth Street's north side at Morgan's place on the address grid (1000 W), its front to Twelfth; place reconstructed in place. Its middle stands at local E -1078.9 N -2145.6, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."

@@ -24,15 +24,15 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": -953.745,
-    "local_n": -3478.091,
-    "rotation_deg": 359.29,
+    "local_e": -1034.483,
+    "local_n": -3459.311,
+    "rotation_deg": 359.41,
     "position_confidence": "inferred",
     "position_sources": [
       "andreas_1885_v2",
       "edwards_chicago_directory_1871"
     ],
-    "position_note": "'Walsh Street Primary School - Walsh, cor. John' (the directory); Andreas: opened 6 May 1867 'on Twentieth Street, corner of Johnson', 'of the same size and internal arrangement as the Cottage Grove', 'a two-story wooden structure'. Andreas's corner is taken; Johnson Street (now Peoria, 900 W) is set on the address grid. Its middle stands at local E -953.7 N -3478.1, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'Walsh Street Primary School - Walsh, cor. John' (the directory); Andreas: opened 6 May 1867 'on Twentieth Street, corner of Johnson', 'of the same size and internal arrangement as the Cottage Grove', 'a two-story wooden structure'. Andreas's corner is taken; Johnson Street (now Peoria, 900 W) is set on the address grid. Its middle stands at local E -1034.5 N -3459.3, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "symbolic_location": "Corner of West Twentieth and Johnson Streets.",
     "uncertainty_m": 20,
     "placement_provisional": false,

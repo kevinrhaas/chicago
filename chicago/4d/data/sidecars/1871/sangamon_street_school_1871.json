@@ -24,15 +24,15 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": -1049.784,
-    "local_n": 547.69,
+    "local_e": -1087.905,
+    "local_n": 517.463,
     "rotation_deg": 0.0,
     "position_confidence": "inferred",
     "position_sources": [
       "edwards_chicago_directory_1871",
       "andreas_1885_v2"
     ],
-    "position_note": "'Washington School - W. Indiana, cor. N. Sangamon' (the directory); Andreas: the lot bought in April 1851 'on the corner of West Indiana and Sangamon streets', 'a two-story brick structure'; when the Washington School moved to Morgan Street in 1871 'the old building was occupied by the Sangamon-street School'. The plan draws no Sangamon Street there: set on West Indiana Street's north side at Sangamon's place on the address grid (932 W), its front to Indiana; the corner is reconstructed. Its middle stands at local E -1049.8 N 547.7, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'Washington School - W. Indiana, cor. N. Sangamon' (the directory); Andreas: the lot bought in April 1851 'on the corner of West Indiana and Sangamon streets', 'a two-story brick structure'; when the Washington School moved to Morgan Street in 1871 'the old building was occupied by the Sangamon-street School'. The plan draws no Sangamon Street there: set on West Indiana Street's north side at Sangamon's place on the address grid (932 W), its front to Indiana; the corner is reconstructed. Its middle stands at local E -1087.9 N 517.5, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "symbolic_location": "Corner of West Indiana and Sangamon Streets.",
     "uncertainty_m": 20,
     "placement_provisional": false,

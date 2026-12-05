@@ -53,14 +53,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "33-33",
-    "low": 33,
-    "high": 33,
+    "value": "29-29",
+    "low": 29,
+    "high": 29,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "tugman",
+    "value": "sailor",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -90,7 +90,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 33",
+     "value": "About 29",
      "grade": "reconstructed"
     },
     {
@@ -105,12 +105,12 @@
     },
     {
      "label": "Work",
-     "value": "Tugman",
+     "value": "Sailor",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A tug at her quay on the North Branch",
+     "value": "A schooner at her quay on the North Branch canal",
      "grade": "reconstructed"
     }
    ],
@@ -121,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1838 in Vermont and came to Chicago about 1848. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a tugman. He is one of the crew of a tug at her quay on the North Branch, and lives aboard her, waiting on the tows."
+     "He was born about 1842 in Vermont and came to Chicago about 1848. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a sailor. In the shipping season he is a hand aboard a schooner at her quay on the North Branch canal, and lives aboard her while she lies in port."
     ]
    }
   },
@@ -137,14 +137,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "37-37",
-    "low": 37,
-    "high": 37,
+    "value": "31-31",
+    "low": 31,
+    "high": 31,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "tug captain",
+    "value": "sailor",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -174,7 +174,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 37",
+     "value": "About 31",
      "grade": "reconstructed"
     },
     {
@@ -189,12 +189,12 @@
     },
     {
      "label": "Work",
-     "value": "Tug captain",
+     "value": "Sailor",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A tug at her quay on the North Branch",
+     "value": "A schooner at her quay on the North Branch canal",
      "grade": "reconstructed"
     }
    ],
@@ -205,7 +205,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1834 in New York. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a tug captain. He is one of the crew of a tug at her quay on the North Branch, and lives aboard her, waiting on the tows."
+     "He was born about 1840 in New York. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a sailor. In the shipping season he is a hand aboard a schooner at her quay on the North Branch canal, and lives aboard her while she lies in port."
     ]
    }
   },
@@ -312,7 +312,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "tugman",
+    "value": "bridge tender",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -357,12 +357,12 @@
     },
     {
      "label": "Work",
-     "value": "Tugman",
+     "value": "Bridge tender",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A tug at her quay on the North Branch canal",
+     "value": "The Rush Street bridge",
      "grade": "reconstructed"
     }
    ],
@@ -373,7 +373,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1836 in Michigan. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a tugman. He is one of the crew of a tug at her quay on the North Branch canal, and lives aboard her, waiting on the tows."
+     "He was born about 1836 in Michigan. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a bridge tender. He tends the Rush Street bridge, swinging it for the vessels and the tugs, on the night watch."
     ]
    }
   },
@@ -389,177 +389,9 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "40-40",
-    "low": 40,
-    "high": 40,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "sailor",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3553",
-    "liberty": "L-river-work-1871-3553",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 40",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Connecticut",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "American-born",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Sailor",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A schooner at her quay on the North Branch canal",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1831 in Connecticut. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a sailor. In the shipping season he is a hand aboard a schooner at her quay on the North Branch canal, and lives aboard her while she lies in port."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_river_kilgubbin_yankee_06_6",
-   "name": "Charles Stevens",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "29-29",
-    "low": 29,
-    "high": 29,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "canal boatman",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3553",
-    "liberty": "L-river-work-1871-3553",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 29",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "New Hampshire",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "American-born",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Canal boatman",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A canal boat at her quay on the North Branch canal",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1842 in New Hampshire. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a canal boatman. He works aboard a canal boat at her quay on the North Branch canal, come up the Illinois and Michigan Canal."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_river_kilgubbin_yankee_06_7",
-   "name": "Daniel Dodge",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "31-31",
-    "low": 31,
-    "high": 31,
+    "value": "49-49",
+    "low": 49,
+    "high": 49,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
@@ -594,12 +426,12 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 31",
+     "value": "About 49",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "Ohio",
+     "value": "Connecticut",
      "grade": "reconstructed"
     },
     {
@@ -625,13 +457,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1840 in Ohio. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a bridge tender. He tends the Division Street bridge, swinging it for the vessels and the tugs, on the night watch."
+     "He was born about 1822 in Connecticut. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a bridge tender. He tends the Division Street bridge, swinging it for the vessels and the tugs, on the day watch."
     ]
    }
   },
   {
-   "id": "hh_1871_river_kilgubbin_yankee_06_8",
-   "name": "Samuel Wells",
+   "id": "hh_1871_river_kilgubbin_yankee_06_6",
+   "name": "Charles Stevens",
    "relationship": "boarder",
    "grade": "reconstructed",
    "sources": [
@@ -641,9 +473,9 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "34-34",
-    "low": 34,
-    "high": 34,
+    "value": "30-30",
+    "low": 30,
+    "high": 30,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
@@ -678,12 +510,12 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 34",
+     "value": "About 30",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "Michigan",
+     "value": "New Hampshire",
      "grade": "reconstructed"
     },
     {
@@ -698,7 +530,7 @@
     },
     {
      "label": "Works at",
-     "value": "The North Halsted Street bridge",
+     "value": "The Division Street canal crossing",
      "grade": "reconstructed"
     }
    ],
@@ -709,7 +541,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1837 in Michigan. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a bridge tender. He tends the North Halsted Street bridge, swinging it for the vessels and the tugs, on the night watch."
+     "He was born about 1841 in New Hampshire. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a bridge tender. He tends the Division Street canal crossing, swinging it for the vessels and the tugs, on the night watch."
     ]
    }
   }

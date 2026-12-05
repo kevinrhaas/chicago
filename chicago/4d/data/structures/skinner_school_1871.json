@@ -35,16 +35,16 @@
     "note": "Standing by 1859 (attested) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
    },
    "position": {
-    "utm_e": 445681.963,
-    "utm_n": 4636477.68,
-    "rotation_deg": 359.29,
+    "utm_e": 445663.827,
+    "utm_n": 4636440.413,
+    "rotation_deg": 359.02,
     "symbolic_location": "Corner of West Jackson and Aberdeen Streets.",
     "confidence": "inferred",
     "sources": [
      "edwards_chicago_directory_1871",
      "andreas_1885_v2"
     ],
-    "note": "'Skinner School - Jackson, cor. Aberdeen' (the directory); Andreas: 'In 1859, a brick structure, four stories in height, with wing, was erected at the corner of Aberdeen and Jackson streets'. Aberdeen (1100 W) is set on the address grid; the corner is reconstructed. Its middle stands at local E -1390.7 N -918.1, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "note": "'Skinner School - Jackson, cor. Aberdeen' (the directory); Andreas: 'In 1859, a brick structure, four stories in height, with wing, was erected at the corner of Aberdeen and Jackson streets'. Aberdeen (1100 W) is set on the address grid; the corner is reconstructed. Its middle stands at local E -1408.9 N -955.4, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."

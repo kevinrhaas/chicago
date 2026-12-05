@@ -23,14 +23,14 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": -1585.416,
-    "local_n": -1865.442,
-    "rotation_deg": 359.29,
+    "local_e": -1602.964,
+    "local_n": -1888.331,
+    "rotation_deg": 359.04,
     "position_confidence": "reconstructed",
     "position_sources": [
       "edwards_chicago_directory_1871"
     ],
-    "position_note": "'Holy Family - (For girls) - W. Taylor, near Lytle' (the directory). Lytle Street is taken as about 1232 W on the address grid; side and place reconstructed. Its middle stands at local E -1585.4 N -1865.4, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'Holy Family - (For girls) - W. Taylor, near Lytle' (the directory). Lytle Street is taken as about 1232 W on the address grid; side and place reconstructed. Its middle stands at local E -1603.0 N -1888.3, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "symbolic_location": "West Taylor Street near Lytle Street.",
     "uncertainty_m": 20,
     "placement_provisional": false,

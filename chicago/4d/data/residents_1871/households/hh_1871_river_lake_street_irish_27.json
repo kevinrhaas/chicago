@@ -1,8 +1,8 @@
 {
- "id": "hh_1871_river_lake_street_bohemian_05",
+ "id": "hh_1871_river_lake_street_irish_27",
  "scene": "1871",
  "name": "A boarding house of river men near Lake Street and the river",
- "head": "hh_1871_river_lake_street_bohemian_05_1",
+ "head": "hh_1871_river_lake_street_irish_27_1",
  "division": "lake_street",
  "present_on_scene_date": {
   "value": "present",
@@ -23,7 +23,7 @@
   }
  ],
  "arrival": {
-  "value": "1854",
+  "value": "1860",
   "precision": "year",
   "tier": "reconstructed"
  },
@@ -42,8 +42,8 @@
  ],
  "persons": [
   {
-   "id": "hh_1871_river_lake_street_bohemian_05_1",
-   "name": "Matěj Černý",
+   "id": "hh_1871_river_lake_street_irish_27_1",
+   "name": "Jeremiah Lynch",
    "relationship": "head",
    "grade": "reconstructed",
    "sources": [
@@ -53,14 +53,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "52-52",
-    "low": 52,
-    "high": 52,
+    "value": "29-29",
+    "low": 29,
+    "high": 29,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "porter",
+    "value": "commission clerk",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -80,7 +80,7 @@
    "name_basis": {
     "value": "reconstructed",
     "grade": "reconstructed",
-    "note": "No source names him: a name common among the Bohemian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+    "note": "No source names him: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
    },
    "card_facts": [
     {
@@ -90,27 +90,27 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 52",
+     "value": "About 29",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "Bohemia",
+     "value": "County Limerick, Ireland",
      "grade": "reconstructed"
     },
     {
      "label": "Community",
-     "value": "Bohemian",
+     "value": "Irish",
      "grade": "reconstructed"
     },
     {
      "label": "Work",
-     "value": "Porter",
+     "value": "Commission clerk",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A commission house on South Water Street",
+     "value": "A wholesale house on South Water Street",
      "grade": "reconstructed"
     }
    ],
@@ -121,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1819 in Bohemia and came to Chicago about 1854. He lodges in a boarding house of river men near Lake Street and the river, and works as a porter. He works for a commission house on South Water Street, at the door and on the walk among the barrels, crates and drays."
+     "He was born about 1842 in County Limerick, Ireland and came to Chicago about 1860. He lodges in a boarding house of river men near Lake Street and the river, and works as a commission clerk. He works for a wholesale house on South Water Street, at the door and on the walk among the barrels, crates and drays."
     ]
    }
   }

@@ -23,14 +23,14 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": -3981.974,
-    "local_n": -3922.604,
+    "local_e": -3981.822,
+    "local_n": -3922.986,
     "rotation_deg": 89.45,
     "position_confidence": "inferred",
     "position_sources": [
       "edwards_chicago_directory_1871"
     ],
-    "position_note": "'Blue Island Avenue Primary School - Blue Island av. near Western av.' (the directory). Set on Western Avenue by the address grid where Blue Island Avenue comes to it (about 2250 S); the place is reconstructed. Its middle stands at local E -3982.0 N -3922.6, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'Blue Island Avenue Primary School - Blue Island av. near Western av.' (the directory). Set on Western Avenue by the address grid where Blue Island Avenue comes to it (about 2250 S); the place is reconstructed. Its middle stands at local E -3981.8 N -3923.0, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "symbolic_location": "Blue Island Avenue near Western Avenue.",
     "uncertainty_m": 20,
     "placement_provisional": false,

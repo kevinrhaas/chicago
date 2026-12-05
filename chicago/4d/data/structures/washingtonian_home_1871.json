@@ -32,15 +32,15 @@
     "note": "Standing by 1866 (reconstructed) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
    },
    "position": {
-    "utm_e": 444562.595,
-    "utm_n": 4636814.025,
+    "utm_e": 444553.78,
+    "utm_n": 4636807.762,
     "rotation_deg": 180.0,
     "symbolic_location": "West Madison Street at the Southwestern Plank Road (Ogden Avenue).",
     "confidence": "reconstructed",
     "sources": [
      "edwards_chicago_directory_1871"
     ],
-    "note": "'Washingtonian Home - Madison, cor. South-western plank road' (the directory); the alarm list's box 272 is 'Madison street and Southwestern plank road'. The plank road is Ogden Avenue, which crosses Madison by Ashland; set on Madison by the address grid there. Side and place reconstructed. Its middle stands at local E -2510.1 N -581.8, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "note": "'Washingtonian Home - Madison, cor. South-western plank road' (the directory); the alarm list's box 272 is 'Madison street and Southwestern plank road'. The plank road is Ogden Avenue, which crosses Madison by Ashland; set on Madison by the address grid there. Side and place reconstructed. Its middle stands at local E -2518.9 N -588.0, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."

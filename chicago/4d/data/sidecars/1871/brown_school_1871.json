@@ -24,15 +24,15 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": -2804.205,
-    "local_n": -398.639,
-    "rotation_deg": 359.29,
+    "local_e": -2831.659,
+    "local_n": -448.491,
+    "rotation_deg": 359.26,
     "position_confidence": "reconstructed",
     "position_sources": [
       "edwards_chicago_directory_1871",
       "andreas_1885_v2"
     ],
-    "position_note": "'Brown School - Warren av. bet. Wood and Page' (the directory); Andreas: the site bought on Warren Avenue in 1853-1855, a wooden house first and then the brick building (the OCR of the passage is torn; its cost $25,000). The plan draws no Warren Avenue there: the school is set at the address grid's Warren and Wood (1800 W) on the nearest lines the plan draws (the house taken as fronting them); place reconstructed in place, and so is the building's height. Its middle stands at local E -2804.2 N -398.6, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'Brown School - Warren av. bet. Wood and Page' (the directory); Andreas: the site bought on Warren Avenue in 1853-1855, a wooden house first and then the brick building (the OCR of the passage is torn; its cost $25,000). The plan draws no Warren Avenue there: the school is set at the address grid's Warren and Wood (1800 W) on the nearest lines the plan draws (the house taken as fronting them); place reconstructed in place, and so is the building's height. Its middle stands at local E -2831.7 N -448.5, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "symbolic_location": "Warren Avenue near Wood Street.",
     "uncertainty_m": 20,
     "placement_provisional": false,

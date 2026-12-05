@@ -1,8 +1,8 @@
 {
- "id": "hh_1871_river_kilgubbin_yankee_07",
+ "id": "hh_1871_river_kilgubbin_black_02",
  "scene": "1871",
  "name": "A boarding house of river men by the North Branch near Kinzie Street",
- "head": "hh_1871_river_kilgubbin_yankee_07_1",
+ "head": "hh_1871_river_kilgubbin_black_02_1",
  "division": "kilgubbin",
  "present_on_scene_date": {
   "value": "present",
@@ -23,7 +23,7 @@
   }
  ],
  "arrival": {
-  "value": "1865",
+  "value": "1856",
   "precision": "year",
   "tier": "reconstructed"
  },
@@ -42,8 +42,8 @@
  ],
  "persons": [
   {
-   "id": "hh_1871_river_kilgubbin_yankee_07_1",
-   "name": "Francis Phelps",
+   "id": "hh_1871_river_kilgubbin_black_02_1",
+   "name": "John Bell",
    "relationship": "head",
    "grade": "reconstructed",
    "sources": [
@@ -53,14 +53,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "30-30",
-    "low": 30,
-    "high": 30,
+    "value": "23-23",
+    "low": 23,
+    "high": 23,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "bridge tender",
+    "value": "freight handler",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -80,7 +80,7 @@
    "name_basis": {
     "value": "reconstructed",
     "grade": "reconstructed",
-    "note": "No source names him: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+    "note": "No source names him: a name common among the Black Chicagoan people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
    },
    "card_facts": [
     {
@@ -90,27 +90,27 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 30",
+     "value": "About 23",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "Maine",
+     "value": "Missouri",
      "grade": "reconstructed"
     },
     {
      "label": "Community",
-     "value": "American-born",
+     "value": "Black Chicagoan",
      "grade": "reconstructed"
     },
     {
      "label": "Work",
-     "value": "Bridge tender",
+     "value": "Freight handler",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "The Chicago Avenue bridge",
+     "value": "A propeller at her quay on the North Branch",
      "grade": "reconstructed"
     }
    ],
@@ -121,13 +121,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1841 in Maine and came to Chicago about 1865. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a bridge tender. He tends the Chicago Avenue bridge, swinging it for the vessels and the tugs, on the day watch."
+     "He was born about 1848 in Missouri and came to Chicago about 1856. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a freight handler. In the shipping season he trucks the goods up and down the dock between the vessels and the warehouses; this week, a propeller at her quay on the North Branch."
     ]
    }
   },
   {
-   "id": "hh_1871_river_kilgubbin_yankee_07_2",
-   "name": "Francis Stevens",
+   "id": "hh_1871_river_kilgubbin_black_02_2",
+   "name": "Isaac Wilson",
    "relationship": "boarder",
    "grade": "reconstructed",
    "sources": [
@@ -137,14 +137,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "36-36",
-    "low": 36,
-    "high": 36,
+    "value": "32-32",
+    "low": 32,
+    "high": 32,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "bridge tender",
+    "value": "lumber shover",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -164,7 +164,7 @@
    "name_basis": {
     "value": "reconstructed",
     "grade": "reconstructed",
-    "note": "No source names him: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+    "note": "No source names him: a name common among the Black Chicagoan people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
    },
    "card_facts": [
     {
@@ -174,27 +174,27 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 36",
+     "value": "About 32",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "New York",
+     "value": "Tennessee",
      "grade": "reconstructed"
     },
     {
      "label": "Community",
-     "value": "American-born",
+     "value": "Black Chicagoan",
      "grade": "reconstructed"
     },
     {
      "label": "Work",
-     "value": "Bridge tender",
+     "value": "Lumber shover",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "The Indiana Street bridge",
+     "value": "A three-masted schooner at her quay on the North Branch",
      "grade": "reconstructed"
     }
    ],
@@ -205,7 +205,91 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1835 in New York. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a bridge tender. He tends the Indiana Street bridge, swinging it for the vessels and the tugs, on the day watch."
+     "He was born about 1839 in Tennessee. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a lumber shover. In the shipping season he unloads the lumber vessels at the docks of the branches; this week, a three-masted schooner at her quay on the North Branch."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_river_kilgubbin_black_02_3",
+   "name": "John Turner",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "37-37",
+    "low": 37,
+    "high": 37,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "freight handler",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3553",
+    "liberty": "L-river-work-1871-3553",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the Black Chicagoan people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 37",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Illinois",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "Black Chicagoan",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Freight handler",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A propeller at her quay on the North Branch",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1834 in Illinois. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a freight handler. In the shipping season he trucks the goods up and down the dock between the vessels and the warehouses; this week, a propeller at her quay on the North Branch."
     ]
    }
   }

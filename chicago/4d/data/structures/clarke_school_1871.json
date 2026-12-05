@@ -35,16 +35,16 @@
     "note": "Standing by 1869 (attested) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
    },
    "position": {
-    "utm_e": 444676.818,
-    "utm_n": 4635910.385,
-    "rotation_deg": 268.97,
+    "utm_e": 444666.538,
+    "utm_n": 4635896.798,
+    "rotation_deg": 269.11,
     "symbolic_location": "Ashland Avenue south of Harrison Street.",
     "confidence": "inferred",
     "sources": [
      "edwards_chicago_directory_1871",
      "andreas_1885_v2"
     ],
-    "note": "'Clark School - Ashland av. bet. Sampson and [Leavitt]' (the directory; its district runs from Taylor and Ashland west along Harrison); Andreas: completed 1 January 1869. Sampson Street is not on any plan read here: set on Ashland Avenue (1600 W) just south of Harrison by the address grid; place, side and height are reconstructed. Slid 16 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E -2395.9 N -1485.4, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "note": "'Clark School - Ashland av. bet. Sampson and [Leavitt]' (the directory; its district runs from Taylor and Ashland west along Harrison); Andreas: completed 1 January 1869. Sampson Street is not on any plan read here: set on Ashland Avenue (1600 W) just south of Harrison by the address grid; place, side and height are reconstructed. Slid 16 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E -2406.2 N -1499.0, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."

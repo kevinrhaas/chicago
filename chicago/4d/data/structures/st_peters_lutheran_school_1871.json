@@ -32,15 +32,15 @@
     "note": "Standing by 1868 (reconstructed) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
    },
    "position": {
-    "utm_e": 445059.647,
-    "utm_n": 4638436.742,
-    "rotation_deg": 179.29,
+    "utm_e": 445035.902,
+    "utm_n": 4638437.434,
+    "rotation_deg": 179.32,
     "symbolic_location": "Corner of West Chicago Avenue and Noble Street.",
     "confidence": "inferred",
     "sources": [
      "edwards_chicago_directory_1871"
     ],
-    "note": "'Fourth School - Adjoining St. Peter's Church, Chicago av. cor. Noble' (the directory). Noble Street (1400 W) is set on the address grid; corner and frame reconstructed. Its middle stands at local E -2013.1 N 1040.9, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "note": "'Fourth School - Adjoining St. Peter's Church, Chicago av. cor. Noble' (the directory). Noble Street (1400 W) is set on the address grid; corner and frame reconstructed. Its middle stands at local E -2036.8 N 1041.6, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."

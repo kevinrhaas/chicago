@@ -35,16 +35,16 @@
     "note": "Standing by 1866 (attested) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
    },
    "position": {
-    "utm_e": 444620.486,
-    "utm_n": 4638820.027,
-    "rotation_deg": 268.94,
+    "utm_e": 444619.534,
+    "utm_n": 4638832.712,
+    "rotation_deg": 269.26,
     "symbolic_location": "Corner of Ashland Avenue (Reuben Street) and Cornelia Street.",
     "confidence": "inferred",
     "sources": [
      "edwards_chicago_directory_1871",
      "andreas_1885_v2"
     ],
-    "note": "'Wells School - Ashland av. cor. Cornelia' (the directory); Andreas: dedicated 14 September 1866, brick, 'in the center of a plat of ground of forty-five thousand square feet', 'fronting east on Reuben Street, now known as Ashland Avenue, and extending south on Cornelia'. Ashland (1600 W) and Cornelia (about 1630 N) are set on the address grid; the storeys are reconstructed (the Dore was built to its plan, four storeys). Its middle stands at local E -2452.2 N 1424.2, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "note": "'Wells School - Ashland av. cor. Cornelia' (the directory); Andreas: dedicated 14 September 1866, brick, 'in the center of a plat of ground of forty-five thousand square feet', 'fronting east on Reuben Street, now known as Ashland Avenue, and extending south on Cornelia'. Ashland (1600 W) and Cornelia (about 1630 N) are set on the address grid; the storeys are reconstructed (the Dore was built to its plan, four storeys). Its middle stands at local E -2453.2 N 1436.9, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."

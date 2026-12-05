@@ -32,15 +32,15 @@
     "note": "Standing by 1869 (reconstructed) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
    },
    "position": {
-    "utm_e": 443090.726,
-    "utm_n": 4633473.196,
+    "utm_e": 443090.878,
+    "utm_n": 4633472.814,
     "rotation_deg": 89.45,
     "symbolic_location": "Blue Island Avenue near Western Avenue.",
     "confidence": "inferred",
     "sources": [
      "edwards_chicago_directory_1871"
     ],
-    "note": "'Blue Island Avenue Primary School - Blue Island av. near Western av.' (the directory). Set on Western Avenue by the address grid where Blue Island Avenue comes to it (about 2250 S); the place is reconstructed. Its middle stands at local E -3982.0 N -3922.6, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "note": "'Blue Island Avenue Primary School - Blue Island av. near Western av.' (the directory). Set on Western Avenue by the address grid where Blue Island Avenue comes to it (about 2250 S); the place is reconstructed. Its middle stands at local E -3981.8 N -3923.0, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."

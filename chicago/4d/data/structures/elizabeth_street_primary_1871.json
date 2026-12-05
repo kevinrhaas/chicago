@@ -35,16 +35,16 @@
     "note": "Standing by 1867 (attested) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
    },
    "position": {
-    "utm_e": 445475.232,
-    "utm_n": 4637292.919,
-    "rotation_deg": 359.29,
+    "utm_e": 445319.49,
+    "utm_n": 4637293.043,
+    "rotation_deg": 359.21,
     "symbolic_location": "Corner of West Lake and Elizabeth Streets.",
     "confidence": "inferred",
     "sources": [
      "edwards_chicago_directory_1871",
      "andreas_1885_v2"
     ],
-    "note": "'Elizabeth Street Primary School - Elizabeth, cor. Lake' (the directory); Andreas: opened 2 January 1867 'on Lake Street, corner of Elizabeth'. Elizabeth Street is set on the address grid (about 1232 W); the corner and frame are reconstructed. Its middle stands at local E -1597.5 N -102.9, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "note": "'Elizabeth Street Primary School - Elizabeth, cor. Lake' (the directory); Andreas: opened 2 January 1867 'on Lake Street, corner of Elizabeth'. Elizabeth Street is set on the address grid (about 1232 W); the corner and frame are reconstructed. Its middle stands at local E -1753.2 N -102.8, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."

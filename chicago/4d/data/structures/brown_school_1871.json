@@ -35,16 +35,16 @@
     "note": "Standing by 1857 (inferred) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
    },
    "position": {
-    "utm_e": 444268.495,
-    "utm_n": 4636997.161,
-    "rotation_deg": 359.29,
+    "utm_e": 444241.041,
+    "utm_n": 4636947.309,
+    "rotation_deg": 359.26,
     "symbolic_location": "Warren Avenue near Wood Street.",
     "confidence": "reconstructed",
     "sources": [
      "edwards_chicago_directory_1871",
      "andreas_1885_v2"
     ],
-    "note": "'Brown School - Warren av. bet. Wood and Page' (the directory); Andreas: the site bought on Warren Avenue in 1853-1855, a wooden house first and then the brick building (the OCR of the passage is torn; its cost $25,000). The plan draws no Warren Avenue there: the school is set at the address grid's Warren and Wood (1800 W) on the nearest lines the plan draws (the house taken as fronting them); place reconstructed in place, and so is the building's height. Its middle stands at local E -2804.2 N -398.6, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "note": "'Brown School - Warren av. bet. Wood and Page' (the directory); Andreas: the site bought on Warren Avenue in 1853-1855, a wooden house first and then the brick building (the OCR of the passage is torn; its cost $25,000). The plan draws no Warren Avenue there: the school is set at the address grid's Warren and Wood (1800 W) on the nearest lines the plan draws (the house taken as fronting them); place reconstructed in place, and so is the building's height. Its middle stands at local E -2831.7 N -448.5, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."

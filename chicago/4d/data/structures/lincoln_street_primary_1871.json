@@ -32,15 +32,15 @@
     "note": "Standing by 1869 (reconstructed) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
    },
    "position": {
-    "utm_e": 444059.823,
-    "utm_n": 4637916.661,
+    "utm_e": 444029.61,
+    "utm_n": 4637977.782,
     "rotation_deg": 359.29,
     "symbolic_location": "Corner of Lincoln and West Indiana Streets.",
     "confidence": "inferred",
     "sources": [
      "edwards_chicago_directory_1871"
     ],
-    "note": "'Lincoln Street Primary School - Lincoln, cor. W. Indiana' (the directory). Lincoln Street (now Wolcott, 1900 W) and West Indiana (Grand, 530 N) are set on the address grid; corner and form reconstructed. Its middle stands at local E -3012.9 N 520.9, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "note": "'Lincoln Street Primary School - Lincoln, cor. W. Indiana' (the directory). Lincoln Street (now Wolcott, 1900 W) and West Indiana (Grand, 530 N) are set on the address grid; corner and form reconstructed. Its middle stands at local E -3043.1 N 582.0, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."

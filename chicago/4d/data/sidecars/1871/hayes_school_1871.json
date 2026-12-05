@@ -24,15 +24,15 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": -3614.55,
-    "local_n": -21.068,
-    "rotation_deg": 269.29,
+    "local_e": -3648.655,
+    "local_n": -43.183,
+    "rotation_deg": 269.21,
     "position_confidence": "inferred",
     "position_sources": [
       "edwards_chicago_directory_1871",
       "andreas_1885_v2"
     ],
-    "position_note": "'Hayes School - Leavitt, bet. Walnut and Fulton' (the directory); Andreas: built 1868 'on Leavitt Street, between Walnut and Fulton', brick, four storeys, 'modeled after the Holden-school house'. Leavitt (2200 W) is set on the address grid between Walnut and Fulton (about 265 N); the side is reconstructed. Its middle stands at local E -3614.6 N -21.1, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'Hayes School - Leavitt, bet. Walnut and Fulton' (the directory); Andreas: built 1868 'on Leavitt Street, between Walnut and Fulton', brick, four storeys, 'modeled after the Holden-school house'. Leavitt (2200 W) is set on the address grid between Walnut and Fulton (about 265 N); the side is reconstructed. Its middle stands at local E -3648.7 N -43.2, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "symbolic_location": "Leavitt Street between Walnut and Fulton Streets.",
     "uncertainty_m": 20,
     "placement_provisional": false,

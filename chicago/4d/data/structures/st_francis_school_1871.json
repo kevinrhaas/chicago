@@ -32,15 +32,15 @@
     "note": "Standing by 1868 (reconstructed) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
    },
    "position": {
-    "utm_e": 446333.084,
-    "utm_n": 4635249.752,
-    "rotation_deg": 0.29,
+    "utm_e": 446241.019,
+    "utm_n": 4635251.143,
+    "rotation_deg": 359.11,
     "symbolic_location": "Corner of West Twelfth Street and Newberry Avenue.",
     "confidence": "reconstructed",
     "sources": [
      "edwards_chicago_directory_1871"
     ],
-    "note": "'St. Francis - W. 12th, cor. Newberry' and 'St. Francis', (for girls) - W. 12th, cor. Newberry' (the directory), drawn as one house. Newberry Avenue is taken as about 832 W on the address grid; the corner is reconstructed. Its middle stands at local E -739.6 N -2146.0, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "note": "'St. Francis - W. 12th, cor. Newberry' and 'St. Francis', (for girls) - W. 12th, cor. Newberry' (the directory), drawn as one house. Newberry Avenue is taken as about 832 W on the address grid; the corner is reconstructed. Its middle stands at local E -831.7 N -2144.7, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."

@@ -36,7 +36,7 @@
    },
    "position": {
     "utm_e": 443853.842,
-    "utm_n": 4640784.44,
+    "utm_n": 4640784.758,
     "rotation_deg": 359.29,
     "symbolic_location": "Cortland Street near Henshaw Street, Holstein.",
     "confidence": "reconstructed",
@@ -44,7 +44,7 @@
      "edwards_chicago_directory_1871",
      "andreas_1885_v2"
     ],
-    "note": "'Holstein School - Cortlandt, near Henshaw' (the directory); Andreas: a country school taken into the city in 1863, 'One room was added in 1867'. Cortland (1900 N) and Henshaw (taken as about 2000 W) are set on the address grid; side and place reconstructed. Its middle stands at local E -3218.9 N 3388.6, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "note": "'Holstein School - Cortlandt, near Henshaw' (the directory); Andreas: a country school taken into the city in 1863, 'One room was added in 1867'. Cortland (1900 N) and Henshaw (taken as about 2000 W) are set on the address grid; side and place reconstructed. Its middle stands at local E -3218.9 N 3389.0, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."

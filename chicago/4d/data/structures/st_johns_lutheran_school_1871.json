@@ -32,15 +32,15 @@
     "note": "Standing by 1868 (reconstructed) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
    },
    "position": {
-    "utm_e": 443693.269,
-    "utm_n": 4637507.434,
-    "rotation_deg": 359.29,
+    "utm_e": 443664.079,
+    "utm_n": 4637443.489,
+    "rotation_deg": 359.2,
     "symbolic_location": "Corner of Fulton and Hoyne Streets.",
     "confidence": "inferred",
     "sources": [
      "edwards_chicago_directory_1871"
     ],
-    "note": "'German Evangelical Lutheran School, attached to St. John's Church - Fulton, cor. Hoyne' (the directory). Hoyne (2100 W) and Fulton (300 N) are set on the address grid; corner and frame reconstructed. Its middle stands at local E -3379.4 N 111.6, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "note": "'German Evangelical Lutheran School, attached to St. John's Church - Fulton, cor. Hoyne' (the directory). Hoyne (2100 W) and Fulton (300 N) are set on the address grid; corner and frame reconstructed. Its middle stands at local E -3408.6 N 47.7, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."

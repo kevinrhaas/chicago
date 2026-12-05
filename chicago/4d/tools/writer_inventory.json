@@ -2576,6 +2576,13 @@
       "finding": "Reproduces: a bare run on the working tree rewrote data/street_furniture/1871.signs.json and 1904.signs.json with identical bytes (sha256 unchanged) and left git status as it was; a deliberately perturbed output (one label 18TH ST. -> 19TH ST.) failed --check with STALE, and the bare run repaired it byte-exact (--check then passed); --check writes nothing (T-3906).",
       "placed": "Reads data/street_furniture/1871.json and 1904.json (tools/lay_1871_street_furniture.py's and tools/lay_prairie_1904_street_furniture.py's corner lamps, their streets and walk faces) and the four city-record files in data/sources/; writes data/street_furniture/{1871,1904}.signs.json, which nothing reads but the renderer. Its slot is after both street-furniture writers; settle that order before it joins the manifest (T-3906)."
     },
+    "read_1870_streets.py": {
+      "placement": "pending",
+      "write_mode": "--write",
+      "measured": "2026-12-05",
+      "finding": "Reproduces: --write rewrote data/context/1871/streets_1870_west.json with identical bytes (sha256 e7c37d79 both runs) and changed no other file (git status unchanged); a deliberately perturbed output (threshold 30.0 -> 31.0) failed --check, and --write repaired it byte-exact (--check then passed).",
+      "placed": "Reads the 1870 map raster, plan.json map_control, modern_clip.json, street_names_1871.json and streets_1870_readings.json; writes data/context/1871/streets_1870_west.json, which generators/city_1871_emit.py reads (T-4015). Its slot is before the 1871 emitter; settle that order before it joins the manifest."
+    },
     "build_tunnels_1871.py": {
       "placement": "pending",
       "write_mode": "(bare)",

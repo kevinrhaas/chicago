@@ -35,16 +35,16 @@
     "note": "Standing by 1868 (attested) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
    },
    "position": {
-    "utm_e": 443458.15,
-    "utm_n": 4637374.732,
-    "rotation_deg": 269.29,
+    "utm_e": 443424.045,
+    "utm_n": 4637352.617,
+    "rotation_deg": 269.21,
     "symbolic_location": "Leavitt Street between Walnut and Fulton Streets.",
     "confidence": "inferred",
     "sources": [
      "edwards_chicago_directory_1871",
      "andreas_1885_v2"
     ],
-    "note": "'Hayes School - Leavitt, bet. Walnut and Fulton' (the directory); Andreas: built 1868 'on Leavitt Street, between Walnut and Fulton', brick, four storeys, 'modeled after the Holden-school house'. Leavitt (2200 W) is set on the address grid between Walnut and Fulton (about 265 N); the side is reconstructed. Its middle stands at local E -3614.6 N -21.1, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "note": "'Hayes School - Leavitt, bet. Walnut and Fulton' (the directory); Andreas: built 1868 'on Leavitt Street, between Walnut and Fulton', brick, four storeys, 'modeled after the Holden-school house'. Leavitt (2200 W) is set on the address grid between Walnut and Fulton (about 265 N); the side is reconstructed. Its middle stands at local E -3648.7 N -43.2, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."
