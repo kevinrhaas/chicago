@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3582, ts: '2026-12-05T19:49:47.647Z', date: 'Dec 5, 2026, 1:49 PM CT', title: '1871 below Twenty-second Street, street by street', kind: 'feature',
+    items: [
+      'Bridgeport and the South Side from Twenty-second to Thirty-first Street now follow the 1870 map\'s streets and names.',
+      'The Sixth Ward\'s unplatted tract east of Halsted Street stands open, as the map shows it.',
+      'South Side homes are now set ward by ward to the 1870 and 1871 counts.',
+    ] },
   { v: 3581, ts: '2026-12-05T14:21:32.090Z', date: 'Dec 5, 2026, 8:21 AM CT', title: 'Everyone at home in 1871, by name', kind: 'feature',
     items: [
       'About 8,200 more 1871 directory names now live in the city: those listed by corner, block or street alone, or with a garbled number.',
