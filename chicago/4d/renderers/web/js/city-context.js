@@ -143,7 +143,63 @@ export function cityContextRenderedPlan(plan, kinds) {
     upper:signs.some(s=>s.kind==='upper') ? plan.upper : null,
     advertiser:signs.some(s=>s.kind==='wall') ? plan.advertiser : null};
 }
-export function cityContextCard(r, doc, definition, sign = null, selectedKind = null) {
+/**
+ * T-4007: a filler's occupancy (data/context/1871/occupancy.json, tools/build_1871_occupancy.py),
+ * read off the loaded document: the business Edwards' 1871 directory lists at this building, or
+ * the trade estimated for it. Null when the building has none (a dwelling, a stable).
+ */
+export function occupancyOf(occ, id) {
+  const row = occ?.byId?.get(id);
+  if (!row) return null;
+  const [, trade, kind, main, up, workers] = row;
+  const tk = occ.tradeKeys[trade];
+  const listing = (i) => {
+    const l = occ.doc.listings[i];
+    const [name, t, h, st, n1, n2, q, x, page, line, placement] = l;
+    const street = occ.doc.street_names?.[st] ?? st;
+    const address = x ? `${street}, ${q ? q + '. ' : ''}cor. ${occ.doc.street_names?.[x] ?? x}`
+      : `${n1 === n2 ? n1 : `${n1} and ${n2}`} ${street}`;
+    return { name, trade: occ.tradeKeys[t] ? occ.doc.trades[occ.tradeKeys[t]][0] : null,
+      heading: occ.doc.headings?.[h] ?? '', address, page, line, placement };
+  };
+  return { trade: occ.doc.trades[tk]?.[0] ?? tk, tradeClass: occ.doc.trades[tk]?.[1] ?? null, kind,
+    listings: (main ?? []).map(listing), upstairs: (up ?? []).map(listing), workers,
+    placements: occ.doc.placements ?? {} };
+}
+
+const OCC_SOURCE = 'edwards_chicago_directory_1871';
+const PLACE_GRADE = { anchors: 'inferred', anchor_origin: 'inferred', corner: 'inferred', rate: 'reconstructed' };
+
+function occupancyAttrs(o, r) {
+  const attrs = {};
+  const dwelling = /cottage|house|hip|rowhouse|mansard|villa/i.test(r.t.name ?? '');
+  if (o.kind === 'L') {
+    const first = o.listings[0] ?? o.upstairs[0];
+    const said = (l) => `${l.name}${l.trade ? ' — ' + l.trade.toLowerCase() : ''} (${l.address})`;
+    const cite = (l) => `Edwards' 1871 classified directory, under "${l.heading}", p. ${l.page} (OCR line ${l.line}); pre-1909 address`;
+    if (o.listings.length) {
+      attrs.occupant = { value: o.listings.map(said).join('; '), confidence: 'attested', sources: [OCC_SOURCE],
+        note: `Listed in ${o.listings.map(cite).join('; ')}. The name is as the OCR reads it.` };
+      attrs.occupant_place = { value: `${first.address} — this building, by the street's numbers`,
+        confidence: PLACE_GRADE[first.placement] ?? 'reconstructed', sources: [OCC_SOURCE],
+        note: `${o.placements[first.placement] ?? ''}. The listing is attested; which generated building on the block it was is not (L-1871-occupancy-4007).` };
+    }
+    if (o.upstairs.length) {
+      attrs.upstairs_offices = { value: o.upstairs.map(said).join('; '), confidence: 'attested', sources: [OCC_SOURCE],
+        note: `Offices listed with a room number at this address: ${o.upstairs.map(cite).join('; ')}. Put upstairs in the nearest business block on the block face (inferred).` };
+    }
+    attrs.use = { value: `${o.trade}${dwelling ? ', kept in a dwelling' : ''}`, confidence: 'inferred', sources: [OCC_SOURCE],
+      note: 'The use of the listing placed here.' };
+  } else {
+    attrs.use = { value: `${o.trade} (estimated)`, confidence: 'reconstructed', sources: [OCC_SOURCE],
+      note: `No business is listed at this building. An estimated trade, drawn from the trades Edwards' 1871 directory lists ${o.kind === 'E' ? 'on this street' : 'in this district'} (L-1871-occupancy-4007).` };
+  }
+  attrs.workers = { value: `about ${o.workers}`, confidence: 'reconstructed', sources: [],
+    note: 'Hands working here, proprietor included: a reconstructed rule by trade and building size, not a census (L-1871-occupancy-4007).' };
+  return attrs;
+}
+
+export function cityContextCard(r, doc, definition, sign = null, selectedKind = null, occ = null) {
   // Navigator caches its selected record by ID. A wall advertisement or upstairs
   // tenant on the same facade must not reuse the street-level dossier.
   const role=selectedKind==='upper' && sign?.upper ? ':upper'
@@ -203,9 +259,15 @@ export function cityContextCard(r, doc, definition, sign = null, selectedKind = 
     wallAttrs.street_wall={value:r.wall.profile ? `${wp?.label ?? r.wall.profile}: ${r.t.storeys} storeys, ${({round:'round-headed',segmental:'segmental-headed',hood:'corniced'})[r.wall.heads] ?? ''} windows${r.wall.mansard ? ', a mansard' : ''}` : 'restyled to its street',
       confidence:'reconstructed',sources:wp?.sources ?? [],note:`${wp?.note ?? ''} A generated front given its street's storeys and style${r.row?.added ? ', added where the block face had only side walls and gaps' : ''} (L-1871-street-walls).`.trim()};
   }
-  const libs0=Object.keys(firmAttrs).length ? [...libertyIds,'L-1871-directory-signs'] : libertyIds;
+  // T-4007: the building's occupancy. A front the directory signs letter with a firm keeps its
+  // firm alone (T-3803); a front with only a sign's generic trade takes a listing, never an estimate.
+  const occAttrs=(!sign?.firm && occ && !(sign?.trade && occ.kind!=='L')) ? occupancyAttrs(occ,r) : {};
+  const libs00=Object.keys(firmAttrs).length ? [...libertyIds,'L-1871-directory-signs'] : libertyIds;
+  const libs0=Object.keys(occAttrs).length ? [...libs00,'L-1871-occupancy-4007'] : libs00;
   const libs=r.wall ? [...libs0,'L-1871-street-walls','L-1871-side-walls-3843'] : libs0;
-  const businessTitle=sign?.firm ? sign.firm.name : sign?.trade || null;
+  const occTitle=occAttrs.occupant ? (occ.listings[0]?.name ?? null) : occAttrs.upstairs_offices ? occ.upstairs[0]?.name
+    : occAttrs.use ? `${occ.trade} — estimated` : null;
+  const businessTitle=sign?.firm ? sign.firm.name : sign?.trade || occTitle || null;
   const name=selectedKind==='wall' && sign?.advertiser ? `${sign.advertiser.name} — wall advertisement`
     : selectedKind==='upper' && sign?.upper ? `${sign.upper.name} — upstairs business`
     : selectedKind && selectedKind!=='landmark' && businessTitle ? businessTitle
@@ -213,7 +275,7 @@ export function cityContextCard(r, doc, definition, sign = null, selectedKind = 
   return {id,libertyIds:libs,sidecar:{name,phase:null,
     change_note:`A reconstructed ${r.t.name.toLowerCase()} in ${district.name ?? r.district}. Its footprint, height, facade and exact position are context choices, not an identified historical parcel.`,
     placement:{symbolic_location:district.name ?? r.district,position_confidence:'reconstructed',position_sources:district.sources ?? [],position_note:district.note ?? doc.source_limit ?? 'District-scale reconstruction from the pre-fire city evidence.'},
-    attributes:{...wallAttrs,...firmAttrs,form:{value:`${r.t.storeys} storeys; ${r.t.roof} roof; ${r.t.material}`,confidence:'reconstructed',sources,note:definition.source_limit},dimensions:{value:`${r.w.toFixed(1)} × ${r.d.toFixed(1)} m; ${r.h.toFixed(1)} m to eaves`,confidence:'reconstructed',sources:[],note:'Bounded dimensions chosen for this context building; no parcel survey is claimed.'}},
+    attributes:{...wallAttrs,...firmAttrs,...occAttrs,form:{value:`${r.t.storeys} storeys; ${r.t.roof} roof; ${r.t.material}`,confidence:'reconstructed',sources,note:definition.source_limit},dimensions:{value:`${r.w.toFixed(1)} × ${r.d.toFixed(1)} m; ${r.h.toFixed(1)} m to eaves`,confidence:'reconstructed',sources:[],note:'Bounded dimensions chosen for this context building; no parcel survey is claimed.'}},
     citations:doc.citations ?? definition.citations ?? [],research_note:'The whole-city context is a liberty recorded in the project’s liberties register. Named, documented structures can replace these forms as research and modelling continue.'}};
 }
 
@@ -1017,6 +1079,30 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   out.setSignsBurnt=test=>{ const gone=farSigns?.setBurnt(typeof test==='function'?test:null) ?? 0; if (out.census.farSigns) out.census.farSigns.burnt=gone; return gone; };
   // T-3856: the winter snow each street, walk and deck keeps (street-surfaces-1871.js SNOW_KIND).
   out.snowKind=mesh=>snowKind(mesh);
+  // T-4007: who occupied each shop, block and works (data/context/1871/occupancy.json).
+  const occupancy={doc:null,byId:null,tradeKeys:[],loading:null};
+  const occupancyUrl=doc.detail_rings ? new URL('occupancy.json',new URL(doc.detail_rings,dataBase)) : new URL('context/1871/occupancy.json',dataBase);
+  out.loadOccupancy=()=>occupancy.loading ??= json(occupancyUrl).then(d=>{
+    occupancy.byId=new Map(d.fillers.map(row=>[row[0],row]));
+    occupancy.tradeKeys=Object.keys(d.trades ?? {});
+    occupancy.doc=d;
+    out.census.occupancy={fillers:d.fillers.length,listed:d.stats?.fillers_listed ?? 0};
+    return d;
+  }).catch(error=>{ problems.push(`1871 occupancy: ${error.message}`); occupancy.loading=null; return null; });
+  /** Fill a card drawn before the occupancy landed; resolves true when the record changed. */
+  out.occupancyFor=async(record)=>{
+    const redo=record?.__occupancyRedo;
+    if (!redo) return false;
+    const d=await out.loadOccupancy();
+    if (!d || !record.__occupancyRedo) return false;
+    delete record.__occupancyRedo;
+    const next=redo();
+    const before=JSON.stringify(record.sidecar.attributes);
+    record.libertyIds=next.libertyIds;
+    Object.assign(record.sidecar,next.sidecar);
+    return JSON.stringify(record.sidecar.attributes)!==before;
+  };
+  out.occupancyOf=id=>occupancy.doc ? occupancyOf(occupancy,id) : null;
   const raycaster=new THREE.Raycaster();
   out.pickAt=(ndc,camera)=>{
     if (!camera || !group.visible || confidence?.hidden?.reconstructed) return null;
@@ -1036,7 +1122,14 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       const kinds=fronts?.renderedKinds?.get(r.id);
       const plan=near ? cityContextRenderedPlan(near,kinds)
         : cityContextRenderedPlan(far,new Set((far?.signs ?? []).filter(s=>s.uv).map(s=>s.kind)));
-      const record=cityContextCard(r,doc,definition,plan,signHit?.kind);
+      // T-4007: the occupancy loads on the first pick (never at boot: phones are tight on memory);
+      // a card drawn before it lands is filled in place when it does (occupancyFor).
+      const occ=occupancy.doc ? occupancyOf(occupancy,r.id) : null;
+      const record=cityContextCard(r,doc,definition,plan,signHit?.kind,occ);
+      if (!occupancy.doc) {
+        void out.loadOccupancy();
+        Object.defineProperty(record,'__occupancyRedo',{value:()=>cityContextCard(r,doc,definition,plan,signHit?.kind,occupancyOf(occupancy,r.id)),configurable:true});
+      }
       return {id:record.id,record,point:hit.point.clone(),distance:hit.distance,signKind:signHit?.kind ?? null};
     }
     return null;
