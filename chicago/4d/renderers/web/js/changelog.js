@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3583, ts: '2026-12-05T22:09:26.028Z', date: 'Dec 5, 2026, 4:09 PM CT', title: '1871 downtown store blocks counted as homes', kind: 'fix',
+    items: [
+      'Each downtown store block now counts as one home, as the 1870 census counted every building anyone slept in.',
+      'The South Side now houses nearly all its 1871 people, ward by ward.',
+    ] },
   { v: 3582, ts: '2026-12-05T19:49:47.647Z', date: 'Dec 5, 2026, 1:49 PM CT', title: '1871 below Twenty-second Street, street by street', kind: 'feature',
     items: [
       'Bridgeport and the South Side from Twenty-second to Thirty-first Street now follow the 1870 map\'s streets and names.',

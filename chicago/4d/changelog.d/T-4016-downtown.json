@@ -1,8 +1,0 @@
-{
-  "title": "1871 downtown store blocks counted as homes",
-  "kind": "fix",
-  "items": [
-    "Each downtown store block now counts as one home, as the 1870 census counted every building anyone slept in.",
-    "The South Side now houses nearly all its 1871 people, ward by ward."
-  ]
-}
