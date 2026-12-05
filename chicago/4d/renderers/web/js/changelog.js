@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3576, ts: '2026-12-05T07:11:48.180Z', date: 'Dec 5, 2026, 1:11 AM CT', title: 'The Illinois Central\'s outer slip is closed at its south end', kind: 'fix',
+    items: [
+      'The outer slip at the river\'s mouth no longer runs through to the lake: the 1869 harbour chart draws a crib wall across its south end, so it opens only to the river.',
+    ] },
   { v: 3575, ts: '2026-12-05T05:05:41.611Z', date: 'Dec 4, 2026, 11:05 PM CT', title: 'The river\'s mouth matches the 1871 bird\'s-eye views', kind: 'feature',
     items: [
       'The Illinois Central\'s three slips are cut into its ground at the mouth, with vessels moored along their walls.',
