@@ -50,6 +50,11 @@ CLIP = CTX / "modern_clip.json"
 NAMES = CTX / "street_names_1871.json"
 READINGS = CTX / "streets_1870_readings.json"
 OUT = CTX / "streets_1870_west.json"
+# T-4016: the city below Twenty-second Street, read the same way from its own clip and its
+# own hand readings.
+CLIP_SOUTH = CTX / "modern_clip_south.json"
+READINGS_SOUTH = CTX / "streets_1870_readings_south.json"
+OUT_SOUTH = CTX / "streets_1870_south.json"
 THRESHOLD = 30.0
 NAME_REACH = 1500.0
 OFFSETS = np.arange(-20, 20.01, 0.5)
@@ -193,6 +198,53 @@ def west_polygon(ch):
     return [(round(x, 2), round(y, 2)) for x, y in poly]
 
 
+def south_polygon(ch, plan):
+    """Twenty-second Street to Thirty-first, Western Avenue to the lake: the clip's top edge
+    (n = -3900, the inner city's last line), Western Avenue's centreline, Thirty-first Street's
+    (the last street the 1870 map prints before its frame) and the 1871 shore."""
+    pts = lambda *ns: [q for n in ns for g in ch[n] for q in g]
+    top = -3900.0
+    western = sorted(set(pts("S Western Ave")), key=lambda p: -p[1])
+    thirty_first = sorted(set(pts("W 31st St", "E 31st St")), key=lambda p: p[0])
+    shore = sorted((tuple(q) for q in plan["shoreline"]), key=lambda p: p[1])
+    sw = None
+    for q in thirty_first:
+        r = at(western, q[1], 1)
+        if r and (sw is None or math.dist(r, q) < sw[0]):
+            sw = (math.dist(r, q), r)
+    sw = sw[1]
+    se = at(shore, at(thirty_first, thirty_first[-1][0], 0)[1], 1) or shore[0]
+    se = min(thirty_first, key=lambda q: abs(q[0] - se[0])) if thirty_first[-1][0] >= se[0] else (se[0], thirty_first[-1][1])
+    nw = at(western, top, 1)
+    ne = at(shore, top, 1)
+    # Today's Thirty-first Street stops well short of Western Avenue. Over that gap the
+    # edge runs 40 m north of the plan's own trace of Thirty-first off the 1870 map, so
+    # that trace stays the street there and meets today's line where it begins.
+    gap = []
+    first = min((p for p in thirty_first if p[0] > sw[0]), key=lambda p: p[0])
+    trace = sorted(next(r["points"] for r in plan["streets"] if r["id"] == "thirty_first_street"), key=lambda p: p[0])
+    if first[0] - sw[0] > 100 and at(trace, sw[0], 0) and at(trace, first[0], 0):
+        c1 = (sw[0], at(trace, sw[0], 0)[1] + 40)
+        sw = at(western, c1[1], 1) or c1
+        gap = [(first[0], at(trace, first[0], 0)[1] + 40)]
+    poly = ([nw] + [p for p in western if sw[1] < p[1] < top] + [sw] + gap
+            + [p for p in thirty_first if sw[0] < p[0] < se[0]] + [se]
+            + [p for p in shore if se[1] < p[1] < top] + [ne])
+    return [(round(x, 2), round(y, 2)) for x, y in poly]
+
+
+AREAS = {
+    "west": {"ticket": "T-4015", "clip": CLIP, "readings": READINGS, "out": OUT, "skip": ("S Halsted St", "N Halsted St"),
+             "polygon": lambda ch, plan: west_polygon(ch),
+             "what": "today's street lines between Halsted Street and Western Avenue, Division and Twenty-second streets",
+             "laid": "the West Division's platted streets"},
+    "south": {"ticket": "T-4016", "clip": CLIP_SOUTH, "readings": READINGS_SOUTH, "out": OUT_SOUTH, "skip": ("W Cermak Rd", "E Cermak Rd"),
+              "polygon": south_polygon,
+              "what": "today's street lines below Twenty-second Street, Western Avenue to the lake, down to Thirty-first Street where the map's frame cuts it",
+              "laid": "the platted streets below Twenty-second Street"},
+}
+
+
 def rule_for(rules, modern, mid):
     for r in rules.get(modern, []):
         w = r.get("where", {})
@@ -216,12 +268,13 @@ def segment_key(pts):
     return [round(pts[0][0], 1), round(pts[0][1], 1), round(pts[-1][0], 1), round(pts[-1][1], 1)]
 
 
-def build():
-    plan, clip, readings = load(PLAN), load(CLIP), load(READINGS)
-    scan = Scan(plan)
+def build(area="west", scan=None):
+    A = AREAS[area]
+    plan, clip, readings = load(PLAN), load(A["clip"]), load(A["readings"])
+    scan = scan or Scan(plan)
     names = clip["names"]
     ch = chains(clip)
-    poly = west_polygon(ch)
+    poly = A["polygon"](ch, plan)
     rules = collections.defaultdict(list)
     for r in load(NAMES)["rules"]:
         rules[r["modern"]].append(r)
@@ -232,16 +285,16 @@ def build():
     labels = collections.defaultdict(list)
     for i, lab in enumerate(readings["labels"]):
         if lab["modern"] not in ch:
-            raise ValueError(f"T-4015: reading {i} names {lab['modern']!r}, not a modern line in the clip")
-        labels[lab["modern"]].append((scan.local(*lab["pixel"]), lab["read"], i))
+            raise ValueError(f"{A['ticket']}: reading {i} names {lab['modern']!r}, not a modern line in the clip")
+        labels[lab["modern"]].append((scan.local(*lab["pixel"]), lab["read"], i, lab.get("where", {})))
     rows = []
     for s in clip["segments"]:
         q = s[9]
         pts = [(q[i], q[i + 1]) for i in range(0, len(q), 2)]
         mid = pts[len(pts) // 2] if len(pts) > 2 else ((pts[0][0] + pts[-1][0]) / 2, (pts[0][1] + pts[-1][1]) / 2)
         modern = names[s[0]]
-        # Halsted Street is the inner city's edge, drawn there already.
-        if modern in ("S Halsted St", "N Halsted St") or not (inside(mid, poly) or ring_distance(mid, poly) < EDGE):
+        # The inner city's edge (Halsted Street, Twenty-second), drawn there already.
+        if modern in A["skip"] or not (inside(mid, poly) or ring_distance(mid, poly) < EDGE):
             continue
         score, off, hw = scan.channel(pts)
         rows.append({"modern": modern, "key": segment_key(pts), "pts": pts, "mid": mid, "axis": s[1],
@@ -279,7 +332,11 @@ def build():
     for i, r in enumerate(rows):
         modern, mid = r["modern"], r["mid"]
         rule = rule_for(rules, modern, mid)
-        lab = min(labels.get(modern, []), key=lambda t: math.dist(t[0], mid), default=None)
+        # T-4016: a reading with `where` names its line only there (Main Street is Throop Street's
+        # line south of the river, not north of it).
+        lab = min((t for t in labels.get(modern, []) if all(
+            lo <= mid[k] <= hi for k, (lo, hi) in ((0, t[3].get("e", (-1e9, 1e9))), (1, t[3].get("n", (-1e9, 1e9)))))),
+            key=lambda t: math.dist(t[0], mid), default=None)
         near = lab and math.dist(lab[0], mid) <= NAME_REACH
         on_label = lab and math.dist(lab[0], mid) <= 150
         override = next((o for o in readings["overrides"] if o["modern"] == modern and all(
@@ -313,12 +370,11 @@ def build():
                     **({"reading": lab[2]} if drawn and near and lab[1] else {})})
     out.sort(key=lambda x: (x["modern"], x["key"]))
     return {
-        "_doc": ("T-4015: the 1870 map's reading of today's street lines between Halsted Street and "
-                 "Western Avenue, Division and Twenty-second streets. Generated by "
-                 "tools/read_1870_streets.py --write from the scan, the clip and the hand readings in "
-                 "streets_1870_readings.json; city_1871_emit.py lays the drawn segments as the West "
-                 "Division's platted streets. See the tool's docstring."),
-        "ticket": "T-4015",
+        "_doc": (f"{A['ticket']}: the 1870 map's reading of {A['what']}. Generated by "
+                 f"tools/read_1870_streets.py --write from the scan, the clip and the hand readings in "
+                 f"{A['readings'].name}; city_1871_emit.py lays the drawn segments as {A['laid']}. "
+                 "See the tool's docstring."),
+        "ticket": A["ticket"],
         "generated_by": "tools/read_1870_streets.py --write",
         "threshold": THRESHOLD, "name_reach_m": NAME_REACH,
         "polygon": poly,
@@ -336,18 +392,25 @@ def main():
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
-    doc = build()
-    if a.write:
-        OUT.write_text(dump(doc))
-        print(f"wrote {OUT.relative_to(ROOT)}: {doc['counts']}")
-    elif a.check:
-        if not OUT.exists() or OUT.read_text() != dump(doc):
-            print("T-4015: streets_1870_west.json is stale: run tools/read_1870_streets.py --write", file=sys.stderr)
-            return 1
-        print("streets_1870_west.json current", doc["counts"])
-    else:
-        print(json.dumps(doc["counts"]))
-    return 0
+    scan = Scan(load(PLAN))
+    bad = 0
+    for area, A in AREAS.items():
+        if not A["readings"].exists():
+            continue
+        doc = build(area, scan)
+        out = A["out"]
+        if a.write:
+            out.write_text(dump(doc))
+            print(f"wrote {out.relative_to(ROOT)}: {doc['counts']}")
+        elif a.check:
+            if not out.exists() or out.read_text() != dump(doc):
+                print(f"{A['ticket']}: {out.name} is stale: run tools/read_1870_streets.py --write", file=sys.stderr)
+                bad = 1
+            else:
+                print(f"{out.name} current", doc["counts"])
+        else:
+            print(area, json.dumps(doc["counts"]))
+    return bad
 
 
 if __name__ == "__main__":

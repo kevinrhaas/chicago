@@ -44,7 +44,8 @@ def main():
     check(meta["reconstruction"]["horizontal_map_rms_m"]==plan["map_control"]["rms_m"],"terrain has stale training residual metadata")
     check(meta["reconstruction"]["held_out_rmse_m"]==plan["map_control"]["held_out_rms_m"],"terrain has stale reserved-check accuracy metadata")
     # T-3684: the City centreline clip the platted core is drawn on keeps its shape.
-    for problem in street_clip.clip_errors(json.loads(street_clip.OUT.read_text())):check(False,f"1871 street clip: {problem}")
+    for out,box in street_clip.CLIPS:
+        for problem in street_clip.clip_errors(json.loads(out.read_text()),box):check(False,f"1871 street clip {out.name}: {problem}")
     check(len(doc["buildings"])>=25000,"city context has shrunk to a neighborhood")
     check(len({b["kit"] for b in doc["buildings"]})==17,"one or more period kit families is absent")
     check(set(b["id"] for b in doc["bridges"])==set(b["id"] for b in plan["bridges"]),"mapped bridge inventory was dropped")
