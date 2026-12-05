@@ -32,14 +32,14 @@
     "southwest": {"company": "the railways along Sixteenth Street (company not read)", "sources": ["mitchell_1870_chicago_map"]}
   },
   "tracks": [
-    {"id": "ic_main_w", "line": "illinois_central", "kind": "main", "plan": "illinois_central_lakefront", "reverse": true, "avoid_water": {"clear_m": 5, "ease_m": 100, "only_n": [-2150, -1500]}, "offset_m": -2.3, "clip_n": [-6000, -600], "fillet_m": 400, "start": "edge", "deck_kind": "trestle",
+    {"id": "ic_main_w", "line": "illinois_central", "kind": "main", "plan": "illinois_central_lakefront", "reverse": true, "offset_m": -2.3, "clip_n": [-6000, -600], "fillet_m": 400, "start": "edge", "deck_kind": "trestle",
      "then": [{"at": [1295.6, -560.0], "heading_deg": 0}, {"at": [1291.5, -425.0], "heading_deg": -6}, {"at": [1262.0, -312.0], "heading_deg": -16}, {"frame": "ic_yard", "u": 18, "v": -77.9}, {"frame": "ic_yard", "u": 228, "v": -77.9}], "end": "buffer",
      "note": "The west main track on the breakwater; north of Randolph Street it swings west as the lead of the train shed's ladder and runs into the shed as its westernmost track."},
-    {"id": "ic_main_e", "line": "illinois_central", "kind": "main", "plan": "illinois_central_lakefront", "reverse": true, "avoid_water": {"clear_m": 5, "ease_m": 100, "only_n": [-2150, -1500]}, "offset_m": 2.3, "clip_n": [-6000, -470], "fillet_m": 400, "start": "edge", "deck_kind": "trestle",
+    {"id": "ic_main_e", "line": "illinois_central", "kind": "main", "plan": "illinois_central_lakefront", "reverse": true, "offset_m": 2.3, "clip_n": [-6000, -470], "fillet_m": 400, "start": "edge", "deck_kind": "trestle",
      "then": [{"frame": "ic_yard", "u": -40, "v": 0}, {"frame": "ic_yard", "u": 385, "v": 0}], "end": "buffer",
      "note": "The east main track; in the yard it runs on as the freight tracks' trunk to the slips."},
-    {"id": "ic_crossover_1", "line": "illinois_central", "kind": "turnout", "branch": {"track": "ic_main_e", "at": {"n": -760}}, "poses": [], "join": {"track": "ic_main_w", "at": {"n": -715}}},
-    {"id": "ic_crossover_2", "line": "illinois_central", "kind": "turnout", "branch": {"track": "ic_main_w", "at": {"n": -640}}, "poses": [], "join": {"track": "ic_main_e", "at": {"n": -595}}},
+    {"id": "ic_crossover_1", "line": "illinois_central", "kind": "turnout", "deck_kind": "trestle", "branch": {"track": "ic_main_e", "at": {"n": -760}}, "poses": [], "join": {"track": "ic_main_w", "at": {"n": -715}}},
+    {"id": "ic_crossover_2", "line": "illinois_central", "kind": "turnout", "deck_kind": "trestle", "branch": {"track": "ic_main_w", "at": {"n": -640}}, "poses": [], "join": {"track": "ic_main_e", "at": {"n": -595}}},
 
     {"id": "ic_shed_2", "line": "illinois_central", "kind": "shed", "branch": {"track": "ic_main_w", "at": {"frame": "ic_yard", "v": -66}}, "poses": [{"frame": "ic_yard", "u": 15, "v": -71.9}, {"frame": "ic_yard", "u": 228, "v": -71.9}], "end": "buffer"},
     {"id": "ic_shed_3", "line": "illinois_central", "kind": "shed", "branch": {"track": "ic_main_w", "at": {"frame": "ic_yard", "v": -50}}, "poses": [{"frame": "ic_yard", "u": 15, "v": -61.0}, {"frame": "ic_yard", "u": 228, "v": -61.0}], "end": "buffer"},
@@ -52,7 +52,8 @@
     {"id": "ic_freight_w2", "line": "illinois_central", "kind": "yard", "branch": {"track": "ic_freight_w3", "at": {"frame": "ic_yard", "v": -10.2}}, "poses": [{"frame": "ic_yard", "du": 26, "v": -12.4}, {"frame": "ic_yard", "u": 385, "v": -12.4}], "end": "buffer"},
     {"id": "ic_freight_e2", "line": "illinois_central", "kind": "yard", "branch": {"track": "ic_main_e", "at": {"frame": "ic_yard", "u": -15}}, "poses": [{"frame": "ic_yard", "u": 45, "v": 9.2}, {"frame": "ic_yard", "u": 385, "v": 9.2}], "end": "buffer"},
     {"id": "ic_freight_e1", "line": "illinois_central", "kind": "yard", "branch": {"track": "ic_freight_e2", "at": {"frame": "ic_yard", "v": 2.4}}, "poses": [{"frame": "ic_yard", "du": 26, "v": 4.6}, {"frame": "ic_yard", "u": 385, "v": 4.6}], "end": "buffer"},
-    {"id": "ic_east_3", "line": "illinois_central", "kind": "yard", "deck_kind": "trestle", "branch": {"track": "ic_main_e", "at": {"n": -545}}, "poses": [{"frame": "ic_yard", "u": 54, "v": 49.2}, {"frame": "ic_yard", "u": 385, "v": 49.2}], "end": "buffer"},
+    {"id": "ic_east_3", "line": "illinois_central", "kind": "yard", "deck_kind": "trestle", "branch": {"track": "ic_main_e", "at": {"n": -545}}, "poses": [{"frame": "ic_yard", "u": 54, "v": 49.2}, {"frame": "ic_yard", "u": 345, "v": 49.2}], "end": "buffer",
+     "note": "T-4005: its buffer stands 40 m short of the others', on the freight house's ground before Slip A's wall (L-1871-river-mouth-slips-4005)."},
     {"id": "ic_east_2", "line": "illinois_central", "kind": "yard", "deck_kind": "trestle", "branch": {"track": "ic_east_3", "at": {"frame": "ic_yard", "u": -60}}, "poses": [{"frame": "ic_yard", "u": 54, "v": 44.6}, {"frame": "ic_yard", "u": 385, "v": 44.6}], "end": "buffer"},
     {"id": "ic_east_1", "line": "illinois_central", "kind": "yard", "deck_kind": "trestle", "branch": {"track": "ic_east_2", "at": {"frame": "ic_yard", "u": -10}}, "poses": [{"frame": "ic_yard", "u": 70, "v": 40.0}, {"frame": "ic_yard", "u": 385, "v": 40.0}], "end": "buffer"},
     {"id": "ic_engine_lead", "line": "illinois_central", "kind": "lead", "branch": {"track": "ic_east_3", "at": {"frame": "ic_yard", "u": 95}}, "poses": [{"at": [1497.0, -150.0], "heading_deg": 90}], "end": "turntable",
@@ -126,13 +127,19 @@
     {"id": "union_depot", "name": "The Union Depot", "company": "Pittsburgh, Fort Wayne & Chicago (and the Chicago & Alton)", "shed_track_ids": ["fw_main_w", "fw_main_e", "fw_shed_w", "fw_shed_e"], "structure_ids": ["union_depot_west_side_1871", "union_depot_train_shed_1871"], "stop_short_of_buffer_m": 8}
   ],
   "crib_edge": {
-    "box": [1262, 1720, -2620, 112], "level_m": 1.6, "min_e": 1262, "step_m": 4.0, "reach_m": 24,
+    "box": [1262, 1800, -2620, 150], "level_m": 1.6, "min_e": 1262, "step_m": 4.0, "reach_m": 24,
     "outer_below_m": -0.6, "inner_above_m": 3.15, "inner_pad_m": 1.0, "min_run_m": 30,
     "top_m": 3.25, "toe_m": -1.1, "course_m": 0.32, "gap_m": 0.3,
     "header_every_m": 4.0, "pile_every_m": 4.0, "pile_d_m": 0.3, "riprap_per_m": 0.8,
     "tier": "reconstructed",
     "sources": ["loc_kurz_1866_great_central_depot_grounds", "mitchell_1870_chicago_map"],
-    "note": "Where the Illinois Central's made ground and its causeway across the basin meet the lake: a wall of timber cribs filled with stone, its face of squared timbers laid in courses with the stone showing between them, a cap timber along the top level with the yard, a row of fender piles before it, and quarry stone dumped at its foot. Where the edge runs is the 1870 Mitchell map's shore (the heightfield's bank, traced). That the railway faced its fill with timber cribwork and stone is the period's way of building a lake front and what Kurz's 1866 view of the depot grounds draws as the dark timber line along the water; the courses, the spacing of the piles and the stone are ours. RECONSTRUCTED (L-1871-railways-3944)."
+    "note": "Where the Illinois Central's made ground and its causeway across the basin meet the lake: a wall of timber cribs filled with stone, its face of squared timbers laid in courses with the stone showing between them, a cap timber along the top level with the yard, a row of fender piles before it, and quarry stone dumped at its foot. Where the edge runs is the 1870 Mitchell map's shore (the heightfield's bank, traced). That the railway faced its fill with timber cribwork and stone is the period's way of building a lake front and what Kurz's 1866 view of the depot grounds draws as the dark timber line along the water; the courses, the spacing of the piles and the stone are ours. RECONSTRUCTED (L-1871-railways-3944). T-4005: the box runs on east over the made ground at the mouth and north to the river, so the railway's slips there are faced with the same cribwork (L-1871-river-mouth-slips-4005)."
+  },
+  "breakwater": {
+    "along": "ic_main_e", "offset_m": 7.0, "width_m": 7.0, "from_n": -2146, "to_n": -488, "step_m": 4.0, "top_m": 2.4,
+    "tier": "reconstructed", "ticket": "T-4005",
+    "sources": ["us_reports_146_387_illinois_central_v_illinois", "ruger_1868_chicago_panorama", "loc_stereo_1s47908_carbutt_view_from_breakwater", "davis_harpers_1871_birds_eye_view", "flint_1872_chicago_before_conflagration"],
+    "note": "The Illinois Central's breakwater outside its trestle, Twelfth Street to the depot grounds: a line of timber cribs filled with stone, standing in the lake a few feet east of the trestle's bents, drawn as the made ground's crib edge is (two faces of squared timber, fender piles, stone at the foot) on both sides, its top below the rails. The court's statement of the case (146 U.S. 387 at 403) has the tracks on piling in the lake and the breakwater 'east of its roadway'; Ruger 1868 draws the pile trestle and the breakwater beyond it, Carbutt photographed the basin and the trestle from it, and Davis 1871 and Flint 1872 draw the two as one narrow line with water either side. Its width, height, the gap to the trestle and its form are ours. RECONSTRUCTED (L-1871-birdseye-match-4005)."
   },
   "turntables": [
     {"id": "ic_turntable_1871", "at": [1505.0, -150.0], "diameter_m": 15.2, "lead": "ic_engine_lead", "roundhouse": "ic_roundhouse_1871", "stall_bearings_deg": [20, 40, 60, 80, 100, 120, 140, 160], "stall_length_m": 24,

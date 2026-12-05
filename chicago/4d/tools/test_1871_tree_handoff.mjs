@@ -40,12 +40,23 @@ const streetDoc=read('data/street_trees/1871.json');
 // T-3996: the Rock Island line, re-laid up LaSalle Street's line to its depot, leaves the Griswold
 // Street walk without houses, and no street tree stands on a laid track (6802 -> 6746); the trees
 // taken off the track sort ahead of the probe pair (.01182/.01183 are now .01158/.01159, same places).
-assert.equal(doc.trees.length,3428,'the current context planting is preserved');
-assert.equal(streetDoc.trees.length,6746,'the current street planting is preserved');
+// T-4005: Lake Park's basin ends in a rounded head below the ball ground, so the one scattered
+// context tree that stood where its water now is is left out (3428 -> 3427).
+// T-4015: the West Side's streets drawn from the 1870 map meet the core at Halsted Street; a few
+// trees at that edge move along their walks, the diagonal walk just east of Halsted at Milwaukee
+// Avenue loses six, and the walks beside the West Side churches and works moved off the new streets
+// replant; net 6746 -> 6748.
+// T-4014: the city's house lots re-cut at 25 ft fill every division to its 1871 count of buildings,
+// and the West Side between the river and Halsted is homes: more house walks, so more walk and yard
+// trees (6746 -> 9521) and context trees (3427 -> 3473). The probe pair keep their places under new
+// numbers (.01951 where it stood; .01952 moved 1.2 m along its walk, out of a 25 ft house's way in).
+// With T-4015's West Side streets the West's lots are refitted to its count: 9561 and 3445.
+assert.equal(doc.trees.length,3445,'the current context planting is preserved');
+assert.equal(streetDoc.trees.length,9561,'the current street planting is preserved');
 assert.equal(streetDoc.withdrawn?.length ?? 0,0,'superseded prototype deletions are absent');
 // T-3740 moves .01162 1.2 m along its walk, out of the house's way in;
 // both formerly withdrawn IDs still stand, with their original identities.
-for (const [id,e,n] of [['tree.01158',301.1,811.53],['tree.01159',293.27,811.44]])
+for (const [id,e,n] of [['tree.01951',301.1,811.53],['tree.01952',292.07,811.43]])
   assert(streetDoc.trees.some(t=>t.id===id&&t.e===e&&t.n===n),'reassigned valid tree IDs must not be withdrawn');
 assert(!doc.trees.some(t=>t.id==='tree1871_8387'),'the old pumping-works tree is not reintroduced');
 const row=doc.trees.find(r=>r.id==='tree1871_9715');assert(row,'the current generic context probe remains in data');

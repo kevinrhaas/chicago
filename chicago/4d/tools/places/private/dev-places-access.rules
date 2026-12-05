@@ -1,0 +1,18 @@
+    // Places invitations are independent of Cloud Play and app downloads.
+    match /placesImportWaitlist/{email} {
+      allow get, delete: if (verified() && myEmail() == email) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if verified() && myEmail() == email
+        && !exists(/databases/$(database)/documents/placesImportAccess/$(email))
+        && request.resource.data.keys().hasOnly(['email', 'at'])
+        && request.resource.data.email == email && request.resource.data.at == request.time;
+    }
+    match /placesImportAccess/{email} {
+      allow get, delete: if (verified() && myEmail() == email) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && exists(/databases/$(database)/documents/placesImportWaitlist/$(email))
+        && !existsAfter(/databases/$(database)/documents/placesImportWaitlist/$(email))
+        && request.resource.data.keys().hasOnly(['email', 'at'])
+        && request.resource.data.email == email && request.resource.data.at == request.time;
+    }

@@ -265,6 +265,109 @@ export function flareAt(u, uK, cut = CUT) {
 }
 
 /**
+ * The seat (T-3553, the owner 2026-12-05 on iPhone, following Sarah Grey down Prairie Avenue:
+ * "when women walk away from you their butt cheeks flash in and out of their clothing"). The
+ * skirt as drawn lies close over the body's seat under the jacket's basque: it follows the
+ * cleft between the cheeks and tucks in under them, and the cut below carried that dip down to
+ * the hem, with the back gore seam's valley on top of it. Seen from behind, with the basque left
+ * off (most of the ladies on Prairie Avenue wear the jacket without it), that read as two cheeks
+ * and a cleft in black wool, and on the walk each one rose and fell with its leg. Cloth drawn
+ * over a seat does neither: wool over a petticoat is taut across the cheeks and falls from their
+ * fullest point. So, angle by angle and height by height, the outline is lifted onto its own
+ * hull round the body (across a hollow the cloth spans the chord), and behind (within
+ * `backDeg` of the middle) below the seat's fullest point it is never narrower than that point;
+ * the lift fades in over `topFadeM` under the waistband, so the band under the bodice keeps its
+ * place, and is at most `maxM`. Outward only: nothing is taken in, no leg or hip moves nearer.
+ * The back gore seam lies flat over the seat and the thighs and shows from `seamTopM` over the knee down,
+ * coming in over `seamFadeM`. Metres per 0.85 m of leg. A reconstructed authoring choice
+ * (L-gown-3553).
+ */
+export const SEAT = Object.freeze({ backDeg: 70, topFadeM: 0.03, maxM: 0.04, seamTopM: 0, seamFadeM: 0.15, rowM: 0.01, bins: 144, gapDeg: 60 });
+
+/** Each point's radius lifted onto the seat's bridged outline (see SEAT). */
+export function bridgeSeat(gy, gt, base, G, yHem, scale = 1, ySeat = -Infinity) {
+  const out = Float64Array.from(base);
+  let yTop = -Infinity; for (let g = 0; g < G; g++) yTop = Math.max(yTop, gy[g]);
+  const rowM = SEAT.rowM * scale, NA = SEAT.bins, dA = TAU / NA;
+  const rows = Math.max(1, Math.ceil((yTop - yHem) / rowM) + 1);
+  const rowOf = (y) => clamp((y - yHem) / rowM, 0, rows - 1);
+  const binOf = (th) => ((th / TAU) * NA % NA + NA) % NA;
+  // The outline's farthest point, by height and angle.
+  const E = new Float64Array(rows * NA).fill(NaN);
+  for (let g = 0; g < G; g++) {
+    if (!(base[g] > 1e-4)) continue;
+    const c = Math.round(rowOf(gy[g])) * NA + Math.round(binOf(gt[g])) % NA;
+    if (!(E[c] >= base[g])) E[c] = base[g];
+  }
+  // Round each ring, a bin no point fell in takes its neighbours'; a ring with a gap wider than gapDeg is left as drawn.
+  const ok = new Uint8Array(rows);
+  for (let row = 0; row < rows; row++) {
+    const have = [];
+    for (let j = 0; j < NA; j++) if (Number.isFinite(E[row * NA + j])) have.push(j);
+    // A coarse level's ring has a few dozen points round: enough when no gap between them is wider than a hollow.
+    let gap = have.length ? NA - have[have.length - 1] + have[0] : NA;
+    for (let i = 1; i < have.length; i++) gap = Math.max(gap, have[i] - have[i - 1]);
+    if (have.length < 8 || gap * dA > SEAT.gapDeg * Math.PI / 180) continue;
+    ok[row] = 1;
+    for (let j = 0; j < NA; j++) {
+      if (Number.isFinite(E[row * NA + j])) continue;
+      let a = have[have.length - 1], b = have[0];
+      for (const h of have) { if (h < j) a = h; if (h > j) { b = h; break; } }
+      const da = (j - a + NA) % NA, db = (b - j + NA) % NA, t = da / (da + db || 1);
+      E[row * NA + j] = E[row * NA + a] * (1 - t) + E[row * NA + b] * t;
+    }
+  }
+  // The hull round each ring: across a hollow the cloth spans the chord (a Graham scan in the
+  // ring's own order round the axis, from its farthest point, which is on the hull).
+  const H = new Float64Array(rows * NA).fill(NaN), hull = new Int32Array(NA + 1);
+  const cross = (row, i, j, k) => {
+    const e = (q) => E[row * NA + (q % NA)], u = (q) => e(q) * Math.cos(q * dA), v = (q) => e(q) * Math.sin(q * dA);
+    return (u(j) - u(i)) * (v(k) - v(j)) - (v(j) - v(i)) * (u(k) - u(j));
+  };
+  for (let row = 0; row < rows; row++) {
+    if (!ok[row]) continue;
+    let s0 = 0; for (let j = 1; j < NA; j++) if (E[row * NA + j] > E[row * NA + s0]) s0 = j;
+    let n = 0;
+    for (let q = s0; q <= s0 + NA; q++) {
+      while (n >= 2 && cross(row, hull[n - 2], hull[n - 1], q) <= 0) n--;
+      hull[n++] = q;
+    }
+    for (let i = 0; i + 1 < n; i++) {
+      const a = hull[i], b = hull[i + 1], Ea = E[row * NA + (a % NA)], Eb = E[row * NA + (b % NA)];
+      H[row * NA + (a % NA)] = Ea;
+      for (let q = a + 1; q < b; q++) {
+        const sa = Math.sin((q - a) * dA), sb = Math.sin((b - q) * dA);
+        H[row * NA + (q % NA)] = Math.max(E[row * NA + (q % NA)], Ea * Eb * Math.sin((b - a) * dA) / (Ea * sa + Eb * sb));
+      }
+    }
+  }
+  // Behind, from the seat's fullest point (over the hold line, ySeat) down, never narrower than it.
+  const back = SEAT.backDeg * Math.PI / 180;
+  for (let j = 0; j < NA; j++) {
+    let off = Math.abs(j * dA - Math.PI); if (off > Math.PI) off = TAU - off;
+    const w = 1 - smooth((off - 0.7 * back) / (0.3 * back));
+    if (w <= 0) continue;
+    let best = -1, bestR = -Infinity;
+    for (let row = rows - 1; row >= 0 && yHem + row * rowM >= ySeat; row--) if (ok[row] && H[row * NA + j] > bestR) { bestR = H[row * NA + j]; best = row; }
+    for (let row = best - 1; row >= 0; row--) {
+      if (!ok[row]) continue;
+      const c = row * NA + j;
+      if (H[c] < bestR) H[c] += (bestR - H[c]) * w;
+    }
+  }
+  const lift = (row, j) => { const c = row * NA + j; return ok[row] ? Math.max(0, H[c] - E[c]) : 0; };
+  for (let g = 0; g < G; g++) {
+    if (!(base[g] > 1e-4)) continue;
+    // The point's own ring (the row it was measured in), between the two bins either side of it.
+    const row = Math.round(rowOf(gy[g])), b = binOf(gt[g]), j0 = Math.floor(b) % NA, j1 = (j0 + 1) % NA, v = b - Math.floor(b);
+    let d = lift(row, j0) * (1 - v) + lift(row, j1) * v;
+    d = Math.min(d, SEAT.maxM * scale) * smooth((yTop - gy[g]) / (SEAT.topFadeM * scale));
+    if (d > 1e-5) out[g] = base[g] + d;
+  }
+  return out;
+}
+
+/**
  * Cut one skirt in place onto the gored outline, with its seams and folds. `legs` are the
  * meshes it is kept off standing (the body, the shoes). Returns what it did, or null.
  */
@@ -297,23 +400,33 @@ export function cutSkirt(mesh, legs = []) {
   const out = new Float64Array(G);
   let moved = 0, most = 0;
   const hem = { before: 0, after: 0 };
+  // The outline first, then the seat bridged over it, then the seams and folds on that.
+  const base = new Float64Array(G);
+  for (let g = 0; g < G; g++) {
+    const y = gy[g], th = gt[g], r = gr[g];
+    base[g] = r;
+    if (!(r > 1e-4) || !(y < yA)) continue;
+    const R = ref(th, y), RA = ref(th, yA);
+    const u = clamp((yA - y) / (yA - yHem), 0, 1);
+    let T = RA + easeAt(th) * scale * flareAt(u, uK);
+    T = Math.min(R, Math.max(T, obs(th, y) + clear));
+    base[g] = r * (T / R);
+  }
+  const bridged = bridgeSeat(gy, gt, base, G, yHem, scale, yA);
+  // The back seam lies flat where the cloth is drawn taut over the seat; it shows from the knee down.
+  const backSeam = lines.length ? lines.reduce((a, s) => (angleTo(s, [Math.PI]) < angleTo(a, [Math.PI]) ? s : a)) : null;
   for (let g = 0; g < G; g++) {
     const y = gy[g], th = gt[g], r = gr[g];
     out[g] = r;
     if (!(r > 1e-4)) continue;
-    let rn = r;
-    if (y < yA) {
-      const R = ref(th, y), RA = ref(th, yA);
-      const u = clamp((yA - y) / (yA - yHem), 0, 1);
-      let T = RA + easeAt(th) * scale * flareAt(u, uK);
-      T = Math.min(R, Math.max(T, obs(th, y) + clear));
-      rn = r * (T / R);
-    }
+    let rn = bridged[g];
     // The surface: a seam's valley, and the flare's folds below the knee.
     let rel = 0;
     const fade = smooth((yA + SEAM.fadeM * scale - y) / (SEAM.fadeM * scale));
     if (seams && fade > 0) {
-      rel += seamRelief(angleTo(th, lines) / (TAU / ring), smooth((yA - y) / (SEAM.lipInM * scale))) * scale * fade;
+      const d = angleTo(th, lines), onBack = backSeam !== null && angleTo(th, [backSeam]) <= d + 1e-9;
+      const flat = onBack ? smooth((SEAT.seamTopM * scale + fr.knee - y) / (SEAT.seamFadeM * scale)) : 1;
+      rel += seamRelief(d / (TAU / ring), smooth((yA - y) / (SEAM.lipInM * scale))) * scale * fade * flat;
     }
     if (flutes && y < yA) {
       const u = clamp((yA - y) / (yA - yHem), 0, 1), w = Math.max(0, (u - uK) / (1 - uK)) ** FLUTE.power;

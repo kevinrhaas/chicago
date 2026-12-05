@@ -1,3 +1,7 @@
+## T-4015 — West Side streets from the 1870 map (5 December 2026)
+
+Between Halsted Street and Western Avenue, from Division Street to Twenty-second Street, the 1871 city now draws each street the 1870 map prints. Each sits on today's line and carries the map's name; nothing there is the reconstructed lattice any more. `tools/read_1870_streets.py` reads the map's scan along every one of today's segments in the area. It keeps 2,101 segments where the map prints a street and leaves out 344 where it prints unbroken blocks, among them Ogden Avenue north of Randolph, Elston south of Division and the Kennedy Expressway. 164 hand readings of the map's lettering name them (`streets_1870_readings.json`). 139 segments are drawn with their lettering unread. Ogden Avenue is now Southwestern Avenue, as the map letters it. Blue Island Avenue north of Twelfth and Sixteenth Street west of the rail yards, gone from today's map, are laid from the 1870 map's lines. Lots, lamps, signs, horse railways, the river front, people and Go to places were laid again on the new streets (L-1871-street-network). Map streets that no line of today follows (Eleventh, Snider, Hope, Kendall, Nixon, Plumb, Spruce and others) are not drawn yet.
+
 ## Windows renderer stability (2 December 2026)
 
 A graphics detail change can replace the directional shadow target between paced frames. The renderer now keeps the one-shot rebuild request until Three.js draws a fresh target. An Edge regression reproduces the missing target on the previous code and passes repeated resizes with zero WebGL errors. When a WebGL context loss requires a reload, the app saves a lighter graphics setting before restarting and logs the actual boot and recovery profiles. Cloud Play completes its visible and accessible progress indicators before opening the stream. Windows checkouts preserve the exact bytes of the transport bindings and their measurement fixtures.
@@ -21,6 +25,16 @@ uses the shared reconstruction rules for the rear yard. The 1911 Sanborn trace a
 later building. The Reid residence and the adjacent alley stables still stand in
 the scene.
 
+## T-3830 — Forquer Street and Chicago No. 5 (4 December 2026)
+
+Forquer Street is now on the 1871 plan, from Blue Island Avenue to Lumber Street, one block north of Taylor. It was read from the 1870 map and set between the context's Ewing and Taylor Streets (L-1871-forquer-street); 17 generic lots on its course were dropped. In free roam at 9:35, the "Chicago" No. 5 comes up Jefferson from Taylor to its plug at the corner of Forquer. Kenyon runs its line down to Taylor with Conway behind him, and the stream goes on the houses there. The engine then breaks down, and Schimmels and the fireman carry sidewalk boards to the firebox before it goes again (Andreas, vol. 2, p. 712). The scene is free roam's, from `data/fire/1871_scenes.json`, and not a stop of the jaunt: the barn stop's Little Giant "battled alone". The east end stops at Lumber Street because the context has no Ellsworth Street; Ewing Street west of Desplaines is still missing, too.
+
+## T-3830 — Firemen at the Great Fire (4 December 2026)
+
+The Great Fire jaunt's first stop now shows the Little Giant, Engine No. 6, coming up Jefferson Street. The engine stops at the DeKoven Street plug, where Musham and Campion run two lines of hose through the lot to the barn and two neighbours help hold them (Andreas, vol. 2, p. 711). The steam engine and hose carriage are new bodies on the town's wagon teams. The hose is laid as the pipemen walk it out, and each pipe plays a stream on the fire. The same scene plays in free roam at the barn's hour. That wiring had been lost in an earlier batch merge, so this change also restores every staged stop's scene in free roam.
+
+In free roam on fire night, engines and hose carriages pass with their crews riding and running, toward the fire. After 3:20 a.m., when the Water Works had burned, they head for the river. An engine drafts from the river at the end of the nearest street bridge, with its suction hose in the water and a line run back to a pipeman (Andreas, p. 710). There are no engines after the rain. Chicago No. 5 at the Forquer Street plug is not staged because Forquer Street is not drawn on the 1871 plan. The reconstruction is recorded in the liberty L-1871-firemen-3830.
+
 ## T-3965 - Visitor history in the console (2 December 2026)
 
 Cloud Play could replace successful Firestore reads with an earlier site view. The console now keeps its Firestore and starter results available to all three site views. The existing visit history is read in place. Launch-page sign-ins update the visitor profile and year entries update the profile and log together.
@@ -28,6 +42,14 @@ Cloud Play could replace successful Firestore reads with an earlier site view. T
 ## T-3966 — Sign out from your profile (2 December 2026)
 
 Settings → You shows the current account above the character editor in every year. Sign out returns to that year's sign-in screen after the session ends. If sign-out fails, the visitor can retry in place.
+
+## T-4006 — Public Places Navigator and edited GLB (4 December 2026)
+
+The dev candidate opens Wine Store and Aon Lobby in Scanned. Tidied and Emptied preserve the visitor’s Restored layout. Restored includes original furnishings, presets, browser-local named arrangements and a gallery of five public catalog models. Export model writes a textured GLB locally. Download edit plan retains the source-bound JSON.
+
+The local public launcher was exercised with desktop Chromium and Chromium touch emulation. In both rooms a real pointer drag moved a catalog chair and preserved mouse selection. Blender reopened the downloaded GLBs and matched the moved coordinates, 30-degree rotation and intended omissions. Wine Store’s exported floor used the selected photo texture and tint. Both rooms retained named layouts after reload. The desktop gallery occupied 700 of 1280 pixels. The narrow capture used a 390-pixel viewport with a scrollable sheet.
+
+Full headed-desktop, physical-device and exact-head release verification remain outstanding. This public-viewer change is independent of the held T-4003/T-4004 private import, waitlist and Visitors release.
 
 ## T-4003 — Private Places import
 
@@ -28669,5 +28691,8 @@ See [the validation notes](RESEARCH/T-3961-rooftop-flags.md).
 
 The 2021 Prairie render now shows low and middle masonry bands on the south flank and wing and the upper band wrapping the angled corner. The side yard and pickets still stand about half a metre too high in the photo comparison. The refreshed 2017 Prairie comparison still matches.
 
+## T-4011 — Indoor walking pace
+
+Both public Places start on foot at 1.2 m/s. Move shows the indoor speed and a reset. The local preference follows the visitor between rooms.
 
 T-4012 tracks the local owner-scoped CPU geometry review and textured derivatives on the private import branch. Hosted rollout depends on dev isolation.

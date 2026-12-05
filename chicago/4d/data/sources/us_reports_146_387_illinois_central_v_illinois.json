@@ -1,0 +1,28 @@
+{
+ "id": "us_reports_146_387_illinois_central_v_illinois",
+ "type": "legal",
+ "citation": "Illinois Central Railroad Company v. Illinois, 146 U.S. 387 (1892), Statement of the Case. United States Reports, vol. 146 (October Term, 1892).",
+ "author": "Supreme Court of the United States",
+ "date": "1892-12-05",
+ "describes_date": "1852-1892",
+ "repository": "U.S. Government Publishing Office, govinfo (United States Reports collection)",
+ "url": "https://www.govinfo.gov/content/pkg/USREPORTS-146/pdf/USREPORTS-146-387.pdf",
+ "locator": "Statement of the case, 146 U.S. at 403: 'The tracks northward from Twelfth street were laid upon piling placed in the waters of the lake, the shore line, which was crooked, being, at that time, at Park Row, about 400 feet from the west line of Michigan Avenue; at the foot of Monroe and Madison streets, about 90 feet; and at Randolph street, about 112 1/4 feet.' And: 'After the construction of the track as just stated, the railroad company erected a breakwater east of its roadway, upon a line parallel with the west line of Michigan Avenue, and, subsequently, filled the space, or nearly all of it, between that breakwater and its tracks, and under its tracks, with earth and stone.' The 1852 ordinance as quoted there: a width of 300 feet in the lake from the southern boundary of the public ground near Twelfth Street to the north line of Randolph Street, its inner line 'not less than 400 feet east from the west line of Michigan Avenue', and 'a continuous wall or structure of stone masonry, pier work or other sufficient material' within three years, 'not more than 300 feet east from and parallel with the western or inner line'.",
+ "tier": 3,
+ "rights_status": "public_domain",
+ "rights_note": "An opinion of the Supreme Court of the United States as printed in the United States Reports, a work of the United States Government; public domain.",
+ "asset_use": "text_only",
+ "verified": true,
+ "access_notes": "Read 2026-12-04 (T-4005) as the text of the govinfo PDF, its first 100,000 characters (the statement of the case and the ordinances it quotes); the passages above were read word for word at printed p. 403, the OCR's '112|' read as 112 1/4. The Court's opinion after the statement was not read.",
+ "note": "The court's statement of what the Illinois Central built on the lake front: the 1852 strip 300 ft wide, its inner line at least 400 ft from Michigan Avenue's west line; the tracks north of Twelfth Street on piling in the lake; a breakwater east of the roadway; the space between them and under the tracks filled with earth and stone 'subsequently', on a date the statement does not give. Compiled in 1892 from the case's record, so tier 3 for the works of 1852-1871.",
+ "what_it_supplies": [
+  "that the tracks north of Twelfth Street stood on piling in the lake",
+  "that the company built a breakwater east of its roadway, parallel with Michigan Avenue",
+  "that the space between breakwater and tracks, and under the tracks, was later filled with earth and stone, nearly all of it",
+  "the 1852 ordinance's strip: 300 ft wide, its inner line at least 400 ft east of Michigan Avenue's west line, its protecting wall at most 300 ft east of that line"
+ ],
+ "what_it_does_not_supply": [
+  "when the space between the breakwater and the tracks was filled, so whether it was water in October 1871",
+  "the breakwater's width, height or form, or the number of tracks"
+ ]
+}

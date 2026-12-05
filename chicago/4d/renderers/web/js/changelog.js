@@ -1,4 +1,114 @@
 export const CHANGELOG = [ // newest first
+  { v: 3581, ts: '2026-12-05T14:21:32.090Z', date: 'Dec 5, 2026, 8:21 AM CT', title: 'Everyone at home in 1871, by name', kind: 'feature',
+    items: [
+      'About 8,200 more 1871 directory names now live in the city: those listed by corner, block or street alone, or with a garbled number.',
+      'Cards say where about 2,300 people worked, and a workplace lists who worked there.',
+      'Every household is named, with names drawn from the directory and marked reconstructed.',
+    ] },
+  { v: 3580, ts: '2026-12-05T12:25:46.503Z', date: 'Dec 5, 2026, 6:25 AM CT', title: '1871 rebuilt on 25-foot lots, with named residents', kind: 'feature',
+    items: [
+      'Houses stand on the period\'s 25-foot lots, matching 1871\'s building count in each division.',
+      'The West Side between the river and Halsted is houses now, as Ruger\'s 1868 view shows.',
+      'A house\'s card names the people the 1871 directory lists there, and a household like those the 1870 census counted.',
+    ] },
+  { v: 3579, ts: '2026-12-05T11:32:51.495Z', date: 'Dec 5, 2026, 5:32 AM CT', title: 'Set a comfortable indoor walking pace', kind: 'feature',
+    items: [
+      'Places starts at 1.2 m/s. Adjust Walk speed in Move or reset it to the indoor default.',
+    ] },
+  { v: 3578, ts: '2026-12-05T09:19:27.054Z', date: 'Dec 5, 2026, 3:19 AM CT', title: '1871 schools, orphanages, North Market Hall and livery stables', kind: 'feature',
+    items: [
+      'Thirty-six public schools and eighteen parish schools stand at their 1871 addresses.',
+      'Ten asylums and homes, North Market Hall and twenty-five named stables join them.',
+      'Each burns or survives as it did; the Newberry School stands on the fire\'s edge.',
+    ] },
+  { v: 3577, ts: '2026-12-05T08:30:10.756Z', date: 'Dec 5, 2026, 2:30 AM CT', title: 'West Side streets drawn from the 1870 map', kind: 'feature',
+    items: [
+      'Between Halsted and Western, each street the 1870 map prints is drawn on its line with the map\'s name: Ann, Curtis, Robey, Pauline.',
+      'The made-up grid there is gone; lots and houses stand along the real blocks.',
+    ] },
+  { v: 3576, ts: '2026-12-05T07:11:48.180Z', date: 'Dec 5, 2026, 1:11 AM CT', title: 'The Illinois Central\'s outer slip is closed at its south end', kind: 'fix',
+    items: [
+      'The outer slip at the river\'s mouth no longer runs through to the lake: the 1869 harbour chart draws a crib wall across its south end, so it opens only to the river.',
+    ] },
+  { v: 3575, ts: '2026-12-05T05:05:41.611Z', date: 'Dec 4, 2026, 11:05 PM CT', title: 'The river\'s mouth matches the 1871 bird\'s-eye views', kind: 'feature',
+    items: [
+      'The Illinois Central\'s three slips are cut into its ground at the mouth, with vessels moored along their walls.',
+      'The Central elevators stand north and south beside the slips, where the 1869 harbour chart puts them.',
+      'The railway\'s made ground runs out to the south pier.',
+    ] },
+  { v: 3574, ts: '2026-12-05T03:39:35.845Z', date: 'Dec 4, 2026, 9:39 PM CT', title: 'Explore and furnish Places in four views', kind: 'feature',
+    items: [
+      'Open the scanned source, review tidying, preview the empty shell or restore furnishings.',
+      'Expand the Navigator to browse furniture photos and place pieces.',
+      'Download your edited room as a textured GLB.',
+    ] },
+  { v: 3573, ts: '2026-12-05T02:45:46.900Z', date: 'Dec 4, 2026, 8:45 PM CT', title: '1904 ladies\' skirts hang smooth over the seat walking away', kind: 'fix',
+    items: [
+      'A lady\'s skirt now hangs straight across the seat instead of following it, at every distance and on phones.',
+      'The back of a close skirt moves as one on the walk, so nothing flashes in and out behind.',
+    ] },
+  { v: 3572, ts: '2026-12-05T02:25:47.295Z', date: 'Dec 4, 2026, 8:25 PM CT', title: '1871\'s businesses, works and churches stand where the directory says', kind: 'feature',
+    items: [
+      'Shops and works across the city say who worked there, from Edwards\' 1871 directory; others show an estimated trade.',
+      'About 250 works, 100 churches, synagogues and convents, and 32 theatres, halls, colleges and hotels stand at their printed addresses.',
+      'House lots gain rear cottages, shanties, summer kitchens, conservatories and a privy on nearly every lot.',
+    ] },
+  { v: 3571, ts: '2026-12-05T00:56:55.865Z', date: 'Dec 4, 2026, 6:56 PM CT', title: 'Forquer Street drawn, and Chicago No. 5 at its plug', kind: 'feature',
+    items: [
+      'Forquer Street is on the 1871 map now, one block north of Taylor from Blue Island Avenue to Lumber Street.',
+      'At 9:35 on fire night, No. 5 works the plug at Forquer and Jefferson, breaks down, and its men burn sidewalk boards.',
+    ] },
+  { v: 3570, ts: '2026-12-04T23:58:41.036Z', date: 'Dec 4, 2026, 5:58 PM CT', title: '1871 matched to the bird\'s-eye views', kind: 'feature',
+    items: [
+      'The Illinois Central runs on its trestle in the lake, breakwater alongside; Lake Park\'s basin ends in a rounded head.',
+      'The depot yard\'s track fan shows, full of standing cars.',
+      'St. Mary\'s and First Presbyterian rebuilt as the views draw them; Holy Name, Holy Family, St. Patrick\'s and nine more churches, blocks and works added.',
+    ] },
+  { v: 3569, ts: '2026-12-04T22:47:23.276Z', date: 'Dec 4, 2026, 4:47 PM CT', title: 'People fade out, not vanish; jaunt figures clear of walls', kind: 'fix',
+    items: [
+      'Townspeople leaving the street during a jaunt dissolve where they stand instead of blinking out.',
+      'Jaunt figures standing at a hung door walk in through it.',
+      'Eleven jaunt figures in 1812, 1871 and 1904 no longer start in or walk through a building.',
+    ] },
+  { v: 3568, ts: '2026-12-04T21:56:56.040Z', date: 'Dec 4, 2026, 3:56 PM CT', title: '1871 firehouses, police stations, the Bridewell and hospitals', kind: 'feature',
+    items: [
+      'Twenty fire engine, ladder and hose houses stand at their 1871 directory addresses.',
+      'Eight police stations, the City Bridewell jail and ten hospitals join them.',
+      'Each burns or survives the Great Fire as the accounts say; the hospitals burn at their reported hours.',
+    ] },
+  { v: 3567, ts: '2026-12-04T21:56:56.040Z', date: 'Dec 4, 2026, 3:56 PM CT', title: '2021 Prairie signed off against its photograph', kind: 'fix',
+    items: [
+      '2021 Prairie, the Adams/High house, and its neighbour 2017 now match their photographs everywhere the pictures show them.',
+      'Its yard stays level with the street by the owner\'s ruling; the photograph shows the lot standing about half a metre above the walk.',
+    ] },
+  { v: 3566, ts: '2026-12-04T20:55:23.526Z', date: 'Dec 4, 2026, 2:55 PM CT', title: '1871 downtown runs lighter on phones', kind: 'improvement',
+    items: [
+      'On phones, the distant 1871 city draws less detail you could not see anyway: far railway trestles, kerbs, small sheds and landmark grounds.',
+      'Downtown 1871 now stays inside a phone\'s drawing budget at every corner we checked, and uses less memory.',
+      'Computers on Full or Balanced look the same; people, horses, carriages and wagons are all still there.',
+    ] },
+  { v: 3565, ts: '2026-12-04T20:18:05.776Z', date: 'Dec 4, 2026, 2:18 PM CT', title: 'Firemen fight the Great Fire', kind: 'feature',
+    items: [
+      'The Little Giant gallops up to the O\'Leary barn, runs two lines through the lot and plays its streams on the fire.',
+      'On fire night, steam engines and hose carts pass with their crews, toward the fire.',
+      'After the Water Works burns, engines draw water from the river at the bridges.',
+    ] },
+  { v: 3564, ts: '2026-12-04T20:00:22.176Z', date: 'Dec 4, 2026, 2:00 PM CT', title: 'Prairie Avenue households take turns outside', kind: 'fix',
+    items: [
+      'No more than three of one household are out at their front gate at once.',
+      'Everyone still comes out three times a day; big households take turns through the morning, afternoon and evening.',
+      'Those out together stand further apart on the walk and lawn.',
+    ] },
+  { v: 3563, ts: '2026-12-04T19:47:42.333Z', date: 'Dec 4, 2026, 1:47 PM CT', title: 'Greet keeps you on the actions list', kind: 'fix',
+    items: [
+      'Greet from the Nearby menu greets and stays on its row; only Examine opens the person\'s card.',
+    ] },
+  { v: 3562, ts: '2026-12-04T18:48:16.480Z', date: 'Dec 4, 2026, 12:48 PM CT', title: 'Take the helm of any 1871 boat; hulls weathered', kind: 'feature',
+    items: [
+      'Board any tug, propeller, schooner, bark or canal boat in 1871 and steer her; her crew comes along.',
+      'The swing bridges turn open as you steam up to them.',
+      'Every hull shows chalked, streaked, rusted paint with her own trim colours.',
+    ] },
   { v: 3561, ts: '2026-12-04T18:19:28.048Z', date: 'Dec 4, 2026, 12:19 PM CT', title: 'Great Fire jaunt: people in the lake, houses blown up', kind: 'feature',
     items: [
       'New stop at 7 a.m.: families stand in the lake to their waists, a wagon in the water, goods burning on the sand.',

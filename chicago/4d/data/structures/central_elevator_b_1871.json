@@ -32,19 +32,20 @@
     "note": "Built 1858 (Andreas vol. 2, pp. 374-375); standing after the fire (p. 373). The phase opens no earlier than 1866, the form the 1871 scene shows."
    },
    "position": {
-    "utm_e": 448529.328,
-    "utm_n": 4637528.491,
-    "rotation_deg": 92.29,
+    "utm_e": 448652.874,
+    "utm_n": 4637355.363,
+    "rotation_deg": 5.18,
     "symbolic_location": "On the Illinois Central's ground at the mouth of the river, its south bank, east of A.",
     "confidence": "inferred",
     "sources": [
      "andreas_1885_v2",
+     "usace_chicago_harbor_august_1869",
      "mitchell_1870_chicago_map"
     ],
-    "note": "Beside A at the mouth on the railway's ground (Andreas vol. 2, p. 374), east of it as the engraving draws them; 'the Illinois Central elevator, just north of the once magnificent depot of the company', the one building left standing there (p. 739). Its spot along the bank, where T-3859 first set it, is the project's. Its river face is on the dock line 38 m off the channel's centre on the 1871 plan's river (traced from Mitchell's 1870 map), its long side along the bank. The footprint's origin is local E 1456.63 N 132.69.",
+    "note": "Beside A at the mouth on the railway's ground (Andreas vol. 2, p. 374), east of it as the engraving draws them; 'the Illinois Central elevator, just north of the once magnificent depot of the company', the one building left standing there (p. 739). T-4005 set it where the Corps of Engineers' chart of August 1869 draws a house beside the railway's east slip, at that slip's head, its long side north and south along the slip's east wall; the chart draws it about 200 feet long, before the 1869 enlargement Andreas gives, so its south end is the chart's and it runs on north along the slip to its 300 feet. Davis's 1871 view draws the Central elevator (his key 1) so, its long side to the lake front and its end at the water. The chart is set on the 1871 plan by one shift (L-1871-river-mouth-slips-4005), so its spot is good to some tens of metres. Its water face is on the slip's wall, its siding on the side away from it. The footprint's origin is local E 1580.17 N -40.44.",
     "derivation": {
      "method": "not_derivable",
-     "reason": "Set on the 1871 plan's river line by tools/elevators_1871.py from the station its note argues; no traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."
+     "reason": "Set by tools/elevators_1871.py where the Corps of Engineers' 1869 chart draws it (data/traces/harbor_1869/), the chart set on the 1871 plan by the shift L-1871-river-mouth-slips-4005 states; the chart has no absolute registration to recompute it from."
     }
    },
    "footprint": {
@@ -79,7 +80,7 @@
      "andreas_1885_v2",
      "harpers_weekly_1859_illinois_central_depot"
     ],
-    "note": "'Elevator \"B\" is 100 by 300 feet on the ground' (Andreas vol. 2, p. 375). Its heights are the 1859 engraving's proportions to its 100-foot width (the shoulders' wall 16 m, the bin house 15 m wide to its eave at 34 m, its ridge 37 m, the small lantern on the ridge); the engraving was made ten years before the 1869 enlargement, so its length is Andreas's and its height the picture's. The engine house adjoins at its west end, on the land side."
+    "note": "'Elevator \"B\" is 100 by 300 feet on the ground' (Andreas vol. 2, p. 375). Its heights are the 1859 engraving's proportions to its 100-foot width (the shoulders' wall 16 m, the bin house 15 m wide to its eave at 34 m, its ridge 37 m, the small lantern on the ridge); the engraving was made ten years before the 1869 enlargement, so its length is Andreas's and its height the picture's. The engine house adjoins at its south end, on the land side."
    },
    "form": {
     "composition": {

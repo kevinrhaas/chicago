@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "content_version": 8,
+  "content_version": 10,
   "category": "The Great Fire",
   "menu_group": "Stories",
   "menu_rank": 1,
@@ -41,6 +41,8 @@
         "lee",
         "alarm",
         "wind",
+        "little-giant",
+        "little-giant-lines",
         "drought",
         "goods",
         "stand",
@@ -53,7 +55,7 @@
         "lee"
       ],
       "stage": {
-        "caption": "Neighbours come out into DeKoven Street to watch the barn burn, and families carry what they can out of the cottages behind it.",
+        "caption": "Neighbours watch the barn burn and carry out what they can. The Little Giant gallops up; Musham and Campion run two lines of hose through the lot, and neighbours help hold them.",
         "liberty": "L-1871-great-fire-jaunt",
         "cast": [
           {
@@ -94,7 +96,24 @@
               -310.83,
               -1948.62
             ],
-            "heading": 339.3
+            "heading": 339.3,
+            "beats": [
+              {
+                "t": 9.5,
+                "walk": [
+                  [
+                    -308.0,
+                    -1956.2
+                  ],
+                  [
+                    -303.6,
+                    -1957.1
+                  ]
+                ],
+                "pace": "brisk",
+                "heading": 332.9
+              }
+            ]
           },
           {
             "extra": "fire_oleary_barn_watch_4",
@@ -104,7 +123,24 @@
               -309.51,
               -1948.32
             ],
-            "heading": 336.0
+            "heading": 336.0,
+            "beats": [
+              {
+                "t": 9.5,
+                "walk": [
+                  [
+                    -307.7,
+                    -1956.6
+                  ],
+                  [
+                    -302.2,
+                    -1957.5
+                  ]
+                ],
+                "pace": "brisk",
+                "heading": 331.2
+              }
+            ]
           },
           {
             "extra": "fire_oleary_barn_flee_0",
@@ -146,6 +182,10 @@
               {
                 "t": 4,
                 "walk": [
+                  [
+                    -307.9,
+                    -1955.7
+                  ],
                   [
                     -304.34,
                     -1955.91
@@ -242,6 +282,523 @@
             ],
             "carry": "featherbed",
             "tier": "desktop"
+          },
+          {
+            "extra": "fire_little_giant_driver",
+            "dress": "anonymous_working_driver_1904",
+            "wear": "fireman_1871",
+            "name": "The Little Giant's driver (unnamed)",
+            "about": "The engine's driver: unnamed; his place on the engine is reconstructed.",
+            "at": [
+              -358.0,
+              -1968.6
+            ],
+            "heading": 0.0,
+            "ride": {
+              "team": "hay_wagon_dekoven_1871",
+              "seat": [
+                0.2,
+                1.49,
+                1.16
+              ],
+              "heading": 0.0
+            }
+          },
+          {
+            "extra": "fire_little_giant_engineer",
+            "dress": "anonymous_working_driver_1904",
+            "wear": "fireman_1871",
+            "name": "The Little Giant's engineer (unnamed)",
+            "about": "He keeps the fire and the steam; unnamed, his place on the engine is reconstructed.",
+            "at": [
+              -358.0,
+              -1968.6
+            ],
+            "heading": 0.0,
+            "pose": "stand",
+            "ride": {
+              "team": "hay_wagon_dekoven_1871",
+              "seat": [
+                0.22,
+                0.52,
+                -1.66
+              ],
+              "heading": 0.0
+            }
+          },
+          {
+            "extra": "fire_little_giant_hose_driver",
+            "dress": "anonymous_working_driver_1904",
+            "wear": "fireman_1871",
+            "name": "The hose carriage's driver (unnamed)",
+            "about": "He drives the company's hose carriage; unnamed, his place is reconstructed.",
+            "at": [
+              -367.9,
+              -1985.5
+            ],
+            "heading": 0.0,
+            "ride": {
+              "team": "express_wagon_state_madison_1871",
+              "seat": [
+                0.0,
+                1.59,
+                1.04
+              ],
+              "heading": 0.0
+            }
+          },
+          {
+            "extra": "fire_little_giant_musham",
+            "dress": "anonymous_working_driver_1904",
+            "wear": "fireman_1871",
+            "look": "faded",
+            "name": "William Musham",
+            "about": "Foreman of the \"Little Giant\" No. 6, who laid the first line through the O'Leary lot (Andreas, vol. 2, p. 711); his figure is reconstructed.",
+            "at": [
+              -360.1,
+              -1967.4
+            ],
+            "heading": 0.0,
+            "pose": "stand",
+            "ride": {
+              "team": "hay_wagon_dekoven_1871",
+              "seat": [
+                -0.22,
+                0.52,
+                -1.66
+              ],
+              "heading": 0.0,
+              "until": 10.5
+            },
+            "beats": [
+              {
+                "t": 10.5,
+                "place": [
+                  -360.1,
+                  -1967.4
+                ],
+                "heading": 71.6
+              },
+              {
+                "t": 10.7,
+                "walk": [
+                  [
+                    -358.6,
+                    -1966.9
+                  ]
+                ],
+                "pace": "run"
+              },
+              {
+                "t": 11.4,
+                "hands": "pipe",
+                "walk": [
+                  [
+                    -356.8,
+                    -1960.6
+                  ],
+                  [
+                    -316.2,
+                    -1959.7
+                  ],
+                  [
+                    -311.6,
+                    -1957.2
+                  ],
+                  [
+                    -311.3,
+                    -1947.2
+                  ],
+                  [
+                    -308.4,
+                    -1946.0
+                  ],
+                  [
+                    -308.3,
+                    -1933.0
+                  ],
+                  [
+                    -308.0,
+                    -1923.0
+                  ],
+                  [
+                    -311.6,
+                    -1921.3
+                  ]
+                ],
+                "pace": "flee",
+                "heading": 239.0
+              }
+            ]
+          },
+          {
+            "extra": "fire_little_giant_campion",
+            "dress": "anonymous_working_driver_1904",
+            "wear": "fireman_1871",
+            "name": "John Campion",
+            "about": "Assistant foreman of the \"Little Giant\" No. 6, who with Musham did \"the pipe-work\" (Andreas, vol. 2, p. 711); his figure is reconstructed.",
+            "at": [
+              -357.2,
+              -1970.3
+            ],
+            "heading": 0.0,
+            "pose": "sit",
+            "ride": {
+              "team": "hay_wagon_dekoven_1871",
+              "seat": [
+                -0.2,
+                1.49,
+                1.16
+              ],
+              "heading": 0.0,
+              "until": 10.5
+            },
+            "beats": [
+              {
+                "t": 10.5,
+                "place": [
+                  -357.2,
+                  -1970.3
+                ],
+                "heading": 284.0
+              },
+              {
+                "t": 10.7,
+                "walk": [
+                  [
+                    -358.4,
+                    -1970.0
+                  ]
+                ],
+                "pace": "run"
+              },
+              {
+                "t": 11.8,
+                "hands": "pipe",
+                "walk": [
+                  [
+                    -361.3,
+                    -1970.2
+                  ],
+                  [
+                    -361.3,
+                    -1962.4
+                  ],
+                  [
+                    -318.0,
+                    -1961.6
+                  ],
+                  [
+                    -309.6,
+                    -1958.6
+                  ],
+                  [
+                    -309.5,
+                    -1947.6
+                  ],
+                  [
+                    -307.7,
+                    -1945.6
+                  ],
+                  [
+                    -307.6,
+                    -1934.0
+                  ],
+                  [
+                    -307.8,
+                    -1931.2
+                  ],
+                  [
+                    -311.0,
+                    -1931.1
+                  ]
+                ],
+                "pace": "flee",
+                "heading": 300.8
+              }
+            ]
+          },
+          {
+            "extra": "fire_oleary_neighbour_hose_0",
+            "dress": "peck_philip_1835",
+            "name": "A neighbour holding the hose (unnamed)",
+            "about": "One of the men the firemen called on \"in carrying and holding their hose and pipes\" (Andreas, vol. 2, p. 711).",
+            "at": [
+              -305.6,
+              -1957.6
+            ],
+            "heading": 336.4,
+            "beats": [
+              {
+                "t": 24.0,
+                "walk": [
+                  [
+                    -311.6,
+                    -1957.2
+                  ],
+                  [
+                    -311.3,
+                    -1947.2
+                  ],
+                  [
+                    -308.4,
+                    -1946.0
+                  ],
+                  [
+                    -308.3,
+                    -1933.0
+                  ],
+                  [
+                    -308.0,
+                    -1923.0
+                  ],
+                  [
+                    -310.06,
+                    -1922.03
+                  ]
+                ],
+                "pace": "run",
+                "heading": 295.4
+              },
+              {
+                "t": 37.1,
+                "hands": "line"
+              }
+            ]
+          },
+          {
+            "extra": "fire_oleary_neighbour_hose_1",
+            "dress": "mahoney_patrick_1835",
+            "name": "A neighbour holding the hose (unnamed)",
+            "about": "One of the men the firemen called on \"in carrying and holding their hose and pipes\" (Andreas, vol. 2, p. 711).",
+            "at": [
+              -304.2,
+              -1958.2
+            ],
+            "heading": 334.6,
+            "beats": [
+              {
+                "t": 26.8,
+                "walk": [
+                  [
+                    -309.6,
+                    -1958.6
+                  ],
+                  [
+                    -309.5,
+                    -1947.6
+                  ],
+                  [
+                    -307.7,
+                    -1945.6
+                  ],
+                  [
+                    -307.6,
+                    -1934.0
+                  ],
+                  [
+                    -307.8,
+                    -1931.2
+                  ],
+                  [
+                    -309.3,
+                    -1931.15
+                  ]
+                ],
+                "pace": "run",
+                "heading": 271.7
+              },
+              {
+                "t": 37.3,
+                "hands": "line"
+              }
+            ]
+          }
+        ],
+        "teams": [
+          {
+            "team": "hay_wagon_dekoven_1871",
+            "at": [
+              -367.3,
+              -2004.0
+            ],
+            "heading": 0.0,
+            "body": "steamer",
+            "working": 15.9,
+            "beats": [
+              {
+                "t": 1.0,
+                "walk": [
+                  [
+                    -367.8,
+                    -1982.0
+                  ],
+                  [
+                    -364.0,
+                    -1971.0
+                  ],
+                  [
+                    -358.0,
+                    -1968.6
+                  ]
+                ],
+                "pace": 4.5,
+                "heading": 90.0
+              }
+            ]
+          },
+          {
+            "team": "express_wagon_state_madison_1871",
+            "at": [
+              -367.1,
+              -2022.0
+            ],
+            "heading": 0.0,
+            "body": "hose_carriage",
+            "beats": [
+              {
+                "t": 5.0,
+                "walk": [
+                  [
+                    -367.9,
+                    -1985.5
+                  ]
+                ],
+                "pace": 4.5,
+                "heading": 0.0
+              }
+            ]
+          }
+        ],
+        "hoses": [
+          {
+            "team": "hay_wagon_dekoven_1871",
+            "side": "l",
+            "path": [
+              [
+                -358.6,
+                -1966.9
+              ],
+              [
+                -356.8,
+                -1960.6
+              ],
+              [
+                -316.2,
+                -1959.7
+              ],
+              [
+                -311.6,
+                -1957.2
+              ],
+              [
+                -311.3,
+                -1947.2
+              ],
+              [
+                -308.4,
+                -1946.0
+              ],
+              [
+                -308.3,
+                -1933.0
+              ],
+              [
+                -308.0,
+                -1923.0
+              ],
+              [
+                -311.6,
+                -1921.3
+              ]
+            ],
+            "pipe": "fire_little_giant_musham",
+            "holders": [
+              "fire_oleary_neighbour_hose_0"
+            ],
+            "aim": {
+              "e": -318.6,
+              "n": -1925.5,
+              "y": 3.2
+            },
+            "stream": 33.0
+          },
+          {
+            "team": "hay_wagon_dekoven_1871",
+            "side": "r",
+            "path": [
+              [
+                -358.4,
+                -1970.0
+              ],
+              [
+                -361.3,
+                -1970.2
+              ],
+              [
+                -361.3,
+                -1962.4
+              ],
+              [
+                -318.0,
+                -1961.6
+              ],
+              [
+                -309.6,
+                -1958.6
+              ],
+              [
+                -309.5,
+                -1947.6
+              ],
+              [
+                -307.7,
+                -1945.6
+              ],
+              [
+                -307.6,
+                -1934.0
+              ],
+              [
+                -307.8,
+                -1931.2
+              ],
+              [
+                -311.0,
+                -1931.1
+              ]
+            ],
+            "pipe": "fire_little_giant_campion",
+            "holders": [
+              "fire_oleary_neighbour_hose_1"
+            ],
+            "aim": {
+              "e": -317.2,
+              "n": -1927.4,
+              "y": 2.8
+            },
+            "stream": 33.8
+          }
+        ],
+        "suction": [
+          {
+            "team": "hay_wagon_dekoven_1871",
+            "side": "r",
+            "to": {
+              "e": -355.6,
+              "n": -1972.9
+            },
+            "from": 11.9
+          }
+        ],
+        "props": [
+          {
+            "kind": "hydrant",
+            "at": [
+              -355.6,
+              -1972.9
+            ],
+            "heading": 0.0
           }
         ]
       }
@@ -4112,7 +4669,7 @@
         "blasts": [
           {
             "t": 26.0,
-            "building": "context1871_core_0088_000_n_03"
+            "building": "context1871_core_0088_000_n_06"
           }
         ]
       }
@@ -4662,6 +5219,24 @@
       "locator": "p. 709, Andreas vol. II (1885), Internet Archive historyofchicago02andr plain-text OCR read as corrected: the report of the Board of Police and Fire Commissioners, 1871"
     },
     {
+      "id": "little-giant",
+      "text": "The \"Little Giant\", engine No. 6, took the plug at DeKoven and Jefferson streets and laid its hose through Patrick O'Leary's lot: \"For more than thirty minutes this engine battled alone.\" Its foreman, William Musham: \"It was too much for us.\"",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "locator": "p. 711, Andreas vol. II (1885), Internet Archive historyofchicago02andr plain-text OCR read as corrected: the statement of William Musham, foreman of the \"Little Giant\" No. 6"
+    },
+    {
+      "id": "little-giant-lines",
+      "text": "Musham: \"the engine was in position at the corner of DeKoven and Jefferson streets. With John Campion, assistant, they laid a line through Patrick O'Leary's lot\". \"A second line was quickly laid from the same engine\". \"When we took out the single-line there was so much propelling power that one man could not hold the pipe\". Campion: there was \"no one but Foreman Musham and himself to do the pipe-work\", and \"The men were obliged to call for such aid as could be obtained, in carrying and holding their hose and pipes.\"",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "locator": "p. 711, Andreas vol. II (1885), Internet Archive historyofchicago02andr plain-text OCR read as corrected: the statements of William Musham and John Campion, of the \"Little Giant\" No. 6"
+    },
+    {
       "id": "drought",
       "text": "Andreas: \"One and a half inches of rain fell in Chicago on the 3d of July, but from that date to the time of the fire, on the 9th of October, only two and a half inches fell, whereas the quantity falling in that line had averaged eight and three-quarter inches in former years.\"",
       "confidence": "attested",
@@ -4692,15 +5267,6 @@
       "confidence": "reconstructed",
       "sources": [],
       "liberty": "L-1871-great-fire-jaunt"
-    },
-    {
-      "id": "little-giant",
-      "text": "The \"Little Giant\", engine No. 6, took the plug at DeKoven and Jefferson streets and laid its hose through Patrick O'Leary's lot: \"For more than thirty minutes this engine battled alone.\" Its foreman, William Musham: \"It was too much for us.\"",
-      "confidence": "attested",
-      "sources": [
-        "andreas_1885_v2"
-      ],
-      "locator": "p. 711, Andreas vol. II (1885), Internet Archive historyofchicago02andr plain-text OCR read as corrected: the statement of William Musham, foreman of the \"Little Giant\" No. 6"
     },
     {
       "id": "riley",
@@ -5202,6 +5768,7 @@
   ],
   "liberties": [
     "L-1871-great-fire-jaunt",
-    "L-1871-fire-night-3814"
+    "L-1871-fire-night-3814",
+    "L-1871-firemen-3830"
   ]
 }

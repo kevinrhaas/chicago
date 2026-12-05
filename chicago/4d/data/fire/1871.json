@@ -1387,7 +1387,8 @@
   "rock_island_elevator_a_1871",
   "rock_island_elevator_b_1871",
   "armour_dole_elevator_1871",
-  "wabash_avenue_methodist_church_1871"
+  "wabash_avenue_methodist_church_1871",
+  "newberry_school_1871"
  ],
  "structures": {
   "st_michaels_church_1871": {
@@ -1844,7 +1845,7 @@
    "fate": "survives",
    "note": "T-3917: Andreas p. 739: the church 'stood its ground nobly' behind the houses blown up on its west, and 'nothing took fire except the ornamental tower on the northeast corner of the building', put out by a citizen volunteer; p. 740: it was still standing on the northwest corner of Wabash Avenue and Harrison Street after the fire."
   },
-  "context1871_core_0088_000_n_03": {
+  "context1871_core_0088_000_n_06": {
    "fate": "collapses",
    "note": "T-3917: the small frame house on Harrison Street's north side, by the Wabash Avenue Methodist Church in the account (the 1871 town's own cottage on the lot next east of the corner stands for it, its make reconstructed): 'an extremely dangerous customer', blown up 'not until after it had so far been enveloped in flame as to seriously endanger the church' (Andreas p. 739).",
    "burning_by": {
@@ -1855,6 +1856,326 @@
     ],
     "note": "Andreas p. 739: it was alight before it was blown up; the hour is the Harrison Street line's, a little before the blast (blasts below)."
    }
+  },
+  "long_john_engine_house_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "titsworth_engine_house_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "rice_engine_house_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "coventry_engine_house_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "gund_engine_house_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "rescue_hook_ladder_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "rehm_engine_house_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "huck_hose_house_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "hose_elevator_house_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "third_precinct_police_station_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "larrabee_police_station_1871": {
+   "fate": "collapses",
+   "note": "A frame building: burned to the ground. T-3955."
+  },
+  "city_bridewell_1871": {
+   "fate": "collapses",
+   "note": "A frame building: burned to the ground. T-3955.",
+   "burning_by": {
+    "t": "1871-10-09T02:15",
+    "grade": "inferred",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Andreas pp. 729-730: the Post's reporter reached Polk Street bridge 'At two o'clock'; the fire leapt the river into the lumber south of Polk Street and the Bridewell's wooden buildings were 'In a moment ... in flames'. A quarter past two is inferred."
+   }
+  },
+  "womens_childrens_hospital_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955.",
+   "burning_by": {
+    "t": "1871-10-09T09:00",
+    "grade": "attested",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Andreas p. 547: 'The building took fire about 9 o'clock on Monday morning, October 9, 1871.'"
+   }
+  },
+  "deaconess_hospital_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "jewish_hospital_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955.",
+   "burning_by": {
+    "t": "1871-10-09T11:00",
+    "grade": "attested",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Andreas p. 537: 'destroyed in the fire of 1871, at about 11 o'clock a. m., on Monday'"
+   }
+  },
+  "alexian_brothers_hospital_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955.",
+   "burning_by": {
+    "t": "1871-10-09T16:00",
+    "grade": "attested",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Andreas p. 537: 'the fire reaching the building at 4 o'clock p. m., on Monday'"
+   }
+  },
+  "lake_hospital_1871": {
+   "fate": "collapses",
+   "note": "A frame building: burned to the ground. T-3955.",
+   "burning_by": {
+    "t": "1871-10-10T02:00",
+    "grade": "attested",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Andreas p. 536: 'The fire reached the hospital at about two o'clock on Tuesday morning'"
+   }
+  },
+  "eye_ear_infirmary_1871": {
+   "fate": "collapses",
+   "note": "A frame building: burned to the ground. T-3955.",
+   "burning_by": {
+    "t": "1871-10-09T03:30",
+    "grade": "attested",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Andreas p. 535: 'the hospital was destroyed by the great fire, which reached the building about 3:30 a. m., on Monday'"
+   }
+  },
+  "marine_hospital_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "jones_school_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955.",
+   "burning_by": {
+    "t": "1871-10-09T02:00",
+    "grade": "inferred",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Andreas lists the Jones among the school-houses the fire destroyed; the corner of Clark and Harrison stands on the burnt district's southern edge, which the fire reached once it crossed the river south of Van Buren, a little before the Bridewell at Polk Street (about two o'clock). Two o'clock is inferred."
+   }
+  },
+  "kinzie_school_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "franklin_school_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "ogden_school_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "pearson_street_primary_1871": {
+   "fate": "collapses",
+   "note": "A frame building: burned to the ground. T-3955."
+  },
+  "elm_street_primary_1871": {
+   "fate": "collapses",
+   "note": "A frame building: burned to the ground. T-3955."
+  },
+  "north_branch_primary_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "lasalle_street_primary_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955.",
+   "burning_by": {
+    "t": "1871-10-10T01:00",
+    "grade": "inferred",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Andreas lists the LaSalle-street Primary, 'Clark Street near North Avenue', among the school-houses the fire destroyed; the fire reached North Avenue and the park's edge late on the Monday night. One o'clock on the Tuesday morning is inferred."
+   }
+  },
+  "holy_name_school_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "st_josephs_school_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "st_marys_girls_school_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "st_mary_of_the_lake_school_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "st_michaels_school_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "st_pauls_second_school_1871": {
+   "fate": "collapses",
+   "note": "A frame building: burned to the ground. T-3955."
+  },
+  "german_english_school_van_buren_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "magdalen_asylum_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "newsboys_home_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "nursery_half_orphan_asylum_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "st_vincent_house_of_providence_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "st_pauls_orphan_asylum_1871": {
+   "fate": "collapses",
+   "note": "A frame building: burned to the ground. T-3955."
+  },
+  "st_mary_st_joseph_orphan_asylum_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "north_market_hall_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "schall_trudell_stable_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "egleston_stable_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "yott_stable_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "rinne_stable_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "lingle_stable_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "campbell_stable_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "hanchett_carter_stable_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "newton_stable_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "nau_stable_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "dutton_stable_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "howes_stable_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "us_express_stables_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "brookman_skinner_stable_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "schuman_stable_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "gillett_stable_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "mortran_stable_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "healy_stable_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "doughty_stable_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "niemann_stable_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "cregan_stable_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "sheppard_stable_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "smith_flagg_stable_1871": {
+   "fate": "walls_stand",
+   "note": "Brick: burned out, its walls left standing. T-3955."
+  },
+  "millemann_stable_1871": {
+   "fate": "collapses",
+   "note": "A frame building: burned to the ground. T-3955."
   }
  },
  "blasts": [
@@ -1862,7 +2183,7 @@
    "id": "harrison_state_corner",
    "label": "The wooden building on the north-east corner of State and Harrison",
    "buildings": [
-    "context1871_core_0088_000_n_02"
+    "context1871_core_0088_000_n_03"
    ],
    "t": "1871-10-09T09:45",
    "grade": "attested",
@@ -1890,7 +2211,7 @@
    "id": "harrison_frame_by_church",
    "label": "The small frame building between the double brick and the Methodist church",
    "buildings": [
-    "context1871_core_0088_000_n_03"
+    "context1871_core_0088_000_n_06"
    ],
    "t": "1871-10-09T10:06",
    "grade": "attested",

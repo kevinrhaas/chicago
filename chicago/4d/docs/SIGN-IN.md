@@ -362,13 +362,7 @@ service cloud.firestore {
       allow read: if isStaff();
       allow create: if request.auth != null
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid', 'email', 'method', 'year', 'surface', 'destination', 'device', 'site', 'at'])
-        && ((request.resource.data.get('surface', 'years') == 'years'
-             && 'year' in request.resource.data && request.resource.data.year is string && request.resource.data.year.matches('[0-9]{4}')
-             && request.resource.data.get('destination', request.resource.data.year) == request.resource.data.year)
-          || (request.resource.data.get('surface', '') == 'places'
-             && !('year' in request.resource.data)
-             && request.resource.data.destination in ['aon-lobby', 'wine-store']))
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'method', 'year', 'device', 'site', 'at'])
         && request.resource.data.email is string && request.resource.data.email.size() <= 254
         && (!('site' in request.resource.data) || request.resource.data.site in ['live', 'dev', 'local']);
     }
@@ -597,24 +591,6 @@ service cloud.firestore {
         && request.resource.data.email == email
         && words(request.resource.data.name, 80) && words(request.resource.data.year, 4)
         && words(request.resource.data.check, 80) && request.resource.data.at == request.time;
-    }
-    // Places invitations are independent of Cloud Play and app downloads.
-    match /placesImportWaitlist/{email} {
-      allow get, delete: if (verified() && myEmail() == email) || isAdmin();
-      allow list: if isAdmin();
-      allow create: if verified() && myEmail() == email
-        && !exists(/databases/$(database)/documents/placesImportAccess/$(email))
-        && request.resource.data.keys().hasOnly(['email', 'at'])
-        && request.resource.data.email == email && request.resource.data.at == request.time;
-    }
-    match /placesImportAccess/{email} {
-      allow get, delete: if (verified() && myEmail() == email) || isAdmin();
-      allow list: if isAdmin();
-      allow create: if isAdmin()
-        && exists(/databases/$(database)/documents/placesImportWaitlist/$(email))
-        && !existsAfter(/databases/$(database)/documents/placesImportWaitlist/$(email))
-        && request.resource.data.keys().hasOnly(['email', 'at'])
-        && request.resource.data.email == email && request.resource.data.at == request.time;
     }
     // T-3956 (owner, 2026-12-01): the Mac and PC preview. A signed-in player without the
     // `preview` right asks for it by their own verified address, saying which build (mac, pc

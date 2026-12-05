@@ -18,6 +18,7 @@ export function readFurnitureCatalog(value) {
     if (!slug(id) || seen.has(id)
         || ![name, category, description].every(text)
         || typeof model !== 'string' || !model.endsWith('.glb') || !slug(model.slice(0, -4))
+        || (piece.thumbnail !== undefined && piece.thumbnail !== id + '.webp')
         || !pair(footprint, positive) || !positive(height)
         || !Number.isSafeInteger(bytes) || bytes < 20
         || typeof sha256 !== 'string' || !digest.test(sha256) || !object(provenance)) {

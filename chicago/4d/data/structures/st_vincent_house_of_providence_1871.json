@@ -1,0 +1,392 @@
+{
+  "id": "st_vincent_house_of_providence_1871",
+  "name": "St. Vincent's House of Providence, Huron Street",
+  "archetype": "landmark_1871",
+  "function": {
+    "value": "asylum",
+    "confidence": "attested",
+    "sources": [
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "St. Vincent's House of Providence. No. 301 Huron Street."
+  },
+  "built": {
+    "value": 1866,
+    "confidence": "reconstructed",
+    "sources": [
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "No date of building is read; 1866 is reconstructed, bounded by its listing at the place in the 1871 directory."
+  },
+  "research_note": "ST. VINCENT'S HOUSE OF PROVIDENCE, HURON STREET, built by T-3955 (Kevin 2026-12-04, asked what civic buildings were missing: 'Schools, asylums, markets next'; 'Oh plus the parochial schools too'; of stables, 'i am wondering if we are missing a bunch of those'). St. Vincent's House of Providence. No. 301 Huron Street. Read in: 'Hospitals and Asylums', 'Asylums' (front matter; djvu.txt lines 5726-5770); the 1909 renumbering table's Chicago Avenue (old 36 = new 511 West, 86 = 427 West: the North Division's cross streets counted east from the river, even numbers south; the other cross streets taken to number alike). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-schools-3955).",
+  "phases": [
+    {
+      "id": "asylum_1871",
+      "documented_range": {
+        "from": "1866-01-01",
+        "to": "1871-10-09",
+        "confidence": "inferred",
+        "sources": [
+          "edwards_chicago_directory_1871"
+        ],
+        "note": "Standing by 1866 (reconstructed) and listed in the 1871 directory; burned in the fire of 8-10 October 1871."
+      },
+      "position": {
+        "utm_e": 447619.694,
+        "utm_n": 4638310.265,
+        "rotation_deg": 359.43,
+        "symbolic_location": "Huron Street between Clark and Dearborn Streets.",
+        "confidence": "reconstructed",
+        "sources": [
+          "edwards_chicago_directory_1871"
+        ],
+        "note": "'St. Vincent House of Providence - 301 Huron' (the directory). Huron's old numbers counted east from the river at Chicago Avenue's spacing put No. 301 at about 66 W; odd numbers north. The Third Precinct station stands on that block's north side (the directory), so the house is set a few lots west of it. Inferred from the neighbouring street's table, so reconstructed in place. Slid 2 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E 547.0 N 914.5, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+        "derivation": {
+          "method": "not_derivable",
+          "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."
+        }
+      },
+      "footprint": {
+        "polygon": [
+          [
+            -11.0,
+            -7.5
+          ],
+          [
+            11.0,
+            -7.5
+          ],
+          [
+            11.0,
+            7.5
+          ],
+          [
+            -11.0,
+            7.5
+          ]
+        ],
+        "confidence": "reconstructed",
+        "sources": [
+          "edwards_chicago_directory_1871"
+        ],
+        "note": "22.0 m across the front by 15.0 m deep: the period's type for its use, reconstructed."
+      },
+      "form": {
+        "composition": {
+          "value": {
+            "blocks": [
+              {
+                "name": "the asylum: day rooms below, dormitories over them",
+                "box": [
+                  -11.0,
+                  -7.5,
+                  11.0,
+                  7.5
+                ],
+                "storeys": [
+                  4.2,
+                  4.0,
+                  3.8
+                ],
+                "wall": "brick_red",
+                "trim": "stone_trim",
+                "water_table": 0.45,
+                "belts": [
+                  1,
+                  2
+                ],
+                "cornice": {
+                  "kind": "bracketed",
+                  "proj": 0.6,
+                  "brackets": 0.6
+                },
+                "roof": {
+                  "kind": "mansard",
+                  "h": 3.8,
+                  "covering": "slate",
+                  "dormers": {
+                    "S": {
+                      "kind": "arched",
+                      "w": 1.2,
+                      "h": 2.0,
+                      "body": "wood_trim",
+                      "at": [
+                        2.75,
+                        8.25,
+                        13.75,
+                        19.25
+                      ]
+                    },
+                    "N": {
+                      "kind": "arched",
+                      "w": 1.2,
+                      "h": 2.0,
+                      "body": "wood_trim",
+                      "at": [
+                        2.75,
+                        8.25,
+                        13.75,
+                        19.25
+                      ]
+                    }
+                  }
+                },
+                "faces": {
+                  "S": {
+                    "bays": {
+                      "n": 7,
+                      "margin": 1.8
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.7,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.7,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.5,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      }
+                    ],
+                    "pilasters": [
+                      {
+                        "s": 0.4,
+                        "w": 0.8,
+                        "proj": 0.12
+                      },
+                      {
+                        "s": 21.6,
+                        "w": 0.8,
+                        "proj": 0.12
+                      }
+                    ],
+                    "override": [
+                      {
+                        "bays": [
+                          3
+                        ],
+                        "storeys": [
+                          0
+                        ],
+                        "kind": "door_round",
+                        "w": 1.9,
+                        "h": 3.4,
+                        "sill": 0.0,
+                        "hood": "arch"
+                      }
+                    ]
+                  },
+                  "E": {
+                    "bays": {
+                      "n": 5,
+                      "margin": 1.8
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.7,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.7,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.5,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      }
+                    ]
+                  },
+                  "W": {
+                    "bays": {
+                      "n": 5,
+                      "margin": 1.8
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.7,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.7,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.5,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      }
+                    ]
+                  },
+                  "N": {
+                    "bays": {
+                      "n": 7,
+                      "margin": 1.8
+                    },
+                    "storeys": [
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.7,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.7,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.5,
+                        "sill": 0.9,
+                        "hood": "cornice"
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "steps": [
+              {
+                "block": 0,
+                "face": "S",
+                "s0": 9.6,
+                "s1": 12.4,
+                "n": 6,
+                "rise": 0.167,
+                "tread": 0.233
+              }
+            ],
+            "towers": [
+              {
+                "name": "the bell cupola",
+                "at": [
+                  0.0,
+                  0.0
+                ],
+                "z0": 15.4,
+                "plan": "square",
+                "wall": "clapboard",
+                "stages": [
+                  {
+                    "w": 2.8,
+                    "h": 2.6,
+                    "cornice": true,
+                    "cornice_proj": 0.25,
+                    "openings": {
+                      "kind": "round",
+                      "w": 0.9,
+                      "h": 1.69,
+                      "sill": 0.4,
+                      "hood": "none",
+                      "count": 1
+                    }
+                  }
+                ],
+                "cap": {
+                  "kind": "dome",
+                  "h": 1.82,
+                  "covering": "tin"
+                },
+                "finial": 0.8
+              }
+            ],
+            "chimneys": [
+              {
+                "at": [
+                  -9.5,
+                  0.0
+                ],
+                "z0": 12.0,
+                "h": 4.6,
+                "w": 0.8,
+                "d": 0.8,
+                "material": "brick_wall",
+                "cap": true,
+                "cap_material": "stone_trim"
+              },
+              {
+                "at": [
+                  9.5,
+                  0.0
+                ],
+                "z0": 12.0,
+                "h": 4.6,
+                "w": 0.8,
+                "d": 0.8,
+                "material": "brick_wall",
+                "cap": true,
+                "cap_material": "stone_trim"
+              }
+            ],
+            "fire": {
+              "fate": "burned",
+              "left": "walls",
+              "sources": [
+                "edwards_chicago_directory_1871"
+              ],
+              "note": "Within the burnt district (data/fire/1871.json); burned with its quarter. What stood afterwards is reconstructed."
+            },
+            "note": "No picture of this building is read: its form is the period's type for a asylum or home at the size its use needs (forms.py), reconstructed; see L-1871-civic-schools-3955.",
+            "sources": [
+              "edwards_chicago_directory_1871"
+            ]
+          },
+          "confidence": "reconstructed",
+          "sources": [
+            "edwards_chicago_directory_1871"
+          ],
+          "note": "The period's type for its use, at its use's size; see L-1871-civic-schools-3955."
+        }
+      }
+    }
+  ],
+  "land_owner": {
+    "value": "The ground was entered by Alexander Wolcott, 29 September 1830",
+    "confidence": "inferred",
+    "sources": [
+      "isa_public_domain_land_tract_sales"
+    ],
+    "note": "THE MARGIN IS 100 m: this footprint stands that far inside the tract's nearest boundary, which is more than twice the working horizontal uncertainty of anything traced off the 1834 sheets (about 20 m), so the assignment survives the error the construction carries. WHAT THIS ROW CLAIMS AND WHAT IT DOES NOT. It claims that the tract the Illinois State Archives' land-sale register describes contains this structure's committed position — the patent for this ground was ENTERED by this man on this date. It does not claim he still held the ground on 1 July 1835, that he lived here, or that he ever stood on it: a sale is a transaction, and the register's only column about residence names a county. THE SECTION LINES ARE CONSTRUCTED, NOT TRACED (L219): the grid is carried from the single PLSS corner at State & Madison, on the plat's own east-west bearing, in nominal one-mile squares.",
+    "tract": "E2NE of section 09, T39N R14E",
+    "entries": [
+      "ls0056"
+    ],
+    "date_purchased": "1830-09-29",
+    "type_of_sale": "canal land sale",
+    "margin_m": 100.0,
+    "generated_by": "tools/resolve_land_tracts.py --build"
+  }
+}

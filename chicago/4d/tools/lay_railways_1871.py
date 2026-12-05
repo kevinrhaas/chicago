@@ -375,6 +375,38 @@ def crib_edges(ce, field):
     return out
 
 
+def breakwater_runs(bw, byid):
+    """T-4005: the Illinois Central's breakwater outside its trestle, a free-standing line of stone-filled
+    timber cribs in the lake (the court's statement of the case, 146 U.S. 387 at 403: 'a breakwater east of
+    its roadway'; Ruger 1868 draws it beyond the pile trestle). It is laid as two crib runs back to back, a
+    face on each side and their tops meeting on its centre line `offset_m` east of the track `along`, so
+    railway-decks.js draws it as it draws the made ground's edge; `top_m` is its own, below the rails."""
+    t = byid[bw["along"]]
+    pts = [p[:2] for p in t["centreline_local_m"]]
+    lo, hi = bw["from_n"], bw["to_n"]
+    cum = cumulative(pts); step = bw.get("step_m", 4.0)
+    pc = [p for p in (point_at(pts, cum, i * step)[0] for i in range(int(cum[-1] // step) + 1)) if lo <= p[1] <= hi]
+    if len(pc) < 3:
+        return []
+    half = bw["width_m"] / 2
+    east = {"face": [], "inner": [], "outward": []}; west = {"face": [], "inner": [], "outward": []}
+    for k, p in enumerate(pc):
+        a = pc[max(0, k - 1)]; b = pc[min(len(pc) - 1, k + 1)]
+        d = unit(b[0] - a[0], b[1] - a[1])
+        nrm = (d[1], -d[0])
+        if nrm[0] < 0:
+            nrm = (-nrm[0], -nrm[1])                  # east, to the lake
+        c = (p[0] + nrm[0] * bw["offset_m"], p[1] + nrm[1] * bw["offset_m"])
+        for run, sgn in ((east, 1), (west, -1)):
+            run["face"].append([round(c[0] + sgn * nrm[0] * half, 2), round(c[1] + sgn * nrm[1] * half, 2)])
+            run["inner"].append([round(c[0], 2), round(c[1], 2)])
+            run["outward"].append([round(sgn * nrm[0], 4), round(sgn * nrm[1], 4)])
+    out = []
+    for run in (east, west):
+        out.append({**run, "length_m": round(cumulative(run["face"])[-1], 1), "top_m": bw["top_m"], "kind": "breakwater"})
+    return out
+
+
 def build(spec, plan, field):
     frames = {k: Frame(v["origin"], v["bearing_deg"]) for k, v in spec["frames"].items()}
     corridors = {r["id"]: r for r in plan["railways"]}
@@ -652,7 +684,8 @@ def build(spec, plan, field):
                             "note": row["note"]},
            "stations": stations, "turntables": spec.get("turntables", []),
            **({"crib_edge": {**{k: v for k, v in spec["crib_edge"].items() if k not in ("box", "level_m", "min_e", "reach_m", "inner_pad_m", "outer_below_m", "inner_above_m", "min_run_m")},
-                             "runs": crib_edges(spec["crib_edge"], field)}} if "crib_edge" in spec else {}),
+                             "runs": crib_edges(spec["crib_edge"], field) + (breakwater_runs(spec["breakwater"], byid) if "breakwater" in spec else [])}} if "crib_edge" in spec else {}),
+           **({"breakwater": {k: v for k, v in spec["breakwater"].items() if k not in ("along", "from_n", "to_n", "step_m")}} if "breakwater" in spec else {}),
            "statistics": {"tracks": len(tracks), "track_km": round(math.fsum(t["length_m"] for t in tracks) / 1000, 2),
                           "switches": len(switches),
                           "deck_m": {k: round(math.fsum(d["to_s"] - d["from_s"] for t in tracks for d in t["deck"] if d["kind"] == k), 1) for k in ("trestle", "bridge")}}}

@@ -22,7 +22,8 @@
         "sourceSha256": "faa9f97fdcf33cac60fe050a7cce5eb00d127598923b065501a791f497e54929",
         "license": "Chicago 4D project owner confirmed public sharing of this Matterport sample on 2026-12-02.",
         "prototype": "lounge-south-aisle-pedestal-table"
-      }
+      },
+      "thumbnail": "cafe-table.webp"
     },
     {
       "id": "armchair",
@@ -45,7 +46,8 @@
         "sourceSha256": "faa9f97fdcf33cac60fe050a7cce5eb00d127598923b065501a791f497e54929",
         "license": "Chicago 4D project owner confirmed public sharing of this Matterport sample on 2026-12-02.",
         "prototype": "lounge-south-aisle-chair-left"
-      }
+      },
+      "thumbnail": "armchair.webp"
     },
     {
       "id": "stool",
@@ -68,7 +70,8 @@
         "sourceSha256": "faa9f97fdcf33cac60fe050a7cce5eb00d127598923b065501a791f497e54929",
         "license": "Chicago 4D project owner confirmed public sharing of this Matterport sample on 2026-12-02.",
         "prototype": "checkout-stool-west"
-      }
+      },
+      "thumbnail": "stool.webp"
     },
     {
       "id": "shelving",
@@ -91,7 +94,8 @@
         "sourceSha256": "faa9f97fdcf33cac60fe050a7cce5eb00d127598923b065501a791f497e54929",
         "license": "Chicago 4D project owner confirmed public sharing of this Matterport sample on 2026-12-02.",
         "prototype": "north-case-shelf-5"
-      }
+      },
+      "thumbnail": "shelving.webp"
     },
     {
       "id": "floor-lamp",
@@ -110,7 +114,8 @@
         "type": "original-design",
         "credit": "Chicago 4D",
         "note": "An original furnishing for the shared kit, with modeled fittings and authored linen and satin-brass textures."
-      }
+      },
+      "thumbnail": "floor-lamp.webp"
     }
   ]
 }

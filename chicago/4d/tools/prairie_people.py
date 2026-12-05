@@ -207,19 +207,21 @@ APART_M = 0.8
 APART_SIDE_M = tuple(x / 2 for x in range(-12, 13))
 
 
-def outdoor_points(pid, door, rings, taken=()):
+def outdoor_points(pid, door, rings, taken=(), near=()):
     """Where `pid`'s outdoor spans stand and walk to: (at, end) in local E/N, the seeded
     first choice (0.8 m out, up to 1.5 m along, a 3 m walk along the frontage) where it is clear,
     else the nearest clear one; where no way out from the door keeps a skirt's width (a narrow
     gate in a front railing), the nearest whose way out keeps the body itself clear (CORE_M);
     None when the frontage has none. `taken`: places already given others; one
-    APART_M from all of them is chosen where any is, else one as above."""
+    APART_M from all of them is chosen where any is, else one as above. `near`: those of them
+    out at the same hours (T-3553); one SPREAD_M from those is chosen first where the frontage has it."""
     angle = math.radians(door['outward_deg']); de, dn = math.sin(angle), math.cos(angle)
     base = (door['step']['local_e'], door['step']['local_n'])
     side = (draw(pid, 'side') - .5) * 3
     pt = lambda o, s: (round(base[0] + o * de + s * dn, 2), round(base[1] + o * dn - s * de, 2))
     own = lambda q: all(math.hypot(q[0] - t[0], q[1] - t[1]) >= APART_M for t in taken)
-    for apart in ((True, False) if taken else (False,)):
+    spread = lambda q: own(q) and all(math.hypot(q[0] - t[0], q[1] - t[1]) >= SPREAD_M for t in near)
+    for apart in ((spread, own, False) if near else (own, False) if taken else (False,)):
         # a place apart may be further along the frontage (a big household at a short stoop)
         sides = sorted({round(side, 6), *(APART_SIDE_M if apart else SIDE_M)}, key=lambda s: (abs(s - side), s))
         for r in (None, CORE_M):
@@ -227,7 +229,7 @@ def outdoor_points(pid, door, rings, taken=()):
             for o in OUT_M:
                 for s in sides:
                     at = pt(o, s)
-                    if (apart and not own(at)) or not rings.clear_point(at, STAND_M) or not leg(base, at):
+                    if (apart and not apart(at)) or not rings.clear_point(at, STAND_M) or not leg(base, at):
                         continue
                     for length in WALK_M:
                         for sign in (1, -1):
@@ -287,11 +289,12 @@ def paved_at(walk, e, n, inset=0.0):
     return edge + inset <= u <= edge + PUBLIC_WALK_M - inset and abs(s - axis) <= 6.0
 
 
-def sweep_points(pid, door, walk, rings, taken=()):
+def sweep_points(pid, door, walk, rings, taken=(), near=()):
     """Where a maid sweeping the entrance stands and sweeps on to: (at, end, heading_deg) in local
     E/N, both on paving (`paved_at`), clear of what is built (STAND_M), the way out to `at` from
     the door's answering place and the way between them keeping a skirt's width off it, `at`
-    APART_M from every place already given; None where the walk has no such place."""
+    APART_M from every place already given (and SPREAD_M from `near`, those out at her hours, where
+    the paving has room: T-3553); None where the walk has no such place."""
     import check_house_walks as hw
     legs, pl, edge = walk
     world = hw.to_world(pl)
@@ -320,19 +323,21 @@ def sweep_points(pid, door, walk, rings, taken=()):
         cands.append(((edge + 0.6, end_axis + k * 0.8), 'public'))
     own = lambda q: all(math.hypot(q[0] - t[0], q[1] - t[1]) >= APART_M for t in taken)
     base = (door['step']['local_e'], door['step']['local_n'])
+    spread = lambda q: own(q) and all(math.hypot(q[0] - t[0], q[1] - t[1]) >= SPREAD_M for t in near)
     # Where the way out from the stoop's foot to her left of the middle is pinched (a stoop's cheek,
     # a gate), nearer the middle.
-    for off in sorted({widest, widest / 2, 0.0}, reverse=True):
-        for (u, s), where in cands:
-            at = body(u, s, off)
-            if (not paved_at(walk, *at, inset=0.05) or not own(at) or not rings.clear_point(at, STAND_M)
-                    or not rings.clear_leg(base, at)):
-                continue
-            for d in SWEEP_ALONG_M:
-                for sign in (1, -1):
-                    q = body(u + sign * d, s, off) if where == 'leg' else body(u, s + sign * d, off)
-                    if paved_at(walk, *q, inset=0.05) and rings.clear_point(q, STAND_M) and rings.clear_leg(at, q):
-                        return at, q, heading
+    for apart in ((spread, own) if near else (own,)):
+        for off in sorted({widest, widest / 2, 0.0}, reverse=True):
+            for (u, s), where in cands:
+                at = body(u, s, off)
+                if (not paved_at(walk, *at, inset=0.05) or not apart(at) or not rings.clear_point(at, STAND_M)
+                        or not rings.clear_leg(base, at)):
+                    continue
+                for d in SWEEP_ALONG_M:
+                    for sign in (1, -1):
+                        q = body(u + sign * d, s, off) if where == 'leg' else body(u, s + sign * d, off)
+                        if paved_at(walk, *q, inset=0.05) and rings.clear_point(q, STAND_M) and rings.clear_leg(at, q):
+                            return at, q, heading
     return None
 
 
@@ -354,16 +359,110 @@ def scene_rings(door_data):
     return pb.Rings(rings)
 
 
-def routine(pid, home, door, role, age=None, rings=None, taken=None, walk=None):
+# T-3553 (the owner, 2026-12-04, 1912 Prairie at 9:15 on 1 July, ten of the Lowdens' household at
+# the front gate and walk at once: "i like that there are people outside in 1904 but sometimes it
+# gets excessively crowded could you prevent crowds there?"): a household takes turns out of its
+# front door. Each outing of the day (the morning one, the afternoon one, the evening talk) keeps
+# its season's length where the household is small; a big household's are shortened alike for all
+# of them (`fair`) and laid one after another through the hours about them (`WINDOWS`), so that no
+# more than OUT_AT_ONCE of it are out before its door at any moment. Nobody loses an outing: every
+# resident is still out three times a day, in every season. A child under supervision brings an
+# adult out with them (human-days.js carePair), so their outing counts twice.
+OUT_AT_ONCE = 3
+QUARTER_H = 0.25
+SEASONS = (([11, 12, 1, 2], .5, .5), ([3, 4, 9, 10], 1, 1), (None, 1.5, 1.5))
+WINDOWS = {'adult': ((7.5, 12.5), (12.5, 18.0), (18.0, 21.5)),
+           'child': ((9.0, 13.0), (13.0, 17.0), (17.0, 19.5)),
+           'teen': ((9.0, 13.0), (13.0, 17.0), (17.0, 21.0))}
+# ...and those of it out together stand apart (T-3553): SPREAD_M between any two whose outings meet,
+# where the frontage has such places, else APART_M as before.
+SPREAD_M = 1.6
+
+
+def wishes(pid, role, season):
+    """The (start, length) of each of the day's three outings as the routine first had them."""
+    months, morning, evening = SEASONS[season]
+    if role in CHILD_HEIGHT:
+        length = (.5, 1, 1.5)[season]
+        return [(10, length), (15, length), (17, length / 2)]
+    shift = int(draw(pid, 'shift') * 4) / 2
+    return [(8 + shift, morning), (15 + shift, morning), (18, evening)]
+
+
+def kind_of(role, age):
+    if role not in CHILD_HEIGHT:
+        return 'adult'
+    return 'child' if age is not None and age < 12 else 'teen'
+
+
+def floor_q(x):
+    return math.floor(x / QUARTER_H + 1e-9) * QUARTER_H
+
+
+def household_times(members):
+    """members: [(pid, role, age)] behind one front door. Returns {pid: [[(start, length) x 3] per
+    season]}, at most OUT_AT_ONCE of them (a supervised child and the adult with them two) out at
+    any quarter hour, each outing within its window and after the one before it."""
+    out = {pid: [None] * len(SEASONS) for pid, _r, _a in members}
+    weight = {pid: 2 if role in CHILD_HEIGHT and (age is None or age < 12) else 1 for pid, role, age in members}
+    total = sum(weight.values())
+    # Children first (their adult comes with them), then a seeded turn order.
+    order = sorted(members, key=lambda m: (m[1] not in CHILD_HEIGHT, draw(m[0], 'turn')))
+    slots = int(24 / QUARTER_H)
+    for si in range(len(SEASONS)):
+        load = [0] * slots
+        for pid, role, age in order:
+            kind = kind_of(role, age)
+            want, summer = wishes(pid, role, si), wishes(pid, role, len(SEASONS) - 1)
+            got, after = [], 0.0
+            for k, (start, length) in enumerate(want):
+                lo, hi = WINDOWS[kind][k]
+                # Shortened alike for every one of a big household, never below a quarter hour, and
+                # in proportion to the season's own length (a winter outing stays the shorter).
+                fair = OUT_AT_ONCE * (hi - lo) / total * length / summer[k][1]
+                length = min(length, max(QUARTER_H, floor_q(fair)))
+                lo = max(lo, after)
+                w = weight[pid]
+                best = None
+                for ln in [length - QUARTER_H * j for j in range(int(length / QUARTER_H)) if length - QUARTER_H * j >= QUARTER_H]:
+                    starts = [lo + QUARTER_H * j for j in range(int((hi - ln - lo) / QUARTER_H + 1e-9) + 1)]
+                    starts.sort(key=lambda t: (abs(t - start), t))
+                    for t in starts:
+                        a, b = round(t / QUARTER_H), round((t + ln) / QUARTER_H)
+                        if all(load[q] + w <= OUT_AT_ONCE for q in range(a, b)):
+                            best = (t, ln)
+                            break
+                    if best:
+                        break
+                if best is None:
+                    # Never dropped: the least crowded quarter hour in the window.
+                    t = min((lo + QUARTER_H * j for j in range(int((hi - QUARTER_H - lo) / QUARTER_H + 1e-9) + 1)),
+                            key=lambda t: (load[round(t / QUARTER_H)], abs(t - start)))
+                    best = (t, QUARTER_H)
+                t, ln = best
+                for q in range(round(t / QUARTER_H), round((t + ln) / QUARTER_H)):
+                    load[q] += w
+                got.append((round(t, 2), round(ln, 2)))
+                after = t + ln
+            out[pid][si] = got
+    return out
+
+
+def meets(a, b):
+    """True where any outing of time table `a` overlaps one of `b` in the same season."""
+    return any(x[0] < y[0] + y[1] and y[0] < x[0] + x[1] for sa, sb in zip(a, b) for x in sa for y in sb)
+
+
+def routine(pid, home, door, role, age=None, rings=None, taken=None, walk=None, times=None, near=()):
     # All outdoor points are beyond the answering place, along its frontage, clear of what is built
     # there, and (T-3553) apart from those already given (`taken`). A maid's are on the paving she
     # sweeps (`walk`, front_walks), not the lawn beside it.
     heading = door['outward_deg']
-    swept = sweep_points(pid, door, walk, rings, taken if taken is not None else ()) if role == 'maid' and walk and rings is not None else None
+    swept = sweep_points(pid, door, walk, rings, taken if taken is not None else (), near) if role == 'maid' and walk and rings is not None else None
     if swept:
         got, heading = (swept[0], swept[1]), swept[2]
     else:
-        got = outdoor_points(pid, door, rings, taken if taken is not None else ()) if rings is not None else None
+        got = outdoor_points(pid, door, rings, taken if taken is not None else (), near) if rings is not None else None
     # A maid with no paving she can reach before her door sees to the entrance; she does not sweep
     # the lawn (human-tasks.js reads 'seeing to' as looking it over).
     chore = 'sweeping the entrance' if swept or role != 'maid' or rings is None else 'seeing to the entrance'
@@ -384,18 +483,20 @@ def routine(pid, home, door, role, age=None, rings=None, taken=None, walk=None):
         def outside(a, b, doing, activity):
             return {'from': a, 'to': b, 'indoors': False, 'at': at, 'activity': activity, 'doing': doing, **({'to_point': end} if activity == 'walk' else {})}
         days = []
-        for months, length in [([11, 12, 1, 2], .5), ([3, 4, 9, 10], 1), (None, 1.5)]:
-            little = age < 5
-            days.append({**({'dates': {'months': months}} if months else {}), 'spans': [
+        little = age < 5
+        for si, (months, _m, _e) in enumerate(SEASONS):
+            (a, la), (b, lb), (c, lc) = times[si] if times else wishes(pid, role, si)
+            supper = 20 if age < 12 else 21.5
+            days.append({**({'dates': {'months': months}} if months else {}), 'spans': [s for s in [
                 inside(0, 7, 'sleeping in household care' if little else 'sleeping'),
-                inside(7, 10, 'breakfast and indoor play' if little else 'breakfast and lessons or reading'),
-                outside(10, 10 + length, 'a short walk with a household adult' if age < 12 else 'taking the air near home', 'walk'),
-                inside(10 + length, 15, 'meal, indoor play and a nap' if little else 'lessons, a meal and indoor occupations'),
-                outside(15, 15 + length, 'playing near home with a household adult' if age < 12 else 'a walk along the frontage', 'walk'),
-                inside(15 + length, 17, 'indoor play and family time'),
-                outside(17, 17 + length / 2, 'a conversation with a household member', 'talk'),
-                inside(17 + length / 2, 20 if age < 12 else 21.5, 'supper and family time'),
-                inside(20 if age < 12 else 21.5, 24, 'sleeping') ]})
+                inside(7, a, 'breakfast and indoor play' if little else 'breakfast and lessons or reading'),
+                outside(a, a + la, 'a short walk with a household adult' if age < 12 else 'taking the air near home', 'walk'),
+                inside(a + la, b, 'meal, indoor play and a nap' if little else 'lessons, a meal and indoor occupations'),
+                outside(b, b + lb, 'playing near home with a household adult' if age < 12 else 'a walk along the frontage', 'walk'),
+                inside(b + lb, c, 'indoor play and family time'),
+                outside(c, c + lc, 'a conversation with a household member', 'talk'),
+                inside(c + lc, supper, 'supper and family time'),
+                inside(supper, 24, 'sleeping') ] if s['from'] < s['to']]})
         return days
     work = {'gentleman': 'taking a walk along the house frontage', 'lady': 'taking the air and visiting along the frontage',
             'coachman': 'checking the approach before the next carriage trip',
@@ -412,16 +513,15 @@ def routine(pid, home, door, role, age=None, rings=None, taken=None, walk=None):
             s['spots'] = [end]     # on along the paving as she sweeps, never off it (human-days.js)
         return s
     days = []
-    shift = int(draw(pid, 'shift') * 4) / 2
-    for months, morning, evening in [([11, 12, 1, 2], .5, .5), ([3, 4, 9, 10], 1, 1), (None, 1.5, 1.5)]:
-        a = 8 + shift; b = 15 + shift
+    for si, (months, _m, _e) in enumerate(SEASONS):
+        (a, la), (b, lb), (c, lc) = times[si] if times else wishes(pid, role, si)
         spans = [indoors(0, 6.5, 'sleeping'), indoors(6.5, a, 'breakfast and preparations for the day'),
-                 outdoors(a, a + morning, work, 'walk' if role in ('gentleman', 'lady', 'companion') else 'work'),
-                 indoors(a + morning, 12.5, 'household duties' if role not in ('gentleman', 'lady') else 'correspondence and personal business'),
-                 indoors(12.5, b, 'meal and afternoon duties'), outdoors(b, b + morning, work, 'walk'),
-                 indoors(b + morning, 18, 'preparing for the evening'),
-                 outdoors(18, 18 + evening, 'a conversation with a household member or neighbour', 'talk'),
-                 indoors(18 + evening, 22, 'supper and evening duties'), indoors(22, 24, 'sleeping')]
+                 outdoors(a, a + la, work, 'walk' if role in ('gentleman', 'lady', 'companion') else 'work'),
+                 indoors(a + la, 12.5, 'household duties' if role not in ('gentleman', 'lady') else 'correspondence and personal business'),
+                 indoors(12.5, b, 'meal and afternoon duties'), outdoors(b, b + lb, work, 'walk'),
+                 indoors(b + lb, c, 'preparing for the evening'),
+                 outdoors(c, c + lc, 'a conversation with a household member or neighbour', 'talk'),
+                 indoors(c + lc, 22, 'supper and evening duties'), indoors(22, 24, 'sleeping')]
         days.append({**({'dates': {'months': months}} if months else {}), 'spans': [s for s in spans if s['from'] < s['to']]})
     return days
 
@@ -507,17 +607,29 @@ def generate():
     walks = front_walks()
     roles = {x['person']: x.get('role') for x in catalog}
     taken = []
+    for entry in inside + care:
+        ds = byhome[entry['home']]
+        entry['door'] = next((d for d in ds if d['id'] == entry['door']), ds[0])['id']
+    # T-3553: a household takes turns out of its door (household_times), and those out together
+    # stand apart (`near`).
+    times, placed = {}, {}
+    for door_id in sorted({x['door'] for x in inside}):
+        members = [(x['person'], roles[x['person']], x.get('age_1904')) for x in inside if x['door'] == door_id]
+        times.update(household_times(members))
     # The maids are placed first (T-3553), so the little paving before a door is theirs to sweep
     # and not already stood on by the rest of the household, who stand where they like.
     for entry in sorted(inside + care, key=lambda x: roles.get(x['person']) != 'maid'):
         ds = byhome[entry['home']]
-        door = next((d for d in ds if d['id'] == entry['door']), ds[0])
-        entry['door'] = door['id']
+        door = next(d for d in ds if d['id'] == entry['door'])
         if entry.get('care_only'):
             entry['day'] = [{'spans': [{'from': a, 'to': b, 'indoors': True, 'where': entry['home'], 'doing': doing} for a, b, doing in [(0, 7, 'sleeping in household care'), (7, 10, 'being fed and cared for'), (10, 12, 'playing quietly in household care'), (12, 15, 'being fed or taking a nap'), (15, 18, 'awake with a household caregiver'), (18, 24, 'receiving evening care or sleeping')]]}]
         else:
-            entry['day'] = routine(entry['person'], entry['home'], door, roles[entry['person']], entry.get('age_1904'), rings,
-                                   taken, walks.get(entry['home']) if door['id'].endswith(':front') else None)
+            pid = entry['person']
+            near = [at for q, at in placed.items() if q[0] == door['id'] and meets(times[pid], times[q[1]])]
+            entry['day'] = routine(pid, entry['home'], door, roles[pid], entry.get('age_1904'), rings,
+                                   taken, walks.get(entry['home']) if door['id'].endswith(':front') else None,
+                                   times[pid], near)
+            placed[(door['id'], pid)] = taken[-1]
         entry.setdefault('routine_liberty', LIBERTY)
     # Keep the door compiler's canonical byte representation as well as its values.
     outputs['data/humans/doors_1904.json'] = json.dumps(door_data, indent=1) + '\n'

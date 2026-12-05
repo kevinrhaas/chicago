@@ -200,6 +200,14 @@ const ELM_MID_H = 20;
  */
 const FADE_S = 0.8;
 /**
+ * T-4014 — THE PHONE LETS THE FARTHEST ELMS GO. Street elms are not culled (CULL_PER_M), but the city
+ * on its 25-foot lots set half again as many of them down its streets (6,746 to 9,521), and from
+ * downtown looking south the phone's `light` tier drew about 28,000 more triangles of distant
+ * crowns. On `light` only, a stem goes past this many metres per metre of its height (a 20 m
+ * elm at 3 km, about four pixels on a 780-px phone); every other tier keeps them all.
+ */
+const LIGHT_CULL_PER_M = 150;
+/**
  * T-3885 — THE OUTER STREETS' TREES (street-canopy.js). The nearest of them are stood in this many
  * pool stems of the grown wood, within the mid ring and this far past it, so a tree a visitor
  * walks under is a grown elm; the rest are the canopy's far and distant crowns.
@@ -449,7 +457,7 @@ export async function createStreetTrees({
           // A few crowns stand for the file; the context keeps its nominal dimensions.
           const grown = new TreeInstances({ level: wantDetail, shadowM: rings.mid, name: 'street-trees',
             variants: (count) => Math.max(1, Math.min(variants, 3, count)), levels: LV, fadeS: FADE_S,
-            castFar: true });
+            castFar: true, cullPerM: wantDetail === 'light' ? LIGHT_CULL_PER_M : null });
           for (const p of placed) {
             const h = grown.add(specFor(p.t, wantMode, spec, date), p.t.e, p.y, -p.t.n, p.t.scale ?? 1,
               { yaw: (p.t.yaw_deg ?? 0) * Math.PI / 180, variant: p.variant });

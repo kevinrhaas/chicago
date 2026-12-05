@@ -72,6 +72,12 @@ export function migratePaceDefaults(saved) {
   return s;
 }
 
+// Shared by the Places Move control and ground walker. Historical and immersive
+// movement continue to use PACES.walk and its existing preference.
+export const PLACES_WALK = Object.freeze({
+  ...PACES.walk, settingKey: 'placesWalkSpeed', defaultSpeed: 1.2, minSpeed: 0.4, maxSpeed: 3,
+});
+
 /** The slider value for a pace: the stored setting, clamped to the pace's range. */
 export function paceSpeed(pace, settings = {}) {
   const p = typeof pace === 'string' ? PACES[pace] : pace;

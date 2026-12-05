@@ -1,0 +1,364 @@
+{
+ "id": "central_high_school_1871",
+ "name": "Central High School, West Monroe Street",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "school",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2"
+  ],
+  "note": "The Chicago High School, the city's one high school, with its normal department (George Howland, principal). Monroe Street between Halsted and Desplaines Streets."
+ },
+ "built": {
+  "value": 1856,
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2"
+  ],
+  "note": "Built 1856 (vol. 2, 'The Schools', the public schools one by one and the schools the fire destroyed (djvu.txt lines 28370-29330): 'the Central High School building was completed in the fall of 1856')."
+ },
+ "research_note": "CENTRAL HIGH SCHOOL, WEST MONROE STREET, built by T-3955 (Kevin 2026-12-04, asked what civic buildings were missing: 'Schools, asylums, markets next'; 'Oh plus the parochial schools too'; of stables, 'i am wondering if we are missing a bunch of those'). The Chicago High School, the city's one high school, with its normal department (George Howland, principal). Monroe Street between Halsted and Desplaines Streets. Read in: City and County Record, 'Schools and Boundaries of Districts' (Internet Archive OCR djvu.txt lines 5048-5446); vol. 2, 'The Schools', the public schools one by one and the schools the fire destroyed (djvu.txt lines 28370-29330): 'the Central High School building was completed in the fall of 1856'. No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-schools-3955).",
+ "phases": [
+  {
+   "id": "school_1871",
+   "documented_range": {
+    "from": "1856-01-01",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2"
+    ],
+    "note": "Standing by 1856 (attested) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
+   },
+   "position": {
+    "utm_e": 446411.008,
+    "utm_n": 4636690.462,
+    "rotation_deg": 180.0,
+    "symbolic_location": "South side of West Monroe Street between Desplaines and Halsted Streets.",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2"
+    ],
+    "note": "'High School - Monroe, bet. Halsted and Desplaines' (the directory). The side and the place along the block are reconstructed. Its middle stands at local E -661.7 N -705.3, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      -15.0,
+      -10.0
+     ],
+     [
+      15.0,
+      -10.0
+     ],
+     [
+      15.0,
+      10.0
+     ],
+     [
+      -15.0,
+      10.0
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2"
+    ],
+    "note": "30.0 m across the front by 20.0 m deep: the period's type for its use, reconstructed."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "blocks": [
+       {
+        "name": "the school-house: class-rooms on every floor, the assembly hall at the top",
+        "box": [
+         -15.0,
+         -10.0,
+         15.0,
+         10.0
+        ],
+        "storeys": [
+         4.4,
+         4.2,
+         4.1
+        ],
+        "wall": "brick_red",
+        "trim": "stone_trim",
+        "water_table": 0.45,
+        "belts": [
+         1,
+         2
+        ],
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.6,
+         "brackets": 0.6
+        },
+        "roof": {
+         "kind": "hip",
+         "h": 4.4,
+         "eave": 0.55,
+         "covering": "slate"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "n": 11,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.4,
+            "w": 0.8,
+            "proj": 0.12
+           },
+           {
+            "s": 29.6,
+            "w": 0.8,
+            "proj": 0.12
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             5
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_round",
+            "w": 1.9,
+            "h": 3.4,
+            "sill": 0.0,
+            "hood": "arch"
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "n": 6,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 6,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 11,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         }
+        }
+       }
+      ],
+      "steps": [
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 13.4,
+        "s1": 16.6,
+        "n": 6,
+        "rise": 0.167,
+        "tread": 0.25
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         -13.8,
+         8.0
+        ],
+        "z0": 12.7,
+        "h": 5.4,
+        "w": 0.8,
+        "d": 0.8,
+        "material": "brick_wall",
+        "cap": true,
+        "cap_material": "stone_trim"
+       },
+       {
+        "at": [
+         13.8,
+         8.0
+        ],
+        "z0": 12.7,
+        "h": 5.4,
+        "w": 0.8,
+        "d": 0.8,
+        "material": "brick_wall",
+        "cap": true,
+        "cap_material": "stone_trim"
+       }
+      ],
+      "towers": [
+       {
+        "name": "the tower over the front door",
+        "at": [
+         0.0,
+         -10.2
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "brick_red",
+        "stages": [
+         {
+          "w": 5.0,
+          "h": 12.7,
+          "cornice": true,
+          "cornice_proj": 0.2
+         },
+         {
+          "w": 4.4,
+          "h": 4.2,
+          "openings": {
+           "kind": "round",
+           "w": 1.2,
+           "h": 2.6,
+           "sill": 0.8,
+           "hood": "arch",
+           "count": 1
+          },
+          "cornice": true,
+          "cornice_proj": 0.35
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 5.0,
+         "covering": "slate"
+        },
+        "finial": 1.2
+       }
+      ],
+      "fire": {
+       "fate": "survived",
+       "left": "whole",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "Outside the burnt district (data/fire/1871.json): it stood."
+      },
+      "note": "No picture of this building is read: its form is the period's type for a school-house at the size its use needs (forms.py), reconstructed; see L-1871-civic-schools-3955.",
+      "sources": [
+       "edwards_chicago_directory_1871",
+       "andreas_1885_v2"
+      ]
+     },
+     "confidence": "reconstructed",
+     "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+     ],
+     "note": "The period's type for its use, at its use's size; see L-1871-civic-schools-3955."
+    }
+   }
+  }
+ ]
+}

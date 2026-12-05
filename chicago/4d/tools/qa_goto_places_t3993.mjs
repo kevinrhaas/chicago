@@ -87,7 +87,7 @@ try {
   // structure too (Parmelee's stables, 2026-12-04), so it is not a place's to pass.
   if (SCENE === '1871' && !BEFORE && process.env.QA_WALK) {
     // QA_WALK_CMP names a structure to walk to the same way, to tell a place's ride from a ride's.
-    const walks = [{ kind: 'place', id: process.env.QA_WALK_TO || 'landmark:st_marys_madison_wabash_1871' }];
+    const walks = [{ kind: 'place', id: process.env.QA_WALK_TO || 'landmark:church_of_the_messiah_1871' }];
     if (process.env.QA_WALK_CMP) walks.push({ kind: 'structure', id: process.env.QA_WALK_CMP });
     for (const target of walks) {
       const walked = await page.evaluate(async (target) => {

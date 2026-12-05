@@ -15,7 +15,7 @@ import { isTyping } from './controls/pointerlock.js';
 import { formatDistance, formatHeight, formatSpeed, formatStature, normalUnitSystem } from './units.js';
 import { createGoTo } from './goto.js';
 import { PACES } from './travel.js';
-import { migratePaceDefaults, PACE_DEFAULTS_VERSION } from './travel-settings.js';
+import { migratePaceDefaults, PACE_DEFAULTS_VERSION, PLACES_WALK, paceSpeed } from './travel-settings.js';
 import { GROUND_MODES, groundPace as groundOf, nextPace, moveView, travelModeFor, arriveOf } from './move-modes.js';
 import { jauntsFollowFrom } from './getting-there.js';
 import { versionBadge } from './structure-versions.js';
@@ -829,14 +829,21 @@ export function createHud({
     horse: svg('<path d="M6.5 19.5v-8a5.5 5.5 0 0 1 11 0v8"/><path d="M4.5 19.5h4M15.5 19.5h4"/>'
       + '<path d="M8.5 9h.01M15.5 9h.01M7 13h.01M17 13h.01M7 16.5h.01M17 16.5h.01"/>'),
   };
-  const groundPace = () => PACE_CYCLE.includes(settings.pace) ? settings.pace : groundOf();
+  let indoorMode = 'walk';
+  const speedKey = 'chicago4d.places.walk-speed.v1';
+  const savedSpeed = indoor ? readStored(speedKey, '') : '';
+  let indoorSpeed = savedSpeed.trim() && Number.isFinite(Number(savedSpeed))
+    ? paceSpeed(PLACES_WALK, { placesWalkSpeed: Number(savedSpeed) }) : PLACES_WALK.defaultSpeed;
+  const groundPace = () => indoor ? indoorMode : (PACE_CYCLE.includes(settings.pace) ? settings.pace : groundOf());
   const paceAfter = (pace) => indoor ? PACE_CYCLE[(PACE_CYCLE.indexOf(pace) + 1) % PACE_CYCLE.length] : nextPace(pace);
   const moveSlider = $('s-speed');
   const moveReadout = $('v-speed');
   const moveLabel = $('move-speed-label');
   const moveField = $('move-speed-field');
+  const resetWalk = $('place-speed-reset');
   function paintMove() {
-    const view = moveView({ ...settings, pace: groundPace() }, { flying });
+    const view = moveView({ ...settings, placesWalkSpeed: indoorSpeed, pace: groundPace() },
+      { flying, walk: indoor ? PLACES_WALK : PACES.walk });
     const { pace, mode, slider } = view;
     if (paceLabel) paceLabel.textContent = PACES[pace]?.label ?? pace;
     if (btnPace) {
@@ -852,15 +859,21 @@ export function createHud({
     // The one slider: the picked mode's range, value and named speed. Fly has no
     // slider — its speed grows with height — so the field is hidden and the note
     // says so.
+    const indoorWalk = indoor && mode === 'walk';
+    if (resetWalk) resetWalk.hidden = !indoorWalk;
     if (moveField) moveField.hidden = !slider.shown;
     if (moveSlider) {
+      moveSlider.step = indoorWalk ? '0.1' : '0.01';
       moveSlider.min = String(slider.min);
       moveSlider.max = String(slider.max);
       moveSlider.value = String(slider.value);
       moveSlider.setAttribute('aria-label', slider.label);
     }
     if (moveLabel) moveLabel.textContent = slider.label;
-    if (moveReadout) moveReadout.textContent = slider.readout;
+    const speedText = indoorWalk ? slider.value.toFixed(1) + ' m/s' : slider.readout;
+    if (moveReadout) moveReadout.textContent = speedText;
+    if (moveSlider && indoorWalk) moveSlider.setAttribute('aria-valuetext', speedText);
+    else moveSlider?.removeAttribute('aria-valuetext');
     const note = $('travel-note');
     if (note) note.textContent = view.note;
     doc.querySelectorAll('#s-arrive .seg-btn').forEach((b) => {
@@ -879,8 +892,11 @@ export function createHud({
   }
   function setPace(pace, { announce = true } = {}) {
     if (!PACE_CYCLE.includes(pace)) return settings.pace;
-    settings.pace = pace;
-    store(SET_KEY, JSON.stringify(settings));
+    if (indoor) indoorMode = pace;
+    else {
+      settings.pace = pace;
+      store(SET_KEY, JSON.stringify(settings));
+    }
     // Ride there rides at the mode you move at, so it follows a new one.
     if (!indoor && arriveOf(settings.travelMode) === 'ride' && settings.travelMode !== pace) setTravelMode(pace);
     paintMove();
@@ -893,7 +909,7 @@ export function createHud({
     if (mode === 'fly' && !indoor) { if (!flying) setFly(true); return 'fly'; }
     if (!PACE_CYCLE.includes(mode)) return flying ? 'fly' : groundPace();
     if (flying) setFly(false, { announce: false });
-    if (settings.pace !== mode) setPace(mode); else paintMove();
+    if (groundPace() !== mode) setPace(mode); else paintMove();
     return mode;
   }
   // A Ride there stored before Run and the one picker (a ride by horse while the
@@ -922,11 +938,21 @@ export function createHud({
     });
   }
   moveSlider?.addEventListener('input', () => {
-    const key = PACES[groundPace()].settingKey;
-    settings[key] = Number(moveSlider.value);
-    if (moveReadout) moveReadout.textContent = moveView({ ...settings, pace: groundPace() }, { flying }).slider.readout;
-    onSetting?.(key, settings[key]);
-    store(SET_KEY, JSON.stringify(settings));
+    if (indoor && groundPace() === 'walk') {
+      indoorSpeed = Number(moveSlider.value);
+      store(speedKey, String(indoorSpeed));
+      onSetting?.(PLACES_WALK.settingKey, indoorSpeed);
+    } else {
+      const key = PACES[groundPace()].settingKey;
+      settings[key] = Number(moveSlider.value);
+      onSetting?.(key, settings[key]);
+      store(SET_KEY, JSON.stringify(settings));
+    }
+    paintMove();
+  });
+  resetWalk?.addEventListener('click', () => {
+    moveSlider.value = String(PLACES_WALK.defaultSpeed);
+    moveSlider.dispatchEvent(new Event('input', { bubbles: true }));
   });
   wireToggle('s-head-bob', 'headBob');
   wireToggle('s-snap-turn', 'snapTurn');
@@ -1036,6 +1062,7 @@ export function createHud({
     /** The owner, 2026-11-15: whether the adults-only jaunts are listed (Move › Adults-only jaunts). */
     get gettingThere() { return { travelMode: settings.travelMode, pace: groundPace(), follow: settings.jauntsFollowChoice === true }; },
     /** Move's mode: 'fly' while flying, else the ground pace (T-2651). */
+    get indoorWalkSpeed() { return indoorSpeed; },
     get moveMode() { return flying ? 'fly' : groundPace(); },
     showControlHelp,
     dismissControlHelp,

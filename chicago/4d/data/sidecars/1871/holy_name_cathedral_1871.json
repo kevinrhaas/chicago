@@ -1,0 +1,1398 @@
+{
+  "id": "holy_name_cathedral_1871",
+  "phase": "cathedral_church_1854_1871",
+  "name": "The Cathedral of the Holy Name, State and Superior Streets",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/holy_name_cathedral_1871__cathedral_church_1854_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1854-12-25",
+    "to": "1871-10-09",
+    "confidence": "attested",
+    "sources": [
+      "andreas_1884_v1",
+      "andreas_1885_v2"
+    ],
+    "note": "From the first mass, Christmas day 1854 (Andreas vol. 1, p. 297), to the fire of 9 October 1871 (Andreas vol. 2, p. 404)."
+  },
+  "change_note": "",
+  "placement": {
+    "local_e": 831.4,
+    "local_n": 999.6,
+    "rotation_deg": 359.33,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871"
+    ],
+    "position_note": "On the north-east corner of State and Superior Streets (Andreas vol. 2, p. 753; the 1871 directory), its front on the east building line of State Street and its south side on the north building line of Superior Street. State Street is 16 m between its walks' outer edges on the 1871 plan, so its building line is set 13 m off the centreline; Superior Street's is 11 m, as the neighbouring North Side records set them (data/context/1871.json, junction State/Superior at local E 818.4 N 988.6). The footprint's origin, the front's south end, is local E 831.4 N 999.6. Ruger (1868) draws the tower at the church's west end, the front to State Street; the plate's view, from the north-west across State Street, shows that front and the north side. CORRIDOR (T-4005): TWO TRACINGS OF ONE STREET. The corridor is the plat's Wolcott Street (State Street north of the river), derived from the street control; the cathedral's front stands on the east building line of the 1871 plan's State Street (traced from Mitchell's 1870 map, the street the 1871 scene draws and a visitor walks), and the two disagree here by about twelve metres, a measurement about the plat and the georeference rather than a church in the road. The cathedral stood on the north-east corner of State and Superior Streets (Andreas; the directory). The only escape (14.2 m east) would set its front back from State Street and then lap Superior Street. Refused rather than repaired; argued here.",
+    "symbolic_location": "North-east corner of State and Superior Streets, North Side, its front to State Street.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        8.05
+      ],
+      [
+        2.0,
+        8.05
+      ],
+      [
+        2.0,
+        0
+      ],
+      [
+        57.91,
+        0
+      ],
+      [
+        57.91,
+        25.6
+      ],
+      [
+        2.0,
+        25.6
+      ],
+      [
+        2.0,
+        17.55
+      ],
+      [
+        0,
+        17.55
+      ]
+    ],
+    "confidence": "inferred",
+    "sources": [
+      "andreas_1884_v1",
+      "andreas_1885_v2_north_division_plates"
+    ],
+    "note": "The 84 by 190 feet are Andreas vol. 1, p. 297 (25.6 by 57.9 m), the tower's 2 m projection inside the 190 feet; the plan's shape is the plate's."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "attested",
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "andreas_1885_v2_north_division_plates",
+            "andreas_1885_v2"
+          ],
+          "note": "Burned on the morning of 9 October 1871, the fire seen 'kindled in the spire' (Andreas vol. 2, p. 753); the plate on p. 404 shows the tower and the walls standing in ruin."
+        },
+        "blocks": [
+          {
+            "name": "the nave and aisles under one slate roof, the long sides buttressed with a pinnacle on every buttress and a tall pointed window in every bay, in Milwaukee brick",
+            "box": [
+              2.0,
+              0.0,
+              57.91,
+              25.6
+            ],
+            "storeys": [
+              5.0,
+              8.4
+            ],
+            "wall": "brick_cream",
+            "trim": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ],
+            "water_table": 0.7,
+            "belts": [
+              1
+            ],
+            "cornice": {
+              "kind": "light",
+              "proj": 0.35,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 10.5,
+              "eave": 0.45,
+              "covering": "slate",
+              "ridge": "x"
+            },
+            "faces": {
+              "W": {
+                "bays": {
+                  "at": [
+                    4.2,
+                    21.4
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "door_pointed",
+                    "w": 2.2,
+                    "h": 4.4,
+                    "sill": 0.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "pointed",
+                    "w": 2.6,
+                    "h": 7.4,
+                    "sill": 0.5,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "at": [
+                    4.0,
+                    9.6,
+                    15.2,
+                    20.799999999999997,
+                    26.4,
+                    32.0,
+                    37.599999999999994,
+                    43.199999999999996,
+                    48.8
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "pointed",
+                    "w": 2.0,
+                    "h": 7.6,
+                    "sill": 0.4,
+                    "hood": "none"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 1.2000000000000002,
+                    "w": 1.1,
+                    "proj": 0.8,
+                    "joints": false
+                  },
+                  {
+                    "s": 6.800000000000001,
+                    "w": 1.1,
+                    "proj": 0.8,
+                    "joints": false
+                  },
+                  {
+                    "s": 12.399999999999999,
+                    "w": 1.1,
+                    "proj": 0.8,
+                    "joints": false
+                  },
+                  {
+                    "s": 17.999999999999996,
+                    "w": 1.1,
+                    "proj": 0.8,
+                    "joints": false
+                  },
+                  {
+                    "s": 23.599999999999998,
+                    "w": 1.1,
+                    "proj": 0.8,
+                    "joints": false
+                  },
+                  {
+                    "s": 29.2,
+                    "w": 1.1,
+                    "proj": 0.8,
+                    "joints": false
+                  },
+                  {
+                    "s": 34.8,
+                    "w": 1.1,
+                    "proj": 0.8,
+                    "joints": false
+                  },
+                  {
+                    "s": 40.4,
+                    "w": 1.1,
+                    "proj": 0.8,
+                    "joints": false
+                  },
+                  {
+                    "s": 46.0,
+                    "w": 1.1,
+                    "proj": 0.8,
+                    "joints": false
+                  },
+                  {
+                    "s": 51.6,
+                    "w": 1.1,
+                    "proj": 0.8,
+                    "joints": false
+                  }
+                ]
+              },
+              "S": {
+                "bays": {
+                  "at": [
+                    4.0,
+                    9.6,
+                    15.2,
+                    20.799999999999997,
+                    26.4,
+                    32.0,
+                    37.599999999999994,
+                    43.199999999999996,
+                    48.8
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "pointed",
+                    "w": 2.0,
+                    "h": 7.6,
+                    "sill": 0.4,
+                    "hood": "none"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 1.2000000000000002,
+                    "w": 1.1,
+                    "proj": 0.8,
+                    "joints": false
+                  },
+                  {
+                    "s": 6.800000000000001,
+                    "w": 1.1,
+                    "proj": 0.8,
+                    "joints": false
+                  },
+                  {
+                    "s": 12.399999999999999,
+                    "w": 1.1,
+                    "proj": 0.8,
+                    "joints": false
+                  },
+                  {
+                    "s": 17.999999999999996,
+                    "w": 1.1,
+                    "proj": 0.8,
+                    "joints": false
+                  },
+                  {
+                    "s": 23.599999999999998,
+                    "w": 1.1,
+                    "proj": 0.8,
+                    "joints": false
+                  },
+                  {
+                    "s": 29.2,
+                    "w": 1.1,
+                    "proj": 0.8,
+                    "joints": false
+                  },
+                  {
+                    "s": 34.8,
+                    "w": 1.1,
+                    "proj": 0.8,
+                    "joints": false
+                  },
+                  {
+                    "s": 40.4,
+                    "w": 1.1,
+                    "proj": 0.8,
+                    "joints": false
+                  },
+                  {
+                    "s": 46.0,
+                    "w": 1.1,
+                    "proj": 0.8,
+                    "joints": false
+                  },
+                  {
+                    "s": 51.6,
+                    "w": 1.1,
+                    "proj": 0.8,
+                    "joints": false
+                  }
+                ],
+                "confidence": "reconstructed"
+              },
+              "E": {
+                "bays": {
+                  "n": 1
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "pointed",
+                    "w": 5.0,
+                    "h": 7.8,
+                    "sill": 0.3,
+                    "hood": "none"
+                  }
+                ],
+                "confidence": "reconstructed"
+              }
+            }
+          },
+          {
+            "name": "the tower's shaft on the middle of the State Street front, a pointed doorway under a tall pointed window, buttressed at its corners",
+            "box": [
+              0.0,
+              8.05,
+              9.5,
+              17.55
+            ],
+            "storeys": [
+              5.0,
+              9.0,
+              8.0
+            ],
+            "wall": "brick_cream",
+            "trim": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ],
+            "water_table": 0.7,
+            "belts": [
+              1,
+              2
+            ],
+            "cornice": {
+              "kind": "light",
+              "proj": 0.3,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "W": {
+                "bays": {
+                  "n": 1
+                },
+                "storeys": [
+                  {
+                    "kind": "door_pointed",
+                    "w": 2.6,
+                    "h": 4.7,
+                    "sill": 0.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "pointed",
+                    "w": 2.4,
+                    "h": 7.4,
+                    "sill": 1.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.6,
+                    "h": 1.6,
+                    "sill": 3.5,
+                    "hood": "none"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 0.4,
+                    "w": 0.9,
+                    "proj": 0.6
+                  },
+                  {
+                    "s": 9.1,
+                    "w": 0.9,
+                    "proj": 0.6
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "n": 1
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "pointed",
+                    "w": 1.4,
+                    "h": 6.0,
+                    "sill": 2.0,
+                    "hood": "none"
+                  },
+                  null
+                ]
+              },
+              "S": {
+                "bays": {
+                  "n": 1
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "pointed",
+                    "w": 1.4,
+                    "h": 6.0,
+                    "sill": 2.0,
+                    "hood": "none"
+                  },
+                  null
+                ],
+                "confidence": "reconstructed"
+              },
+              "E": "none"
+            }
+          }
+        ],
+        "towers": [
+          {
+            "name": "the belfry stage, a great pointed opening on each face between its corner buttresses",
+            "at": [
+              4.75,
+              12.8
+            ],
+            "z0": 22.0,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 9.5,
+                "h": 11.0,
+                "openings": {
+                  "kind": "pointed",
+                  "count": 1,
+                  "w": 3.0,
+                  "h": 8.2,
+                  "sill": 1.4,
+                  "louvre": true
+                },
+                "cornice_proj": 0.4
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ]
+          },
+          {
+            "name": "the spire, carried to the steeple's 245 feet",
+            "at": [
+              4.75,
+              12.8
+            ],
+            "z0": 33.3,
+            "plan": "octagon",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 8.2,
+                "h": 0.8,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 40.0,
+              "covering": "slate"
+            },
+            "finial": 0.6,
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1884_v1",
+              "andreas_1885_v2",
+              "davis_harpers_1871_birds_eye_view",
+              "ruger_1868_chicago_panorama"
+            ],
+            "note": "Andreas gives the steeple's 245 feet; the spire's own height above the tower is read off the plate and Ruger's view."
+          },
+          {
+            "at": [
+              0.5,
+              8.55
+            ],
+            "z0": 33.3,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 1.0,
+                "h": 2.6,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 4.0,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ]
+          },
+          {
+            "at": [
+              9.0,
+              8.55
+            ],
+            "z0": 33.3,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 1.0,
+                "h": 2.6,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 4.0,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ]
+          },
+          {
+            "at": [
+              0.5,
+              17.05
+            ],
+            "z0": 33.3,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 1.0,
+                "h": 2.6,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 4.0,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ]
+          },
+          {
+            "at": [
+              9.0,
+              17.05
+            ],
+            "z0": 33.3,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 1.0,
+                "h": 2.6,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 4.0,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ]
+          },
+          {
+            "at": [
+              3.2,
+              -0.3
+            ],
+            "z0": 13.4,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 1.0,
+                "h": 2.0,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.8,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ]
+          },
+          {
+            "at": [
+              3.2,
+              25.900000000000002
+            ],
+            "z0": 13.4,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 1.0,
+                "h": 2.0,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.8,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ]
+          },
+          {
+            "at": [
+              8.8,
+              -0.3
+            ],
+            "z0": 13.4,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 1.0,
+                "h": 2.0,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.8,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ]
+          },
+          {
+            "at": [
+              8.8,
+              25.900000000000002
+            ],
+            "z0": 13.4,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 1.0,
+                "h": 2.0,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.8,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ]
+          },
+          {
+            "at": [
+              14.399999999999999,
+              -0.3
+            ],
+            "z0": 13.4,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 1.0,
+                "h": 2.0,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.8,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ]
+          },
+          {
+            "at": [
+              14.399999999999999,
+              25.900000000000002
+            ],
+            "z0": 13.4,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 1.0,
+                "h": 2.0,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.8,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ]
+          },
+          {
+            "at": [
+              19.999999999999996,
+              -0.3
+            ],
+            "z0": 13.4,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 1.0,
+                "h": 2.0,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.8,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ]
+          },
+          {
+            "at": [
+              19.999999999999996,
+              25.900000000000002
+            ],
+            "z0": 13.4,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 1.0,
+                "h": 2.0,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.8,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ]
+          },
+          {
+            "at": [
+              25.599999999999998,
+              -0.3
+            ],
+            "z0": 13.4,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 1.0,
+                "h": 2.0,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.8,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ]
+          },
+          {
+            "at": [
+              25.599999999999998,
+              25.900000000000002
+            ],
+            "z0": 13.4,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 1.0,
+                "h": 2.0,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.8,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ]
+          },
+          {
+            "at": [
+              31.2,
+              -0.3
+            ],
+            "z0": 13.4,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 1.0,
+                "h": 2.0,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.8,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ]
+          },
+          {
+            "at": [
+              31.2,
+              25.900000000000002
+            ],
+            "z0": 13.4,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 1.0,
+                "h": 2.0,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.8,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ]
+          },
+          {
+            "at": [
+              36.8,
+              -0.3
+            ],
+            "z0": 13.4,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 1.0,
+                "h": 2.0,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.8,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ]
+          },
+          {
+            "at": [
+              36.8,
+              25.900000000000002
+            ],
+            "z0": 13.4,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 1.0,
+                "h": 2.0,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.8,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ]
+          },
+          {
+            "at": [
+              42.4,
+              -0.3
+            ],
+            "z0": 13.4,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 1.0,
+                "h": 2.0,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.8,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ]
+          },
+          {
+            "at": [
+              42.4,
+              25.900000000000002
+            ],
+            "z0": 13.4,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 1.0,
+                "h": 2.0,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.8,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ]
+          },
+          {
+            "at": [
+              48.0,
+              -0.3
+            ],
+            "z0": 13.4,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 1.0,
+                "h": 2.0,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.8,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ]
+          },
+          {
+            "at": [
+              48.0,
+              25.900000000000002
+            ],
+            "z0": 13.4,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 1.0,
+                "h": 2.0,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.8,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ]
+          },
+          {
+            "at": [
+              53.6,
+              -0.3
+            ],
+            "z0": 13.4,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 1.0,
+                "h": 2.0,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.8,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ]
+          },
+          {
+            "at": [
+              53.6,
+              25.900000000000002
+            ],
+            "z0": 13.4,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 1.0,
+                "h": 2.0,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.8,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ]
+          },
+          {
+            "at": [
+              2.3,
+              0.6
+            ],
+            "z0": 13.4,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 1.2,
+                "h": 3.0,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 3.6,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ]
+          },
+          {
+            "at": [
+              2.3,
+              25.0
+            ],
+            "z0": 13.4,
+            "plan": "square",
+            "wall": "brick_cream",
+            "stages": [
+              {
+                "w": 1.2,
+                "h": 3.0,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 3.6,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1884_v1"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "block": 1,
+            "face": "W",
+            "s0": 2.4,
+            "s1": 5.6,
+            "n": 3,
+            "rise": 0.17,
+            "tread": 0.32,
+            "material": "stone_trim",
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_north_division_plates"
+            ]
+          }
+        ],
+        "note": "Read off the plate 'Cathedral of the Holy Name' (Andreas vol. 2, p. 404), drawn from the north-west across State Street (the front to the right, the north side running away to the left), and sized to Andreas vol. 1, p. 297: 84 by 190 feet, the steeple 245 feet, Milwaukee brick, Gothic. The tower stands on the middle of the front with the gabled ends of the aisles either side; the sides are buttressed with a pinnacle on every buttress and a tall pointed window in every bay. The plate's frame cuts the steeple off above the belfry; the spire is carried to the 245 feet Andreas gives, and Davis's view of 1871 and Ruger's of 1868 draw it as the tallest spire of the North Side. The belfry's cornice is set at about two and a half times the side walls' height, as the plate has it, and the spire carries the rest of the 245 feet. Reconstructed: the Superior Street side (the plate shows the north side), the east end, the bay count (nine, at the plate's spacing over the 190 feet) and the spire's shape above the belfry.",
+        "sources": [
+          "andreas_1885_v2_north_division_plates",
+          "andreas_1884_v1",
+          "andreas_1885_v2",
+          "davis_harpers_1871_birds_eye_view",
+          "ruger_1868_chicago_panorama"
+        ]
+      },
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2_north_division_plates",
+        "andreas_1884_v1",
+        "andreas_1885_v2"
+      ],
+      "note": "Built to the plate and the dimensions in Andreas; see the research note and L-1871-birdseye-match-4005."
+    },
+    "function": {
+      "value": "church",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2",
+        "andreas_1884_v1",
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "The Church of the Holy Name, used as the cathedral of the diocese 'most of the time' from 1854 to the fire (Andreas vol. 2, p. 404); the 1871 directory lists it as the Cathedral of the Holy Name, N. State corner Superior."
+    },
+    "built": {
+      "value": 1854,
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2",
+        "andreas_1884_v1"
+      ],
+      "note": "Corner-stone laid 3 August 1853; completed in the fall of 1854 and mass first said in it on Christmas day 1854 (Andreas vol. 1, p. 297)."
+    },
+    "land_owner": {
+      "value": "The ground was entered by Alexander Wolcott, 29 September 1830",
+      "confidence": "reconstructed",
+      "sources": [
+        "isa_public_domain_land_tract_sales"
+      ],
+      "note": "THE MARGIN IS ONLY 19 m, which is inside the working horizontal uncertainty of the georeference (about 20 m) doubled, so the grade drops a tier: the tract is right if the constructed line is, and nothing here proves the line to better than that. WHAT THIS ROW CLAIMS AND WHAT IT DOES NOT. It claims that the tract the Illinois State Archives' land-sale register describes contains this structure's committed position — the patent for this ground was ENTERED by this man on this date. It does not claim he still held the ground on 1 July 1835, that he lived here, or that he ever stood on it: a sale is a transaction, and the register's only column about residence names a county. THE SECTION LINES ARE CONSTRUCTED, NOT TRACED (L219): the grid is carried from the single PLSS corner at State & Madison, on the plat's own east-west bearing, in nominal one-mile squares."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1884_v1",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 1. Chicago: A. T. Andreas, 1884.",
+      "url": "https://archive.org/details/historyofchicago01andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)"
+    },
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "andreas_1885_v2_north_division_plates",
+      "citation": "Wood engravings of North Division buildings before and after the fire of 1871, in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885): 'Cathedral of the Holy Name' and 'Ruins, Cathedral of the Holy Name' (p. 404); 'Ruins, St. Joseph's Church' (p. 406); 'New England Church' and 'Ruins, New England Church' (p. 429); 'Ruins of Lill & Diversy's Brewery' (p. 743).",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "the Cathedral of the Holy Name's composition: front tower, aisle gables, buttressed and pinnacled sides, pointed windows",
+        "St. Joseph's round-arched style, its three-arched porch and the Benedictines' house beside it",
+        "the New England Church's cruciform plan, rose windows, great doorway and slate roof",
+        "that Lill & Diversey's brewery was of brick in buildings of four and five storeys"
+      ],
+      "what_it_does_not_supply": [
+        "measured dimensions (engravings), colours, the far sides and backs",
+        "the Holy Name's spire above its belfry, which the plate's frame cuts off (its height is Andreas vol. 1, p. 297)"
+      ]
+    },
+    {
+      "source_id": "davis_harpers_1871_birds_eye_view",
+      "citation": "Theodore R. Davis. Bird's-eye view of Chicago as it was before the Great Fire. Harper's Weekly, 1871, pp. 984-985. Library of Congress 74693213.",
+      "url": "https://www.loc.gov/item/74693213/",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "The pre-fire city as one picture: the North Side and the West Side beyond the business district drawn as streets lined with dense trees, the business district without them.",
+        "A keyed list of 49 places the engraver judged landmarks."
+      ],
+      "what_it_does_not_supply": [
+        "Any single tree's place, kind or size; lot-by-lot buildings; measured heights.",
+        "A surveyed perspective: it is an artist's view drawn after the fire of the city before it."
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "isa_public_domain_land_tract_sales",
+      "citation": "Illinois State Archives, Illinois Public Domain Land Tract Sales Database (Springfield: Office of the Secretary of State).",
+      "url": "https://apps.ilsos.gov/isa/landSalesSearch.do",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness"
+    },
+    {
+      "source_id": "ruger_1868_chicago_panorama",
+      "citation": "A. Ruger. Chicago in 1868 from Schiller Street north side to 12th Street south side. Chicago Lithographing Co., 1868. Library of Congress 73693350.",
+      "url": "https://www.loc.gov/item/73693350/",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Contemporary pictorial context: dense commercial buildings, low gabled dwellings, churches, warehouses, railway facilities and waterfront activity.",
+        "Central-city spatial relationships from Schiller Street to Twelfth Street."
+      ],
+      "what_it_does_not_supply": [
+        "Surveyed footprints, accurate heights, calibrated roof pitches or unchanged October 1871 appearance for individual properties.",
+        "Photographic color or an exhaustive citywide building inventory."
+      ]
+    }
+  ],
+  "research_note": "THE CATHEDRAL OF THE HOLY NAME, built by T-4005 for the 1871 scene from the plate in Andreas vol. 2, p. 404, and Andreas vol. 1, p. 297: the large brick church Bishop Van de Velde began on the north-east corner of State and Superior Streets in 1853, eighty-four by one hundred and ninety feet, its steeple two hundred and forty-five feet high, of Milwaukee brick in the Gothic style with windows of stained glass, finished in the fall of 1854 at a cost of about $100,000. It served as the cathedral of the diocese until the fire. On the night of the fire a watcher on Dearborn Street saw 'the flames ... kindled in the spire of the Church of the Holy Name, on the northeast corner of Superior and State streets', and smoke pouring from the crevices of its slate roof (Andreas vol. 2, pp. 753-754). The loss to the parish was about $300,000. Theodore Davis's bird's-eye view of October 1871 and Ruger's of 1868 both draw its spire, the tallest on the North Side. It replaces the massing block data/landmarks/research.json held at this corner (holy_name_superior_state_1871).",
+  "research_doc": "",
+  "review_required": false
+}

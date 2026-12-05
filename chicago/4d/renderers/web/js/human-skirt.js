@@ -105,7 +105,17 @@ const COAT_PIECE = /^(coat|tailcoat|tails?|livery|shirt|blanket|breechcloth|sash
 // skirt following the mean push, most of the trailing and the pendulum's sway, and the slow
 // return. In the Easter crowds on Fifth Avenue (1904) the women's hems break forward over the
 // leading foot and drop back, without the bell's swing fore and aft.
-export const CLOSE = Object.freeze({ spread: 0.12, flare: 0, omega: Object.freeze({ waist: 30, hem: 24 }), trail: 0.4, swingDeg: 2 });
+export const CLOSE = Object.freeze({ spread: 0.12, flare: 0, omega: Object.freeze({ waist: 30, hem: 24 }), trail: 0.4, swingDeg: 2, backSpread: 0.85 });
+// T-3553 (the owner, 2026-12-05, on iPhone, following Sarah Grey down Prairie Avenue: "when
+// women walk away from you their butt cheeks flash in and out of their clothing"). Behind, the
+// close skirt is drawn taut across the seat: a thigh swinging back under it pushes the whole back
+// out, not the one panel over that thigh. With the close style's small spread each leg in turn
+// stood one back panel out 10 to 20 degrees while its neighbour stayed in, and from behind the
+// two read as cheeks rising and falling through the cloth, a crease between them. So between
+// panels both behind the hips (BACK_COS: within 60 degrees of the middle of the back) a close
+// skirt's waist bones carry `backSpread` of the push across; its hem bones keep the small spread,
+// so the hem still breaks over each foot.
+export const BACK_COS = -0.5;
 // T-3553 round 4. A frock coat's skirts cut with a centre-back vent (human-frockcoat.js splits
 // the skirts up the back at parse, lapped at the top, a little apart at the hem): the two halves
 // are two panels at the vent, so a leg pressing the back parts them, as a frock coat's skirts
@@ -505,6 +515,7 @@ function makeBinding(scene) {
     spread: coat ? COAT.spread : close ? CLOSE.spread : SPREAD, flare: coat ? COAT.flare : close ? CLOSE.flare : FLARE,
     trail: coat ? COAT.trail : close ? CLOSE.trail : 1, omega: coat ? COAT.omega : close ? CLOSE.omega : OMEGA,
     swingMax: (close ? CLOSE.swingDeg : PENDULUM.maxDeg) * DEG, coat, close, vent, offset: off,
+    backSpread: close ? CLOSE.backSpread : 0,
   };
   for (const s of SIDES) {
     binding.bones.thigh[s] = bone(`thigh_${s}`); binding.bones.calf[s] = bone(`calf_${s}`); binding.bones.foot[s] = bone(`foot_${s}`);
@@ -977,6 +988,11 @@ export function createHumanSkirt({ id = 'human', scene = null, maxLod = 3 } = {}
     for (let k = 0; k < N_PANELS; k++) {
       const l = (k + N_PANELS - 1) % N_PANELS, r = (k + 1) % N_PANELS;
       tgtQ[k] = Math.max(reqQ[k], b.spread * Math.max(reqQ[l], reqQ[r]));
+    }
+    // A close skirt's back moves as one across the seat (backSpread), panel to panel behind the hips.
+    if (b.backSpread > b.spread) for (let pass = 0; pass < 2; pass++) for (let k = 0; k < N_PANELS; k++) {
+      if (!(b.dir[k][1] < BACK_COS)) continue;
+      for (const m of [(k + N_PANELS - 1) % N_PANELS, (k + 1) % N_PANELS]) if (b.dir[m][1] < BACK_COS) tgtQ[k] = Math.max(tgtQ[k], b.backSpread * tgtQ[m]);
     }
     for (let k = 0; k < N_PANELS; k++) {
       const l = (k + N_PANELS - 1) % N_PANELS, r = (k + 1) % N_PANELS;

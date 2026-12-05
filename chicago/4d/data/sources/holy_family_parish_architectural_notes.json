@@ -1,0 +1,23 @@
+{
+ "id": "holy_family_parish_architectural_notes",
+ "type": "website",
+ "citation": "Holy Family Church, Chicago, 'Architectural notes' (the parish's web page).",
+ "author": "Holy Family Church, Chicago",
+ "date": "2026",
+ "describes_date": "1857-present",
+ "repository": "the parish's website",
+ "url": "https://19111.sites.ecatholic.com/architectural-notes",
+ "locator": "'The nave of the church was extended 40 feet to the south in 1866'; 'a new facade was built to buttress the south end of the building'; the tower 'was designed by Paul Huber and was erected in 1874. It rises to a height of 236 feet'.",
+ "tier": 4,
+ "rights_status": "check_required",
+ "asset_use": "text_only",
+ "verified": true,
+ "access_notes": "Read 2026-12-04 (T-4005) through a fetch of the page; the statements used are the ones quoted.",
+ "what_it_supplies": [
+  "that the front of 1866 stood at the south end, and that the tower was built in 1874 (so the 1871 church had none)"
+ ],
+ "what_it_does_not_supply": [
+  "what the 1866 front looked like",
+  "the church's dimensions"
+ ]
+}

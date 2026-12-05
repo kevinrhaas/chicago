@@ -4,7 +4,7 @@
 <desc id="description">Source-pixel lines show watercourse centrelines, the outer lake edge, lagoon and park or cemetery outlines. Numbered circles mark retained bridge locations. These are generalized plan readings, not surveyed banks, bridge footprints or evidence of an exact October 1871 shoreline. The full original scan remains visible.</desc>
 <metadata id="provenance">{
   &quot;plan_path&quot;: &quot;chicago/4d/data/context/1871/plan.json&quot;,
-  &quot;plan_sha256&quot;: &quot;ac936da241f392d803cecaf0815e4ff211c1c3f517728a1d67360698724001f6&quot;,
+  &quot;plan_sha256&quot;: &quot;be975ab8763cce30a51666b74908a313ea5720ef8e230e4734cae671daaaf2d6&quot;,
   &quot;raster_url&quot;: &quot;../maps/images/1870_mitchell_map.jpg&quot;,
   &quot;raster_sha256&quot;: &quot;7c9284f406e799c1e9968d737140218c089489bb7b1f3c7dcbeb5735b069219a&quot;,
   &quot;scene_date&quot;: &quot;1871-10-08&quot;,
@@ -20,7 +20,11 @@
   &quot;map_only_crossing_count&quot;: 1,
   &quot;omitted_without_retained_pixels&quot;: [
     &quot;south fork outer extension&quot;,
-    &quot;illinois michigan canal outer extension&quot;
+    &quot;illinois michigan canal outer extension&quot;,
+    &quot;The Illinois Central&#x27;s Slip A&quot;,
+    &quot;The Illinois Central&#x27;s Slip B&quot;,
+    &quot;The Illinois Central&#x27;s outer slip&quot;,
+    &quot;lake park basin head 1871&quot;
   ]
 }</metadata>
 <style>text{font-family:system-ui,sans-serif;fill:#17231f}.heading{font-size:43px;font-weight:750}.note{font-size:24px}.legend{font-size:25px}.bridge-label{font-size:24px;font-weight:800;fill:#af2925;stroke:white;stroke-width:4px;paint-order:stroke}.bridge-name{font-size:24px}.bridge-name:target{font-weight:800;fill:#af2925}a:focus-visible circle{stroke:#17231f;stroke-width:5px}</style>
@@ -159,6 +163,6 @@
 <text id="bridge-south_halsted_street_bridge" x="1618" y="3569" class="bridge-name">20. South Halsted Street bridge</text>
 <text id="bridge-reuben_street_bridge" x="1618" y="3612" class="bridge-name">21. Reuben Street bridge</text>
 <text id="bridge-division_street_north_branch_canal_crossing" x="1618" y="3655" class="bridge-name">22. Division Street canal crossing</text>
-<text x="38" y="3809" class="note">Not drawn without retained pixels: south fork outer extension, illinois michigan canal outer extension. No reconstructed river widths are shown.</text>
+<text x="38" y="3809" class="note">Not drawn without retained pixels: south fork outer extension, illinois michigan canal outer extension, The Illinois Central&#x27;s Slip A, The Illinois Central&#x27;s Slip B, The Illinois Central&#x27;s outer slip, lake park basin head 1871. No reconstructed river widths are shown.</text>
 <a href="geography.html"><text x="38" y="3849" class="note" text-decoration="underline">Return to the geography audit</text></a>
 </svg>

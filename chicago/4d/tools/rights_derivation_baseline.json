@@ -2628,6 +2628,23 @@
       "sole_support": false,
       "confidence": "attested"
     },
+    "holy_family_church_1871/church_1866_1871/footprint": {
+      "kind": "structure",
+      "blocked_sources": [
+        "wikipedia_holy_family_church_chicago"
+      ],
+      "sole_support": true,
+      "confidence": "inferred"
+    },
+    "holy_family_church_1871/church_1866_1871/form.composition": {
+      "kind": "structure",
+      "blocked_sources": [
+        "holy_family_parish_architectural_notes",
+        "wikipedia_holy_family_church_chicago"
+      ],
+      "sole_support": false,
+      "confidence": "inferred"
+    },
     "house_1708_prairie/as_mapped_1904/form.bays": {
       "kind": "structure",
       "blocked_sources": [
@@ -6793,6 +6810,14 @@
       "sole_support": false,
       "confidence": "reconstructed"
     },
+    "st_ignatius_college_1871/college_1870_1871/form.composition": {
+      "kind": "structure",
+      "blocked_sources": [
+        "chicago_landmarks_st_ignatius_college"
+      ],
+      "sole_support": false,
+      "confidence": "attested"
+    },
     "st_marys_church/frame_1833/footprint": {
       "kind": "structure",
       "blocked_sources": [
@@ -6823,6 +6848,14 @@
         "chicagology_prefire216"
       ],
       "sole_support": true,
+      "confidence": "inferred"
+    },
+    "st_patricks_church_1871/church_1856_1871/form.composition": {
+      "kind": "structure",
+      "blocked_sources": [
+        "wikipedia_old_st_patricks_church"
+      ],
+      "sole_support": false,
       "confidence": "inferred"
     },
     "terrain/e1830_natural/outlet_channel_1812": {
