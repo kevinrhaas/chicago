@@ -212,19 +212,104 @@ function occupancyAttrs(o, r) {
 export function residentsOf(res, id) {
   const idx = res?.byId?.get(id) ?? [];
   const shapes = res?.homes?.get(id);
-  if (!idx.length && !shapes?.length) return null;
+  const staff = res?.workers?.get(id) ?? [];
+  if (!idx.length && !shapes?.length && !staff.length) return null;
   const d = res.doc;
+  const workOf = (k) => {
+    const w = d.works?.[k];
+    return w ? { building: (d.id_prefix ?? '') + w[0], firm: w[1], address: w[2], grade: w[3],
+      confidence: w[3] === 'a' ? 'inferred' : 'reconstructed' } : null;
+  };
   const people = idx.map((k) => {
     const [name, calling, st, num, rear, page, line, grade] = d.people[k];
     const street = d.street_names[st] ?? '';
     // A residence the book prints without a number keeps its printed form ('ws. Halsted, bet. 12th and 14th').
     const printed = d.printed?.[k];
-    return { name, calling, address: printed ?? `${rear ? 'rear ' : ''}${num} ${street}`, page, line, grade,
+    return { name, calling, address: printed ?? `${rear ? 'rear ' : ''}${num} ${street}`, page, line, grade, work: workOf(k),
       confidence: d.grades?.[grade]?.confidence ?? 'reconstructed', placement: d.grades?.[grade]?.placement ?? '' };
   });
   const fields = d.households?.shape_fields ?? [];
+  // T-4014 step 3: the people the directory puts at work in this building.
+  people.staff = staff.map((k) => { const [name, calling] = d.people[k]; return { name, calling, work: workOf(k) }; });
   people.households = (shapes ?? []).map((i) => Object.fromEntries(fields.map((f, j) => [f, d.households.shapes[i][j]])));
+  if (d.name_pool && people.households.length) {
+    // T-4014 step 4: everyone in the house named. The first family keeps the first named resident's
+    // surname (and is headed by them when the drawn head's sex fits their given name).
+    const [surname, given] = String(people[0]?.name ?? '').split(' ');
+    const fem = given && d.name_pool.female.includes(given);
+    const known = given && (fem || d.name_pool.male.includes(given));
+    people.households.forEach((h, k) => {
+      h.names = householdNames(d.name_pool, `${id}|${k}`, h, k === 0 && surname && /^[A-Z][a-z']+$/.test(surname) ? surname : null);
+      if (k === 0 && known && !!h.head_sex === !fem) h.names[0] = { role: 'head', name: personDisplayName(people[0].name), named: true };
+    });
+  }
   return people;
+}
+
+/** T-4014 step 4: a stable seeded number in [0, 1) from a string (FNV-1a, then a mix). */
+export function seeded(text) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12;
+  return (h >>> 0) / 4294967296;
+}
+
+function weightedPick(list, weights, u) {
+  let total = 0;
+  for (const w of weights) total += w;
+  let x = u * total;
+  for (let i = 0; i < list.length; i++) { x -= weights[i]; if (x < 0) return list[i]; }
+  return list[list.length - 1];
+}
+
+/**
+ * T-4014 step 4: reconstructed names for one 1870 household shape (residents.json `name_pool`, the
+ * directory's own names): a surname weighted by how often the book prints it, the men's given names
+ * those printed with that surname, the women's from its widows' and Misses' lines. Stable per house.
+ */
+export function householdNames(pool, seed, h, surname = null) {
+  const u = (k) => seeded(`${seed}|${k}`);
+  pool.surname_weights ??= pool.surnames.map((s) => s[1]);
+  const row = surname ? pool.surnames.find((s) => s[0] === surname) : weightedPick(pool.surnames, pool.surname_weights, u('surname'));
+  const family = surname ?? row[0];
+  const man = (k) => {
+    const own = row?.[2] ?? [];
+    return own.length && u(`${k}.own`) < 0.8 ? pool.male[own[Math.floor(u(k) * own.length)]]
+      : weightedPick(pool.male, pool.male_weights, u(k));
+  };
+  const woman = (k) => weightedPick(pool.female, pool.female_weights, u(k));
+  const out = [{ role: 'head', name: `${h.head_sex ? man('head') : woman('head')} ${family}` }];
+  if (h.spouse) out.push({ role: h.head_sex ? 'wife' : 'husband', name: `${h.head_sex ? woman('spouse') : man('spouse')} ${family}` });
+  const kids = h.children_under_15 + h.children_15_up;
+  for (let k = 0; k < kids; k++) {
+    const girl = u(`child${k}.sex`) < 0.49;
+    out.push({ role: k < h.children_under_15 ? 'child' : 'grown child', name: `${girl ? woman(`child${k}`) : man(`child${k}`)} ${family}` });
+  }
+  for (let k = 0; k < h.boarders; k++) {
+    const sw = u(`boarder${k}.sex`) < 0.3;
+    const other = weightedPick(pool.surnames, pool.surname_weights, u(`boarder${k}.surname`));
+    out.push({ role: 'boarder', name: `${sw ? woman(`boarder${k}`) : weightedPick(pool.male, pool.male_weights, u(`boarder${k}`))} ${other[0]}` });
+  }
+  for (let k = 0; k < h.servants; k++) {
+    const other = weightedPick(pool.surnames, pool.surname_weights, u(`servant${k}.surname`));
+    out.push({ role: 'servant', name: `${woman(`servant${k}`)} ${other[0]}` });
+  }
+  return out;
+}
+
+/** 'Michael Burke; Mary Burke, his wife; Thomas and Annie Burke, children' (the drawn names in words). */
+export function householdNamesWords(names) {
+  const by = new Map();
+  for (const p of names) { if (!by.has(p.role)) by.set(p.role, []); by.get(p.role).push(p.name); }
+  const label = { wife: 'wife', husband: 'husband', child: 'children under 15', 'grown child': 'grown children', boarder: 'boarders', servant: 'servants' };
+  const one = { 'children under 15': 'child under 15', 'grown children': 'grown child', boarders: 'boarder', servants: 'servant' };
+  const parts = [];
+  for (const [role, list] of by) {
+    if (role === 'head') { parts.push(list.join(', ')); continue; }
+    const l = label[role] ?? role;
+    parts.push(`${list.join(', ')} (${list.length === 1 ? (one[l] ?? l) : l})`);
+  }
+  return parts.join('; ');
 }
 
 const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
@@ -258,12 +343,37 @@ function householdAttrs(households) {
   if (!households?.length) return {};
   const value = households.length === 1 ? householdWords(households[0])
     : `${households.length} families: ${households.map(householdWords).join('; ')}`;
-  return { household: { value, confidence: 'reconstructed', sources: ['ipums_usa_full_count_1870'],
+  const out = { household: { value, confidence: 'reconstructed', sources: ['ipums_usa_full_count_1870'],
     note: 'Drawn for this house from the shapes of the 57,927 Chicago households in the June 1870 census (the IPUMS full count, read as counts only), as many families as its form holds. Nobody recorded who lived in which house (L-1871-residents-4014).' } };
+  if (households.every((h) => h.names?.length)) {
+    out.household_names = { value: households.map((h) => householdNamesWords(h.names)).join(' · '), confidence: 'reconstructed',
+      sources: [OCC_SOURCE],
+      note: 'Names given to the household above, drawn from the names Edwards\' 1871 directory prints (a surname weighted by how often it prints it, given names it prints with that surname), never a record of who lived here. A head the directory prints at this address keeps their own name (L-1871-residents-4014).' };
+  }
+  return out;
+}
+
+function workAttrs(people) {
+  const out = {};
+  const working = people.filter((p) => p.work);
+  if (working.length) {
+    const at = (p) => `${personDisplayName(p.name)} at ${p.work.firm ? `${p.work.firm}, ` : ''}${p.work.address}`;
+    out.residents_work = { value: working.slice(0, RESIDENTS_SHOWN).map(at).join('; ') + (working.length > RESIDENTS_SHOWN ? ` and ${working.length - RESIDENTS_SHOWN} more` : ''),
+      confidence: working.every((p) => p.work.confidence === 'inferred') ? 'inferred' : 'reconstructed', sources: [OCC_SOURCE],
+      note: 'Where the directory puts them at work: the address its line prints after the calling, or the firm it names, found at the address the firm\'s own line prints; then the building at that number, by the street\'s numbers. Which building on the block is not printed (L-1871-residents-4014).' };
+  }
+  const staff = people.staff ?? [];
+  if (staff.length) {
+    const said = (p) => `${personDisplayName(p.name)}${p.calling ? ', ' + p.calling.split(/[,.]/)[0] : ''}`;
+    out.workers_named = { value: staff.slice(0, RESIDENTS_SHOWN).map(said).join('; ') + (staff.length > RESIDENTS_SHOWN ? `; and ${staff.length - RESIDENTS_SHOWN} more` : ''),
+      confidence: staff.every((p) => p.work.confidence === 'inferred') ? 'inferred' : 'reconstructed', sources: [OCC_SOURCE],
+      note: `Working here by Edwards' 1871 alphabetical directory: ${[...new Set(staff.map((p) => p.work.firm ? `${p.work.firm}, ${p.work.address}` : p.work.address))].slice(0, 3).join('; ')}. The address is printed (or the firm's own line prints it); which building at the number is not (L-1871-residents-4014).` };
+  }
+  return out;
 }
 
 function residentsAttrs(people) {
-  if (!people.length) return householdAttrs(people.households);
+  if (!people.length) return { ...householdAttrs(people.households), ...workAttrs(people) };
   const shown = people.slice(0, RESIDENTS_SHOWN);
   const more = people.length - shown.length;
   const said = (p) => `${personDisplayName(p.name)}${p.calling ? ', ' + p.calling : ''}`;
@@ -278,6 +388,7 @@ function residentsAttrs(people) {
       confidence: loosest.confidence, sources: [OCC_SOURCE],
       note: `${loosest.placement}. The addresses are printed; which drawn house on the block they were is not (L-1871-residents-4014).` },
     ...householdAttrs(people.households),
+    ...workAttrs(people),
   };
 }
 
@@ -1188,6 +1299,12 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       const pre=people.id_prefix ?? '';
       residents.byId=new Map(people.houses.map(([id,idx])=>[pre+id,idx]));
       residents.homes=new Map((people.households?.homes ?? []).map(([id,...shapes])=>[pre+id,shapes]));
+      residents.workers=new Map();
+      for (const [k,w] of Object.entries(people.works ?? {})) {
+        const id=pre+w[0];
+        if (!residents.workers.has(id)) residents.workers.set(id,[]);
+        residents.workers.get(id).push(Number(k));
+      }
       residents.doc=people;
       out.census.residents={houses:people.houses.length,people:people.people.length};
     }

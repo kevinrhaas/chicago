@@ -41,6 +41,14 @@ alone, or a number that cannot be read, a home with room on it by a seeded draw 
 prints these addresses as the book does (the file's sparse `printed` map). A line whose name does
 not read as a person's, a hotel or named block, or a suburb waits.
 
+WHERE THEY WORKED (step 3). A placed person's calling that prints an address of work, or names a
+firm whose own line prints one (tools/residents_1871_work.py reads the firm lines at --ocr time
+into the extraction's `firms`), is set on the building at that number: the file's `works`.
+
+EVERYONE ELSE NAMED (step 4). The file's `name_pool` holds the directory's own surnames and given
+names; the card names each drawn household from it by a stable draw (city-context.js
+householdNames), reconstructed.
+
 Names are attested (the book prints them); the house each stands in is at best inferred
 (docs/LIBERTIES.md L-1871-residents-4014). Nothing here comes from a census record.
 
@@ -55,6 +63,7 @@ from __future__ import annotations
 import argparse
 import bisect
 import copy
+import difflib
 import hashlib
 import json
 import math
@@ -66,6 +75,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_1871_occupancy as O  # noqa: E402  (one numbering for shops and homes)
 import residents_1871_where as W  # noqa: E402  (addresses printed without a usable number)
+import residents_1871_work as K  # noqa: E402  (the firms the callings name, and where they were)
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTEXT = ROOT / "data" / "context" / "1871.json"
@@ -78,6 +88,7 @@ LIBERTY = "L-1871-residents-4014"
 TICKET = "T-4014"
 # The alphabetical directory in the Internet Archive's djvu.txt: from "A" to the classified list.
 ALPHA = (9417, 272000)
+CLASSIFIED_FROM = 259000   # the classified business list (read by tools/build_1871_occupancy.py) begins about here
 HEAD = re.compile(r"^[A-Z][a-zA-Z'\-]{1,20}\s{1,3}[A-Z.(&]")
 RES = re.compile(r"(?:^|[\s,.])r\.\s*(?P<rest>.*)$")
 GRADES = {
@@ -241,10 +252,11 @@ def extract(ocr):
     for r in rows:
         w = r["name"].split()
         r["name"] = " ".join(w[:1] + [fix(x) for x in w[1:]])
-    return rows, sha, anchors
+    firms = K.firm_lines(((ln, t) for ln, t in entries(lines) if ln < CLASSIFIED_FROM), O.fix_ocr, O.ADDR, RES.search)
+    return rows, sha, anchors, firms
 
 
-def write_extraction(rows, sha):
+def write_extraction(rows, sha, firms=()):
     EXTRACT.parent.mkdir(parents=True, exist_ok=True)
     cols = ("name", "what", "street", "num", "rear", "raw", "page", "line")
     ex = {
@@ -258,9 +270,11 @@ def write_extraction(rows, sha):
         "ocr_sha256": sha,
         "columns": list(cols),
         "rows": [[r[c] if c != "rear" else int(r[c]) for c in cols] for r in rows],
+        "firm_columns": ["name", "num", "prefix", "street", "type", "line"],
+        "firms": [["|".join(f[0])] + list(f[1:]) for f in firms],
     }
     s = json.dumps(ex, ensure_ascii=False, separators=(",", ":"))
-    EXTRACT.write_text(s.replace('"rows":[[', '"rows":[\n[').replace("],[", "],\n[") + "\n")
+    EXTRACT.write_text(s.replace('"rows":[[', '"rows":[\n[').replace('"firms":[[', '"firms":[\n[').replace("],[", "],\n[") + "\n")
 
 
 # ---------------------------------------------------------------------------
@@ -377,6 +391,75 @@ def clean_name(name):
     unless the word is a title the book abbreviates ("Mrs.", "Jr.")."""
     m = re.search(r"([A-Za-z]{3,})\.$", name)
     return name[:-1] if m and m.group(1) not in TITLES else name
+
+
+WOMAN = re.compile(r"\bwid\b|\bMiss\b")
+
+
+def name_pool(rows):
+    """{'surnames': [[surname, weight, [male given idx...]]...], 'male': [...], 'female': [...]}.
+
+    Surnames printed three times or more; given names printed with them; a woman's given names
+    from the lines the book marks as a widow's or a Miss's."""
+    sur, male, female = Counter(), Counter(), Counter()
+    by_sur = defaultdict(Counter)
+    for r in rows:
+        w = r["name"].split()
+        if len(w) < 2 or not re.fullmatch(r"[A-Z][a-z']{2,}", w[0]):
+            continue
+        sur[w[0]] += 1
+        g = w[1].rstrip(".")
+        if not re.fullmatch(r"[A-Z][a-z]{2,}", g):
+            continue
+        if WOMAN.search(r["name"] + " " + r["what"]):
+            female[g] += 1
+        else:
+            male[g] += 1
+            by_sur[w[0]][g] += 1
+    fem = [g for g, n in female.most_common() if n >= 7 and g not in ("Miss", "Mrs") and male[g] < n * 3 and not g.endswith("v")]
+    fset = set(fem)
+    mal = [g for g, n in male.most_common() if n >= 20 and g not in fset and g not in ("Mrs", "College", "Coal", "Jolm", "Jolin")]
+    # An OCR misreading of a commoner name ('Henrv', 'Georire', 'Jolin') goes: a near spelling printed
+    # five times as often stands for it.
+    mal = [g for g in mal if not any(male[h] >= 5 * male[g] and difflib.SequenceMatcher(None, g, h).ratio() >= 0.66
+                                     for h in mal + fem if h != g)]
+    mi = {g: i for i, g in enumerate(mal)}
+    common = [s for s, n in sur.items() if n >= 3]
+    near = defaultdict(list)
+    for s in common:
+        near[s[:2]].append(s)
+
+    def misread(s):
+        return any(sur[h] >= 5 * sur[s] and abs(len(h) - len(s)) <= 1 and difflib.SequenceMatcher(None, s, h).ratio() >= 0.8
+                   for h in near[s[:2]] if h != s)
+    surnames = []
+    for s, n in sorted(sur.items(), key=lambda kv: (-kv[1], kv[0])):
+        if n < 3 or misread(s):
+            continue
+        gs = [mi[g] for g, _ in by_sur[s].most_common() if g in mi][:12]
+        surnames.append([s, n, gs])
+    return {"surnames": surnames, "male": mal, "female": fem,
+            "male_weights": [male[g] for g in mal], "female_weights": [female[g] for g in fem]}
+
+
+def work_address(what, a):
+    """An address in a calling that is a place of work: not a residence that ran into it ('r 311 W.
+    Indiana', 'rear 202 Madison'), not a number the OCR glued to debris ('li»2'), not a room in a
+    named building ('9 Court House')."""
+    before = what[: a.start()]
+    if before and not re.search(r"[\s,]$", before):
+        return False
+    if re.search(r"(?:^|[\s,.])(?:r|rear|res|bds)[.,]?\s*$", before):
+        return False
+    after = what[a.end():]
+    return not re.match(r"\s*(?:House|Hall|Block|Building|blk|Bldg)\b", after) and \
+        not re.match(r"(?:House|Hall)\b", a.group("base").split()[-1])
+
+
+def firm_street(f):
+    """A firm line's printed street -> the drawn city's token (empty when it is no street it knows)."""
+    tok = O.street_token(f[2], f[3], f[4], O.VOCAB) if f[3] else None
+    return tok or ""
 
 
 def printed_address(w):
@@ -577,6 +660,68 @@ def build(ex, rows, ctx, walls_doc, fronts, occ_ex):
         placed.append((i, fid, grade))
         why["placed_" + grade] += 1
 
+    # Step 3: where the placed people worked. A calling that prints its own address ('druggist, 280
+    # Clark') or names a firm whose own line prints one ('teamster, Hibbard & Spencer' -> 'Hibbard &
+    # Spencer, hardware, 92 Lake') is set at that number, on the nearest building of any kind.
+    firms = [(tuple(f[0].split("|")),) + tuple(f[1:5]) for f in ex.get("firms", [])]
+    L = occ_ex["listings"]
+    for j in range(len(L["name"])):
+        nm = K.NAME_HEAD.match(L["name"][j] or "")
+        k = K.key(nm.group(1)) if nm else ()
+        if len(k) >= 2 and L["n1"][j]:
+            p_, b_, t_ = L["st"][j].split("|")
+            firms.append((k, L["n1"][j], p_, b_, t_))
+    ix = K.Index([(f[0], f[1], firm_street(f)) for f in firms])
+    anyb = defaultdict(list)
+    for b in B:
+        key, t, side, kit = front[b["id"]]
+        if key:
+            anyb[key].append((t, side, b["id"]))
+    for v in anyb.values():
+        v.sort()
+    works = {}
+    for i, fid, grade in placed:
+        r = rows[i]
+        what = r["what"]
+        # The calling is printed in lower case, then the firm: 'painter. Garland, Holmes & Co'.
+        m = re.match(r"^[a-z][^,.]{1,40}?[,.]\s*(?:with\s+)?([A-Z(].+)$", what)
+        emp = m.group(1).strip(" .") if m else ""
+        a = next((x for x in O.ADDR.finditer(what) if work_address(what, x)), None)
+        firm = None
+        if a:
+            num, tok, how = int(a.group("num")), O.street_token(a.group("pre"), a.group("base"), a.group("typ"), O.VOCAB), "own"
+        elif emp:
+            hit = ix.find(emp)
+            if not hit:
+                why["work_firm_not_found"] += 1
+                continue
+            (num, tok), how = hit[0], hit[1]
+            firm = re.sub(K.AMP, "&", emp).replace(" & ", " & ")
+        else:
+            continue
+        key = O.resolve(tok, groups, index) if tok else None
+        mdl = models.get(key) if key else None
+        if not mdl or not mdl.get("tier") or not anyb.get(key):
+            why["work_street_not_numbered"] += 1
+            continue
+        g = groups[key]
+        t = mdl["origin_t"] + mdl["dir"] * O.number_at(mdl, num)
+        if not g["t0"] - 30 <= t <= g["t1"] + 30:
+            why["work_beyond_drawn_street"] += 1
+            continue
+        side = None
+        if mdl.get("odd"):
+            sides = ("n", "s") if g["ew"] else ("e", "w")
+            side = mdl["odd"] if num % 2 == 1 else (sides[1] if mdl["odd"] == sides[0] else sides[0])
+        lo = bisect.bisect_left(anyb[key], (t - NEAR_M["r"], "", ""))
+        hi = bisect.bisect_right(anyb[key], (t + NEAR_M["r"], "~", "~"))
+        cands = sorted((abs(bt - t), bid) for bt, bs, bid in anyb[key][lo:hi] if not side or bs == side)
+        if not cands:
+            why["work_no_building_near_number"] += 1
+            continue
+        works[i] = (cands[0][1], firm or "", f"{num} {O.street_display(tok)}", "a" if mdl["tier"] != "rate" else "r", how)
+        why["work_" + how] += 1
+
     # The document: people (placed only), each house's people.
     names = {}
     streets = sorted({tokens[i] for i, _, _ in placed})
@@ -588,6 +733,7 @@ def build(ex, rows, ctx, walls_doc, fronts, occ_ex):
         people.append([clean_name(r["name"]), calling(r["what"]), sidx[tokens[i]], r["num"], r["rear"], r["page"], r["line"], grade])
     hrows = [[short(fid), houses[fid]] for fid in sorted(houses)]
     where_printed = {str(k): printed[i] for k, (i, _, _) in enumerate(placed) if i in printed}
+    work_rows = {str(k): [short(works[i][0])] + list(works[i][1:4]) for k, (i, _, _) in enumerate(placed) if i in works}
     total_cap = sum(cap.values())
     doc = {
         "_doc": DOC,
@@ -604,8 +750,11 @@ def build(ex, rows, ctx, walls_doc, fronts, occ_ex):
         "person_columns": ["name", "calling", "street", "number", "rear", "page", "line", "grade"],
         "people": people,
         "printed": where_printed,
+        "work_columns": ["building", "firm", "address", "grade"],
+        "works": work_rows,
         "houses": hrows,
         "households": households(cap),
+        "name_pool": name_pool(rows),
         "stats": {
             "residences_printed": len(rows),
             "placed": len(people),
@@ -669,6 +818,13 @@ def verify(text, ctx, cap=None):
             errs.append(f"person {k}: grade {p[7]!r}")
     if len(seen) != len(people):
         errs.append(f"{len(people) - len(seen)} people in no home")
+    for k, w in (doc.get("works") or {}).items():
+        if not k.isdigit() or int(k) >= len(people):
+            errs.append(f"a workplace for person {k!r}, who is not in the file")
+        elif pre + w[0] not in ids:
+            errs.append(f"person {k}: works in {pre + w[0]}, not a building of the 1871 city")
+        elif w[3] not in ("a", "r"):
+            errs.append(f"person {k}: workplace grade {w[3]!r}")
     for k, where in (doc.get("printed") or {}).items():
         if not k.isdigit() or int(k) >= len(people) or not where:
             errs.append(f"printed address for person {k!r}, who is not in the file")
@@ -731,6 +887,9 @@ def self_test():
     h = d2["houses"][0]
     h[1] = h[1] + [p for x in d2["houses"][1:] for p in x[1]][: cap[ID_PREFIX + h[0]] + 1]
     expect("a house holding more names than its families", json.dumps(d2), True)
+    if d.get("works"):
+        d2 = copy.deepcopy(d); k = next(iter(d2["works"])); d2["works"][k][0] = "nowhere"
+        expect("a workplace the city does not have", json.dumps(d2), True)
     if d.get("printed"):
         k = next(i for i, p in enumerate(d["people"]) if p[3])
         d2 = copy.deepcopy(d); d2["printed"][str(k)] = "Halsted, bet. 12th and 14th"
@@ -758,8 +917,8 @@ def main():
     if a.self_test:
         return self_test()
     if a.ocr:
-        rows, sha, anchors = extract(a.ocr)
-        write_extraction(rows, sha)
+        rows, sha, anchors, firms = extract(a.ocr)
+        write_extraction(rows, sha, firms)
         print(f"wrote {EXTRACT.relative_to(ROOT)}: {len(rows)} residences ({anchors} page numbers read)")
     elif not a.build:
         ap.error("--ocr <djvu.txt>, --build, --check or --self-test")
