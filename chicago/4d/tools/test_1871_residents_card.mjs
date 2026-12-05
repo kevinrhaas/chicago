@@ -12,9 +12,11 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
   if(s.startsWith('three/addons/'))return {url:'${vendor}addons/'+s.slice(13),shortCircuit:true};
   return next(s,c);
 }`)}`,import.meta.url);
-const {cityContextCard,residentsOf,personDisplayName}=await import('../renderers/web/js/city-context.js');
+const {cityContextCard,residentsOf,personDisplayName,householdWords}=await import('../renderers/web/js/city-context.js');
 const doc=JSON.parse(fs.readFileSync(new URL('../data/context/1871/residents.json',import.meta.url),'utf8'));
-const res={doc,byId:new Map(doc.houses.map(([id,idx])=>[id,idx]))};
+const pre=doc.id_prefix ?? '';
+const res={doc,byId:new Map(doc.houses.map(([id,idx])=>[pre+id,idx])),homes:new Map((doc.households?.homes ?? []).map(([id,...s])=>[pre+id,s]))};
+doc.houses=doc.houses.map(([id,idx])=>[pre+id,idx]);
 const r={id:null,t:{name:'Timber house',storeys:2,roof:'gable',material:'timber'},w:7,d:12,h:6,district:'west_residential'};
 const city={districts:{west_residential:{name:'West Division working neighborhoods',sources:['mitchell_1870_chicago_map']}}};
 
@@ -39,7 +41,16 @@ const mcard=cityContextCard({...r,id:many[0]},city,{},null,null,null,pm).sidecar
 assert.match(mcard.attributes.residents.value,new RegExp(`and ${pm.length-8} more$`),'a crowded house lists eight and counts the rest');
 assert.match(mcard.name,new RegExp(` and ${pm.length-1} others$`));
 
+// Every home has its household drawn from the 1870 shapes, reconstructed and saying so.
+assert.equal(householdWords({head_sex:1,spouse:true,children_under_15:2,children_15_up:0,other_relatives:0,boarders:1,servants:0,others:0}),
+  'a man and his wife, two children under 15 and one boarder (5 people)');
+assert.equal(card.sidecar.attributes.household.confidence,'reconstructed');
+assert.deepEqual(card.sidecar.attributes.household.sources,['ipums_usa_full_count_1870']);
+const quiet=doc.households.homes.find(([id])=>!res.byId.has(pre+id));
+const qcard=cityContextCard({...r,id:pre+quiet[0]},city,{},null,null,null,residentsOf(res,pre+quiet[0])).sidecar;
+assert.ok(qcard.attributes.household && !qcard.attributes.residents,'a home nobody is listed at still has its household');
+assert.equal(qcard.name,r.t.name,'and keeps its own title');
 const none=cityContextCard({...r,id:'context1871_nowhere'},city,{},null,null,null,residentsOf(res,'context1871_nowhere'));
 const before=cityContextCard({...r,id:'context1871_nowhere'},city,{});
 assert.deepEqual(none,before,'a house with nobody placed keeps its card');
-console.log(`PASS T-4014 residents on the 1871 card: ${doc.people.length} people in ${doc.houses.length} houses`);
+console.log(`PASS T-4014 residents on the 1871 card: ${doc.people.length} named people in ${doc.houses.length} houses; ${doc.households.stats.families} families drawn for ${doc.households.stats.homes} homes`);

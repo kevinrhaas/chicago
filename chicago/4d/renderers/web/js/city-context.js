@@ -13,6 +13,8 @@ const LIGHT_EDGE_LAYERS=new Set(['walk_edges','crossings','kerbstones','gutters'
 const LIGHT_EDGE_REACH_M=400;
 /** T-4001: past this (a far tile's centre from the eye) `light` leaves out a tile's one-storey far forms. */
 const FAR_MINOR_M=900;
+/** T-4014: past this `light` also leaves out a far tile's two-storey dwellings. */
+const FAR_HOUSE_M=1500;
 /** The detail ring's radius at Light, metres (see the rings' load below). */
 const LIGHT_RING_M = 60;
 import { dressStreetSurfaces, STREET_DECAL_ORDER, snowKind } from './street-surfaces-1871.js';
@@ -204,15 +206,37 @@ function occupancyAttrs(o, r) {
  * residents.json, tools/build_1871_residents.py), read off the loaded document. Null when none.
  */
 export function residentsOf(res, id) {
-  const idx = res?.byId?.get(id);
-  if (!idx?.length) return null;
+  const idx = res?.byId?.get(id) ?? [];
+  const shapes = res?.homes?.get(id);
+  if (!idx.length && !shapes?.length) return null;
   const d = res.doc;
-  return idx.map((k) => {
+  const people = idx.map((k) => {
     const [name, calling, st, num, rear, page, line, grade] = d.people[k];
     const street = d.street_names[st] ?? '';
     return { name, calling, address: `${rear ? 'rear ' : ''}${num} ${street}`, page, line, grade,
       confidence: d.grades?.[grade]?.confidence ?? 'reconstructed', placement: d.grades?.[grade]?.placement ?? '' };
   });
+  const fields = d.households?.shape_fields ?? [];
+  people.households = (shapes ?? []).map((i) => Object.fromEntries(fields.map((f, j) => [f, d.households.shapes[i][j]])));
+  return people;
+}
+
+const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
+const nWord = (n, one, many) => `${COUNT_WORDS[n] ?? n} ${n === 1 ? one : many}`;
+
+/** One 1870 household shape in words: 'a man, his wife, two children under 15 and a boarder (5 people)'. */
+export function householdWords(h) {
+  const head = h.head_sex ? 'a man' : 'a woman';
+  const parts = [h.spouse ? `${head} and ${h.head_sex ? 'his wife' : 'her husband'}` : head];
+  if (h.children_under_15) parts.push(nWord(h.children_under_15, 'child under 15', 'children under 15'));
+  if (h.children_15_up) parts.push(nWord(h.children_15_up, 'grown child', 'grown children'));
+  if (h.other_relatives) parts.push(nWord(h.other_relatives, 'other relative', 'other relatives'));
+  if (h.boarders) parts.push(nWord(h.boarders, 'boarder', 'boarders'));
+  if (h.servants) parts.push(nWord(h.servants, 'servant', 'servants'));
+  if (h.others) parts.push(nWord(h.others, 'visitor', 'visitors'));
+  const n = 1 + (h.spouse ? 1 : 0) + h.children_under_15 + h.children_15_up + h.other_relatives + h.boarders + h.servants + h.others;
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0];
+  return `${list} (${n} ${n === 1 ? 'person' : 'people'})`;
 }
 
 /** 'Cole George W.' (the book's order) -> 'George W. Cole'. */
@@ -224,7 +248,16 @@ export function personDisplayName(bookName) {
 const RESIDENTS_SHOWN = 8;
 const GRADE_RANK = { attested: 0, inferred: 1, reconstructed: 2 };
 
+function householdAttrs(households) {
+  if (!households?.length) return {};
+  const value = households.length === 1 ? householdWords(households[0])
+    : `${households.length} families: ${households.map(householdWords).join('; ')}`;
+  return { household: { value, confidence: 'reconstructed', sources: ['ipums_usa_full_count_1870'],
+    note: 'Drawn for this house from the shapes of the 57,927 Chicago households in the June 1870 census (the IPUMS full count, read as counts only), as many families as its form holds. Nobody recorded who lived in which house (L-1871-residents-4014).' } };
+}
+
 function residentsAttrs(people) {
+  if (!people.length) return householdAttrs(people.households);
   const shown = people.slice(0, RESIDENTS_SHOWN);
   const more = people.length - shown.length;
   const said = (p) => `${personDisplayName(p.name)}${p.calling ? ', ' + p.calling : ''}`;
@@ -238,6 +271,7 @@ function residentsAttrs(people) {
     residents_place: { value: `${addresses.slice(0, 3).join(', ')}${addresses.length > 3 ? ' …' : ''} — this house, by the street's numbers`,
       confidence: loosest.confidence, sources: [OCC_SOURCE],
       note: `${loosest.placement}. The addresses are printed; which drawn house on the block they were is not (L-1871-residents-4014).` },
+    ...householdAttrs(people.households),
   };
 }
 
@@ -307,8 +341,8 @@ export function cityContextCard(r, doc, definition, sign = null, selectedKind = 
   const libs00=Object.keys(firmAttrs).length ? [...libertyIds,'L-1871-directory-signs'] : libertyIds;
   const libs0=Object.keys(occAttrs).length ? [...libs00,'L-1871-occupancy-4007'] : libs00;
   // T-4014: the house's people, by the directory.
-  const resAttrs=res?.length ? residentsAttrs(res) : {};
-  const libs1=res?.length ? [...libs0,'L-1871-residents-4014'] : libs0;
+  const resAttrs=res ? residentsAttrs(res) : {};
+  const libs1=Object.keys(resAttrs).length ? [...libs0,'L-1871-residents-4014'] : libs0;
   const libs=r.wall ? [...libs1,'L-1871-street-walls','L-1871-side-walls-3843'] : libs1;
   const occTitle=occAttrs.occupant ? (occ.listings[0]?.name ?? null) : occAttrs.upstairs_offices ? occ.upstairs[0]?.name
     : occAttrs.use ? `${occ.trade} — estimated` : null;
@@ -881,8 +915,14 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     // T-4001: the one-storey forms (cottages, stables, sheds) go last, so a `light` eye far off
     // can draw the tile without them (update: FAR_MINOR_M); the same triangles, reordered.
     const minor=p=>!p.form.vegetation && (p.row.t?.storeys ?? p.form.storeys ?? 2)<=1;
-    farParts.sort((a,b)=>minor(a)-minor(b));
+    // T-4014: and before them the two-storey dwellings, so a `light` eye further off still
+    // (FAR_HOUSE_M) draws only the blocks, works, churches and the rest that stand above them.
+    const house=p=>!p.form.vegetation && !minor(p) && (p.row.t?.storeys ?? p.form.storeys ?? 2)<=2
+      && /cottage|house|hip|rowhouse|mansard|villa/i.test(p.row.t?.name ?? p.form.name ?? '');
+    const band=p=>minor(p)?2:house(p)?1:0;
+    farParts.sort((a,b)=>band(a)-band(b));
     const majorIndexCount=farParts.filter(p=>!minor(p)).reduce((sum,p)=>sum+p.geometry.index.count,0);
+    const tallIndexCount=farParts.filter(p=>band(p)===0).reduce((sum,p)=>sum+p.geometry.index.count,0);
     // All far forms share one atlas, so assemble the portable geometry into ONE
     // draw per tile. Keep every source normal/UV/confidence and a pick range.
     const vertexCount=farParts.reduce((sum,p)=>sum+p.geometry.attributes.position.count,0);
@@ -921,6 +961,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     const mesh=new THREE.Mesh(geometry,farMaterial);
     mesh.name=`context:1871:tile:${tile.e},${tile.n}:far`; mesh.receiveShadow=true;
     mesh.userData.contextTier='far'; mesh.userData.ranges=ranges; mesh.userData.majorIndexCount=majorIndexCount;
+    mesh.userData.tallIndexCount=tallIndexCount;
     mesh.userData.rows=farParts.map(p=>p.row); mesh.userData.triangles=indexCount/3;
     mesh.userData.buildingCount=farParts.filter(p=>!p.row.isTree).length;
     mesh.userData.treeCount=farParts.length-mesh.userData.buildingCount;
@@ -1066,7 +1107,10 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       tile.farMesh.visible=!near;
       // T-4001: past FAR_MINOR_M at `light` a far tile draws without its one-storey forms
       // (a cottage there is two or three pixels high, mostly behind the rows before it)
-      const range=detail==='light' && distance>FAR_MINOR_M ? tile.farMesh.userData.majorIndexCount : Infinity;
+      // T-4014: and past FAR_HOUSE_M without its two-storey houses too (the city on its 25 ft lots
+      // put half again as many houses in every far tile; a house there is a pixel or two).
+      const range=detail!=='light' ? Infinity : distance>FAR_HOUSE_M ? tile.farMesh.userData.tallIndexCount
+        : distance>FAR_MINOR_M ? tile.farMesh.userData.majorIndexCount : Infinity;
       if (tile.farMesh.geometry.drawRange.count!==range) tile.farMesh.geometry.setDrawRange(0,range);
       for (const mesh of tile.nearMeshes) {
         mesh.visible=near; mesh.castShadow=near && detail!=='light' && distance<580;
@@ -1135,7 +1179,9 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     occupancy.byId=new Map(d.fillers.map(row=>[row[0],row]));
     occupancy.tradeKeys=Object.keys(d.trades ?? {});
     if (people) {
-      residents.byId=new Map(people.houses.map(([id,idx])=>[id,idx]));
+      const pre=people.id_prefix ?? '';
+      residents.byId=new Map(people.houses.map(([id,idx])=>[pre+id,idx]));
+      residents.homes=new Map((people.households?.homes ?? []).map(([id,...shapes])=>[pre+id,shapes]));
       residents.doc=people;
       out.census.residents={houses:people.houses.length,people:people.people.length};
     }

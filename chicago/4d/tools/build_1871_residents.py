@@ -35,6 +35,12 @@ is not placed: it is counted, and waits for its street.
 
 Names are attested (the book prints them); the house each stands in is at best inferred
 (docs/LIBERTIES.md L-1871-residents-4014). Nothing here comes from a census record.
+
+THE HOUSEHOLDS. Every home, named or not, is given its families (as many as its form holds by
+tools/count_1871_housing.py's rule), each drawn by a stable hash from the shapes of Chicago's 57,927
+households in the June 1870 census (data/context/1871/households_1870.json, counts only, from the
+IPUMS full count by tools/ipums_1870_households.py): a head, a spouse or none, children, relatives,
+boarders, servants. Reconstructed: who lived in which house is not recorded anywhere we can read.
 """
 from __future__ import annotations
 
@@ -298,7 +304,51 @@ def homes_of(ctx):
             continue
         fam = ten.get(b["id"], dw * fam)
         cap[b["id"]] = max(2, round(fam * HEADS_PER_FAMILY))
+        FAMILIES[b["id"]] = fam
     return cap
+
+
+ID_PREFIX = "context1871_"
+
+
+def short(fid):
+    """Building ids are written without the prefix every one of them carries (the file's `id_prefix`)."""
+    assert fid.startswith(ID_PREFIX), fid
+    return fid[len(ID_PREFIX):]
+
+
+FAMILIES = {}   # home id -> families its form holds (count_1871_housing's rule), filled by homes_of
+HOUSEHOLDS_1870 = ROOT / "data" / "context" / "1871" / "households_1870.json"
+SHAPE_FIELDS = ["head_sex", "spouse", "children_under_15", "children_15_up", "other_relatives", "boarders", "servants", "others"]
+
+
+def h01(*parts):
+    return int(hashlib.sha256("|".join(map(str, parts)).encode()).hexdigest()[:12], 16) / float(1 << 48)
+
+
+def households(cap):
+    """Every home's families, each drawn from the shapes of Chicago's 1870 households (counts only;
+    data/context/1871/households_1870.json): by a stable hash of the house, so a rebuild draws the same.
+    Hotels and boarding houses are left to their keepers and boarders."""
+    if not HOUSEHOLDS_1870.exists():
+        return None
+    doc = json.loads(HOUSEHOLDS_1870.read_text())
+    shapes = [(json.loads(k), v) for k, v in doc["shapes"].items() if k != "other"]
+    table = [[(1 if d["head_sex"] == "male" else 0) if f == "head_sex" else int(d[f]) for f in SHAPE_FIELDS] for d, _ in shapes]
+    cum, tot = [], 0
+    for _, v in shapes:
+        tot += v
+        cum.append(tot)
+    homes = []
+    for fid in sorted(FAMILIES):
+        fam = FAMILIES[fid]
+        n = int(fam) + (1 if h01(fid, "families") < fam - int(fam) else 0)
+        drawn = [bisect.bisect_right(cum, h01(fid, "shape", k) * tot) for k in range(max(1, n))]
+        homes.append([short(fid)] + [min(x, len(table) - 1) for x in drawn])
+    people = sum(1 + t[1] + sum(t[2:]) for row in homes for t in (table[i] for i in row[1:]))
+    return {"source_id": doc["source_id"], "sample": doc.get("sample"), "households_1870": doc["households"],
+            "shape_fields": SHAPE_FIELDS, "shapes": table, "homes": homes,
+            "stats": {"homes": len(homes), "families": sum(len(r) - 1 for r in homes), "people": people}}
 
 
 def build(ex, rows, ctx, walls_doc, fronts, occ_ex):
@@ -397,7 +447,7 @@ def build(ex, rows, ctx, walls_doc, fronts, occ_ex):
         r = rows[i]
         houses[fid].append(len(people))
         people.append([r["name"], calling(r["what"]), sidx[tokens[i]], r["num"], r["rear"], r["page"], r["line"], grade])
-    hrows = [[fid, houses[fid]] for fid in sorted(houses)]
+    hrows = [[short(fid), houses[fid]] for fid in sorted(houses)]
     total_cap = sum(cap.values())
     doc = {
         "_doc": DOC,
@@ -409,10 +459,12 @@ def build(ex, rows, ctx, walls_doc, fronts, occ_ex):
         "extraction": str(EXTRACT.relative_to(ROOT)),
         "ocr_sha256": ex["ocr_sha256"],
         "grades": {k: {"confidence": v[0], "placement": v[1]} for k, v in GRADES.items()},
+        "id_prefix": ID_PREFIX,
         "street_names": [O.street_display(s) for s in streets],
         "person_columns": ["name", "calling", "street", "number", "rear", "page", "line", "grade"],
         "people": people,
         "houses": hrows,
+        "households": households(cap),
         "stats": {
             "residences_printed": len(rows),
             "placed": len(people),
@@ -454,7 +506,9 @@ def verify(text, ctx, cap=None):
     cap = cap if cap is not None else homes_of(ctx)
     people = doc.get("people", [])
     seen = set()
+    pre = doc.get("id_prefix", "")
     for fid, idx in doc.get("houses", []):
+        fid = pre + fid
         if fid not in ids:
             errs.append(f"{fid}: not a building of the 1871 city")
             continue
@@ -474,6 +528,18 @@ def verify(text, ctx, cap=None):
             errs.append(f"person {k}: grade {p[7]!r}")
     if len(seen) != len(people):
         errs.append(f"{len(people) - len(seen)} people in no home")
+    hh = doc.get("households")
+    if hh:
+        if hh.get("source_id") != "ipums_usa_full_count_1870":
+            errs.append(f"households drawn from {hh.get('source_id')!r}")
+        n = len(hh.get("shapes", []))
+        for row in hh.get("homes", []):
+            if pre + row[0] not in cap:
+                errs.append(f"{pre + row[0]}: a household in a building that is no home")
+                break
+            if len(row) < 2 or any(not isinstance(i, int) or not 0 <= i < n for i in row[1:]):
+                errs.append(f"{row[0]}: a family with no 1870 shape")
+                break
     return errs
 
 
@@ -508,17 +574,22 @@ def self_test():
     expect("the committed output", good, False)
     d2 = copy.deepcopy(d); d2["source_id"] = "census_1870_named"
     expect("an invented source", json.dumps(d2), True)
-    d2 = copy.deepcopy(d); d2["houses"][0][0] = "context1871_nowhere"
+    d2 = copy.deepcopy(d); d2["houses"][0][0] = "nowhere"
     expect("a person set in a building the city does not have", json.dumps(d2), True)
-    shop = next(b["id"] for b in ctx["buildings"] if b["id"] not in cap)
+    shop = next(b["id"] for b in ctx["buildings"] if b["id"] not in cap)[len(ID_PREFIX):]
     d2 = copy.deepcopy(d); d2["houses"][0][0] = shop
     expect("a person set in a building that is no home", json.dumps(d2), True)
     d2 = copy.deepcopy(d); d2["people"][0][6] = 0
     expect("a person without their line", json.dumps(d2), True)
     d2 = copy.deepcopy(d)
     h = d2["houses"][0]
-    h[1] = h[1] + [p for x in d2["houses"][1:] for p in x[1]][: cap[h[0]] + 1]
+    h[1] = h[1] + [p for x in d2["houses"][1:] for p in x[1]][: cap[ID_PREFIX + h[0]] + 1]
     expect("a house holding more names than its families", json.dumps(d2), True)
+    if d.get("households"):
+        d2 = copy.deepcopy(d); d2["households"]["homes"][0][0] = shop
+        expect("a household in a building that is no home", json.dumps(d2), True)
+        d2 = copy.deepcopy(d); d2["households"]["source_id"] = "census_1870_records"
+        expect("households drawn from anything but the 1870 counts", json.dumps(d2), True)
     damaged = good[: len(good) // 2]
     expect("a truncated file", damaged, True)
     print("RESIDENTS SELF-TEST", "PASS" if not fails else "FAIL")
