@@ -7127,3 +7127,8 @@ published desktop/mobile validation are recorded on the PR and T-3961 before the
 
 Restore the south flank and wing’s masonry bands at the existing floor levels and check them against the solved street photograph. The remaining photo-match work is to grade the south side yard and seat the pickets on that grade.
 
+
+
+## T-4011 — Indoor walking pace
+
+Verify the Places-only Walk speed control across room entry, analog movement and the desktop and touch Navigator. Track release in T-4011.
