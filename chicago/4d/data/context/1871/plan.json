@@ -6539,6 +6539,10 @@
         [
           1645.0,
           2544.0
+        ],
+        [
+          1667.142,
+          2594.012
         ]
       ],
       "sources": [
@@ -6547,7 +6551,7 @@
       "grade": "inferred",
       "liberties": "L-1871-street-network (T-4016). Cottage Grove Avenue from Twenty-second Street by Indiana Avenue south-south-east to where today's line of it begins, below Twenty-ninth Street, on the plan's cottage_grove_avenue trace of the 1870 map's printed line, where no line of today survives. Width, walks and surface are the plan's arterial reconstruction.",
       "projection": "mitchell_1870_affine_28fit_8check",
-      "raster_reading_note": "T-4016: the plan's cottage_grove_avenue trace (T-3868) as far as its fourth point, then on to the north end of today's Cottage Grove Avenue, which carries it to Thirty-first Street. The horse railway's Cottage Grove cars run on it.",
+      "raster_reading_note": "T-4016: the plan's cottage_grove_avenue trace (T-3868) as far as its fourth point, then on to the north end of today's Cottage Grove Avenue, which carries it to Thirty-first Street; that fifth pixel is today's point carried back through the map fit, not a reading. The horse railway's Cottage Grove cars run on it.",
       "overlay": "T-4016",
       "through_core": true
     }
