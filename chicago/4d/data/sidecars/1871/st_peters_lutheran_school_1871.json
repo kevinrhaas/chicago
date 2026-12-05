@@ -1,0 +1,327 @@
+{
+  "id": "st_peters_lutheran_school_1871",
+  "phase": "school_1871",
+  "name": "St. Peter's Church School, Chicago Avenue and Noble",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/st_peters_lutheran_school_1871__school_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1868-01-01",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "Standing by 1868 (reconstructed) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
+  },
+  "change_note": "",
+  "placement": {
+    "local_e": -2036.798,
+    "local_n": 1041.634,
+    "rotation_deg": 179.32,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "edwards_chicago_directory_1871"
+    ],
+    "position_note": "'Fourth School - Adjoining St. Peter's Church, Chicago av. cor. Noble' (the directory). Noble Street (1400 W) is set on the address grid; corner and frame reconstructed. Its middle stands at local E -2036.8 N 1041.6, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "symbolic_location": "Corner of West Chicago Avenue and Noble Street.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        -5.5,
+        -8.0
+      ],
+      [
+        5.5,
+        -8.0
+      ],
+      [
+        5.5,
+        8.0
+      ],
+      [
+        -5.5,
+        8.0
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "11.0 m across the front by 16.0 m deep: the period's type for its use, reconstructed."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "blocks": [
+          {
+            "name": "the parish school-house",
+            "box": [
+              -5.5,
+              -8.0,
+              5.5,
+              8.0
+            ],
+            "storeys": [
+              4.0,
+              3.8
+            ],
+            "wall": "clapboard",
+            "trim": "wood_trim",
+            "cornice": {
+              "kind": "light",
+              "proj": 0.4,
+              "material": "wood_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 3.3,
+              "eave": 0.5,
+              "covering": "shingle",
+              "ridge": "y"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "n": 5,
+                  "margin": 1.6
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 2.3,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 2.3,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      2
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "door_flat",
+                    "w": 1.6,
+                    "h": 2.8,
+                    "sill": 0.3,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "n": 5,
+                  "margin": 1.8
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 2.3,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 2.3,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 5,
+                  "margin": 1.8
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 2.3,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 2.3,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "n": 3,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 2.3,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 2.3,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "tint": {
+          "clapboard": [
+            0.86,
+            0.84,
+            0.76
+          ]
+        },
+        "towers": [
+          {
+            "name": "the bell cupola",
+            "at": [
+              0.0,
+              -5.4
+            ],
+            "z0": 9.62,
+            "plan": "square",
+            "wall": "clapboard",
+            "stages": [
+              {
+                "w": 2.2,
+                "h": 2.6,
+                "cornice": true,
+                "cornice_proj": 0.25,
+                "openings": {
+                  "kind": "round",
+                  "w": 0.7,
+                  "h": 1.69,
+                  "sill": 0.4,
+                  "hood": "none",
+                  "count": 1
+                }
+              }
+            ],
+            "cap": {
+              "kind": "dome",
+              "h": 1.43,
+              "covering": "tin"
+            },
+            "finial": 0.8
+          }
+        ],
+        "steps": [
+          {
+            "block": 0,
+            "face": "S",
+            "s0": 4.4,
+            "s1": 6.6,
+            "n": 4,
+            "rise": 0.15,
+            "tread": 0.25
+          }
+        ],
+        "chimneys": [
+          {
+            "at": [
+              0.0,
+              5.5
+            ],
+            "z0": 9.45,
+            "h": 1.6,
+            "w": 0.6,
+            "d": 0.6,
+            "material": "brick_wall",
+            "cap": true,
+            "cap_material": "brick_wall"
+          }
+        ],
+        "fire": {
+          "fate": "survived",
+          "left": "whole",
+          "sources": [
+            "edwards_chicago_directory_1871"
+          ],
+          "note": "Outside the burnt district (data/fire/1871.json): it stood."
+        },
+        "note": "No picture of this building is read: its form is the period's type for a school-house at the size its use needs (forms.py), reconstructed; see L-1871-civic-schools-3955.",
+        "sources": [
+          "edwards_chicago_directory_1871"
+        ]
+      },
+      "confidence": "reconstructed",
+      "sources": [
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "The period's type for its use, at its use's size; see L-1871-civic-schools-3955."
+    },
+    "function": {
+      "value": "school",
+      "confidence": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "St. Paul's (German United Lutheran) fourth school, adjoining St. Peter's Church. Chicago Avenue, corner of Noble."
+    },
+    "built": {
+      "value": 1868,
+      "confidence": "reconstructed",
+      "sources": [
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "No date of building is read; 1868 is reconstructed, bounded by its listing at the place in the 1871 directory."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    }
+  ],
+  "research_note": "ST. PETER'S CHURCH SCHOOL, CHICAGO AVENUE AND NOBLE, built by T-3955 (Kevin 2026-12-04, asked what civic buildings were missing: 'Schools, asylums, markets next'; 'Oh plus the parochial schools too'; of stables, 'i am wondering if we are missing a bunch of those'). St. Paul's (German United Lutheran) fourth school, adjoining St. Peter's Church. Chicago Avenue, corner of Noble. Read in: 'Schools Independent of the Board of Education': the Catholic parochial schools, the German Lutheran schools and others (djvu.txt lines 5446-5560). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-schools-3955).",
+  "research_doc": "",
+  "review_required": false
+}

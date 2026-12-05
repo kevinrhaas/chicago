@@ -134,6 +134,19 @@
       "street": "south_water",
       "structure": "dearborn_street_drawbridge"
     },
+    "dutton_stable_1871:stable_1871": {
+      "anchor_in": [],
+      "anchor_offset_m": 26.87,
+      "body_toward_street": false,
+      "category": "building",
+      "centroid_in": [],
+      "depth_m": 0.44,
+      "layer": "research",
+      "phase": "stable_1871",
+      "position_confidence": "inferred",
+      "street": "franklin",
+      "structure": "dutton_stable_1871"
+    },
     "field_leiter_1871:store_1868_1871": {
       "anchor_in": [
         "washington"
@@ -211,6 +224,19 @@
       "street": "huron_north",
       "structure": "george_f_rumsey_house_1871"
     },
+    "gillett_stable_1871:stable_1871": {
+      "anchor_in": [],
+      "anchor_offset_m": 22.03,
+      "body_toward_street": false,
+      "category": "building",
+      "centroid_in": [],
+      "depth_m": 5.38,
+      "layer": "research",
+      "phase": "stable_1871",
+      "position_confidence": "inferred",
+      "street": "wolcott",
+      "structure": "gillett_stable_1871"
+    },
     "goss_cobb_saddlery:shop_1833": {
       "anchor_in": [
         "lake"
@@ -225,6 +251,23 @@
       "position_confidence": "inferred",
       "street": "canal",
       "structure": "goss_cobb_saddlery"
+    },
+    "haas_powell_stable_1871:stable_1871": {
+      "anchor_in": [
+        "madison"
+      ],
+      "anchor_offset_m": 10.56,
+      "body_toward_street": false,
+      "category": "building",
+      "centroid_in": [
+        "madison"
+      ],
+      "depth_m": 12.13,
+      "layer": "research",
+      "phase": "stable_1871",
+      "position_confidence": "inferred",
+      "street": "madison",
+      "structure": "haas_powell_stable_1871"
     },
     "harmon_loomis_store:frame_1833": {
       "anchor_in": [
@@ -289,6 +332,19 @@
       "position_confidence": "inferred",
       "street": "franklin",
       "structure": "hose_elevator_house_1871"
+    },
+    "howes_stable_1871:stable_1871": {
+      "anchor_in": [],
+      "anchor_offset_m": 21.57,
+      "body_toward_street": false,
+      "category": "building",
+      "centroid_in": [],
+      "depth_m": 5.75,
+      "layer": "research",
+      "phase": "stable_1871",
+      "position_confidence": "inferred",
+      "street": "franklin",
+      "structure": "howes_stable_1871"
     },
     "landing_camp_west:camp_1835": {
       "anchor_in": [
@@ -378,6 +434,19 @@
       "street": "washington",
       "structure": "methodist_church_block_1871"
     },
+    "nau_stable_1871:stable_1871": {
+      "anchor_in": [],
+      "anchor_offset_m": 23.37,
+      "body_toward_street": false,
+      "category": "building",
+      "centroid_in": [],
+      "depth_m": 3.99,
+      "layer": "research",
+      "phase": "stable_1871",
+      "position_confidence": "inferred",
+      "street": "washington",
+      "structure": "nau_stable_1871"
+    },
     "newberry_dole_slaughterhouse_south_branch:works_1834": {
       "anchor_in": [
         "market"
@@ -411,6 +480,23 @@
       "position_confidence": "inferred",
       "street": "kinzie",
       "structure": "north_branch_bridge"
+    },
+    "north_market_hall_1871:market_hall_1871": {
+      "anchor_in": [
+        "michigan_north"
+      ],
+      "anchor_offset_m": 0.36,
+      "body_toward_street": false,
+      "category": "building",
+      "centroid_in": [
+        "michigan_north"
+      ],
+      "depth_m": 12.14,
+      "layer": "research",
+      "phase": "market_hall_1871",
+      "position_confidence": "inferred",
+      "street": "michigan_north",
+      "structure": "north_market_hall_1871"
     },
     "north_presbyterian_church_1871:church_1866_1871": {
       "anchor_in": [
@@ -609,6 +695,19 @@
       "street": "lake",
       "structure": "sauganash_hotel"
     },
+    "schall_trudell_stable_1871:stable_1871": {
+      "anchor_in": [],
+      "anchor_offset_m": 22.9,
+      "body_toward_street": false,
+      "category": "building",
+      "centroid_in": [],
+      "depth_m": 4.35,
+      "layer": "research",
+      "phase": "stable_1871",
+      "position_confidence": "inferred",
+      "street": "randolph",
+      "structure": "schall_trudell_stable_1871"
+    },
     "second_precinct_police_station_1871:police_station_1871": {
       "anchor_in": [
         "madison"
@@ -625,6 +724,23 @@
       "position_confidence": "inferred",
       "street": "madison",
       "structure": "second_precinct_police_station_1871"
+    },
+    "sheppard_stable_1871:stable_1871": {
+      "anchor_in": [
+        "superior_north"
+      ],
+      "anchor_offset_m": 1.32,
+      "body_toward_street": false,
+      "category": "building",
+      "centroid_in": [
+        "superior_north"
+      ],
+      "depth_m": 10.99,
+      "layer": "research",
+      "phase": "stable_1871",
+      "position_confidence": "inferred",
+      "street": "superior_north",
+      "structure": "sheppard_stable_1871"
     },
     "sherman_house_1871:sherman_1861_1871": {
       "anchor_in": [
@@ -672,6 +788,19 @@
       "position_confidence": "inferred",
       "street": "cass",
       "structure": "st_james_episcopal_church_1871"
+    },
+    "st_mary_st_joseph_orphan_asylum_1871:asylum_1871": {
+      "anchor_in": [],
+      "anchor_offset_m": 5.49,
+      "body_toward_street": false,
+      "category": "building",
+      "centroid_in": [],
+      "depth_m": 2.62,
+      "layer": "research",
+      "phase": "asylum_1871",
+      "position_confidence": "reconstructed",
+      "street": "wolcott",
+      "structure": "st_mary_st_joseph_orphan_asylum_1871"
     },
     "tempest_hose_house_1871:engine_house_1871": {
       "anchor_in": [
@@ -796,8 +925,8 @@
       "structure": "wrights_stable_1871"
     }
   },
-  "measured": "2026-12-04",
-  "placed_phases": 1287,
+  "measured": "2026-12-05",
+  "placed_phases": 1377,
   "refused": {
     "chicago_times_building_1871:office_1871": {
       "depth_m": 10.69,
@@ -869,6 +998,16 @@
       "ticket": "T-3926",
       "why": "T-3926. TWO TRACINGS OF ONE STREET, THREE METRES APART. The corridor is the 1835 plat's Washington Street, derived from the street control; the block west of Crosby's fronts the north building line of the 1871 scene's Washington Street, in line with the opera house beside it, as Carbutt's stereograph and the Clark photograph show the two fronts flush. The two tracings disagree by about 3.5 m here, a measurement about the plat and the georeference rather than a block in the road. The only escape (3.5 m north) would set it back from the opera house's front. Refused rather than repaired; argued in the record's own position.note."
     },
+    "dutton_stable_1871:stable_1871": {
+      "depth_m": 0.44,
+      "escape_bearing_deg": 90.34,
+      "escape_m": 0.439,
+      "escape_vs_facade": "across",
+      "on": "2026-12-04",
+      "street": "franklin",
+      "ticket": "T-3955",
+      "why": "TWO TRACINGS OF ONE STREET. The corridor is the 1835 plat's Franklin Street, derived from the street control; this building fronts the building line of the 1871 scene's Franklin Street (traced from Mitchell's 1870 map), the street a visitor walks in front of it, and the two tracings disagree by about 0.5 m here, a measurement about the plat and the georeference rather than a building in the road. The only escape (0.5 m east) would set it back from the walk it fronts. Refused rather than repaired (T-3955)."
+    },
     "field_leiter_1871:store_1868_1871": {
       "depth_m": 2.35,
       "escape_bearing_deg": 0.46,
@@ -919,6 +1058,26 @@
       "ticket": "T-3955",
       "why": "T-3955. TWO TRACINGS OF ONE STREET, ABOUT ELEVEN METRES APART. The corridor is the plat's Huron Street, derived from the street control, which here lies north of the 1871 plan's Huron Street (traced from Mitchell's 1870 map, the street the 1871 scene draws); George F. Rumsey's house stood on the north side of Huron Street at the west corner of Rush Street (No. 331 Huron, Edwards's 1871 directory; Greene's stereograph), drawn with its front on the plan's north building line. The only escape (19.1 m north) would set the house far back from the street it fronts. Refused rather than repaired; argued in the record's own position.note."
     },
+    "gillett_stable_1871:stable_1871": {
+      "depth_m": 5.38,
+      "escape_bearing_deg": 90.39,
+      "escape_m": 5.375,
+      "escape_vs_facade": "across",
+      "on": "2026-12-04",
+      "street": "wolcott",
+      "ticket": "T-3955",
+      "why": "TWO TRACINGS OF ONE STREET. The corridor is the 1835 plat's Wolcott Street (North State Street by 1871), derived from the street control; this building fronts the building line of the 1871 scene's North State Street (traced from Mitchell's 1870 map), the street a visitor walks in front of it, and the two tracings disagree by about 5 m here, a measurement about the plat and the georeference rather than a building in the road. The only escape (5.4 m east) would set it back from the walk it fronts. Refused rather than repaired (T-3955)."
+    },
+    "haas_powell_stable_1871:stable_1871": {
+      "depth_m": 12.13,
+      "escape_bearing_deg": 0.0,
+      "escape_m": 16.635,
+      "escape_vs_facade": "across",
+      "on": "2026-12-04",
+      "street": "madison",
+      "ticket": "T-3955",
+      "why": "TWO TRACINGS OF ONE STREET. The corridor is the 1835 plat's Madison Street, derived from the street control; this building fronts the building line of the 1871 scene's Madison Street (traced from Mitchell's 1870 map), the street a visitor walks in front of it, and the two tracings disagree by about 12 m here, a measurement about the plat and the georeference rather than a building in the road. The only escape (16.6 m north) would set it back from the walk it fronts. Refused rather than repaired (T-3955)."
+    },
     "harmon_loomis_store:frame_1833": {
       "depth_m": 0.21,
       "escape_bearing_deg": 90.36,
@@ -948,6 +1107,16 @@
       "street": "franklin",
       "ticket": "T-3955",
       "why": "T-3955. TWO TRACINGS OF ONE STREET. The corridor is the 1835 plat's Franklin Street, derived from the street control; this house fronts the building line of the 1871 scene's Franklin Street (traced from Mitchell's 1870 map), the street a visitor walks in front of it, and the two tracings disagree by about 9 m here, a measurement about the plat and the georeference rather than a house in the road. The only escape (8.9 m west) would set it back from the walk it fronts and then lap Washington Street. Refused rather than repaired (T-3955)."
+    },
+    "howes_stable_1871:stable_1871": {
+      "depth_m": 5.75,
+      "escape_bearing_deg": 270.34,
+      "escape_m": 5.754,
+      "escape_vs_facade": "across",
+      "on": "2026-12-04",
+      "street": "franklin",
+      "ticket": "T-3955",
+      "why": "TWO TRACINGS OF ONE STREET. The corridor is the 1835 plat's Franklin Street, derived from the street control; this building fronts the building line of the 1871 scene's Franklin Street (traced from Mitchell's 1870 map), the street a visitor walks in front of it, and the two tracings disagree by about 6 m here, a measurement about the plat and the georeference rather than a building in the road. The only escape (5.8 m west) would set it back from the walk it fronts. Refused rather than repaired (T-3955)."
     },
     "landing_camp_west:camp_1835": {
       "depth_m": 7.47,
@@ -995,6 +1164,26 @@
       "street": "washington",
       "ticket": "T-4005",
       "why": "T-4005. THE PLAT'S WASHINGTON STREET A METRE SOUTH OF THE 1871 PLAN'S. The corridor is the 1835 plat's Washington Street, derived from the street control; its south edge reaches 0.95 m past the 1871 plan's south building line of Washington Street at Clark Street, the line the scene draws and a visitor walks. The 1871 directory puts the First Methodist Church at 'Clark, se. cor. Washington', and the block is drawn with its fronts on the plan's building lines like its neighbours round the Court House square. The escape (about a metre south) would set it back from the walk. Refused rather than repaired; argued in the record's own position.note."
+    },
+    "nau_stable_1871:stable_1871": {
+      "depth_m": 3.99,
+      "escape_bearing_deg": 0.46,
+      "escape_m": 3.985,
+      "escape_vs_facade": "across",
+      "on": "2026-12-04",
+      "street": "washington",
+      "ticket": "T-3955",
+      "why": "TWO TRACINGS OF ONE STREET. The corridor is the 1835 plat's Washington Street, derived from the street control; this building fronts the building line of the 1871 scene's Washington Street (traced from Mitchell's 1870 map), the street a visitor walks in front of it, and the two tracings disagree by about 4 m here, a measurement about the plat and the georeference rather than a building in the road. The only escape (4.0 m north) would set it back from the walk it fronts. Refused rather than repaired (T-3955)."
+    },
+    "north_market_hall_1871:market_hall_1871": {
+      "depth_m": 12.14,
+      "escape_bearing_deg": 0.47,
+      "escape_m": 33.023,
+      "escape_vs_facade": "across",
+      "on": "2026-12-04",
+      "street": "michigan_north",
+      "ticket": "T-3955",
+      "why": "TWO TRACINGS OF ONE STREET. The corridor is the 1835 plat's Michigan Street, derived from the street control; this building fronts the building line of the 1871 scene's Michigan Street (traced from Mitchell's 1870 map), the street a visitor walks in front of it, and the two tracings disagree by about 12 m here, a measurement about the plat and the georeference rather than a building in the road. The only escape (32.9 m north) would set it back from the walk it fronts, across the whole of the 1871 scene's Michigan Street. Refused rather than repaired (T-3955)."
     },
     "north_presbyterian_church_1871:church_1866_1871": {
       "depth_m": 5.66,
@@ -1103,6 +1292,16 @@
       "ticket": "T-3528",
       "why": "T-3528. A CAMP OF 1812 ON GROUND THE 1830 PLAT LATER CUT INTO STREETS. The corridor is the platted Dearborn Street, and no plat of Chicago existed before James Thompson's of 4 August 1830 (thompson_plat_1830); the camp's one phase is 1812, so the ground and the street never stand in one scene. The ground is the Potawatomi lodges by the river Currey describes, and its place is the nearest level ground to the creek's mouth clear of the gathering's grounds and the worn trails; walking it off that ground to clear an eighteen-years-later street would serve a road that did not exist. Refused rather than repaired, as T-3499's north-flat ground and T-3342's horse ground are; argued in the record's own position.note."
     },
+    "schall_trudell_stable_1871:stable_1871": {
+      "depth_m": 4.35,
+      "escape_bearing_deg": 180.47,
+      "escape_m": 4.351,
+      "escape_vs_facade": "across",
+      "on": "2026-12-04",
+      "street": "randolph",
+      "ticket": "T-3955",
+      "why": "TWO TRACINGS OF ONE STREET. The corridor is the 1835 plat's Randolph Street, derived from the street control; this building fronts the building line of the 1871 scene's Randolph Street (traced from Mitchell's 1870 map), the street a visitor walks in front of it, and the two tracings disagree by about 4 m here, a measurement about the plat and the georeference rather than a building in the road. The only escape (4.4 m south) would set it back from the walk it fronts. Refused rather than repaired (T-3955)."
+    },
     "second_precinct_police_station_1871:police_station_1871": {
       "depth_m": 12.09,
       "escape_bearing_deg": 0.0,
@@ -1112,6 +1311,16 @@
       "street": "madison",
       "ticket": "T-3955",
       "why": "T-3955. TWO TRACINGS OF ONE STREET. The corridor is the 1835 plat's Madison Street, derived from the street control; this house fronts the building line of the 1871 scene's Madison Street (traced from Mitchell's 1870 map), the street a visitor walks in front of it, and the two tracings disagree by about 12 m here, a measurement about the plat and the georeference rather than a house in the road. The only escape (21.8 m north) would set it back from the walk it fronts, off its corner. Refused rather than repaired (T-3955)."
+    },
+    "sheppard_stable_1871:stable_1871": {
+      "depth_m": 10.99,
+      "escape_bearing_deg": 180.47,
+      "escape_m": 24.908,
+      "escape_vs_facade": "across",
+      "on": "2026-12-04",
+      "street": "superior_north",
+      "ticket": "T-3955",
+      "why": "TWO TRACINGS OF ONE STREET. The corridor is the 1835 plat's Superior Street, derived from the street control; this building fronts the building line of the 1871 scene's Superior Street (traced from Mitchell's 1870 map), the street a visitor walks in front of it, and the two tracings disagree by about 11 m here, a measurement about the plat and the georeference rather than a building in the road. The only escape (24.9 m south) would set it back from the walk it fronts. Refused rather than repaired (T-3955)."
     },
     "sherman_house_1871:sherman_1861_1871": {
       "depth_m": 3.92,
@@ -1132,6 +1341,16 @@
       "street": "cass",
       "ticket": "T-3955",
       "why": "T-3955. TWO TRACINGS OF ONE STREET, ABOUT ELEVEN METRES APART. The corridor is the plat's Cass Street, derived from the street control; St. James' Cass Street front stands on the east building line of the 1871 plan's Cass Street (traced from Mitchell's 1870 map, the street the 1871 scene draws and a visitor walks). St. James' stood on the south-east corner of Cass and Huron Streets (Andreas; Greene's stereograph shows its tower on the corner). The only escape (12.8 m east, then lapping Erie Street) would set it far back from the corner. Refused rather than repaired; argued in the record's own position.note."
+    },
+    "st_mary_st_joseph_orphan_asylum_1871:asylum_1871": {
+      "depth_m": 2.62,
+      "escape_bearing_deg": 90.39,
+      "escape_m": 14.506,
+      "escape_vs_facade": "across",
+      "on": "2026-12-04",
+      "street": "wolcott",
+      "ticket": "T-3955",
+      "why": "TWO TRACINGS OF ONE STREET. The corridor is the 1835 plat's Wolcott Street (North State Street by 1871), derived from the street control; this building fronts the building line of the 1871 scene's North State Street (traced from Mitchell's 1870 map), the street a visitor walks in front of it, and the two tracings disagree by about 3 m here, a measurement about the plat and the georeference rather than a building in the road. The only escape (14.5 m east) would set it back from the walk it fronts beside the cathedral, and would then lap the plat's Superior Street. Refused rather than repaired (T-3955)."
     },
     "tempest_hose_house_1871:engine_house_1871": {
       "depth_m": 7.72,

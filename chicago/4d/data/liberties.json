@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1398,
+  "count": 1399,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -78,12 +78,20 @@
       "name": "Col. Jean Baptiste Beaubien's Trading Post"
     },
     {
+      "id": "bennett_stable_1871",
+      "name": "H. J. Bennett's Livery Stable, State Street"
+    },
+    {
       "id": "bigelow_house_1871",
       "name": "The Bigelow House, Dearborn and Adams Streets"
     },
     {
       "id": "blacksmith_shop_state_st",
       "name": "Government Blacksmith Shop"
+    },
+    {
+      "id": "blue_island_avenue_primary_1871",
+      "name": "Blue Island Avenue Primary School"
     },
     {
       "id": "booksellers_row_1871",
@@ -98,8 +106,16 @@
       "name": "The Briggs House, Randolph Street and Fifth Avenue"
     },
     {
+      "id": "brookman_skinner_stable_1871",
+      "name": "Brookman & Skinner's Livery Stables, Wabash Avenue"
+    },
+    {
       "id": "brown_boarding_house",
       "name": "Rufus Brown's Boarding House"
+    },
+    {
+      "id": "brown_school_1871",
+      "name": "Brown School, Warren Avenue"
     },
     {
       "id": "buckingham_house_2036_prairie",
@@ -118,6 +134,14 @@
       "name": "The agency log house Andreas gives Billy Caldwell"
     },
     {
+      "id": "campbell_stable_1871",
+      "name": "James A. Campbell & Co.'s Livery Stables, State Street"
+    },
+    {
+      "id": "carpenter_school_1871",
+      "name": "Carpenter School, Centre Avenue and Second Street"
+    },
+    {
       "id": "carpenter_south_water_store",
       "name": "Philo Carpenter's South Water Street Store"
     },
@@ -132,6 +156,10 @@
     {
       "id": "central_elevator_b_1871",
       "name": "Illinois Central Elevator B"
+    },
+    {
+      "id": "central_high_school_1871",
+      "name": "Central High School, West Monroe Street"
     },
     {
       "id": "chamber_of_commerce_1871",
@@ -180,6 +208,10 @@
     {
       "id": "city_bridewell_1871",
       "name": "City Bridewell, Fifth Avenue and Polk Street"
+    },
+    {
+      "id": "clarke_school_1871",
+      "name": "Clarke School, Ashland Avenue"
     },
     {
       "id": "clinton_mather_drug_store_1871",
@@ -238,6 +270,10 @@
       "name": "Cottage Grove Police Sub-Station"
     },
     {
+      "id": "cottage_grove_school_1871",
+      "name": "Cottage Grove School, Douglas Avenue"
+    },
+    {
       "id": "council_house",
       "name": "Council House"
     },
@@ -252,6 +288,10 @@
     {
       "id": "coventry_engine_house_1871",
       "name": "A. C. Coventry Engine House, Michigan Street"
+    },
+    {
+      "id": "cregan_stable_1871",
+      "name": "Henry Cregan's Livery Stable, Ohio Street"
     },
     {
       "id": "crosbys_opera_house_1871",
@@ -318,8 +358,24 @@
       "name": "George W. Dole's Warehouse"
     },
     {
+      "id": "dore_school_1871",
+      "name": "Dore School, West Harrison Street"
+    },
+    {
+      "id": "doughty_stable_1871",
+      "name": "Addison Doughty's Livery Stable, North Clark Street"
+    },
+    {
+      "id": "douglas_school_1871",
+      "name": "Douglas School, Forest Avenue and Thirty-second Street"
+    },
+    {
       "id": "drake_block_1871",
       "name": "The Drake Block, Wabash Avenue and Washington Street"
+    },
+    {
+      "id": "dutton_stable_1871",
+      "name": "Silas Dutton's Livery Stable, Franklin Street"
     },
     {
       "id": "economy_engine_house_1871",
@@ -334,12 +390,24 @@
       "name": "1906 Prairie Avenue (the Edson Keith house): the brick barn on the alley and its one-storey range"
     },
     {
+      "id": "egleston_stable_1871",
+      "name": "W. W. Egleston & Co.'s Livery Stable, State Street"
+    },
+    {
       "id": "elbridge_keith_house_1900_prairie",
       "name": "1900 Prairie Avenue — Elbridge G. Keith house"
     },
     {
       "id": "elbridge_keith_house_1900_prairie_coach_house",
       "name": "1900 Prairie Avenue (the Elbridge G. Keith house): the brick stable on the alley"
+    },
+    {
+      "id": "elizabeth_street_primary_1871",
+      "name": "Elizabeth Street Primary School"
+    },
+    {
+      "id": "elm_street_primary_1871",
+      "name": "Elm Street Primary School"
     },
     {
       "id": "elston_ash_house",
@@ -352,6 +420,10 @@
     {
       "id": "emigrant_camp_shore",
       "name": "The emigrants' tents on the lake shore"
+    },
+    {
+      "id": "erring_womans_refuge_1871",
+      "name": "Erring Woman's Refuge, Indiana Avenue and Thirty-first"
     },
     {
       "id": "estray_pen",
@@ -630,6 +702,18 @@
       "name": "Fort Dearborn — the wash house"
     },
     {
+      "id": "foster_school_1871",
+      "name": "Foster School, Union Street"
+    },
+    {
+      "id": "foundlings_home_1871",
+      "name": "Chicago Foundlings' Home, West Randolph Street"
+    },
+    {
+      "id": "franklin_school_1871",
+      "name": "Franklin School, Division and Sedgwick Streets"
+    },
+    {
       "id": "frederick_thomas_shop",
       "name": "Frederick Thomas's Shop"
     },
@@ -644,6 +728,14 @@
     {
       "id": "george_glessner_house_1706_prairie",
       "name": "1706 Prairie Avenue — George Glessner Georgian townhouse, south of the pair"
+    },
+    {
+      "id": "german_english_school_van_buren_1871",
+      "name": "German and English School, Van Buren Street"
+    },
+    {
+      "id": "gillett_stable_1871",
+      "name": "G. W. Gillett's Livery Stable, North State Street"
     },
     {
       "id": "glessner_house",
@@ -694,6 +786,14 @@
       "name": "Jones's Grocery and Provision Store"
     },
     {
+      "id": "haas_powell_stable_1871",
+      "name": "Haas & Powell's Livery Stable, West Madison Street"
+    },
+    {
+      "id": "hanchett_carter_stable_1871",
+      "name": "Hanchett & Carter's Livery Stable, State Street"
+    },
+    {
       "id": "hanford_house_2008_calumet",
       "name": "2008 Calumet Avenue — the Philander C. Hanford house (Jaffray & Scott, 1883)"
     },
@@ -710,8 +810,20 @@
       "name": "Harmon & Loomis's Store"
     },
     {
+      "id": "haven_school_1871",
+      "name": "Haven School, Wabash Avenue"
+    },
+    {
+      "id": "hayes_school_1871",
+      "name": "Hayes School, Leavitt Street"
+    },
+    {
       "id": "heacock_house_monroe",
       "name": "Russel E. Heacock's House, Monroe Street"
+    },
+    {
+      "id": "healy_stable_1871",
+      "name": "P. J. Healy's Livery Stable, North Clark Street"
     },
     {
       "id": "henderson_house_1816_prairie",
@@ -740,6 +852,26 @@
     {
       "id": "hogan_store",
       "name": "Hogan's Store"
+    },
+    {
+      "id": "holden_school_1871",
+      "name": "Holden School, Deering and Thirty-first Streets"
+    },
+    {
+      "id": "holstein_school_1871",
+      "name": "Holstein School, Cortland Street"
+    },
+    {
+      "id": "holy_family_boys_school_1871",
+      "name": "Holy Family School for Boys, Morgan Street"
+    },
+    {
+      "id": "holy_family_girls_school_1871",
+      "name": "Holy Family School for Girls, West Taylor Street"
+    },
+    {
+      "id": "holy_name_school_1871",
+      "name": "Holy Name School, Huron Street"
     },
     {
       "id": "honore_block_1871",
@@ -1458,6 +1590,10 @@
       "name": "217 East Twentieth Street — red brick corner rowhouse with a copper oriel"
     },
     {
+      "id": "howes_stable_1871",
+      "name": "John Howes' Livery Stable, Franklin Street"
+    },
+    {
       "id": "huck_hose_house_1871",
       "name": "J. A. Huck Hose House, North Dearborn Street"
     },
@@ -1642,6 +1778,10 @@
       "name": "1834 Prairie Avenue (the Jones house): the brick barn on the alley"
     },
     {
+      "id": "jones_school_1871",
+      "name": "Jones School, Clark and Harrison Streets"
+    },
+    {
       "id": "keith_house_1808_prairie",
       "name": "Osborn R. Keith house (1808 Prairie Avenue)"
     },
@@ -1706,6 +1846,10 @@
       "name": "The lodging house for Kinzie's Frenchmen"
     },
     {
+      "id": "kinzie_school_1871",
+      "name": "Kinzie School, Ohio and LaSalle Streets"
+    },
+    {
       "id": "kinzie_stable_1812",
       "name": "The Kinzie stable, east of the house"
     },
@@ -1744,6 +1888,10 @@
     {
       "id": "lasalle_slough_crossing",
       "name": "The La Salle Slough Crossing, South Water Street"
+    },
+    {
+      "id": "lasalle_street_primary_1871",
+      "name": "LaSalle Street Primary School, North Clark Street"
     },
     {
       "id": "law_house_1620_prairie",
@@ -1790,6 +1938,18 @@
       "name": "Lill & Diversey's Chicago Brewery, Chicago Avenue and Pine Street"
     },
     {
+      "id": "lincoln_school_1871",
+      "name": "Lincoln School, Larrabee Street"
+    },
+    {
+      "id": "lincoln_street_primary_1871",
+      "name": "Lincoln Street Primary School"
+    },
+    {
+      "id": "lingle_stable_1871",
+      "name": "Alfred Lingle's Livery Stable, Dearborn Street"
+    },
+    {
       "id": "little_giant_engine_house_1871",
       "name": "Little Giant Engine House, Maxwell Street"
     },
@@ -1828,6 +1988,10 @@
     {
       "id": "madore_beaubien_house",
       "name": "Madore Beaubien's Log House"
+    },
+    {
+      "id": "magdalen_asylum_1871",
+      "name": "Magdalen Asylum, North Market and Elm Streets"
     },
     {
       "id": "mansion_house",
@@ -1926,6 +2090,10 @@
       "name": "The Michigan Southern and Rock Island passenger depot"
     },
     {
+      "id": "millemann_stable_1871",
+      "name": "David Millemann's Livery Stable, Lincoln Avenue"
+    },
+    {
       "id": "miller_house",
       "name": "Miller House"
     },
@@ -1944,6 +2112,18 @@
     {
       "id": "milwaukee_police_station_1871",
       "name": "Chicago Avenue Police Sub-Station, near Milwaukee Avenue"
+    },
+    {
+      "id": "mitchell_street_primary_1871",
+      "name": "Mitchell Street Primary School"
+    },
+    {
+      "id": "mortran_stable_1871",
+      "name": "Nathan Mortran's Livery Stable, North Wells Street"
+    },
+    {
+      "id": "moseley_school_1871",
+      "name": "Moseley School, Michigan Avenue and Twenty-fourth Street"
     },
     {
       "id": "moulton_lowden_house_1912_prairie",
@@ -1968,6 +2148,10 @@
     {
       "id": "national_elevator_1871",
       "name": "National Elevator"
+    },
+    {
+      "id": "nau_stable_1871",
+      "name": "Charles Nau's Livery Stable, Washington Street"
     },
     {
       "id": "new_england_congregational_church_1871",
@@ -2002,6 +2186,22 @@
       "name": "Newberry & Dole's Forwarding and Commission Warehouse"
     },
     {
+      "id": "newberry_school_1871",
+      "name": "Newberry School, Orchard and Willow Streets"
+    },
+    {
+      "id": "newsboys_home_1871",
+      "name": "Newsboys' and Bootblacks' Home, Quincy Street"
+    },
+    {
+      "id": "newton_stable_1871",
+      "name": "William Newton & Co.'s Livery Stable, Madison Street"
+    },
+    {
+      "id": "niemann_stable_1871",
+      "name": "C. H. Niemann's Livery Stable, North Wells Street"
+    },
+    {
       "id": "north_bank_shed_dearborn_e1",
       "name": "The first freight shed east of the Dearborn draw"
     },
@@ -2022,6 +2222,14 @@
       "name": "North Branch Bridge"
     },
     {
+      "id": "north_branch_primary_1871",
+      "name": "North Branch Primary School, Vedder Street"
+    },
+    {
+      "id": "north_market_hall_1871",
+      "name": "North Market Hall, Michigan Street"
+    },
+    {
       "id": "north_pier",
       "name": "North Pier"
     },
@@ -2038,8 +2246,16 @@
       "name": "The North Water Street Slough Crossing"
     },
     {
+      "id": "nursery_half_orphan_asylum_1871",
+      "name": "Nursery and Half Orphan Asylum, Wisconsin and Franklin"
+    },
+    {
       "id": "ogden_house_1871",
       "name": "Mahlon D. Ogden's house, Washington Square"
+    },
+    {
+      "id": "ogden_school_1871",
+      "name": "Ogden School, Chestnut Street"
     },
     {
       "id": "old_bank_building",
@@ -2080,6 +2296,10 @@
     {
       "id": "parmelee_stables_1871",
       "name": "The Parmelee Omnibus and Stage Company's new stable, Jackson and Franklin Streets"
+    },
+    {
+      "id": "pearson_street_primary_1871",
+      "name": "Pearson Street Primary School"
     },
     {
       "id": "peck_store",
@@ -2164,6 +2384,10 @@
     {
       "id": "protection_hook_ladder_1871",
       "name": "Protection Hook and Ladder House, South Clinton Street"
+    },
+    {
+      "id": "protestant_orphan_asylum_1871",
+      "name": "Protestant Orphan Asylum, Michigan Avenue"
     },
     {
       "id": "pruyne_kimball_drugstore",
@@ -3826,6 +4050,10 @@
       "name": "J. B. Rice Engine House, State Street"
     },
     {
+      "id": "rinne_stable_1871",
+      "name": "L. H. Rinne's Livery Stable, State Street"
+    },
+    {
       "id": "robbins_house_2126_prairie",
       "name": "2126 Prairie Avenue — Robbins Georgian/Federal transition"
     },
@@ -3854,6 +4082,10 @@
       "name": "The Roelle furniture-finishing works, Mather Street"
     },
     {
+      "id": "rolling_mill_primary_1871",
+      "name": "Rolling Mill Primary School"
+    },
+    {
       "id": "roloson_house_2109_prairie",
       "name": "2109 Prairie Avenue — the Robert Roloson house, a stone front under a mansard with a veranda across the front and down the south side"
     },
@@ -3874,12 +4106,28 @@
       "name": "Rush Medical College"
     },
     {
+      "id": "sangamon_street_school_1871",
+      "name": "Sangamon Street School (the old Washington School)"
+    },
+    {
       "id": "sauganash_hotel",
       "name": "Sauganash Hotel"
     },
     {
       "id": "sauganash_hotel_stable",
       "name": "The Sauganash Hotel's Stable"
+    },
+    {
+      "id": "scammon_school_1871",
+      "name": "Scammon School, West Madison Street"
+    },
+    {
+      "id": "schall_trudell_stable_1871",
+      "name": "Schall & Trudell's Livery Stable, Randolph Street"
+    },
+    {
+      "id": "schuman_stable_1871",
+      "name": "William Schuman's Livery Stable, Van Buren Street"
     },
     {
       "id": "sears_meeker_house_1815_prairie",
@@ -3910,6 +4158,10 @@
       "name": "The strip between 1834 and 1900 Prairie Avenue: the one-storey open frame shed on the alley"
     },
     {
+      "id": "sheppard_stable_1871",
+      "name": "W. H. Sheppard's Livery Stable, Superior Street"
+    },
+    {
       "id": "sherman_engine_house_1871",
       "name": "Frank Sherman Engine House, Cottage Grove Avenue"
     },
@@ -3934,8 +4186,16 @@
       "name": "Shortall-Gregory house (1638 Prairie Avenue): the timber house"
     },
     {
+      "id": "skinner_school_1871",
+      "name": "Skinner School, Jackson and Aberdeen Streets"
+    },
+    {
       "id": "slough_log_bridge",
       "name": "The Slough Log Bridge, State Street"
+    },
+    {
+      "id": "smith_flagg_stable_1871",
+      "name": "Smith & Flagg's Livery Stable, Indiana Street"
     },
     {
       "id": "soldiers_home_1871",
@@ -3966,6 +4226,14 @@
       "name": "1637 Prairie Avenue: the two-storey brick stable by the tracks"
     },
     {
+      "id": "st_boniface_school_1871",
+      "name": "St. Boniface School, Cornell and Noble Streets"
+    },
+    {
+      "id": "st_francis_school_1871",
+      "name": "St. Francis' Schools, West Twelfth and Newberry"
+    },
+    {
       "id": "st_ignatius_college_1871",
       "name": "St. Ignatius College, Twelfth Street"
     },
@@ -3974,28 +4242,68 @@
       "name": "St. James' Church (Episcopal), Cass and Huron Streets"
     },
     {
+      "id": "st_johns_boys_school_1871",
+      "name": "St. John's School for Boys, Clark Street"
+    },
+    {
+      "id": "st_johns_girls_school_1871",
+      "name": "St. John's School for Girls, Fourth Avenue"
+    },
+    {
+      "id": "st_johns_lutheran_school_1871",
+      "name": "St. John's German Lutheran School, Fulton and Hoyne"
+    },
+    {
       "id": "st_josephs_church_1871",
       "name": "St. Joseph's Church (German Catholic), Chicago Avenue and Cass Street"
+    },
+    {
+      "id": "st_josephs_school_1871",
+      "name": "St. Joseph's School, Chicago Avenue and Cass"
     },
     {
       "id": "st_lukes_hospital_1871",
       "name": "St. Luke's Hospital, Indiana Avenue"
     },
     {
+      "id": "st_mary_of_the_lake_school_1871",
+      "name": "St. Mary's of the Lake School, Cass Street"
+    },
+    {
+      "id": "st_mary_st_joseph_orphan_asylum_1871",
+      "name": "St. Mary and St. Joseph Orphan Asylum, Superior and State"
+    },
+    {
       "id": "st_marys_church",
       "name": "St. Mary's Catholic Church"
+    },
+    {
+      "id": "st_marys_girls_school_1871",
+      "name": "St. Mary's School for Girls, Wabash Avenue"
     },
     {
       "id": "st_michaels_church_1871",
       "name": "St. Michael's Church (German Catholic), Hurlbut and Linden Streets"
     },
     {
+      "id": "st_michaels_school_1871",
+      "name": "St. Michael's School, Hurlbut Street"
+    },
+    {
       "id": "st_patricks_church_1871",
       "name": "St. Patrick's Church (Catholic), Adams and Desplaines Streets"
     },
     {
+      "id": "st_patricks_school_1871",
+      "name": "St. Patrick's Schools, Desplaines Street"
+    },
+    {
       "id": "st_pauls_church_1871",
       "name": "St. Paul's Church (Catholic), Clinton and Mather Streets"
+    },
+    {
+      "id": "st_pauls_orphan_asylum_1871",
+      "name": "St. Paul's Presbyterian Orphan Asylum, Ontario Street"
     },
     {
       "id": "st_pauls_priests_house_1871",
@@ -4004,6 +4312,22 @@
     {
       "id": "st_pauls_school_1871",
       "name": "St. Paul's parish school, Clinton Street"
+    },
+    {
+      "id": "st_pauls_second_school_1871",
+      "name": "St. Paul's Second School, Larrabee Street"
+    },
+    {
+      "id": "st_peters_lutheran_school_1871",
+      "name": "St. Peter's Church School, Chicago Avenue and Noble"
+    },
+    {
+      "id": "st_peters_school_1871",
+      "name": "St. Peter's School, Clark and Polk Streets"
+    },
+    {
+      "id": "st_vincent_house_of_providence_1871",
+      "name": "St. Vincent's House of Providence, Huron Street"
     },
     {
       "id": "state_street_block_north_of_field_leiter_1871",
@@ -4052,6 +4376,10 @@
     {
       "id": "terrace_row_1871",
       "name": "Terrace Row, Michigan Avenue"
+    },
+    {
+      "id": "third_avenue_primary_1871",
+      "name": "Third Avenue Primary School"
     },
     {
       "id": "third_precinct_police_station_1871",
@@ -4122,6 +4450,10 @@
       "name": "The University of Chicago"
     },
     {
+      "id": "us_express_stables_1871",
+      "name": "United States Express Co.'s Stables, Monroe Street"
+    },
+    {
       "id": "wabansia_doctors_barn",
       "name": "The doctor's barn in Wabansia"
     },
@@ -4142,8 +4474,16 @@
       "name": "Walker Meeting House"
     },
     {
+      "id": "walsh_primary_1871",
+      "name": "Walsh School, Twentieth and Johnson Streets"
+    },
+    {
       "id": "washington_block_west_of_wabash_1871",
       "name": "Brick block on Washington Street west of Wabash Avenue"
+    },
+    {
+      "id": "washington_school_1871",
+      "name": "Washington School, Morgan Street"
     },
     {
       "id": "washington_square_1871",
@@ -4154,12 +4494,24 @@
       "name": "Brick block east of Field, Leiter & Co., Washington Street"
     },
     {
+      "id": "washingtonian_home_1871",
+      "name": "Washingtonian Home, Madison and Ogden"
+    },
+    {
       "id": "water_tower_grounds_1871",
       "name": "The Water Tower's grounds"
     },
     {
       "id": "watkins_school_house",
       "name": "Richard J. Hamilton's house on Michigan Street"
+    },
+    {
+      "id": "wells_school_1871",
+      "name": "Wells School, Ashland Avenue and Cornelia Street"
+    },
+    {
+      "id": "wentworth_avenue_primary_1871",
+      "name": "Wentworth Avenue Primary School"
     },
     {
       "id": "west_approach_wagon_camp",
@@ -4240,6 +4592,14 @@
     {
       "id": "wrights_stable_1871",
       "name": "Wright's livery stable, State and Kinzie Streets"
+    },
+    {
+      "id": "yott_stable_1871",
+      "name": "Francis Yott's Livery Stable, State Street"
+    },
+    {
+      "id": "zion_lutheran_school_1871",
+      "name": "Zion Church School, Union and Mitchell"
     }
   ],
   "liberties": [
@@ -18951,14 +19311,14 @@
       "covers": [],
       "scope": {
         "enumeration": "structures.land_owner[constructed_section_grid]",
-        "count": 159
+        "count": 173
       },
       "recorded": "2026-09-04",
       "revised": null,
       "fields": [
         {
           "label": "Scope",
-          "text": "structures.land owner[constructed section grid] — 159 structures (157 until two of later work's 1871 buildings from the bird's-eye views, 2026-12-04; 150 until later work's Coventry, Gund and Rescue engine and ladder houses, Huck hose house, Third Precinct police station, Deaconess Hospital and U.S. Marine Hospital in the 1871 scene, 2026-12-04; 147 until later work's George F. Rumsey house, North Presbyterian Church and St. James' Church in the 1871 scene, 2026-12-04, all three on the north fraction of section 10; 141 until later work's Second Presbyterian Church, later work's Illinois Central Land Department and later work's blocks north and east of Field, Leiter & Co., north of the church and west of Wabash in the 1871 scene, 2026-11-30, all east of State Street on the reservation tract's ground like Field, Leiter & Co.; 139 until later work's Rush Medical College and Chicago Historical Society in the 1871 scene, 2026-11-30, both on the North Side ground Alexander Wolcott entered in 1830; 138 until later work's White Stockings ball ground in the 1871 scene, 2026-11-30, whose west fence stands on the same reservation tract's ground; 136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
+          "text": "structures.land owner[constructed section grid] — 173 structures (159 until fourteen of later work's 1871 schools, asylums and homes, North Market Hall and livery stables, 2026-12-05, all north of the river but one, Brookman & Skinner's stable on the United States reservation; 157 until two of later work's 1871 buildings from the bird's-eye views, 2026-12-04; 150 until later work's Coventry, Gund and Rescue engine and ladder houses, Huck hose house, Third Precinct police station, Deaconess Hospital and U.S. Marine Hospital in the 1871 scene, 2026-12-04; 147 until later work's George F. Rumsey house, North Presbyterian Church and St. James' Church in the 1871 scene, 2026-12-04, all three on the north fraction of section 10; 141 until later work's Second Presbyterian Church, later work's Illinois Central Land Department and later work's blocks north and east of Field, Leiter & Co., north of the church and west of Wabash in the 1871 scene, 2026-11-30, all east of State Street on the reservation tract's ground like Field, Leiter & Co.; 139 until later work's Rush Medical College and Chicago Historical Society in the 1871 scene, 2026-11-30, both on the North Side ground Alexander Wolcott entered in 1830; 138 until later work's White Stockings ball ground in the 1871 scene, 2026-11-30, whose west fence stands on the same reservation tract's ground; 136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
         },
         {
           "label": "Decision",
@@ -18986,8 +19346,8 @@
         }
       ],
       "work_refs": [
-        "T-4005",
         "T-3955",
+        "T-4005",
         "T-3918",
         "T-3920",
         "T-3924",
@@ -90803,6 +91163,1704 @@
       ],
       "work_refs": [
         "T-4005"
+      ]
+    },
+    {
+      "id": "L-1871-civic-schools-3955",
+      "title": "The 1871 city's public and parish schools, asylums and homes, North Market Hall and its named livery stables, at their directory addresses, in the period's forms",
+      "section": "per_subject",
+      "subjects": [
+        "bennett_stable_1871",
+        "blue_island_avenue_primary_1871",
+        "brookman_skinner_stable_1871",
+        "brown_school_1871",
+        "campbell_stable_1871",
+        "carpenter_school_1871",
+        "central_high_school_1871",
+        "clarke_school_1871",
+        "cottage_grove_school_1871",
+        "cregan_stable_1871",
+        "dore_school_1871",
+        "doughty_stable_1871",
+        "douglas_school_1871",
+        "dutton_stable_1871",
+        "egleston_stable_1871",
+        "elizabeth_street_primary_1871",
+        "elm_street_primary_1871",
+        "erring_womans_refuge_1871",
+        "foster_school_1871",
+        "foundlings_home_1871",
+        "franklin_school_1871",
+        "german_english_school_van_buren_1871",
+        "gillett_stable_1871",
+        "haas_powell_stable_1871",
+        "hanchett_carter_stable_1871",
+        "haven_school_1871",
+        "hayes_school_1871",
+        "healy_stable_1871",
+        "holden_school_1871",
+        "holstein_school_1871",
+        "holy_family_boys_school_1871",
+        "holy_family_girls_school_1871",
+        "holy_name_school_1871",
+        "howes_stable_1871",
+        "jones_school_1871",
+        "kinzie_school_1871",
+        "lasalle_street_primary_1871",
+        "lincoln_school_1871",
+        "lincoln_street_primary_1871",
+        "lingle_stable_1871",
+        "magdalen_asylum_1871",
+        "millemann_stable_1871",
+        "mitchell_street_primary_1871",
+        "mortran_stable_1871",
+        "moseley_school_1871",
+        "nau_stable_1871",
+        "newberry_school_1871",
+        "newsboys_home_1871",
+        "newton_stable_1871",
+        "niemann_stable_1871",
+        "north_branch_primary_1871",
+        "north_market_hall_1871",
+        "nursery_half_orphan_asylum_1871",
+        "ogden_school_1871",
+        "pearson_street_primary_1871",
+        "protestant_orphan_asylum_1871",
+        "rinne_stable_1871",
+        "rolling_mill_primary_1871",
+        "sangamon_street_school_1871",
+        "scammon_school_1871",
+        "schall_trudell_stable_1871",
+        "schuman_stable_1871",
+        "sheppard_stable_1871",
+        "skinner_school_1871",
+        "smith_flagg_stable_1871",
+        "st_boniface_school_1871",
+        "st_francis_school_1871",
+        "st_johns_boys_school_1871",
+        "st_johns_girls_school_1871",
+        "st_johns_lutheran_school_1871",
+        "st_josephs_school_1871",
+        "st_mary_of_the_lake_school_1871",
+        "st_mary_st_joseph_orphan_asylum_1871",
+        "st_marys_girls_school_1871",
+        "st_michaels_school_1871",
+        "st_patricks_school_1871",
+        "st_pauls_orphan_asylum_1871",
+        "st_pauls_second_school_1871",
+        "st_peters_lutheran_school_1871",
+        "st_peters_school_1871",
+        "st_vincent_house_of_providence_1871",
+        "third_avenue_primary_1871",
+        "us_express_stables_1871",
+        "walsh_primary_1871",
+        "washington_school_1871",
+        "washingtonian_home_1871",
+        "wells_school_1871",
+        "wentworth_avenue_primary_1871",
+        "yott_stable_1871",
+        "zion_lutheran_school_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "bennett_stable_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "bennett_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "bennett_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "blue_island_avenue_primary_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "blue_island_avenue_primary_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "blue_island_avenue_primary_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "brookman_skinner_stable_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "brookman_skinner_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "brookman_skinner_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "brown_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "brown_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "brown_school_1871",
+          "phase": "school_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "campbell_stable_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "campbell_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "campbell_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "carpenter_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "carpenter_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "carpenter_school_1871",
+          "phase": "school_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "central_high_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "central_high_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "clarke_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "clarke_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "cottage_grove_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "cottage_grove_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "cottage_grove_school_1871",
+          "phase": "school_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "cregan_stable_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "cregan_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "cregan_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "dore_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "dore_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "doughty_stable_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "doughty_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "doughty_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "douglas_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "douglas_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "dutton_stable_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "dutton_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "dutton_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "egleston_stable_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "egleston_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "egleston_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "egleston_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "elizabeth_street_primary_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "elizabeth_street_primary_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "elm_street_primary_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "elm_street_primary_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "erring_womans_refuge_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "erring_womans_refuge_1871",
+          "phase": "asylum_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "erring_womans_refuge_1871",
+          "phase": "asylum_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "foster_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "foster_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "foundlings_home_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "foundlings_home_1871",
+          "phase": "asylum_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "foundlings_home_1871",
+          "phase": "asylum_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "foundlings_home_1871",
+          "phase": "asylum_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "franklin_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "franklin_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "german_english_school_van_buren_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "german_english_school_van_buren_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "german_english_school_van_buren_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "german_english_school_van_buren_1871",
+          "phase": "school_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "gillett_stable_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "gillett_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "gillett_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "haas_powell_stable_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "haas_powell_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "haas_powell_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "hanchett_carter_stable_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "hanchett_carter_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "hanchett_carter_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "haven_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "haven_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "hayes_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "hayes_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "healy_stable_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "healy_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "healy_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "holden_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "holden_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "holstein_school_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "holstein_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "holstein_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "holstein_school_1871",
+          "phase": "school_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "holy_family_boys_school_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "holy_family_boys_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "holy_family_boys_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "holy_family_boys_school_1871",
+          "phase": "school_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "holy_family_girls_school_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "holy_family_girls_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "holy_family_girls_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "holy_family_girls_school_1871",
+          "phase": "school_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "holy_name_school_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "holy_name_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "holy_name_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "howes_stable_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "howes_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "howes_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "jones_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "jones_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "kinzie_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "kinzie_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "lasalle_street_primary_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "lasalle_street_primary_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "lincoln_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "lincoln_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "lincoln_street_primary_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "lincoln_street_primary_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "lincoln_street_primary_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "lingle_stable_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "lingle_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "lingle_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "magdalen_asylum_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "magdalen_asylum_1871",
+          "phase": "asylum_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "magdalen_asylum_1871",
+          "phase": "asylum_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "millemann_stable_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "millemann_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "millemann_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "mitchell_street_primary_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "mitchell_street_primary_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "mortran_stable_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "mortran_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "mortran_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "moseley_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "moseley_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "nau_stable_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "nau_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "nau_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "newberry_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "newberry_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "newsboys_home_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "newsboys_home_1871",
+          "phase": "asylum_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "newsboys_home_1871",
+          "phase": "asylum_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "newton_stable_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "newton_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "newton_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "newton_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "niemann_stable_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "niemann_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "niemann_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "north_branch_primary_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "north_branch_primary_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "north_market_hall_1871",
+          "phase": "market_hall_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "north_market_hall_1871",
+          "phase": "market_hall_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "nursery_half_orphan_asylum_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "nursery_half_orphan_asylum_1871",
+          "phase": "asylum_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "nursery_half_orphan_asylum_1871",
+          "phase": "asylum_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "ogden_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "ogden_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "pearson_street_primary_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "pearson_street_primary_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "protestant_orphan_asylum_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "protestant_orphan_asylum_1871",
+          "phase": "asylum_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "protestant_orphan_asylum_1871",
+          "phase": "asylum_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "rinne_stable_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "rinne_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "rinne_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "rolling_mill_primary_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "rolling_mill_primary_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "sangamon_street_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "sangamon_street_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "scammon_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "scammon_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "schall_trudell_stable_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "schall_trudell_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "schall_trudell_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "schuman_stable_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "schuman_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "schuman_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "sheppard_stable_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "sheppard_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "sheppard_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "skinner_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "skinner_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "smith_flagg_stable_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "smith_flagg_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "smith_flagg_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_boniface_school_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_boniface_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_boniface_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_boniface_school_1871",
+          "phase": "school_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_francis_school_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_francis_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_francis_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_francis_school_1871",
+          "phase": "school_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_johns_boys_school_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_johns_boys_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_johns_boys_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_johns_boys_school_1871",
+          "phase": "school_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_johns_girls_school_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_johns_girls_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_johns_girls_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_johns_girls_school_1871",
+          "phase": "school_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_johns_lutheran_school_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_johns_lutheran_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_johns_lutheran_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_josephs_school_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_josephs_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_josephs_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_mary_of_the_lake_school_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_mary_of_the_lake_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_mary_of_the_lake_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_mary_of_the_lake_school_1871",
+          "phase": "school_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_mary_st_joseph_orphan_asylum_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_mary_st_joseph_orphan_asylum_1871",
+          "phase": "asylum_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_mary_st_joseph_orphan_asylum_1871",
+          "phase": "asylum_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_mary_st_joseph_orphan_asylum_1871",
+          "phase": "asylum_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_marys_girls_school_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_marys_girls_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_marys_girls_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_michaels_school_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_michaels_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_michaels_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_michaels_school_1871",
+          "phase": "school_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_patricks_school_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_patricks_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_patricks_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_patricks_school_1871",
+          "phase": "school_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_pauls_orphan_asylum_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_pauls_orphan_asylum_1871",
+          "phase": "asylum_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_pauls_orphan_asylum_1871",
+          "phase": "asylum_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_pauls_orphan_asylum_1871",
+          "phase": "asylum_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_pauls_second_school_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_pauls_second_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_pauls_second_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_pauls_second_school_1871",
+          "phase": "school_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_peters_lutheran_school_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_peters_lutheran_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_peters_lutheran_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_peters_school_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_peters_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_peters_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_vincent_house_of_providence_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_vincent_house_of_providence_1871",
+          "phase": "asylum_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_vincent_house_of_providence_1871",
+          "phase": "asylum_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_vincent_house_of_providence_1871",
+          "phase": "asylum_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "third_avenue_primary_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "third_avenue_primary_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "third_avenue_primary_1871",
+          "phase": "school_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "us_express_stables_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "us_express_stables_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "us_express_stables_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "walsh_primary_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "walsh_primary_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "washington_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "washington_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "washingtonian_home_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "washingtonian_home_1871",
+          "phase": "asylum_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "washingtonian_home_1871",
+          "phase": "asylum_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "washingtonian_home_1871",
+          "phase": "asylum_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "wells_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "wells_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "wentworth_avenue_primary_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "wentworth_avenue_primary_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "wentworth_avenue_primary_1871",
+          "phase": "school_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "yott_stable_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "yott_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "yott_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "zion_lutheran_school_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "zion_lutheran_school_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "zion_lutheran_school_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        }
+      ],
+      "recorded": "2026-12-04",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-04, asked \"And any other civic structures we are missing?\", picked \"Schools, asylums, markets next\", added \"Oh plus the parochial schools too\", and asked of stables \"i am wondering if we are missing a bunch of those\". Build them as their own buildings at the places the sources give, each burning or standing as the accounts say, folded into this work."
+        },
+        {
+          "label": "What is attested",
+          "text": "the list and the addresses: Edwards' 1871 Chicago directory (its City and County Record's public schools and their districts, its schools independent of the Board of Education, its asylums, its halls, and the business directory's livery, boarding and sale stables). Andreas's History of Chicago vol. 2, 'The Schools': each public school-house's year, material and storeys, the Kinzie's 45 by 70 ft and the Lincoln's and Douglas's 82 by 76 ft with a 60 by 52 ft wing, and the ten school-houses the fire destroyed (the Jones, the Kinzie, the Franklin, the Ogden, the Pearson-street, Elm-street, LaSalle-street and North Branch primaries among them); the Newberry left standing on the fire's edge."
+        },
+        {
+          "label": "What is inferred",
+          "text": "places along a street from the directory's old house numbers, read on the scene's own numbering of downtown faces (the directory fronts data, carried a few blocks past its last read cross street at 34 numbers to a block) or through the 1909 renumbering table's Dearborn and Chicago Avenues for the North Division and West Chicago Avenue for the West; the streets the 1871 plan does not draw, set on the modern address grid; which buildings burned, from the burnt district (the 1871 fire data), and the hours the Jones School and the LaSalle-street Primary burned, from Andreas's list and the fire's progress; North Market Hall standing in 1871 although Andreas has the old hall burned in 1868 (the 1871 directory lists it, with a janitor)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every building's form: no picture of any of them has been read, so each is the period's type for its use at its use's size (a brick school-house of two to four storeys with a bell cupola, or a frame one on the Cottage Grove plan; the Central High School with a tower over its door; a parish school with a bell-cote on its gable; an asylum's brick block with a mansard and cupola, or a large frame house; the market hall's arcade with the hall above; a livery stable's carriage arch, office and loft door), in walls, trims and roofs the scene already paints (the research notes on civic schools 1871). Which corner of a crossing, which side of a street, the place along a block where no number is given; the dates of building where no source gives one."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph or engraving of any of these buildings before October 1871 (the Board of Education's annual reports print some school-houses); a fire-insurance atlas of 1867-1871 for the lots; the 1909 renumbering table read for each street an old number here is converted on."
+        },
+        {
+          "label": "Covers",
+          "text": "`central_high_school_1871.school_1871.footprint`, `central_high_school_1871.school_1871.form.composition`, `jones_school_1871.school_1871.footprint`, `jones_school_1871.school_1871.form.composition`, `scammon_school_1871.school_1871.footprint`, `scammon_school_1871.school_1871.form.composition`, `kinzie_school_1871.school_1871.footprint`, `kinzie_school_1871.school_1871.form.composition`, `franklin_school_1871.school_1871.footprint`, `franklin_school_1871.school_1871.form.composition`, `washington_school_1871.school_1871.footprint`, `washington_school_1871.school_1871.form.composition`, `sangamon_street_school_1871.school_1871.footprint`, `sangamon_street_school_1871.school_1871.form.composition`, `moseley_school_1871.school_1871.footprint`, `moseley_school_1871.school_1871.form.composition`, `brown_school_1871.school_1871.position`, `brown_school_1871.school_1871.footprint`, `brown_school_1871.school_1871.form.composition`, `foster_school_1871.school_1871.footprint`, `foster_school_1871.school_1871.form.composition`, `ogden_school_1871.school_1871.footprint`, `ogden_school_1871.school_1871.form.composition`, `newberry_school_1871.school_1871.footprint`, `newberry_school_1871.school_1871.form.composition`, `wells_school_1871.school_1871.footprint`, `wells_school_1871.school_1871.form.composition`, `skinner_school_1871.school_1871.footprint`, `skinner_school_1871.school_1871.form.composition`, `haven_school_1871.school_1871.footprint`, `haven_school_1871.school_1871.form.composition`, `cottage_grove_school_1871.school_1871.position`, `cottage_grove_school_1871.school_1871.footprint`, `cottage_grove_school_1871.school_1871.form.composition`, `holden_school_1871.school_1871.footprint`, `holden_school_1871.school_1871.form.composition`, `holstein_school_1871.built`, `holstein_school_1871.school_1871.position`, `holstein_school_1871.school_1871.footprint`, `holstein_school_1871.school_1871.form.composition`, `dore_school_1871.school_1871.footprint`, `dore_school_1871.school_1871.form.composition`, `carpenter_school_1871.school_1871.position`, `carpenter_school_1871.school_1871.footprint`, `carpenter_school_1871.school_1871.form.composition`, `hayes_school_1871.school_1871.footprint`, `hayes_school_1871.school_1871.form.composition`, `clarke_school_1871.school_1871.footprint`, `clarke_school_1871.school_1871.form.composition`, `douglas_school_1871.school_1871.footprint`, `douglas_school_1871.school_1871.form.composition`, `lincoln_school_1871.school_1871.footprint`, `lincoln_school_1871.school_1871.form.composition`, `pearson_street_primary_1871.school_1871.footprint`, `pearson_street_primary_1871.school_1871.form.composition`, `elizabeth_street_primary_1871.school_1871.footprint`, `elizabeth_street_primary_1871.school_1871.form.composition`, `rolling_mill_primary_1871.school_1871.footprint`, `rolling_mill_primary_1871.school_1871.form.composition`, `walsh_primary_1871.school_1871.footprint`, `walsh_primary_1871.school_1871.form.composition`, `mitchell_street_primary_1871.school_1871.footprint`, `mitchell_street_primary_1871.school_1871.form.composition`, `elm_street_primary_1871.school_1871.footprint`, `elm_street_primary_1871.school_1871.form.composition`, `wentworth_avenue_primary_1871.school_1871.position`, `wentworth_avenue_primary_1871.school_1871.footprint`, `wentworth_avenue_primary_1871.school_1871.form.composition`, `blue_island_avenue_primary_1871.built`, `blue_island_avenue_primary_1871.school_1871.footprint`, `blue_island_avenue_primary_1871.school_1871.form.composition`, `north_branch_primary_1871.school_1871.footprint`, `north_branch_primary_1871.school_1871.form.composition`, `lasalle_street_primary_1871.school_1871.footprint`, `lasalle_street_primary_1871.school_1871.form.composition`, `lincoln_street_primary_1871.built`, `lincoln_street_primary_1871.school_1871.footprint`, `lincoln_street_primary_1871.school_1871.form.composition`, `third_avenue_primary_1871.school_1871.position`, `third_avenue_primary_1871.school_1871.footprint`, `third_avenue_primary_1871.school_1871.form.composition`, `holy_family_boys_school_1871.built`, `holy_family_boys_school_1871.school_1871.position`, `holy_family_boys_school_1871.school_1871.footprint`, `holy_family_boys_school_1871.school_1871.form.composition`, `holy_family_girls_school_1871.built`, `holy_family_girls_school_1871.school_1871.position`, `holy_family_girls_school_1871.school_1871.footprint`, `holy_family_girls_school_1871.school_1871.form.composition`, `holy_name_school_1871.built`, `holy_name_school_1871.school_1871.footprint`, `holy_name_school_1871.school_1871.form.composition`, `st_boniface_school_1871.built`, `st_boniface_school_1871.school_1871.position`, `st_boniface_school_1871.school_1871.footprint`, `st_boniface_school_1871.school_1871.form.composition`, `st_francis_school_1871.built`, `st_francis_school_1871.school_1871.position`, `st_francis_school_1871.school_1871.footprint`, `st_francis_school_1871.school_1871.form.composition`, `st_johns_boys_school_1871.built`, `st_johns_boys_school_1871.school_1871.position`, `st_johns_boys_school_1871.school_1871.footprint`, `st_johns_boys_school_1871.school_1871.form.composition`, `st_johns_girls_school_1871.built`, `st_johns_girls_school_1871.school_1871.position`, `st_johns_girls_school_1871.school_1871.footprint`, `st_johns_girls_school_1871.school_1871.form.composition`, `st_josephs_school_1871.built`, `st_josephs_school_1871.school_1871.footprint`, `st_josephs_school_1871.school_1871.form.composition`, `st_marys_girls_school_1871.built`, `st_marys_girls_school_1871.school_1871.footprint`, `st_marys_girls_school_1871.school_1871.form.composition`, `st_mary_of_the_lake_school_1871.built`, `st_mary_of_the_lake_school_1871.school_1871.position`, `st_mary_of_the_lake_school_1871.school_1871.footprint`, `st_mary_of_the_lake_school_1871.school_1871.form.composition`, `st_michaels_school_1871.built`, `st_michaels_school_1871.school_1871.position`, `st_michaels_school_1871.school_1871.footprint`, `st_michaels_school_1871.school_1871.form.composition`, `st_patricks_school_1871.built`, `st_patricks_school_1871.school_1871.position`, `st_patricks_school_1871.school_1871.footprint`, `st_patricks_school_1871.school_1871.form.composition`, `st_peters_school_1871.built`, `st_peters_school_1871.school_1871.footprint`, `st_peters_school_1871.school_1871.form.composition`, `st_johns_lutheran_school_1871.built`, `st_johns_lutheran_school_1871.school_1871.footprint`, `st_johns_lutheran_school_1871.school_1871.form.composition`, `zion_lutheran_school_1871.built`, `zion_lutheran_school_1871.school_1871.footprint`, `zion_lutheran_school_1871.school_1871.form.composition`, `st_peters_lutheran_school_1871.built`, `st_peters_lutheran_school_1871.school_1871.footprint`, `st_peters_lutheran_school_1871.school_1871.form.composition`, `st_pauls_second_school_1871.built`, `st_pauls_second_school_1871.school_1871.position`, `st_pauls_second_school_1871.school_1871.footprint`, `st_pauls_second_school_1871.school_1871.form.composition`, `german_english_school_van_buren_1871.built`, `german_english_school_van_buren_1871.school_1871.position`, `german_english_school_van_buren_1871.school_1871.footprint`, `german_english_school_van_buren_1871.school_1871.form.composition`, `magdalen_asylum_1871.built`, `magdalen_asylum_1871.asylum_1871.footprint`, `magdalen_asylum_1871.asylum_1871.form.composition`, `newsboys_home_1871.built`, `newsboys_home_1871.asylum_1871.footprint`, `newsboys_home_1871.asylum_1871.form.composition`, `nursery_half_orphan_asylum_1871.built`, `nursery_half_orphan_asylum_1871.asylum_1871.footprint`, `nursery_half_orphan_asylum_1871.asylum_1871.form.composition`, `erring_womans_refuge_1871.built`, `erring_womans_refuge_1871.asylum_1871.footprint`, `erring_womans_refuge_1871.asylum_1871.form.composition`, `st_vincent_house_of_providence_1871.built`, `st_vincent_house_of_providence_1871.asylum_1871.position`, `st_vincent_house_of_providence_1871.asylum_1871.footprint`, `st_vincent_house_of_providence_1871.asylum_1871.form.composition`, `st_pauls_orphan_asylum_1871.built`, `st_pauls_orphan_asylum_1871.asylum_1871.position`, `st_pauls_orphan_asylum_1871.asylum_1871.footprint`, `st_pauls_orphan_asylum_1871.asylum_1871.form.composition`, `protestant_orphan_asylum_1871.built`, `protestant_orphan_asylum_1871.asylum_1871.footprint`, `protestant_orphan_asylum_1871.asylum_1871.form.composition`, `st_mary_st_joseph_orphan_asylum_1871.built`, `st_mary_st_joseph_orphan_asylum_1871.asylum_1871.footprint`, `st_mary_st_joseph_orphan_asylum_1871.asylum_1871.form.composition`, `washingtonian_home_1871.built`, `washingtonian_home_1871.asylum_1871.position`, `washingtonian_home_1871.asylum_1871.footprint`, `washingtonian_home_1871.asylum_1871.form.composition`, `foundlings_home_1871.built`, `foundlings_home_1871.asylum_1871.position`, `foundlings_home_1871.asylum_1871.footprint`, `foundlings_home_1871.asylum_1871.form.composition`, `north_market_hall_1871.market_hall_1871.footprint`, `north_market_hall_1871.market_hall_1871.form.composition`, `schall_trudell_stable_1871.built`, `schall_trudell_stable_1871.stable_1871.footprint`, `schall_trudell_stable_1871.stable_1871.form.composition`, `egleston_stable_1871.built`, `egleston_stable_1871.stable_1871.footprint`, `egleston_stable_1871.stable_1871.form.composition`, `yott_stable_1871.built`, `yott_stable_1871.stable_1871.footprint`, `yott_stable_1871.stable_1871.form.composition`, `rinne_stable_1871.built`, `rinne_stable_1871.stable_1871.footprint`, `rinne_stable_1871.stable_1871.form.composition`, `lingle_stable_1871.built`, `lingle_stable_1871.stable_1871.footprint`, `lingle_stable_1871.stable_1871.form.composition`, `campbell_stable_1871.built`, `campbell_stable_1871.stable_1871.footprint`, `campbell_stable_1871.stable_1871.form.composition`, `hanchett_carter_stable_1871.built`, `hanchett_carter_stable_1871.stable_1871.footprint`, `hanchett_carter_stable_1871.stable_1871.form.composition`, `bennett_stable_1871.built`, `bennett_stable_1871.stable_1871.footprint`, `bennett_stable_1871.stable_1871.form.composition`, `newton_stable_1871.built`, `newton_stable_1871.stable_1871.footprint`, `newton_stable_1871.stable_1871.form.composition`, `nau_stable_1871.built`, `nau_stable_1871.stable_1871.footprint`, `nau_stable_1871.stable_1871.form.composition`, `dutton_stable_1871.built`, `dutton_stable_1871.stable_1871.footprint`, `dutton_stable_1871.stable_1871.form.composition`, `howes_stable_1871.built`, `howes_stable_1871.stable_1871.footprint`, `howes_stable_1871.stable_1871.form.composition`, `us_express_stables_1871.built`, `us_express_stables_1871.stable_1871.footprint`, `us_express_stables_1871.stable_1871.form.composition`, `brookman_skinner_stable_1871.built`, `brookman_skinner_stable_1871.stable_1871.footprint`, `brookman_skinner_stable_1871.stable_1871.form.composition`, `schuman_stable_1871.built`, `schuman_stable_1871.stable_1871.footprint`, `schuman_stable_1871.stable_1871.form.composition`, `haas_powell_stable_1871.built`, `haas_powell_stable_1871.stable_1871.footprint`, `haas_powell_stable_1871.stable_1871.form.composition`, `gillett_stable_1871.built`, `gillett_stable_1871.stable_1871.footprint`, `gillett_stable_1871.stable_1871.form.composition`, `mortran_stable_1871.built`, `mortran_stable_1871.stable_1871.footprint`, `mortran_stable_1871.stable_1871.form.composition`, `healy_stable_1871.built`, `healy_stable_1871.stable_1871.footprint`, `healy_stable_1871.stable_1871.form.composition`, `doughty_stable_1871.built`, `doughty_stable_1871.stable_1871.footprint`, `doughty_stable_1871.stable_1871.form.composition`, `niemann_stable_1871.built`, `niemann_stable_1871.stable_1871.footprint`, `niemann_stable_1871.stable_1871.form.composition`, `cregan_stable_1871.built`, `cregan_stable_1871.stable_1871.footprint`, `cregan_stable_1871.stable_1871.form.composition`, `sheppard_stable_1871.built`, `sheppard_stable_1871.stable_1871.footprint`, `sheppard_stable_1871.stable_1871.form.composition`, `smith_flagg_stable_1871.built`, `smith_flagg_stable_1871.stable_1871.footprint`, `smith_flagg_stable_1871.stable_1871.form.composition`, `millemann_stable_1871.built`, `millemann_stable_1871.stable_1871.footprint`, `millemann_stable_1871.stable_1871.form.composition`, `egleston_stable_1871.stable_1871.position`, `newton_stable_1871.stable_1871.position`, `st_mary_st_joseph_orphan_asylum_1871.asylum_1871.position`."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the research notes on civic schools 1871 --probe, then python3 the landmark 1871 emit generator --only Central High School, West Monroe Street,Jones School, Clark and Harrison Streets,Scammon School, West Madison Street,Kinzie School, Ohio and LaSalle Streets,Franklin School, Division and Sedgwick Streets,Washington School, Morgan Street,Sangamon Street School (the old Washington School),Moseley School, Michigan Avenue and Twenty-fourth Street,Brown School, Warren Avenue,Foster School, Union Street,Ogden School, Chestnut Street,Newberry School, Orchard and Willow Streets,Wells School, Ashland Avenue and Cornelia Street,Skinner School, Jackson and Aberdeen Streets,Haven School, Wabash Avenue,Cottage Grove School, Douglas Avenue,Holden School, Deering and Thirty-first Streets,Holstein School, Cortland Street,Dore School, West Harrison Street,Carpenter School, Centre Avenue and Second Street,Hayes School, Leavitt Street,Clarke School, Ashland Avenue,Douglas School, Forest Avenue and Thirty-second Street,Lincoln School, Larrabee Street,Pearson Street Primary School,Elizabeth Street Primary School,Rolling Mill Primary School,Walsh School, Twentieth and Johnson Streets,Mitchell Street Primary School,Elm Street Primary School,Wentworth Avenue Primary School,Blue Island Avenue Primary School,North Branch Primary School, Vedder Street,LaSalle Street Primary School, North Clark Street,Lincoln Street Primary School,Third Avenue Primary School,Holy Family School for Boys, Morgan Street,Holy Family School for Girls, West Taylor Street,Holy Name School, Huron Street,St. Boniface School, Cornell and Noble Streets,St. Francis' Schools, West Twelfth and Newberry,St. John's School for Boys, Clark Street,St. John's School for Girls, Fourth Avenue,St. Joseph's School, Chicago Avenue and Cass,St. Mary's School for Girls, Wabash Avenue,St. Mary's of the Lake School, Cass Street,St. Michael's School, Hurlbut Street,St. Patrick's Schools, Desplaines Street,St. Peter's School, Clark and Polk Streets,St. John's German Lutheran School, Fulton and Hoyne,Zion Church School, Union and Mitchell,St. Peter's Church School, Chicago Avenue and Noble,St. Paul's Second School, Larrabee Street,German and English School, Van Buren Street,Magdalen Asylum, North Market and Elm Streets,Newsboys' and Bootblacks' Home, Quincy Street,Nursery and Half Orphan Asylum, Wisconsin and Franklin,Erring Woman's Refuge, Indiana Avenue and Thirty-first,St. Vincent's House of Providence, Huron Street,St. Paul's Presbyterian Orphan Asylum, Ontario Street,Protestant Orphan Asylum, Michigan Avenue,St. Mary and St. Joseph Orphan Asylum, Superior and State,Washingtonian Home, Madison and Ogden,Chicago Foundlings' Home, West Randolph Street,North Market Hall, Michigan Street,Schall & Trudell's Livery Stable, Randolph Street,W. W. Egleston & Co.'s Livery Stable, State Street,Francis Yott's Livery Stable, State Street,L. H. Rinne's Livery Stable, State Street,Alfred Lingle's Livery Stable, Dearborn Street,James A. Campbell & Co.'s Livery Stables, State Street,Hanchett & Carter's Livery Stable, State Street,H. J. Bennett's Livery Stable, State Street,William Newton & Co.'s Livery Stable, Madison Street,Charles Nau's Livery Stable, Washington Street,Silas Dutton's Livery Stable, Franklin Street,John Howes' Livery Stable, Franklin Street,United States Express Co.'s Stables, Monroe Street,Brookman & Skinner's Livery Stables, Wabash Avenue,William Schuman's Livery Stable, Van Buren Street,Haas & Powell's Livery Stable, West Madison Street,G. W. Gillett's Livery Stable, North State Street,Nathan Mortran's Livery Stable, North Wells Street,P. J. Healy's Livery Stable, North Clark Street,Addison Doughty's Livery Stable, North Clark Street,C. H. Niemann's Livery Stable, North Wells Street,Henry Cregan's Livery Stable, Ohio Street,W. H. Sheppard's Livery Stable, Superior Street,Smith & Flagg's Livery Stable, Indiana Street,David Millemann's Livery Stable, Lincoln Avenue."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-04 (T-3955)."
+        }
+      ],
+      "work_refs": [
+        "T-3955"
       ]
     },
     {

@@ -1,0 +1,287 @@
+{
+  "id": "rinne_stable_1871",
+  "phase": "stable_1871",
+  "name": "L. H. Rinne's Livery Stable, State Street",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/rinne_stable_1871__stable_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1866-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "Standing by 1866 (reconstructed) and listed in the 1871 directory; burned in the fire of 8-10 October 1871."
+  },
+  "change_note": "",
+  "placement": {
+    "local_e": 815.198,
+    "local_n": -730.052,
+    "rotation_deg": 269.51,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "edwards_chicago_directory_1871"
+    ],
+    "position_note": "'L. H. Rinne, livery and sale stable, 192 State' (the alphabetical; the classified's '102 State' read as the OCR's slip for 192). Placed on the scene's own model of the 1871 street numbers (data/context/1871/directory_fronts.json `numbering`), carried on past Monroe (176) at 34 numbers to a block; even west. Slid 6 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E 815.2 N -730.1, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "symbolic_location": "West side of State Street between Monroe and Adams Streets.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        -7.5,
+        -15.0
+      ],
+      [
+        7.5,
+        -15.0
+      ],
+      [
+        7.5,
+        15.0
+      ],
+      [
+        -7.5,
+        15.0
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "15.0 m across the front by 30.0 m deep: the period's type for its use, reconstructed."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "blocks": [
+          {
+            "name": "the livery stable: the carriage way, office and stalls below, the hay loft above",
+            "box": [
+              -7.5,
+              -15.0,
+              7.5,
+              15.0
+            ],
+            "storeys": [
+              5.0,
+              3.8
+            ],
+            "wall": "brick_red",
+            "trim": "stone_trim",
+            "water_table": 0.3,
+            "belts": [
+              1
+            ],
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.5,
+              "brackets": 0.5
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "parapet": 0.8,
+            "faces": {
+              "S": {
+                "bays": {
+                  "at": [
+                    1.4,
+                    3.8,
+                    7.5,
+                    11.2,
+                    13.6
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.4,
+                    "sill": 1.0,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      2
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "door_round",
+                    "w": 4.0,
+                    "h": 4.4,
+                    "sill": 0.0,
+                    "hood": "arch"
+                  },
+                  {
+                    "bays": [
+                      2
+                    ],
+                    "storeys": [
+                      1
+                    ],
+                    "kind": "door_flat",
+                    "w": 1.6,
+                    "h": 2.2,
+                    "sill": 0.2,
+                    "hood": "none"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 0.35,
+                    "w": 0.7,
+                    "proj": 0.12
+                  },
+                  {
+                    "s": 14.65,
+                    "w": 0.7,
+                    "proj": 0.12
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "n": 9,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 0.8,
+                    "h": 0.9,
+                    "sill": 1.7,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 0.9,
+                    "h": 1.6,
+                    "sill": 1.0,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 9,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 0.8,
+                    "h": 0.9,
+                    "sill": 1.7,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 0.9,
+                    "h": 1.6,
+                    "sill": 1.0,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "at": [
+                    7.5
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 3.2,
+                    "h": 3.6,
+                    "sill": 0.0,
+                    "hood": "none"
+                  },
+                  null
+                ]
+              }
+            }
+          }
+        ],
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "edwards_chicago_directory_1871"
+          ],
+          "note": "Within the burnt district (data/fire/1871.json); burned with its quarter. What stood afterwards is reconstructed."
+        },
+        "note": "No picture of this building is read: its form is the period's type for a livery stable at the size its use needs (forms.py), reconstructed; see L-1871-civic-schools-3955.",
+        "sources": [
+          "edwards_chicago_directory_1871"
+        ]
+      },
+      "confidence": "reconstructed",
+      "sources": [
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "The period's type for its use, at its use's size; see L-1871-civic-schools-3955."
+    },
+    "function": {
+      "value": "stable",
+      "confidence": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "L. H. Rinne's Livery Stable: livery, boarding and sale stable. No. 192 State Street."
+    },
+    "built": {
+      "value": 1866,
+      "confidence": "reconstructed",
+      "sources": [
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "No date of building is read; 1866 is reconstructed, bounded by its listing at the place in the 1871 directory."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    }
+  ],
+  "research_note": "L. H. RINNE'S LIVERY STABLE, STATE STREET, built by T-3955 (Kevin 2026-12-04, asked what civic buildings were missing: 'Schools, asylums, markets next'; 'Oh plus the parochial schools too'; of stables, 'i am wondering if we are missing a bunch of those'). L. H. Rinne's Livery Stable: livery, boarding and sale stable. No. 192 State Street. Read in: Edwards' Official Business Directory, 'Livery, Boarding and Sale Stables' (printed pp. 1044-1045; djvu.txt lines 275132-275185); the scene's own model of the 1871 street numbers (data/context/1871/directory_fronts.json `numbering`). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-schools-3955).",
+  "research_doc": "",
+  "review_required": false
+}
