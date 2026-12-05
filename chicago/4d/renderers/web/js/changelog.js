@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3575, ts: '2026-12-05T05:05:41.611Z', date: 'Dec 4, 2026, 11:05 PM CT', title: 'The river\'s mouth matches the 1871 bird\'s-eye views', kind: 'feature',
+    items: [
+      'The Illinois Central\'s three slips are cut into its ground at the mouth, with vessels moored along their walls.',
+      'The Central elevators stand north and south beside the slips, where the 1869 harbour chart puts them.',
+      'The railway\'s made ground runs out to the south pier.',
+    ] },
   { v: 3574, ts: '2026-12-05T03:39:35.845Z', date: 'Dec 4, 2026, 9:39 PM CT', title: 'Explore and furnish Places in four views', kind: 'feature',
     items: [
       'Open the scanned source, review tidying, preview the empty shell or restore furnishings.',
