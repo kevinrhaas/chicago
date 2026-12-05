@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3578, ts: '2026-12-05T09:19:27.054Z', date: 'Dec 5, 2026, 3:19 AM CT', title: '1871 schools, orphanages, North Market Hall and livery stables', kind: 'feature',
+    items: [
+      'Thirty-six public schools and eighteen parish schools stand at their 1871 addresses.',
+      'Ten asylums and homes, North Market Hall and twenty-five named stables join them.',
+      'Each burns or survives as it did; the Newberry School stands on the fire\'s edge.',
+    ] },
   { v: 3577, ts: '2026-12-05T08:30:10.756Z', date: 'Dec 5, 2026, 2:30 AM CT', title: 'West Side streets drawn from the 1870 map', kind: 'feature',
     items: [
       'Between Halsted and Western, each street the 1870 map prints is drawn on its line with the map\'s name: Ann, Curtis, Robey, Pauline.',
