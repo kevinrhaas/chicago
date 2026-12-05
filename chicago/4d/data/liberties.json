@@ -90818,6 +90818,10 @@
           "text": "the house on every other numbered street (the pooled rate of numbers to the metre); a home's room for named people (two and a half grown people to each family its form holds, “The 1871 city's homes behind the fronts, its shanties, summer kitchens and glass houses, its privies, and its housing counted against the census”'s families); a number whose home is full set next door on the same side, within 90 m; a number in a gap between drawn homes set in the nearest home within 150 m. Not placed, and counted in the file: residences printed without a number (about 24,300), on streets the city does not draw yet (about 19,300, most of them the West Side's west of Halsted, which draws), past the stretch the city draws, or where every home near the number is full. No 1870 census record is used."
         },
         {
+          "label": "Households (reconstructed)",
+          "text": "every home also gets its families' makeup (a head, a spouse, children under and over fifteen, other relatives, boarders, servants), drawn for it from the counts of Chicago's 57,927 households in the June 1870 federal census full count (Steven Ruggles, Matt A. Nelson, Matthew Sobek, Catherine A. Fitch, Ronald…; IPUMS USA, read by the ipums 1870 households tool in a GitHub Actions run with the owner's key, which keeps only counts of ten or more and deletes the records). Which shape a home gets is a draw weighted by those counts, never a census family: the full count's terms forbid passing on its records, and its households print no street address. The June 1870 census, the directory's 1871 canvass and the city's modelled room are kept apart: the card says the household is drawn from the census's counts."
+        },
+        {
           "label": "How to resolve",
           "text": "the West Side's, the South Side's and the Northwest's streets drawn, then rebuild; a lot-numbered insurance atlas of 1869-71 for the numbers; the OCR read again by hand for the names."
         },
