@@ -1,4 +1,14 @@
 export const CHANGELOG = [ // newest first
+  { v: 3585, ts: '2026-12-05T23:04:25.394Z', date: 'Dec 5, 2026, 5:04 PM CT', title: 'Leaving the Great Fire jaunt keeps the fire night', kind: 'fix',
+    items: [
+      'End the Great Fire jaunt and you stay in The Great Fire roam, at the same hour and place.',
+      'Before the fire names the day the town is set to, matching the date on the clock.',
+    ] },
+  { v: 3584, ts: '2026-12-05T23:04:25.394Z', date: 'Dec 5, 2026, 5:04 PM CT', title: '1871 roams: people walking near you are whole and sharp', kind: 'fix',
+    items: [
+      'In the Great Fire and After the fire roams, passers-by near you are full figures, not blurry stand-ins.',
+      'Their bundles ride on the shoulder as tied cloth, not a white box.',
+    ] },
   { v: 3583, ts: '2026-12-05T22:09:26.028Z', date: 'Dec 5, 2026, 4:09 PM CT', title: '1871 downtown store blocks counted as homes', kind: 'fix',
     items: [
       'Each downtown store block now counts as one home, as the 1870 census counted every building anyone slept in.',
