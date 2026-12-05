@@ -206,6 +206,7 @@ def build_library(archive_path, recipe_path, target, blender):
             **{key: piece[key] for key in ("id", "name", "category", "description")},
             "model": filename, "footprint": [width, depth], "height": height,
             "bytes": glb.stat().st_size, "sha256": digest_file(glb), "provenance": provenance,
+            "thumbnail": ident + ".webp",
         })
     (target / "catalog.json").write_text(json.dumps({"version": 1, "pieces": entries},
                                                    ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
