@@ -114,7 +114,8 @@ export function mount(el, ctx = {}) {
       b.dataset.roam = r.id;
       const [head, sub] = ROAM_WORDS[r.id] ?? [r.id, ''];
       const strong = doc.createElement('strong'); strong.textContent = t(head);
-      const span = doc.createElement('span'); span.textContent = sub ? t(sub) : '';
+      // T-3863: a roam may name its own day (Before the fire: the visitor's Season's day).
+      const span = doc.createElement('span'); span.textContent = r.sub ?? (sub ? t(sub) : '');
       b.append(strong, span);
       if (r.current) {
         b.classList.add('is-on'); b.setAttribute('aria-current', 'true');
