@@ -1,0 +1,53 @@
+{
+  "id": "record_1871_john_kessel",
+  "scene": "1871",
+  "name": "John Kessel — directory record",
+  "persons": [
+    {
+      "id": "person_1871_john_kessel",
+      "name": "John Kessel",
+      "grade": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "chicago_directory_1870_71_dupage_house"
+      ],
+      "note": "The 1871 Hotels listing names John Kessel as proprietor at 192 W. Randolph. The previous directory identifies Kessel as proprietor of DuPage House at 190 and 192 W. Randolph.",
+      "occupation": {
+        "value": "hotel proprietor",
+        "confidence": "attested",
+        "sources": [
+          "edwards_chicago_directory_1871",
+          "chicago_directory_1870_71_dupage_house"
+        ]
+      },
+      "business_roles": [
+        {
+          "firm_id": "edwards_1871_c_272137",
+          "role": "proprietor",
+          "start_year": 1871,
+          "end_year": 1871,
+          "confidence": "attested",
+          "sources": [
+            "edwards_chicago_directory_1871",
+            "chicago_directory_1870_71_dupage_house"
+          ],
+          "note": "The year identifies the 1871 directory issue. The listings describe the hotel’s business address. Kessel’s home and exact tenure are unknown."
+        }
+      ]
+    }
+  ],
+  "card_evidence": [
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "locator": "Hotels, printed p. 1030, right column, Internet Archive leaf 1027. FARMERS HOTEL heading and following line, OCR 272137–272139.",
+      "claim": "The original gives John Kessel as proprietor and prints 192 W. Randolph."
+    },
+    {
+      "source_id": "chicago_directory_1870_71_dupage_house",
+      "locator": "Original printed p. 239, right column, Dupage House entry between Duokwitz and Dupee. Newberry D-section scan, PDF image 19.",
+      "claim": "Independently names John Kessel as proprietor at 190 and 192 W. Randolph in the preceding directory issue."
+    }
+  ],
+  "record_kind": "individual",
+  "residence_status": "unknown"
+}

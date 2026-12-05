@@ -162,6 +162,14 @@ export function shown(root, ctx = {}) {
   drawInView(state, ctx);
 }
 
+/** Open a named, unplaced directory entry after the Navigator has mounted People. */
+export function openDirectoryPerson(id) {
+  if (!state?.model.byId.has(id)) return false;
+  const top = state.stack.at(-1);
+  if (top?.kind !== 'person' || top.id !== id) open(state, 'person', id);
+  return true;
+}
+
 export function unmount(root) {
   if (state?.root === root) { state.offMet?.(); state = null; }
   root.replaceChildren();
@@ -408,6 +416,12 @@ async function drawPerson(st, id) {
     const b = card.querySelector('[data-person-back]');
     if (b) b.replaceWith(backButton(doc, backLabel(st)));
     const keys = houseKeys(st, row.lives_at && !away(row) ? row.lives_at : (h?.lives_at ?? row.lives_at));
+    for (const role of row.business_roles ?? []) {
+      if (!a.inspectBusiness) continue;
+      const key = button(doc, 'nav-key', `Inspect ${role.firm_name} · ${role.role}`);
+      key.addEventListener('click', () => a.inspectBusiness(role.firm_id));
+      keys.append(key);
+    }
     const under = st.stack[st.stack.length - 2];
     if (h && !(under?.kind === 'household' && under.id === h.id)) {
       const hh = button(doc, 'nav-key nav-roam ppl-household', 'Household');

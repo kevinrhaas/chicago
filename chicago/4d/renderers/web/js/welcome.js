@@ -140,14 +140,14 @@ export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-0
       }
       const located = Number.isFinite(row.e) && Number.isFinite(row.n);
       // No invented destination for a person or firm whose address is unknown.
-      detail.textContent = located ? row.sub : `${row.label} — no known starting place`;
+      detail.textContent = located || row.directory ? row.sub : `${row.label} — no known starting place`;
       if (row.kind === 'photo' && row.credit) detail.textContent += ` · ${row.credit}`;
       // T-2740: the line says what the list is ordered by when the title does not.
       const by = sort === 'owner' ? row.owner : sort === 'address' ? row.address?.text : null;
       if (by && !normal(row.label).includes(normal(sort === 'address' ? String(row.address.number) : by))) detail.textContent += ` · ${by}`;
       const text = document.createElement('div'); text.className = 'welcome-dest-text';
       text.append(name, ' ', detail);
-      button.append(text); button.disabled = !located;
+      button.append(text); button.disabled = !located && !row.directory;
       // T-2633: a grade the Confidence view is hiding is dimmed, and says why in one line.
       let off = null; try { off = new Set(hiddenGrades() ?? []); } catch { off = new Set(); }
       if ((row.kind === 'structure' || row.kind === 'business') && row.presence && off.has(row.presence)) {
@@ -257,7 +257,7 @@ export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-0
     if (type === 'jaunts' || type === 'explore') { region(type); return true; }
     const target = type === 'spawn' ? null : destinations.byId(type, id);
     if (type !== 'spawn' && !target) return false;
-    onExplore();
+    if (!target?.directory) onExplore();
     if (!enter(target)) {
       message.textContent = 'There is no safe starting place here. Please choose another.';
       return false;

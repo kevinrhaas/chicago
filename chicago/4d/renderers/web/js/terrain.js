@@ -48,6 +48,7 @@
 
 import { fetchPublishedAssetBytes, registerPublishedTextureBuffers } from './published-assets.js';
 import * as THREE from 'three';
+import { registerGhostGround } from './ghost-ground.js';
 import { definitelyCutByRedMask } from './pedestrian-ground.js';
 import { spatialBatch, spatialBatchAsync, batchPieces } from './spatial-batch.js';
 import { adaptiveGroundGrid } from './terrain-base.js';
@@ -691,6 +692,7 @@ export async function createTerrain({
       // uploaded the terrain layer, so they must outlive that upload (T-2180).
       groundBase.geometry.userData.rereadBeforeRelease = true;
     }
+    registerGhostGround(groundBase, sceneId);
     groundBase.name = baseName;
     groundBase.position.y = -0.03;
     groundBase.receiveShadow = true;
@@ -839,6 +841,7 @@ export async function createTerrain({
         groundBase.dispose();
         geometry.dispose();
         group.add(next);
+        registerGhostGround(next, sceneId);
         groundBase = next;
         return geometry.userData.adaptiveGround;
       }
@@ -875,6 +878,7 @@ export async function createTerrain({
       group.remove(previous);
       previous.geometry.dispose();
       group.add(batch);
+      registerGhostGround(batch, sceneId);
       groundBase = batch;
       return true;
     },

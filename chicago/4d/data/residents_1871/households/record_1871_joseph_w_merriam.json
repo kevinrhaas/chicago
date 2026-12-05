@@ -1,0 +1,53 @@
+{
+  "id": "record_1871_joseph_w_merriam",
+  "scene": "1871",
+  "name": "Joseph W. Merriam — directory record",
+  "persons": [
+    {
+      "id": "person_1871_joseph_w_merriam",
+      "name": "Joseph W. Merriam",
+      "grade": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "Joseph W. Merriam is independently identified as a member of the Merriam & Alexander partnership. The 1871 directory lists the person and the firm separately. The year identifies the directory issue; exact tenure is unknown.",
+      "occupation": {
+        "value": "lawyer",
+        "confidence": "attested",
+        "sources": [
+          "edwards_chicago_directory_1871",
+          "andreas_1885_v2"
+        ]
+      },
+      "business_roles": [
+        {
+          "firm_id": "merriam_alexander_48_clark",
+          "role": "partner",
+          "start_year": 1871,
+          "end_year": 1871,
+          "confidence": "attested",
+          "sources": [
+            "edwards_chicago_directory_1871",
+            "andreas_1885_v2"
+          ],
+          "note": "Joseph W. Merriam is independently identified as a member of the Merriam & Alexander partnership. The 1871 directory lists the person and the firm separately. The year identifies the directory issue; exact tenure is unknown."
+        }
+      ]
+    }
+  ],
+  "card_evidence": [
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "locator": "1871 alphabetical entry: OCR 162684–162688. Firm: OCR 274439, 48 Clark.",
+      "claim": "Connects the named individual to Merriam & Alexander in the 1871 directory issue."
+    },
+    {
+      "source_id": "andreas_1885_v2",
+      "locator": "Joseph W. Merriam biography, OCR 96220–96228. Locates his fourteen-year partnership with Amos S. Alexander between his earlier practice and his practice before 1880.",
+      "claim": "Independently corroborates the identity and partnership."
+    }
+  ],
+  "record_kind": "individual",
+  "residence_status": "resident"
+}
