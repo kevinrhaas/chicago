@@ -1298,6 +1298,22 @@
     997.0,
     959.6
    ]
+  },
+  {
+   "modern": "N Ogden Ave",
+   "read": "Southwestern Avenue",
+   "pixel": [
+    641.5,
+    1482.3
+   ]
+  },
+  {
+   "modern": "N Ogden Ave",
+   "read": "Southwestern Avenue",
+   "pixel": [
+    674.3,
+    1439.7
+   ]
   }
  ],
  "through": [
@@ -1332,7 +1348,13 @@
   {
    "modern": "N Ogden Ave",
    "drawn": false,
-   "note": "cut northeast from Union Park in the 1930s; the 1870 map prints no diagonal here, so the score is the grid's channels it crosses"
+   "note": "north of Randolph Street it was cut northeast in the 1930s; the 1870 map prints no diagonal there",
+   "where": {
+    "n": [
+     -230,
+     1000000.0
+    ]
+   }
   },
   {
    "modern": "N Kennedy Express Rl",
@@ -1383,6 +1405,13 @@
      -1390
     ]
    }
+  }
+ ],
+ "carry": [
+  {
+   "modern": "S Ashland Ave",
+   "name": "Reuben Street",
+   "note": "the map letters Reuben on this line north of Madison Street and south of Twelfth; between them it prints the same unbroken street with no lettering of its own"
   }
  ]
 }

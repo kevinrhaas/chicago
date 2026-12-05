@@ -27,7 +27,8 @@ NAMES come only from the hand readings: each reading is a name lettered on the s
 a pixel, tied to the modern line it lies on. A segment takes the nearest reading of its
 own modern line within NAME_REACH metres (basis mitchell_1870); a modern line listed in
 `through` keeps the inner city's name rule (Madison, Lake, Twelfth ...: the map letters
-W. Madison and so on along them); everything else drawn is `unread` (on the map, its
+W. Madison and so on along them); one listed in `carry` takes the name the map letters on
+it either side of an unlettered stretch (Reuben); everything else drawn is `unread` (on the map, its
 name not read), as street_names_1871.json uses the word.
 """
 from __future__ import annotations
@@ -104,21 +105,28 @@ class Scan:
         if not n:
             return (0.0, 0.0, 0.0)
         prof /= n
-        best = (-1e9, 0.0, 0.0)
+        at = []  # the best channel centred at each offset
         for i, o in enumerate(OFFSETS):
-            if abs(o) > MAX_SHIFT:
-                continue
-            for hw in (2.0, 2.5, 3.0, 3.5, 4.0):
-                k = int(round(hw / 0.5))
-                if i - k < 0 or i + k >= len(OFFSETS):
-                    continue
-                left = prof[max(0, i - k - 2):i - k + 3].min()
-                right = prof[i + k - 2:min(len(OFFSETS), i + k + 3)].min()
-                mid = prof[i - 1:i + 2].mean()
-                s = min(mid - left, mid - right)
-                if s > best[0]:
-                    best = (float(s), float(o), hw)
-        return best
+            here = (-1e9, float(o), 0.0)
+            if abs(o) <= MAX_SHIFT:
+                for hw in (2.0, 2.5, 3.0, 3.5, 4.0):
+                    k = int(round(hw / 0.5))
+                    if i - k < 0 or i + k >= len(OFFSETS):
+                        continue
+                    left = prof[max(0, i - k - 2):i - k + 3].min()
+                    right = prof[i + k - 2:min(len(OFFSETS), i + k + 3)].min()
+                    mid = prof[i - 1:i + 2].mean()
+                    s = min(mid - left, mid - right)
+                    if s > here[0]:
+                        here = (float(s), float(o), hw)
+            at.append(here)
+        # The nearest printed channel, not the strongest: a line between two streets a block
+        # apart would otherwise take its neighbour's darker channel and be shadowed by it.
+        peaks = [at[i] for i in range(1, len(at) - 1)
+                 if at[i][0] >= THRESHOLD and at[i][0] >= at[i - 1][0] and at[i][0] >= at[i + 1][0]]
+        if peaks:
+            return min(peaks, key=lambda c: (abs(c[1]), -c[0]))
+        return max(at, key=lambda c: c[0])
 
 
 def inside(p, poly):
@@ -194,8 +202,14 @@ def rule_for(rules, modern, mid):
 
 
 def base(modern):
-    """Today's name without its direction: N and S Western Avenue are one street."""
-    return modern.split(" ", 1)[1] if modern.split(" ", 1)[0] in ("N", "S", "E", "W") else modern
+    """Today's name without its directions: N and S Western Avenue are one street, and so are
+    the two roadways of a divided one (W Randolph St N and S)."""
+    words = modern.split(" ")
+    if words[0] in ("N", "S", "E", "W"):
+        words = words[1:]
+    if len(words) > 2 and words[-1] in ("N", "S", "E", "W"):
+        words = words[:-1]
+    return " ".join(words)
 
 
 def segment_key(pts):
@@ -212,6 +226,8 @@ def build():
     for r in load(NAMES)["rules"]:
         rules[r["modern"]].append(r)
     through = set(readings["through"])
+    # a line the map letters on both sides of a stretch it prints unlettered carries the name across
+    carry = {c["modern"]: c["name"] for c in readings.get("carry", [])}
     # hand readings, in local metres
     labels = collections.defaultdict(list)
     for i, lab in enumerate(readings["labels"]):
@@ -288,6 +304,8 @@ def build():
                 name, basis = lab[1], "mitchell_1870"
             elif modern in through and rule and rule["name"]:
                 name, basis = rule["name"], rule["basis"]
+            elif modern in carry:
+                name, basis = carry[modern], "mitchell_1870"
             else:
                 name, basis = None, "unread"
         out.append({"key": r["key"], "modern": modern, "score": r["score"], "drawn": drawn,

@@ -6414,6 +6414,86 @@
       "raster_reading_note": "T-3830: read on the 1870 raster at six to seven times its scale (x 940-1240, y 1750-1840). The street lettered 'Forquer' runs east-west one block north of W. Taylor and one south of Ewing: west of Halsted as a narrow street from Blue Island Avenue (its horse railway) east to Halsted, with the label between its two lines; east of Halsted on through Union, Desplaines, Jefferson, Clinton and Canal to Beach Street and on one block more to Ellsworth Street, where a whole block closes it before the river. Block outlines in the columns x 1050, 1125, 1155 and 1190 put the street opening at y 1794-1799 (centre 1796.5), Ewing's at 1779-1783 and Taylor's at 1811-1816, so Forquer stands 0.477 of the way from Ewing to Taylor; west of Halsted (x 960) its opening is at y 1796-1800. The 1871 context draws no Ellsworth Street, so the line ends at the context's Lumber Street, the line of the map's Beach Street. Andreas (vol. 2, p. 712) puts 'the plug at the corner of Forquer and Jefferson'; vol. 2 also has a lot 'on Forquer Street, near Blue Island Avenue'. Its source pixels are these points read back through the map fit.",
       "overlay": "T-3830",
       "through_core": true
+    },
+    {
+      "id": "blue_island_avenue_1870_north",
+      "name": "Blue Island Avenue",
+      "points": [
+        [
+          -785.61,
+          -1346.51
+        ],
+        [
+          -1137.28,
+          -1920.99
+        ],
+        [
+          -1291.5,
+          -2174.2
+        ]
+      ],
+      "width_m": 24,
+      "walk_m": 2.5,
+      "surface": "packed_earth",
+      "source_pixels": [
+        [
+          1012.0,
+          1685.0
+        ],
+        [
+          925.001,
+          1825.0
+        ],
+        [
+          886.847,
+          1886.706
+        ]
+      ],
+      "sources": [
+        "mitchell_1870_chicago_map"
+      ],
+      "grade": "inferred",
+      "liberties": "L-1871-street-network (T-4015). Blue Island Avenue from Halsted Street at Harrison south-west to Twelfth Street, on the 1870 map's printed line, where no line of today survives (the blocks were closed for the university campus). Width, walks and surface are the plan's arterial reconstruction.",
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "raster_reading_note": "T-4015: the plan's blue_island_avenue trace (read from the printed straight avenue from the Halsted/Harrison corner) as far as Twelfth Street, ending on the context's Blue Island Avenue at Twelfth, where today's line takes it on to Twenty-second. Forquer Street's west end meets it, as the map draws.",
+      "overlay": "T-4015",
+      "through_core": true
+    },
+    {
+      "id": "sixteenth_street_1870_west",
+      "name": "Sixteenth Street",
+      "points": [
+        [
+          -3997.0,
+          -2998.0
+        ],
+        [
+          -2981.3,
+          -2997.7
+        ]
+      ],
+      "width_m": 20,
+      "walk_m": 2.5,
+      "surface": "packed_earth",
+      "source_pixels": [
+        [
+          221.654,
+          2087.271
+        ],
+        [
+          471.027,
+          2087.287
+        ]
+      ],
+      "sources": [
+        "mitchell_1870_chicago_map"
+      ],
+      "grade": "inferred",
+      "liberties": "L-1871-street-network (T-4015). Sixteenth Street from Western Avenue east to where today's line of it begins, on the line of that street, where no line of today survives (the railway yards took the blocks). Width, walks and surface are the plan's arterial reconstruction.",
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "raster_reading_note": "T-4015: the 1870 map letters 'W. Sixteenth' on the street running on west to Western Avenue beside the Chicago, Burlington & Quincy track; it is drawn on the line of today's Sixteenth Street to its east (the map's own fit is good only to about 40-60 m here), meeting that line at its west end.",
+      "overlay": "T-4015",
+      "through_core": true
     }
   ],
   "grid": {
