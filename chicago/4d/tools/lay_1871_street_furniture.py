@@ -2055,10 +2055,8 @@ def yard_trees(ctx, core, house_district):
         for sgn in (1, -1):
             back = b["depth_m"] / 2 + YARD_CLEAR_M + 1.5 + phase("yb" + b["id"]) * 5
             side = (phase("ys" + b["id"]) - 0.5) * b["width_m"] * 0.7
-            p = (p0[0] + v[0] * back * sgn + u[0] * side, p0[1] + v[1] * back * sgn + u[1] * side)
-            # T-4014: tested where it is written (to the centimetre): on 25 ft lots a yard can sit
-            # within that rounding of the next house's clearance
-            p = (r2(p[0]), r2(p[1]))
+            # tested where it is written (to the centimetre), as check_yard_trees tests it
+            p = (r2(p0[0] + v[0] * back * sgn + u[0] * side), r2(p0[1] + v[1] * back * sgn + u[1] * side))
             if _yard_blocked(p, bcell, scell):
                 continue
             # The side away from the street: the farther of the two from any walk or roadway.

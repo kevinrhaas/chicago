@@ -80267,8 +80267,16 @@
           "text": "read the unread names off a sharper scan of the 1870 map or the 1871 directory's street list; replace the reconstructed lattice with the plats of the outer additions; correct any line a period survey shows to have moved."
         },
         {
+          "label": "The West Division",
+          "text": "the owner, 2026-12-04: *\"What else is missing from the 1870 map? If we have streets missing that should be there we should be adding them\"*, choosing the West Side first. From Halsted Street to Western Avenue, Division Street to Twenty-second Street (the streets 1870 west data `polygon`), the city had been mapped arterials and the reconstructed lattice. It is now drawn as the core is, from today's centrelines (the clip box widened west to Western Avenue), but segment by segment against the 1870 map, because west of Halsted not every one of today's lines was there in 1870. the 1870 streets reader lays each segment on the map's scan through the plan data map control and finds the nearest printed street channel within 15 px (about 60 m, the fit's local misfit) of it: a line is drawn where the map prints a street, where a hand reading sits on it, or where an override says so, and is left out where the map prints unbroken blocks (Ogden Avenue north of Randolph Street, Elston Avenue south of Division, the Kennedy Expressway, and some later courts). Names come only from 164 hand readings of the map's lettering (the streets 1870 readings data, each with its raster pixel and modern line): Ann for Racine north of Madison, Centre Avenue south of it, Curtis for Aberdeen, Robey for Damen, Reuben for Ashland, Pauline for Paulina (the map's spelling), Lincoln for Wolcott, First to Fourth for Superior to Ohio near Western, Gurley, Sholto, Macalister, Gilpin, Clayton, Harbine, Von Horn, Walsh and the rest. Madison, Lake, Twelfth and the other streets the map letters along their whole length keep the core's rules (`through`). Reuben Street is carried along Ashland Avenue between Madison and Twelfth, where the map prints the same line unlettered (`carry`). A drawn line whose lettering was not read is drawn with no name (`unread`, 139 of 2,101 segments; 344 are left out). Ogden Avenue is Southwestern Avenue, the map's \"S. Western Av.\", from Randolph Street at Union Park and on beyond the area (the street names 1871 data `arterials`). Two of the map's streets that today's lines no longer follow are laid on the plan as overlays: Blue Island Avenue from Halsted Street at Harrison to Twelfth Street (blue island avenue 1870 north, on the plan's traced line; Forquer Street's west end meets it) and Sixteenth Street from Western Avenue to where today's line of it begins (sixteenth street 1870 west, on that line). The generic lots that stood there are laid again along the new streets; every lot, tree and street outside the area keeps its place (the emitter replays the city laid without it, `City(west=False)`). Thirty-five churches and directory works had been placed on the lattice's blocks and stood on a street now drawn: each church goes to its named corner of the drawn streets (Union Park Baptist at Washington and Pauline, Welsh Presbyterian at Monroe and Sangamon, and so on) or, where the corner's names are not both drawn, to the nearest clear ground; each works, placed by the directory's old numbers, to the nearest clear ground, 1 to 30 m (the research data)."
+        },
+        {
+          "label": "Liberties within it",
+          "text": "each line's 1870 position to the metre (today's centreline, not an 1870 survey); the channel threshold (30 grey levels) that decides a faint line; the reach of a reading (1,500 m along its own line) that carries a name past the next lettering; the North/South prefix the directory's convention gives every north-south street of the West Division. Other streets the map prints that no line of today follows (Eleventh, Snider, Hope, Kendall, Chestnut and Alma near Western, Nixon, Plumb and Spruce among them) are not drawn yet."
+        },
+        {
           "label": "Review",
-          "text": "the city 1871 emit generator (core streets, close gaps, prune stubs, arterial pieces, lattice pieces, `infrastructure`), the street names 1871 data, the streets 1871 generator, the city 1871 check, the walkthrough's where code."
+          "text": "the city 1871 emit generator (core streets, close gaps, prune stubs, arterial pieces, lattice pieces, `infrastructure`), the street names 1871 data, the streets 1871 generator, the 1870 streets reader, the streets 1870 readings data, the city 1871 check, the walkthrough's where code."
         },
         {
           "label": "Recorded",
@@ -80277,7 +80285,8 @@
       ],
       "work_refs": [
         "T-3684",
-        "T-3896"
+        "T-3896",
+        "T-4015"
       ]
     },
     {
@@ -90807,7 +90816,7 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "the owner, 2026-12-04: *\"To house everyone, the city has to be rebuilt on 25 ft lots... What would happen is we rebuilt with 25 foot lots?\"*, then *\"Yes let's do it\"*. the city 1871 emit generator now cuts every house lot of the context city at 25 ft (7.62 m) to the front (period lot; the South Side's better avenues a lot and a half or two), where it had cut 15.5 to 17.5 m; the business centre's and the river works' own lot pitches are unchanged. Each division's house lots are filled (division fill) so its buildings come to the count Edwards's 1871 canvass gives (Elias Colbert and Everett Chamberlin, Chicago and the Great Conflagration p. 167: North 13,800, South 16,300, West 29,400); the drawn city has 13,767, 16,222 and 29,761. The plan's West Division river zone (the plan data, west river industry), which had drawn everything from the river to beyond Halsted as warehouses and works, is now a working district: works within 160 m of the river, the West Division's working neighbourhoods behind them."
+          "text": "the owner, 2026-12-04: *\"To house everyone, the city has to be rebuilt on 25 ft lots... What would happen is we rebuilt with 25 foot lots?\"*, then *\"Yes let's do it\"*. the city 1871 emit generator now cuts every house lot of the context city at 25 ft (7.62 m) to the front (period lot; the South Side's better avenues a lot and a half or two), where it had cut 15.5 to 17.5 m; the business centre's and the river works' own lot pitches are unchanged. Each division's house lots are filled (division fill) so its buildings come to the count Edwards's 1871 canvass gives (Elias Colbert and Everett Chamberlin, Chicago and the Great Conflagration p. 167: North 13,800, South 16,300, West 29,400); the drawn city has 13,715, 16,404 and 29,560 (the West refitted at 0.625 of its lots once drew its streets west of Halsted). The plan's West Division river zone (the plan data, west river industry), which had drawn everything from the river to beyond Halsted as warehouses and works, is now a working district: works within 160 m of the river, the West Division's working neighbourhoods behind them."
         },
         {
           "label": "What is attested",
@@ -90815,7 +90824,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "which lots stand empty (a seeded draw at each division's fill; the West's lots stand about two-fifths empty, the North's fuller than its district recipes); house widths within their lots; the 160 m band of river works; the half and double lots on the South Side's avenues. Read as homes (“The 1871 city's homes behind the fronts, its shanties, summer kitchens and glass houses, its privies, and its housing counted against the census”'s rules, unchanged), the city now houses about 328,700 of the canvass's 334,270 people (it housed about 213,000 before): the North about 11,800 over its count, the South about 17,900 short (its villa lots and its business centre), the West within 600. Workers counted at the drawn shops, blocks and works fell to about 64,600, because the West Side's riverside works now stop at the band."
+          "text": "which lots stand empty (a seeded draw at each division's fill; the West's lots stand a little over a third empty, refitted once drew its streets west of Halsted, the North's fuller than its district recipes); house widths within their lots; the 160 m band of river works; the half and double lots on the South Side's avenues. Read as homes (“The 1871 city's homes behind the fronts, its shanties, summer kitchens and glass houses, its privies, and its housing counted against the census”'s rules, unchanged), the city now houses about 330,200 of the canvass's 334,270 people (it housed about 213,000 before): the North about 11,900 over its count, the South about 16,500 short (its villa lots and its business centre), the West within 500. Workers counted at the drawn shops, blocks and works fell to about 63,000, because the West Side's riverside works now stop at the band."
         },
         {
           "label": "How to resolve",
@@ -90831,6 +90840,7 @@
         }
       ],
       "work_refs": [
+        "T-4015",
         "T-4014"
       ]
     },
@@ -90857,7 +90867,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "the house on every other numbered street (the pooled rate of numbers to the metre); a home's room for named people (two and a half grown people to each family its form holds, “The 1871 city's homes behind the fronts, its shanties, summer kitchens and glass houses, its privies, and its housing counted against the census”'s families); a number whose home is full set next door on the same side, within 90 m; a number in a gap between drawn homes set in the nearest home within 150 m. Not placed, and counted in the file: residences printed without a number (about 24,300), on streets the city does not draw yet (about 19,300, most of them the West Side's west of Halsted, which draws), past the stretch the city draws, or where every home near the number is full. No 1870 census record is used."
+          "text": "the house on every other numbered street (the pooled rate of numbers to the metre); a home's room for named people (two and a half grown people to each family its form holds, “The 1871 city's homes behind the fronts, its shanties, summer kitchens and glass houses, its privies, and its housing counted against the census”'s families); a number whose home is full set next door on the same side, within 90 m; a number in a gap between drawn homes set in the nearest home within 150 m. Not placed, and counted in the file: residences printed without a number (about 24,300), on streets the city does not draw yet (about 12,000, most of them the South Side's below Twenty-second Street and the Northwest's, which and draw; 's West Side streets placed about 4,100 more), past the stretch the city draws, or where every home near the number is full. No 1870 census record is used."
         },
         {
           "label": "Households (reconstructed)",
@@ -90877,8 +90887,9 @@
         }
       ],
       "work_refs": [
-        "T-4015",
+        "T-4016",
         "T-4017",
+        "T-4015",
         "T-4014"
       ]
     },
