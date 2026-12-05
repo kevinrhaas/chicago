@@ -627,15 +627,24 @@ def standing_cars(spec, G, running, stock, line_roads=None, platforms=()):
             continue
         c = cumul(pts)
         near_depot = any(dist_to_pl(pts[len(pts) // 2], r) < 260 for r in running["sheds"])
+        # T-4005: a line may fill its yard tracks fuller than the rest (the Illinois Central's, which
+        # Davis and Flint draw with nearly every track full of standing cars), on a draw of its own
+        # so the other yards' cars stay where they stood
+        by = st.get("by_line", {}).get(t.get("line"))
+        rnd_was = rnd
+        if by:
+            rnd = random.Random(f"{by.get('seed', 4005)}:{k}")
+        fill = by.get("fill", st["fill"]) if by else st["fill"]
+        between = by.get("between_m", [15, 65]) if by else [15, 65]
         s = 3.0 + rnd.random() * 10
         while s < L - 10:
-            if rnd.random() > st["fill"]:
+            if rnd.random() > fill:
                 s += 12 + rnd.random() * 40
                 continue
             # a string of cars
             own = line_roads.get(t.get("line"))
             road = by_id[rnd.choice(own)] if own and rnd.random() < 0.7 else rnd.choice(roads)
-            n = rnd.randint(3, 9)
+            n = rnd.randint(*(by.get("cars", [3, 9]) if by else [3, 9]))
             for _ in range(n):
                 if near_depot and rnd.random() < st["coach_share"] * 2:
                     kind = rnd.choice(["coach", "coach", "baggage"])
@@ -646,7 +655,8 @@ def standing_cars(spec, G, running, stock, line_roads=None, platforms=()):
                     break
                 put(k, pts, ys, c, s + ln / 2, ln, kind, road["id"])
                 s += ln + st["gap_m"]
-            s += 15 + rnd.random() * 50
+            s += between[0] + rnd.random() * (between[1] - between[0])
+        rnd = rnd_was
     return cars
 
 

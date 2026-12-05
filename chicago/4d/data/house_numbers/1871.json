@@ -37,7 +37,7 @@
    "white_block": 3,
    "white_roman": 1
   },
-  "skipped": 148
+  "skipped": 162
  },
  "numbers": [
   {
@@ -332,7 +332,15 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "first_congregational_church_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "first_national_bank_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "first_presbyterian_church_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -365,6 +373,18 @@
   },
   {
    "structure": "gund_engine_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "holy_family_church_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "holy_name_cathedral_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "honore_block_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -412,6 +432,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "lill_diversey_brewery_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "little_giant_engine_house_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -456,6 +480,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "methodist_church_block_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "michigan_avenue_hotel_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -473,6 +501,10 @@
   },
   {
    "structure": "national_elevator_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "new_england_congregational_church_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -501,6 +533,10 @@
   },
   {
    "structure": "parmelee_stables_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "peoples_gas_works_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -592,7 +628,15 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "st_ignatius_college_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "st_james_episcopal_church_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "st_josephs_church_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -600,7 +644,15 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "st_marys_church_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "st_michaels_church_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "st_patricks_church_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -661,6 +713,10 @@
   },
   {
    "structure": "trinity_episcopal_church_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "union_park_congregational_church_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {

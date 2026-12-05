@@ -99,7 +99,7 @@ export function farShadowFromSearch(search) {
  * @param {THREE.BufferGeometry} geo  an indexed, non-interleaved piece, in its own frame
  * @param {number} cell  the cell in the geometry's units (CELL_M over the placement's scale)
  */
-export function shadowTwin(geo, cell, { byNormal = false, keepRatio = KEEP_RATIO } = {}) {
+export function shadowTwin(geo, cell, { byNormal = false, keepRatio = KEEP_RATIO, measureReach = false } = {}) {
   const index = geo.getIndex();
   const position = geo.getAttribute('position');
   if (!index || !position || !(cell > 0)) return null;
@@ -204,7 +204,23 @@ export function shadowTwin(geo, cell, { byNormal = false, keepRatio = KEEP_RATIO
   const fits16 = order.length <= 65535;
   twin.setIndex(new THREE.BufferAttribute(fits16 ? Uint16Array.from(kept) : Uint32Array.from(kept), 1));
   twin.userData = { ...geo.userData };
-  return { geo: twin, triangles, twinTriangles, reach: CENTROID_REACH * cell };
+  let reach = CENTROID_REACH * cell;
+  if (measureReach) {
+    // Include every pooled corner, even when its triangle collapsed and its
+    // pool has no emitted vertex. Use the same float centroid as the GPU.
+    for (let p = 0; p < sum.length; p += 4) {
+      const count = sum[p + 3];
+      for (let axis = 0; axis < 3; axis++) sum[p + axis] = Math.fround(sum[p + axis] / count);
+    }
+    let furthestSquared = 0;
+    for (let v = 0; v < n; v++) {
+      const p = pool[v] * 4, o = v * stride;
+      const dx = pa[o] - sum[p], dy = pa[o + 1] - sum[p + 1], dz = pa[o + 2] - sum[p + 2];
+      furthestSquared = Math.max(furthestSquared, dx * dx + dy * dy + dz * dz);
+    }
+    reach = Math.sqrt(furthestSquared);
+  }
+  return { geo: twin, triangles, twinTriangles, reach };
 }
 
 /**

@@ -229,6 +229,23 @@ export function stopScenes(jaunt, anchorAt) {
   return out;
 }
 
+/**
+ * T-3830 (the owner, 2026-12-04, on Forquer Street): free roam's own fire scenes, the ones that are
+ * no stop of the jaunt (data/fire/1871_scenes.json, written by the jaunt's build.py: the "Chicago"
+ * No. 5 at its plug at Forquer and Jefferson at 9:35). Each is played as a stop's scene is, from
+ * its stand at its hour: the same { id, anchor, m, stage, caption, teams }.
+ */
+export function roamScenes(doc) {
+  const out = [];
+  for (const sc of doc?.scenes ?? []) {
+    const m = minutesOf(`${sc.date}T${sc.hour}`), at = sc.stand;
+    if (!Number.isFinite(m) || !Number.isFinite(at?.e) || !Number.isFinite(at?.n) || !Array.isArray(sc.stage?.cast) || !sc.stage.cast.length) continue;
+    out.push({ id: `roam:${sc.id}`, anchor: { e: at.e, n: at.n }, m, stage: sc.stage, caption: sc.stage.caption ?? null,
+      teams: Array.isArray(sc.stage.teams) && sc.stage.teams.length > 0 });
+  }
+  return out;
+}
+
 /** The stop whose scene plays for `visitor` at `minute`: the nearest in its hour within reach
  *  (STOP_KEEP_M for the one already playing, `current`), or null. */
 export function stopAt(stops, { visitor, minute, current = null } = {}) {

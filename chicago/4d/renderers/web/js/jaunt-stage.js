@@ -764,7 +764,23 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
     } else {
       if (b.face != null) { const h = faceOf(m, b); if (h !== null) a.turnTo?.(h); }
       else if (Number.isFinite(b.heading)) a.turnTo?.(b.heading);
-      if (b.hide) a.setIndoors?.(true);
+      // T-3553 (the owner, 2026-12-04: "people disappearing"): one standing at a hung door who goes
+      // out of sight goes in through it, the door opening before them, as a walk that ends in a
+      // hide does; they used to vanish where they stood on the step (a doctor on the Kimball
+      // stoop, the Field butler at his door). Away from any door, out of sight at once, as before.
+      const door = b.hide && !a.indoors && !m.emerging ? doorAt(a.e, a.n) : null;
+      if (door) {
+        const pts = [{ e: a.e, n: a.n }, ...door.w.slice(door.w.door).map((q) => ({ e: q.e, n: q.n }))];
+        leaveDoor(m);
+        m.door = { p: door.p, leaf: door.w.leaf, until: Infinity };
+        if (a.posture && !a.rising) a.setPosture?.('stand', { seconds: 0 });
+        m.hideAtEnd = true;
+        if (!a.walkPath?.(pts, { speed: PACES.slow, onArrive: () => {
+          if (!m.hideAtEnd) return;
+          a.setIndoors?.(true);
+          if (m.door) m.door.until = clock + 0.4;
+        } })) { m.hideAtEnd = false; a.setIndoors?.(true); }
+      } else if (b.hide) a.setIndoors?.(true);
     }
     // T-3553: up off the ground into a run that follows at once (a walk at a jog or faster within
     // SPRING_S): driven up leaning into the stride, not stood up and then set off (human-motions.js).
@@ -920,7 +936,14 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
   }
 
   /** T-3830: whether team `w` is a fire engine at work now (from its `working` second). */
-  function working(w) { return !!w.dress && Number.isFinite(w.c.working) && clock >= w.c.working && (!Number.isFinite(w.c.done) || clock < w.c.done); }
+  // T-3830: `working` is the second the engine's steam is up (to `done`), or its spells of work,
+  // [[from, to], ...] (No. 5 broke down and went again until its coal was out; a spell's `to` may be null).
+  function working(w) {
+    if (!w.dress) return false;
+    const W = w.c.working;
+    if (Array.isArray(W)) return W.some((s) => Array.isArray(s) && Number.isFinite(s[0]) && clock >= s[0] && (!Number.isFinite(s[1]) || clock < s[1]));
+    return Number.isFinite(W) && clock >= W && (!Number.isFinite(w.c.done) || clock < w.c.done);
+  }
 
   /** T-3830: where castmate `m` holds a pipe or a line: the right fist, the left and the way along it (world). */
   function heldLine(m) {

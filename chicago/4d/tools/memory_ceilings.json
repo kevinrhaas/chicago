@@ -429,64 +429,83 @@
     },
     "1904": {
       "desktop": {
-        "total_bytes": 1782579200,
-        "reading_bytes": 1567135866,
+        "total_bytes": 1887436800,
+        "reading_bytes": 1785301296,
         "tier": "full",
         "reading_mb": {
-          "total": 1494.5,
-          "js_heap": 140.0,
-          "arraybuffers": 707.6,
-          "gpu_buffers": 304.1,
-          "gpu_textures": 342.8
+          "total": 1702.6,
+          "js_heap": 117.9,
+          "arraybuffers": 860.4,
+          "gpu_buffers": 362.0,
+          "gpu_textures": 362.4
         },
         "raised_by": {
-          "ticket": "T-3708",
-          "on": "2026-11-20T17:58:12.183Z",
-          "build": "b008aa7f9",
-          "reading": "docs/measurements/T-3708-memory-1904-desktop.json",
-          "note": "Dev drifted over five rows while the frame-time job ran only nightly on main and on pushes that touch its own tools: main's 2026-11-17 run on 137da5c8a held every row, the 2026-11-18 and 11-19 runs on that same commit drifted (one sha, 1904 phone 438.4 -> 451.3), and main's 2026-11-20 run on c0d4f425a, the promotion that brought 810 dev commits across, read five rows over (run 44697689969). Every 4D PR carries that red, since a PR's frame-time run measures the tree it merges into dev (#2261, run 44749745188). CI 1464.6 MB on main c0d4f425a (run 44697689969) and 1529.1 on #2261's dev-based head cc46a9f (run 44749745188); dev b008aa7f9 reads 1494.5 here. Against 1320.5 on 2026-11-17: structures +25.0 MB kept on the CPU and +25.0 of GPU geometry, their textures 742 -> 946 (the Prairie Avenue houses onto K01: 2100, 2101, 2011, 2017, 2018, 2109, 2112 and their neighbours), the name cards' sheet 6.8 MB new, renderbuffers 3.0 -> 6.3, js heap 95.0 -> 140.0 here (150.2 on CI). A desktop is not the device that kills tabs. Highest reading 1529.1 x 1.1 rounded up to 25 MiB = 1700 MiB.",
+          "ticket": "T-2546",
+          "on": "2026-12-04T21:15:20.479Z",
+          "build": "1c7ec5c07",
+          "reading": "docs/measurements/T-2546-memory-1904-desktop-2026-12-04.json",
+          "note": "Owner, 2026-12-05: 'Maybe raise limit if ok.' Dev 1c7ec5c07 read 1702.6 MB on CI (run 47423224060, the reading kept here) and branches on dev read up to 1707.0 (run 47423442233), against 1700. Most of it came with the 2026-12-01 promotion (main e089c0783 1530.0 -> 4455292e1 1714.6): front yards 16.3 -> 42.4 MB of geometry kept and the same again on the GPU (T-3866 living gardens and vines), street trees 8.2 -> 28.1 x2 (T-3740/T-3833..T-3835 seasonal trees), context 6.0 -> 21.2 x2 (T-3859 skyline landmarks over the 1904 context city), structures +10.5 x2, js heap +20. Main then read 1688.9-1691.3 on unchanged trees for three days, so the figure holds still: not a leak, a bigger town. 2026-12-04's last +14 MB (5d8f726a6 1688.6 -> 1c7ec5c07 1702.6) is arraybuffers +18, gpu buffers -5.6, every layer row unchanged. Only a capable desktop boots Full; Bill-class integrated graphics (Intel UHD 630) boot Balanced on the 1904 shared row, which this line does not move. Kept under the rule as T-3538 and T-3603 kept theirs: the rule gives 1900 on 1707.0; 1800 holds 93 MB over the highest reading.",
           "before": {
-            "total_bytes": 1494220800,
-            "reading_bytes": 1355091672,
+            "total_bytes": 1782579200,
+            "reading_bytes": 1567135866,
             "tier": "full",
             "reading_mb": {
-              "total": 1292.3,
-              "js_heap": 91.6,
-              "arraybuffers": 594.5,
-              "gpu_buffers": 283.2,
-              "gpu_textures": 323.0
+              "total": 1494.5,
+              "js_heap": 140.0,
+              "arraybuffers": 707.6,
+              "gpu_buffers": 304.1,
+              "gpu_textures": 342.8
             },
             "raised_by": {
-              "ticket": "T-3538",
-              "on": "2026-11-10T19:20:30.352Z",
-              "build": "565e5a35d+T-3537",
-              "reading": "docs/measurements/T-3538-memory-1904-desktop.json",
-              "note": "1904 desktop Full read 1292.3 MB here (CI 1313.8 on PR #1923, run 42890523490) against 1300: the people, horse teams and household routines added since 2026-11-08 (T-3516, T-3521, T-3524, T-3533, T-2795), which the owner calls core (2026-11-10: losing people, carriages or wagons 'is not really an option'). Since T-3537 only a capable desktop boots Full: integrated graphics boot Balanced with the phone memory diet (1904 shared row, 539.6 MB), so this line is no longer the one a crash-prone computer stands on. Nothing is cut. Reading x1.1 rounded up to 25 MiB = 1425 MiB.",
+              "ticket": "T-3708",
+              "on": "2026-11-20T17:58:12.183Z",
+              "build": "b008aa7f9",
+              "reading": "docs/measurements/T-3708-memory-1904-desktop.json",
+              "note": "Dev drifted over five rows while the frame-time job ran only nightly on main and on pushes that touch its own tools: main's 2026-11-17 run on 137da5c8a held every row, the 2026-11-18 and 11-19 runs on that same commit drifted (one sha, 1904 phone 438.4 -> 451.3), and main's 2026-11-20 run on c0d4f425a, the promotion that brought 810 dev commits across, read five rows over (run 44697689969). Every 4D PR carries that red, since a PR's frame-time run measures the tree it merges into dev (#2261, run 44749745188). CI 1464.6 MB on main c0d4f425a (run 44697689969) and 1529.1 on #2261's dev-based head cc46a9f (run 44749745188); dev b008aa7f9 reads 1494.5 here. Against 1320.5 on 2026-11-17: structures +25.0 MB kept on the CPU and +25.0 of GPU geometry, their textures 742 -> 946 (the Prairie Avenue houses onto K01: 2100, 2101, 2011, 2017, 2018, 2109, 2112 and their neighbours), the name cards' sheet 6.8 MB new, renderbuffers 3.0 -> 6.3, js heap 95.0 -> 140.0 here (150.2 on CI). A desktop is not the device that kills tabs. Highest reading 1529.1 x 1.1 rounded up to 25 MiB = 1700 MiB.",
               "before": {
-                "total_bytes": 1363148800,
-                "reading_bytes": 1225453614,
+                "total_bytes": 1494220800,
+                "reading_bytes": 1355091672,
                 "tier": "full",
                 "reading_mb": {
-                  "total": 1168.7,
-                  "js_heap": 76.6,
-                  "arraybuffers": 603.8,
-                  "gpu_buffers": 212.9,
-                  "gpu_textures": 275.5
+                  "total": 1292.3,
+                  "js_heap": 91.6,
+                  "arraybuffers": 594.5,
+                  "gpu_buffers": 283.2,
+                  "gpu_textures": 323.0
                 },
-                "reread_by": {
-                  "ticket": "T-3173",
-                  "on": "2026-11-02T10:46:56.209Z",
-                  "build": "3dc01941+T-3173 lap",
-                  "reading": "docs/measurements/T-3173-memory.json",
-                  "before": "docs/measurements/T-3173-memory-desktop-before.json",
-                  "reading_mb": {
-                    "total": 1267.1,
-                    "js_heap": 72.4,
-                    "arraybuffers": 648.1,
-                    "gpu_buffers": 270.7,
-                    "gpu_textures": 275.8
-                  },
-                  "note": "CI read this row at 1323.6 against 1300 on PR #1605's first lap (arraybuffers 701.5); this machine read the same head at 1302.3. Brought back under, ceiling unchanged: a desktop no longer banks the inspection GLB's bytes for a detail switch (main.js keepAssetBytes: false, as a phone has since T-2548) \u2014 32.6 MB of ArrayBuffer, Glessner's, held for the whole visit for a Settings switch the HTTP cache answers \u2014 and the view-occluder and placement savings the mobile row lists. 1302.3 -> 1267.1 MB on the same machine the same hour; GPU bytes identical (270.7 / 275.8)."
+                "raised_by": {
+                  "ticket": "T-3538",
+                  "on": "2026-11-10T19:20:30.352Z",
+                  "build": "565e5a35d+T-3537",
+                  "reading": "docs/measurements/T-3538-memory-1904-desktop.json",
+                  "note": "1904 desktop Full read 1292.3 MB here (CI 1313.8 on PR #1923, run 42890523490) against 1300: the people, horse teams and household routines added since 2026-11-08 (T-3516, T-3521, T-3524, T-3533, T-2795), which the owner calls core (2026-11-10: losing people, carriages or wagons 'is not really an option'). Since T-3537 only a capable desktop boots Full: integrated graphics boot Balanced with the phone memory diet (1904 shared row, 539.6 MB), so this line is no longer the one a crash-prone computer stands on. Nothing is cut. Reading x1.1 rounded up to 25 MiB = 1425 MiB.",
+                  "before": {
+                    "total_bytes": 1363148800,
+                    "reading_bytes": 1225453614,
+                    "tier": "full",
+                    "reading_mb": {
+                      "total": 1168.7,
+                      "js_heap": 76.6,
+                      "arraybuffers": 603.8,
+                      "gpu_buffers": 212.9,
+                      "gpu_textures": 275.5
+                    },
+                    "reread_by": {
+                      "ticket": "T-3173",
+                      "on": "2026-11-02T10:46:56.209Z",
+                      "build": "3dc01941+T-3173 lap",
+                      "reading": "docs/measurements/T-3173-memory.json",
+                      "before": "docs/measurements/T-3173-memory-desktop-before.json",
+                      "reading_mb": {
+                        "total": 1267.1,
+                        "js_heap": 72.4,
+                        "arraybuffers": 648.1,
+                        "gpu_buffers": 270.7,
+                        "gpu_textures": 275.8
+                      },
+                      "note": "CI read this row at 1323.6 against 1300 on PR #1605's first lap (arraybuffers 701.5); this machine read the same head at 1302.3. Brought back under, ceiling unchanged: a desktop no longer banks the inspection GLB's bytes for a detail switch (main.js keepAssetBytes: false, as a phone has since T-2548) \u2014 32.6 MB of ArrayBuffer, Glessner's, held for the whole visit for a Settings switch the HTTP cache answers \u2014 and the view-occluder and placement savings the mobile row lists. 1302.3 -> 1267.1 MB on the same machine the same hour; GPU bytes identical (270.7 / 275.8)."
+                    }
+                  }
                 }
               }
             }

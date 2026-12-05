@@ -1,0 +1,26 @@
+{
+ "id": "wikipedia_holy_family_church_chicago",
+ "type": "website",
+ "citation": "Wikipedia, \"Holy Family Catholic Church (Chicago)\".",
+ "author": "Wikipedia contributors",
+ "date": "2026",
+ "describes_date": "1857-present",
+ "repository": "Wikipedia",
+ "url": "https://en.wikipedia.org/wiki/Holy_Family_Catholic_Church_(Chicago)",
+ "locator": "'The building was designed by John Van Osdel'; 'The original church was 146 feet long and 85 feet wide'; transepts added in 1862, widening the building to 125 feet; 'the nave was extended in 1866 to bring the length to its current 180 feet'; the tower built in 1874, rising 236 feet; 'the permanent brick-and-stone church'; the church spared by the fire of 1871.",
+ "tier": 4,
+ "rights_status": "check_required",
+ "asset_use": "text_only",
+ "verified": true,
+ "access_notes": "Read 2026-12-04 (T-4005) through a fetch of the page; the statements used are the ones quoted.",
+ "what_it_supplies": [
+  "the church's width (85 ft), its length after 1866 (180 ft) and across the transepts (125 ft)",
+  "the transepts' date (1862), the nave's extension (1866), the tower's date (1874)",
+  "its brick and stone"
+ ],
+ "what_it_does_not_supply": [
+  "the 1866 front's design",
+  "heights",
+  "the transepts' place along the church"
+ ]
+}

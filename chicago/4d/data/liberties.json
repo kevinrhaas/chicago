@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1390,
+  "count": 1397,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -378,6 +378,10 @@
       "name": "Field, Leiter & Co., State and Washington Streets"
     },
     {
+      "id": "first_congregational_church_1871",
+      "name": "First Congregational Church, West Washington and Ann Streets"
+    },
+    {
       "id": "first_fort_covered_way_bank_lower",
       "name": "First Fort Dearborn — the covered way to the river, down the bank, to the water"
     },
@@ -736,6 +740,10 @@
     {
       "id": "hogan_store",
       "name": "Hogan's Store"
+    },
+    {
+      "id": "honore_block_1871",
+      "name": "The Honoré Block, Dearborn and Monroe Streets"
     },
     {
       "id": "hose_elevator_house_1871",
@@ -1778,6 +1786,10 @@
       "name": "Le Mai's house, the westernmost of the three houses west of the Kinzie house, at the field the draught letters 'Mr Coursell'"
     },
     {
+      "id": "lill_diversey_brewery_1871",
+      "name": "Lill & Diversey's Chicago Brewery, Chicago Avenue and Pine Street"
+    },
+    {
       "id": "little_giant_engine_house_1871",
       "name": "Little Giant Engine House, Maxwell Street"
     },
@@ -1898,6 +1910,10 @@
       "name": "Mercy Hospital, Calumet Avenue and Twenty-sixth Street"
     },
     {
+      "id": "methodist_church_block_1871",
+      "name": "The Methodist Church Block, Clark and Washington Streets"
+    },
+    {
       "id": "miami_escort_camp_1812",
       "name": "The Miami escort's camp, August 1812"
     },
@@ -1952,6 +1968,10 @@
     {
       "id": "national_elevator_1871",
       "name": "National Elevator"
+    },
+    {
+      "id": "new_england_congregational_church_1871",
+      "name": "The New England Congregational Church, Dearborn and White Streets"
     },
     {
       "id": "new_york_house",
@@ -2064,6 +2084,10 @@
     {
       "id": "peck_store",
       "name": "P. F. W. Peck's Store"
+    },
+    {
+      "id": "peoples_gas_works_1871",
+      "name": "The People's Gas Light and Coke Company's works, Centre Avenue"
     },
     {
       "id": "philo_carpenter_log_shop",
@@ -3942,8 +3966,16 @@
       "name": "1637 Prairie Avenue: the two-storey brick stable by the tracks"
     },
     {
+      "id": "st_ignatius_college_1871",
+      "name": "St. Ignatius College, Twelfth Street"
+    },
+    {
       "id": "st_james_episcopal_church_1871",
       "name": "St. James' Church (Episcopal), Cass and Huron Streets"
+    },
+    {
+      "id": "st_josephs_church_1871",
+      "name": "St. Joseph's Church (German Catholic), Chicago Avenue and Cass Street"
     },
     {
       "id": "st_lukes_hospital_1871",
@@ -3956,6 +3988,10 @@
     {
       "id": "st_michaels_church_1871",
       "name": "St. Michael's Church (German Catholic), Hurlbut and Linden Streets"
+    },
+    {
+      "id": "st_patricks_church_1871",
+      "name": "St. Patrick's Church (Catholic), Adams and Desplaines Streets"
     },
     {
       "id": "st_pauls_church_1871",
@@ -18915,14 +18951,14 @@
       "covers": [],
       "scope": {
         "enumeration": "structures.land_owner[constructed_section_grid]",
-        "count": 157
+        "count": 159
       },
       "recorded": "2026-09-04",
       "revised": null,
       "fields": [
         {
           "label": "Scope",
-          "text": "structures.land owner[constructed section grid] — 157 structures (150 until later work's Coventry, Gund and Rescue engine and ladder houses, Huck hose house, Third Precinct police station, Deaconess Hospital and U.S. Marine Hospital in the 1871 scene, 2026-12-04; 147 until later work's George F. Rumsey house, North Presbyterian Church and St. James' Church in the 1871 scene, 2026-12-04, all three on the north fraction of section 10; 141 until later work's Second Presbyterian Church, later work's Illinois Central Land Department and later work's blocks north and east of Field, Leiter & Co., north of the church and west of Wabash in the 1871 scene, 2026-11-30, all east of State Street on the reservation tract's ground like Field, Leiter & Co.; 139 until later work's Rush Medical College and Chicago Historical Society in the 1871 scene, 2026-11-30, both on the North Side ground Alexander Wolcott entered in 1830; 138 until later work's White Stockings ball ground in the 1871 scene, 2026-11-30, whose west fence stands on the same reservation tract's ground; 136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
+          "text": "structures.land owner[constructed section grid] — 159 structures (157 until two of later work's 1871 buildings from the bird's-eye views, 2026-12-04; 150 until later work's Coventry, Gund and Rescue engine and ladder houses, Huck hose house, Third Precinct police station, Deaconess Hospital and U.S. Marine Hospital in the 1871 scene, 2026-12-04; 147 until later work's George F. Rumsey house, North Presbyterian Church and St. James' Church in the 1871 scene, 2026-12-04, all three on the north fraction of section 10; 141 until later work's Second Presbyterian Church, later work's Illinois Central Land Department and later work's blocks north and east of Field, Leiter & Co., north of the church and west of Wabash in the 1871 scene, 2026-11-30, all east of State Street on the reservation tract's ground like Field, Leiter & Co.; 139 until later work's Rush Medical College and Chicago Historical Society in the 1871 scene, 2026-11-30, both on the North Side ground Alexander Wolcott entered in 1830; 138 until later work's White Stockings ball ground in the 1871 scene, 2026-11-30, whose west fence stands on the same reservation tract's ground; 136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
         },
         {
           "label": "Decision",
@@ -18950,6 +18986,7 @@
         }
       ],
       "work_refs": [
+        "T-4005",
         "T-3955",
         "T-3918",
         "T-3920",
@@ -88802,6 +88839,56 @@
       ]
     },
     {
+      "id": "L-1871-forquer-street",
+      "title": "Forquer Street, one block north of Taylor Street from Blue Island Avenue to Lumber Street, read from the 1870 map",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-04",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-04, asking about the street where the fire department's accounts put Chicago No. 5's hydrant: *\"Where is Forquer Street should it be added drawn on the 1871 plan.\"* The owner chose to draw it and then put No. 5 at work at its plug. The 1871 context drew no Forquer Street. Its streets inside the core come from today's centrelines, and Forquer (renamed Arthington Street) no longer runs through these blocks. It is now laid on the 1871 plan (the plan data, forquer street 1870, with its raster pixels and reading note). It runs from Blue Island Avenue east across Halsted, Desplaines, Jefferson, Clinton and Canal Streets to Lumber Street. It is laid over the finished city (`overlay`, run through the core with through core), so the rest of the city is as it was. The context buildings and trees on its course are left out, and the older streets keep their segments."
+        },
+        {
+          "label": "Not invented",
+          "text": "the street's existence, its name and its course: Mitchell's 1870 map (S. Augustus Mitchell, Jr. Chicago. 1870) letters \"Forquer\" on the street between Ewing Street and W. Taylor Street, from Blue Island Avenue east to Ellsworth Street. Andreas' *History of Chicago*, vol. 2 (Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time), puts Chicago No. 5 at \"the plug at the corner of Forquer and Jefferson\" (p. 712), and mentions a lot \"on Forquer Street, near Blue Island Avenue\". The Polish Genealogical Society's list of Chicago street name changes gives Forquer as today's Arthington."
+        },
+        {
+          "label": "Where the line is held",
+          "text": "the line stands 0.477 of the way from the context's Ewing Street to its Taylor Street, where the map draws it. The map's own fit is good only to about 40 m here, and the context draws those two streets from today's centrelines, so the line is placed between them and not by the fit. -"
+        },
+        {
+          "label": "The east end",
+          "text": "the map carries the street one block past Beach Street to Ellsworth Street. The 1871 context draws no Ellsworth Street, so the line ends at the context's Lumber Street, on the line of the map's Beach Street. -"
+        },
+        {
+          "label": "Width, walks and surface",
+          "text": "13 m with plank walks and a dirt roadway, as the neighbouring streets are drawn. -"
+        },
+        {
+          "label": "Union Street",
+          "text": "the context draws Union Street only south of Taylor Street, so Forquer has no corner with it."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "a survey or plat of the blocks between Ewing and Taylor Streets in 1871; a Sanborn or Rascher sheet of the Near West Side; a reading of the 1870 map at a higher resolution."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the city 1871 emit generator --check, python3 the city 1871 check."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-04 (T-3830)."
+        }
+      ],
+      "work_refs": [
+        "T-3830"
+      ]
+    },
+    {
       "id": "L-1871-court-house-square-walks",
       "title": "Court House Square's walks, gate piers, gate lamps and trees, from its pictures",
       "section": "per_subject",
@@ -89604,7 +89691,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "every engine's and hose carriage's make (an upright-boiler steamer of the 1860s kind, red wheels, nickel and brass; a four-wheeled hose carriage with its reel, where the department's hose carts were mostly two-wheeled), built in code on the town's farm-wagon teams, two horses each; the firemen's dress (red flannel shirt, dark trousers, black leather helmet: the period's kind, no company's own); the crews' places on the engines; the hose's ways through the lots and along the street; the streams' arcs; the plug's form and place at the corner; the neighbours who take hold of the hose; the scene's twenty minutes (still alarm about 9:15, engine at work by about 9:24, alone \"more than thirty minutes\") played in under a minute at a stop told at nine o'clock; and in free roam, which streets the passing engines take and where on the river's banks they stand drafting. Chicago No. 5 at the Forquer and Jefferson plug is not staged: Forquer Street is not drawn on the 1871 plan."
+          "text": "every engine's and hose carriage's make (an upright-boiler steamer of the 1860s kind, red wheels, nickel and brass; a four-wheeled hose carriage with its reel, where the department's hose carts were mostly two-wheeled), built in code on the town's farm-wagon teams, two horses each; the firemen's dress (red flannel shirt, dark trousers, black leather helmet: the period's kind, no company's own); the crews' places on the engines; the hose's ways through the lots and along the street; the streams' arcs; the plug's form and place at the corner; the neighbours who take hold of the hose; the scene's twenty minutes (still alarm about 9:15, engine at work by about 9:24, alone \"more than thirty minutes\") played in under a minute at a stop told at nine o'clock; and in free roam, which streets the passing engines take and where on the river's banks they stand drafting. Chicago No. 5 at the Forquer and Jefferson plug is not staged: Forquer Street is not drawn on the 1871 plan. *Revised 2026-12-04 (the owner chose to draw Forquer Street and stage No. 5):* No. 5 is now staged in free roam at 9:35 at the corner of Forquer and Jefferson (the 1871 scenes data), from Schimmels, Conway, Kenyon and Coleman in Andreas (p. 712): the plug, a line strung to Taylor east of Jefferson with the pipemen on its south side, the breakdown, the sidewalk boards burned for fuel and the engine going again. Reconstructed there: the engine leading the hose carriage up Jefferson (Kenyon has the truck first), which corner's plug, the line's way down the east walk, who carries the boards (Schimmels and the unnamed fireman) and from which walk, the unnamed driver, hose driver and two watching neighbours, and the spells of work and breakdown played in two and a half minutes. Coleman's account that the hose burst instead is not staged."
         },
         {
           "label": "How to resolve",
@@ -90326,6 +90413,345 @@
       ],
       "work_refs": [
         "T-3955"
+      ]
+    },
+    {
+      "id": "L-1871-occupancy-4007",
+      "title": "Every 1871 shop, business block and works given a use: the directory's businesses at their numbers, the rest an estimated trade, each with an estimated head count",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-04",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-04: *\"use the city directories and other sources to place each of them allocate them fill them in based on your estimates of the buildings and anything that is missing from the directories\"*, and *\"And places for them to work\"*. the 1871 occupancy generator reads the classified business directory of Edwards' 1871 directory (Edwards’ Annual Directory of the City of Chicago, 1871, pp. 977 ff., in its Internet Archive text; its reading is kept in the occupancy listings data) and writes the occupancy data; the walkthrough's city context code loads it on the first pick and puts the occupancy on the building's card."
+        },
+        {
+          "label": "What is attested",
+          "text": "each listed business's name (as the OCR reads it), its trade heading, its printed pre-1909 address, page and line; the numbering rule the book prints on p. 55 (\"Numbering of the Houses\": the South Division's east-west streets numbered from the lake, north-south from the river; the North Division's from the river, east-west from west to east; the West Division's east-west from the river and north-south from Randolph); and the anchors read from the book's Street and Avenue Guide (\"ABERDEEN, fr. 344 W. Madison\") and its numbered corners."
+        },
+        {
+          "label": "What is inferred",
+          "text": "which generated building on a block face a listing stands in, on the streets with their own anchors (the eight downtown streets of the directory fronts data, W. Randolph, S. Water, Wabash, W. Madison, Kinzie, Michigan avenue): the number is set along the drawn street between its anchors, on its parity's side where the anchors say which side that is, in the nearest building of a fitting form. A listing printed with a room number goes upstairs in the nearest business block."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the position of every listing on the other numbered streets (about 176): its number is set out from the street's origin at the median rate the anchored streets share (about one number to 4 m of street, both sides counted; pooled rates in the file), so it can stand a block or more from its true door. The fitting forms (a dwelling takes only a front-room trade, an office or a boarding house; a smithy or livery may take a shed or stable). The trade of every shop, block and works no listing reaches, drawn by a stable hash from the trades listed on its own street, blended with its district's (graded \"estimated\" on the card). Every head count: a rule by trade and building, proprietor included (a saloon or grocery 2, a meat market 3, a bakery or tailor 4, a store in a business block more for each storey above two, a hotel one hand to 60 m2 of floor, a works three hands to 100 m2 of floor, a small maker's shop four to 100 m2 of ground floor, half that in a shed); no census or manufactures return was read for it. Listings on streets the drawn city does not name, past a drawn street's end, or with no free building of their form near their number, are counted in the file and placed in no building. The 74 downtown faces whose fronts the directory signs letter keep their signs' firms. No brothel or gambling house is assigned: Edwards lists none, and no period source read for this work places one."
+        },
+        {
+          "label": "How to resolve",
+          "text": "more numbered anchors (a lot-numbered insurance atlas of 1869-71, the 1870 census enumerators' street numbers, or the 1871 directory's alphabetical list read for corners), then rebuild; the 1870 census of manufactures for Chicago, for the head counts."
+        },
+        {
+          "label": "Review",
+          "text": "python3 -I the 1871 occupancy generator --check, python3 -I the 1871 occupancy generator --self-test, the occupancy data, the walkthrough's city context code."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-04 (T-4007)."
+        }
+      ],
+      "work_refs": [
+        "T-3803",
+        "T-4007"
+      ]
+    },
+    {
+      "id": "L-1871-places-4007",
+      "title": "The 1871 city's named places of work, travel, learning and play placed from the directory and Andreas: round houses and railway shops, theatres, halls, a museum, colleges, two houses in their grounds and ten hotels, each a plain massing",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-04",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-04: *\"Make sure we have all of these covered in correct historical locations and assignments and coverage in the city\"* and *\"use the city directories and other sources to place each of them allocate them fill them in based on your estimates of the buildings and anything that is missing from the directories\"*. Thirty-two researched landmark massings (the research data, ids listed in the 1871 landmarks data under this liberty) are added for the transport, culture and residential types the 1871 city lacked: the Pittsburgh, Fort Wayne & Chicago's and the Chicago & Alton's round houses, the Illinois Central's shops; the Dearborn, Olympic and Globe theatres; Metropolitan Hall, Smith & Nixon's Hall, the North Side Turner Hall, Germania, Arbeiter, Bernauer, Foltz's and Slovanska Lipa halls and the two West Division Turner halls; the Academy of Sciences; the Chicago Medical College, Hahnemann Medical College and the Presbyterian Theological Seminary of the Northwest; Isaac N. Arnold's and Julian S. Rumsey's houses in their grounds; and the Revere, Clifton, Metropolitan, Nevada, Prince, Everett, Garden City, Laclede, Lake Street and Uhlich hotels. Each is drawn by the landmarks generator as a few boxes, gables, pyramids and cylinders (about 1,000 triangles for all thirty-two at the phone's cylinder count), opens a card with its sources, and burns on the fire clock where the fire went."
+        },
+        {
+          "label": "What is attested",
+          "text": "that each place existed in 1871 and the address or corner it is placed by: Edwards' 1871 directory (Edwards’ Annual Directory of the City of Chicago, 1871: THEATRES and PUBLIC HALLS, BLOCKS AND BUILDINGS, City and County Record pp. 53-55; the educational and medical lists; the classified Hotels, pp. 1030-1031; the Chicago, Alton & St. Louis Railroad's entry for its round house; residents' entries) and Andreas' History of Chicago (Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time pp. 141-142, 503-506, 514, 531, 541, 611-612, 740, 743-744, 755; Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time p. 569 and the survey points of pp. 587-588); Mitchell's 1870 map (S. Augustus Mitchell, Jr. Chicago. 1870) for the Fort Wayne round house and the Illinois Central's two shops. Where a source names the quadrant of a corner (the Olympic, Metropolitan Hall, Smith & Nixon's, Foltz's and Slovanska Lipa halls, the hotels, Rumsey's house) the building stands in it."
+        },
+        {
+          "label": "What is inferred",
+          "text": "the spot on a block where the source names the block or the street number (the Dearborn Theatre at 111-117 Dearborn, the Globe on Desplaines, Bernauer Hall, the North Side Turner Hall at 257-259 North Clark, the Academy of Sciences at 263 Wabash, the Turner hall at 106-108 DeKoven read from the O'Leary place at 137 as its one anchor, Hahnemann on Cottage Grove near Twenty-ninth); the corner's quadrant where the source names only the corner (Germania Hall, the Chicago Medical College, the Presbyterian seminary: each record's note says which is ours); the round houses' places on ground the plan leaves open (the Alton's on Stewart Avenue, which the plan does not draw; the Fort Wayne's moved 75 m from Mitchell's point to clear the line as this plan lays it); the Illinois Central's shops from the map's affine, good to about 20 m."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every form, size and height: the theatres as a front block and a hall, the halls as a hall under a gable or a business block, the hotels as brick blocks under a cornice, the round houses as a ring of roof over a brick drum, the houses as a hip-roofed house with a porch and cupola inside a board fence (Arnold's inside a hedge round his block, with the greenhouse, vineries and barn Andreas names). Materials are the period's common ones unless a source says (the Globe as frame like the Staats Theater it replaced). Three of these have engravings in Andreas (the Dearborn Theatre, p. 611; the Chicago Medical College, p. 531; Hahnemann Medical College, p. 541): their massings follow the engravings' storeys and towers only, and are not yet built to the pictures. The side of the street for the Vorwaerts Turner hall and Arbeiter Hall."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a lot-numbered insurance atlas of 1869-71 or the 1870 census enumerators' street numbers for the numbered places; the engravings solved and the three pictured buildings built to them (the image gate); the railways' own plans for the round houses and shops."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the landmarks generator --check, python3 the 1871 filler overlaps check, the research data (records with `\"liberty\": \"“The 1871 city's named places of work, travel, learning and play placed from the directory and Andreas: round houses and railway shops, theatres, halls, a museum, colleges, two houses in their grounds and ten hotels, each a plain massing”\"`)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-04 (T-4007)."
+        }
+      ],
+      "work_refs": [
+        "T-4007"
+      ]
+    },
+    {
+      "id": "L-1871-homes-4007",
+      "title": "The 1871 city's homes behind the fronts, its shanties, summer kitchens and glass houses, its privies, and its housing counted against the census",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-04",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-04: *\"Do we have a place to live for all 300k people in chicago?\"*, *\"use the city directories and other sources to place each of them allocate them fill them in based on your estimates of the buildings and anything that is missing from the directories\"* and *\"And places for them to work\"*. the lay 1871 lots tool now puts a frame rear cottage at the back of 911 house lots, 85 board shanties where the accounts put them, 917 summer kitchens, 24 conservatories on mansion lots, four florist's greenhouses on Cottage Grove Avenue, and a privy behind 22,004 lots (11,322 before); the walkthrough's lots 1871 code draws each as a small model near the eye and a box beyond. the count 1871 housing tool counts the city's dwellings, families and people housed by division and district against the 1870 census and the 1871 divisions, marks frame houses, shops and store blocks as tenements where a division is short, and writes the housing count data."
+        },
+        {
+          "label": "What is read, not invented",
+          "text": "that 1,672 of the 56,017 residence entries in Edwards's 1871 directory are printed \"r. rear\" (2.98 %), and how many by district once 27,600 of them are resolved to the streets the city draws (Edwards’ Annual Directory of the City of Chicago, 1871); that Chicago had 298,977 people in 59,497 families and 44,620 dwellings in 1870, and each ward's families and dwellings (United States Census Office, Ninth Census, Volume I: The Statistics of the…, vol. I, Table XXI, p. 598); that 112,960 worked, by class of occupation (Table XXXII, p. 782); that the city had 334,270 people and 59,500 buildings in 1871, by division (Elias Colbert and Everett Chamberlin, Chicago and the Great Conflagration p. 167); that shanties stood on the Sands (Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time p. 755; Colbert and Chamberlin), among the West Division's houses between Jefferson Street and the river (Colbert and Chamberlin p. 206) and south of Monroe Street between the lake and the river (p. 369); that the North Side's fine lots had greenhouses and conservatories (Arnold's and McCagg's, Colbert and Chamberlin and Andreas); that two of Edwards's eight florists were on Cottage Grove Avenue, at 328 and 755; that only 4,372 of 14,678 acres east of Western Avenue were drained in 1873 (John H. Rauch, A Report to the Board of Health of the City of Chicago, on the…)."
+        },
+        {
+          "label": "What is inferred",
+          "text": "the share of lots with a rear house from the share of rear entries (with the census's 1.33 families to a dwelling); which division each ward lay in, from the order Rauch's report walks them (First to Sixth South, Seventh to Fifteenth West, Sixteenth to Twentieth North); a privy behind nearly every house from how little of the city was sewered."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "which lots carry a rear cottage (drawn first from working households' lots with the room), which lots in the three shanty places carry a shanty (three in ten) and how many stand on the Sands (28); every form and size (a storey-and-a-half cottage 24 by 18 ft, a 16 by 12 ft shanty with a stovepipe); the summer kitchens altogether (no Chicago source places one: a small share of lots, more for German, Bohemian and Scandinavian households); the conservatories' share of mansion lots; where on Cottage Grove the florists stood (the avenue's numbers taken as running evenly from Twenty-second Street to 850 near Thirty-first); in the count, how many families each house form holds, the downtown blocks' few residents, a hotel's 45 and a boarding house's 16, and which buildings are tenements (a seeded draw on the working streets, each division raised no further than its densest ward's families per dwelling: 1.49 South, 1.50 West, 1.74 North). Left out: Kilgubbin on Goose Island and Bridgeport's shanties, which no source opened puts there in 1871. **What the count says** (a modeled capacity, kept apart from the June 1870 federal census and Edwards's 1871 local canvass it is read against): as drawn, the city's 27,252 dwellings hold 42,171 families, about 213,000 of the 1871 canvass's 334,270 people. The context city draws a house about every 13 m of street where the period's lot was 25 ft: read at that lot width its fronts hold 44,557 dwellings, beside the 1870 census's 44,620, room at 1870's crowding for about 299,000 people, still some 35,000 short of 1871's."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a fire-insurance atlas of 1869-71 (rear houses and sheds drawn lot by lot), the 1870 census enumerators' schedules for a ward (families to a building), the city emitted at the period's lot width."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the lay 1871 lots tool --check, python3 the count 1871 housing tool --check, the 1871 lots data (evidence 4007), the housing count data."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-04 (T-4007)."
+        }
+      ],
+      "work_refs": [
+        "T-4007"
+      ]
+    },
+    {
+      "id": "L-1871-works-4007",
+      "title": "The 1871 city's works placed from the directory: breweries, malt houses, distilleries, packing houses, tanneries, foundries, mills, yards and factories at the places the directory prints, each a plain massing of its trade",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-04",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-04: *\"use the city directories and other sources to place each of them allocate them fill them in based on your estimates of the buildings and anything that is missing from the directories\"* and *\"And places for them to work\"*. Two hundred and fifty-one researched landmark massings (the research data, ids beginning `works4007_`, all under this liberty) stand the city's manufacturing and trade works where Edwards's classified directory prints them: 18 breweries, 7 malt houses, 3 distilleries and 5 rectifying houses, 28 packing houses and a slaughter-house, 7 tanneries, 24 foundries and machine shops, 4 agricultural implement works and a warehouse, 30 planing mills, 9 flour mills, 9 brickyards, 10 soap and candle works, 12 cooperages, 18 stone yards, 19 coal and wood yards, 2 ice houses, 9 furniture factories, 25 wagon works, 6 carriage factories and 4 grain elevators. Each is drawn by the landmarks generator as a few boxes, gables, pyramids and a cylinder stack (about 11,400 triangles for all of them at the phone's cylinder count), opens a card with its listing, burns on the fire clock where the fire went (99 of them), and clears the generic filler its footprint reaches."
+        },
+        {
+          "label": "What is attested",
+          "text": "each firm, its trade and the number or corner it is placed by, from Edwards' Annual Directory of the City of Chicago, 1871 (Edwards’ Annual Directory of the City of Chicago, 1871: the classified business directory, under Brewers, Maltsters, Distillers, Packers, Tanners, Founders and Machinists, Agricultural Implements, Planing Mills, Flour Mills, Brick Manufacturers, Soap and Candles, Coopers, Stone Yards, Coal and Wood, Ice, Furniture, Wagon and Carriage Manufacturers, and Grain Elevators; each record quotes its line), with the alphabetical directory where the classified line prints only an office (Culbertson, Blair & Co.'s and D. Kriegh & Co.'s packing houses, the Hide and Leather Co.'s tannery); that the Lill, Sands, Brandt, Metz and Huck breweries burned (Andreas, Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time p. 574) and that Lunt's elevator burned (Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time). Nineteen stand at a corner the directory names, on the plan's own street lines."
+        },
+        {
+          "label": "What is inferred",
+          "text": "the spot along the street for a printed number (160 records), by this project's old-numbering model: the pre-1909 numbers counted from each division's baseline (South Water Street and Michigan Avenue in the South Division, the river and Madison Street in the West, North Water Street and the North Branch in the North) at a pitch fitted to the numbers the directory prints at known corners (State and Wabash at Twelfth and Fourteenth, West Madison at Halsted and Robey, West Lake at Green, South Halsted at Mather, Canal at Polk, Chicago Avenue at Cass, and the downtown streets' numbered corners); checked against the O'Leary house at 137 DeKoven, which it puts 52 m off. The side of the street is not read; the works stand on whichever side has clear ground, moved up to 90 m along the street to clear the river, slips, parks, rails, wires, carriageways and other buildings (each note says how far)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the place of 72 records: a number on a street the 1870 plan does not draw (taken on the modern grid's line) or that does not reach its baseline (counted from its own end), a number on Milwaukee, Blue Island, Clybourn or Archer counted along the avenue past where the plan traces it, a corner one of whose streets is the modern grid's, and a works printed only \"near\" a bridge or \"foot of\" a street. Every form, size and height: a brewery as a brick brew house and a malt or stock house under gables with the kettle stack, a malt house with its kiln and cowl, a distillery as a still house and a bonded warehouse with a stack, a packing house as a long frame house with its smoke or lard house and rendering stack, a tannery with its bark shed, a foundry as a machine shop and a casting house with the cupola stack, a planing mill as a long frame mill shed with its engine stack and a pile of dressed lumber, a flour mill of five storeys, a brickyard as two drying sheds and a kiln, a coal yard as a shed, two heaps of coal and an office, a stone yard as a cutters' shed and blocks of stone, a wagon works as a shop and its smithy, a furniture or carriage factory as a brick factory block, an ice house as a long timber house, an elevator as this project's elevator house and cupola; twelve firms this project judges large (the long number ranges and the trade's best-known houses) are drawn longer and taller. The new material `coal` colours the coal heaps."
+        },
+        {
+          "label": "What is left out",
+          "text": "firms the classified pages list only at an office downtown (most of the packers' offices on LaSalle Street and in the Chamber of Commerce, the implement dealers and the tanners' leather stores on Lake and South Water streets, the Iowa and City elevators' offices); the newspapers, whose offices already stand in the directory's street fronts (the Tribune and the Times as landmarks); the job printers, who worked upstairs in business blocks; the City Gas Works at Monroe and Market, taken to be the South Side Gas Works already standing at Adams and Market; and 17 firms whose place this project cannot fix or clear: Schoenhofen's brewery (Seward Street), H. M. Fuller's malt house (541 Division, no clear ground), O. S. Hough & Sons (Lime and Salt streets), Tobey & Booth (Grove and Eighteenth, at the river), Hach & Greiner (Hawthorne Avenue), Hallett & Schlacks' Globe Foundry (Meagher Street), the Chicago Plate & Bar Co. (Ashland and Archer), C. Aultman & Co., W. B. Walker, Moore & Neeson and an ice depot (Beach Street), Kimball & Sheridan (Arnold Street), Taylor & Thomas and Voss & Snydacker (Market Street at the river), A. S. Piper's ice house (Wilson Street), and Francis Kron's and N. L. Stebbins's furniture factories (South Canal by the Union Depot)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a lot-numbered insurance atlas of 1869-71 or the 1870 census enumerators' street numbers for the numbered works; the works' own engravings in Andreas and the trade histories for their forms; a plan that draws Seward, Beach, Arnold, Meagher, Lime, Salt and Hawthorne for the firms left out."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the landmarks generator --check, python3 the 1871 filler overlaps check, the research data (records with `\"liberty\": \"“The 1871 city's works placed from the directory: breweries, malt houses, distilleries, packing houses, tanneries, foundries, mills, yards and factories at the places the directory prints, each a plain massing of its trade”\"`)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-04 (T-4007)."
+        }
+      ],
+      "work_refs": [
+        "T-4007"
+      ]
+    },
+    {
+      "id": "L-1871-churches-4007",
+      "title": "Every church, chapel, synagogue and convent in Edwards' 1871 directory that the 1870 plan can place, stood at its printed corner: ninety-three congregations' buildings, ten convents and five parsonages, small ones as a nave, roof and tower",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-04",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-04: *\"Make sure we have all of these covered in correct historical locations and assignments and coverage in the city\"* and *\"use the city directories and other sources to place each of them allocate them fill them in based on your estimates of the buildings and anything that is missing from the directories\"*. Edwards' list of churches (186 entries by denomination, with missions and cemeteries' neighbours) was read entry by entry against the 1871 city: 32 already stood (as structures or researched landmarks), 9 are the lakefront photo-match's, and 108 records are added to the research data under this liberty: 89 churches, chapels and a Friends' meeting house, 3 synagogues (the North Side congregation on Superior Street, Zion at Jackson and Sangamon, B'nai Sholom at Harrison and Fourth Avenue), Trinity Methodist's church as it stood half-built, 10 Catholic convents from the directory's own list, and 5 parsonages or a sexton's house where the directory prints the pastor's house next to, adjoining or attached to the church."
+        },
+        {
+          "label": "What is attested",
+          "text": "each congregation's place as Edwards prints it (Edwards’ Annual Directory of the City of Chicago, 1871, City and County Record pp. 40-45; each record's locator gives its OCR line), and where Andreas adds to it (Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time, Religious History pp. 398-447): the Bethel's new building on Michigan Street east of Market, dedicated in June 1871; Trinity Methodist's corner-stone laid in October 1870 and its lecture room dedicated in January 1872, so it stands unroofed; Notre Dame de Chicago at the north-west corner of Halsted and Congress; St. Louis' at Polk and Sherman; the Railroad Chapel's brick building on Griswold Street; the Park Avenue Methodist church and parsonage at the south-east corner of Robey and Park Avenue; seating, cost and material where the sketch gives them."
+        },
+        {
+          "label": "What is inferred",
+          "text": "which of a corner's four quadrants a church stands on when the directory names only the corner (each record's note says which is ours); the spot along a block where the directory gives the block or the street; which side of its church a parsonage or convent stands."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every form: a small congregation (the outer wards' frame churches) as a timber nave under a gable with a front tower and spire, chapels and synagogues shorter and without a spire, medium ones in the landmark's church class (brick unless a source says otherwise); a convent as a plain brick house of three storeys; a parsonage as a two-storey timber house. Their size class and material are this project's reading of the congregation, not a description of the building. The position, where a corner's street is not drawn by name on the 1870 plan, rests on the street's line on the modern address grid (Sangamon, Morgan, May, Paulina, Robey, Leavitt and the like; Warren Avenue taken between Madison and Washington, Park Avenue between Washington and Lake, Coventry Street at today's Bosworth, Newberry a block west of Halsted, Cornell a block south of Division, Grant Place between Webster and Belden), and where the directory prints only a house number (167 N. Union, 490 N. Wells, 192 Sedgwick, 33 Illinois, 10 Oak, 525 Mitchell, 124 Orchard, 110 Bremer) on an estimated block; those records carry position grade reconstructed. The Bethany Congregational church is put at the directory's Indiana and Paulina though Andreas has its 1868 building on Huron Street, and Salem's at Twenty-first and Archer though Andreas has it moved to Wentworth and Twenty-fourth in 1868. Not drawn: 25 congregations whose street the plan cannot place (the West Division's First, Second and Fourth streets by the Bickerdike Addition, Brown, Burnside, Bushnell, Chase, Front, Perch, Philip, Tremont, Hanover and Kossuth, John and Evans, Bonfield, Bonaparte and Locke; St. Bridget's on Archer Road and St. Mark's on Cottage Grove, past where the plan draws those roads; Holy Angels, its cross street illegible), the missions that met without a building of their own, the First Methodist Church's floor in the Methodist Church Block, and the churches at Oakland, Hyde Park and the stock yards outside the drawn city."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a lot-numbered insurance atlas of 1869-71 for the quadrants and the house numbers; the 1909 street-renaming ordinance for the West Division's numbered and since-renamed streets; Andreas' sketches and the period's engravings for the larger churches' forms."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the landmarks generator --check, python3 the 1871 filler overlaps check, the research data (records with `\"liberty\": \"“Every church, chapel, synagogue and convent in Edwards' 1871 directory that the 1870 plan can place, stood at its printed corner: ninety-three congregations' buildings, ten convents and five parsonages, small ones as a nave, roof and tower”\"`)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-04 (T-4007)."
+        }
+      ],
+      "work_refs": [
+        "T-4005",
+        "T-4007"
+      ]
+    },
+    {
+      "id": "L-1871-birdseye-match-4005",
+      "title": "The 1871 city matched to the bird's-eye views: the Illinois Central's lake front, and fourteen churches, blocks and works the views draw",
+      "section": "per_subject",
+      "subjects": [
+        "first_congregational_church_1871",
+        "honore_block_1871",
+        "lill_diversey_brewery_1871",
+        "methodist_church_block_1871",
+        "new_england_congregational_church_1871",
+        "peoples_gas_works_1871",
+        "st_ignatius_college_1871",
+        "st_josephs_church_1871",
+        "st_patricks_church_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "first_congregational_church_1871",
+          "phase": "church_1870_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "honore_block_1871",
+          "phase": "block_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "lill_diversey_brewery_1871",
+          "phase": "brewery_1857_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "methodist_church_block_1871",
+          "phase": "block_1859_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "new_england_congregational_church_1871",
+          "phase": "church_1867_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "peoples_gas_works_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "peoples_gas_works_1871",
+          "phase": "gas_works_1868_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "peoples_gas_works_1871",
+          "phase": "gas_works_1868_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_ignatius_college_1871",
+          "phase": "college_1870_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_josephs_church_1871",
+          "phase": "church_1865_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_patricks_church_1871",
+          "phase": "church_1856_1871",
+          "aspect": "footprint"
+        }
+      ],
+      "recorded": "2026-12-04",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-04, sharing a coloured crop of Davis's Harper's Weekly view round the ball ground and Lake Park: photo-match the buildings round the ballpark and the park, find the rest of that view and the other detailed views of the city, and add or correct the buildings they show. One piece of work, this work."
+        },
+        {
+          "label": "What is attested",
+          "text": "Theodore R. Davis's \"Bird's-eye view of Chicago as it was before the Great Fire\" (Harper's Weekly, 21 October 1871; LOC 74693213) and its key; Ruger's \"Chicago in 1868\" (LOC 73693350) read at full size; Flint's coloured \"City of Chicago as it was before the great conflagration\" (1872; LOC 86691728), which follows Davis on the lake front; the Supreme Court's statement of the case in Illinois Central v. Illinois (146 U.S. 387, p. 403): the tracks north of Twelfth Street \"laid upon piling placed in the waters of the lake\" and a breakwater \"east of its roadway\"; Andreas's engravings and text for each building (vol. 1 pp. 291, 297, 301, 564; vol. 2 pp. 398-431, 564, 702, 741-762), Edwards' 1871 directory for each corner, and the National Register and city landmark texts for Union Park Congregational and St. Ignatius College. Built from them: on the South Side, St. Mary's facing Wabash Avenue with its Ionic portico and spire (the scene had it facing Madison), First Presbyterian at the Congress Street end of its block with its pinnacled towers (the scene had a spire), the Methodist Church Block and the Honoré Block; on the North Side, the Cathedral of the Holy Name with its 245-foot spire, the New England Congregational Church on the south-east corner of Dearborn and White (the scene had the north-east), St. Joseph's without a tower, and Lill & Diversey's brewery over its whole block to the lake; on the West Side, First Congregational, Holy Family as it stood before its 1874 tower, St. Ignatius College without its 1874 west bays, St. Patrick's with the twin spires Ruger draws, Union Park Congregational on the south-west corner of Ashland and Washington (the scene had the north-west), and the People's Gas works with the gasholder Ruger and Davis draw on the South Branch."
+        },
+        {
+          "label": "What is inferred",
+          "text": "each building's place on its corner from the directory's words and the 1870 plan's street lines; heights and lengths the texts do not give, read through the engravings at their scale; that Union Park Congregational, dedicated on 12 November 1871, stood finished in October; that St. Patrick's stood 1.2 m up on its lifting screws, as Andreas says it was that autumn (the height is ours); that the space between the Illinois Central's trestle and its breakwater, which the court says was filled \"subsequently\" without a date, was still water in October 1871, as the views of 1868-1872 draw it."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every wall, side and colour no picture shows (the engravings are monochrome and mostly show one or two faces); St. Mary's spire height (read off Ruger); First Presbyterian's outside size from its 63 by 97 ft audience room; the Methodist Church Block's and the Honoré Block's lots counted from their engravings' bays; the brewery's division into ranges and its stack; St. Joseph's brick and roof; First Congregational's corner and plan; Holy Family's front without the tower and its east turret; St. Ignatius's storey heights and cupola; St. Patrick's size and spire heights; Union Park Congregational's spire and south-east spirelet from its present form; the gas works' yard and buildings other than the holder; the Illinois Central breakwater's width (7 m), height, its 1.5 m gap from the trestle and the form of its cribs and of the trestle's bents; the Lake Park basin's rounded head about 50 m south of the ball ground's fence, read off Davis and Flint, not a map; the depot yard's pale made-ground tone; the strings of cars standing on the yard's tracks (Davis and Flint draw nearly every track full; how many stood there on 8 October 1871 is not recorded). The Cathedral of the Holy Name laps the 1835 plat's Wolcott Street corridor and the Methodist Church Block its Washington Street corridor; both are refused in writing in their position notes, the two surveys tracing one street differently."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a fire-insurance atlas of 1867-1871 for the lots, depths and materials; photographs of each building's unpictured faces; the Illinois Central's own plans of the lake-front trestle and breakwater before 1872; the churches' own histories for their measured plans."
+        },
+        {
+          "label": "Covers",
+          "text": "`methodist_church_block_1871.block_1859_1871.footprint`, `honore_block_1871.block_1871.footprint`, `new_england_congregational_church_1871.church_1867_1871.footprint`, `st_josephs_church_1871.church_1865_1871.footprint`, `lill_diversey_brewery_1871.brewery_1857_1871.footprint`, `first_congregational_church_1871.church_1870_1871.footprint`, `st_ignatius_college_1871.college_1870_1871.footprint`, `st_patricks_church_1871.church_1856_1871.footprint`, `peoples_gas_works_1871.built`, `peoples_gas_works_1871.gas_works_1868_1871.footprint`, `peoples_gas_works_1871.gas_works_1868_1871.form.composition`"
+        },
+        {
+          "label": "Review",
+          "text": "python3 the landmark 1871 emit generator --only <id> for each building; python3 the lay railways 1871 tool --check and python3 the lay trains 1871 tool --check for the lake front; node the qa lakefront birdseye 1871 tool../../site /tmp/lf for the views' stands."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-04 (T-4005)."
+        }
+      ],
+      "work_refs": [
+        "T-4005"
       ]
     },
     {

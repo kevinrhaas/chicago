@@ -2738,14 +2738,12 @@ async function boot() {
     // cells identical so a same-asset Balanced -> Light switch stays culled.
     spatialCells: inspectionLod && detailLevel !== 'full' ? { cellM: 4, heightM: 2 } : null,
     lowSpec: lowMem,
-    // T-3312: the colour twins are cut only for a tier below `full`, which is the
-    // only place they are drawn; a desktop at `full` carries none of them.
-    colourTwins: detailLevel !== 'full', farColourTier,
-    // T-4001: 1871's buildings also get a coarser far twin, cut only for a `light` boot
-    // (the phones' tier); far-colour.js COARSE_CELL_M. And a phone in 1871 lets a twin stand in
-    // where its edges move up to a pixel and a half, not one.
-    coarseTwins: YEAR === '1871' && detailLevel === 'light',
-    farColourMaxPixels: YEAR === '1871' && detailLevel === 'light' ? 1.5 : undefined,
+    // The ordinary 1871 scene keeps its authored building batches across tier
+    // switches. Prepare its existing Light twins regardless of the starting tier.
+    // farColourTier still selects when these representations may be drawn.
+    colourTwins: YEAR === '1871' || detailLevel !== 'full', farColourTier,
+    coarseTwins: YEAR === '1871',
+    farColourMaxPixels: YEAR === '1871' ? 1.5 : undefined,
     glass: glassForDetail(detailLevel, GLASS_REQUEST),
     checkpoint: bootCheckpoint,
     onProgress: (done, total) => bootController.progress('buildings', done, total),
@@ -2887,12 +2885,13 @@ async function boot() {
   // projected past them), so Prairie Avenue reads in full colour against a sketch of the
   // city around it. Each gives way to any placed structure whose footprint it touches.
   // Built before the parkway elms, which draw its trees as their own (T-2833).
-  let contextCity = await createContext({
+  const buildCityContext = (level, diagnostics) => createContext({
     dataBase: layerBase('context'), sceneId: loaded.scene.id ?? YEAR, terrain, footprints,
-    confidence, problems: layerProblems('context'), detail: detailLevel,
+    confidence, problems: diagnostics, detail: level,
     // T-3944: a scene that lays its railways (data/railway/<scene>.json) drops the context's own rail strips
     trackLaid: Boolean(layerBase('railway')),
   });
+  let contextCity = await buildCityContext(detailLevel, layerProblems('context'));
   scene3d.add(contextCity.group);
   api.contextCity = contextCity;
   // T-3654: bridge surfaces share the walker’s deck contract; nearby context
@@ -4186,6 +4185,21 @@ async function boot() {
       Object.assign(row, got[i].value, { node: null, instanceId: null, sourceReleased: false });
     });
   };
+  function keepDetail(layer, error, wanted, retained) {
+    const message = `Could not load ${wanted} detail; keeping ${retained}. ${error.message}`;
+    problems.push(`${layer} detail: ${message}`);
+    console.error(`[4D Chicago] ${message}`);
+    hud.say(message, 9000);
+    // The level kept is stored, so the next visit does not walk into the same failure.
+    // T-3542: and it is marked as kept, not chosen (the owner, 2026-11-10: fine "as long as
+    // you tell the user that you are stepping it down"): the loading screen's device line
+    // says so until the visitor picks a Scene detail again (hud.js clears the mark).
+    hud.settings.detail = retained;
+    hud.settings.detailKept = { wanted, kept: retained };
+    const select = document.getElementById('s-detail');
+    if (select) select.value = retained;
+    try { window.localStorage.setItem('chicago4d.settings', JSON.stringify(hud.settings)); } catch { /* optional */ }
+  }
   const inspectionSwitch = inspectionLod ? createLatestDetailSwitch({
     initial: detailLevel,
     async prepare(level) {
@@ -4346,21 +4360,30 @@ async function boot() {
       hud.say(`${level[0].toUpperCase()}${level.slice(1)} detail loaded.`);
     },
     discard: discardDetail,
-    onError(error, wanted, retained) {
-      const message = `Could not load ${wanted} detail; keeping ${retained}. ${error.message}`;
-      problems.push(`Glessner v4 detail: ${message}`);
-      console.error(`[4D Chicago] ${message}`);
-      hud.say(message, 9000);
-      // The level kept is stored, so the next visit does not walk into the same failure.
-      // T-3542: and it is marked as kept, not chosen (the owner, 2026-11-10: fine "as long as
-      // you tell the user that you are stepping it down"): the loading screen's device line
-      // says so until the visitor picks a Scene detail again (hud.js clears the mark).
-      hud.settings.detail = retained;
-      hud.settings.detailKept = { wanted, kept: retained };
-      const select = document.getElementById('s-detail');
-      if (select) select.value = retained;
-      try { window.localStorage.setItem('chicago4d.settings', JSON.stringify(hud.settings)); } catch { /* optional */ }
+    onError: (error, wanted, retained) => keepDetail('Glessner v4', error, wanted, retained),
+  }) : null;
+  const citySwitch = YEAR === '1871' ? createLatestDetailSwitch({
+    initial: detailLevel,
+    async prepare(level) {
+      const diagnostics = [];
+      const city = await buildCityContext(level, diagnostics);
+      if (diagnostics.length) { city.dispose?.(); throw Error(diagnostics.join('; ')); }
+      return city;
     },
+    commit(city) {
+      api.tunnels1871?.cutStreets(city.group);
+      city.group.visible = contextCity.group.visible;
+      if (fireState.engine?.iso) city.setSignsBurnt?.((e,n) => fireState.engine.treeBurnt(e,n));
+      afterRoam.detailAt = null;
+      scene3d.add(city.group);
+      scene3d.remove(contextCity.group);
+      contextCity.dispose?.();
+      api.contextCity = contextCity = city;
+      structuresSeasoned = false;
+      void applySeason(seasonState.season);
+    },
+    discard: city => city.dispose?.(),
+    onError: (error, wanted, retained) => keepDetail('1871 city', error, wanted, retained),
   }) : null;
   async function applyDetail(level) {
     if (inspectionSwitch) {
@@ -4370,10 +4393,16 @@ async function boot() {
       await Promise.all([streetTrees.setDetail(detailLevel), frontYards.setDetail(detailLevel)]);
       return changed;
     }
-    if (!DETAIL[level] || level === detailLevel) return;
+    if (!DETAIL[level]) return;
+    if (citySwitch) {
+      await citySwitch.set(level);
+      if (citySwitch.current !== level) return false;
+    }
+    if (level === detailLevel) return;
     detailLevel = level;
     paintDrawing();
     contextCity.setDetail?.(level);
+    vessels.setDetail?.(level);
     blackbox.log('detail', { to: level });
     residency?.setTier(level);
     BUDGET.triangles = sceneDetailLevels[level].triangles;
@@ -6445,6 +6474,14 @@ async function boot() {
       hud.say('Nothing there — aim at a building');
       return null;
     }
+    // T-4007: an 1871 context building's occupancy loads on the first pick; a card drawn
+    // before it landed is filled in place and drawn again where it is still open.
+    const refill = contextCity?.occupancyFor?.(hit.record);
+    if (refill) void refill.then((changed) => {
+      if (!changed) return;
+      if (handInspect?.id === hit.record.id) openBuilding(hit.record.id, { record: hit.record });
+      else if (popup.openId === hit.record.id) popup.show(hit.record, { fromSign: !!hit.fromSign });
+    }).catch(() => {});
     // Layer-owned records (streets, lamps, tunnels, boats) use the same Inspect reader.
     if (by === 'hand' && openBuilding(hit.record.id, { record: hit.record })) return hit;
     popup.show(hit.record, { fromSign: !!hit.fromSign });
@@ -7166,6 +7203,9 @@ async function boot() {
     const stopStage = makeStage();
     const jauntDoc = fetch(new URL('sidecars/1871/jaunts/the-great-fire.json', resolveBases().dataBase))
       .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    // T-3830: free roam's own fire scenes beside the stops' (fire-scenes.js roamScenes).
+    const roamDoc = fetch(new URL('fire/1871_scenes.json', resolveBases().dataBase))
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null);
     const anchorOf = (id) => (Array.isArray(loaded.scene.anchors) ? loaded.scene.anchors.find((a) => a.id === id) : null) ?? null;
     const fs = { stage: makeStage(), stopStage, plan: null, seq: 0, since: 0, finder: null, draining: [], from: null, stops: null, stop: null,
       release() { fs.stage.release(); stopStage.release(); for (const d of fs.draining) d.release(); fs.draining = []; fs.plan = null; fs.stop = null; },
@@ -7184,7 +7224,7 @@ async function boot() {
           const jumped = !fs.from || Math.hypot(at.visitor.e - fs.from.e, at.visitor.n - fs.from.n) > 40;
           fs.from = at.visitor;
           if (jumped) { for (const d of fs.draining) d.release(); fs.draining = []; }
-          if (!fs.stops) void jauntDoc.then((doc) => { fs.stops ??= scenesMod.stopScenes(doc, anchorOf); });
+          if (!fs.stops) void Promise.all([jauntDoc, roamDoc]).then(([doc, roam]) => { fs.stops ??= [...scenesMod.stopScenes(doc, anchorOf), ...scenesMod.roamScenes(roam)]; });
           const stop = scenesMod.stopAt(fs.stops, { visitor: at.visitor, minute: at.minute, current: fs.stop?.id ?? null });
           if ((stop?.id ?? null) !== (fs.stop?.id ?? null)) {
             fs.stop = stop; fs.plan = null;

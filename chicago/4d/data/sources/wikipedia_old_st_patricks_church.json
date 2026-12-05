@@ -1,0 +1,24 @@
+{
+ "id": "wikipedia_old_st_patricks_church",
+ "type": "website",
+ "citation": "Wikipedia, \"Old St. Patrick's Church (Chicago)\".",
+ "author": "Wikipedia contributors",
+ "date": "2026",
+ "describes_date": "1846-present",
+ "repository": "Wikipedia",
+ "url": "https://en.wikipedia.org/wiki/Old_St._Patrick%27s_Church_(Chicago)",
+ "locator": "Architect Carter & Bauer, Romanesque; 'In the 1850s, the present church building was constructed of yellow Cream City brick from Milwaukee'; 'Two octagonal spires, said to represent the Eastern Church and the Western Church, were added in 1885'; one of a handful of structures in the city that predate the 1871 fire.",
+ "tier": 4,
+ "rights_status": "check_required",
+ "asset_use": "text_only",
+ "verified": true,
+ "access_notes": "Read 2026-12-04 (T-4005) through a fetch of the page; the statements used are the ones quoted.",
+ "what_it_supplies": [
+  "the church's brick (Cream City), architects and style",
+  "that its present octagonal spires date from 1885"
+ ],
+ "what_it_does_not_supply": [
+  "dimensions",
+  "what stood on the towers before 1885"
+ ]
+}

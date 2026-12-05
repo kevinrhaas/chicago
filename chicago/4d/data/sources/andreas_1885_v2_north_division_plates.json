@@ -1,0 +1,28 @@
+{
+  "id": "andreas_1885_v2_north_division_plates",
+  "type": "illustration",
+  "citation": "Wood engravings of North Division buildings before and after the fire of 1871, in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885): 'Cathedral of the Holy Name' and 'Ruins, Cathedral of the Holy Name' (p. 404); 'Ruins, St. Joseph's Church' (p. 406); 'New England Church' and 'Ruins, New England Church' (p. 429); 'Ruins of Lill & Diversy's Brewery' (p. 743).",
+  "author": "Unsigned and Blomgren Bros. wood engravings for A. T. Andreas",
+  "date": "1885",
+  "describes_date": "the buildings as they stood before 9 October 1871, and their walls after the fire",
+  "repository": "Internet Archive, item historyofchicago02andr (printed pages 404, 406, 429 and 743)",
+  "url": "https://archive.org/details/historyofchicago02andr",
+  "locator": "Vol. 2: p. 404, the cathedral from the north-west across State Street, its central tower on the front, the gabled ends of the aisles either side of it, the long north side buttressed and pinnacled with tall pointed windows, and beside it the tower standing after the fire; p. 406, the ruin of St. Joseph's from the south-west, the three-arched porch on the front, the round-arched side along Chicago Avenue, and the three-storey house of the Benedictine Fathers against the front's north end; p. 429, the New England Church whole, from the north-west across the corner of Dearborn and White Streets, the cruciform plan with its great pointed doorway and rose window in the Dearborn Street gable, the White Street side with the transept's rose window toward the back, the small dormers on the slate roof, and its ruin; p. 743, the brewery's ruined brick walls of four and five storeys on Chicago Avenue.",
+  "tier": 3,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1885 in the United States; public domain.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-04 (T-4005) from the Internet Archive's page images (2306 x 3299 px) of printed pages 404 (page/n409), 406 (n411), 429 (n434) and 743 (n774). No crop is committed.",
+  "note": "Drawn for the 1885 history, the views of the standing buildings most likely from photographs taken before the fire, the ruins from photographs of October 1871. Each is a view from one side; the far sides and the backs are not shown.",
+  "what_it_supplies": [
+    "the Cathedral of the Holy Name's composition: front tower, aisle gables, buttressed and pinnacled sides, pointed windows",
+    "St. Joseph's round-arched style, its three-arched porch and the Benedictines' house beside it",
+    "the New England Church's cruciform plan, rose windows, great doorway and slate roof",
+    "that Lill & Diversey's brewery was of brick in buildings of four and five storeys"
+  ],
+  "what_it_does_not_supply": [
+    "measured dimensions (engravings), colours, the far sides and backs",
+    "the Holy Name's spire above its belfry, which the plate's frame cuts off (its height is Andreas vol. 1, p. 297)"
+  ]
+}

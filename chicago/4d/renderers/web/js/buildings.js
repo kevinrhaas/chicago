@@ -1151,6 +1151,11 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
       matrix: placements.get(id).clone().multiply(new THREE.Matrix4().makeScale(scale, scale, scale)),
     });
   }
+  // Packing a source and its centroid can add half a grid step on each side.
+  // Their local displacement and that full diagonal both scale with placement.
+  const colourReach = (entry, twin, scale) => coarseTwins
+    ? (twin.reach + Math.sqrt(3) * instanceFrames.get(entry.record.id).scale / 32767) * scale
+    : null;
   geometriesOf.clear();
   /** T-3408: what each batch is laid from — a bucket, or on a phone one run of it. */
   const parts = [];
@@ -1193,12 +1198,12 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
         const pause = checkpoint(); if (pause) await pause;
         const scale = placements.get(e.record.id)?.getMaxScaleOnAxis?.() ?? 1;
         const t0 = performance.now();
-        const twin = shadowTwin(e.geo, FAR_COLOUR_CELL_M / (scale > 0 ? scale : 1), { byNormal: true, keepRatio: FAR_COLOUR_KEEP_RATIO });
+        const twin = shadowTwin(e.geo, FAR_COLOUR_CELL_M / (scale > 0 ? scale : 1), { byNormal: true, keepRatio: FAR_COLOUR_KEEP_RATIO, measureReach: coarseTwins });
         farColour.buildMs += performance.now() - t0;
         if (!twin) continue;
         farColour.twinTriangles += twin.twinTriangles;
         farColour.twinVertices += twin.geo.getAttribute('position').count;
-        twins.push({ ...e, geo: twin.geo, colourOf: e, saved: twin.triangles - twin.twinTriangles,
+        twins.push({ ...e, geo: twin.geo, colourOf: e, colourReach: colourReach(e, twin, scale), saved: twin.triangles - twin.twinTriangles,
           occludesView: false, planar: null });
       }
       // T-4001: and, where asked (1871 below `full`), a coarser one for the farther view
@@ -1209,12 +1214,12 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
           const pause = checkpoint(); if (pause) await pause;
           const scale = placements.get(e.record.id)?.getMaxScaleOnAxis?.() ?? 1;
           const t0 = performance.now();
-          const twin = shadowTwin(e.geo, FAR_COLOUR_COARSE_CELL_M / (scale > 0 ? scale : 1), { byNormal: true, keepRatio: FAR_COLOUR_KEEP_RATIO });
+          const twin = shadowTwin(e.geo, FAR_COLOUR_COARSE_CELL_M / (scale > 0 ? scale : 1), { byNormal: true, keepRatio: FAR_COLOUR_KEEP_RATIO, measureReach: coarseTwins });
           farColour.buildMs += performance.now() - t0;
           if (!twin) continue;
           farColour.coarseTriangles += twin.twinTriangles;
           farColour.twinVertices += twin.geo.getAttribute('position').count;
-          twins.push({ ...e, geo: twin.geo, colourOf: e, coarse: true, saved: twin.triangles - twin.twinTriangles,
+          twins.push({ ...e, geo: twin.geo, colourOf: e, colourReach: colourReach(e, twin, scale), coarse: true, saved: twin.triangles - twin.twinTriangles,
             occludesView: false, planar: null });
         }
       }
@@ -1433,12 +1438,12 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
         }
         if (entry.coarse) {
           // T-4001: the coarser twin joins its piece's pair, or makes one of its own
-          const coarse = { twin: instanceId, reachM: twinReachM(FAR_COLOUR_COARSE_CELL_M), saved: entry.saved };
+          const coarse = { twin: instanceId, reachM: entry.colourReach ?? twinReachM(FAR_COLOUR_COARSE_CELL_M), saved: entry.saved };
           const pair = colourPairs.find((pp) => pp.piece === piece);
           if (pair) pair.coarse = coarse;
           else colourPairs.push({ piece, twin: null, reachM: Infinity, saved: 0, coarse });
         } else {
-          colourPairs.push({ piece, twin: instanceId, reachM: twinReachM(FAR_COLOUR_CELL_M), saved: entry.saved });
+          colourPairs.push({ piece, twin: instanceId, reachM: entry.colourReach ?? twinReachM(FAR_COLOUR_CELL_M), saved: entry.saved });
         }
         geo.dispose();
         continue;

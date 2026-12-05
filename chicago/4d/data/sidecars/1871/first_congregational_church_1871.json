@@ -1,0 +1,786 @@
+{
+  "id": "first_congregational_church_1871",
+  "phase": "church_1870_1871",
+  "name": "First Congregational Church, West Washington and Ann Streets",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/first_congregational_church_1871__church_1870_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "andreas_1885_v2_west_division_plates"
+    ]
+  },
+  "documented_range": {
+    "from": "1870-06-05",
+    "to": "1871-10-09",
+    "confidence": "attested",
+    "sources": [
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "Dedicated 5 June 1870, its corner-stone laid 10 July 1869 (Andreas vol. 2, p. 428); listed at 'Washington, cor. Ann' in Edwards's 1871 directory. The scene's phase ends with the fire, which it survived."
+  },
+  "change_note": "",
+  "history": "Built of limestone at Washington and Ann Streets in 1870. The fire never reached it. On the morning after, the city government and the relief work moved in, and people came for help as soon as the doors opened.",
+  "placement": {
+    "local_e": -1568.77,
+    "local_n": -397.2,
+    "rotation_deg": 359.54,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "Edwards's directory and Andreas both give 'Washington and Ann streets' and neither names the corner: it is set on the north-east corner (reconstructed), the front on Washington Street's north building line and the long side on Ann Street's east one, as the engraving draws a front and a long side on two streets. The 1871 plan draws Ann Street as its 1200-west grid street (12 m with 2.3 m walks) and Washington Street 24 m with 3 m walks; the footprint stands 1 m inside each building line. The footprint's origin is local E -1568.77 N -397.20.",
+    "symbolic_location": "North-east corner of West Washington and Ann Streets (reconstructed corner).",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0.0,
+        -2.2
+      ],
+      [
+        24.0,
+        -2.2
+      ],
+      [
+        24.0,
+        30.0
+      ],
+      [
+        25.0,
+        30.0
+      ],
+      [
+        25.0,
+        36.5
+      ],
+      [
+        -1.0,
+        36.5
+      ],
+      [
+        -1.0,
+        30.0
+      ],
+      [
+        0.0,
+        30.0
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "andreas_1885_v2_west_division_plates"
+    ],
+    "note": "No text read gives the church's size. Its 24 m front is reconstructed for a church of 2,000 seats with a gallery round four sides (Andreas vol. 2, p. 428), the class of the city's large stone churches (Second Presbyterian's front is 25 m); its 36.5 m depth from the engraving's five side bays and the cross-gable behind them."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "attested",
+        "tint": {
+          "marble_wall": [
+            1.0,
+            0.98,
+            0.93
+          ]
+        },
+        "fire": {
+          "fate": "survived",
+          "left": "whole",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "It stood west of the fire; on 9 October the city's officers made it the headquarters of the city government and the relief (Andreas vol. 2, pp. 428-429 and 762)."
+        },
+        "blocks": [
+          {
+            "name": "the auditorium, its front to Washington Street",
+            "box": [
+              0.0,
+              0.0,
+              24.0,
+              30.0
+            ],
+            "storeys": [
+              1.4,
+              8.1,
+              8.1
+            ],
+            "wall": "limestone_pale",
+            "water_table": 0.5,
+            "belts": [
+              1
+            ],
+            "cornice": {
+              "kind": "light",
+              "proj": 0.35,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 14.1,
+              "eave": 0.5,
+              "covering": "slate",
+              "ridge": "y"
+            },
+            "faces": {
+              "S": {
+                "levels": [
+                  1.4,
+                  16.2
+                ],
+                "bays": {
+                  "at": [
+                    3.1,
+                    12.0,
+                    20.9
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "pointed",
+                    "w": 2.4,
+                    "h": 7.5,
+                    "sill": 6.0,
+                    "hood": "none"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      1
+                    ],
+                    "storeys": [
+                      1
+                    ],
+                    "kind": "pointed",
+                    "w": 7.0,
+                    "h": 9.4,
+                    "sill": 6.4
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 0.4,
+                    "w": 0.9,
+                    "proj": 0.45,
+                    "joints": false
+                  },
+                  {
+                    "s": 23.6,
+                    "w": 0.9,
+                    "proj": 0.45,
+                    "joints": false
+                  }
+                ]
+              },
+              "W": {
+                "levels": [
+                  1.4,
+                  16.2
+                ],
+                "bays": {
+                  "at": [
+                    4.2,
+                    9.4,
+                    14.6,
+                    19.8,
+                    25.0
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "pointed",
+                    "w": 0.8,
+                    "h": 0.9,
+                    "sill": 0.25,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "pointed",
+                    "w": 1.9,
+                    "h": 9.0,
+                    "sill": 3.5,
+                    "hood": "none"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 1.6,
+                    "w": 0.8,
+                    "proj": 0.5,
+                    "joints": false
+                  },
+                  {
+                    "s": 6.8,
+                    "w": 0.8,
+                    "proj": 0.5,
+                    "joints": false
+                  },
+                  {
+                    "s": 12.0,
+                    "w": 0.8,
+                    "proj": 0.5,
+                    "joints": false
+                  },
+                  {
+                    "s": 17.2,
+                    "w": 0.8,
+                    "proj": 0.5,
+                    "joints": false
+                  },
+                  {
+                    "s": 22.4,
+                    "w": 0.8,
+                    "proj": 0.5,
+                    "joints": false
+                  },
+                  {
+                    "s": 27.6,
+                    "w": 0.8,
+                    "proj": 0.5,
+                    "joints": false
+                  }
+                ]
+              },
+              "E": {
+                "levels": [
+                  1.4,
+                  16.2
+                ],
+                "bays": {
+                  "at": [
+                    5.0,
+                    10.2,
+                    15.4,
+                    20.6,
+                    25.8
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "pointed",
+                    "w": 0.8,
+                    "h": 0.9,
+                    "sill": 0.25,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "pointed",
+                    "w": 1.9,
+                    "h": 9.0,
+                    "sill": 3.5,
+                    "hood": "none"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 2.4,
+                    "w": 0.8,
+                    "proj": 0.5,
+                    "joints": false
+                  },
+                  {
+                    "s": 7.6,
+                    "w": 0.8,
+                    "proj": 0.5,
+                    "joints": false
+                  },
+                  {
+                    "s": 12.8,
+                    "w": 0.8,
+                    "proj": 0.5,
+                    "joints": false
+                  },
+                  {
+                    "s": 18.0,
+                    "w": 0.8,
+                    "proj": 0.5,
+                    "joints": false
+                  },
+                  {
+                    "s": 23.2,
+                    "w": 0.8,
+                    "proj": 0.5,
+                    "joints": false
+                  },
+                  {
+                    "s": 28.4,
+                    "w": 0.8,
+                    "proj": 0.5,
+                    "joints": false
+                  }
+                ],
+                "confidence": "reconstructed"
+              },
+              "N": "blank"
+            },
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_west_division_plates"
+            ],
+            "note": "The front's three bays, the great traceried window over the middle doorway and a tall pointed window over each side doorway, between corner piers; the long side to Ann Street of five tall lancets between buttresses over a raised basement of small pointed lights, as the engraving draws them. Its size is reconstructed: the engraving draws the front about as high to the eaves as it is wide, and Andreas gives 2,000 seats and a gallery round four sides (vol. 2, p. 428). The east side, which the engraving does not show, is built as the west."
+          },
+          {
+            "name": "the cross-gabled rear, wider than the auditorium",
+            "box": [
+              -1.0,
+              30.0,
+              25.0,
+              36.5
+            ],
+            "storeys": [
+              1.4,
+              7.4,
+              7.4
+            ],
+            "wall": "limestone_pale",
+            "water_table": 0.5,
+            "cornice": {
+              "kind": "light",
+              "proj": 0.35,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 9.0,
+              "eave": 0.5,
+              "covering": "slate",
+              "ridge": "x"
+            },
+            "faces": {
+              "W": {
+                "levels": [
+                  1.4,
+                  14.8
+                ],
+                "bays": {
+                  "at": [
+                    3.25
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "pointed",
+                    "w": 3.6,
+                    "h": 9.0,
+                    "sill": 3.0,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "E": {
+                "levels": [
+                  1.4,
+                  14.8
+                ],
+                "bays": {
+                  "at": [
+                    3.25
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "pointed",
+                    "w": 3.6,
+                    "h": 9.0,
+                    "sill": 3.0,
+                    "hood": "none"
+                  }
+                ],
+                "confidence": "reconstructed"
+              },
+              "N": "blank",
+              "S": "blank"
+            },
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_west_division_plates"
+            ],
+            "note": "The cross-gable at the back, its gable to Ann Street filled with a great traceried window, as the engraving draws it at the far end of the long side; its depth is reconstructed."
+          },
+          {
+            "name": "the middle porch",
+            "box": [
+              8.5,
+              -2.2,
+              15.5,
+              0.0
+            ],
+            "storeys": [
+              1.2,
+              5.6
+            ],
+            "wall": "limestone_pale",
+            "roof": {
+              "kind": "gable",
+              "h": 3.0,
+              "eave": 0.25,
+              "covering": "slate",
+              "ridge": "y"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "at": [
+                    3.5
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "door_pointed",
+                    "w": 4.0,
+                    "h": 4.6,
+                    "sill": 0.0,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "E": "blank",
+              "W": "blank",
+              "N": "none"
+            },
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_west_division_plates"
+            ],
+            "note": "The gabled porch over the main doorway, its triple arch read as one pointed opening."
+          },
+          {
+            "name": "the west porch",
+            "box": [
+              1.6,
+              -1.4,
+              4.6,
+              0.0
+            ],
+            "storeys": [
+              1.2,
+              3.8
+            ],
+            "wall": "limestone_pale",
+            "roof": {
+              "kind": "gable",
+              "h": 2.0,
+              "eave": 0.2,
+              "covering": "slate",
+              "ridge": "y"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "at": [
+                    1.5
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "door_pointed",
+                    "w": 1.6,
+                    "h": 3.2,
+                    "sill": 0.0,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "E": "blank",
+              "W": "blank",
+              "N": "none"
+            },
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_west_division_plates"
+            ],
+            "note": "The side doorway's gabled hood, as the engraving draws it."
+          },
+          {
+            "name": "the east porch",
+            "box": [
+              19.4,
+              -1.4,
+              22.4,
+              0.0
+            ],
+            "storeys": [
+              1.2,
+              3.8
+            ],
+            "wall": "limestone_pale",
+            "roof": {
+              "kind": "gable",
+              "h": 2.0,
+              "eave": 0.2,
+              "covering": "slate",
+              "ridge": "y"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "at": [
+                    1.5
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "door_pointed",
+                    "w": 1.6,
+                    "h": 3.2,
+                    "sill": 0.0,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "E": "blank",
+              "W": "blank",
+              "N": "none"
+            },
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_west_division_plates"
+            ],
+            "note": "The side doorway's gabled hood, as the engraving draws it."
+          }
+        ],
+        "towers": [
+          {
+            "name": "the front's west corner pier",
+            "at": [
+              0.0,
+              -0.1
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "limestone_pale",
+            "stages": [
+              {
+                "w": 1.3,
+                "h": 18.4,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 1.8,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "note": "The corner piers of the front, rising past the eaves into gabled caps, as the engraving draws them.",
+            "finial": 0.4,
+            "sources": [
+              "andreas_1885_v2_west_division_plates"
+            ]
+          },
+          {
+            "name": "the front's east corner pier",
+            "at": [
+              24.0,
+              -0.1
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "limestone_pale",
+            "stages": [
+              {
+                "w": 1.3,
+                "h": 18.4,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 1.8,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "note": "The corner piers of the front, rising past the eaves into gabled caps, as the engraving draws them.",
+            "finial": 0.4,
+            "sources": [
+              "andreas_1885_v2_west_division_plates"
+            ]
+          },
+          {
+            "name": "the cross on the gable",
+            "at": [
+              12.0,
+              0.4
+            ],
+            "z0": 31.6,
+            "plan": "square",
+            "wall": "limestone_pale",
+            "stages": [
+              {
+                "w": 0.45,
+                "h": 2.2,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 0.3,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "note": "The tall cross on the front gable's apex.",
+            "sources": [
+              "andreas_1885_v2_west_division_plates"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "block": 2,
+            "face": "S",
+            "s0": -1.5,
+            "s1": 8.5,
+            "n": 7,
+            "rise": 0.17,
+            "tread": 0.32,
+            "material": "stone_trim",
+            "confidence": "reconstructed"
+          },
+          {
+            "block": 3,
+            "face": "S",
+            "s0": 0.0,
+            "s1": 3.0,
+            "n": 7,
+            "rise": 0.17,
+            "tread": 0.32,
+            "material": "stone_trim",
+            "confidence": "reconstructed"
+          },
+          {
+            "block": 4,
+            "face": "S",
+            "s0": 0.0,
+            "s1": 3.0,
+            "n": 7,
+            "rise": 0.17,
+            "tread": 0.32,
+            "material": "stone_trim",
+            "confidence": "reconstructed"
+          }
+        ],
+        "note": "Built to the engraving 'First Congregational Church' in Andreas vol. 2, p. 762, which shows the church from the street corner: its gabled front of rock-faced stone with three doorways, the great traceried window and the star light in the gable, the long side of five lancets between buttresses and the cross-gable at the back. Reconstructed: its size, the stone's colour, the east side and the back, and which corner of Washington and Ann Streets it stood on. Not built: the dormers on the side roof and the porch's triple arch, read as one opening.",
+        "sources": [
+          "andreas_1885_v2_west_division_plates"
+        ]
+      },
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2_west_division_plates"
+      ],
+      "note": "Built to the Andreas engraving; see the research note."
+    },
+    "function": {
+      "value": "church",
+      "confidence": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "'FIRST- Washington, cor. Ann. Rev. Edward P. [Goodwin]' among the Congregational churches of Edwards's 1871 directory; the church-edifice 'at the corner of West Washington and Ann streets' (Andreas vol. 2, p. 428)."
+    },
+    "built": {
+      "value": 1870,
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "note": "Corner-stone 10 July 1869, dedicated 5 June 1870, cost with furniture and organ $180,000 (Andreas vol. 2, pp. 428-429)."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "andreas_1885_v2_west_division_plates",
+      "citation": "Wood engravings in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885): 'Church of the Holy Family', p. 401; 'First Congregational Church' (signed Blomgren Bros.), p. 762.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "the Holy Family church's front: its corner turret, aisle and nave gables, doorways, windows and the nave's long side",
+        "St. Ignatius College's front: the pavilion, stair, gable and cupola, the wing's bays, storeys and mansard",
+        "the First Congregational Church's front, long side and cross-gable: doorways, windows, buttresses, basement lights",
+        "the proportions of each, as drawn"
+      ],
+      "what_it_does_not_supply": [
+        "measured sizes",
+        "the sides and backs the draughtsman did not draw",
+        "colour",
+        "the Holy Family church's front before its 1874 tower"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    }
+  ],
+  "research_note": "THE FIRST CONGREGATIONAL CHURCH, built by T-4005 for the 1871 scene to the engraving 'First Congregational Church' in Andreas vol. 2 (p. 762): the congregation's new church at West Washington and Ann Streets, its corner-stone laid 10 July 1869 and dedicated 5 June 1870, seating 2,000 with a gallery round four sides for 700 more and 'approached by seven distinct entrances', the whole costing $180,000 with its Hook organ (Andreas vol. 2, pp. 428-429). The day after the fire it became the headquarters of the city government and the Relief Society (p. 762). Not in the scene before.",
+  "research_doc": "",
+  "review_required": false
+}

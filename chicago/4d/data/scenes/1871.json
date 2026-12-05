@@ -155,7 +155,21 @@
     "alexian_brothers_hospital_1871",
     "lake_hospital_1871",
     "eye_ear_infirmary_1871",
-    "marine_hospital_1871"
+    "marine_hospital_1871",
+    "st_marys_church_1871",
+    "first_presbyterian_church_1871",
+    "methodist_church_block_1871",
+    "honore_block_1871",
+    "holy_name_cathedral_1871",
+    "new_england_congregational_church_1871",
+    "st_josephs_church_1871",
+    "lill_diversey_brewery_1871",
+    "first_congregational_church_1871",
+    "holy_family_church_1871",
+    "st_ignatius_college_1871",
+    "st_patricks_church_1871",
+    "union_park_congregational_church_1871",
+    "peoples_gas_works_1871"
   ],
   "lighting": {
     "local_time": "16:00",

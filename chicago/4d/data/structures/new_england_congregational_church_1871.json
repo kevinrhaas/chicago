@@ -1,0 +1,620 @@
+{
+  "id": "new_england_congregational_church_1871",
+  "name": "The New England Congregational Church, Dearborn and White Streets",
+  "archetype": "landmark_1871",
+  "function": {
+    "value": "church",
+    "confidence": "attested",
+    "sources": [
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "The New England Congregational Church, at the corner of White and Dearborn Streets from 1867 (Andreas vol. 2, p. 429); the 1871 directory lists it at Dearborn corner White."
+  },
+  "built": {
+    "value": 1867,
+    "confidence": "attested",
+    "sources": [
+      "andreas_1885_v2"
+    ],
+    "note": "Corner-stone laid 10 August 1865; the completed house of worship dedicated on 7 February 1867 (Andreas vol. 2, p. 429)."
+  },
+  "research_note": "THE NEW ENGLAND CONGREGATIONAL CHURCH, built by T-4005 for the 1871 scene from the plate in Andreas vol. 2, p. 429. Andreas: in 1863 'another church lot bought, and the church-building removed to the new location'; the corner-stone of the new church was laid on 10 August 1865 and the completed house of worship dedicated on 7 February 1867. 'It was located at the corner of White and Dearborn streets. The building was of massive rough Athens marble, with cut trimmings, in the cruciform shape and Gothic style.' Beside the doorway stood a pillar of polished Scotch marble, and above were three niches holding stones from Scrooby Manor, Delft Haven and Plymouth Rock; the woodwork within was carved black walnut. 'This elegant church-edifice was destroyed by the great fire of 1871.' Its pastor in 1871 was the Rev. Leander T. Chamberlain (the directory). Ruger's view of 1868 and Davis's of 1871 both draw it a block south of Unity Church, across Dearborn Street from Washington Square's south-east corner. It replaces the massing block data/landmarks/research.json held here (new_england_congregational_1871).",
+  "phases": [
+    {
+      "id": "church_1867_1871",
+      "documented_range": {
+        "from": "1867-02-07",
+        "to": "1871-10-09",
+        "confidence": "attested",
+        "sources": [
+          "andreas_1885_v2"
+        ],
+        "note": "From its dedication, 7 February 1867, to the fire of 9 October 1871 (Andreas vol. 2, p. 429)."
+      },
+      "position": {
+        "utm_e": 447766.8,
+        "utm_n": 4638726.3,
+        "rotation_deg": 359.1,
+        "symbolic_location": "South-east corner of Dearborn and White Streets, North Side, its front to Dearborn Street, its side along White Street.",
+        "confidence": "inferred",
+        "sources": [
+          "andreas_1885_v2",
+          "edwards_chicago_directory_1871",
+          "ruger_1868_chicago_panorama"
+        ],
+        "note": "At 'the corner of White and Dearborn streets' (Andreas) and 'Dearborn, cor. White' (the directory). Which corner is not in the words. The plate draws the front with its doorway and rose window to the right and a long side running away to the left with the transept's rose-windowed gable at its far end, a walk along both, so the front and that side each face a street; Ruger (1868) draws the church a block south of Unity Church's twin spires with its long axis east and west and the transept's rose window to the north. Both fit the south-east corner, the front to Dearborn Street and the north side, with the transept, along White Street; the north-east corner (the research massing's choice) fits neither picture. Its front on the east building line of Dearborn Street and its transept's north end on the south building line of White Street, each 11 m off the 1871 plan's centrelines (data/context/1871.json junction Dearborn/White at local E 683.1 N 1371.5), the nave's side set back the transept's 5 m projection. The footprint's origin is local E 694.1 N 1330.5.",
+        "derivation": {
+          "method": "not_derivable",
+          "reason": "Set on the 1871 plan's street lines at the corner the sources name; no traced footprint of the building is in data/traces."
+        }
+      },
+      "footprint": {
+        "polygon": [
+          [
+            0,
+            5.0
+          ],
+          [
+            25.0,
+            5.0
+          ],
+          [
+            25.0,
+            0
+          ],
+          [
+            36.0,
+            0
+          ],
+          [
+            36.0,
+            5.0
+          ],
+          [
+            40.0,
+            5.0
+          ],
+          [
+            40.0,
+            9.0
+          ],
+          [
+            46.0,
+            9.0
+          ],
+          [
+            46.0,
+            21.0
+          ],
+          [
+            40.0,
+            21.0
+          ],
+          [
+            40.0,
+            25.0
+          ],
+          [
+            36.0,
+            25.0
+          ],
+          [
+            36.0,
+            30.0
+          ],
+          [
+            25.0,
+            30.0
+          ],
+          [
+            25.0,
+            25.0
+          ],
+          [
+            0,
+            25.0
+          ]
+        ],
+        "confidence": "reconstructed",
+        "sources": [
+          "andreas_1885_v2_north_division_plates"
+        ],
+        "note": "The cruciform plan is the plate's and the text's; its sizes are reconstructed from the plate's proportions on a 20 m nave (no source gives them)."
+      },
+      "form": {
+        "composition": {
+          "value": {
+            "confidence": "attested",
+            "fire": {
+              "fate": "burned",
+              "left": "walls",
+              "sources": [
+                "andreas_1885_v2_north_division_plates",
+                "andreas_1885_v2"
+              ],
+              "note": "'This elegant church-edifice was destroyed by the great fire of 1871' (Andreas vol. 2, p. 429); the plate of the ruin shows the gables standing."
+            },
+            "blocks": [
+              {
+                "name": "the nave, its great gable to Dearborn Street with the pointed doorway and the rose window over it, between pointed side lights",
+                "box": [
+                  0.0,
+                  5.0,
+                  40.0,
+                  25.0
+                ],
+                "storeys": [
+                  4.4,
+                  5.0
+                ],
+                "wall": "limestone_rubble",
+                "trim": "stone_trim",
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_north_division_plates",
+                  "andreas_1885_v2"
+                ],
+                "water_table": 0.6,
+                "belts": [
+                  1
+                ],
+                "cornice": {
+                  "kind": "light",
+                  "proj": 0.3,
+                  "material": "stone_trim"
+                },
+                "roof": {
+                  "kind": "gable",
+                  "h": 11.0,
+                  "eave": 0.45,
+                  "covering": "slate",
+                  "ridge": "x"
+                },
+                "faces": {
+                  "W": {
+                    "bays": {
+                      "at": [
+                        3.0,
+                        10.0,
+                        17.0
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "pointed",
+                        "w": 0.9,
+                        "h": 3.0,
+                        "sill": 1.0,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "pointed",
+                        "w": 0.8,
+                        "h": 3.0,
+                        "sill": 1.0,
+                        "hood": "none"
+                      }
+                    ],
+                    "override": [
+                      {
+                        "bays": [
+                          1
+                        ],
+                        "storeys": [
+                          0
+                        ],
+                        "kind": "door_pointed",
+                        "w": 3.0,
+                        "h": 4.3,
+                        "sill": 0.0
+                      },
+                      {
+                        "bays": [
+                          1
+                        ],
+                        "storeys": [
+                          1
+                        ],
+                        "kind": "oculus",
+                        "w": 4.8,
+                        "h": 4.8,
+                        "sill": 0.1
+                      }
+                    ],
+                    "pilasters": [
+                      {
+                        "s": 0.5,
+                        "w": 1.0,
+                        "proj": 0.7
+                      },
+                      {
+                        "s": 19.5,
+                        "w": 1.0,
+                        "proj": 0.7
+                      }
+                    ]
+                  },
+                  "N": {
+                    "bays": {
+                      "at": [
+                        4.0,
+                        9.0,
+                        14.0,
+                        19.0,
+                        38.0
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "pointed",
+                        "w": 0.8,
+                        "h": 2.8,
+                        "sill": 1.2,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "pointed",
+                        "w": 1.1,
+                        "h": 3.6,
+                        "sill": 0.8,
+                        "hood": "none"
+                      }
+                    ],
+                    "override": [
+                      {
+                        "bays": [
+                          3
+                        ],
+                        "storeys": [
+                          0
+                        ],
+                        "kind": "door_pointed",
+                        "w": 1.6,
+                        "h": 3.4,
+                        "sill": 0.0
+                      }
+                    ]
+                  },
+                  "S": {
+                    "bays": {
+                      "at": [
+                        4.0,
+                        9.0,
+                        14.0,
+                        19.0,
+                        38.0
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "pointed",
+                        "w": 0.8,
+                        "h": 2.8,
+                        "sill": 1.2,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "pointed",
+                        "w": 1.1,
+                        "h": 3.6,
+                        "sill": 0.8,
+                        "hood": "none"
+                      }
+                    ],
+                    "confidence": "reconstructed"
+                  },
+                  "E": {
+                    "bays": {
+                      "n": 1
+                    },
+                    "storeys": [
+                      null,
+                      {
+                        "kind": "pointed",
+                        "w": 2.4,
+                        "h": 4.2,
+                        "sill": 0.3,
+                        "hood": "none"
+                      }
+                    ],
+                    "confidence": "reconstructed"
+                  }
+                }
+              },
+              {
+                "name": "the transept, a rose window in each end gable",
+                "box": [
+                  25.0,
+                  0.0,
+                  36.0,
+                  30.0
+                ],
+                "storeys": [
+                  4.4,
+                  5.0
+                ],
+                "wall": "limestone_rubble",
+                "trim": "stone_trim",
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_north_division_plates",
+                  "andreas_1885_v2"
+                ],
+                "water_table": 0.6,
+                "belts": [
+                  1
+                ],
+                "cornice": {
+                  "kind": "light",
+                  "proj": 0.3,
+                  "material": "stone_trim"
+                },
+                "roof": {
+                  "kind": "gable",
+                  "h": 9.0,
+                  "eave": 0.45,
+                  "covering": "slate",
+                  "ridge": "y"
+                },
+                "faces": {
+                  "N": {
+                    "bays": {
+                      "at": [
+                        2.5,
+                        5.5,
+                        8.5
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "pointed",
+                        "w": 0.9,
+                        "h": 3.0,
+                        "sill": 1.0,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "pointed",
+                        "w": 0.8,
+                        "h": 3.0,
+                        "sill": 0.8,
+                        "hood": "none"
+                      }
+                    ],
+                    "override": [
+                      {
+                        "bays": [
+                          1
+                        ],
+                        "storeys": [
+                          1
+                        ],
+                        "kind": "oculus",
+                        "w": 4.2,
+                        "h": 4.2,
+                        "sill": 0.5
+                      }
+                    ]
+                  },
+                  "S": {
+                    "bays": {
+                      "at": [
+                        2.5,
+                        5.5,
+                        8.5
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "pointed",
+                        "w": 0.9,
+                        "h": 3.0,
+                        "sill": 1.0,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "pointed",
+                        "w": 0.8,
+                        "h": 3.0,
+                        "sill": 0.8,
+                        "hood": "none"
+                      }
+                    ],
+                    "override": [
+                      {
+                        "bays": [
+                          1
+                        ],
+                        "storeys": [
+                          1
+                        ],
+                        "kind": "oculus",
+                        "w": 4.2,
+                        "h": 4.2,
+                        "sill": 0.5
+                      }
+                    ],
+                    "confidence": "reconstructed"
+                  },
+                  "W": "blank",
+                  "E": "blank"
+                }
+              },
+              {
+                "name": "the chancel behind the transept",
+                "box": [
+                  40.0,
+                  9.0,
+                  46.0,
+                  21.0
+                ],
+                "storeys": [
+                  7.4
+                ],
+                "wall": "limestone_rubble",
+                "trim": "stone_trim",
+                "confidence": "reconstructed",
+                "sources": [
+                  "andreas_1885_v2"
+                ],
+                "water_table": 0.6,
+                "cornice": {
+                  "kind": "light",
+                  "proj": 0.25,
+                  "material": "stone_trim"
+                },
+                "roof": {
+                  "kind": "gable",
+                  "h": 6.0,
+                  "eave": 0.35,
+                  "covering": "slate",
+                  "ridge": "x"
+                },
+                "faces": {
+                  "E": {
+                    "bays": {
+                      "n": 1
+                    },
+                    "storeys": [
+                      {
+                        "kind": "pointed",
+                        "w": 2.0,
+                        "h": 4.6,
+                        "sill": 1.8,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "S": "blank",
+                  "N": "blank",
+                  "W": "none"
+                }
+              }
+            ],
+            "towers": [
+              {
+                "at": [
+                  0.4,
+                  5.5
+                ],
+                "z0": 9.4,
+                "plan": "square",
+                "wall": "limestone_rubble",
+                "stages": [
+                  {
+                    "w": 1.0,
+                    "h": 1.6,
+                    "cornice_proj": 0.08
+                  }
+                ],
+                "cap": {
+                  "kind": "pyramid",
+                  "h": 2.6,
+                  "covering": "stone_trim"
+                },
+                "finial": 0.6,
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_north_division_plates",
+                  "andreas_1885_v2"
+                ]
+              },
+              {
+                "at": [
+                  0.4,
+                  24.5
+                ],
+                "z0": 9.4,
+                "plan": "square",
+                "wall": "limestone_rubble",
+                "stages": [
+                  {
+                    "w": 1.0,
+                    "h": 1.6,
+                    "cornice_proj": 0.08
+                  }
+                ],
+                "cap": {
+                  "kind": "pyramid",
+                  "h": 2.6,
+                  "covering": "stone_trim"
+                },
+                "finial": 0.6,
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_north_division_plates",
+                  "andreas_1885_v2"
+                ]
+              },
+              {
+                "name": "the stone cross on the gable's apex",
+                "at": [
+                  0.3,
+                  15.0
+                ],
+                "z0": 20.4,
+                "plan": "square",
+                "wall": "limestone_rubble",
+                "stages": [
+                  {
+                    "w": 0.35,
+                    "h": 1.8,
+                    "cornice": false
+                  }
+                ],
+                "cap": {
+                  "kind": "flat"
+                },
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_north_division_plates",
+                  "andreas_1885_v2"
+                ]
+              },
+              {
+                "name": "the stone cross on the gable's apex",
+                "at": [
+                  30.5,
+                  29.7
+                ],
+                "z0": 18.4,
+                "plan": "square",
+                "wall": "limestone_rubble",
+                "stages": [
+                  {
+                    "w": 0.35,
+                    "h": 1.8,
+                    "cornice": false
+                  }
+                ],
+                "cap": {
+                  "kind": "flat"
+                },
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_north_division_plates",
+                  "andreas_1885_v2"
+                ]
+              }
+            ],
+            "note": "Read off the plate 'New England Church' (Andreas vol. 2, p. 429), drawn from the north-west across the corner of Dearborn and White Streets: a cruciform Gothic church of massive rough Athens marble with cut trimmings (the text on the same page), its great gable to Dearborn Street with the pointed doorway and the rose window over it, the side along White Street with its paired lancets and side door, the transept toward the back with a rose window in its gable to White Street, the steep slate roof with stone crosses on the gables. Ruger's view of 1868 draws it a block south of the twin spires of Unity Church, its long axis east and west and the transept's rose window to the north. Reconstructed: the sizes (no text gives them; the plate's proportions are set to a 20 m nave), the south side, the chancel and the back. Not built: the small gabled dormers on the roof's slope, which the generator does not make.",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1885_v2",
+              "ruger_1868_chicago_panorama",
+              "davis_harpers_1871_birds_eye_view"
+            ]
+          },
+          "confidence": "attested",
+          "sources": [
+            "andreas_1885_v2_north_division_plates",
+            "andreas_1885_v2",
+            "ruger_1868_chicago_panorama"
+          ],
+          "note": "Built to the plate; see the research note and L-1871-birdseye-match-4005."
+        }
+      }
+    }
+  ]
+}

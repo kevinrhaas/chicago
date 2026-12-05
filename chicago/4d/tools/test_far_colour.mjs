@@ -84,6 +84,26 @@ test('the studs close up and the wall\'s two halves survive, every attribute kep
   for (const v of t.geo.getIndex().array) assert(v < count);
 });
 
+test('measured reach includes a collapsed pool that emits no twin vertex', () => {
+  const points = [], normals = [], indices = [];
+  const face = coordinates => {
+    const start = points.length / 3;
+    points.push(...coordinates);
+    normals.push(0, 0, 1, 0, 0, 1, 0, 0, 1);
+    indices.push(start, start + 1, start + 2);
+  };
+  face([0, 0, 0, 2, 0, 0, 0, 2, 0]);
+  for (let i = 0; i < 510; i++) face([4, 0, 0, 4.375, 0, 0, 4, .375, 0]);
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(points, 3));
+  g.setAttribute('normal', new T.Float32BufferAttribute(normals, 3));
+  g.setIndex(indices);
+  const measured = S.shadowTwin(g, .5, { byNormal: true, measureReach: true });
+  assert.equal(measured.twinTriangles, 1);
+  assert.equal(measured.reach, Math.hypot(.25, .125));
+  assert(measured.reach < S.twinReachM(.5));
+});
+
 test('no normals, no colour twin; a coarse piece is left whole', () => {
   const g = studdedWall(); g.deleteAttribute('normal');
   assert.equal(S.shadowTwin(g, C.CELL_M, { byNormal: true }), null);

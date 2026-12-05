@@ -72,7 +72,11 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # T-3955 (2026-12-04): twenty-two new records for the 1871 buildings the Chicago Illustrated plates
 # and the stereographs show (each plate's crop, Greene's and Clark's pictures) read 369 606; 374 000,
 # the compressed first-open limit unchanged, nothing cut.
-INDEX_BUDGET = 374_000
+# T-4005 (2026-12-04): the bird's-eye-view round's records (Flint's 1872 view, the court's 1892
+# statement of the Illinois Central's lake front, Andreas's division plates, and the West Side
+# churches' and college's own histories) read about 376 000; 382 000, the compressed first-open
+# limit unchanged, nothing cut.
+INDEX_BUDGET = 382_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}

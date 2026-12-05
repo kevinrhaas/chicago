@@ -265,6 +265,15 @@ ok(kinds.has('ahead') && kinds.has('fleeing'), `ahead of it and running from it 
     const ids = [...(st.stage.teams ?? []).map((t) => t.team), ...(p.stage?.teams ?? []).map((t) => t.team)];
     ok(new Set(ids).size === ids.length, `${st.id}: no team taken twice`);
   }
+  // T-3830: free roam's own scenes (data/fire/1871_scenes.json): No. 5 at Forquer and Jefferson at 9:35.
+  const roam = fsc.roamScenes(read('data/fire/1871_scenes.json'));
+  const no5 = roam.find((s) => s.id === 'roam:chicago-no5');
+  ok(no5 && no5.m === minutesOf('1871-10-08T21:35') && no5.teams, 'No. 5\'s scene at 9:35, with its own teams');
+  const all = [...stops, ...roam];
+  ok(fsc.stopAt(all, { visitor: no5.anchor, minute: no5.m })?.id === no5.id, 'No. 5 plays at Taylor and Jefferson at 9:35');
+  ok(fsc.stopAt(all, { visitor: no5.anchor, minute: no5.m, current: 'oleary-barn' })?.id === no5.id, 'and not the barn\'s, which is nearer its own stand');
+  ok(fsc.stopAt(all, { visitor: stops.find((s) => s.id === 'oleary-barn').anchor, minute: minutesOf('1871-10-08T21:00') })?.id === 'oleary-barn', 'the barn still plays at the barn at nine');
+  ok(!fsc.stopAt(all, { visitor: no5.anchor, minute: minutesOf('1871-10-08T21:10') }) || fsc.stopAt(all, { visitor: no5.anchor, minute: minutesOf('1871-10-08T21:10') }).id !== no5.id, 'No. 5 is not there before it came');
   const barnStop = stops.find((s) => s.id === 'oleary-barn');
   ok(!fsc.stopAt(stops, { visitor: barnStop.anchor, minute: minutesOf('1871-10-08T20:57') }) && fsc.stopAt(stops, { visitor: barnStop.anchor, minute: minutesOf('1871-10-08T21:00') })?.id === 'oleary-barn',
     'the barn\'s neighbours come out once it has caught, not as free roam opens three minutes before');
