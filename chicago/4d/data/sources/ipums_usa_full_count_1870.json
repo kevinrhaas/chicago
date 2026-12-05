@@ -1,0 +1,26 @@
+{
+ "id": "ipums_usa_full_count_1870",
+ "type": "dataset",
+ "citation": "Steven Ruggles, Catherine A. Fitch, Ronald Goeken, J. David Hacker, Matt A. Nelson, Evan Roberts, Megan Schouweiler and Matthew Sobek, IPUMS Ancestry Full Count Database: Version 4.0 [dataset] (Minneapolis, MN: IPUMS, 2024), the 1870 census of population; https://doi.org/10.18128/D014.V4.0",
+ "author": "IPUMS, University of Minnesota",
+ "date": "2024",
+ "describes_date": "1870-06-01",
+ "repository": "IPUMS USA extract system (usa.ipums.org), read through its API by a GitHub Actions run with the owner's free account.",
+ "url": "https://usa.ipums.org/usa/full_count.shtml",
+ "locator": "1870 full count sample, people with CITY = Chicago (1190): SERIAL, PERNUM, GQ, RELATE, RELATED, AGE, SEX, BPL, OCC1950.",
+ "tier": 1,
+ "rights_status": "restricted",
+ "rights_note": "IPUMS's terms of use forbid redistributing its microdata. Only tables of counts are kept (data/context/1871/households_1870.json, every cell of ten or more households); no record leaves the Actions run that reads them.",
+ "asset_use": "cross_check",
+ "verified": false,
+ "access_notes": "Registered 2026-12-04/05 (T-4014): the owner's free IPUMS account, API key held as the IPUMS_API_KEY Actions secret. The public full count is anonymous: no names, no street addresses.",
+ "what_it_supplies": [
+  "the sizes and shapes of Chicago's households in June 1870 (head, spouse, children, relatives, boarders, servants)",
+  "household heads' ages, birthplaces and occupation groups, as counts"
+ ],
+ "what_it_does_not_supply": [
+  "any person's name or address",
+  "which household lived in which house"
+ ],
+ "note": "Feeds the 1871 houses' generated households (reconstructed, L-1871-residents-4014)."
+}
