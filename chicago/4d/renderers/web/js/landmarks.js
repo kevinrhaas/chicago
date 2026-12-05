@@ -161,6 +161,11 @@ const GROUND_REACH_RISE = 6;
 // T-4001: at `light` in 1871 a landmark cell further than this is not drawn: the stock yards seen
 // from State Street, half lost in the haze, were 12,000 of a phone's triangles at its worst stand.
 const LANDMARK_REACH_LIGHT_M = 6000;
+// T-4007: and a low landmark (a works, a church without a spire, a hall: its top under
+// LANDMARK_LOW_TOP_M) at `light` in 1871 is not drawn past this: the four hundred the directory
+// placed stand a few pixels high across the South and West Sides from downtown.
+const LANDMARK_LOW_TOP_M = 22;
+const LANDMARK_LOW_REACH_LIGHT_M = 900;
 const LANDMARK_REACH_RISE = 20;   // and this much further for every metre the eye is over 20 m (the air view keeps them)
 const VIEW_PAD_M = 8;             // T-4001: a cell's box padded this much before it is held to the view (the eye has moved for the frame)
 const GROUND_FINE_M = 10;          // the finest a triangle is cut where ground and water meet
@@ -1046,7 +1051,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
       if (!boxed) { m.visible = true; continue; }
       const b = m.geometry.boundingBox;
       const dx = Math.max(b.min.x - cx, 0, cx - b.max.x); const dz = Math.max(b.min.z - cz, 0, cz - b.max.z);
-      const far = LANDMARK_REACH_LIGHT_M + Math.max(0, camera.position.y - 20) * LANDMARK_REACH_RISE;
+      const far = (m.userData.low ? LANDMARK_LOW_REACH_LIGHT_M : LANDMARK_REACH_LIGHT_M) + Math.max(0, camera.position.y - 20) * LANDMARK_REACH_RISE;
       m.visible = dx * dx + dz * dz < far * far && inView(m);
     }
     for (const m of viewCells) m.visible = !boxed || inView(m);
@@ -1068,7 +1073,8 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   // triangles wherever a cell is seen, at every tier. Each cell keeps its own pick and fire ranges.
   const byCell = new Map();
   for (const r of ranges) {
-    const key = `${Math.floor(r.row.e / GROUND_CELL_M)},${Math.floor(r.row.n / GROUND_CELL_M)}`;
+    const low = lightCells && (r.row.landmark?.top ?? Infinity) < LANDMARK_LOW_TOP_M;   // T-4007
+    const key = `${Math.floor(r.row.e / GROUND_CELL_M)},${Math.floor(r.row.n / GROUND_CELL_M)}${low ? ':low' : ''}`;
     let list = byCell.get(key); if (!list) byCell.set(key, list = []);
     list.push(r);
   }
@@ -1098,7 +1104,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = `landmarks:${doc.scene}:${key}`;
     mesh.castShadow = detail !== 'light'; mesh.receiveShadow = true;
-    mesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: tris, ranges: cellRanges, rows: list.map((r) => r.row) };
+    mesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: tris, ranges: cellRanges, rows: list.map((r) => r.row), low: key.endsWith(':low') };
     // T-3859: in 1871 the fire clock burns a landmark with the blocks round it (city-fire.js
     // binds a far-tier mesh by its ranges; its paint is the byte colour it chars).
     if (fireTier) mesh.userData.contextTier = 'far';

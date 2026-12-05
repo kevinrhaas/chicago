@@ -6428,6 +6428,14 @@ async function boot() {
       hud.say('Nothing there — aim at a building');
       return null;
     }
+    // T-4007: an 1871 context building's occupancy loads on the first pick; a card drawn
+    // before it landed is filled in place and drawn again where it is still open.
+    const refill = contextCity?.occupancyFor?.(hit.record);
+    if (refill) void refill.then((changed) => {
+      if (!changed) return;
+      if (handInspect?.id === hit.record.id) openBuilding(hit.record.id, { record: hit.record });
+      else if (popup.openId === hit.record.id) popup.show(hit.record, { fromSign: !!hit.fromSign });
+    }).catch(() => {});
     // Layer-owned records (streets, lamps, tunnels, boats) use the same Inspect reader.
     if (by === 'hand' && openBuilding(hit.record.id, { record: hit.record })) return hit;
     popup.show(hit.record, { fromSign: !!hit.fromSign });

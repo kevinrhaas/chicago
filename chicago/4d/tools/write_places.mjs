@@ -240,7 +240,8 @@ export function writePlaces(site, { imports = defaultImports, privatePreview = f
       if (nested && library) {
         const dest = path.join(staged, '_furniture');
         mkdirSync(dest);
-        for (const name of new Set(['catalog.json', ...library.pieces.map((piece) => piece.model)])) {
+        for (const name of new Set(['catalog.json', ...library.pieces.flatMap(piece => piece.thumbnail && existsSync(path.join(library.directory, piece.thumbnail))
+          ? [piece.model, piece.thumbnail] : [piece.model])])) {
           copyFileSync(path.join(library.directory, name), path.join(dest, name));
         }
       }

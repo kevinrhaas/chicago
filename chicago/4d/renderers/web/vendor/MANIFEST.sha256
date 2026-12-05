@@ -25,3 +25,5 @@ f45dec15334f0cbbb8de8cfee6c24c92e3f592f4263d80c1c9b22303cc948a35  polecat-shell-
 90fb0d150e30bd5949ac085d9e85addd582a61d4ae00ea848f7265be00b8841e  polecat-shell-0.6.3/theme.js
 0c153e3b4f8e372546e18d757c09331045dcd2b32d24b3ef057242bc9cd71777  polecat-shell-0.6.3/tokens.css
 29f074d443b4c9d4a5ae9fa9f7810dfc85195c029fe5e58b14b10f888e2d357f  polecat-shell-0.6.3/ui.js
+318c588c527d03528a60610a4fc420018375a5c1bcf520e48f3666c5bc28d90d  three-0.185.1/addons/exporters/GLTFExporter.js
+6a8a2f033b0f39480be0d1a289063a1c66ea58bab14cc49498ca03827aade5ee  three-0.185.1/addons/utils/WebGLTextureUtils.js

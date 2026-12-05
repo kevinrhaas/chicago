@@ -1,0 +1,276 @@
+{
+  "ticket": "T-2546",
+  "measured": {
+    "on": "2026-12-04T21:15:20.479Z",
+    "build": "1c7ec5c0",
+    "machine": "Intel(R) Xeon(R) 6975P-C ×4",
+    "seconds": 298,
+    "method": "published year door, welcome entered at spawn, 3 frames + 1 s, texture residency let finish its uploads, two forced GCs; heap and backing store from Runtime.getHeapUsage; GPU from a WebGL allocation meter"
+  },
+  "rows": [
+    {
+      "year": "1904",
+      "viewport": "desktop",
+      "label": "desktop 1280x800",
+      "tier": "full",
+      "pixelRatio": 1,
+      "keepGeometry": false,
+      "device": {
+        "cls": "standard",
+        "why": "a software rasteriser: the platform default, not benchmarked",
+        "chromeos": false,
+        "touch": false,
+        "detail": "full",
+        "lowMemory": false,
+        "drawn": {
+          "people": 10,
+          "parkedVehicles": 1,
+          "parkedTeams": 1,
+          "standingHorses": 0,
+          "townTransport": 0
+        }
+      },
+      "totals": {
+        "jsHeap": 123614704,
+        "arrayBuffers": 902158903,
+        "gpuBuffers": 379541298,
+        "gpuTextures": 379986391,
+        "gpuRenderbuffers": 3676164,
+        "total": 1785301296
+      },
+      "gl": {
+        "gpuBuffers": 379541298,
+        "gpuTextures": 376310227,
+        "gpuRenderbuffers": 3676164,
+        "liveBuffers": 3535,
+        "liveTextures": 1379,
+        "liveRenderbuffers": 9,
+        "liveFramebuffers": 17,
+        "livePrograms": 103
+      },
+      "heapTotal": 127606784,
+      "shadowMapBytes": 134217728,
+      "textures": {
+        "distinct": 1192,
+        "images": 152
+      },
+      "layers": [
+        {
+          "name": "structures",
+          "cpuKept": 290970190,
+          "gpuGeometry": 290970190,
+          "textureBytes": 1317079392,
+          "textures": 1114,
+          "geometries": 692,
+          "cpuNeverUploaded": 0
+        },
+        {
+          "name": "front-yards",
+          "cpuKept": 39314366,
+          "gpuGeometry": 39314366,
+          "textureBytes": 0,
+          "textures": 0,
+          "geometries": 6,
+          "cpuNeverUploaded": 0
+        },
+        {
+          "name": "railway",
+          "cpuKept": 5636088,
+          "gpuGeometry": 17794616,
+          "textureBytes": 35651576,
+          "textures": 26,
+          "geometries": 27,
+          "cpuNeverUploaded": 5149656
+        },
+        {
+          "name": "street-trees",
+          "cpuKept": 29459722,
+          "gpuGeometry": 29459722,
+          "textureBytes": 0,
+          "textures": 3,
+          "geometries": 4,
+          "cpuNeverUploaded": 0
+        },
+        {
+          "name": "parked-transport",
+          "cpuKept": 5579676,
+          "gpuGeometry": 5579676,
+          "textureBytes": 23068670,
+          "textures": 6,
+          "geometries": 76,
+          "cpuNeverUploaded": 0
+        },
+        {
+          "name": "context",
+          "cpuKept": 15457990,
+          "gpuGeometry": 15457990,
+          "textureBytes": 0,
+          "textures": 0,
+          "geometries": 72,
+          "cpuNeverUploaded": 0
+        },
+        {
+          "name": "terrain",
+          "cpuKept": 11185468,
+          "gpuGeometry": 11185468,
+          "textureBytes": 87381,
+          "textures": 1,
+          "geometries": 111,
+          "cpuNeverUploaded": 0
+        },
+        {
+          "name": "back-yards",
+          "cpuKept": 5157052,
+          "gpuGeometry": 5157052,
+          "textureBytes": 7864720,
+          "textures": 16,
+          "geometries": 101,
+          "cpuNeverUploaded": 0
+        },
+        {
+          "name": "street-grid",
+          "cpuKept": 4567152,
+          "gpuGeometry": 4567152,
+          "textureBytes": 7340592,
+          "textures": 21,
+          "geometries": 19,
+          "cpuNeverUploaded": 0
+        },
+        {
+          "name": "name-cards",
+          "cpuKept": 1500,
+          "gpuGeometry": 1500,
+          "textureBytes": 7077888,
+          "textures": 1,
+          "geometries": 1,
+          "cpuNeverUploaded": 0
+        },
+        {
+          "name": "house-doors",
+          "cpuKept": 1154596,
+          "gpuGeometry": 1154596,
+          "textureBytes": 0,
+          "textures": 0,
+          "geometries": 151,
+          "cpuNeverUploaded": 0
+        },
+        {
+          "name": "house-numbers",
+          "cpuKept": 96768,
+          "gpuGeometry": 96768,
+          "textureBytes": 1398101,
+          "textures": 1,
+          "geometries": 1,
+          "cpuNeverUploaded": 0
+        },
+        {
+          "name": "street-furniture",
+          "cpuKept": 369552,
+          "gpuGeometry": 369552,
+          "textureBytes": 316757,
+          "textures": 2,
+          "geometries": 19,
+          "cpuNeverUploaded": 0
+        },
+        {
+          "name": "crowd",
+          "cpuKept": 112140,
+          "gpuGeometry": 112140,
+          "textureBytes": 0,
+          "textures": 0,
+          "geometries": 1,
+          "cpuNeverUploaded": 0
+        },
+        {
+          "name": "coach-house",
+          "cpuKept": 64950,
+          "gpuGeometry": 64950,
+          "textureBytes": 0,
+          "textures": 0,
+          "geometries": 8,
+          "cpuNeverUploaded": 0
+        },
+        {
+          "name": "humans",
+          "cpuKept": 1680,
+          "gpuGeometry": 1680,
+          "textureBytes": 87381,
+          "textures": 1,
+          "geometries": 2,
+          "cpuNeverUploaded": 0
+        },
+        {
+          "name": "traffic-cards",
+          "cpuKept": 1164,
+          "gpuGeometry": 1164,
+          "textureBytes": 0,
+          "textures": 0,
+          "geometries": 1,
+          "cpuNeverUploaded": 0
+        },
+        {
+          "name": "sky",
+          "cpuKept": 840,
+          "gpuGeometry": 840,
+          "textureBytes": 0,
+          "textures": 0,
+          "geometries": 1,
+          "cpuNeverUploaded": 0
+        }
+      ],
+      "layerSum": {
+        "cpuKept": 409130894,
+        "gpuGeometry": 421289422,
+        "textureBytes": 1399972458,
+        "cpuNeverUploaded": 5149656
+      },
+      "uploadRelease": {
+        "geometries": 21,
+        "attributes": 123,
+        "bytes": 28350116,
+        "keptForHarness": false,
+        "sources": 0,
+        "sourceBytes": 0,
+        "images": 0,
+        "imageBytes": 0,
+        "compressed": 41,
+        "compressedBytes": 84586224,
+        "boundsRows": 1807,
+        "boundsBytes": 74087
+      },
+      "residency": {
+        "pendingAtRead": 0,
+        "settleMs": 60,
+        "resident": 68,
+        "sources": 73,
+        "residentBytes": 113947072,
+        "budgetBytes": 536870912,
+        "wantedBytes": 113947072,
+        "pending": 0,
+        "uploads": 0,
+        "evictions": 5,
+        "overBudget": 0
+      },
+      "ktx2": {
+        "enabled": true,
+        "reason": "on",
+        "dropTopMip": false,
+        "glb": "shared",
+        "formats": [
+          "dxt",
+          "bptc"
+        ],
+        "sheets": {
+          "ktx2": 47,
+          "fallback": 0,
+          "gpuBytes": 35652864,
+          "failed": []
+        }
+      },
+      "errors": [],
+      "seconds": {
+        "boot": 298
+      }
+    }
+  ]
+}
