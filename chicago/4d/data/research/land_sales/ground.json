@@ -35,18 +35,18 @@
       "block_not_on_the_sheet": 0,
       "description_not_read": 3
     },
-    "structures_placed": 1212,
-    "structures_reached": 157,
+    "structures_placed": 1226,
+    "structures_reached": 159,
     "structures_reached_by_grade": {
-      "inferred": 46,
-      "reconstructed": 111
+      "inferred": 47,
+      "reconstructed": 112
     },
     "structures_unreached_by_section": {
-      "09": 625,
+      "09": 626,
       "10": 4,
-      "15": 8,
-      "16": 88,
-      "outside the four sections": 330
+      "15": 10,
+      "16": 90,
+      "outside the four sections": 337
     },
     "school_section": {
       "parcels": {
@@ -2246,6 +2246,10 @@
           "margin_m": 138.7
         },
         {
+          "id": "holy_name_cathedral_1871",
+          "margin_m": 18.6
+        },
+        {
           "id": "huck_hose_house_1871",
           "margin_m": 178.6
         },
@@ -2832,6 +2836,10 @@
           "margin_m": 50.8
         },
         {
+          "id": "lill_diversey_brewery_1871",
+          "margin_m": 77.5
+        },
+        {
           "id": "north_pier",
           "margin_m": 3.3
         },
@@ -3159,6 +3167,10 @@
         {
           "id": "lake_house_construction",
           "margin_m": 50.8
+        },
+        {
+          "id": "lill_diversey_brewery_1871",
+          "margin_m": 77.5
         },
         {
           "id": "north_pier",
@@ -40149,6 +40161,7 @@
       "matteson_house_1871",
       "mckee_log_house",
       "merchants_insurance_building_1871",
+      "methodist_church_block_1871",
       "miller_house",
       "miller_tannery",
       "miller_tanyard_bark_shed",
@@ -40693,9 +40706,11 @@
     ],
     "15": [
       "first_baptist_church_1871",
+      "first_presbyterian_church_1871",
       "michigan_avenue_hotel_1871",
       "park_row_1871",
       "plymouth_congregational_church_1871",
+      "st_marys_church_1871",
       "st_pauls_universalist_church_1871",
       "terrace_row_1871",
       "trinity_episcopal_church_1871",
@@ -40726,6 +40741,7 @@
       "grand_pacific_hotel_1871",
       "green_room_saloon_1871",
       "heacock_house_monroe",
+      "honore_block_1871",
       "huntoon_house_1871",
       "madison_dearborn_sw_corner_block_1871",
       "madison_front_west_of_corner_block_1871",
@@ -40784,6 +40800,7 @@
       "rock_island_elevator_a_1871",
       "roelle_works_1871",
       "second_precinct_police_station_1871",
+      "st_patricks_church_1871",
       "st_pauls_church_1871",
       "st_pauls_priests_house_1871",
       "st_pauls_school_1871",
@@ -40823,6 +40840,7 @@
       "elbridge_keith_house_1900_prairie",
       "elbridge_keith_house_1900_prairie_coach_house",
       "eye_ear_infirmary_1871",
+      "first_congregational_church_1871",
       "first_presbyterian_church_2029_indiana",
       "first_presbyterian_church_2029_indiana_dwelling",
       "first_presbyterian_church_2029_indiana_stable",
@@ -40843,6 +40861,7 @@
       "hibbard_house_1701_prairie_coach_house",
       "high_house_2021_prairie",
       "high_house_2021_prairie_coach_house",
+      "holy_family_church_1871",
       "house_1600_prairie",
       "house_1601_indiana",
       "house_1601_prairie",
@@ -41057,10 +41076,12 @@
       "moulton_lowden_house_1912_prairie_coach_house",
       "murdoch_house_2130_prairie",
       "murdoch_house_2130_prairie_coach_house",
+      "new_england_congregational_church_1871",
       "ogden_house_1871",
       "old_city_cemetery_1871",
       "otis_house_2033_prairie",
       "otis_house_2033_prairie_coach_house",
+      "peoples_gas_works_1871",
       "pullman_glasshouse_1800_calumet_east",
       "pullman_glasshouse_1800_calumet_east_end",
       "pullman_glasshouse_1800_calumet_north",
@@ -41096,6 +41117,8 @@
       "south_branch_police_station_1871",
       "spalding_house_1637_prairie",
       "spalding_house_1637_prairie_coach_house",
+      "st_ignatius_college_1871",
+      "st_josephs_church_1871",
       "st_lukes_hospital_1871",
       "st_michaels_church_1871",
       "stone_house_2035_prairie",
@@ -41107,6 +41130,7 @@
       "tucker_smith_house_2140_prairie",
       "tucker_smith_house_2140_prairie_alley_building",
       "tucker_smith_house_2140_prairie_coach_house",
+      "union_park_congregational_church_1871",
       "union_park_police_station_1871",
       "unity_church_unitarian_1871",
       "university_grounds_1871",

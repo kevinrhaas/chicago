@@ -3442,8 +3442,117 @@
       ],
       "projection": "mitchell_1870_affine_28fit_8check",
       "raster_reading_note": "Re-read the water between Lake Park and the Illinois Central embankment. East water bank is near pixel 1519, track centre near 1523 and outer lake edge near 1534; these distinct printed lines were previously conflated. Southern lagoon tapers closed near Park Place (pixel y1853), before Twelfth Street. Widths remain small-scale map interpretation, not an engineering survey.",
-      "filled_north_of_n_m": -440.0,
-      "fill_note": "T-3888: the polygon is Mitchell's 1870 reading, its north end at Randolph Street; by the spring of 1871 the water north of local N -440 m (south of Washington Street) was filled, and the generator cuts the lagoon there, moving each vertex north of the line along its edge to the line. The base-ball club's grounds, granted in Lake Park in March 1871 'between Randolph and Madison streets' (Chicago Tribune, 28 January 1871) and drawn by Davis across Michigan Avenue from Dearborn Park, stood on the filled ground (Colbert and Chamberlin p. 140: some fourteen acres filled). Reconstructed: where the fill ended."
+      "filled_north_of_n_m": -560.0,
+      "fill_note": "T-3888: the polygon is Mitchell's 1870 reading, its north end at Randolph Street; by the spring of 1871 the water north of the basin's head was filled, and the generator cuts the lagoon at local N -560 m (moving each vertex north of the line along its edge to the line); the basin's rounded head north of that line is lake_park_basin_head_1871's (T-4005). The base-ball club's grounds, granted in Lake Park in March 1871 'between Randolph and Madison streets' (Chicago Tribune, 28 January 1871) and drawn by Davis across Michigan Avenue from Dearborn Park, stood on the filled ground (Colbert and Chamberlin p. 140: some fourteen acres filled). Reconstructed: where the fill ended."
+    },
+    {
+      "id": "lake_park_basin_head_1871",
+      "polygon": [
+        [
+          1174.6,
+          -600.0
+        ],
+        [
+          1174.0,
+          -525.0
+        ],
+        [
+          1178.0,
+          -500.0
+        ],
+        [
+          1189.0,
+          -482.0
+        ],
+        [
+          1205.0,
+          -470.0
+        ],
+        [
+          1224.0,
+          -465.0
+        ],
+        [
+          1244.0,
+          -467.0
+        ],
+        [
+          1262.0,
+          -474.0
+        ],
+        [
+          1278.0,
+          -484.0
+        ],
+        [
+          1294.0,
+          -492.0
+        ],
+        [
+          1310.0,
+          -495.0
+        ],
+        [
+          1335.0,
+          -497.0
+        ],
+        [
+          1365.0,
+          -497.0
+        ],
+        [
+          1365.0,
+          -2140.0
+        ],
+        [
+          1300.0,
+          -2140.0
+        ],
+        [
+          1293.0,
+          -2094.0
+        ],
+        [
+          1287.0,
+          -2035.0
+        ],
+        [
+          1282.6,
+          -2014.48
+        ],
+        [
+          1277.5,
+          -1797.04
+        ],
+        [
+          1275.3,
+          -1325.25
+        ],
+        [
+          1272.2,
+          -660.64
+        ],
+        [
+          1272.0,
+          -600.0
+        ],
+        [
+          1174.6,
+          -600.0
+        ]
+      ],
+      "water_level_m": 0,
+      "sources": [
+        "davis_harpers_1871_birds_eye_view",
+        "flint_1872_chicago_before_conflagration",
+        "ruger_1868_chicago_panorama",
+        "loc_stereo_1s47908_carbutt_view_from_breakwater",
+        "us_reports_146_387_illinois_central_v_illinois"
+      ],
+      "grade": "reconstructed",
+      "ticket": "T-4005",
+      "liberties": "The basin's head and the water under the Illinois Central's trestle, as the period views draw them; no map of 1871 draws either. Its rounded head about 50 m south of the ball ground's fence and its line are read off Davis 1871 and Flint 1872 (the head round, open made ground between it and the ball ground); the water east of the lagoon's mapped edge out to the railway's breakwater is the open water the trestle stood in (Carbutt's 'View from the Breakwater'; Ruger 1868 draws the pile trestle and the breakwater beyond it; the Supreme Court's statement of the case, 146 U.S. 387 at 403: 'The tracks northward from Twelfth street were laid upon piling placed in the waters of the lake'). The breakwater itself is laid by tools/lay_railways_1871.py (data/railway/1871_spec.json `breakwater`). The court says the company later filled the space between the breakwater and its tracks, 'or nearly all of it'; when is not read, and the 1868-1871 views draw water there. Reconstructed (L-1871-birdseye-match-4005).",
+      "note": "Joined to lake_park_lagoon (cut at local N -560 m; this overlaps it to -600 m so the cut is inside water) and to the lake past the Mitchell shore; its east side lies beyond the shore on purpose. Not a reading of the Mitchell raster: it carries no source_pixels."
     }
   ],
   "streets": [

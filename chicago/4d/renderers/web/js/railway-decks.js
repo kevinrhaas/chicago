@@ -226,7 +226,7 @@ export function buildCribs({ edge, maps, confidence = null }) {
   const runs = (edge?.runs ?? []).filter((r) => (r.face ?? []).length >= 2);
   const census = { cribs_m: 0, piles: 0, headers: 0, riprap: 0 };
   if (!runs.length) return { group, census, dispose() {} };
-  const top = edge.top_m ?? 3.25; const toe = edge.toe_m ?? -1.1;
+  const topAll = edge.top_m ?? 3.25; const toe = edge.toe_m ?? -1.1;
   const course = edge.course_m ?? 0.32; const gap = edge.gap_m ?? 0.3;
   const pitch = course + gap;
   const lib = (id) => maps?.get?.(id) ?? null;
@@ -250,6 +250,8 @@ export function buildCribs({ edge, maps, confidence = null }) {
   const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   for (const r of runs) {
     const F = r.face; const I = r.inner; const O = r.outward;
+    // T-4005: a run may carry its own top (the breakwater's, below the rails)
+    const top = r.top_m ?? topAll;
     let run = 0;
     for (let i = 0; i + 1 < F.length; i += 1) {
       const [ea, na] = F[i]; const [eb, nb] = F[i + 1];
@@ -281,7 +283,7 @@ export function buildCribs({ edge, maps, confidence = null }) {
       const mv = span(madeLib, 4);
       quad(made, [at(ea, na, 0.36, oa, top - 0.01), at(eb, nb, 0.36, ob, top - 0.01), [ib, top - 0.01, -jb], [ia, top - 0.01, -ja]],
         [0, 1, 0], [[ea / mv, na / mv], [eb / mv, nb / mv], [ib / mv, jb / mv], [ia / mv, ja / mv]]);
-      piles.push({ e: ea + oa[0] * 0.32, n: na + oa[1] * 0.32, k: piles.length });
+      piles.push({ e: ea + oa[0] * 0.32, n: na + oa[1] * 0.32, k: piles.length, top });
       for (let c = Math.round(seg * (edge.riprap_per_m ?? 0.8) * (0.6 + rand() * 0.8)); c > 0; c -= 1) {
         const f = rand(); const out = 0.5 + rand() * 2.6;
         const e = ea + (eb - ea) * f + on[0] * out; const n = na + (nb - na) * f + on[1] * out;
@@ -343,7 +345,7 @@ export function buildCribs({ edge, maps, confidence = null }) {
   const pGeo = new THREE.CylinderGeometry(pr * 0.92, pr, 1, 8, 1, false); pGeo.translate(0, 0.5, 0);
   inst('railway-crib-piles', pGeo, mat('railway-crib-piles', null, 0x5a5146), piles, (p) => {
     q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), (p.k * 2.399) % 6.283);
-    m4.compose(v3.set(p.e, -2.5, -p.n), q, s3.set(1, top + 2.5 + 0.22 + ((p.k * 7) % 5) * 0.03, 1));
+    m4.compose(v3.set(p.e, -2.5, -p.n), q, s3.set(1, p.top + 2.5 + 0.22 + ((p.k * 7) % 5) * 0.03, 1));
   });
   const rGeo = new THREE.DodecahedronGeometry(0.5, 0);
   inst('railway-crib-riprap', rGeo, mat('railway-crib-riprap', blockLib, 0x8f897d), rocks, (r) => {

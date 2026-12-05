@@ -142,9 +142,7 @@
    "id": "st_marys_madison_wabash_1871",
    "name": "St. Mary's Church (Catholic)",
    "kind": "church",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "division": "s",
     "ns": "Wabash",
@@ -170,7 +168,7 @@
    "position_grade": "reconstructed",
    "form_grade": "reconstructed",
    "burned_1871": true,
-   "note": "The directory names the corner of the two streets, not which of its four; the south-west is this project's choice."
+   "note": "The directory names the corner of the two streets, not which of its four; the south-west is this project's choice. Withdrawn from 1871 by T-4005 (2026-12-04): the church is built as its own structure, data/structures/st_marys_church_1871.json, to the bird's-eye views and Andreas; this generic massing is kept as the record of the first reading."
   },
   {
    "id": "church_of_the_messiah_1871",
@@ -248,9 +246,7 @@
    "id": "first_presbyterian_wabash_1871",
    "name": "First Presbyterian Church",
    "kind": "church",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "division": "s",
     "ns": "Wabash",
@@ -280,7 +276,7 @@
    "position_grade": "inferred",
    "form_grade": "reconstructed",
    "burned_1871": true,
-   "note": "The directory gives the block; which side of the avenue is this project's choice."
+   "note": "The directory gives the block; which side of the avenue is this project's choice. Withdrawn from 1871 by T-4005 (2026-12-04): the church is built as its own structure, data/structures/first_presbyterian_church_1871.json, to the bird's-eye views and Andreas; this generic massing is kept as the record of the first reading."
   },
   {
    "id": "sinai_congregation_1871",
@@ -628,7 +624,6 @@
    "name": "St. Patrick's Church (Catholic)",
    "kind": "church",
    "years": [
-    "1871",
     "1904"
    ],
    "at": {
@@ -661,14 +656,14 @@
    "grade": "documented",
    "position_grade": "documented",
    "form_grade": "reconstructed",
-   "form_note": "Two towers at its front; the fire passed it by, as it passed the West Side's other churches north of the start."
+   "form_note": "Two towers at its front; the fire passed it by, as it passed the West Side's other churches north of the start.",
+   "note": "Withdrawn from 1871 by T-4005 (2026-12-04): the church is built as its own structure, data/structures/st_patricks_church_1871.json, to Ruger's bird's-eye view (1868) and Andreas vol. 2, p. 400; this generic massing is kept for 1904 and as the record of the corner's first reading."
   },
   {
    "id": "holy_family_twelfth_may",
    "name": "Church of the Holy Family (Jesuit)",
    "kind": "church",
    "years": [
-    "1871",
     "1904"
    ],
    "at": {
@@ -718,15 +713,14 @@
      "spire_h": 34,
      "tower_s": 9
     }
-   }
+   },
+   "note": "Withdrawn from 1871 by T-4005 (2026-12-04): the church is built as its own structure, data/structures/holy_family_church_1871.json, to the plate in Andreas vol. 2, p. 401, without the tower of 1874; this generic massing is kept for 1904 and as the record of the corner's first reading."
   },
   {
    "id": "union_park_congregational_1871",
    "name": "Union Park Congregational Church",
    "kind": "church",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "division": "w",
     "ns": "Ashland",
@@ -753,7 +747,8 @@
    "grade": "inferred",
    "position_grade": "inferred",
    "form_grade": "reconstructed",
-   "form_note": "Begun in 1870 (Andreas); its tower is drawn unfinished."
+   "form_note": "Begun in 1870 (Andreas); its tower is drawn unfinished.",
+   "note": "Withdrawn from 1871 by T-4005 (2026-12-04): the church is built as its own structure, data/structures/union_park_congregational_church_1871.json, on the south-west corner of Ashland Avenue and Washington Street that its National Register nomination gives (Andreas vol. 2, p. 431: the old church was moved in 1865 from the north side of Washington Street to the present site); this generic massing on the north-west corner is kept as the record of the first reading."
   },
   {
    "id": "cathedral_ss_peter_paul_1871",
@@ -850,9 +845,7 @@
    "id": "holy_name_superior_state_1871",
    "name": "Church of the Holy Name (Catholic)",
    "kind": "church",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "division": "n",
     "ns": "State",
@@ -881,15 +874,14 @@
    "position_grade": "documented",
    "form_grade": "reconstructed",
    "burned_1871": true,
-   "form_note": "Its spire was a mark the fire's watchers named (Andreas)."
+   "form_note": "Its spire was a mark the fire's watchers named (Andreas).",
+   "note": "Withdrawn from 1871 by T-4005 (2026-12-04): the building is built as its own structure, data/structures/holy_name_cathedral_1871.json, to the plate in Andreas vol. 2, p. 404, and the 84 by 190 feet and 245-foot steeple of Andreas vol. 1, p. 297; this generic massing is kept as the record of the place's first reading."
   },
   {
    "id": "st_josephs_chicago_cass_1871",
    "name": "St. Joseph's Church (German Catholic)",
    "kind": "church",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "division": "n",
     "ns": "Cass",
@@ -915,15 +907,14 @@
    "grade": "documented",
    "position_grade": "documented",
    "form_grade": "reconstructed",
-   "burned_1871": true
+   "burned_1871": true,
+   "note": "Withdrawn from 1871 by T-4005 (2026-12-04): the building is built as its own structure, data/structures/st_josephs_church_1871.json, to the plate of its ruin in Andreas vol. 2, p. 406, with the Benedictine Fathers' house beside it; this generic massing is kept as the record of the place's first reading."
   },
   {
    "id": "new_england_congregational_1871",
    "name": "New England Congregational Church",
    "kind": "church",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "division": "n",
     "ns": "Dearborn",
@@ -950,7 +941,7 @@
    "position_grade": "reconstructed",
    "form_grade": "reconstructed",
    "burned_1871": true,
-   "note": "Facing Washington Square across Dearborn Street, the corner this project's choice."
+   "note": "Facing Washington Square across Dearborn Street, the corner this project's choice. Withdrawn from 1871 by T-4005 (2026-12-04): the building is built as its own structure, data/structures/new_england_congregational_church_1871.json, to the plate in Andreas vol. 2, p. 429, on the south-east corner, which the plate and Ruger (1868) both fit; this generic massing is kept as the record of the place's first reading."
   },
   {
    "id": "ascension_lasalle_elm_1871",
@@ -1703,9 +1694,7 @@
    "id": "lill_brewery_1871",
    "name": "Lill's Brewery",
    "kind": "works",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "local": [
      1315.5,
@@ -1753,7 +1742,7 @@
    "position_grade": "inferred",
    "form_grade": "reconstructed",
    "burned_1871": true,
-   "note": "At the point the fire map already gives the brewery, moved off Chicago Avenue's roadway."
+   "note": "At the point the fire map already gives the brewery, moved off Chicago Avenue's roadway. Withdrawn from 1871 by T-4005 (2026-12-04): the building is built as its own structure, data/structures/lill_diversey_brewery_1871.json, across the whole block from Pine Street toward the lake (Andreas vol. 2, p. 741) as Ruger (1868) draws it; this generic massing is kept as the record of the place's first reading."
   },
   {
    "id": "mccormick_reaper_works_1871",
@@ -22621,11 +22610,11 @@
    ],
    "at": {
     "local": [
-     959.73,
-     1140.66
+     955.0,
+     1162.0
     ],
-    "basis": "beside st_josephs_chicago_cass_1871, the building the source names it with",
-    "beside": "st_josephs_chicago_cass_1871",
+    "basis": "beside st_josephs_church_1871, the building the source names it with",
+    "beside": "st_josephs_church_1871",
     "bearing": 90.0
    },
    "where": "Chicago av. ne. cor. Cass",
@@ -22673,7 +22662,7 @@
    "position_grade": "documented",
    "form_grade": "reconstructed",
    "form_note": "Drawn as a plain house of three storeys under a gable, the form of the period's convent houses; nothing of this one's form is sourced.",
-   "note": "The same corner as St. Joseph's Church, whose priests the Benedictine fathers were; set behind the church on its lot, this project's choice.",
+   "note": "The same corner as St. Joseph's Church, whose priests the Benedictine fathers were; set behind (north of) the church on its lot, this project's choice.",
    "ticket": "T-4007",
    "liberty": "L-1871-churches-4007",
    "kind_words": "A convent",
@@ -24260,7 +24249,7 @@
    ],
    "at": {
     "local": [
-     741.8,
+     733.8,
      1839.8
     ],
     "bearing": 90.0,
@@ -24332,7 +24321,7 @@
    "form_grade": "reconstructed",
    "liberty": "L-1871-works-4007",
    "ticket": "T-4007",
-   "note": "Elm Street at its lake end (the 1870 plan); set 18 m along from the address point to clear ground. Printed \"Elm, nr. the lake\": set on Elm Street's lake-ward block. The form is the trade's (brew house and malt or stock house under gables, with the brew-kettle stack), sized by this project, not drawn from a picture (L-1871-works-4007).",
+   "note": "Elm Street at its lake end (the 1870 plan); set 26 m along from the address point to clear ground and the Women's and Children's Hospital. Printed \"Elm, nr. the lake\": set on Elm Street's lake-ward block. The form is the trade's (brew house and malt or stock house under gables, with the brew-kettle stack), sized by this project, not drawn from a picture (L-1871-works-4007).",
    "burned_1871": true
   },
   {
@@ -42478,7 +42467,7 @@
    "years": [
     "1871"
    ],
-   "kind": "cinders",
+   "kind": "fill",
    "outline": [
     [
      1132,
@@ -42514,8 +42503,8 @@
     ]
    ],
    "where": "east of Michigan Avenue from Randolph Street to the river, on the made land at the river's mouth",
-   "surface": "cinders and ballast, the tracks of the yard",
-   "says": "The railways' depot grounds on the made land at the mouth of the river: the passenger depot at the foot of Lake Street, the freight houses, the elevators at the slips, and the tracks between them. Drawn as a yard's cinders, not grass.",
+   "surface": "made ground of sand and earth, trodden, the tracks' cinder beds on it",
+   "says": "The railways' depot grounds on the made land at the mouth of the river: the passenger depot at the foot of Lake Street, the freight houses, the elevators at the slips, and the tracks between them. Drawn as the made land's pale sand and earth with the tracks' dark beds on it, as the period's views draw it, not as grass.",
    "grade": "documented",
    "position_grade": "documented",
    "surface_grade": "inferred",
@@ -42536,24 +42525,32 @@
     {
      "id": "ruger_1868_chicago_panorama",
      "locator": "the 1868 view draws the depot grounds at the river's mouth as bare yard ground with the train shed, long freight houses and tracks, no lawn"
+    },
+    {
+     "id": "davis_harpers_1871_birds_eye_view",
+     "locator": "keys 1-3: the yard's ground drawn pale between a dozen and more dark tracks fanning from the breakwater's double track to the depot and the slips"
+    },
+    {
+     "id": "flint_1872_chicago_before_conflagration",
+     "locator": "the yard's ground coloured sandy like the streets, the tracks and their standing cars dark on it"
     }
    ],
    "tracks": [],
-   "note": "Which track runs where, the freight houses' places and sizes and the train shed's size are this project's; the sources fix the grounds, their buildings in order and the depot's place at the foot of Lake Street. The ball ground's field is cut out of the yard's ground north of Randolph Street (T-3888). The six tracks that run into the train shed are spaced in pairs, one pair through each of its three arches (T-3888); which track runs where is still this project's. South of the yard every track leaves in a curve, through switches, and the curves gather onto the double main line on the breakwater south of the ball grounds, the station's tracks passing east of the grounds' fence (T-3888; the owner, 2026-11-29: the tracks must not just end at the ballpark). The curves and switches are this project's.",
+   "note": "Which track runs where, the freight houses' places and sizes and the train shed's size are this project's; the sources fix the grounds, their buildings in order and the depot's place at the foot of Lake Street. The ball ground's field is cut out of the yard's ground north of Randolph Street (T-3888). The six tracks that run into the train shed are spaced in pairs, one pair through each of its three arches (T-3888); which track runs where is still this project's. South of the yard every track leaves in a curve, through switches, and the curves gather onto the double main line on the breakwater south of the ball grounds, the station's tracks passing east of the grounds' fence (T-3888; the owner, 2026-11-29: the tracks must not just end at the ballpark). The curves and switches are this project's. T-4005: its ground is the made land's sand and earth (it was drawn as dark cinders the colour of the tracks' own beds, so the tracks did not show from the air); Davis, Flint and Ruger all draw it pale with the tracks dark.",
    "feather_m": 15,
    "lanes": true,
    "tracks_note": "T-3944: its tracks are laid track by track in data/railway/1871.json (tools/lay_railways_1871.py) and drawn by renderers/web/js/railway.js; the ground keeps its yard surface and draws no track strips of its own."
   },
   {
    "id": "ic_breakwater_1871",
-   "name": "The Illinois Central's breakwater and its tracks",
+   "name": "The Illinois Central's made ground at the head of the basin",
    "years": [
     "1871"
    ],
-   "kind": "cinders",
+   "kind": "fill",
    "outline": [
     [
-     1276,
+     1252,
      -268
     ],
     [
@@ -42561,56 +42558,63 @@
      -279
     ],
     [
-     1337,
-     -689
+     1340.8,
+     -470
     ],
     [
-     1340,
-     -1325
+     1339,
+     -494.5
     ],
     [
-     1348,
-     -2178
+     1310,
+     -492.5
     ],
     [
-     1300,
-     -2150
+     1294,
+     -489.5
     ],
     [
-     1286.6,
-     -2014
+     1278,
+     -481.5
     ],
     [
-     1281.5,
-     -1797
+     1262,
+     -471.5
     ],
     [
-     1279.3,
-     -1325
-    ],
-    [
-     1276.2,
-     -660.6
+     1252,
+     -468
     ]
    ],
-   "where": "the embankment between Lake Park's basin and the lake, Randolph Street to Twelfth",
-   "surface": "the embankment's cinders and ballast",
-   "says": "The breakwater the Illinois Central built across the shallows, its trains running along it to the depot at the foot of Lake Street. Drawn as the railway's embankment, not grass.",
+   "where": "between the ball ground and the lake, from the depot grounds south to the head of Lake Park's basin, where the trestle comes ashore",
+   "surface": "raw filled earth and sand, part graded, the double track's cinder bed across it",
+   "says": "The ground made by filling the head of the basin: open sand and earth between the ball ground and the lake, the double track coming off the trestle across it into the depot yard. South of it the trains ran on the trestle in the water, the breakwater outside them.",
    "grade": "documented",
-   "position_grade": "documented",
+   "position_grade": "reconstructed",
    "surface_grade": "inferred",
-   "placed_by": "the 1870 plan's lake shore and the lagoon's east edge",
+   "placed_by": "the 1870 plan's lake shore on the east and the depot grounds' south line on the north; its south edge the basin's rounded head as Davis 1871 and Flint 1872 draw it (plan.json lake_park_basin_head_1871), reconstructed",
    "sources": [
     {
      "id": "colbert_chamberlin_1871_great_conflagration",
-     "locator": "p. 140: Lake Park 'was originally a basin of water separated from the lake by the breakwater built by the Illinois Central Company, on which their trains pass'"
+     "locator": "p. 140: Lake Park 'was originally a basin of water separated from the lake by the breakwater built by the Illinois Central Company, on which their trains pass'; 'During the four years ending with March, 1871, about fourteen acres had been filled in with earth ... a portion in grading'"
+    },
+    {
+     "id": "davis_harpers_1871_birds_eye_view",
+     "locator": "key 3 and below it: bare speckled ground between the ball ground and the basin's rounded head, the trestle's double track coming ashore across it and fanning into the yard"
+    },
+    {
+     "id": "flint_1872_chicago_before_conflagration",
+     "locator": "the same ground drawn bare and sandy between the ball ground and the basin's round head, a train on the trestle beside it"
     },
     {
      "id": "mitchell_1870_chicago_map",
-     "locator": "the plan draws the trestle and breakwater east of the lagoon"
+     "locator": "the plan's lake shore east of the lagoon"
     }
    ],
-   "lanes": true
+   "lanes": true,
+   "ticket": "T-4005",
+   "liberty": "L-1871-birdseye-match-4005",
+   "note": "T-4005: this ground was the whole strip between the basin and the lake drawn as cinders; the trestle now stands in water there with its breakwater outside it (data/railway/1871_spec.json `breakwater`), and this keeps only the dry ground at the basin's head. Where the head ends is read off the views, not a map."
   },
   {
    "id": "lake_park_lawn_1871",
@@ -43827,16 +43831,40 @@
        -416.0
       ],
       [
-       1274.0,
+       1252.0,
        -416.0
       ],
       [
-       1274.5,
-       -446.0
+       1252.0,
+       -466.0
       ],
       [
-       1164.3,
-       -446.0
+       1244.0,
+       -465.5
+      ],
+      [
+       1224.0,
+       -463.5
+      ],
+      [
+       1205.0,
+       -468.5
+      ],
+      [
+       1189.0,
+       -480.5
+      ],
+      [
+       1178.0,
+       -498.5
+      ],
+      [
+       1173.8,
+       -523.0
+      ],
+      [
+       1164.4,
+       -523.0
       ]
      ],
      "feather": 6.0
@@ -43848,7 +43876,7 @@
    "grade": "documented",
    "position_grade": "inferred",
    "surface_grade": "inferred",
-   "placed_by": "a band nine metres wide along the lagoon's west edge on the 1870 plan, and the basin north of local N -446 m (filled by 1871, T-3888) to the breakwater's foot",
+   "placed_by": "a band nine metres wide along the lagoon's west edge on the 1870 plan, and the basin's head filled north of its rounded end, about 50 m south of the ball ground's fence as Davis 1871 and Flint 1872 draw it (T-4005; before, cut square at local N -446 m, T-3888)",
    "sources": [
     {
      "id": "colbert_chamberlin_1871_great_conflagration",
@@ -43857,6 +43885,14 @@
     {
      "id": "mitchell_1870_chicago_map",
      "locator": "LAKE PARK printed on the strip, the lagoon beyond it"
+    },
+    {
+     "id": "davis_harpers_1871_birds_eye_view",
+     "locator": "the basin's head drawn round, bare made ground between it and the ball ground (key 3)"
+    },
+    {
+     "id": "flint_1872_chicago_before_conflagration",
+     "locator": "the basin's head drawn round and the ground north of it bare and sandy"
     }
    ],
    "note": "Where the fill lay is not mapped: a band at the water and the north end are this project's reading.",
@@ -50151,7 +50187,7 @@
     },
     {
      "id": "land_owner_1871_01_jefferson_park",
-     "locator": "'Jefferson Park, Chicago \u2014 as it is being transformed', the whole view"
+     "locator": "'Jefferson Park, Chicago — as it is being transformed', the whole view"
     },
     {
      "id": "edwards_chicago_directory_1871",

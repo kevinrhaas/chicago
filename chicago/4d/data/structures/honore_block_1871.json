@@ -1,0 +1,298 @@
+{
+  "id": "honore_block_1871",
+  "name": "The Honoré Block, Dearborn and Monroe Streets",
+  "archetype": "landmark_1871",
+  "function": {
+    "value": "office_building",
+    "confidence": "inferred",
+    "sources": [
+      "andreas_1885_v2"
+    ],
+    "note": "A business block of offices over stores (Andreas vol. 2 counts the Honore among the blocks 'conspicuous for their size and architectural beauty')."
+  },
+  "built": {
+    "value": "by 1871",
+    "confidence": "attested",
+    "sources": [
+      "andreas_1885_v2"
+    ],
+    "note": "Standing at the fire of 9 October 1871 (Andreas vol. 2, the fire); no text read gives the year it was built."
+  },
+  "research_note": "THE HONORÉ BLOCK: H. H. Honoré's six-storey stone business block at the corner of Dearborn and Monroe Streets, across from the Post Office, one of the blocks Andreas counts 'conspicuous for their size and architectural beauty'. It burned on the morning of 9 October, a large part of its front wall falling into the street.",
+  "phases": [
+    {
+      "id": "block_1871",
+      "documented_range": {
+        "from": "1871-01-01",
+        "to": "1871-10-09",
+        "confidence": "inferred",
+        "sources": [
+          "andreas_1885_v2"
+        ],
+        "note": "Standing at the fire (Andreas vol. 2); the year it was built is not read, so the phase opens with 1871."
+      },
+      "position": {
+        "utm_e": 447739.84,
+        "utm_n": 4636665.98,
+        "rotation_deg": 0.0,
+        "symbolic_location": "South-west corner of Dearborn and Monroe Streets, its long front on Dearborn Street",
+        "confidence": "inferred",
+        "sources": [
+          "andreas_1885_v2",
+          "andreas_1885_v2_south_division_plates",
+          "mitchell_1870_chicago_map"
+        ],
+        "note": "H. W. S. Cleveland's account in Andreas vol. 2 puts 'the Honore Block, and the Post-office, on the south-west and northwest corners of Dearborn' at Monroe Street, and the Honore Building 'directly opposite' the Shepard Building on Dearborn's east side between Monroe and Adams. Andreas also writes of 'Honore's two massive buildings', and elsewhere of the Honore 'on Dearborn, near Adams'; a second Honoré building nearer Adams is not built. The long front is put on Dearborn Street as the engraving, drawn from across the corner, has it to the left of the corner.",
+        "derivation": {
+          "method": "not_derivable",
+          "reason": "Set on the 1871 scene's own street lines (data/context/1871.json, the city context traced from Mitchell's 1870 map) at the corner or block face the texts name; no traced footprint of this building is in data/traces."
+        }
+      },
+      "footprint": {
+        "polygon": [
+          [
+            0,
+            0
+          ],
+          [
+            30.0,
+            0
+          ],
+          [
+            30.0,
+            48.0
+          ],
+          [
+            0,
+            48.0
+          ]
+        ],
+        "confidence": "reconstructed",
+        "note": "48 m on Dearborn Street by 30 m on Monroe Street, reconstructed from the engraving's bays at about 3 m; no text read gives the lot."
+      },
+      "form": {
+        "composition": {
+          "value": {
+            "confidence": "inferred",
+            "fire": {
+              "fate": "burned",
+              "left": "walls",
+              "sources": [
+                "andreas_1885_v2"
+              ],
+              "note": "'Looking west on Monroe Street from Wabash Avenue, I could see that the Honore Block, and the Post-office ... were in flames'; later 'the ruins of the Honore Building, opposite, a large portion of the front wall of which fell into the street at that moment' (Andreas vol. 2, the fire, quoting H. W. S. Cleveland)."
+            },
+            "blocks": [
+              {
+                "name": "the block",
+                "box": [
+                  0.0,
+                  0.0,
+                  30.0,
+                  48.0
+                ],
+                "storeys": [
+                  5.2,
+                  4.4,
+                  4.2,
+                  4.0,
+                  3.9,
+                  3.8
+                ],
+                "wall": "limestone_pale",
+                "belts": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "water_table": 0.3,
+                "cornice": {
+                  "kind": "bracketed",
+                  "proj": 1.1,
+                  "brackets": 0.8
+                },
+                "roof": {
+                  "kind": "flat",
+                  "covering": "tin"
+                },
+                "faces": {
+                  "E": {
+                    "bays": {
+                      "n": 16,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "store",
+                        "w": 2.6,
+                        "h": 4.4,
+                        "sill": 0.3,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.15,
+                        "h": 2.8,
+                        "sill": 0.8,
+                        "hood": "arch"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.15,
+                        "h": 2.7,
+                        "sill": 0.8,
+                        "hood": "arch"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.15,
+                        "h": 2.6,
+                        "sill": 0.8,
+                        "hood": "arch"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.15,
+                        "h": 2.5,
+                        "sill": 0.8,
+                        "hood": "arch"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.15,
+                        "h": 2.4,
+                        "sill": 0.8,
+                        "hood": "arch"
+                      }
+                    ],
+                    "awnings": "all"
+                  },
+                  "N": {
+                    "bays": {
+                      "n": 10,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "store",
+                        "w": 2.6,
+                        "h": 4.4,
+                        "sill": 0.3,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.15,
+                        "h": 2.8,
+                        "sill": 0.8,
+                        "hood": "arch"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.15,
+                        "h": 2.7,
+                        "sill": 0.8,
+                        "hood": "arch"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.15,
+                        "h": 2.6,
+                        "sill": 0.8,
+                        "hood": "arch"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.15,
+                        "h": 2.5,
+                        "sill": 0.8,
+                        "hood": "arch"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 1.15,
+                        "h": 2.4,
+                        "sill": 0.8,
+                        "hood": "arch"
+                      }
+                    ],
+                    "awnings": "all"
+                  },
+                  "S": "blank",
+                  "W": "blank"
+                },
+                "confidence": "inferred",
+                "sources": [
+                  "andreas_1885_v2_south_division_plates"
+                ],
+                "note": "Six storeys of pale stone: shop fronts under five storeys of round-headed windows set in pairs between pilasters, string courses at each floor and a deep bracketed cornice, as the engraving draws it. Its bays' count is drawn on the corner's fronts; the lengths are reconstructed."
+              }
+            ],
+            "pediments": [
+              {
+                "block": 0,
+                "face": "E",
+                "s": 45.0,
+                "w": 5.6,
+                "h": 2.4,
+                "z": 25.6,
+                "depth": 0.5,
+                "material": "stone_trim",
+                "covering": "tin_dark",
+                "oculus": true,
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_south_division_plates"
+                ],
+                "note": "The pediment with its round medallion over the corner bay, as the engraving draws it."
+              },
+              {
+                "block": 0,
+                "face": "E",
+                "s": 4.0,
+                "w": 6.4,
+                "h": 2.2,
+                "z": 25.6,
+                "depth": 0.5,
+                "material": "stone_trim",
+                "covering": "tin_dark",
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_south_division_plates"
+                ],
+                "note": "The pediment at the far end of the long front, which carried a statue, as the engraving draws it."
+              }
+            ],
+            "flagpoles": [
+              {
+                "at": [
+                  27.0,
+                  45.0,
+                  28.0
+                ],
+                "h": 8.0,
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_south_division_plates"
+                ]
+              }
+            ],
+            "note": "Built to Andreas's engraving 'Honoré Building' (vol. 2, p. 564): six storeys of pale stone with a pedimented corner bay. The corner is chamfered in the engraving and is built square; the statue on the far pediment is not built.",
+            "sources": [
+              "andreas_1885_v2_south_division_plates",
+              "andreas_1885_v2"
+            ]
+          },
+          "confidence": "inferred",
+          "sources": [
+            "andreas_1885_v2_south_division_plates"
+          ],
+          "note": "Read from the engraving; see each element's note."
+        }
+      },
+      "build_note": "Built T-4005 (2026-12-04) on the landmark_1871 archetype to Andreas's engraving (vol. 2, p. 564); a building the scene did not have."
+    }
+  ]
+}
