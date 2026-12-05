@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { checkWalkSpeed } from './test_walk_speed.mjs';
 import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';
 import { stat, mkdir, mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
@@ -109,6 +110,8 @@ try {
         const pad = { index: 0, id: 'Navigator fixture controller', mapping: 'standard', connected: true,
           axes: [0,0,0,0], buttons: Array.from({length:17}, () => ({pressed:false,value:0})) };
         Object.defineProperty(navigator, 'getGamepads', {value: () => [pad]});
+        window.movePlacesPad = forward => { pad.axes[1] = -forward; };
+        window.pressPlacesPad = (i,pressed) => { pad.buttons[i]={pressed,value:Number(pressed)}; };
         window.setNavigatorPadA = pressed => { pad.buttons[0] = {pressed,value:Number(pressed)}; };
       });
     }
@@ -129,13 +132,14 @@ try {
       const panel = page.locator('#nav-app-place-cleanup');
       const mode = name => rail.getByRole('button',{name,exact:true});
       await mode('Scanned').waitFor();
-      await observeFrame(page);
       assert.equal(await mode('Scanned').getAttribute('aria-pressed'),'true');
       if (!phone) {
         await page.keyboard.press('Escape');
         await page.waitForFunction(() => !document.pointerLockElement);
       }
       const press = async locator => phone ? locator.tap() : locator.click();
+      await checkWalkSpeed(page,phone,slug);
+      await observeFrame(page);
       await press(mode('Scanned'));
       await panel.locator('[data-source-credit]').waitFor();
       assert.match(await panel.locator('[data-source-credit]').innerText(), /Matterport/i);
