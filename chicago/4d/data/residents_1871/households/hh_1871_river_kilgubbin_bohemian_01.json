@@ -480,7 +480,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "lumber shover",
+    "value": "freight handler",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -525,12 +525,12 @@
     },
     {
      "label": "Work",
-     "value": "Lumber shover",
+     "value": "Freight handler",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A bark at her quay on the North Branch",
+     "value": "A canal boat at her quay on the North Branch",
      "grade": "reconstructed"
     }
    ],
@@ -541,7 +541,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1830 in Bohemia. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a lumber shover. In the shipping season he unloads the lumber vessels at the docks of the branches; this week, a bark at her quay on the North Branch."
+     "He was born about 1830 in Bohemia. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a freight handler. In the shipping season he works the cargoes in and out of the vessels at the river's quays; this week, a canal boat at her quay on the North Branch."
     ]
    }
   },
@@ -641,14 +641,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "24-24",
-    "low": 24,
-    "high": 24,
+    "value": "27-27",
+    "low": 27,
+    "high": 27,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "lumber shover",
+    "value": "canal boatman",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -678,7 +678,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 24",
+     "value": "About 27",
      "grade": "reconstructed"
     },
     {
@@ -693,12 +693,12 @@
     },
     {
      "label": "Work",
-     "value": "Lumber shover",
+     "value": "Canal boatman",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A three-masted schooner at her quay on the North Branch",
+     "value": "A canal boat at her quay on the North Branch",
      "grade": "reconstructed"
     }
    ],
@@ -709,7 +709,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1847 in Bohemia. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a lumber shover. In the shipping season he unloads the lumber vessels at the docks of the branches; this week, a three-masted schooner at her quay on the North Branch."
+     "He was born about 1844 in Bohemia. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a canal boatman. He works aboard a canal boat at her quay on the North Branch, come up the Illinois and Michigan Canal."
     ]
    }
   }

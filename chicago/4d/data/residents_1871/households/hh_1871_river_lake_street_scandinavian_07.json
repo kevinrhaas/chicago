@@ -480,7 +480,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "drayman",
+    "value": "freight handler",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -525,7 +525,7 @@
     },
     {
      "label": "Work",
-     "value": "Drayman",
+     "value": "Freight handler",
      "grade": "reconstructed"
     },
     {
@@ -541,7 +541,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1834 in Sweden. He lodges in a boarding house of river men near Lake Street and the river, and works as a drayman. He works for a wholesale house on South Water Street, at the door and on the walk among the barrels, crates and drays."
+     "He was born about 1834 in Sweden. He lodges in a boarding house of river men near Lake Street and the river, and works as a freight handler. He works for a wholesale house on South Water Street, at the door and on the walk among the barrels, crates and drays."
     ]
    }
   },
@@ -626,6 +626,90 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "He was born about 1845 in Denmark. He lodges in a boarding house of river men near Lake Street and the river, and works as a drayman. He works for a wholesale house on South Water Street, at the door and on the walk among the barrels, crates and drays."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_river_lake_street_scandinavian_07_8",
+   "name": "Knud Anderson",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "30-30",
+    "low": 30,
+    "high": 30,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "porter",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3553",
+    "liberty": "L-river-work-1871-3553",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the Scandinavian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 30",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Sweden",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "Scandinavian",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Porter",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale house on South Water Street",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1841 in Sweden. He lodges in a boarding house of river men near Lake Street and the river, and works as a porter. He works for a wholesale house on South Water Street, at the door and on the walk among the barrels, crates and drays."
     ]
    }
   }

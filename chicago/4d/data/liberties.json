@@ -80267,8 +80267,16 @@
           "text": "read the unread names off a sharper scan of the 1870 map or the 1871 directory's street list; replace the reconstructed lattice with the plats of the outer additions; correct any line a period survey shows to have moved."
         },
         {
+          "label": "The West Division",
+          "text": "the owner, 2026-12-04: *\"What else is missing from the 1870 map? If we have streets missing that should be there we should be adding them\"*, choosing the West Side first. From Halsted Street to Western Avenue, Division Street to Twenty-second Street (the streets 1870 west data `polygon`), the city had been mapped arterials and the reconstructed lattice. It is now drawn as the core is, from today's centrelines (the clip box widened west to Western Avenue), but segment by segment against the 1870 map, because west of Halsted not every one of today's lines was there in 1870. the 1870 streets reader lays each segment on the map's scan through the plan data map control and scores the printed street channel within 15 px (about 60 m, the fit's local misfit) of it: a line is drawn where the map prints a street, where a hand reading sits on it, or where an override says so, and is left out where the map prints unbroken blocks (Ogden Avenue north of Union Park, Elston Avenue south of Division, the Kennedy Expressway, and some later courts). Names come only from about 160 hand readings of the map's lettering (the streets 1870 readings data, each with its raster pixel and modern line): Ann for Racine north of Madison, Centre Avenue south of it, Curtis for Aberdeen, Robey for Damen, Reuben for Ashland, Pauline for Paulina (the map's spelling), Lincoln for Wolcott, First to Fourth for Superior to Ohio near Western, Gurley, Sholto, Macalister, Gilpin, Clayton, Harbine, Von Horn, Walsh and the rest. Madison, Lake, Twelfth and the other streets the map letters along their whole length keep the core's rules (`through`). A drawn line whose lettering was not read is drawn with no name (`unread`, about 145 of 2,052 segments). Ogden Avenue is Southwestern Avenue, the map's \"S. Western Av.\", in and beyond the area (the street names 1871 data `arterials`). The generic lots that stood there are laid again along the new streets; every lot, tree and street outside the area keeps its place (the emitter replays the city laid without it, `City(west=False)`)."
+        },
+        {
+          "label": "Liberties within it",
+          "text": "each line's 1870 position to the metre (today's centreline, not an 1870 survey); the channel threshold (30 grey levels) that decides a faint line; the reach of a reading (1,500 m along its own line) that carries a name past the next lettering; the North/South prefix the directory's convention gives every north-south street of the West Division. Streets the map prints that no line of today follows (Eleventh, Snider, Hope, Kendall, Chestnut and Alma near Western, Nixon, Plumb and Spruce among them) are not drawn yet."
+        },
+        {
           "label": "Review",
-          "text": "the city 1871 emit generator (core streets, close gaps, prune stubs, arterial pieces, lattice pieces, `infrastructure`), the street names 1871 data, the streets 1871 generator, the city 1871 check, the walkthrough's where code."
+          "text": "the city 1871 emit generator (core streets, close gaps, prune stubs, arterial pieces, lattice pieces, `infrastructure`), the street names 1871 data, the streets 1871 generator, the 1870 streets reader, the streets 1870 readings data, the city 1871 check, the walkthrough's where code."
         },
         {
           "label": "Recorded",
@@ -80277,7 +80285,8 @@
       ],
       "work_refs": [
         "T-3684",
-        "T-3896"
+        "T-3896",
+        "T-4015"
       ]
     },
     {
