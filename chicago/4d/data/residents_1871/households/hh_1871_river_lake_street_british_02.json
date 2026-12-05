@@ -389,14 +389,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "24-24",
-    "low": 24,
-    "high": 24,
+    "value": "30-30",
+    "low": 30,
+    "high": 30,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "sailor",
+    "value": "tug captain",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -426,7 +426,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 24",
+     "value": "About 30",
      "grade": "reconstructed"
     },
     {
@@ -441,12 +441,12 @@
     },
     {
      "label": "Work",
-     "value": "Sailor",
+     "value": "Tug captain",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A three-masted schooner at her quay on the river",
+     "value": "A tug at her quay on the river",
      "grade": "reconstructed"
     }
    ],
@@ -457,7 +457,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1847 in the North of Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a sailor. In the shipping season he is a hand aboard a three-masted schooner at her quay on the river, and lives aboard her while she lies in port."
+     "He was born about 1841 in the North of Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a tug captain. He is one of the crew of a tug at her quay on the river, and lives aboard her, waiting on the tows."
     ]
    }
   }
