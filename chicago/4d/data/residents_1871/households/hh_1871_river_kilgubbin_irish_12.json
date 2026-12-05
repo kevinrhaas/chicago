@@ -194,7 +194,7 @@
     },
     {
      "label": "Works at",
-     "value": "The Division Street bridge",
+     "value": "The Rush Street bridge",
      "grade": "reconstructed"
     }
    ],
@@ -205,7 +205,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1830 in County Kerry, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a bridge tender. He tends the Division Street bridge, swinging it for the vessels and the tugs, on the day watch."
+     "He was born about 1830 in County Kerry, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a bridge tender. He tends the Rush Street bridge, swinging it for the vessels and the tugs, on the day watch."
     ]
    }
   },
@@ -278,7 +278,7 @@
     },
     {
      "label": "Works at",
-     "value": "The North Halsted Street bridge",
+     "value": "The North Avenue bridge",
      "grade": "reconstructed"
     }
    ],
@@ -289,7 +289,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1824 in County Galway, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a bridge tender. He tends the North Halsted Street bridge, swinging it for the vessels and the tugs, on the day watch."
+     "He was born about 1824 in County Galway, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a bridge tender. He tends the North Avenue bridge, swinging it for the vessels and the tugs, on the day watch."
     ]
    }
   },
@@ -362,7 +362,7 @@
     },
     {
      "label": "Works at",
-     "value": "The Chicago Avenue bridge",
+     "value": "The North Avenue bridge",
      "grade": "reconstructed"
     }
    ],
@@ -373,7 +373,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1826 in County Clare, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a bridge tender. He tends the Chicago Avenue bridge, swinging it for the vessels and the tugs, on the night watch."
+     "He was born about 1826 in County Clare, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a bridge tender. He tends the North Avenue bridge, swinging it for the vessels and the tugs, on the night watch."
     ]
    }
   },
@@ -446,7 +446,7 @@
     },
     {
      "label": "Works at",
-     "value": "The Kinzie Street bridge",
+     "value": "The Division Street bridge",
      "grade": "reconstructed"
     }
    ],
@@ -457,7 +457,259 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1841 in County Cork, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a bridge tender. He tends the Kinzie Street bridge, swinging it for the vessels and the tugs, on the day watch."
+     "He was born about 1841 in County Cork, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a bridge tender. He tends the Division Street bridge, swinging it for the vessels and the tugs, on the night watch."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_river_kilgubbin_irish_12_6",
+   "name": "Dennis Kelly",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "32-32",
+    "low": 32,
+    "high": 32,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "bridge tender",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3553",
+    "liberty": "L-river-work-1871-3553",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 32",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "County Limerick, Ireland",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "Irish",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Bridge tender",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "The North Halsted Street bridge",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1839 in County Limerick, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a bridge tender. He tends the North Halsted Street bridge, swinging it for the vessels and the tugs, on the day watch."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_river_kilgubbin_irish_12_7",
+   "name": "Owen McNamara",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "48-48",
+    "low": 48,
+    "high": 48,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "bridge tender",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3553",
+    "liberty": "L-river-work-1871-3553",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 48",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "County Galway, Ireland",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "Irish",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Bridge tender",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "The North Halsted Street bridge",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1823 in County Galway, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a bridge tender. He tends the North Halsted Street bridge, swinging it for the vessels and the tugs, on the night watch."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_river_kilgubbin_irish_12_8",
+   "name": "Daniel Carroll",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "39-39",
+    "low": 39,
+    "high": 39,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "bridge tender",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3553",
+    "liberty": "L-river-work-1871-3553",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 39",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "County Galway, Ireland",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "Irish",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Bridge tender",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "The Chicago Avenue bridge",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1832 in County Galway, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a bridge tender. He tends the Chicago Avenue bridge, swinging it for the vessels and the tugs, on the night watch."
     ]
    }
   }

@@ -53,177 +53,9 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "33-33",
-    "low": 33,
-    "high": 33,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "freight handler",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3553",
-    "liberty": "L-river-work-1871-3553",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 33",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "County Galway, Ireland",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Irish",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Freight handler",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A propeller at her quay on the river",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1838 in County Galway, Ireland and came to Chicago about 1866. He lodges in a boarding house of river men near Lake Street and the river, and works as a freight handler. In the shipping season he trucks the goods up and down the dock between the vessels and the warehouses; this week, a propeller at her quay on the river."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_river_lake_street_irish_23_2",
-   "name": "Dennis Mulcahy",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "19-19",
-    "low": 19,
-    "high": 19,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "lumber shover",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3553",
-    "liberty": "L-river-work-1871-3553",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 19",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "County Tipperary, Ireland",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Irish",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Lumber shover",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A bark at her quay on the river",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1852 in County Tipperary, Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a lumber shover. In the shipping season he unloads the lumber vessels at the docks of the branches; this week, a bark at her quay on the river."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_river_lake_street_irish_23_3",
-   "name": "Owen Mahoney",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "51-51",
-    "low": 51,
-    "high": 51,
+    "value": "40-40",
+    "low": 40,
+    "high": 40,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
@@ -258,12 +90,12 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 51",
+     "value": "About 40",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "County Kilkenny, Ireland",
+     "value": "County Galway, Ireland",
      "grade": "reconstructed"
     },
     {
@@ -278,7 +110,7 @@
     },
     {
      "label": "Works at",
-     "value": "The State Street bridge",
+     "value": "The Wells Street bridge",
      "grade": "reconstructed"
     }
    ],
@@ -289,13 +121,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1820 in County Kilkenny, Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a bridge tender. He tends the State Street bridge, swinging it for the vessels and the tugs, on the day watch."
+     "He was born about 1831 in County Galway, Ireland and came to Chicago about 1866. He lodges in a boarding house of river men near Lake Street and the river, and works as a bridge tender. He tends the Wells Street bridge, swinging it for the vessels and the tugs, on the day watch."
     ]
    }
   },
   {
-   "id": "hh_1871_river_lake_street_irish_23_4",
-   "name": "Cornelius Quinn",
+   "id": "hh_1871_river_lake_street_irish_23_2",
+   "name": "Dennis Mulcahy",
    "relationship": "boarder",
    "grade": "reconstructed",
    "sources": [
@@ -347,7 +179,7 @@
     },
     {
      "label": "Born",
-     "value": "County Cork, Ireland",
+     "value": "County Tipperary, Ireland",
      "grade": "reconstructed"
     },
     {
@@ -362,7 +194,7 @@
     },
     {
      "label": "Works at",
-     "value": "The Twelfth Street bridge",
+     "value": "The Wells Street bridge",
      "grade": "reconstructed"
     }
    ],
@@ -373,7 +205,175 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1841 in County Cork, Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a bridge tender. He tends the Twelfth Street bridge, swinging it for the vessels and the tugs, on the day watch."
+     "He was born about 1841 in County Tipperary, Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a bridge tender. He tends the Wells Street bridge, swinging it for the vessels and the tugs, on the night watch."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_river_lake_street_irish_23_3",
+   "name": "Owen Mahoney",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "51-51",
+    "low": 51,
+    "high": 51,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "drayman",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3553",
+    "liberty": "L-river-work-1871-3553",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 51",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "County Kilkenny, Ireland",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "Irish",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Drayman",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A commission house on South Water Street",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1820 in County Kilkenny, Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a drayman. He works for a commission house on South Water Street, at the door and on the walk among the barrels, crates and drays."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_river_lake_street_irish_23_4",
+   "name": "Cornelius Quinn",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "21-21",
+    "low": 21,
+    "high": 21,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "drayman",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3553",
+    "liberty": "L-river-work-1871-3553",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 21",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "County Cork, Ireland",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "Irish",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Drayman",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A commission house on South Water Street",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1850 in County Cork, Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a drayman. He works for a commission house on South Water Street, at the door and on the walk among the barrels, crates and drays."
     ]
    }
   },
@@ -396,7 +396,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "drayman",
+    "value": "commission clerk",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -441,7 +441,7 @@
     },
     {
      "label": "Work",
-     "value": "Drayman",
+     "value": "Commission clerk",
      "grade": "reconstructed"
     },
     {
@@ -457,7 +457,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1819 in County Mayo, Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a drayman. He works for a wholesale house on South Water Street, at the door and on the walk among the barrels, crates and drays."
+     "He was born about 1819 in County Mayo, Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a commission clerk. He works for a wholesale house on South Water Street, at the door and on the walk among the barrels, crates and drays."
     ]
    }
   },
@@ -564,7 +564,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "drayman",
+    "value": "porter",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -609,7 +609,7 @@
     },
     {
      "label": "Work",
-     "value": "Drayman",
+     "value": "Porter",
      "grade": "reconstructed"
     },
     {
@@ -625,7 +625,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1840 in County Cork, Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a drayman. He works for a produce house on South Water Street, at the door and on the walk among the barrels, crates and drays."
+     "He was born about 1840 in County Cork, Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a porter. He works for a produce house on South Water Street, at the door and on the walk among the barrels, crates and drays."
     ]
    }
   },

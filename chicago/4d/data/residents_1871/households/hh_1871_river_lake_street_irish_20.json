@@ -648,7 +648,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "lumber shover",
+    "value": "sailor",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -693,7 +693,7 @@
     },
     {
      "label": "Work",
-     "value": "Lumber shover",
+     "value": "Sailor",
      "grade": "reconstructed"
     },
     {
@@ -709,7 +709,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1839 in County Galway, Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a lumber shover. In the shipping season he unloads the lumber vessels at the docks of the branches; this week, a schooner at her quay on the river."
+     "He was born about 1839 in County Galway, Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a sailor. In the shipping season he is a hand aboard a schooner at her quay on the river, and lives aboard her while she lies in port."
     ]
    }
   }

@@ -1,9 +1,9 @@
 {
- "id": "hh_1871_river_lake_street_german_13",
+ "id": "hh_1871_river_kilgubbin_irish_13",
  "scene": "1871",
- "name": "A boarding house of river men near Lake Street and the river",
- "head": "hh_1871_river_lake_street_german_13_1",
- "division": "lake_street",
+ "name": "A boarding house of river men by the North Branch near Kinzie Street",
+ "head": "hh_1871_river_kilgubbin_irish_13_1",
+ "division": "kilgubbin",
  "present_on_scene_date": {
   "value": "present",
   "confidence": "reconstructed",
@@ -15,15 +15,15 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "lake_street",
+   "place_or_structure_id": "kilgubbin",
    "resolves_to": "neighbourhood",
    "tier": "reconstructed",
    "source_id": "mitchell_1870_chicago_map",
-   "note": "Lives near Lake Street and the river; the house is an anonymous building of the context city (L-1871-city-baseline), found at run time on the street nearest the household's place."
+   "note": "Lives by the North Branch near Kinzie Street; the house is an anonymous building of the context city (L-1871-city-baseline), found at run time on the street nearest the household's place."
   }
  ],
  "arrival": {
-  "value": "1850",
+  "value": "1856",
   "precision": "year",
   "tier": "reconstructed"
  },
@@ -42,8 +42,8 @@
  ],
  "persons": [
   {
-   "id": "hh_1871_river_lake_street_german_13_1",
-   "name": "August Engel",
+   "id": "hh_1871_river_kilgubbin_irish_13_1",
+   "name": "Jeremiah O'Brien",
    "relationship": "head",
    "grade": "reconstructed",
    "sources": [
@@ -53,14 +53,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "46-46",
-    "low": 46,
-    "high": 46,
+    "value": "40-40",
+    "low": 40,
+    "high": 40,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "porter",
+    "value": "bridge tender",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -80,7 +80,7 @@
    "name_basis": {
     "value": "reconstructed",
     "grade": "reconstructed",
-    "note": "No source names him: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+    "note": "No source names him: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
    },
    "card_facts": [
     {
@@ -90,27 +90,27 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 46",
+     "value": "About 40",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "Baden",
+     "value": "County Waterford, Ireland",
      "grade": "reconstructed"
     },
     {
      "label": "Community",
-     "value": "German",
+     "value": "Irish",
      "grade": "reconstructed"
     },
     {
      "label": "Work",
-     "value": "Porter",
+     "value": "Bridge tender",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A produce house on South Water Street",
+     "value": "The Indiana Street bridge",
      "grade": "reconstructed"
     }
    ],
@@ -121,97 +121,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1825 in Baden and came to Chicago about 1850. He lodges in a boarding house of river men near Lake Street and the river, and works as a porter. He works for a produce house on South Water Street, at the door and on the walk among the barrels, crates and drays."
+     "He was born about 1831 in County Waterford, Ireland and came to Chicago about 1856. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a bridge tender. He tends the Indiana Street bridge, swinging it for the vessels and the tugs, on the night watch."
     ]
    }
   },
   {
-   "id": "hh_1871_river_lake_street_german_13_2",
-   "name": "Hermann Fischer",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "43-43",
-    "low": 43,
-    "high": 43,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "porter",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3553",
-    "liberty": "L-river-work-1871-3553",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 43",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Württemberg",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "German",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Porter",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A warehouse on South Water Street",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1828 in Württemberg. He lodges in a boarding house of river men near Lake Street and the river, and works as a porter. He works for a warehouse on South Water Street, at the door and on the walk among the barrels, crates and drays."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_river_lake_street_german_13_3",
-   "name": "Friedrich Zimmermann",
+   "id": "hh_1871_river_kilgubbin_irish_13_2",
+   "name": "James Callahan",
    "relationship": "boarder",
    "grade": "reconstructed",
    "sources": [
@@ -228,7 +144,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "commission clerk",
+    "value": "bridge tender",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -248,7 +164,7 @@
    "name_basis": {
     "value": "reconstructed",
     "grade": "reconstructed",
-    "note": "No source names him: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+    "note": "No source names him: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
    },
    "card_facts": [
     {
@@ -263,22 +179,22 @@
     },
     {
      "label": "Born",
-     "value": "Hesse",
+     "value": "County Kilkenny, Ireland",
      "grade": "reconstructed"
     },
     {
      "label": "Community",
-     "value": "German",
+     "value": "Irish",
      "grade": "reconstructed"
     },
     {
      "label": "Work",
-     "value": "Commission clerk",
+     "value": "Bridge tender",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A commission house on South Water Street",
+     "value": "The Kinzie Street bridge",
      "grade": "reconstructed"
     }
    ],
@@ -289,7 +205,175 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1825 in Hesse. He lodges in a boarding house of river men near Lake Street and the river, and works as a commission clerk. He works for a commission house on South Water Street, at the door and on the walk among the barrels, crates and drays."
+     "He was born about 1825 in County Kilkenny, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a bridge tender. He tends the Kinzie Street bridge, swinging it for the vessels and the tugs, on the day watch."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_river_kilgubbin_irish_13_3",
+   "name": "John Brennan",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "30-30",
+    "low": 30,
+    "high": 30,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "bridge tender",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3553",
+    "liberty": "L-river-work-1871-3553",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 30",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "County Roscommon, Ireland",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "Irish",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Bridge tender",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "The Kinzie Street bridge",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1841 in County Roscommon, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a bridge tender. He tends the Kinzie Street bridge, swinging it for the vessels and the tugs, on the night watch."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_river_kilgubbin_irish_13_4",
+   "name": "Cornelius McCarthy",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "32-32",
+    "low": 32,
+    "high": 32,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "bridge tender",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3553",
+    "liberty": "L-river-work-1871-3553",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 32",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "County Donegal, Ireland",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "Irish",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Bridge tender",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "The Division Street canal crossing",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1839 in County Donegal, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a bridge tender. He tends the Division Street canal crossing, swinging it for the vessels and the tugs, on the day watch."
     ]
    }
   }
