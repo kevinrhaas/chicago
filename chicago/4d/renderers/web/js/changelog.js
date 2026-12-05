@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3577, ts: '2026-12-05T08:30:10.756Z', date: 'Dec 5, 2026, 2:30 AM CT', title: 'West Side streets drawn from the 1870 map', kind: 'feature',
+    items: [
+      'Between Halsted and Western, each street the 1870 map prints is drawn on its line with the map\'s name: Ann, Curtis, Robey, Pauline.',
+      'The made-up grid there is gone; lots and houses stand along the real blocks.',
+    ] },
   { v: 3576, ts: '2026-12-05T07:11:48.180Z', date: 'Dec 5, 2026, 1:11 AM CT', title: 'The Illinois Central\'s outer slip is closed at its south end', kind: 'fix',
     items: [
       'The outer slip at the river\'s mouth no longer runs through to the lake: the 1869 harbour chart draws a crib wall across its south end, so it opens only to the river.',
