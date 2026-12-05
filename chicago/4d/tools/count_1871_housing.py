@@ -28,7 +28,8 @@ HOW A DRAWN BUILDING IS READ AS HOMES (reconstructed, L-1871-homes-4007). Every 
 dwelling in the census's sense (a building people live in) with a number of families in it
 (DWELLING below: a cottage mostly one family, a two-storey frame house often two, a shop a family
 over or behind it, a store block outside the business centre flats over the stores); a downtown
-block a fraction of one (rooms over the stores, a janitor); stables, sheds, warehouses and works
+store block one, with its ward's 1870 families per dwelling (the census counted every building
+anyone slept in; the owner's ruling, T-4016); stables, sheds, warehouses and works
 none. The lots layer's rear cottages and shanties (data/lots/1871.json, at Edwards's own rate of
 "rear" addresses) are a dwelling and a family each. Where data/context/1871/occupancy.json names a
 hotel or a boarding house, it houses its keepers and boarders instead.
@@ -249,8 +250,26 @@ DWELLING = {
     "commercial_2": (1, 1.5), "commercial_3": (1, 2.0),
     "stable": (0, 0), "industrial_shed": (0, 0), "warehouse": (0, 0), "factory": (0, 0),
 }
-DOWNTOWN = {"commercial_2": (.4, 1.0), "commercial_3": (.3, 1.0), "commercial_4": (.25, 1.0), "commercial_5": (.2, 1.0),
-            "commercial_6": (.2, 1.0), "frame_shop": (.6, 1.2)}
+# The business centre's store blocks. The 1870 census counted as a dwelling every building
+# anyone slept in, so (the owner, 2026-12-05, T-4016) each store block downtown is one dwelling
+# holding its ward's own 1870 families per dwelling (Table XXI), or its division's outside the
+# South Division's wards. It was a fraction of a dwelling before (L-1871-homes-4007).
+DOWNTOWN = {"commercial_2", "commercial_3", "commercial_4", "commercial_5", "commercial_6", "frame_shop"}
+
+
+def dwellings_of(kit, dist, div, ward=None):
+    """(dwellings, families in each) a non-lodging building holds by its form and district."""
+    if dist == "central_business" and kit in DOWNTOWN:
+        return 1, census_families_per_dwelling(div, ward)
+    return DWELLING.get(kit, (0, 0))
+
+
+def census_families_per_dwelling(div, ward=None):
+    """Table XXI's families per dwelling: the ward's own where it is known, else the division's."""
+    if ward is not None:
+        fam, dw = CENSUS_1870["wards"][ward]
+        return fam / dw
+    return DIVISION_RATES[div]["families_per_dwelling"]
 HOUSE_FORMS = {"timber_cottage", "timber_house", "timber_hip", "brick_cottage", "brick_rowhouse", "brick_mansard", "villa_hip"}
 LODGING = {"hotel": ("dwelling", 1, 45), "boarding": ("dwelling", 1, 16)}   # trade -> (kind, dwellings, persons)
 # Tenements: families a marked building holds, by form; and where it may be marked.
@@ -293,12 +312,15 @@ def count():
         c = cells[(div, dist)]
         c["buildings"] += 1
         kit = b["kit"]
+        w = south.ward(b["e"], b["n"]) if div == "South" else None
+        if w is not None:
+            ward_of[b["id"]] = w
         lodge = LODGING.get((occ.get(b["id"]) or {}).get("trade"))
         if lodge:
             dw, fam, per = lodge[1], 1, lodge[2]
             c["lodging_houses"] += 1
         else:
-            dw, fam = (DOWNTOWN.get(kit) if dist == "central_business" else None) or DWELLING.get(kit, (0, 0))
+            dw, fam = dwellings_of(kit, dist, div, w)
             fam = dw * fam
             per = fam * PERSONS_PER_FAMILY
         if kit in HOUSE_FORMS or kit in ("frame_shop", "commercial_2"):
@@ -306,7 +328,6 @@ def count():
         else:
             c["frontage_dwellings"] += dw
         if div == "South":
-            w = ward_of[b["id"]] = south.ward(b["e"], b["n"])
             wc = wards[w]
             wc["buildings"] += 1
             wc["dwellings"] += dw
@@ -452,7 +473,7 @@ def build_doc():
                            "wards_1870_1871": SHEAHAN_UPTON_WARDS, "ward_law_1869": WARD_LAW},
         "rules": {
             "dwelling": {k: list(v) for k, v in DWELLING.items()},
-            "downtown": {k: list(v) for k, v in DOWNTOWN.items()},
+            "downtown": {"forms": sorted(DOWNTOWN), "dwellings": 1, "families_per_dwelling": "Table XXI's, of the South ward the block stands in (else its division's)", "basis": "the owner, 2026-12-05 (T-4016): a store block anyone slept in is one dwelling, as the 1870 census counted"},
             "lodging": {k: list(v) for k, v in LODGING.items()},
             "tenement_families": TENEMENT,
             "tenement_districts": sorted(TENEMENT_DISTRICTS),
