@@ -170,6 +170,10 @@ export function occupancyOf(occ, id) {
 }
 
 const OCC_SOURCE = 'edwards_chicago_directory_1871';
+/** T-4014: the household's source, so the card names it by its title (data/sources/ipums_usa_full_count_1870.json). */
+const HOUSEHOLD_CITATION = { source_id: 'ipums_usa_full_count_1870', tier: 1,
+  citation: 'IPUMS Ancestry Full Count Data, Version 4.0: the 1870 census of population, counts of Chicago households (Minneapolis, MN: IPUMS, 2024)',
+  url: 'https://doi.org/10.18128/D014.V4.0' };
 const PLACE_GRADE = { anchors: 'inferred', anchor_origin: 'inferred', corner: 'inferred', rate: 'reconstructed' };
 
 function occupancyAttrs(o, r) {
@@ -355,7 +359,7 @@ export function cityContextCard(r, doc, definition, sign = null, selectedKind = 
     change_note:`A reconstructed ${r.t.name.toLowerCase()} in ${district.name ?? r.district}. Its footprint, height, facade and exact position are context choices, not an identified historical parcel.`,
     placement:{symbolic_location:district.name ?? r.district,position_confidence:'reconstructed',position_sources:district.sources ?? [],position_note:district.note ?? doc.source_limit ?? 'District-scale reconstruction from the pre-fire city evidence.'},
     attributes:{...wallAttrs,...firmAttrs,...occAttrs,...resAttrs,form:{value:`${r.t.storeys} storeys; ${r.t.roof} roof; ${r.t.material}`,confidence:'reconstructed',sources,note:definition.source_limit},dimensions:{value:`${r.w.toFixed(1)} × ${r.d.toFixed(1)} m; ${r.h.toFixed(1)} m to eaves`,confidence:'reconstructed',sources:[],note:'Bounded dimensions chosen for this context building; no parcel survey is claimed.'}},
-    citations:doc.citations ?? definition.citations ?? [],research_note:'The whole-city context is a liberty recorded in the project’s liberties register. Named, documented structures can replace these forms as research and modelling continue.'}};
+    citations:resAttrs.household ? [...(doc.citations ?? definition.citations ?? []),HOUSEHOLD_CITATION] : doc.citations ?? definition.citations ?? [],research_note:'The whole-city context is a liberty recorded in the project’s liberties register. Named, documented structures can replace these forms as research and modelling continue.'}};
 }
 
 /**
