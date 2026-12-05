@@ -53,14 +53,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "27-27",
-    "low": 27,
-    "high": 27,
+    "value": "25-25",
+    "low": 25,
+    "high": 25,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "porter",
+    "value": "lumber shover",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -90,7 +90,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 27",
+     "value": "About 25",
      "grade": "reconstructed"
     },
     {
@@ -105,12 +105,12 @@
     },
     {
      "label": "Work",
-     "value": "Porter",
+     "value": "Lumber shover",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A commission house on South Water Street",
+     "value": "A three-masted schooner at her quay on the river",
      "grade": "reconstructed"
     }
    ],
@@ -121,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1844 in County Sligo, Ireland and came to Chicago about 1860. He lodges in a boarding house of river men near Lake Street and the river, and works as a porter. He works for a commission house on South Water Street, at the door and on the walk among the barrels, crates and drays."
+     "He was born about 1846 in County Sligo, Ireland and came to Chicago about 1860. He lodges in a boarding house of river men near Lake Street and the river, and works as a lumber shover. In the shipping season he unloads the lumber vessels at the docks of the branches; this week, a three-masted schooner at her quay on the river."
     ]
    }
   },
@@ -144,7 +144,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "commission clerk",
+    "value": "mate on a lake vessel",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -189,12 +189,12 @@
     },
     {
      "label": "Work",
-     "value": "Commission clerk",
+     "value": "Mate on a lake vessel",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A produce house on South Water Street",
+     "value": "A schooner at her quay on the river",
      "grade": "reconstructed"
     }
    ],
@@ -205,7 +205,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1838 in County Mayo, Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a commission clerk. He works for a produce house on South Water Street, at the door and on the walk among the barrels, crates and drays."
+     "He was born about 1838 in County Mayo, Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a mate on a lake vessel. In the shipping season he is the mate aboard a schooner at her quay on the river, and sees her cargo over the side."
     ]
    }
   },
@@ -221,14 +221,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "22-22",
-    "low": 22,
-    "high": 22,
+    "value": "21-21",
+    "low": 21,
+    "high": 21,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "drayman",
+    "value": "lumber shover",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -258,7 +258,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 22",
+     "value": "About 21",
      "grade": "reconstructed"
     },
     {
@@ -273,12 +273,12 @@
     },
     {
      "label": "Work",
-     "value": "Drayman",
+     "value": "Lumber shover",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A warehouse on South Water Street",
+     "value": "A schooner at her quay on the river",
      "grade": "reconstructed"
     }
    ],
@@ -289,7 +289,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1849 in County Limerick, Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a drayman. He works for a warehouse on South Water Street, at the door and on the walk among the barrels, crates and drays."
+     "He was born about 1850 in County Limerick, Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a lumber shover. In the shipping season he unloads the lumber vessels at the docks of the branches; this week, a schooner at her quay on the river."
     ]
    }
   },
@@ -312,7 +312,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "drayman",
+    "value": "mate on a lake vessel",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -357,12 +357,12 @@
     },
     {
      "label": "Work",
-     "value": "Drayman",
+     "value": "Mate on a lake vessel",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A wholesale grocer's on South Water Street",
+     "value": "A schooner at her quay on the river",
      "grade": "reconstructed"
     }
    ],
@@ -373,7 +373,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1829 in County Kilkenny, Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a drayman. He works for a wholesale grocer's on South Water Street, at the door and on the walk among the barrels, crates and drays."
+     "He was born about 1829 in County Kilkenny, Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a mate on a lake vessel. In the shipping season he is the mate aboard a schooner at her quay on the river, and sees her cargo over the side."
     ]
    }
   },
@@ -389,14 +389,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "52-52",
-    "low": 52,
-    "high": 52,
+    "value": "42-42",
+    "low": 42,
+    "high": 42,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "porter",
+    "value": "lumber shover",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -426,7 +426,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 52",
+     "value": "About 42",
      "grade": "reconstructed"
     },
     {
@@ -441,12 +441,12 @@
     },
     {
      "label": "Work",
-     "value": "Porter",
+     "value": "Lumber shover",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A wholesale grocer's on South Water Street",
+     "value": "A schooner at her quay on the river",
      "grade": "reconstructed"
     }
    ],
@@ -457,7 +457,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1819 in County Donegal, Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a porter. He works for a wholesale grocer's on South Water Street, at the door and on the walk among the barrels, crates and drays."
+     "He was born about 1829 in County Donegal, Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a lumber shover. In the shipping season he unloads the lumber vessels at the docks of the branches; this week, a schooner at her quay on the river."
     ]
    }
   },
@@ -480,7 +480,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "drayman",
+    "value": "mate on a lake vessel",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -525,12 +525,12 @@
     },
     {
      "label": "Work",
-     "value": "Drayman",
+     "value": "Mate on a lake vessel",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A commission house on South Water Street",
+     "value": "A propeller at her quay on the river",
      "grade": "reconstructed"
     }
    ],
@@ -541,7 +541,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1830 in County Sligo, Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a drayman. He works for a commission house on South Water Street, at the door and on the walk among the barrels, crates and drays."
+     "He was born about 1830 in County Sligo, Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a mate on a lake vessel. In the shipping season he is the mate aboard a propeller at her quay on the river, and sees her cargo over the side."
     ]
    }
   },
@@ -557,14 +557,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "46-46",
-    "low": 46,
-    "high": 46,
+    "value": "38-38",
+    "low": 38,
+    "high": 38,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "commission clerk",
+    "value": "sailor",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -594,7 +594,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 46",
+     "value": "About 38",
      "grade": "reconstructed"
     },
     {
@@ -609,12 +609,12 @@
     },
     {
      "label": "Work",
-     "value": "Commission clerk",
+     "value": "Sailor",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A wholesale grocer's on South Water Street",
+     "value": "A propeller at her quay on the river",
      "grade": "reconstructed"
     }
    ],
@@ -625,7 +625,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1825 in County Cork, Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a commission clerk. He works for a wholesale grocer's on South Water Street, at the door and on the walk among the barrels, crates and drays."
+     "He was born about 1833 in County Cork, Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a sailor. In the shipping season he is a hand aboard a propeller at her quay on the river, and lives aboard her while she lies in port."
     ]
    }
   },
@@ -641,14 +641,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "43-43",
-    "low": 43,
-    "high": 43,
+    "value": "35-35",
+    "low": 35,
+    "high": 35,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "drayman",
+    "value": "freight handler",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -678,7 +678,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 43",
+     "value": "About 35",
      "grade": "reconstructed"
     },
     {
@@ -693,12 +693,12 @@
     },
     {
      "label": "Work",
-     "value": "Drayman",
+     "value": "Freight handler",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A wholesale grocer's on South Water Street",
+     "value": "A propeller at her quay on the river",
      "grade": "reconstructed"
     }
    ],
@@ -709,7 +709,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1828 in County Mayo, Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a drayman. He works for a wholesale grocer's on South Water Street, at the door and on the walk among the barrels, crates and drays."
+     "He was born about 1836 in County Mayo, Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a freight handler. In the shipping season he works the cargoes in and out of the vessels at the river's quays; this week, a propeller at her quay on the river."
     ]
    }
   }

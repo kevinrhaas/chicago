@@ -3888,29 +3888,30 @@
   }
  },
  "census": {
-  "vessels": 247,
+  "vessels": 270,
   "by_kind": {
-   "bark": 20,
+   "bark": 25,
    "canal_boat": 46,
-   "propeller": 29,
-   "schooner": 83,
-   "schooner3": 39,
-   "tug": 30
+   "propeller": 31,
+   "schooner": 92,
+   "schooner3": 38,
+   "tug": 38
   },
   "by_state": {
    "anchored": 21,
-   "moored": 218,
+   "moored": 241,
    "towed": 1,
    "underway": 7
   },
   "named": 10,
   "refused": {
-   "across a working route": 3,
-   "in a bridge's swing": 18,
+   "across a working route": 2,
+   "in a bridge's swing": 20,
    "on a pier, breakwater or shed": 2,
-   "on a quay deck": 2,
-   "on another hull": 39,
-   "the keel at (-589, 1250) is not in water a metre deep": 1
+   "on a quay deck": 3,
+   "on another hull": 47,
+   "outer_basin: no room to swing at anchor": 4,
+   "the keel at (-998, 1314) is not in water a metre deep": 1
   }
  },
  "vessels": [
@@ -5008,19 +5009,19 @@
    "id": "v1871_main_stem_053",
    "kind": "schooner",
    "state": "moored",
-   "e": 1451.3,
-   "n": 143.11,
-   "bearing": 272.29,
+   "e": 1450.81,
+   "n": 143.13,
+   "bearing": 92.29,
    "paint": [
     30,
     29,
     28
    ],
    "reach": "main_stem",
-   "quay": "quay_main_stem_08_right_03",
+   "quay": "quay_main_stem_08_right_03_s0",
    "bank": [
-    1433.87,
-    120.09
+    1433.37,
+    120.11
    ],
    "presence": "reconstructed",
    "fate": "towed",
@@ -5032,43 +5033,16 @@
    ]
   },
   {
-   "id": "v1871_main_stem_055",
-   "kind": "propeller",
+   "id": "v1871_north_branch_055",
+   "kind": "schooner",
    "state": "moored",
-   "e": 1519.23,
-   "n": 141.2,
-   "bearing": 92.29,
-   "paint": [
-    226,
-    222,
-    210
-   ],
-   "reach": "main_stem",
-   "quay": "quay_main_stem_08_right_05",
-   "bank": [
-    1501.85,
-    119.38
-   ],
-   "presence": "reconstructed",
-   "fate": "towed",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger",
-    "andreas_77"
-   ]
-  },
-  {
-   "id": "v1871_north_branch_056",
-   "kind": "propeller",
-   "state": "moored",
-   "e": -60.95,
-   "n": -4.55,
+   "e": -61.73,
+   "n": -4.71,
    "bearing": 168.51,
    "paint": [
-    226,
     222,
-    210
+    218,
+    206
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_00_left_00",
@@ -5085,16 +5059,16 @@
    ]
   },
   {
-   "id": "v1871_north_branch_057",
-   "kind": "bark",
+   "id": "v1871_north_branch_056",
+   "kind": "propeller",
    "state": "moored",
-   "e": -74.79,
-   "n": 62.54,
-   "bearing": 348.51,
+   "e": -74.59,
+   "n": 62.58,
+   "bearing": 168.51,
    "paint": [
-    30,
-    29,
-    28
+    226,
+    222,
+    210
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_00_left_02",
@@ -5111,22 +5085,22 @@
    ]
   },
   {
-   "id": "v1871_north_branch_058",
-   "kind": "schooner3",
+   "id": "v1871_north_branch_057",
+   "kind": "bark",
    "state": "moored",
-   "e": -95.45,
-   "n": 163.19,
-   "bearing": 348.51,
+   "e": -88.43,
+   "n": 129.66,
+   "bearing": 168.51,
    "paint": [
     30,
     29,
     28
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_00_left_05",
+   "quay": "quay_north_branch_00_left_04",
    "bank": [
-    -115.78,
-    142.22
+    -108.96,
+    108.65
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -5137,22 +5111,22 @@
    ]
   },
   {
-   "id": "v1871_north_branch_060",
+   "id": "v1871_north_branch_059",
    "kind": "propeller",
    "state": "moored",
-   "e": -167.73,
-   "n": 371.29,
-   "bearing": 138.23,
+   "e": -129.16,
+   "n": 331.08,
+   "bearing": 168.51,
    "paint": [
-    30,
-    29,
-    28
+    226,
+    222,
+    210
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_01_left_01",
+   "quay": "quay_north_branch_00_left_10",
    "bank": [
-    -176.88,
-    340.99
+    -156.75,
+    308.64
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -5164,21 +5138,21 @@
   },
   {
    "id": "v1871_north_branch_061",
-   "kind": "schooner",
+   "kind": "propeller",
    "state": "moored",
-   "e": -212.21,
-   "n": 419.12,
+   "e": -189.86,
+   "n": 395.3,
    "bearing": 138.23,
    "paint": [
-    222,
-    218,
-    206
+    30,
+    29,
+    28
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_01_left_03",
+   "quay": "quay_north_branch_01_left_02",
    "bank": [
-    -219.64,
-    390.36
+    -196.39,
+    367.34
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -5189,22 +5163,22 @@
    ]
   },
   {
-   "id": "v1871_north_branch_063",
-   "kind": "tug",
+   "id": "v1871_north_branch_062",
+   "kind": "schooner",
    "state": "moored",
-   "e": -332.04,
-   "n": 559.72,
-   "bearing": 143.7,
+   "e": -233.59,
+   "n": 443.8,
+   "bearing": 318.23,
    "paint": [
-    84,
-    42,
-    32
+    222,
+    218,
+    206
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_02_left_01",
+   "quay": "quay_north_branch_01_left_04",
    "bank": [
-    -352.11,
-    544.98
+    -242.13,
+    414.04
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -5216,15 +5190,15 @@
   },
   {
    "id": "v1871_north_branch_064",
-   "kind": "canal_boat",
+   "kind": "tug",
    "state": "moored",
-   "e": -352.76,
-   "n": 587.84,
+   "e": -352.72,
+   "n": 587.87,
    "bearing": 323.7,
    "paint": [
-    128,
-    48,
-    36
+    84,
+    42,
+    32
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_02_left_02",
@@ -5241,16 +5215,16 @@
    ]
   },
   {
-   "id": "v1871_north_branch_066",
-   "kind": "schooner",
+   "id": "v1871_north_branch_065",
+   "kind": "canal_boat",
    "state": "moored",
-   "e": -382.53,
-   "n": 629.79,
-   "bearing": 143.7,
+   "e": -373.45,
+   "n": 615.99,
+   "bearing": 323.7,
    "paint": [
-    222,
-    218,
-    206
+    128,
+    48,
+    36
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_02_left_03",
@@ -5267,22 +5241,22 @@
    ]
   },
   {
-   "id": "v1871_north_branch_068",
-   "kind": "schooner3",
+   "id": "v1871_north_branch_067",
+   "kind": "schooner",
    "state": "moored",
-   "e": -423.17,
-   "n": 686.63,
-   "bearing": 143.7,
+   "e": -402.81,
+   "n": 658.24,
+   "bearing": 323.7,
    "paint": [
-    30,
-    29,
-    28
+    222,
+    218,
+    206
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_02_left_05",
+   "quay": "quay_north_branch_02_left_04",
    "bank": [
-    -434.84,
-    657.58
+    -414.15,
+    629.43
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -5294,21 +5268,21 @@
   },
   {
    "id": "v1871_north_branch_069",
-   "kind": "schooner",
+   "kind": "schooner3",
    "state": "moored",
-   "e": -465.26,
-   "n": 742.4,
+   "e": -443.85,
+   "n": 714.78,
    "bearing": 143.7,
    "paint": [
-    222,
-    218,
-    206
+    30,
+    29,
+    28
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_02_left_07",
+   "quay": "quay_north_branch_02_left_06",
    "bank": [
-    -474.59,
-    715.07
+    -455.52,
+    685.73
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -5322,19 +5296,19 @@
    "id": "v1871_north_branch_070",
    "kind": "schooner",
    "state": "moored",
-   "e": -506.62,
-   "n": 798.7,
-   "bearing": 143.7,
+   "e": -485.94,
+   "n": 770.55,
+   "bearing": 323.7,
    "paint": [
-    36,
-    54,
-    44
+    222,
+    218,
+    206
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_02_left_09",
+   "quay": "quay_north_branch_02_left_08",
    "bank": [
-    -517.56,
-    770.19
+    -496.88,
+    742.04
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -5346,21 +5320,21 @@
   },
   {
    "id": "v1871_north_branch_071",
-   "kind": "tug",
+   "kind": "schooner",
    "state": "moored",
-   "e": -533.36,
-   "n": 853.17,
-   "bearing": 357.63,
+   "e": -524.89,
+   "n": 828.63,
+   "bearing": 323.7,
    "paint": [
-    28,
-    27,
-    26
+    36,
+    54,
+    44
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_03_left_00",
+   "quay": "quay_north_branch_02_left_10",
    "bank": [
-    -551.25,
-    852.43
+    -537.44,
+    798.93
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -5372,15 +5346,15 @@
   },
   {
    "id": "v1871_north_branch_072",
-   "kind": "schooner",
+   "kind": "tug",
    "state": "moored",
-   "e": -533.9,
-   "n": 897.4,
+   "e": -534.51,
+   "n": 880.86,
    "bearing": 177.63,
    "paint": [
-    30,
-    29,
-    28
+    28,
+    27,
+    26
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_03_left_01",
@@ -5397,22 +5371,22 @@
    ]
   },
   {
-   "id": "v1871_north_branch_074",
-   "kind": "tug",
+   "id": "v1871_north_branch_073",
+   "kind": "schooner",
    "state": "moored",
-   "e": -536.81,
-   "n": 936.25,
-   "bearing": 357.63,
+   "e": -535.04,
+   "n": 925.1,
+   "bearing": 177.63,
    "paint": [
-    84,
-    42,
-    32
+    30,
+    29,
+    28
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_03_left_03",
+   "quay": "quay_north_branch_03_left_02",
    "bank": [
-    -559.69,
-    935.3
+    -557.54,
+    907.65
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -5424,21 +5398,21 @@
   },
   {
    "id": "v1871_north_branch_075",
-   "kind": "schooner",
+   "kind": "tug",
    "state": "moored",
-   "e": -542.9,
-   "n": 1015.39,
+   "e": -538.9,
+   "n": 965.56,
    "bearing": 354.5,
    "paint": [
-    30,
-    29,
-    28
+    84,
+    42,
+    32
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_04_left_01",
+   "quay": "quay_north_branch_04_left_00",
    "bank": [
-    -561.92,
-    996.98
+    -561.7,
+    963.36
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -5449,16 +5423,16 @@
    ]
   },
   {
-   "id": "v1871_north_branch_076",
-   "kind": "schooner",
+   "id": "v1871_north_branch_077",
+   "kind": "tug",
    "state": "moored",
-   "e": -556.19,
-   "n": 1135.53,
-   "bearing": 348.51,
+   "e": -557.61,
+   "n": 1118.4,
+   "bearing": 168.51,
    "paint": [
-    30,
-    29,
-    28
+    28,
+    27,
+    26
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_05_left_01",
@@ -5475,22 +5449,22 @@
    ]
   },
   {
-   "id": "v1871_north_branch_077",
-   "kind": "schooner3",
+   "id": "v1871_north_branch_078",
+   "kind": "propeller",
    "state": "moored",
-   "e": -606.93,
-   "n": 1213.6,
+   "e": -587.15,
+   "n": 1192.32,
    "bearing": 318.86,
    "paint": [
-    118,
-    120,
-    116
+    226,
+    222,
+    210
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_07_left_02",
+   "quay": "quay_north_branch_07_left_01",
    "bank": [
-    -620.25,
-    1180.06
+    -593.61,
+    1164.76
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -5501,16 +5475,16 @@
    ]
   },
   {
-   "id": "v1871_north_branch_078",
-   "kind": "propeller",
+   "id": "v1871_north_branch_080",
+   "kind": "schooner3",
    "state": "moored",
-   "e": -642.19,
-   "n": 1220.21,
-   "bearing": 286.77,
+   "e": -642.31,
+   "n": 1219.83,
+   "bearing": 106.77,
    "paint": [
-    226,
     222,
-    210
+    218,
+    206
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_08_left_01",
@@ -5527,16 +5501,16 @@
    ]
   },
   {
-   "id": "v1871_north_branch_079",
-   "kind": "schooner",
+   "id": "v1871_north_branch_081",
+   "kind": "tug",
    "state": "moored",
-   "e": -692.51,
-   "n": 1215.73,
+   "e": -676.64,
+   "n": 1211.04,
    "bearing": 101.95,
    "paint": [
-    36,
-    54,
-    44
+    28,
+    27,
+    26
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_10_left_00",
@@ -5553,48 +5527,22 @@
    ]
   },
   {
-   "id": "v1871_north_branch_080",
+   "id": "v1871_north_branch_082",
    "kind": "schooner",
    "state": "moored",
-   "e": -744.26,
-   "n": 1226.17,
-   "bearing": 101.95,
+   "e": -718.44,
+   "n": 1220.7,
+   "bearing": 281.95,
    "paint": [
     222,
     218,
     206
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_10_left_02",
+   "quay": "quay_north_branch_10_left_01",
    "bank": [
-    -733.02,
-    1199.56
-   ],
-   "presence": "reconstructed",
-   "fate": "spared",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_north_branch_082",
-   "kind": "schooner3",
-   "state": "moored",
-   "e": -895.23,
-   "n": 1259.64,
-   "bearing": 283.8,
-   "paint": [
-    30,
-    29,
-    28
-   ],
-   "reach": "north_branch",
-   "quay": "quay_north_branch_12_left_01",
-   "bank": [
-    -884.96,
-    1232.3
+    -707.2,
+    1194.1
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -5606,21 +5554,21 @@
   },
   {
    "id": "v1871_north_branch_083",
-   "kind": "schooner",
+   "kind": "tug",
    "state": "moored",
-   "e": -957.35,
-   "n": 1284.4,
-   "bearing": 120.35,
+   "e": -756.26,
+   "n": 1227.72,
+   "bearing": 101.35,
    "paint": [
-    36,
-    54,
-    44
+    28,
+    27,
+    26
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_13_left_00",
+   "quay": "quay_north_branch_11_left_00",
    "bank": [
-    -956.1,
-    1253.89
+    -760.57,
+    1206.25
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -5632,15 +5580,41 @@
   },
   {
    "id": "v1871_north_branch_084",
-   "kind": "propeller",
+   "kind": "schooner",
    "state": "moored",
-   "e": -1005.66,
-   "n": 1329.89,
-   "bearing": 322.46,
+   "e": -925.2,
+   "n": 1269.68,
+   "bearing": 103.8,
    "paint": [
-    226,
+    36,
+    54,
+    44
+   ],
+   "reach": "north_branch",
+   "quay": "quay_north_branch_12_left_02",
+   "bank": [
+    -915.54,
+    1239.81
+   ],
+   "presence": "reconstructed",
+   "fate": "spared",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_north_branch_086",
+   "kind": "bark",
+   "state": "moored",
+   "e": -1005.82,
+   "n": 1329.77,
+   "bearing": 142.46,
+   "paint": [
     222,
-    210
+    218,
+    206
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_14_left_00",
@@ -5657,22 +5631,22 @@
    ]
   },
   {
-   "id": "v1871_north_branch_085",
-   "kind": "canal_boat",
+   "id": "v1871_north_branch_087",
+   "kind": "schooner3",
    "state": "moored",
-   "e": -1061.56,
-   "n": 1375.05,
-   "bearing": 301.7,
+   "e": -1048.39,
+   "n": 1368.38,
+   "bearing": 121.7,
    "paint": [
-    60,
-    92,
-    64
+    30,
+    29,
+    28
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_15_left_01",
+   "quay": "quay_north_branch_15_left_00",
    "bank": [
-    -1074.62,
-    1353.9
+    -1048.59,
+    1336.65
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -5683,16 +5657,16 @@
    ]
   },
   {
-   "id": "v1871_north_branch_086",
-   "kind": "tug",
+   "id": "v1871_north_branch_088",
+   "kind": "schooner3",
    "state": "moored",
-   "e": -1087.33,
-   "n": 1387.03,
-   "bearing": 288.99,
+   "e": -1102.54,
+   "n": 1393.53,
+   "bearing": 108.99,
    "paint": [
-    28,
-    27,
-    26
+    222,
+    218,
+    206
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_16_left_00",
@@ -5709,16 +5683,16 @@
    ]
   },
   {
-   "id": "v1871_north_branch_087",
-   "kind": "schooner3",
+   "id": "v1871_north_branch_089",
+   "kind": "schooner",
    "state": "moored",
-   "e": -1170.32,
-   "n": 1416.86,
-   "bearing": 108.99,
+   "e": -1170.45,
+   "n": 1416.48,
+   "bearing": 288.99,
    "paint": [
-    30,
-    29,
-    28
+    222,
+    218,
+    206
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_16_left_02",
@@ -5735,74 +5709,22 @@
    ]
   },
   {
-   "id": "v1871_north_branch_088",
-   "kind": "tug",
+   "id": "v1871_north_branch_090",
+   "kind": "schooner",
    "state": "moored",
-   "e": -1222.89,
-   "n": 1433.68,
+   "e": -1271.96,
+   "n": 1451.95,
    "bearing": 288.99,
    "paint": [
-    28,
-    27,
-    26
+    222,
+    218,
+    206
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_16_left_04",
+   "quay": "quay_north_branch_16_left_05",
    "bank": [
-    -1230.67,
-    1411.09
-   ],
-   "presence": "reconstructed",
-   "fate": "spared",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_north_branch_089",
-   "kind": "canal_boat",
-   "state": "moored",
-   "e": -1290.69,
-   "n": 1456.97,
-   "bearing": 108.99,
-   "paint": [
-    128,
-    48,
-    36
-   ],
-   "reach": "north_branch",
-   "quay": "quay_north_branch_16_left_06",
-   "bank": [
-    -1298.45,
-    1434.41
-   ],
-   "presence": "reconstructed",
-   "fate": "spared",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_north_branch_090",
-   "kind": "propeller",
-   "state": "moored",
-   "e": -1373.54,
-   "n": 1487.22,
-   "bearing": 108.99,
-   "paint": [
-    30,
-    29,
-    28
-   ],
-   "reach": "north_branch",
-   "quay": "quay_north_branch_16_left_08",
-   "bank": [
-    -1366.24,
-    1457.74
+    -1264.56,
+    1422.75
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -5814,11 +5736,11 @@
   },
   {
    "id": "v1871_north_branch_091",
-   "kind": "bark",
+   "kind": "propeller",
    "state": "moored",
-   "e": -1475.28,
-   "n": 1522.03,
-   "bearing": 288.99,
+   "e": -1475.22,
+   "n": 1522.22,
+   "bearing": 108.99,
    "paint": [
     30,
     29,
@@ -5840,21 +5762,21 @@
   },
   {
    "id": "v1871_north_branch_092",
-   "kind": "schooner",
+   "kind": "bark",
    "state": "moored",
-   "e": -1565.81,
-   "n": 1628.0,
-   "bearing": 332.55,
+   "e": -1552.91,
+   "n": 1604.48,
+   "bearing": 152.55,
    "paint": [
-    222,
-    218,
-    206
+    30,
+    29,
+    28
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_17_left_02",
+   "quay": "quay_north_branch_17_left_01_p1",
    "bank": [
-    -1579.67,
-    1602.2
+    -1568.2,
+    1577.95
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -5866,11 +5788,11 @@
   },
   {
    "id": "v1871_north_branch_093",
-   "kind": "canal_boat",
+   "kind": "schooner",
    "state": "moored",
-   "e": -1599.62,
-   "n": 1691.47,
-   "bearing": 333.38,
+   "e": -1605.81,
+   "n": 1706.83,
+   "bearing": 153.38,
    "paint": [
     222,
     218,
@@ -5892,47 +5814,21 @@
   },
   {
    "id": "v1871_north_branch_094",
-   "kind": "propeller",
+   "kind": "canal_boat",
    "state": "moored",
-   "e": -1626.64,
-   "n": 1757.97,
-   "bearing": 153.38,
-   "paint": [
-    226,
-    222,
-    210
-   ],
-   "reach": "north_branch",
-   "quay": "quay_north_branch_18_left_03",
-   "bank": [
-    -1644.72,
-    1730.45
-   ],
-   "presence": "reconstructed",
-   "fate": "spared",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_north_branch_095",
-   "kind": "schooner",
-   "state": "moored",
-   "e": -1644.62,
-   "n": 1821.57,
-   "bearing": 167.8,
+   "e": -1635.69,
+   "n": 1773.88,
+   "bearing": 347.8,
    "paint": [
     222,
     218,
     206
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_19_left_01",
+   "quay": "quay_north_branch_19_left_00",
    "bank": [
-    -1663.81,
-    1800.54
+    -1659.0,
+    1768.84
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -5944,15 +5840,15 @@
   },
   {
    "id": "v1871_north_branch_096",
-   "kind": "tug",
+   "kind": "schooner",
    "state": "moored",
-   "e": -1670.52,
-   "n": 1926.6,
+   "e": -1673.88,
+   "n": 1942.78,
    "bearing": 165.5,
    "paint": [
-    28,
-    27,
-    26
+    222,
+    218,
+    206
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_20_left_01",
@@ -5970,15 +5866,15 @@
   },
   {
    "id": "v1871_north_branch_097",
-   "kind": "propeller",
+   "kind": "schooner3",
    "state": "moored",
-   "e": -1682.25,
-   "n": 1995.88,
-   "bearing": 175.2,
+   "e": -1683.15,
+   "n": 1995.81,
+   "bearing": 355.2,
    "paint": [
-    226,
     222,
-    210
+    218,
+    206
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_21_left_00_p0",
@@ -5996,21 +5892,21 @@
   },
   {
    "id": "v1871_north_branch_099",
-   "kind": "tug",
+   "kind": "schooner",
    "state": "moored",
-   "e": -1698.32,
-   "n": 2155.42,
-   "bearing": 354.8,
+   "e": -1693.29,
+   "n": 2109.03,
+   "bearing": 174.8,
    "paint": [
-    84,
-    42,
-    32
+    30,
+    29,
+    28
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_22_left_02",
+   "quay": "quay_north_branch_22_left_00",
    "bank": [
-    -1721.12,
-    2153.35
+    -1711.41,
+    2090.81
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -6022,41 +5918,15 @@
   },
   {
    "id": "v1871_north_branch_100",
-   "kind": "propeller",
+   "kind": "tug",
    "state": "moored",
-   "e": -1692.53,
-   "n": 2206.85,
-   "bearing": 10.16,
-   "paint": [
-    226,
-    222,
-    210
-   ],
-   "reach": "north_branch",
-   "quay": "quay_north_branch_23_left_00",
-   "bank": [
-    -1719.55,
-    2194.93
-   ],
-   "presence": "reconstructed",
-   "fate": "spared",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_north_branch_102",
-   "kind": "schooner",
-   "state": "moored",
-   "e": -1675.97,
-   "n": 2289.64,
+   "e": -1682.13,
+   "n": 2273.98,
    "bearing": 190.16,
    "paint": [
-    222,
-    218,
-    206
+    84,
+    42,
+    32
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_23_left_03",
@@ -6073,22 +5943,22 @@
    ]
   },
   {
-   "id": "v1871_north_branch_103",
-   "kind": "canal_boat",
+   "id": "v1871_north_branch_101",
+   "kind": "propeller",
    "state": "moored",
-   "e": -1663.42,
-   "n": 2330.49,
-   "bearing": 21.43,
+   "e": -1665.91,
+   "n": 2319.6,
+   "bearing": 201.42,
    "paint": [
-    180,
-    140,
-    72
+    226,
+    222,
+    210
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_24_left_01",
+   "quay": "quay_north_branch_24_left_00",
    "bank": [
-    -1685.62,
-    2339.2
+    -1694.75,
+    2313.19
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -6099,11 +5969,11 @@
    ]
   },
   {
-   "id": "v1871_north_branch_104",
-   "kind": "schooner3",
+   "id": "v1871_north_branch_102",
+   "kind": "bark",
    "state": "moored",
-   "e": -1646.16,
-   "n": 2371.03,
+   "e": -1645.98,
+   "n": 2370.96,
    "bearing": 21.42,
    "paint": [
     30,
@@ -6125,16 +5995,16 @@
    ]
   },
   {
-   "id": "v1871_north_branch_105",
-   "kind": "schooner3",
+   "id": "v1871_north_branch_103",
+   "kind": "schooner",
    "state": "moored",
-   "e": -1628.36,
-   "n": 2422.77,
-   "bearing": 17.08,
+   "e": -1628.26,
+   "n": 2422.74,
+   "bearing": 197.08,
    "paint": [
-    118,
-    120,
-    116
+    222,
+    218,
+    206
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_25_left_00",
@@ -6151,16 +6021,16 @@
    ]
   },
   {
-   "id": "v1871_north_branch_106",
-   "kind": "tug",
+   "id": "v1871_north_branch_104",
+   "kind": "canal_boat",
    "state": "moored",
-   "e": -1607.87,
-   "n": 2493.52,
-   "bearing": 197.08,
+   "e": -1607.92,
+   "n": 2493.53,
+   "bearing": 17.08,
    "paint": [
-    84,
-    42,
-    32
+    60,
+    92,
+    64
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_25_left_03",
@@ -6177,22 +6047,22 @@
    ]
   },
   {
-   "id": "v1871_north_branch_107",
-   "kind": "schooner",
+   "id": "v1871_north_branch_105",
+   "kind": "schooner3",
    "state": "moored",
-   "e": -1591.4,
-   "n": 2547.8,
-   "bearing": 17.08,
+   "e": -1594.2,
+   "n": 2591.64,
+   "bearing": 359.73,
    "paint": [
-    222,
-    218,
-    206
+    118,
+    120,
+    116
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_25_left_04_p2",
+   "quay": "quay_north_branch_26_left_01",
    "bank": [
-    -1618.9,
-    2538.99
+    -1611.72,
+    2575.06
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -6203,16 +6073,16 @@
    ]
   },
   {
-   "id": "v1871_north_branch_108",
-   "kind": "schooner",
+   "id": "v1871_north_branch_106",
+   "kind": "tug",
    "state": "moored",
-   "e": -33.63,
-   "n": 70.9,
-   "bearing": 348.51,
+   "e": -29.56,
+   "n": 54.89,
+   "bearing": 168.51,
    "paint": [
-    222,
-    218,
-    206
+    84,
+    42,
+    32
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_00_right_02",
@@ -6230,11 +6100,38 @@
    ]
   },
   {
+   "id": "v1871_north_branch_108",
+   "kind": "schooner",
+   "state": "moored",
+   "e": -40.45,
+   "n": 104.46,
+   "bearing": 168.51,
+   "paint": [
+    222,
+    218,
+    206
+   ],
+   "reach": "north_branch",
+   "quay": "quay_north_branch_00_right_03",
+   "bank": [
+    -13.94,
+    93.02
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger",
+    "andreas_77"
+   ]
+  },
+  {
    "id": "v1871_north_branch_109",
    "kind": "schooner",
    "state": "moored",
-   "e": -47.76,
-   "n": 137.93,
+   "e": -54.58,
+   "n": 171.49,
    "bearing": 348.51,
    "paint": [
     222,
@@ -6242,10 +6139,10 @@
     206
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_00_right_04",
+   "quay": "quay_north_branch_00_right_05",
    "bank": [
-    -19.78,
-    126.78
+    -26.6,
+    160.34
    ],
    "presence": "reconstructed",
    "fate": "towed",
@@ -6257,43 +6154,16 @@
    ]
   },
   {
-   "id": "v1871_north_branch_110",
-   "kind": "schooner",
+   "id": "v1871_north_branch_112",
+   "kind": "schooner3",
    "state": "moored",
-   "e": -60.92,
-   "n": 205.16,
-   "bearing": 168.51,
-   "paint": [
-    30,
-    29,
-    28
-   ],
-   "reach": "north_branch",
-   "quay": "quay_north_branch_00_right_06",
-   "bank": [
-    -33.42,
-    193.91
-   ],
-   "presence": "reconstructed",
-   "fate": "towed",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger",
-    "andreas_77"
-   ]
-  },
-  {
-   "id": "v1871_north_branch_113",
-   "kind": "bark",
-   "state": "moored",
-   "e": -92.71,
-   "n": 338.49,
+   "e": -92.51,
+   "n": 338.53,
    "bearing": 348.51,
    "paint": [
-    30,
-    29,
-    28
+    222,
+    218,
+    206
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_00_right_10",
@@ -6311,12 +6181,12 @@
    ]
   },
   {
-   "id": "v1871_north_branch_114",
-   "kind": "schooner",
+   "id": "v1871_north_branch_113",
+   "kind": "schooner3",
    "state": "moored",
-   "e": -158.69,
-   "n": 423.15,
-   "bearing": 138.23,
+   "e": -158.98,
+   "n": 422.88,
+   "bearing": 318.23,
    "paint": [
     222,
     218,
@@ -6338,12 +6208,12 @@
    ]
   },
   {
-   "id": "v1871_north_branch_116",
-   "kind": "schooner",
+   "id": "v1871_north_branch_114",
+   "kind": "schooner3",
    "state": "moored",
-   "e": -202.56,
-   "n": 471.52,
-   "bearing": 318.23,
+   "e": -202.49,
+   "n": 471.58,
+   "bearing": 138.23,
    "paint": [
     222,
     218,
@@ -6365,11 +6235,11 @@
    ]
   },
   {
-   "id": "v1871_north_branch_119",
-   "kind": "bark",
+   "id": "v1871_north_branch_117",
+   "kind": "schooner",
    "state": "moored",
-   "e": -307.32,
-   "n": 598.36,
+   "e": -306.84,
+   "n": 598.71,
    "bearing": 323.7,
    "paint": [
     222,
@@ -6392,16 +6262,16 @@
    ]
   },
   {
-   "id": "v1871_north_branch_121",
-   "kind": "schooner3",
+   "id": "v1871_north_branch_119",
+   "kind": "schooner",
    "state": "moored",
-   "e": -348.93,
-   "n": 654.48,
-   "bearing": 323.7,
+   "e": -348.6,
+   "n": 654.72,
+   "bearing": 143.7,
    "paint": [
-    36,
-    54,
-    44
+    222,
+    218,
+    206
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_02_right_03",
@@ -6419,16 +6289,16 @@
    ]
   },
   {
-   "id": "v1871_north_branch_123",
-   "kind": "schooner",
+   "id": "v1871_north_branch_120",
+   "kind": "canal_boat",
    "state": "moored",
-   "e": -389.56,
-   "n": 711.32,
-   "bearing": 143.7,
+   "e": -379.11,
+   "n": 698.52,
+   "bearing": 323.7,
    "paint": [
-    222,
-    218,
-    206
+    128,
+    48,
+    36
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_02_right_05",
@@ -6446,22 +6316,22 @@
    ]
   },
   {
-   "id": "v1871_north_branch_125",
-   "kind": "tug",
+   "id": "v1871_north_branch_121",
+   "kind": "schooner",
    "state": "moored",
-   "e": -420.51,
-   "n": 754.8,
-   "bearing": 323.7,
+   "e": -410.25,
+   "n": 739.47,
+   "bearing": 143.7,
    "paint": [
-    34,
-    52,
-    42
+    222,
+    218,
+    206
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_02_right_07",
+   "quay": "quay_north_branch_02_right_06",
    "bank": [
-    -400.45,
-    769.54
+    -379.76,
+    741.39
    ],
    "presence": "reconstructed",
    "fate": "towed",
@@ -6473,12 +6343,12 @@
    ]
   },
   {
-   "id": "v1871_north_branch_126",
+   "id": "v1871_north_branch_122",
    "kind": "schooner",
    "state": "moored",
    "e": -452.01,
    "n": 795.47,
-   "bearing": 143.7,
+   "bearing": 323.7,
    "paint": [
     222,
     218,
@@ -6500,43 +6370,16 @@
    ]
   },
   {
-   "id": "v1871_north_branch_127",
-   "kind": "schooner3",
+   "id": "v1871_north_branch_125",
+   "kind": "tug",
    "state": "moored",
-   "e": -493.29,
-   "n": 851.84,
-   "bearing": 143.7,
-   "paint": [
-    30,
-    29,
-    28
-   ],
-   "reach": "north_branch",
-   "quay": "quay_north_branch_02_right_10",
-   "bank": [
-    -459.27,
-    856.36
-   ],
-   "presence": "reconstructed",
-   "fate": "towed",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger",
-    "andreas_77"
-   ]
-  },
-  {
-   "id": "v1871_north_branch_128",
-   "kind": "schooner",
-   "state": "moored",
-   "e": -491.83,
-   "n": 899.15,
+   "e": -490.35,
+   "n": 882.69,
    "bearing": 177.63,
    "paint": [
-    30,
-    29,
-    28
+    28,
+    27,
+    26
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_03_right_01",
@@ -6554,22 +6397,49 @@
    ]
   },
   {
-   "id": "v1871_north_branch_130",
-   "kind": "propeller",
+   "id": "v1871_north_branch_127",
+   "kind": "schooner3",
    "state": "moored",
-   "e": -496.43,
-   "n": 954.44,
+   "e": -493.38,
+   "n": 926.82,
    "bearing": 357.63,
    "paint": [
-    226,
-    222,
-    210
+    30,
+    29,
+    28
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_03_right_03",
+   "quay": "quay_north_branch_03_right_02",
    "bank": [
-    -469.76,
-    939.03
+    -468.62,
+    911.33
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger",
+    "andreas_77"
+   ]
+  },
+  {
+   "id": "v1871_north_branch_128",
+   "kind": "schooner",
+   "state": "moored",
+   "e": -497.28,
+   "n": 986.14,
+   "bearing": 354.5,
+   "paint": [
+    30,
+    29,
+    28
+   ],
+   "reach": "north_branch",
+   "quay": "quay_north_branch_04_right_00",
+   "bank": [
+    -472.11,
+    971.99
    ],
    "presence": "reconstructed",
    "fate": "towed",
@@ -6582,42 +6452,15 @@
   },
   {
    "id": "v1871_north_branch_131",
-   "kind": "bark",
-   "state": "moored",
-   "e": -501.09,
-   "n": 1019.42,
-   "bearing": 354.5,
-   "paint": [
-    222,
-    218,
-    206
-   ],
-   "reach": "north_branch",
-   "quay": "quay_north_branch_04_right_01",
-   "bank": [
-    -478.31,
-    1005.04
-   ],
-   "presence": "reconstructed",
-   "fate": "towed",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger",
-    "andreas_77"
-   ]
-  },
-  {
-   "id": "v1871_north_branch_133",
    "kind": "schooner",
    "state": "moored",
    "e": -517.88,
    "n": 1143.31,
    "bearing": 168.51,
    "paint": [
-    222,
-    218,
-    206
+    36,
+    54,
+    44
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_05_right_01",
@@ -6635,16 +6478,16 @@
    ]
   },
   {
-   "id": "v1871_north_branch_134",
-   "kind": "schooner3",
+   "id": "v1871_north_branch_132",
+   "kind": "propeller",
    "state": "moored",
-   "e": -537.24,
-   "n": 1197.35,
+   "e": -537.54,
+   "n": 1197.09,
    "bearing": 138.86,
    "paint": [
+    226,
     222,
-    218,
-    206
+    210
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_07_right_00",
@@ -6662,22 +6505,22 @@
    ]
   },
   {
-   "id": "v1871_north_branch_136",
+   "id": "v1871_north_branch_133",
    "kind": "schooner",
    "state": "moored",
-   "e": -609.74,
-   "n": 1254.09,
-   "bearing": 106.77,
+   "e": -578.16,
+   "n": 1238.73,
+   "bearing": 318.86,
    "paint": [
-    36,
-    54,
-    44
+    222,
+    218,
+    206
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_08_right_00",
+   "quay": "quay_north_branch_07_right_02",
    "bank": [
-    -586.82,
-    1272.98
+    -545.69,
+    1245.19
    ],
    "presence": "reconstructed",
    "fate": "towed",
@@ -6689,22 +6532,49 @@
    ]
   },
   {
-   "id": "v1871_north_branch_137",
+   "id": "v1871_north_branch_134",
    "kind": "schooner3",
    "state": "moored",
-   "e": -735.63,
-   "n": 1266.96,
-   "bearing": 281.95,
+   "e": -630.54,
+   "n": 1258.89,
+   "bearing": 286.77,
    "paint": [
     222,
     218,
     206
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_10_right_02",
+   "quay": "quay_north_branch_08_right_01",
    "bank": [
-    -714.39,
-    1287.61
+    -607.5,
+    1278.16
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger",
+    "andreas_77"
+   ]
+  },
+  {
+   "id": "v1871_north_branch_135",
+   "kind": "schooner3",
+   "state": "moored",
+   "e": -763.97,
+   "n": 1273.13,
+   "bearing": 281.35,
+   "paint": [
+    222,
+    218,
+    206
+   ],
+   "reach": "north_branch",
+   "quay": "quay_north_branch_11_right_00",
+   "bank": [
+    -743.05,
+    1293.51
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -6715,16 +6585,16 @@
    ]
   },
   {
-   "id": "v1871_north_branch_138",
-   "kind": "schooner3",
+   "id": "v1871_north_branch_136",
+   "kind": "propeller",
    "state": "moored",
-   "e": -885.26,
-   "n": 1300.24,
+   "e": -885.36,
+   "n": 1299.85,
    "bearing": 103.8,
    "paint": [
-    30,
-    29,
-    28
+    226,
+    222,
+    210
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_12_right_01",
@@ -6741,16 +6611,42 @@
    ]
   },
   {
-   "id": "v1871_north_branch_139",
-   "kind": "schooner",
+   "id": "v1871_north_branch_137",
+   "kind": "schooner3",
    "state": "moored",
-   "e": -972.92,
-   "n": 1355.06,
+   "e": -936.28,
+   "n": 1320.39,
+   "bearing": 300.35,
+   "paint": [
+    118,
+    120,
+    116
+   ],
+   "reach": "north_branch",
+   "quay": "quay_north_branch_13_right_00",
+   "bank": [
+    -909.11,
+    1334.14
+   ],
+   "presence": "reconstructed",
+   "fate": "spared",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_north_branch_138",
+   "kind": "schooner3",
+   "state": "moored",
+   "e": -973.23,
+   "n": 1354.81,
    "bearing": 142.46,
    "paint": [
-    222,
-    218,
-    206
+    30,
+    29,
+    28
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_14_right_00",
@@ -6767,38 +6663,12 @@
    ]
   },
   {
-   "id": "v1871_north_branch_140",
-   "kind": "canal_boat",
+   "id": "v1871_north_branch_139",
+   "kind": "schooner",
    "state": "moored",
-   "e": -1038.27,
-   "n": 1412.73,
-   "bearing": 301.7,
-   "paint": [
-    222,
-    218,
-    206
-   ],
-   "reach": "north_branch",
-   "quay": "quay_north_branch_15_right_01",
-   "bank": [
-    -1025.74,
-    1433.03
-   ],
-   "presence": "reconstructed",
-   "fate": "spared",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_north_branch_141",
-   "kind": "canal_boat",
-   "state": "moored",
-   "e": -1072.93,
-   "n": 1428.87,
-   "bearing": 288.99,
+   "e": -1088.81,
+   "n": 1433.43,
+   "bearing": 108.99,
    "paint": [
     222,
     218,
@@ -6819,42 +6689,16 @@
    ]
   },
   {
-   "id": "v1871_north_branch_142",
-   "kind": "schooner",
+   "id": "v1871_north_branch_140",
+   "kind": "canal_boat",
    "state": "moored",
-   "e": -1122.7,
-   "n": 1445.1,
+   "e": -1174.6,
+   "n": 1463.86,
    "bearing": 288.99,
    "paint": [
-    30,
-    29,
-    28
-   ],
-   "reach": "north_branch",
-   "quay": "quay_north_branch_16_right_01",
-   "bank": [
-    -1099.38,
-    1462.14
-   ],
-   "presence": "reconstructed",
-   "fate": "spared",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_north_branch_143",
-   "kind": "bark",
-   "state": "moored",
-   "e": -1190.68,
-   "n": 1467.86,
-   "bearing": 288.99,
-   "paint": [
-    30,
-    29,
-    28
+    222,
+    218,
+    206
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_16_right_03",
@@ -6871,22 +6715,22 @@
    ]
   },
   {
-   "id": "v1871_north_branch_144",
-   "kind": "schooner",
+   "id": "v1871_north_branch_141",
+   "kind": "canal_boat",
    "state": "moored",
-   "e": -1292.15,
-   "n": 1503.42,
-   "bearing": 108.99,
+   "e": -1208.49,
+   "n": 1475.53,
+   "bearing": 288.99,
    "paint": [
     222,
     218,
     206
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_16_right_06",
+   "quay": "quay_north_branch_16_right_04",
    "bank": [
-    -1268.51,
-    1521.41
+    -1200.73,
+    1498.08
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -6897,22 +6741,22 @@
    ]
   },
   {
-   "id": "v1871_north_branch_145",
-   "kind": "canal_boat",
+   "id": "v1871_north_branch_142",
+   "kind": "schooner",
    "state": "moored",
-   "e": -1344.06,
-   "n": 1522.18,
-   "bearing": 108.99,
+   "e": -1258.43,
+   "n": 1491.28,
+   "bearing": 288.99,
    "paint": [
-    180,
-    140,
-    72
+    30,
+    29,
+    28
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_16_right_08",
+   "quay": "quay_north_branch_16_right_05",
    "bank": [
-    -1336.3,
-    1544.74
+    -1234.62,
+    1509.74
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -6923,7 +6767,33 @@
    ]
   },
   {
-   "id": "v1871_north_branch_146",
+   "id": "v1871_north_branch_143",
+   "kind": "bark",
+   "state": "moored",
+   "e": -1326.4,
+   "n": 1514.04,
+   "bearing": 108.99,
+   "paint": [
+    30,
+    29,
+    28
+   ],
+   "reach": "north_branch",
+   "quay": "quay_north_branch_16_right_07",
+   "bank": [
+    -1302.41,
+    1533.07
+   ],
+   "presence": "reconstructed",
+   "fate": "spared",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_north_branch_144",
    "kind": "schooner",
    "state": "moored",
    "e": -1427.72,
@@ -6949,42 +6819,16 @@
    ]
   },
   {
-   "id": "v1871_north_branch_149",
-   "kind": "canal_boat",
-   "state": "moored",
-   "e": -1505.7,
-   "n": 1605.47,
-   "bearing": 152.55,
-   "paint": [
-    180,
-    140,
-    72
-   ],
-   "reach": "north_branch",
-   "quay": "quay_north_branch_17_right_01",
-   "bank": [
-    -1484.54,
-    1616.47
-   ],
-   "presence": "reconstructed",
-   "fate": "spared",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_north_branch_150",
+   "id": "v1871_north_branch_146",
    "kind": "schooner",
    "state": "moored",
    "e": -1528.45,
    "n": 1647.41,
    "bearing": 152.55,
    "paint": [
-    30,
-    29,
-    28
+    222,
+    218,
+    206
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_17_right_02",
@@ -7001,22 +6845,100 @@
    ]
   },
   {
-   "id": "v1871_north_branch_151",
+   "id": "v1871_north_branch_147",
+   "kind": "schooner3",
+   "state": "moored",
+   "e": -1556.2,
+   "n": 1700.9,
+   "bearing": 333.38,
+   "paint": [
+    30,
+    29,
+    28
+   ],
+   "reach": "north_branch",
+   "quay": "quay_north_branch_18_right_00",
+   "bank": [
+    -1525.47,
+    1697.85
+   ],
+   "presence": "reconstructed",
+   "fate": "spared",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_north_branch_148",
    "kind": "schooner",
    "state": "moored",
-   "e": -1580.51,
-   "n": 1750.3,
-   "bearing": 333.38,
+   "e": -1592.84,
+   "n": 1774.91,
+   "bearing": 153.38,
+   "paint": [
+    30,
+    29,
+    28
+   ],
+   "reach": "north_branch",
+   "quay": "quay_north_branch_18_right_03",
+   "bank": [
+    -1562.47,
+    1771.67
+   ],
+   "presence": "reconstructed",
+   "fate": "spared",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_north_branch_150",
+   "kind": "schooner",
+   "state": "moored",
+   "e": -1645.49,
+   "n": 2045.7,
+   "bearing": 355.2,
    "paint": [
     222,
     218,
     206
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_18_right_02",
+   "quay": "quay_north_branch_21_right_01",
    "bank": [
-    -1550.14,
-    1747.07
+    -1620.0,
+    2031.28
+   ],
+   "presence": "reconstructed",
+   "fate": "spared",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_north_branch_151",
+   "kind": "schooner",
+   "state": "moored",
+   "e": -1654.23,
+   "n": 2144.29,
+   "bearing": 174.8,
+   "paint": [
+    222,
+    218,
+    206
+   ],
+   "reach": "north_branch",
+   "quay": "quay_north_branch_22_right_01",
+   "bank": [
+    -1628.63,
+    2130.06
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -7028,119 +6950,15 @@
   },
   {
    "id": "v1871_north_branch_152",
-   "kind": "schooner",
-   "state": "moored",
-   "e": -1603.48,
-   "n": 1830.47,
-   "bearing": 347.8,
-   "paint": [
-    222,
-    218,
-    206
-   ],
-   "reach": "north_branch",
-   "quay": "quay_north_branch_19_right_01",
-   "bank": [
-    -1576.82,
-    1819.35
-   ],
-   "presence": "reconstructed",
-   "fate": "spared",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_north_branch_153",
    "kind": "tug",
    "state": "moored",
-   "e": -1627.73,
-   "n": 1937.67,
-   "bearing": 345.5,
+   "e": -1653.5,
+   "n": 2183.1,
+   "bearing": 10.16,
    "paint": [
     34,
     52,
     42
-   ],
-   "reach": "north_branch",
-   "quay": "quay_north_branch_20_right_01",
-   "bank": [
-    -1605.56,
-    1943.4
-   ],
-   "presence": "reconstructed",
-   "fate": "spared",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_north_branch_154",
-   "kind": "schooner",
-   "state": "moored",
-   "e": -1642.12,
-   "n": 2011.55,
-   "bearing": 175.2,
-   "paint": [
-    222,
-    218,
-    206
-   ],
-   "reach": "north_branch",
-   "quay": "quay_north_branch_21_right_00",
-   "bank": [
-    -1618.12,
-    1997.01
-   ],
-   "presence": "reconstructed",
-   "fate": "spared",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_north_branch_155",
-   "kind": "tug",
-   "state": "moored",
-   "e": -1654.3,
-   "n": 2159.43,
-   "bearing": 354.8,
-   "paint": [
-    28,
-    27,
-    26
-   ],
-   "reach": "north_branch",
-   "quay": "quay_north_branch_22_right_02",
-   "bank": [
-    -1631.49,
-    2161.51
-   ],
-   "presence": "reconstructed",
-   "fate": "spared",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_north_branch_156",
-   "kind": "schooner",
-   "state": "moored",
-   "e": -1651.38,
-   "n": 2199.48,
-   "bearing": 10.16,
-   "paint": [
-    222,
-    218,
-    206
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_23_right_00",
@@ -7157,22 +6975,22 @@
    ]
   },
   {
-   "id": "v1871_north_branch_157",
-   "kind": "tug",
+   "id": "v1871_north_branch_153",
+   "kind": "schooner",
    "state": "moored",
-   "e": -1638.62,
-   "n": 2266.18,
-   "bearing": 190.16,
+   "e": -1641.46,
+   "n": 2254.87,
+   "bearing": 10.16,
    "paint": [
-    28,
-    27,
-    26
+    222,
+    218,
+    206
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_23_right_03",
+   "quay": "quay_north_branch_23_right_02",
    "bank": [
-    -1617.06,
-    2262.32
+    -1620.06,
+    2234.27
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -7183,16 +7001,16 @@
    ]
   },
   {
-   "id": "v1871_north_branch_158",
-   "kind": "schooner",
+   "id": "v1871_north_branch_154",
+   "kind": "tug",
    "state": "moored",
-   "e": -1597.75,
-   "n": 2381.62,
-   "bearing": 201.42,
+   "e": -1602.1,
+   "n": 2365.61,
+   "bearing": 21.42,
    "paint": [
-    30,
-    29,
-    28
+    28,
+    27,
+    26
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_24_right_03",
@@ -7209,22 +7027,22 @@
    ]
   },
   {
-   "id": "v1871_north_branch_159",
-   "kind": "propeller",
+   "id": "v1871_north_branch_155",
+   "kind": "schooner",
    "state": "moored",
-   "e": -1579.96,
-   "n": 2439.33,
-   "bearing": 17.08,
+   "e": -1588.02,
+   "n": 2410.38,
+   "bearing": 197.08,
    "paint": [
-    226,
     222,
-    210
+    218,
+    206
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_25_right_01",
+   "quay": "quay_north_branch_25_right_00",
    "bank": [
-    -1561.39,
-    2416.36
+    -1569.26,
+    2387.35
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -7235,22 +7053,48 @@
    ]
   },
   {
-   "id": "v1871_north_branch_160",
-   "kind": "schooner3",
+   "id": "v1871_north_branch_156",
+   "kind": "tug",
    "state": "moored",
-   "e": -1556.92,
-   "n": 2526.56,
-   "bearing": 17.08,
+   "e": -1565.62,
+   "n": 2480.54,
+   "bearing": 197.08,
+   "paint": [
+    28,
+    27,
+    26
+   ],
+   "reach": "north_branch",
+   "quay": "quay_north_branch_25_right_03",
+   "bank": [
+    -1542.78,
+    2473.52
+   ],
+   "presence": "reconstructed",
+   "fate": "spared",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_north_branch_canal_157",
+   "kind": "schooner",
+   "state": "moored",
+   "e": -1508.05,
+   "n": 2616.93,
+   "bearing": 97.15,
    "paint": [
     30,
     29,
     28
    ],
-   "reach": "north_branch",
-   "quay": "quay_north_branch_25_right_04",
+   "reach": "north_branch_canal",
+   "quay": "quay_north_branch_canal_00_left_01",
    "bank": [
-    -1533.95,
-    2502.24
+    -1521.16,
+    2644.98
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -7261,16 +7105,16 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_161",
-   "kind": "tug",
+   "id": "v1871_north_branch_canal_158",
+   "kind": "canal_boat",
    "state": "moored",
-   "e": -1451.28,
-   "n": 2592.97,
-   "bearing": 116.65,
+   "e": -1451.26,
+   "n": 2593.01,
+   "bearing": 296.65,
    "paint": [
-    34,
-    52,
-    42
+    60,
+    92,
+    64
    ],
    "reach": "north_branch_canal",
    "quay": "quay_north_branch_canal_01_left_01_l1",
@@ -7287,22 +7131,74 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_162",
+   "id": "v1871_north_branch_canal_160",
+   "kind": "tug",
+   "state": "moored",
+   "e": -1328.44,
+   "n": 2474.24,
+   "bearing": 142.15,
+   "paint": [
+    34,
+    52,
+    42
+   ],
+   "reach": "north_branch_canal",
+   "quay": "quay_north_branch_canal_04_left_00",
+   "bank": [
+    -1308.78,
+    2489.52
+   ],
+   "presence": "reconstructed",
+   "fate": "spared",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_north_branch_canal_161",
    "kind": "canal_boat",
    "state": "moored",
-   "e": -1346.24,
-   "n": 2496.93,
-   "bearing": 321.37,
+   "e": -1235.02,
+   "n": 2347.65,
+   "bearing": 325.02,
    "paint": [
     128,
     48,
     36
    ],
    "reach": "north_branch_canal",
-   "quay": "quay_north_branch_canal_03_left_02",
+   "quay": "quay_north_branch_canal_05_left_02_p0",
    "bank": [
-    -1326.82,
-    2512.44
+    -1215.48,
+    2361.32
+   ],
+   "presence": "reconstructed",
+   "fate": "spared",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_north_branch_canal_162",
+   "kind": "canal_boat",
+   "state": "moored",
+   "e": -1194.09,
+   "n": 2287.12,
+   "bearing": 326.31,
+   "paint": [
+    222,
+    218,
+    206
+   ],
+   "reach": "north_branch_canal",
+   "quay": "quay_north_branch_canal_06_left_01",
+   "bank": [
+    -1174.25,
+    2300.35
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -7316,19 +7212,19 @@
    "id": "v1871_north_branch_canal_163",
    "kind": "canal_boat",
    "state": "moored",
-   "e": -1290.16,
-   "n": 2425.06,
-   "bearing": 322.15,
+   "e": -1136.93,
+   "n": 2205.44,
+   "bearing": 323.63,
    "paint": [
-    222,
-    218,
-    206
+    180,
+    140,
+    72
    ],
    "reach": "north_branch_canal",
-   "quay": "quay_north_branch_canal_04_left_02",
+   "quay": "quay_north_branch_canal_07_left_01",
    "bank": [
-    -1270.54,
-    2440.31
+    -1117.73,
+    2219.58
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -7340,93 +7236,15 @@
   },
   {
    "id": "v1871_north_branch_canal_164",
-   "kind": "canal_boat",
-   "state": "moored",
-   "e": -1225.46,
-   "n": 2333.98,
-   "bearing": 325.02,
-   "paint": [
-    180,
-    140,
-    72
-   ],
-   "reach": "north_branch_canal",
-   "quay": "quay_north_branch_canal_05_left_02_l1",
-   "bank": [
-    -1207.55,
-    2346.5
-   ],
-   "presence": "reconstructed",
-   "fate": "spared",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_north_branch_canal_165",
-   "kind": "schooner",
-   "state": "moored",
-   "e": -1146.96,
-   "n": 2217.62,
-   "bearing": 323.63,
-   "paint": [
-    222,
-    218,
-    206
-   ],
-   "reach": "north_branch_canal",
-   "quay": "quay_north_branch_canal_07_left_00",
-   "bank": [
-    -1136.05,
-    2246.14
-   ],
-   "presence": "reconstructed",
-   "fate": "spared",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_north_branch_canal_166",
-   "kind": "schooner",
-   "state": "moored",
-   "e": -1068.78,
-   "n": 2095.79,
-   "bearing": 149.91,
-   "paint": [
-    222,
-    218,
-    206
-   ],
-   "reach": "north_branch_canal",
-   "quay": "quay_north_branch_canal_08_left_02_p0",
-   "bank": [
-    -1055.24,
-    2122.7
-   ],
-   "presence": "reconstructed",
-   "fate": "spared",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_north_branch_canal_167",
    "kind": "schooner",
    "state": "moored",
    "e": -1048.09,
    "n": 2057.04,
-   "bearing": 153.38,
+   "bearing": 333.38,
    "paint": [
-    118,
-    120,
-    116
+    222,
+    218,
+    206
    ],
    "reach": "north_branch_canal",
    "quay": "quay_north_branch_canal_09_left_00",
@@ -7443,22 +7261,22 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_168",
+   "id": "v1871_north_branch_canal_166",
    "kind": "schooner",
    "state": "moored",
-   "e": -1001.83,
-   "n": 1970.58,
-   "bearing": 148.5,
+   "e": -896.35,
+   "n": 1828.34,
+   "bearing": 317.78,
    "paint": [
-    30,
-    29,
-    28
+    118,
+    120,
+    116
    ],
    "reach": "north_branch_canal",
-   "quay": "quay_north_branch_canal_10_left_00",
+   "quay": "quay_north_branch_canal_11_left_02",
    "bank": [
-    -989.39,
-    1997.55
+    -888.78,
+    1857.49
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -7469,16 +7287,16 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_169",
-   "kind": "canal_boat",
+   "id": "v1871_north_branch_canal_167",
+   "kind": "schooner",
    "state": "moored",
-   "e": -859.7,
-   "n": 1781.75,
+   "e": -850.69,
+   "n": 1767.91,
    "bearing": 323.99,
    "paint": [
-    60,
-    92,
-    64
+    30,
+    29,
+    28
    ],
    "reach": "north_branch_canal",
    "quay": "quay_north_branch_canal_12_left_02_p0",
@@ -7495,48 +7313,76 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_170",
+   "id": "v1871_north_branch_canal_168",
+   "kind": "canal_boat",
+   "state": "moored",
+   "e": -760.78,
+   "n": 1636.04,
+   "bearing": 153.39,
+   "paint": [
+    60,
+    92,
+    64
+   ],
+   "reach": "north_branch_canal",
+   "quay": "quay_north_branch_canal_14_left_00",
+   "bank": [
+    -739.46,
+    1646.73
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger",
+    "andreas_77"
+   ]
+  },
+  {
+   "id": "v1871_north_branch_canal_169",
    "kind": "schooner",
    "state": "moored",
-   "e": -835.75,
-   "n": 1747.36,
-   "bearing": 323.99,
+   "e": -742.27,
+   "n": 1596.07,
+   "bearing": 153.38,
    "paint": [
     222,
     218,
     206
    ],
    "reach": "north_branch_canal",
-   "quay": "quay_north_branch_canal_12_left_03_l0",
+   "quay": "quay_north_branch_canal_14_left_01",
    "bank": [
-    -826.85,
-    1774.23
+    -727.13,
+    1622.11
    ],
    "presence": "reconstructed",
-   "fate": "spared",
+   "fate": "towed",
    "sources": [
     "andreas_73",
     "colbert_130",
-    "ruger"
+    "ruger",
+    "andreas_77"
    ]
   },
   {
-   "id": "v1871_north_branch_canal_171",
+   "id": "v1871_north_branch_canal_170",
    "kind": "tug",
    "state": "moored",
-   "e": -700.81,
-   "n": 1505.99,
-   "bearing": 339.04,
+   "e": -656.57,
+   "n": 1299.57,
+   "bearing": 172.03,
    "paint": [
     34,
     52,
     42
    ],
    "reach": "north_branch_canal",
-   "quay": "quay_north_branch_canal_15_left_01",
+   "quay": "quay_north_branch_canal_17_left_02",
    "bank": [
-    -678.49,
-    1514.53
+    -631.92,
+    1303.02
    ],
    "presence": "reconstructed",
    "fate": "towed",
@@ -7548,70 +7394,16 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_172",
-   "kind": "tug",
-   "state": "moored",
-   "e": -681.09,
-   "n": 1447.03,
-   "bearing": 349.04,
-   "paint": [
-    84,
-    42,
-    32
-   ],
-   "reach": "north_branch_canal",
-   "quay": "quay_north_branch_canal_16_left_00",
-   "bank": [
-    -657.63,
-    1451.58
-   ],
-   "presence": "reconstructed",
-   "fate": "towed",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger",
-    "andreas_77"
-   ]
-  },
-  {
-   "id": "v1871_north_branch_canal_173",
-   "kind": "schooner",
-   "state": "moored",
-   "e": -673.67,
-   "n": 1401.87,
-   "bearing": 349.04,
-   "paint": [
-    30,
-    29,
-    28
-   ],
-   "reach": "north_branch_canal",
-   "quay": "quay_north_branch_canal_16_left_01",
-   "bank": [
-    -653.05,
-    1422.68
-   ],
-   "presence": "reconstructed",
-   "fate": "towed",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger",
-    "andreas_77"
-   ]
-  },
-  {
-   "id": "v1871_north_branch_canal_174",
+   "id": "v1871_north_branch_canal_171",
    "kind": "tug",
    "state": "moored",
    "e": -1498.52,
    "n": 2596.87,
    "bearing": 296.66,
    "paint": [
-    28,
-    27,
-    26
+    84,
+    42,
+    32
    ],
    "reach": "north_branch_canal",
    "quay": "quay_north_branch_canal_01_right_00",
@@ -7628,68 +7420,68 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_175",
+   "id": "v1871_north_branch_canal_172",
+   "kind": "schooner",
+   "state": "moored",
+   "e": -1454.84,
+   "n": 2575.84,
+   "bearing": 116.66,
+   "paint": [
+    30,
+    29,
+    28
+   ],
+   "reach": "north_branch_canal",
+   "quay": "quay_north_branch_canal_01_right_01",
+   "bank": [
+    -1480.66,
+    2561.17
+   ],
+   "presence": "reconstructed",
+   "fate": "spared",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_north_branch_canal_173",
+   "kind": "tug",
+   "state": "moored",
+   "e": -1342.81,
+   "n": 2463.07,
+   "bearing": 142.15,
+   "paint": [
+    28,
+    27,
+    26
+   ],
+   "reach": "north_branch_canal",
+   "quay": "quay_north_branch_canal_04_right_00",
+   "bank": [
+    -1360.89,
+    2449.02
+   ],
+   "presence": "reconstructed",
+   "fate": "spared",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_north_branch_canal_174",
    "kind": "canal_boat",
    "state": "moored",
-   "e": -1393.3,
-   "n": 2526.51,
-   "bearing": 321.37,
+   "e": -1266.62,
+   "n": 2360.88,
+   "bearing": 145.02,
    "paint": [
     180,
     140,
     72
-   ],
-   "reach": "north_branch_canal",
-   "quay": "quay_north_branch_canal_03_right_00",
-   "bank": [
-    -1411.94,
-    2511.63
-   ],
-   "presence": "reconstructed",
-   "fate": "spared",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_north_branch_canal_176",
-   "kind": "schooner",
-   "state": "moored",
-   "e": -1365.56,
-   "n": 2493.96,
-   "bearing": 321.37,
-   "paint": [
-    222,
-    218,
-    206
-   ],
-   "reach": "north_branch_canal",
-   "quay": "quay_north_branch_canal_03_right_01",
-   "bank": [
-    -1396.33,
-    2490.49
-   ],
-   "presence": "reconstructed",
-   "fate": "spared",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_north_branch_canal_177",
-   "kind": "schooner",
-   "state": "moored",
-   "e": -1256.05,
-   "n": 2348.13,
-   "bearing": 145.02,
-   "paint": [
-    222,
-    218,
-    206
    ],
    "reach": "north_branch_canal",
    "quay": "quay_north_branch_canal_05_right_01",
@@ -7706,7 +7498,33 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_178",
+   "id": "v1871_north_branch_canal_175",
+   "kind": "schooner",
+   "state": "moored",
+   "e": -1237.33,
+   "n": 2320.5,
+   "bearing": 325.02,
+   "paint": [
+    222,
+    218,
+    206
+   ],
+   "reach": "north_branch_canal",
+   "quay": "quay_north_branch_canal_05_right_02",
+   "bank": [
+    -1267.84,
+    2319.29
+   ],
+   "presence": "reconstructed",
+   "fate": "spared",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_north_branch_canal_176",
    "kind": "schooner",
    "state": "moored",
    "e": -1122.07,
@@ -7732,48 +7550,22 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_179",
-   "kind": "canal_boat",
-   "state": "moored",
-   "e": -1100.94,
-   "n": 2117.49,
-   "bearing": 329.91,
-   "paint": [
-    180,
-    140,
-    72
-   ],
-   "reach": "north_branch_canal",
-   "quay": "quay_north_branch_canal_08_right_01",
-   "bank": [
-    -1121.58,
-    2105.53
-   ],
-   "presence": "reconstructed",
-   "fate": "spared",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_north_branch_canal_180",
+   "id": "v1871_north_branch_canal_177",
    "kind": "schooner",
    "state": "moored",
-   "e": -1062.93,
-   "n": 2049.6,
-   "bearing": 153.38,
+   "e": -1015.98,
+   "n": 1961.9,
+   "bearing": 328.51,
    "paint": [
-    30,
-    29,
-    28
+    222,
+    218,
+    206
    ],
    "reach": "north_branch_canal",
-   "quay": "quay_north_branch_canal_09_right_00",
+   "quay": "quay_north_branch_canal_10_right_00",
    "bank": [
-    -1091.51,
-    2053.73
+    -1046.51,
+    1962.55
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -7784,12 +7576,12 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_182",
+   "id": "v1871_north_branch_canal_179",
    "kind": "schooner",
    "state": "moored",
    "e": -890.65,
    "n": 1795.5,
-   "bearing": 143.99,
+   "bearing": 323.99,
    "paint": [
     30,
     29,
@@ -7810,22 +7602,74 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_183",
+   "id": "v1871_north_branch_canal_180",
    "kind": "canal_boat",
    "state": "moored",
-   "e": -836.52,
-   "n": 1718.05,
+   "e": -809.88,
+   "n": 1678.97,
    "bearing": 325.71,
+   "paint": [
+    180,
+    140,
+    72
+   ],
+   "reach": "north_branch_canal",
+   "quay": "quay_north_branch_canal_13_right_02_p0",
+   "bank": [
+    -829.59,
+    1665.54
+   ],
+   "presence": "reconstructed",
+   "fate": "spared",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_north_branch_canal_181",
+   "kind": "schooner",
+   "state": "moored",
+   "e": -783.68,
+   "n": 1642.05,
+   "bearing": 325.71,
+   "paint": [
+    30,
+    29,
+    28
+   ],
+   "reach": "north_branch_canal",
+   "quay": "quay_north_branch_canal_13_right_03_p1",
+   "bank": [
+    -811.73,
+    1642.9
+   ],
+   "presence": "reconstructed",
+   "fate": "spared",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_north_branch_canal_182",
+   "kind": "canal_boat",
+   "state": "moored",
+   "e": -752.48,
+   "n": 1578.62,
+   "bearing": 333.38,
    "paint": [
     222,
     218,
     206
    ],
    "reach": "north_branch_canal",
-   "quay": "quay_north_branch_canal_13_right_00",
+   "quay": "quay_north_branch_canal_14_right_02",
    "bank": [
-    -857.05,
-    1704.05
+    -772.91,
+    1568.38
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -7836,22 +7680,22 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_184",
+   "id": "v1871_north_branch_canal_183",
    "kind": "canal_boat",
    "state": "moored",
-   "e": -764.81,
-   "n": 1603.23,
-   "bearing": 153.39,
+   "e": -693.45,
+   "n": 1414.85,
+   "bearing": 349.04,
    "paint": [
     60,
     92,
     64
    ],
    "reach": "north_branch_canal",
-   "quay": "quay_north_branch_canal_14_right_01",
+   "quay": "quay_north_branch_canal_16_right_01",
    "bank": [
-    -785.24,
-    1593.0
+    -716.86,
+    1410.31
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -7862,94 +7706,16 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_185",
-   "kind": "tug",
-   "state": "moored",
-   "e": -717.8,
-   "n": 1499.47,
-   "bearing": 339.04,
-   "paint": [
-    28,
-    27,
-    26
-   ],
-   "reach": "north_branch_canal",
-   "quay": "quay_north_branch_canal_15_right_01",
-   "bank": [
-    -739.19,
-    1491.29
-   ],
-   "presence": "reconstructed",
-   "fate": "spared",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_north_branch_canal_186",
+   "id": "v1871_south_branch_185",
    "kind": "canal_boat",
    "state": "moored",
-   "e": -699.01,
-   "n": 1443.56,
-   "bearing": 169.03,
+   "e": -11.52,
+   "n": -190.22,
+   "bearing": 1.28,
    "paint": [
-    60,
-    92,
-    64
-   ],
-   "reach": "north_branch_canal",
-   "quay": "quay_north_branch_canal_16_right_00",
-   "bank": [
-    -722.43,
-    1439.03
-   ],
-   "presence": "reconstructed",
-   "fate": "spared",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_north_branch_canal_187",
-   "kind": "canal_boat",
-   "state": "moored",
-   "e": -683.08,
-   "n": 1357.21,
-   "bearing": 352.03,
-   "paint": [
-    60,
-    92,
-    64
-   ],
-   "reach": "north_branch_canal",
-   "quay": "quay_north_branch_canal_17_right_00",
-   "bank": [
-    -702.73,
-    1354.45
-   ],
-   "presence": "reconstructed",
-   "fate": "spared",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_south_branch_188",
-   "kind": "schooner3",
-   "state": "moored",
-   "e": -13.14,
-   "n": -206.69,
-   "bearing": 181.28,
-   "paint": [
-    118,
-    120,
-    116
+    128,
+    48,
+    36
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_00_left_04",
@@ -7967,16 +7733,43 @@
    ]
   },
   {
-   "id": "v1871_south_branch_190",
-   "kind": "schooner3",
+   "id": "v1871_south_branch_186",
+   "kind": "canal_boat",
    "state": "moored",
-   "e": -16.25,
-   "n": -345.55,
-   "bearing": 181.28,
+   "e": -13.85,
+   "n": -294.37,
+   "bearing": 1.28,
    "paint": [
     222,
     218,
     206
+   ],
+   "reach": "south_branch",
+   "quay": "quay_south_branch_00_left_07",
+   "bank": [
+    9.0,
+    -294.88
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger",
+    "andreas_77"
+   ]
+  },
+  {
+   "id": "v1871_south_branch_187",
+   "kind": "schooner3",
+   "state": "moored",
+   "e": -16.25,
+   "n": -345.55,
+   "bearing": 1.28,
+   "paint": [
+    118,
+    120,
+    116
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_00_left_08",
@@ -7994,16 +7787,16 @@
    ]
   },
   {
-   "id": "v1871_south_branch_192",
-   "kind": "schooner",
+   "id": "v1871_south_branch_189",
+   "kind": "propeller",
    "state": "moored",
-   "e": -17.63,
-   "n": -425.4,
+   "e": -18.43,
+   "n": -425.38,
    "bearing": 1.28,
    "paint": [
+    226,
     222,
-    218,
-    206
+    210
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_00_left_10_p1",
@@ -8021,70 +7814,43 @@
    ]
   },
   {
+   "id": "v1871_south_branch_192",
+   "kind": "schooner",
+   "state": "moored",
+   "e": 0.15,
+   "n": -613.34,
+   "bearing": 351.66,
+   "paint": [
+    118,
+    120,
+    116
+   ],
+   "reach": "south_branch",
+   "quay": "quay_south_branch_01_left_03",
+   "bank": [
+    21.2,
+    -593.58
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger",
+    "andreas_77"
+   ]
+  },
+  {
    "id": "v1871_south_branch_193",
    "kind": "canal_boat",
    "state": "moored",
-   "e": -15.97,
-   "n": -497.49,
+   "e": 7.66,
+   "n": -658.77,
    "bearing": 351.66,
    "paint": [
     60,
     92,
     64
-   ],
-   "reach": "south_branch",
-   "quay": "quay_south_branch_01_left_00",
-   "bank": [
-    5.65,
-    -494.32
-   ],
-   "presence": "reconstructed",
-   "fate": "towed",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger",
-    "andreas_77"
-   ]
-  },
-  {
-   "id": "v1871_south_branch_194",
-   "kind": "canal_boat",
-   "state": "moored",
-   "e": 3.45,
-   "n": -630.02,
-   "bearing": 351.67,
-   "paint": [
-    180,
-    140,
-    72
-   ],
-   "reach": "south_branch",
-   "quay": "quay_south_branch_01_left_04",
-   "bank": [
-    26.06,
-    -626.71
-   ],
-   "presence": "reconstructed",
-   "fate": "towed",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger",
-    "andreas_77"
-   ]
-  },
-  {
-   "id": "v1871_south_branch_195",
-   "kind": "propeller",
-   "state": "moored",
-   "e": 8.42,
-   "n": -675.33,
-   "bearing": 171.66,
-   "paint": [
-    226,
-    222,
-    210
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_01_left_05_p0",
@@ -8102,22 +7868,22 @@
    ]
   },
   {
-   "id": "v1871_south_branch_196",
+   "id": "v1871_south_branch_194",
    "kind": "canal_boat",
    "state": "moored",
-   "e": 22.87,
-   "n": -762.56,
-   "bearing": 351.66,
+   "e": 18.01,
+   "n": -729.42,
+   "bearing": 171.66,
    "paint": [
     180,
     140,
     72
    ],
    "reach": "south_branch",
-   "quay": "quay_south_branch_01_left_08",
+   "quay": "quay_south_branch_01_left_07",
    "bank": [
-    42.51,
-    -759.68
+    41.61,
+    -725.97
    ],
    "presence": "reconstructed",
    "fate": "towed",
@@ -8129,16 +7895,16 @@
    ]
   },
   {
-   "id": "v1871_south_branch_198",
-   "kind": "canal_boat",
+   "id": "v1871_south_branch_196",
+   "kind": "tug",
    "state": "moored",
-   "e": 37.43,
-   "n": -861.96,
+   "e": 37.38,
+   "n": -861.97,
    "bearing": 351.66,
    "paint": [
-    222,
-    218,
-    206
+    84,
+    42,
+    32
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_01_left_11",
@@ -8156,16 +7922,16 @@
    ]
   },
   {
-   "id": "v1871_south_branch_201",
-   "kind": "canal_boat",
+   "id": "v1871_south_branch_199",
+   "kind": "schooner",
    "state": "moored",
-   "e": 63.25,
-   "n": -993.61,
-   "bearing": 167.3,
+   "e": 66.05,
+   "n": -1009.89,
+   "bearing": 347.3,
    "paint": [
-    128,
-    48,
-    36
+    222,
+    218,
+    206
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_02_left_02",
@@ -8183,16 +7949,16 @@
    ]
   },
   {
-   "id": "v1871_south_branch_204",
+   "id": "v1871_south_branch_200",
    "kind": "schooner",
    "state": "moored",
    "e": 103.86,
    "n": -1177.71,
-   "bearing": 347.3,
+   "bearing": 167.3,
    "paint": [
-    222,
-    218,
-    206
+    118,
+    120,
+    116
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_02_left_07",
@@ -8210,16 +7976,16 @@
    ]
   },
   {
-   "id": "v1871_south_branch_205",
-   "kind": "bark",
+   "id": "v1871_south_branch_202",
+   "kind": "canal_boat",
    "state": "moored",
-   "e": 118.4,
-   "n": -1244.97,
-   "bearing": 347.3,
+   "e": 116.19,
+   "n": -1228.56,
+   "bearing": 167.3,
    "paint": [
-    30,
-    29,
-    28
+    60,
+    92,
+    64
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_02_left_09",
@@ -8237,11 +8003,38 @@
    ]
   },
   {
-   "id": "v1871_south_branch_206",
+   "id": "v1871_south_branch_203",
    "kind": "schooner",
    "state": "moored",
-   "e": 136.24,
-   "n": -1309.58,
+   "e": 126.55,
+   "n": -1278.4,
+   "bearing": 167.3,
+   "paint": [
+    222,
+    218,
+    206
+   ],
+   "reach": "south_branch",
+   "quay": "quay_south_branch_02_left_10",
+   "bank": [
+    146.04,
+    -1257.1
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger",
+    "andreas_77"
+   ]
+  },
+  {
+   "id": "v1871_south_branch_204",
+   "kind": "schooner",
+   "state": "moored",
+   "e": 146.58,
+   "n": -1342.91,
    "bearing": 342.77,
    "paint": [
     222,
@@ -8249,10 +8042,64 @@
     206
    ],
    "reach": "south_branch",
-   "quay": "quay_south_branch_03_left_00",
+   "quay": "quay_south_branch_03_left_01",
    "bank": [
-    154.94,
-    -1286.5
+    165.28,
+    -1319.83
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger",
+    "andreas_77"
+   ]
+  },
+  {
+   "id": "v1871_south_branch_205",
+   "kind": "bark",
+   "state": "moored",
+   "e": 167.27,
+   "n": -1411.65,
+   "bearing": 342.77,
+   "paint": [
+    222,
+    218,
+    206
+   ],
+   "reach": "south_branch",
+   "quay": "quay_south_branch_03_left_03_p1",
+   "bank": [
+    185.59,
+    -1388.69
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger",
+    "andreas_77"
+   ]
+  },
+  {
+   "id": "v1871_south_branch_206",
+   "kind": "canal_boat",
+   "state": "moored",
+   "e": 214.87,
+   "n": -1560.2,
+   "bearing": 162.77,
+   "paint": [
+    180,
+    140,
+    72
+   ],
+   "reach": "south_branch",
+   "quay": "quay_south_branch_03_left_08",
+   "bank": [
+    236.69,
+    -1553.43
    ],
    "presence": "reconstructed",
    "fate": "towed",
@@ -8265,10 +8112,10 @@
   },
   {
    "id": "v1871_south_branch_207",
-   "kind": "schooner",
+   "kind": "schooner3",
    "state": "moored",
-   "e": 154.85,
-   "n": -1369.57,
+   "e": 249.58,
+   "n": -1676.32,
    "bearing": 162.77,
    "paint": [
     222,
@@ -8276,10 +8123,10 @@
     206
    ],
    "reach": "south_branch",
-   "quay": "quay_south_branch_03_left_02_p0",
+   "quay": "quay_south_branch_03_left_11",
    "bank": [
-    173.55,
-    -1346.49
+    267.71,
+    -1653.42
    ],
    "presence": "reconstructed",
    "fate": "towed",
@@ -8292,21 +8139,21 @@
   },
   {
    "id": "v1871_south_branch_208",
-   "kind": "schooner3",
+   "kind": "tug",
    "state": "moored",
-   "e": 177.21,
-   "n": -1443.01,
+   "e": 266.51,
+   "n": -1726.86,
    "bearing": 342.77,
    "paint": [
-    30,
-    29,
-    28
+    28,
+    27,
+    26
    ],
    "reach": "south_branch",
-   "quay": "quay_south_branch_03_left_04",
+   "quay": "quay_south_branch_03_left_13",
    "bank": [
-    195.34,
-    -1420.12
+    289.34,
+    -1719.78
    ],
    "presence": "reconstructed",
    "fate": "towed",
@@ -8319,69 +8166,15 @@
   },
   {
    "id": "v1871_south_branch_209",
-   "kind": "schooner3",
-   "state": "moored",
-   "e": 208.23,
-   "n": -1543.0,
-   "bearing": 162.77,
-   "paint": [
-    222,
-    218,
-    206
-   ],
-   "reach": "south_branch",
-   "quay": "quay_south_branch_03_left_07",
-   "bank": [
-    226.36,
-    -1520.1
-   ],
-   "presence": "reconstructed",
-   "fate": "towed",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger",
-    "andreas_77"
-   ]
-  },
-  {
-   "id": "v1871_south_branch_210",
-   "kind": "schooner",
-   "state": "moored",
-   "e": 260.3,
-   "n": -1709.53,
-   "bearing": 342.77,
-   "paint": [
-    30,
-    29,
-    28
-   ],
-   "reach": "south_branch",
-   "quay": "quay_south_branch_03_left_12",
-   "bank": [
-    278.05,
-    -1686.75
-   ],
-   "presence": "reconstructed",
-   "fate": "towed",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger",
-    "andreas_77"
-   ]
-  },
-  {
-   "id": "v1871_south_branch_211",
    "kind": "canal_boat",
    "state": "moored",
    "e": 276.9,
    "n": -1760.18,
-   "bearing": 162.77,
+   "bearing": 342.77,
    "paint": [
-    222,
-    218,
-    206
+    180,
+    140,
+    72
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_03_left_14",
@@ -8399,7 +8192,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_212",
+   "id": "v1871_south_branch_210",
    "kind": "schooner",
    "state": "moored",
    "e": 290.84,
@@ -8426,16 +8219,16 @@
    ]
   },
   {
-   "id": "v1871_south_branch_213",
-   "kind": "schooner",
+   "id": "v1871_south_branch_211",
+   "kind": "canal_boat",
    "state": "moored",
-   "e": 307.99,
-   "n": -1876.48,
+   "e": 305.21,
+   "n": -1860.16,
    "bearing": 345.67,
    "paint": [
-    118,
-    120,
-    116
+    222,
+    218,
+    206
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_04_left_01",
@@ -8453,22 +8246,49 @@
    ]
   },
   {
+   "id": "v1871_south_branch_212",
+   "kind": "schooner",
+   "state": "moored",
+   "e": 316.77,
+   "n": -1908.83,
+   "bearing": 165.67,
+   "paint": [
+    30,
+    29,
+    28
+   ],
+   "reach": "south_branch",
+   "quay": "quay_south_branch_04_left_02",
+   "bank": [
+    335.65,
+    -1886.98
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger",
+    "andreas_77"
+   ]
+  },
+  {
    "id": "v1871_south_branch_214",
    "kind": "canal_boat",
    "state": "moored",
-   "e": 330.72,
-   "n": -1959.98,
-   "bearing": 345.67,
+   "e": 355.0,
+   "n": -2055.02,
+   "bearing": 165.67,
    "paint": [
     60,
     92,
     64
    ],
    "reach": "south_branch",
-   "quay": "quay_south_branch_04_left_04_p1",
+   "quay": "quay_south_branch_04_left_07",
    "bank": [
-    352.85,
-    -1954.32
+    378.11,
+    -2049.11
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -8482,45 +8302,19 @@
    "id": "v1871_south_branch_215",
    "kind": "canal_boat",
    "state": "moored",
-   "e": 338.4,
-   "n": -1990.06,
-   "bearing": 165.67,
+   "e": 363.29,
+   "n": -2087.49,
+   "bearing": 345.67,
    "paint": [
     128,
     48,
     36
    ],
    "reach": "south_branch",
-   "quay": "quay_south_branch_04_left_05",
+   "quay": "quay_south_branch_04_left_08",
    "bank": [
-    360.54,
-    -1984.41
-   ],
-   "presence": "reconstructed",
-   "fate": "spared",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_south_branch_216",
-   "kind": "schooner",
-   "state": "moored",
-   "e": 349.96,
-   "n": -2038.74,
-   "bearing": 165.67,
-   "paint": [
-    222,
-    218,
-    206
-   ],
-   "reach": "south_branch",
-   "quay": "quay_south_branch_04_left_06",
-   "bank": [
-    368.84,
-    -2016.88
+    386.4,
+    -2081.59
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -8532,21 +8326,21 @@
   },
   {
    "id": "v1871_south_branch_217",
-   "kind": "canal_boat",
+   "kind": "tug",
    "state": "moored",
-   "e": 371.59,
-   "n": -2119.97,
-   "bearing": 345.67,
+   "e": 396.94,
+   "n": -2208.44,
+   "bearing": 332.2,
    "paint": [
-    128,
-    48,
-    36
+    28,
+    27,
+    26
    ],
    "reach": "south_branch",
-   "quay": "quay_south_branch_04_left_09",
+   "quay": "quay_south_branch_05_left_00",
    "bank": [
-    393.73,
-    -2114.31
+    418.08,
+    -2197.3
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -8558,21 +8352,21 @@
   },
   {
    "id": "v1871_south_branch_218",
-   "kind": "schooner",
+   "kind": "canal_boat",
    "state": "moored",
-   "e": 417.62,
-   "n": -2249.39,
-   "bearing": 152.2,
+   "e": 424.37,
+   "n": -2260.38,
+   "bearing": 332.2,
    "paint": [
     222,
     218,
     206
    ],
    "reach": "south_branch",
-   "quay": "quay_south_branch_05_left_01",
+   "quay": "quay_south_branch_05_left_02",
    "bank": [
-    430.89,
-    -2223.74
+    444.59,
+    -2249.72
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -8584,21 +8378,21 @@
   },
   {
    "id": "v1871_south_branch_219",
-   "kind": "canal_boat",
+   "kind": "schooner3",
    "state": "moored",
-   "e": 450.34,
-   "n": -2314.57,
-   "bearing": 155.16,
+   "e": 443.34,
+   "n": -2303.61,
+   "bearing": 155.15,
    "paint": [
-    60,
-    92,
-    64
+    222,
+    218,
+    206
    ],
    "reach": "south_branch",
-   "quay": "quay_south_branch_06_left_01",
+   "quay": "quay_south_branch_06_left_00",
    "bank": [
-    471.07,
-    -2304.97
+    458.73,
+    -2278.3
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -8616,9 +8410,9 @@
    "n": -2384.65,
    "bearing": 155.16,
    "paint": [
-    222,
-    218,
-    206
+    30,
+    29,
+    28
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_06_left_03",
@@ -8636,15 +8430,15 @@
   },
   {
    "id": "v1871_south_branch_221",
-   "kind": "propeller",
+   "kind": "canal_boat",
    "state": "moored",
-   "e": 494.77,
-   "n": -2452.73,
+   "e": 493.1,
+   "n": -2436.23,
    "bearing": 348.51,
    "paint": [
-    30,
-    29,
-    28
+    60,
+    92,
+    64
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_07_left_01",
@@ -8662,15 +8456,15 @@
   },
   {
    "id": "v1871_south_branch_222",
-   "kind": "schooner",
+   "kind": "canal_boat",
    "state": "moored",
-   "e": 508.89,
-   "n": -2518.2,
-   "bearing": 168.51,
+   "e": 506.44,
+   "n": -2501.86,
+   "bearing": 348.51,
    "paint": [
-    30,
-    29,
-    28
+    222,
+    218,
+    206
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_07_left_03",
@@ -8690,13 +8484,39 @@
    "id": "v1871_south_branch_223",
    "kind": "canal_boat",
    "state": "moored",
-   "e": 525.01,
-   "n": -2603.36,
-   "bearing": 350.71,
+   "e": 513.11,
+   "n": -2534.68,
+   "bearing": 168.51,
    "paint": [
-    180,
-    140,
-    72
+    60,
+    92,
+    64
+   ],
+   "reach": "south_branch",
+   "quay": "quay_south_branch_07_left_04",
+   "bank": [
+    535.5,
+    -2530.13
+   ],
+   "presence": "reconstructed",
+   "fate": "spared",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_south_branch_224",
+   "kind": "bark",
+   "state": "moored",
+   "e": 526.24,
+   "n": -2619.88,
+   "bearing": 170.71,
+   "paint": [
+    222,
+    218,
+    206
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_08_left_01",
@@ -8713,22 +8533,22 @@
    ]
   },
   {
-   "id": "v1871_south_branch_224",
+   "id": "v1871_south_branch_225",
    "kind": "canal_boat",
    "state": "moored",
-   "e": 525.25,
-   "n": -2703.07,
-   "bearing": 191.55,
+   "e": 530.56,
+   "n": -2677.09,
+   "bearing": 11.55,
    "paint": [
     128,
     48,
     36
    ],
    "reach": "south_branch",
-   "quay": "quay_south_branch_09_left_01",
+   "quay": "quay_south_branch_09_left_00",
    "bank": [
-    547.63,
-    -2707.65
+    552.94,
+    -2681.66
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -8739,16 +8559,42 @@
    ]
   },
   {
-   "id": "v1871_south_branch_226",
+   "id": "v1871_south_branch_227",
    "kind": "tug",
    "state": "moored",
-   "e": -60.64,
-   "n": -50.19,
-   "bearing": 181.28,
+   "e": 519.89,
+   "n": -2729.04,
+   "bearing": 191.55,
    "paint": [
     28,
     27,
     26
+   ],
+   "reach": "south_branch",
+   "quay": "quay_south_branch_09_left_02",
+   "bank": [
+    542.32,
+    -2733.63
+   ],
+   "presence": "reconstructed",
+   "fate": "spared",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_south_branch_228",
+   "kind": "tug",
+   "state": "moored",
+   "e": -60.64,
+   "n": -50.19,
+   "bearing": 1.28,
+   "paint": [
+    34,
+    52,
+    42
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_00_right_00",
@@ -8765,16 +8611,16 @@
    ]
   },
   {
-   "id": "v1871_south_branch_228",
+   "id": "v1871_south_branch_231",
    "kind": "canal_boat",
    "state": "moored",
    "e": -63.8,
    "n": -189.05,
    "bearing": 181.28,
    "paint": [
-    222,
-    218,
-    206
+    60,
+    92,
+    64
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_00_right_04",
@@ -8791,48 +8637,22 @@
    ]
   },
   {
-   "id": "v1871_south_branch_231",
-   "kind": "propeller",
-   "state": "moored",
-   "e": -65.63,
-   "n": -344.44,
-   "bearing": 181.28,
-   "paint": [
-    226,
-    222,
-    210
-   ],
-   "reach": "south_branch",
-   "quay": "quay_south_branch_00_right_08",
-   "bank": [
-    -89.76,
-    -327.4
-   ],
-   "presence": "reconstructed",
-   "fate": "spared",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
    "id": "v1871_south_branch_233",
-   "kind": "canal_boat",
+   "kind": "schooner",
    "state": "moored",
-   "e": -68.68,
-   "n": -406.76,
-   "bearing": 181.28,
+   "e": -65.16,
+   "n": -309.72,
+   "bearing": 1.28,
    "paint": [
-    180,
-    140,
-    72
+    30,
+    29,
+    28
    ],
    "reach": "south_branch",
-   "quay": "quay_south_branch_00_right_10_p2",
+   "quay": "quay_south_branch_00_right_07",
    "bank": [
-    -90.53,
-    -406.27
+    -88.98,
+    -292.68
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -8844,15 +8664,41 @@
   },
   {
    "id": "v1871_south_branch_234",
-   "kind": "schooner3",
+   "kind": "schooner",
    "state": "moored",
-   "e": -68.37,
-   "n": -448.58,
+   "e": -67.21,
+   "n": -379.14,
+   "bearing": 181.28,
+   "paint": [
+    36,
+    54,
+    44
+   ],
+   "reach": "south_branch",
+   "quay": "quay_south_branch_00_right_09",
+   "bank": [
+    -90.54,
+    -362.11
+   ],
+   "presence": "reconstructed",
+   "fate": "spared",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_south_branch_235",
+   "kind": "schooner",
+   "state": "moored",
+   "e": -68.77,
+   "n": -448.57,
    "bearing": 1.28,
    "paint": [
-    222,
-    218,
-    206
+    30,
+    29,
+    28
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_00_right_11",
@@ -8869,22 +8715,22 @@
    ]
   },
   {
-   "id": "v1871_south_branch_235",
-   "kind": "schooner3",
+   "id": "v1871_south_branch_237",
+   "kind": "canal_boat",
    "state": "moored",
-   "e": -54.38,
-   "n": -587.48,
-   "bearing": 171.66,
+   "e": -53.15,
+   "n": -604.47,
+   "bearing": 351.67,
    "paint": [
-    222,
-    218,
-    206
+    60,
+    92,
+    64
    ],
    "reach": "south_branch",
-   "quay": "quay_south_branch_01_right_02",
+   "quay": "quay_south_branch_01_right_03",
    "bank": [
-    -81.61,
-    -574.79
+    -72.79,
+    -607.35
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -8895,16 +8741,16 @@
    ]
   },
   {
-   "id": "v1871_south_branch_236",
-   "kind": "schooner3",
+   "id": "v1871_south_branch_238",
+   "kind": "tug",
    "state": "moored",
-   "e": -44.67,
-   "n": -653.75,
-   "bearing": 171.66,
+   "e": -48.25,
+   "n": -637.6,
+   "bearing": 351.66,
    "paint": [
-    222,
-    218,
-    206
+    28,
+    27,
+    26
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_01_right_04",
@@ -8921,12 +8767,12 @@
    ]
   },
   {
-   "id": "v1871_south_branch_237",
+   "id": "v1871_south_branch_240",
    "kind": "schooner3",
    "state": "moored",
    "e": -34.47,
    "n": -719.94,
-   "bearing": 171.67,
+   "bearing": 351.67,
    "paint": [
     30,
     29,
@@ -8947,16 +8793,16 @@
    ]
   },
   {
-   "id": "v1871_south_branch_238",
-   "kind": "schooner",
+   "id": "v1871_south_branch_241",
+   "kind": "tug",
    "state": "moored",
-   "e": -25.15,
-   "n": -786.27,
-   "bearing": 171.67,
+   "e": -28.83,
+   "n": -770.13,
+   "bearing": 351.67,
    "paint": [
-    222,
-    218,
-    206
+    84,
+    42,
+    32
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_01_right_08",
@@ -8973,16 +8819,42 @@
    ]
   },
   {
-   "id": "v1871_south_branch_239",
+   "id": "v1871_south_branch_242",
+   "kind": "tug",
+   "state": "moored",
+   "e": -14.27,
+   "n": -869.53,
+   "bearing": 351.67,
+   "paint": [
+    28,
+    27,
+    26
+   ],
+   "reach": "south_branch",
+   "quay": "quay_south_branch_01_right_11",
+   "bank": [
+    -36.92,
+    -872.85
+   ],
+   "presence": "reconstructed",
+   "fate": "spared",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_south_branch_244",
    "kind": "canal_boat",
    "state": "moored",
    "e": -9.46,
    "n": -902.67,
    "bearing": 351.66,
    "paint": [
-    180,
-    140,
-    72
+    222,
+    218,
+    206
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_01_right_12",
@@ -8999,12 +8871,12 @@
    ]
   },
   {
-   "id": "v1871_south_branch_240",
-   "kind": "canal_boat",
+   "id": "v1871_south_branch_246",
+   "kind": "schooner",
    "state": "moored",
-   "e": -3.97,
-   "n": -933.18,
-   "bearing": 167.3,
+   "e": 0.49,
+   "n": -949.09,
+   "bearing": 347.3,
    "paint": [
     222,
     218,
@@ -9025,42 +8897,16 @@
    ]
   },
   {
-   "id": "v1871_south_branch_241",
-   "kind": "schooner3",
+   "id": "v1871_south_branch_247",
+   "kind": "tug",
    "state": "moored",
-   "e": 10.71,
-   "n": -992.64,
+   "e": 42.53,
+   "n": -1139.35,
    "bearing": 167.3,
    "paint": [
-    30,
-    29,
-    28
-   ],
-   "reach": "south_branch",
-   "quay": "quay_south_branch_02_right_01_p1",
-   "bank": [
-    -16.43,
-    -981.84
-   ],
-   "presence": "reconstructed",
-   "fate": "spared",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_south_branch_243",
-   "kind": "schooner",
-   "state": "moored",
-   "e": 47.42,
-   "n": -1155.16,
-   "bearing": 167.3,
-   "paint": [
-    222,
-    218,
-    206
+    28,
+    27,
+    26
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_02_right_06",
@@ -9078,49 +8924,22 @@
    ]
   },
   {
-   "id": "v1871_south_branch_244",
-   "kind": "tug",
-   "state": "moored",
-   "e": 72.78,
-   "n": -1273.6,
-   "bearing": 167.3,
-   "paint": [
-    28,
-    27,
-    26
-   ],
-   "reach": "south_branch",
-   "quay": "quay_south_branch_02_right_10",
-   "bank": [
-    50.44,
-    -1278.64
-   ],
-   "presence": "reconstructed",
-   "fate": "towed",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger",
-    "andreas_77"
-   ]
-  },
-  {
-   "id": "v1871_south_branch_245",
+   "id": "v1871_south_branch_248",
    "kind": "canal_boat",
    "state": "moored",
-   "e": 90.63,
-   "n": -1336.2,
-   "bearing": 342.77,
+   "e": 50.04,
+   "n": -1172.92,
+   "bearing": 167.3,
    "paint": [
     222,
     218,
     206
    ],
    "reach": "south_branch",
-   "quay": "quay_south_branch_03_right_01_p0",
+   "quay": "quay_south_branch_02_right_07",
    "bank": [
-    68.81,
-    -1342.97
+    27.75,
+    -1177.95
    ],
    "presence": "reconstructed",
    "fate": "towed",
@@ -9132,22 +8951,22 @@
    ]
   },
   {
-   "id": "v1871_south_branch_246",
-   "kind": "schooner",
+   "id": "v1871_south_branch_249",
+   "kind": "canal_boat",
    "state": "moored",
-   "e": 109.92,
-   "n": -1395.51,
-   "bearing": 342.77,
+   "e": 57.61,
+   "n": -1206.49,
+   "bearing": 347.3,
    "paint": [
-    222,
-    218,
-    206
+    60,
+    92,
+    64
    ],
    "reach": "south_branch",
-   "quay": "quay_south_branch_03_right_02_p1",
+   "quay": "quay_south_branch_02_right_08",
    "bank": [
-    82.39,
-    -1386.78
+    35.31,
+    -1211.51
    ],
    "presence": "reconstructed",
    "fate": "towed",
@@ -9159,16 +8978,97 @@
    ]
   },
   {
-   "id": "v1871_south_branch_247",
-   "kind": "schooner",
+   "id": "v1871_south_branch_251",
+   "kind": "schooner3",
    "state": "moored",
-   "e": 129.74,
-   "n": -1457.74,
-   "bearing": 162.77,
+   "e": 70.01,
+   "n": -1255.87,
+   "bearing": 347.3,
    "paint": [
     30,
     29,
     28
+   ],
+   "reach": "south_branch",
+   "quay": "quay_south_branch_02_right_09",
+   "bank": [
+    41.9,
+    -1245.29
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger",
+    "andreas_77"
+   ]
+  },
+  {
+   "id": "v1871_south_branch_252",
+   "kind": "schooner",
+   "state": "moored",
+   "e": 88.39,
+   "n": -1324.42,
+   "bearing": 342.77,
+   "paint": [
+    30,
+    29,
+    28
+   ],
+   "reach": "south_branch",
+   "quay": "quay_south_branch_03_right_00",
+   "bank": [
+    59.43,
+    -1316.13
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger",
+    "andreas_77"
+   ]
+  },
+  {
+   "id": "v1871_south_branch_253",
+   "kind": "canal_boat",
+   "state": "moored",
+   "e": 113.23,
+   "n": -1409.05,
+   "bearing": 342.77,
+   "paint": [
+    180,
+    140,
+    72
+   ],
+   "reach": "south_branch",
+   "quay": "quay_south_branch_03_right_03",
+   "bank": [
+    90.45,
+    -1416.12
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger",
+    "andreas_77"
+   ]
+  },
+  {
+   "id": "v1871_south_branch_254",
+   "kind": "schooner",
+   "state": "moored",
+   "e": 129.74,
+   "n": -1457.74,
+   "bearing": 342.77,
+   "paint": [
+    222,
+    218,
+    206
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_03_right_04",
@@ -9186,16 +9086,16 @@
    ]
   },
   {
-   "id": "v1871_south_branch_248",
+   "id": "v1871_south_branch_255",
    "kind": "canal_boat",
    "state": "moored",
    "e": 144.24,
    "n": -1509.04,
-   "bearing": 162.77,
+   "bearing": 342.77,
    "paint": [
-    180,
-    140,
-    72
+    128,
+    48,
+    36
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_03_right_06",
@@ -9213,43 +9113,16 @@
    ]
   },
   {
-   "id": "v1871_south_branch_249",
-   "kind": "tug",
-   "state": "moored",
-   "e": 154.63,
-   "n": -1542.35,
-   "bearing": 162.77,
-   "paint": [
-    34,
-    52,
-    42
-   ],
-   "reach": "south_branch",
-   "quay": "quay_south_branch_03_right_07",
-   "bank": [
-    131.8,
-    -1549.43
-   ],
-   "presence": "reconstructed",
-   "fate": "towed",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger",
-    "andreas_77"
-   ]
-  },
-  {
-   "id": "v1871_south_branch_250",
+   "id": "v1871_south_branch_256",
    "kind": "canal_boat",
    "state": "moored",
    "e": 164.92,
    "n": -1575.7,
-   "bearing": 342.77,
+   "bearing": 162.77,
    "paint": [
-    180,
-    140,
-    72
+    222,
+    218,
+    206
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_03_right_08",
@@ -9267,12 +9140,12 @@
    ]
   },
   {
-   "id": "v1871_south_branch_251",
+   "id": "v1871_south_branch_257",
    "kind": "schooner",
    "state": "moored",
    "e": 202.11,
    "n": -1691.04,
-   "bearing": 342.77,
+   "bearing": 162.77,
    "paint": [
     222,
     218,
@@ -9294,16 +9167,16 @@
    ]
   },
   {
-   "id": "v1871_south_branch_252",
-   "kind": "canal_boat",
+   "id": "v1871_south_branch_258",
+   "kind": "schooner3",
    "state": "moored",
-   "e": 216.61,
-   "n": -1742.34,
-   "bearing": 162.77,
+   "e": 222.69,
+   "n": -1757.73,
+   "bearing": 342.77,
    "paint": [
-    128,
-    48,
-    36
+    222,
+    218,
+    206
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_03_right_13",
@@ -9321,16 +9194,16 @@
    ]
   },
   {
-   "id": "v1871_south_branch_253",
+   "id": "v1871_south_branch_259",
    "kind": "canal_boat",
    "state": "moored",
    "e": 237.29,
    "n": -1809.0,
-   "bearing": 342.77,
+   "bearing": 162.77,
    "paint": [
-    222,
-    218,
-    206
+    60,
+    92,
+    64
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_03_right_15",
@@ -9348,12 +9221,12 @@
    ]
   },
   {
-   "id": "v1871_south_branch_254",
-   "kind": "schooner",
+   "id": "v1871_south_branch_260",
+   "kind": "canal_boat",
    "state": "moored",
-   "e": 251.15,
-   "n": -1856.41,
-   "bearing": 345.67,
+   "e": 246.24,
+   "n": -1840.63,
+   "bearing": 165.67,
    "paint": [
     222,
     218,
@@ -9375,22 +9248,22 @@
    ]
   },
   {
-   "id": "v1871_south_branch_255",
-   "kind": "schooner3",
+   "id": "v1871_south_branch_261",
+   "kind": "tug",
    "state": "moored",
-   "e": 268.13,
-   "n": -1921.26,
+   "e": 271.18,
+   "n": -1938.05,
    "bearing": 165.67,
    "paint": [
-    222,
-    218,
-    206
+    84,
+    42,
+    32
    ],
    "reach": "south_branch",
-   "quay": "quay_south_branch_04_right_02",
+   "quay": "quay_south_branch_04_right_03",
    "bank": [
-    240.7,
-    -1911.24
+    249.0,
+    -1943.72
    ],
    "presence": "reconstructed",
    "fate": "towed",
@@ -9402,16 +9275,16 @@
    ]
   },
   {
-   "id": "v1871_south_branch_256",
-   "kind": "canal_boat",
+   "id": "v1871_south_branch_262",
+   "kind": "schooner",
    "state": "moored",
-   "e": 279.43,
-   "n": -1970.53,
-   "bearing": 165.67,
+   "e": 284.82,
+   "n": -1986.19,
+   "bearing": 345.67,
    "paint": [
-    60,
-    92,
-    64
+    30,
+    29,
+    28
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_04_right_04",
@@ -9429,22 +9302,22 @@
    ]
   },
   {
-   "id": "v1871_south_branch_257",
-   "kind": "canal_boat",
+   "id": "v1871_south_branch_263",
+   "kind": "schooner",
    "state": "moored",
-   "e": 287.73,
-   "n": -2003.01,
-   "bearing": 345.67,
+   "e": 300.94,
+   "n": -2051.26,
+   "bearing": 165.67,
    "paint": [
-    222,
-    218,
-    206
+    30,
+    29,
+    28
    ],
    "reach": "south_branch",
-   "quay": "quay_south_branch_04_right_05",
+   "quay": "quay_south_branch_04_right_06",
    "bank": [
-    265.59,
-    -2008.67
+    273.89,
+    -2041.14
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -9455,16 +9328,16 @@
    ]
   },
   {
-   "id": "v1871_south_branch_258",
-   "kind": "tug",
+   "id": "v1871_south_branch_264",
+   "kind": "bark",
    "state": "moored",
-   "e": 312.67,
-   "n": -2100.42,
+   "e": 318.11,
+   "n": -2116.06,
    "bearing": 345.67,
    "paint": [
-    84,
-    42,
-    32
+    30,
+    29,
+    28
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_04_right_08",
@@ -9481,22 +9354,22 @@
    ]
   },
   {
-   "id": "v1871_south_branch_260",
-   "kind": "schooner3",
+   "id": "v1871_south_branch_266",
+   "kind": "canal_boat",
    "state": "moored",
-   "e": 359.52,
-   "n": -2246.83,
-   "bearing": 152.2,
+   "e": 378.11,
+   "n": -2284.77,
+   "bearing": 332.2,
    "paint": [
-    30,
-    29,
-    28
+    128,
+    48,
+    36
    ],
    "reach": "south_branch",
-   "quay": "quay_south_branch_05_right_00",
+   "quay": "quay_south_branch_05_right_02",
    "bank": [
-    328.74,
-    -2244.4
+    357.9,
+    -2295.43
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -9507,16 +9380,16 @@
    ]
   },
   {
-   "id": "v1871_south_branch_261",
-   "kind": "bark",
+   "id": "v1871_south_branch_267",
+   "kind": "tug",
    "state": "moored",
-   "e": 398.78,
-   "n": -2324.24,
-   "bearing": 335.16,
+   "e": 390.58,
+   "n": -2309.86,
+   "bearing": 155.16,
    "paint": [
-    30,
-    29,
-    28
+    28,
+    27,
+    26
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_06_right_00",
@@ -9533,22 +9406,22 @@
    ]
   },
   {
-   "id": "v1871_south_branch_262",
-   "kind": "canal_boat",
+   "id": "v1871_south_branch_268",
+   "kind": "schooner",
    "state": "moored",
-   "e": 415.22,
-   "n": -2363.2,
-   "bearing": 335.16,
+   "e": 411.04,
+   "n": -2350.95,
+   "bearing": 335.15,
    "paint": [
-    180,
-    140,
-    72
+    222,
+    218,
+    206
    ],
    "reach": "south_branch",
-   "quay": "quay_south_branch_06_right_02",
+   "quay": "quay_south_branch_06_right_01",
    "bank": [
-    393.58,
-    -2373.22
+    381.23,
+    -2346.56
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -9559,16 +9432,42 @@
    ]
   },
   {
-   "id": "v1871_south_branch_264",
-   "kind": "tug",
+   "id": "v1871_south_branch_269",
+   "kind": "canal_boat",
    "state": "moored",
-   "e": 441.9,
-   "n": -2446.64,
-   "bearing": 348.51,
+   "e": 427.57,
+   "n": -2389.87,
+   "bearing": 335.15,
    "paint": [
-    28,
-    27,
-    26
+    180,
+    140,
+    72
+   ],
+   "reach": "south_branch",
+   "quay": "quay_south_branch_06_right_03",
+   "bank": [
+    405.92,
+    -2399.89
+   ],
+   "presence": "reconstructed",
+   "fate": "spared",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_south_branch_270",
+   "kind": "schooner",
+   "state": "moored",
+   "e": 445.97,
+   "n": -2462.65,
+   "bearing": 168.51,
+   "paint": [
+    30,
+    29,
+    28
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_07_right_01",
@@ -9585,42 +9484,16 @@
    ]
   },
   {
-   "id": "v1871_south_branch_265",
+   "id": "v1871_south_branch_271",
    "kind": "schooner",
    "state": "moored",
-   "e": 453.13,
-   "n": -2495.36,
+   "e": 465.98,
+   "n": -2561.1,
    "bearing": 348.51,
    "paint": [
     222,
     218,
     206
-   ],
-   "reach": "south_branch",
-   "quay": "quay_south_branch_07_right_02",
-   "bank": [
-    426.13,
-    -2484.01
-   ],
-   "presence": "reconstructed",
-   "fate": "spared",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_south_branch_266",
-   "kind": "canal_boat",
-   "state": "moored",
-   "e": 461.86,
-   "n": -2545.1,
-   "bearing": 168.51,
-   "paint": [
-    180,
-    140,
-    72
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_07_right_04",
@@ -9637,16 +9510,16 @@
    ]
   },
   {
-   "id": "v1871_south_branch_267",
-   "kind": "schooner",
+   "id": "v1871_south_branch_272",
+   "kind": "canal_boat",
    "state": "moored",
-   "e": 477.39,
-   "n": -2627.87,
-   "bearing": 170.71,
+   "e": 473.4,
+   "n": -2611.8,
+   "bearing": 350.71,
    "paint": [
-    30,
-    29,
-    28
+    222,
+    218,
+    206
    ],
    "reach": "south_branch",
    "quay": "quay_south_branch_08_right_01",
@@ -9663,22 +9536,22 @@
    ]
   },
   {
-   "id": "v1871_south_branch_268",
-   "kind": "schooner",
+   "id": "v1871_south_branch_273",
+   "kind": "canal_boat",
    "state": "moored",
-   "e": 471.53,
-   "n": -2708.94,
-   "bearing": 11.55,
+   "e": 479.31,
+   "n": -2666.62,
+   "bearing": 191.55,
    "paint": [
-    222,
-    218,
-    206
+    128,
+    48,
+    36
    ],
    "reach": "south_branch",
-   "quay": "quay_south_branch_09_right_01",
+   "quay": "quay_south_branch_09_right_00",
    "bank": [
-    451.62,
-    -2688.02
+    456.93,
+    -2662.04
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -9689,41 +9562,77 @@
    ]
   },
   {
-   "id": "v1871_outer_basin_01",
-   "kind": "bark",
-   "state": "anchored",
-   "e": 1812.6,
-   "n": -230.39,
-   "bearing": 217.17,
+   "id": "v1871_ic_slip_a_w_01",
+   "kind": "propeller",
+   "state": "moored",
+   "e": 1466.66,
+   "n": -9.5,
+   "bearing": 182.2,
+   "paint": [
+    196,
+    182,
+    150
+   ],
+   "reach": "ic_slip_a",
+   "slip": "ic_slip_a",
+   "bank": [
+    1459.36,
+    -9.22
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_ic_slip_a_w_02",
+   "kind": "propeller",
+   "state": "moored",
+   "e": 1469.03,
+   "n": 52.31,
+   "bearing": 182.2,
+   "paint": [
+    226,
+    222,
+    210
+   ],
+   "reach": "ic_slip_a",
+   "slip": "ic_slip_a",
+   "bank": [
+    1461.74,
+    52.59
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_ic_slip_a_e_01",
+   "kind": "schooner3",
+   "state": "moored",
+   "e": 1494.11,
+   "n": -19.06,
+   "bearing": 182.2,
    "paint": [
     222,
     218,
     206
    ],
-   "reach": "outer_basin",
-   "presence": "reconstructed",
-   "fate": "lake",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_outer_basin_02",
-   "kind": "schooner",
-   "state": "anchored",
-   "e": 1809.86,
-   "n": -85.94,
-   "bearing": 226.88,
-   "paint": [
-    36,
-    54,
-    44
+   "reach": "ic_slip_a",
+   "slip": "ic_slip_a",
+   "bank": [
+    1501.0,
+    -19.33
    ],
-   "reach": "outer_basin",
    "presence": "reconstructed",
-   "fate": "lake",
+   "fate": "towed",
    "sources": [
     "andreas_73",
     "colbert_130",
@@ -9731,41 +9640,233 @@
    ]
   },
   {
-   "id": "v1871_outer_basin_03",
-   "kind": "schooner",
-   "state": "anchored",
-   "e": 1827.07,
-   "n": -333.16,
-   "bearing": 226.86,
-   "paint": [
-    118,
-    120,
-    116
-   ],
-   "reach": "outer_basin",
-   "presence": "reconstructed",
-   "fate": "lake",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_outer_basin_04",
+   "id": "v1871_ic_slip_a_e_02",
    "kind": "propeller",
-   "state": "anchored",
-   "e": 1915.71,
-   "n": -527.9,
-   "bearing": 220.56,
+   "state": "moored",
+   "e": 1495.85,
+   "n": 36.57,
+   "bearing": 182.2,
+   "paint": [
+    226,
+    222,
+    210
+   ],
+   "reach": "ic_slip_a",
+   "slip": "ic_slip_a",
+   "bank": [
+    1503.14,
+    36.29
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_ic_slip_a_e_03",
+   "kind": "schooner",
+   "state": "moored",
+   "e": 1498.57,
+   "n": 86.53,
+   "bearing": 182.2,
+   "paint": [
+    222,
+    218,
+    206
+   ],
+   "reach": "ic_slip_a",
+   "slip": "ic_slip_a",
+   "bank": [
+    1505.06,
+    86.28
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_ic_slip_b_w_01",
+   "kind": "schooner3",
+   "state": "moored",
+   "e": 1543.35,
+   "n": -15.24,
+   "bearing": 185.18,
+   "paint": [
+    222,
+    218,
+    206
+   ],
+   "reach": "ic_slip_b",
+   "slip": "ic_slip_b",
+   "bank": [
+    1536.48,
+    -14.62
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_ic_slip_b_e_01",
+   "kind": "schooner",
+   "state": "moored",
+   "e": 1573.47,
+   "n": -21.99,
+   "bearing": 5.18,
+   "paint": [
+    222,
+    218,
+    206
+   ],
+   "reach": "ic_slip_b",
+   "slip": "ic_slip_b",
+   "bank": [
+    1579.94,
+    -22.58
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_ic_slip_b_e_02",
+   "kind": "schooner",
+   "state": "moored",
+   "e": 1577.04,
+   "n": 17.45,
+   "bearing": 5.18,
+   "paint": [
+    222,
+    218,
+    206
+   ],
+   "reach": "ic_slip_b",
+   "slip": "ic_slip_b",
+   "bank": [
+    1583.52,
+    16.86
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_ic_slip_b_e_03",
+   "kind": "tug",
+   "state": "moored",
+   "e": 1581.34,
+   "n": 50.43,
+   "bearing": 185.18,
+   "paint": [
+    28,
+    27,
+    26
+   ],
+   "reach": "ic_slip_b",
+   "slip": "ic_slip_b",
+   "bank": [
+    1586.52,
+    49.96
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_ic_slip_b_e_04",
+   "kind": "propeller",
+   "state": "moored",
+   "e": 1583.27,
+   "n": 94.95,
+   "bearing": 5.18,
+   "paint": [
+    226,
+    222,
+    210
+   ],
+   "reach": "ic_slip_b",
+   "slip": "ic_slip_b",
+   "bank": [
+    1590.54,
+    94.29
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_ic_outer_slip_w_01",
+   "kind": "bark",
+   "state": "moored",
+   "e": 1637.1,
+   "n": -272.5,
+   "bearing": 180.0,
+   "paint": [
+    222,
+    218,
+    206
+   ],
+   "reach": "ic_outer_slip",
+   "slip": "ic_outer_slip",
+   "bank": [
+    1630.0,
+    -272.5
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_ic_outer_slip_w_02",
+   "kind": "schooner",
+   "state": "moored",
+   "e": 1636.5,
+   "n": -231.29,
+   "bearing": 180.0,
    "paint": [
     30,
     29,
     28
    ],
-   "reach": "outer_basin",
+   "reach": "ic_outer_slip",
+   "slip": "ic_outer_slip",
+   "bank": [
+    1630.0,
+    -231.29
+   ],
    "presence": "reconstructed",
-   "fate": "lake",
+   "fate": "towed",
    "sources": [
     "andreas_73",
     "colbert_130",
@@ -9773,7 +9874,423 @@
    ]
   },
   {
-   "id": "v1871_outer_basin_05",
+   "id": "v1871_ic_outer_slip_w_03",
+   "kind": "schooner3",
+   "state": "moored",
+   "e": 1636.9,
+   "n": -190.91,
+   "bearing": 180.0,
+   "paint": [
+    30,
+    29,
+    28
+   ],
+   "reach": "ic_outer_slip",
+   "slip": "ic_outer_slip",
+   "bank": [
+    1630.0,
+    -190.91
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_ic_outer_slip_w_04",
+   "kind": "schooner",
+   "state": "moored",
+   "e": 1636.5,
+   "n": -150.02,
+   "bearing": 0.0,
+   "paint": [
+    118,
+    120,
+    116
+   ],
+   "reach": "ic_outer_slip",
+   "slip": "ic_outer_slip",
+   "bank": [
+    1630.0,
+    -150.02
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_ic_outer_slip_w_05",
+   "kind": "propeller",
+   "state": "moored",
+   "e": 1637.3,
+   "n": -100.27,
+   "bearing": 180.0,
+   "paint": [
+    226,
+    222,
+    210
+   ],
+   "reach": "ic_outer_slip",
+   "slip": "ic_outer_slip",
+   "bank": [
+    1630.0,
+    -100.27
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_ic_outer_slip_w_06",
+   "kind": "schooner",
+   "state": "moored",
+   "e": 1636.5,
+   "n": -51.13,
+   "bearing": 180.0,
+   "paint": [
+    36,
+    54,
+    44
+   ],
+   "reach": "ic_outer_slip",
+   "slip": "ic_outer_slip",
+   "bank": [
+    1630.0,
+    -51.13
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_ic_outer_slip_w_07",
+   "kind": "propeller",
+   "state": "moored",
+   "e": 1637.3,
+   "n": -0.84,
+   "bearing": 180.0,
+   "paint": [
+    226,
+    222,
+    210
+   ],
+   "reach": "ic_outer_slip",
+   "slip": "ic_outer_slip",
+   "bank": [
+    1630.0,
+    -0.84
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_ic_outer_slip_w_08",
+   "kind": "schooner",
+   "state": "moored",
+   "e": 1636.5,
+   "n": 49.09,
+   "bearing": 0.0,
+   "paint": [
+    118,
+    120,
+    116
+   ],
+   "reach": "ic_outer_slip",
+   "slip": "ic_outer_slip",
+   "bank": [
+    1630.0,
+    49.09
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_ic_outer_slip_w_09",
+   "kind": "schooner3",
+   "state": "moored",
+   "e": 1636.9,
+   "n": 90.43,
+   "bearing": 0.0,
+   "paint": [
+    30,
+    29,
+    28
+   ],
+   "reach": "ic_outer_slip",
+   "slip": "ic_outer_slip",
+   "bank": [
+    1630.0,
+    90.43
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_ic_outer_slip_e_01",
+   "kind": "tug",
+   "state": "moored",
+   "e": 1678.8,
+   "n": -283.0,
+   "bearing": 0.0,
+   "paint": [
+    28,
+    27,
+    26
+   ],
+   "reach": "ic_outer_slip",
+   "slip": "ic_outer_slip",
+   "bank": [
+    1684.0,
+    -283.0
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_ic_outer_slip_e_02",
+   "kind": "schooner",
+   "state": "moored",
+   "e": 1677.5,
+   "n": -250.79,
+   "bearing": 180.0,
+   "paint": [
+    118,
+    120,
+    116
+   ],
+   "reach": "ic_outer_slip",
+   "slip": "ic_outer_slip",
+   "bank": [
+    1684.0,
+    -250.79
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_ic_outer_slip_e_03",
+   "kind": "tug",
+   "state": "moored",
+   "e": 1678.8,
+   "n": -220.04,
+   "bearing": 180.0,
+   "paint": [
+    28,
+    27,
+    26
+   ],
+   "reach": "ic_outer_slip",
+   "slip": "ic_outer_slip",
+   "bank": [
+    1684.0,
+    -220.04
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_ic_outer_slip_e_04",
+   "kind": "schooner3",
+   "state": "moored",
+   "e": 1677.1,
+   "n": -185.2,
+   "bearing": 0.0,
+   "paint": [
+    30,
+    29,
+    28
+   ],
+   "reach": "ic_outer_slip",
+   "slip": "ic_outer_slip",
+   "bank": [
+    1684.0,
+    -185.2
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_ic_outer_slip_e_05",
+   "kind": "schooner3",
+   "state": "moored",
+   "e": 1677.1,
+   "n": -139.62,
+   "bearing": 180.0,
+   "paint": [
+    222,
+    218,
+    206
+   ],
+   "reach": "ic_outer_slip",
+   "slip": "ic_outer_slip",
+   "bank": [
+    1684.0,
+    -139.62
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_ic_outer_slip_e_06",
+   "kind": "bark",
+   "state": "moored",
+   "e": 1676.9,
+   "n": -57.16,
+   "bearing": 180.0,
+   "paint": [
+    30,
+    29,
+    28
+   ],
+   "reach": "ic_outer_slip",
+   "slip": "ic_outer_slip",
+   "bank": [
+    1684.0,
+    -57.16
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_ic_outer_slip_e_07",
+   "kind": "bark",
+   "state": "moored",
+   "e": 1676.9,
+   "n": -10.66,
+   "bearing": 0.0,
+   "paint": [
+    30,
+    29,
+    28
+   ],
+   "reach": "ic_outer_slip",
+   "slip": "ic_outer_slip",
+   "bank": [
+    1684.0,
+    -10.66
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_ic_outer_slip_e_08",
+   "kind": "propeller",
+   "state": "moored",
+   "e": 1676.7,
+   "n": 45.95,
+   "bearing": 0.0,
+   "paint": [
+    30,
+    29,
+    28
+   ],
+   "reach": "ic_outer_slip",
+   "slip": "ic_outer_slip",
+   "bank": [
+    1684.0,
+    45.95
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_ic_outer_slip_e_09",
+   "kind": "bark",
+   "state": "moored",
+   "e": 1676.9,
+   "n": 102.69,
+   "bearing": 0.0,
+   "paint": [
+    30,
+    29,
+    28
+   ],
+   "reach": "ic_outer_slip",
+   "slip": "ic_outer_slip",
+   "bank": [
+    1684.0,
+    102.69
+   ],
+   "presence": "reconstructed",
+   "fate": "towed",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_outer_basin_01",
    "kind": "schooner3",
    "state": "anchored",
    "e": 1948.65,
@@ -9794,7 +10311,7 @@
    ]
   },
   {
-   "id": "v1871_outer_basin_06",
+   "id": "v1871_outer_basin_02",
    "kind": "schooner",
    "state": "anchored",
    "e": 2062.01,
@@ -9815,7 +10332,7 @@
    ]
   },
   {
-   "id": "v1871_outer_basin_07",
+   "id": "v1871_outer_basin_03",
    "kind": "propeller",
    "state": "anchored",
    "e": 1908.87,
@@ -9836,12 +10353,96 @@
    ]
   },
   {
+   "id": "v1871_outer_basin_04",
+   "kind": "schooner",
+   "state": "anchored",
+   "e": 1632.83,
+   "n": -400.16,
+   "bearing": 212.65,
+   "paint": [
+    222,
+    218,
+    206
+   ],
+   "reach": "outer_basin",
+   "presence": "reconstructed",
+   "fate": "lake",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_outer_basin_05",
+   "kind": "schooner",
+   "state": "anchored",
+   "e": 1752.11,
+   "n": -521.28,
+   "bearing": 229.46,
+   "paint": [
+    30,
+    29,
+    28
+   ],
+   "reach": "outer_basin",
+   "presence": "reconstructed",
+   "fate": "lake",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_outer_basin_06",
+   "kind": "schooner",
+   "state": "anchored",
+   "e": 1665.45,
+   "n": -314.01,
+   "bearing": 212.3,
+   "paint": [
+    222,
+    218,
+    206
+   ],
+   "reach": "outer_basin",
+   "presence": "reconstructed",
+   "fate": "lake",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_outer_basin_07",
+   "kind": "schooner",
+   "state": "anchored",
+   "e": 1795.78,
+   "n": -336.54,
+   "bearing": 224.41,
+   "paint": [
+    118,
+    120,
+    116
+   ],
+   "reach": "outer_basin",
+   "presence": "reconstructed",
+   "fate": "lake",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
    "id": "v1871_outer_basin_08",
    "kind": "schooner3",
    "state": "anchored",
-   "e": 1719.07,
-   "n": -243.29,
-   "bearing": 238.98,
+   "e": 2021.55,
+   "n": -77.58,
+   "bearing": 234.12,
    "paint": [
     222,
     218,
@@ -9858,15 +10459,15 @@
   },
   {
    "id": "v1871_outer_basin_09",
-   "kind": "schooner",
+   "kind": "bark",
    "state": "anchored",
-   "e": 1710.71,
-   "n": -410.63,
-   "bearing": 211.99,
+   "e": 1804.77,
+   "n": -131.13,
+   "bearing": 236.37,
    "paint": [
-    222,
-    218,
-    206
+    30,
+    29,
+    28
    ],
    "reach": "outer_basin",
    "presence": "reconstructed",
@@ -9881,9 +10482,30 @@
    "id": "v1871_offing_01",
    "kind": "bark",
    "state": "anchored",
-   "e": 2234.33,
-   "n": -314.32,
-   "bearing": 233.06,
+   "e": 2384.38,
+   "n": 1052.76,
+   "bearing": 214.58,
+   "paint": [
+    222,
+    218,
+    206
+   ],
+   "reach": "offing",
+   "presence": "reconstructed",
+   "fate": "lake",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_offing_02",
+   "kind": "schooner",
+   "state": "anchored",
+   "e": 2339.1,
+   "n": 251.34,
+   "bearing": 231.12,
    "paint": [
     30,
     29,
@@ -9899,37 +10521,16 @@
    ]
   },
   {
-   "id": "v1871_offing_02",
-   "kind": "schooner",
-   "state": "anchored",
-   "e": 2614.32,
-   "n": -294.83,
-   "bearing": 223.04,
-   "paint": [
-    222,
-    218,
-    206
-   ],
-   "reach": "offing",
-   "presence": "reconstructed",
-   "fate": "lake",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
    "id": "v1871_offing_03",
-   "kind": "schooner3",
+   "kind": "bark",
    "state": "anchored",
-   "e": 2573.01,
-   "n": -677.37,
-   "bearing": 236.8,
+   "e": 2860.74,
+   "n": 394.81,
+   "bearing": 226.91,
    "paint": [
-    222,
-    218,
-    206
+    30,
+    29,
+    28
    ],
    "reach": "offing",
    "presence": "reconstructed",
@@ -9942,32 +10543,11 @@
   },
   {
    "id": "v1871_offing_04",
-   "kind": "schooner3",
-   "state": "anchored",
-   "e": 3164.38,
-   "n": -363.57,
-   "bearing": 213.27,
-   "paint": [
-    222,
-    218,
-    206
-   ],
-   "reach": "offing",
-   "presence": "reconstructed",
-   "fate": "lake",
-   "sources": [
-    "andreas_73",
-    "colbert_130",
-    "ruger"
-   ]
-  },
-  {
-   "id": "v1871_offing_05",
    "kind": "propeller",
    "state": "anchored",
-   "e": 2783.8,
-   "n": 515.47,
-   "bearing": 232.58,
+   "e": 2779.29,
+   "n": -181.48,
+   "bearing": 238.35,
    "paint": [
     226,
     222,
@@ -9983,16 +10563,37 @@
    ]
   },
   {
-   "id": "v1871_offing_06",
-   "kind": "schooner3",
+   "id": "v1871_offing_05",
+   "kind": "schooner",
    "state": "anchored",
-   "e": 3108.35,
-   "n": 77.51,
-   "bearing": 230.08,
+   "e": 2396.36,
+   "n": -655.72,
+   "bearing": 220.63,
    "paint": [
-    36,
-    54,
-    44
+    30,
+    29,
+    28
+   ],
+   "reach": "offing",
+   "presence": "reconstructed",
+   "fate": "lake",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_offing_06",
+   "kind": "schooner",
+   "state": "anchored",
+   "e": 3285.42,
+   "n": 301.01,
+   "bearing": 236.79,
+   "paint": [
+    222,
+    218,
+    206
    ],
    "reach": "offing",
    "presence": "reconstructed",
@@ -10007,13 +10608,13 @@
    "id": "v1871_offing_07",
    "kind": "bark",
    "state": "anchored",
-   "e": 3065.02,
-   "n": -470.02,
-   "bearing": 214.54,
+   "e": 3134.99,
+   "n": 467.04,
+   "bearing": 215.86,
    "paint": [
-    30,
-    29,
-    28
+    222,
+    218,
+    206
    ],
    "reach": "offing",
    "presence": "reconstructed",
@@ -10026,15 +10627,15 @@
   },
   {
    "id": "v1871_offing_08",
-   "kind": "bark",
+   "kind": "schooner",
    "state": "anchored",
-   "e": 2380.63,
-   "n": 593.21,
-   "bearing": 227.82,
+   "e": 3286.96,
+   "n": 379.84,
+   "bearing": 222.45,
    "paint": [
-    30,
-    29,
-    28
+    118,
+    120,
+    116
    ],
    "reach": "offing",
    "presence": "reconstructed",
@@ -10049,9 +10650,9 @@
    "id": "v1871_offing_09",
    "kind": "bark",
    "state": "anchored",
-   "e": 2964.88,
-   "n": 322.82,
-   "bearing": 225.75,
+   "e": 2932.55,
+   "n": 677.47,
+   "bearing": 211.88,
    "paint": [
     30,
     29,
@@ -10068,11 +10669,11 @@
   },
   {
    "id": "v1871_offing_10",
-   "kind": "schooner",
+   "kind": "bark",
    "state": "anchored",
-   "e": 3169.69,
-   "n": 1058.13,
-   "bearing": 216.0,
+   "e": 3016.76,
+   "n": -357.73,
+   "bearing": 228.48,
    "paint": [
     222,
     218,
@@ -10089,11 +10690,11 @@
   },
   {
    "id": "v1871_offing_11",
-   "kind": "schooner3",
+   "kind": "schooner",
    "state": "anchored",
-   "e": 2479.16,
-   "n": -80.89,
-   "bearing": 238.63,
+   "e": 3037.14,
+   "n": -8.85,
+   "bearing": 237.85,
    "paint": [
     30,
     29,
@@ -10110,15 +10711,15 @@
   },
   {
    "id": "v1871_offing_12",
-   "kind": "schooner",
+   "kind": "propeller",
    "state": "anchored",
-   "e": 2252.76,
-   "n": 957.76,
-   "bearing": 234.8,
+   "e": 2918.1,
+   "n": -466.37,
+   "bearing": 220.83,
    "paint": [
-    30,
-    29,
-    28
+    226,
+    222,
+    210
    ],
    "reach": "offing",
    "presence": "reconstructed",
@@ -10137,9 +10738,9 @@
    "s0": 0.0,
    "speed_m_s": 3.2,
    "paint": [
-    84,
-    42,
-    32
+    34,
+    52,
+    42
    ],
    "reach": "harbour",
    "presence": "reconstructed",
@@ -10158,9 +10759,9 @@
    "s0": 1284.82,
    "speed_m_s": 3.2,
    "paint": [
-    28,
-    27,
-    26
+    84,
+    42,
+    32
    ],
    "reach": "harbour",
    "presence": "reconstructed",
@@ -10179,9 +10780,9 @@
    "s0": 656.08,
    "speed_m_s": 2.6,
    "paint": [
-    84,
-    42,
-    32
+    34,
+    52,
+    42
    ],
    "reach": "harbour",
    "presence": "reconstructed",
@@ -10223,9 +10824,9 @@
    "s0": 0.0,
    "speed_m_s": 3.0,
    "paint": [
-    118,
-    120,
-    116
+    30,
+    29,
+    28
    ],
    "reach": "offing",
    "presence": "reconstructed",
@@ -10286,9 +10887,9 @@
    "s0": 1894.09,
    "speed_m_s": 3.0,
    "paint": [
-    222,
-    218,
-    206
+    30,
+    29,
+    28
    ],
    "reach": "offing",
    "presence": "reconstructed",

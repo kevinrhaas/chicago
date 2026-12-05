@@ -1,9 +1,9 @@
 {
- "id": "hh_1871_river_kilgubbin_british_04",
+ "id": "hh_1871_river_lake_street_british_02",
  "scene": "1871",
- "name": "A boarding house of river men by the North Branch near Kinzie Street",
- "head": "hh_1871_river_kilgubbin_british_04_1",
- "division": "kilgubbin",
+ "name": "A boarding house of river men near Lake Street and the river",
+ "head": "hh_1871_river_lake_street_british_02_1",
+ "division": "lake_street",
  "present_on_scene_date": {
   "value": "present",
   "confidence": "reconstructed",
@@ -15,15 +15,15 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "kilgubbin",
+   "place_or_structure_id": "lake_street",
    "resolves_to": "neighbourhood",
    "tier": "reconstructed",
    "source_id": "mitchell_1870_chicago_map",
-   "note": "Lives by the North Branch near Kinzie Street; the house is an anonymous building of the context city (L-1871-city-baseline), found at run time on the street nearest the household's place."
+   "note": "Lives near Lake Street and the river; the house is an anonymous building of the context city (L-1871-city-baseline), found at run time on the street nearest the household's place."
   }
  ],
  "arrival": {
-  "value": "1865",
+  "value": "1854",
   "precision": "year",
   "tier": "reconstructed"
  },
@@ -42,8 +42,8 @@
  ],
  "persons": [
   {
-   "id": "hh_1871_river_kilgubbin_british_04_1",
-   "name": "William Thomson",
+   "id": "hh_1871_river_lake_street_british_02_1",
+   "name": "George Roberts",
    "relationship": "head",
    "grade": "reconstructed",
    "sources": [
@@ -53,14 +53,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "48-48",
-    "low": 48,
-    "high": 48,
+    "value": "47-47",
+    "low": 47,
+    "high": 47,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "tugman",
+    "value": "mate on a lake vessel",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -90,91 +90,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 48",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "England",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "British and Canadian",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Tugman",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A tug at her quay on the North Branch canal",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1823 in England and came to Chicago about 1865. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a tugman. He is one of the crew of a tug at her quay on the North Branch canal, and lives aboard her, waiting on the tows."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_river_kilgubbin_british_04_2",
-   "name": "Thomas Stewart",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "41-41",
-    "low": 41,
-    "high": 41,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "sailor",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3553",
-    "liberty": "L-river-work-1871-3553",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the British and Canadian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 41",
+     "value": "About 47",
      "grade": "reconstructed"
     },
     {
@@ -189,12 +105,12 @@
     },
     {
      "label": "Work",
-     "value": "Sailor",
+     "value": "Mate on a lake vessel",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A schooner at her quay on the North Branch canal",
+     "value": "A three-masted schooner at her quay on the river",
      "grade": "reconstructed"
     }
    ],
@@ -205,13 +121,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1830 in Scotland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a sailor. In the shipping season he is a hand aboard a schooner at her quay on the North Branch canal, and lives aboard her while she lies in port."
+     "He was born about 1824 in Scotland and came to Chicago about 1854. He lodges in a boarding house of river men near Lake Street and the river, and works as a mate on a lake vessel. In the shipping season he is the mate aboard a three-masted schooner at her quay on the river, and sees her cargo over the side."
     ]
    }
   },
   {
-   "id": "hh_1871_river_kilgubbin_british_04_3",
-   "name": "Andrew Robertson",
+   "id": "hh_1871_river_lake_street_british_02_2",
+   "name": "Robert Evans",
    "relationship": "boarder",
    "grade": "reconstructed",
    "sources": [
@@ -263,7 +179,7 @@
     },
     {
      "label": "Born",
-     "value": "Scotland",
+     "value": "Wales",
      "grade": "reconstructed"
     },
     {
@@ -278,7 +194,7 @@
     },
     {
      "label": "Works at",
-     "value": "A schooner at her quay on the North Branch canal",
+     "value": "A schooner at her quay on the river",
      "grade": "reconstructed"
     }
    ],
@@ -289,13 +205,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1852 in Scotland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a sailor. In the shipping season he is a hand aboard a schooner at her quay on the North Branch canal, and lives aboard her while she lies in port."
+     "He was born about 1852 in Wales. He lodges in a boarding house of river men near Lake Street and the river, and works as a sailor. In the shipping season he is a hand aboard a schooner at her quay on the river, and lives aboard her while she lies in port."
     ]
    }
   },
   {
-   "id": "hh_1871_river_kilgubbin_british_04_4",
-   "name": "Andrew Ross",
+   "id": "hh_1871_river_lake_street_british_02_3",
+   "name": "Alexander Mitchell",
    "relationship": "boarder",
    "grade": "reconstructed",
    "sources": [
@@ -305,177 +221,9 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "40-40",
-    "low": 40,
-    "high": 40,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "tug captain",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3553",
-    "liberty": "L-river-work-1871-3553",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the British and Canadian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 40",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "the North of Ireland",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "British and Canadian",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Tug captain",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A tug at her quay on the North Branch canal",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1831 in the North of Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a tug captain. He is one of the crew of a tug at her quay on the North Branch canal, and lives aboard her, waiting on the tows."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_river_kilgubbin_british_04_5",
-   "name": "Andrew Graham",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "28-28",
-    "low": 28,
-    "high": 28,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "tugman",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3553",
-    "liberty": "L-river-work-1871-3553",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the British and Canadian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 28",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Scotland",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "British and Canadian",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Tugman",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A tug at her quay on the North Branch canal",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1843 in Scotland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a tugman. He is one of the crew of a tug at her quay on the North Branch canal, and lives aboard her, waiting on the tows."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_river_kilgubbin_british_04_6",
-   "name": "Robert Campbell",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "27-27",
-    "low": 27,
-    "high": 27,
+    "value": "34-34",
+    "low": 34,
+    "high": 34,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
@@ -510,12 +258,12 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 27",
+     "value": "About 34",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "Canada West",
+     "value": "England",
      "grade": "reconstructed"
     },
     {
@@ -530,7 +278,7 @@
     },
     {
      "label": "Works at",
-     "value": "A schooner at her quay on the North Branch canal",
+     "value": "A propeller at her quay on the river",
      "grade": "reconstructed"
     }
    ],
@@ -541,13 +289,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1844 in Canada West. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a sailor. In the shipping season he is a hand aboard a schooner at her quay on the North Branch canal, and lives aboard her while she lies in port."
+     "He was born about 1837 in England. He lodges in a boarding house of river men near Lake Street and the river, and works as a sailor. In the shipping season he is a hand aboard a propeller at her quay on the river, and lives aboard her while she lies in port."
     ]
    }
   },
   {
-   "id": "hh_1871_river_kilgubbin_british_04_7",
-   "name": "Henry Wilson",
+   "id": "hh_1871_river_lake_street_british_02_4",
+   "name": "Alexander Evans",
    "relationship": "boarder",
    "grade": "reconstructed",
    "sources": [
@@ -557,14 +305,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "29-29",
-    "low": 29,
-    "high": 29,
+    "value": "51-51",
+    "low": 51,
+    "high": 51,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "sailor",
+    "value": "mate on a lake vessel",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -594,7 +342,91 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 29",
+     "value": "About 51",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "England",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "British and Canadian",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Mate on a lake vessel",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A schooner at her quay on the river",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1820 in England. He lodges in a boarding house of river men near Lake Street and the river, and works as a mate on a lake vessel. In the shipping season he is the mate aboard a schooner at her quay on the river, and sees her cargo over the side."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_river_lake_street_british_02_5",
+   "name": "Robert Fraser",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "30-30",
+    "low": 30,
+    "high": 30,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "mate on a lake vessel",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3553",
+    "liberty": "L-river-work-1871-3553",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the British and Canadian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 30",
      "grade": "reconstructed"
     },
     {
@@ -609,12 +441,12 @@
     },
     {
      "label": "Work",
-     "value": "Sailor",
+     "value": "Mate on a lake vessel",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A schooner at her quay on the North Branch canal",
+     "value": "A three-masted schooner at her quay on the river",
      "grade": "reconstructed"
     }
    ],
@@ -625,7 +457,91 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1842 in the North of Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a sailor. In the shipping season he is a hand aboard a schooner at her quay on the North Branch canal, and lives aboard her while she lies in port."
+     "He was born about 1841 in the North of Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a mate on a lake vessel. In the shipping season he is the mate aboard a three-masted schooner at her quay on the river, and sees her cargo over the side."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_river_lake_street_british_02_6",
+   "name": "Thomas Stewart",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "37-37",
+    "low": 37,
+    "high": 37,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "mate on a lake vessel",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3553",
+    "liberty": "L-river-work-1871-3553",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the British and Canadian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 37",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "the North of Ireland",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "British and Canadian",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Mate on a lake vessel",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A propeller at her quay on the river",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1834 in the North of Ireland. He lodges in a boarding house of river men near Lake Street and the river, and works as a mate on a lake vessel. In the shipping season he is the mate aboard a propeller at her quay on the river, and sees her cargo over the side."
     ]
    }
   }

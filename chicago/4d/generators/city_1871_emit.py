@@ -816,6 +816,12 @@ class City:
         # their own trees are laid by tools/lay_1871_street_furniture.py, so no scattered tree stands there
         self.laid_parks=[k["polygon"] for k in laid]
         self.park_cut_bounds=[(min(q[0] for q in k)-2,max(q[0] for q in k)+2,min(q[1] for q in k)-2,max(q[1] for q in k)+2) for k in self.park_cuts]
+        # T-4005: ground made out into the lake past the shore the 1870 map draws (the shoreline
+        # stays Mitchell's own reading): the Illinois Central's made ground east to its
+        # enclosure's wall, from the Corps of Engineers' 1869 harbour chart. Land where inside.
+        self.made_ground=[g["polygon"] for g in plan.get("made_ground",[])]
+        self.made_bounds=[(min(p[0] for p in g)-10,max(p[0] for p in g)+10,min(p[1] for p in g)-10,max(p[1] for p in g)+10)
+                          for g in self.made_ground]
         self.water_polygons=[filled_water(w) for w in plan.get("water_polygons",[])]
         self.water_bounds=[(min(p[0] for p in w["polygon"])-10,max(p[0] for p in w["polygon"])+10,
                             min(p[1] for p in w["polygon"])-10,max(p[1] for p in w["polygon"])+10)
@@ -871,6 +877,10 @@ class City:
     def ground(self,e,n):
         # A shared explicit grade, not an unrecorded backcast of modern lidar.
         coast=self.shore_e(n)-e
+        for polygon,bounds in zip(self.made_ground,self.made_bounds):
+            if bounds[0]<=e<=bounds[1] and bounds[2]<=n<=bounds[3]:
+                edge=distance((e,n),polygon+[polygon[0]])
+                coast=max(coast,edge if inside((e,n),polygon) else -edge)
         d=min(coast,self.river_distance((e,n)))
         for water,bounds in zip(self.water_polygons,self.water_bounds):
             if not(bounds[0]<=e<=bounds[1] and bounds[2]<=n<=bounds[3]):continue
@@ -2528,7 +2538,14 @@ class City:
                         # deck. A bay a street runs onto is laid in pieces either side of it, and the
                         # street's end gets a landing at the dock's height from where the street stops
                         # out to the bay's water edge.
-                        pieces=self.street_free_bays(point,t0,t1,inner,outer) if self.under_street(raw) else [(t0,t1,outer,"")]
+                        # T-4005: no quay bay is laid across a slip's mouth; a bay a slip
+                        # opens through is laid in the pieces either side of it.
+                        spans=self.slip_free_spans(point,t0,t1,outer)
+                        pieces=[]
+                        for sk,(s0,s1) in enumerate(spans):
+                            stag="" if len(spans)==1 and (s0,s1)==(t0,t1) else f"_s{sk}"
+                            sraw=[point(s0,inner),point(s1,inner),point(s1,outer),point(s0,outer)]
+                            pieces+=[(a0,a1,o,stag+tag) for a0,a1,o,tag in (self.street_free_bays(point,s0,s1,inner,outer) if self.under_street(sraw) else [(s0,s1,outer,"")])]
                         for t0,t1,outer,tag in pieces:
                             raw=[point(t0,inner),point(t1,inner),point(t1,outer),point(t0,outer)]
                             pts=[[round(v,3) for v in p] for p in raw]
@@ -2874,6 +2891,23 @@ class City:
                 out.extend(replaced.get(i,[rec]))
             self.walk_surfaces=out
         self.pending_walks=[]
+
+    def slip_free_spans(self,point,t0,t1,outer):
+        """T-4005: the stretches of a quay bay (6 m or more) clear of every slip's water and its
+        bank; [(t0, t1)] where no slip is near."""
+        def wet(t):
+            return not all(self.slip_free(point(t,outer+off)) for off in (0,3,6))
+        n=max(1,math.ceil(t1-t0));ts=[t0+(t1-t0)*i/n for i in range(n+1)]
+        dry=[not wet(t) for t in ts]
+        if all(dry):return [(t0,t1)]
+        spans=[];start=None
+        for i,ok in enumerate(dry):
+            if ok and start is None:start=i
+            if start is not None and (not ok or i==n):
+                end=i if ok else i-1
+                if ts[end]-ts[start]>=6:spans.append((ts[start],ts[end]))
+                start=None
+        return spans
 
     def street_free_bays(self,point,t0,t1,inner,outer):
         """T-3947: a quay bay a street runs onto, as pieces: the stretches clear of every street

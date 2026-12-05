@@ -3989,16 +3989,16 @@
    ],
    "at": {
     "local": [
-     1702,
+     1797.5,
      121.5
     ],
     "bearing": 90.0,
-    "basis": "along the south side of the river's channel into the lake"
+    "basis": "along the south side of the river's channel into the lake, from the made ground's north-east corner, where the Corps of Engineers' August 1869 chart begins the U.S. pier at the enclosure's wall (T-4005), out to where the 1870 breakwater leaves it"
    },
    "where": "the south side of the harbour's entrance",
    "form": {
     "w": 12,
-    "d": 256,
+    "d": 65,
     "deck": 2.8
    },
    "sources": [
@@ -4009,6 +4009,10 @@
     {
      "id": "ruger_1868_chicago_panorama",
      "locator": "the 1868 view draws the south pier at the river's mouth"
+    },
+    {
+     "id": "usace_chicago_harbor_august_1869",
+     "locator": "'U.S. Pier built in 1869', drawn from the east wall of the Illinois Central's enclosure"
     }
    ],
    "grade": "documented",
@@ -42474,20 +42478,16 @@
      -268
     ],
     [
-     1580,
+     1765,
      -268
     ],
     [
-     1567,
-     -100
-    ],
-    [
-     1572,
-     40
+     1765,
+     121
     ],
     [
      1574,
-     100
+     121
     ],
     [
      1420,
@@ -42536,7 +42536,7 @@
     }
    ],
    "tracks": [],
-   "note": "Which track runs where, the freight houses' places and sizes and the train shed's size are this project's; the sources fix the grounds, their buildings in order and the depot's place at the foot of Lake Street. The ball ground's field is cut out of the yard's ground north of Randolph Street (T-3888). The six tracks that run into the train shed are spaced in pairs, one pair through each of its three arches (T-3888); which track runs where is still this project's. South of the yard every track leaves in a curve, through switches, and the curves gather onto the double main line on the breakwater south of the ball grounds, the station's tracks passing east of the grounds' fence (T-3888; the owner, 2026-11-29: the tracks must not just end at the ballpark). The curves and switches are this project's. T-4005: its ground is the made land's sand and earth (it was drawn as dark cinders the colour of the tracks' own beds, so the tracks did not show from the air); Davis, Flint and Ruger all draw it pale with the tracks dark.",
+   "note": "Which track runs where, the freight houses' places and sizes and the train shed's size are this project's; the sources fix the grounds, their buildings in order and the depot's place at the foot of Lake Street. The ball ground's field is cut out of the yard's ground north of Randolph Street (T-3888). The six tracks that run into the train shed are spaced in pairs, one pair through each of its three arches (T-3888); which track runs where is still this project's. South of the yard every track leaves in a curve, through switches, and the curves gather onto the double main line on the breakwater south of the ball grounds, the station's tracks passing east of the grounds' fence (T-3888; the owner, 2026-11-29: the tracks must not just end at the ballpark). The curves and switches are this project's. T-4005: its ground is the made land's sand and earth (it was drawn as dark cinders the colour of the tracks' own beds, so the tracks did not show from the air); Davis, Flint and Ruger all draw it pale with the tracks dark. T-4005: the fill runs on east over the made ground to the enclosure's wall the Corps of Engineers' 1869 chart draws (plan.json made_ground), with the railway's three slips cut into it (plan.json slips; L-1871-river-mouth-slips-4005).",
    "feather_m": 15,
    "lanes": true,
    "tracks_note": "T-3944: its tracks are laid track by track in data/railway/1871.json (tools/lay_railways_1871.py) and drawn by renderers/web/js/railway.js; the ground keeps its yard surface and draws no track strips of its own."
