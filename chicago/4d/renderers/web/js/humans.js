@@ -2252,6 +2252,8 @@ export class HumanActor {
       const clipDt = (naturalStanding ? (this.visualIdleBody === b ? idleDt : 0) : dt) + (this.animDt || 0);
       const stepped = moved + (this.animMoved || 0);
       this.animDt = 0; this.animMoved = 0;
+      // T-3553: the bones as the body was made, before anything poses it (mendBones).
+      b.rest ??= restBones(b.scene);
       // T-3754: life's last frame taken back first, so the gait finds its own (a seated pelvis).
       if (this.life?.bound && !b.oneShot) this.life.unwind?.();
       b.mixer.update(clipDt);
@@ -2275,6 +2277,9 @@ export class HumanActor {
       if (this.taskState?.kind) this.placeTaskThings(clipDt);
       // Last, the skirt over wherever the legs went.
       if (this.skirt?.bound) this.skirt.apply(clipDt, { state: this.state, root: this.root, gait });
+      // T-3553: and nothing any layer did leaves a bone that is not a number (a limb drawn nowhere).
+      const mended = mendBones(b.rest);
+      if (mended) this.counters.mended = (this.counters.mended ?? 0) + mended;
       this.visualIdleBody = naturalStanding ? b : null;
       this.counters.animated++;
     } else { this.visualIdleBody = null; this.animTurned = 0; this.emotion.release(); }
@@ -2312,6 +2317,30 @@ export class HumanActor {
     this.body = null;
     this.root.removeFromParent();
   }
+}
+
+/**
+ * T-3553 (the owner, 2026-12-05, a man in 1871 with his right arm, shoulder and coat sleeve gone:
+ * "this person lost their arm make sure that does not happen anywhere"): every bone of a body as it
+ * was made, so a pose layer (gait, life, arms, tools, a fight, the skirt) that ever leaves one with a
+ * turn, place or size that is not a number (NaN or infinite: every point skinned to it, and to the
+ * bones below it, is then drawn nowhere) cannot leave the limb missing. mendBones puts such a bone
+ * back as made and returns how many it put back (HumanActor.counters.mended); the clip and the
+ * layers pose it again from there on the next frame. A few sums a bone a posed frame.
+ */
+export function restBones(scene) {
+  const out = [];
+  scene?.traverse((o) => { if (o.isBone) out.push([o, o.position.clone(), o.quaternion.clone(), o.scale.clone()]); });
+  return out;
+}
+export function mendBones(rest) {
+  let n = 0;
+  for (const [o, p, q, s] of rest ?? []) {
+    const P = o.position, Q = o.quaternion, S = o.scale;
+    if (Number.isFinite(P.x + P.y + P.z + Q.x + Q.y + Q.z + Q.w + S.x + S.y + S.z)) continue;
+    P.copy(p); Q.copy(q); S.copy(s); n++;
+  }
+  return n;
 }
 
 /** A stable 0-1 phase from an id, so the same figure blinks at the same moment on every load. */

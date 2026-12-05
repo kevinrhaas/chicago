@@ -338,15 +338,37 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
     // T-3814: the shoulders kept (figure frame), so a hold set later finds its wrist.
     for (const h of [ownHold, hold]) if (h) h.wrist = at(`upperarm_${h.side}`).add(h.offset);
     held = {};
-    for (const s of SIDES) for (const n of ARM(s)) if (found[n]) held[n] = { base: found[n].quaternion.clone(), out: new THREE.Quaternion(NaN, NaN, NaN, NaN) };
+    for (const s of SIDES) for (const n of ARM(s)) if (found[n]) held[n] = { base: found[n].quaternion.clone(), out: new THREE.Quaternion(NaN, NaN, NaN, NaN), rest: found[n].quaternion.clone() };
     bones = found;
     body = next;
     bound = true;
     return true;
   }
 
-  const rebase = () => { for (const [n, h] of Object.entries(held)) { const q = bones[n].quaternion; if (q.equals(h.out)) q.copy(h.base); else h.base.copy(q); } };
-  const settle = () => { for (const [n, h] of Object.entries(held)) h.out.copy(bones[n].quaternion); };
+  // T-3553 (the owner, 2026-12-05: "this person lost their arm make sure that does not happen
+  // anywhere"): a turn that is not a number (NaN, from a reach at a point that is not one) is never
+  // taken for the clip's pose, and never left on a bone: the arm would be drawn nowhere, coat
+  // sleeve, shoulder and hand with it, and, since NaN equals nothing, rebase would have kept it as
+  // the clip's own pose for good. A bone left so is put back to this frame's clip pose (mend), or
+  // its bind pose where the clip's was lost too; `mended` counts them.
+  const finiteQ = (q) => Number.isFinite(q.x + q.y + q.z + q.w);
+  const rebase = () => {
+    for (const [n, h] of Object.entries(held)) {
+      const q = bones[n].quaternion;
+      if (!finiteQ(q)) { q.copy(finiteQ(h.base) ? h.base : h.rest); mended++; }
+      if (q.equals(h.out)) q.copy(h.base); else h.base.copy(q);
+    }
+  };
+  let mended = 0;
+  const mend = () => {
+    for (const [n, h] of Object.entries(held)) {
+      const q = bones[n].quaternion;
+      if (finiteQ(q)) continue;
+      q.copy(finiteQ(h.base) ? h.base : h.rest);
+      mended++;
+    }
+  };
+  const settle = () => { mend(); for (const [n, h] of Object.entries(held)) h.out.copy(bones[n].quaternion); };
 
   // Figure-frame vector → world, and the scene's world frame.
   const sceneQ = new THREE.Quaternion(), sceneM = new THREE.Matrix4();
@@ -382,8 +404,12 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       const p = m.geometry.attributes.position, ix = m.geometry.index, at = [];
       for (let i = 0; i < p.count; i++) at.push(m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld).applyMatrix4(toHead).clone());
       // Every piece is kept clear of the hand, a plume too ...
+      // A triangle with no area (a cap's peak runs out to nothing round the back: its rows meet
+      // in one point) is no surface to keep clear of, and closestPointToPoint on it is NaN, which
+      // took the whole right arm off every man in a cap who greeted the visitor (T-3553).
       for (let t = 0, n = ix ? ix.count : p.count; t + 2 < n; t += 3) {
-        tris.push(new THREE.Triangle(at[ix ? ix.getX(t) : t], at[ix ? ix.getX(t + 1) : t + 1], at[ix ? ix.getX(t + 2) : t + 2]));
+        const tri = new THREE.Triangle(at[ix ? ix.getX(t) : t], at[ix ? ix.getX(t + 1) : t + 1], at[ix ? ix.getX(t + 2) : t + 2]);
+        if (tri.getArea() > 1e-10) tris.push(tri);
       }
       // ... but a plume stands up off the hat and is no part of its shape.
       if (!/plume|feather/.test(m.material.name)) pts.push(...at);
@@ -519,14 +545,14 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       let need = 0;
       for (const b of balls) {
         let d = Infinity;
-        for (const t of near) d = Math.min(d, t.closestPointToPoint(b.c, at).distanceTo(b.c));
-        need = Math.max(need, b.r + BRIM.gap / k - d);
+        for (const t of near) { const e = t.closestPointToPoint(b.c, at).distanceTo(b.c); if (e < d) d = e; }
+        if (Number.isFinite(d)) need = Math.max(need, b.r + BRIM.gap / k - d);
       }
       if (need <= 1e-4 / k) break;
       push += need;
       for (const b of balls) b.c.addScaledVector(brim.out, need);
     }
-    return push * k;
+    return Number.isFinite(push * k) ? push * k : 0;
   }
 
   /** Rotate bone `n` (blend `w`) so its `along` axis points along world `dir`. */
@@ -539,12 +565,14 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
     const delta = new THREE.Quaternion().setFromUnitVectors(cur.normalize(), vb.copy(dir).normalize());
     const target = delta.multiply(worldQ);
     const next = parentQ.clone().invert().multiply(target);
+    if (!finiteQ(next)) return;
     b.quaternion.slerp(next, w);
   }
 
   /** Two-bone IK: put side `s`'s wrist at world `T`, the elbow toward world `pole`. */
   function reach(s, T, pole, w) {
     if (!(w > 1e-4)) return;
+    if (!Number.isFinite(T.x + T.y + T.z) || !Number.isFinite(pole.x + pole.y + pole.z)) return;
     const up = bones[`upperarm_${s}`];
     up.updateWorldMatrix(true, false);
     const S = up.getWorldPosition(new THREE.Vector3());
@@ -1194,6 +1222,8 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       return api;
     },
     get carrying() { return hold?.side ?? null; },
+    /** T-3553: how many times an arm bone's turn was not a number and was put back (mend). */
+    get mended() { return mended; },
     /** Adults jaunts: take up `kind` in the right hand (human-fight.js WEAPON_KINDS; 'none' puts it down). */
     wield(kind) { fight.arm = typeof kind === 'string' && kind ? kind : 'none'; return api; },
     /** Adults jaunts: begin a fight motion (strike, stab, aim, fire, lower, struck), or null to let go. */
