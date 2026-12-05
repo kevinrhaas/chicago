@@ -70,8 +70,8 @@ for (const scene of ['1871', '1904']) {
   // 1871: the own street is the walk's (the lamp's heading runs along it)
   if (scene === '1871') {
     const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
-    const st = lamps.get('lamp.02179');
-    const row = signs.rows.find((r) => r[0] === 'lamp.02179');
+    const st = lamps.get('lamp.02208');
+    const row = signs.rows.find((r) => r[0] === 'lamp.02208');
     ok(row && st.face.startsWith(slug(signs.labels[row[1]].replace(/ ST\.$/, ''))), '1871: State and Washington: the own street is the walk the lamp stands on');
   }
 }

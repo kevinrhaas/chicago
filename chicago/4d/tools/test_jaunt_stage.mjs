@@ -1109,3 +1109,27 @@ console.log('PASS the Great Fire\'s people stand in the lake, a team in it with 
   }
 }
 console.log('PASS the Little Giant at the barn: at the plug, two lines run through the lot and held, streams on the fire');
+
+// T-3830 (the owner, 2026-12-04, on Forquer Street): the "Chicago" No. 5 at its plug at Forquer and
+// Jefferson in free roam: at work, one line to Taylor held by Kenyon with Conway behind him, broken
+// down, sidewalk boards carried to it, going again (Andreas II p. 712).
+{
+  const sc = read('data/fire/1871_scenes.json').scenes.find((x) => x.id === 'chicago-no5'), s = sc.stage;
+  const engine = s.teams.find((t) => t.body === 'steamer');
+  assert.ok(Array.isArray(engine.working) && engine.working.length === 2 && engine.working[0][1] < engine.working[1][0], 'No. 5 works, breaks down and goes again');
+  const at = castAt(engine, engine.working[0][0]);
+  const plug = s.props.find((p) => p.kind === 'hydrant');
+  const ctx = read('data/context/1871.json');
+  const corner = ctx.junctions.find((j) => j.includes('Forquer Street') && j.includes('South Jefferson Street'));
+  assert.ok(corner && Math.hypot(plug.at[0] - corner[0], plug.at[1] - corner[1]) < 12, 'the plug at the corner of Forquer and Jefferson');
+  assert.ok(Math.hypot(at.e - plug.at[0], at.n - plug.at[1]) < 6 && s.suction[0].team === engine.team, 'the engine at the plug, its suction on it');
+  const [h] = s.hoses;
+  assert.ok(s.hoses.length === 1 && h.pipe === 'fire_no5_kenyon' && h.holders.includes('fire_no5_conway') && h.stream > engine.working[0][0] && h.stream < engine.working[0][1], 'Kenyon\'s line, Conway behind him, the stream on while it works');
+  const taylor = ctx.streets.filter((r) => /Taylor/.test(r.name ?? '') && Math.min(r.a[0], r.b[0]) < h.path.at(-1)[0] && Math.max(r.a[0], r.b[0]) > h.path.at(-1)[0]);
+  assert.ok(taylor.some((r) => h.path.at(-1)[1] < r.a[1] && r.a[1] - h.path.at(-1)[1] < 8) && h.path.at(-1)[0] - corner[0] > 25, 'the pipe about a hundred feet east of Jefferson on Taylor\'s south side');
+  const carriers = s.cast.filter((c) => (c.beats ?? []).some((b) => b.carry === 'boards'));
+  assert.ok(carriers.length === 2 && carriers.every((c) => c.beats.filter((b) => b.carry === 'boards').every((b) => b.t > engine.working[0][1] && b.t < engine.working[1][0])), 'two men carry boards while the engine is down');
+  for (const name of ['Christian Schimmels', 'Henry V. Coleman', 'David B. Kenyon', 'Michael W. Conway']) assert.ok(s.cast.some((c) => c.name === name), `${name} of No. 5`);
+  assert.ok(sc.evidence.some((e) => e.id === 'chicago-no5' && /p\. 712/.test(e.locator)), 'cited to Andreas p. 712');
+}
+console.log('PASS No. 5 at Forquer and Jefferson: at the plug, a line to Taylor, broken down, boards for fuel, going again');

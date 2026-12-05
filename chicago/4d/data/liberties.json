@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1391,
+  "count": 1392,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -88839,6 +88839,56 @@
       ]
     },
     {
+      "id": "L-1871-forquer-street",
+      "title": "Forquer Street, one block north of Taylor Street from Blue Island Avenue to Lumber Street, read from the 1870 map",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-04",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-04, asking about the street where the fire department's accounts put Chicago No. 5's hydrant: *\"Where is Forquer Street should it be added drawn on the 1871 plan.\"* The owner chose to draw it and then put No. 5 at work at its plug. The 1871 context drew no Forquer Street. Its streets inside the core come from today's centrelines, and Forquer (renamed Arthington Street) no longer runs through these blocks. It is now laid on the 1871 plan (the plan data, forquer street 1870, with its raster pixels and reading note). It runs from Blue Island Avenue east across Halsted, Desplaines, Jefferson, Clinton and Canal Streets to Lumber Street. It is laid over the finished city (`overlay`, run through the core with through core), so the rest of the city is as it was. The context buildings and trees on its course are left out, and the older streets keep their segments."
+        },
+        {
+          "label": "Not invented",
+          "text": "the street's existence, its name and its course: Mitchell's 1870 map (S. Augustus Mitchell, Jr. Chicago. 1870) letters \"Forquer\" on the street between Ewing Street and W. Taylor Street, from Blue Island Avenue east to Ellsworth Street. Andreas' *History of Chicago*, vol. 2 (Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time), puts Chicago No. 5 at \"the plug at the corner of Forquer and Jefferson\" (p. 712), and mentions a lot \"on Forquer Street, near Blue Island Avenue\". The Polish Genealogical Society's list of Chicago street name changes gives Forquer as today's Arthington."
+        },
+        {
+          "label": "Where the line is held",
+          "text": "the line stands 0.477 of the way from the context's Ewing Street to its Taylor Street, where the map draws it. The map's own fit is good only to about 40 m here, and the context draws those two streets from today's centrelines, so the line is placed between them and not by the fit. -"
+        },
+        {
+          "label": "The east end",
+          "text": "the map carries the street one block past Beach Street to Ellsworth Street. The 1871 context draws no Ellsworth Street, so the line ends at the context's Lumber Street, on the line of the map's Beach Street. -"
+        },
+        {
+          "label": "Width, walks and surface",
+          "text": "13 m with plank walks and a dirt roadway, as the neighbouring streets are drawn. -"
+        },
+        {
+          "label": "Union Street",
+          "text": "the context draws Union Street only south of Taylor Street, so Forquer has no corner with it."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "a survey or plat of the blocks between Ewing and Taylor Streets in 1871; a Sanborn or Rascher sheet of the Near West Side; a reading of the 1870 map at a higher resolution."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the city 1871 emit generator --check, python3 the city 1871 check."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-04 (T-3830)."
+        }
+      ],
+      "work_refs": [
+        "T-3830"
+      ]
+    },
+    {
       "id": "L-1871-court-house-square-walks",
       "title": "Court House Square's walks, gate piers, gate lamps and trees, from its pictures",
       "section": "per_subject",
@@ -89641,7 +89691,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "every engine's and hose carriage's make (an upright-boiler steamer of the 1860s kind, red wheels, nickel and brass; a four-wheeled hose carriage with its reel, where the department's hose carts were mostly two-wheeled), built in code on the town's farm-wagon teams, two horses each; the firemen's dress (red flannel shirt, dark trousers, black leather helmet: the period's kind, no company's own); the crews' places on the engines; the hose's ways through the lots and along the street; the streams' arcs; the plug's form and place at the corner; the neighbours who take hold of the hose; the scene's twenty minutes (still alarm about 9:15, engine at work by about 9:24, alone \"more than thirty minutes\") played in under a minute at a stop told at nine o'clock; and in free roam, which streets the passing engines take and where on the river's banks they stand drafting. Chicago No. 5 at the Forquer and Jefferson plug is not staged: Forquer Street is not drawn on the 1871 plan."
+          "text": "every engine's and hose carriage's make (an upright-boiler steamer of the 1860s kind, red wheels, nickel and brass; a four-wheeled hose carriage with its reel, where the department's hose carts were mostly two-wheeled), built in code on the town's farm-wagon teams, two horses each; the firemen's dress (red flannel shirt, dark trousers, black leather helmet: the period's kind, no company's own); the crews' places on the engines; the hose's ways through the lots and along the street; the streams' arcs; the plug's form and place at the corner; the neighbours who take hold of the hose; the scene's twenty minutes (still alarm about 9:15, engine at work by about 9:24, alone \"more than thirty minutes\") played in under a minute at a stop told at nine o'clock; and in free roam, which streets the passing engines take and where on the river's banks they stand drafting. Chicago No. 5 at the Forquer and Jefferson plug is not staged: Forquer Street is not drawn on the 1871 plan. *Revised 2026-12-04 (the owner chose to draw Forquer Street and stage No. 5):* No. 5 is now staged in free roam at 9:35 at the corner of Forquer and Jefferson (the 1871 scenes data), from Schimmels, Conway, Kenyon and Coleman in Andreas (p. 712): the plug, a line strung to Taylor east of Jefferson with the pipemen on its south side, the breakdown, the sidewalk boards burned for fuel and the engine going again. Reconstructed there: the engine leading the hose carriage up Jefferson (Kenyon has the truck first), which corner's plug, the line's way down the east walk, who carries the boards (Schimmels and the unnamed fireman) and from which walk, the unnamed driver, hose driver and two watching neighbours, and the spells of work and breakdown played in two and a half minutes. Coleman's account that the hose burst instead is not staged."
         },
         {
           "label": "How to resolve",
