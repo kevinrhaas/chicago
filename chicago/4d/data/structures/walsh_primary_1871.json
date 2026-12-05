@@ -1,0 +1,307 @@
+{
+ "id": "walsh_primary_1871",
+ "name": "Walsh School, Twentieth and Johnson Streets",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "school",
+  "confidence": "attested",
+  "sources": [
+   "andreas_1885_v2",
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "Walsh-street School (Mary E. S. Brown, principal). Twentieth Street, corner of Johnson."
+ },
+ "built": {
+  "value": 1867,
+  "confidence": "attested",
+  "sources": [
+   "andreas_1885_v2",
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "Built 1867 (vol. 2, 'The Schools', the public schools one by one and the schools the fire destroyed (djvu.txt lines 28370-29330))."
+ },
+ "research_note": "WALSH SCHOOL, TWENTIETH AND JOHNSON STREETS, built by T-3955 (Kevin 2026-12-04, asked what civic buildings were missing: 'Schools, asylums, markets next'; 'Oh plus the parochial schools too'; of stables, 'i am wondering if we are missing a bunch of those'). Walsh-street School (Mary E. S. Brown, principal). Twentieth Street, corner of Johnson. Read in: vol. 2, 'The Schools', the public schools one by one and the schools the fire destroyed (djvu.txt lines 28370-29330); City and County Record, 'Schools and Boundaries of Districts' (Internet Archive OCR djvu.txt lines 5048-5446). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-schools-3955).",
+ "phases": [
+  {
+   "id": "school_1871",
+   "documented_range": {
+    "from": "1867-01-01",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2",
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "Standing by 1867 (attested) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
+   },
+   "position": {
+    "utm_e": 446038.217,
+    "utm_n": 4633936.489,
+    "rotation_deg": 359.41,
+    "symbolic_location": "Corner of West Twentieth and Johnson Streets.",
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2",
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "'Walsh Street Primary School - Walsh, cor. John' (the directory); Andreas: opened 6 May 1867 'on Twentieth Street, corner of Johnson', 'of the same size and internal arrangement as the Cottage Grove', 'a two-story wooden structure'. Andreas's corner is taken; Johnson Street (now Peoria, 900 W) is set on the address grid. Its middle stands at local E -1034.5 N -3459.3, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      -8.0,
+      -11.0
+     ],
+     [
+      8.0,
+      -11.0
+     ],
+     [
+      8.0,
+      11.0
+     ],
+     [
+      -8.0,
+      11.0
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "andreas_1885_v2",
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "16.0 m across the front by 22.0 m deep: the period's type for its use, reconstructed."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "blocks": [
+       {
+        "name": "the frame school-house",
+        "box": [
+         -8.0,
+         -11.0,
+         8.0,
+         11.0
+        ],
+        "storeys": [
+         4.0,
+         3.8
+        ],
+        "wall": "clapboard",
+        "trim": "wood_trim",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.4,
+         "material": "wood_trim"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 4.8,
+         "eave": 0.5,
+         "covering": "shingle",
+         "ridge": "y"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "n": 7,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             3
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_flat",
+            "w": 1.6,
+            "h": 2.8,
+            "sill": 0.3,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "n": 7,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 7,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 3,
+           "margin": 2.0
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         }
+        }
+       }
+      ],
+      "tint": {
+       "clapboard": [
+        0.86,
+        0.84,
+        0.76
+       ]
+      },
+      "towers": [
+       {
+        "name": "the bell cupola",
+        "at": [
+         0.0,
+         -8.4
+        ],
+        "z0": 10.44,
+        "plan": "square",
+        "wall": "clapboard",
+        "stages": [
+         {
+          "w": 2.2,
+          "h": 2.6,
+          "cornice": true,
+          "cornice_proj": 0.25,
+          "openings": {
+           "kind": "round",
+           "w": 0.7,
+           "h": 1.69,
+           "sill": 0.4,
+           "hood": "none",
+           "count": 1
+          }
+         }
+        ],
+        "cap": {
+         "kind": "dome",
+         "h": 1.43,
+         "covering": "tin"
+        },
+        "finial": 0.8
+       }
+      ],
+      "steps": [
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 6.9,
+        "s1": 9.1,
+        "n": 4,
+        "rise": 0.15,
+        "tread": 0.25
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         0.0,
+         8.5
+        ],
+        "z0": 10.2,
+        "h": 1.6,
+        "w": 0.6,
+        "d": 0.6,
+        "material": "brick_wall",
+        "cap": true,
+        "cap_material": "brick_wall"
+       }
+      ],
+      "fire": {
+       "fate": "survived",
+       "left": "whole",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "Outside the burnt district (data/fire/1871.json): it stood."
+      },
+      "note": "No picture of this building is read: its form is the period's type for a school-house at the size its use needs (forms.py), reconstructed; see L-1871-civic-schools-3955.",
+      "sources": [
+       "andreas_1885_v2",
+       "edwards_chicago_directory_1871"
+      ]
+     },
+     "confidence": "reconstructed",
+     "sources": [
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871"
+     ],
+     "note": "The period's type for its use, at its use's size; see L-1871-civic-schools-3955."
+    }
+   }
+  }
+ ]
+}
