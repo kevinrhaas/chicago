@@ -217,7 +217,9 @@ export function residentsOf(res, id) {
   const people = idx.map((k) => {
     const [name, calling, st, num, rear, page, line, grade] = d.people[k];
     const street = d.street_names[st] ?? '';
-    return { name, calling, address: `${rear ? 'rear ' : ''}${num} ${street}`, page, line, grade,
+    // A residence the book prints without a number keeps its printed form ('ws. Halsted, bet. 12th and 14th').
+    const printed = d.printed?.[k];
+    return { name, calling, address: printed ?? `${rear ? 'rear ' : ''}${num} ${street}`, page, line, grade,
       confidence: d.grades?.[grade]?.confidence ?? 'reconstructed', placement: d.grades?.[grade]?.placement ?? '' };
   });
   const fields = d.households?.shape_fields ?? [];
@@ -272,7 +274,7 @@ function residentsAttrs(people) {
     residents: { value: `${shown.map(said).join('; ')}${more > 0 ? `; and ${more} more` : ''}`, confidence: 'attested',
       sources: [OCC_SOURCE],
       note: `Living here by Edwards' 1871 alphabetical directory, which prints every grown person in work, lodgers and grown sons included: ${shown.map(cite).join('; ')}${more > 0 ? `; and ${more} more` : ''}. Names as the OCR reads them; pre-1909 addresses.` },
-    residents_place: { value: `${addresses.slice(0, 3).join(', ')}${addresses.length > 3 ? ' …' : ''} — this house, by the street's numbers`,
+    residents_place: { value: `${addresses.slice(0, 3).join(', ')}${addresses.length > 3 ? ' …' : ''} — this house`,
       confidence: loosest.confidence, sources: [OCC_SOURCE],
       note: `${loosest.placement}. The addresses are printed; which drawn house on the block they were is not (L-1871-residents-4014).` },
     ...householdAttrs(people.households),
