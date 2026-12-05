@@ -5054,7 +5054,7 @@ selftest "…and its own assertions still fire when broken" \
 # tools/build_landmarks.py from data/landmarks/research.json. A hand edit of a placed file, a
 # source id that is not on disk, a landmark on a carriageway or over another fails here.
 step "context landmarks rebuild from their research file, clear of the streets (T-3859)" \
-  python3 tools/build_landmarks.py --check
+  sh -c 'python3 tools/test_landmark_clearance.py && python3 tools/build_landmarks.py --check'
 
 # T-3887: the 1871 river tunnels, the Lake Tunnel and the crib are laid by
 # tools/build_tunnels_1871.py from data/tunnels/research.json on the 1870 plan (a portal too

@@ -7078,6 +7078,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_landmark_clearance.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_launch_page.mjs": {
       "wrote": [],
       "wrote_ignored": []
