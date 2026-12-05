@@ -540,4 +540,101 @@ ok(sample.every((x) => !Object.prototype.hasOwnProperty.call(x, 'day')), 'readin
   layer.dispose();
 }
 
+
+// ── T-3553 (the owner, 2026-12-05, 1871 after the fire: "TONS of blurry people walking around in
+// all of the free roam"): a source's walker near the visitor is a whole figure walking their
+// stretch (crowd-walkers.js), drawn by the crowd only until it stands and from where it got to ──
+{
+  const walkersMod = await import(new URL('../renderers/web/js/crowd-walkers.js', import.meta.url).href);
+  const { routeProgress, routeRest, CAP, BACK_M } = walkersMod;
+  const route = [[0, 0], [10, 0], [10, 20]], cum = Float32Array.from([0, 10, 30]);
+  ok(Math.abs(routeProgress(route, cum, 4, 0.3) - 4) < 1e-6 && Math.abs(routeProgress(route, cum, 9.7, 12) - 22) < 1e-6, 'routeProgress: the ground covered to the nearest point');
+  const rest = routeRest(route, cum, 15);
+  ok(rest && rest.length === 2 && Math.abs(rest[0].n - 5) < 1e-6 && rest[1].n === 20, `routeRest: the rest of the stretch from where they are (${JSON.stringify(rest)})`);
+  ok(routeRest(route, cum, 30) === null, 'routeRest: nothing left at the end');
+
+  const store = { acquire() { return new Promise(() => {}); }, release() {} };
+  const made = [];
+  // A figure as the layer makes one: walks its path at the speed asked; its body stands after a few frames.
+  const createActor = (instance, { identity }) => {
+    const a = { id: instance.id, instance, identity, e: instance.placement.local_e, n: instance.placement.local_n, heading: instance.placement.heading_deg,
+      body: null, frames: 0, disposed: false, root: new THREE.Object3D(), path: null, place() {},
+      walkPath(pts, { speed }) { this.path = { pts, speed, leg: 0, arrived: false }; this.e = pts[0].e; this.n = pts[0].n; return true; },
+      update(dt) {
+        if (++this.frames >= 3) this.body = {};
+        const p = this.path;
+        if (!p || p.arrived) return;
+        let left = p.speed * dt;
+        while (left > 0 && p.leg < p.pts.length - 1) {
+          const b = p.pts[p.leg + 1], d = Math.hypot(b.e - this.e, b.n - this.n);
+          if (d <= left) { this.e = b.e; this.n = b.n; left -= d; p.leg++; } else { this.e += (b.e - this.e) * left / d; this.n += (b.n - this.n) * left / d; left = 0; }
+          this.heading = 90;
+        }
+        if (p.leg >= p.pts.length - 1) p.arrived = true;
+      },
+      dispose() { this.disposed = true; this.root.removeFromParent(); } };
+    made.push(a);
+    return a;
+  };
+  const humans = { actors: [], assets: store, shown: true, createActor };
+  const days = { outdoors: () => [], get when() { return { date: '1871-10-11', hour: 10 }; }, get handedBack() { return 0; } };
+  // Forty walkers along one street at n = -6, eastward from about e = -20 to 140, at 1.4 m/s.
+  const listed = Array.from({ length: 40 }, (_, i) => ({ person: `w${i}`, asset_id: `dress_${i % 3}`, dress_of: `res_${i}`, d: 6, far: true,
+    path: [[-20 - i * 0.3, -6 - (i % 4) * 0.4], [140, -6 - (i % 4) * 0.4]], minute: 600, pace: 1.4, load: i === 0 ? 'bundle' : null }));
+  const layer = crowd.createCrowd({ humans, days, tier: 'full', scene: '1871' });
+  layer.addSource({ outdoors: () => listed });
+  const camera = { position: new THREE.Vector3(0, 1.6, 0), getWorldPosition(v) { return v.copy(this.position); } };
+  const step = (dt = 0.1) => layer.update(dt, camera, { e: camera.position.x, n: -camera.position.z });
+  let neither = 0, both = 0, worst = '';
+  const check = () => {
+    for (const p of layer.sample(60)) {
+      if (p.d > 25) continue;
+      const crowdW = p.wm + p.wf, fig = p.walker === 'shown', dNow = Math.hypot(p.e, p.n);
+      if (dNow > 25) continue;
+      if (!fig && crowdW < 0.99 && (p.fade ?? 1) >= 1) { neither++; worst = JSON.stringify(p); if (process.env.DBG) console.error('N', JSON.stringify(p)); }
+      if (fig && crowdW > 0.01) both++;
+    }
+  };
+  // (the first second is the layer's own first fade in, everyone new to it: not a hand-over)
+  for (let t = 0; t < 4; t += 0.1) { step(); if (t > 1) check(); }
+  const c = layer.census();
+  ok(c.walkersNow > 0 && c.walkersNow <= CAP.full, `walkers near the visitor are whole figures, within the cap (${c.walkersNow} of ${CAP.full})`);
+  ok(made.every((a) => a.identity.kind === 'extra' && a.instance.appearance.asset_id.startsWith('dress_')), 'each made in their own dress, nobody named');
+  ok(made.length && made.every((a) => a.instance.appearance.dress_of === `res_${a.id.slice(8)}`), `with the looks of the person the dress is cut for (${JSON.stringify(made.map((a) => [a.id, a.instance.appearance.dress_of]))})`);
+  const live = made.filter((a) => !a.disposed);
+  const nearFigs = live.filter((a) => Math.hypot(a.e, a.n) < 15);
+  const nearCrowd = layer.sample(60).filter((p) => p.d < 15 && p.wm + p.wf > 0);
+  ok(nearFigs.length > 0 && nearFigs.every((a) => a.body) && nearCrowd.length === 0, `those near are drawn by their figure alone (${nearFigs.length} figures; crowd ${JSON.stringify(nearCrowd)})`);
+  // Walk off with them: the visitor stands, they walk on east past BACK_M and are given back.
+  for (let t = 0; t < 30; t += 0.1) { step(); check(); }
+  ok(neither === 0, `no near walker is drawn by neither, at any frame (${neither}: ${worst})`);
+  ok(both === 0, `nor by both (${both})`);
+  const back = layer.sample(60).filter((p) => p.key.startsWith('w') && p.d > BACK_M + 2 && p.e < 130 && p.fade >= 1);
+  ok(back.length && back.every((p) => !p.walker && p.wm + p.wf > 0.99), `past ${BACK_M} m they are the crowd's again, whole at once (${back.length})`);
+  const gone = made.filter((a) => a.disposed).length;
+  ok(gone > 0, 'and their figures let go');
+  // Given back where the figure had got to: the crowd's place for each is on their lane, eastward of the visitor.
+  ok(back.every((p) => p.e > BACK_M), `drawn on from where the figure got to, not back at the stretch's start (${JSON.stringify(back.slice(0, 3).map((p) => p.e))})`);
+  layer.dispose();
+  ok(made.every((a) => a.disposed), 'every figure let go with the layer');
+  // At a phone's cap, the nearest are the whole ones: the visitor walks up the street and the
+  // figures go to those now nearest, the furthest given back.
+  made.length = 0;
+  const light = crowd.createCrowd({ humans, days, tier: 'light', scene: '1871' });
+  light.addSource({ outdoors: () => listed });
+  const stepL = () => light.update(0.1, camera, { e: camera.position.x, n: -camera.position.z });
+  camera.position.set(0, 1.6, 0);
+  for (let t = 0; t < 6; t += 0.1) stepL();
+  for (let t = 0; t < 12; t += 0.1) { camera.position.x += 0.25; stepL(); }
+  for (let t = 0; t < 4; t += 0.1) stepL();
+  const eyeE = camera.position.x;
+  const liveL = made.filter((a) => !a.disposed);
+  const coarseNear = light.sample(60).filter((p) => Math.hypot(p.e - eyeE, p.n) < 12 && p.wm > 0.5 && (p.fade ?? 1) >= 1);
+  const furthest = Math.max(...liveL.map((a) => Math.hypot(a.e - eyeE, a.n)));
+  ok(liveL.length <= CAP.light, `a phone's cap holds (${liveL.length} of ${CAP.light})`);
+  ok(coarseNear.every((p) => Math.hypot(p.e - eyeE, p.n) > furthest - walkersMod.SWAP_M - 0.5), `nobody coarse much nearer than a figure (${coarseNear.length} coarse within 12 m; furthest figure ${furthest.toFixed(1)} m)`);
+  light.dispose();
+  camera.position.set(0, 1.6, 0);
+}
+
 console.log(`test_crowd: PASS (${checks} checks)`);

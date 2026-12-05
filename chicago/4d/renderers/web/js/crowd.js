@@ -54,6 +54,7 @@ import { COMPLEXION_TINT, dressInSeason } from './human-looks.js';
 import { wornDress } from './human-wear.js';
 import { HAIR_COLOURS } from './human-hair-styles.js';
 import { createHumanGait } from './human-gait.js';
+import { createCrowdWalkers, BACK_M as WALKER_BACK_M, END_KEEP_M as WALKER_END_M, SWAP_M as WALKER_SWAP_M } from './crowd-walkers.js';
 
 /** Middle tier, metres from the eye: [near edge, far edge], by scene detail. */
 export const MID = Object.freeze({ full: Object.freeze([28, 110]), balanced: Object.freeze([28, 90]), light: Object.freeze([28, 70]) });
@@ -158,7 +159,9 @@ export const ROUTE_CUT_MIN = 5;
  * height a share of theirs. Drawn out to LOAD_FAR_M.
  */
 export const LOADS = Object.freeze({
-  bundle: Object.freeze({ size: Object.freeze([0.42, 0.34, 0.36]), at: Object.freeze([0.2, 0.86, -0.02]), colours: Object.freeze([[0.62, 0.55, 0.44], [0.36, 0.3, 0.24], [0.72, 0.7, 0.64], [0.4, 0.22, 0.16]]) }),
+  // T-3553: colours are sRGB (as a picture's); a bundle is the calico the same walker carries as
+  // a whole figure near (stage-props.js GOODS.bundle), never the near-white a linear reading made it.
+  bundle: Object.freeze({ size: Object.freeze([0.42, 0.34, 0.36]), at: Object.freeze([0.2, 0.86, -0.02]), colours: Object.freeze([[0.541, 0.353, 0.282]]) }),
   bed: Object.freeze({ size: Object.freeze([0.95, 0.36, 0.36]), at: Object.freeze([0, 0.83, -0.24]), colours: Object.freeze([[0.78, 0.74, 0.66], [0.6, 0.52, 0.44], [0.66, 0.56, 0.5]]) }),
   trunk: Object.freeze({ size: Object.freeze([0.5, 0.42, 0.8]), at: Object.freeze([0.15, 0, -1.3]), colours: Object.freeze([[0.3, 0.2, 0.13], [0.22, 0.16, 0.12], [0.42, 0.3, 0.18]]) }),
 });
@@ -799,9 +802,32 @@ export function createWarmer(renderer, camera, sceneOf = () => null) {
  * and the far tier stays empty, the middle drawn all the same.
  */
 export function createCrowd({ humans, days = null, renderer = null, tier = 'full', heightAt = () => 0,
-  drawM = 140, problems = [], assetIds = [], run = false, standable = null } = {}) {
+  drawM = 140, problems = [], assetIds = [], run = false, standable = null, scene = null } = {}) {
   const group = new THREE.Group();
   group.name = 'crowd';
+  // T-3553 (the owner, 2026-12-05, 1871 after the fire: "TONS of blurry people walking around in
+  // all of the free roam"): a source's walker (the fire night's, the days after's) who comes
+  // inside the near edge is a whole figure walking their stretch (crowd-walkers.js), as a
+  // carded person is handed over; drawn here only until it stands, and from where it got to.
+  const walkerGroup = new THREE.Group();
+  walkerGroup.name = 'crowd-walkers';
+  group.add(walkerGroup);
+  const walkers = typeof humans?.createActor === 'function'
+    ? createCrowdWalkers({ humans, parent: walkerGroup, scene, tier: () => tier, groundAt: heightAt, problems }) : null;
+  /** T-3553: give walker `p`'s figure back: drawn here again at once, from where it got to. */
+  function giveBack(p) {
+    const w = p.walker;
+    if (!w) return;
+    p.walker = null;
+    if (!w.gone && w.actor && !w.actor.disposed && p.route) {
+      const len = p.cum[p.cum.length - 1];
+      p.s = walkers.arrived(w) ? Math.max(0, len - WALKER_END_M) : Math.min(len, walkers.progress(w));
+      p.sAt = clock; p.leg = 0;
+      p.e = w.actor.e; p.n = w.actor.n; p.heading = w.actor.heading ?? p.heading;
+      p.snap = true; p.v = null;
+    }
+    walkers.give(w);
+  }
   const store = humans?.assets ?? null;
   const bodies = new Map();         // assetId -> { status, body, mesh, attrs, row }
   // T-3553: metres to the nearest person drawn in each dress, as last sorted: the rank its
@@ -1127,7 +1153,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           p.s = routeCut ? p.phase * p.cum[p.cum.length - 1] : 0;
         } else if (p.route !== o.path) {
           // A new stretch for one drawn: taken at the end of the lap they are on.
-          if (routeCut || !(p.v > 0)) { setRoute(p, o.path); p.s = p.phase * p.cum[p.cum.length - 1]; p.nextRoute = null; }
+          // T-3553: one walking as their figure takes it at the end of the lap, as one drawn here does.
+          if (routeCut && p.walker) giveBack(p);
+          if (routeCut || !(p.v > 0 || p.walker)) { setRoute(p, o.path); p.s = p.phase * p.cum[p.cum.length - 1]; p.nextRoute = null; }
           else p.nextRoute = o.path;
         }
       }
@@ -1223,7 +1251,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       }
       // T-3553: a walker on a loop no longer listed walks the lap they are on out, and is gone at
       // its end (in the building their stretch ends in), not taken away where they are.
-      if (p.route && !cut && (p.ending || p.v > 0) && !(p.gone && !(p.v > 0)) && !(p.d >= far - EDGE_M)) {
+      if (p.route && !cut && (p.ending || p.v > 0 || p.walker) && !(p.gone && !(p.v > 0) && !p.walker) && !(p.d >= far - EDGE_M)) {
         p.ending = true;
         continue;
       }
@@ -1236,6 +1264,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         p.fading = true; p.gone = true; p.lead = null; p.to = null; p.walk = 0;
         continue;
       }
+      if (p.walker) giveBack(p);
       people.delete(k);
     }
   }
@@ -1391,9 +1420,12 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     if (l) return l;
     const spec = LOADS[kind], cap = (CAPS[tier] ?? CAPS.full).mid + Math.round((CAPS[tier] ?? CAPS.full).far / 3);
     const [w, h, d] = spec.size;
+    // T-3553 (the owner, 2026-12-05: "a plain white square floating behind his head"): a bundle is
+    // a tied cloth, round, not a box; a box stays the trunk's.
     const geometry = kind === 'bed'
       ? new THREE.CylinderGeometry(h / 2, h / 2, w, 7, 1).rotateZ(Math.PI / 2).translate(0, h / 2, 0)
-      : new THREE.BoxGeometry(w, h, d, 1, 1, 1).translate(0, h / 2, 0);
+      : kind === 'bundle' ? new THREE.IcosahedronGeometry(0.5, 1).scale(w, h, d).translate(0, h / 2, 0)
+        : new THREE.BoxGeometry(w, h, d, 1, 1, 1).translate(0, h / 2, 0);
     const material = new THREE.MeshLambertMaterial({ color: 0xffffff });
     material.name = `crowd_load_${kind}`;
     material.onBeforeCompile = glowFragment;
@@ -1471,6 +1503,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     setGlow(k = 0) { const g = Math.max(0, Math.min(1, Number(k) || 0)); CROWD_GLOW.value.setRGB(1.1 * g, 0.55 * g, 0.22 * g); return g; },
     setTier(next) {
       if (!CAPS[next] || next === tier) return false;
+      for (const p of people.values()) if (p.walker) giveBack(p);
       tier = next;
       // Bodies are clustered per detail: made again at the new one's cell.
       for (const b of bodies.values()) dropBody(b);
@@ -1503,7 +1536,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     sample(n = 5) {
       return order.slice(0, n).map((p) => ({ key: p.key, e: +p.e.toFixed(1), n: +p.n.toFixed(1), y: p.y == null ? null : +p.y.toFixed(2), yd: p.yd == null ? null : +p.yd.toFixed(2), d: +(p.d ?? -1).toFixed(1),
         wm: +(p.wm ?? 0).toFixed(2), wf: +(p.wf ?? 0).toFixed(2), body: p.body?.status ?? null, baked: !!p.body?.baked, fade: p.loopFade ?? null,
-        built: !!p.built, actor: p.actor?.id ?? null, handing: p.handing?.id ?? null, refused: p.refused ?? null, going: !!p.going, gone: !!p.gone }));
+        built: !!p.built, walker: p.walker ? (walkers.shown(p.walker) ? 'shown' : 'waiting') : null, actor: p.actor?.id ?? null, handing: p.handing?.id ?? null, refused: p.refused ?? null, going: !!p.going, gone: !!p.gone }));
     },
     /** T-3865: the people this layer draws within `radius` m of the eye, each counted 1 - d/radius
      *  (`people`), and of those the ones running (`runners`), for the crowd's sound (city-audio.js). */
@@ -1523,7 +1556,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       for (const b of bodies.values()) if (b.body) { tris += b.body.triangles * (b.mesh?.count ?? 0); bytes += b.body.vatBytes + b.body.reps * 60 + b.body.triangles * 6 + (b.dress?.image.data.byteLength ?? 0); }
       if (atlas) bytes += Math.round(atlas.width * atlas.height * 4 * 4 / 3);
       if (maskAtlas) bytes += Math.round(maskAtlas.width * maskAtlas.height * 4 * 4 / 3);
-      return { ...stats, midTriangles: tris, bytes, bodiesReady: [...bodies.values()].filter((b) => b.status === 'ready').length,
+      return { ...stats, walkersNow: walkers?.count ?? 0, midTriangles: tris, bytes, bodiesReady: [...bodies.values()].filter((b) => b.status === 'ready').length,
         problemsLast: problems.filter((x) => /^crowd/.test(x)).slice(-2), bodyStates: [...bodies.values()].reduce((o, b) => { o[b.status] = (o[b.status] ?? 0) + 1; return o; }, {}),
         atlas: atlas ? [atlas.width, atlas.height] : null, tier };
     },
@@ -1533,6 +1566,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       clock += Math.max(0, dt || 0);
       const showPeople = shown && humans?.shown !== false;
       group.visible = showPeople;
+      // T-3553: the walkers' figures go with the crowd: given back while it is not drawn.
+      const showWalkers = showPeople && !!camera;
+      if (!showWalkers && walkers?.count) for (const p of people.values()) if (p.walker) giveBack(p);
       if (!showPeople || !camera) return;
       if (!(dt > 0) && wrote) return;
       camera.getWorldPosition ? camera.getWorldPosition(eye) : eye.copy(camera.position);
@@ -1560,6 +1596,17 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         const keeping = humans?.crowdKept != null && typeof humans.keeps === 'function';
         for (const p of people.values()) {
           let waiting = false;
+          // T-3553: one walking as their whole figure: drawn by it once it stands; given back past
+          // WALKER_BACK_M, at their stretch's end (to come and go there as before), or on a new one.
+          if (p.walker) {
+            const w = p.walker, a = w.actor;
+            const dw = a && !a.disposed ? Math.hypot(a.e - eye.x, a.n + eye.z) : Infinity;
+            const len = p.route ? p.cum[p.cum.length - 1] : 0;
+            const left = a && p.route && !walkers.arrived(w) ? len - walkers.progress(w) : 0;
+            if (!p.route || w.gone || !a || a.disposed || dw > WALKER_BACK_M || left < WALKER_END_M || !showWalkers) giveBack(p);
+            else if (walkers.shown(w)) { p.d = dw; p.tv = 0; p.v = 0; p.wm = 0; p.wf = 0; continue; }
+            else waiting = true;
+          }
           if (p.built) {
             const a = p.actor;
             if (!a || a.disposed || a.indoors || humans.isHeld?.(a) || figureDrawn(a)) { p.tv = 0; p.v = 0; p.byFigure = !!a && figureDrawn(a); continue; }
@@ -1609,6 +1656,29 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         // up to no one; FLY_HAND_M). T-3553: more than one a sort, so a street come to at once (a jaunt's arrival,
         // a jump) is not left to the coarse bodies for seconds, one person at a time.
         const m0 = (MID[tier] ?? MID.full)[0];
+        // T-3553: and a source's walker there (nobody's carded figure) is made a whole figure
+        // walking on along their stretch (crowd-walkers.js), nearest first, within its cap.
+        if (walkers) {
+          let asked = 0;
+          for (const p of order) {
+            if (p.d >= m0 || asked >= HAND_PER_SORT) break;
+            if (!p.route || !p.farOnly || p.walker || p.gone || p.yPath != null || p.tv <= 0 || !((p.loopFade ?? 0) >= 1)
+              || clock < (p.refused ?? -Infinity) + HAND_RETRY_S) continue;
+            if (visitor?.flying && !(Number.isFinite(p.y) && Math.hypot(p.d, eye.y - p.y) < FLY_HAND_M)) continue;
+            if (!(p.cum[p.cum.length - 1] - p.s > WALKER_END_M + 4)) continue;
+            // At the cap, the furthest figure is given back for one WALKER_SWAP_M nearer, so the
+            // nearest are the whole ones; else this one waits (the next sort asks again).
+            if (walkers.count >= walkers.cap) {
+              let far = null;
+              for (const q of people.values()) if (q.walker && (!far || q.d > far.d)) far = q;
+              if (!far || !(far.d > p.d + WALKER_SWAP_M)) break;
+              giveBack(far);
+            }
+            asked++;
+            const w = walkers.take(p);
+            if (w) { p.walker = w; stats.walkers = (stats.walkers ?? 0) + 1; } else p.refused = clock;
+          }
+        }
         if (days?.materialize) {
           let asked = 0;
           for (const p of order) {
@@ -1625,6 +1695,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         }
       }
       wrote = true;
+      if (walkers?.count) walkers.update(Math.max(0, dt || 0), eye);
       // A body made since the last frame joins the scene here, on a frame that runs.
       for (const b of bodies.values()) if (b.mesh) { if (!b.mesh.parent) group.add(b.mesh); b.mesh.count = 0; }
       // T-3816: a crowd the size of the fire night's (HALF_RATE_FROM people or more) has its
@@ -1640,7 +1711,12 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       drawNo++;
       for (const p of order) {
         if (half && p.route && p.t >= 1 && p.tt >= 1 && p.v === p.tv && !p.handing) { p.lag = (p.lag ?? 0) + step; continue; }
-        if (p.built) {
+        if (p.walker) {
+          // T-3553: their figure is made and walking, its body not yet stood: drawn here on it.
+          const a = p.walker.actor;
+          if (walkers.shown(p.walker)) { p.tv = 0; p.v = 0; p.wm = 0; p.wf = 0; continue; }
+          p.e = a.e; p.n = a.n; p.heading = a.heading ?? p.heading; p.walk = 1;
+        } else if (p.built) {
           const a = p.actor;
           if (!a || a.disposed || a.indoors || figureDrawn(a)) { if (a) a.crowdShown = false; continue; }
           // T-3553: seen here, so whatever moves the figure moves it as someone seen (human-spacing.js).
@@ -1762,7 +1838,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             loadQ.setFromAxisAngle(up, yaw);
             l.mesh.setMatrixAt(j, m4.compose(loadP, loadQ, loadS));
             const cs = sp.colours[p.loadHue ??= Math.floor(hash01(`load:${p.key}`) * sp.colours.length)];
-            loadC.setRGB(cs[0], cs[1], cs[2]);
+            loadC.setRGB(cs[0], cs[1], cs[2], THREE.SRGBColorSpace);
             l.mesh.setColorAt(j, loadC);
           }
         }
@@ -1798,6 +1874,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     },
     dispose() {
       disposed = true;
+      for (const p of people.values()) if (p.walker) giveBack(p);
+      walkers?.clear();
       for (const id of held) store?.release(id, 3);
       held.clear();
       for (const b of bodies.values()) dropBody(b);
