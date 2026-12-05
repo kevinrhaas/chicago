@@ -594,6 +594,172 @@ def little_giant():
     return cast, teams, hoses, suction, props
 
 
+# ── T-3830: the "Chicago" No. 5 at Forquer and Jefferson (free roam's scene there) ─────────────
+# The owner, 2026-12-04, asked where Forquer Street was and chose to have it drawn and No. 5 put at
+# its plug. Andreas II p. 712 (claims.py 'chicago-no5'): No. 5 came "through Taylor to Jefferson",
+# the hose-truck first, the engine "soon after", and was "attached to the plug at the corner of
+# Forquer and Jefferson"; "Hose was strung to a point on Taylor east of Jefferson", where the
+# pipemen "stood about one hundred feet east of Jefferson, on the south side of Taylor"; then the
+# engine "became disabled", Schimmels "ran to the machine", and "The men tore up the sidewalk and
+# took boards from the fence near by to use as quick fuel and when the engine was once more
+# running, the supply of coal gave out." Schimmels had it working "by 9:35", so the scene plays at
+# 21:35 in free roam (fire-scenes.js roamScenes), not as a stop of the jaunt: the barn stop's
+# Little Giant "battled alone" for thirty minutes. The engine leads up Jefferson from Taylor and
+# the hose carriage follows (the account has the truck first), the crew's places, the line's way,
+# the sidewalk and the timings are the staging's (L-1871-firemen-3830); the same two town teams as
+# the barn's (never both at once: free roam plays one stop scene at a time).
+NO5 = GIANT
+NO5_HOSE = GIANT_HOSE
+NO5_AT = [-370.6, -1806.0]            # on Jefferson, its horses at Forquer Street's south walk
+NO5_HOSE_AT = [-370.6, -1821.0]
+NO5_PLUG = [-366.6, -1803.0]          # the corner of Forquer and Jefferson (the south-east one)
+NO5_LINE = [[-369.9, -1806.6], [-366.2, -1807.8], [-366.2, -1876.0], [-362.0, -1889.0], [-344.5, -1890.0]]
+NO5_AIM = {'e': -344.0, 'n': -1912.0, 'y': 3.0}     # the fronts on Taylor's south side, burning
+NO5_STAND = [-363.0, -1872.0]         # where free roam plays it from (Taylor and Jefferson)
+NO5_WORKING = [[21.0, 60.0], [124.0, 152.0]]   # steam; disabled; going again; the coal gone
+
+
+@functools.lru_cache(maxsize=None)
+def chicago_no5():
+    """No. 5's scene: (cast, teams, hoses, suction, props)."""
+    for p in NO5_LINE[1:]:
+        assert drawn_clearance(p) >= 0.25, ('no5 line', p, round(drawn_clearance(p), 2))
+    pace = GIANT_PACE
+    e_start, c_start = [-371.0, -1872.0], [-371.0, -1884.5]
+    arrive = round(1.0 + math.hypot(NO5_AT[0] - e_start[0], NO5_AT[1] - e_start[1]) / pace, 1)
+    c_go = 2.6
+    c_arrive = round(c_go + math.hypot(NO5_HOSE_AT[0] - c_start[0], NO5_HOSE_AT[1] - c_start[1]) / pace, 1)
+    teams = [
+        {'team': NO5, 'at': e_start, 'heading': 0.0, 'body': 'steamer', 'working': NO5_WORKING,
+         'beats': [{'t': 1.0, 'walk': [NO5_AT], 'pace': pace, 'heading': 0.0}]},
+        {'team': NO5_HOSE, 'at': c_start, 'heading': 0.0, 'body': 'hose_carriage',
+         'beats': [{'t': c_go, 'walk': [NO5_HOSE_AT], 'pace': pace, 'heading': 0.0}]},
+    ]
+    crew = lambda key, name, about, **kw: {'extra': f'fire_no5_{key}', 'dress': FIREMAN, 'wear': 'fireman_1871', 'name': name, 'about': about, **kw}
+    a712 = '(Andreas, vol. 2, p. 712); his figure and his place are reconstructed.'
+    # The fireman (the stoker) and Schimmels off the engine, Kenyon and Conway off the hose carriage.
+    jump, c_jump = round(arrive + 0.8, 1), round(c_arrive + 0.8, 1)
+    back = [-371.3, -1808.9]          # behind the engine, at the firebox door
+    stoke = [-369.9, -1809.4]
+    k_off, w_off = [-368.4, -1823.2], [-372.6, -1823.2]   # off the hose carriage's two rear steps
+    plen = lambda pts: sum(math.hypot(q[0] - p[0], q[1] - p[1]) for p, q in zip(pts, pts[1:]))
+    line_start = NO5_LINE[0]
+    k_way = [[-366.4, -1822.0], [-366.4, -1810.0], line_start]
+    k_take = round(c_jump + 0.2 + plen([k_off] + k_way) / PACE['run'] + 0.3, 1)
+    k_end = NO5_LINE[-1]
+    a, b = NO5_LINE[-2], NO5_LINE[-1]
+    d = math.hypot(b[0] - a[0], b[1] - a[1])
+    hold = [round(b[0] - (b[0] - a[0]) * 1.7 / d, 2), round(b[1] - (b[1] - a[1]) * 1.7 / d, 2)]
+    corner = [-363.4, -1878.6]        # Schimmels at the north-east corner of Taylor and Jefferson
+    walk_a, walk_b = [-382.3, -1814.0], [-382.3, -1818.5]   # Jefferson's west walk, torn up
+    cast = [
+        crew('driver', 'No. 5\'s driver (unnamed)', 'He drives the "Chicago" No. 5; unnamed, his place on the engine is reconstructed.',
+             at=e_start, heading=0.0, ride={'team': NO5, 'seat': [0.2, 1.49, 1.16], 'heading': 0.0}),
+        crew('coleman', 'Henry V. Coleman', 'Engineer of the "Chicago" No. 5, who put the engine in repair when it broke down ' + a712,
+             at=e_start, heading=0.0, pose='stand', ride={'team': NO5, 'seat': [0.22, 0.52, -1.66], 'heading': 0.0}),
+        crew('stoker', 'No. 5\'s fireman (unnamed)', 'The engine\'s fireman, found "drawing the fire from the box" when it broke down ' + a712,
+             at=back, heading=0.0, pose='stand', ride={'team': NO5, 'seat': [-0.22, 0.52, -1.66], 'heading': 0.0, 'until': jump},
+             beats=[{'t': jump, 'place': stoke, 'heading': 0.0}]),
+        crew('schimmels', 'Christian Schimmels', 'Foreman of the "Chicago" No. 5, who "ran to the machine" when it broke down ' + a712,
+             at=[-372.4, -1806.3], heading=0.0, pose='sit', ride={'team': NO5, 'seat': [-0.2, 1.49, 1.16], 'heading': 0.0, 'until': jump},
+             beats=[{'t': jump, 'place': [-372.6, -1806.0], 'heading': hd([-372.6, -1806.0], corner)},
+                    {'t': round(jump + 0.2, 1), 'walk': [[-374.5, -1812.0], [-374.5, -1830.0], corner], 'pace': 'run', 'heading': hd(corner, [NO5_AIM['e'], NO5_AIM['n']])}]),
+        crew('hose_driver', 'No. 5\'s hose carriage driver (unnamed)', 'He drives the company\'s hose carriage; unnamed, his place is reconstructed.',
+             at=c_start, heading=0.0, ride={'team': NO5_HOSE, 'seat': [0.0, 1.59, 1.04], 'heading': 0.0}),
+        crew('kenyon', 'David B. Kenyon', 'Of the "Chicago" No. 5, who "rode on the hose-truck" and strung the hose to Taylor Street ' + a712,
+             at=k_off, heading=0.0, pose='stand', ride={'team': NO5_HOSE, 'seat': [-0.34, 0.5, -1.62], 'heading': 0.0, 'until': c_jump},
+             beats=[{'t': c_jump, 'place': k_off, 'heading': hd(k_off, k_way[0])},
+                    {'t': round(c_jump + 0.2, 1), 'walk': k_way, 'pace': 'run'},
+                    {'t': k_take, 'hands': 'pipe', 'walk': NO5_LINE[1:], 'pace': 'flee', 'heading': hd(k_end, [NO5_AIM['e'], NO5_AIM['n']])}]),
+        crew('conway', 'Michael W. Conway', 'Of the "Chicago" No. 5, who left his sore eyes at home and "went to the spot" ' + a712,
+             at=w_off, heading=0.0, pose='stand', ride={'team': NO5_HOSE, 'seat': [0.34, 0.5, -1.62], 'heading': 0.0, 'until': c_jump},
+             beats=[]),
+    ]
+    k = cast[5]
+    def reach_t(c, p, after=0.0):
+        t = after
+        while t < 200:
+            q = at_time(c, t)
+            if math.hypot(q[0] - p[0], q[1] - p[1]) < 0.3: return t
+            t += 0.1
+        raise AssertionError((c['extra'], p))
+    k_at = reach_t(k, k_end, k_take)
+    # Conway after him down the line, to stand on it behind the pipe.
+    way = NO5_LINE[2:-1] + [hold]
+    t_mouth = reach_t(k, NO5_LINE[2], k_take)
+    go = round(t_mouth + 1.0, 1)
+    w_wait = [-364.4, -1826.0]   # on the east walk, off the line's way until Kenyon has passed
+    run = plen([w_wait] + way) / PACE['run']
+    cast[6]['beats'] = [{'t': c_jump, 'place': w_off, 'heading': 180.0},
+                        {'t': round(c_jump + 0.2, 1), 'walk': [[-372.6, -1825.4], w_wait], 'pace': 'walk', 'heading': 0.0},
+                        {'t': go, 'walk': way, 'pace': 'run', 'heading': hd(hold, k_end)},
+                        {'t': round(go + run + 0.6, 1), 'hands': 'line'}]
+    # The breakdown: Schimmels runs back to the engine; he and the fireman tear up the west walk's
+    # boards and feed them in, two loads each; the engine goes again, and stops when the coal is out.
+    down, again = NO5_WORKING[0][1], NO5_WORKING[1][0]
+    s = cast[3]
+    s_back = [-371.9, -1810.6]
+    s_way = [[-374.5, -1830.0], [-374.5, -1812.0], s_back]
+    s['beats'].append({'t': round(down + 1.0, 1), 'walk': s_way, 'pace': 'run', 'heading': 0.0})
+    t = round(down + 1.0 + plen([corner] + s_way) / PACE['run'] + 1.5, 1)
+    for who, spot, home in ((s, walk_a, s_back), (cast[2], walk_b, stoke)):
+        tt = t if who is s else round(t + 1.0, 1)
+        for r in range(2):
+            dist = math.hypot(spot[0] - home[0], spot[1] - home[1])
+            who['beats'].append({'t': tt, 'walk': [spot], 'pace': 'hurry', 'heading': 270.0})
+            tt = round(tt + dist / PACE['hurry'] + 1.6, 1)
+            who['beats'].append({'t': tt, 'carry': 'boards'})
+            who['beats'].append({'t': round(tt + 0.5, 1), 'walk': [home], 'pace': 'brisk', 'heading': 0.0})
+            tt = round(tt + 0.5 + dist / PACE['brisk'] + 0.6, 1)
+            who['beats'].append({'t': tt, 'carry': None})
+            tt = round(tt + 0.8, 1)
+        assert tt <= again + 0.5, (who['extra'], tt, again)
+    for c in cast:
+        for p in [c['at']] + [q for bt in c.get('beats', []) for q in bt.get('walk', []) + ([bt['place']] if 'place' in bt else [])]:
+            assert drawn_clearance(p) >= 0.25, (c['extra'], p, round(drawn_clearance(p), 2))
+    # Two neighbours at the Taylor corner, watching the engine come and the stream go on the houses.
+    target = [NO5_AIM['e'], NO5_AIM['n']]
+    cast += [{'extra': 'fire_no5_neighbour_0', 'dress': MEN[1], 'name': 'A neighbour watching (unnamed)', 'tier': 'desktop',
+              'about': 'One of the people of the blocks round the fire; unnamed, reconstructed.',
+              'at': [-384.6, -1876.4], 'heading': hd([-384.6, -1876.4], target)},
+             {'extra': 'fire_no5_neighbour_1', 'dress': WOMEN[0], 'name': 'A neighbour watching (unnamed)', 'tier': 'desktop',
+              'about': 'One of the people of the blocks round the fire; unnamed, reconstructed.',
+              'at': [-386.2, -1877.6], 'heading': hd([-386.2, -1877.6], target)}]
+    hoses = [{'team': NO5, 'side': 'r', 'path': NO5_LINE, 'pipe': 'fire_no5_kenyon', 'holders': ['fire_no5_conway'],
+              'aim': NO5_AIM, 'stream': round(k_at + 1.0, 1)}]
+    suction = [{'team': NO5, 'side': 'r', 'to': {'e': NO5_PLUG[0], 'n': NO5_PLUG[1]}, 'from': round(arrive + 2.0, 1)}]
+    props = [{'kind': 'hydrant', 'at': NO5_PLUG, 'heading': 0.0}]
+    return cast, teams, hoses, suction, props
+
+
+ROAM_PATH = ROOT / 'data/fire/1871_scenes.json'
+
+
+def roam_doc():
+    """T-3830: free roam's own fire scenes, played where and when they stood (fire-scenes.js
+    roamScenes): not stops of the jaunt."""
+    cast, teams, hoses, suction, props = chicago_no5()
+    for pr in props:
+        gap = _clear_of_cast(pr['at'], cast)
+        assert gap >= 1.2, ('no5', pr['kind'], round(gap, 2))
+    staging = C.staging(TITLE)
+    ev = ['chicago-no5', 'wind']
+    return {
+        '_doc': 'Generated by docs/RESEARCH/jaunt-great-fire-3691/build.py (T-3830). Free roam on the night of the Great Fire plays '
+                'each scene here when the visitor is near its stand in its hour (renderers/web/js/fire-scenes.js roamScenes), the '
+                'way it plays the jaunt\'s stops; its stage is a jaunt stage (renderers/web/js/jaunt-stage.js).',
+        'scene': '1871',
+        'scenes': [{
+            'id': 'chicago-no5', 'title': 'The "Chicago" No. 5 at Forquer and Jefferson', 'date': '1871-10-08', 'hour': '21:35',
+            'stand': {'e': NO5_STAND[0], 'n': NO5_STAND[1]},
+            'evidence': [({'id': cid} | staging[cid]) if cid in staging else ({'id': cid} | C.CLAIMS[cid]) for cid in ev],
+            'stage': {'caption': 'The "Chicago" No. 5 takes the plug at Forquer and Jefferson and plays a stream on the houses burning on '
+                                 'Taylor Street. Then the engine breaks down, and its men tear up the sidewalk for fuel.',
+                      'liberty': 'L-1871-firemen-3830', 'cast': cast, 'teams': teams, 'hoses': hoses, 'suction': suction, 'props': props},
+        }],
+    }
+
+
 def _seg_gap(p, way):
     best = 1e9
     for a, b in zip(way, way[1:]):
@@ -1192,7 +1358,8 @@ def main(check=False):
         perf = {k: (perf[k] if k in perf else tuned[k]) for k in order}
     dbody = json.dumps(perf, indent=2, ensure_ascii=False) + '\n'
     sbody = json.dumps(scene_with_anchors(), indent=2, ensure_ascii=False) + '\n'
-    outs = [(path, body), (dpath, dbody), (SCENE_PATH, sbody)]
+    rbody = json.dumps(roam_doc(), indent=2, ensure_ascii=False) + '\n'
+    outs = [(path, body), (dpath, dbody), (SCENE_PATH, sbody), (ROAM_PATH, rbody)]
     if check:
         stale = [str(p.relative_to(ROOT)) for p, b in outs if not p.exists() or p.read_text() != b]
         if stale: raise SystemExit('stale: ' + ', '.join(stale) + '; run build.py')

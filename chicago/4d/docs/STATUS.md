@@ -21,6 +21,10 @@ uses the shared reconstruction rules for the rear yard. The 1911 Sanborn trace a
 later building. The Reid residence and the adjacent alley stables still stand in
 the scene.
 
+## T-3830 — Forquer Street and Chicago No. 5 (4 December 2026)
+
+Forquer Street is now on the 1871 plan, from Blue Island Avenue to Lumber Street, one block north of Taylor. It was read from the 1870 map and set between the context's Ewing and Taylor Streets (L-1871-forquer-street); 17 generic lots on its course were dropped. In free roam at 9:35, the "Chicago" No. 5 comes up Jefferson from Taylor to its plug at the corner of Forquer. Kenyon runs its line down to Taylor with Conway behind him, and the stream goes on the houses there. The engine then breaks down, and Schimmels and the fireman carry sidewalk boards to the firebox before it goes again (Andreas, vol. 2, p. 712). The scene is free roam's, from `data/fire/1871_scenes.json`, and not a stop of the jaunt: the barn stop's Little Giant "battled alone". The east end stops at Lumber Street because the context has no Ellsworth Street; Ewing Street west of Desplaines is still missing, too.
+
 ## T-3830 — Firemen at the Great Fire (4 December 2026)
 
 The Great Fire jaunt's first stop now shows the Little Giant, Engine No. 6, coming up Jefferson Street. The engine stops at the DeKoven Street plug, where Musham and Campion run two lines of hose through the lot to the barn and two neighbours help hold them (Andreas, vol. 2, p. 711). The steam engine and hose carriage are new bodies on the town's wagon teams. The hose is laid as the pipemen walk it out, and each pipe plays a stream on the fire. The same scene plays in free roam at the barn's hour. That wiring had been lost in an earlier batch merge, so this change also restores every staged stop's scene in free roam.
