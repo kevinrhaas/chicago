@@ -351,6 +351,16 @@ def households(cap):
             "stats": {"homes": len(homes), "families": sum(len(r) - 1 for r in homes), "people": people}}
 
 
+TITLES = {"Mrs", "Jr", "Sr", "Rev", "Dr", "Capt", "Col", "Gen", "Hon", "Prof", "Esq", "Lieut", "Maj"}
+
+
+def clean_name(name):
+    """The line's comma before the calling, read by the OCR as a full stop ("Allen William."): dropped,
+    unless the word is a title the book abbreviates ("Mrs.", "Jr.")."""
+    m = re.search(r"([A-Za-z]{3,})\.$", name)
+    return name[:-1] if m and m.group(1) not in TITLES else name
+
+
 def build(ex, rows, ctx, walls_doc, fronts, occ_ex):
     O.VOCAB.clear()
     O.VOCAB.update(O.geometry_key(s["name"])[1] for s in ctx["streets"] if s.get("name"))
@@ -446,7 +456,7 @@ def build(ex, rows, ctx, walls_doc, fronts, occ_ex):
     for i, fid, grade in placed:
         r = rows[i]
         houses[fid].append(len(people))
-        people.append([r["name"], calling(r["what"]), sidx[tokens[i]], r["num"], r["rear"], r["page"], r["line"], grade])
+        people.append([clean_name(r["name"]), calling(r["what"]), sidx[tokens[i]], r["num"], r["rear"], r["page"], r["line"], grade])
     hrows = [[short(fid), houses[fid]] for fid in sorted(houses)]
     total_cap = sum(cap.values())
     doc = {

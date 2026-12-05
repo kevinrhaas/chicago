@@ -1,7 +1,7 @@
 {
  "id": "ipums_usa_full_count_1870",
  "type": "dataset",
- "citation": "Steven Ruggles, Catherine A. Fitch, Ronald Goeken, J. David Hacker, Matt A. Nelson, Evan Roberts, Megan Schouweiler and Matthew Sobek, IPUMS Ancestry Full Count Database: Version 4.0 [dataset] (Minneapolis, MN: IPUMS, 2024), the 1870 census of population; https://doi.org/10.18128/D014.V4.0",
+ "citation": "Steven Ruggles, Matt A. Nelson, Matthew Sobek, Catherine A. Fitch, Ronald Goeken, J. David Hacker, Evan Roberts and J. Robert Warren, IPUMS Ancestry Full Count Data: Version 4.0 [dataset] (Minneapolis, MN: IPUMS, 2024), the 1870 census of population, https://doi.org/10.18128/D014.V4.0; read through Steven Ruggles, Sarah Flood, Matthew Sobek, Daniel Backman, Grace Cooper, Julia A. Rivera Drew, Stephanie Richards, Renae Rodgers, Jonathan Schroeder and Kari C.W. Williams, IPUMS USA: Version 16.0 [dataset] (Minneapolis, MN: IPUMS, 2025), https://doi.org/10.18128/D010.V16.0",
  "author": "IPUMS, University of Minnesota",
  "date": "2024",
  "describes_date": "1870-06-01",
@@ -13,7 +13,7 @@
  "rights_note": "IPUMS's terms of use forbid redistributing its microdata. Only tables of counts are kept (data/context/1871/households_1870.json, every cell of ten or more households); no record leaves the Actions run that reads them.",
  "asset_use": "cross_check",
  "verified": false,
- "access_notes": "Registered 2026-12-04/05 (T-4014): the owner's free IPUMS account, API key held as the IPUMS_API_KEY Actions secret. The public full count is anonymous: no names, no street addresses.",
+ "access_notes": "Registered 2026-12-04/05 (T-4014): the owner's free IPUMS account, API key held as the IPUMS_API_KEY Actions secret. The public full count is anonymous: no names, no street addresses. Citation as IPUMS's own extract-ready notice gives it (extracts 1 and 2, 2026-12-05).",
  "what_it_supplies": [
   "the sizes and shapes of Chicago's households in June 1870 (head, spouse, children, relatives, boarders, servants)",
   "household heads' ages, birthplaces and occupation groups, as counts"
