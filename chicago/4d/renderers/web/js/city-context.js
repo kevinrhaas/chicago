@@ -238,9 +238,10 @@ export function residentsOf(res, id) {
     const [surname, given] = String(people[0]?.name ?? '').split(' ');
     const fem = given && d.name_pool.female.includes(given);
     const known = given && (fem || d.name_pool.male.includes(given));
+    const keep = surname && /^[A-Z][A-Za-z']+$/.test(surname) ? surname : null;
     people.households.forEach((h, k) => {
-      h.names = householdNames(d.name_pool, `${id}|${k}`, h, k === 0 && surname && /^[A-Z][a-z']+$/.test(surname) ? surname : null);
-      if (k === 0 && known && !!h.head_sex === !fem) h.names[0] = { role: 'head', name: personDisplayName(people[0].name), named: true };
+      h.names = householdNames(d.name_pool, `${id}|${k}`, h, k === 0 ? keep : null);
+      if (k === 0 && keep && known && !!h.head_sex === !fem) h.names[0] = { role: 'head', name: personDisplayName(people[0].name), named: true };
     });
   }
   return people;

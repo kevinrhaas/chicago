@@ -57,6 +57,10 @@ assert.equal(cityContextCard({...r,id:pre+quiet[0]},city,{},null,null,null,resid
 const surnames=new Set(doc.name_pool.surnames.map((s)=>s[0]));
 assert.ok(qn.value.split(/[;·]/).every((part)=>[...surnames].some((s)=>part.includes(s))),'every family name is one the directory prints');
 const heads=doc.houses.map(([id])=>residentsOf(res,id)).filter((p)=>p?.households?.[0]?.names?.[0]?.named);
+for (const p of heads.slice(0,2000)) {
+  const fam=p.households[0].names, sur=fam[0].name.split(' ').pop();
+  assert.ok(fam.slice(1,2).every((x)=>x.role==='boarder' || x.role==='servant' || x.name.endsWith(' '+sur)),`the named head's family shares their surname (${fam.map((x)=>x.name).join(', ')})`);
+}
 assert.ok(heads.length>1000,`a named resident heads their house's first family (${heads.length})`);
 // Step 3: where they worked, on their home's card and on the workplace's.
 res.workers=new Map();
