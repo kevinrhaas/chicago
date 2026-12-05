@@ -6428,6 +6428,14 @@ async function boot() {
       hud.say('Nothing there — aim at a building');
       return null;
     }
+    // T-4007: an 1871 context building's occupancy loads on the first pick; a card drawn
+    // before it landed is filled in place and drawn again where it is still open.
+    const refill = contextCity?.occupancyFor?.(hit.record);
+    if (refill) void refill.then((changed) => {
+      if (!changed) return;
+      if (handInspect?.id === hit.record.id) openBuilding(hit.record.id, { record: hit.record });
+      else if (popup.openId === hit.record.id) popup.show(hit.record, { fromSign: !!hit.fromSign });
+    }).catch(() => {});
     // Layer-owned records (streets, lamps, tunnels, boats) use the same Inspect reader.
     if (by === 'hand' && openBuilding(hit.record.id, { record: hit.record })) return hit;
     popup.show(hit.record, { fromSign: !!hit.fromSign });
@@ -7138,6 +7146,9 @@ async function boot() {
     const stopStage = makeStage();
     const jauntDoc = fetch(new URL('sidecars/1871/jaunts/the-great-fire.json', resolveBases().dataBase))
       .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    // T-3830: free roam's own fire scenes beside the stops' (fire-scenes.js roamScenes).
+    const roamDoc = fetch(new URL('fire/1871_scenes.json', resolveBases().dataBase))
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null);
     const anchorOf = (id) => (Array.isArray(loaded.scene.anchors) ? loaded.scene.anchors.find((a) => a.id === id) : null) ?? null;
     const fs = { stage: makeStage(), stopStage, plan: null, seq: 0, since: 0, finder: null, draining: [], from: null, stops: null, stop: null,
       release() { fs.stage.release(); stopStage.release(); for (const d of fs.draining) d.release(); fs.draining = []; fs.plan = null; fs.stop = null; },
@@ -7156,7 +7167,7 @@ async function boot() {
           const jumped = !fs.from || Math.hypot(at.visitor.e - fs.from.e, at.visitor.n - fs.from.n) > 40;
           fs.from = at.visitor;
           if (jumped) { for (const d of fs.draining) d.release(); fs.draining = []; }
-          if (!fs.stops) void jauntDoc.then((doc) => { fs.stops ??= scenesMod.stopScenes(doc, anchorOf); });
+          if (!fs.stops) void Promise.all([jauntDoc, roamDoc]).then(([doc, roam]) => { fs.stops ??= [...scenesMod.stopScenes(doc, anchorOf), ...scenesMod.roamScenes(roam)]; });
           const stop = scenesMod.stopAt(fs.stops, { visitor: at.visitor, minute: at.minute, current: fs.stop?.id ?? null });
           if ((stop?.id ?? null) !== (fs.stop?.id ?? null)) {
             fs.stop = stop; fs.plan = null;

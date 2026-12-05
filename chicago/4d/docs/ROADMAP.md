@@ -19,7 +19,7 @@ uses the dated exclusion and a reconstructed rear yard.
 
 ## T-3830 — Firemen at the Great Fire (4 December 2026)
 
-Done: the Little Giant at work at the O'Leary barn (jaunt and free roam), engines and hose carriages passing on fire-night streets, engines drafting at bridge ends after the Water Works fell, and the stop scenes restored in free roam. Not done: Chicago No. 5 (Forquer Street is not drawn on the 1871 plan) and the idle engines at Harrison Street.
+Done: the Little Giant at work at the O'Leary barn (jaunt and free roam), engines and hose carriages passing on fire-night streets, engines drafting at bridge ends after the Water Works fell, the stop scenes restored in free roam, and (owner's ask, 4 December) Forquer Street drawn on the 1871 plan with Chicago No. 5 at its plug in free roam at 9:35. Not done: the idle engines at Harrison Street; Ewing Street west of Desplaines and Ellsworth Street are not drawn.
 
 ## T-3965 - Visitor records in People (2 December 2026)
 

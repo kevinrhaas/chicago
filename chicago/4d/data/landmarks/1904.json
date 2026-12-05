@@ -99,6 +99,10 @@
   "stock_white": {
    "hex": "#bdb3a0",
    "burns_as": "frame"
+  },
+  "coal": {
+   "hex": "#2e2c2a",
+   "burns_as": "frame"
   }
  },
  "ground_kinds": {

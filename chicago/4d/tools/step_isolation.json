@@ -2628,6 +2628,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/build_1871_occupancy.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/build_1871_street_walls.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -3213,6 +3217,10 @@
       "wrote_ignored": []
     },
     "tools/converge_resident_layer.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/count_1871_housing.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -5839,6 +5847,10 @@
       "wrote_ignored": []
     },
     "tools/synthesize_resident_research.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_1871_occupancy_card.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
