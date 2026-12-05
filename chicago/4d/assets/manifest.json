@@ -11614,7 +11614,7 @@
       "baked_ao": false,
       "bytes": 21190464,
       "generator": "generators/city_1871_emit.py",
-      "inputs_sha256": "f872e1146c78791a7c7d7e8e1f6143e2e25140fa3d7715c374ccb9d3b4f6921a",
+      "inputs_sha256": "2904993472a06da2364780c0c3c97cd0abc54f95481e0b0fa2ddf3bf1ec44f47",
       "kind": "generated",
       "terrain_epoch": "e1871_prefire"
     },
@@ -11926,7 +11926,7 @@
       "baked_ao": false,
       "bytes": 1780,
       "generator": "generators/city_1871_emit.py",
-      "inputs_sha256": "f872e1146c78791a7c7d7e8e1f6143e2e25140fa3d7715c374ccb9d3b4f6921a",
+      "inputs_sha256": "2904993472a06da2364780c0c3c97cd0abc54f95481e0b0fa2ddf3bf1ec44f47",
       "kind": "generated",
       "terrain_epoch": "e1871_prefire"
     },

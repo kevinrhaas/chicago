@@ -31,6 +31,10 @@ CLIP = ROOT / "data/context/1871/modern_clip.json"
 NAMES = ROOT / "data/context/1871/street_names_1871.json"
 STREETS_1835 = ROOT / "data/streets/1835.json"
 PAVING = ROOT / "data/context/1871/paving_1871.json"
+# T-4015: the West Division, Halsted to Western, Division to Twenty-second: which of
+# today's lines the 1870 map prints and what it calls them (tools/read_1870_streets.py).
+WEST = ROOT / "data/context/1871/streets_1870_west.json"
+WEST_READINGS = ROOT / "data/context/1871/streets_1870_readings.json"
 # T-3985: the city's parks and squares laid on the 1871 streets, the ground each keeps
 # clear of buildings and of the streets it closed (docs/RESEARCH/parks-1871-3985/build.py).
 PARKS = ROOT / "data/context/1871/parks_1871.json"
@@ -205,7 +209,7 @@ def on_track(poly, bins, clear=RAIL_CLEAR_M):
 def inputs_sha():
     """One recipe stamp for all products; used by the repository's stale gate."""
     h = hashlib.sha256(b"city-context-1871-v1\0")
-    for p in (Path(__file__), PLAN, ROOT / "data/datum.json", CLIP, NAMES, STREETS_1835, PAVING) + ((RAILWAY_1871,) if RAILWAY_1871.exists() else ()) + ((PARKS,) if PARKS.exists() else ()):
+    for p in (Path(__file__), PLAN, ROOT / "data/datum.json", CLIP, NAMES, STREETS_1835, PAVING) + ((WEST, WEST_READINGS) if WEST.exists() else ()) + ((RAILWAY_1871,) if RAILWAY_1871.exists() else ()) + ((PARKS,) if PARKS.exists() else ()):
         h.update(p.relative_to(ROOT).as_posix().encode() + b"\0")
         h.update(p.read_bytes())
     return h.hexdigest()
@@ -773,12 +777,15 @@ class Mesh:
 
 
 class City:
-    def __init__(self, plan, north=True, parks=True):
+    def __init__(self, plan, north=True, parks=True, west=True):
         global ANCHOR,ANGLE,C,S
         self.plan=plan
         # T-3896: north=False is the city as it stood before the North Division
         # was platted; generate() lays it only to read its random draws back.
         self.north_enabled=north
+        # T-4015: west=False is the city before the West Division's streets were
+        # read off the 1870 map; generate() lays it only to read its draws back.
+        self.west_enabled=west and WEST.exists();self.west_polygon=[]
         grid=plan["grid"]
         ANCHOR=tuple(grid["anchor"]);ANGLE=math.radians(grid["angle_deg"])
         C,S=math.cos(ANGLE),math.sin(ANGLE)
@@ -1149,6 +1156,40 @@ class City:
         if missing:raise ValueError("T-3896: modern streets in the North Division with no 1871 name rule: "+", ".join(sorted(missing)))
         self.north_core_count=len(out)
         out+=self.merge_streets(north,"nside_")
+        # T-4015: the West Division, Halsted Street to Western Avenue, Division to
+        # Twenty-second, read off the 1870 map segment by segment (tools/
+        # read_1870_streets.py: a line is drawn where the map prints a street on it,
+        # named by the hand readings of its lettering). Appended last, so every street
+        # east of Halsted and north of Division keeps its id.
+        if self.west_enabled:
+            doc=json.loads(WEST.read_text())
+            self.west_polygon=[tuple(p) for p in doc["polygon"]]
+            self.core_edges.append(self.west_polygon+[self.west_polygon[0]])
+            drawn={tuple(r["key"]):r for r in doc["segments"] if r["drawn"]}
+            notes={"mitchell_1870":"T-4015: lettered on the 1870 map along this line (data/context/1871/streets_1870_readings.json).",
+                   "unread":"T-4015: printed on the 1870 map; its lettering is not read here, so it carries no name."}
+            west=[];found=set()
+            for name,segs in sorted(chains.items()):
+                inner=[g for g in segs if tuple(round(v,1) for v in (g[0][0],g[0][1],g[-1][0],g[-1][1])) in drawn]
+                if not inner:continue
+                # One axis for the whole line, so a short kink never turns a
+                # diagonal avenue into a North or South street.
+                es=[q[0] for g in inner for q in g];ns=[q[1] for g in inner for q in g]
+                de,dn=max(es)-min(es),max(ns)-min(ns)
+                axis="ns" if dn>de*2 else "ew" if de>dn*2 else "diag"
+                for g in inner:
+                    k=tuple(round(v,1) for v in (g[0][0],g[0][1],g[-1][0],g[-1][1]));r=drawn[k]
+                    if r["modern"]!=name:continue
+                    found.add(k)
+                    mid=g[len(g)//2] if len(g)>2 else ((g[0][0]+g[-1][0])/2,(g[0][1]+g[-1][1])/2)
+                    if in_core(mid) or self.in_north(mid):continue
+                    core_rule=self.name_rule(name,mid)
+                    note=notes.get(r["basis"]) or (core_rule or {}).get("note") or ""
+                    west.append(({"name":r["name"],"basis":r["basis"],"note":note},name,g,mid,axis))
+            lost=set(drawn)-found
+            if lost:raise ValueError(f"T-4015: {len(lost)} drawn West Side segments are not in the clip; run tools/read_1870_streets.py --write")
+            self.west_core_count=len(out)
+            out+=self.merge_streets(west,"wside_")
         return out
 
     def merge_streets(self,pending,prefix):
@@ -1202,6 +1243,12 @@ class City:
         ids=collections.Counter(r["id"] for r in out)
         for r in out:
             if ids[r["id"]]>1:r["id"]=f"{r['id']}_{out.index(r):04}"
+        return out
+
+    def easing_by_kept_id(self):
+        out={}
+        for r in self.arterial_runs:
+            if r.get("eased"):out.setdefault(getattr(self,"kept_street_ids",{}).get(r["id"],r["id"]),[]).extend(r["eased"])
         return out
 
     def in_north(self,p):
@@ -1410,10 +1457,10 @@ class City:
             lines=[x for k,x in enumerate(lines) if k not in (i,j)]+[a+b]
 
     def in_core(self,p):
-        return inside(p,self.core_polygon) or (bool(self.north_polygon) and inside(p,self.north_polygon))
+        return inside(p,self.core_polygon) or (bool(self.north_polygon) and inside(p,self.north_polygon)) or (bool(self.west_polygon) and inside(p,self.west_polygon))
 
     def core_rings(self):
-        return [ring+[ring[0]] for ring in (self.core_polygon,self.north_polygon) if ring]
+        return [ring+[ring[0]] for ring in (self.core_polygon,self.north_polygon,self.west_polygon) if ring]
 
     # ---- T-3684: arterials outside the inner city ---------------------
     def arterial_pieces(self,core,rows=None):
@@ -3082,7 +3129,7 @@ def generate():
     # T-3896: the North Division's platted streets replace the lattice there;
     # every lot outside it keeps the draws it had before, read from the city
     # laid without them.
-    base=City(plan,north=False,parks=False);bus,bvs=base.grid()
+    base=City(plan,north=False,parks=False,west=False);bus,bvs=base.grid()
     if (bus,bvs)!=(us,vs):raise ValueError("T-3896: the North Division moved the lattice lines")
     draws={};base.buildings(bus,bvs,record=draws)
     buildings=city.buildings(us,vs,replay=draws)
@@ -3094,6 +3141,7 @@ def generate():
     # the id (and run) it had in the city laid without it; the street furniture and trees are
     # phased off those ids, so they stay where they stood outside the North Side.
     bsegments=base.infrastructure()[3]
+    laid_ids=[x["street_id"] for x in segments]
     if city.laid_parks:
         # T-3985: the city as it stood before the parks were laid on their blocks, numbered as
         # above; the city with them keeps its ids, so a park renumbers no street away from it.
@@ -3104,6 +3152,12 @@ def generate():
         keep_street_ids(segments,city.walk_surfaces,rsegments,city.segment_surf,rnumber)
     else:
         keep_street_ids(segments,city.walk_surfaces,bsegments,city.segment_surf,base.segment_surf)
+    # T-4015: an arterial's eased ends are listed under the id its segments carry once kept;
+    # two pieces of one trace that keep one base id (Western Avenue north and south of the West
+    # Division) list theirs together.
+    kept_ids={}
+    for old,x in zip(laid_ids,segments):kept_ids.setdefault(old,x["street_id"])
+    city.kept_street_ids=kept_ids
     # T-3751: a generic building never stands on a bridge's deck or its landing.
     def in_approach(b):
         c=corners(b["e"],b["n"],b["width_m"],b["depth_m"],b["bearing_deg"])
@@ -3145,7 +3199,7 @@ def generate():
     trees=[t for t in trees if unoccupied(t)]
     names={"central_business":"Central business district","river_industry":"River warehouses and industrial yards","south_residential":"South Side residential streets","north_residential":"North Division mixed residential streets","west_residential":"West Division working neighborhoods","mixed_neighborhood":"Mixed shops and dwellings","outer_settlement":"Sparse outer settlement and platted streets"}
     stats={"buildings":len(buildings),"overlapping_generic_lots_omitted":city.placement_overlap_omissions,"michigan_band_lots_cleared":city.michigan_cleared,"park_lots_cleared":city.park_lots_cleared,"michigan_avenue_houses":sum(1 for b in buildings if b.get("avenue")=="michigan" and b["kit"]!="stable"),"wabash_avenue_houses":sum(1 for b in buildings if b.get("avenue")=="wabash" and b["kit"]!="stable"),"bridge_clearance_omissions":city.bridge_clearance_omissions,"slip_omissions":city.slip_omissions,"rail_clearance_omissions":city.rail_clearance_omissions,"trees":len(trees),"street_segments":len(segments),"named_street_segments":sum(1 for x in segments if x.get("name")),"junctions":len(city.junctions),"street_km":round(length/1000,2),"sidewalk_km":round(length*2/1000,2),"bridges":len(city.bridges),"quay_bays":sum(d.get("kind")=="quay" for d in city.walk_decks),"railways":len(city.rails),"by_kit":dict(sorted(collections.Counter(b["kit"] for b in buildings).items())),"by_district":dict(sorted(collections.Counter(b["district"] for b in buildings).items()))}
-    doc={"kind":"city_context_1871","ticket":"T-3654","scene":"1871","target_date":"1871-10-08","target_time":"16:00 local mean solar","generated_by":GENERATOR,"inputs_sha256":digest,"liberty":LIBERTY,"confidence":"reconstructed","sources":SOURCES,"kit_glb":"context/1871/kit.glb","kit_definition":"context/1871/kit.json","infrastructure_glbs":["context/1871/streets.glb","context/1871/bridges.glb","context/1871/rail.glb"],"tile_m":500,"extent":{"e":list(BOUNDS[:2]),"n":list(BOUNDS[2:])},"boundary":city.boundary,"districts":{k:{"name":v,"confidence":"reconstructed","sources":SOURCES[:3],"note":"Generic district context; each building's exact parcel, use, proprietor and appearance remain unestablished."} for k,v in names.items()},"limits":["The map fixes city geography; generated lots do not identify individual 1871 buildings or addresses.","The 1869 municipal outline bounds context; Mitchell's 1870 sheet does not cover every western and southern annexation, so peripheral street and settlement patterns are reconstructed.","Generic period building forms, textures, vegetation and center-pivot bridge details are bounded reconstructions, not photographic matches.","City population, households and building totals are separate historical quantities; the contextual instance count is not a census count."],"statistics":stats,"buildings":buildings,"trees":trees,"streets":segments,"unbuilt_ground":UNBUILT_GROUND,"bridges":city.bridges,"bridge_omissions":plan.get("bridge_omissions",[]),"walk_decks":city.walk_decks,"walk_surfaces":city.walk_surfaces,"junctions":city.junctions,"arterial_easing":{r["id"]:r["eased"] for r in city.arterial_runs if r.get("eased")},"street_names":{"rules":"data/context/1871/street_names_1871.json","clip":"data/context/1871/modern_clip.json","liberty":NETWORK_LIBERTY,"bases":city.name_bases,"core_polygon":[[round(v,2) for v in q] for q in city.core_polygon],"note":"T-3684. Inside the core polygon every street is a platted line named from 1870-71 sources (name_basis on each segment: edwards_1871, mitchell_1870, plat; unread = drawn on the 1870 map, name not legible, name null). Outside it the mapped arterials run on splines through their traced points; the lattice (name null, name_basis reconstructed) fills whole blocks between them."},"surface_heights_m":{"ground":GRADE,"road":ROAD_Y,"walk":PLANK_Y,"crossing":CROSSING_Y,"bridge":DECK_Y,"quay":WALK_Y},"paving":{"rules":"data/context/1871/paving_1871.json","liberty":SURFACE_LIBERTY,"lengths_m":city.paving_lengths,"unlocated":city.paving_unlocated,"note":"T-3685. surface_basis on each segment: report_1871 = a stretch the Board of Public Works' 1871 report names as wooden-block paved; principal_thoroughfare = wood block drawn to make up the report's per-division wooden-block mileage, which it does not list by street; river_street = boulder pavement on the river streets, bounded by the report's lineal feet of boulders; unpaved = dirt. Walks are raised plank walks with a kerb board; crossings are planks laid across dirt streets."}}
+    doc={"kind":"city_context_1871","ticket":"T-3654","scene":"1871","target_date":"1871-10-08","target_time":"16:00 local mean solar","generated_by":GENERATOR,"inputs_sha256":digest,"liberty":LIBERTY,"confidence":"reconstructed","sources":SOURCES,"kit_glb":"context/1871/kit.glb","kit_definition":"context/1871/kit.json","infrastructure_glbs":["context/1871/streets.glb","context/1871/bridges.glb","context/1871/rail.glb"],"tile_m":500,"extent":{"e":list(BOUNDS[:2]),"n":list(BOUNDS[2:])},"boundary":city.boundary,"districts":{k:{"name":v,"confidence":"reconstructed","sources":SOURCES[:3],"note":"Generic district context; each building's exact parcel, use, proprietor and appearance remain unestablished."} for k,v in names.items()},"limits":["The map fixes city geography; generated lots do not identify individual 1871 buildings or addresses.","The 1869 municipal outline bounds context; Mitchell's 1870 sheet does not cover every western and southern annexation, so peripheral street and settlement patterns are reconstructed.","Generic period building forms, textures, vegetation and center-pivot bridge details are bounded reconstructions, not photographic matches.","City population, households and building totals are separate historical quantities; the contextual instance count is not a census count."],"statistics":stats,"buildings":buildings,"trees":trees,"streets":segments,"unbuilt_ground":UNBUILT_GROUND,"bridges":city.bridges,"bridge_omissions":plan.get("bridge_omissions",[]),"walk_decks":city.walk_decks,"walk_surfaces":city.walk_surfaces,"junctions":city.junctions,"arterial_easing":city.easing_by_kept_id(),"street_names":{"rules":"data/context/1871/street_names_1871.json","clip":"data/context/1871/modern_clip.json","liberty":NETWORK_LIBERTY,"bases":city.name_bases,"core_polygon":[[round(v,2) for v in q] for q in city.core_polygon],"note":"T-3684. Inside the core polygon every street is a platted line named from 1870-71 sources (name_basis on each segment: edwards_1871, mitchell_1870, plat; unread = drawn on the 1870 map, name not legible, name null). Outside it the mapped arterials run on splines through their traced points; the lattice (name null, name_basis reconstructed) fills whole blocks between them."},"surface_heights_m":{"ground":GRADE,"road":ROAD_Y,"walk":PLANK_Y,"crossing":CROSSING_Y,"bridge":DECK_Y,"quay":WALK_Y},"paving":{"rules":"data/context/1871/paving_1871.json","liberty":SURFACE_LIBERTY,"lengths_m":city.paving_lengths,"unlocated":city.paving_unlocated,"note":"T-3685. surface_basis on each segment: report_1871 = a stretch the Board of Public Works' 1871 report names as wooden-block paved; principal_thoroughfare = wood block drawn to make up the report's per-division wooden-block mileage, which it does not list by street; river_street = boulder pavement on the river streets, bounded by the report's lineal feet of boulders; unpaved = dirt. Walks are raised plank walks with a kerb board; crossings are planks laid across dirt streets."}}
     # T-3686: where the fronts are built at full detail (a list the jaunt stops extend).
     doc["detail_rings"]="context/1871/detail-rings.json"
     outputs={ROOT/"data/context/1871.json":encoded(doc),OUT/"streets.glb":roads.glb(digest),OUT/"bridges.glb":bridges.glb(digest),OUT/"rail.glb":rail.glb(digest)}

@@ -1,3 +1,7 @@
+## T-4015 — West Side streets from the 1870 map (5 December 2026)
+
+Done: Halsted to Western, Division to Twenty-second, drawn and named from the 1870 map. Next in the same stream: T-4016 (South Side below Twenty-second, Bridgeport and the Southwest) and T-4017 (Northwest, west of the North Branch). Not done here: the map's vanished streets with no line of today (Eleventh, Snider, Hope, Kendall, Nixon, Plumb, Spruce), and the lettering of 139 drawn segments.
+
 ## Windows renderer stability (2 December 2026)
 
 Exercise all four year entry points on low-memory graphics profiles. The focused browser regression covers the first paced draw after a shadow-target resize. Published-scene smoke covers the larger startup and detail changes.
