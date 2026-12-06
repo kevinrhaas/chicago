@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3587, ts: '2026-12-06T13:21:28.006Z', date: 'Dec 6, 2026, 7:21 AM CT', title: '1871 Northwest Side, street by street', kind: 'feature',
+    items: [
+      'West of the North Branch, Division Street to Fullerton Avenue now follows the 1870 map\'s streets.',
+      'Elston Road, Armitage Road, Clybourn Place, Reuben Street and twenty more carry the map\'s names.',
+      'The Fifteenth Ward\'s open blocks stand unbuilt, as the map shows them.',
+    ] },
   { v: 3586, ts: '2026-12-05T23:19:45.218Z', date: 'Dec 5, 2026, 5:19 PM CT', title: 'Men in caps keep their arm when greeting you', kind: 'fix',
     items: [
       'A man in a cap who touched it to greet you lost his right arm, sleeve and shoulder for good; he now tips his cap.',

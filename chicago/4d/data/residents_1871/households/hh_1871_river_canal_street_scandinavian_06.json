@@ -53,261 +53,9 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "31-31",
-    "low": 31,
-    "high": 31,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "freight handler",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3553",
-    "liberty": "L-river-work-1871-3553",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the Scandinavian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 31",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Sweden",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Scandinavian",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Freight handler",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A canal boat at her quay on the South Branch",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1840 in Sweden and came to Chicago about 1868. He lodges in a boarding house of river men on the West Side by the river, near Canal Street, and works as a freight handler. In the shipping season he works the cargoes in and out of the vessels at the river's quays; this week, a canal boat at her quay on the South Branch."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_river_canal_street_scandinavian_06_2",
-   "name": "Jens Halvorson",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "33-33",
-    "low": 33,
-    "high": 33,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "tugman",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3553",
-    "liberty": "L-river-work-1871-3553",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the Scandinavian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 33",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Denmark",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Scandinavian",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Tugman",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A tug at her quay on the South Branch",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1838 in Denmark. He lodges in a boarding house of river men on the West Side by the river, near Canal Street, and works as a tugman. He is one of the crew of a tug at her quay on the South Branch, and lives aboard her, waiting on the tows."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_river_canal_street_scandinavian_06_3",
-   "name": "Peter Lund",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "34-34",
-    "low": 34,
-    "high": 34,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "sailor",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3553",
-    "liberty": "L-river-work-1871-3553",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the Scandinavian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 34",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Denmark",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Scandinavian",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Sailor",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A schooner at her quay on the South Branch",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1837 in Denmark. He lodges in a boarding house of river men on the West Side by the river, near Canal Street, and works as a sailor. In the shipping season he is a hand aboard a schooner at her quay on the South Branch, and lives aboard her while she lies in port."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_river_canal_street_scandinavian_06_4",
-   "name": "Hans Olson",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "45-45",
-    "low": 45,
-    "high": 45,
+    "value": "36-36",
+    "low": 36,
+    "high": 36,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
@@ -342,7 +90,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 45",
+     "value": "About 36",
      "grade": "reconstructed"
     },
     {
@@ -373,13 +121,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1826 in Sweden. He lodges in a boarding house of river men on the West Side by the river, near Canal Street, and works as a tug captain. He is one of the crew of a tug at her quay on the South Branch, and lives aboard her, waiting on the tows."
+     "He was born about 1835 in Sweden and came to Chicago about 1868. He lodges in a boarding house of river men on the West Side by the river, near Canal Street, and works as a tug captain. He is one of the crew of a tug at her quay on the South Branch, and lives aboard her, waiting on the tows."
     ]
    }
   },
   {
-   "id": "hh_1871_river_canal_street_scandinavian_06_5",
-   "name": "Olaf Halvorson",
+   "id": "hh_1871_river_canal_street_scandinavian_06_2",
+   "name": "Jens Halvorson",
    "relationship": "boarder",
    "grade": "reconstructed",
    "sources": [
@@ -389,9 +137,9 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "37-37",
-    "low": 37,
-    "high": 37,
+    "value": "28-28",
+    "low": 28,
+    "high": 28,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
@@ -426,12 +174,12 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 37",
+     "value": "About 28",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "Sweden",
+     "value": "Denmark",
      "grade": "reconstructed"
     },
     {
@@ -457,91 +205,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1834 in Sweden. He lodges in a boarding house of river men on the West Side by the river, near Canal Street, and works as a sailor. In the shipping season he is a hand aboard a schooner at her quay on the South Branch, and lives aboard her while she lies in port."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_river_canal_street_scandinavian_06_6",
-   "name": "Ole Thompson",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "38-38",
-    "low": 38,
-    "high": 38,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "sailor",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3553",
-    "liberty": "L-river-work-1871-3553",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the Scandinavian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 38",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Norway",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Scandinavian",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Sailor",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A schooner at her quay on the South Branch",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1833 in Norway. He lodges in a boarding house of river men on the West Side by the river, near Canal Street, and works as a sailor. In the shipping season he is a hand aboard a schooner at her quay on the South Branch, and lives aboard her while she lies in port."
+     "He was born about 1843 in Denmark. He lodges in a boarding house of river men on the West Side by the river, near Canal Street, and works as a sailor. In the shipping season he is a hand aboard a schooner at her quay on the South Branch, and lives aboard her while she lies in port."
     ]
    }
   }

@@ -60,7 +60,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "lumber shover",
+    "value": "freight handler",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -105,12 +105,12 @@
     },
     {
      "label": "Work",
-     "value": "Lumber shover",
+     "value": "Freight handler",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A schooner at her quay on the river",
+     "value": "A propeller at her quay on the river",
      "grade": "reconstructed"
     }
    ],
@@ -121,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1845 in Bohemia and came to Chicago about 1853. He lodges in a boarding house of river men near Lake Street and the river, and works as a lumber shover. In the shipping season he unloads the lumber vessels at the docks of the branches; this week, a schooner at her quay on the river."
+     "He was born about 1845 in Bohemia and came to Chicago about 1853. He lodges in a boarding house of river men near Lake Street and the river, and works as a freight handler. In the shipping season he trucks the goods up and down the dock between the vessels and the warehouses; this week, a propeller at her quay on the river."
     ]
    }
   },
@@ -144,7 +144,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "lumber shover",
+    "value": "freight handler",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -189,12 +189,12 @@
     },
     {
      "label": "Work",
-     "value": "Lumber shover",
+     "value": "Freight handler",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A schooner at her quay on the river",
+     "value": "A propeller at her quay on the river",
      "grade": "reconstructed"
     }
    ],
@@ -205,7 +205,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1850 in Bohemia. He lodges in a boarding house of river men near Lake Street and the river, and works as a lumber shover. In the shipping season he unloads the lumber vessels at the docks of the branches; this week, a schooner at her quay on the river."
+     "He was born about 1850 in Bohemia. He lodges in a boarding house of river men near Lake Street and the river, and works as a freight handler. In the shipping season he trucks the goods up and down the dock between the vessels and the warehouses; this week, a propeller at her quay on the river."
     ]
    }
   },
@@ -389,14 +389,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "21-21",
-    "low": 21,
-    "high": 21,
+    "value": "22-22",
+    "low": 22,
+    "high": 22,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "lumber shover",
+    "value": "drayman",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -426,7 +426,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 21",
+     "value": "About 22",
      "grade": "reconstructed"
     },
     {
@@ -441,12 +441,12 @@
     },
     {
      "label": "Work",
-     "value": "Lumber shover",
+     "value": "Drayman",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A three-masted schooner at her quay on the river",
+     "value": "A produce house on South Water Street",
      "grade": "reconstructed"
     }
    ],
@@ -457,7 +457,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1850 in Bohemia. He lodges in a boarding house of river men near Lake Street and the river, and works as a lumber shover. In the shipping season he unloads the lumber vessels at the docks of the branches; this week, a three-masted schooner at her quay on the river."
+     "He was born about 1849 in Bohemia. He lodges in a boarding house of river men near Lake Street and the river, and works as a drayman. He works for a produce house on South Water Street, at the door and on the walk among the barrels, crates and drays."
     ]
    }
   },
@@ -564,7 +564,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "drayman",
+    "value": "commission clerk",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -609,7 +609,7 @@
     },
     {
      "label": "Work",
-     "value": "Drayman",
+     "value": "Commission clerk",
      "grade": "reconstructed"
     },
     {
@@ -625,7 +625,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1821 in Bohemia. He lodges in a boarding house of river men near Lake Street and the river, and works as a drayman. He works for a warehouse on South Water Street, at the door and on the walk among the barrels, crates and drays."
+     "He was born about 1821 in Bohemia. He lodges in a boarding house of river men near Lake Street and the river, and works as a commission clerk. He works for a warehouse on South Water Street, at the door and on the walk among the barrels, crates and drays."
     ]
    }
   },
@@ -648,7 +648,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "drayman",
+    "value": "porter",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -693,7 +693,7 @@
     },
     {
      "label": "Work",
-     "value": "Drayman",
+     "value": "Porter",
      "grade": "reconstructed"
     },
     {
@@ -709,7 +709,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1840 in Bohemia. He lodges in a boarding house of river men near Lake Street and the river, and works as a drayman. He works for a wholesale house on South Water Street, at the door and on the walk among the barrels, crates and drays."
+     "He was born about 1840 in Bohemia. He lodges in a boarding house of river men near Lake Street and the river, and works as a porter. He works for a wholesale house on South Water Street, at the door and on the walk among the barrels, crates and drays."
     ]
    }
   }
