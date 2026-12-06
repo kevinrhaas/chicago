@@ -557,14 +557,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "50-50",
-    "low": 50,
-    "high": 50,
+    "value": "41-41",
+    "low": 41,
+    "high": 41,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "tug captain",
+    "value": "sailor",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -594,7 +594,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 50",
+     "value": "About 41",
      "grade": "reconstructed"
     },
     {
@@ -609,12 +609,12 @@
     },
     {
      "label": "Work",
-     "value": "Tug captain",
+     "value": "Sailor",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A tug at her quay on the North Branch",
+     "value": "A schooner at her quay on the North Branch",
      "grade": "reconstructed"
     }
    ],
@@ -625,7 +625,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1821 in Saxony. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a tug captain. He is one of the crew of a tug at her quay on the North Branch, and lives aboard her, waiting on the tows."
+     "He was born about 1830 in Saxony. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a sailor. In the shipping season he is a hand aboard a schooner at her quay on the North Branch, and lives aboard her while she lies in port."
     ]
    }
   },

@@ -40,10 +40,17 @@ import build_modern_streets as modern  # noqa: E402
 
 OUT = ROOT / "data" / "context" / "1871" / "modern_clip.json"
 BOX = (-4100.0, -3900.0, 2700.0, 4400.0)
+# T-4016: the city below Twenty-second Street, to the 1869 limits (Thirty-ninth Street, the
+# lake, Crawford Avenue), is its own clip, cut on the same line n = -3900 the inner clip
+# stops at, so the two meet without moving a single line of the inner one (whose ids the
+# lots, pins and pictures hold).
+SOUTH_OUT = ROOT / "data" / "context" / "1871" / "modern_clip_south.json"
+SOUTH_BOX = (-7300.0, -7100.0, 3500.0, -3900.0)
+CLIPS = ((OUT, BOX), (SOUTH_OUT, SOUTH_BOX))
 
 
-def build(source: Path) -> dict:
-    modern.BOX = BOX
+def build(source: Path, box=BOX) -> dict:
+    modern.BOX = box
     doc = modern.build(source)
     doc.pop("_doc", None)
     doc["_doc"] = ("T-3684: the City's street centrelines clipped to the 1871 inner city, the "
@@ -56,9 +63,9 @@ def build(source: Path) -> dict:
     return doc
 
 
-def clip_errors(doc: dict) -> list[str]:
+def clip_errors(doc: dict, box=BOX) -> list[str]:
     errs = []
-    if doc.get("box_local_m") != list(BOX):
+    if doc.get("box_local_m") != list(box):
         errs.append("box differs from the tool's BOX: rerun --write")
     names, segs = doc.get("names") or [], doc.get("segments") or []
     if doc.get("counts") != {"segments": len(segs), "names": len(names)}:
@@ -77,14 +84,15 @@ def main() -> int:
     a = ap.parse_args()
     if not (a.write and a.source):
         ap.error("usage: --source Transportation.geojson --write")
-    doc = build(a.source)
-    errs = clip_errors(doc)
+    docs = [(out, box, build(a.source, box)) for out, box in CLIPS]
+    errs = [e for _, box, doc in docs for e in clip_errors(doc, box)]
     for e in errs:
         print("FAIL", e)
     if errs:
         return 1
-    OUT.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
-    print(f"wrote {OUT.relative_to(ROOT)}: {doc['counts']}")
+    for out, _, doc in docs:
+        out.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+        print(f"wrote {out.relative_to(ROOT)}: {doc['counts']}")
     return 0
 
 

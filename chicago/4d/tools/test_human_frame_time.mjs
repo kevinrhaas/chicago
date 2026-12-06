@@ -83,7 +83,9 @@ const dispose = required(engine.match(/\n  dispose\(\) \{([\s\S]*?)\n  \}\n\}/),
 const skin = await readSource('human-skin.js');
 const lid = required(skin.match(/export const AGE = [^;]+;/), 'face age constants')[0].replace(/^export /,'')
   + '\n' + required(skin.match(/export function restingLid\([\s\S]*?\n\}/), 'resting lid')[0].replace(/^export /,'');
-const actorUpdate = new Function('THREE', 'standaloneExpressionPool', `return function(dt, cameraPosition, visualDt = dt) {${constants}\n${lid}\n${choose}\n${update}}`)(THREE, standaloneExpressionPool);
+// T-3553: update() mends any bone a pose layer left not a number (humans.js restBones/mendBones); lift the real ones.
+const mend = required(engine.match(/export function restBones\([\s\S]*?\n\}\nexport function mendBones\([\s\S]*?\n\}/), 'bone mend')[0].replace(/^export /gm,'');
+const actorUpdate = new Function('THREE', 'standaloneExpressionPool', `return function(dt, cameraPosition, visualDt = dt) {${constants}\n${lid}\n${choose}\n${mend}\n${update}}`)(THREE, standaloneExpressionPool);
 const actorDispose = new Function(dispose);
 function body() { const values = []; return {values,scene:new THREE.Group(),faces:[{}],mixer:{update(dt) { values.push(dt); }}}; }
 function actor() {

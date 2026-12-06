@@ -50,6 +50,29 @@ const quiet=doc.households.homes.find(([id])=>!res.byId.has(pre+id));
 const qcard=cityContextCard({...r,id:pre+quiet[0]},city,{},null,null,null,residentsOf(res,pre+quiet[0])).sidecar;
 assert.ok(qcard.attributes.household && !qcard.attributes.residents,'a home nobody is listed at still has its household');
 assert.equal(qcard.name,r.t.name,'and keeps its own title');
+// Step 4: everyone in the household named from the directory's own names, reconstructed, stable.
+const qn=qcard.attributes.household_names;
+assert.ok(qn && qn.confidence==='reconstructed','a quiet home names its household, reconstructed');
+assert.equal(cityContextCard({...r,id:pre+quiet[0]},city,{},null,null,null,residentsOf(res,pre+quiet[0])).sidecar.attributes.household_names.value,qn.value,'the same names every time');
+const surnames=new Set(doc.name_pool.surnames.map((s)=>s[0]));
+assert.ok(qn.value.split(/[;·]/).every((part)=>[...surnames].some((s)=>part.includes(s))),'every family name is one the directory prints');
+const heads=doc.houses.map(([id])=>residentsOf(res,id)).filter((p)=>p?.households?.[0]?.names?.[0]?.named);
+for (const p of heads.slice(0,2000)) {
+  const fam=p.households[0].names, sur=fam[0].name.split(' ').pop();
+  assert.ok(fam.slice(1,2).every((x)=>x.role==='boarder' || x.role==='servant' || x.name.endsWith(' '+sur)),`the named head's family shares their surname (${fam.map((x)=>x.name).join(', ')})`);
+}
+assert.ok(heads.length>1000,`a named resident heads their house's first family (${heads.length})`);
+// Step 3: where they worked, on their home's card and on the workplace's.
+res.workers=new Map();
+for (const [k,w] of Object.entries(doc.works)) { const id=pre+w[0]; if (!res.workers.has(id)) res.workers.set(id,[]); res.workers.get(id).push(Number(k)); }
+const [wk,ww]=Object.entries(doc.works).find(([k,w])=>w[1]);
+const home=doc.houses.find(([,idx])=>idx.includes(Number(wk)));
+const hcard=cityContextCard({...r,id:home[0]},city,{},null,null,null,residentsOf(res,home[0])).sidecar;
+assert.ok(hcard.attributes.residents_work?.value.includes(ww[1]),'the firm the calling names is on the home card');
+assert.ok(['inferred','reconstructed'].includes(hcard.attributes.residents_work.confidence));
+const shop=pre+ww[0];
+const scard=cityContextCard({...r,id:shop},city,{},null,null,null,residentsOf(res,shop)).sidecar;
+assert.ok(scard.attributes.workers_named?.value.includes(personDisplayName(doc.people[Number(wk)][0])),'and the worker on the workplace card');
 const none=cityContextCard({...r,id:'context1871_nowhere'},city,{},null,null,null,residentsOf(res,'context1871_nowhere'));
 const before=cityContextCard({...r,id:'context1871_nowhere'},city,{});
 assert.deepEqual(none,before,'a house with nobody placed keeps its card');

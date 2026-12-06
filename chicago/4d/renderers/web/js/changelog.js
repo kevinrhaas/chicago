@@ -1,4 +1,42 @@
 export const CHANGELOG = [ // newest first
+  { v: 3587, ts: '2026-12-06T13:21:28.006Z', date: 'Dec 6, 2026, 7:21 AM CT', title: '1871 Northwest Side, street by street', kind: 'feature',
+    items: [
+      'West of the North Branch, Division Street to Fullerton Avenue now follows the 1870 map\'s streets.',
+      'Elston Road, Armitage Road, Clybourn Place, Reuben Street and twenty more carry the map\'s names.',
+      'The Fifteenth Ward\'s open blocks stand unbuilt, as the map shows them.',
+    ] },
+  { v: 3586, ts: '2026-12-05T23:19:45.218Z', date: 'Dec 5, 2026, 5:19 PM CT', title: 'Men in caps keep their arm when greeting you', kind: 'fix',
+    items: [
+      'A man in a cap who touched it to greet you lost his right arm, sleeve and shoulder for good; he now tips his cap.',
+      'No pose can leave anyone\'s arm or leg drawn nowhere, in any year.',
+    ] },
+  { v: 3585, ts: '2026-12-05T23:04:25.394Z', date: 'Dec 5, 2026, 5:04 PM CT', title: 'Leaving the Great Fire jaunt keeps the fire night', kind: 'fix',
+    items: [
+      'End the Great Fire jaunt and you stay in The Great Fire roam, at the same hour and place.',
+      'Before the fire names the day the town is set to, matching the date on the clock.',
+    ] },
+  { v: 3584, ts: '2026-12-05T23:04:25.394Z', date: 'Dec 5, 2026, 5:04 PM CT', title: '1871 roams: people walking near you are whole and sharp', kind: 'fix',
+    items: [
+      'In the Great Fire and After the fire roams, passers-by near you are full figures, not blurry stand-ins.',
+      'Their bundles ride on the shoulder as tied cloth, not a white box.',
+    ] },
+  { v: 3583, ts: '2026-12-05T22:09:26.028Z', date: 'Dec 5, 2026, 4:09 PM CT', title: '1871 downtown store blocks counted as homes', kind: 'fix',
+    items: [
+      'Each downtown store block now counts as one home, as the 1870 census counted every building anyone slept in.',
+      'The South Side now houses nearly all its 1871 people, ward by ward.',
+    ] },
+  { v: 3582, ts: '2026-12-05T19:49:47.647Z', date: 'Dec 5, 2026, 1:49 PM CT', title: '1871 below Twenty-second Street, street by street', kind: 'feature',
+    items: [
+      'Bridgeport and the South Side from Twenty-second to Thirty-first Street now follow the 1870 map\'s streets and names.',
+      'The Sixth Ward\'s unplatted tract east of Halsted Street stands open, as the map shows it.',
+      'South Side homes are now set ward by ward to the 1870 and 1871 counts.',
+    ] },
+  { v: 3581, ts: '2026-12-05T14:21:32.090Z', date: 'Dec 5, 2026, 8:21 AM CT', title: 'Everyone at home in 1871, by name', kind: 'feature',
+    items: [
+      'About 8,200 more 1871 directory names now live in the city: those listed by corner, block or street alone, or with a garbled number.',
+      'Cards say where about 2,300 people worked, and a workplace lists who worked there.',
+      'Every household is named, with names drawn from the directory and marked reconstructed.',
+    ] },
   { v: 3580, ts: '2026-12-05T12:25:46.503Z', date: 'Dec 5, 2026, 6:25 AM CT', title: '1871 rebuilt on 25-foot lots, with named residents', kind: 'feature',
     items: [
       'Houses stand on the period\'s 25-foot lots, matching 1871\'s building count in each division.',

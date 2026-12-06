@@ -28,6 +28,8 @@ const DEG = Math.PI / 180;
 const FIRE_ROAM_FROM = '1871-10-08T20:57';
 /** T-3893: where After the fire opens when its data has not loaded yet (after-fire.js AFTER_START). */
 const AFTER_ROAM_START = '1871-10-11T10:00';
+/** The fire roam's clock ends here (fire-clock.js CLOCK_TO); a later fire time is After the fire's. */
+const FIRE_ROAM_TO = '1871-10-10T04:00';
 
 import { createBoot, createCheckpoint, yieldToPaint } from './boot-phases.js';
 import { createForecast, createNetMeter, expectedBytes } from './boot-forecast.js';
@@ -3254,6 +3256,15 @@ async function boot() {
   // T-3377: `own` is the visitor's Season; `held` is a jaunt's, set for the outing and
   // given back by api.season.restore() (a choice made by hand ends the hold).
   const seasonState = { season: 'summer', date: null, treesShown: seasonPref.treesShown, own: seasonPref.season, held: null };
+  // T-3863 (the owner, 2026-12-05: "it says i am at before the fire and the date is not right"):
+  // Before the fire is the town on the visitor's own Season's day (8 October in the fall,
+  // 15 July in summer), so its card names that day, as the chip does, not a fixed 8 October.
+  const beforeRoamDay = () => timeNavMod.dayWords(seasonDate(seasonState.own, loaded.scene.target_date) || loaded.scene.target_date, LANG);
+  function paintBeforeRoam() {
+    if (String(YEAR) !== '1871') return;
+    const sub = document.querySelector('.welcome-actions[data-roams="3"] #home-roam > span');
+    if (sub) sub.textContent = beforeRoamDay();
+  }
   let structuresSeasoned = false;
   let seasonPlants = async () => null;
   /**
@@ -3329,6 +3340,7 @@ async function boot() {
     else world.setSun({ date: day, time: world.resolveTime(timeState.own, day).hhmm });
     paintChipDay(timeState.transient?.date);
     paintTime();
+    paintBeforeRoam();
     contextCity.setSeason?.(s);
     // T-3553: the people's season dress (humans.js), once they are mounted.
     api.humans?.setSeason?.(s);
@@ -4922,7 +4934,7 @@ async function boot() {
     // T-3555 (owner, 2026-11-12: "a living town at a phone's cost"): the town's people beyond
     // the built figures, the middle distance as instanced shared bodies and the far as cards
     // from one atlas (crowd.js). It reads who is out from the day above and draws nobody built.
-    api.crowd = createCrowd({ humans: api.humans, days: api.days, renderer, tier: detailLevel,
+    api.crowd = createCrowd({ humans: api.humans, days: api.days, renderer, tier: detailLevel, scene: daysScene,
       heightAt: (e, n) => figureGround(e, n), problems: layerProblems('humans'), run: daysScene === '1871',
       standable: api.standPlace ? (e, n) => api.standPlace.clear({ e, n }) : null,
       assetIds: [...new Set([...(inside?.people ?? []).map((x) => x.asset_id),
@@ -7072,7 +7084,7 @@ async function boot() {
   // the town in free roam. Its bar (fire-clock-view.js) and arithmetic (fire-clock.js) load on
   // first use; Leave puts the fire out and gives back the scene's own hour.
   const fireRoam = { bar: null, opening: false, edges: null, sky: { m: null, at: 0 }, scenes: null };
-  async function openFireRoam({ at = null, place = null, rate = 1 } = {}) {
+  async function openFireRoam({ at = null, place = null, rate = 1, keepJaunt = false } = {}) {
     if (String(YEAR) !== '1871' || fireRoam.opening) return false;
     fireRoam.opening = true;
     try {
@@ -7081,8 +7093,9 @@ async function boot() {
       const { mountFireClockBar } = fireView;
       fireRoam.view = fireView; // T-3893: the time window borrows the bar's burn-through words
       fireClockMod = clockMod; // T-3893: the time navigator reads the night's span and moments
-      // A jaunt runs its own fire hours: the clock is free roam's.
-      if (jauntRuntime?.state.jaunt) jauntRuntime.explore();
+      // A jaunt runs its own fire hours: the clock is free roam's. (One just finished, its
+      // last card still up, keeps the card: `keepJaunt`, from jauntHandoff.)
+      if (jauntRuntime?.state.jaunt && !keepJaunt) jauntRuntime.explore();
       // T-3863: the days after give way to the night itself.
       afterRoam.bar?.close();
       const anchorAt = (id) => (Array.isArray(loaded.scene.anchors) ? loaded.scene.anchors.find((a) => a.id === id) : null) ?? null;
@@ -7130,7 +7143,7 @@ async function boot() {
         },
         standingNow: () => clockMod.standing(api.fire.stateAt(walker.state.e, walker.state.n), minute(),
           { alightM: fireState.engine?.nearestAlight?.(walker.state.e, walker.state.n) ?? null }),
-        onLeave: () => { fireRoam.bar = null; fireRoam.scenes?.release(); if (!afterRoam.opening) void api.fire.set(null); },
+        onLeave: () => { fireRoam.bar = null; fireRoam.scenes?.release(); if (!afterRoam.opening) { void api.fire.set(null); giveBackSeason(); } },
         // The owner, 2026-11-28: distances as Settings has them (Imperial or Metric).
         units: () => hud.settings.units,
       });
@@ -7277,14 +7290,14 @@ async function boot() {
   const afterDoc = () => afterRoam.docLoading ??= fetch(new URL('fire/1871_after.json', resolveBases().dataBase))
     .then((r) => { if (!r.ok) throw Error(`after the fire: ${r.status}`); return r.json(); })
     .catch((err) => { afterRoam.docLoading = null; console.warn('[after fire] not drawn:', err?.message ?? err); return null; });
-  async function openAfterFire({ at = null, place = 'court-house' } = {}) {
+  async function openAfterFire({ at = null, place = 'court-house', keepJaunt = false } = {}) {
     if (String(YEAR) !== '1871' || afterRoam.opening) return false;
     afterRoam.opening = true;
     try {
       const [{ mountAfterFireBar }, mod, { isoOf: fireIso, minutesOf: fireMinutes }, { createFireRuins }, doc] = await Promise.all([
         import('./after-fire-view.js'), import('./after-fire.js'), import('./fire-map.js'), import('./fire-ruins.js'), afterDoc()]);
       if (!doc) return false;
-      if (jauntRuntime?.state.jaunt) jauntRuntime.explore();
+      if (jauntRuntime?.state.jaunt && !keepJaunt) jauntRuntime.explore();
       // The night's clock gives way to the days after (its Leave does not put the fire out here),
       // and a bar already up is closed before the time is set (its Leave neither).
       fireRoam.bar?.close();
@@ -7349,7 +7362,37 @@ async function boot() {
     fireState.engine?.setCellars?.(null);
     api.streetFurniture?.setBurnt?.(null);
     if (!jauntRuntime?.state.jaunt) api.humans?.releaseCrowd?.();
-    if (!fireRoam.opening && !afterRoam.opening) void api.fire.set(null);
+    if (!fireRoam.opening && !afterRoam.opening) { void api.fire.set(null); giveBackSeason(); }
+  }
+  // T-3863 (the owner, 2026-12-05: "i left the great fire and then it says i am at before the fire
+  // and the date is not right"): a jaunt left while the city burns (End, its last card, Look
+  // around) stays on the fire night, in The Great Fire roam at the fire's minute where the visitor
+  // stands (a fire time past the roam's clock, in After the fire). The jaunt's October season
+  // goes on with it; leaving the roam for Before the fire gives the visitor's own season back,
+  // so the chip's day and the roam marked Now always agree. Any other jaunt gives its light back.
+  function jauntHandoff() {
+    if (String(YEAR) !== '1871' || fireRoam.opening || afterRoam.opening || fireRoam.bar || afterRoam.bar) return false;
+    const iso = api.fire.time();
+    if (!iso || iso < FIRE_ROAM_FROM) return false;
+    const opened = iso < FIRE_ROAM_TO ? openFireRoam({ rate: 1, keepJaunt: true }) : openAfterFire({ at: iso, place: null, keepJaunt: true });
+    // A roam that could not open gives the jaunt's hour and season back, as the jaunt would have.
+    void opened.then((ok) => { if (!ok && !fireRoam.bar && !afterRoam.bar) { void api.fire.set(null, { light: false }).then(() => api.timeOfDay.restore()); giveBackSeason(); } },
+      () => { void api.fire.set(null, { light: false }).then(() => api.timeOfDay.restore()); giveBackSeason(); });
+    return true;
+  }
+  /** Out of a roam into the town: a season a jaunt left held goes back to the visitor's, unless a jaunt is taking over. */
+  function giveBackSeason() {
+    if (roamsYield) return;
+    const outing = jauntRuntime?.state;
+    if (outing?.jaunt && !['menu', 'outcome'].includes(outing.phase)) return;
+    void api.season.restore().then(() => paintBeforeRoam());
+  }
+  // A jaunt starting (or resumed) takes the clock: any roam open closes first, its season left to the jaunt.
+  let roamsYield = false;
+  function roamsYieldToJaunt() {
+    if (!fireRoam.bar && !afterRoam.bar) return;
+    roamsYield = true;
+    try { fireRoam.bar?.close(); afterRoam.bar?.close(); } finally { roamsYield = false; }
   }
   // The sky follows the day clock when it runs: relit every half hour of fire time, at most every two seconds.
   api.fire.onFire((iso) => {
@@ -7478,14 +7521,15 @@ async function boot() {
             tab.className = 'welcome-roam-tab'; tab.textContent = t('afterfire.roamTab');
             strong.replaceChildren(full, tab);
           }
-          const sub = roamBtn?.querySelector(':scope > span');
-          if (sub) sub.textContent = t('afterfire.beforeSub');
+          paintBeforeRoam();
           if (!fireBtn.querySelector('.menu-icon')) fireBtn.insertAdjacentHTML('afterbegin', iconSvg('night', 22));
           if (!afterBtn.querySelector('.menu-icon')) afterBtn.insertAdjacentHTML('afterbegin', iconSvg('day', 22));
           words(fireBtn, t('afterfire.fire'), t('afterfire.fireSub'));
           words(afterBtn, t('afterfire.welcome'), t('afterfire.welcomeSub'));
           if (head) head.textContent = t('afterfire.roams');
         }).catch(() => {});
+        // T-3863: Before the fire from Home is that roam: a fire or after-fire roam still open closes.
+        roamBtn?.addEventListener('click', () => { if (api.welcome?.state === 'world') { fireRoam.bar?.close(); afterRoam.bar?.close(); } });
         afterBtn.hidden = false;
         afterBtn.addEventListener('click', () => {
           if (!api.welcome?.enter('spawn')) return;
@@ -7608,7 +7652,10 @@ async function boot() {
       where(id) {
         if (id === 'fire') return { when: timeNavMod.whenWords(FIRE_ROAM_FROM, LANG), place: t('timenav.placeBarn') };
         if (id === 'after') return { when: timeNavMod.whenWords(afterRoam.clock ? fireMapIsoOf(afterRoam.clock.start) : AFTER_ROAM_START, LANG), place: t('timenav.placeCourt') };
-        return { when: timeNavMod.whenWords(`${loaded.scene.target_date}T${timeNavMod.hhmm(town.minute())}`, LANG), place: t('timenav.placeHere') };
+        // T-3863: the visitor's own Season's day and own hour, where Before the fire lands.
+        const ownDay = seasonDate(seasonState.own, loaded.scene.target_date) || loaded.scene.target_date;
+        const ownHour = world.resolveTime(timeState.own, ownDay).hhmm;
+        return { when: timeNavMod.whenWords(`${ownDay}T${timeNavMode() === 'town' ? timeNavMod.hhmm(town.minute()) : ownHour}`, LANG), place: t('timenav.placeHere') };
       },
       open(id) {
         holdTownClock();
@@ -8085,6 +8132,7 @@ async function boot() {
         enter(target, { resume = false } = {}) {
           jauntEntering = true;
           try {
+            roamsYieldToJaunt(); // T-3863: the jaunt takes the clock from a roam left open
             const ok = api.welcome.state === 'world' || (resume ? api.welcome.close() : api.welcome.enter(target.kind, target.id));
             // T-2630: a Jaunt started from the Navigator's Jaunts app pockets the device.
             if (ok) navigatorUi?.dock();
@@ -8118,6 +8166,8 @@ async function boot() {
         },
         // T-3377: a jaunt's own season, held for the outing and given back after.
         season: api.season,
+        // T-3863: or carried on into the fire roam, when the jaunt is left while the city burns.
+        handoff: () => jauntHandoff(),
         // T-3495: the everyday people held out while a jaunt is on, but for those its stop
         // calls for; Settings › Show › People hidden stays hidden either way.
         crowd: {
@@ -9442,7 +9492,7 @@ async function boot() {
         // change to the other roam modes"): in 1871 Free roam is three roams, any of them reached
         // from inside another; `current` marks the one the visitor is in.
         roams: () => (String(YEAR) !== '1871' ? null : [
-          { id: 'before', current: !fireRoam.bar && !afterRoam.bar,
+          { id: 'before', current: !fireRoam.bar && !afterRoam.bar, sub: beforeRoamDay(),
             go: () => { fireRoam.bar?.close(); afterRoam.bar?.close(); navigatorUi?.dock(); } },
           { id: 'fire', current: !!fireRoam.bar,
             go: () => { navigatorUi?.dock(); void openFireRoam({ at: FIRE_ROAM_FROM, place: 'fire_oleary_barn', rate: 1 }); } },

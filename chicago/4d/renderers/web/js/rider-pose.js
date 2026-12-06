@@ -25,7 +25,8 @@ const wp = (bone, out = new THREE.Vector3()) => bone.getWorldPosition(out);
 
 /** Turn `bone` in the world so that the direction `from` becomes `to` (both world vectors). */
 function turnToward(bone, from, to) {
-  if (from.lengthSq() < 1e-12 || to.lengthSq() < 1e-12) return;
+  // T-3553: nor a direction that is not a number (NaN fails every comparison): a limb so turned is drawn nowhere.
+  if (!(from.lengthSq() >= 1e-12) || !(to.lengthSq() >= 1e-12)) return;
   _q.setFromUnitVectors(from.clone().normalize(), to.clone().normalize());
   bone.parent.getWorldQuaternion(_p);
   const local = _p.clone().invert().multiply(_q).multiply(_p);

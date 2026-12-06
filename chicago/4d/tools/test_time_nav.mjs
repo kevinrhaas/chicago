@@ -48,6 +48,8 @@ ok(tn.hhmm(16 * 60 + 20.9) === '16:20' && tn.minutesOf('16:20') === 980, 'the ho
 ok(tn.dayLine('1904-07-01') === 'FRI · 1 JULY 1904', `1 July 1904 was a Friday: ${tn.dayLine('1904-07-01')}`);
 ok(tn.dayLine('1871-10-08') === 'SUN · 8 OCTOBER 1871', `8 October 1871 was a Sunday: ${tn.dayLine('1871-10-08')}`);
 ok(tn.dayLine('1835-07-01') === 'WED · 1 JULY 1835' && tn.dayLine('1812-08-15') === 'SAT · 15 AUGUST 1812', 'every scene\'s weekday');
+ok(tn.dayWords('1871-10-08') === 'Sunday 8 October' && tn.dayWords('1871-07-15') === 'Saturday 15 July', `T-3863: a roam's day: ${tn.dayWords('1871-07-15')}`);
+ok(tn.dayWords('1871-10-08', 'es') === 'Domingo 8 de octubre', `T-3863: in Spanish as the string had it: ${tn.dayWords('1871-10-08', 'es')}`);
 ok(/^DOM · 8 OCTUBRE 1871$/.test(tn.dayLine('1871-10-08', 'es')), `in Spanish: ${tn.dayLine('1871-10-08', 'es')}`);
 {
   const from = fireMinutes(fc.CLOCK_FROM), to = fireMinutes(fc.CLOCK_TO);

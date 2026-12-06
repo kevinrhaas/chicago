@@ -4330,11 +4330,11 @@
    ],
    "at": {
     "local": [
-     -1777,
-     -4107.5
+     -1777.77,
+     -4109.35
     ],
     "bearing": 0.0,
-    "basis": "along Sampson's Canal, its east bank, its piles in rows beside the slip, in the block between two of the plan's cross streets (T-3880); the yard's spot and size are this project's"
+    "basis": "along Sampson's Canal, its east bank, its piles in rows beside the slip, in the block between two of the plan's cross streets (T-3880); the yard's spot and size are this project's; T-4016: moved 2 m to the nearest clear ground off the streets drawn below Twenty-second Street"
    },
    "where": "the lumber district, on Sampson's Canal, its east bank (Mitchell 1870), north of the South Branch between Halsted and Reuben streets",
    "form": {
@@ -13877,11 +13877,11 @@
    "liberty": "L-1871-places-4007",
    "at": {
     "local": [
-     1934.5,
-     -5155.6
+     1949.28,
+     -5149.48
     ],
     "bearing": 66.0,
-    "basis": "on Cottage Grove Avenue's east side at Twenty-ninth Street's line, its front to the avenue"
+    "basis": "on Cottage Grove Avenue's east side at Twenty-ninth Street's line, its front to the avenue; T-4016: moved 16 m to the nearest clear ground off the streets drawn below Twenty-second Street"
    },
    "where": "east side of Cottage Grove Avenue, near Twenty-ninth Street",
    "form": {
@@ -15929,10 +15929,10 @@
    ],
    "at": {
     "local": [
-     1262.58,
-     -4353.74
+     1253.99,
+     -4348.09
     ],
-    "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Twenty-fifth not drawn by name: taken at the address grid's line, then the plan's nearest drawn street)",
+    "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Twenty-fifth not drawn by name: taken at the address grid's line, then the plan's nearest drawn street); T-4016: at its named corner of the streets T-4016 drew",
     "division": "s",
     "ns": "Indiana",
     "ew": "Twenty-fifth",
@@ -16371,10 +16371,10 @@
    ],
    "at": {
     "local": [
-     -3273.91,
-     2737.4
+     -3276.74,
+     2734.57
     ],
-    "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Robey, North not drawn by name: taken at the address grid's line, then the plan's nearest drawn street)",
+    "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Robey, North not drawn by name: taken at the address grid's line, then the plan's nearest drawn street); T-4017: moved 4 m to the nearest clear ground off the streets drawn west of the North Branch",
     "division": "w",
     "ns": "Robey",
     "ew": "North",
@@ -18200,10 +18200,10 @@
    ],
    "at": {
     "local": [
-     1255.3,
-     -4150.04
+     1246.65,
+     -4143.22
     ],
-    "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Twenty-fourth not drawn by name: taken at the address grid's line, then the plan's nearest drawn street)",
+    "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Twenty-fourth not drawn by name: taken at the address grid's line, then the plan's nearest drawn street); T-4016: at its named corner of the streets T-4016 drew",
     "division": "s",
     "ns": "Indiana",
     "ew": "Twenty-fourth",
@@ -19101,9 +19101,9 @@
    "at": {
     "local": [
      -2412.1,
-     1945.7
+     1947.7
     ],
-    "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Ashland not drawn by name: taken at the address grid's line, then the plan's nearest drawn street)",
+    "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Ashland not drawn by name: taken at the address grid's line, then the plan's nearest drawn street); T-4017: moved 2 m to the nearest clear ground off the streets drawn west of the North Branch",
     "division": "w",
     "ns": "Ashland",
     "ew": "Milwaukee",
@@ -21922,10 +21922,10 @@
    ],
    "at": {
     "local": [
-     1277.31,
-     -5159.54
+     1268.19,
+     -4959.19
     ],
-    "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Twenty-ninth not drawn by name: taken at the address grid's line, then the plan's nearest drawn street)",
+    "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Twenty-ninth not drawn by name: taken at the address grid's line, then the plan's nearest drawn street); T-4016: at its named corner of the streets T-4016 drew",
     "division": "s",
     "ns": "Indiana",
     "ew": "Twenty-ninth",
@@ -26662,11 +26662,11 @@
    ],
    "at": {
     "local": [
-     -228.11,
-     -4071.75
+     -240.84,
+     -4059.02
     ],
     "bearing": 57.85,
-    "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007)"
+    "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007); T-4016: moved 18 m to the nearest clear ground off the streets drawn below Twenty-second Street"
    },
    "where": "No. 336 Archer Avenue",
    "form": {
@@ -27759,11 +27759,11 @@
    ],
    "at": {
     "local": [
-     -868.71,
-     -4474.34
+     -861.32,
+     -4477.4
     ],
     "bearing": 57.85,
-    "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007)"
+    "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007); T-4016: moved 8 m to the nearest clear ground off the streets drawn below Twenty-second Street"
    },
    "where": "No. 530 Archer Avenue",
    "form": {
@@ -31394,11 +31394,11 @@
    ],
    "at": {
     "local": [
-     -111.04,
-     -3996.99
+     -109.19,
+     -3996.22
     ],
     "bearing": 57.85,
-    "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007)"
+    "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007); T-4016: moved 2 m to the nearest clear ground off the streets drawn below Twenty-second Street"
    },
    "where": "No. 305 Archer Avenue",
    "form": {
@@ -32507,11 +32507,11 @@
    ],
    "at": {
     "local": [
-     -1959.7,
-     -4195.0
+     -1974.48,
+     -4201.12
     ],
     "bearing": 90.0,
-    "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007)"
+    "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007); T-4016: moved 16 m to the nearest clear ground off the streets drawn below Twenty-second Street"
    },
    "where": "foot of Loomis",
    "form": {
