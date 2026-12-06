@@ -1947,6 +1947,7 @@ const loadSound = (early = false) => (api.soundReady ??= import('./sound.js')
       // T-3865: 1871's fire, crowd and bell (city-audio.js), read only by that layer.
       groundAt: (e, n) => api.terrain?.surfaceHeight?.(e, n),
       get city1871() { return YEAR === '1871' ? cityHeard1871() : null; } }),
+    walls: () => api.soundWalls ?? null, // T-4037: heard through the walls between
     workEnvironment: () => {
       const time = api.timeOfDay?.current, [h, m] = String(time?.hhmm ?? '').split(':').map(Number);
       return { scene: YEAR, date: time?.date, hour: Number.isFinite(h) ? h + (m || 0) / 60 : null,
@@ -4975,6 +4976,7 @@ async function boot() {
           visitor: () => (walker.state.flying ? null : { e: walker.state.e, n: walker.state.n }),
           ear: () => camera.position,
           speech: () => api.sound?.speech ?? null,
+          walls: () => api.sound?.walls ?? null, // T-4037: heard through the walls between
           // Nobody speaks over a jaunt's voice, nor while a story or question card is open; and in
           // 1871 nobody chats on the fire night or in the ruins after it (city-audio.js has the
           // night's shouting and hush; the recorded words are an ordinary day's).
@@ -5966,22 +5968,32 @@ async function boot() {
   // or chimney ... you should fly over or around"): what a flight must clear. Every drawn
   // structure's whole box (chimneys, towers, cresting) over its footprint, and the context
   // city's stand-ins, indexed once and again only when the drawn set changes.
+  // Each drawn structure's box in the world: its top, its foot and its plan rectangle (T-3734; T-4037
+  // reads the tops too, for the walls the town's sounds are heard through).
+  function drawnBoxes() {
+    const corner = new THREE.Vector3(), out = new Map();
+    for (const [id, box] of Object.entries(buildings.instanceBounds())) {
+      const matrix = buildings.matrixOf(id);
+      if (!matrix) continue;
+      let top = -Infinity, bottom = Infinity;
+      const rect = [];
+      for (const [x, z] of [[box.min[0], box.min[2]], [box.max[0], box.min[2]], [box.max[0], box.max[2]], [box.min[0], box.max[2]]]) {
+        corner.set(x, box.max[1], z).applyMatrix4(matrix); top = Math.max(top, corner.y); rect.push([corner.x, -corner.z]);
+        corner.set(x, box.min[1], z).applyMatrix4(matrix); bottom = Math.min(bottom, corner.y);
+      }
+      out.set(id, { top, bottom, rect });
+    }
+    return out;
+  }
+  const drawnStamp = () => `${Object.keys(buildings.instanceBounds()).length}|${contextCity?.census?.buildings ?? 0}|${contextCity?.group?.uuid ?? ''}`;
   const skyline = createSkyline({
     ground: (e, n) => walker.surfaceAt?.(e, n) ?? terrain.surfaceHeight(e, n),
-    stamp: () => `${Object.keys(buildings.instanceBounds()).length}|${contextCity?.census?.buildings ?? 0}|${contextCity?.group?.uuid ?? ''}`,
+    stamp: drawnStamp,
     sources: () => {
       const outlines = new Map();
       for (const f of footprints) { if (!outlines.has(f.id)) outlines.set(f.id, []); outlines.get(f.id).push(f.pts); }
-      const corner = new THREE.Vector3(), list = [];
-      for (const [id, box] of Object.entries(buildings.instanceBounds())) {
-        const matrix = buildings.matrixOf(id);
-        if (!matrix) continue;
-        let top = -Infinity, bottom = Infinity;
-        const rect = [];
-        for (const [x, z] of [[box.min[0], box.min[2]], [box.max[0], box.min[2]], [box.max[0], box.max[2]], [box.min[0], box.max[2]]]) {
-          corner.set(x, box.max[1], z).applyMatrix4(matrix); top = Math.max(top, corner.y); rect.push([corner.x, -corner.z]);
-          corner.set(x, box.min[1], z).applyMatrix4(matrix); bottom = Math.min(bottom, corner.y);
-        }
+      const list = [];
+      for (const [id, { top, bottom, rect }] of drawnBoxes()) {
         const own = outlines.get(id);
         // A structure with no walls of its own (a bridge, a pen) counts only where it stands tall.
         if (own) for (const pts of own) list.push({ pts, top });
@@ -5992,6 +6004,47 @@ async function boot() {
     },
   });
   api.skyline = skyline;
+  // T-4037 (the owner, 2026-12-06, from The Dark Mod's sound through areas and portals): the walls
+  // the town's sounds are heard through (sound-walls.js). The buildings' outlines and tops, the
+  // stockades as enclosures, each structure's doors and gates from Interact, a covered tunnel and a
+  // closed cab as places of their own; the 1871 city's own index for its thousands of rows.
+  void import('./sound-walls.js').then(({ createSoundWalls, openness }) => {
+    const pointOf = (at) => (Array.isArray(at) ? { e: at[0], n: at[1] } : at && Number.isFinite(at.e) ? { e: at.e, n: at.n } : null);
+    api.soundWalls = createSoundWalls({
+      // The scene's own structures, again as their models load (their tops are the drawn boxes').
+      stamp: () => `${footprints.length}|${footprints.wallsVersion ?? 0}|${Object.keys(buildings.instanceBounds()).length}`,
+      obstacles: () => {
+        const boxes = drawnBoxes(), list = [];
+        for (const f of footprints) {
+          if (f.ground) continue;
+          list.push({ id: f.id, pts: f.pts, top: boxes.get(f.id)?.top, kind: Array.isArray(f.walls) ? 'enclosure' : 'building' });
+        }
+        return list;
+      },
+      // The context rows, apart: thousands, indexed once per context build.
+      contextStamp: () => (typeof contextCity?.footprintsNear === 'function' ? 'near' : contextCity?.group?.uuid ?? ''),
+      context: () => (typeof contextCity?.footprintsNear === 'function' ? [] : contextCity?.skyline?.() ?? []),
+      near: (e, n) => (typeof contextCity?.footprintsNear === 'function' ? contextCity.footprintsNear(e, n) : null),
+      openings: (id) => {
+        const out = [];
+        for (const t of interactions.list) {
+          if (t.structureId !== id || (t.kind !== 'door' && t.kind !== 'gate')) continue;
+          const p = pointOf(t.at);
+          if (p) out.push({ ...p, open: openness(t) });
+        }
+        return out;
+      },
+      special: (eye) => {
+        const ride = api.townTransport?.ride;
+        if (ride?.inCab) {
+          const door = ride.actor?.assembly?.door;
+          return { kind: 'cab', id: `cab:${ride.actor?.id ?? ''}`, openings: door ? [{ e: eye.e, n: eye.n, open: Number.isFinite(door.fraction) ? door.fraction : door.state === 'open' ? 1 : 0 }] : [] };
+        }
+        return api.tunnels1871?.soundPlace?.(eye) ?? null;
+      },
+      groundAt: (e, n) => terrain.surfaceHeight(e, n),
+    });
+  }).catch(() => { api.soundWalls = null; });
   travel = createTravel({
     walker, intent, hud, settings: hud.settings, router, terrain, footprints,
     focusPoint, structurePosition, clearance: skyline,
