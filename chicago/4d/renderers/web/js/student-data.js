@@ -20,11 +20,17 @@
  * It stays off until this policy has been read by the owner and a school has the
  * agreement (docs/STUDENT-DATA-AGREEMENT.md).
  */
+import { hasPlacesRules } from './places-firebase.js';
 import { deleteClassData } from './classes.js';
 
 /** Documents keyed by the account's uid: readers (reading age), people (your own person),
  * visitors (the owner's visitor list: your email, how you signed in, when, which years). */
 export const ACCOUNT_DOCS = Object.freeze(['readers', 'people', 'visitors']);
+const placesAccountDocs = Object.freeze([...ACCOUNT_DOCS, 'visitorIdentityLinks']);
+export function accountDocsFor(projectId) {
+  return hasPlacesRules(projectId) ? placesAccountDocs : ACCOUNT_DOCS;
+}
+
 /** Rows that carry the account's uid: visits (one per year entered), bugs (your reports). */
 export const ACCOUNT_ROWS = Object.freeze(['visits', 'bugs']);
 
@@ -81,7 +87,7 @@ export async function deleteMyData({ projectId, account, fetchFn = globalThis.fe
     failed.push(...classes.failed);
   } catch { failed.push('classes'); }
 
-  for (const collection of ACCOUNT_DOCS) {
+  for (const collection of accountDocsFor(projectId)) {
     try {
       const res = await fetchFn(`${base}/${collection}/${encodeURIComponent(uid)}`, { method: 'DELETE', headers: auth });
       // Firestore answers a delete of a missing document with 200 as well.

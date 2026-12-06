@@ -157,6 +157,41 @@ await test('T-3377: a jaunt\'s ambience holds its season for the outing and its 
   await plain.start('walk'); plain.next(); active.onArrive(active.token); plain.end(); await settle();
   assert.deepEqual(calls, [], 'a jaunt with no ambience never touches the visitor\'s light');
 });
+await test('T-3863: leaving a jaunt lets the page carry its light on (the fire night), parking it never does', async () => {
+  const doc = structuredClone(walk);
+  doc.ambience = { hour: 'dusk', season: 'fall' };
+  const calls = [], offered = [];
+  const hour = { set: (v, o) => { calls.push(['hour', v]); }, restore: () => { calls.push(['hour-back']); } };
+  const season = { set: (v) => { calls.push(['season', v]); }, restore: () => { calls.push(['season-back']); } };
+  let active, take = true;
+  const travel = { mode: 'walk', setMode(v) { this.mode = v; }, go(target, hooks) { active = hooks; return true; }, stop() { active = null; } };
+  const settle = () => new Promise(r => setTimeout(r, 0));
+  const handoff = ({ jaunt, stop }) => { offered.push([jaunt.id, stop?.id ?? null]); return take; };
+  const controller = createJaunts({ load: async () => doc, resolve: x => x, place: () => true, enter: () => true, travel, hour, season, handoff,
+    render() {}, showMenu() {}, openDetail() {}, closeDetail() {}, onError: e => { throw e; } });
+  await controller.start('walk'); await settle();
+  controller.menu(); await settle();
+  if (controller.state.phase === 'menu' && controller.state.jaunt) {
+    assert.deepEqual(offered, [], 'a jaunt parked at the menu is not left');
+    assert.deepEqual(calls.slice(-2), [['hour-back'], ['season-back']], 'parked, its light is given back');
+    controller.resume(); await settle();
+  }
+  calls.length = 0; offered.length = 0;
+  await controller.start('walk'); await settle();
+  calls.length = 0;
+  controller.end(); await settle();
+  assert.equal(offered.length, 1, 'End offers the light once');
+  assert.equal(offered[0][0], doc.id, 'with the jaunt left');
+  assert.deepEqual(calls, [], 'taken over: nothing is given back here');
+  controller.explore(); await settle();
+  assert.equal(offered.length, 1, 'and not offered again');
+  take = false; calls.length = 0;
+  await controller.start('walk'); await settle();
+  calls.length = 0;
+  controller.explore(); await settle();
+  assert.equal(offered.length, 2, 'Look around offers it too');
+  assert.deepEqual(calls, [['hour-back'], ['season-back']], 'declined, the light is given back as ever');
+});
 await test('T-3459: a dated stop holds its date\'s season from the first scene, and a later date in another season changes it', async () => {
   assert.deepEqual(['1812-01-02', '1812-03-10', '1812-04-06', '1812-05-31', '1812-06-17', '1812-08-15', '1812-09-01', '1812-11-30', '1812-12-25']
     .map(seasonOfDate), ['winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'fall', 'fall', 'winter']);

@@ -148,9 +148,13 @@ async function runQuery(projectId, idToken, structuredQuery, fetchFn = fetch) {
   if (!res.ok) throw new Error(`The visitor list did not load (${res.status}).`);
   const rows = await res.json();
   return rows.filter(row => row.document).map(row => ({
-    id: row.document.name.split('/').pop(),
     ...fromFields(row.document.fields),
+    id: row.document.name.split('/').pop(),
   }));
+}
+
+export function listVisitorIdentityLinks({ projectId, idToken }) {
+  return runQuery(projectId, idToken, { from: [{ collectionId: 'visitorIdentityLinks' }] });
 }
 
 /** List visitor profiles, most recent first, for authorized console staff. */

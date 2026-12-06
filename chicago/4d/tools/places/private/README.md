@@ -34,11 +34,19 @@ Independent Firebase projects may assign different UIDs to the same Google accou
 
 To repeat, start two fresh Firebase Authentication emulators on loopback, named `demo-places-canonical` and `demo-places-isolated`. Run `node tools/places/private/test-fixture-routing.mjs SOURCE_HOST:PORT DEV_HOST:PORT` using their 127.0.0.1 addresses. This creates disposable emulator fixtures only. Simulated Google sign-in exercises provider/UID matching. It does not verify consent or redirect behavior with Google's live OAuth service. A real cutover would also require a reviewed enrollment process that handles concurrency, disabled/deleted accounts and other login methods. No identity migration or account-linking endpoint ships with this preview.
 
-The isolated Visitors console can filter the records in its own database. A future combined staff view must authorize each project independently with its own session, retain the environment and project on each visit, and join people only by a verified canonical UID. An unreadable environment should appear unavailable. Private library entries must stay outside this aggregation.
+The optional combined staff view below preserves each visit’s source project. Private library entries stay outside the visitor records.
 
 ### Hosted worker decision
 
 The starter is a gateway and its Cloud Play machines are temporary GPU instances. Its checked-in Cloud Run deployment has 1 CPU, 256 MiB of memory and no durable library volume. The bounded Blender worker requires Linux CPU affinity/resource limits, private scratch, a persistent single-writer database and an authenticated route through the starter. The local Linux rehearsal meets those conditions for testing. The Spark web app and Firestore rules do not supply that worker or volume. A no-new-spend hosted trial needs the owner to identify an existing always-on Linux host and private persistent volume approved for scans, with a dev-only route, or keep hosted import disabled. Enabling private upload requires separate readiness and ownership verification on that host.
+
+### Staff visitor sources in a private preview
+
+The preview generator accepts the existing dev web app config or an object with explicit `dev` and `canonical` web app configs. Only the latter enables the combined view on the preview's `walk/visitors.html`. Both registered app identities are checked. Each source opens a separately named Firebase Auth session. Its own Firestore rules authorize staff reads. The environment filter uses each visit's recorded site. Missing attribution stays unknown. Source status accompanies exports, including partial or empty results.
+
+Only a trusted enrollment service or operator may issue an isolated `visitorIdentityLinks/<dev uid>` document after verifying the canonical account and the dev provider account. Store `canonicalProject` and `canonicalUid` as strings. Clients cannot issue or update links. The account can read and delete its own link through its isolated project; Delete my saved data removes it. Until a verified link exists, people retain their project-qualified IDs. Retire the link if either identity is unlinked or recreated. The public launcher and shared rules publisher do not configure this view.
+
+For the browser acceptance check, start two fresh loopback Auth/Firestore pairs under `demo-places-canonical` and `demo-places-isolated`. Use shared baseline rules for the first and isolated Places rules for the second, with a fixture owner separate from the viewers. From `chicago/4d`, run `node tools/places/private/test_visitor_sources.mjs CANONICAL_AUTH_HOST:PORT CANONICAL_FIRESTORE_HOST:PORT DEV_AUTH_HOST:PORT DEV_FIRESTORE_HOST:PORT`. The browser uses the vendored SDK and real fixture downloads. The check accepts only loopback hosts and sends no email.
 
 ## Geometry review in the local service
 
