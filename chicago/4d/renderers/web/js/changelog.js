@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3590, ts: '2026-12-06T17:37:50.077Z', date: 'Dec 6, 2026, 11:37 AM CT', title: 'Find the businesses of 1871 Chicago', kind: 'feature',
+    items: [
+      'Find 24 additional listings by name, trade or old address in Go to or Map.',
+      'Inspect evidence for seven storefronts and the printed addresses for Farmers Hotel and Bradley & Banks.',
+      'Follow 26 owners or partners and one cashier between People and businesses. Read clearer arrival labels. Open Guide’s controls from Settings.',
+    ] },
   { v: 3589, ts: '2026-12-06T17:22:36.705Z', date: 'Dec 6, 2026, 11:22 AM CT', title: 'Review detached surfaces in private Places', kind: 'feature',
     items: [
       'In the local private importer, select and name detached surfaces, approve corrections and preview a textured shell and restored pieces.',
