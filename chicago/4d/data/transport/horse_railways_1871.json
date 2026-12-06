@@ -115,14 +115,14 @@
    "asset_id": "mahoney_patrick_1835",
    "dress_of": [
     "hh_1871_dekoven_059_1",
-    "hh_1871_canal_street_008_10",
+    "hh_1871_canal_street_013_1",
     "hh_1871_city_13_003_1",
-    "hh_1871_north_clark_023_1",
+    "hh_1871_north_clark_013_1",
     "hh_1871_state_madison_036_1",
-    "hh_1871_west_madison_038_1",
-    "hh_1871_city_11_003_10",
+    "hh_1871_west_madison_006_1",
+    "hh_1871_city_11_006_1",
     "hh_1871_south_clark_012_1",
-    "hh_1871_kilgubbin_009_10",
+    "hh_1871_kilgubbin_001_1",
     "hh_1871_water_works_013_1"
    ]
   },
@@ -133,12 +133,12 @@
     "hh_1871_archer_road_017_1",
     "hh_1871_south_wabash_035_1",
     "hh_1871_union_park_009_1",
-    "hh_1871_union_park_006_1",
+    "hh_1871_union_park_002_1",
     "hh_1871_state_madison_107_1",
     "hh_1871_west_madison_050_1",
     "hh_1871_north_clark_083_1",
     "hh_1871_west_madison_094_1",
-    "hh_1871_north_clark_080_1"
+    "hh_1871_north_clark_001_1"
    ]
   },
   "grade": "reconstructed",
@@ -13329,7 +13329,7 @@
     "hotel": "briggs_house_1871",
     "depot": "union_depot_west_side_1871",
     "stand_from_door_m": [
-     18.3,
+     19.1,
      15.9
     ],
     "way": "North on Fifth Avenue from the Briggs House, west over the Lake Street bridge, south on Clinton Street, east on Monroe and north up Canal Street past the depot, and back over the Madison Street bridge.",
@@ -13340,8 +13340,8 @@
     "basis": "Edwards' 1871 directory: 'Parmelee's line of omnibusses run from all the principal hotels to the railroad depots on the departure of each train, and from the depots to the hotels on the arrival of each train.' Four runs are drawn, each between one of the principal hotels the city builds and a depot, two omnibuses on each: which hotel goes to which depot, the streets between, the stands at the doors and the times are reconstructed, since no train times or routes were read (L-1871-omnibus-runs-3898). Their stable stood at Jackson and Franklin Streets (Andreas p. 719).",
     "loop": [
      [
-      338.33,
-      -215.91
+      338.27,
+      -211.86
      ],
      [
       337.14,
@@ -13698,7 +13698,7 @@
     ],
     "cusp_m": [
      0.0,
-     1522.1
+     1518.05
     ],
     "length_m": 2355.51,
     "sources": [
