@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3589, ts: '2026-12-06T17:22:36.705Z', date: 'Dec 6, 2026, 11:22 AM CT', title: 'Review detached surfaces in private Places', kind: 'feature',
+    items: [
+      'In the local private importer, select and name detached surfaces, approve corrections and preview a textured shell and restored pieces.',
+    ] },
   { v: 3588, ts: '2026-12-06T17:02:06.917Z', date: 'Dec 6, 2026, 11:02 AM CT', title: 'Join the Places import waitlist', kind: 'feature',
     items: [
       'Join the Places import waitlist. Once invited and the service is available, you can check a textured MatterPak and save a private preview.',
