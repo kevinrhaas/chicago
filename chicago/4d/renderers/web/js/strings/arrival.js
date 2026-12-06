@@ -14,13 +14,20 @@ export default register('arrival', {
   'title.6': 'Approaching Chicago, {year}',
   'title.7': 'Locating your destination',
   'screen.head': 'Screen 01 · Arrival sequence',
-  'screen.link': 'Link',
+  // Teen playtest, 2026-12-05: "T-00:16", "payload" and "link" are a control room's words. The
+  // readout says what is downloading, how fast, and how long is left, in plain words.
+  'screen.link': 'Live',
   'card.default': 'Drawing on previously researched sources',
-  'readout.payload': 'Payload',
-  'readout.link': 'Link',
-  'readout.eta': 'ETA',
+  'readout.payload': 'Download',
+  'readout.link': 'Speed',
+  'readout.eta': 'Time left',
+  'eta.unknown': 'Working it out',
+  'eta.soon': 'Almost there',
+  'eta.seconds': 'Under a minute',
+  'eta.minute': 'About a minute',
+  'eta.minutes': 'About {n} minutes on this connection',
   'readout.years': 'Years to go',
-  'readout.locked': 'LOCKED',
+  'readout.locked': 'Arrived',
   'timestream.head': 'Time-stream',
   'sub.loading': 'Loading the scene…',
   ready: 'Ready to explore.',
@@ -33,7 +40,10 @@ export default register('arrival', {
   'eyebrow.1812': 'The first Fort Dearborn',
   'eyebrow.1871': 'Chicago before the fire',
   'eyebrow.other': 'Chicago through time',
-  'intro.1871': 'Destination locked: Chicago, {dated}, before the fire. Explore a city baseline of varied period buildings, streets, walks and bridges. Grade: Reconstructed. Individual properties are still being researched.',
+  // The teen playtest (2026-12-05): said as a visitor's invitation, not a status report. True to
+  // data/context/1871.json: its streets are from maps of the time, its ~59,000 houses generic
+  // period forms (L-1871-city-baseline), and the named buildings their records' own.
+  'intro.1871': 'Chicago, {dated}. Walk the city, or pick a time below: the night before the Great Fire, the fire, or the ruins after. The streets follow maps of the time. Most houses are typical buildings of the period, not the real ones. The named buildings come from old maps, records and pictures.',
   intro: 'Destination locked: {place}, {dated}. Reconstructed from the sources under Sources.',
   'preparing': 'Preparing Chicago, {year}',
   // T-2616's failure state.

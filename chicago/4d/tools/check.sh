@@ -1067,6 +1067,12 @@ step "Every person placed in town is named by the look tag, found, and followed 
   node tools/test_person_interaction.mjs
 step "Every person's name fits their floating name card; on by default, a tap opens their card (T-3614)" \
   node tools/test_name_cards.mjs
+step "A click or tap near a person picks them, a moving one most easily, in front of the wall behind (teen playtest)" \
+  node tools/test_figure_pick.mjs
+step "The person looked at or carded waits and faces the visitor, never one followed or walked into (teen playtest)" \
+  node tools/test_person_attention.mjs
+step "A seat is one plain sentence outside Expert, never a stronger claim than the ladder's (teen playtest)" \
+  node tools/test_seat_plain.mjs
 selftest "…incompatible skeletons, missing slots and morphs, duplicate clips, non-metric scale, missing provenance and L1 refused by name" \
   python3 tools/human_contract.py --self-test
 step "Every human GLB is the one the browser measured: sha256 and verdicts in data/humans/fixture.measure.json (T-1787)" \
@@ -5194,6 +5200,8 @@ step "1871 buildings, crossings and generated surfaces are spatially coherent" \
 
 selftest "1871 browser acceptance harness rejects broken contracts" \
   node tools/smoke_city_1871.mjs --self-test
+step "1871 quay approaches update only existing deck waypoints (T-4019)" \
+  node tools/test_quay_access_1871.mjs
 
 # T-3687: the Great Fire's map and clock. Every timed place cites a source and lies in the
 # burnt district, every hour falls inside the fire, and the local outlines are re-derived

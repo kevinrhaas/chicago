@@ -44,6 +44,7 @@
     {
       "id": "forks",
       "label": "The forks, from Wolf Point",
+      "short": "The forks at Wolf Point",
       "local_e": -100.0,
       "local_n": -28.0,
       "yaw_deg": 75.0
@@ -110,6 +111,7 @@
     {
       "id": "fort_dearborn",
       "label": "Fort Dearborn, from the south-west",
+      "short": "Fort Dearborn",
       "local_e": 1100,
       "local_n": 175,
       "yaw_deg": 45

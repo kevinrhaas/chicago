@@ -249,7 +249,7 @@ export function roamScenes(doc) {
 /** The stop whose scene plays for `visitor` at `minute`: the nearest in its hour within reach
  *  (STOP_KEEP_M for the one already playing, `current`), or null. */
 export function stopAt(stops, { visitor, minute, current = null } = {}) {
-  // Nobody comes out to watch before the barn has caught (free roam opens three minutes before).
+  // Nobody comes out to watch before nine, when the barn is ablaze (free roam opens at 8:50).
   if (!visitor || !Number.isFinite(minute) || minute < FIRE_START_MIN) return null;
   let best = null;
   for (const st of stops ?? []) {

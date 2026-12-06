@@ -1,4 +1,14 @@
 export const CHANGELOG = [ // newest first
+  { v: 3592, ts: '2026-12-06T22:07:45.488Z', date: 'Dec 6, 2026, 4:07 PM CT', title: 'Walk onto more 1871 riverfront docks', kind: 'fix',
+    items: [
+      'Fifteen dock approaches lead around grain elevators and works instead of through them.',
+    ] },
+  { v: 3591, ts: '2026-12-06T22:02:36.083Z', date: 'Dec 6, 2026, 4:02 PM CT', title: 'An easier first visit: tour, people, jaunts, a first look', kind: 'improvement',
+    items: [
+      'Watch a 1-minute film before signing in; the tour turns you to what it names and waits while you read.',
+      'People are easier to click, wait while you talk, and Go to lands you facing them.',
+      'Jaunts set you down when they end, say when they fly, and the Great Fire starts at a faster pace.',
+    ] },
   { v: 3590, ts: '2026-12-06T17:37:50.077Z', date: 'Dec 6, 2026, 11:37 AM CT', title: 'Find the businesses of 1871 Chicago', kind: 'feature',
     items: [
       'Find 24 additional listings by name, trade or old address in Go to or Map.',
