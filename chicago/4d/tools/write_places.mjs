@@ -104,7 +104,11 @@ function catalogPage(source, base, items, links, preview) {
     .replace(/(<p class="hero-lede" id="hero-lede">).*?<\/p>/, '$1Explore real rooms captured in 3D.</p>')
     .replace(/<p class="hero-note">.*?<\/p>/, '')
     .replace(/(<h2 id="years-title">).*?<\/h2>/, '$1Places to explore</h2>')
-    .replace(/<span class="years-count"[^>]*>.*?<\/span>/, '')
+    .replace(/<span class="years-count"[^>]*>.*?<\/span>/, '<button type="button" class="tool" id="import-open">Join the import waitlist</button><span id="import-invitation" role="status"></span>')
+    .replace('</body>', read(path.join(renderer, 'portal/places-import.html')) + '</body>')
+    .replace('<script type="module"', '<script type="importmap">' + JSON.stringify({ imports: {
+      three: './walk/vendor/three-0.185.1/three.module.js', 'three/addons/': './walk/vendor/three-0.185.1/addons/',
+    } }) + '</script>\n<script type="module"')
     .replace(/<div class="year-rail" id="year-rail"[^>]*>[\s\S]*?(?=    <!-- Early access)/,
       '<div class="year-rail place-rail" id="year-rail">' + (cards.join('\n')
         || '<p class="place-empty">No scans are available yet.</p>') + '</div>\n')
