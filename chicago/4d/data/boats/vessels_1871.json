@@ -3888,10 +3888,10 @@
   }
  },
  "census": {
-  "vessels": 266,
+  "vessels": 267,
   "by_kind": {
    "bark": 22,
-   "canal_boat": 46,
+   "canal_boat": 47,
    "propeller": 31,
    "schooner": 92,
    "schooner3": 37,
@@ -3899,7 +3899,7 @@
   },
   "by_state": {
    "anchored": 21,
-   "moored": 237,
+   "moored": 238,
    "towed": 1,
    "underway": 7
   },
@@ -3909,7 +3909,7 @@
    "in a bridge's swing": 20,
    "on a pier, breakwater or shed": 2,
    "on a quay deck": 3,
-   "on another hull": 47,
+   "on another hull": 45,
    "outer_basin: no room to swing at anchor": 4,
    "the keel at (-998, 1314) is not in water a metre deep": 1
   }
@@ -5868,19 +5868,45 @@
    "id": "v1871_north_branch_097",
    "kind": "schooner3",
    "state": "moored",
-   "e": -1683.15,
-   "n": 1995.81,
-   "bearing": 355.2,
+   "e": -1684.18,
+   "n": 2008.02,
+   "bearing": 175.2,
    "paint": [
     222,
     218,
     206
    ],
    "reach": "north_branch",
-   "quay": "quay_north_branch_21_left_00_p0",
+   "quay": "quay_north_branch_21_left_00",
    "bank": [
-    -1700.8,
-    1977.76
+    -1701.83,
+    1989.97
+   ],
+   "presence": "reconstructed",
+   "fate": "spared",
+   "sources": [
+    "andreas_73",
+    "colbert_130",
+    "ruger"
+   ]
+  },
+  {
+   "id": "v1871_north_branch_098",
+   "kind": "canal_boat",
+   "state": "moored",
+   "e": -1689.79,
+   "n": 2059.85,
+   "bearing": 175.2,
+   "paint": [
+    180,
+    140,
+    72
+   ],
+   "reach": "north_branch",
+   "quay": "quay_north_branch_21_left_02",
+   "bank": [
+    -1711.56,
+    2058.02
    ],
    "presence": "reconstructed",
    "fate": "spared",
@@ -6080,9 +6106,9 @@
    "n": 54.89,
    "bearing": 168.51,
    "paint": [
-    84,
-    42,
-    32
+    28,
+    27,
+    26
    ],
    "reach": "north_branch",
    "quay": "quay_north_branch_00_right_02",
@@ -6100,7 +6126,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_108",
+   "id": "v1871_north_branch_107",
    "kind": "schooner",
    "state": "moored",
    "e": -40.45,
@@ -6127,7 +6153,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_109",
+   "id": "v1871_north_branch_108",
    "kind": "schooner",
    "state": "moored",
    "e": -54.58,
@@ -6154,7 +6180,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_112",
+   "id": "v1871_north_branch_111",
    "kind": "schooner3",
    "state": "moored",
    "e": -92.51,
@@ -6181,7 +6207,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_113",
+   "id": "v1871_north_branch_112",
    "kind": "schooner3",
    "state": "moored",
    "e": -158.98,
@@ -6208,7 +6234,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_114",
+   "id": "v1871_north_branch_113",
    "kind": "schooner3",
    "state": "moored",
    "e": -202.49,
@@ -6235,7 +6261,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_117",
+   "id": "v1871_north_branch_116",
    "kind": "schooner",
    "state": "moored",
    "e": -306.84,
@@ -6262,7 +6288,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_119",
+   "id": "v1871_north_branch_118",
    "kind": "schooner",
    "state": "moored",
    "e": -348.6,
@@ -6289,7 +6315,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_120",
+   "id": "v1871_north_branch_119",
    "kind": "canal_boat",
    "state": "moored",
    "e": -379.11,
@@ -6316,7 +6342,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_121",
+   "id": "v1871_north_branch_120",
    "kind": "schooner",
    "state": "moored",
    "e": -410.25,
@@ -6343,7 +6369,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_122",
+   "id": "v1871_north_branch_121",
    "kind": "schooner",
    "state": "moored",
    "e": -452.01,
@@ -6370,7 +6396,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_125",
+   "id": "v1871_north_branch_124",
    "kind": "tug",
    "state": "moored",
    "e": -490.35,
@@ -6397,7 +6423,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_127",
+   "id": "v1871_north_branch_126",
    "kind": "schooner3",
    "state": "moored",
    "e": -493.38,
@@ -6424,7 +6450,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_128",
+   "id": "v1871_north_branch_127",
    "kind": "schooner",
    "state": "moored",
    "e": -497.28,
@@ -6451,7 +6477,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_131",
+   "id": "v1871_north_branch_130",
    "kind": "schooner",
    "state": "moored",
    "e": -517.88,
@@ -6478,7 +6504,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_132",
+   "id": "v1871_north_branch_131",
    "kind": "propeller",
    "state": "moored",
    "e": -537.54,
@@ -6505,7 +6531,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_133",
+   "id": "v1871_north_branch_132",
    "kind": "schooner",
    "state": "moored",
    "e": -578.16,
@@ -6532,7 +6558,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_134",
+   "id": "v1871_north_branch_133",
    "kind": "schooner3",
    "state": "moored",
    "e": -630.54,
@@ -6559,7 +6585,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_135",
+   "id": "v1871_north_branch_134",
    "kind": "schooner3",
    "state": "moored",
    "e": -763.97,
@@ -6585,7 +6611,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_136",
+   "id": "v1871_north_branch_135",
    "kind": "propeller",
    "state": "moored",
    "e": -885.36,
@@ -6611,7 +6637,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_137",
+   "id": "v1871_north_branch_136",
    "kind": "schooner3",
    "state": "moored",
    "e": -936.28,
@@ -6637,7 +6663,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_138",
+   "id": "v1871_north_branch_137",
    "kind": "schooner3",
    "state": "moored",
    "e": -973.23,
@@ -6663,7 +6689,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_139",
+   "id": "v1871_north_branch_138",
    "kind": "schooner",
    "state": "moored",
    "e": -1088.81,
@@ -6689,7 +6715,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_140",
+   "id": "v1871_north_branch_139",
    "kind": "canal_boat",
    "state": "moored",
    "e": -1174.6,
@@ -6715,7 +6741,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_141",
+   "id": "v1871_north_branch_140",
    "kind": "canal_boat",
    "state": "moored",
    "e": -1208.49,
@@ -6741,7 +6767,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_142",
+   "id": "v1871_north_branch_141",
    "kind": "schooner",
    "state": "moored",
    "e": -1258.43,
@@ -6767,7 +6793,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_143",
+   "id": "v1871_north_branch_142",
    "kind": "bark",
    "state": "moored",
    "e": -1326.4,
@@ -6793,7 +6819,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_144",
+   "id": "v1871_north_branch_143",
    "kind": "schooner",
    "state": "moored",
    "e": -1427.72,
@@ -6819,7 +6845,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_146",
+   "id": "v1871_north_branch_145",
    "kind": "schooner",
    "state": "moored",
    "e": -1528.45,
@@ -6845,7 +6871,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_147",
+   "id": "v1871_north_branch_146",
    "kind": "schooner3",
    "state": "moored",
    "e": -1556.2,
@@ -6871,7 +6897,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_148",
+   "id": "v1871_north_branch_147",
    "kind": "schooner",
    "state": "moored",
    "e": -1592.84,
@@ -6897,7 +6923,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_150",
+   "id": "v1871_north_branch_149",
    "kind": "schooner",
    "state": "moored",
    "e": -1645.49,
@@ -6923,7 +6949,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_151",
+   "id": "v1871_north_branch_150",
    "kind": "schooner",
    "state": "moored",
    "e": -1654.23,
@@ -6949,7 +6975,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_152",
+   "id": "v1871_north_branch_151",
    "kind": "tug",
    "state": "moored",
    "e": -1653.5,
@@ -6975,7 +7001,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_153",
+   "id": "v1871_north_branch_152",
    "kind": "schooner",
    "state": "moored",
    "e": -1641.46,
@@ -7001,7 +7027,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_154",
+   "id": "v1871_north_branch_153",
    "kind": "tug",
    "state": "moored",
    "e": -1602.1,
@@ -7027,7 +7053,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_155",
+   "id": "v1871_north_branch_154",
    "kind": "schooner",
    "state": "moored",
    "e": -1588.02,
@@ -7053,7 +7079,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_156",
+   "id": "v1871_north_branch_155",
    "kind": "tug",
    "state": "moored",
    "e": -1565.62,
@@ -7079,7 +7105,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_157",
+   "id": "v1871_north_branch_canal_156",
    "kind": "schooner",
    "state": "moored",
    "e": -1508.05,
@@ -7105,7 +7131,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_158",
+   "id": "v1871_north_branch_canal_157",
    "kind": "canal_boat",
    "state": "moored",
    "e": -1451.26,
@@ -7131,7 +7157,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_160",
+   "id": "v1871_north_branch_canal_159",
    "kind": "tug",
    "state": "moored",
    "e": -1328.44,
@@ -7157,7 +7183,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_161",
+   "id": "v1871_north_branch_canal_160",
    "kind": "canal_boat",
    "state": "moored",
    "e": -1235.02,
@@ -7183,7 +7209,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_162",
+   "id": "v1871_north_branch_canal_161",
    "kind": "canal_boat",
    "state": "moored",
    "e": -1194.09,
@@ -7209,7 +7235,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_163",
+   "id": "v1871_north_branch_canal_162",
    "kind": "canal_boat",
    "state": "moored",
    "e": -1136.93,
@@ -7235,7 +7261,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_164",
+   "id": "v1871_north_branch_canal_163",
    "kind": "schooner",
    "state": "moored",
    "e": -1048.09,
@@ -7261,7 +7287,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_166",
+   "id": "v1871_north_branch_canal_165",
    "kind": "schooner",
    "state": "moored",
    "e": -896.35,
@@ -7287,7 +7313,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_167",
+   "id": "v1871_north_branch_canal_166",
    "kind": "schooner",
    "state": "moored",
    "e": -850.69,
@@ -7313,7 +7339,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_168",
+   "id": "v1871_north_branch_canal_167",
    "kind": "canal_boat",
    "state": "moored",
    "e": -760.78,
@@ -7340,7 +7366,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_169",
+   "id": "v1871_north_branch_canal_168",
    "kind": "schooner",
    "state": "moored",
    "e": -742.27,
@@ -7367,7 +7393,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_170",
+   "id": "v1871_north_branch_canal_169",
    "kind": "tug",
    "state": "moored",
    "e": -656.57,
@@ -7394,7 +7420,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_171",
+   "id": "v1871_north_branch_canal_170",
    "kind": "tug",
    "state": "moored",
    "e": -1498.52,
@@ -7420,7 +7446,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_172",
+   "id": "v1871_north_branch_canal_171",
    "kind": "schooner",
    "state": "moored",
    "e": -1454.84,
@@ -7446,7 +7472,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_173",
+   "id": "v1871_north_branch_canal_172",
    "kind": "tug",
    "state": "moored",
    "e": -1342.81,
@@ -7472,7 +7498,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_174",
+   "id": "v1871_north_branch_canal_173",
    "kind": "canal_boat",
    "state": "moored",
    "e": -1266.62,
@@ -7498,7 +7524,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_175",
+   "id": "v1871_north_branch_canal_174",
    "kind": "schooner",
    "state": "moored",
    "e": -1237.33,
@@ -7524,7 +7550,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_176",
+   "id": "v1871_north_branch_canal_175",
    "kind": "schooner",
    "state": "moored",
    "e": -1122.07,
@@ -7550,7 +7576,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_177",
+   "id": "v1871_north_branch_canal_176",
    "kind": "schooner",
    "state": "moored",
    "e": -1015.98,
@@ -7576,7 +7602,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_179",
+   "id": "v1871_north_branch_canal_178",
    "kind": "schooner",
    "state": "moored",
    "e": -890.65,
@@ -7602,7 +7628,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_180",
+   "id": "v1871_north_branch_canal_179",
    "kind": "canal_boat",
    "state": "moored",
    "e": -809.88,
@@ -7628,7 +7654,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_181",
+   "id": "v1871_north_branch_canal_180",
    "kind": "schooner",
    "state": "moored",
    "e": -783.68,
@@ -7654,7 +7680,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_182",
+   "id": "v1871_north_branch_canal_181",
    "kind": "canal_boat",
    "state": "moored",
    "e": -752.48,
@@ -7680,7 +7706,7 @@
    ]
   },
   {
-   "id": "v1871_north_branch_canal_183",
+   "id": "v1871_north_branch_canal_182",
    "kind": "canal_boat",
    "state": "moored",
    "e": -693.45,
@@ -7706,7 +7732,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_185",
+   "id": "v1871_south_branch_184",
    "kind": "canal_boat",
    "state": "moored",
    "e": -11.52,
@@ -7733,7 +7759,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_186",
+   "id": "v1871_south_branch_185",
    "kind": "canal_boat",
    "state": "moored",
    "e": -13.85,
@@ -7760,7 +7786,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_187",
+   "id": "v1871_south_branch_186",
    "kind": "schooner3",
    "state": "moored",
    "e": -16.25,
@@ -7787,7 +7813,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_189",
+   "id": "v1871_south_branch_188",
    "kind": "propeller",
    "state": "moored",
    "e": -18.43,
@@ -7814,7 +7840,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_192",
+   "id": "v1871_south_branch_191",
    "kind": "schooner",
    "state": "moored",
    "e": 0.15,
@@ -7841,7 +7867,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_193",
+   "id": "v1871_south_branch_192",
    "kind": "canal_boat",
    "state": "moored",
    "e": 7.66,
@@ -7868,7 +7894,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_194",
+   "id": "v1871_south_branch_193",
    "kind": "canal_boat",
    "state": "moored",
    "e": 18.01,
@@ -7895,7 +7921,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_196",
+   "id": "v1871_south_branch_195",
    "kind": "tug",
    "state": "moored",
    "e": 37.38,
@@ -7922,7 +7948,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_199",
+   "id": "v1871_south_branch_198",
    "kind": "schooner",
    "state": "moored",
    "e": 66.05,
@@ -7949,7 +7975,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_200",
+   "id": "v1871_south_branch_199",
    "kind": "schooner",
    "state": "moored",
    "e": 103.86,
@@ -7976,7 +8002,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_202",
+   "id": "v1871_south_branch_201",
    "kind": "canal_boat",
    "state": "moored",
    "e": 116.19,
@@ -8003,7 +8029,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_203",
+   "id": "v1871_south_branch_202",
    "kind": "schooner",
    "state": "moored",
    "e": 126.55,
@@ -8030,7 +8056,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_204",
+   "id": "v1871_south_branch_203",
    "kind": "schooner",
    "state": "moored",
    "e": 146.58,
@@ -8057,7 +8083,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_205",
+   "id": "v1871_south_branch_204",
    "kind": "bark",
    "state": "moored",
    "e": 167.27,
@@ -8084,7 +8110,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_206",
+   "id": "v1871_south_branch_205",
    "kind": "canal_boat",
    "state": "moored",
    "e": 214.87,
@@ -8111,7 +8137,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_207",
+   "id": "v1871_south_branch_206",
    "kind": "schooner3",
    "state": "moored",
    "e": 249.58,
@@ -8138,7 +8164,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_208",
+   "id": "v1871_south_branch_207",
    "kind": "tug",
    "state": "moored",
    "e": 266.51,
@@ -8165,7 +8191,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_209",
+   "id": "v1871_south_branch_208",
    "kind": "canal_boat",
    "state": "moored",
    "e": 276.9,
@@ -8192,7 +8218,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_210",
+   "id": "v1871_south_branch_209",
    "kind": "schooner",
    "state": "moored",
    "e": 290.84,
@@ -8219,7 +8245,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_211",
+   "id": "v1871_south_branch_210",
    "kind": "canal_boat",
    "state": "moored",
    "e": 305.21,
@@ -8246,7 +8272,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_212",
+   "id": "v1871_south_branch_211",
    "kind": "schooner",
    "state": "moored",
    "e": 316.77,
@@ -8273,7 +8299,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_214",
+   "id": "v1871_south_branch_213",
    "kind": "canal_boat",
    "state": "moored",
    "e": 355.0,
@@ -8299,7 +8325,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_215",
+   "id": "v1871_south_branch_214",
    "kind": "canal_boat",
    "state": "moored",
    "e": 363.29,
@@ -8325,7 +8351,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_217",
+   "id": "v1871_south_branch_216",
    "kind": "tug",
    "state": "moored",
    "e": 396.94,
@@ -8351,7 +8377,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_218",
+   "id": "v1871_south_branch_217",
    "kind": "canal_boat",
    "state": "moored",
    "e": 424.37,
@@ -8377,7 +8403,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_219",
+   "id": "v1871_south_branch_218",
    "kind": "schooner3",
    "state": "moored",
    "e": 443.34,
@@ -8403,7 +8429,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_220",
+   "id": "v1871_south_branch_219",
    "kind": "schooner3",
    "state": "moored",
    "e": 478.1,
@@ -8429,7 +8455,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_221",
+   "id": "v1871_south_branch_220",
    "kind": "canal_boat",
    "state": "moored",
    "e": 493.1,
@@ -8455,7 +8481,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_222",
+   "id": "v1871_south_branch_221",
    "kind": "canal_boat",
    "state": "moored",
    "e": 506.44,
@@ -8481,7 +8507,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_223",
+   "id": "v1871_south_branch_222",
    "kind": "canal_boat",
    "state": "moored",
    "e": 513.11,
@@ -8507,7 +8533,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_224",
+   "id": "v1871_south_branch_223",
    "kind": "bark",
    "state": "moored",
    "e": 526.24,
@@ -8533,7 +8559,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_225",
+   "id": "v1871_south_branch_224",
    "kind": "canal_boat",
    "state": "moored",
    "e": 530.56,
@@ -8559,7 +8585,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_227",
+   "id": "v1871_south_branch_226",
    "kind": "tug",
    "state": "moored",
    "e": 519.89,
@@ -8585,7 +8611,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_228",
+   "id": "v1871_south_branch_227",
    "kind": "tug",
    "state": "moored",
    "e": -60.64,
@@ -8611,7 +8637,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_231",
+   "id": "v1871_south_branch_230",
    "kind": "canal_boat",
    "state": "moored",
    "e": -63.8,
@@ -8637,7 +8663,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_233",
+   "id": "v1871_south_branch_232",
    "kind": "schooner",
    "state": "moored",
    "e": -65.16,
@@ -8663,7 +8689,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_234",
+   "id": "v1871_south_branch_233",
    "kind": "schooner",
    "state": "moored",
    "e": -67.21,
@@ -8689,7 +8715,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_235",
+   "id": "v1871_south_branch_234",
    "kind": "schooner",
    "state": "moored",
    "e": -68.77,
@@ -8715,7 +8741,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_237",
+   "id": "v1871_south_branch_236",
    "kind": "canal_boat",
    "state": "moored",
    "e": -53.15,
@@ -8741,7 +8767,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_238",
+   "id": "v1871_south_branch_237",
    "kind": "tug",
    "state": "moored",
    "e": -48.25,
@@ -8767,7 +8793,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_240",
+   "id": "v1871_south_branch_239",
    "kind": "schooner3",
    "state": "moored",
    "e": -34.47,
@@ -8793,7 +8819,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_241",
+   "id": "v1871_south_branch_240",
    "kind": "tug",
    "state": "moored",
    "e": -28.83,
@@ -8819,7 +8845,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_242",
+   "id": "v1871_south_branch_241",
    "kind": "tug",
    "state": "moored",
    "e": -14.27,
@@ -8845,7 +8871,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_244",
+   "id": "v1871_south_branch_243",
    "kind": "canal_boat",
    "state": "moored",
    "e": -9.46,
@@ -8871,7 +8897,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_246",
+   "id": "v1871_south_branch_245",
    "kind": "schooner",
    "state": "moored",
    "e": 0.49,
@@ -8897,7 +8923,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_247",
+   "id": "v1871_south_branch_246",
    "kind": "tug",
    "state": "moored",
    "e": 42.53,
@@ -8924,7 +8950,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_248",
+   "id": "v1871_south_branch_247",
    "kind": "canal_boat",
    "state": "moored",
    "e": 50.04,
@@ -8951,7 +8977,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_249",
+   "id": "v1871_south_branch_248",
    "kind": "canal_boat",
    "state": "moored",
    "e": 57.61,
@@ -8978,7 +9004,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_251",
+   "id": "v1871_south_branch_250",
    "kind": "schooner3",
    "state": "moored",
    "e": 70.01,
@@ -9005,7 +9031,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_252",
+   "id": "v1871_south_branch_251",
    "kind": "schooner",
    "state": "moored",
    "e": 88.39,
@@ -9032,7 +9058,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_253",
+   "id": "v1871_south_branch_252",
    "kind": "canal_boat",
    "state": "moored",
    "e": 113.23,
@@ -9059,7 +9085,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_254",
+   "id": "v1871_south_branch_253",
    "kind": "schooner",
    "state": "moored",
    "e": 129.74,
@@ -9086,7 +9112,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_255",
+   "id": "v1871_south_branch_254",
    "kind": "canal_boat",
    "state": "moored",
    "e": 144.24,
@@ -9113,7 +9139,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_256",
+   "id": "v1871_south_branch_255",
    "kind": "canal_boat",
    "state": "moored",
    "e": 164.92,
@@ -9140,7 +9166,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_257",
+   "id": "v1871_south_branch_256",
    "kind": "schooner",
    "state": "moored",
    "e": 202.11,
@@ -9167,7 +9193,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_258",
+   "id": "v1871_south_branch_257",
    "kind": "schooner3",
    "state": "moored",
    "e": 222.69,
@@ -9194,7 +9220,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_259",
+   "id": "v1871_south_branch_258",
    "kind": "canal_boat",
    "state": "moored",
    "e": 237.29,
@@ -9221,7 +9247,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_260",
+   "id": "v1871_south_branch_259",
    "kind": "canal_boat",
    "state": "moored",
    "e": 246.24,
@@ -9248,7 +9274,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_261",
+   "id": "v1871_south_branch_260",
    "kind": "tug",
    "state": "moored",
    "e": 271.18,
@@ -9275,7 +9301,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_262",
+   "id": "v1871_south_branch_261",
    "kind": "schooner",
    "state": "moored",
    "e": 284.82,
@@ -9302,7 +9328,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_263",
+   "id": "v1871_south_branch_262",
    "kind": "schooner",
    "state": "moored",
    "e": 300.94,
@@ -9328,7 +9354,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_264",
+   "id": "v1871_south_branch_263",
    "kind": "bark",
    "state": "moored",
    "e": 318.11,
@@ -9354,7 +9380,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_266",
+   "id": "v1871_south_branch_265",
    "kind": "canal_boat",
    "state": "moored",
    "e": 378.11,
@@ -9380,7 +9406,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_267",
+   "id": "v1871_south_branch_266",
    "kind": "tug",
    "state": "moored",
    "e": 390.58,
@@ -9406,7 +9432,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_268",
+   "id": "v1871_south_branch_267",
    "kind": "schooner",
    "state": "moored",
    "e": 411.04,
@@ -9432,7 +9458,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_269",
+   "id": "v1871_south_branch_268",
    "kind": "canal_boat",
    "state": "moored",
    "e": 427.57,
@@ -9458,7 +9484,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_270",
+   "id": "v1871_south_branch_269",
    "kind": "schooner",
    "state": "moored",
    "e": 445.97,
@@ -9484,7 +9510,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_271",
+   "id": "v1871_south_branch_270",
    "kind": "schooner",
    "state": "moored",
    "e": 465.98,
@@ -9510,7 +9536,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_272",
+   "id": "v1871_south_branch_271",
    "kind": "canal_boat",
    "state": "moored",
    "e": 473.4,
@@ -9536,7 +9562,7 @@
    ]
   },
   {
-   "id": "v1871_south_branch_273",
+   "id": "v1871_south_branch_272",
    "kind": "canal_boat",
    "state": "moored",
    "e": 479.31,

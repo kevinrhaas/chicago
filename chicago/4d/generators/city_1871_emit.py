@@ -40,6 +40,8 @@ WEST_READINGS = ROOT / "data/context/1871/streets_1870_readings.json"
 SOUTH = ROOT / "data/context/1871/streets_1870_south.json"
 SOUTH_READINGS = ROOT / "data/context/1871/streets_1870_readings_south.json"
 CLIP_SOUTH = ROOT / "data/context/1871/modern_clip_south.json"
+NORTHWEST = ROOT / "data/context/1871/streets_1870_northwest.json"
+NORTHWEST_READINGS = ROOT / "data/context/1871/streets_1870_readings_northwest.json"
 # T-3985: the city's parks and squares laid on the 1871 streets, the ground each keeps
 # clear of buildings and of the streets it closed (docs/RESEARCH/parks-1871-3985/build.py).
 PARKS = ROOT / "data/context/1871/parks_1871.json"
@@ -224,7 +226,7 @@ def on_track(poly, bins, clear=RAIL_CLEAR_M):
 def inputs_sha():
     """One recipe stamp for all products; used by the repository's stale gate."""
     h = hashlib.sha256(b"city-context-1871-v1\0")
-    for p in (Path(__file__), PLAN, ROOT / "data/datum.json", CLIP, NAMES, STREETS_1835, PAVING) + ((WEST, WEST_READINGS) if WEST.exists() else ()) + ((SOUTH, SOUTH_READINGS, CLIP_SOUTH) if SOUTH.exists() else ()) + ((RAILWAY_1871,) if RAILWAY_1871.exists() else ()) + ((PARKS,) if PARKS.exists() else ()):
+    for p in (Path(__file__), PLAN, ROOT / "data/datum.json", CLIP, NAMES, STREETS_1835, PAVING) + ((WEST, WEST_READINGS) if WEST.exists() else ()) + ((SOUTH, SOUTH_READINGS, CLIP_SOUTH) if SOUTH.exists() else ()) + ((NORTHWEST, NORTHWEST_READINGS) if NORTHWEST.exists() else ()) + ((RAILWAY_1871,) if RAILWAY_1871.exists() else ()) + ((PARKS,) if PARKS.exists() else ()):
         h.update(p.relative_to(ROOT).as_posix().encode() + b"\0")
         h.update(p.read_bytes())
     return h.hexdigest()
@@ -844,6 +846,8 @@ class City:
         # T-4016: the South Side's streets below Twenty-second are read with the West's, and
         # left out with them in the city laid only to read its draws back.
         self.south_enabled=west and SOUTH.exists();self.south_polygon=[]
+        # T-4017: so is the Northwest Side, west of the North Branch above Division Street.
+        self.northwest_enabled=west and NORTHWEST.exists();self.northwest_polygon=[]
         grid=plan["grid"]
         ANCHOR=tuple(grid["anchor"]);ANGLE=math.radians(grid["angle_deg"])
         C,S=math.cos(ANGLE),math.sin(ANGLE)
@@ -1282,6 +1286,35 @@ class City:
             if lost:raise ValueError(f"T-4016: {len(lost)} drawn South Side segments are not in the clip; run tools/read_1870_streets.py --write")
             self.south_core_count=len(out)
             out+=self.merge_streets(south,"sside_")
+        # T-4017: west of the North Branch, Division Street to Fullerton Avenue, read off the
+        # same map from the inner clip; appended last, so no street laid before it moves.
+        if self.northwest_enabled:
+            doc=json.loads(NORTHWEST.read_text())
+            self.northwest_polygon=[tuple(p) for p in doc["polygon"]]
+            self.core_edges.append(self.northwest_polygon+[self.northwest_polygon[0]])
+            drawn={tuple(r["key"]):r for r in doc["segments"] if r["drawn"]}
+            notes={"mitchell_1870":"T-4017: lettered on the 1870 map along this line (data/context/1871/streets_1870_readings_northwest.json).",
+                   "unread":"T-4017: printed on the 1870 map; its lettering is not read here, so it carries no name."}
+            nw=[];found=set()
+            for name,segs in sorted(chains.items()):
+                inner=[g for g in segs if tuple(round(v,1) for v in (g[0][0],g[0][1],g[-1][0],g[-1][1])) in drawn]
+                if not inner:continue
+                es=[q[0] for g in inner for q in g];ns=[q[1] for g in inner for q in g]
+                de,dn=max(es)-min(es),max(ns)-min(ns)
+                axis="ns" if dn>de*2 else "ew" if de>dn*2 else "diag"
+                for g in inner:
+                    k=tuple(round(v,1) for v in (g[0][0],g[0][1],g[-1][0],g[-1][1]));r=drawn[k]
+                    if r["modern"]!=name:continue
+                    found.add(k)
+                    mid=g[len(g)//2] if len(g)>2 else ((g[0][0]+g[-1][0])/2,(g[0][1]+g[-1][1])/2)
+                    if inside(mid,self.core_polygon) or self.in_north(mid) or (self.west_polygon and inside(mid,self.west_polygon)) or (self.south_polygon and inside(mid,self.south_polygon)):continue
+                    core_rule=self.name_rule(name,mid)
+                    note=notes.get(r["basis"]) or (core_rule or {}).get("note") or ""
+                    nw.append(({"name":r["name"],"basis":r["basis"],"note":note},name,g,mid,axis))
+            lost=set(drawn)-found
+            if lost:raise ValueError(f"T-4017: {len(lost)} drawn Northwest Side segments are not in the clip; run tools/read_1870_streets.py --write")
+            self.northwest_core_count=len(out)
+            out+=self.merge_streets(nw,"nwside_")
         return out
 
     def merge_streets(self,pending,prefix):
@@ -1550,10 +1583,10 @@ class City:
 
     def in_core(self,p,skip=()):
         # T-4016: a plan trace with `through_areas` keeps running across those areas.
-        return inside(p,self.core_polygon) or (bool(self.north_polygon) and inside(p,self.north_polygon)) or (bool(self.west_polygon) and inside(p,self.west_polygon)) or ("south" not in skip and bool(self.south_polygon) and inside(p,self.south_polygon))
+        return inside(p,self.core_polygon) or (bool(self.north_polygon) and inside(p,self.north_polygon)) or (bool(self.west_polygon) and inside(p,self.west_polygon)) or ("south" not in skip and bool(self.south_polygon) and inside(p,self.south_polygon)) or ("northwest" not in skip and bool(self.northwest_polygon) and inside(p,self.northwest_polygon))
 
     def core_rings(self):
-        return [ring+[ring[0]] for ring in (self.core_polygon,self.north_polygon,self.west_polygon,self.south_polygon) if ring]
+        return [ring+[ring[0]] for ring in (self.core_polygon,self.north_polygon,self.west_polygon,self.south_polygon,self.northwest_polygon) if ring]
 
     # ---- T-3684: arterials outside the inner city ---------------------
     def arterial_pieces(self,core,rows=None):

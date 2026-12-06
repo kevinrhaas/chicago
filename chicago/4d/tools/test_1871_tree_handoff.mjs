@@ -54,8 +54,10 @@ const streetDoc=read('data/street_trees/1871.json');
 // T-4016: the streets below Twenty-second Street drawn from the 1870 map, and the South Side's
 // lots filled ward by ward, replant the trees there: 3419 and 9583. The new walks sort in ahead of
 // the probe pair (.01951/.01952 are now .01977/.01978, same places).
-assert.equal(doc.trees.length,3419,'the current context planting is preserved');
-assert.equal(streetDoc.trees.length,9583,'the current street planting is preserved');
+// T-4017: the Northwest Side's streets drawn from the 1870 map replace its lattice; its context
+// trees and street trees replant along the drawn walks: 3383 and 9588 (the probe pair unchanged).
+assert.equal(doc.trees.length,3383,'the current context planting is preserved');
+assert.equal(streetDoc.trees.length,9588,'the current street planting is preserved');
 assert.equal(streetDoc.withdrawn?.length ?? 0,0,'superseded prototype deletions are absent');
 // T-3740 moves .01162 1.2 m along its walk, out of the house's way in;
 // both formerly withdrawn IDs still stand, with their original identities.

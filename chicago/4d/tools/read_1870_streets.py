@@ -55,6 +55,10 @@ OUT = CTX / "streets_1870_west.json"
 CLIP_SOUTH = CTX / "modern_clip_south.json"
 READINGS_SOUTH = CTX / "streets_1870_readings_south.json"
 OUT_SOUTH = CTX / "streets_1870_south.json"
+# T-4017: the Northwest Side, west of the North Branch from Division Street to Fullerton
+# Avenue; the inner clip already reaches Western Avenue there.
+READINGS_NORTHWEST = CTX / "streets_1870_readings_northwest.json"
+OUT_NORTHWEST = CTX / "streets_1870_northwest.json"
 THRESHOLD = 30.0
 NAME_REACH = 1500.0
 OFFSETS = np.arange(-20, 20.01, 0.5)
@@ -233,6 +237,46 @@ def south_polygon(ch, plan):
     return [(round(x, 2), round(y, 2)) for x, y in poly]
 
 
+def northwest_polygon(ch, plan):
+    """Division Street to Fullerton Avenue, Western Avenue to the North Branch: today's
+    centrelines for the three streets, and the plan's North Branch (the 1870 map's river,
+    the North Division's west edge) for the fourth."""
+    pts = lambda *ns: [q for n in ns for g in ch[n] for q in g]
+    western = sorted(set(pts("N Western Ave")), key=lambda p: p[1])
+    division = sorted(set(pts("W Division St")), key=lambda p: p[0])
+    fullerton = sorted(set(pts("W Fullerton Ave")), key=lambda p: p[0])
+    river = [tuple(p) for p in next(r for r in plan["rivers"] if r["id"] == "north_branch")["points"]]
+
+    def corner(ns, ew):
+        best = None
+        for q in ew:
+            r = at(ns, q[1], 1)
+            if r and (best is None or math.dist(r, q) < best[0]):
+                best = (math.dist(r, q), r)
+        return best[1]
+
+    def crossing(line):
+        for a, b in zip(river, river[1:]):
+            for c, d in zip(line, line[1:]):
+                den = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0])
+                if den == 0:
+                    continue
+                t = ((c[0] - a[0]) * (d[1] - c[1]) - (c[1] - a[1]) * (d[0] - c[0])) / den
+                u = ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / den
+                if 0 <= t <= 1 and 0 <= u <= 1:
+                    return river.index(a), (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+        return None
+    sw, nw = corner(western, division), corner(western, fullerton)
+    ri, se = crossing(division)
+    # the river's last point is the North Division's corner on Fullerton Avenue
+    ne = river[-1]
+    poly = ([sw] + [p for p in western if sw[1] < p[1] < nw[1]] + [nw]
+            + [p for p in fullerton if nw[0] < p[0] < ne[0]] + [ne]
+            + list(reversed(river[ri + 1:-1])) + [se]
+            + [p for p in reversed(division) if sw[0] < p[0] < se[0]])
+    return [(round(x, 2), round(y, 2)) for x, y in poly]
+
+
 AREAS = {
     "west": {"ticket": "T-4015", "clip": CLIP, "readings": READINGS, "out": OUT, "skip": ("S Halsted St", "N Halsted St"),
              "polygon": lambda ch, plan: west_polygon(ch),
@@ -242,6 +286,10 @@ AREAS = {
               "polygon": south_polygon,
               "what": "today's street lines below Twenty-second Street, Western Avenue to the lake, down to Thirty-first Street where the map's frame cuts it",
               "laid": "the platted streets below Twenty-second Street"},
+    "northwest": {"ticket": "T-4017", "clip": CLIP, "readings": READINGS_NORTHWEST, "out": OUT_NORTHWEST, "skip": ("W Division St",),
+                  "polygon": northwest_polygon,
+                  "what": "today's street lines west of the North Branch, Western Avenue to the river, Division Street to Fullerton Avenue",
+                  "laid": "the Northwest Side's platted streets"},
 }
 
 
@@ -341,7 +389,11 @@ def build(area="west", scan=None):
         on_label = lab and math.dist(lab[0], mid) <= 150
         override = next((o for o in readings["overrides"] if o["modern"] == modern and all(
             lo <= mid[k] <= hi for k, (lo, hi) in ((0, o.get("where", {}).get("e", (-1e9, 1e9))), (1, o.get("where", {}).get("n", (-1e9, 1e9)))))), None)
-        if rule and rule["basis"] in ("later", "made_land") and not on_label:
+        # T-4017: a hand reading that the map prints a line outranks a later-street rule written
+        # for the other side of the river (T-3896's North Division rules carry no east bound).
+        if override and override["drawn"]:
+            drawn, why = True, "override: " + override["note"]
+        elif rule and rule["basis"] in ("later", "made_land") and not on_label:
             drawn, why = False, f"street_names_1871: {rule['basis']}"
         elif override:
             drawn, why = override["drawn"], "override: " + override["note"]

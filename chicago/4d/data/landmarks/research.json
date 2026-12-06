@@ -16371,10 +16371,10 @@
    ],
    "at": {
     "local": [
-     -3273.91,
-     2737.4
+     -3276.74,
+     2734.57
     ],
-    "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Robey, North not drawn by name: taken at the address grid's line, then the plan's nearest drawn street)",
+    "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Robey, North not drawn by name: taken at the address grid's line, then the plan's nearest drawn street); T-4017: moved 4 m to the nearest clear ground off the streets drawn west of the North Branch",
     "division": "w",
     "ns": "Robey",
     "ew": "North",
@@ -19101,9 +19101,9 @@
    "at": {
     "local": [
      -2412.1,
-     1945.7
+     1947.7
     ],
-    "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Ashland not drawn by name: taken at the address grid's line, then the plan's nearest drawn street)",
+    "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Ashland not drawn by name: taken at the address grid's line, then the plan's nearest drawn street); T-4017: moved 2 m to the nearest clear ground off the streets drawn west of the North Branch",
     "division": "w",
     "ns": "Ashland",
     "ew": "Milwaukee",
