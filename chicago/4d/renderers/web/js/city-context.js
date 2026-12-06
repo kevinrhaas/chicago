@@ -510,10 +510,10 @@ function capKitTextures(root, max) {
 }
 
 export async function createCityContext({ doc, dataBase, terrain, confidence = null,
-  detail = 'full', footprints = [], problems = [], trackLaid = false, splitNearTiles = true } = {}) {
+  detail = 'full', footprints = [], problems = [], trackLaid = false, splitNearTiles = true, quayRoutes = new Map() } = {}) {
   const group = new THREE.Group(); group.name = 'context:1871';
   const out = {
-    group, doc, decks: doc.walk_decks ?? [],
+    group, doc, decks: doc.walk_decks ?? [], quayAccessIds: [...quayRoutes.keys()],
     census: { buildings: 0, dropped: 0, trees: 0, triangles: 0, meshes: 0, visibleTriangles: 0, visibleMeshes: 0,
       visibleBuildings: 0, visibleTrees: 0, nearTiles: 0, farTiles: 0, styleCounts: {}, districtCounts: {} },
     pickAt: () => null, treeStems: () => [], setSeason: () => {}, update: () => {}, dispose: () => {},
@@ -877,6 +877,12 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     for (const w of doc.walk_surfaces ?? []) {
       if ((w.kind!=='walk' && w.kind!=='crossing') || !line(w.a,w.b)) continue;
       walks.push({ centreline_local_enu_m:[w.a,w.b], width_m:w.width_m, kind:w.kind==='crossing' ? 'board_crossing' : 'walk' });
+    }
+    // T-4019: prefer the measured clear approaches in the route planner.
+    // These are a preference only: the planner still rejects a blocked cell
+    // and the walker still uses the unchanged capsule and deck heights.
+    for (const path of quayRoutes.values()) for (let i=1;i<path.length;i++) {
+      if (line(path[i-1],path[i])) walks.push({ centreline_local_enu_m:[path[i-1],path[i]], width_m:.8, kind:'walk' });
     }
     return { footprints, streets, walks };
   };
