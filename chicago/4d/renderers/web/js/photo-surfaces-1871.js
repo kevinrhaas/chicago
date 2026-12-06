@@ -37,7 +37,7 @@ export const PHOTO_LAYER = Object.freeze({ brick: 0, stone: 1, clapboard: 2, boa
  *  project's own rail-yard grounds, prairie_1904_rail, drawn at 4 m). */
 const TILE_M = [1.4, 3.0, 0.8, 2.0, 3.0, 1.25, 1.0, 1.3, 4.0, 4.0, 4.0];
 /** How strongly each layer modulates the colour, and its relief (bump) scale. */
-const STRENGTH = [0.85, 0.7, 0.55, 0.75, 0.8, 0.7, 0.35, 0.75, 0.8, 0.7, 0.85];
+const STRENGTH = [0.85, 0.7, 0.55, 0.75, 0.8, 0.7, 0.35, 0.75, 0.8, 0.36, 0.85];
 const RELIEF = [1.0, 0.8, 0.9, 0.8, 1.0, 0.8, 0.3, 0.7, 0.8, 0.7, 1.0];
 /** Masonry layers that take soot streaks. */
 const SOOTY = [1, 1, 0, 0.4, 0, 0, 0.5, 0, 0, 0, 0];
@@ -137,10 +137,31 @@ float photoLayerK = -1.0;
   vec2 photoUv = photoPlane(vPhotoW, normalize(vPhotoN));
   vec2 photoTu = photoUv / PHOTO_TILE[photoK];
   vec2 photoGx = dFdx(photoTu), photoGy = dFdy(photoTu);
+  // T-4025: made land's stones and rubble, a finer layer under the fill
+  // (on the ground's own plan, world x and z: a sloped facet's plane coordinates jump at its edges)
+  vec2 photoTs = vPhotoW.xz / 0.85;
+  vec2 photoTsx = dFdx(photoTs), photoTsy = dFdy(photoTs);
   if (uPhotoOn > 0.5 && vPhotoLayer > -0.5) {
     photoLayerK = float(photoK);
     photoHeight = textureGrad(uPhotoStrip, vec3(photoTu, float(photoK)), photoGx, photoGy).r;
     diffuseColor.rgb *= clamp(1.0 + (photoHeight - 0.5) * 2.0 * PHOTO_STRENGTH[photoK], 0.35, 1.6);
+    if (photoK == ${PHOTO_LAYER.fill}) {
+      // T-4025 (the owner's survey, 2026-12-06: the lake edge "blotchy grey"): the made land as the
+      // depot grounds' sources draw it, pale sand and earth, with the yard's cinders spilled over it in
+      // drifts and the fill's stones and brickbats showing through; the beach's sand (brighter) takes
+      // no cinders
+      vec3 fillBase = diffuseColor.rgb;
+      #ifdef USE_COLOR
+        fillBase = vColor.rgb;  // the ground's own colour: fill #8b7c66 against the beach's #b49f78
+      #endif
+      float fillLum = dot(fillBase, vec3(0.2126, 0.7152, 0.0722));
+      float fillCinder = smoothstep(0.56, 0.72, photoNoise(vPhotoW.xz * 0.11 + 4.7) * 0.7 + photoNoise(vPhotoW.xz * 0.9) * 0.3) * (1.0 - smoothstep(0.27, 0.31, fillLum));
+      float fillSand = smoothstep(0.55, 0.8, photoNoise(vPhotoW.xz * 0.06 + 9.1));
+      diffuseColor.rgb *= vec3(1.1, 1.05, 0.94) * (1.0 + 0.16 * fillSand);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.048, 0.046) * (0.8 + 0.5 * photoHeight), fillCinder * 0.75);
+      float fillStone = textureGrad(uPhotoStrip, vec3(photoTs, ${PHOTO_LAYER.riprap}.0), photoTsx, photoTsy).r;
+      diffuseColor.rgb *= 1.0 + (fillStone - 0.5) * 0.7 * (1.0 - fillCinder);
+    }
     float photoSoot = PHOTO_SOOT[photoK];
     if (photoSoot > 0.0 && abs(vPhotoN.y) < 0.5) {
       // runs of soot and wash down the wall: long in v, narrow in u, two octaves

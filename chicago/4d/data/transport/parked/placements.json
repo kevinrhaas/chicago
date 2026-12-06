@@ -798,6 +798,216 @@
         ],
         "liberty": "L-union-depot-dress-3879",
         "note": "C. R. Clark's pre-fire photograph of the Union Depot shows wagons standing in the street before its long front: a canvas-topped van, open wagons and a dray. This is the project's photographic farm-box wagon standing in for one of them, at a stand chosen here at the Canal Street kerb. Its form is the 1835 type's, a stand-in; maker, owner, load and team are not identified, and it is reconstructed."
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "dray_stand_1871_01",
+        "name": "A dray at a door on South Water Street (stand-in)",
+        "location": "South Water Street, at the kerb before a commission house's door",
+        "at_local_enu_m": [
+          392.73,
+          -9.44
+        ],
+        "bearing_deg": 89.8,
+        "source_ids": [],
+        "liberty": "L-1871-people-at-work-4023",
+        "note": "A dray standing at the kerb while its men carry the goods between the door and its tail: the commission and wholesale streets' daily work. This is the project's photographed farm-box wagon and standing team in its place; the stand, its door and the men's day are reconstructed (T-4023, L-1871-people-at-work-4023), and the dray does not go out."
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "dray_stand_1871_02",
+        "name": "A dray at a door on South Water Street (stand-in)",
+        "location": "South Water Street, at the kerb before a commission house's door",
+        "at_local_enu_m": [
+          514.78,
+          -9.2
+        ],
+        "bearing_deg": 90.0,
+        "source_ids": [],
+        "liberty": "L-1871-people-at-work-4023",
+        "note": "A dray standing at the kerb while its men carry the goods between the door and its tail: the commission and wholesale streets' daily work. This is the project's photographed farm-box wagon and standing team in its place; the stand, its door and the men's day are reconstructed (T-4023, L-1871-people-at-work-4023), and the dray does not go out."
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "dray_stand_1871_03",
+        "name": "A dray at a door on South Water Street (stand-in)",
+        "location": "South Water Street, at the kerb before a commission house's door",
+        "at_local_enu_m": [
+          613.08,
+          -9.2
+        ],
+        "bearing_deg": 90.0,
+        "source_ids": [],
+        "liberty": "L-1871-people-at-work-4023",
+        "note": "A dray standing at the kerb while its men carry the goods between the door and its tail: the commission and wholesale streets' daily work. This is the project's photographed farm-box wagon and standing team in its place; the stand, its door and the men's day are reconstructed (T-4023, L-1871-people-at-work-4023), and the dray does not go out."
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "dray_stand_1871_04",
+        "name": "A dray at a door on South Water Street (stand-in)",
+        "location": "South Water Street, at the kerb before a commission house's door",
+        "at_local_enu_m": [
+          670.43,
+          -9.2
+        ],
+        "bearing_deg": 90.0,
+        "source_ids": [],
+        "liberty": "L-1871-people-at-work-4023",
+        "note": "A dray standing at the kerb while its men carry the goods between the door and its tail: the commission and wholesale streets' daily work. This is the project's photographed farm-box wagon and standing team in its place; the stand, its door and the men's day are reconstructed (T-4023, L-1871-people-at-work-4023), and the dray does not go out."
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "dray_stand_1871_05",
+        "name": "A dray at a door on South Water Street (stand-in)",
+        "location": "South Water Street, at the kerb before a commission house's door",
+        "at_local_enu_m": [
+          755.38,
+          -5.76
+        ],
+        "bearing_deg": 86.5,
+        "source_ids": [],
+        "liberty": "L-1871-people-at-work-4023",
+        "note": "A dray standing at the kerb while its men carry the goods between the door and its tail: the commission and wholesale streets' daily work. This is the project's photographed farm-box wagon and standing team in its place; the stand, its door and the men's day are reconstructed (T-4023, L-1871-people-at-work-4023), and the dray does not go out."
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "dray_stand_1871_06",
+        "name": "A dray at a door on South Water Street (stand-in)",
+        "location": "South Water Street, at the kerb before a commission house's door",
+        "at_local_enu_m": [
+          896.04,
+          -2.8
+        ],
+        "bearing_deg": 89.6,
+        "source_ids": [],
+        "liberty": "L-1871-people-at-work-4023",
+        "note": "A dray standing at the kerb while its men carry the goods between the door and its tail: the commission and wholesale streets' daily work. This is the project's photographed farm-box wagon and standing team in its place; the stand, its door and the men's day are reconstructed (T-4023, L-1871-people-at-work-4023), and the dray does not go out."
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "dray_stand_1871_07",
+        "name": "A dray at a door on South Water Street (stand-in)",
+        "location": "South Water Street, at the kerb before a commission house's door",
+        "at_local_enu_m": [
+          1012.82,
+          -3.73
+        ],
+        "bearing_deg": 90.8,
+        "source_ids": [],
+        "liberty": "L-1871-people-at-work-4023",
+        "note": "A dray standing at the kerb while its men carry the goods between the door and its tail: the commission and wholesale streets' daily work. This is the project's photographed farm-box wagon and standing team in its place; the stand, its door and the men's day are reconstructed (T-4023, L-1871-people-at-work-4023), and the dray does not go out."
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "dray_stand_1871_08",
+        "name": "A dray at a door on Lake Street (stand-in)",
+        "location": "Lake Street, at the kerb before a commission house's door",
+        "at_local_enu_m": [
+          1080.16,
+          -109.79
+        ],
+        "bearing_deg": 268.5,
+        "source_ids": [],
+        "liberty": "L-1871-people-at-work-4023",
+        "note": "A dray standing at the kerb while its men carry the goods between the door and its tail: the commission and wholesale streets' daily work. This is the project's photographed farm-box wagon and standing team in its place; the stand, its door and the men's day are reconstructed (T-4023, L-1871-people-at-work-4023), and the dray does not go out."
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "dray_stand_1871_09",
+        "name": "A dray at a door on Lake Street (stand-in)",
+        "location": "Lake Street, at the kerb before a commission house's door",
+        "at_local_enu_m": [
+          1014.25,
+          -110.77
+        ],
+        "bearing_deg": 269.6,
+        "source_ids": [],
+        "liberty": "L-1871-people-at-work-4023",
+        "note": "A dray standing at the kerb while its men carry the goods between the door and its tail: the commission and wholesale streets' daily work. This is the project's photographed farm-box wagon and standing team in its place; the stand, its door and the men's day are reconstructed (T-4023, L-1871-people-at-work-4023), and the dray does not go out."
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "dray_stand_1871_10",
+        "name": "A dray at a door on Lake Street (stand-in)",
+        "location": "Lake Street, at the kerb before a commission house's door",
+        "at_local_enu_m": [
+          892.88,
+          -107.57
+        ],
+        "bearing_deg": 270.2,
+        "source_ids": [],
+        "liberty": "L-1871-people-at-work-4023",
+        "note": "A dray standing at the kerb while its men carry the goods between the door and its tail: the commission and wholesale streets' daily work. This is the project's photographed farm-box wagon and standing team in its place; the stand, its door and the men's day are reconstructed (T-4023, L-1871-people-at-work-4023), and the dray does not go out."
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "dray_stand_1871_11",
+        "name": "A dray at a door on Lake Street (stand-in)",
+        "location": "Lake Street, at the kerb before a commission house's door",
+        "at_local_enu_m": [
+          764.27,
+          -107.05
+        ],
+        "bearing_deg": 270.2,
+        "source_ids": [],
+        "liberty": "L-1871-people-at-work-4023",
+        "note": "A dray standing at the kerb while its men carry the goods between the door and its tail: the commission and wholesale streets' daily work. This is the project's photographed farm-box wagon and standing team in its place; the stand, its door and the men's day are reconstructed (T-4023, L-1871-people-at-work-4023), and the dray does not go out."
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "dray_stand_1871_12",
+        "name": "A dray at a door on Lake Street (stand-in)",
+        "location": "Lake Street, at the kerb before a commission house's door",
+        "at_local_enu_m": [
+          670.18,
+          -106.8
+        ],
+        "bearing_deg": 270.0,
+        "source_ids": [],
+        "liberty": "L-1871-people-at-work-4023",
+        "note": "A dray standing at the kerb while its men carry the goods between the door and its tail: the commission and wholesale streets' daily work. This is the project's photographed farm-box wagon and standing team in its place; the stand, its door and the men's day are reconstructed (T-4023, L-1871-people-at-work-4023), and the dray does not go out."
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "dray_stand_1871_13",
+        "name": "A dray at a door on North Water Street (stand-in)",
+        "location": "North Water Street, at the kerb before a commission house's door",
+        "at_local_enu_m": [
+          371.67,
+          189.0
+        ],
+        "bearing_deg": 93.3,
+        "source_ids": [],
+        "liberty": "L-1871-people-at-work-4023",
+        "note": "A dray standing at the kerb while its men carry the goods between the door and its tail: the commission and wholesale streets' daily work. This is the project's photographed farm-box wagon and standing team in its place; the stand, its door and the men's day are reconstructed (T-4023, L-1871-people-at-work-4023), and the dray does not go out."
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "dray_stand_1871_14",
+        "name": "A dray at a door on North Water Street (stand-in)",
+        "location": "North Water Street, at the kerb before a commission house's door",
+        "at_local_enu_m": [
+          672.37,
+          186.31
+        ],
+        "bearing_deg": 93.8,
+        "source_ids": [],
+        "liberty": "L-1871-people-at-work-4023",
+        "note": "A dray standing at the kerb while its men carry the goods between the door and its tail: the commission and wholesale streets' daily work. This is the project's photographed farm-box wagon and standing team in its place; the stand, its door and the men's day are reconstructed (T-4023, L-1871-people-at-work-4023), and the dray does not go out."
       }
     ],
     "1904": [

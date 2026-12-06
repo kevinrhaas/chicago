@@ -1,0 +1,62 @@
+{
+ "_doc": "T-4024. The Briggs House's name across its two fronts: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/briggs_house_1871.jpg (and its layout .json), which the landmark generator maps onto the quads the record places by each board's id.",
+ "structure_id": "briggs_house_1871",
+ "px_per_m": 48,
+ "sheet_px": [
+  1024,
+  256
+ ],
+ "grade": "attested",
+ "liberty": "L-1871-picture-hunt-T-4024",
+ "note": "The hotel's name lettered on the wall of both fronts as Kurz's plate draws it (Chicago Illustrated, July 1866): 'BRIGGS' and 'HOUSE' either side of the middle window on Randolph Street over the parlour storey's windows, and 'BRIGGS HOUSE' over the parlour windows on Fifth Avenue. The words and their places are read from the plate; the letters' face and colours are reconstructed, the ground matched to the wall's buff brick.",
+ "boards": {
+  "briggs": {
+   "w_m": 8.4,
+   "h_m": 1.0,
+   "ground": "#aa865c",
+   "letter": "#2b221a",
+   "seams_m": 0,
+   "margin_m": 0.02,
+   "lines": [
+    {
+     "text": "B    R    I    G    G    S",
+     "face": "roman",
+     "size": 1.0
+    }
+   ],
+   "border": false
+  },
+  "house": {
+   "w_m": 7.4,
+   "h_m": 1.0,
+   "ground": "#aa865c",
+   "letter": "#2b221a",
+   "seams_m": 0,
+   "margin_m": 0.02,
+   "lines": [
+    {
+     "text": "H    O    U    S    E",
+     "face": "roman",
+     "size": 1.0
+    }
+   ],
+   "border": false
+  },
+  "briggs_house": {
+   "w_m": 21.0,
+   "h_m": 1.0,
+   "ground": "#aa865c",
+   "letter": "#2b221a",
+   "seams_m": 0,
+   "margin_m": 0.02,
+   "lines": [
+    {
+     "text": "B      R      I      G      G      S              H      O      U      S      E",
+     "face": "roman",
+     "size": 1.0
+    }
+   ],
+   "border": false
+  }
+ }
+}

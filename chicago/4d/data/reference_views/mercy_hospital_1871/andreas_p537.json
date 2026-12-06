@@ -1,0 +1,23 @@
+{
+ "structure_id": "mercy_hospital_1871",
+ "scene": "1871",
+ "source_id": "andreas_1885_v2_mercy_hospital_plate",
+ "photo": "../../sources/assets/landmarks_1871_t4024/andreas_1885_v2_p537_mercy_hospital.jpg",
+ "image_px": [
+  840,
+  800
+ ],
+ "principal_px": [
+  420.0,
+  591.56
+ ],
+ "focal_px": 2178.93,
+ "eye": [
+  -102.86,
+  -116.46,
+  1.7
+ ],
+ "yaw_deg": 39.1,
+ "sky": "overcast",
+ "solve": "Fitted by T-4024 to Andreas's engraving 'MERCY HOSPITAL.' (vol. 2, p. 537), cropped from the Internet Archive's page image (historyofchicago02andr, leaf n554) and committed at 840 x 800 px. The view is from Calumet Avenue south-east of the hospital, looking at the corner wing on Twenty-sixth Street. A level camera with its eye fixed at 1.7 m and its principal point on the crop's centre column was solved by least squares on seven points on the corner wing (the corner's foot and parapet, the front's north end at its foot and parapet, the side's far end at its foot and eave, and the side gable's apex), with the front held at 17 m and the side at 13 m (scaled on their bays at about 3 m) and the heights free. It returns the parapet at 20.7 m, the side's eave at 20.0 m and its gable's apex at 26.0 m. Residuals up to 8 px. UNCERTAINTY: high; the engraving is drawn, not photographed, and its sizes scale with the reconstructed bays."
+}

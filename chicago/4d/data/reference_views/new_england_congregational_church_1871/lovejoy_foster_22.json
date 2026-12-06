@@ -1,0 +1,23 @@
+{
+ "structure_id": "new_england_congregational_church_1871",
+ "scene": "1871",
+ "source_id": "newberry_lovejoy_foster_1871_new_england_church",
+ "photo": "../../sources/assets/landmarks_1871_t4024/newberry_lovejoy_foster_new_england_church_left.jpg",
+ "image_px": [
+  1100,
+  1139
+ ],
+ "principal_px": [
+  550.0,
+  702.4
+ ],
+ "focal_px": 1431.11,
+ "eye": [
+  -32.23,
+  59.02,
+  1.7
+ ],
+ "yaw_deg": 131.7,
+ "sky": "overcast",
+ "solve": "Fitted by T-4024 to the left half of Lovejoy & Foster's stereograph 'No. 22. New England Church' (the Newberry Library, CARLI nby_chicago 2023), its picture cropped from the Library's 3600-px IIIF copy and committed at 1100 x 1139 px. The view is from the corner of Dearborn and White Streets, north-west of the church, looking south-east: the great gable to Dearborn Street at right, the side and the transept's gable to White Street at left. A level camera with its eye fixed at 1.7 m and its principal point on the crop's centre column was solved by least squares on eight points (the front gable's apex, its two eave corners and two feet; the transept gable's apex and its two feet) on the reconstructed 20-m front, with the heights, the transept's two ends and its north face free. It returns the front's apex at 24.1 m, the eave at 8.4 m, the transept 15.7 to 26.1 m back from the front, its north face 4.1 m out from the side and its apex at 20.7 m. Residuals up to 9 px. UNCERTAINTY: high on absolute size, which scales with the reconstructed front; the card is printed in the 1874 series (see the record's research note)."
+}

@@ -1,0 +1,23 @@
+{
+ "structure_id": "honore_block_1871",
+ "scene": "1871",
+ "source_id": "andreas_1885_v2_south_division_plates",
+ "photo": "../../sources/assets/landmarks_1871_t4005_south/andreas_v2_p564_honore_building.jpg",
+ "image_px": [
+  878,
+  1100
+ ],
+ "principal_px": [
+  439.0,
+  934.47
+ ],
+ "focal_px": 1261.01,
+ "eye": [
+  48.11,
+  73.22,
+  0.19
+ ],
+ "yaw_deg": 210.38,
+ "sky": "overcast",
+ "solve": "Fitted by T-4024 to the engraving 'Honoré Building' in Andreas vol. 2, p. 564, the crop committed by T-4005 at 878 x 1100 px. The view is from Dearborn Street south-east of the block, looking north-west: the long Dearborn front at left, the cut corner and the Monroe Street front at right. A level camera with its principal point on the crop's centre column was solved by least squares on eight points (the feet and cornice of the Dearborn front's south end, of the cut corner's two edges and of the Monroe front's far end), with the cornice height and the Monroe front's far end free: it returns the cornice at 18.3 m, which the five storeys take. Residuals up to 11 px. No text gives the lot, so every size scales with the reconstructed 30-m Monroe front. The engraving's perspective is drawn, not optical. UNCERTAINTY: high on absolute size; the bays, storeys and the corner are read off the picture."
+}
