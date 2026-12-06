@@ -161,7 +161,12 @@ assert.ok(crawl.readings.every(r => r.eta >= 0.25 || r.year === 1835));
 }
 
 // The readout's strings: fixed shapes, so the strip never reflows.
-assert.deepEqual(formatReadout({ bytes: 3.2e6, total: 12.9e6, rate: 4.1e5, eta: 65.4 }), { bytes: '3.2 / 12.9 MB', rate: '0.4 MB/s', eta: 'T-01:05' });
+assert.deepEqual(formatReadout({ bytes: 3.2e6, total: 12.9e6, rate: 4.1e5, eta: 65.4 }), { bytes: '3.2 / 12.9 MB', rate: '0.4 MB/s', eta: 'About a minute' });
 assert.equal(formatReadout({ bytes: 0, total: 0, rate: null, eta: NaN }).rate, '— MB/s');
-assert.equal(formatReadout({}, true).eta, 'LOCKED');
+// Teen playtest, 2026-12-05: the time left in plain words, never "T-00:16".
+assert.equal(formatReadout({ eta: NaN }).eta, 'Working it out');
+assert.equal(formatReadout({ eta: 4 }).eta, 'Almost there');
+assert.equal(formatReadout({ eta: 40 }).eta, 'Under a minute');
+assert.equal(formatReadout({ eta: 7 * 60 + 10 }).eta, 'About 7 minutes on this connection');
+assert.equal(formatReadout({}, true).eta, 'Arrived');
 console.log(`BOOT FORECAST PASS — meter, history, no stall on a slow link (${slow.total.toFixed(0)} s simulated, first ETA ${first.eta.toFixed(0)} s) or a slow machine (pace ${crawl.forecast.pace.toFixed(1)}), learned bytes and pace, fixed readout`);

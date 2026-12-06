@@ -31,6 +31,12 @@ export default register('nav', {
   'front.turn': 'Turn toward a building within {distance}.',
   'front.away': '{distance} away',
   'front.building': 'A building',
+  // The teen playtest (2026-12-05): the character creator, offered once on Home to a new visitor.
+  'maker.k': 'Your time traveller',
+  'maker.title': 'Make your time traveller',
+  'maker.sub': 'Pick a face, hair and the clothes of the year. You can change them any time in Settings › You.',
+  'maker.go': 'Make my time traveller',
+  'maker.later': 'Not now',
   inspect: 'Inspect {name}',
   'jaunt.k': 'Jaunt in progress',
   'tile.move': 'Move',

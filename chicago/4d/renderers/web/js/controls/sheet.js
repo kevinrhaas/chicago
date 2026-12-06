@@ -36,6 +36,7 @@ export const CONTROL_SHEETS = {
       [['W', 'A', 'S', 'D'], 'walk (the arrow keys work too)'],
       [['Shift'], 'hurry: a run on foot, a gallop on a horse'],
       [['Mouse'], 'look around'],
+      [['Z', 'X'], 'turn left and right, without the mouse'],
       [['Click', 'E'], 'inspect a building or a person: its card'],
       [['R'], 'choose a nearby action, such as Open gate or Close door'],
       [['F'], 'fly, or back to walking'],

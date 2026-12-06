@@ -427,7 +427,11 @@ export function createJaunts({ scene = '1835', load, resolve, place, travel, ent
   // as its opening is read. `closing.begin(state, callbacks)` flies the eye to the jaunt's
   // last view while its ending shows (and is read); with it, finishing the last stop opens a
   // closing scene, and Outing complete comes after (`finish`). Both optional.
-  voiceover = null, closing = null }) {
+  voiceover = null, closing = null,
+  // The teen playtest, 2026-12-05 ("After Finish: stuck 144 ft in the air"): when an outing
+  // completes, `settle({ jaunt, stop })` sets the visitor down on the ground at its last stop
+  // (the closing scene leaves them hovering over its last look). Optional.
+  settle = null }) {
   const sessionKey = scene === '1835' ? SESSION_KEY : `${SESSION_KEY}.${scene}`;
   let state = emptyState(), serial = 0, request, detailRequest, destroyed = false, previousMode;
   let storage = suppliedStorage;
@@ -601,6 +605,9 @@ export function createJaunts({ scene = '1835', load, resolve, place, travel, ent
       cancel(); restore();
     } else if (['menu', 'outcome'].includes(state.phase)) {
       cancel(); dismissDetail(); restore();
+      if (state.phase === 'outcome' && old.phase !== 'outcome' && settle) {
+        try { settle({ jaunt: state.jaunt, stop: currentStop(state) }); } catch { /* the outing still ends */ }
+      }
       if (state.phase === 'menu' && state.jaunt) restoreLight(); else leaveLight(old);
       showMenu({ state, returnId: state.jaunt?.id ?? old.jaunt?.id });
     }

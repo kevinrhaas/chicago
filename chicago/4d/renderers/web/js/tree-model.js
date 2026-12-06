@@ -1990,6 +1990,17 @@ export function buildTreeTemplate(spec, seed, lod = 'near', { conf = 0.5, skelet
       }
     }
   }
+  // A crown still leafing out (a spring date: few clumps in leaf, and small) has not hidden the
+  // twigs the coarse levels leave out to the leaf, so its sprays stood off the drawn wood on
+  // nothing (the 2026-12-05 playtest, flying over 1904 Prairie on 15 April: "bare sticks with
+  // leaves floating loose"). The bare tree's twigs are drawn under them, the more the smaller
+  // the leaf still is (an autumn crown's leaves are full-size, and it stays as it was).
+  const sparse = clamp01((0.85 - leafScale) / 0.6);
+  if (clumps.length && sparse > 0 && BARE_TWIGS[lod] && !arch.core && !spec.dead && !wintry) {
+    const spec0 = BARE_TWIGS[lod];
+    bareTwigs(wood, sk, { ...spec0, budget: Math.floor(sk.clumps.length * spec0.perClump * sparse) },
+      (b) => sides[Math.min(3, b.order)] && (b.rad[0] >= minRad || b === keep), barkTile, barkUpper, flexOf, mulberry32(seed ^ 0x1934));
+  }
   const coreSprays = CORE_SPRAYS[lod];
   if (arch.core && clumps.length && coreSprays) {
     const cc = dark.map((v, j) => lerp(v, light[j], 0.5) * LEAF_GAIN * 0.82);
