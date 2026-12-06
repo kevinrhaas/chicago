@@ -1,3 +1,4 @@
+import { geometryEditor } from './places-geometry.js';
 import { privateImportsEnabled } from './places-import-config.js';
 
 export function mountImport(readSession) {
@@ -12,7 +13,9 @@ export function mountImport(readSession) {
   let checker;
   let generation = 0, selection = 0, check, preview, item, flags, timer, pending = false;
   const text = (id, message) => { el(id).textContent = message; };
+  let closeGeometry;
   function clearReview() {
+    closeGeometry?.(); closeGeometry=null;
     clearTimeout(timer);
     preview?.dispose(); preview = null; item = null;
     el('render').replaceChildren(); el('review').hidden = true;
@@ -106,6 +109,18 @@ export function mountImport(readSession) {
       text('summary', triangles + ' triangles · ' + textures + ' original textures · ' + groups + ' capture chunks · ' + candidates.length
         + ' unconfirmed fragments. Flag a fragment for later cleanup. Source: ' + entry.credit + '. Permission: ' + entry.license);
       el('fragment').replaceChildren(new Option('Whole scan', ''), ...candidates.map(c => new Option(c.id + ' · ' + c.triangles + ' triangles', c.id)));
+      closeGeometry=geometryEditor({root:el('geometry'),valid:()=>turn===generation,
+        request:(suffix,init,binary)=>call('/'+id+suffix,init,binary),model:()=>preview,
+        async onSaved() {
+          item.state='saved';
+          text('status','Saved to your private library.');
+          await library(turn);
+        },
+        async show(buffers,keep) {
+          const next=await renderPreview(buffers);
+          if(!keep()){next.dispose();return;}
+          preview.dispose();preview=next;el('render').replaceChildren(preview.canvas);draw();
+        }});
       draw(); text('status', item.state === 'saved' ? 'Saved to your private library.' : 'Ready for review. Unsaved previews expire after 24 hours.');
     }
     await action(poll);

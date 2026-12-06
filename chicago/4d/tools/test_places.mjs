@@ -132,7 +132,7 @@ try {
   execFileSync('python3', ['-B', 'tools/places/private/test_fixture.py', root]);
   const upload = name => new Blob([readFileSync(path.join(root, name))]);
   assert.deepEqual(await checkMatterPak(upload('cedar.zip')), {
-    mesh: 'fixture.obj', vertices: 28, triangles: 14, textures: 5,
+    mesh: 'fixture.obj', vertices: 32, triangles: 17, textures: 5,
   });
   await assert.rejects(checkMatterPak(upload('incomplete.zip')), /missing file.*floor.jpg/);
   const site = path.join(root, '4d');

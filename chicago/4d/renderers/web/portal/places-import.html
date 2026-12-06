@@ -19,6 +19,33 @@
       <label>Review a fragment <select id="import-fragment"></select></label>
       <label><input type="checkbox" id="import-flag"> Flag for cleanup</label>
       <button type="button" id="import-save">Save to my library</button>
+      <section id="import-geometry" aria-label="Private geometry review">
+        <h3>Separate scan geometry</h3>
+        <p>Review detached surfaces. Attached, fused and structural geometry stays in the shell. Hidden and occluded surfaces cannot be reconstructed from this scan.</p>
+        <button type="button" data-geo="propose">Find geometry to review</button>
+        <button type="button" data-geo="cancel" hidden>Cancel geometry job</button>
+        <p data-geo="status" role="status"></p>
+        <div data-geo="editor" hidden>
+          <label>Candidate <select data-geo="candidate"></select></label>
+          <button type="button" data-geo="select">Select candidate faces</button>
+          <label>Source face <select data-geo="face"></select></label>
+          <button type="button" data-geo="toggle">Toggle selected face</button>
+          <p>Click a triangle in the scanned view to adjust the highlighted selection.</p>
+          <label>Piece name <input data-geo="name" maxlength="80"></label>
+          <button type="button" data-geo="new">Split selection into a named piece</button>
+          <label>Piece <select data-geo="piece"></select></label>
+          <button type="button" data-geo="combine">Combine selection with piece</button>
+          <button type="button" data-geo="rename">Rename piece</button>
+          <button type="button" data-geo="shell">Keep selected faces in the shell</button>
+          <label><input type="checkbox" data-geo="hide"> Hide this piece in Tidied</label>
+          <p data-geo="count"></p>
+          <label><input type="checkbox" data-geo="approved"> I approve these named pieces and shell changes</label>
+          <button type="button" data-geo="apply">Apply approved separation</button>
+        </div>
+        <label data-geo="views" hidden>Private view <select data-geo="view">
+          <option>Scanned</option><option>Tidied</option><option>Emptied</option><option>Restored</option>
+        </select></label>
+      </section>
     </section>
     <section><h3>My imports</h3><p id="import-access"></p><div id="import-library"></div></section>
   </div>

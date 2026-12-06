@@ -248,7 +248,7 @@ body:has(> #place-cleanup-replay[open]) :is(#hud, #navigator, #tour, #nav-hint) 
 .place-import-body button, #import-open { cursor: pointer; padding: .5rem .8rem; }
 .place-import-body button:disabled { cursor: default; opacity: .55; }
 .place-import-body p { overflow-wrap: anywhere; }
-#import-review[hidden] { display: none; }
+#import-review[hidden], #import-geometry [hidden] { display: none; }
 #import-render canvas { display: block; width: 100%; height: auto; }
 #import-library > div { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; margin: .4rem 0; }
 .place-import-body label:has(input[type=checkbox]) { display: flex; align-items: center; gap: .5rem; }

@@ -7140,3 +7140,5 @@ Restore the south flank and wing’s masonry bands at the existing floor levels 
 ## T-4011 — Indoor walking pace
 
 Verify the Places-only Walk speed control across room entry, analog movement and the desktop and touch Navigator. Track release in T-4011.
+
+T-4012 tracks the local owner-scoped CPU geometry review and textured derivatives on the private import branch. Hosted rollout depends on dev isolation.

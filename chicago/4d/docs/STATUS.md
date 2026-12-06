@@ -28694,3 +28694,5 @@ The 2021 Prairie render now shows low and middle masonry bands on the south flan
 ## T-4011 — Indoor walking pace
 
 Both public Places start on foot at 1.2 m/s. Move shows the indoor speed and a reset. The local preference follows the visitor between rooms.
+
+T-4012 tracks the local owner-scoped CPU geometry review and textured derivatives on the private import branch. Hosted rollout depends on dev isolation.

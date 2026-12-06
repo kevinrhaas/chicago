@@ -1,5 +1,6 @@
 /** Browser and private API integration, offline, with two test identities and real CPU conversion. */
 import assert from 'node:assert/strict';
+import { testGeometry } from './test_geometry.mjs';
 import { generateKeyPairSync, sign } from 'node:crypto';
 import { once } from 'node:events';
 import { DatabaseSync } from 'node:sqlite';
@@ -214,7 +215,7 @@ try {
   auditDb.close();
   assert.equal(saved.state, 'saved'); assert.equal(saved.flags.length, 1);
   assert.equal(saved.credit, 'Fixture authors'); assert.equal(saved.license, 'Original synthetic test fixture');
-  assert.equal(saved.inventory.triangles, 14); assert.equal(saved.inventory.textures, 5);
+  assert.equal(saved.inventory.triangles, 17); assert.equal(saved.inventory.textures, 5);
   const model = await fetch(base + '/' + saved.id + '/model', {headers:headers('alice')});
   assert.match(model.headers.get('cache-control'), /no-store/);
   await writeFile(path.join(root,'received.glb'),Buffer.from(await model.arrayBuffer()));
@@ -230,6 +231,7 @@ with zipfile.ZipFile(root/'cedar.zip') as z: assert images=={z.read(n) for n in 
     assert.equal((await fetch(base + '/' + saved.id + suffix, {method,headers:headers('bob')})).status, 404);
   }
   assert.equal((await fetch(base + '/' + saved.id + '/source.zip', {headers:headers('alice')})).status,404);
+  await testGeometry({page,base,headers,id:saved.id,root,storage,archive});
   const duplicate = await submit('alice',archive); assert.equal((await duplicate.json()).id,saved.id);
   assert.equal((await list('alice')).length,1);
   await page.locator('#import-close').click();
@@ -275,7 +277,7 @@ with zipfile.ZipFile(root/'cedar.zip') as z: assert images=={z.read(n) for n in 
   assert.equal((await list('alice',afterRestart+'/places'))[0].id,saved.id);
   assert.deepEqual(await list('bob',afterRestart+'/places'),[]);
   assert.deepEqual(pageErrors, []);
-  console.log((phone ? 'Phone' : 'Desktop') + ': both Places doors passed. Invalid files sent zero POSTs. Real import: 14 triangles, five original textures, ' + saved.inventory.candidates.length
+  console.log((phone ? 'Phone' : 'Desktop') + ': both Places doors passed. Invalid files sent zero POSTs. Real import: 17 triangles, five original textures, ' + saved.inventory.candidates.length
     + ' fragment candidates, one persisted review flag. Independent second import, owner isolation, retry, restart, public catalog and historical source checks passed.');
 } finally {
   await browser?.close(); starter?.kill(); api?.close(); web?.close(); await rm(root,{recursive:true,force:true});
