@@ -257,6 +257,3 @@ body:has(> #place-cleanup-replay[open]) :is(#hud, #navigator, #tour, #nav-hint) 
 [data-places="catalog"] .years-head h2 { flex: 1; }
 #import-invitation { flex-basis: 100%; }
 #import-invitation:empty { display: none; }
-@media (max-width: 620px) {
-  [data-places="catalog"] .topbar { flex-wrap: wrap; gap: 8px; }
-}
