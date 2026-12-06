@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3588, ts: '2026-12-06T17:02:06.917Z', date: 'Dec 6, 2026, 11:02 AM CT', title: 'Join the Places import waitlist', kind: 'feature',
+    items: [
+      'Join the Places import waitlist. Once invited and the service is available, you can check a textured MatterPak and save a private preview.',
+      'The Visitors console lets staff filter entries by environment and by 4D Years or Places.',
+    ] },
   { v: 3587, ts: '2026-12-06T13:21:28.006Z', date: 'Dec 6, 2026, 7:21 AM CT', title: '1871 Northwest Side, street by street', kind: 'feature',
     items: [
       'West of the North Branch, Division Street to Fullerton Avenue now follows the 1870 map\'s streets.',
