@@ -3,6 +3,7 @@
 // The injected Gamepad API is a deterministic standard-pad stand-in, not a
 // physical-controller or physical-phone measurement. No keep-geometry override.
 import assert from 'node:assert/strict';
+import { splitTitle } from '../renderers/web/js/nearby-menu.js';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -136,7 +137,7 @@ try {
       // T-3978: the menu is on the right; what is in front of the visitor leads, then Examine.
       const ahead=page.locator('#nearby-panel .nearby-row',{hasText:'In front of you'}).first();
       await ahead.waitFor({state:'visible'});
-      assert.ok((await ahead.innerText()).includes(hit.name),'Nearby names the actual aimed business');
+      assert.equal(await ahead.locator('.nearby-name').innerText(),splitTitle(hit.name)[0],'Nearby names the actual aimed business');
       await page.screenshot({path:path.join(out,context+'-'+tier+'-'+hit.kind+'-nearby.png')});
       if(mobile)await ahead.tap();else await ahead.click();
       const examine=page.locator('#nearby-panel [data-choice="examine"]');
@@ -179,8 +180,37 @@ try {
       await page.waitForFunction(()=>[...document.querySelectorAll('#nav-app-inspect a[href]')].some(a=>a.href.includes('archive.org/details/edwardsannualdir141871chic')));
       result.sourceLink=true;
       await page.screenshot({path:path.join(out,suffix+'-sources.png')});
+      if (mobile && context === 'jaunt') {
+        // The collapsed outing bar must leave both the source title and its citation readable.
+        const rows = panel.locator('[data-insp-pane="sources"] .src-source');
+        assert.ok(await rows.count() >= 2, 'two source disclosures in this business record');
+        for (let index = 0; index < 2; index++) {
+          const row = rows.nth(index);
+          const title = row.locator(':scope > summary');
+          await title.tap();
+          assert.ok(await row.evaluate(el => el.open), 'source disclosure opened');
+          const disclosure = row.locator('.src-cites > summary');
+          await disclosure.tap();
+          const citation = row.locator('.cites li').first();
+          const readable = await citation.evaluate(el => {
+            el.scrollIntoView({block:'center'});
+            const r = el.getBoundingClientRect();
+            const screen = el.closest('.nav-screen').getBoundingClientRect();
+            const y = (Math.max(r.top, screen.top) + Math.min(r.bottom, screen.bottom)) / 2;
+            const x = r.left + r.width / 2;
+            const top = document.elementFromPoint(x, y);
+            return {text:el.innerText, x, y, hit:el.contains(top), top:top?.outerHTML?.slice(0,150)};
+          });
+          assert.ok(readable.text && readable.hit, 'citation text covered: '+JSON.stringify(readable));
+          (result.citations ??= []).push(readable);
+          await page.screenshot({path:path.join(out,suffix+'-source-'+(index+1)+'.png')});
+        }
+      }
     }
-    await page.keyboard.press('Escape');await step();
+    if (mobile && input === 'nearby') {
+      await panel.getByRole('button',{name:'Back to Nearby'}).tap();
+    } else await page.keyboard.press('Escape');
+    await step();
     if(input==='nearby'){
       const examine=page.locator('#nearby-panel [data-choice="examine"]');
       await examine.waitFor({state:'visible'});
@@ -290,7 +320,12 @@ try {
     await page.waitForFunction(()=>typeof window.__chicago4d?.jaunts?.start==='function',null,{polling:1000});
     assert.ok(await page.evaluate(id=>window.__chicago4d.jaunts.start(id,{mode:'instantly'}),outing),'Jaunt starts');
     await step();
-    await page.waitForFunction(id=>window.__chicago4d.jaunts.state?.jaunt?.id===id&&window.__chicago4d.jaunts.state.phase==='atStop',outing,{polling:1000});
+    await page.waitForFunction(id=>{
+      const app=window.__chicago4d;
+      // The renderer loop is paused for this smoke; advance the outing through its arrival.
+      app.step();
+      return app.jaunts.state?.jaunt?.id===id&&app.jaunts.state.phase==='atStop';
+    },outing,{polling:1000,timeout:180000});
     const origin=await page.evaluate(()=>{const p=window.__chicago4d.camera.position;return {x:p.x,z:p.z};});
     for(const kind of ['named','upper']) {
       // On a phone the expanded story deliberately covers the street. Use the

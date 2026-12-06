@@ -1,0 +1,53 @@
+{
+  "id": "record_1871_aaron_b_mead",
+  "scene": "1871",
+  "name": "Aaron B. Mead — directory record",
+  "persons": [
+    {
+      "id": "person_1871_aaron_b_mead",
+      "name": "Aaron B. Mead",
+      "grade": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "Aaron B. Mead is independently identified as a member of the Mead & Coe partnership. The 1871 directory lists the person and the firm separately. The year identifies the directory issue; exact tenure is unknown.",
+      "occupation": {
+        "value": "real estate and loan agent",
+        "confidence": "attested",
+        "sources": [
+          "edwards_chicago_directory_1871",
+          "andreas_1885_v2"
+        ]
+      },
+      "business_roles": [
+        {
+          "firm_id": "mead_coe_154_washington",
+          "role": "partner",
+          "start_year": 1871,
+          "end_year": 1871,
+          "confidence": "attested",
+          "sources": [
+            "edwards_chicago_directory_1871",
+            "andreas_1885_v2"
+          ],
+          "note": "Aaron B. Mead is independently identified as a member of the Mead & Coe partnership. The 1871 directory lists the person and the firm separately. The year identifies the directory issue; exact tenure is unknown."
+        }
+      ]
+    }
+  ],
+  "card_evidence": [
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "locator": "1871 alphabetical entry: OCR 161261, compare classified 277742. Firm: OCR 46933, 154 Washington.",
+      "claim": "Connects the named individual to Mead & Coe in the 1871 directory issue."
+    },
+    {
+      "source_id": "andreas_1885_v2",
+      "locator": "Mead & Coe, printed p. 575, OCR 115268–115277. Names the two founders of the 1867 firm and describes its continuing work.",
+      "claim": "Independently corroborates the identity and partnership."
+    }
+  ],
+  "record_kind": "individual",
+  "residence_status": "resident"
+}

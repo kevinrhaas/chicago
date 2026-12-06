@@ -1,0 +1,45 @@
+{
+  "id": "record_1871_charles_a_schmidt",
+  "scene": "1871",
+  "name": "Charles A. Schmidt — directory record",
+  "persons": [
+    {
+      "id": "person_1871_charles_a_schmidt",
+      "name": "Charles A. Schmidt",
+      "grade": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "Edwards identifies Charles A. Schmidt as cashier at Baird & Bradley and separately gives his residence on North Avenue.",
+      "occupation": {
+        "value": "cashier",
+        "confidence": "attested",
+        "sources": [
+          "edwards_chicago_directory_1871"
+        ]
+      },
+      "business_roles": [
+        {
+          "firm_id": "baird_bradley_90_lasalle",
+          "role": "employee",
+          "start_year": 1871,
+          "end_year": 1871,
+          "confidence": "attested",
+          "sources": [
+            "edwards_chicago_directory_1871"
+          ],
+          "note": "Edwards identifies Charles A. Schmidt as cashier at Baird & Bradley and separately gives his residence on North Avenue. The year identifies the directory issue. Exact tenure is unknown."
+        }
+      ]
+    }
+  ],
+  "card_evidence": [
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "locator": "Printed p. 793, right column, Schmidt, Charles A., cashier at Baird & Bradley, residence 459 North Avenue (OCR lines 209391–209393), and classified business listing at 90 LaSalle, lines 275213–275215.",
+      "claim": "Identifies the named person and firm; the classified listing gives the business address."
+    }
+  ],
+  "record_kind": "individual",
+  "residence_status": "resident"
+}

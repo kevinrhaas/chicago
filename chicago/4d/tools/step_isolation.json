@@ -2624,6 +2624,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/build_1871_business_catalog.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/build_1871_directory_fronts.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -5862,6 +5866,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_1871_business_placements.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_1871_occupancy_card.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7071,6 +7079,10 @@
       "wrote_ignored": []
     },
     "tools/test_ktx2_texture_policy.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_landmark_clearance.py": {
       "wrote": [],
       "wrote_ignored": []
     },

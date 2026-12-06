@@ -675,7 +675,10 @@ export function createConfidenceView({
       if (sh !== 'none' && canGhost) next.ghostTargets.push(o);
     }
     for (const o of plan.ghostTargets) o.layers.disable(GHOST_LAYER);
-    for (const o of next.ghostTargets) o.layers.enable(GHOST_LAYER);
+    for (const o of next.ghostTargets) {
+      o.layers.enable(GHOST_LAYER);
+      if (o.userData?.useGhostGround) next.ghostGround = o;
+    }
     plan = next;
     ghostStats.targets = next.ghostTargets.length;
     ghostStats.opaqueSkipped = next.opaqueObjects.length
@@ -900,9 +903,12 @@ export function createConfidenceView({
       renderer.shadowMap.autoUpdate = false;
       renderer.shadowMap.needsUpdate = false;
       renderer.info.autoReset = false;
+      let restoreGround;
       try {
+        restoreGround = plan.ghostGround?.userData.useGhostGround?.();
         renderer.render(scene, camera);
       } finally {
+        restoreGround?.();
         drawn.forEach((o, i) => { o.material = saved[i]; });
         putBack();
         camera.layers.mask = mask;

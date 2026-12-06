@@ -142,7 +142,10 @@ export function createFleet({
 } = {}, out) {
   const group = out.group;
   group.name = 'fleet-1871';
-  const tier = coarse ? 'light' : (detail === 'light' ? 'light' : detail === 'balanced' ? 'balanced' : 'full');
+  let tier = coarse ? 'light' : (detail === 'light' ? 'light' : detail === 'balanced' ? 'balanced' : 'full');
+  out.setDetail = level => {
+    if (!coarse && Object.hasOwn(NEAR_M, level)) tier = level;
+  };
   const mat = fleetMaterial(confidence);
   const rope = fleetRopeMaterial();
   const ropeU = rope.userData.ropeUniforms;
@@ -189,7 +192,7 @@ export function createFleet({
     if (m !== undefined) return m;
     try {
       const t = buildFleetTemplate(key, { coarse: !near });
-      const cap = Math.max(1, near ? Math.min(capFor(key), NEAR_CAP[tier]) : capFor(key));
+      const cap = Math.max(1, near ? Math.min(capFor(key), coarse ? NEAR_CAP.light : NEAR_CAP.full) : capFor(key));
       const aFleet = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
       aFleet.setUsage(THREE.DynamicDrawUsage);
       t.geometry.setAttribute('aFleet', aFleet);

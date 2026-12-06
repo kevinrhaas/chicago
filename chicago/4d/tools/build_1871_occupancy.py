@@ -907,6 +907,14 @@ def on_fronts_faces(b, faces):
     return None
 
 
+# Printed classified pages, keyed by the djvu.txt line in the committed OCR extraction.
+# Both firms have an attested address but no identified building (T-3990).
+REVIEWED_ADDRESSES = {
+    260040: (46, 48),    # Bradley & Banks, p. 977, Internet Archive image 972.
+    272137: (192, 192),  # Farmers Hotel, John Kessel, p. 1030, image 1027.
+}
+
+
 def build(ex, ctx, walls_doc, fronts):
     VOCAB.clear()
     VOCAB.update(geometry_key(s["name"])[1] for s in ctx["streets"] if s.get("name"))
@@ -1061,6 +1069,21 @@ def build(ex, ctx, walls_doc, fronts):
     city_w = Counter()
     for c in dist_w.values():
         city_w.update(c)
+    # Apply scan reviews to the completed allocation. Re-running the greedy allocator
+    # with two vacancies would relocate unrelated firms and change the district estimates.
+    for i, line in enumerate(L["line"]):
+        if line not in REVIEWED_ADDRESSES:
+            continue
+        placement[i] = "address_only"
+        fid = where[i]
+        if fid:
+            slots = occ[fid]
+            for occupants in slots.values():
+                if i in occupants:
+                    occupants.remove(i)
+            if not any(slots.values()):
+                del occ[fid]
+            where[i] = None
     estimates = {}
     for b in B:
         fid = b["id"]
@@ -1123,8 +1146,9 @@ def build(ex, ctx, walls_doc, fronts):
     lrows = []
     hidx = {h: k for k, h in enumerate(heads)}
     for i in range(len(L["name"])):
+        n1, n2 = REVIEWED_ADDRESSES.get(L["line"][i], (L["n1"][i], L["n2"][i]))
         lrows.append([L["name"][i], trade_keys.index(L["t"][i]) if L["t"][i] else -1, hidx[L["h"][i]], L["st"][i],
-                      L["n1"][i], L["n2"][i], L["q"][i], L["x"][i], L["page"][i], L["line"][i], placement[i]])
+                      n1, n2, L["q"][i], L["x"][i], L["page"][i], L["line"][i], placement[i]])
     per_trade = defaultdict(Counter)
     for i in range(len(L["name"])):
         per_trade[L["t"][i] or "(other heading)"][placement[i]] += 1
@@ -1164,7 +1188,8 @@ def build(ex, ctx, walls_doc, fronts):
         "kinds": {"L": "a business Edwards lists at this address (attested listing; its building is inferred or reconstructed by its street's numbering tier)",
                   "E": "an estimated trade drawn from this street's own listed trades (reconstructed)",
                   "D": "an estimated trade drawn from its district's listed trades (reconstructed)"},
-        "placements": {"anchors": "on its street by the street's own anchors (inferred)",
+        "placements": {"address_only": "address checked against the printed page; building unidentified",
+                       "anchors": "on its street by the street's own anchors (inferred)",
                        "anchor_origin": "on its street by one anchor and the numbering's origin (inferred)",
                        "rate": "on its street by the numbering's origin and the pooled rate (reconstructed)",
                        "corner": "at the corner the book prints (inferred building)",

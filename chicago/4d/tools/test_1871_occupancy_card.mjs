@@ -38,6 +38,30 @@ assert.match(ecard.sidecar.attributes.use.value,/\(estimated\)$/);
 assert.ok(!ecard.sidecar.attributes.occupant,'an estimate names no business');
 assert.ok(ecard.libertyIds.includes('L-1871-occupancy-4007'));
 
+// Printed directory addresses with unresolved buildings must have no named card.
+for (const [line, numbers, formerBuilding] of [
+  [260040, [46, 48], 'context1871_core_0228_003_s_r01'],
+  [272137, [192, 192], 'context1871_core_0236_004_n_r03'],
+]) {
+  const matches = doc.listings.filter(row => row[9] === line);
+  assert.equal(matches.length, 1);
+  const [listing] = matches;
+  assert.deepEqual(listing.slice(4, 6), numbers);
+  assert.equal(listing[10], 'address_only');
+  const idx = doc.listings.indexOf(listing);
+  assert.ok(doc.fillers.every(row => !row[3].includes(idx) && !row[4].includes(idx)));
+  const use = occupancyOf(occ, formerBuilding);
+  const oldCard = cityContextCard({...r, id: formerBuilding}, city, {}, null, null, use).sidecar;
+  for (const field of ['occupant', 'upstairs_offices']) {
+    const note = oldCard.attributes[field]?.note ?? '';
+    assert.ok(!note.includes(`(OCR line ${line})`));
+  }
+  for (const other of use?.listings ?? []) {
+    assert.ok(oldCard.attributes.occupant.value.includes(other.name));
+    assert.ok(oldCard.attributes.occupant.note.includes(`(OCR line ${other.line})`));
+  }
+}
+
 // A front the signs letter with a firm: unchanged by the occupancy.
 const firm={name:'Bassett & Hammond',trade:'hats, caps and furs',address:'124 Lake',listings:[]};
 const signed=cityContextCard({...r,id:listed[0]},city,{},{firm,signs:[{kind:'fascia'}]},null,o).sidecar;

@@ -5056,7 +5056,7 @@ selftest "…and its own assertions still fire when broken" \
 # tools/build_landmarks.py from data/landmarks/research.json. A hand edit of a placed file, a
 # source id that is not on disk, a landmark on a carriageway or over another fails here.
 step "context landmarks rebuild from their research file, clear of the streets (T-3859)" \
-  python3 tools/build_landmarks.py --check
+  sh -c 'python3 tools/test_landmark_clearance.py && python3 tools/build_landmarks.py --check'
 
 # T-3887: the 1871 river tunnels, the Lake Tunnel and the crib are laid by
 # tools/build_tunnels_1871.py from data/tunnels/research.json on the 1870 plan (a portal too
@@ -5144,6 +5144,10 @@ selftest "1871 wire check refuses a wire to nowhere, a span or guy through a bui
 # numbering carries its evidence, and every listing keeps its page and line.
 step "1871 directory firms sit on their calibrated faces with their listings (T-3803)" \
   python3 -I tools/build_1871_directory_fronts.py --check
+step "1871 expanded listings retain their citations and location status (T-3989)" \
+  python3 -I tools/build_1871_business_catalog.py --check
+step "1871 frontage evidence resolves to the cited listings and sources (T-3990)" \
+  node tools/test_1871_business_placements.mjs
 
 # T-4007. Every 1871 shop, business block and works carries a use: the business Edwards' 1871
 # classified directory lists at its number, or an estimated trade from its street's listings.
