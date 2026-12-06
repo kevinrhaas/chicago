@@ -389,14 +389,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "40-40",
-    "low": 40,
-    "high": 40,
+    "value": "49-49",
+    "low": 49,
+    "high": 49,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "sailor",
+    "value": "tugman",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -426,7 +426,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 40",
+     "value": "About 49",
      "grade": "reconstructed"
     },
     {
@@ -441,12 +441,12 @@
     },
     {
      "label": "Work",
-     "value": "Sailor",
+     "value": "Tugman",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A propeller at her quay on the North Branch",
+     "value": "A tug at her quay on the North Branch",
      "grade": "reconstructed"
     }
    ],
@@ -457,7 +457,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1831 in County Donegal, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a sailor. In the shipping season he is a hand aboard a propeller at her quay on the North Branch, and lives aboard her while she lies in port."
+     "He was born about 1822 in County Donegal, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a tugman. He is one of the crew of a tug at her quay on the North Branch, and lives aboard her, waiting on the tows."
     ]
    }
   },
@@ -480,7 +480,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "canal boatman",
+    "value": "mate on a lake vessel",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -525,12 +525,12 @@
     },
     {
      "label": "Work",
-     "value": "Canal boatman",
+     "value": "Mate on a lake vessel",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A canal boat at her quay on the North Branch",
+     "value": "A propeller at her quay on the North Branch",
      "grade": "reconstructed"
     }
    ],
@@ -541,7 +541,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1820 in County Kilkenny, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a canal boatman. He works aboard a canal boat at her quay on the North Branch, come up the Illinois and Michigan Canal."
+     "He was born about 1820 in County Kilkenny, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a mate on a lake vessel. In the shipping season he is the mate aboard a propeller at her quay on the North Branch, and sees her cargo over the side."
     ]
    }
   },
@@ -557,93 +557,9 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "46-46",
-    "low": 46,
-    "high": 46,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "mate on a lake vessel",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3553",
-    "liberty": "L-river-work-1871-3553",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 46",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "County Donegal, Ireland",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Irish",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Mate on a lake vessel",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A three-masted schooner at her quay on the North Branch",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1825 in County Donegal, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a mate on a lake vessel. In the shipping season he is the mate aboard a three-masted schooner at her quay on the North Branch, and sees her cargo over the side."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_river_kilgubbin_irish_05_8",
-   "name": "Martin Kennedy",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "24-24",
-    "low": 24,
-    "high": 24,
+    "value": "38-38",
+    "low": 38,
+    "high": 38,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
@@ -678,12 +594,12 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 24",
+     "value": "About 38",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "County Limerick, Ireland",
+     "value": "County Donegal, Ireland",
      "grade": "reconstructed"
     },
     {
@@ -698,7 +614,7 @@
     },
     {
      "label": "Works at",
-     "value": "A three-masted schooner at her quay on the North Branch",
+     "value": "A schooner at her quay on the North Branch",
      "grade": "reconstructed"
     }
    ],
@@ -709,7 +625,91 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1847 in County Limerick, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a sailor. In the shipping season he is a hand aboard a three-masted schooner at her quay on the North Branch, and lives aboard her while she lies in port."
+     "He was born about 1833 in County Donegal, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a sailor. In the shipping season he is a hand aboard a schooner at her quay on the North Branch, and lives aboard her while she lies in port."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_river_kilgubbin_irish_05_8",
+   "name": "Martin Kennedy",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "26-26",
+    "low": 26,
+    "high": 26,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "canal boatman",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3553",
+    "liberty": "L-river-work-1871-3553",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 26",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "County Limerick, Ireland",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "Irish",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Canal boatman",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A canal boat at her quay on the North Branch",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1845 in County Limerick, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a canal boatman. He works aboard a canal boat at her quay on the North Branch, come up the Illinois and Michigan Canal."
     ]
    }
   }

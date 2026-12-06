@@ -684,10 +684,10 @@
    "modern": "N Ashland Ave",
    "name": null,
    "basis": "later",
-   "note": "T-3896: north of North Avenue the 1870 map shows the North Branch and its low ground on this line; Reuben Street stopped at North Avenue.",
+   "note": "T-3896: north of North Avenue the 1870 map shows the North Branch and its low ground on this line; Reuben Street stopped at North Avenue. T-4017: from Division Street up to North Avenue the map prints Reuben Street on this line, so the rule starts at North Avenue.",
    "where": {
     "n": [
-     1895,
+     2680,
      9999
     ]
    }
