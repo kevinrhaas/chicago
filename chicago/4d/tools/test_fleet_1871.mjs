@@ -119,6 +119,15 @@ tick();
 ok(layer.census.drawn === doc.vessels.length, `summer afternoon: ${layer.census.drawn} of ${doc.vessels.length} drawn`);
 ok(layer.census.sailing >= 3, `summer afternoon: ${layer.census.sailing} under canvas`);
 ok(layer.census.near > 0, 'no near hulls in the full template');
+const fullNear = layer.census.near;
+layer.setDetail('light');
+tick(1, 0);
+ok(layer.census.near < fullNear, 'a Full to Light switch kept Full near hulls');
+ok(layer.vessels.length === doc.vessels.length, 'changing detail lost a vessel');
+layer.setDetail('full');
+tick(1, 0);
+ok(layer.census.near === fullNear && layer.census.drawn === doc.vessels.length,
+  'switching back to Full did not restore its fleet at the same camera and time');
 const tug = at('v1871_tug_round_1'), tow = at('v1871_tug_tow_schooner'), towTug = at('v1871_tug_tow');
 const t0 = { ...tug.pose };
 tick(40);

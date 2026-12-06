@@ -123,7 +123,7 @@ import { createWharves } from './wharves.js';
 import { createWorkingBank } from './working-bank.js';
 import { createBoats } from './boats.js';
 import { createVessels } from './vessels.js';
-import { insideDeck } from './deck-surface.js';
+import { hasLandingDeck, insideDeck } from './deck-surface.js';
 import { mountHumans, useFightMotions } from './humans.js';
 import { createCrowd } from './crowd.js';
 import { createFireCrowd } from './fire-crowd.js';
@@ -180,6 +180,7 @@ import { createTravel, PACES } from './travel.js';
 import { createSkyline } from './flight-clearance.js'; // T-3734
 import { mountPeople } from './people.js';
 import { openPictureViewer } from './pictures.js';
+import { directoryBusinesses, directoryRecord } from './directory-businesses-1871.js';
 import { firmCrosswalk, mountBusinesses } from './businesses.js';
 import { createEvidenceHub } from './evidence.js';
 import { parseNavLink, createNavHistory } from './nav-link.js';
@@ -2739,14 +2740,12 @@ async function boot() {
     // cells identical so a same-asset Balanced -> Light switch stays culled.
     spatialCells: inspectionLod && detailLevel !== 'full' ? { cellM: 4, heightM: 2 } : null,
     lowSpec: lowMem,
-    // T-3312: the colour twins are cut only for a tier below `full`, which is the
-    // only place they are drawn; a desktop at `full` carries none of them.
-    colourTwins: detailLevel !== 'full', farColourTier,
-    // T-4001: 1871's buildings also get a coarser far twin, cut only for a `light` boot
-    // (the phones' tier); far-colour.js COARSE_CELL_M. And a phone in 1871 lets a twin stand in
-    // where its edges move up to a pixel and a half, not one.
-    coarseTwins: YEAR === '1871' && detailLevel === 'light',
-    farColourMaxPixels: YEAR === '1871' && detailLevel === 'light' ? 1.5 : undefined,
+    // The ordinary 1871 scene keeps its authored building batches across tier
+    // switches. Prepare its existing Light twins regardless of the starting tier.
+    // farColourTier still selects when these representations may be drawn.
+    colourTwins: YEAR === '1871' || detailLevel !== 'full', farColourTier,
+    coarseTwins: YEAR === '1871',
+    farColourMaxPixels: YEAR === '1871' ? 1.5 : undefined,
     glass: glassForDetail(detailLevel, GLASS_REQUEST),
     checkpoint: bootCheckpoint,
     onProgress: (done, total) => bootController.progress('buildings', done, total),
@@ -2888,12 +2887,16 @@ async function boot() {
   // projected past them), so Prairie Avenue reads in full colour against a sketch of the
   // city around it. Each gives way to any placed structure whose footprint it touches.
   // Built before the parkway elms, which draw its trees as their own (T-2833).
-  let contextCity = await createContext({
+  const buildCityContext = (level, diagnostics, splitNearTiles = true) => createContext({
     dataBase: layerBase('context'), sceneId: loaded.scene.id ?? YEAR, terrain, footprints,
-    confidence, problems: layerProblems('context'), detail: detailLevel,
+    confidence, problems: diagnostics, detail: level, splitNearTiles,
     // T-3944: a scene that lays its railways (data/railway/<scene>.json) drops the context's own rail strips
     trackLaid: Boolean(layerBase('railway')),
   });
+  // A native touch Light boot keeps the kit's original tile batches: finer culling
+  // creates over twenty thousand more Three meshes for the same 1871 rows.
+  const nativeTouchLight = coarse && detailLevel === 'light';
+  let contextCity = await buildCityContext(detailLevel, layerProblems('context'), !nativeTouchLight);
   scene3d.add(contextCity.group);
   api.contextCity = contextCity;
   // T-3654: bridge surfaces share the walker’s deck contract; nearby context
@@ -3641,7 +3644,7 @@ async function boot() {
   api.vessels = vessels;
   /** Where a visitor stepping off a boat can be put down: a deck, or dry ground outside every wall. */
   const standableAt = (e, n) => {
-    if (decks.some((d) => insideDeck(e, n, d.pts))) return true;
+    if (hasLandingDeck(decks, e, n)) return true;
     if (terrain.isWater(e, n)) return false;
     if (api.router?.built) return !api.router.blockedAt(e, n);
     return !footprints.some((f) => insideDeck(e, n, f.pts));
@@ -4197,6 +4200,21 @@ async function boot() {
       Object.assign(row, got[i].value, { node: null, instanceId: null, sourceReleased: false });
     });
   };
+  function keepDetail(layer, error, wanted, retained) {
+    const message = `Could not load ${wanted} detail; keeping ${retained}. ${error.message}`;
+    problems.push(`${layer} detail: ${message}`);
+    console.error(`[4D Chicago] ${message}`);
+    hud.say(message, 9000);
+    // The level kept is stored, so the next visit does not walk into the same failure.
+    // T-3542: and it is marked as kept, not chosen (the owner, 2026-11-10: fine "as long as
+    // you tell the user that you are stepping it down"): the loading screen's device line
+    // says so until the visitor picks a Scene detail again (hud.js clears the mark).
+    hud.settings.detail = retained;
+    hud.settings.detailKept = { wanted, kept: retained };
+    const select = document.getElementById('s-detail');
+    if (select) select.value = retained;
+    try { window.localStorage.setItem('chicago4d.settings', JSON.stringify(hud.settings)); } catch { /* optional */ }
+  }
   const inspectionSwitch = inspectionLod ? createLatestDetailSwitch({
     initial: detailLevel,
     async prepare(level) {
@@ -4357,21 +4375,30 @@ async function boot() {
       hud.say(`${level[0].toUpperCase()}${level.slice(1)} detail loaded.`);
     },
     discard: discardDetail,
-    onError(error, wanted, retained) {
-      const message = `Could not load ${wanted} detail; keeping ${retained}. ${error.message}`;
-      problems.push(`Glessner v4 detail: ${message}`);
-      console.error(`[4D Chicago] ${message}`);
-      hud.say(message, 9000);
-      // The level kept is stored, so the next visit does not walk into the same failure.
-      // T-3542: and it is marked as kept, not chosen (the owner, 2026-11-10: fine "as long as
-      // you tell the user that you are stepping it down"): the loading screen's device line
-      // says so until the visitor picks a Scene detail again (hud.js clears the mark).
-      hud.settings.detail = retained;
-      hud.settings.detailKept = { wanted, kept: retained };
-      const select = document.getElementById('s-detail');
-      if (select) select.value = retained;
-      try { window.localStorage.setItem('chicago4d.settings', JSON.stringify(hud.settings)); } catch { /* optional */ }
+    onError: (error, wanted, retained) => keepDetail('Glessner v4', error, wanted, retained),
+  }) : null;
+  const citySwitch = YEAR === '1871' ? createLatestDetailSwitch({
+    initial: detailLevel,
+    async prepare(level) {
+      const diagnostics = [];
+      const city = await buildCityContext(level, diagnostics);
+      if (diagnostics.length) { city.dispose?.(); throw Error(diagnostics.join('; ')); }
+      return city;
     },
+    commit(city) {
+      api.tunnels1871?.cutStreets(city.group);
+      city.group.visible = contextCity.group.visible;
+      if (fireState.engine?.iso) city.setSignsBurnt?.((e,n) => fireState.engine.treeBurnt(e,n));
+      afterRoam.detailAt = null;
+      scene3d.add(city.group);
+      scene3d.remove(contextCity.group);
+      contextCity.dispose?.();
+      api.contextCity = contextCity = city;
+      structuresSeasoned = false;
+      void applySeason(seasonState.season);
+    },
+    discard: city => city.dispose?.(),
+    onError: (error, wanted, retained) => keepDetail('1871 city', error, wanted, retained),
   }) : null;
   async function applyDetail(level) {
     if (inspectionSwitch) {
@@ -4381,10 +4408,16 @@ async function boot() {
       await Promise.all([streetTrees.setDetail(detailLevel), frontYards.setDetail(detailLevel)]);
       return changed;
     }
-    if (!DETAIL[level] || level === detailLevel) return;
+    if (!DETAIL[level]) return;
+    if (citySwitch) {
+      await citySwitch.set(level);
+      if (citySwitch.current !== level) return false;
+    }
+    if (level === detailLevel) return;
     detailLevel = level;
     paintDrawing();
     contextCity.setDetail?.(level);
+    vessels.setDetail?.(level);
     blackbox.log('detail', { to: level });
     residency?.setTier(level);
     BUDGET.triangles = sceneDetailLevels[level].triangles;
@@ -5352,7 +5385,23 @@ async function boot() {
       return res.ok ? res.json() : null;
     } catch { return null; }
   })();
+  const readDirectoryFile = async path => {
+    try {
+      const res = await fetch(new URL(path, bases.dataBase));
+      return res.ok ? await res.json() : null;
+    } catch { return null; }
+  };
+  const directoryRows = String(loaded.scene.id) === '1871' ? await (async () => {
+    const [directory, catalog, directoryPeople, placements] = await Promise.all([
+      contextCity?.businessDirectory ?? readDirectoryFile('context/1871/directory_fronts.json'),
+      contextCity?.businessCatalog ?? readDirectoryFile('context/1871/business_catalog.json'),
+      readDirectoryFile('sidecars/1871/business_people.json'),
+      contextCity?.businessPlacements ?? readDirectoryFile('context/1871/business_placements.json')
+    ]);
+    return directoryBusinesses(directory, catalog, directoryPeople, contextCity?.businessFronts, placements);
+  })() : [];
   const destinations = createDestinations({
+    directoryRows,
     scene: loaded.scene, index: loaded.index, registry: loaded.registry, people,
     businesses: api.businessIndex, positionOf: structurePosition,
     standFor: framing, router, terrain, places: gotoPlaces,
@@ -6470,7 +6519,16 @@ async function boot() {
   // the town so WASD still walks, E and a click aim at the town as usual, and walking out of
   // the person's reach puts it away. Clicking or tabbing into it makes it the visitor's own.
   function inspectRecord(id) {
-    return (handInspect?.id === id && handInspect.record) || loaded.registry.get(id);
+    const record = (handInspect?.id === id && handInspect.record) || loaded.registry.get(id);
+    if (record || !id?.startsWith('business_1871_')) return record;
+    const row = destinations.byId('business', id.slice('business_1871_'.length));
+    return row?.directory ? directoryRecord(row) : null;
+  }
+  function inspectBusiness(id) {
+    const row = destinations.byId('business', id);
+    if (!row?.directory) return false;
+    const record = directoryRecord(row);
+    return !!openBuilding(record.id, { record });
   }
   function openBuilding(id, { person = null, photo = null, approach = false, record = loaded.registry.get(id) } = {}) {
     if (!record?.sidecar || !navigatorUi?.has?.('inspect')) return pick(id);
@@ -6840,7 +6898,7 @@ async function boot() {
   // stop takes the visitor on from wherever they followed them to. Every other Go to is the
   // visitor leaving the jaunt to explore, as before.
   function goToTarget(target, { keepJaunt = false } = {}) {
-    if (jauntRuntime?.state.jaunt && !keepJaunt) jauntRuntime.explore();
+    if (jauntRuntime?.state.jaunt && !keepJaunt && !destinations.byId(target?.kind, target?.id)?.directory) jauntRuntime.explore();
     // Explicit coordinate viewpoints predate the shared picker and are used by
     // the scene measurement harness. Named picker rows still resolve strictly.
     if (!target?.id && target?.kind === 'intersection'
@@ -6926,6 +6984,7 @@ async function boot() {
         if (!draws('residents')) { void openPersonCard(row.id); return true; }
         hud.setPanel(true); hud.selectTab('people'); api.people?.open?.(row.id); return true;
       }
+      if (row?.directory) return inspectBusiness(row.id);
       if (row?.kind === 'business' && !row.derived_from) { openBusiness(row.id); return true; }
       if (row?.kind === 'business' && row.derived_from === 'structure') {
         // A fallback firm owns no separate register card; its source building does.
@@ -6939,6 +6998,7 @@ async function boot() {
     // The building's card then opens on its Photos tab with that picture large (the owner,
     // 2026-11-07: "pop open the photo in the card ... see the larger version and be able to
     // open in new window").
+    if (resolved.directory) return travel.go({ ...resolved, kind: 'place' }, { onArrive: () => inspectBusiness(resolved.id) });
     if (resolved.kind === 'photo') {
       return travel.go(resolved, { onArrive: () => {
         void api.fromSpot?.(resolved.of, resolved.picture);
@@ -8257,13 +8317,22 @@ async function boot() {
     onShow: () => api.jauntsApp?.restore(),
     // T-2613: into the town is the journey's next state — on a Jaunt, or exploring.
     // T-2620: in the town a pick goes through goToTarget (see goToPick); from the gate, in.
-    enter: goToPick({
+    enter: (target) => {
+      if (target?.directory) {
+        if (gateOpen) {
+          if (!enterWorld({ resume: enteredWorld })) return false;
+          journey.go(jauntRuntime?.state.jaunt ? 'on-jaunt' : 'exploring');
+        }
+        return goToTarget(target, { keepJaunt: true });
+      }
+      return goToPick({
       inTown: () => !gateOpen && enteredWorld,
       goTo: (target) => goToTarget(target),
       enterWorld: (target) => enterWorld({ spawn: target }),
       dock: () => navigatorUi?.dock(),
-      entered: () => journey.go(jauntEntering ? 'on-jaunt' : 'exploring'),
-    }),
+        entered: () => journey.go(jauntEntering ? 'on-jaunt' : 'exploring'),
+      })(target);
+    },
     resume: () => { const ok = enterWorld({ resume: true }); if (ok) journey.go(jauntEntering ? 'on-jaunt' : 'exploring'); return ok; },
     pause: () => {
       warmJauntsSoon(500); // T-3694: back at Home, the Jaunts list's files, if not read yet
@@ -8402,7 +8471,10 @@ async function boot() {
     // Walked up to with no house to show them on: no card, rather than the People list
     // raised over the town and left there (nothing puts it away when they walk on).
     if (approach) return false;
-    return navigatorUi?.select?.('people') ?? false;
+    const selected = await navigatorUi?.select?.('people') ?? false;
+    if (!selected || !row?.business_roles?.length) return selected;
+    const { openDirectoryPerson } = await import('./apps/people-view.js');
+    return openDirectoryPerson(id);
   }
   async function findSceneDirectoryPerson(id) {
     const row = (await peopleDirectory.load().catch(() => null))?.people?.find(r => r.id === id);
@@ -9431,6 +9503,8 @@ async function boot() {
         // T-2654: the Map app's Go (the getting-there style decides how), the active
         // Jaunt's stops for its dotted route, and a ride's remaining waypoints.
         goTo: (id) => goToTarget({ kind: 'structure', id }),
+        inspectBusiness,
+        goToBusiness: id => goToTarget({ kind: 'business', id }, { keepJaunt: true }),
         jauntRoute: () => mapJauntRoute(),
         travelRoute: () => travel.routeAhead(),
         // T-2735: Recall asks first; the journey moves only as the page leaves.
@@ -9851,7 +9925,7 @@ async function boot() {
   }
 
   if (!sharedMoment && !sharedRoute && navLink && navigatorUi?.has(navLink.app)) {
-    const link = navLink.app === 'inspect' && navLink.id && !loaded.registry.has(navLink.id)
+    const link = navLink.app === 'inspect' && navLink.id && !inspectRecord(navLink.id)
       ? null : navLink;
     const open = () => {
       if (!link) return;

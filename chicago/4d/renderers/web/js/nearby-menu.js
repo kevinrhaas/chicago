@@ -71,7 +71,12 @@ export function createNearbyMenu({ targets, show, leave, origin, attend = () => 
       if (row.rows) {
         if (pages.length === 1) { release?.(); release = attend(row) ?? null; }
         push({ ...row, id: row.id, rows: row.rows });
-      } else if (row.read) { reading = true; row.read(); show(); }
+      } else if (row.read) {
+        // Remember the current screen before a previously mounted Inspect opens synchronously.
+        reading = true;
+        show();
+        row.read();
+      }
       else if (row.run) {
         // T-3978: an action keeps the menu where it is, so the next one is a press away.
         if (row.run() === 'close') close(); else present();

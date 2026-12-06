@@ -2784,7 +2784,9 @@ def main():
     outputs = generate()
     texts = {rel: render(rel, data) for rel, data in outputs.items()}
     hdir = ROOT / HOUSEHOLDS
-    have = {f"{HOUSEHOLDS}/{p.name}" for p in hdir.glob("*.json")} if hdir.exists() else set()
+    # This generator owns hh_1871_*; independently documented directory records
+    # share the People loader but must survive both checking and regeneration.
+    have = {f"{HOUSEHOLDS}/{p.name}" for p in hdir.glob("hh_1871_*.json")}
     if args.check:
         bad = [rel for rel, text in texts.items() if not (ROOT / rel).exists() or (ROOT / rel).read_text() != text]
         extra = sorted(have - set(texts))

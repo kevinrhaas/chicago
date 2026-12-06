@@ -556,7 +556,12 @@ class Lots:
         self.ctx = json.loads(CONTEXT.read_text())
         self.rings = json.loads(RINGS.read_text())
         self.households = load_households()
-        self.named, self.grounds = landmark_polys()
+        self.named, grounds = landmark_polys()
+        self.ground_grid = Grid()
+        for polygon in grounds:
+            x0, y0, x1, y1 = aabb(polygon)
+            bounds = ((x0 - 1, y0 - 1), (x1 + 1, y1 + 1))
+            self.ground_grid.add((polygon, bounds), bounds)
         self.stats = collections.Counter()
         self.rear_kind = {}        # T-4007: lot id -> "rear_cottage" | "shanty"
         self.florist_lots = {}     # lot id -> the florist on it
@@ -1345,8 +1350,9 @@ class Lots:
         self.stats["lots_carved"] = len(carved)
 
     def grounds_near(self, b):
-        return [g for g in self.grounds
-                if aabb(g)[0] - 1 <= b["e"] <= aabb(g)[2] + 1 and aabb(g)[1] - 1 <= b["n"] <= aabb(g)[3] + 1]
+        e, n = b["e"], b["n"]
+        return [polygon for polygon, ((x0, y0), (x1, y1)) in self.ground_grid.near(e, n, 0)
+                if x0 <= e <= x1 and y0 <= n <= y1]
 
 
 def load_sources(ids):

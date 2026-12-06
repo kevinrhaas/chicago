@@ -87,6 +87,12 @@ export function deckHeightAt(deck, e, n) {
   return s.at(-1)[1];
 }
 
+/** A merged stair polygon can enclose water between its real treads. */
+export function hasLandingDeck(decks, e, n) {
+  return decks.some(deck => !deck.wall && insideDeck(e, n, deck.pts)
+    && Number.isFinite(deckHeightAt(deck, e, n)));
+}
+
 /** Existing human root sampler; unrelated ground and all scalar decks unchanged. */
 export function profiledGroundHeight(terrain, decks, e, n) {
   if (!decks.some(d => d.profile && insideDeck(e, n, d.pts))) return terrain.surfaceHeight(e, n);

@@ -88,10 +88,35 @@ const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
   ok(v.EXPORTS.visits.includes('site') && v.EXPORTS.sessions.includes('site'), 'exports carry the site');
   const store = await import('../renderers/web/js/visitor-store.js');
   ok(store.siteOf('dev.chicago.polecat.live') === 'dev' && store.siteOf('chicago.polecat.live') === 'live' && store.siteOf('localhost') === 'local', 'a visit records its site from the host');
+  ok(store.siteOf('chicago.polecat.live', '/4d/dev/places/') === 'dev' && store.siteOf('localhost', '/4d/dev/') === 'local', 'the published dev preview alias retains its environment');
   const w = store.entryWrites({ projectId: 'p', uid: 'u', email: '', method: 'google', year: '1904', device: 'x', visitId: 'v', site: 'dev' });
   ok(w.every[1].update.fields.site.stringValue === 'dev', 'the visit row carries it');
   const js = fs.readFileSync(path.join(WEB, 'js/console.js'), 'utf8');
   ok(/right: \[siteSwitch, /.test(js) && /chicago4d\.console\.site/.test(js) && /return SITES\.some\(\(\[k\]\) => k === v\) \? v : 'live'/.test(js), 'the switch sits in the top bar, remembered, Live by default');
+}
+
+// Legacy history and two independent dimensions use the same rows as person detail and exports.
+{
+  const visitors = [{ id: 'a', sites: ['live', 'dev'] }, { id: 'b', sites: ['live'] }];
+  const visits = [
+    { uid: 'a', site: 'live', year: '1835' },
+    { uid: 'a', site: 'dev', surface: 'places', destination: 'aon-lobby' },
+    { uid: 'a', site: 'live', surface: 'places', destination: 'wine-store' },
+    { uid: 'b', site: 'live' }, { uid: 'a', year: '1871' },
+  ];
+  const totals = { both: [5, 2, 2], dev: [1, 0, 1], live: [3, 1, 1] };
+  for (const [site, counts] of Object.entries(totals)) {
+    for (const [index, surface] of ['all', 'years', 'places'].entries()) {
+      const result = v.scopeVisitorEntries({ visitors, visits }, site, surface);
+      ok(result.visits.length === counts[index], site + '/' + surface + ' filters independently');
+      ok(result.visitors.reduce((n, p) => n + p.visits, 0) === counts[index], 'person counts match scoped entries');
+      ok(v.toCsv(result.visits, v.EXPORTS.visits).trim().split('\n').length === counts[index] + 1, 'CSV matches rows');
+    }
+  }
+  const all = v.scopeVisitorEntries({ visitors, visits }, 'both', 'all');
+  ok(all.visits[3].surface === 'unknown' && !all.visits[3].destination, 'unattributed history stays unknown');
+  ok(all.visits[0].surface === 'years' && all.visits[0].destination === '1835', 'legacy year entry');
+  ok(v.scopeVisitorEntries({ visitors, visits: null }, 'both', 'places').visitors === null, 'unreadable history has no scoped count');
 }
 
 // ---- the page and its frame --------------------------------------------------------------

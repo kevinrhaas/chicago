@@ -412,7 +412,7 @@ def _document(r):
                       "the streets it fronts and not by a name.",
             "what_this_is_evidence_of": "That the name was Wright's label on a survey and "
                                         "not a term the town used in print, as far as this "
-                                        "corpus goes. It is a search of 148 units, not of "
+                                        f"corpus goes. It is a search of {search['units_searched']} units, not of "
                                         "everything printed in Chicago: a page this project "
                                         "has not transcribed could overturn it, and finding "
                                         "one would be worth a ticket.",

@@ -1,3 +1,4 @@
+import { importApprovals } from './places-invitations.js';
 /**
  * T-3797: the launch page's side of launch access (the data and rules are
  * ../js/launch-rights.js and docs/SIGN-IN.md). Loaded by launch.js after a sign-in:
@@ -198,13 +199,15 @@ export function mountAdmin({ account, config, body }) {
   form.append(row1, row2, row3, msg);
   const list = n('ul', 'admin-people'); list.id = 'admin-people';
   people.append(n('p', 'admin-msg', 'Add someone by the address they sign in with. Their rights are waiting for them the first time they sign in.'), form, list);
-  root.append(cloud, waits, asks, people);
+  const imports = importApprovals(account, projectId);
+  root.append(cloud, waits, imports.section, asks, people);
   body.append(root);
 
   // Console phase 2: rights this sheet does not show (support, viewer) are kept when a person is edited here.
   let kept = { email: '', rights: [] };
   const fill = (p) => { kept = { email: p.email, rights: p.rights.filter((r) => !(r in boxes)) }; email.value = p.email; for (const [r, b] of Object.entries(boxes)) b.checked = p.rights.includes(r); note.value = p.note; mailBox.checked = false; email.focus(); };
   async function paint() {
+    void imports.refresh();
     cloudLine.classList.toggle('warn', !last.cloudReady);
     cloudLine.textContent = last.cloudReady ? '> OPEN · players with cloud play can start a machine'
       : '> WAITING · on Google\'s graphics capacity and the cloud starter; the button says "opening soon"';

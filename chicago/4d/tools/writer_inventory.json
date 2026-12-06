@@ -2597,6 +2597,13 @@
       "finding": "Reproduces: a bare run on the committed dev tree (465e548de) rewrote data/context/1871/street_walls.json byte for byte and changed no other committed byte; a second bare run after T-3870's change rewrote its own output byte for byte. --check writes nothing; a committed file with an added front standing on a walk (the pre-T-3870 file, 17 such fronts) failed --check, and the bare write repaired it to a file that passes (T-3870).",
       "placed": "Reads data/context/1871.json (generators/city_1871_emit.py's output, itself not in the manifest: its buildings, streets and walk surfaces), data/context/1871/directory_fronts.json (tools/build_1871_directory_fronts.py's faces), the 1871 landmark sidecars under data/sidecars/1871 (compile_scene.py) and data/sources/. Its slot is after city_1871_emit.py, build_1871_directory_fronts.py and compile_scene.py, and before tools/lay_1871_street_furniture.py, which reads its fronts; placing it waits on the 1871 city writer's own placement."
     },
+    "build_1871_business_catalog.py": {
+      "placement": "pending",
+      "write_mode": "--ocr <djvu.txt>",
+      "measured": "2026-12-04",
+      "finding": "In a clean six-file Git fixture, the bare invocation exited 2 and --check exited 0; neither changed the catalog mtime or any tracked byte. --ocr with the digest-bound original Edwards OCR rewrote business_catalog.json byte for byte (SHA-256 c0c14ba9124187c41a481a7edeb8840efe5b2d165c950865905c272f299a44a0). An invalid catalog failed --check; a second --ocr write restored the exact indexed file, --check passed, and the fixture was clean (T-3989).",
+      "placed": "Reads the generated 1871 context and directory_fronts.json, the authored Edwards readings.tsv, and an external OCR file that is absent from the offline checkout. Its slot follows the 1871 city context and directory-front writers once that input is available to the manifest."
+    },
     "build_1871_directory_fronts.py": {
       "placement": "pending",
       "write_mode": "--ocr <djvu.txt>",

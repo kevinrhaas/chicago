@@ -38,6 +38,10 @@ Move the in-year sign-out control to Settings → You so visitors can find it be
 
 Keep four scene views in the Places Navigator. Offer furnishing presets and the shared catalog inside Restored. A local GLB export should reproduce the visitor’s displayed arrangement, shell and finishes with attribution. The cleanup plan remains available for replay. Additional formats and private-import worker export require separate verification. The public editor has no Firebase deployment dependency.
 
+## T-4003 — Private Places import
+
+Exercise the bounded CPU service with real accounts and persistent private storage before enabling a hosted trial. Follow the fixture with a rights-cleared full-size archive to measure practical limits. Confirm semantic objects visually, apply reviewed edits to a derivative, then verify cleaned-model export and source credits in each supported format.
+
 ## T-3970 — Places and MatterPak (2 December 2026)
 
 The first scan pilot walks the Wine Store through the existing Chicago 4D launcher and controls. The converter runs as a local or cloud CPU job. The owner confirmed public sharing of this sample, recorded in the Wine Store package metadata. Multi-floor routing can follow once the single-floor process is established. See [the import and preview instructions](PLACES.md).
@@ -7136,3 +7140,5 @@ Restore the south flank and wing’s masonry bands at the existing floor levels 
 ## T-4011 — Indoor walking pace
 
 Verify the Places-only Walk speed control across room entry, analog movement and the desktop and touch Navigator. Track release in T-4011.
+
+T-4012 tracks the local owner-scoped CPU geometry review and textured derivatives on the private import branch. Hosted rollout depends on dev isolation.

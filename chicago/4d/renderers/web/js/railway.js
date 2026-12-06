@@ -1005,10 +1005,10 @@ export async function createRailway({
   const buffers = () => { const b = { pos: [], uv: [], col: [], conf: [], idx: [] }; scratch.push(b); return b; };
   // T-3247: on a page that opens at `light`, every surface is laid twice, at the
   // heightfield's cell and as its far copy at the base terrain's, from the same
-  // stations and options, with one material. A page that opens higher lays no copy
-  // and draws the fine cut everywhere at any level, as before.
+  // stations and options, with one material. In 1871 a visitor can also enter
+  // Light after boot. Keep its far copy available for that switch.
   const farGround = [];
-  const withFar = Number.isFinite(REACH[detail]?.ground);
+  const withFar = sceneId === '1871' || Number.isFinite(REACH[detail]?.ground);
   const surface = async (name, kind, lib, runs) => {
     // Its far piece keeps its place in the call order, whichever surface's slice ends first.
     const slot = withFar ? farGround.push(null) - 1 : -1;

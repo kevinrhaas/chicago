@@ -217,10 +217,14 @@ assert(/id="guide-tour"[\s\S]{0,400}id="tour-start"[^>]*>Take the tour/.test(htm
 const guideDoc = {
   createElement() {
     return {
-      ownerDocument: guideDoc, children: [], parentElement: null, className: '',
+      ownerDocument: guideDoc, children: [], parentElement: null, className: '', dataset: {},
+      setAttribute(key, value) { this[key] = value; },
+      addEventListener() {},
+      replaceChildren(...children) { this.children = []; this.append(...children); },
       classList: { toggle() {} },
       append(...children) {
-        for (const child of children) {
+        for (const node of children) {
+          const child = typeof node === 'string' ? { textContent: node } : node;
           if (child.parentElement) {
             const siblings = child.parentElement.children;
             siblings.splice(siblings.indexOf(child), 1);

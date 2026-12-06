@@ -488,5 +488,84 @@ check('late materials inherit Light and a scene walk registers a shared material
 });
 
 
+// T-4020. The static terrain's second pass must keep every sorted triangle,
+// including its order when a camera reversal changes which transparent face leads.
+const groundSource = await readFile(path.join(web, 'js/ghost-ground.js'), 'utf8');
+const { registerGhostGround } = await import(`data:text/javascript;base64,${Buffer.from(groundSource.replace("from 'three'", `from '${threeURL}'`)).toString('base64')}`);
+check('the terrain ghost packs sorted triangles exactly and restores its original geometry', () => {
+  const mat = new THREE.MeshBasicMaterial({ transparent: true });
+  const batch = new THREE.BatchedMesh(8, 32, 48, mat);
+  batch.userData.spatialBatch = { pieces: 8 };
+  for (const z of [0, -7, -1, -6, -2, -5, -3, -4]) {
+    const piece = new THREE.PlaneGeometry(1, 1);
+    piece.translate(0, 0, z);
+    batch.addInstance(batch.addGeometry(piece));
+  }
+  batch.computeBoundingBox();
+  batch.computeBoundingSphere();
+  registerGhostGround(batch, '1871');
+  assert.equal(batch.userData.useGhostGround, undefined);
+  registerGhostGround(batch, '1835');
+  const camera = new THREE.PerspectiveCamera(70, 1, .1, 100), scene = new THREE.Scene();
+  const original = batch.geometry;
+  function triangles() {
+    const index = batch.geometry.index.array, ids = [];
+    for (let i = 0; i < batch._multiDrawCount; i++) {
+      const start = batch._multiDrawStarts[i] / index.BYTES_PER_ELEMENT;
+      ids.push(...index.subarray(start, start + batch._multiDrawCounts[i]));
+    }
+    return ids;
+  }
+  const prepare = () => batch.onBeforeRender(null, scene, camera, batch.geometry, mat, null);
+  for (const [z, hidden] of [[5,false],[-12,true],[-12,true],[5,false]]) {
+    camera.position.z = z; camera.lookAt(0,0,-3); camera.updateMatrixWorld();
+    batch.setVisibleAt(2,!hidden);
+    prepare();
+    const expected = triangles();
+    assert.ok(batch._multiDrawCount > 1);
+    const restore = batch.userData.useGhostGround();
+    prepare();
+    assert.equal(batch._multiDrawCount, 1);
+    assert.deepEqual(triangles(), expected);
+    assert.equal(batch.geometry.attributes.position, original.attributes.position);
+    restore();
+    assert.equal(batch.geometry, original);
+    assert.deepEqual(triangles(), expected);
+    prepare();
+    assert.deepEqual(triangles(), expected);
+  }
+  const v = C.createConfidenceView(), renderer = recordingRenderer();
+  const originalHook = batch.onBeforeRender, background = scene.background, mask = camera.layers.mask;
+  v.patch(mat);
+  v.set(true);
+  v.setGrade('reconstructed', { mode: 'ghost' });
+  scene.add(batch);
+  const draw = renderer.render;
+  renderer.render = function(scene, cam) {
+    if (cam.layers.mask !== mask) {
+      assert.notEqual(batch.geometry, original);
+      prepare();
+      throw new Error('test interrupted ghost draw');
+    }
+    draw.call(this, scene, cam);
+  };
+  assert.throws(() => v.render(renderer, scene, camera), /test interrupted ghost draw/);
+  assert.equal(batch.geometry, original);
+  assert.equal(batch.onBeforeRender, originalHook);
+  assert.equal(batch.material, mat);
+  assert.equal(camera.layers.mask, mask);
+  assert.equal(scene.background, background);
+  assert.equal(renderer.info.autoReset, true);
+  assert.equal(renderer.shadowMap.autoUpdate, true);
+  const indices = original.index.array;
+  original.index.array = new indices.constructor(0);
+  assert.equal(batch.userData.useGhostGround(), undefined);
+  original.index.array = indices;
+  batch.setMatrixAt(0, new THREE.Matrix4().makeTranslation(4, 0, 0));
+  assert.equal(batch.userData.useGhostGround(), undefined);
+  original.dispose();
+  assert.equal(batch.userData.useGhostGround, undefined);
+});
+
 if (failures) { console.log(`\n${failures} check(s) failed`); process.exit(1); }
 console.log('\nall checks passed');

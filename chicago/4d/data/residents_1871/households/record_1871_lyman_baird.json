@@ -1,0 +1,53 @@
+{
+  "id": "record_1871_lyman_baird",
+  "scene": "1871",
+  "name": "Lyman Baird — directory record",
+  "persons": [
+    {
+      "id": "person_1871_lyman_baird",
+      "name": "Lyman Baird",
+      "grade": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "chicago_sun_times_baird_records_2021"
+      ],
+      "note": "Edwards names Baird with the firm. The Chicago Sun-Times identifies him as a partner and records his Chicago residence.",
+      "occupation": {
+        "value": "real estate agent",
+        "confidence": "attested",
+        "sources": [
+          "edwards_chicago_directory_1871",
+          "chicago_sun_times_baird_records_2021"
+        ]
+      },
+      "business_roles": [
+        {
+          "firm_id": "baird_bradley_90_lasalle",
+          "role": "partner",
+          "start_year": 1871,
+          "end_year": 1871,
+          "confidence": "attested",
+          "sources": [
+            "edwards_chicago_directory_1871",
+            "chicago_sun_times_baird_records_2021"
+          ],
+          "note": "Edwards names Baird with the firm. The Chicago Sun-Times identifies him as a partner and records his Chicago residence. The year identifies the directory issue. Exact tenure is unknown."
+        }
+      ]
+    }
+  ],
+  "card_evidence": [
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "locator": "Alphabetical listing for Baird, Lyman, OCR line 16379, and classified business listing at 90 LaSalle, lines 275213–275215.",
+      "claim": "Identifies the named person and firm; the classified listing gives the business address."
+    },
+    {
+      "source_id": "chicago_sun_times_baird_records_2021",
+      "locator": "Opening paragraphs on Baird’s home and real-estate partnership.",
+      "claim": "Corroborates the role and Chicago residence."
+    }
+  ],
+  "record_kind": "individual",
+  "residence_status": "resident"
+}
