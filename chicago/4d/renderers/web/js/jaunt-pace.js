@@ -20,6 +20,10 @@ export const OPENING_MAX_S = 90;
 /** The closing flight: at most this long, and about half the ending's voice, so the eye has
  *  settled on the view before the last words. Unvoiced, it is the plain glide's length. */
 export const CLOSING_FLIGHT = Object.freeze({ min_s: 6, max_s: 20, share: 0.5 });
+/** The look over the town on a long opening flight: how far back behind the first stand and how
+ *  high (a share of the way back, never past up_max_m, about 180 ft: under it the edge of the
+ *  drawn world stays below the haze line; the teen playtest, 2026-12-05). */
+export const OPENING_VIEW = Object.freeze({ back_per_s: 2.5, back_min_m: 90, back_max_m: 200, up_share: 0.35, up_max_m: 55 });
 /** Where the closing view stands: this far behind the stand the jaunt began at, this high
  *  above the ground, looking steeply down onto it: over 1904 Prairie Avenue's parkway elms,
  *  which hide a house from any lower view (measured in the app, 2026-11-16: from 30 m up and
@@ -62,7 +66,10 @@ export function closingFlightSeconds(voiced) {
  * { e, n, altitude, yaw, pitch } (walker yaw, radians); the farther the voice, the higher.
  */
 export function openingOverlook(to, seconds) {
-  const back = clamp(seconds * 4, 120, 320), up = back * 0.45;
+  // The teen playtest, 2026-12-05: from 469 ft up on 1812's opening flight "the edge of the
+  // world is a flat grey slab". The look over the town stays under OPENING_VIEW.up_max_m.
+  const back = clamp(seconds * OPENING_VIEW.back_per_s, OPENING_VIEW.back_min_m, OPENING_VIEW.back_max_m);
+  const up = Math.min(back * OPENING_VIEW.up_share, OPENING_VIEW.up_max_m);
   const e = to.e + Math.sin(to.yaw) * back, n = to.n - Math.cos(to.yaw) * back;
   return { e, n, altitude: up, yaw: to.yaw, pitch: -Math.atan2(up, back + 20) };
 }

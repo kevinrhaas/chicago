@@ -58,6 +58,9 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data'
 OUT = DATA / 'jaunts/prairie-built-so-far.json'
 SCENE = '1904'
+# The teen playtest (2026-12-05): "Every building modelled so far" read as a developer's note in
+# the jaunt list. The walk is Prairie Avenue's houses in order, so it is named for that.
+TITLE = 'Prairie Avenue, house by house'
 AREA_LINK_M = 60.0
 LIBERTY = 'L-jaunt-prairie-built-so-far'
 MAX_STOPS = json.loads((DATA / 'jaunts/schema.json').read_text())['properties']['stops']['maxItems']
@@ -250,20 +253,23 @@ def build():
         f'in {plural(area_count, "area")}. A walk holds {MAX_STOPS} stops, so ' + (
             'one less detailed building waits outside it until it gains detail.' if waiting == 1 else
             f'{waiting} less detailed buildings wait outside it until they gain detail.'))
+    # The teen playtest (2026-12-05) renamed this walk; its opening, stops and ending keep their
+    # words for now, because every one of them has recorded narration (data/narration/voices.json)
+    # and a rewrite waits for a re-voicing. Only the opening's clip reads the title.
     opening = (f'WALK: BUILT SO FAR. {scope} Most detailed first, one area at a time, so the route does not double back. '
                'It is rewritten from the building records whenever one gains detail.')
     ending = 'End of the walk so far. As more buildings are built out they join it, in their place by detail and area.'
     doc = dict(schema_version=1, content_version=1, category='Build log', menu_group='Build log', grade_band='6-8', featured=False, review_required=False,
-               id='prairie-built-so-far', scene=SCENE, title='Every building modelled so far',  # T-2944: the distinctive words first
-               premise='Walk every building on Prairie Avenue modelled in detail so far, most detailed first, kept area by area. It grows as buildings are built out.',
+               id='prairie-built-so-far', scene=SCENE, title=TITLE,
+               premise='Stroll Prairie Avenue past its great houses, one after another, and open each one\'s card to see who lived there.',
                default_mode='walk', allowed_modes=['walk', 'fly', 'instantly'],
                # T-3377: the build log is walked in the scene's own clear summer morning,
                # whatever light the visitor has picked, so every model is seen as built.
                ambience=dict(hour='daytime', season='summer'),
                opening=dict(text=opening, read_s=max(10, round(len(opening.split()) * 0.42))), stops=stops,
                endings=[dict(id='finish', text=ending, read_s=10, completion_eligible=True)],
-               keepsake=dict(family='Wayfinding', id='prairie-build-log', title='Prairie Avenue build log',
-                             text='A note of the buildings modelled in detail when you walked it; a project record, not a historical artifact.'),
+               keepsake=dict(family='Wayfinding', id='prairie-build-log', title='A Prairie Avenue stroll',
+                             text='A note of the houses you passed on Prairie Avenue; a souvenir of your walk, not a historical artifact.'),
                evidence=evidence, liberties=[LIBERTY])
     # A saved walk resumes only on the same content_version, so the version follows the route.
     # T-3590: the school grades its words read at, measured from them.

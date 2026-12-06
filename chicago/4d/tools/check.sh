@@ -1067,6 +1067,12 @@ step "Every person placed in town is named by the look tag, found, and followed 
   node tools/test_person_interaction.mjs
 step "Every person's name fits their floating name card; on by default, a tap opens their card (T-3614)" \
   node tools/test_name_cards.mjs
+step "A click or tap near a person picks them, a moving one most easily, in front of the wall behind (teen playtest)" \
+  node tools/test_figure_pick.mjs
+step "The person looked at or carded waits and faces the visitor, never one followed or walked into (teen playtest)" \
+  node tools/test_person_attention.mjs
+step "A seat is one plain sentence outside Expert, never a stronger claim than the ladder's (teen playtest)" \
+  node tools/test_seat_plain.mjs
 selftest "…incompatible skeletons, missing slots and morphs, duplicate clips, non-metric scale, missing provenance and L1 refused by name" \
   python3 tools/human_contract.py --self-test
 step "Every human GLB is the one the browser measured: sha256 and verdicts in data/humans/fixture.measure.json (T-1787)" \

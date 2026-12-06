@@ -38,7 +38,7 @@ export const QUICK_STARTS = {
     ['pullman_house', 'Pullman', 'mansion'], ['field_house', 'Field', 'mansard'],
     ['first_presbyterian', 'Church', 'church'], ['haunted_battle_ground', '1812 battle', 'ghost']],
 };
-export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-07-01' }, sceneDate = () => scene.target_date, destinations, enter, resume, pause, hasEntered, onJaunts = () => {}, onExplore = () => {}, isTouch = false,
+export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-07-01' }, sceneDate = () => scene.target_date, destinations, enter, resume, pause, hasEntered, onJaunts = () => {}, onExplore = () => {}, onYears = null, isTouch = false,
   // T-2630: told before the card shows, so the Navigator's Jaunts app hands back the
   // Jaunts list and the Go to search it borrowed.
   onShow = () => {},
@@ -55,6 +55,7 @@ export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-0
   const $ = id => document.getElementById(id);
   const title = $('gate-title'), body = $('welcome'), close = $('welcome-close');
   const closeX = $('welcome-x'); // T-3578: the upper-right close key
+  const years = $('welcome-years');
   const picker = $('welcome-picker'), jaunts = $('welcome-jaunts-region');
   const search = $('welcome-search'), list = $('welcome-results'), message = $('welcome-message');
   const roam = $('home-roam'), back = $('welcome-back');
@@ -247,6 +248,8 @@ export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-0
     gate.querySelector('.gate-eyebrow').textContent = presentation.stamp;
     close.hidden = !hasEntered();
     if (closeX) closeX.hidden = close.hidden;
+    // The teen playtest, 2026-12-05: Other years, from the town's Home, jaunt or no jaunt.
+    if (years) years.hidden = !onYears || !hasEntered();
     if (tourOffer) { let due = false; try { due = !!offer?.due?.(); } catch { due = false; } tourOffer.hidden = !due; }
     if (focus) title.focus({ preventScroll: true });
   }
@@ -290,6 +293,7 @@ export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-0
   });
   $('btn-start').addEventListener('click', show);
   close.addEventListener('click', returnToWorld);
+  years?.addEventListener('click', () => { if (returnToWorld()) onYears?.(); });
   closeX?.addEventListener('click', returnToWorld);
   search.addEventListener('input', () => { limit = 40; render(); });
   window.addEventListener('keydown', event => {

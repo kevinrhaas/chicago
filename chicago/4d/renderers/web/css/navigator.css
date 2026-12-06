@@ -351,6 +351,15 @@ button.nav-tile:focus-visible { outline: 2px solid var(--accent); outline-offset
 /* T-3021: Guide's tour key, outlined: Inspect keeps the device's one signal-red key. */
 .nav-key.nav-tour-key { border-color: var(--accent); background: transparent; color: var(--accent); box-shadow: none; }
 .nav-key.nav-tour-key:hover { background: var(--wash, color-mix(in srgb, var(--accent) 16%, transparent)); }
+/* The teen playtest: Home's one-time offer of the character creator (#nav-maker). */
+.nav-maker[hidden] { display: none; }
+.nav-maker { border-color: color-mix(in srgb, var(--accent) 45%, var(--edge)); }
+.nav-maker-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 10px; }
+.nav-maker-keys .nav-key { margin-top: 0; }
+.nav-maker-later { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--ink-dim);
+  font: 500 13px var(--font-body, inherit); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.nav-maker-later:hover { color: var(--ink); }
+.nav-maker-later:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* ---- desktop: the left panel and its rail ------------------------------------ */
 @media (min-width: 621px) {
@@ -573,6 +582,12 @@ button.nav-person:focus-visible { outline: 2px solid var(--accent); outline-offs
 .set-tabs { grid-area: nav; display: flex; flex-wrap: nowrap; gap: 0; margin: 0; padding: 4px 8px 0;
   border-bottom: 1px solid var(--edge); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
 .set-tabs::-webkit-scrollbar { display: none; }
+/* The teen playtest (2026-12-05): with Expert's nine tabs the row ran off the right edge with
+   no sign there was more (its scrollbar is hidden). So the tabs lay out as even columns that
+   take a second row when they do not fit, every tab in sight at once; one row where they do. */
+.set-tabs:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(54px, 1fr));
+  overflow: visible; row-gap: 2px; }
+.set-tabs .set-tab[hidden], html:not([data-researcher-mode]) .set-tabs .set-tab[data-expert] { display: none; }
 .set-tabs[hidden] { display: none; }
 .set-tab { position: relative; flex: 1 0 auto; min-width: 38px; min-height: 48px; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 3px; padding: 4px 3px 3px; border: 0; border-bottom: 2px solid transparent;

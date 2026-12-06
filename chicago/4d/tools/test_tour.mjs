@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createTour, STEPS, TOUR_KEY, YAW_DEG, WALK_M } from '../renderers/web/js/tour.js';
+import { createTour, STEPS, TOUR_KEY, YAW_DEG, WALK_M, theName, shortName } from '../renderers/web/js/tour.js';
 import GUIDE from '../renderers/web/js/apps/guide.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -25,21 +25,32 @@ const page = { yawDeg: 0, e: 0, n: 0, opens: 0, selected: false, apps: {}, touch
 const views = [];
 let finished = 0;
 const storage = store();
-const make = () => createTour({ probe: () => ({ ...page, apps: { ...page.apps } }), render: (v) => views.push(v), onFinish: () => finished++, storage });
+// Teen playtest, 2026-12-05: a step about the town turns the visitor to it (`act`), and the
+// Meet someone step's way on after 45 s reads the clock.
+const acted = [];
+let clock = 0;
+const make = () => createTour({ probe: () => ({ ...page, apps: { ...page.apps } }), render: (v) => views.push(v), onFinish: () => finished++, storage,
+  act: (aim) => acted.push(aim), now: () => clock });
 const openApp = (id) => { page.apps[id] = (page.apps[id] ?? 0) + 1; page.level = 1; };
 
 // ---- the ten steps, and their words -----------------------------------------------------
 assert.equal(STEPS.length, 11);
-assert.deepEqual(STEPS.map((s) => s.task), ['Your device', 'Look around', 'Walk', 'Select a building', 'Release it', 'Interact', 'Jaunts', 'Go to', 'Settings', 'Report a bug', 'Ready']);
+assert.deepEqual(STEPS.map((s) => s.task), ['Your device', 'Look around', 'Walk', 'Select a building', 'Release it', 'Meet someone', 'Jaunts', 'Go to', 'Settings', 'Report a bug', 'Ready']);
 assert(!STEPS.some((s) => /confidence/i.test(s.task + s.bubble({}))), 'no Confidence view step (T-2954)');
 const words = (s) => s.split(/\s+/).filter(Boolean).length;
 for (const scene of ['1904', '1835', '1812', '1871']) {
   for (const touch of [false, true]) {
     for (const level of [0, 1]) {
       for (const s of STEPS) {
-        const b = s.bubble({ scene, touch, level, front: scene === '1904' ? null : 'Fort Dearborn Commandant\'s Quarters' });
-        assert(words(b) <= 14, `${scene}: "${b}" is ${words(b)} words`);
-        assert(!/[a-z0-9]+_[a-z0-9]+/i.test(b), b);
+        // Teen playtest, 2026-12-05: with the longest names a bubble can carry, and its held words.
+        for (const extra of [{}, { aim: { name: 'Kinzie & Hunter warehouse and store' }, person: { name: 'Jean Baptiste Beaubien de Chicago', away: '120 ft' } }]) {
+          const p = { scene, touch, level, front: scene === '1904' ? null : 'Fort Dearborn Commandant\'s Quarters', ...extra };
+          for (const b of [s.bubble(p), s.held?.(p)].filter(Boolean)) {
+            assert(words(b) <= 14, `${scene}: "${b}" is ${words(b)} words`);
+            assert(!/[a-z0-9]+_[a-z0-9]+/i.test(b), b);
+            assert(!/\b(rail|key on)\b/.test(s === STEPS[9] ? '' : b), `"${b}": the design's "rail" and "key" are not a visitor's words`);
+          }
+        }
       }
     }
   }
@@ -47,6 +58,20 @@ for (const scene of ['1904', '1835', '1812', '1871']) {
 assert.equal(STEPS[3].bubble({ scene: '1904' }), 'Click the Glessner House. Its card opens: Overview, People, Photos, Sources.', 'step 04 in 1904, with a mouse');
 assert.equal(STEPS[3].bubble({ scene: '1904', touch: true }), 'Tap the Glessner House. Its card opens: Overview, People, Photos, Sources.', 'and on touch');
 assert.equal(STEPS[3].bubble({ scene: '1835', front: 'Sauganash Hotel', touch: true }), 'Tap the Sauganash Hotel. Its card opens: Overview, People, Photos, Sources.', 'in 1835, the building in front of you');
+// Teen playtest, 2026-12-05 ("Click the building in front of you." I was facing the river): the
+// step turns the visitor to a building and names that one, whatever the eye is on.
+assert.equal(STEPS[3].aim, 'building', 'Select a building turns the visitor to one first');
+assert.equal(STEPS[3].bubble({ scene: '1835', front: 'Chicago River', aim: { name: 'Green Tree Tavern' } }), 'Click the Green Tree Tavern. Its card opens: Overview, People, Photos, Sources.');
+assert.equal(theName('1736 Prairie Avenue — the Ingraham/McBirney house, its veranda front from the c. 1890 photograph'), '1736 Prairie Avenue', 'a modelling note after the dash is left off');
+assert.equal(theName("John Kinzie's house"), "John Kinzie's house");
+assert.equal(theName('The Sauganash'), 'the Sauganash');
+assert.equal(theName('A very long name of a building here'), null, 'a name over five words is not said');
+assert.equal(STEPS[3].bubble({ scene: '1835', aim: { name: 'A very long name of a building here' } }), 'Click the building in front of you. Its card opens: Overview, People, Photos, Sources.');
+assert.equal(shortName('Jean Baptiste Beaubien de Chicago'), 'Jean Chicago');
+assert.equal(shortName('John Murphy'), 'John Murphy');
+assert.match(STEPS[0].bubble({}), /^This is your Navigator\. Each button down its side opens a menu\.$/, 'step 01 in plain words (no "key on its rail")');
+assert.equal(STEPS[3].held({}), 'Take your time with its card. Press Next when you are done.', 'the card it opens is held to be read');
+assert.equal(STEPS[3].hold({ selected: true }), true);
 assert.match(STEPS[4].bubble({}), /Esc/, 'release names Esc on a keyboard');
 assert.match(STEPS[4].bubble({ touch: true, card: true }), /Tap Close/, 'and the card\'s Close on touch');
 assert.match(STEPS[4].bubble({ touch: true }), /Tap Back/, 'and Inspect\'s Back where the building opened in Inspect (T-3022)');
@@ -58,16 +83,22 @@ assert.match(STEPS[1].bubble({}), /Click the scene, then move the mouse/, 'look:
 assert.match(STEPS[1].bubble({ touch: true }), /Drag the right side/, 'and a drag on touch');
 assert.match(STEPS[2].bubble({}), /W A S D\. Hold Shift to run/, 'walk names W A S D and Shift');
 assert.match(STEPS[2].bubble({ touch: true }), /left thumb\. Push it all the way to run/, 'and the thumb on touch');
-// T-3642: Interact, the town's one use key. T-3742: said as talk — greet, a story, a question.
-assert.equal(STEPS[5].bubble({ scene: '1835' }), 'Walk up to someone. Press R: greet them, hear a story, ask a question.');
-assert.equal(STEPS[5].bubble({ scene: '1904', touch: true }), 'Walk up to someone. Tap Interact: greet, hear a story, ask a question.');
+// T-3642: Interact, the town's one use key. Teen playtest, 2026-12-05 ("Walk up to someone,
+// press R." Nobody was near the start, yet the step counted as done): Meet someone names the
+// nearest person and how far, and passes only on a person met (a card, or a talk).
+assert.equal(STEPS[5].aim, 'person', 'Meet someone turns the visitor towards the nearest person');
+assert.equal(STEPS[5].bubble({ scene: '1835', person: { name: 'John Murphy', away: '40 ft' } }), 'Walk up to John Murphy, 40 ft away. Click them, or press R.');
+assert.equal(STEPS[5].bubble({ scene: '1904', touch: true, person: { name: 'Frances Glessner', away: '20 m' } }), 'Walk up to Frances Glessner, 20 m away. Tap them, or tap Interact.');
+assert.equal(STEPS[5].bubble({ scene: '1835' }), 'No one is out nearby. Press Next to go on.', 'with no one about, it says so and offers Next');
 assert.equal(STEPS[5].target, '#btn-interact', 'Interact rings its key');
-assert.equal(STEPS[5].done({ acts: 1 }, { acts: 0 }), true, 'a press during the step');
-assert.equal(STEPS[5].done({ acts: 1 }, { acts: 1 }), false, 'not one before it');
+assert.equal(STEPS[5].done({ meets: 1 }, { meets: 0 }), true, 'a person met during the step');
+assert.equal(STEPS[5].done({ meets: 1 }, { meets: 1 }), false, 'not one before it');
+assert.equal(STEPS[5].done({ acts: 3, meets: 0 }, { acts: 0, meets: 0 }), false, 'a press of the key with nobody in reach is not meeting anyone');
+assert.equal(STEPS[5].held({}), 'You met them! Read their card, then press Next.');
 // Jaunts: on the rail; T-3742: read aloud, mysteries (Make your case), parts to play.
 assert.equal(STEPS[6].target({ touch: true, level: 0 }), '#navigator', 'on a docked phone, Jaunts rings the dock first');
 assert.equal(STEPS[6].target({ touch: true, level: 1 }), '#navigator .nav-app[data-app="jaunts"]', 'then its rail key');
-assert.equal(STEPS[6].bubble({}), 'Open Jaunts on the rail: stories read aloud, mysteries to solve, parts to play.');
+assert.equal(STEPS[6].bubble({}), 'Click Jaunts in the Navigator: stories read aloud, mysteries to solve, parts to play.');
 // T-3897 (the owner, 2026-11-30: "this does not follow on the tour"): the simple Navigator's
 // Home has no Move tile; step 08 is Home's Go to, rung at the dock, the Home key, then the choice.
 assert.equal(STEPS[7].target({ touch: true, level: 0 }), '#navigator', 'on a docked phone, Go to rings the dock first');
@@ -101,7 +132,7 @@ assert.match(html0(), /class="nav-choice" type="button" data-segment="roam"><str
 let tour = make();
 tour.start();
 assert.equal(tour.step, 0);
-assert.equal(views.at(-1).bubble, 'This is your Navigator. Every menu is a key on its rail.');
+assert.equal(views.at(-1).bubble, 'This is your Navigator. Each button down its side opens a menu.');
 assert.equal(views.at(-1).action, 'next');
 assert.equal(views.at(-1).target, '#navigator', 'step 01 rings the Navigator');
 tour.tick(); assert.equal(tour.step, 0, 'step 01 waits for Next');
@@ -122,7 +153,13 @@ page.e = 4; page.n = 4; tour.tick(); assert.equal(tour.step, 3, 'walked five met
 page.yawDeg = 120; page.e = 40; tour.tick(); assert.equal(tour.step, 3, 'turning and walking do not select');
 page.touch = true; tour.tick();
 assert.equal(views.at(-1).bubble, 'Tap the Glessner House. Its card opens: Overview, People, Photos, Sources.', 'a finger on the glass repaints the bubble');
-page.opens++; page.selected = true; tour.tick(); assert.equal(tour.step, 4, 'a record opened');
+assert.equal(acted.at(-1), 'building', 'step 04 turned the visitor to a building as it began');
+page.opens++; page.selected = true; tour.tick(); assert.equal(tour.step, 3, 'a record opened: held, not swept on');
+assert.equal(tour.held, true);
+assert.deepEqual([views.at(-1).bubble, views.at(-1).action, views.at(-1).target, views.at(-1).waiting], ['Take your time with its card. Tap Next when you are done.', 'next', null, false],
+  'held: the card is read, nothing is rung or dimmed, Next moves on');
+tour.tick(); assert.equal(tour.step, 3, 'still held while the card is open');
+tour.press(); assert.equal(tour.step, 4, 'Next moves on to Release it');
 
 // Reload at step 4 (QA-16): a fresh engine over the same storage resumes there.
 const saved = JSON.parse(storage.m.get(TOUR_KEY));
@@ -136,11 +173,18 @@ assert.equal(tour.step, 4, 'resumed at the same step');
 tour.tick(); assert.equal(tour.step, 4, 'held while the card is open');
 page.selected = false; tour.tick(); assert.equal(tour.step, 5, 'released');
 
-// 06: Interact used during the step (T-3642).
-assert.equal(views.at(-1).task, 'Interact');
+// 06: a person met during the step (teen playtest, 2026-12-05).
+assert.equal(views.at(-1).task, 'Meet someone');
 assert.equal(views.at(-1).of, 11, 'eleven steps');
-page.level = 1; openApp('people'); tour.tick(); assert.equal(tour.step, 5, 'opening a menu is not Interact');
-page.acts = (page.acts ?? 0) + 1; tour.tick(); assert.equal(tour.step, 6, 'Interact used');
+assert.equal(acted.at(-1), 'person', 'step 06 turned the visitor towards someone');
+page.person = { name: 'John Murphy', away: '40 ft' }; clock += 1000; tour.tick();
+assert.equal(views.at(-1).bubble, 'Walk up to John Murphy, 40 ft away. Tap them, or tap Interact.');
+assert.equal(views.at(-1).action, null, 'someone is about: no Next yet');
+page.level = 1; openApp('people'); tour.tick(); assert.equal(tour.step, 5, 'opening a menu is not meeting anyone');
+page.acts = (page.acts ?? 0) + 1; tour.tick(); assert.equal(tour.step, 5, 'nor is a press of the key');
+page.meets = (page.meets ?? 0) + 1; page.personCard = true; tour.tick();
+assert.equal(tour.step, 5, 'their card opened: held to be read'); assert.equal(views.at(-1).bubble, 'You met them! Read their card, then tap Next.');
+page.personCard = false; tour.tick(); assert.equal(tour.step, 6, 'closing the card moves on');
 
 // 07: Jaunts, opened during the step.
 assert.equal(views.at(-1).target, '#navigator .nav-app[data-app="jaunts"]');
@@ -181,8 +225,8 @@ assert.equal(make().resume(), false, 'a finished tour does not resume');
 tour = make(); tour.start();
 tour.press(); page.yawDeg += 90; tour.tick(); page.e += 10; tour.tick(); page.opens++; page.selected = true; tour.tick();
 page.selected = false; tour.tick();
-assert.equal(tour.step, 5);
-page.acts += 1; tour.tick(); assert.equal(tour.step, 6);
+assert.equal(tour.step, 5, 'a card closed by hand while held has released it: Release it is passed');
+page.meets += 1; tour.tick(); assert.equal(tour.step, 6, 'a talk with no card moves straight on');
 openApp('settings'); tour.tick(); assert.equal(tour.step, 6, 'Settings during the Jaunts step is not Jaunts');
 
 // Skip at 6 (QA-16): ends cleanly, nothing resumes, and it can be replayed.
@@ -191,6 +235,24 @@ assert.equal(tour.running, false);
 assert.equal(views.at(-1), null);
 assert.equal(make().resume(), false, 'a skipped tour does not come back on reload');
 assert.equal(make().start(), true, 'Replay starts it again from 01');
+
+// Teen playtest, 2026-12-05: nobody is stuck on Meet someone. With no one out nearby Next is
+// there at once; with someone about but never met, after 45 seconds.
+{
+  const p = { ...page, person: null, meets: 0, personCard: false, apps: {} };
+  let t = 0;
+  const at5 = store(); at5.setItem(TOUR_KEY, JSON.stringify({ active: true, step: 5 }));
+  const lone = createTour({ probe: () => ({ ...p }), render: (v) => views.push(v), storage: at5, now: () => t });
+  lone.resume();
+  assert.equal(lone.step, 5, 'on Meet someone');
+  assert.equal(lone.view().action, 'next', 'no one out: Next at once');
+  p.person = { name: 'Ann Hogan', away: '300 ft' }; lone.tick();
+  assert.equal(lone.view().action, null, 'someone about: they are to be met');
+  assert.equal(lone.press(), false);
+  t += 45_000; lone.tick();
+  assert.equal(lone.view().action, 'next', 'after 45 s Next is there anyway');
+  assert.equal(lone.press(), true); assert.equal(lone.step, 6, 'and moves on');
+}
 
 // T-3642: every step applies everywhere but Report a bug, which Settings can hide (T-3743).
 assert.deepEqual(STEPS.filter((x) => x.when).map((x) => x.task), ['Report a bug'], 'only the bug key\u2019s step can be passed over');
@@ -265,4 +327,4 @@ assert(/rgb\(0 0 0 \/ 55%\)/.test(css), 'the rest of the screen dims to 55 %');
 assert(/prefers-reduced-motion: reduce/.test(css), 'and keeps still with reduced motion');
 assert(/\.tour \{[^}]*pointer-events: none/.test(css) && /\.tour-card \{[^}]*pointer-events: auto/.test(css), 'only the card takes the pointer');
 
-console.log('test_tour: eleven steps, each on its own action (select, release, Interact, Jaunts, Go to, Settings), the bug key passed over where hidden; resume at 4, skip at 6, replay; bubbles of 14 words or fewer');
+console.log('test_tour: eleven steps, each on its own action (select, release, meet someone, Jaunts, Go to, Settings), the bug key passed over where hidden; a building turned to and named, a person named with the distance, cards held to be read, Next when no one is about; resume at 4, skip at 6, replay; bubbles of 14 words or fewer');

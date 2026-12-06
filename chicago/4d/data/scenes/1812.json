@@ -17,6 +17,7 @@
     {
       "id": "first_fort_dearborn",
       "label": "The first Fort Dearborn, from the south-west",
+      "short": "Fort Dearborn",
       "local_e": 1112.0,
       "local_n": 180.0,
       "yaw_deg": 45.0
@@ -24,6 +25,7 @@
     {
       "id": "first_fort_gate",
       "label": "Before the main gate, in the south picket rows",
+      "short": "The fort's main gate",
       "local_e": 1148.5,
       "local_n": 190.0,
       "yaw_deg": 5.0
@@ -31,6 +33,7 @@
     {
       "id": "first_fort_from_above",
       "label": "From above - the fort, the river bend and the spit",
+      "short": "Fort Dearborn from above",
       "local_e": 1152.0,
       "local_n": 60.0,
       "yaw_deg": 0.0,
@@ -40,6 +43,7 @@
     {
       "id": "kinzie_house_across_river",
       "label": "Across the river from the fort - the Kinzie house",
+      "short": "The Kinzie house",
       "local_e": 1140.0,
       "local_n": 250.0,
       "yaw_deg": 8.0
@@ -47,6 +51,7 @@
     {
       "id": "kinzie_yard",
       "label": "Behind the Kinzie house - the stable, the lodging house and the yard",
+      "short": "Kinzie's yard and stable",
       "local_e": 1214.0,
       "local_n": 367.0,
       "yaw_deg": 252.0
@@ -54,6 +59,7 @@
     {
       "id": "eighteenth_street_shore",
       "label": "Above the shore at the later Eighteenth Street, where two cottonwoods were remembered, looking north up the beach",
+      "short": "Shore by the cottonwoods",
       "local_e": 1530.0,
       "local_n": -3185.0,
       "yaw_deg": 355.0,
@@ -63,6 +69,7 @@
     {
       "id": "lees_place_reach",
       "label": "The South Branch at Lee's Place - its north-west bank, about three miles from the fort",
+      "short": "South Branch at Lee's",
       "local_e": -1641.8,
       "local_n": -4244.3,
       "yaw_deg": 150.0
@@ -70,6 +77,7 @@
     {
       "id": "lees_place_cabin",
       "label": "Lee's Place from across the South Branch - the farm cabin and its field",
+      "short": "Lee's Place farm",
       "local_e": -1647.2,
       "local_n": -4317.0,
       "yaw_deg": 356.0
@@ -77,6 +85,7 @@
     {
       "id": "lees_place_bank",
       "label": "Lee's Place on its own bank - the cabin's front and the canoes at the water",
+      "short": "Lee's cabin and canoes",
       "local_e": -1612.0,
       "local_n": -4232.0,
       "yaw_deg": 258.0
@@ -84,6 +93,7 @@
     {
       "id": "lees_place_haystacks",
       "label": "Among the haystacks across the South Branch from Lee's Place, looking back at the cabin",
+      "short": "Lee's Place haystacks",
       "local_e": -1612.0,
       "local_n": -4318.0,
       "yaw_deg": 335.0
@@ -91,6 +101,7 @@
     {
       "id": "potawatomi_camp",
       "label": "Above the creek's mouth - the Potawatomi camp of August 1812",
+      "short": "The Potawatomi camp",
       "local_e": 798.0,
       "local_n": -22.0,
       "yaw_deg": 225.0,
@@ -100,6 +111,7 @@
     {
       "id": "burns_house_from_river",
       "label": "Before the Burns house, on the north bank of the main river",
+      "short": "The Burns house",
       "local_e": 797.0,
       "local_n": 96.0,
       "yaw_deg": 0.0
@@ -107,6 +119,7 @@
     {
       "id": "first_fort_parade",
       "label": "On the parade of the first fort, facing the commanding officer's barracks",
+      "short": "The parade ground",
       "local_e": 1146.0,
       "local_n": 225.0,
       "yaw_deg": 100.0
@@ -114,6 +127,7 @@
     {
       "id": "first_fort_officers_quarters",
       "label": "On the parade, facing the officers' barracks on the west side",
+      "short": "Officers' barracks",
       "local_e": 1157.0,
       "local_n": 216.0,
       "yaw_deg": 285.0
@@ -121,6 +135,7 @@
     {
       "id": "first_fort_inside_gate",
       "label": "Just inside the main gate, between the soldiers' barracks",
+      "short": "Inside the main gate",
       "local_e": 1146.0,
       "local_n": 213.6,
       "yaw_deg": 0.0
@@ -128,6 +143,7 @@
     {
       "id": "first_fort_north_side",
       "label": "On the parade's north-west corner, facing the magazine and the north-west blockhouse",
+      "short": "The fort's magazine",
       "local_e": 1148.0,
       "local_n": 223.0,
       "yaw_deg": 330.0
@@ -135,6 +151,7 @@
     {
       "id": "first_fort_esplanade",
       "label": "On the open ground west of the fort, below the north-west blockhouse",
+      "short": "West of the fort",
       "local_e": 1108.0,
       "local_n": 222.0,
       "yaw_deg": 90.0
@@ -142,6 +159,7 @@
     {
       "id": "first_fort_factory_front",
       "label": "Before the United States factory, west of the fort",
+      "short": "The trading house",
       "local_e": 1092.0,
       "local_n": 214.0,
       "yaw_deg": 270.0
@@ -149,6 +167,7 @@
     {
       "id": "first_fort_wharf",
       "label": "On the bank above the fort's wharf, looking north across the river to the Kinzie house",
+      "short": "The fort's wharf",
       "local_e": 1090.0,
       "local_n": 232.0,
       "yaw_deg": 30.0
@@ -156,6 +175,7 @@
     {
       "id": "first_fort_covered_way",
       "label": "Above the fort's north-east corner, over the sally port, looking north down the covered way to the river",
+      "short": "Covered way to the river",
       "local_e": 1166.5,
       "local_n": 227.0,
       "yaw_deg": 5.0,
@@ -165,6 +185,7 @@
     {
       "id": "first_fort_south_east",
       "label": "South-east of the fort, facing the merchant's shop, the sutler's garden and the armourer's shop",
+      "short": "Shops south of the fort",
       "local_e": 1195.0,
       "local_n": 170.0,
       "yaw_deg": 150.0
@@ -172,6 +193,7 @@
     {
       "id": "first_fort_gardens",
       "label": "At the commanding officer's garden gate, looking south down its middle walk to the prairie",
+      "short": "The commander's garden",
       "local_e": 1148.7,
       "local_n": 146.5,
       "yaw_deg": 180.0
@@ -179,6 +201,7 @@
     {
       "id": "river_mouth_1812",
       "label": "On the beach south of the river's mouth, looking north up the channel to the Lee house",
+      "short": "The river's mouth",
       "local_e": 1150.0,
       "local_n": -490.0,
       "yaw_deg": 340.0
@@ -186,6 +209,7 @@
     {
       "id": "battle_bank_eighteenth_street",
       "label": "On the beach just south of the later Eighteenth Street, looking north-north-west up the shore to the high sand bank and its cottonwoods",
+      "short": "The high sand bank",
       "local_e": 1548.0,
       "local_n": -3262.0,
       "yaw_deg": 322.0,
@@ -195,6 +219,7 @@
     {
       "id": "heald_small_elevation",
       "label": "On the open prairie below Captain Heald's 'small elevation', near the later Nineteenth Street and Indiana Avenue, looking north-east up it toward the bank and the Eighteenth Street cottonwoods",
+      "short": "Heald's small rise",
       "local_e": 1160.0,
       "local_n": -3472.0,
       "yaw_deg": 55.0,
@@ -204,6 +229,7 @@
     {
       "id": "kinzie_house_front",
       "label": "On the bank top before the Kinzie house's green, facing its door",
+      "short": "Kinzie's front door",
       "local_e": 1152.0,
       "local_n": 314.0,
       "yaw_deg": 0.0
@@ -211,6 +237,7 @@
     {
       "id": "ouilmette_house_front",
       "label": "Before Antoine Ouilmette's house, west of the Kinzie house",
+      "short": "Ouilmette's house",
       "local_e": 1119.0,
       "local_n": 334.0,
       "yaw_deg": 0.0
@@ -218,6 +245,7 @@
     {
       "id": "lalime_house_front",
       "label": "Before La Lime's house, the middle of the three houses west of Kinzie's",
+      "short": "La Lime's house",
       "local_e": 1103.0,
       "local_n": 333.0,
       "yaw_deg": 0.0
@@ -225,6 +253,7 @@
     {
       "id": "west_of_kinzie_house",
       "label": "Two hundred yards west of the Kinzie house, looking back east along the north bank",
+      "short": "West along the bank",
       "local_e": 975.0,
       "local_n": 345.0,
       "yaw_deg": 90.0
