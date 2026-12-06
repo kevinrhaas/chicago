@@ -151,6 +151,7 @@ import { t, applyStrings, LANG } from './strings/index.js';
 import './strings/arrival.js';
 import './strings/navigator.js'; // T-3571: the mute keys' titles
 import { createFlags } from './flags.js';
+import { createWeatherView, isWeatherSetting } from './weather-view.js';
 import { createFortGates, gatesOnRoute } from './fort-gates.js';
 import { createHouseDoors, registerDoorPlans } from './house-doors.js';
 import { floorDecks, stairSurface } from './house-floors.js';
@@ -4359,6 +4360,7 @@ async function boot() {
       void standingHorses.setTier(level);
       void api.townTransport?.setTier(level);
       api.trafficCards?.setTier(level);
+      api.weather?.setTier(level);
       applyShadowTier(level);
       applyFurnitureReach(level);
       applyGroundDetailReach(level);
@@ -4452,6 +4454,7 @@ async function boot() {
     void standingHorses.setTier(level);
     void api.townTransport?.setTier(level);
     api.trafficCards?.setTier(level);
+    api.weather?.setTier(level);
     // The sun's half of the level takes effect on THIS frame rather than after
     // the replanting: it costs nothing to apply, and a visitor who turns the
     // setting down on a machine that is struggling should get the cheap half of
@@ -5485,6 +5488,9 @@ async function boot() {
         api.ring?.apply(value, hud.settings.bugKey);
       } else if (key === 'clouds') {
         if (world.clouds) world.clouds.enabled = value !== false;
+      } else if (isWeatherSetting(key)) {
+        // T-4035: Settings › Show › Weather, decided again and shown on the next frame.
+        api.weather?.refresh();
       } else if (key === 'overviewMap') {
         navigation.setMapVisible(value);
       } else if (key === 'streetNames') {
@@ -5531,6 +5537,12 @@ async function boot() {
   });
   // T-3900: Settings › Expert research › Clouds in the sky, remembered off.
   if (hud.settings.clouds === false && world.clouds) world.clouds.enabled = false;
+  // T-4035: the weather (weather-view.js): rain and snow round the eye, the clouds' cover,
+  // and the wind in the plants, the flags and the wind you hear. A jaunt (or the fire roam)
+  // that holds the hour or the season holds the weather to its words (weather.js).
+  api.weather = createWeatherView({ scene: scene3d, renderer, world, flags, settings: hud.settings,
+    held: () => !!timeState.transient || !!seasonState.held, tier: detailLevel });
+  hud.weatherStatus?.(api.weather);
 
   // Carry an arrival choice even when browser storage is unavailable.
   if (arrivalSoundSettings) {
@@ -10175,6 +10187,7 @@ async function boot() {
     // T-3921: the 1871 fire lights the clouds' undersides over the burning district.
     if (fireState.engine) world.clouds?.setFire(fireState.engine.skyFire);
     world.updateClouds(camera, frameDt);
+    api.weather?.update(camera, frameDt, { light: scene3d.fog?.color });
     // After the camera has finished moving and before anything is submitted:
     // what the furniture's reach hides is a function of where the eye ended up
     // this frame (T-0150).
