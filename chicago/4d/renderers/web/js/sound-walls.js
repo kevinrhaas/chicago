@@ -44,7 +44,7 @@ export const SOUND_WALLS = Object.freeze({
     cab: Object.freeze({ gain: 0.5, hz: 1500 }),
   }),
   // How far into a place an opening reaches: at this distance it lets half its share through.
-  near_m: Object.freeze({ building: 4, enclosure: 9, tunnel: 12, cab: 2 }),
+  openingReach: Object.freeze({ building: 4, enclosure: 9, tunnel: 12, cab: 2 }),
   // A structure standing between, the listener outside it.
   between: Object.freeze({
     building: Object.freeze({ gain: 0.45, hz: 1100 }),
@@ -134,7 +134,7 @@ export function outwardNormal(pts, e, n) {
  *  listener at (e, n): 0..1, the openings adding as independent paths. */
 export function portalShare(place, e, n, src = null) {
   let keep = 1;
-  const near = place.near ?? SOUND_WALLS.near_m[place.kind] ?? 4;
+  const near = place.near ?? SOUND_WALLS.openingReach[place.kind] ?? 4;
   for (const o of place.openings ?? []) {
     const open = clamp(o.open ?? 0, 0, 1);
     if (!(open > 0) || !finite(o.e) || !finite(o.n)) continue;
