@@ -7721,7 +7721,7 @@ async function boot() {
   // (The jaunt runtime is declared further down this boot: read before it is, nobody holds the hour.)
   // A jaunt parked at Home (menu) or finished (outcome) holds nothing: the teen playtest,
   // 2026-12-05, found the chip still reading JAUNT after Finish, and a tap on it did nothing.
-  const jauntHolds = () => { try { const s = jauntRuntime?.state; return !!s?.jaunt && !['menu', 'outcome'].includes(s.phase) && !fireRoam.bar && !afterRoam.bar; } catch { return false; } };
+  const jauntHolds = () => { try { const rs = jauntRuntime?.state; return !!rs?.jaunt && !['menu', 'outcome'].includes(rs.phase) && !fireRoam.bar && !afterRoam.bar; } catch { return false; } };
   const timeNavMode = () => timeNavMod.navMode({ jaunt: jauntHolds(),
     fire: !!fireRoam.bar && !!fireState.engine, after: !!afterRoam.bar && !!fireState.engine });
   /** Hold the town clock where it stands and keep that minute as the visitor's hour. */
@@ -8021,7 +8021,7 @@ async function boot() {
   let jauntPreview, jauntRuntime, jauntPanel, jauntReady, jauntReturnId;
   // The teen playtest, 2026-12-05: leaving for the year picker or another year while a jaunt is
   // under way (parked at Home included) says, in the same question, that the jaunt ends.
-  recallHome?.outing?.(() => { const s = jauntRuntime?.state; return s?.jaunt && s.phase !== 'outcome' ? { title: s.jaunt.title } : null; });
+  recallHome?.outing?.(() => { const rs = jauntRuntime?.state; return rs?.jaunt && rs.phase !== 'outcome' ? { title: rs.jaunt.title } : null; });
   recallHome?.onReturn(() => { try { if (jauntRuntime?.state?.jaunt && jauntRuntime.state.phase !== 'outcome') jauntRuntime.explore(); } catch { /* the page leaves anyway */ } });
   let jauntEntering = false;
   // T-3923: seconds until the closing scene's last words are done, for its music (sound.js).
@@ -10287,8 +10287,8 @@ async function boot() {
         const b = tourNearestBuilding();
         if (b) { tourAim = { id: b.id, name: b.label }; tourTurnTo(b.e, b.n); }
       } else if (aim === 'person') {
-        const p = tourNearestPerson();
-        if (p && p.d <= TOUR_AIM.turnToM) tourTurnTo(p.e, p.n);
+        const near = tourNearestPerson();
+        if (near && near.d <= TOUR_AIM.turnToM) tourTurnTo(near.e, near.n);
       }
     },
     probe: (step) => {

@@ -14,7 +14,7 @@
  */
 
 /** How near a jaunt stand stands (metres from the subject's centre, past its own radius). */
-export const STAND = Object.freeze({ near_m: 7, far_m: 34, ideal_m: 14, max_m: 48, step_deg: 15 });
+export const STAND = Object.freeze({ ringFromM: 7, ringToM: 34, ideal_m: 14, max_m: 48, step_deg: 15 });
 
 const DEG = Math.PI / 180;
 
@@ -36,7 +36,7 @@ export function standOk(stand, subject, { clear = () => true, wet = () => false,
 
 /**
  * The best stand round `subject` ({ e, n, r, front_deg }: centre, radius and the bearing its
- * front faces, when known), or null when none passes. Tried on rings `near_m`..`far_m` past
+ * front faces, when known), or null when none passes. Tried on rings `ringFromM`..`ringToM` past
  * the subject's radius, every `step_deg` round from its front; the first ring with any free,
  * dry, clear candidate wins, nearest its front and nearest `ideal_m`.
  * `blocked(e, n)` is the walk's own test (a footprint, the water, off the grid).
@@ -45,7 +45,7 @@ export function pickStand(subject, { blocked = () => false, clear = () => true, 
   if (!subject || !Number.isFinite(subject.e) || !Number.isFinite(subject.n)) return null;
   const r = Math.max(0, subject.r ?? 0), front = Number.isFinite(subject.front_deg) ? subject.front_deg : null;
   let best = null, score = Infinity;
-  for (let d = limits.near_m; d <= limits.far_m; d += 3) {
+  for (let d = limits.ringFromM; d <= limits.ringToM; d += 3) {
     for (let k = 0; k * limits.step_deg <= 180; k++) {
       for (const sign of k === 0 || k * limits.step_deg === 180 ? [1] : [1, -1]) {
         const off = sign * k * limits.step_deg;
