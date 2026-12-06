@@ -519,7 +519,7 @@ html[data-theme="light"] .arrival-lamps i { background: color-mix(in srgb, var(-
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 14px; margin: 0;
 }
 .arrival-readout > div { display: flex; justify-content: space-between; gap: 8px; min-width: 0; }
-.arrival-readout dt { margin: 0; opacity: .62; white-space: nowrap; }
+.arrival-readout dt { margin: 0; opacity: .8; white-space: nowrap; }
 .arrival-readout dd { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: clip; font-variant-numeric: tabular-nums; }
 .arrival-readout dd[data-read="eta"], .arrival-readout dd[data-telemetry="years"] { color: var(--lamp, inherit); }
 /* Teen playtest, 2026-12-05: the time left is said in words ("About 7 minutes on this connection"),
@@ -529,7 +529,7 @@ html[data-theme="light"] .arrival-lamps i { background: color-mix(in srgb, var(-
    what this device draws. */
 .arrival-device { display: grid; gap: 2px; }
 .arrival-device-head { display: flex; align-items: center; gap: 8px; margin: 0; }
-.arrival-device-head > span:first-child { flex: none; opacity: .62; }
+.arrival-device-head > span:first-child { flex: none; opacity: .8; }
 .arrival-device-bar { flex: 1; display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 2px; min-width: 0; }
 .arrival-device-bar i {
   height: 6px; border-radius: 1px; background: color-mix(in srgb, currentColor 18%, transparent);

@@ -1,0 +1,53 @@
+{
+  "id": "record_1871_francis_bradley",
+  "scene": "1871",
+  "name": "Francis Bradley — directory record",
+  "persons": [
+    {
+      "id": "person_1871_francis_bradley",
+      "name": "Francis Bradley",
+      "grade": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "baird_warner_second_generation_2013"
+      ],
+      "note": "Edwards identifies Bradley with Baird & Bradley and gives his residence as Evanston. The firm’s successor identifies him as a partner.",
+      "occupation": {
+        "value": "real estate agent",
+        "confidence": "attested",
+        "sources": [
+          "edwards_chicago_directory_1871",
+          "baird_warner_second_generation_2013"
+        ]
+      },
+      "business_roles": [
+        {
+          "firm_id": "baird_bradley_90_lasalle",
+          "role": "partner",
+          "start_year": 1871,
+          "end_year": 1871,
+          "confidence": "attested",
+          "sources": [
+            "edwards_chicago_directory_1871",
+            "baird_warner_second_generation_2013"
+          ],
+          "note": "Edwards identifies Bradley with Baird & Bradley and gives his residence as Evanston. The firm’s successor identifies him as a partner. The year identifies the directory issue. Exact tenure is unknown."
+        }
+      ]
+    }
+  ],
+  "card_evidence": [
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "locator": "Individual entry for Bradley, Francis, OCR line 30839, and classified firm at 90 LaSalle, OCR lines 275213–275215.",
+      "claim": "Edwards identifies Bradley with Baird & Bradley and gives his residence as Evanston."
+    },
+    {
+      "source_id": "baird_warner_second_generation_2013",
+      "locator": "Opening two paragraphs recalling the Baird & Bradley partnership.",
+      "claim": "Identifies Francis Bradley as a co-partner."
+    }
+  ],
+  "record_kind": "individual",
+  "residence_status": "nonresident"
+}

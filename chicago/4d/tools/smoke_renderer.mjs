@@ -8471,6 +8471,9 @@ for (const [label, viewport, touch] of [
       const p1 = { ...craft.pose };
       const banner = document.body.innerText.includes('At the helm of');
       const said = a.pilot.leave();
+      // T-4020. Disembarking queues the shore teleport for the next visual step.
+      // Check the actual landing before asking the walker to stand at the hotel.
+      a.step();
       return { took, unloaded, moved: Math.hypot(p1.e - p0.e, p1.n - p0.n), blocked: a.pilot.blocked ?? null,
         wet: a.terrain.isWater(p1.e, p1.n), banner, said, active: a.pilot.active,
         landed: a.terrain.isWater(a.walker.state.e, a.walker.state.n) === false };
@@ -8482,7 +8485,16 @@ for (const [label, viewport, touch] of [
 
 
     // --- the scene actually draws ----------------------------------------
-    await page.evaluate(() => window.__chicago4d.frame('sauganash_hotel', 26));
+    const hotelStand = await page.evaluate(() => {
+      const a = window.__chicago4d;
+      const target = a.framing('sauganash_hotel', { card: false });
+      const framed = a.frame('sauganash_hotel', { card: false });
+      a.step();
+      const { e, n } = a.walker.state;
+      return { framed, e, n, drift: target ? Math.hypot(e - target.e, n - target.n) : null };
+    });
+    check(`${label}: confidence is measured at the true Sauganash Hotel framing stand (T-4020)`,
+      hotelStand.framed && hotelStand.drift !== null && hotelStand.drift < 0.5, JSON.stringify(hotelStand));
     await page.waitForTimeout(250);
 
     // Hold the visual clock across the three captures below. They ask what the
@@ -8604,6 +8616,40 @@ for (const [label, viewport, touch] of [
       stateAfter === stateBefore && JSON.parse(stateAfter).onLayerCount === 0
         && JSON.parse(stateAfter).twinCount === 0,
       `before ${stateBefore}; after ${stateAfter}`);
+
+    if (!touch) {
+      // T-4020. The original red ran at Hiram's landing with the Sauganash
+      // heading: the pending shore teleport won a race with the test's frame.
+      // Keep that independently captured stand alongside the true hotel above.
+      const landing = await page.evaluate(() => {
+        const a = window.__chicago4d;
+        a.setAnimationHold(true);
+        try {
+          a.walker.teleport({ local_e: 785.211213, local_n: 59.873238,
+            yaw_deg: 215.521665, pitch_deg: 4.691414 });
+          a.setConfidenceView(true);
+          a.confidence.setGrade('inferred', { mode: 'ghost', opacity: 0.5 });
+          a.confidence.setGrade('reconstructed', { mode: 'ghost', opacity: 0.25 });
+          a.step();
+          const first = a.stats();
+          a.step();
+          const settled = a.stats();
+          return { e: a.walker.state.e, n: a.walker.state.n, first: first.drawCalls,
+            settled: settled.drawCalls, budget: settled.budget.drawCalls,
+            ghosting: a.confidence.ghosting, ghostCalls: a.confidence.ghostStats.lastCalls };
+        } finally {
+          a.confidence.resetGrades();
+          a.setConfidenceView(false);
+          a.frame('sauganash_hotel', { card: false });
+          a.step();
+          a.setAnimationHold(false);
+        }
+      });
+      check(`${label}: the Hiram shore landing stays within its first and settled X-RAY draw budget (T-4020)`,
+        Math.hypot(landing.e - 785.211213, landing.n - 59.873238) < 0.5 && landing.ghosting &&
+          landing.ghostCalls > 0 && landing.first <= landing.budget && landing.settled <= landing.budget,
+        JSON.stringify(landing));
+    }
 
     // --- the confidence machinery is INERT when nothing is switched on -------
     //

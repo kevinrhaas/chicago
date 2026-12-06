@@ -171,9 +171,12 @@ export function createPointerLockBackend({ intent, domElement, onLockChange, onD
     /** Did the press that ended with this click drag the view (then it is not a click)? */
     get dragged() { return lastDragged; },
 
-    lock() {
-      if (dragLook) return;
-      try { controls.lock(); } catch { /* a denied lock is not an error worth a page error */ }
+    async lock() {
+      if (dragLook || domElement.isConnected === false) return;
+      // Three listens for lock changes, but its lock() drops the browser's promise.
+      // The document can lose focus or be replaced before the request settles.
+      try { await domElement.requestPointerLock({ unadjustedMovement: false }); }
+      catch { /* Stay unlocked. The next eligible canvas click can try again. */ }
     },
     unlock() { controls.unlock(); },
 

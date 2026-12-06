@@ -419,9 +419,13 @@ if (process.argv.includes('--browser')) {
     }
     // A player with cloud play (sign-in and rights stood in for): every year offers Play from the cloud.
     const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
-    await ctx.route('**/walk/js/sign-in.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `export const gateMode = () => 'on'; export const methodOf = () => 'google';
-      export async function signedInUser() { return { user: { uid: 't', email: 'player@example.com', displayName: 'Test player', isAnonymous: false, providerData: [], getIdToken: async () => 'x' }, account: { uid: 't', email: 'player@example.com', name: 'Test player', method: 'google' }, auth: {}, authMod: { signOut: async () => {} } }; }
-      export async function signInGate() { return {}; } export async function recordSignedInVisitor() {}` }));
+    const signedInFixture = `export const gateMode = () => 'on';
+      export const recordSignedInVisitor = async () => true;
+      export async function signedInUser() {
+        return { account: { uid: 't', email: 'player@example.com', name: 'Test player', method: 'google', idToken: async () => 'x' } };
+      }
+      export async function signInGate() { return {}; }`;
+    await ctx.route('**/walk/js/sign-in.js', r => r.fulfill({ contentType: 'text/javascript', body: signedInFixture }));
     await ctx.route('**/walk/portal/launch-access.js', (r) => r.fulfill({ contentType: 'text/javascript', body: 'export async function myRights() { return { rights: ["cloud"], waiting: false, cloudReady: true }; }' }));
     const page = await ctx.newPage();
     const errors = [];
@@ -462,9 +466,7 @@ if (process.argv.includes('--browser')) {
       if (!shots && label !== 'desktop-strong') continue;
       const c = await browser.newContext({ viewport, isMobile: phone, hasTouch: phone, serviceWorkers: 'block', deviceScaleFactor: shots && !phone ? 2 : undefined });
       await c.addInitScript((l) => { try { localStorage.setItem('chicago.lang', l); } catch { /* */ } }, lang);
-      await c.route('**/walk/js/sign-in.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `export const gateMode = () => 'on'; export const methodOf = () => 'google';
-        export async function signedInUser() { return { user: { uid: 't', email: 'player@example.com', displayName: 'Test player', isAnonymous: false, providerData: [], getIdToken: async () => 'x' }, account: { uid: 't', email: 'player@example.com', name: 'Test player', method: 'google' }, auth: {}, authMod: { signOut: async () => {} } }; }
-        export async function signInGate() { return {}; } export async function recordSignedInVisitor() {}` }));
+      await c.route('**/walk/js/sign-in.js', r => r.fulfill({ contentType: 'text/javascript', body: signedInFixture }));
       await c.route('**/walk/portal/launch-access.js', (r) => r.fulfill({ contentType: 'text/javascript', body: 'export async function myRights() { return { rights: ["cloud"], waiting: false, cloudReady: true }; }' }));
       if (strongPc) await c.route('**/walk/js/device-profile.js', (r) => r.fulfill({ contentType: 'text/javascript', body: STRONG_PROFILE }));
       const p = await c.newPage();

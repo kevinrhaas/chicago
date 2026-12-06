@@ -1,0 +1,21 @@
+{
+  "id": "baird_warner_second_generation_2013",
+  "type": "article",
+  "citation": "Baird & Warner, “The Second Generation of Bairds,” November 4, 2013.",
+  "date": "2013-11-04",
+  "describes_date": "nineteenth century",
+  "repository": "Baird & Warner",
+  "url": "https://www.bairdwarner.com/blog/2013/11/04/the-second-generation-of-bairds",
+  "locator": "Opening two paragraphs on the firm and its partners.",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "Text citation only.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "what_it_supplies": [
+    "Francis Bradley’s partnership at Baird & Bradley."
+  ],
+  "what_it_does_not_supply": [
+    "Bradley’s position on October 8, 1871."
+  ]
+}

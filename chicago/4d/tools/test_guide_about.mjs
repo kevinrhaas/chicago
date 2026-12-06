@@ -176,7 +176,7 @@ doc.documentElement.removeAttribute('data-researcher-mode');
 const asked = [];
 const el = doc.createElement('div');
 doc.body.append(el);
-mount(el, { controls: 'keyboard', coarse: false, scene: '1835',
+await mount(el, { controls: 'keyboard', coarse: false, scene: '1835',
   actions: { aboutCard: (id) => { asked.push(id); return true; }, guideFaq: () => ({ questions: [] }), jauntCatalog: () => [] } });
 const block = doc.getElementById('guide-about');
 assert(block, 'Guide shows About this destination');

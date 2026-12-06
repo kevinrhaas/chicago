@@ -240,3 +240,20 @@ body:has(> #place-cleanup-replay[open]) :is(#hud, #navigator, #tour, #nav-hint) 
 .place-edit-workspace [data-source-credit] strong { color: var(--ink); }
 .place-edit-workspace [data-source-credit] summary { cursor: pointer; }
 .place-edit-workspace [data-source-credit] details p { margin: 6px 0; }
+
+#places-import { max-height: 86dvh; overflow: auto; }
+.place-import-body { display: grid; gap: .8rem; padding: 1rem; }
+.place-import-body label, #import-review { display: grid; gap: .4rem; }
+.place-import-body input:not([type=checkbox]), .place-import-body select { max-width: 100%; padding: .45rem; }
+.place-import-body button, #import-open { cursor: pointer; padding: .5rem .8rem; }
+.place-import-body button:disabled { cursor: default; opacity: .55; }
+.place-import-body p { overflow-wrap: anywhere; }
+#import-review[hidden], #import-geometry [hidden] { display: none; }
+#import-render canvas { display: block; width: 100%; height: auto; }
+#import-library > div { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; margin: .4rem 0; }
+.place-import-body label:has(input[type=checkbox]) { display: flex; align-items: center; gap: .5rem; }
+
+[data-places="catalog"] .years-head { flex-wrap: wrap; }
+[data-places="catalog"] .years-head h2 { flex: 1; }
+#import-invitation { flex-basis: 100%; }
+#import-invitation:empty { display: none; }

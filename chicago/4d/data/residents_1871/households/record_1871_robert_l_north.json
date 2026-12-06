@@ -1,0 +1,53 @@
+{
+  "id": "record_1871_robert_l_north",
+  "scene": "1871",
+  "name": "Robert L. North — directory record",
+  "persons": [
+    {
+      "id": "person_1871_robert_l_north",
+      "name": "Robert L. North",
+      "grade": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "Robert L. North is independently identified as a member of the Larrabee & North partnership. The 1871 directory lists the person and the firm separately. The year identifies the directory issue; exact tenure is unknown.",
+      "occupation": {
+        "value": "hardware merchant",
+        "confidence": "attested",
+        "sources": [
+          "edwards_chicago_directory_1871",
+          "andreas_1885_v2"
+        ]
+      },
+      "business_roles": [
+        {
+          "firm_id": "larrabee_north_174_lake",
+          "role": "partner",
+          "start_year": 1871,
+          "end_year": 1871,
+          "confidence": "attested",
+          "sources": [
+            "edwards_chicago_directory_1871",
+            "andreas_1885_v2"
+          ],
+          "note": "Robert L. North is independently identified as a member of the Larrabee & North partnership. The 1871 directory lists the person and the firm separately. The year identifies the directory issue; exact tenure is unknown."
+        }
+      ]
+    }
+  ],
+  "card_evidence": [
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "locator": "1871 alphabetical entry: OCR 176725. Firm: OCR 138605, 174 Lake.",
+      "claim": "Connects the named individual to Larrabee & North in the 1871 directory issue."
+    },
+    {
+      "source_id": "andreas_1885_v2",
+      "locator": "Larrabee & North, OCR 134817–134832. Charles R. Larrabee became a partner and Robert L. North bought Dominick’s interest in 1857; the firm continued at 174 Lake until the fire.",
+      "claim": "Independently corroborates the identity and partnership."
+    }
+  ],
+  "record_kind": "individual",
+  "residence_status": "resident"
+}

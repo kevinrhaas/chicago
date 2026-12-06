@@ -79,6 +79,7 @@ export function directoryModel(dir) {
   const rows = Array.isArray(dir?.people) ? dir.people.filter((r) => r && r.id && r.name) : [];
   const groups = new Map();
   for (const r of rows) {
+    if (r.record_kind === 'individual') continue;
     const key = r.household || r.household_name || r.id;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(r);

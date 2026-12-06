@@ -1074,6 +1074,14 @@ def has_own_people(scene_id: str) -> bool:
             and (residents_root(scene_id) / "households").is_dir())
 
 
+def business_names(scene_id: str) -> dict:
+    root = DATA / "context" / scene_id
+    for path in (root / "business_catalog.json", root / "directory_fronts.json"):
+        if path.exists():
+            return {firm["id"]: firm["name"] for firm in load(path)["firms"]}
+    return {}
+
+
 def scene_people_manifest(scene_id: str, root: Path) -> dict | None:
     """The household manifest `compile_people` walks, or None when there is none.
 
@@ -1101,6 +1109,7 @@ def scene_people_manifest(scene_id: str, root: Path) -> dict | None:
     faults = []
     households = []
     seen_people = set()
+    directory_firms = None
     for path in sorted(hdir.glob("*.json")):
         rel = f"households/{path.name}"
         hh = load(path)
@@ -1122,6 +1131,9 @@ def scene_people_manifest(scene_id: str, root: Path) -> dict | None:
                 faults.append(f"{where}: an attested place with no source")
             faults += [f"{where}: source `{s}` does not resolve" for s in cited if s not in known_sources]
         persons = hh.get("persons") or []
+        if hh.get("record_kind") == "individual" and (
+                len(persons) != 1 or hh.get("residence_status") not in ("resident", "nonresident", "unknown")):
+            faults.append(f"{where}: individual directory records need one identity and a residence status")
         if not persons:
             faults.append(f"{where}: a household with nobody in it")
         for person in persons:
@@ -1135,6 +1147,18 @@ def scene_people_manifest(scene_id: str, root: Path) -> dict | None:
             if person.get("grade") not in grades:
                 faults.append(f"{where}: {pid} has grade `{person.get('grade')}`, not one of "
                               f"{', '.join(grades)}")
+            for role in person.get("business_roles", []):
+                if directory_firms is None:
+                    directory_firms = business_names(scene_id)
+                years = (role.get("start_year"), role.get("end_year"))
+                if (role.get("firm_id") not in directory_firms
+                        or role.get("role") not in ("proprietor", "partner", "employee")
+                        or not all(type(y) is int for y in years)
+                        or not years[0] <= on_date.year <= years[1]
+                        or role.get("confidence") != "attested" or person.get("grade") != "attested"
+                        or not role.get("note") or not role.get("sources")
+                        or not set(role["sources"]) <= known_sources):
+                    faults.append(f"{where}: {pid} has an invalid documented business role")
             srcs = person.get("sources") or []
             if person.get("grade") == "attested" and not srcs:
                 faults.append(f"{where}: {pid} is attested and cites no source")
@@ -1392,6 +1416,8 @@ def compile_people(scene_id: str, outdir: Path) -> int:
         return {"division": value, "division_tier": "reconstructed",
                 "division_rule": "policy_only_deal"}
 
+    firm_names = business_names(scene_id)
+
     def row_for(hh, person, rel, ruling=None, minted=None, trade=None, transient=None,
                 lodging=None, underdocumented=None, institutional=None):
         occ = person.get("occupation") or {}
@@ -1424,6 +1450,12 @@ def compile_people(scene_id: str, outdir: Path) -> int:
             "works_at": first_place(links, "works_at"),
             **role_row_view(person),
         }
+        if hh.get("record_kind") == "individual":
+            row.update(record_kind="individual", household=None, household_name=None,
+                       residence_status=hh["residence_status"])
+        if person.get("business_roles"):
+            row["business_roles"] = [dict(role, firm_name=firm_names[role["firm_id"]])
+                                     for role in person["business_roles"]]
         lived = person.get("lived_here")
         if lived:
             # A CHILD OF THE HOUSE WHO LIVED HERE IN OTHER YEARS (T-3382). The card names the
@@ -1605,7 +1637,8 @@ def compile_people(scene_id: str, outdir: Path) -> int:
         if not path.exists():
             continue
         hh = load(path)
-        households += 1
+        if hh.get("record_kind") != "individual":
+            households += 1
         for person in hh.get("persons", []) or []:
             rows.append(row_for(hh, person, rel, ruling=ruling_for.get(hh.get("id"))))
     seal("manifest")
@@ -1691,7 +1724,9 @@ def compile_people(scene_id: str, outdir: Path) -> int:
     # going home on the next boat. The `people` count and the row list below carry
     # everybody, because the directory lists everybody; `residents` and `transients`
     # partition it.
-    resident_rows = [r for r in rows if not r.get("transient")]
+    affiliates = [r for r in rows if r.get("residence_status") in ("nonresident", "unknown")]
+    resident_rows = [r for r in rows if not r.get("transient")
+                     and r.get("residence_status") not in ("nonresident", "unknown")]
 
     def tally(key):
         counts: dict = {}
@@ -1863,7 +1898,8 @@ def compile_people(scene_id: str, outdir: Path) -> int:
             # the population at 2,500 to 3,000 and the strangers at "some hundreds more".
             "transients": len(transients),
             "transient_households": transient_households,
-            "residents": len(rows) - len(transients),
+            "residents": len(resident_rows),
+            **({"business_affiliates_outside_resident_count": len(affiliates)} if affiliates else {}),
             "transient_point_adopted": (transients_doc.get("the_point_adopted") or {})
                                         .get("persons"),
             "transient_reserved_not_minted": (transients_doc.get("totals") or {})
@@ -1893,6 +1929,13 @@ def compile_people(scene_id: str, outdir: Path) -> int:
         "people": rows,
         **({"former_residents": former} if former else {}),
     }, compact=True)
+    if scene_id == "1871":
+        by_business = {}
+        for row in rows:
+            for role in row.get("business_roles", []):
+                by_business.setdefault(role["firm_id"], []).append(
+                    {"id": row["id"], "name": row["name"], "role": role["role"]})
+        emit(outdir / "business_people.json", {"scene": scene_id, "firms": by_business}, compact=True)
     return len(rows)
 
 
@@ -3372,6 +3415,8 @@ def compile_scene(scene_id: str, sources: dict, exclusions: dict) -> int:
     keep = {entry["id"] for entry in index} | set(skipped) | {
         "index", "exclusions", "terrain", "fauna_sources", "flora_sources",
         "flora_clamp", "residents_sources"} | ({"people"} if people else set())
+    if scene_id == "1871" and people:
+        keep.add("business_people")
     for stale in sorted(outdir.glob("*.json")):
         if stale.stem in keep:
             continue

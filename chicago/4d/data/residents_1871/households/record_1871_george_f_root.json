@@ -1,0 +1,53 @@
+{
+  "id": "record_1871_george_f_root",
+  "scene": "1871",
+  "name": "George F. Root — directory record",
+  "persons": [
+    {
+      "id": "person_1871_george_f_root",
+      "name": "George F. Root",
+      "grade": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "George F. Root is independently identified as a member of the Root & Cady partnership. The 1871 directory lists the person and the firm separately. The year identifies the directory issue; exact tenure is unknown.",
+      "occupation": {
+        "value": "music publisher",
+        "confidence": "attested",
+        "sources": [
+          "edwards_chicago_directory_1871",
+          "andreas_1885_v2"
+        ]
+      },
+      "business_roles": [
+        {
+          "firm_id": "root_cady_67_washington",
+          "role": "partner",
+          "start_year": 1871,
+          "end_year": 1871,
+          "confidence": "attested",
+          "sources": [
+            "edwards_chicago_directory_1871",
+            "andreas_1885_v2"
+          ],
+          "note": "George F. Root is independently identified as a member of the Root & Cady partnership. The 1871 directory lists the person and the firm separately. The year identifies the directory issue; exact tenure is unknown."
+        }
+      ]
+    }
+  ],
+  "card_evidence": [
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "locator": "1871 alphabetical entry: OCR 201990–201992. Firm: OCR 277126, 67 Washington.",
+      "claim": "Connects the named individual to Root & Cady in the 1871 directory issue."
+    },
+    {
+      "source_id": "andreas_1885_v2",
+      "locator": "George F. Root biography, printed p. 593, OCR 118504–118508 and 118530–118532. George joined as partner, Ebenezer was senior member, and the firm dissolved after the fire.",
+      "claim": "Independently corroborates the identity and partnership."
+    }
+  ],
+  "record_kind": "individual",
+  "residence_status": "resident"
+}

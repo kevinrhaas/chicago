@@ -151,25 +151,33 @@ function loadFirebase(cfg) {
   return loading;
 }
 
-async function startFirebase(cfg) {
+async function startFirebase(cfg, appName) {
   const [appMod, authMod, authDomain] = await Promise.all([
     import(`${FIREBASE}firebase-app.js`),
     import(`${FIREBASE}firebase-auth.js`),
-    signInAddress(cfg),
+    appName ? cfg.authDomain : signInAddress(cfg),
   ]);
   const app = appMod.initializeApp({
     apiKey: cfg.apiKey, authDomain, projectId: cfg.projectId, appId: cfg.appId,
-    ...(cfg.measurementId ? { measurementId: cfg.measurementId } : {}),
-  });
+    ...(cfg.measurementId && !appName ? { measurementId: cfg.measurementId } : {}),
+  }, appName);
   const auth = authMod.getAuth(app);
   let analytics = null;
-  if (cfg.measurementId) {
+  if (cfg.measurementId && !appName) {
     // Optional and late: Analytics never holds the door.
     analytics = import(`${FIREBASE}firebase-analytics.js`)
       .then(async mod => (await mod.isSupported().catch(() => false)) ? { mod, a: mod.getAnalytics(app) } : null)
       .catch(() => null);
   }
   return { app, auth, authMod, analytics };
+}
+
+// Each staff source has its own Firebase Auth instance and project audience.
+export async function visitorSourceSession(firebase) {
+  if (!configured(firebase)) throw new Error('Incomplete visitor project configuration.');
+  const { auth, authMod } = await startFirebase(firebase, 'visitors-' + firebase.projectId);
+  await auth.authStateReady();
+  return { auth, authMod };
 }
 
 /** How a user signed in, in the words the visitor list keeps. */
@@ -387,13 +395,13 @@ function accountOf({ auth, authMod }, storage, email = '') {
 }
 
 /** Use the same visitor profile for a launch page arrival and a year entry. */
-export async function recordSignedInVisitor(account, { projectId, year = '', loc = globalThis.location, win = globalThis } = {}) {
+export async function recordSignedInVisitor(account, { projectId, year = '', place = '', loc = globalThis.location, win = globalThis } = {}) {
   if (!account?.uid || !projectId) return false;
   try {
     const { uid, email, name, method } = account;
     return await recordEntry({
       projectId, idToken: await account.idToken(), uid, email, name, method,
-      year: String(year || ''), device: deviceClass(win), site: siteOf(loc?.hostname),
+      year: String(year || ''), place, device: deviceClass(win), site: siteOf(loc?.hostname, loc?.pathname),
     });
   } catch (err) {
     console.warn('[4D Chicago] sign-in: visit not recorded', err);

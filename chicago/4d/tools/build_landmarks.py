@@ -210,8 +210,16 @@ class Plan:
 
     def on_carriageway(self, pts):
         """The carriageway a footprint reaches onto, if any (its edges walked every 2 m)."""
+        if not self.segs:
+            return None
+        samples = edge_points(pts)
+        eastings, northings = zip(*samples)
+        west, east, south, north = min(eastings), max(eastings), min(northings), max(northings)
         for a, b, ns, hw, cw in self.segs:
-            for p in edge_points(pts):
+            if (axis_clear(west, east, a[0], b[0], cw)
+                    or axis_clear(south, north, a[1], b[1], cw)):
+                continue
+            for p in samples:
                 if seg_dist(p, a, b) < cw:
                     return a, b
         return None
@@ -237,6 +245,17 @@ def interp(known, x):
         return a[1] if a == b else a[1] + (x - a[0]) * (b[1] - a[1]) / (b[0] - a[0])
     k = lo[-1] if lo else hi[0]
     return k[1] + (x - k[0]) * 2.012
+
+
+def axis_clear(lo, hi, a, b, width):
+    """Can every sampled coordinate be ruled out on this axis alone?
+
+    Match seg_dist's rounded (p - a) - t * (b - a). With t in [0, 1], the
+    product lies between 0 and the rounded delta. Comparing to b + width
+    instead can lose a first hit through cancellation at a long segment's end.
+    """
+    delta = b - a
+    return (lo - a) - max(0, delta) > width or (hi - a) - min(0, delta) < -width
 
 
 def seg_dist(p, a, b):
@@ -1011,8 +1030,16 @@ class Grid1904:
         return near_ns(), near_ew()
 
     def on_carriageway(self, pts):
+        if not self.lines:
+            return None
+        samples = edge_points(pts)
+        eastings, northings = zip(*samples)
+        west, east, south, north = min(eastings), max(eastings), min(northings), max(northings)
         for a, b, name in self.lines:
-            for p in edge_points(pts):
+            if (axis_clear(west, east, a[0], b[0], self.half)
+                    or axis_clear(south, north, a[1], b[1], self.half)):
+                continue
+            for p in samples:
                 if seg_dist(p, a, b) < self.half:
                     return name
         return None
