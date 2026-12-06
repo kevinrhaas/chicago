@@ -16,3 +16,9 @@
         && request.resource.data.keys().hasOnly(['email', 'at'])
         && request.resource.data.email == email && request.resource.data.at == request.time;
     }
+    // Issued by trusted enrollment after verifying both project identities.
+    // Staff may read links. Owners can erase their link. Clients cannot issue or update links.
+    match /visitorIdentityLinks/{devUid} {
+      allow get, delete: if isSelf(devUid);
+      allow read: if isStaff();
+    }

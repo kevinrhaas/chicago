@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { authDomainFor, configured, gateMode, validEmail, signInGate, cloudPass, offered, manualLabel, methodOf, AUTH_ERRORS, showAccount } from '../renderers/web/js/sign-in.js';
 import { entryWrites, recordEntry, fromFields, deviceClass, autoId, MESSAGE_FIELDS } from '../renderers/web/js/visitor-store.js';
 import { SIGN_IN } from '../renderers/web/js/sign-in-config.js';
-import { ACCOUNT_DOCS, ACCOUNT_ROWS, ACCOUNT_TREES, ACCOUNT_CLASSES, ACCOUNT_BY_EMAIL, cloudFeaturesOn, deleteMyData, rowsQuery, showSavedData } from '../renderers/web/js/student-data.js';
+import { accountDocsFor, ACCOUNT_DOCS, ACCOUNT_ROWS, ACCOUNT_TREES, ACCOUNT_CLASSES, ACCOUNT_BY_EMAIL, cloudFeaturesOn, deleteMyData, rowsQuery, showSavedData } from '../renderers/web/js/student-data.js';
 import { placesDevRules } from './places/private/dev-rules.mjs';
 import { rulesFromDoc, collectionsOf, ownerEmailOf } from './publish_firestore_rules.mjs';
 
@@ -219,6 +219,9 @@ assert.ok(visitorsPage.includes('"https://www.gstatic.com/firebasejs/13.3.0/": "
   // Every collection the rules let a visitor write is one Delete my saved data removes, and
   // the rules let the visitor read and delete each of them.
   const kept = [...ACCOUNT_DOCS, ...ACCOUNT_ROWS].sort();
+  const devDocs = accountDocsFor('demo-places-isolated');
+  assert.deepEqual(accountDocsFor('chicago-61643'), ACCOUNT_DOCS);
+  assert.deepEqual(devDocs, [...ACCOUNT_DOCS, 'visitorIdentityLinks']);
   // T-3777: the tree under users/<uid>/ is the account's alone, in exactly the parts deleted.
   const tree = /match \/users\/\{uid\}\/\{part\}\/\{id\} \{\n\s+allow read, delete: if isSelf\(uid\) && part in \[([^\]]*)\];/.exec(doc);
   assert.ok(tree, 'users/<uid>/<part>/<id>: the account reads and deletes its own, nobody else');
@@ -230,9 +233,9 @@ assert.ok(visitorsPage.includes('"https://www.gstatic.com/firebasejs/13.3.0/": "
   assert.deepEqual(written.filter(([, rule]) => !/isSelf|request\.auth\.uid == uid/.test(rule)).map(([c]) => c), ['messages'],
     'only the contact page\'s messages (no uid) are the owner\'s alone');
   const policy = readFileSync(new URL('../docs/STUDENT-DATA.md', import.meta.url), 'utf8');
-  for (const c of [...kept, 'users', ...ACCOUNT_CLASSES]) assert.ok(policy.includes(`| \`${c}/`), `docs/STUDENT-DATA.md lists ${c}`);
+  for (const c of [...devDocs, ...ACCOUNT_ROWS, 'users', ...ACCOUNT_CLASSES]) assert.ok(policy.includes(`| \`${c}/`), `docs/STUDENT-DATA.md lists ${c}`);
   const privacy = readFileSync(new URL('../renderers/web/privacy.html', import.meta.url), 'utf8');
-  assert.deepEqual([...privacy.matchAll(/data-collection="([A-Za-z]+)"/g)].map((m) => m[1]).sort(), [...kept, 'users', 'classes', ...ACCOUNT_BY_EMAIL].sort(), 'privacy.html names every collection kept');
+  assert.deepEqual([...privacy.matchAll(/data-collection="([A-Za-z]+)"/g)].map((m) => m[1]).sort(), [...devDocs, ...ACCOUNT_ROWS, 'users', 'classes', ...ACCOUNT_BY_EMAIL].sort(), 'privacy.html names every collection kept');
   assert.ok(page.includes('href="./privacy.html"'), 'Settings › About links What we keep');
   assert.ok(readFileSync(new URL('../renderers/web/js/sign-in.js', import.meta.url), 'utf8').includes('href="./privacy.html"'), 'the sign-in panel links it before anything is kept');
 
@@ -252,27 +255,28 @@ assert.ok(visitorsPage.includes('"https://www.gstatic.com/firebasejs/13.3.0/": "
       const col = JSON.parse(init.body).structuredQuery.from[0].collectionId;
       const left = rows[col].splice(0);
       const parent = url.includes('/users/') ? 'users/u1/' : '';
-      return ok(left.length ? left.map((id) => ({ document: { name: `projects/p/databases/(default)/documents/${parent}${col}/${id}` } })) : [{ readTime: 'x' }]);
+      return ok(left.length ? left.map((id) => ({ document: { name: `${url.split("/documents")[0].split("/v1/")[1]}/documents/${parent}${col}/${id}` } })) : [{ readTime: 'x' }]);
     }
     return ok({});
   };
   const account = { uid: 'u1', idToken: async () => 'tok' };
-  const r = await deleteMyData({ projectId: 'p', account, fetchFn: fakeFetch });
+  const r = await deleteMyData({ projectId: 'chicago-61643', account, fetchFn: fakeFetch });
   assert.deepEqual(r, { deleted: 9, failed: [] }, 'three documents, three rows and three saved items');
   assert.deepEqual(calls.filter(([m]) => m === 'DELETE').map(([, u]) => u.split('/documents/')[1]), ['readers/u1', 'people/u1', 'visitors/u1']);
   const commits = calls.filter(([, u]) => u.endsWith(':commit')).map(([, , b]) => b.writes.map((w) => w.delete.split('/documents/')[1]));
   assert.deepEqual(commits, [['visits/v1', 'visits/v2'], ['bugs/b1'], ['users/u1/notebook/n1'], ['users/u1/metfound/1835-met', 'users/u1/metfound/1835-found']]);
   assert.ok(calls.filter(([, u]) => u.endsWith('/users/u1:runQuery')).length === 8, "the account's classes, then each saved part, queried under the account until empty");
-  assert.deepEqual(calls[0].slice(0, 2), ['POST', 'https://firestore.googleapis.com/v1/projects/p/databases/(default)/documents/users/u1:runQuery'],
+  assert.deepEqual(calls[0].slice(0, 2), ['POST', 'https://firestore.googleapis.com/v1/projects/chicago-61643/databases/(default)/documents/users/u1:runQuery'],
     "the student's classes are read before the tree that names them goes");
   assert.equal(calls.length, 20, 'the classes, three deletes, then each collection and part queried until it comes back empty');
 
   // A refusal is reported, never thrown, and the rest still goes.
   const refuse = async (url, init = {}) => (init.method === 'DELETE' && url.includes('/people/') ? { ok: false, status: 403 } : fakeFetch(url, init));
   rows.visits = ['v3']; rows.bugs = [];
-  const partly = await deleteMyData({ projectId: 'p', account, fetchFn: refuse });
+  const partly = await deleteMyData({ projectId: 'demo-places-isolated', account, fetchFn: refuse });
   assert.deepEqual(partly.failed, ['people']);
-  assert.equal(partly.deleted, 3);
+  assert.equal(partly.deleted, 4);
+  assert(calls.some(([method,url]) => method === 'DELETE' && url.endsWith('/visitorIdentityLinks/u1')));
   assert.deepEqual(await deleteMyData({ projectId: 'p', account: null, fetchFn: fakeFetch }), { deleted: 0, failed: ['not signed in'] });
 
   // Settings › About: hidden signed out; the button asks once more, then deletes and says so.
@@ -302,14 +306,15 @@ assert.ok(visitorsPage.includes('"https://www.gstatic.com/firebasejs/13.3.0/": "
 // across rather than reading it from the repo.
 {
   const sharedRules = rulesFromDoc(doc);
-  assert.doesNotMatch(sharedRules, /match \/placesImport(Waitlist|Access)\//);
+  assert.doesNotMatch(sharedRules, /match \/(placesImport(Waitlist|Access)|visitorIdentityLinks)\//);
   assert.throws(() => placesDevRules(sharedRules.replace('match /visits/', 'match /other/')), /shared visit rules changed/);
   assert.throws(() => placesDevRules(sharedRules.replace('match /messages/', 'match /placesImportAccess/')), /already contain/);
+  assert.throws(() => placesDevRules(sharedRules.replace('match /messages/', 'match /visitorIdentityLinks/')), /already contain/);
   const rules = devRules;
   // T-3797: access/<email> and waitlist/<email> (deleted by address), and launch/cloud (the owner's switch, no one's data).
   // T-3850: invites/<id>, an admin's invitation emails, which the mail function removes with the person's access row.
   // T-3780: classes/<id>/live/lead, the teacher's lead, deleted with the class (no one's data but the teacher's).
-  assert.deepEqual(collectionsOf(rules), [...ACCOUNT_DOCS, ...ACCOUNT_ROWS, ...Object.keys(ACCOUNT_TREES), ...ACCOUNT_CLASSES, ...ACCOUNT_BY_EMAIL, 'handins', 'members', 'routes', 'live', 'messages', 'launch', 'invites', 'backups', 'imports', 'register', 'costs', 'blocks', 'erasures', 'settings', 'audit', 'builds', 'downloads'].sort(),
+  assert.deepEqual(collectionsOf(rules), [...accountDocsFor('demo-places-isolated'), ...ACCOUNT_ROWS, ...Object.keys(ACCOUNT_TREES), ...ACCOUNT_CLASSES, ...ACCOUNT_BY_EMAIL, 'handins', 'members', 'routes', 'live', 'messages', 'launch', 'invites', 'backups', 'imports', 'register', 'costs', 'blocks', 'erasures', 'settings', 'audit', 'builds', 'downloads'].sort(),
     'the published rules match every account collection (classes with their members and hand-ins), messages, launch access and its invitations, and nothing else');
   assert.equal(ownerEmailOf(rules), null, 'the doc holds the placeholder, never an address');
   assert.equal(ownerEmailOf(rules.replaceAll("'OWNER_EMAIL'", "'owner@example.com'")), 'owner@example.com');

@@ -1,0 +1,1427 @@
+{
+ "_doc": "T-4015: names read off the 1870 Mitchell map west of Halsted Street, by hand, at enlarged scale. Each reading is the lettering as printed (spelling kept, 'St.' read as Street unless the map prints Av. or Pl.), the raster pixel it sits at (plan.json map_control's raster), and the modern centreline it lies on, matched by order across the block (the map's local misfit is up to ~60 m, so the nearest line is not always the right one). `through` lists modern lines whose inner-city name rule in street_names_1871.json the map letters west of Halsted too (W. Madison, W. Lake, W. Twelfth ...). `overrides` correct the tool's reading of whether a street is printed. Read by tools/read_1870_streets.py.",
+ "ticket": "T-4015",
+ "source": "mitchell_1870_chicago_map",
+ "labels": [
+  {
+   "modern": "W Thomas St",
+   "read": "Thomas Street",
+   "pixel": [
+    248.3,
+    949.3
+   ]
+  },
+  {
+   "modern": "W Augusta Blvd",
+   "read": "Augusta Street",
+   "pixel": [
+    248.3,
+    996.0
+   ]
+  },
+  {
+   "modern": "W Iowa St",
+   "read": "Iowa Street",
+   "pixel": [
+    235.0,
+    1042.7
+   ]
+  },
+  {
+   "modern": "W Superior St",
+   "read": "First Street",
+   "pixel": [
+    285.0,
+    1120.0
+   ]
+  },
+  {
+   "modern": "W Superior St",
+   "read": null,
+   "pixel": [
+    390.0,
+    1127.3
+   ]
+  },
+  {
+   "modern": "W Lee Pl",
+   "read": "Lee Place",
+   "pixel": [
+    386.7,
+    1109.0
+   ]
+  },
+  {
+   "modern": "W Huron St",
+   "read": "Second Street",
+   "pixel": [
+    245.0,
+    1146.7
+   ]
+  },
+  {
+   "modern": "W Erie St",
+   "read": "Third Street",
+   "pixel": [
+    336.7,
+    1169.3
+   ]
+  },
+  {
+   "modern": "N Winchester Ave",
+   "read": "Dudley Street",
+   "pixel": [
+    433.3,
+    978.3
+   ]
+  },
+  {
+   "modern": "N Honore St",
+   "read": "Newton Street",
+   "pixel": [
+    483.3,
+    926.7
+   ]
+  },
+  {
+   "modern": "N Hermitage Ave",
+   "read": "Samuel Street",
+   "pixel": [
+    528.3,
+    980.0
+   ]
+  },
+  {
+   "modern": "N Marshfield Ave",
+   "read": "Rumsey Street",
+   "pixel": [
+    580.0,
+    1066.7
+   ]
+  },
+  {
+   "modern": "N Greenview Ave",
+   "read": "Holt Street",
+   "pixel": [
+    648.3,
+    1015.0
+   ]
+  },
+  {
+   "modern": "N Throop St",
+   "read": "Chase Street",
+   "pixel": [
+    746.7,
+    1068.3
+   ]
+  },
+  {
+   "modern": "N Bishop St",
+   "read": "Bickerdike Street",
+   "pixel": [
+    668.3,
+    1146.7
+   ]
+  },
+  {
+   "modern": "N Armour St",
+   "read": "Armour Street",
+   "pixel": [
+    638.3,
+    1173.3
+   ]
+  },
+  {
+   "modern": "W Haddon Ave",
+   "read": "Jane Street",
+   "pixel": [
+    511.7,
+    926.0
+   ]
+  },
+  {
+   "modern": "W Cortez St",
+   "read": "Emily Street",
+   "pixel": [
+    533.3,
+    960.0
+   ]
+  },
+  {
+   "modern": "W Augusta Blvd",
+   "read": "Augusta Street",
+   "pixel": [
+    568.3,
+    993.3
+   ]
+  },
+  {
+   "modern": "W Walton St",
+   "read": "Cornelia Street",
+   "pixel": [
+    545.0,
+    1018.3
+   ]
+  },
+  {
+   "modern": "W Pearson St",
+   "read": "Clarinda Street",
+   "pixel": [
+    546.7,
+    1053.3
+   ]
+  },
+  {
+   "modern": "W Rice St",
+   "read": "Rice Street",
+   "pixel": [
+    490.0,
+    1080.7
+   ]
+  },
+  {
+   "modern": "W Superior St",
+   "read": "First Street",
+   "pixel": [
+    533.3,
+    1116.7
+   ]
+  },
+  {
+   "modern": "W Huron St",
+   "read": "Second Street",
+   "pixel": [
+    750.0,
+    1140.0
+   ]
+  },
+  {
+   "modern": "W Erie St",
+   "read": "Third Street",
+   "pixel": [
+    590.0,
+    1165.0
+   ]
+  },
+  {
+   "modern": "N Claremont Ave",
+   "read": "Diller Street",
+   "pixel": [
+    231.7,
+    1320.0
+   ]
+  },
+  {
+   "modern": "N Oakley Blvd",
+   "read": "Oakley Street",
+   "pixel": [
+    253.3,
+    1366.7
+   ]
+  },
+  {
+   "modern": "N Bell Ave",
+   "read": "Perch Street",
+   "pixel": [
+    283.3,
+    1326.7
+   ]
+  },
+  {
+   "modern": "N Leavitt St",
+   "read": "Leavitt Street",
+   "pixel": [
+    306.7,
+    1323.3
+   ]
+  },
+  {
+   "modern": "N Hoyne Ave",
+   "read": "Hoyne Street",
+   "pixel": [
+    355.0,
+    1345.0
+   ]
+  },
+  {
+   "modern": "N Damen Ave",
+   "read": "Robey Street",
+   "pixel": [
+    405.0,
+    1376.7
+   ]
+  },
+  {
+   "modern": "N Wolcott Ave",
+   "read": "Lincoln Street",
+   "pixel": [
+    460.0,
+    1386.7
+   ]
+  },
+  {
+   "modern": "W Ohio St",
+   "read": "Fourth Street",
+   "pixel": [
+    243.3,
+    1191.7
+   ]
+  },
+  {
+   "modern": "W Race Ave",
+   "read": "Ashley Street",
+   "pixel": [
+    390.0,
+    1211.7
+   ]
+  },
+  {
+   "modern": "W Ferdinand St",
+   "read": "Ferdinand Street",
+   "pixel": [
+    303.3,
+    1249.0
+   ]
+  },
+  {
+   "modern": "W Hubbard St",
+   "read": "Hubbard Street",
+   "pixel": [
+    246.7,
+    1266.7
+   ]
+  },
+  {
+   "modern": "W Carroll Ave",
+   "read": "Carroll Street",
+   "pixel": [
+    346.7,
+    1316.7
+   ]
+  },
+  {
+   "modern": "W Walnut St",
+   "read": "Walnut Street",
+   "pixel": [
+    293.3,
+    1365.0
+   ]
+  },
+  {
+   "modern": "W Maypole Ave",
+   "read": "Park Avenue",
+   "pixel": [
+    340.0,
+    1413.3
+   ]
+  },
+  {
+   "modern": "N Racine Ave",
+   "read": "Ann Street",
+   "pixel": [
+    811.7,
+    1376.7
+   ]
+  },
+  {
+   "modern": "N May St",
+   "read": "May Street",
+   "pixel": [
+    837.3,
+    1383.3
+   ]
+  },
+  {
+   "modern": "N Aberdeen St",
+   "read": "Curtis Street",
+   "pixel": [
+    860.7,
+    1383.3
+   ]
+  },
+  {
+   "modern": "N Carpenter St",
+   "read": "Carpenter Street",
+   "pixel": [
+    884.0,
+    1386.7
+   ]
+  },
+  {
+   "modern": "N Morgan St",
+   "read": "Morgan Street",
+   "pixel": [
+    907.3,
+    1383.3
+   ]
+  },
+  {
+   "modern": "N Sangamon St",
+   "read": "Sangamon Street",
+   "pixel": [
+    930.7,
+    1383.3
+   ]
+  },
+  {
+   "modern": "N Peoria St",
+   "read": "Peoria Street",
+   "pixel": [
+    955.7,
+    1386.7
+   ]
+  },
+  {
+   "modern": "N Green St",
+   "read": "Green Street",
+   "pixel": [
+    977.3,
+    1393.3
+   ]
+  },
+  {
+   "modern": "N Elizabeth St",
+   "read": "Elizabeth Street",
+   "pixel": [
+    773.3,
+    1370.0
+   ]
+  },
+  {
+   "modern": "N Willard Ct",
+   "read": "Rucker Street",
+   "pixel": [
+    800.0,
+    1246.7
+   ]
+  },
+  {
+   "modern": "W Ohio St",
+   "read": "Fourth Street",
+   "pixel": [
+    836.7,
+    1191.7
+   ]
+  },
+  {
+   "modern": "W Race Ave",
+   "read": "Hunt Street",
+   "pixel": [
+    793.3,
+    1207.3
+   ]
+  },
+  {
+   "modern": "W Hubbard St",
+   "read": "Hubbard Street",
+   "pixel": [
+    843.3,
+    1255.0
+   ]
+  },
+  {
+   "modern": "W Carroll Ave",
+   "read": "Carroll Street",
+   "pixel": [
+    810.0,
+    1320.0
+   ]
+  },
+  {
+   "modern": "N Noble St",
+   "read": "Noble Street",
+   "pixel": [
+    698.3,
+    1240.0
+   ]
+  },
+  {
+   "modern": "N Hermitage Ave",
+   "read": "Page Street",
+   "pixel": [
+    535.0,
+    1280.0
+   ]
+  },
+  {
+   "modern": "N Wood St",
+   "read": "Wood Street",
+   "pixel": [
+    508.3,
+    1363.3
+   ]
+  },
+  {
+   "modern": "N Paulina St",
+   "read": "Pauline Street",
+   "pixel": [
+    560.0,
+    1356.7
+   ]
+  },
+  {
+   "modern": "W Arbour Pl",
+   "read": "Depot Place",
+   "pixel": [
+    663.3,
+    1306.7
+   ]
+  },
+  {
+   "modern": "N Laflin St",
+   "read": "Peel Street",
+   "pixel": [
+    678.3,
+    1373.3
+   ]
+  },
+  {
+   "modern": "N Loomis St",
+   "read": "Sheldon Street",
+   "pixel": [
+    693.3,
+    1363.3
+   ]
+  },
+  {
+   "modern": "N Ada St",
+   "read": "Ada Street",
+   "pixel": [
+    733.3,
+    1350.0
+   ]
+  },
+  {
+   "modern": "N Ashland Ave",
+   "read": "Reuben Street",
+   "pixel": [
+    606.7,
+    1343.3
+   ]
+  },
+  {
+   "modern": "W Wilcox St",
+   "read": "Wilcox Street",
+   "pixel": [
+    255,
+    1535
+   ]
+  },
+  {
+   "modern": "S Bell Ave",
+   "read": "Perch Street",
+   "pixel": [
+    283.3,
+    1560.0
+   ]
+  },
+  {
+   "modern": "S Hoyne Ave",
+   "read": "Hoyne Street",
+   "pixel": [
+    355.0,
+    1666.7
+   ]
+  },
+  {
+   "modern": "S Damen Ave",
+   "read": "Robey Street",
+   "pixel": [
+    403.3,
+    1666.7
+   ]
+  },
+  {
+   "modern": "S Honore St",
+   "read": "Honore Street",
+   "pixel": [
+    481.7,
+    1616.7
+   ]
+  },
+  {
+   "modern": "W Flournoy St",
+   "read": "Flournoy Street",
+   "pixel": [
+    258.3,
+    1711.7
+   ]
+  },
+  {
+   "modern": "W Lexington St",
+   "read": "Lexington Street",
+   "pixel": [
+    343.3,
+    1730.0
+   ]
+  },
+  {
+   "modern": "N Loomis St",
+   "read": "Sheldon Street",
+   "pixel": [
+    693.3,
+    1470.0
+   ]
+  },
+  {
+   "modern": "W Arcade Pl",
+   "read": "Smith Street",
+   "pixel": [
+    543.3,
+    1506.7
+   ]
+  },
+  {
+   "modern": "W Congress Pkwy",
+   "read": "Tyler Street",
+   "pixel": [
+    536.7,
+    1655.0
+   ]
+  },
+  {
+   "modern": "W Flournoy St",
+   "read": "York Street",
+   "pixel": [
+    531.7,
+    1716.7
+   ]
+  },
+  {
+   "modern": "W Flournoy St",
+   "read": "York Street",
+   "pixel": [
+    645.0,
+    1716.7
+   ]
+  },
+  {
+   "modern": "S Aberdeen St",
+   "read": "Aberdeen Street",
+   "pixel": [
+    851.7,
+    1570.0
+   ]
+  },
+  {
+   "modern": "S Morgan St",
+   "read": "Morgan Street",
+   "pixel": [
+    911.7,
+    1596.7
+   ]
+  },
+  {
+   "modern": "S Sangamon St",
+   "read": "Sangamon Street",
+   "pixel": [
+    933.3,
+    1656.7
+   ]
+  },
+  {
+   "modern": "S Peoria St",
+   "read": "Peoria Street",
+   "pixel": [
+    958.3,
+    1660.0
+   ]
+  },
+  {
+   "modern": "S Green St",
+   "read": "Green Street",
+   "pixel": [
+    980.0,
+    1663.3
+   ]
+  },
+  {
+   "modern": "S Sangamon St",
+   "read": "Gold Street",
+   "pixel": [
+    945.0,
+    1713.3
+   ]
+  },
+  {
+   "modern": "W Vernon Park Pl",
+   "read": "Gurley Street",
+   "pixel": [
+    845.0,
+    1716.7
+   ]
+  },
+  {
+   "modern": "W Tilden St",
+   "read": "William Street",
+   "pixel": [
+    856.7,
+    1638.3
+   ]
+  },
+  {
+   "modern": "S Western Ave",
+   "read": "Western Avenue",
+   "pixel": [
+    225.0,
+    1856.7
+   ]
+  },
+  {
+   "modern": "W Ogden Ave",
+   "read": "Southwestern Avenue",
+   "pixel": [
+    273.3,
+    1880.0
+   ]
+  },
+  {
+   "modern": "W Bowler St",
+   "read": "DeKalb Street",
+   "pixel": [
+    340.0,
+    1773.3
+   ]
+  },
+  {
+   "modern": "S Hamilton Ave",
+   "read": "Olive Street",
+   "pixel": [
+    335.0,
+    1850.0
+   ]
+  },
+  {
+   "modern": "W 13th St",
+   "read": "Sampson Street",
+   "pixel": [
+    281.7,
+    1935.0
+   ]
+  },
+  {
+   "modern": "S Hermitage Ave",
+   "read": "Hermitage Street",
+   "pixel": [
+    555.0,
+    1743.3
+   ]
+  },
+  {
+   "modern": "W Fillmore St",
+   "read": "Selden Street",
+   "pixel": [
+    500.0,
+    1841.7
+   ]
+  },
+  {
+   "modern": "W Grenshaw St",
+   "read": "Yeaton Street",
+   "pixel": [
+    500.0,
+    1866.0
+   ]
+  },
+  {
+   "modern": "W Fillmore St",
+   "read": "Nebraska Street",
+   "pixel": [
+    661.7,
+    1838.3
+   ]
+  },
+  {
+   "modern": "W Grenshaw St",
+   "read": "Kansas Street",
+   "pixel": [
+    651.7,
+    1861.0
+   ]
+  },
+  {
+   "modern": "W Washburne Ave",
+   "read": "Coolidge Street",
+   "pixel": [
+    658.3,
+    1908.3
+   ]
+  },
+  {
+   "modern": "W Hastings St",
+   "read": "Hastings Street",
+   "pixel": [
+    660.0,
+    1956.7
+   ]
+  },
+  {
+   "modern": "W 14th Pl",
+   "read": "Henry Street",
+   "pixel": [
+    650.0,
+    2003.3
+   ]
+  },
+  {
+   "modern": "W Arthington St",
+   "read": "Arthington Street",
+   "pixel": [
+    753.3,
+    1803.3
+   ]
+  },
+  {
+   "modern": "W Cabrini St",
+   "read": "Gilpin Place",
+   "pixel": [
+    743.3,
+    1783.3
+   ]
+  },
+  {
+   "modern": "S May St",
+   "read": "May Street",
+   "pixel": [
+    841.7,
+    1796.7
+   ]
+  },
+  {
+   "modern": "S Miller St",
+   "read": "Miller Street",
+   "pixel": [
+    903.3,
+    1793.3
+   ]
+  },
+  {
+   "modern": "S Morgan St",
+   "read": "Walter Street",
+   "pixel": [
+    930.0,
+    1930.0
+   ]
+  },
+  {
+   "modern": "S Morgan St",
+   "read": "Morgan Street",
+   "pixel": [
+    931.7,
+    1993.3
+   ]
+  },
+  {
+   "modern": "S Sangamon St",
+   "read": "Brown Street",
+   "pixel": [
+    953.3,
+    1923.3
+   ]
+  },
+  {
+   "modern": "S Peoria St",
+   "read": "Johnson Street",
+   "pixel": [
+    973.3,
+    1923.3
+   ]
+  },
+  {
+   "modern": "W 14th St",
+   "read": "Wright Street",
+   "pixel": [
+    973.3,
+    2006.7
+   ]
+  },
+  {
+   "modern": "W Arthington St",
+   "read": "Damon Street",
+   "pixel": [
+    870.0,
+    1793.3
+   ]
+  },
+  {
+   "modern": "W 13th St",
+   "read": "Dobyns Street",
+   "pixel": [
+    886.7,
+    1925.0
+   ]
+  },
+  {
+   "modern": "W 15th St",
+   "read": "Catharine Street",
+   "pixel": [
+    263.3,
+    2031.7
+   ]
+  },
+  {
+   "modern": "W 17th St",
+   "read": "Howard Street",
+   "pixel": [
+    253.3,
+    2105.0
+   ]
+  },
+  {
+   "modern": "W 18th St",
+   "read": "Evans Street",
+   "pixel": [
+    243.3,
+    2131.7
+   ]
+  },
+  {
+   "modern": "W 18th Pl",
+   "read": "Von Horn Street",
+   "pixel": [
+    273.3,
+    2156.0
+   ]
+  },
+  {
+   "modern": "W 19th St",
+   "read": "Harbine Street",
+   "pixel": [
+    255.0,
+    2178.3
+   ]
+  },
+  {
+   "modern": "W 21st St",
+   "read": "Clayton Street",
+   "pixel": [
+    255.0,
+    2230.0
+   ]
+  },
+  {
+   "modern": "S Leavitt St",
+   "read": "Leavitt Street",
+   "pixel": [
+    315.0,
+    2245.0
+   ]
+  },
+  {
+   "modern": "S Damen Ave",
+   "read": "Robey Street",
+   "pixel": [
+    416.7,
+    2210.0
+   ]
+  },
+  {
+   "modern": "S Wolcott Ave",
+   "read": "Lincoln Street",
+   "pixel": [
+    463.3,
+    2156.7
+   ]
+  },
+  {
+   "modern": "S Wood St",
+   "read": "Wood Street",
+   "pixel": [
+    518.3,
+    2160.0
+   ]
+  },
+  {
+   "modern": "S Paulina St",
+   "read": "Pauline Street",
+   "pixel": [
+    565.0,
+    2156.7
+   ]
+  },
+  {
+   "modern": "S Ashland Ave",
+   "read": "Reuben Street",
+   "pixel": [
+    618.3,
+    2243.3
+   ]
+  },
+  {
+   "modern": "S Laflin St",
+   "read": "Laflin Street",
+   "pixel": [
+    665.0,
+    2146.7
+   ]
+  },
+  {
+   "modern": "S Loomis St",
+   "read": "Loomis Street",
+   "pixel": [
+    718.3,
+    2176.7
+   ]
+  },
+  {
+   "modern": "S Throop St",
+   "read": "Throop Street",
+   "pixel": [
+    765.0,
+    2210.0
+   ]
+  },
+  {
+   "modern": "S Blue Island Ave",
+   "read": "Blue Island Avenue",
+   "pixel": [
+    680.0,
+    2196.7
+   ]
+  },
+  {
+   "modern": "S May St",
+   "read": "May Street",
+   "pixel": [
+    851.7,
+    2260.0
+   ]
+  },
+  {
+   "modern": "S Morgan St",
+   "read": "Morgan Street",
+   "pixel": [
+    920.0,
+    2246.7
+   ]
+  },
+  {
+   "modern": "S Sangamon St",
+   "read": "Brown Street",
+   "pixel": [
+    950.0,
+    2216.7
+   ]
+  },
+  {
+   "modern": "S Peoria St",
+   "read": "Johnson Street",
+   "pixel": [
+    981.7,
+    2213.3
+   ]
+  },
+  {
+   "modern": "S Miller St",
+   "read": "Nutt Street",
+   "pixel": [
+    910.0,
+    2103.3
+   ]
+  },
+  {
+   "modern": "S Canalport Ave",
+   "read": "Canal Port Avenue",
+   "pixel": [
+    966.7,
+    2250.0
+   ]
+  },
+  {
+   "modern": "W 18th St",
+   "read": "Evans Street",
+   "pixel": [
+    873.3,
+    2118.3
+   ]
+  },
+  {
+   "modern": "W 18th Pl",
+   "read": "Luke Street",
+   "pixel": [
+    840.0,
+    2156.7
+   ]
+  },
+  {
+   "modern": "W Cullerton St",
+   "read": "Walsh Street",
+   "pixel": [
+    853.3,
+    2200.0
+   ]
+  },
+  {
+   "modern": "W 21st St",
+   "read": "English Street",
+   "pixel": [
+    893.3,
+    2231.7
+   ]
+  },
+  {
+   "modern": "W Warren Blvd",
+   "read": "Warren Street",
+   "pixel": [
+    343.3,
+    1461.7
+   ]
+  },
+  {
+   "modern": "W Ogden Ave",
+   "read": "Southwestern Avenue",
+   "pixel": [
+    503.3,
+    1616.7
+   ]
+  },
+  {
+   "modern": "W Grenshaw St",
+   "read": "Ashland Street",
+   "pixel": [
+    373.3,
+    1861.7
+   ]
+  },
+  {
+   "modern": "N Ashland Ave",
+   "read": "Reuben Street",
+   "pixel": [
+    610.6,
+    941.3
+   ]
+  },
+  {
+   "modern": "N Cherry Ave",
+   "read": "Cherry Street",
+   "pixel": [
+    899.2,
+    925.5
+   ]
+  },
+  {
+   "modern": "N Damen Ave",
+   "read": "Robey Street",
+   "pixel": [
+    411.8,
+    942.0
+   ]
+  },
+  {
+   "modern": "N Hart St",
+   "read": "Hart Street",
+   "pixel": [
+    444.5,
+    1282.4
+   ]
+  },
+  {
+   "modern": "N Hartland Ct",
+   "read": "Broom Street",
+   "pixel": [
+    530.2,
+    1218.3
+   ]
+  },
+  {
+   "modern": "N Hickory Ave",
+   "read": "Hickory Street",
+   "pixel": [
+    930.3,
+    923.8
+   ]
+  },
+  {
+   "modern": "N Hoyne Ave",
+   "read": "Hoyne Street",
+   "pixel": [
+    361.9,
+    924.1
+   ]
+  },
+  {
+   "modern": "N Leavitt St",
+   "read": "Leavitt Street",
+   "pixel": [
+    312.0,
+    918.9
+   ]
+  },
+  {
+   "modern": "N Oakley Blvd",
+   "read": "Oakley Street",
+   "pixel": [
+    262.5,
+    944.3
+   ]
+  },
+  {
+   "modern": "N Paulina St",
+   "read": "Pauline Street",
+   "pixel": [
+    560.5,
+    917.3
+   ]
+  },
+  {
+   "modern": "N Western Ave",
+   "read": "Western Avenue",
+   "pixel": [
+    214.5,
+    1190.7
+   ]
+  },
+  {
+   "modern": "N Wolcott Ave",
+   "read": "Lincoln Street",
+   "pixel": [
+    461.4,
+    935.4
+   ]
+  },
+  {
+   "modern": "N Wood St",
+   "read": "Wood Street",
+   "pixel": [
+    511.0,
+    942.6
+   ]
+  },
+  {
+   "modern": "S Carpenter St",
+   "read": "Sholto Street",
+   "pixel": [
+    889.5,
+    1751.8
+   ]
+  },
+  {
+   "modern": "S Laflin St",
+   "read": "Laflin Street",
+   "pixel": [
+    667.1,
+    1706.1
+   ]
+  },
+  {
+   "modern": "S Leavitt St",
+   "read": "Leavitt Street",
+   "pixel": [
+    318.1,
+    1681.8
+   ]
+  },
+  {
+   "modern": "S Loomis St",
+   "read": "Loomis Street",
+   "pixel": [
+    716.8,
+    1703.3
+   ]
+  },
+  {
+   "modern": "S Lytle St",
+   "read": "Lytle Street",
+   "pixel": [
+    792.0,
+    1764.5
+   ]
+  },
+  {
+   "modern": "S Paulina St",
+   "read": "Pauline Street",
+   "pixel": [
+    567.5,
+    1637.6
+   ]
+  },
+  {
+   "modern": "S Racine Ave",
+   "read": "Centre Avenue",
+   "pixel": [
+    818.1,
+    1876.4
+   ]
+  },
+  {
+   "modern": "S Throop St",
+   "read": "Throop Street",
+   "pixel": [
+    765.6,
+    1605.2
+   ]
+  },
+  {
+   "modern": "S Western Ave",
+   "read": "Western Avenue",
+   "pixel": [
+    222.8,
+    2250.4
+   ]
+  },
+  {
+   "modern": "S Wood St",
+   "read": "Wood Street",
+   "pixel": [
+    516.8,
+    1590.2
+   ]
+  },
+  {
+   "modern": "W Bliss St",
+   "read": "Bliss Street",
+   "pixel": [
+    935.0,
+    955.6
+   ]
+  },
+  {
+   "modern": "W Campbell Park Dr",
+   "read": "Lexington Street",
+   "pixel": [
+    295.6,
+    1731.5
+   ]
+  },
+  {
+   "modern": "W Fry St",
+   "read": "Front Street",
+   "pixel": [
+    844.2,
+    1067.1
+   ]
+  },
+  {
+   "modern": "W Haines St",
+   "read": "Haines Street",
+   "pixel": [
+    997.0,
+    959.6
+   ]
+  },
+  {
+   "modern": "N Ogden Ave",
+   "read": "Southwestern Avenue",
+   "pixel": [
+    641.5,
+    1482.3
+   ]
+  },
+  {
+   "modern": "N Ogden Ave",
+   "read": "Southwestern Avenue",
+   "pixel": [
+    674.3,
+    1439.7
+   ]
+  }
+ ],
+ "through": [
+  "W Madison St",
+  "W Lake St",
+  "W Randolph St",
+  "W Randolph St N",
+  "W Randolph St S",
+  "W Washington Blvd",
+  "W Monroe St",
+  "W Adams St",
+  "W Jackson Blvd",
+  "W Van Buren St",
+  "W Harrison St",
+  "W Polk St",
+  "W Taylor St",
+  "W Roosevelt Rd",
+  "W Grand Ave",
+  "W Kinzie St",
+  "W Fulton St",
+  "W Fulton Market",
+  "W Chicago Ave",
+  "W Division St",
+  "W 16th St",
+  "W Cermak Rd",
+  "W Maxwell St",
+  "N Milwaukee Ave",
+  "S Halsted St",
+  "W Wayman St"
+ ],
+ "overrides": [
+  {
+   "modern": "N Ogden Ave",
+   "drawn": false,
+   "note": "north of Randolph Street it was cut northeast in the 1930s; the 1870 map prints no diagonal there",
+   "where": {
+    "n": [
+     -230,
+     1000000.0
+    ]
+   }
+  },
+  {
+   "modern": "N Kennedy Express Rl",
+   "drawn": false,
+   "note": "the Kennedy Expressway, 1960"
+  },
+  {
+   "modern": "N Kennedy Expy IB",
+   "drawn": false,
+   "note": "the Kennedy Expressway, 1960"
+  },
+  {
+   "modern": "N Kennedy Expy OB",
+   "drawn": false,
+   "note": "the Kennedy Expressway, 1960"
+  },
+  {
+   "modern": "N Elston Ave",
+   "drawn": false,
+   "note": "the 1870 map prints no Elston Road south of Division Street; it set out from Milwaukee Avenue further north"
+  },
+  {
+   "modern": "S Claremont Ave",
+   "drawn": false,
+   "note": "the map prints unbroken blocks across this line",
+   "where": {
+    "e": [
+     -4066,
+     -3765
+    ],
+    "n": [
+     -1542,
+     -1124
+    ]
+   }
+  },
+  {
+   "modern": "S Oakley Blvd",
+   "drawn": false,
+   "note": "the map prints unbroken blocks from Harrison to Polk across this line",
+   "where": {
+    "e": [
+     -3962,
+     -3661
+    ],
+    "n": [
+     -1826,
+     -1390
+    ]
+   }
+  },
+  {
+   "modern": "W Randolph St N",
+   "drawn": false,
+   "note": "one roadway of today's divided Randolph Street; the 1870 street is drawn on its main line, W Randolph St"
+  },
+  {
+   "modern": "W Randolph St S",
+   "drawn": false,
+   "note": "one roadway of today's divided Randolph Street; the 1870 street is drawn on its main line, W Randolph St"
+  }
+ ],
+ "carry": [
+  {
+   "modern": "S Ashland Ave",
+   "name": "Reuben Street",
+   "note": "the map letters Reuben on this line north of Madison Street and south of Twelfth; between them it prints the same unbroken street with no lettering of its own"
+  }
+ ]
+}

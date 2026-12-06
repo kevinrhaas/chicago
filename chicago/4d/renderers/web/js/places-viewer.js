@@ -1,3 +1,4 @@
+import { PLACES_WALK } from './travel-settings.js';
 /** Walk a scanned interior through the shared Chicago 4D account, HUD and input shell. */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -272,9 +273,10 @@ async function boot() {
     camera.updateProjectionMatrix();
   };
 
-  const applyPace = () => {
-    const pace = PACES[hud.moveMode];
-    WALK.speed = paceSpeed(pace, hud.settings);
+  const applyPace = (immersive = xrMode?.presenting) => {
+    const indoorWalk = hud.moveMode === 'walk' && !immersive;
+    const pace = indoorWalk ? PLACES_WALK : PACES[hud.moveMode];
+    WALK.speed = indoorWalk ? hud.indoorWalkSpeed : paceSpeed(pace, hud.settings);
     WALK.sprintSpeed = Math.min(WALK.speed * (pace.sprintFactor ?? 1), pace.maxSpeed);
     WALK.eyeHeight = Number(hud.settings.eyeHeight) || 1.68;
     walker.resettle();
@@ -287,7 +289,7 @@ async function boot() {
     if (key === 'compass') navigation.setCompassVisible(value);
     if (key === 'overviewMap') navigation.setMapVisible(value);
     if (key === 'units') navigation.setUnits(value);
-    if (key === 'speed' || key === 'runSpeed' || key === 'pace' || key === 'eyeHeight') applyPace();
+    if (key === 'placesWalkSpeed' || key === 'speed' || key === 'runSpeed' || key === 'pace' || key === 'eyeHeight') applyPace();
     if (key === 'detail' || key === 'graphicsAuto') hud.say('Texture detail applies the next time you open this place.');
   };
   const hud = createHud({
@@ -324,7 +326,7 @@ async function boot() {
 
   hud.omitTabs(['evidence', 'people', 'businesses']);
   const help = { ...guideApp, load: () => sectionScreen('guide') };
-  const apps = [{ id: 'home', label: 'Home', code: 'HOME', order: 0, panel: 'nav-home' }, moveApp, help, settingsApp];
+  const apps = [{ id: 'home', label: 'Home', code: 'HOME', order: 0, panel: 'nav-home' }, { ...moveApp, inRail: true }, help, settingsApp];
   navigatorUi = createNavigator({
     root: $('navigator'), scene, pose, where, move: () => ({ pace: hud.moveMode }),
     units: () => hud.settings.units, keysActive: () => started, escFree: () => !panelOpen(),
@@ -422,6 +424,7 @@ async function boot() {
         THREE, renderer, walker, intent, backends, fallback: normalControls,
         setFly: () => {}, scale: vrScale({ headset, search: location.search }),
         onChange: (on) => {
+          applyPace(on);
           time = performance.now();
           vrKey.setAttribute('aria-pressed', String(on));
           vrKey.setAttribute('aria-label', on ? 'Exit VR' : 'Enter VR');

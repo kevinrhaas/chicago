@@ -137,6 +137,18 @@ export function dayLine(iso, lang = 'en') {
   } catch { return `${m[1]}.${m[2]}.${m[3]}`; }
 }
 
+/** 'Sunday 8 October' ('Domingo 8 de octubre') for a date: a roam's day under its name. */
+export function dayWords(iso, lang = 'en') {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso ?? ''));
+  if (!m) return '';
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  try {
+    const s = new Intl.DateTimeFormat(lang === 'es' ? 'es' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
+      .format(d).replace(/,/g, '');
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  } catch { return `${m[3]}.${m[2]}`; }
+}
+
 /** '9:12 PM, Sun 8 October 1871' for a date and time ('YYYY-MM-DDTHH:MM'): the roam check's words. */
 export function whenWords(iso, lang = 'en') {
   const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(String(iso ?? ''));

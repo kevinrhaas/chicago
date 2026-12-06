@@ -1,0 +1,343 @@
+{
+  "id": "north_market_hall_1871",
+  "phase": "market_hall_1871",
+  "name": "North Market Hall, Michigan Street",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/north_market_hall_1871__market_hall_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1868-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "note": "Standing by 1868 (inferred) and listed in the 1871 directory; burned in the fire of 8-10 October 1871."
+  },
+  "change_note": "",
+  "placement": {
+    "local_e": 603.196,
+    "local_n": 394.1,
+    "rotation_deg": 359.23,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "position_note": "'North Market Hall - Michigan, nr. N. Clark' (the directory's halls); Andreas: the Third Precinct's station of 1863 was 'at the north end of North Market Hall, Michigan Street east of Clark', and 'The old North Side Market Hall was burned April 18, 1868'; the 1871 directory lists it again, with a janitor, so a hall stood there in 1871 (built after the 1868 fire, inferred). Set east of Clark on Andreas's word; the side is reconstructed. Its middle stands at local E 603.2 N 394.1, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. TWO TRACINGS OF ONE STREET. The corridor is the 1835 plat's Michigan Street, derived from the street control; this building fronts the building line of the 1871 scene's Michigan Street (traced from Mitchell's 1870 map), the street a visitor walks in front of it, and the two tracings disagree by about 12 m here, a measurement about the plat and the georeference rather than a building in the road. The only escape (32.9 m north) would set it back from the walk it fronts, across the whole of the 1871 scene's Michigan Street. Refused rather than repaired (T-3955).",
+    "symbolic_location": "Michigan Street just east of North Clark Street.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        -9.0,
+        -21.0
+      ],
+      [
+        9.0,
+        -21.0
+      ],
+      [
+        9.0,
+        21.0
+      ],
+      [
+        -9.0,
+        21.0
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "note": "18.0 m across the front by 42.0 m deep: the period's type for its use, reconstructed."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "blocks": [
+          {
+            "name": "the market hall: stalls below, the hall above",
+            "box": [
+              -9.0,
+              -21.0,
+              9.0,
+              21.0
+            ],
+            "storeys": [
+              5.0,
+              5.4
+            ],
+            "wall": "brick_red",
+            "trim": "stone_trim",
+            "water_table": 0.3,
+            "belts": [
+              1
+            ],
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.6,
+              "brackets": 0.6
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 5.2,
+              "eave": 0.6,
+              "covering": "slate",
+              "ridge": "y"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "n": 3,
+                  "margin": 3.2
+                },
+                "storeys": [
+                  {
+                    "kind": "door_round",
+                    "w": 2.6,
+                    "h": 4.2,
+                    "sill": 0.0,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.3,
+                    "h": 3.4,
+                    "sill": 1.1,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "n": 3,
+                  "margin": 3.2
+                },
+                "storeys": [
+                  {
+                    "kind": "door_round",
+                    "w": 2.6,
+                    "h": 4.2,
+                    "sill": 0.0,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.3,
+                    "h": 3.4,
+                    "sill": 1.1,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "n": 9,
+                  "margin": 2.4
+                },
+                "storeys": [
+                  {
+                    "kind": "door_round",
+                    "w": 2.2,
+                    "h": 3.8,
+                    "sill": 0.0,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.3,
+                    "h": 3.4,
+                    "sill": 1.1,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 9,
+                  "margin": 2.4
+                },
+                "storeys": [
+                  {
+                    "kind": "door_round",
+                    "w": 2.2,
+                    "h": 3.8,
+                    "sill": 0.0,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.3,
+                    "h": 3.4,
+                    "sill": 1.1,
+                    "hood": "arch"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "towers": [
+          {
+            "name": "the bell cupola",
+            "at": [
+              0.0,
+              0.0
+            ],
+            "z0": 14.8,
+            "plan": "square",
+            "wall": "clapboard",
+            "stages": [
+              {
+                "w": 3.0,
+                "h": 2.6,
+                "cornice": true,
+                "cornice_proj": 0.25,
+                "openings": {
+                  "kind": "round",
+                  "w": 0.96,
+                  "h": 1.69,
+                  "sill": 0.4,
+                  "hood": "none",
+                  "count": 1
+                }
+              }
+            ],
+            "cap": {
+              "kind": "dome",
+              "h": 1.95,
+              "covering": "tin"
+            },
+            "finial": 0.8
+          }
+        ],
+        "flagpoles": [
+          {
+            "at": [
+              0.0,
+              -19.8,
+              15.0
+            ],
+            "h": 6.0,
+            "flag": [
+              2.4,
+              1.5
+            ],
+            "wave": "us_flag_37_star",
+            "toward": [
+              0.7,
+              0.7
+            ]
+          }
+        ],
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "Within the burnt district (data/fire/1871.json); burned with its quarter. What stood afterwards is reconstructed."
+        },
+        "note": "No picture of this building is read: its form is the period's type for a market hall at the size its use needs (forms.py), reconstructed; see L-1871-civic-schools-3955.",
+        "sources": [
+          "edwards_chicago_directory_1871",
+          "andreas_1885_v2"
+        ]
+      },
+      "confidence": "reconstructed",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "The period's type for its use, at its use's size; see L-1871-civic-schools-3955."
+    },
+    "function": {
+      "value": "market_hall",
+      "confidence": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "North Market Hall: the North Division's market, its hall over it (August VonderWense, janitor). Michigan Street near North Clark."
+    },
+    "built": {
+      "value": 1868,
+      "confidence": "inferred",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "Standing by 1868 (vol. 2, 'Police', the precincts of 1863; 'Fires', 1868)."
+    },
+    "land_owner": {
+      "value": "The ground was entered by Alexander Wolcott, 29 September 1830",
+      "confidence": "inferred",
+      "sources": [
+        "isa_public_domain_land_tract_sales"
+      ],
+      "note": "THE MARGIN IS 113 m: this footprint stands that far inside the tract's nearest boundary, which is more than twice the working horizontal uncertainty of anything traced off the 1834 sheets (about 20 m), so the assignment survives the error the construction carries. WHAT THIS ROW CLAIMS AND WHAT IT DOES NOT. It claims that the tract the Illinois State Archives' land-sale register describes contains this structure's committed position — the patent for this ground was ENTERED by this man on this date. It does not claim he still held the ground on 1 July 1835, that he lived here, or that he ever stood on it: a sale is a transaction, and the register's only column about residence names a county. THE SECTION LINES ARE CONSTRUCTED, NOT TRACED (L219): the grid is carried from the single PLSS corner at State & Madison, on the plat's own east-west bearing, in nominal one-mile squares."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "isa_public_domain_land_tract_sales",
+      "citation": "Illinois State Archives, Illinois Public Domain Land Tract Sales Database (Springfield: Office of the Secretary of State).",
+      "url": "https://apps.ilsos.gov/isa/landSalesSearch.do",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness"
+    }
+  ],
+  "research_note": "NORTH MARKET HALL, MICHIGAN STREET, built by T-3955 (Kevin 2026-12-04, asked what civic buildings were missing: 'Schools, asylums, markets next'; 'Oh plus the parochial schools too'; of stables, 'i am wondering if we are missing a bunch of those'). North Market Hall: the North Division's market, its hall over it (August VonderWense, janitor). Michigan Street near North Clark. Read in: 'Halls and Buildings': 'North Market Hall - Michigan, nr. N. Clark' (djvu.txt line 7318); alphabetical directory: 'VonderWense August, janitor, North Market Hall'; vol. 2, 'Police', the precincts of 1863; 'Fires', 1868. No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-schools-3955).",
+  "research_doc": "",
+  "review_required": false
+}

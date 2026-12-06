@@ -4330,11 +4330,11 @@
    ],
    "at": {
     "local": [
-     -1777,
-     -4107.5
+     -1777.77,
+     -4109.35
     ],
     "bearing": 0.0,
-    "basis": "along Sampson's Canal, its east bank, its piles in rows beside the slip, in the block between two of the plan's cross streets (T-3880); the yard's spot and size are this project's"
+    "basis": "along Sampson's Canal, its east bank, its piles in rows beside the slip, in the block between two of the plan's cross streets (T-3880); the yard's spot and size are this project's; T-4016: moved 2 m to the nearest clear ground off the streets drawn below Twenty-second Street"
    },
    "where": "the lumber district, on Sampson's Canal, its east bank (Mitchell 1870), north of the South Branch between Halsted and Reuben streets",
    "form": {
@@ -13877,11 +13877,11 @@
    "liberty": "L-1871-places-4007",
    "at": {
     "local": [
-     1934.5,
-     -5155.6
+     1949.28,
+     -5149.48
     ],
     "bearing": 66.0,
-    "basis": "on Cottage Grove Avenue's east side at Twenty-ninth Street's line, its front to the avenue"
+    "basis": "on Cottage Grove Avenue's east side at Twenty-ninth Street's line, its front to the avenue; T-4016: moved 16 m to the nearest clear ground off the streets drawn below Twenty-second Street"
    },
    "where": "east side of Cottage Grove Avenue, near Twenty-ninth Street",
    "form": {
@@ -15526,8 +15526,8 @@
    ],
    "at": {
     "local": [
-     -2612.75,
-     -396.38
+     -2638.1,
+     -348.7
     ],
     "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Paulina not drawn by name: taken at the address grid's line, then the plan's nearest drawn street)",
     "division": "w",
@@ -15564,8 +15564,8 @@
    ],
    "at": {
     "local": [
-     -4007.49,
-     -486.88
+     -4002.8,
+     -469.7
     ],
     "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Warren not drawn by name: taken at the address grid's line, then the plan's nearest drawn street)",
     "division": "w",
@@ -15929,10 +15929,10 @@
    ],
    "at": {
     "local": [
-     1262.58,
-     -4353.74
+     1253.99,
+     -4348.09
     ],
-    "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Twenty-fifth not drawn by name: taken at the address grid's line, then the plan's nearest drawn street)",
+    "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Twenty-fifth not drawn by name: taken at the address grid's line, then the plan's nearest drawn street); T-4016: at its named corner of the streets T-4016 drew",
     "division": "s",
     "ns": "Indiana",
     "ew": "Twenty-fifth",
@@ -16087,8 +16087,8 @@
    ],
    "at": {
     "local": [
-     -1215.87,
-     499.53
+     -1217.7,
+     482.1
     ],
     "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Morgan not drawn by name: taken at the address grid's line, then the plan's nearest drawn street)",
     "division": "w",
@@ -16209,8 +16209,8 @@
    ],
    "at": {
     "local": [
-     -2633.06,
-     480.93
+     -2646.0,
+     475.0
     ],
     "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Paulina not drawn by name: taken at the address grid's line, then the plan's nearest drawn street)",
     "division": "w",
@@ -16450,8 +16450,8 @@
    ],
    "at": {
     "local": [
-     -4007.49,
-     -518.48
+     -4002.8,
+     -497.5
     ],
     "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Warren not drawn by name: taken at the address grid's line, then the plan's nearest drawn street)",
     "division": "w",
@@ -16936,8 +16936,8 @@
    ],
    "at": {
     "local": [
-     -1114.07,
-     -1936.75
+     -1085.1,
+     -1936.8
     ],
     "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Forquer not drawn by name: taken at the address grid's line, then the plan's nearest drawn street)",
     "division": "w",
@@ -18078,8 +18078,8 @@
    ],
    "at": {
     "local": [
-     -1063.63,
-     -921.07
+     -1085.7,
+     -955.5
     ],
     "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Sangamon not drawn by name: taken at the address grid's line, then the plan's nearest drawn street)",
     "division": "w",
@@ -18200,10 +18200,10 @@
    ],
    "at": {
     "local": [
-     1255.3,
-     -4150.04
+     1246.65,
+     -4143.22
     ],
-    "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Twenty-fourth not drawn by name: taken at the address grid's line, then the plan's nearest drawn street)",
+    "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Twenty-fourth not drawn by name: taken at the address grid's line, then the plan's nearest drawn street); T-4016: at its named corner of the streets T-4016 drew",
     "division": "s",
     "ns": "Indiana",
     "ew": "Twenty-fourth",
@@ -18468,8 +18468,8 @@
    ],
    "at": {
     "local": [
-     -1882.97,
-     -57.49
+     -1873.0,
+     -57.5
     ],
     "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Ada not drawn by name: taken at the address grid's line, then the plan's nearest drawn street)",
     "division": "w",
@@ -19100,8 +19100,8 @@
    ],
    "at": {
     "local": [
-     -2408.14,
-     1927.35
+     -2412.1,
+     1945.7
     ],
     "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Ashland not drawn by name: taken at the address grid's line, then the plan's nearest drawn street)",
     "division": "w",
@@ -20010,8 +20010,8 @@
    ],
    "at": {
     "local": [
-     -1028.53,
-     -689.81
+     -1049.3,
+     -703.3
     ],
     "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Sangamon not drawn by name: taken at the address grid's line, then the plan's nearest drawn street)",
     "division": "w",
@@ -20250,8 +20250,8 @@
    ],
    "at": {
     "local": [
-     -2018.74,
-     761.15
+     -1994.7,
+     761.1
     ],
     "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Noble not drawn by name: taken at the address grid's line, then the plan's nearest drawn street)",
     "division": "w",
@@ -20489,8 +20489,8 @@
    ],
    "at": {
     "local": [
-     -1069.44,
-     -829.51
+     -1096.6,
+     -845.5
     ],
     "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Sangamon not drawn by name: taken at the address grid's line, then the plan's nearest drawn street)",
     "division": "w",
@@ -20568,7 +20568,7 @@
    ],
    "at": {
     "local": [
-     -2603.79,
+     -2624.8,
      -749.0
     ],
     "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Paulina not drawn by name: taken at the address grid's line, then the plan's nearest drawn street)",
@@ -20650,8 +20650,8 @@
    ],
    "at": {
     "local": [
-     -1436.17,
-     -1.65
+     -1444.7,
+     -6.8
     ],
     "basis": "the corner or block face the source names, on the 1870 plan's own street lines (May not drawn by name: taken at the address grid's line, then the plan's nearest drawn street)",
     "division": "w",
@@ -21439,8 +21439,8 @@
    ],
    "at": {
     "local": [
-     -2025.2,
-     1282.21
+     -2001.2,
+     1282.2
     ],
     "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Noble, Cornell not drawn by name: taken at the address grid's line, then the plan's nearest drawn street)",
     "division": "w",
@@ -21880,8 +21880,8 @@
    ],
    "at": {
     "local": [
-     -1021.44,
-     -383.05
+     -1046.2,
+     -378.9
     ],
     "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Sangamon not drawn by name: taken at the address grid's line, then the plan's nearest drawn street)",
     "division": "w",
@@ -21922,10 +21922,10 @@
    ],
    "at": {
     "local": [
-     1277.31,
-     -5159.54
+     1268.19,
+     -4959.19
     ],
-    "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Twenty-ninth not drawn by name: taken at the address grid's line, then the plan's nearest drawn street)",
+    "basis": "the corner or block face the source names, on the 1870 plan's own street lines (Twenty-ninth not drawn by name: taken at the address grid's line, then the plan's nearest drawn street); T-4016: at its named corner of the streets T-4016 drew",
     "division": "s",
     "ns": "Indiana",
     "ew": "Twenty-ninth",
@@ -22890,8 +22890,8 @@
    ],
    "at": {
     "local": [
-     -1009.94,
-     -2164.52
+     -1009.9,
+     -2153.5
     ],
     "bearing": 90.0,
     "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007)"
@@ -26662,11 +26662,11 @@
    ],
    "at": {
     "local": [
-     -228.11,
-     -4071.75
+     -240.84,
+     -4059.02
     ],
     "bearing": 57.85,
-    "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007)"
+    "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007); T-4016: moved 18 m to the nearest clear ground off the streets drawn below Twenty-second Street"
    },
    "where": "No. 336 Archer Avenue",
    "form": {
@@ -27759,11 +27759,11 @@
    ],
    "at": {
     "local": [
-     -868.71,
-     -4474.34
+     -861.32,
+     -4477.4
     ],
     "bearing": 57.85,
-    "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007)"
+    "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007); T-4016: moved 8 m to the nearest clear ground off the streets drawn below Twenty-second Street"
    },
    "where": "No. 530 Archer Avenue",
    "form": {
@@ -27844,7 +27844,7 @@
    "at": {
     "local": [
      -760.5,
-     -3575.68
+     -3598.7
     ],
     "bearing": 0.0,
     "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007)"
@@ -28181,8 +28181,8 @@
    ],
    "at": {
     "local": [
-     -819.05,
-     757.1
+     -819.0,
+     771.1
     ],
     "bearing": 0.0,
     "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007)"
@@ -28349,8 +28349,8 @@
    ],
    "at": {
     "local": [
-     -1810.25,
-     1899.55
+     -1836.2,
+     1899.5
     ],
     "bearing": 90.0,
     "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007)"
@@ -31098,8 +31098,8 @@
    ],
    "at": {
     "local": [
-     -1116.56,
-     -3747.86
+     -1119.2,
+     -3741.4
     ],
     "bearing": 0.0,
     "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007)"
@@ -31320,8 +31320,8 @@
    ],
    "at": {
     "local": [
-     -2056.85,
-     -3810.31
+     -2057.8,
+     -3810.7
     ],
     "bearing": 90.0,
     "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007)"
@@ -31394,11 +31394,11 @@
    ],
    "at": {
     "local": [
-     -111.04,
-     -3996.99
+     -109.19,
+     -3996.22
     ],
     "bearing": 57.85,
-    "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007)"
+    "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007); T-4016: moved 2 m to the nearest clear ground off the streets drawn below Twenty-second Street"
    },
    "where": "No. 305 Archer Avenue",
    "form": {
@@ -31765,8 +31765,8 @@
    ],
    "at": {
     "local": [
-     -826.69,
-     595.36
+     -826.7,
+     593.4
     ],
     "bearing": 134.93,
     "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007)"
@@ -31839,7 +31839,7 @@
    ],
    "at": {
     "local": [
-     -1734.1,
+     -1723.1,
      -3821.3
     ],
     "bearing": 0.0,
@@ -32062,8 +32062,8 @@
    ],
    "at": {
     "local": [
-     -1061.39,
-     -375.32
+     -1056.3,
+     -349.8
     ],
     "bearing": 0.0,
     "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007)"
@@ -32507,11 +32507,11 @@
    ],
    "at": {
     "local": [
-     -1959.7,
-     -4195.0
+     -1974.48,
+     -4201.12
     ],
     "bearing": 90.0,
-    "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007)"
+    "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007); T-4016: moved 16 m to the nearest clear ground off the streets drawn below Twenty-second Street"
    },
    "where": "foot of Loomis",
    "form": {
@@ -32803,8 +32803,8 @@
    ],
    "at": {
     "local": [
-     -2141.5,
-     -3824.31
+     -2152.6,
+     -3828.9
     ],
     "bearing": 0.0,
     "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007)"
@@ -33680,8 +33680,8 @@
    ],
    "at": {
     "local": [
-     -2300.43,
-     -3822.31
+     -2302.0,
+     -3826.0
     ],
     "bearing": 0.0,
     "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007)"
@@ -33774,8 +33774,8 @@
    ],
    "at": {
     "local": [
-     -2180.25,
-     -3822.31
+     -2180.2,
+     -3823.3
     ],
     "bearing": 0.0,
     "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007)"
@@ -33868,8 +33868,8 @@
    ],
    "at": {
     "local": [
-     -2210.25,
-     -3822.31
+     -2211.0,
+     -3824.2
     ],
     "bearing": 0.0,
     "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007)"
@@ -34150,8 +34150,8 @@
    ],
    "at": {
     "local": [
-     -2349.93,
-     -3828.31
+     -2333.9,
+     -3828.3
     ],
     "bearing": 0.0,
     "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007)"
@@ -34244,8 +34244,8 @@
    ],
    "at": {
     "local": [
-     -2362.03,
-     -3766.31
+     -2377.0,
+     -3766.3
     ],
     "bearing": 0.0,
     "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007)"
@@ -35749,8 +35749,8 @@
    ],
    "at": {
     "local": [
-     -1004.9,
-     283.9
+     -1009.5,
+     285.8
     ],
     "bearing": 90.0,
     "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007)"
@@ -40249,8 +40249,8 @@
    ],
    "at": {
     "local": [
-     -1003.13,
-     28.15
+     -1006.8,
+     29.7
     ],
     "bearing": 90.0,
     "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007)"
@@ -40621,8 +40621,8 @@
    ],
    "at": {
     "local": [
-     -1099.08,
-     -96.5
+     -1101.9,
+     -95.4
     ],
     "bearing": 90.0,
     "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007)"
@@ -41436,8 +41436,8 @@
    ],
    "at": {
     "local": [
-     -1772.25,
-     -2869.11
+     -1783.2,
+     -2869.1
     ],
     "bearing": 32.66,
     "basis": "the place the 1871 directory prints, by this project's old-numbering model or at its printed corner (T-4007)"

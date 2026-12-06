@@ -80,5 +80,17 @@ for (const hostname of ['dev.chicago.polecat.live','localhost','127.0.0.1','chic
   assert.equal(SIGN_IN.firebase.databaseURL, undefined);
   assert.equal(SIGN_IN.streamStarter, '');
 }
+const canonical = { projectId: 'chicago-61643', appId: '1:317737441172:web:8c54d8aaa876cdd424e181',
+  authDomain: 'chicago-61643.firebaseapp.com', apiKey: 'AIza' + '1'.repeat(35) };
+for (const key of Object.keys(canonical))
+  assert.throws(() => previewConfigSource(firebase, { ...canonical, [key]: 'wrong-' + canonical[key] }));
+assert.throws(() => previewConfigSource(firebase, { ...canonical, appId: canonical.appId + 'a' }));
+assert.throws(() => previewConfigSource(canonical, firebase));
+for (const [hostname, enabled] of [['localhost',true],['chicago.polecat.live',false]]) {
+  globalThis.location = { hostname };
+  const dual = await import('data:text/javascript,' + encodeURIComponent(previewConfigSource(firebase, canonical)) + '#' + hostname);
+  if (enabled) assert.deepEqual(dual.SIGN_IN.visitorSources, { canonical, dev: firebase });
+  else assert.equal(dual.SIGN_IN.visitorSources, undefined);
+}
 delete globalThis.location;
 console.log('Isolated web app, exact preview hosts, disabled shared services and public host refusal pass.');

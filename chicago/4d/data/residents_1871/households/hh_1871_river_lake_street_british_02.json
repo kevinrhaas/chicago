@@ -53,14 +53,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "39-39",
-    "low": 39,
-    "high": 39,
+    "value": "47-47",
+    "low": 47,
+    "high": 47,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "sailor",
+    "value": "mate on a lake vessel",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -90,7 +90,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 39",
+     "value": "About 47",
      "grade": "reconstructed"
     },
     {
@@ -105,12 +105,12 @@
     },
     {
      "label": "Work",
-     "value": "Sailor",
+     "value": "Mate on a lake vessel",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A propeller at her quay on the river",
+     "value": "A three-masted schooner at her quay on the river",
      "grade": "reconstructed"
     }
    ],
@@ -121,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1832 in Scotland and came to Chicago about 1854. He lodges in a boarding house of river men near Lake Street and the river, and works as a sailor. In the shipping season he is a hand aboard a propeller at her quay on the river, and lives aboard her while she lies in port."
+     "He was born about 1824 in Scotland and came to Chicago about 1854. He lodges in a boarding house of river men near Lake Street and the river, and works as a mate on a lake vessel. In the shipping season he is the mate aboard a three-masted schooner at her quay on the river, and sees her cargo over the side."
     ]
    }
   },
@@ -194,7 +194,7 @@
     },
     {
      "label": "Works at",
-     "value": "A propeller at her quay on the river",
+     "value": "A schooner at her quay on the river",
      "grade": "reconstructed"
     }
    ],
@@ -205,7 +205,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1852 in Wales. He lodges in a boarding house of river men near Lake Street and the river, and works as a sailor. In the shipping season he is a hand aboard a propeller at her quay on the river, and lives aboard her while she lies in port."
+     "He was born about 1852 in Wales. He lodges in a boarding house of river men near Lake Street and the river, and works as a sailor. In the shipping season he is a hand aboard a schooner at her quay on the river, and lives aboard her while she lies in port."
     ]
    }
   },
@@ -278,7 +278,7 @@
     },
     {
      "label": "Works at",
-     "value": "A schooner at her quay on the river",
+     "value": "A propeller at her quay on the river",
      "grade": "reconstructed"
     }
    ],
@@ -289,7 +289,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1837 in England. He lodges in a boarding house of river men near Lake Street and the river, and works as a sailor. In the shipping season he is a hand aboard a schooner at her quay on the river, and lives aboard her while she lies in port."
+     "He was born about 1837 in England. He lodges in a boarding house of river men near Lake Street and the river, and works as a sailor. In the shipping season he is a hand aboard a propeller at her quay on the river, and lives aboard her while she lies in port."
     ]
    }
   },
@@ -305,14 +305,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "42-42",
-    "low": 42,
-    "high": 42,
+    "value": "51-51",
+    "low": 51,
+    "high": 51,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "sailor",
+    "value": "mate on a lake vessel",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -342,7 +342,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 42",
+     "value": "About 51",
      "grade": "reconstructed"
     },
     {
@@ -357,12 +357,12 @@
     },
     {
      "label": "Work",
-     "value": "Sailor",
+     "value": "Mate on a lake vessel",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A propeller at her quay on the river",
+     "value": "A schooner at her quay on the river",
      "grade": "reconstructed"
     }
    ],
@@ -373,7 +373,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1829 in England. He lodges in a boarding house of river men near Lake Street and the river, and works as a sailor. In the shipping season he is a hand aboard a propeller at her quay on the river, and lives aboard her while she lies in port."
+     "He was born about 1820 in England. He lodges in a boarding house of river men near Lake Street and the river, and works as a mate on a lake vessel. In the shipping season he is the mate aboard a schooner at her quay on the river, and sees her cargo over the side."
     ]
    }
   },

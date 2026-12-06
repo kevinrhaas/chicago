@@ -526,6 +526,7 @@ function render() {
   paintBadges();
 }
 function nav(key, filter) {
+  if (key === 'visitor-entries' && SIGN_IN.visitorSources) { location.hash = key; location.reload(); return; }
   current = VIEWS[key] ? key : 'overview';
   if (current === 'people' && filter) S.peopleFilter = filter;
   if (location.hash !== `#${current}`) history.replaceState(null, '', `${location.pathname}${location.search}#${current}`);
@@ -605,4 +606,10 @@ async function main() {
   window.addEventListener('hashchange', () => { const k = location.hash.slice(1); if (k && k !== current) nav(k); });
 }
 
-main();
+if (!DEMO && SIGN_IN.visitorSources && (!location.hash || location.hash === '#visitor-entries')) {
+  import('./console-visitor-sources.js').then(module => module.openVisitorSources(SIGN_IN))
+    .catch(() => gate('Visitor sources could not be opened.', { bad: true }));
+} else {
+  if (!DEMO && SIGN_IN.visitorSources) SECTIONS.splice(1, 0, { key: 'visitor-entries', label: 'Visitor entries', icon: 'users' });
+  main();
+}

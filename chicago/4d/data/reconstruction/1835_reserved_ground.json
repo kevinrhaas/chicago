@@ -94,8 +94,13 @@
       "confidence": "inferred",
       "sources": ["wright_1834_nara_hup"],
       "what_may_stand_here": {
-        "rule": "A structure record may stand on reserved ground when its own committed evidence puts it there. Everything else is refused — in particular, no roof of the 665-roof programme's anonymous infill. Nothing stands here today: this ground is a mile outside the modelled town and carries no committed footprint at all.",
-        "permitted": []
+        "rule": "A structure record may stand on reserved ground when its own committed evidence puts it there. Everything else is refused — in particular, no roof of the 665-roof programme's anonymous infill. In 1835 nothing stands here: this ground is a mile outside the modelled town. The one committed footprint on it is the 1871 Scammon School, permitted below on its own evidence (T-3955).",
+        "permitted": [
+          {
+            "structure_id": "scammon_school_1871",
+            "why": "The Scammon School of 1846 (T-3955). Andreas (vol. 2, 'The Schools') has it built 'on land belonging to the School Fund on Madison Street, east of Halsted', which is this block of the school section; the 1871 directory lists it on Madison at Halsted. The record's position note carries both quotations. What the 1833 reservation was for is still not supplied here."
+          }
+        ]
       },
       "sale_test": {
         "result": "corroborated",

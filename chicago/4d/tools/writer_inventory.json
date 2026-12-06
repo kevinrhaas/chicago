@@ -2576,6 +2576,13 @@
       "finding": "Reproduces: a bare run on the working tree rewrote data/street_furniture/1871.signs.json and 1904.signs.json with identical bytes (sha256 unchanged) and left git status as it was; a deliberately perturbed output (one label 18TH ST. -> 19TH ST.) failed --check with STALE, and the bare run repaired it byte-exact (--check then passed); --check writes nothing (T-3906).",
       "placed": "Reads data/street_furniture/1871.json and 1904.json (tools/lay_1871_street_furniture.py's and tools/lay_prairie_1904_street_furniture.py's corner lamps, their streets and walk faces) and the four city-record files in data/sources/; writes data/street_furniture/{1871,1904}.signs.json, which nothing reads but the renderer. Its slot is after both street-furniture writers; settle that order before it joins the manifest (T-3906)."
     },
+    "read_1870_streets.py": {
+      "placement": "pending",
+      "write_mode": "--write",
+      "measured": "2026-12-05",
+      "finding": "Reproduces: --write rewrote data/context/1871/streets_1870_west.json with identical bytes (sha256 e7c37d79 both runs) and changed no other file (git status unchanged); a deliberately perturbed output (threshold 30.0 -> 31.0) failed --check, and --write repaired it byte-exact (--check then passed).",
+      "placed": "Reads the 1870 map raster, plan.json map_control, modern_clip.json, street_names_1871.json and streets_1870_readings.json; writes data/context/1871/streets_1870_west.json, which generators/city_1871_emit.py reads (T-4015). Its slot is before the 1871 emitter; settle that order before it joins the manifest."
+    },
     "build_tunnels_1871.py": {
       "placement": "pending",
       "write_mode": "(bare)",
@@ -2651,6 +2658,19 @@
       "measured": "2026-12-04",
       "finding": "Reproduces: two bare runs on the working tree wrote data/context/1871/housing_count.json byte for byte and changed no other byte; --check and --report write nothing, and --check fails when the file is stale (T-4007).",
       "placed": "Reads data/context/1871.json (generators/city_1871_emit.py's output), data/lots/1871.json (tools/lay_1871_lots.py's), data/context/1871/plan.json and, when present, data/context/1871/occupancy.json (tools/build_1871_occupancy.py's). Its slot is after lay_1871_lots.py and the occupancy writer; placing it waits on theirs."
+    },
+    "build_1871_residents.py": {
+      "placement": "pending",
+      "write_mode": "--build (and --ocr <djvu.txt>)",
+      "measured": "2026-12-05",
+      "finding": "Reproduces: two --build runs rewrote data/context/1871/residents.json with identical bytes (sha256 546e1c84 both runs) from the committed extraction docs/RESEARCH/residents-1871-4014/residents_listings.json and household counts data/context/1871/households_1870.json and changed no other file; one person's line raised by 1 made --check exit 1 ('not what --build writes'), and --build restored the exact bytes. --check and --self-test write nothing in-tree (T-4014).",
+      "placed": "Reads data/context/1871.json (generators/city_1871_emit.py's output), data/context/1871/street_walls.json, data/context/1871/directory_fronts.json, tools/residents_1871_where.py and tools/residents_1871_work.py (modules it imports), the occupancy's extraction, data/context/1871/occupancy.json (tools/build_1871_occupancy.py) and data/context/1871/housing_count.json (tools/count_1871_housing.py) and data/context/1871/households_1870.json (tools/ipums_1870_households.py, not derivable in the tree); writes data/context/1871/residents.json, which only the renderer reads. Its slot is after the occupancy and housing writers and before publish; settle that order before it joins the manifest (T-4014)."
+    },
+    "ipums_1870_households.py": {
+      "placement": "not_derivable",
+      "write_mode": "--fetch",
+      "measured": "2026-12-05",
+      "finding": "Cannot rebuild in the tree: --fetch asks IPUMS's API for the 1870 full count with the owner's key, which exists only as the IPUMS_API_KEY Actions secret (.github/workflows/chicago-4d-ipums-1870.yml), and IPUMS's terms forbid keeping the records it counts from; --check only holds the committed counts to their own rules (counts only, no cell under ten households) and writes nothing (T-4014)."
     }
   }
 }

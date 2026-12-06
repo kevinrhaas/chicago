@@ -28,7 +28,8 @@ HOW A DRAWN BUILDING IS READ AS HOMES (reconstructed, L-1871-homes-4007). Every 
 dwelling in the census's sense (a building people live in) with a number of families in it
 (DWELLING below: a cottage mostly one family, a two-storey frame house often two, a shop a family
 over or behind it, a store block outside the business centre flats over the stores); a downtown
-block a fraction of one (rooms over the stores, a janitor); stables, sheds, warehouses and works
+store block one, with its ward's 1870 families per dwelling (the census counted every building
+anyone slept in; the owner's ruling, T-4016); stables, sheds, warehouses and works
 none. The lots layer's rear cottages and shanties (data/lots/1871.json, at Edwards's own rate of
 "rear" addresses) are a dwelling and a family each. Where data/context/1871/occupancy.json names a
 hotel or a boarding house, it houses its keepers and boarders instead.
@@ -39,9 +40,18 @@ are marked TENEMENTS (a family a floor and one behind; the card reads the list),
 order, until the division's families per dwelling reach those of its own densest ward in Table XXI
 (the 2nd on the South Side, 1.49; the 8th on the West, 1.50; the 18th on the North, 1.74); no
 further, because that is the most the census shows any part of that division doing.
-What still remains is said, and why (a modeled capacity, neither census's count): the context city draws a house about every 13 m of street where
-the period's lot was 25 ft (7.6 m), so each drawn house stands for about 1.7 of the period's; the
-FRONTAGE READING counts them that way, at each division's own 1870 persons per dwelling.
+What still remains is said, and why (a modeled capacity, neither census's count). Since T-4014 the
+context city's house lots are the period's 25 ft (7.6 m), and each division's buildings are filled
+to Edwards's 1871 count, so a drawn house is one of the period's; the FRONTAGE READING still counts a
+wider front as more than one lot, at each division's own 1870 persons per dwelling.
+
+THE SOUTH SIDE BY WARD (T-4016, the owner's audit of 2026-12-05). The South Division's buildings and
+lot homes are also counted in the act of 1869's six wards (illinois_private_laws_1869, sec. 4; the lines
+read on the City's centrelines of Monroe, Harrison, Sixteenth, Twenty-sixth and Clark), each against its
+own people in June 1870 and June 1871 (sheahan_upton_1871_great_conflagration p. 50) and its dwellings
+in June 1870 (Table XXI): `by_south_ward`, with each ward's houses, mixed-use buildings (a shop or block
+with a family in it) and non-residential ones, and the dwellings its 1871 people need at its own 1870
+persons per dwelling. The emitter fills the South's house lots ward by ward to it (WARD_FILL).
 
 WORKPLACES (report only). The workers the occupancy estimate puts in the shops, blocks and works
 (occupancy.json `workers`), by trade group, against Table XXXII's 112,960 scaled to 1871, and against
@@ -105,16 +115,40 @@ COLBERT_1871 = {
     "buildings": {"North": 13800, "South": 16300, "West": 29400},
 }
 PERSONS_PER_FAMILY = CENSUS_1870["persons_per_family"]
-# Which division each of the 1869 ordinance's twenty wards lay in: Rauch's 1873 report walks the wards
-# in order, the Fourth to the Sixth on the South Side (the Sixth "north of Twenty-second ... along the
-# river"), the Seventh to the Fifteenth across the river ("between the Seventh and Fifteenth Wards"),
-# then "coming to the North Side, the Sixteenth Ward ..." to the Nineteenth; the First to the Third are
-# the South Side's oldest. Inferred from that order (rauch_1873_sewerage_report), and it fits: each
-# group's 1870 families at 5.03 come to 77,400 South, 145,200 West and 73,600 North, below Colbert's
-# 1871 figures by the year's growth.
+# The twenty wards of the act of 1869 (Illinois, Private Laws 1869, vol. I, pp. 330-332, sec. 4,
+# illinois_private_laws_1869): the First to the Sixth in the South Division, the Seventh to the
+# Fifteenth in the West, the Sixteenth to the Twentieth in the North, each bounded by street centres.
 WARD_DIVISION = {w: ("South" if w <= 6 else "West" if w <= 15 else "North") for w in range(1, 21)}
-WARD_DIVISION_BASIS = ("inferred from the order Rauch's 1873 report walks the wards (rauch_1873_sewerage_report): "
-                       "First to Sixth South, Seventh to Fifteenth West, Sixteenth to Twentieth North")
+WARD_DIVISION_BASIS = ("the act of 1869, sec. 4 (illinois_private_laws_1869, vol. I pp. 330-332): First to Sixth "
+                       "in the South Division, Seventh to Fifteenth in the West, Sixteenth to Twentieth in the North")
+# People by ward, June 1870 (the federal census) and June 1871 (the private canvass): Sheahan and Upton,
+# The Great Conflagration (1871), p. 50, "The Population", read off the page image. The 1871 column adds
+# exactly to its printed 334,270 (Colbert and Chamberlin's); the 1870 rows as printed add to 298,971, six
+# fewer than the printed total (298,977, the federal census's), a slip in the book kept as printed.
+# sheahan_upton_check() holds both sums.
+SHEAHAN_UPTON_WARDS = {
+    "source": "sheahan_upton_1871_great_conflagration",
+    "locator": "p. 50, 'Population': 'In June, 1870, the Federal census was taken, and in June, 1871, it was again taken by private enterprise'",
+    "totals": (298977, 334270),
+    "rows_add_to": (298971, 334270),
+    "wards": {1: (6522, 8103), 2: (14320, 13449), 3: (17681, 17934), 4: (12174, 14022), 5: (11566, 14991), 6: (19445, 22918),
+              7: (13854, 15590), 8: (22911, 25420), 9: (27817, 30778), 10: (13771, 17292), 11: (15065, 16212), 12: (13970, 15018),
+              13: (8928, 9740), 14: (9035, 9339), 15: (20361, 25706), 16: (14045, 16380), 17: (18078, 18814), 18: (17084, 18805),
+              19: (8716, 9237), 20: (13628, 14522)},
+}
+# The South Division's six wards as the act bounds them (sec. 4), read on the City's centrelines of
+# the same streets (data/context/1871/modern_clip*.json): the First from the river to the centre of
+# Monroe Street, the Second to Harrison, the Third to Sixteenth; south of Sixteenth, the Fourth east
+# of the centre of Clark Street "and a line corresponding ... projected southerly" to the centre of
+# Twenty-sixth Street (projected east to the lake), the Fifth east of that line south of Twenty-sixth
+# to the limits, the Sixth west of it to the limits.
+WARD_LAW = {
+    "source": "illinois_private_laws_1869",
+    "locator": "vol. I, pp. 330-331, 'An act to amend the charter of the city of Chicago' (1869), sec. 4, the First to the Sixth Wards",
+    "lines": {"monroe": ("W Monroe St", "E Monroe St"), "harrison": ("W Harrison St", "E Harrison St"),
+              "sixteenth": ("W 16th St", "E 16th St"), "twenty_sixth": ("W 26th St", "E 26th St"), "clark": ("S Clark St",)},
+}
+CLIPS = (ROOT / "data" / "context" / "1871" / "modern_clip.json", ROOT / "data" / "context" / "1871" / "modern_clip_south.json")
 
 
 def ward_totals_check():
@@ -127,6 +161,70 @@ def ward_totals_check():
 
 
 ward_totals_check()
+
+
+def sheahan_upton_check():
+    """Sheahan and Upton's ward columns add exactly to their printed totals."""
+    w = SHEAHAN_UPTON_WARDS["wards"]
+    got = (sum(a for a, _ in w.values()), sum(b for _, b in w.values()))
+    if got != SHEAHAN_UPTON_WARDS["rows_add_to"]:
+        raise SystemExit(f"Sheahan and Upton's ward columns add to {got}, not the page's {SHEAHAN_UPTON_WARDS['rows_add_to']}: a row is mis-transcribed")
+    south = sum(b for k, (_, b) in w.items() if WARD_DIVISION[k] == "South")
+    if south != COLBERT_1871["population"]["South"]:
+        raise SystemExit(f"the South wards' 1871 people ({south:,}) are not Colbert's South Division ({COLBERT_1871['population']['South']:,})")
+
+
+sheahan_upton_check()
+
+
+class SouthWards:
+    """Which of the act's six South Division wards a point stands in (WARD_LAW)."""
+
+    def __init__(self):
+        pts = collections.defaultdict(list)
+        for path in CLIPS:
+            doc = json.loads(path.read_text())
+            names = doc["names"]
+            for seg in doc["segments"]:
+                g = seg[9]
+                pts[names[seg[0]]] += [(g[i], g[i + 1]) for i in range(0, len(g), 2)]
+        self.lines = {}
+        for key, modern in WARD_LAW["lines"].items():
+            got = sorted({p for m in modern for p in pts.get(m, [])})
+            if len(got) < 2:
+                raise SystemExit(f"ward line {key}: {modern} is not in the street clips")
+            self.lines[key] = got
+        # Clark Street's centre, and its line projected straight on south: a least-squares e on n
+        # through the street's last two kilometres.
+        tail = [p for p in self.lines["clark"] if p[1] < min(q[1] for q in self.lines["clark"]) + 2000]
+        mn = sum(p[1] for p in tail) / len(tail)
+        me = sum(p[0] for p in tail) / len(tail)
+        var = sum((p[1] - mn) ** 2 for p in tail) or 1.0
+        slope = sum((p[1] - mn) * (p[0] - me) for p in tail) / var
+        self.clark = lambda n: me + slope * (n - mn)
+
+    def n_of(self, key, e):
+        """The centre's northing at an easting; past either end, held at the end's (projected on)."""
+        line = self.lines[key]
+        if e <= line[0][0]:
+            return line[0][1]
+        if e >= line[-1][0]:
+            return line[-1][1]
+        for a, b in zip(line, line[1:]):
+            if a[0] <= e <= b[0]:
+                return a[1] if b[0] == a[0] else a[1] + (b[1] - a[1]) * (e - a[0]) / (b[0] - a[0])
+        return line[-1][1]
+
+    def ward(self, e, n):
+        if n > self.n_of("monroe", e):
+            return 1
+        if n > self.n_of("harrison", e):
+            return 2
+        if n > self.n_of("sixteenth", e):
+            return 3
+        if e >= self.clark(n):
+            return 4 if n > self.n_of("twenty_sixth", e) else 5
+        return 6
 
 
 def division_rates():
@@ -152,8 +250,26 @@ DWELLING = {
     "commercial_2": (1, 1.5), "commercial_3": (1, 2.0),
     "stable": (0, 0), "industrial_shed": (0, 0), "warehouse": (0, 0), "factory": (0, 0),
 }
-DOWNTOWN = {"commercial_2": (.4, 1.0), "commercial_3": (.3, 1.0), "commercial_4": (.25, 1.0), "commercial_5": (.2, 1.0),
-            "commercial_6": (.2, 1.0), "frame_shop": (.6, 1.2)}
+# The business centre's store blocks. The 1870 census counted as a dwelling every building
+# anyone slept in, so (the owner, 2026-12-05, T-4016) each store block downtown is one dwelling
+# holding its ward's own 1870 families per dwelling (Table XXI), or its division's outside the
+# South Division's wards. It was a fraction of a dwelling before (L-1871-homes-4007).
+DOWNTOWN = {"commercial_2", "commercial_3", "commercial_4", "commercial_5", "commercial_6", "frame_shop"}
+
+
+def dwellings_of(kit, dist, div, ward=None):
+    """(dwellings, families in each) a non-lodging building holds by its form and district."""
+    if dist == "central_business" and kit in DOWNTOWN:
+        return 1, census_families_per_dwelling(div, ward)
+    return DWELLING.get(kit, (0, 0))
+
+
+def census_families_per_dwelling(div, ward=None):
+    """Table XXI's families per dwelling: the ward's own where it is known, else the division's."""
+    if ward is not None:
+        fam, dw = CENSUS_1870["wards"][ward]
+        return fam / dw
+    return DIVISION_RATES[div]["families_per_dwelling"]
 HOUSE_FORMS = {"timber_cottage", "timber_house", "timber_hip", "brick_cottage", "brick_rowhouse", "brick_mansard", "villa_hip"}
 LODGING = {"hotel": ("dwelling", 1, 45), "boarding": ("dwelling", 1, 16)}   # trade -> (kind, dwellings, persons)
 # Tenements: families a marked building holds, by form; and where it may be marked.
@@ -184,8 +300,11 @@ def count():
     rivers = load_rivers()
     kinds = {v: k for k, v in lots["item_kinds"].items()}
     by_id = {b["id"]: b for b in ctx["buildings"]}
+    south = SouthWards()
 
     cells = collections.defaultdict(lambda: collections.Counter())   # (division, district) -> counts
+    wards = collections.defaultdict(lambda: collections.Counter())   # South ward -> counts
+    ward_of = {}
     homes = {}            # filler id -> [division, district, dwellings, families, persons]
     for b in ctx["buildings"]:
         div = division_of(rivers, b["e"], b["n"])
@@ -193,18 +312,31 @@ def count():
         c = cells[(div, dist)]
         c["buildings"] += 1
         kit = b["kit"]
+        w = south.ward(b["e"], b["n"]) if div == "South" else None
+        if w is not None:
+            ward_of[b["id"]] = w
         lodge = LODGING.get((occ.get(b["id"]) or {}).get("trade"))
         if lodge:
             dw, fam, per = lodge[1], 1, lodge[2]
             c["lodging_houses"] += 1
         else:
-            dw, fam = (DOWNTOWN.get(kit) if dist == "central_business" else None) or DWELLING.get(kit, (0, 0))
+            dw, fam = dwellings_of(kit, dist, div, w)
             fam = dw * fam
             per = fam * PERSONS_PER_FAMILY
         if kit in HOUSE_FORMS or kit in ("frame_shop", "commercial_2"):
             c["frontage_dwellings"] += max(1.0, b["width_m"] / PERIOD_LOT_M)
         else:
             c["frontage_dwellings"] += dw
+        if div == "South":
+            wc = wards[w]
+            wc["buildings"] += 1
+            wc["dwellings"] += dw
+            wc["families"] += fam
+            wc["persons"] += per
+            wc["frontage_dwellings"] += max(1.0, b["width_m"] / PERIOD_LOT_M) if (kit in HOUSE_FORMS or kit in ("frame_shop", "commercial_2")) else dw
+            wc["houses" if kit in HOUSE_FORMS else "mixed_use" if dw else "non_residential"] += 1
+            if lodge:
+                wc["lodging_houses"] += 1
         if dw:
             homes[b["id"]] = [div, dist, dw, fam, per]
             c["dwellings"] += dw
@@ -229,6 +361,13 @@ def count():
                 c["persons"] += PERSONS_PER_FAMILY
                 c["frontage_dwellings"] += 1
                 lot_homes[k] += 1
+                if div == "South":
+                    wc = wards[south.ward(row[1], row[2])]
+                    wc[k + "s"] += 1
+                    wc["dwellings"] += 1
+                    wc["families"] += 1
+                    wc["persons"] += PERSONS_PER_FAMILY
+                    wc["frontage_dwellings"] += 1
 
     # Each division's families to house in 1871, shared among its districts by their frontage.
     divs = sorted(COLBERT_1871["population"])
@@ -262,11 +401,16 @@ def count():
             c["persons"] += add * PERSONS_PER_FAMILY
             have += add
             tenements.append([fid, round(h[3] + add, 1)])
-    return cells, tenements, lot_homes, occ, trades
+            if fid in ward_of:
+                wc = wards[ward_of[fid]]
+                wc["tenements"] += 1
+                wc["families"] += add
+                wc["persons"] += add * PERSONS_PER_FAMILY
+    return cells, tenements, lot_homes, occ, trades, wards
 
 
 def build_doc():
-    cells, tenements, lot_homes, occ, trades = count()
+    cells, tenements, lot_homes, occ, trades, wards = count()
     r = lambda v: int(round(v))
     rows = []
     for (div, dist), c in sorted(cells.items()):
@@ -291,6 +435,21 @@ def build_doc():
                        "frontage_dwellings": fr,
                        "persons_housed_by_frontage": r(fr * DIVISION_RATES[div]["persons_per_dwelling"]),
                        "census_1870_wards": DIVISION_RATES[div]})
+    by_ward = []
+    for w in sorted(wards):
+        c = wards[w]
+        p70, p71 = SHEAHAN_UPTON_WARDS["wards"][w]
+        fam70, dw70 = CENSUS_1870["wards"][w]
+        need = p71 / (p70 / dw70)
+        by_ward.append({"ward": w, "people_1870": p70, "people_1871": p71, "families_1870": fam70, "dwellings_1870": dw70,
+                        "persons_per_dwelling_1870": round(p70 / dw70, 2), "dwellings_1871_at_1870_rate": r(need),
+                        "buildings": c["buildings"], "houses": c["houses"], "mixed_use": c["mixed_use"],
+                        "non_residential": c["non_residential"], "lodging_houses": c["lodging_houses"],
+                        "rear_cottages": c["rear_cottages"], "shanties": c["shantys"], "tenements": c["tenements"],
+                        "dwellings": r(c["dwellings"]), "families": r(c["families"]), "persons_housed": r(c["persons"]),
+                        "frontage_dwellings": r(c["frontage_dwellings"]),
+                        "dwellings_short_of_1870": r(dw70 - c["dwellings"]), "dwellings_short_of_1871_need": r(need - c["dwellings"]),
+                        "persons_surplus": r(c["persons"] - p71)})
     people = sum(COLBERT_1871["population"].values())
     housed = total("persons_housed")
     workers = total("workers_placed")
@@ -310,15 +469,20 @@ def build_doc():
         "generated_by": "tools/count_1871_housing.py",
         "grade": "reconstructed",
         "inputs_sha256": hashlib.sha256(b"".join(p.read_bytes() for p in (CONTEXT, LOTS, PLAN) + ((OCCUPANCY,) if OCCUPANCY.exists() else ()))).hexdigest(),
-        "counts_against": {"census_1870": CENSUS_1870, "occupations_1870": OCCUPATIONS_1870, "city_1871": COLBERT_1871},
+        "counts_against": {"census_1870": CENSUS_1870, "occupations_1870": OCCUPATIONS_1870, "city_1871": COLBERT_1871,
+                           "wards_1870_1871": SHEAHAN_UPTON_WARDS, "ward_law_1869": WARD_LAW},
         "rules": {
             "dwelling": {k: list(v) for k, v in DWELLING.items()},
-            "downtown": {k: list(v) for k, v in DOWNTOWN.items()},
+            "downtown": {"forms": sorted(DOWNTOWN), "dwellings": 1, "families_per_dwelling": "Table XXI's, of the South ward the block stands in (else its division's)", "basis": "the owner, 2026-12-05 (T-4016): a store block anyone slept in is one dwelling, as the 1870 census counted"},
             "lodging": {k: list(v) for k, v in LODGING.items()},
             "tenement_families": TENEMENT,
             "tenement_districts": sorted(TENEMENT_DISTRICTS),
             "tenement_cap": "each division's families per dwelling raised no higher than its densest ward's in Table XXI",
             "ward_division": WARD_DIVISION_BASIS,
+            "south_wards": ("each South Division building and lot home is put in the act of 1869's ward by the centres of Monroe, "
+                            "Harrison, Sixteenth and Twenty-sixth Streets and of Clark Street projected straight on south, read on "
+                            "the City's centrelines of those streets; a ward's 1871 dwellings are its 1871 people at its own 1870 "
+                            "persons per dwelling (Sheahan and Upton p. 50 over Table XXI)"),
             "frontage_reading": "each house and shop counted as its frontage over a 25 ft lot (at least one), at its division's 1870 persons per dwelling",
             "persons_per_family": PERSONS_PER_FAMILY,
             "period_lot_m": PERIOD_LOT_M,
@@ -352,6 +516,7 @@ def build_doc():
         },
         "by_division": by_div,
         "by_district": rows,
+        "by_south_ward": by_ward,
         "workers_by_trade": dict(sorted(work_by_trade.items(), key=lambda kv: -kv[1])),
         "tenement_columns": ["filler", "families"],
         "tenements": sorted(tenements),
@@ -374,6 +539,13 @@ def report(doc):
     for x in doc["by_district"]:
         print(f"{x['division']:8} {x['district']:20} {x['buildings']:6} {x['dwellings']:6} {x['rear_cottages']:5} {x['shanties']:5} "
               f"{x['tenements']:5} {x['families']:7} {x['persons_housed']:8} {x['people_1871']:8} {x['surplus']:8} {x['frontage_dwellings']:7} {x['workers_placed']:7}")
+    print(f"{'ward':>4} {'1870':>7} {'1871':>7} {'dw1870':>6} {'need71':>6} {'bldgs':>6} {'house':>6} {'mixed':>6} {'nonres':>6} "
+          f"{'rear':>5} {'ten':>5} {'dwell':>6} {'short70':>7} {'short71':>7} {'housed':>7} {'+/-':>7}")
+    for x in doc["by_south_ward"]:
+        print(f"{x['ward']:4} {x['people_1870']:7} {x['people_1871']:7} {x['dwellings_1870']:6} {x['dwellings_1871_at_1870_rate']:6} "
+              f"{x['buildings']:6} {x['houses']:6} {x['mixed_use']:6} {x['non_residential']:6} {x['rear_cottages'] + x['shanties']:5} "
+              f"{x['tenements']:5} {x['dwellings']:6} {x['dwellings_short_of_1870']:7} {x['dwellings_short_of_1871_need']:7} "
+              f"{x['persons_housed']:7} {x['persons_surplus']:7}")
     for x in doc["by_division"]:
         print(f"{x['division']:8} people {x['people_1871']:7,} housed {x['persons_housed']:7,} ({x['surplus']:+,}); "
               f"buildings 1871 {x['buildings_1871']:,} drawn {x['buildings_drawn']:,}; frontage reading {x['persons_housed_by_frontage']:,}")

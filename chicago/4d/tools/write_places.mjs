@@ -52,6 +52,8 @@ function placePage(walk, record, walkBase, files, back, { modelBase, reviewBase,
     .replace(/(<div class="nav-choices"[^>]*>)[\s\S]*?<\/div>/, '$1'
       + '<button class="nav-choice" type="button" id="place-reset"><strong>Return to entry</strong></button>'
       + '<a class="nav-choice" id="place-all" href="' + back + '"><strong>All places</strong></a></div>')
+    .replace(/(<label class="field" id="move-speed-field">[\s\S]*?<\/label>)/, '$1'
+      + '<button type="button" class="set-action" id="place-speed-reset">Reset Walk speed to 1.2 m/s</button>')
     .replace('</body>', `<dialog id="place-exit" class="recall-card" aria-labelledby="place-exit-title" aria-describedby="place-exit-body">
       <h2 class="recall-title" id="place-exit-title">Leave this place?</h2>
       <p class="recall-body" id="place-exit-body"></p>

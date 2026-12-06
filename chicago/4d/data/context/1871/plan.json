@@ -4854,7 +4854,11 @@
         "ashland_cermak"
       ],
       "projection": "mitchell_1870_affine_28fit_8check",
-      "raster_reading_note": "Re-read Reuben alignment through its West Branch crossing and along the west side of the South Fork. Retained all earlier fit-control anchors; no reserved check is used."
+      "raster_reading_note": "Re-read Reuben alignment through its West Branch crossing and along the west side of the South Fork. Retained all earlier fit-control anchors; no reserved check is used.",
+      "through_areas": [
+        "south"
+      ],
+      "through_areas_note": "T-4016: below Twenty-second Street this trace stays the street, across the South Branch on its bridge; the streets read there from the 1870 map leave today's Ashland Avenue undrawn (streets_1870_readings_south.json)."
     },
     {
       "id": "halsted_street",
@@ -6414,6 +6418,146 @@
       "raster_reading_note": "T-3830: read on the 1870 raster at six to seven times its scale (x 940-1240, y 1750-1840). The street lettered 'Forquer' runs east-west one block north of W. Taylor and one south of Ewing: west of Halsted as a narrow street from Blue Island Avenue (its horse railway) east to Halsted, with the label between its two lines; east of Halsted on through Union, Desplaines, Jefferson, Clinton and Canal to Beach Street and on one block more to Ellsworth Street, where a whole block closes it before the river. Block outlines in the columns x 1050, 1125, 1155 and 1190 put the street opening at y 1794-1799 (centre 1796.5), Ewing's at 1779-1783 and Taylor's at 1811-1816, so Forquer stands 0.477 of the way from Ewing to Taylor; west of Halsted (x 960) its opening is at y 1796-1800. The 1871 context draws no Ellsworth Street, so the line ends at the context's Lumber Street, the line of the map's Beach Street. Andreas (vol. 2, p. 712) puts 'the plug at the corner of Forquer and Jefferson'; vol. 2 also has a lot 'on Forquer Street, near Blue Island Avenue'. Its source pixels are these points read back through the map fit.",
       "overlay": "T-3830",
       "through_core": true
+    },
+    {
+      "id": "blue_island_avenue_1870_north",
+      "name": "Blue Island Avenue",
+      "points": [
+        [
+          -785.61,
+          -1346.51
+        ],
+        [
+          -1137.28,
+          -1920.99
+        ],
+        [
+          -1291.5,
+          -2174.2
+        ]
+      ],
+      "width_m": 24,
+      "walk_m": 2.5,
+      "surface": "packed_earth",
+      "source_pixels": [
+        [
+          1012.0,
+          1685.0
+        ],
+        [
+          925.001,
+          1825.0
+        ],
+        [
+          886.847,
+          1886.706
+        ]
+      ],
+      "sources": [
+        "mitchell_1870_chicago_map"
+      ],
+      "grade": "inferred",
+      "liberties": "L-1871-street-network (T-4015). Blue Island Avenue from Halsted Street at Harrison south-west to Twelfth Street, on the 1870 map's printed line, where no line of today survives (the blocks were closed for the university campus). Width, walks and surface are the plan's arterial reconstruction.",
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "raster_reading_note": "T-4015: the plan's blue_island_avenue trace (read from the printed straight avenue from the Halsted/Harrison corner) as far as Twelfth Street, ending on the context's Blue Island Avenue at Twelfth, where today's line takes it on to Twenty-second. Forquer Street's west end meets it, as the map draws.",
+      "overlay": "T-4015",
+      "through_core": true
+    },
+    {
+      "id": "sixteenth_street_1870_west",
+      "name": "Sixteenth Street",
+      "points": [
+        [
+          -3997.0,
+          -2998.0
+        ],
+        [
+          -2981.3,
+          -2997.7
+        ]
+      ],
+      "width_m": 20,
+      "walk_m": 2.5,
+      "surface": "packed_earth",
+      "source_pixels": [
+        [
+          221.654,
+          2087.271
+        ],
+        [
+          471.027,
+          2087.287
+        ]
+      ],
+      "sources": [
+        "mitchell_1870_chicago_map"
+      ],
+      "grade": "inferred",
+      "liberties": "L-1871-street-network (T-4015). Sixteenth Street from Western Avenue east to where today's line of it begins, on the line of that street, where no line of today survives (the railway yards took the blocks). Width, walks and surface are the plan's arterial reconstruction.",
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "raster_reading_note": "T-4015: the 1870 map letters 'W. Sixteenth' on the street running on west to Western Avenue beside the Chicago, Burlington & Quincy track; it is drawn on the line of today's Sixteenth Street to its east (the map's own fit is good only to about 40-60 m here), meeting that line at its west end.",
+      "overlay": "T-4015",
+      "through_core": true
+    },
+    {
+      "id": "cottage_grove_avenue_1870_north",
+      "name": "Cottage Grove Avenue",
+      "points": [
+        [
+          1253.97,
+          -3749.86
+        ],
+        [
+          1397.96,
+          -4057.5
+        ],
+        [
+          1665.01,
+          -4549.71
+        ],
+        [
+          1809.06,
+          -4869.66
+        ],
+        [
+          1900.2,
+          -5074.8
+        ]
+      ],
+      "width_m": 24,
+      "walk_m": 2.5,
+      "surface": "packed_earth",
+      "source_pixels": [
+        [
+          1510.0,
+          2271.0
+        ],
+        [
+          1545.0,
+          2346.0
+        ],
+        [
+          1610.0,
+          2466.0
+        ],
+        [
+          1645.0,
+          2544.0
+        ],
+        [
+          1667.142,
+          2594.012
+        ]
+      ],
+      "sources": [
+        "mitchell_1870_chicago_map"
+      ],
+      "grade": "inferred",
+      "liberties": "L-1871-street-network (T-4016). Cottage Grove Avenue from Twenty-second Street by Indiana Avenue south-south-east to where today's line of it begins, below Twenty-ninth Street, on the plan's cottage_grove_avenue trace of the 1870 map's printed line, where no line of today survives. Width, walks and surface are the plan's arterial reconstruction.",
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "raster_reading_note": "T-4016: the plan's cottage_grove_avenue trace (T-3868) as far as its fourth point, then on to the north end of today's Cottage Grove Avenue, which carries it to Thirty-first Street; that fifth pixel is today's point carried back through the map fit, not a reading. The horse railway's Cottage Grove cars run on it.",
+      "overlay": "T-4016",
+      "through_core": true
     }
   ],
   "grid": {
@@ -7086,7 +7230,9 @@
     },
     {
       "id": "west_river_industry",
-      "type": "industrial",
+      "type": "working",
+      "working_note": "T-4014: Ruger's 1868 view shows the West Division between the river and Halsted built up with small frame houses to within a block of the water, works and freight houses only along the banks (the 1870 census's Seventh to Ninth Wards, 13,593 families). So only the riverside band (river_band_m) keeps the river works; the rest is the West Division's working neighbourhoods.",
+      "river_band_m": 160,
       "polygon": [
         [
           -1300,
@@ -8701,7 +8847,7 @@
         ],
         [
           1657.0,
-          -300.0
+          -222.0
         ]
       ],
       "width_m": 54,
@@ -8715,7 +8861,7 @@
       "grade": "reconstructed",
       "ticket": "T-4005",
       "liberty": "L-1871-river-mouth-slips-4005",
-      "liberties": "The water between the railway's east dock and the enclosure the chart marks 'in progress of being filled with earth', open to the river and running south past the chart's frame; the enclosure itself (its walls 81 m apart) is the made ground east of it. Ruger 1868 draws the enclosure still open water inside its timber walls, Davis 1871 and Flint 1872 a long pier with vessels moored inside it; that the fill was done by October 1871 is this project's. Read off the Corps of Engineers' chart 'Chicago Harbor in August 1869' (1 inch to 300 feet; data/traces/harbor_1869/metric_trace.geojson, the south_river_quay_and_slips and illinois_central_outer_fill_enclosure lines, metres about the chart's light-house) and set on the 1871 plan by one shift, E + 2065 m and N + 210 m: N so the chart's river centre lies on the plan's main stem, E so the Illinois Central freight house stands just west of the first slip, as Andreas (vol. 2, p. 70) puts it. The chart has no absolute registration (data/traces/harbor_1869/registration_audit.json); the shift is this project's and good to some tens of metres. Water at the shared zero datum; depth is the context river bed."
+      "liberties": "The water between the railway's east dock and the enclosure the chart marks 'in progress of being filled with earth', open to the river and closed at its south end by the crib wall the chart draws along its frame, from the railway's dock to the enclosure's corner (so it never cut through to the lake); the enclosure itself (its walls 81 m apart) is the made ground east of it. Ruger 1868 draws the enclosure still open water inside its timber walls, Davis 1871 and Flint 1872 a long pier with vessels moored inside it; that the fill was done by October 1871 is this project's. Read off the Corps of Engineers' chart 'Chicago Harbor in August 1869' (1 inch to 300 feet; data/traces/harbor_1869/metric_trace.geojson, the south_river_quay_and_slips and illinois_central_outer_fill_enclosure lines, metres about the chart's light-house) and set on the 1871 plan by one shift, E + 2065 m and N + 210 m: N so the chart's river centre lies on the plan's main stem, E so the Illinois Central freight house stands just west of the first slip, as Andreas (vol. 2, p. 70) puts it. The chart has no absolute registration (data/traces/harbor_1869/registration_audit.json); the shift is this project's and good to some tens of metres. Water at the shared zero datum; depth is the context river bed."
     }
   ],
   "slips_note": "T-3880. The lumber district's slips: Colbert & Chamberlin (1871) p. 119, 'In 1862 the South Branch Dock Company began to excavate the row of slips between Halstead and Reuben Streets, on the north bank of the south branch'; p. 163; Andreas (1885) v. 2 p. 582. Mitchell's 1870 map draws and names six of them. Each is water to its 20 m width (L-lumber-slips-3880). T-4005: three more, cut into the Illinois Central's made ground at the river's mouth (Slip A, Slip B and the outer slip), from the Corps of Engineers' August 1869 harbour chart (L-1871-river-mouth-slips-4005).",

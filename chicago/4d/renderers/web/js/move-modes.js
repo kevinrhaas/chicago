@@ -10,6 +10,7 @@
  * Pure, so a test reads it without a page; js/hud.js paints what it returns.
  */
 import { PACES, gaitName } from './travel.js';
+import { paceSpeed } from './travel-settings.js';
 import { formatSpeed } from './units.js';
 
 /** The ground modes, in the picker's order and the pace chip's cycle. */
@@ -43,11 +44,11 @@ export const speedWords = (pace, v, units) => `${gaitName(groundPace(pace), v)} 
  * Everything the Move section shows, from the settings and whether you are flying:
  * `{ mode, pace, slider: { shown, key, min, max, value, label, readout }, note, arrive }`.
  */
-export function moveView(settings = {}, { flying = false } = {}) {
+export function moveView(settings = {}, { flying = false, walk = PACES.walk } = {}) {
   const pace = groundPace(settings.pace);
   const mode = flying ? 'fly' : pace;
-  const p = PACES[pace];
-  const value = speedOf(pace, settings);
+  const p = pace === 'walk' ? walk : PACES[pace];
+  const value = paceSpeed(p, settings);
   const cap = formatSpeed(p.maxSpeed, settings.units);
   const note = mode === 'fly'
     ? 'The higher you are, the faster you go.'

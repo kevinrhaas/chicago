@@ -348,3 +348,12 @@ body.ps-shell{background:var(--bg)}
 ul.plain{list-style:none;margin:0;padding:0}
 ul.plain li{padding:6px 0;border-bottom:1px solid var(--border)}
 ul.plain li:last-child{border-bottom:0}
+
+
+/* The optional two-project staff view also opens directly on a narrow screen. */
+.visitor-sources { height: 100dvh; overflow: auto; padding: 1rem; box-sizing: border-box; }
+.visitor-sources .view-in { max-width: 76rem; margin-inline: auto; }
+.visitor-sources .card { overflow-wrap: anywhere; }
+.visitor-sources select { max-width: 100%; }
+.visitor-sources details { margin-block: .5rem; }
+.visitor-sources summary { cursor: pointer; }

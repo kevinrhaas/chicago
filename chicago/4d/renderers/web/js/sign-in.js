@@ -151,25 +151,33 @@ function loadFirebase(cfg) {
   return loading;
 }
 
-async function startFirebase(cfg) {
+async function startFirebase(cfg, appName) {
   const [appMod, authMod, authDomain] = await Promise.all([
     import(`${FIREBASE}firebase-app.js`),
     import(`${FIREBASE}firebase-auth.js`),
-    signInAddress(cfg),
+    appName ? cfg.authDomain : signInAddress(cfg),
   ]);
   const app = appMod.initializeApp({
     apiKey: cfg.apiKey, authDomain, projectId: cfg.projectId, appId: cfg.appId,
-    ...(cfg.measurementId ? { measurementId: cfg.measurementId } : {}),
-  });
+    ...(cfg.measurementId && !appName ? { measurementId: cfg.measurementId } : {}),
+  }, appName);
   const auth = authMod.getAuth(app);
   let analytics = null;
-  if (cfg.measurementId) {
+  if (cfg.measurementId && !appName) {
     // Optional and late: Analytics never holds the door.
     analytics = import(`${FIREBASE}firebase-analytics.js`)
       .then(async mod => (await mod.isSupported().catch(() => false)) ? { mod, a: mod.getAnalytics(app) } : null)
       .catch(() => null);
   }
   return { app, auth, authMod, analytics };
+}
+
+// Each staff source has its own Firebase Auth instance and project audience.
+export async function visitorSourceSession(firebase) {
+  if (!configured(firebase)) throw new Error('Incomplete visitor project configuration.');
+  const { auth, authMod } = await startFirebase(firebase, 'visitors-' + firebase.projectId);
+  await auth.authStateReady();
+  return { auth, authMod };
 }
 
 /** How a user signed in, in the words the visitor list keeps. */
