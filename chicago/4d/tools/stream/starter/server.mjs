@@ -29,6 +29,7 @@
  * Every player call carries `Authorization: Bearer <Firebase ID token>`.
  */
 import http from 'node:http';
+import { privatePlacesGateway } from './places.mjs';
 import { verifyIdToken, rightsOf, google, usage, sessionsReport, goneEnding, starterURL, sameToken, startMachine, gpusFrom, signInPass, siteFor, DEV_ORIGIN, playerLabel, emailId, monthKey, playHost, streamHost, staleRecords, reportLost, probe, probeRow, probeSummary, PROBE_DAYS, SPEND_CAP, HOUR_COST, YEARS, stageOf, townURL } from './lib.mjs';
 import { adminRoutes, settingsReader, defaultsFrom, withCap, SETTINGS_PATH } from './admin.mjs';
 import { amazon, startOnAws, cloudRunIdToken, AWS_REGION } from './aws.mjs';
@@ -296,9 +297,11 @@ Object.assign(routes, adminRoutes({
   saveSettings: (generation, data) => g.saveObject(BUCKET, SETTINGS_PATH, generation, data),
 }));
 
+const privatePlaces = privatePlacesGateway({ address: env.PLACES_CPU_ORIGIN, origins: ORIGINS });
 http.createServer(async (req, res) => {
   const origin = req.headers.origin || '';
   const url = new URL(req.url, 'http://x');
+  if (await privatePlaces(req, res, url)) return;
   if (req.method === 'OPTIONS') return send(res, origin, 204, {});
   const route = routes[`${req.method} ${url.pathname}`];
   if (!route) return send(res, origin, 404, { ok: false, why: 'no such call' });

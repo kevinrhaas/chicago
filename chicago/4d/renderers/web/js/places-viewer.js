@@ -10,7 +10,7 @@ import { createCleanupView } from './places-cleanup-view.js';
 import { installPlaceDrag } from './places-drag.js';
 import { createPlaceFurniture } from './places-furniture.js';
 import { readFurnishedPlan, readFurnitureCatalog } from './places-furniture-data.js';
-import { signInGate, showAccount } from './sign-in.js';
+import { signInGate, showAccount, recordSignedInVisitor } from './sign-in.js';
 import { SIGN_IN } from './sign-in-config.js';
 import { showSavedData } from './student-data.js';
 import { cloudSaveFor, startCloudSave, cloudSaveLine } from './cloud-save.js';
@@ -628,7 +628,13 @@ async function boot() {
   const tourKey = `chicago4d.place-tour-offer.${record.slug}`;
   try { offer.hidden = !!localStorage.getItem(tourKey); } catch { /* offer the tour for this visit */ }
   enter.after(offer);
+  let counted = false;
   function explore(withTour) {
+    if (started) return;
+    if (!counted && api.signIn?.account?.uid) {
+      counted = true;
+      void recordSignedInVisitor(api.signIn.account, { projectId: SIGN_IN.firebase?.projectId, place: record.slug });
+    }
     try { localStorage.setItem(tourKey, 'seen'); } catch { /* this visit still works */ }
     offer.hidden = true;
     gate.hidden = true;

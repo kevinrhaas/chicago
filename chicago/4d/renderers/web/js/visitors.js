@@ -1,3 +1,4 @@
+import { destinationOf } from './visit-destination.js';
 /**
  * The console's data (visitors.html; the page itself is js/console.js).
  *
@@ -115,7 +116,7 @@ export function toCsv(rows, columns) {
 /** What Export offers: each list's columns. Bugs leave out the picture and the black box. */
 export const EXPORTS = Object.freeze({
   people: ['email', 'name', 'method', 'rights', 'note', 'grantedBy', 'grantedAt', 'firstSeen', 'lastSeen', 'visits', 'years'],
-  visits: ['uid', 'email', 'method', 'year', 'device', 'site', 'at'],
+  visits: ['uid', 'email', 'method', 'surface', 'destination', 'year', 'device', 'site', 'at'],
   waitlist: ['email', 'name', 'year', 'check', 'at'],
   messages: ['name', 'email', 'topic', 'message', 'page', 'at'],
   bugs: ['id', 'kind', 'email', 'uid', 'year', 'site', 'place', 'device', 'gpu', 'build', 'comment', 'link', 'at'],
@@ -126,6 +127,26 @@ export const EXPORTS = Object.freeze({
  * before its list recorded the site counts as live (visits before 2026-11-30; cloud sessions
  * before the starter passes `site` through). */
 export const SITES = Object.freeze([['live', 'Live'], ['dev', 'Dev'], ['both', 'Both']]);
+// Counts and destinations use the same 30-day entry list that is exported.
+export function scopeVisitorEntries(raw, site, surface) {
+  const result = scopeToSite(raw, site);
+  const visits = raw.visits?.filter(row => site === 'both' || row.site === site)
+    .map(row => ({ ...row, ...destinationOf(row) }))
+    .filter(row => surface === 'all' || row.surface === surface) ?? null;
+  const byPerson = new Map();
+  for (const visit of visits || []) {
+    if (!byPerson.has(visit.uid)) byPerson.set(visit.uid, []);
+    byPerson.get(visit.uid).push(visit);
+  }
+  const visitors = raw.visitors?.filter(person => surface === 'all'
+    ? site === 'both' || person.sites?.includes(site) || byPerson.has(person.id)
+    : byPerson.has(person.id)).map(person => {
+    const rows = byPerson.get(person.id) || [];
+    return { ...person, visits: rows.length,
+      years: [...new Set(rows.filter(row => row.surface === 'years').map(row => row.destination))] };
+  }) ?? null;
+  return { ...result, visitors: surface !== 'all' && !visits ? null : visitors, visits };
+}
 export const rowSite = (r) => r?.site || 'live';
 /** A person's sites come from their profile and read year entries. An older profile with
  * no available site data defaults to live. Null stays null. */
