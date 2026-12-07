@@ -2120,7 +2120,8 @@ api.arrival = arrival;
 // Start alongside scene loading; optional presentation never joins the ready barrier.
 if (YEAR === '1835') void arrival.content?.load(new URL('loading/statuses.json', resolveBases().dataBase));
 // T-2611: the time-stream captions — this destination's deck of landmark years, shown as
-// the ticker passes each (3 at most on a fast load, up to 8 on a slow one). Optional:
+// the ticker passes each (3 at most on a fast load, up to 8 on a slow one; a deck with a
+// pool draws a fresh set each load and may show more on a slow one). Optional:
 // the fetch never joins the ready barrier, and no deck simply shows no caption.
 // T-2612: YEARS TO GO, the four named lamps and the log, over the same boot.
 api.telemetry = createTelemetry({ boot: bootController, targetYear: Number(YEAR) || 1835,
@@ -2129,7 +2130,7 @@ api.telemetry = createTelemetry({ boot: bootController, targetYear: Number(YEAR)
 api.timeStream = createTimeStream({ boot: bootController, forecast: bootForecast,
   el: document.getElementById('arrival-timestream'), sayEl: document.getElementById('arrival-timestream-say'),
   tapeEl: document.getElementById('arrival-tape'), onShow: caption => api.portal?.caption(caption),
-  onDeck: deck => api.telemetry?.setDeck(deck) });
+  onDeck: deck => api.telemetry?.setDeck(deck), target: Number(YEAR) || null });
 void api.timeStream.load(new URL(`timestream/${YEAR}.json`, resolveBases().dataBase));
 bootController.on('ready', () => { try { sessionStorage.setItem(`c4d.loading.build.${YEAR}`, VERSION); } catch { /* optional */ } });
 bootController.on('ready', () => crashGuard.live());

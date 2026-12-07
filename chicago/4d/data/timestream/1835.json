@@ -104,5 +104,332 @@
   },
   "log_note": "The arrival log's lines (T-2612, design doc section 05 'Telemetry: semi-real, on purpose'): one per boot phase, shown in mono caps while the phase runs and marked OK when it ends. They are machine lore in the Navigator's voice, not findings, and claim nothing a source has to carry; where a line names the place (the 1904 elms, the Sauganash Hotel, the fort's pickets) it names what the scene itself draws.",
   "held_back": [],
-  "held_back_note": "The ticker on the way to 1835 stops at 1836, so no year of the 1833 treaty or the August 1835 removal is passed. No caption in any deck speaks of Native people, the 1833 Treaty of Chicago or the removal of the Potawatomi. Under the standing constraint in AGENTS.md (1835 and Indigenous history), a line about the removal would need the review_required and touches_removal flags and the review by Native scholars or community organisations, and a two-second caption in transit is not where that history should first be told. So the years whose landmark is the treaty or the removal are held back from the deck rather than captioned with something smaller, which would pass over them in silence."
+  "held_back_note": "The ticker on the way to 1835 stops at 1836, so no year of the 1833 treaty or the August 1835 removal is passed. No caption in any deck speaks of Native people, the 1833 Treaty of Chicago or the removal of the Potawatomi. Under the standing constraint in AGENTS.md (1835 and Indigenous history), a line about the removal would need the review_required and touches_removal flags and the review by Native scholars or community organisations, and a two-second caption in transit is not where that history should first be told. So the years whose landmark is the treaty or the removal are held back from the deck rather than captioned with something smaller, which would pass over them in silence.",
+  "pool": [
+    {
+      "year": 1871,
+      "text": "John Jones becomes the first Black elected official in Chicago.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"John Jones became the first African-American to hold elected office in Chicago\"."
+    },
+    {
+      "year": 1870,
+      "text": "Chicago counts 298,977 people.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Population: 298,977\"."
+    },
+    {
+      "year": 1870,
+      "text": "St. Ignatius College opens. Later it is Loyola University.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"St. Ignatius College founded, later Loyola University\"."
+    },
+    {
+      "year": 1870,
+      "text": "The White Stockings baseball club is formed. Today they are the Cubs.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_chicago_cubs"
+      ],
+      "note": "Wikipedia, 'Chicago Cubs' (read 2026-12-07): \"established = 1870\"."
+    },
+    {
+      "year": 1869,
+      "text": "Illinois holds its first woman suffrage convention in Chicago.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"The first Illinois woman suffrage convention was held in Chicago\"."
+    },
+    {
+      "year": 1869,
+      "text": "The Water Tower is finished.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Chicago Water Tower built\"."
+    },
+    {
+      "year": 1868,
+      "text": "Lincoln Park Zoo is founded.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Lincoln Park Zoo founded\"."
+    },
+    {
+      "year": 1868,
+      "text": "Rand McNally starts out printing railway guides.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Rand McNally is formed as a railway guide company\"."
+    },
+    {
+      "year": 1867,
+      "text": "Work begins on the Water Tower.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Construction began on the Water Tower\"."
+    },
+    {
+      "year": 1866,
+      "text": "The school of the Art Institute is founded.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"School of the Art Institute of Chicago founded\"."
+    },
+    {
+      "year": 1865,
+      "text": "Lake Park is renamed Lincoln Park.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Chicago's Lake Park was re-named Lincoln Park in his honor\"."
+    },
+    {
+      "year": 1865,
+      "text": "Over 100,000 people pass Lincoln's coffin at the Court House.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"over 100,000 people attended the procession\"."
+    },
+    {
+      "year": 1860,
+      "text": "Chicago counts 112,172 people.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Population: 112,172\"."
+    },
+    {
+      "year": 1860,
+      "text": "Graceland Cemetery is founded.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Graceland Cemetery was founded\"."
+    },
+    {
+      "year": 1860,
+      "text": "The steamer Lady Elgin sinks off the North Shore.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"the Lady Elgin Disaster\"."
+    },
+    {
+      "year": 1859,
+      "text": "Rosehill Cemetery is founded.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Rosehill Cemetery, Chicago's largest cemetery, was founded\"."
+    },
+    {
+      "year": 1857,
+      "text": "Cook County Hospital opens.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Cook County Hospital opens\"."
+    },
+    {
+      "year": 1857,
+      "text": "Iwan Ries opens a tobacco shop. It is still open today.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Iwan Ries & Co. Chicago's oldest family-owned business opens\"."
+    },
+    {
+      "year": 1856,
+      "text": "The Chicago Historical Society is founded.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Chicago Historical Society founded\"."
+    },
+    {
+      "year": 1855,
+      "text": "A fight over beer licenses turns into the Lager Beer Riot.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Lager Beer riot\"."
+    },
+    {
+      "year": 1855,
+      "text": "Chicago counts 80,000 people.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Population: 80,000\"."
+    },
+    {
+      "year": 1854,
+      "text": "Cholera kills more than one in twenty Chicagoans.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"took the lives of 5.5% of the population\"."
+    },
+    {
+      "year": 1853,
+      "text": "Oak Woods Cemetery is founded.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Oak Woods Cemetery was founded\"."
+    },
+    {
+      "year": 1852,
+      "text": "Mercy Hospital opens, the first hospital in Illinois.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Mercy Hospital becomes the first hospital in Illinois\"."
+    },
+    {
+      "year": 1851,
+      "text": "Northwestern University is founded.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Northwestern University, is founded\"."
+    },
+    {
+      "year": 1850,
+      "text": "Chicago counts 29,963 people.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Population: 29,963\"."
+    },
+    {
+      "year": 1848,
+      "text": "82 businessmen open the Chicago Board of Trade.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Chicago Board of Trade opens on April 3 by 82 local businessmen\"."
+    },
+    {
+      "year": 1848,
+      "text": "The Galena and Chicago Union, the first railroad, starts running.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"becoming the first railroad in Chicago\"."
+    },
+    {
+      "year": 1847,
+      "text": "Kehilath Anshe Ma'arav, the city's oldest Jewish congregation, forms.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"the oldest Jewish congregation in Chicago, was founded\"."
+    },
+    {
+      "year": 1847,
+      "text": "The Chicago Tribune prints its first issue.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"The first issue of the Chicago Tribune is published\"."
+    },
+    {
+      "year": 1844,
+      "text": "Lake Park is set aside on the lakefront.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Lake Park designated\"."
+    },
+    {
+      "year": 1843,
+      "text": "The City Cemetery opens where Lincoln Park is now.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Chicago City Cemetery, was established in Lincoln Park\"."
+    },
+    {
+      "year": 1840,
+      "text": "Chicago counts 4,470 people.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Population: 4,470\"."
+    },
+    {
+      "year": 1837,
+      "text": "Chicago holds its first election for mayor.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"first mayoral election is held\"."
+    },
+    {
+      "year": 1837,
+      "text": "Rush Medical College opens, two days before Chicago is a city.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Rush Medical College is founded two days before the city was chartered\"."
+    },
+    {
+      "year": 1836,
+      "text": "The Henry B. Clarke House is built.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"The Henry B. Clarke House was built\"."
+    }
+  ],
+  "pool_note": "A wider pool of sourced events the ticker passes on its way to 1835. Each load the arrival draws a fresh set from the deck's captions and this pool together, about one event per stretch of years, so no two trips read alike. Pool events carry no importance; the draw ranks its picks at random. Every event is graded and sourced like a caption, and tools/check_timestream.py holds them to the same rules."
 }

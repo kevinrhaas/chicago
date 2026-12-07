@@ -25,6 +25,11 @@ visitor, and refuses:
     word, file path, link or ticket number — T-2635's string lint, reused from
     tools/compile_summaries.py so the two gates cannot drift apart — or a retired term
     ("documented", "conjectural") where the locked terms belong;
+  - a `pool` event (Kevin 2026-12-07: hundreds of sourced events, a fresh draw each load)
+    held to every caption rule above but importance (the draw ranks at random) and one
+    year each (a pool may hold several events on one year); two pool events with the same
+    text, or one repeating a caption, are refused; a pool under MIN_POOL events is refused
+    (a pool that small would not vary);
   - a deck with no `log`, a boot phase with no log line, or a line over 30 characters
     or 5 words, or holding anything but plain words (T-2612: machine lore, never ids);
   - a caption that touches Native history or the removal without `review_required` and
@@ -60,7 +65,10 @@ MIN_CAPTIONS, MAX_CAPTIONS = 8, 12
 MAX_CHARS, MAX_WORDS = 70, 20
 CAPTION_KEYS = {"year", "text", "grade", "importance", "sources", "note",
                 "review_required", "touches_removal", "review_note"}
-DECK_KEYS = {"scene", "about", "captions", "held_back", "held_back_note", "log", "log_note"}
+DECK_KEYS = {"scene", "about", "captions", "held_back", "held_back_note", "log", "log_note",
+             "pool", "pool_note"}
+POOL_KEYS = CAPTION_KEYS - {"importance"}
+MIN_POOL = 20
 # T-2612: the arrival log's lines, one per boot phase (js/boot-phases.js; census has no
 # line), machine lore in mono caps. Short enough for one 390 px log row.
 LOG_PHASES = ("scene", "terrain", "buildings", "ground", "flora", "people", "interaction")
@@ -90,7 +98,7 @@ def load_world(root=ROOT):
     }
 
 
-def gate(stem, deck, world):
+def gate(stem, deck, world, pool_probe=False):
     """Every reason this deck may not reach a visitor, as strings."""
     errs = []
     if not isinstance(deck, dict):
@@ -142,7 +150,7 @@ def gate(stem, deck, world):
     caps = deck.get("captions")
     if not isinstance(caps, list):
         return errs + [f"{stem}: no captions list"]
-    if not MIN_CAPTIONS <= len(caps) <= MAX_CAPTIONS:
+    if not pool_probe and not MIN_CAPTIONS <= len(caps) <= MAX_CAPTIONS:
         errs.append(f"{stem}: {len(caps)} captions; a deck holds {MIN_CAPTIONS} to {MAX_CAPTIONS}")
     seen_years, seen_rank = {}, {}
     for i, cap in enumerate(caps):
@@ -215,6 +223,52 @@ def gate(stem, deck, world):
             if not isinstance(rn, str) or "review" not in rn.lower() or not REVIEW_SUBJECT.search(rn):
                 errs.append(f"{where}: review_note must say why it is held for review and name "
                             "the subject (the removal or Native history)")
+    if not pool_probe:
+        errs.extend(gate_pool(stem, deck, target, held, world))
+    return errs
+
+
+def gate_pool(stem, deck, target, held, world):
+    """The pool: each event held to the caption rules, less importance and one-per-year."""
+    errs = []
+    pool = deck.get("pool")
+    if pool is None:
+        return errs
+    if not isinstance(pool, list):
+        return [f"{stem}: `pool` is not a list"]
+    if len(pool) < MIN_POOL:
+        errs.append(f"{stem}: a pool of {len(pool)}; a pool holds at least {MIN_POOL} or is left out")
+    caption_texts = {c.get("text") for c in deck.get("captions") or [] if isinstance(c, dict)}
+    seen_text = set()
+    for i, ev in enumerate(pool):
+        where = f"{stem} pool[{i}]"
+        if not isinstance(ev, dict):
+            errs.append(f"{where}: not an object")
+            continue
+        for k in sorted(set(ev) - POOL_KEYS):
+            errs.append(f"{where}: unknown field `{k}`" + (" (the draw ranks pool events itself)" if k == "importance" else ""))
+        year = ev.get("year")
+        if not isinstance(year, int) or isinstance(year, bool):
+            errs.append(f"{where}: no year")
+        else:
+            where = f"{stem} pool {year}"
+            if year in held:
+                errs.append(f"{where}: the deck holds this year back, and the pool holds an event on it")
+        text = ev.get("text")
+        if isinstance(text, str):
+            if text in seen_text:
+                errs.append(f"{where}: two pool events say `{text}`")
+            if text in caption_texts:
+                errs.append(f"{where}: repeats a caption of the deck")
+            seen_text.add(text)
+        probe = dict(ev, importance=1)
+        probe_deck = {"scene": stem, "captions": [probe], "log": deck.get("log")}
+        # The caption rules, run on the event alone; only its own findings come back (the
+        # deck-level ones, such as the log, are the deck's and are reported once).
+        for e in gate(stem, probe_deck, dict(world, scenes=world["scenes"] | {stem}), pool_probe=True):
+            for own in (f"{stem} {year}:", f"{stem} captions[0]:"):
+                if e.startswith(own):
+                    errs.append(f"{where}:" + e[len(own):])
     return errs
 
 
@@ -239,6 +293,7 @@ def run(decks=DECKS, root=ROOT, world=None, quiet=False):
                 grades[c.get("grade")] = grades.get(c.get("grade"), 0) + 1
             top = sorted(caps, key=lambda c: -(c.get("importance") or 0))[:3]
             print(f"  {stem}: {len(caps)} captions ({', '.join(f'{n} {g}' for g, n in sorted(grades.items(), key=str))}); "
+                  f"pool {len(deck.get('pool') or [])}; "
                   f"fast-load three: {', '.join(str(c.get('year')) for c in top)}; "
                   f"held back: {sorted({y for h in deck.get('held_back') or [] for y in h.get('years', [])}) or 'none'}")
         for e in errs:
@@ -313,6 +368,34 @@ def self_test():
     plant("a long log line", "over 30 characters", lambda d: d["log"].update(scene="Synchronising the entire time mesh"))
     plant("a log line with a path", "holds more than", lambda d: d["log"].update(scene="Reading data/scenes"))
     plant("a log line on Native history", "no log line speaks", lambda d: d["log"].update(people="Locating Potawatomi"))
+    def pooled(d):
+        d["pool"] = [{"year": 1906 + k, "text": f"A plain pooled event in {1906 + k} happens.",
+                      "grade": "attested", "sources": ["real_source"],
+                      "note": "The fixture source says so, in so many words."} for k in range(25)]
+        return d
+
+    def pool_plant(label, needle, mutate):
+        deck = pooled(copy.deepcopy(fixture_deck()))
+        mutate(deck)
+        errs = gate("1904", deck, world)
+        expect(any(needle in e for e in errs), f"{label} is refused ({needle!r})")
+
+    clean_pool = gate("1904", pooled(copy.deepcopy(fixture_deck())), world)
+    expect(not clean_pool, f"a clean pooled deck passes ({clean_pool[:2]})")
+    pool_plant("a pool event with an invented source", "does not resolve",
+               lambda d: d["pool"][0].update(sources=["no_such_source_planted"]))
+    pool_plant("a pool event with no note", "no note", lambda d: d["pool"][0].pop("note"))
+    pool_plant("a pool event over 70 characters", "characters; a caption", lambda d: d["pool"][0].update(text="y" * 71))
+    pool_plant("a pool event the ticker never passes", "never passes", lambda d: d["pool"][0].update(year=1900))
+    pool_plant("a pool event carrying an importance", "the draw ranks", lambda d: d["pool"][0].update(importance=3))
+    pool_plant("a pool event on Native history with no flags", "touches Native history",
+               lambda d: d["pool"][0].update(text="The Potawatomi leave Chicago."))
+    pool_plant("a pool event on a held-back year", "the pool holds an event on it", lambda d: d["pool"][0].update(year=1935))
+    pool_plant("two pool events alike", "two pool events say", lambda d: d["pool"][1].update(text=d["pool"][0]["text"]))
+    pool_plant("a pool event repeating a caption", "repeats a caption",
+               lambda d: d["pool"][0].update(text=d["captions"][0]["text"]))
+    pool_plant("a pool too small to vary", "a pool holds at least", lambda d: d.update(pool=d["pool"][:5]))
+    pool_plant("a pool event with a ticket number", "ticket number", lambda d: d["pool"][0].update(text="Fixed under T-2611."))
     errs = gate("1866", dict(fixture_deck(), scene="1866"), world)
     expect(any("no data/scenes" in e for e in errs), "a deck for a destination with no scene is refused")
     errs = run(decks=Path("/nonexistent-timestream"), world=world, quiet=True)
