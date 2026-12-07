@@ -60,7 +60,12 @@ export function createJauntPreview({ root, scene = '1835', dataBase, destination
   // are that one setting (Settings › Reading age; the Jaunts menu's Your age row is a view of the
   // same choice), and 18+ among them is the only word that lists these. Move's old 18+ switch is gone.
   // A class's cap (reading-level.js setCap) keeps 18+ out of has(), so a student in a class never lists these.
-  const allowed = (row) => row?.audience !== 'adults' || choice.has(WRITTEN);
+  // T-4051 (the owner, 2026-12-07: "this application will be rated M"; "11-13 will be our
+  // 'default' telling language but with the most graphic content"): with no age picked, each
+  // jaunt is told in full, marked M, the history's violence shown and staged. The full tellings
+  // read at 11-13 (tools/jaunt_reading_level.py). A picked age still lists its own telling, and a
+  // capped choice is never empty, so a class never reaches these.
+  const allowed = (row) => row?.audience !== 'adults' || choice.has(WRITTEN) || !choice.get().length;
   async function json(name, options) {
     const response = await fetcher(new URL(name, base), options);
     if (name === 'catalog.json' && response.status === 404) return { scene: String(scene), jaunts: [] };

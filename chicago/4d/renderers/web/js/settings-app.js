@@ -322,7 +322,7 @@ export function readingAgesGroup(doc = globalThis.document) {
   }
   const note = doc.createElement('p');
   note.className = 'legend-note';
-  note.textContent = 'Pick one or more. Jaunts and cards are told for these ages. 18+ lists the 18+ jaunts.';
+  note.textContent = 'Pick one or more. Jaunts and cards are told for these ages. With none picked, each jaunt is told in full, marked M (mature): written for ages 11–13, the violence of the history shown.';
   group.append(h, seg, note);
   before.parentNode.insertBefore(group, before);
   return seg;

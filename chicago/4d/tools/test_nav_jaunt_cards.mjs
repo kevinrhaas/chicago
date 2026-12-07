@@ -182,15 +182,19 @@ assert(/Prairie Walk/.test(text) && /Walk the avenue\./.test(text) && /3 stops/.
   createJauntMenu({ root: aroot, estimate: () => ({ seconds: 600 }), onStart: () => true, onPreview: () => {}, choice: achoice }).show([grown, ...graded]);
   const apills = aroot.querySelectorAll('.jaunt-grades')[0].querySelectorAll('.jaunt-grade-pill');
   assert.deepEqual(apills.map((p) => p.textContent), ['Any', '8–10', '11–13', '14–15', '18+'], 'the 18+ pill comes after the age bands');
-  assert.equal(apills[4].title, 'Each jaunt in its 18+ telling, where it has one');
+  assert.equal(apills[4].title, 'Each jaunt in its full telling, marked M, where it has one');
+  assert.equal(apills[0].title, 'Each jaunt in its full telling, marked M, where it has one', 'T-4051: Any is the full telling too');
   const ashown = () => aroot.querySelectorAll('.jaunt-card').map((c) => c.dataset.jaunt);
-  assert.deepEqual(ashown(), ['tour', 'style'], 'one card per jaunt: the 18+ telling waits for its pill');
+  // T-4051 (owner, 2026-12-07: "11-13 will be our 'default' telling language but with the most
+  // graphic content"): with no age picked, each jaunt is listed in its full (M) telling.
+  assert.deepEqual(ashown(), ['tour-adults', 'style'], 'one card per jaunt: no age picked lists the full (M) telling');
+  assert.equal(aroot.querySelectorAll('.jaunt-adults')[0].textContent, 'M', 'marked M, not 18+');
   apills[2].click();
-  assert.deepEqual(ashown(), ['tour', 'style'], 'an age pill leaves the 18+ telling out');
+  assert.deepEqual(ashown(), ['tour', 'style'], 'an age pill leaves the full telling out');
   apills[2].click(); apills[4].click();
   assert.deepEqual(ashown(), ['tour-adults', 'style'], 'the 18+ pill plays each jaunt\'s 18+ telling where it has one, the rest as first told');
   const gcard = aroot.querySelectorAll('.jaunt-card').find((c) => c.dataset.jaunt === 'tour-adults');
-  assert.equal(gcard.querySelectorAll('.jaunt-adults').length, 1, 'its 18+ tag');
+  assert.equal(gcard.querySelectorAll('.jaunt-adults').length, 1, 'its M tag');
   assert.equal(gcard.querySelectorAll('.jaunt-grade').length, 0, 'and no grade or age tag');
   const bchoice = createReadingChoice({ storage: mem() });
   bchoice.set(['18+']);
@@ -306,6 +310,8 @@ console.log('test_nav_jaunt_cards: credited plates of the stops or none, keepsak
       for (const r of once) {
         const tellings = all.filter((x) => (x.version_of || x.id) === (r.version_of || r.id));
         if (g && tellings.some((x) => x.grade_band === g)) assert.equal(r.grade_band, g, `${y}: ${r.id} is the ${g} telling`);
+        // T-4051: with no grade, the full (M) telling where the jaunt has one, else the jaunt itself.
+        else if (!g && tellings.some((x) => x.audience === 'adults')) assert.equal(r.audience, 'adults', `${y}: with no grade, ${r.id} is the full (M) telling`);
         else if (!g) assert(!r.version_of || !tellings.some((x) => !x.version_of), `${y}: with no grade, ${r.id} is the jaunt itself`);
       }
     }
