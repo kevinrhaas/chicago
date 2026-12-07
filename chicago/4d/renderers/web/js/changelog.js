@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3617, ts: '2026-12-07T16:45:43.990Z', date: 'Dec 7, 2026, 10:45 AM CT', title: 'Carried boxes move with the people carrying them', kind: 'fix',
+    items: [
+      'A box, sack, keg or armful held in both hands now rises, sways and turns with each step.',
+      'Deck hands on a moving boat keep their boxes in hand as the hull heaves.',
+    ] },
   { v: 3616, ts: '2026-12-07T16:01:55.423Z', date: 'Dec 7, 2026, 10:01 AM CT', title: 'Explore the Midway and Jackson Park’s fair neighborhood', kind: 'feature',
     items: [
       'Walk the Midway and period streets around the fair.',
