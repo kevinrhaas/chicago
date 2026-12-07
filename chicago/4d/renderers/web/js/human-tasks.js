@@ -108,16 +108,23 @@ const thin = (k, girth) => ({ ...k, girth });
  * of wood) and the arms keep its hold.
  */
 export const TASKS = Object.freeze({
-  // Weeding and picking: on the knees, bent over the bed, one hand then the other down into the
-  // plants and up with what it pulled.
+  // Weeding and picking: on the knees at the edge of the bed, sat back toward the heels and leaning
+  // over it, a hand trowel in the right hand worked into the soil and levered up, the left hand down
+  // among the plants pulling what it loosened and up with it. (owner, 2026-12-07, of Frances Glessner
+  // "apparently gardening but ... just all over the grass": the old pose had the trunk tipped 52
+  // degrees and both hands planted out ahead, which reads as crawling, and on open lawn. Now she is
+  // upright enough to read as kneeling, one hand holds a tool, and human-days.js puts her at a bed.)
   weed: {
-    cycle: 3.2, label: 'weeding',
-    body: (u, d, own) => ({ ...kneeling(d, { tip: 52 + 6 * Math.sin(u * Math.PI * 2), back: 0.45, lean: -14, look: -18 }),
-      hands: {
-        a: pull(u, 0, [0.5 + own.reach, 0.03, 0.16], [0.34, 0.3, 0.34]),
-        b: pull(u, 0.5, [0.56 + own.reach, 0.03, 0.12], [0.36, 0.28, 0.3]),
-      } }),
-    hands: null,
+    cycle: 3.4, label: 'weeding', tool: { r: 'hand_trowel' },
+    body: (u, d, own) => ({ tip: 26 + 10 * pulse(u, 0.32, 0.3), hip: [-0.08, d.thigh + 0.06], lean: -6, look: -34, spread: 4,
+      // On the right knee, the left foot set flat before it, as a gardener kneels to a border's edge.
+      a: { ankle: [-0.48, 0.09], foot: -170 }, b: { ankle: [0.3, ANKLE_Y], foot: 0 },
+      hands: { b: pull(u, 0.4, [0.46 + own.reach, 0.03, 0.18], [0.3, 0.3, 0.26]) } }),
+    hands: (u) => {
+      const dig = pulse(u, 0.32, 0.22), lever = pulse(u, 0.5, 0.14);
+      return { r: thin(R(mix(mix([0.1, -0.46, 0.5], [0.12, -0.62, 0.64], dig), [0.11, -0.55, 0.58], lever),
+        mix([0, -0.62, 0.78], [0, -0.3, 0.95], lever), [1, 0, 0], [-0.9, -0.3, -0.3]), 0.014) };
+    },
   },
   // Hoeing (owner, 2026-11-29: "the tools they are using should be photographic match and they
   // should not disappear while using it"): keyed by where the blade is, so it strikes the ground and
@@ -747,6 +754,174 @@ export const TASK_GROUND = Object.freeze({ sweep: 'hard', scrub: 'hard', hoe: 's
 /** True when `kind` is done only at the places its span writes, never about them (TASK_GROUND). */
 export const keepsPlace = (kind) => TASK_GROUND[kind] === 'hard';
 
+// ── where a garden's work is done (owner, 2026-12-07) ─────────────────────────────────────────────
+// Of Frances Glessner, weeding in the middle of her court's lawn: "this does not look natural she is
+// apparently gardening but is just all over the grass. if you have people gardening they should
+// garden. she can walk around and inspect the house". Weeding and hoeing are done at a bed: the worker
+// kneels (or stands, with the hoe) just off its edge, turned into it, and moves along that edge between
+// its places. Where no bed is near the place the day writes, there is nothing to weed, and the worker
+// walks the grounds and looks things over instead (human-days.js). Raking stays where it was: leaves
+// are raked off a lawn.
+export const BED_TASKS = Object.freeze(new Set(['weed', 'hoe']));
+/** Whether a span's work of `kind` is a garden's, done at a bed: weeding or hoeing that its words put in
+ *  a garden, a bed or among plants (gathering rushes by the river, hoeing a field, need none). */
+export const needsBed = (doing, kind) => BED_TASKS.has(kind) && /garden|weed|flower|plant|vegetable|currant|\bbeds?\b/i.test(String(doing ?? ''));
+/** How far from the place a day writes a bed may be and still be the one its words mean. */
+export const BED_REACH_M = 14;
+/** How far off the bed's edge the worker is put: the knees just off it, or the hoe's reach back. */
+export const BED_STAND_M = Object.freeze({ weed: 0.4, hoe: 0.8 });
+/** How far apart along the edge the places of the work are. */
+const BED_STEP_M = 1.2;
+
+/** A garden's bed rectangle row ([e, n, half_length, half_width, heading_deg, ...], the yards' row
+ *  format) as a polygon [[e, n], ...]. */
+function rowPoly([e, n, hl, hw, deg]) {
+  const h = (deg * Math.PI) / 180, a = [Math.sin(h) * hl, Math.cos(h) * hl], b = [Math.cos(h) * hw, -Math.sin(h) * hw];
+  return [[e + a[0] + b[0], n + a[1] + b[1]], [e - a[0] + b[0], n - a[1] + b[1]], [e - a[0] - b[0], n - a[1] - b[1]], [e + a[0] - b[0], n + a[1] - b[1]]];
+}
+/**
+ * Every bed of a scene, world {e, n} polygons: `gardens` (data/gardens/<scene>.json records, each
+ * bed's `poly` in its garden's frame), `lots` (the front and back yards' lots: `beds` rows, and back
+ * yards' `surfaces` of kind garden_bed). -> [{ id, pts: [[e, n], ...] }].
+ */
+export function gardenBeds({ gardens = [], lots = [] } = {}) {
+  const out = [];
+  for (const g of gardens ?? []) {
+    const f = g?.frame;
+    if (!f?.origin || !f.u || !f.v) continue;
+    const at = ([u, v]) => [f.origin[0] + f.u[0] * u + f.v[0] * v, f.origin[1] + f.u[1] * u + f.v[1] * v];
+    for (const b of g.beds ?? []) if (Array.isArray(b.poly) && b.poly.length >= 3) out.push({ id: `${g.id}:${b.id}`, pts: b.poly.map(at) });
+  }
+  for (const lot of lots ?? []) {
+    (lot?.beds ?? []).forEach((row, i) => { if (Array.isArray(row) && row.length >= 5) out.push({ id: `${lot.parcel}:bed:${i}`, pts: rowPoly(row) }); });
+    for (const sf of lot?.surfaces ?? []) {
+      if (sf?.kind === 'garden_bed' && Array.isArray(sf.polygon_local_m) && sf.polygon_local_m.length >= 3) out.push({ id: sf.id, pts: sf.polygon_local_m });
+    }
+  }
+  return out;
+}
+const inPoly = (p, pts) => {
+  let c = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i], [xj, yj] = pts[j];
+    if ((yi > p.n) !== (yj > p.n) && p.e < ((xj - xi) * (p.n - yi)) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+};
+/** The nearest point of segment a-b to p, and its share t along it. */
+const onSeg = (p, a, b) => {
+  const de = b[0] - a[0], dn = b[1] - a[1], L = de * de + dn * dn || 1e-12;
+  const t = clamp(((p.e - a[0]) * de + (p.n - a[1]) * dn) / L, 0, 1);
+  return { t, e: a[0] + de * t, n: a[1] + dn * t };
+};
+const bearingOf = (de, dn) => (((Math.atan2(de, dn) * 180) / Math.PI) + 360) % 360;
+/** Cells of side `size` holding the items whose box ({e0, n0, e1, n1}) reaches them. */
+function boxCells(items, boxOf, size) {
+  const cells = new Map();
+  for (const it of items) {
+    const b = boxOf(it);
+    if (!b) continue;
+    for (let ce = Math.floor(b.e0 / size); ce <= Math.floor(b.e1 / size); ce++) {
+      for (let cn = Math.floor(b.n0 / size); cn <= Math.floor(b.n1 / size); cn++) {
+        const k = `${ce},${cn}`;
+        if (!cells.has(k)) cells.set(k, []);
+        cells.get(k).push(it);
+      }
+    }
+  }
+  return (p, r) => {
+    const seen = new Set();
+    for (let ce = Math.floor((p.e - r) / size); ce <= Math.floor((p.e + r) / size); ce++) {
+      for (let cn = Math.floor((p.n - r) / size); cn <= Math.floor((p.n + r) / size); cn++) for (const it of cells.get(`${ce},${cn}`) ?? []) seen.add(it);
+    }
+    return [...seen];
+  };
+}
+const boxOfPts = (pts) => {
+  if (!Array.isArray(pts) || pts.length < 2) return null;
+  let e0 = Infinity, n0 = Infinity, e1 = -Infinity, n1 = -Infinity;
+  for (const [e, n] of pts) { e0 = Math.min(e0, e); n0 = Math.min(n0, n); e1 = Math.max(e1, e); n1 = Math.max(n1, n); }
+  return { e0, n0, e1, n1 };
+};
+/**
+ * `bedNear(p, { reach, kind, clear })` over `beds` (gardenBeds): the bed nearest {e, n} within
+ * `reach` metres, and where its work is done: `spots` ({e, n}, the first nearest p) just off the
+ * edge of it nearest p (BED_STAND_M[kind] out), each clear (`clear(q)`) and in no bed, and `face`
+ * the bearing into the bed; or, for p already in a bed (a field, a big plot written on its ground),
+ * spots about p in that bed and face null. Null where no bed is near or none of its edges is clear.
+ */
+export function bedFinder(beds = []) {
+  const near = boxCells(beds, (b) => boxOfPts(b.pts), 16);
+  return (p, { reach = BED_REACH_M, kind = 'weed', clear = () => true } = {}) => {
+    if (!p || !Number.isFinite(p.e) || !Number.isFinite(p.n)) return null;
+    const list = near(p, reach);
+    const inAny = (q) => list.some((b) => inPoly(q, b.pts));
+    const ranked = [];
+    for (const b of list) {
+      if (inPoly(p, b.pts)) {
+        // In the bed already: its work about that place, inside the same bed.
+        const spots = [p];
+        for (const [de, dn] of [[1.1, 0], [-1.1, 0], [0, 1.1], [0, -1.1]]) {
+          const q = { e: p.e + de, n: p.n + dn };
+          if (spots.length < 3 && inPoly(q, b.pts) && clear(q)) spots.push(q);
+        }
+        return { id: b.id, spots, face: null, inside: true };
+      }
+      const pts = b.pts;
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i], c = pts[(i + 1) % pts.length], q = onSeg(p, a, c), d = Math.hypot(p.e - q.e, p.n - q.n);
+        if (d <= reach) ranked.push({ b, a, c, q, d });
+      }
+    }
+    ranked.sort((x, y) => x.d - y.d);
+    const stand = BED_STAND_M[kind] ?? BED_STAND_M.weed;
+    for (const { b, a, c, q } of ranked) {
+      const len = Math.hypot(c[0] - a[0], c[1] - a[1]);
+      if (len < 0.4) continue;
+      const ue = (c[0] - a[0]) / len, un = (c[1] - a[1]) / len;
+      // Out of the bed: the edge's normal on the side its middle's step does not fall in the bed.
+      let oe = un, on = -ue;
+      const mid = { e: (a[0] + c[0]) / 2, n: (a[1] + c[1]) / 2 };
+      if (inPoly({ e: mid.e + oe * 0.05, n: mid.n + on * 0.05 }, b.pts)) { oe = -oe; on = -on; }
+      const s0 = q.t * len, lo = Math.min(0.3, len / 2), hi = Math.max(len - 0.3, len / 2);
+      const spots = [];
+      for (const s of [s0, s0 - BED_STEP_M, s0 + BED_STEP_M, s0 - 2 * BED_STEP_M, s0 + 2 * BED_STEP_M]) {
+        const k = clamp(s, lo, hi);
+        const sp = { e: a[0] + ue * k + oe * stand, n: a[1] + un * k + on * stand };
+        if (spots.length >= 3 || spots.some((o) => Math.hypot(o.e - sp.e, o.n - sp.n) < 0.6)) continue;
+        if (!inAny(sp) && clear(sp)) spots.push(sp);
+      }
+      if (spots.length) return { id: b.id, spots, face: bearingOf(-oe, -on), inside: false };
+    }
+    return null;
+  };
+}
+/**
+ * `lookAt(p)` over building `footprints` (human-days.js clearWayOf's: `pts` polygons or `walls`
+ * segments; `ground` ones skipped): the bearing from {e, n} to the nearest wall within `reach`
+ * metres, or null. Someone walking the grounds stops and looks the house over.
+ */
+export function wallFacer(footprints = [], { reach = 14 } = {}) {
+  const usable = (footprints ?? []).filter((fp) => fp && !fp.ground && (Array.isArray(fp.walls) || (Array.isArray(fp.pts) && fp.pts.length >= 3)));
+  const boxOf = (fp) => (Array.isArray(fp.walls)
+    ? boxOfPts(fp.walls.flatMap((w) => [[w.a.e, w.a.n], [w.b.e, w.b.n]])) : boxOfPts(fp.pts));
+  let near = null;
+  return (p) => {
+    if (!p || !Number.isFinite(p.e)) return null;
+    near ??= boxCells(usable, boxOf, 24);
+    let best = null;
+    for (const fp of near(p, reach)) {
+      const segs = Array.isArray(fp.walls) ? fp.walls.map((w) => [[w.a.e, w.a.n], [w.b.e, w.b.n]])
+        : fp.pts.map((x, i) => [x, fp.pts[(i + 1) % fp.pts.length]]);
+      for (const [a, c] of segs) {
+        const q = onSeg(p, a, c), d = Math.hypot(q.e - p.e, q.n - p.n);
+        if (d > 0.05 && d <= reach && (!best || d < best.d)) best = { d, q };
+      }
+    }
+    return best ? bearingOf(best.q.e - p.e, best.q.n - p.n) : null;
+  };
+}
+
 // ── which work a span's words name ────────────────────────────────────────────────────────────
 // First match wins; read in order. `adult`: a child does not split wood or pound corn (a child
 // helping at the mortar or with the wood carries); `season`: a garden in the growing months is
@@ -788,6 +963,9 @@ const RULES = [
   [/hoe|cornfield|field|plough|garden fatigue|fencing/i, 'hoe'],
   [/fallen leaves|leaves/i, 'rake'],
   [/dormant/i, 'inspect'],
+  // T-3553 (owner, 2026-12-07: "she can walk around and inspect the house"): walking the court or the
+  // grounds and looking over the house is looking things over, whatever plants the words name.
+  [/walk(ing)? (round |about |around )?(the|her|his) (court|grounds|yard|garden)|look(ing)? over the house/i, 'inspect'],
   [/garden|weeding|picking|flowers|plants|gathering|vegetables|currant/i, 'weed'],
   [/cook|kettle|hearth|fire made up|making up the fire|feeding the .*fire|east fire|banking the fire|lighting the fire|the fire in the morning|fires banked/i, 'cook'],
   [/water|milking|pails/i, 'water'],
@@ -818,6 +996,17 @@ export function taskFor(doing, { child = false, month = null } = {}) {
   if (kind === 'weed' && Number.isFinite(month) && !GROWING.has(month) && !/gather|picking|vegetables/i.test(text)) kind = 'rake';
   if (child && kind && !['play', 'wood', 'water', 'eat', 'carry', 'weed', 'fish'].includes(kind)) kind = /water/i.test(text) ? 'water' : /wood/i.test(text) ? 'wood' : 'play';
   return kind;
+}
+
+/**
+ * T-3553: the other work a span's words name once its garden is taken out of them ("milking, the hens
+ * and the garden" -> the milking pail), for someone whose garden has no bed near the place their day
+ * writes; null when the words name nothing else (they walk the grounds and look things over).
+ */
+export function besideGarden(doing, who = {}) {
+  const rest = String(doing ?? '').replace(/\b(the |his |her |a )?(kitchen |spring |courtyard )?(garden|gardens|weeding|hoeing|flowers|plants|vegetables|currant bushes)\b/gi, ' ');
+  const kind = /[a-z]{3}/i.test(rest) ? taskFor(rest, who) : null;
+  return kind && !BED_TASKS.has(kind) && kind !== 'rake' ? kind : null;
 }
 
 /**

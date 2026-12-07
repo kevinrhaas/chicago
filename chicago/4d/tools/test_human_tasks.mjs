@@ -180,6 +180,36 @@ if (off(sweeper, [[40, 10]]).length) fail.push(`a sweeper with one written place
 if (off(walker, [[60, 10], [62, 10]]).length || !walker.been.some(([e]) => e === 62)) fail.push(`a sweeper with a written second place swept off them or never went (${JSON.stringify(walker.been)})`);
 if (lone.task === 'sweep' && off(lone, [[80, 10]]).length) fail.push(`a lone sweeper went to the day's invented places ${JSON.stringify(off(lone, [[80, 10]]))}`);
 if (!off(hoer, [[100, 10]]).length) fail.push('a hoe no longer potters about its place');
+// T-3553 (owner, 2026-12-07, of Frances Glessner weeding the open lawn of her court: "if you have people
+// gardening they should garden. she can walk around and inspect the house"): weeding and hoeing a garden are
+// done along the edge of a bed, turned into it; with no bed near, the span's other work, or a walk about the
+// grounds looking the house over.
+if (T.taskFor('walk the court and look over the house', { month: 5 }) !== 'inspect') fail.push('walking the court and looking the house over is not looking things over');
+if (T.besideGarden('milking, the hens and the garden', { month: 7 }) !== 'water') fail.push('a garden with no bed: "milking, the hens and the garden" is not the milking');
+if (T.besideGarden('tend the spring garden', { month: 5 }) !== null) fail.push('a garden with no bed and nothing else named is not a walk');
+if (T.needsBed('gathering rushes for mats by the river', 'weed') || T.needsBed('hoeing in the field', 'hoe') || !T.needsBed('hoeing in the Kinzie garden', 'hoe')) fail.push('needsBed reads the wrong spans as a garden\'s');
+{
+  const BED = [120, 10, 2, 0.8, 0, 'oval', 1];   // a bed 4 m north-south, 1.6 m across, about (120, 10)
+  const poly = [[120.8, 12], [120.8, 8], [119.2, 8], [119.2, 12]];
+  const inBed = ([e, n]) => e > 119.2 && e < 120.8 && n > 8 && n < 12;
+  const fromBed = ([e, n]) => Math.max(Math.abs(e - 120) - 0.8, Math.abs(n - 10) - 2, 0);
+  const house = [{ pts: [[170, 0], [180, 0], [180, 20], [170, 20]] }];
+  const weeder = worker('bed_weeder_x', { at: at(123, 10), activity: 'work', doing: 'tend the spring garden' });
+  const strayer = worker('lawn_weeder_x', { at: at(160, 10), activity: 'work', doing: 'tend the spring garden' });
+  const milker = worker('milker_x', { at: at(160, 40), activity: 'work', doing: 'milking, the hens and the garden' });
+  hour = 9; date = '1904-05-10';
+  const garden = D.createHumanDays({ humans: { actors: [weeder, strayer, milker], shown: true }, three, hour: () => hour, date: () => date,
+    visitor: () => ({ e: 140, n: 10 }), tasks: { ...T, bedNear: T.bedFinder(T.gardenBeds({ lots: [{ parcel: 'p', beds: [BED] }] })), lookAt: T.wallFacer(house) } });
+  for (let i = 0; i < 400; i++) garden.update(0.5);
+  if (weeder.task !== 'weed') fail.push(`a weeder by a bed is at ${weeder.task}, not weed`);
+  const worked = weeder.been.filter((q) => fromBed(q) > 0.01 || inBed(q));
+  if (!weeder.been.length || worked.some((q) => inBed(q) || fromBed(q) > T.BED_STAND_M.weed + 0.05)) fail.push(`a weeder worked off the bed's edge: ${JSON.stringify(weeder.been)}`);
+  if (Math.abs(((weeder.heading - 270 + 540) % 360) - 180) > 1) fail.push(`a weeder on the bed's east edge faces ${weeder.heading}, not into it (270)`);
+  if (strayer.task !== 'inspect') fail.push(`a weeder with no bed near weeds the lawn (${strayer.task}), not a walk looking the house over`);
+  if (new Set(strayer.been.map((q) => q.join())).size < 2) fail.push(`a walk about the grounds stayed put: ${JSON.stringify(strayer.been)}`);
+  if (milker.task !== 'water') fail.push(`"milking, the hens and the garden" with no bed near is at ${milker.task}, not the milking`);
+  void poly;
+}
 console.log(`human tasks: ${T.TASK_KINDS.length} kinds; ${named}/${work} work spans name a task (${(share * 100).toFixed(0)}%), ${given}/${stand} standing spans given one: ${fail.length ? 'FAIL' : 'PASS'}`);
 if (missed.length) console.log(`  not read: ${missed.slice(0, 20).join('; ')}`);
 for (const f of fail) console.log(`  FAIL ${f}`);
