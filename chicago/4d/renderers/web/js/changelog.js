@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3596, ts: '2026-12-07T01:16:59.338Z', date: 'Dec 6, 2026, 7:16 PM CT', title: '1871: the boxy tobacconist\'s figures are gone', kind: 'fix',
+    items: [
+      'The crude carved Highlander at Dearborn and Madison, and the one at State and Randolph, are withdrawn.',
+      'No picture shows a figure at either cigar store; one returns only where a photograph shows it.',
+    ] },
   { v: 3595, ts: '2026-12-07T00:29:13.579Z', date: 'Dec 6, 2026, 6:29 PM CT', title: '1871 streets look lived in: weathered walls, signs, goods', kind: 'improvement',
     items: [
       'Walls show mud splash, soot streaks and worn paint; roofs are tar, gravel, tin or shingle, each house its own.',
