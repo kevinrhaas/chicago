@@ -325,7 +325,11 @@ WIDE_RANGE_YEARS = 12
 # under it the local part-1 gate read 742.5. Since T-3611 (SITE-BUDGET §20) production's other
 # content is about 138.5 MiB, so 746 + 138.5 = 884.5 MiB, 69 MiB under the deploy's 953.674 MiB
 # limit. docs/SITE-BUDGET.md §21.
-SITE_BUDGET_MB = 746
+# T-4051, 2026-12-07, 746 -> 748 MiB: dev's own growth (T-4049's 1904 time-stream events, the
+# character creator's whiskers and haircuts, T-4052) took dev to about 746.03 MiB with no PR on
+# it, so every open PR failed this line. 748 + 138.5 = 886.5 MiB, 67 MiB under the deploy's
+# 953.674 MiB limit. docs/SITE-BUDGET.md §22.
+SITE_BUDGET_MB = 748
 # Warn at 90 % of it. See run_site_check for why this band exists (T-0722).
 SITE_WARN_FRACTION = 0.90
 # Identical files smaller than this are not worth a merge refusal (T-0722).
