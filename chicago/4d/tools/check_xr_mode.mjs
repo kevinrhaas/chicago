@@ -268,7 +268,7 @@ check('the page\'s pointer does not take the controls from a headset session', (
 
 // Run the actual registration, including its live enabled callback, with the
 // imported capture handler. No copied predicate can hide a missing main.js guard.
-assert.match(main, /import \{ createDesktopKeyCapture \} from '\.\/controls\/keyboard\.js';/);
+assert.match(main, /import \{ createDesktopKeyCapture(?:, \w+)* \} from '\.\/controls\/keyboard\.js';/);
 const registrations = [...main.matchAll(/window\.addEventListener\('keydown', createDesktopKeyCapture\(\{[\s\S]*?\}\), \{ capture: true \}\);/g)];
 assert.equal(registrations.length, 1, 'main registers exactly one desktop key capture');
 const keyWiring = registrations[0][0];

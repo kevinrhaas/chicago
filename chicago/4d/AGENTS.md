@@ -218,12 +218,19 @@ or blood shown).
   The moment itself is left to the stop's text; the dead are shown only lying still afterwards. The owner,
   2026-11-15, for the adults tellings of the 1812 battle and the Lalime killing: *"this one is targeted at
   adults and shows everything incredibly graphically"*, *"We can alter some of these internal rules to
-  accomplish this goal"*. An adults jaunt (hidden until the visitor says in Settings they are 18 or over,
-  warned before it starts, never in a teacher's handout; shown to the visitor as "18+") may stage the fighting
+  accomplish this goal"*. An adults jaunt (the full telling, marked "Adult"; never in a teacher's handout or a
+  class) may stage the fighting
   from its accounts (L-1812-adult-jaunts), and the scalping of the dead (owner, 2026-11-15: *"Yes scalpings did
   occur so we want to be honest about it"*), and their blood and wounds (`wound` beats, human-blood.js), but still
   shows no child struck or wounded; other mutilation of the dead is told. Native men waiting before the attack are each their own card, the unnamed
   graded "likely" as their card already says.
+- **The full (M) telling is the default** (the owner, 2026-12-07: *"11-13 will be our 'default' telling language
+  but with the most graphic content"*, *"this application will be rated M"*, *"make M read Adult and that can be the
+  default"*; T-4051). The reading age Adult (id `18+`) is the default, and under it, or with none picked, each jaunt
+  is listed and started in its `audience: "adults"` telling, marked Adult, written to MEASURE at grades 6-8 (ages
+  11-13, tools/jaunt_reading_level.py). A picked younger age
+  still gets its own student telling, and a class's age cap never reaches the M tellings. Every other telling
+  (3-5, 6-8, 9-10, 11-12) is kept.
 
 The owner's 2026-10-18 transport request includes period-clothed drivers, riders,
 people standing near horses/carriages and walking streets at photographic quality.

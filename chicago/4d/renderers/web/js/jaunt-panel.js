@@ -3,7 +3,7 @@ import { claimPresentation } from './jaunt-context.js';
 import { PACES } from './travel-settings.js';
 import { formatEstimate } from './travel-estimate.js';
 import { groupIcon, groupOf, groupSlot, icon } from './menu-icons.js';
-import { ambienceLabel } from './jaunt-menu.js';
+import { ambienceLabel, matureTag } from './jaunt-menu.js';
 import { clockText } from './jaunt-pace.js';
 import { readingTabs, forgetAge, levelOfGrade, WRITTEN } from './reading-level.js';
 import { narrationScripts } from './narration.js';
@@ -467,12 +467,9 @@ export function createJauntPanel({ destinations, actions, catalogRow = () => nul
    * at stop 1 later in the outing, the opening folds away.
    */
   const adultsTelling = () => state?.jaunt?.audience === 'adults';
-  function adultsTag() {
-    const tag = node('span', '18+', 'jaunt-adults');
-    tag.title = state.jaunt.content_warning || '18+: the fighting is shown';
-    tag.setAttribute('aria-label', 'For adults, 18 and over');
-    return tag;
-  }
+  // T-4051 (the owner, 2026-12-07): a full telling is marked Adult (first "M"), not 18+: it is the
+  // default telling, written for ages 11-13 with the violence of the history shown.
+  function adultsTag() { return matureTag(state.jaunt, node); }
   function welcome(opening) {
     // T-3584: the welcome names the jaunt's menu group, as its card does.
     const row = catalogRow(state.jaunt.id) || {}, family = groupOf(row);

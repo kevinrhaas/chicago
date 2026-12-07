@@ -1,0 +1,2451 @@
+{
+  "type": "FeatureCollection",
+  "coordinate_system": "local_enu_m",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "michigan_roosevelt_north",
+      "properties": {
+        "id": "michigan_roosevelt_north",
+        "name": "South Michigan Avenue",
+        "district": "roosevelt",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "rand_mcnally_century_progress_road_map_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1139.3,
+            -1925.8
+          ],
+          [
+            1139.3,
+            -2065.8
+          ],
+          [
+            1135.3,
+            -2157.8
+          ],
+          [
+            1135.3,
+            -2277.8
+          ],
+          [
+            1139.3,
+            -2409.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "roosevelt_west_grid",
+      "properties": {
+        "id": "roosevelt_west_grid",
+        "name": "Roosevelt Road west of Illinois Central",
+        "district": "roosevelt",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "rand_mcnally_century_progress_road_map_1933",
+          "century_progress_visitor_guide_june_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1135.3,
+            -2157.8
+          ],
+          [
+            1247.3,
+            -2157.8
+          ],
+          [
+            1299.3,
+            -2161.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "roosevelt_field_museum_approach",
+      "properties": {
+        "id": "roosevelt_field_museum_approach",
+        "name": "Roosevelt Road at Field Museum",
+        "district": "roosevelt",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "sanborn_1933_century_progress",
+          "rand_mcnally_century_progress_road_map_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1379.3,
+            -2105.8
+          ],
+          [
+            1555.3,
+            -2109.8
+          ],
+          [
+            1595.3,
+            -2105.8
+          ],
+          [
+            1675.3,
+            -2089.8
+          ],
+          [
+            1759.3,
+            -2097.8
+          ],
+          [
+            1859.3,
+            -2117.8
+          ],
+          [
+            1939.3,
+            -2149.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cermak_roosevelt_west",
+      "properties": {
+        "id": "cermak_roosevelt_west",
+        "name": "Cermak Road (East 22nd Street)",
+        "district": "cermak_23rd",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "rand_mcnally_century_progress_road_map_1933",
+          "century_progress_visitor_guide_june_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1147.3,
+            -3757.8
+          ],
+          [
+            1271.3,
+            -3757.8
+          ],
+          [
+            1411.3,
+            -3757.8
+          ],
+          [
+            1475.3,
+            -3757.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cermak_23rd_crossing",
+      "properties": {
+        "id": "cermak_23rd_crossing",
+        "name": "Cermak Road approach to the 23rd Street entrance",
+        "district": "cermak_23rd",
+        "role": "rail_overpass",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "sanborn_1933_century_progress",
+          "rand_mcnally_century_progress_road_map_1933",
+          "kaufmann_fabry_century_progress_panorama_1933",
+          "century_progress_visitor_guide_june_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1475.3,
+            -3757.8
+          ],
+          [
+            1539.3,
+            -3777.8
+          ],
+          [
+            1607.3,
+            -3853.8
+          ],
+          [
+            1651.3,
+            -3905.8
+          ],
+          [
+            1739.3,
+            -3905.8
+          ],
+          [
+            1831.3,
+            -3877.8
+          ],
+          [
+            1903.3,
+            -3857.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "east_23rd_west_grid",
+      "properties": {
+        "id": "east_23rd_west_grid",
+        "name": "East 23rd Street",
+        "district": "cermak_23rd",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "century_progress_visitor_guide_june_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1155.3,
+            -3917.8
+          ],
+          [
+            1259.3,
+            -3917.8
+          ],
+          [
+            1339.3,
+            -3917.8
+          ],
+          [
+            1427.3,
+            -3913.8
+          ],
+          [
+            1531.3,
+            -3909.8
+          ],
+          [
+            1655.3,
+            -3909.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "michigan_cermak",
+      "properties": {
+        "id": "michigan_cermak",
+        "name": "South Michigan Avenue",
+        "district": "cermak_23rd",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "rand_mcnally_century_progress_road_map_1933",
+          "century_progress_visitor_guide_june_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1147.3,
+            -3613.8
+          ],
+          [
+            1147.3,
+            -3757.8
+          ],
+          [
+            1151.3,
+            -3917.8
+          ],
+          [
+            1151.3,
+            -3997.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cottage_grove_cermak",
+      "properties": {
+        "id": "cottage_grove_cermak",
+        "name": "South Cottage Grove Avenue",
+        "district": "cermak_23rd",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "century_progress_visitor_guide_june_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1271.3,
+            -3757.8
+          ],
+          [
+            1339.3,
+            -3917.8
+          ],
+          [
+            1411.3,
+            -4081.8
+          ],
+          [
+            1427.3,
+            -4141.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "east_31st_west_grid",
+      "properties": {
+        "id": "east_31st_west_grid",
+        "name": "East 31st Street",
+        "district": "thirty_first",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "sanborn_1933_century_progress",
+          "rand_mcnally_century_progress_road_map_1933",
+          "century_progress_visitor_guide_june_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1451.3,
+            -5369.8
+          ],
+          [
+            1603.3,
+            -5369.8
+          ],
+          [
+            1747.3,
+            -5365.8
+          ],
+          [
+            1919.3,
+            -5361.8
+          ],
+          [
+            2067.3,
+            -5361.8
+          ],
+          [
+            2203.3,
+            -5361.8
+          ],
+          [
+            2271.3,
+            -5365.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "east_30th_west_inset",
+      "properties": {
+        "id": "east_30th_west_inset",
+        "name": "East 30th Street vicinity",
+        "district": "thirty_first",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": []
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1455.3,
+            -5225.8
+          ],
+          [
+            1603.3,
+            -5225.8
+          ],
+          [
+            1747.3,
+            -5221.8
+          ],
+          [
+            1891.3,
+            -5217.8
+          ],
+          [
+            2007.3,
+            -5185.8
+          ],
+          [
+            2147.3,
+            -5145.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "east_32nd_west_inset",
+      "properties": {
+        "id": "east_32nd_west_inset",
+        "name": "East 32nd Street vicinity",
+        "district": "thirty_first",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": []
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1459.3,
+            -5565.8
+          ],
+          [
+            1607.3,
+            -5565.8
+          ],
+          [
+            1759.3,
+            -5561.8
+          ],
+          [
+            1935.3,
+            -5561.8
+          ],
+          [
+            2059.3,
+            -5545.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cottage_grove_31st",
+      "properties": {
+        "id": "cottage_grove_31st",
+        "name": "South Cottage Grove Avenue",
+        "district": "thirty_first",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "century_progress_visitor_guide_june_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1891.3,
+            -5153.8
+          ],
+          [
+            1919.3,
+            -5237.8
+          ],
+          [
+            1963.3,
+            -5365.8
+          ],
+          [
+            2015.3,
+            -5521.8
+          ],
+          [
+            2059.3,
+            -5625.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illinois_central_rail",
+      "properties": {
+        "id": "illinois_central_rail",
+        "name": "Illinois Central Railroad corridor",
+        "district": "rail",
+        "role": "rail_corridor",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "sanborn_1933_century_progress",
+          "rand_mcnally_century_progress_road_map_1933",
+          "kaufmann_fabry_century_progress_panorama_1933",
+          "century_progress_visitor_guide_june_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1299.3,
+            -1917.8
+          ],
+          [
+            1339.3,
+            -2113.8
+          ],
+          [
+            1411.3,
+            -2325.8
+          ],
+          [
+            1503.3,
+            -2573.8
+          ],
+          [
+            1587.3,
+            -2837.8
+          ],
+          [
+            1635.3,
+            -2989.8
+          ],
+          [
+            1687.3,
+            -3201.8
+          ],
+          [
+            1727.3,
+            -3461.8
+          ],
+          [
+            1779.3,
+            -3709.8
+          ],
+          [
+            1799.3,
+            -3873.8
+          ],
+          [
+            1839.3,
+            -4085.8
+          ],
+          [
+            1931.3,
+            -4377.8
+          ],
+          [
+            2007.3,
+            -4621.8
+          ],
+          [
+            2059.3,
+            -4869.8
+          ],
+          [
+            2119.3,
+            -5069.8
+          ],
+          [
+            2171.3,
+            -5265.8
+          ],
+          [
+            2199.3,
+            -5369.8
+          ],
+          [
+            2287.3,
+            -5577.8
+          ],
+          [
+            2363.3,
+            -5793.8
+          ],
+          [
+            2463.3,
+            -6021.8
+          ],
+          [
+            2575.3,
+            -6225.8
+          ],
+          [
+            2695.3,
+            -6409.8
+          ],
+          [
+            2791.3,
+            -6613.8
+          ],
+          [
+            2911.3,
+            -6793.8
+          ],
+          [
+            3011.3,
+            -6969.8
+          ],
+          [
+            3107.3,
+            -7161.8
+          ],
+          [
+            3247.3,
+            -7385.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "leif_eriksen_north",
+      "properties": {
+        "id": "leif_eriksen_north",
+        "name": "Leif Eriksen Drive",
+        "district": "fairgrounds",
+        "role": "fair_drive",
+        "describes": "1933-04",
+        "sources": [
+          "sanborn_1933_century_progress"
+        ],
+        "checked_in_1933": []
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1968.095,
+            -2395.944
+          ],
+          [
+            1968.888,
+            -2458.624
+          ],
+          [
+            1969.19,
+            -2529.289
+          ],
+          [
+            1969.934,
+            -2599.842
+          ],
+          [
+            1972.354,
+            -2685.691
+          ],
+          [
+            1972.262,
+            -2772.176
+          ],
+          [
+            1973.792,
+            -2811.089
+          ],
+          [
+            1970.573,
+            -2821.338
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "leif_eriksen_exhibits",
+      "properties": {
+        "id": "leif_eriksen_exhibits",
+        "name": "Leif Eriksen Drive",
+        "district": "fairgrounds",
+        "role": "fair_drive",
+        "describes": "1933-04",
+        "sources": [
+          "sanborn_1933_century_progress"
+        ],
+        "checked_in_1933": []
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1985.853,
+            -3182.492
+          ],
+          [
+            1980.814,
+            -3224.642
+          ],
+          [
+            1982.198,
+            -3287.172
+          ],
+          [
+            1980.087,
+            -3366.309
+          ],
+          [
+            1981.522,
+            -3444.547
+          ],
+          [
+            1990.194,
+            -3520.951
+          ],
+          [
+            1995.121,
+            -3559.004
+          ],
+          [
+            2002.313,
+            -3588.622
+          ],
+          [
+            2036.293,
+            -3650.752
+          ],
+          [
+            2075.218,
+            -3710.057
+          ],
+          [
+            2113.51,
+            -3756.946
+          ],
+          [
+            2140.655,
+            -3819.394
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "leif_eriksen_midway_west",
+      "properties": {
+        "id": "leif_eriksen_midway_west",
+        "name": "Leif Eriksen Drive",
+        "district": "fairgrounds",
+        "role": "fair_drive",
+        "describes": "1933-04",
+        "sources": [
+          "sanborn_1933_century_progress"
+        ],
+        "checked_in_1933": []
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2139.363,
+            -3819.879
+          ],
+          [
+            2126.015,
+            -3898.719
+          ],
+          [
+            2109.515,
+            -3962.638
+          ],
+          [
+            2092.817,
+            -4010.887
+          ],
+          [
+            2088.31,
+            -4057.618
+          ],
+          [
+            2087.922,
+            -4120.598
+          ],
+          [
+            2101.673,
+            -4167.418
+          ],
+          [
+            2128.406,
+            -4228.241
+          ],
+          [
+            2157.759,
+            -4299.404
+          ],
+          [
+            2170.248,
+            -4321.391
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "leif_eriksen_midway_east",
+      "properties": {
+        "id": "leif_eriksen_midway_east",
+        "name": "Leif Eriksen Drive",
+        "district": "fairgrounds",
+        "role": "fair_drive",
+        "describes": "1933-04",
+        "sources": [
+          "sanborn_1933_century_progress"
+        ],
+        "checked_in_1933": []
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2213.393,
+            -4451.941
+          ],
+          [
+            2219.5,
+            -4466.114
+          ],
+          [
+            2256.24,
+            -4558.985
+          ],
+          [
+            2285.476,
+            -4639.61
+          ],
+          [
+            2312.073,
+            -4727.192
+          ],
+          [
+            2324.739,
+            -4769.728
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "leif_eriksen_south",
+      "properties": {
+        "id": "leif_eriksen_south",
+        "name": "Leif Eriksen Drive",
+        "district": "fairgrounds",
+        "role": "fair_drive",
+        "describes": "1933-04",
+        "sources": [
+          "sanborn_1933_century_progress"
+        ],
+        "checked_in_1933": []
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2321.969,
+            -4770.587
+          ],
+          [
+            2342.214,
+            -4859.779
+          ],
+          [
+            2362.755,
+            -4948.896
+          ],
+          [
+            2383.443,
+            -5037.975
+          ],
+          [
+            2403.146,
+            -5119.444
+          ],
+          [
+            2418.611,
+            -5170.546
+          ],
+          [
+            2431.319,
+            -5214.487
+          ],
+          [
+            2444.421,
+            -5266.188
+          ],
+          [
+            2456.537,
+            -5310.278
+          ],
+          [
+            2471.333,
+            -5359.978
+          ],
+          [
+            2492.641,
+            -5434.752
+          ],
+          [
+            2506.382,
+            -5478.43
+          ],
+          [
+            2528.94,
+            -5551.316
+          ],
+          [
+            2548.936,
+            -5609.129
+          ],
+          [
+            2579.727,
+            -5702.094
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "leif_eriksen_entrance",
+      "properties": {
+        "id": "leif_eriksen_entrance",
+        "name": "Leif Eriksen Drive",
+        "district": "fairgrounds",
+        "role": "fair_drive",
+        "describes": "1933-04",
+        "sources": [
+          "sanborn_1933_century_progress"
+        ],
+        "checked_in_1933": []
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2576.514,
+            -5703.065
+          ],
+          [
+            2623.549,
+            -5836.559
+          ],
+          [
+            2641.576,
+            -5890.942
+          ],
+          [
+            2669.057,
+            -5954.719
+          ],
+          [
+            2699.227,
+            -6027.247
+          ],
+          [
+            2730.786,
+            -6094.707
+          ],
+          [
+            2762.866,
+            -6163.607
+          ],
+          [
+            2794.435,
+            -6234.209
+          ],
+          [
+            2821.305,
+            -6291.853
+          ],
+          [
+            2849.357,
+            -6349.197
+          ],
+          [
+            2873.833,
+            -6398.016
+          ],
+          [
+            2882.599,
+            -6411.515
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "field_museum_west_survey",
+      "properties": {
+        "id": "field_museum_west_survey",
+        "name": "Field Museum west grounds",
+        "role": "spot_elevation_reading",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "elevation_ft": 612,
+        "elevation_datum": "mean sea level (as printed on the 1929 USGS sheet)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1615.3,
+          -2397.8
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "field_museum_east_survey",
+      "properties": {
+        "id": "field_museum_east_survey",
+        "name": "Field Museum east grounds",
+        "role": "spot_elevation_reading",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "elevation_ft": 611,
+        "elevation_datum": "mean sea level (as printed on the 1929 USGS sheet)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1935.3,
+          -2393.8
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "soldier_field_south_survey",
+      "properties": {
+        "id": "soldier_field_south_survey",
+        "name": "Soldier Field south",
+        "role": "spot_elevation_reading",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "elevation_ft": 591,
+        "elevation_datum": "mean sea level (as printed on the 1929 USGS sheet)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          1947.3,
+          -2921.8
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "northerly_island_hill_survey",
+      "properties": {
+        "id": "northerly_island_hill_survey",
+        "name": "Northerly Island mound",
+        "role": "spot_elevation_reading",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "elevation_ft": 601,
+        "elevation_datum": "mean sea level (as printed on the 1929 USGS sheet)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2403.3,
+          -2793.8
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "31st_park_contour_reading",
+      "properties": {
+        "id": "31st_park_contour_reading",
+        "name": "31st Street park contour",
+        "role": "contour_reading",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "elevation_ft": 590,
+        "elevation_datum": "mean sea level (as printed on the 1929 USGS sheet)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2463.3,
+          -5349.8
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "prairie_grid_indiana_16_18",
+      "properties": {
+        "id": "prairie_grid_indiana_16_18",
+        "name": "South Indiana Avenue",
+        "district": "prairie_avenue_context",
+        "role": "street",
+        "describes": "1933-07-01",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_20",
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [],
+        "alignment_confidence": "inferred",
+        "reused_alignment": {
+          "file": "data/street_grid/1904.json",
+          "row_id": "indiana_16_18",
+          "field": "carriageways[].quads_local_m"
+        },
+        "pre_fair_survey": "1926",
+        "survey_cross_track_offset_m": [
+          4.16,
+          5.29
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1262.6,
+            -2938.335
+          ],
+          [
+            1265.48,
+            -3218.72
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "prairie_grid_indiana_18_20",
+      "properties": {
+        "id": "prairie_grid_indiana_18_20",
+        "name": "South Indiana Avenue",
+        "district": "prairie_avenue_context",
+        "role": "street",
+        "describes": "1933-07-01",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_27",
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [],
+        "alignment_confidence": "inferred",
+        "reused_alignment": {
+          "file": "data/street_grid/1904.json",
+          "row_id": "indiana_18_20",
+          "field": "carriageways[].quads_local_m"
+        },
+        "pre_fair_survey": "1926",
+        "survey_cross_track_offset_m": [
+          4.87,
+          5.54
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1265.865,
+            -3198.275
+          ],
+          [
+            1269.24,
+            -3481.72
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "prairie_grid_indiana_20_22",
+      "properties": {
+        "id": "prairie_grid_indiana_20_22",
+        "name": "South Indiana Avenue",
+        "district": "prairie_avenue_context",
+        "role": "street",
+        "describes": "1933-07-01",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_35",
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [],
+        "alignment_confidence": "inferred",
+        "reused_alignment": {
+          "file": "data/street_grid/1904.json",
+          "row_id": "indiana_20_22",
+          "field": "carriageways[].quads_local_m"
+        },
+        "pre_fair_survey": "1926",
+        "survey_cross_track_offset_m": [
+          5.71,
+          6.94
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1268.45,
+            -3463.25
+          ],
+          [
+            1271.52,
+            -3770.19
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "prairie_grid_prairie_16_18",
+      "properties": {
+        "id": "prairie_grid_prairie_16_18",
+        "name": "South Prairie Avenue",
+        "district": "prairie_avenue_context",
+        "role": "street",
+        "describes": "1933-07-01",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_20",
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [],
+        "alignment_confidence": "inferred",
+        "reused_alignment": {
+          "file": "data/street_grid/1904.json",
+          "row_id": "prairie_16_18",
+          "field": "carriageways[].quads_local_m"
+        },
+        "pre_fair_survey": "1926",
+        "survey_cross_track_offset_m": [
+          2.95,
+          1.8
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1398.685,
+            -2937.39
+          ],
+          [
+            1401.98,
+            -3217.12
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "prairie_grid_prairie_18_20",
+      "properties": {
+        "id": "prairie_grid_prairie_18_20",
+        "name": "South Prairie Avenue",
+        "district": "prairie_avenue_context",
+        "role": "street",
+        "describes": "1933-07-01",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_28",
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [],
+        "alignment_confidence": "inferred",
+        "reused_alignment": {
+          "file": "data/street_grid/1904.json",
+          "row_id": "prairie_18_20",
+          "field": "carriageways[].quads_local_m"
+        },
+        "pre_fair_survey": "1926",
+        "survey_cross_track_offset_m": [
+          1.14,
+          1.02
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1401.76,
+            -3196.725
+          ],
+          [
+            1404.625,
+            -3482.2
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "prairie_grid_prairie_20_22",
+      "properties": {
+        "id": "prairie_grid_prairie_20_22",
+        "name": "South Prairie Avenue",
+        "district": "prairie_avenue_context",
+        "role": "street",
+        "describes": "1933-07-01",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_35",
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [],
+        "alignment_confidence": "inferred",
+        "reused_alignment": {
+          "file": "data/street_grid/1904.json",
+          "row_id": "prairie_20_22",
+          "field": "carriageways[].quads_local_m"
+        },
+        "pre_fair_survey": "1926",
+        "survey_cross_track_offset_m": [
+          1.56,
+          1.14
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1404.615,
+            -3461.89
+          ],
+          [
+            1407.195,
+            -3768.24
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "prairie_grid_calumet_18_20",
+      "properties": {
+        "id": "prairie_grid_calumet_18_20",
+        "name": "South Calumet Avenue",
+        "district": "prairie_avenue_context",
+        "role": "street",
+        "describes": "1933-07-01",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_28",
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [],
+        "alignment_confidence": "inferred",
+        "reused_alignment": {
+          "file": "data/street_grid/1904.json",
+          "row_id": "calumet_18_20",
+          "field": "carriageways[].quads_local_m"
+        },
+        "pre_fair_survey": "1926",
+        "survey_cross_track_offset_m": [
+          4.61,
+          0.27,
+          0.08
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1475.06,
+            -3205.625
+          ],
+          [
+            1479.88,
+            -3205.83
+          ],
+          [
+            1484.66,
+            -3206.265
+          ],
+          [
+            1489.28,
+            -3207.51
+          ],
+          [
+            1493.52,
+            -3209.74
+          ],
+          [
+            1497.125,
+            -3212.865
+          ],
+          [
+            1500.025,
+            -3216.65
+          ],
+          [
+            1502.38,
+            -3220.76
+          ],
+          [
+            1504.255,
+            -3225.14
+          ],
+          [
+            1505.71,
+            -3229.745
+          ],
+          [
+            1507.165,
+            -3234.355
+          ],
+          [
+            1508.615,
+            -3238.97
+          ],
+          [
+            1510.055,
+            -3243.58
+          ],
+          [
+            1511.505,
+            -3248.19
+          ],
+          [
+            1512.955,
+            -3252.8
+          ],
+          [
+            1514.415,
+            -3257.405
+          ],
+          [
+            1515.865,
+            -3262.02
+          ],
+          [
+            1517.32,
+            -3266.63
+          ],
+          [
+            1518.77,
+            -3271.24
+          ],
+          [
+            1520.225,
+            -3275.845
+          ],
+          [
+            1521.68,
+            -3280.455
+          ],
+          [
+            1523.13,
+            -3285.065
+          ],
+          [
+            1524.59,
+            -3289.675
+          ],
+          [
+            1526.04,
+            -3294.285
+          ],
+          [
+            1527.495,
+            -3298.89
+          ],
+          [
+            1528.945,
+            -3303.5
+          ],
+          [
+            1530.4,
+            -3308.11
+          ],
+          [
+            1531.855,
+            -3312.72
+          ],
+          [
+            1533.305,
+            -3317.33
+          ],
+          [
+            1534.765,
+            -3321.935
+          ],
+          [
+            1536.215,
+            -3326.545
+          ],
+          [
+            1537.52,
+            -3331.18
+          ],
+          [
+            1538.29,
+            -3335.895
+          ],
+          [
+            1538.51,
+            -3340.7
+          ],
+          [
+            1538.53,
+            -3345.535
+          ],
+          [
+            1538.55,
+            -3350.365
+          ],
+          [
+            1538.57,
+            -3355.195
+          ],
+          [
+            1538.595,
+            -3360.03
+          ],
+          [
+            1538.625,
+            -3364.86
+          ],
+          [
+            1538.65,
+            -3369.7
+          ],
+          [
+            1538.68,
+            -3374.53
+          ],
+          [
+            1538.71,
+            -3379.36
+          ],
+          [
+            1538.735,
+            -3384.195
+          ],
+          [
+            1538.765,
+            -3389.025
+          ],
+          [
+            1538.79,
+            -3393.86
+          ],
+          [
+            1538.815,
+            -3398.695
+          ],
+          [
+            1538.845,
+            -3403.525
+          ],
+          [
+            1538.87,
+            -3408.36
+          ],
+          [
+            1538.905,
+            -3413.19
+          ],
+          [
+            1538.945,
+            -3418.02
+          ],
+          [
+            1538.975,
+            -3422.855
+          ],
+          [
+            1539.01,
+            -3427.69
+          ],
+          [
+            1539.045,
+            -3432.525
+          ],
+          [
+            1539.085,
+            -3437.355
+          ],
+          [
+            1539.12,
+            -3442.185
+          ],
+          [
+            1539.155,
+            -3447.02
+          ],
+          [
+            1539.205,
+            -3451.85
+          ],
+          [
+            1539.265,
+            -3456.685
+          ],
+          [
+            1539.315,
+            -3461.52
+          ],
+          [
+            1539.365,
+            -3466.35
+          ],
+          [
+            1539.42,
+            -3471.18
+          ],
+          [
+            1539.475,
+            -3476.015
+          ],
+          [
+            1539.525,
+            -3480.845
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "prairie_grid_calumet_20_22",
+      "properties": {
+        "id": "prairie_grid_calumet_20_22",
+        "name": "South Calumet Avenue",
+        "district": "prairie_avenue_context",
+        "role": "street",
+        "describes": "1933-07-01",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_35",
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [],
+        "alignment_confidence": "inferred",
+        "reused_alignment": {
+          "file": "data/street_grid/1904.json",
+          "row_id": "calumet_20_22",
+          "field": "carriageways[].quads_local_m"
+        },
+        "pre_fair_survey": "1926",
+        "survey_cross_track_offset_m": [
+          0.44,
+          3.06
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1539.83,
+            -3460.535
+          ],
+          [
+            1542.215,
+            -3766.295
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "prairie_grid_e18th_indiana_prairie",
+      "properties": {
+        "id": "prairie_grid_e18th_indiana_prairie",
+        "name": "East 18th Street",
+        "district": "prairie_avenue_context",
+        "role": "street",
+        "describes": "1933-07-01",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_28",
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "rand_mcnally_century_progress_road_map_1933"
+        ],
+        "alignment_confidence": "inferred",
+        "reused_alignment": {
+          "file": "data/street_grid/1904.json",
+          "row_id": "e18th_indiana_prairie",
+          "field": "carriageways[].quads_local_m"
+        },
+        "pre_fair_survey": "1926",
+        "survey_cross_track_offset_m": [
+          1.36,
+          1.06
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1255.505,
+            -3208.61
+          ],
+          [
+            1411.77,
+            -3206.81
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "prairie_grid_e18th_prairie_calumet",
+      "properties": {
+        "id": "prairie_grid_e18th_prairie_calumet",
+        "name": "East 18th Street",
+        "district": "prairie_avenue_context",
+        "role": "street",
+        "describes": "1933-07-01",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_28",
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "rand_mcnally_century_progress_road_map_1933"
+        ],
+        "alignment_confidence": "inferred",
+        "reused_alignment": {
+          "file": "data/street_grid/1904.json",
+          "row_id": "e18th_prairie_calumet",
+          "field": "carriageways[].quads_local_m"
+        },
+        "pre_fair_survey": "1926",
+        "survey_cross_track_offset_m": [
+          0.38,
+          9.03
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1391.945,
+            -3206.31
+          ],
+          [
+            1475.075,
+            -3205.64
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "prairie_grid_e20th_indiana_calumet",
+      "properties": {
+        "id": "prairie_grid_e20th_indiana_calumet",
+        "name": "East 20th Street",
+        "district": "prairie_avenue_context",
+        "role": "street",
+        "describes": "1933-07-01",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_28",
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [],
+        "alignment_confidence": "inferred",
+        "reused_alignment": {
+          "file": "data/street_grid/1904.json",
+          "row_id": "e20th_indiana_calumet",
+          "field": "carriageways[].quads_local_m"
+        },
+        "pre_fair_survey": "1926",
+        "survey_cross_track_offset_m": [
+          4.6,
+          5.08
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1258.475,
+            -3473.51
+          ],
+          [
+            1549.965,
+            -3470.59
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "prairie_grid_e21st_indiana_calumet",
+      "properties": {
+        "id": "prairie_grid_e21st_indiana_calumet",
+        "name": "East 21st Street",
+        "district": "prairie_avenue_context",
+        "role": "street",
+        "describes": "1933-07-01",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_35",
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [],
+        "alignment_confidence": "inferred",
+        "reused_alignment": {
+          "file": "data/street_grid/1904.json",
+          "row_id": "e21st_indiana_calumet",
+          "field": "carriageways[].quads_local_m"
+        },
+        "pre_fair_survey": "1926",
+        "survey_cross_track_offset_m": [
+          4.64,
+          5.02
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1259.99,
+            -3608.515
+          ],
+          [
+            1551.02,
+            -3605.47
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "prairie_context_1904_row_35",
+      "properties": {
+        "id": "prairie_context_1904_row_35",
+        "name": "South Michigan Avenue",
+        "district": "prairie_avenue_context",
+        "role": "street",
+        "describes": "1933-07-01",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_20",
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "rand_mcnally_century_progress_road_map_1933"
+        ],
+        "alignment_confidence": "inferred",
+        "reused_alignment": {
+          "file": "data/context/1904.json",
+          "row_index_zero_based": 35,
+          "stored_row": [
+            1199.3,
+            -6502.2,
+            1088.4,
+            -209.1,
+            26,
+            0
+          ],
+          "clip_n_m": [
+            -3500,
+            -2930
+          ]
+        },
+        "pre_fair_survey": "1926",
+        "survey_cross_track_offset_m": [
+          1.94,
+          1.12
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1146.3938043253722,
+            -3500.0
+          ],
+          [
+            1136.3489933419141,
+            -2930.0
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "prairie_context_1904_row_38",
+      "properties": {
+        "id": "prairie_context_1904_row_38",
+        "name": "South Prairie Avenue",
+        "district": "prairie_avenue_context",
+        "role": "street",
+        "describes": "1933-07-01",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_35",
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [],
+        "alignment_confidence": "inferred",
+        "reused_alignment": {
+          "file": "data/context/1904.json",
+          "row_index_zero_based": 38,
+          "stored_row": [
+            1460.5,
+            -6497.5,
+            1412.4,
+            -3768.4,
+            28,
+            0
+          ],
+          "clip_n_m": [
+            -3920,
+            -3774
+          ]
+        },
+        "pre_fair_survey": "1926",
+        "survey_cross_track_offset_m": [
+          5.27,
+          4.78
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1415.0719284745887,
+            -3920.0
+          ],
+          [
+            1412.4986992048662,
+            -3774.0
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "prairie_context_1904_row_62",
+      "properties": {
+        "id": "prairie_context_1904_row_62",
+        "name": "East 21st Street",
+        "district": "prairie_avenue_context",
+        "role": "street",
+        "describes": "1933-07-01",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_35",
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [],
+        "alignment_confidence": "inferred",
+        "reused_alignment": {
+          "file": "data/context/1904.json",
+          "row_index_zero_based": 62,
+          "stored_row": [
+            -1594.0,
+            -3660.0,
+            1259.8,
+            -3609.7,
+            67,
+            0
+          ],
+          "west_join_row_zero_based": 35
+        },
+        "pre_fair_survey": "1926",
+        "survey_cross_track_offset_m": [
+          8.95,
+          8.02
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1148.361603433861,
+            -3611.6641710516774
+          ],
+          [
+            1259.8,
+            -3609.7
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "prairie_context_1904_row_63",
+      "properties": {
+        "id": "prairie_context_1904_row_63",
+        "name": "East 21st Street",
+        "district": "prairie_avenue_context",
+        "role": "street",
+        "describes": "1933-07-01",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_35",
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [],
+        "alignment_confidence": "inferred",
+        "reused_alignment": {
+          "file": "data/context/1904.json",
+          "row_index_zero_based": 63,
+          "stored_row": [
+            1551.2,
+            -3604.6,
+            1628.4,
+            -3603.2,
+            67,
+            0
+          ]
+        },
+        "pre_fair_survey": "1926",
+        "survey_cross_track_offset_m": [
+          4.11,
+          3.31
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1551.2,
+            -3604.6
+          ],
+          [
+            1628.4,
+            -3603.2
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "prairie_context_1904_row_64",
+      "properties": {
+        "id": "prairie_context_1904_row_64",
+        "name": "East 20th Street",
+        "district": "prairie_avenue_context",
+        "role": "street",
+        "describes": "1933-07-01",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_28",
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [],
+        "alignment_confidence": "inferred",
+        "reused_alignment": {
+          "file": "data/context/1904.json",
+          "row_index_zero_based": 64,
+          "stored_row": [
+            -1596.4,
+            -3524.9,
+            1258.3,
+            -3474.6,
+            68,
+            0
+          ],
+          "west_join_row_zero_based": 35
+        },
+        "pre_fair_survey": "1926",
+        "survey_cross_track_offset_m": [
+          4.75,
+          4.87
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1145.9810695072813,
+            -3476.5790668735012
+          ],
+          [
+            1258.3,
+            -3474.6
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "prairie_context_1904_row_65",
+      "properties": {
+        "id": "prairie_context_1904_row_65",
+        "name": "East 20th Street",
+        "district": "prairie_avenue_context",
+        "role": "street",
+        "describes": "1933-07-01",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_28",
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [],
+        "alignment_confidence": "inferred",
+        "reused_alignment": {
+          "file": "data/context/1904.json",
+          "row_index_zero_based": 65,
+          "stored_row": [
+            1550.2,
+            -3469.5,
+            1586.0,
+            -3468.8,
+            68,
+            0
+          ]
+        },
+        "pre_fair_survey": "1926",
+        "survey_cross_track_offset_m": [
+          5.03,
+          4.72
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1550.2,
+            -3469.5
+          ],
+          [
+            1586.0,
+            -3468.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "prairie_context_1904_row_66",
+      "properties": {
+        "id": "prairie_context_1904_row_66",
+        "name": "East 18th Street",
+        "district": "prairie_avenue_context",
+        "role": "street",
+        "describes": "1933-07-01",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_28",
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "rand_mcnally_century_progress_road_map_1933"
+        ],
+        "alignment_confidence": "inferred",
+        "reused_alignment": {
+          "file": "data/context/1904.json",
+          "row_index_zero_based": 66,
+          "stored_row": [
+            -1601.1,
+            -3259.4,
+            1255.3,
+            -3209.1,
+            69,
+            0
+          ],
+          "west_join_row_zero_based": 35
+        },
+        "pre_fair_survey": "1926",
+        "survey_cross_track_offset_m": [
+          0.82,
+          1.73
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1141.3028023365803,
+            -3211.1074425999404
+          ],
+          [
+            1255.3,
+            -3209.1
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "oakwood_39th_grid",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1706.33,
+            -7120.33
+          ],
+          [
+            2054.83,
+            -7120.71
+          ],
+          [
+            2347.4,
+            -7118.07
+          ],
+          [
+            2422.46,
+            -7116.16
+          ],
+          [
+            2499.0,
+            -7088.85
+          ],
+          [
+            2537.31,
+            -7071.38
+          ],
+          [
+            2629.22,
+            -7031.49
+          ],
+          [
+            2737.74,
+            -6982.84
+          ],
+          [
+            2836.08,
+            -6935.38
+          ],
+          [
+            2866.73,
+            -6920.39
+          ]
+        ]
+      },
+      "properties": {
+        "id": "oakwood_39th_grid",
+        "name": "Oakwood Boulevard (39th Street approach)",
+        "role": "street",
+        "district": "oakwood",
+        "describes": "1933-07",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [
+          "rand_mcnally_century_progress_road_map_1933",
+          "century_progress_visitor_guide_june_1933"
+        ],
+        "note": "Centreline reads the July 1933 chart's street sides."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "oakwood_39th_cottage_grove",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2389.74,
+            -6621.62
+          ],
+          [
+            2430.73,
+            -6737.59
+          ],
+          [
+            2466.8,
+            -6834.45
+          ],
+          [
+            2499.16,
+            -6918.59
+          ],
+          [
+            2524.12,
+            -6975.97
+          ],
+          [
+            2531.43,
+            -7014.15
+          ],
+          [
+            2537.31,
+            -7071.38
+          ],
+          [
+            2568.68,
+            -7121.19
+          ],
+          [
+            2594.9,
+            -7179.86
+          ],
+          [
+            2626.11,
+            -7250.01
+          ]
+        ]
+      },
+      "properties": {
+        "id": "oakwood_39th_cottage_grove",
+        "name": "South Cottage Grove Avenue",
+        "role": "street",
+        "district": "oakwood",
+        "describes": "1933-07",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [
+          "rand_mcnally_century_progress_road_map_1933",
+          "century_progress_visitor_guide_june_1933"
+        ],
+        "note": "Centreline reads the July 1933 chart's street sides."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "oakwood_39th_viaduct",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2866.73,
+            -6920.39
+          ],
+          [
+            2929.31,
+            -6890.42
+          ],
+          [
+            2980.36,
+            -6869.25
+          ]
+        ]
+      },
+      "properties": {
+        "id": "oakwood_39th_viaduct",
+        "name": "Oakwood Boulevard over the Illinois Central",
+        "role": "rail_overpass",
+        "district": "oakwood",
+        "describes": "1933-07",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [
+          "rand_mcnally_century_progress_road_map_1933",
+          "century_progress_visitor_guide_june_1933"
+        ],
+        "note": "The July 1933 chart and the 1933 Rand McNally inset show the rail crossing. Use an elevated deck when its grade is established."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "oakwood_lakeside_approach",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2980.36,
+            -6869.25
+          ],
+          [
+            3015.94,
+            -6873.36
+          ],
+          [
+            3045.07,
+            -6888.85
+          ],
+          [
+            3078.09,
+            -6894.21
+          ],
+          [
+            3116.37,
+            -6879.28
+          ],
+          [
+            3153.42,
+            -6860.53
+          ],
+          [
+            3177.74,
+            -6841.67
+          ],
+          [
+            3188.1,
+            -6820.16
+          ],
+          [
+            3183.16,
+            -6802.33
+          ],
+          [
+            3168.0,
+            -6790.77
+          ],
+          [
+            3148.91,
+            -6791.88
+          ],
+          [
+            3128.47,
+            -6801.87
+          ]
+        ]
+      },
+      "properties": {
+        "id": "oakwood_lakeside_approach",
+        "name": "Oakwood Boulevard lakeside approach",
+        "role": "street",
+        "district": "oakwood",
+        "describes": "1933-07",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [
+          "rand_mcnally_century_progress_road_map_1933",
+          "century_progress_visitor_guide_june_1933"
+        ],
+        "note": "Centrelines follow the southern branch of the lakeside turning road. The northern inlet bridges remain archive geometry."
+      }
+    }
+  ]
+}

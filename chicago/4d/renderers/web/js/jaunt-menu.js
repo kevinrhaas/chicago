@@ -34,6 +34,16 @@ export const ageLabel = (band) => (AGE_BANDS[band] ? `Ages ${AGE_BANDS[band]}` :
 /** T-3623: the grade filter's last pill picks the 18+ tellings (audience adults), which no grade pill lists. */
 export const ADULTS = '18+';
 const isAdults = (row) => row?.audience === 'adults';
+/** T-4051 (the owner, 2026-12-07: "they can see the most robust telling with M for mature
+ *  items"): the mark a full telling carries on its card, its first page and its age tab. */
+export const MATURE = 'Adult';
+export const MATURE_TITLE = 'Adult: told in full, the violence of the history shown';
+export function matureTag(row, node) {
+  const tag = node('span', MATURE, 'jaunt-adults');
+  tag.title = [MATURE_TITLE, row?.content_warning && row.content_warning !== 'Told in full, for adults.' ? row.content_warning : ''].filter(Boolean).join('. ');
+  tag.setAttribute('aria-label', 'Adult telling');
+  return tag;
+}
 const gradeOf = (row) => (isAdults(row) ? '' : row.grade_band);
 function placeOrder(a, b) {
   const kind = (r) => { const i = GROUPS.indexOf(groupOf(r)); return i < 0 ? GROUPS.length : i; };
@@ -76,7 +86,7 @@ export function filterJaunts(rows, query = '', group = '', grade = '', listen = 
   const byId = new Map(rows.map(row => [row.id, row]));
   return rows.filter(row => (!group || groupOf(row) === group) && (!grade || (grade === ADULTS ? isAdults(row) : gradeOf(row) === grade))
     && want.every((l) => hears(row, l.id)) && words.every(word =>
-    `${row.title} ${row.premise} ${row.category} ${groupOf(row)} ${row.primary_family} ${isAdults(row) ? ADULTS : `${gradeLabel(row.grade_band)} ${ageLabel(row.grade_band)}`} ${LISTENS.filter((l) => hears(row, l.id)).map((l) => l.tag).join(' ')}`.toLocaleLowerCase().includes(word)))
+    `${row.title} ${row.premise} ${row.category} ${groupOf(row)} ${row.primary_family} ${isAdults(row) ? `${ADULTS} ${MATURE} mature` : `${gradeLabel(row.grade_band)} ${ageLabel(row.grade_band)}`} ${LISTENS.filter((l) => hears(row, l.id)).map((l) => l.tag).join(' ')}`.toLocaleLowerCase().includes(word)))
     .sort((a, b) => jauntOrder(a, b, row => byId.get(row.version_of)));
 }
 
@@ -91,7 +101,8 @@ export function filterJaunts(rows, query = '', group = '', grade = '', listen = 
  * still listed ONCE: in the telling for the highest band picked that it has (the owner: "every
  * card gets level tabs, highest level default"), its other tellings a tab away inside the card
  * (`tellingsOf`). `ok(row)` (the Listen picks) prefers, among the picked bands, a telling it
- * accepts. Order is kept; a search or a group filter runs first.
+ * accepts. Order is kept; a search or a group filter runs first. T-4051: with no band picked,
+ * the full (M) telling where there is one, else the jaunt itself.
  */
 const bandRank = (band) => (band === ADULTS ? GRADE_BANDS.length : GRADE_BANDS.indexOf(band));
 export function oneTellingEach(rows, grade = '', ok = () => true) {
@@ -105,7 +116,9 @@ export function oneTellingEach(rows, grade = '', ok = () => true) {
   const keep = new Set();
   for (const tellings of groups.values()) {
     const base = tellings.find((r) => !r.version_of) || tellings[0];
-    if (!want.length) { keep.add(base); continue; }
+    // T-4051 (the owner, 2026-12-07): with no age picked, the default telling is the full one,
+    // marked Adult, where the jaunt has one (`rows` holds it only while the reader may see it).
+    if (!want.length) { const full = tellings.find(isAdults); keep.add([full, base].filter(Boolean).find(ok) || full || base); continue; }
     const picks = want.map((g) => (g === ADULTS ? tellings.find(isAdults) : tellings.find((r) => gradeOf(r) === g)) || base);
     keep.add(picks.find(ok) || picks[0]);
   }
@@ -192,7 +205,7 @@ export function createJauntMenu({ root, estimate, onStart, onPreview, plateFor =
     const mine = new Set(choice.get());
     for (const other of all) {
       const age = ageOfTelling(other), on = other.id === row.id;
-      const tab = button(levelLabel(age), () => {
+      const tab = button(isAdults(other) ? MATURE : levelLabel(age), () => {
         if (on) return;
         told.set(row.version_of || row.id, other.id);
         open.delete(row.id); open.add(other.id);
@@ -201,7 +214,7 @@ export function createJauntMenu({ root, estimate, onStart, onPreview, plateFor =
         swapped?.querySelector('.jaunt-tellings')?.querySelector('[aria-selected="true"]')?.focus({ preventScroll: true });
       }, 'reading-tab');
       tab.setAttribute('role', 'tab'); tab.setAttribute('aria-selected', String(on)); tab.tabIndex = on ? 0 : -1;
-      tab.setAttribute('aria-label', age === WRITTEN ? 'Ages 18 and over' : `Ages ${levelLabel(age)}`);
+      tab.setAttribute('aria-label', isAdults(other) ? 'Adult telling, told in full' : age === WRITTEN ? 'Adult' : `Ages ${levelLabel(age)}`);
       tab.title = [tab.getAttribute('aria-label'), mine.has(age) ? 'your reading age' : ''].filter(Boolean).join(' · ');
       if (mine.has(age)) tab.classList.add('reading-tab-yours');
       tab.dataset.readingAge = age; tab.dataset.telling = other.id; tab.dataset.section = section;
@@ -226,7 +239,8 @@ export function createJauntMenu({ root, estimate, onStart, onPreview, plateFor =
     }
     const body = node('div', '', 'jaunt-row-body'), head = node('div', '', 'jaunt-head');
     const title = node('h3', row.title); title.id = `jaunt-title-${section}-${row.id}`;
-    if (row.featured) title.append(node('span', '★', 'jaunt-star'));
+    // T-4051: the full (M) telling listed by default carries its jaunt's star.
+    if (row.featured || (isAdults(row) && rows.find((r) => r.id === row.version_of)?.featured)) title.append(node('span', '★', 'jaunt-star'));
     // The teen playtest (2026-12-05): a Start here mark on the one or two jaunts the list leads with.
     if (lead) head.append(node('p', 'Start here', 'jaunt-start-here'));
     head.append(title);
@@ -238,7 +252,7 @@ export function createJauntMenu({ root, estimate, onStart, onPreview, plateFor =
     const meta = node('p', '', 'jaunt-tags');
     meta.append(length);
     // The owner, 2026-11-15: an adults jaunt says so, and what it shows, before it is started.
-    if (row.audience === 'adults') { const tag = node('span', '18+', 'jaunt-adults'); tag.title = row.content_warning || '18+: the fighting is shown'; meta.append(tag); }
+    if (row.audience === 'adults') meta.append(matureTag(row, node));
     // T-3590: the school grades its words are written for.
     const grades = gradeLabel(gradeOf(row));
     if (grades) { const tag = node('span', grades, 'jaunt-grade'); tag.title = `Written for US school ${grades.toLowerCase()}`; meta.append(tag); }
@@ -399,11 +413,12 @@ export function createJauntMenu({ root, estimate, onStart, onPreview, plateFor =
       // T-3645: several ages may be picked; Any lets them all go.
       const pill = button('', () => { if (age) choice.toggle(age); else choice.clear(); }, 'jaunt-pill jaunt-grade-pill');
       const band = age ? bandOfAge(age) : '';
-      const label = age === WRITTEN ? 'Ages 18 and over' : age ? ageLabel(band) : 'Any age';
+      const label = age === WRITTEN ? 'Adult' : age ? ageLabel(band) : 'Any age';
       pill.append(node('span', age ? levelLabel(age) : 'Any'));
       pill.setAttribute('aria-label', label);
-      pill.title = age === WRITTEN ? (adults ? 'Each jaunt in its 18+ telling, where it has one' : 'Each jaunt as first told')
-        : age ? `Each jaunt as told for ${ageLabel(band).toLowerCase()} (${gradeLabel(band).toLowerCase()})` : 'Each jaunt as first told';
+      pill.title = age === WRITTEN ? (adults ? 'Each jaunt in its full telling, marked Adult, where it has one' : 'Each jaunt as first told')
+        : age ? `Each jaunt as told for ${ageLabel(band).toLowerCase()} (${gradeLabel(band).toLowerCase()})`
+          : adults ? 'Each jaunt in its full telling, marked Adult, where it has one' : 'Each jaunt as first told';
       pill.dataset.grade = band; pill.dataset.age = age; grades.append(pill);
     }
     grades.hidden = bands.length < 2;
