@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3602, ts: '2026-12-07T03:30:30.633Z', date: 'Dec 6, 2026, 9:30 PM CT', title: 'Archived the first 1893 Jackson Park map registration', kind: 'chore',
+    items: [
+      'The first shoreline and lagoon traces now have a reproducible period-map source and a checked local-coordinate fit.',
+    ] },
   { v: 3601, ts: '2026-12-07T03:05:28.995Z', date: 'Dec 6, 2026, 9:05 PM CT', title: 'A tidier loading screen, and 1871 called The Great Fire', kind: 'fix',
     items: [
       'The loading readings line up in one column of names and one of values; the download size is no longer cut short.',
