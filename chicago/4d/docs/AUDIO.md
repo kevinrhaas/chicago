@@ -243,6 +243,10 @@ Names are respelled for the voice in `data/narration/say.json` (the owner, 2026-
 Ouilmette said the French way, "Wilmette", not "oily-met"). A respelled line is voiced again on
 the next run without asking, since its plain performance changed.
 
+The narration workflow checks out only what the voicer needs. Everything `narrate_jaunts.mjs`
+imports must be in its sparse list (test_narration checks this). A change to the voicer or to the
+workflow runs it on dev. Until #2743, a missing `sound-walls.js` failed every run at its first import.
+
 ### Street talk — T-3812 (2026-11-27)
 
 The owner, 2026-11-27: *"Let's do great fire plus street talk"*. In 1904 the people about the
