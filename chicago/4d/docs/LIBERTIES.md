@@ -49718,3 +49718,13 @@ What is the book's, and what is ours:
 **Ticket:** T-4042.
 **Review:** Start on the mainland lagoon bank and follow the fair drive. Check the compass name and compare the road and rail bands with their alignments on the dated maps.
 **Recorded:** 2026-12-06.
+
+### L-1893-columbian-exposition-jaunt — A Day at the Columbian Exposition
+
+**Decision:** Guide visitors from the Ferris Wheel’s site on the Midway through the fair’s rail approaches and water spaces, then back to the shops on 57th Street.
+**What is attested:** The fair maps and Department of Works drawing show the attractions, approaches, courts and waterways. An 1893 guide gives the elevated railway fare. Olmsted describes the design of the court and island. The 1895 Sanborn map and the later building survey document the shop row.
+**What is reconstructed:** The route order, dry viewing positions, camera directions, reading times and route card belong to the tour. The wheel, stations, exhibit halls, Water Gate, piers, bridges and island buildings are historical sites in the tour.
+**How to resolve:** Update the view positions as more of the fair’s buildings, banks and crossings are based on larger plans and photographs.
+**Ticket:** T-4053.
+**Review:** Check each view against the period map. Compare the reconstructed shop row with the later survey and the fire insurance map.
+**Recorded:** 2026-12-07 (T-4053).

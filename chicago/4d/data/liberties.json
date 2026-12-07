@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1418,
+  "count": 1419,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -93693,6 +93693,44 @@
       ],
       "work_refs": [
         "T-4042"
+      ]
+    },
+    {
+      "id": "L-1893-columbian-exposition-jaunt",
+      "title": "A Day at the Columbian Exposition",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-07",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Guide visitors from the Ferris Wheel’s site on the Midway through the fair’s rail approaches and water spaces, then back to the shops on 57th Street."
+        },
+        {
+          "label": "What is attested",
+          "text": "The fair maps and Department of Works drawing show the attractions, approaches, courts and waterways. An 1893 guide gives the elevated railway fare. Olmsted describes the design of the court and island. The 1895 Sanborn map and the later building survey document the shop row."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The route order, dry viewing positions, camera directions, reading times and route card belong to the tour. The wheel, stations, exhibit halls, Water Gate, piers, bridges and island buildings are historical sites in the tour."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Update the view positions as more of the fair’s buildings, banks and crossings are based on larger plans and photographs."
+        },
+        {
+          "label": "Review",
+          "text": "Check each view against the period map. Compare the reconstructed shop row with the later survey and the fire insurance map."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-07 (T-4053)."
+        }
+      ],
+      "work_refs": [
+        "T-4053"
       ]
     },
     {
