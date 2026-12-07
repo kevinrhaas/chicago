@@ -1,9 +1,0 @@
-{
-  "title": "Jaunts open in their full Adult telling by default",
-  "kind": "change",
-  "items": [
-    "Adult is now the default reading age: each jaunt is told in full, in words for ages 11-13, the 1812 fighting and blood staged.",
-    "Pick a younger age in Settings for its own telling; every age's telling is kept.",
-    "Four full tellings were retold in plainer words to read at ages 11-13."
-  ]
-}

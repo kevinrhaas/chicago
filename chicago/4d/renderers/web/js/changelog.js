@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3628, ts: '2026-12-07T20:02:09.608Z', date: 'Dec 7, 2026, 2:02 PM CT', title: 'Jaunts open in their full Adult telling by default', kind: 'change',
+    items: [
+      'Adult is now the default reading age: each jaunt is told in full, in words for ages 11-13, the 1812 fighting and blood staged.',
+      'Pick a younger age in Settings for its own telling; every age\'s telling is kept.',
+      'Four full tellings were retold in plainer words to read at ages 11-13.',
+    ] },
   { v: 3627, ts: '2026-12-07T19:53:57.568Z', date: 'Dec 7, 2026, 1:53 PM CT', title: 'The town keeps moving: no more frozen walks', kind: 'fix',
     items: [
       'After Go to, the place\'s card no longer keeps your keys: W, A, S or D puts it away and you walk.',
