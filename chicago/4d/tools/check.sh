@@ -9624,5 +9624,8 @@ step "Imported head geometry, textures and asynchronous actor leases retire with
 step "Local face previews preserve historical identities and restore exact unnamed instances or period extras (T-3933)" \
   node tools/test_photo_town_preview.mjs
 
+step "1933 Sanborn registration and shore traces rederive from the dated readings (T-4039)" \
+  python3 tools/register_century_progress_1933.py --check
+
 check_summary
 exit $CHECK_FAILED

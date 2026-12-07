@@ -1828,6 +1828,13 @@
       "measured": "2026-09-18",
       "finding": "Run bare it exits 0 and writes nothing, so it does not write by default. Gated with --check; a reporter or a checker."
     },
+    "register_century_progress_1933.py": {
+      "placement": "manifest",
+      "write_mode": "(bare)",
+      "measured": "2026-12-07",
+      "finding": "Reproduces: the bare command rewrote both outputs in a five-file Git index fixture with no changed bytes. The read-only check rejected each deliberately stale output, and the bare command restored both byte-for-byte.",
+      "placed": "The archive reads authored Sanborn coordinates and the project datum. It follows the shared map readings and precedes the scene and Sources compilers."
+    },
     "register_letter_list_suspicions.py": {
       "placement": "manifest",
       "write_mode": "--build",

@@ -358,6 +358,22 @@
       ]
     },
     {
+      "why": "The April 1933 Sanborn pixel readings and project datum produce the registration report and shoreline traces. Both inputs are authored, so the registration belongs with the map readings before the scene and Sources compilers.",
+      "command": [
+        "python3",
+        "tools/register_century_progress_1933.py"
+      ],
+      "resolves": [
+        "chicago/4d/data/traces/century_progress_1933/registration.json",
+        "chicago/4d/data/traces/century_progress_1933/shorelines.local.geojson"
+      ],
+      "verify": [
+        "python3",
+        "tools/register_century_progress_1933.py",
+        "--check"
+      ]
+    },
+    {
       "why": "THE 1904 STREET SECTION AND CARRIAGE WALKS (T-2474): the curb's reveal, the walk's fall and a carriage walk before every lot 40 ft wide or more, laid from the faces and parcels data/street_grid/1904.json carries. It reads only the grid, so it follows the grid trace; the parkway elms read it, so it comes before them.",
       "command": [
         "python3",
@@ -2589,6 +2605,7 @@
         "chicago/4d/data/sidecars/1835/sources/chm_ira_couch_portrait.json",
         "chicago/4d/data/sidecars/1835/sources/chm_kurz_1866_chicago_water_works_lithograph.json",
         "chicago/4d/data/sidecars/1835/sources/chm_thomas_owen_papers.json",
+        "chicago/4d/data/sidecars/1835/sources/city_chicago_building_footprints_2025.json",
         "chicago/4d/data/sidecars/1835/sources/classic_chicago_2020_field_jr_death.json",
         "chicago/4d/data/sidecars/1835/sources/classic_chicago_prairie_kids_party.json",
         "chicago/4d/data/sidecars/1835/sources/classic_chicago_pullman_finale.json",
@@ -2834,6 +2851,7 @@
         "chicago/4d/data/sidecars/1835/sources/kappler_1904_treaty_potawatomi_1815.json",
         "chicago/4d/data/sidecars/1835/sources/karamanski_2004_monuments_lost_nation.json",
         "chicago/4d/data/sidecars/1835/sources/karamanski_2004_monuments_lost_nation_p6.json",
+        "chicago/4d/data/sidecars/1835/sources/kaufmann_fabry_century_progress_panorama_1933.json",
         "chicago/4d/data/sidecars/1835/sources/keating_1824_narrative_v1.json",
         "chicago/4d/data/sidecars/1835/sources/kellogg_blanchard_1856_old_fort_lake_house.json",
         "chicago/4d/data/sidecars/1835/sources/kendall_history_daniel_platt.json",
@@ -3004,6 +3022,7 @@
         "chicago/4d/data/sidecars/1835/sources/newberry_new_chicago_album_1883_residences.json",
         "chicago/4d/data/sidecars/1835/sources/newberry_sloan_second_presbyterian_street.json",
         "chicago/4d/data/sidecars/1835/sources/nlm_visible_proofs_frances_glessner_lee.json",
+        "chicago/4d/data/sidecars/1835/sources/noaa_calumet_lake_michigan_water_levels_1933.json",
         "chicago/4d/data/sidecars/1835/sources/norris_chicago_directory_1843.json",
         "chicago/4d/data/sidecars/1835/sources/norris_directory_1844.json",
         "chicago/4d/data/sidecars/1835/sources/nprillinois_2019_illinois_led_suffrage.json",
@@ -3026,6 +3045,7 @@
         "chicago/4d/data/sidecars/1835/sources/ohio_firelands_rouse_bly.json",
         "chicago/4d/data/sidecars/1835/sources/okstate_treaty_chicago_1833.json",
         "chicago/4d/data/sidecars/1835/sources/old_settlers_bridges_1883.json",
+        "chicago/4d/data/sidecars/1835/sources/osm_chicago_fair_1933_control.json",
         "chicago/4d/data/sidecars/1835/sources/osm_streets_2026.json",
         "chicago/4d/data/sidecars/1835/sources/otis_1913_first_presbyterian_21st_indiana_1887.json",
         "chicago/4d/data/sidecars/1835/sources/otis_1913_first_presbyterian_21st_indiana_1912.json",
@@ -3066,6 +3086,7 @@
         "chicago/4d/data/sidecars/1835/sources/rand_mcnally_1893_views_prairie_east_1701_1815.json",
         "chicago/4d/data/sidecars/1835/sources/rand_mcnally_1893_views_prairie_west_1702_1812.json",
         "chicago/4d/data/sidecars/1835/sources/rand_mcnally_1893_views_prairie_west_1816_1936.json",
+        "chicago/4d/data/sidecars/1835/sources/rand_mcnally_century_progress_road_map_1933.json",
         "chicago/4d/data/sidecars/1835/sources/rand_mcnally_pictorial_chicago_1893_field.json",
         "chicago/4d/data/sidecars/1835/sources/rand_mcnally_pictorial_chicago_1893_ream.json",
         "chicago/4d/data/sidecars/1835/sources/rauch_1873_sewerage_report.json",
@@ -3144,6 +3165,7 @@
         "chicago/4d/data/sidecars/1835/sources/sanborn_1911_chicago_v3_sheet_28.json",
         "chicago/4d/data/sidecars/1835/sources/sanborn_1911_chicago_v3_sheet_35.json",
         "chicago/4d/data/sidecars/1835/sources/sanborn_1911_vol3_sheet_28.json",
+        "chicago/4d/data/sidecars/1835/sources/sanborn_1933_century_progress.json",
         "chicago/4d/data/sidecars/1835/sources/sarony_kinzie_residence_currey_1912_plate.json",
         "chicago/4d/data/sidecars/1835/sources/second_presbyterian_chicago_1892.json",
         "chicago/4d/data/sidecars/1835/sources/seely_1902_coachman_livery_plates.json",
@@ -3194,6 +3216,7 @@
         "chicago/4d/data/sidecars/1835/sources/usace_chicago_harbor_august_1869.json",
         "chicago/4d/data/sidecars/1835/sources/usda_nrcs_virginia_creeper_2006.json",
         "chicago/4d/data/sidecars/1835/sources/usgs_3dep_1m_dem.json",
+        "chicago/4d/data/sidecars/1835/sources/usgs_jackson_park_quadrangle_1929.json",
         "chicago/4d/data/sidecars/1835/sources/ushouse_james_h_woodworth.json",
         "chicago/4d/data/sidecars/1835/sources/ushouse_john_reynolds_illinois.json",
         "chicago/4d/data/sidecars/1835/sources/vassil_2014_konik_horse_anatomy.json",

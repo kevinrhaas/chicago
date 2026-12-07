@@ -28713,3 +28713,7 @@ The 2021 Prairie render now shows low and middle masonry bands on the south flan
 Both public Places start on foot at 1.2 m/s. Move shows the indoor speed and a reset. The local preference follows the visitor between rooms.
 
 T-4012 tracks the local owner-scoped CPU geometry review and textured derivatives on the private import branch. Hosted rollout depends on dev isolation.
+
+## 1933 fairgrounds source registration (T-4039)
+
+Five April 1933 Sanborn scans now align to the project datum, with a continuous traced shoreline around Burnham Park, Northerly Island and the lagoon. Four seam checks disagree by 3.05–4.72 m. The northern landmarks fit at 1.49 m RMS. The independent 23rd and 31st Street checks place the southern approaches at corridor scale. The April traces and the 1933 photograph support open water below the bridges. The terrain preview, period grades and 39th Street connection remain in T-4028. [Registration and source notes](RESEARCH/century_progress_1933_registration.md)

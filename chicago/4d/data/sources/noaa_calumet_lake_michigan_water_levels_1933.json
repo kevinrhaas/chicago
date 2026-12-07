@@ -1,0 +1,24 @@
+{
+  "id": "noaa_calumet_lake_michigan_water_levels_1933",
+  "type": "dataset",
+  "citation": "NOAA National Ocean Service. Great Lakes Water Levels, 1860–1990. September 1992. Station 908-7044, Calumet Harbor, Illinois, printed p. 190, 1933 row.",
+  "author": "NOAA National Ocean Service",
+  "date": "1992-09",
+  "describes_date": "1933",
+  "repository": "NOAA Institutional Repository",
+  "url": "https://repository.library.noaa.gov/view/noaa/14354",
+  "archived_url": "https://repository.library.noaa.gov/view/noaa/14354/noaa_14354_DS1.pdf#page=198",
+  "locator": "Printed page 190, PDF page 198, table for Calumet Harbor. April 175.80 m; May 175.96; June 175.99; July 176.03; August 175.97; September 175.88; October 175.72, all IGLD85.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "NOAA federal publication. Credit NOAA National Ocean Service.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "what_it_supplies": [
+    "Monthly mean lake level at a nearby long-running gauge, with a named vertical datum."
+  ],
+  "what_it_does_not_supply": [
+    "A survey of 1933 Burnham Park ground, water depth or local short-term water levels."
+  ],
+  "access_notes": "Read the September 1992 cover and station table directly. PDF SHA-256 06f0f8fab8dacdad7102d7859ab82e59b197143108408b372507bb215aabf1a2."
+}

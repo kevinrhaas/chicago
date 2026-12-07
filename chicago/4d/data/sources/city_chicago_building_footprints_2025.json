@@ -1,0 +1,20 @@
+{
+  "id": "city_chicago_building_footprints_2025",
+  "type": "dataset",
+  "citation": "City of Chicago Data Portal. Building Footprints, syp8-uezg. Updated June 12, 2025. Records 371641 and 371584, retrieved December 6, 2026.",
+  "author": "City of Chicago",
+  "date": "2025-06-12",
+  "repository": "City of Chicago Data Portal",
+  "url": "https://data.cityofchicago.org/Buildings/Building-Footprints/syp8-uezg",
+  "archived_url": "https://data.cityofchicago.org/resource/syp8-uezg.geojson",
+  "locator": "Building records 371641 (Field Museum) and 371584 (Adler Planetarium). Only original Field Museum outer corners and Adler's western polygon vertices are used.",
+  "tier": 4,
+  "rights_status": "no_known_restrictions",
+  "rights_note": "City of Chicago Open Data Portal attribution. The fit retains a small set of reference coordinates; the published building polygons are not redistributed.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Retrieved each geometry from the portal GeoJSON API. Four Field Museum corner vertices and five exposed Adler shell vertices are retained in sanborn_inputs.json.",
+  "what_it_does_not_supply": [
+    "A historic building outline as a whole, or any period road, land or shoreline shape."
+  ]
+}
