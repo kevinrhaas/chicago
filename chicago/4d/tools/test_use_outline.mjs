@@ -25,7 +25,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s, 
 }`)}`, import.meta.url);
 
 const THREE = await import('three');
-const { createUseOutline, outlineMode, outlineRoots, outlineMeshes, lineWidthFor, MAX_PARTS } =
+const { createUseOutline, outlineMode, outlineRoots, outlineMeshes, lineWidthFor, acrossOf, MAX_PARTS } =
   await import('../renderers/web/js/use-outline.js');
 
 const scene = new THREE.Scene();
@@ -70,6 +70,7 @@ assert.deepEqual(personMeshes, [body, hat], 'the body first (largest), the hat; 
 assert.equal(lineWidthFor(1080).toFixed(2), '1.93');
 assert.equal(lineWidthFor(300), 1.25, 'never under 1.25 px');
 assert.equal(lineWidthFor(4000), 3, 'never over 3 px');
+assert.deepEqual(acrossOf(new THREE.Box3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.06, 2.4, 1.6))).toArray(), [0, 1, 1]);
 
 // ---- the layer
 let target = null, on = true;
@@ -97,6 +98,7 @@ const u = doorProxy.material.uniforms;
 assert.equal(u.frame.value, 1);
 assert.ok(Math.abs(u.boxMin.value.x - -1) < 1e-6 && Math.abs(u.boxMax.value.x) < 1e-6, `the leaf's box in the pivot's frame: ${u.boxMin.value.x}..${u.boxMax.value.x}`);
 assert.ok(Math.abs(u.boxMax.value.y - 2.1) < 1e-6);
+assert.deepEqual(u.across.value.toArray(), [1, 1, 0], 'never through the leaf\'s thickness');
 assert.equal(doorProxy.material.depthWrite, false);
 assert.equal(doorProxy.material.depthFunc, THREE.LessEqualDepth, 'depth-tested equal: only where the leaf itself is seen');
 // The swing: the proxy takes the leaf's place when three draws it.

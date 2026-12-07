@@ -23,11 +23,12 @@
  * each of its own meshes and nothing else: the same geometry, skeleton and morph weights,
  * depth-tested equal (pulled a hair forward), so it shows only where the object itself is
  * seen, and a fragment lights where it lies within `width` pixels of
- *   - the object's silhouette: n·v over its screen derivative is the pixels to where the
- *     surface turns away (smooth bodies: people, horses, hulls); and, for `frame` things,
- *   - the edge of its part's own box: the distance to the box's faces over their screen
- *     derivative, on the axes the face runs along (flat leaves: doors and gates, whose
- *     faces never turn away and so have no silhouette inside them).
+ *   - for bodies (people, horses, teams, hulls), the silhouette: n·v over its screen
+ *     derivative is the pixels to where the surface turns away;
+ *   - for `frame` things (door leaves, gate leaves, flat and with no silhouette of their own),
+ *     the edge of the leaf's own box: the distance to the box's faces over their screen
+ *     derivative, on the axes the face runs along, with a soft band FRAME_BAND_M in from it
+ *     (a leaf's edge often stands behind its frame's stop, where no line could be seen).
  * A dark keyline just inside the light one keeps it legible on a white door or a pale sky.
  *
  * COST. Nothing targeted: nothing drawn, no traversal. Targeted: one draw per mesh of that
@@ -43,6 +44,8 @@ export const MAX_PARTS = 12;
 /** The line's light and dark, linear RGB: a warm lamp-white over a soot keyline. */
 export const LINE_COLOUR = Object.freeze([1.0, 0.93, 0.74]);
 export const KEY_COLOUR = Object.freeze([0.05, 0.04, 0.03]);
+/** Metres in from a leaf's edge that a soft band marks (a leaf's edge often hides in its frame). */
+export const FRAME_BAND_M = 0.09;
 /** Seconds the line takes to come up on a new thing. */
 export const FADE_S = 0.18;
 
@@ -138,6 +141,8 @@ uniform vec3 keyColour;
 uniform float width;
 uniform float strength;
 uniform float frame;
+uniform float band;
+uniform vec3 across;
 uniform vec3 boxMin;
 uniform vec3 boxMax;
 varying vec3 vN;
@@ -149,18 +154,26 @@ void main() {
   // Pixels to the silhouette: where n.v reaches 0, at the rate it is falling across the screen.
   float ndv = abs( dot( n, v ) );
   float px = ndv / max( fwidth( ndv ), 1e-4 );
+  float glow = 0.0;
   if ( frame > 0.5 ) {
-    // Pixels to the part's own box edge, on the axes this face runs along (an axis it is flat
-    // in does not change across it, and says nothing).
-    vec3 d = min( vRoot - boxMin, boxMax - vRoot );
+    // A leaf: its own box edge, not its mouldings' and bars' silhouettes. Pixels to that edge
+    // on the axes this face runs along (an axis it is flat in does not change across it, and
+    // says nothing); and, because a leaf's true edge is often tucked behind its frame, a soft
+    // band (the band uniform, in metres) in from it, so the part of the leaf one sees is marked.
+    vec3 d = max( min( vRoot - boxMin, boxMax - vRoot ), 0.0 );
     vec3 fw = fwidth( vRoot );
-    vec3 p = mix( vec3( 1e4 ), max( d, 0.0 ) / max( fw, vec3( 1e-6 ) ), step( vec3( 1e-5 ), fw ) );
-    px = min( px, min( p.x, min( p.y, p.z ) ) );
+    // Never through its thickness: the sides of its planks, mouldings and bars all lie within
+    // a few centimetres of its two faces (across is 0 on that axis).
+    vec3 runs = step( vec3( 1e-5 ), fw ) * across;
+    vec3 p = mix( vec3( 1e4 ), d / max( fw, vec3( 1e-6 ) ), runs );
+    px = min( p.x, min( p.y, p.z ) );
+    vec3 m = mix( vec3( 1e4 ), d, runs );
+    glow = ( 1.0 - smoothstep( 0.0, band, min( m.x, min( m.y, m.z ) ) ) ) * 0.28;
   }
   float line = 1.0 - smoothstep( width - 0.5, width + 0.5, px );
   float key = ( 1.0 - smoothstep( width + 0.5, width + 1.75, px ) ) - line;
-  float aLine = line * strength;
-  float aKey = max( key, 0.0 ) * 0.45 * strength;
+  float aLine = max( line, glow ) * strength;
+  float aKey = max( key, 0.0 ) * 0.45 * ( 1.0 - glow ) * strength;
   float a = aLine + aKey;
   if ( a < 0.004 ) discard;
   gl_FragColor = vec4( ( lineColour * aLine + keyColour * aKey ) / a, min( a, 1.0 ) );
@@ -176,6 +189,8 @@ function makeMaterial() {
       width: { value: 2 },
       strength: { value: 0 },
       frame: { value: 0 },
+      band: { value: FRAME_BAND_M },
+      across: { value: new THREE.Vector3(1, 1, 1) },
       boxMin: { value: new THREE.Vector3() },
       boxMax: { value: new THREE.Vector3() },
       toRoot: { value: new THREE.Matrix4() },
@@ -194,6 +209,13 @@ function makeMaterial() {
     lights: false,
   });
   return m;
+}
+
+/** 1 on the axes a leaf's box spans, 0 on its thickness (the box's thinnest axis). */
+export function acrossOf(box) {
+  const s = box.getSize(new THREE.Vector3());
+  const thin = s.x <= s.y && s.x <= s.z ? 0 : s.y <= s.z ? 1 : 2;
+  return new THREE.Vector3(thin === 0 ? 0 : 1, thin === 1 ? 0 : 1, thin === 2 ? 0 : 1);
 }
 
 const _inv = new THREE.Matrix4();
@@ -284,7 +306,11 @@ export function createUseOutline({ scene, current, enabled = () => true, height 
       const material = take();
       const proxy = proxyFor(mesh, root, material);
       const b = boxes.get(root);
-      if (b) { material.uniforms.boxMin.value.copy(b.min); material.uniforms.boxMax.value.copy(b.max); }
+      if (b) {
+        const u = material.uniforms;
+        u.boxMin.value.copy(b.min); u.boxMax.value.copy(b.max);
+        u.across.value.copy(acrossOf(b));
+      }
       group.add(proxy);
       parts.push({ src: mesh, proxy, material });
     }
