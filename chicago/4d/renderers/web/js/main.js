@@ -4935,7 +4935,14 @@ async function boot() {
       householdOut: String(YEAR) === '1904' ? 3 : Infinity,
       // T-3553: the kinds of work a span's words name, so people at work do it (human-tasks.js);
       // not the one whose work work-activity.js draws with its own kit and hands.
-      tasks: { ...humanTasks, skip: (id) => workActors.has(id) },
+      tasks: { ...humanTasks, skip: (id) => workActors.has(id),
+        // T-3553 (owner, 2026-12-07, of Frances Glessner weeding the open lawn of her court): weeding and
+        // hoeing go to the nearest bed of the scene's gardens and yards; with none near, a walk about the
+        // grounds looking the house over (lookAt: the nearest wall's bearing).
+        bedNear: humanTasks.bedFinder(humanTasks.gardenBeds({ gardens: api.gardens?.records ?? [],
+          // The front yards' records hold the back yards' lots too (their beds and kitchen-garden surfaces).
+          lots: api.frontYards?.records?.length ? api.frontYards.records : (api.backYards?.doc?.lots ?? []) })),
+        lookAt: humanTasks.wallFacer(footprints.concat(lodgeWalls)) },
       openCard: greetCard,
       openResident: (id) => openPersonCard(id),
       held: (actor) => !!api.houseErrands?.get(actor.id)?.running,
