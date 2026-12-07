@@ -1,0 +1,8 @@
+{
+  "title": "Jaunts after the Great Fire start more smoothly",
+  "kind": "fix",
+  "items": [
+    "The Opera House jaunt no longer stalls as the fire's light goes out on low-end computers.",
+    "The fire no longer asks for records that don't exist."
+  ]
+}

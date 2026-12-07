@@ -1,0 +1,7 @@
+{
+  "title": "Switching 1871 scene detail freezes for less time",
+  "kind": "fix",
+  "items": [
+    "On low-end computers, changing between Light and Balanced detail in 1871 now pauses for seconds less."
+  ]
+}
