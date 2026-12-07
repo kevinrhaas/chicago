@@ -1152,4 +1152,22 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
   assert.ok(Object.keys(SAY).every(name => /^[A-Z][\w' -]+$/.test(name)), 'say.json keys are names');
 }
 
+{
+  // The narration workflow checks out only what the voicer needs (sparse). Everything
+  // narrate_jaunts.mjs imports, however deep, must be in that list, or every run on dev fails
+  // at its first import (2026-12-07: street-talk.js began importing sound-walls.js, T-4037).
+  const flow = fs.readFileSync(path.join(ROOT, '../../.github/workflows/chicago-4d-narration.yml'), 'utf8');
+  const sparse = new Set([...flow.matchAll(/^\s+\/chicago\/4d\/(\S+)$/gm)].map(m => m[1]));
+  const seen = new Set();
+  const walk = file => {
+    if (seen.has(file)) return; seen.add(file);
+    const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    for (const m of src.matchAll(/^\s*(?:import|export)[^'"]*?from\s*['"](\.{1,2}\/[^'"]+)['"]|^\s*import\s*['"](\.{1,2}\/[^'"]+)['"]/gm)) walk(path.posix.normalize(path.posix.join(path.posix.dirname(file), m[1] ?? m[2])));
+  };
+  walk('tools/narrate_jaunts.mjs');
+  const covered = f => sparse.has(f) || [...sparse].some(d => d.endsWith('/') && f.startsWith(d));
+  const missing = [...seen].filter(f => !covered(f));
+  assert.deepEqual(missing, [], `chicago-4d-narration.yml sparse-checkout lacks ${missing.join(', ')}`);
+}
+
 console.log('NARRATION PASS — one script for app and voicer, keyed by its words; only changed words or voices are voiced; the index only grows; the player follows, queues, ducks and stops on mute, and says who is speaking and how loud');
