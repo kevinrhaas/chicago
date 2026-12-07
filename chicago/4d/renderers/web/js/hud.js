@@ -79,6 +79,10 @@ const DEFAULT_SETTINGS = {
   // 'centre' under the crosshair (T-2627's place), 'bottom' — and whether it 'fade's after a
   // few seconds (default, T-2736) or is 'always' shown while the building is in the reticle.
   lookTagPlace: 'right', lookTagHold: 'fade',
+  // T-4034 (owner, 2026-12-06, after The Dark Mod's frob outline: "lets make that an option we
+  // can turn on or off"): a fine light line round the door, gate, person or team Interact would
+  // work now (use-outline.js); on by default, Settings › Show › On screen turns it off.
+  useOutline: true,
   // T-2481: the 1904 Season — 'summer' (1 July, the scene's own date and the
   // default), 'spring', 'fall' or 'winter': ground, trees and sun. A viewing choice.
   season: 'summer',
@@ -782,6 +786,7 @@ export function createHud({
   wireToggle('s-street-names', 'streetNames');
   wireToggle('s-today-view', 'todayView');
   wireToggle('s-look-tag', 'lookTag');
+  wireToggle('s-use-outline', 'useOutline');
   wireToggle('s-name-cards', 'nameCards');
   // T-3939: Display › Map ring, the ring of keys round the map (js/instrument-ring.js): which keys,
   // in what order, and whether a key that only shows in some places dims there. Under Appearance,

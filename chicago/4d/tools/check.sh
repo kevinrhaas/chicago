@@ -580,6 +580,8 @@ step "A Season chosen in town re-grows the woods, parkway trees and front yards 
   node tools/test_season_regrow_budget.mjs
 step "a visitor walks into Fort Dearborn through a gate Interact opens, 1835 and 1812 (T-3319)" \
   node tools/test_fort_gates.mjs
+step "the use-outline draws the one thing Interact would work, in one draw a mesh, and nothing untargeted (T-4034)" \
+  node tools/test_use_outline.mjs
 step "a goal nobody can walk to is refused at once, and only such a goal (T-3695)" \
   node tools/test_route_unreachable.mjs
 step "an 1871 jaunt plans in a window round the visitor, round the city's buildings and along its plank walks (T-3691)" \
