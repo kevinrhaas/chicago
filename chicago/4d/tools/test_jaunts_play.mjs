@@ -176,11 +176,11 @@ try {
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('c4d.daybook.v1')));
     assert.deepEqual(saved.keepsakes.map(k => k.key), ['new-in-chicago:finding-your-feet']);
     await click(page.getByRole('button', { name: 'Back to Jaunts', exact: true }));
-    assert.match(await page.locator('[data-action="daybook"]').innerText(), /New Arrival · 1 kept/);
+    assert.match(await page.locator('[data-action="daybook"]').innerText(), /Daybook · 1 keepsake/);
     await page.reload();
     await page.waitForFunction(() => window.__chicago4d?.welcome?.state === 'welcome', {}, { timeout: 180000 });
     await click(page.locator('#welcome-jaunts'));
-    await page.locator('[data-action="daybook"]').getByText('1 kept', { exact: false }).waitFor();
+    await page.locator('[data-action="daybook"]').getByText('1 keepsake', { exact: false }).waitFor();
     console.log(`JAUNT PLAY ${viewport.width}: the daybook survives a reload`);
     assert(await page.evaluate(id => __chicago4d.jaunts.start(id), fixture.id));
     await page.evaluate(() => __chicago4d.jaunts.next()); await finishRide(); await page.evaluate(() => __chicago4d.jaunts.next());

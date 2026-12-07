@@ -146,6 +146,40 @@ function pointsAt(h, key) {
 }
 
 /**
+ * T-4023 (the owner, 2026-12-06: "people acting and doing tasks and actions as they existed in 1871"):
+ * the places of a trade on its workplace's walk, besides `work` before the door. `work_in` before the
+ * door turned to the building (a mason at the wall going up, its courses between him and the face);
+ * `work_pile` a few steps along at the curb side (the dray's tail, the pile of goods or bricks), shared
+ * by everyone at that door so a haul goes between the same two piles; `work_corner` near the walk's end
+ * at the cross street (a newsboy's corner, a policeman's stand); `beat_end` the walk's far end (a beat).
+ * All on the walk: nobody is put in a carriageway or inside a building.
+ */
+function workPoints(h, key) {
+  const { row, along, ne, nn, outward } = h;
+  const u = (k) => hashUnit(`${key}:${k}`);
+  const shared = (k) => hashUnit(`${h.id}:${k}`);
+  const at = (t, across) => {
+    const q = Math.min(row.length - .5, Math.max(.5, t));
+    return [r2(row.a[0] + row.ue * q + ne * across), r2(row.a[1] + row.un * q + nn * across)];
+  };
+  const dir = shared('pd') < .5 ? -1 : 1;
+  const side = (along + dir * 7 > row.length - 1 || along + dir * 7 < 1) ? -dir : dir;
+  const along2 = (t) => bearing(row.ue * t, row.un * t);
+  const inward = r2((outward + 180) % 360);
+  const pile = at(along + side * (4.5 + 2.5 * shared('pl')), -row.half * .45);
+  const inAt = at(along + (u('i') - .5) * 3, -row.half * .2);
+  const endNear = along < row.length / 2 ? 3 : row.length - 3;
+  const corner = at(endNear + (endNear < 4 ? 1 : -1) * 2 * u('c'), row.half * (u('cx') - .5) * .8);
+  const far = along < row.length / 2 ? row.length - 2 : 2;
+  return {
+    work_in: [...inAt, inward],
+    work_pile: [...pile, r2(along2(-side))],
+    work_corner: [...corner, r2(along2(endNear < 4 ? 1 : -1))],
+    beat_end: at(far, row.half * (u('bx') - .5) * .5),
+  };
+}
+
+/**
  * T-3553 (Kevin, 2026-12-01, on the river front: "almost no people along the riverfront, not on
  * boats or tending boats"): a bridge tender's places on one of the city's swing bridges
  * (data/context/1871.json `bridges`, the deck's line from its `walk_decks` row): on the footway
@@ -184,7 +218,7 @@ function jitter(q, key, spread) {
 }
 
 export function placeTown1871(inside, city, river = null) {
-  const census = { households: 0, placed: 0, dropped: 0, faces: 0, workplaces: 0, unplaced_work: 0, river: 0, river_unplaced: 0 };
+  const census = { households: 0, placed: 0, dropped: 0, faces: 0, workplaces: 0, unplaced_work: 0, river: 0, river_unplaced: 0, yards: 0, yard_hands: 0, walks_to_work: 0 };
   const index = walkIndex(city?.doc?.walk_surfaces ?? []);
   const structures = [];
   const homes = new Map();
@@ -217,6 +251,17 @@ export function placeTown1871(inside, city, river = null) {
       if (!places) { census.river_unplaced += 1; continue; }
       structures.push({ structure: wid, name: row.name ?? null, doors: [places.door] });
       census.workplaces += 1;
+      continue;
+    }
+    // T-4023: a yard, a freight house, an elevator or a mill: its working ground's places and its
+    // house's door, found from the landmark it is (tools/town_work_1871.py `yards`).
+    if (row?.yard?.door && row.yard.spots?.length) {
+      const y = row.yard, id = `${wid}:gate`;
+      const door = { id, leaf: { local_e: y.door.leaf[0], local_n: y.door.leaf[1] },
+        step: { local_e: y.door.step[0], local_n: y.door.step[1] }, outward_deg: y.door.outward_deg, width_m: 1.2 };
+      works.set(wid, { yard: y, id });
+      structures.push({ structure: wid, name: row.name ?? null, doors: [door] });
+      census.workplaces += 1; census.yards += 1;
       continue;
     }
     const h = row ? doorNear(city, index, row.near, `${wid}:front`) : null;
@@ -254,10 +299,33 @@ export function placeTown1871(inside, city, river = null) {
       census.river += 1;
       continue;
     }
+    if (w.yard) {
+      // T-4023: one of the yard's places to work at, a little apart for each hand, and the pile
+      // beside it that everyone working there shares (a haul goes between the two).
+      const y = w.yard, n = y.spots.length, i = Math.floor(hashUnit(`${entry.person}:yard`) * n) % n;
+      const pile = y.piles[i] ?? y.spots[(i + 1) % n];
+      entry.points.work = jitter(y.spots[i], `${entry.person}:yw`, 0.9);
+      entry.points.work_end = [pile[0], pile[1]];
+      entry.points.work_pile = [...pile];
+      entry.points.work_in = jitter(y.spots[(i + 1) % n], `${entry.person}:yi`, 0.9);
+      entry.points.work_corner = [...y.spots[(i + 2) % n]];
+      entry.points.beat_end = [pile[0], pile[1]];
+      entry.work_door = w.id;
+      census.yard_hands += 1;
+      continue;
+    }
     // Before the place of business, and the stretch of its street walked on errands.
     const p = pointsAt(w, `${entry.person}:work`);
     entry.points.work = p.front;
     entry.points.work_end = p.stroll_end;
+    // T-4023: and the places of a trade on that walk (workPoints).
+    Object.assign(entry.points, workPoints(w, `${entry.person}:work`));
+    // T-4023: a dray at the kerb: the goods go between the door and the pile at its tail.
+    const wrow = inside?.workplaces?.[entry.work];
+    if (Array.isArray(wrow?.pile)) entry.points.work_pile = [...wrow.pile];
+    // T-4023: and the way along the walks from home to here, where it is a short walk (`commute`,
+    // tools/town_work_1871.py); human-days.js `dayOfTemplate` walks it at the hours the day says.
+    if (Array.isArray(entry.commute)) { entry.walkTo = entry.commute; census.walks_to_work += 1; }
     entry.work_door = w.id;
   }
   if (dropped.size && inside) {

@@ -1423,12 +1423,20 @@ export function createRouter({
           || (onFoot && (direct.length - 1) * cell <= DIRECT_STRAIGHT_RATIO * straight + cell))) cells = direct;
       }
       if (!cells) {
-        const middle = search(enter.at(-1), leave.at(-1), {
+        let middle = search(enter.at(-1), leave.at(-1), {
           allowed: onStreet,
           cost: k => mode === 'walk'
             ? (grid.cls[k] === CLS_WALK || grid.cls[k] === CLS_CROSSING ? 0.35 : grid.cls[k] === CLS_TRACK ? 8 : 1)
             : 0.35,
         });
+        // The teen playtest, 2026-12-05 ("I picked Horse and flew 169 ft up"): where the drawn
+        // carriageways do not join (no cart bridge drawn across a branch), a ride keeps to the
+        // ground the walker's way, at its own pace, rather than being sent up into the air.
+        if (!middle && mode !== 'walk') {
+          middle = search(enter.at(-1), leave.at(-1), { allowed: k => !!(grid.network[k] & 3),
+            cost: k => (grid.network[k] & 1 ? 0.35 : 1) });
+          if (middle) stats.rideOnFoot = (stats.rideOnFoot ?? 0) + 1;
+        }
         if (!middle) return lost();
         cells = [...enter, ...middle.slice(1), ...leave.reverse().slice(1)];
       }
@@ -1779,6 +1787,8 @@ export function createRouter({
     blockedAt,
     classAt,
     heightAt,
+    /** Nothing drawn between two points but the footprint `id` (jaunt-start.js: a stop's subject in view). */
+    clearView,
     invalidate,
     /** T-3405 harness aid: the line a route takes through a gateway span, or null. */
     gateLine,

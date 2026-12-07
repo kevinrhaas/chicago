@@ -1,0 +1,33 @@
+{
+  "structure_id": "great_central_depot_1871",
+  "view": "loc_stereo_1s01449",
+  "glb": "assets/gltf/great_central_depot_1871__depot_1856_1871.glb",
+  "glb_sha256": "4a496a1344ccb510e449aae23336514eb7499a31f587ccd9995baca97a0843f3",
+  "camera_sha256": "20764458943a708f09901f2d469f3d07592364da18301ac1afa6df657d5a3cb9",
+  "photo_sha256": "6468cbcb0336a68a9bb3d2043ced8a8e6f3526e9693626821eb3dd57bf0f5901",
+  "side_by_side": "docs/RESEARCH/photo-match/great_central_depot_1871/loc_stereo_1s01449-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The pale stone screen across the south end with its three round arches over the tracks, the pavilion at its west end and the front's east end stand where the stereograph shows them through the solved camera.",
+      "status": "fixed"
+    },
+    {
+      "what": "The stepped gable (six steps a side, peaking west of the middle arch), the raised centre bay with its three small windows and pitched roof, and the round-headed windows over the arches now stand where the photograph shows them.",
+      "status": "fixed"
+    },
+    {
+      "what": "The windows' round heads and mouldings are plainer, and each step's coping thinner, than the photograph's.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The trains, the switchman's hut, the signal and the hotels behind belong to the yard and the city, not to this building.",
+      "status": "not shown"
+    },
+    {
+      "what": "The shed behind the front and its roof are hidden behind the screen in this view.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

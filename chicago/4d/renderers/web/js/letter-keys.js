@@ -2,8 +2,8 @@ import { padEvents } from './controls/keyboard.js';
 /**
  * letter-keys.js — single-key shortcuts can be turned off (T-3671, WCAG 2.1.4).
  *
- * The town answers bare letter and number keys anywhere on the page: W A S D walk, Q and E
- * go down and up or board, H G C F P N M V open things, 1–9 pick. A speech-input user, or
+ * The town answers bare letter and number keys anywhere on the page: W A S D walk, Z and X
+ * turn, Q and E go down and up or board, H G C F P N M V open things, 1–9 pick. A speech-input user, or
  * anyone whose fingers slip, sets them off by accident. Settings › Look › Letter keys turns
  * them off: while it is Off, a bare printable key (a letter, number, punctuation or symbol,
  * with no Ctrl, Alt or Meta held) is stopped here before any of the page's own listeners

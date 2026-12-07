@@ -1,0 +1,31 @@
+/** T-4035 — Settings › Show › Weather (js/weather-settings.js). */
+import { register } from './index.js';
+
+export default register('weather', {
+  title: 'Weather',
+  mode: 'Weather',
+  auto: 'Auto — the record, or the likely weather',
+  manual: 'Set by hand',
+  falling: 'Rain and snow',
+  precip: 'Falling',
+  'precip.none': 'Nothing',
+  'precip.rain': 'Rain',
+  'precip.snow': 'Snow',
+  intensity: 'How hard',
+  wind: 'Wind speed',
+  windFrom: 'Wind from',
+  'from.N': 'North',
+  'from.NE': 'North-east',
+  'from.E': 'East',
+  'from.SE': 'South-east',
+  'from.S': 'South',
+  'from.SW': 'South-west',
+  'from.W': 'West',
+  'from.NW': 'North-west',
+  cloud: 'Clouds',
+  'cloud.clear': 'Clear',
+  'cloud.fair': 'Fair',
+  'cloud.broken': 'Mostly cloudy',
+  'cloud.overcast': 'Overcast',
+  note: 'Auto uses a record of the day where one survives, else the climate for that day and hour. A jaunt keeps its own weather. Snow on the ground follows the Season.',
+});

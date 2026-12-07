@@ -106,6 +106,16 @@ assert.ok(sizes.loco < 4000 && sizes.coach < 2500 && sizes.box < 1800, `triangle
   assert.ok(Math.abs(g.boundingBox.max.y - 0.42) < 0.01 && Math.abs(g.boundingBox.max.x - 0.075) < 0.01, 'the wheel is its size, axle along x');
   assert.ok(P.length / 9 < 200, `a spoked truck wheel is cheap (${P.length / 9} triangles)`);
 }
+// Kevin, 2026-12-06 ("make sure all wheels rotate"): every truck's wheelsets are their own instances,
+// turned by the train's roll wherever the car is drawn near, on every tier
+{
+  for (const [k, f] of Object.entries({ loco: T.locoGeometry, tender: T.tenderGeometry, coach: () => T.coachGeometry(), box: T.boxGeometry, flat: () => T.flatGeometry() })) {
+    const axles = f().userData.axles;
+    assert.equal(axles.length, k === 'loco' ? 2 : 4, `${k}: its wheelsets' places (${axles})`);
+  }
+  const ws = T.wheelsetGeometry(); ws.computeBoundingBox();
+  assert.ok(Math.abs(ws.boundingBox.max.y - 0.42) < 0.01 && ws.boundingBox.max.x > 0.7, 'a wheelset is two wheels on their axle, along x');
+}
 
 // a mounted layer, at 4 p.m., the eye over the Great Central Depot looking south
 const layer = await T.mountTrains1871({ dataBase: new URL('data/', here), doc, hour: () => 16, document: null });

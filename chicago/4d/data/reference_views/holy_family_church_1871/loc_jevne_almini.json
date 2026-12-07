@@ -1,0 +1,23 @@
+{
+ "image_px": [
+  1500,
+  1044
+ ],
+ "principal_px": [
+  750.0,
+  596.0
+ ],
+ "focal_px": 985.86,
+ "eye": [
+  70.63,
+  -33.68,
+  7.78
+ ],
+ "yaw_deg": 320.08,
+ "structure_id": "holy_family_church_1871",
+ "scene": "1871",
+ "source_id": "loc_jevne_almini_jesuite_church_plate",
+ "photo": "../../sources/assets/landmarks_1871_t4024/loc_jevne_almini_jesuite_church.jpg",
+ "sky": "overcast",
+ "solve": "Fitted by T-4024 to the lithograph 'Jesuite Church' (Jevne & Almini; Library of Congress LC-DIG-pga-11144), the picture area committed at 1500 x 1044 px. The view is from the south-east, across Twelfth Street: the front at left between its two square towers, the east side receding to the transept at right. A level camera with its principal point on the crop's centre column was solved by least squares on nine points (the east tower's foot and three top corners, the side's eave at the tower and at the transept, the east transept's two eave corners and its gable's apex) on the record's 85-ft front, with the heights free: it returns the towers' tops at 29.6 m, the side's eave at 14.2 m, the transept's eave at 18.7 m and its apex at 33.4 m. With the transept's east end free as well it returns 8.4 m of projection beyond the side, where Wikipedia's 125 ft across gives 6.1 m; the plate governs, and the record takes 42.6 m across (L-1871-picture-hunt-T-4024). Residuals up to 22 px. The lithograph's perspective is drawn, not optical. UNCERTAINTY: moderate to high; every size scales with the 85-ft front."
+}

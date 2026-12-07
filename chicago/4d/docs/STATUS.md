@@ -3,6 +3,21 @@
 On foot, the one thing the Interact key (R, a tap on the key, the controller's Nearby button) would act on now carries a fine warm line round its edge, with a soot keyline inside it: a door leaf, a fort gate's leaves, a coach-house door, a person, a team, a saddle horse or a boat. `js/use-outline.js` reads `interactKey.current`, so keyboard, touch and gamepad see the same thing. It draws each of that one thing's own meshes once more (at most 12, largest first) with depth tested equal, and nothing at all when nothing is in reach. The technique follows The Dark Mod's frob outline (GPLv3); no code or art of theirs is copied. Settings › Show › On screen › Outline what you can use turns it off; it is on by default. It is hidden from the gate, flying, riding, piloting and photographs.
 
 Not outlined yet, because their leaves are instanced or part of the building mesh: back doors (`back-yards.js`), a house's knock door (`human-days.js`), a parked carriage's call (`town-transport-scene.js`), ferries and the 1871 train. Readable documents (T-4033) need an `outline` hook when they land. `tools/test_use_outline.mjs` checks the hooks and the no-target case. The on/off screenshots in the PR are from SwiftShader; there is no reading from a phone or a UHD 630 yet.
+## T-4035 — Weather: rain, snow, wind and cloud, Auto or by hand (6 December 2026)
+
+Settings › Show › Weather (built by `renderers/web/js/weather-settings.js`) is Auto by default, or set by hand: Falling (nothing, rain, snow), How hard, Wind speed, Wind from and Clouds (clear, fair, mostly cloudy, overcast). A Rain and snow switch, on by default, stops anything being drawn falling, as the Clouds switch does for the clouds. A status line says what is in force and why ("Auto · light rain · wind SW 9 mph · likely for the day (climate normals)").
+
+Auto (`weather.js`) takes a record of the day and hour where one survives (the drought before the fire, the fire's dry south-west gale, the rain from eleven on Monday night 9 October 1871), else a seeded draw from NOAA's 1991-2020 hourly and monthly normals for Chicago (`data/weather/chicago_normals_1991_2020.json`, re-derived by `tools/derive_weather_climate.py --check` in the gate). A jaunt that holds the hour or the season keeps a record's weather and is otherwise dry and never overcast. Liberty L-weather-auto-4035.
+
+Rain and snow are one draw each in a box round the eye (`precipitation.js`): fixed seeds, one CPU-integrated offset, the wrap done in the vertex shader, counts by Scene detail through the draw range; nothing is uploaded per frame. The wind drives their drift, the gust that sways trees, crops and grass (a uniform added to the shared gust GLSL, `wind-gust.js`; its default is the old south-westerly, number for number), the wind sound's level, the flags' heading and fold speed, and the clouds' drift. Cloud cover drives `sky-clouds.js` (an overcast is a low dense deck with no clear gap round the sun, so the clouds' shadow takes the sun off the town). Snow on the ground is still the Season's.
+
+Unverified: frame cost on a real UHD 630 and a real phone (the readings in the PR are SwiftShader's, relative only; `node tools/measure_frame_costs.mjs --weather rain --toggles precip` reads it on a GPU). Not done: wet ground, splashes, puddles, lightning, fog thickening in rain or snow, and sound of rain.
+## T-4037 — The town heard through walls (6 December 2026)
+
+Inside a building, a fort's stockade, a covered river tunnel or a closed carriage's cab, the street, the teams, the crowd, the birds, the work and 1871's fire are now heard through the walls: quieter and with their top taken off. An open door, gate, portal or carriage door lets them through, most for a sound out beyond it and nearest it; out of doors, a building standing between the listener and a sound dulls it too. Stepping out eases everything back over about a second. `renderers/web/js/sound-walls.js` (after The Dark Mod's areas and portals) finds the listener's place four times a second and tests at most sixteen lines a tick against bucketed outlines; every level is a listening choice (L-sound-walls-4037). Unverified: no one has listened on a phone; windows are taken as shut, since none opens yet.
+## T-4038 — Sharpen when softer (6 December 2026)
+
+When the frame governor draws a frame below the visitor's Sharpness (Adaptive while moving on a slow device, Fast pacing moving and standing on a weak computer), a contrast-adaptive sharpen pass after AMD FidelityFX FSR 1's RCAS (MIT, credited in `renderers/web/js/sharpen.js`) sharpens it in place before the browser stretches it over the window. It never runs at full scale, so still frames, captures, photos, the welcome, Fixed and headsets are drawn exactly as before. Measured in SwiftShader on the weak-PC and phone stand-ins (`docs/measurements/T-4038-sharpen.md`): the pass costs 0.5-1.6 % of the frame and gives a 0.67 frame the edge contrast of an unsharpened 0.92 one, so it ships on, with Settings › Graphics › Sharpen when softer to turn it off. Not read on a real GPU; the owner's PC can read it with `measure_frame_costs.mjs --pacing fast` against `?sharpen=0`. Memory: one RGBA8 copy of the reduced buffer while the governor is below full scale, 0.5 MB on a phone, 2.5 MB on a 1080p weak PC.
 
 ## T-4015 — West Side streets from the 1870 map (5 December 2026)
 
@@ -668,7 +683,8 @@ Owner request, 27 November 2026: photo-match the streets round the 1871 jaunt st
 detail rings: the fire-alarm telegraph boxes at the stations Edwards' 1871 directory lists (55
 placed; the rest are buildings or corners outside the drawn grid, listed in the data's `unplaced`),
 the year's new hydrants at the corners the Board of Public Works lists and one at about every other
-junction, five barbers' poles and two tobacconists' figures at the directory's corners, the
+junction, five barbers' poles at the directory's corners (the two tobacconists' figures were
+withdrawn 2026-12-06: no picture shows one), the
 wholesale streets' cases, barrels, crates and sacks on the walks, coal-hole plates, cellar doors and
 carriage blocks; Lake Street's poles at 15 m with eight crossarms (the late-1860s stereoview), and
 the fire-alarm wires from the Court House cupola to the roofs round the square (Andreas). Sunday:

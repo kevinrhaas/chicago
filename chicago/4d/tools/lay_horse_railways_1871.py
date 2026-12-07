@@ -287,18 +287,19 @@ FIRE_WARP = {
 # T-3868: who stands on the platforms. No source read names or dresses an 1871 car's crew; each car's driver
 # wears a working man's dress of the 1871 town (shirt, vest and soft felt hat, or a cap) and its conductor a
 # tradesman's (dark sack coat, waistcoat, round felt hat), taken from the town's own carded dress
-# (assets/humans/web/hm08_variation_persons_1871.json `dress_of`), one per car by its number.
+# (assets/humans/web/hm08_variation_persons_1871.json `dress_of`), one per car by its number. T-4023 re-drew
+# the town from the directory's households, so seven of these now name a neighbour's dress.
 CREW = {
     "driver": {"asset_id": "mahoney_patrick_1835",
-               "dress_of": ["hh_1871_dekoven_059_1", "hh_1871_canal_street_008_10", "hh_1871_city_13_003_1",
-                            "hh_1871_north_clark_023_1", "hh_1871_state_madison_036_1", "hh_1871_west_madison_038_1",
-                            "hh_1871_city_11_003_10", "hh_1871_south_clark_012_1", "hh_1871_kilgubbin_009_10",
+               "dress_of": ["hh_1871_dekoven_059_1", "hh_1871_canal_street_013_1", "hh_1871_city_13_003_1",
+                            "hh_1871_north_clark_013_1", "hh_1871_state_madison_036_1", "hh_1871_west_madison_006_1",
+                            "hh_1871_city_11_006_1", "hh_1871_south_clark_012_1", "hh_1871_kilgubbin_001_1",
                             "hh_1871_water_works_013_1"]},
     "conductor": {"asset_id": "glessner_john_j_1904",
                   "dress_of": ["hh_1871_city_05_005_1", "hh_1871_archer_road_017_1", "hh_1871_south_wabash_035_1",
-                               "hh_1871_union_park_009_1", "hh_1871_union_park_006_1", "hh_1871_state_madison_107_1",
+                               "hh_1871_union_park_009_1", "hh_1871_union_park_002_1", "hh_1871_state_madison_107_1",
                                "hh_1871_west_madison_050_1", "hh_1871_north_clark_083_1", "hh_1871_west_madison_094_1",
-                               "hh_1871_north_clark_080_1"]},
+                               "hh_1871_north_clark_001_1"]},
     "grade": "reconstructed", "liberty": LIBERTY_3868,
     "basis": ("No source read names, describes or uniforms the companies' drivers and conductors in 1871. Each car's driver, "
               "standing at the front dash with the reins, wears the dress of one of the 1871 town's working men (a shirt, "

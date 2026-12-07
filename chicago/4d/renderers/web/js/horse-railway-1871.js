@@ -474,8 +474,9 @@ export function teamRoundPath(ahead, r = 1.15) {
 
 // ---- the car -------------------------------------------------------------------------------
 
-/** The car's shape (x across, y up from the rail, z forward), in the company's colours. */
-export function carGeometry(car, livery, gauge_m = 1.435) {
+/** The car's shape (x across, y up from the rail, z forward), in the company's colours. `wheels: false`
+ *  leaves the wheelsets out for a running car, which turns its own (carWheelsetGeometry). */
+export function carGeometry(car, livery, gauge_m = 1.435, { wheels = true } = {}) {
   const parts = [];
   const C = k => new THREE.Color(k);
   const body = C(livery.body), panel = C(livery.panel), trim = C(livery.trim), glass = C('#1a1e21'),
@@ -498,13 +499,9 @@ export function carGeometry(car, livery, gauge_m = 1.435) {
   };
   const Lb = car.body_m, P = car.platform_m, W = car.width_m, hw = W / 2;
   const r = car.wheel_d_m / 2, wb = car.wheelbase_m / 2, gx = gauge_m / 2;
-  // running gear
+  // running gear: the axle boxes; the wheelsets (wheels: true) for a still picture
   for (const z of [-wb, wb]) {
-    for (const x of [-gx, gx]) {                                     // spoked wheels, not solid discs (the owner, 2026-12-04)
-      const g = spokedWheelGeometry(r, .07, { spokes: 8, seg: 14, hubSides: 6 }); g.translate(x, r, z); paint(g, iron); parts.push(g);
-      cyl(r * .2, .1, x, r, z, trim, 'x', 8);
-    }
-    cyl(.045, gauge_m + .1, 0, r, z, iron, 'x', 6);
+    if (wheels) { const g = carWheelsetGeometry(car, livery, gauge_m); g.deleteAttribute('_confidence'); g.translate(0, r, z); parts.push(g); }
     for (const x of [-gx - .1, gx + .1]) box(.1, .22, .34, x, r + .08, z, iron);
   }
   box(W - .16, .14, Lb + .1, 0, .71, 0, trim);                       // sills and floor
@@ -579,6 +576,33 @@ export function carGeometry(car, livery, gauge_m = 1.435) {
     cyl(.035, .3, 0, .62, z1 + s * .12, iron, 'z', 6);                          // the drawbar
   }
   const merged = mergeGeometries(parts.map(g => (g.index ? g.toNonIndexed() : g)), false);
+  for (const g of parts) g.dispose();
+  merged.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(merged.getAttribute('position').count).fill(1), 1));
+  merged.computeBoundingSphere();
+  return merged;
+}
+
+/**
+ * One of the car's two wheelsets on its own, its axle on x through the origin, so a running car
+ * turns them as it goes (Kevin, 2026-12-06: "the chicago city railway the wheels dont rotate"):
+ * the two spoked wheels (the owner, 2026-12-04), their hubs in the company's trim, and the axle.
+ */
+export function carWheelsetGeometry(car, livery, gauge_m = 1.435) {
+  const parts = [], r = car.wheel_d_m / 2, gx = gauge_m / 2;
+  const iron = new THREE.Color('#262422'), trim = new THREE.Color(livery.trim);
+  const paint = (g, color) => {
+    if (g.index) { const ng = g.toNonIndexed(); g.copy(ng); }
+    if (!g.getAttribute('uv')) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.getAttribute('position').count * 2), 2));
+    const n = g.getAttribute('position').count, a = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { a[i * 3] = color.r; a[i * 3 + 1] = color.g; a[i * 3 + 2] = color.b; }
+    g.setAttribute('color', new THREE.BufferAttribute(a, 3)); parts.push(g);
+  };
+  for (const x of [-gx, gx]) {
+    paint(spokedWheelGeometry(r, .07, { spokes: 8, seg: 14, hubSides: 6 }).translate(x, 0, 0), iron);
+    paint(new THREE.CylinderGeometry(r * .2, r * .2, .1, 8).rotateZ(Math.PI / 2).translate(x, 0, 0), trim);
+  }
+  paint(new THREE.CylinderGeometry(.045, .045, gauge_m + .1, 6).rotateZ(Math.PI / 2), iron);
+  const merged = mergeGeometries(parts, false);
   for (const g of parts) g.dispose();
   merged.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(merged.getAttribute('position').count).fill(1), 1));
   merged.computeBoundingSphere();
@@ -924,13 +948,13 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     return bodyMats.get(companyId);
   };
   // each company's paint: the shape is painted grey; the company's colours are vertex colours of its own copy
-  const paintedGeom = new Map(), busWheelGeom = new Map();
+  const paintedGeom = new Map(), busWheelGeom = new Map(), carWheelGeom = new Map();
   // T-3898: Parmelee's omnibuses (the file's `omnibus`) run beside the companies' cars
   const bus = doc.omnibus ?? null;
   const companyOf = service => (service.vehicle === 'omnibus' ? bus.proprietor : doc.companies[service.operator]);
   const geomFor = companyId => {
     if (paintedGeom.has(companyId)) return paintedGeom.get(companyId);
-    const g = bus && companyId === bus.operator ? omnibusGeometry(bus, bus.proprietor.livery, { wheels: false }) : carGeometry(car, doc.companies[companyId].livery, doc.gauge_m);
+    const g = bus && companyId === bus.operator ? omnibusGeometry(bus, bus.proprietor.livery, { wheels: false }) : carGeometry(car, doc.companies[companyId].livery, doc.gauge_m, { wheels: false });
     paintedGeom.set(companyId, g);
     return g;
   };
@@ -1101,6 +1125,15 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
       m.position.set(w.x, w.r, w.z); m.castShadow = shadows; m.receiveShadow = true;
       root.add(m); wheels.push({ mesh: m, r: w.r });
     }
+    // the car's two wheelsets, each its own mesh so it turns as the car goes, which way it goes (placeBuilt)
+    if (!line.omnibus) {
+      if (!carWheelGeom.has(service.operator)) carWheelGeom.set(service.operator, carWheelsetGeometry(car, doc.companies[service.operator].livery, doc.gauge_m));
+      for (const z of [-car.wheelbase_m / 2, car.wheelbase_m / 2]) {
+        const m = new THREE.Mesh(carWheelGeom.get(service.operator), bodyMat(service.operator));
+        m.position.set(0, car.wheel_d_m / 2, z); m.castShadow = shadows; m.receiveShadow = true;
+        root.add(m); wheels.push({ mesh: m, r: car.wheel_d_m / 2 });
+      }
+    }
     const straps = new THREE.InstancedMesh(strapGeom, strapMat, STRAPS);
     straps.frustumCulled = false; straps.count = 0;
     const out = { root, body, letters, straps, horses: [], leases: [], driver: null, conductor: null, coats: [], wheels, roll: 0 };
@@ -1247,10 +1280,11 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     b.root.updateMatrixWorld(true);
     const dist = cameraPosition ? Math.hypot(cameraPosition.x - pose.e, cameraPosition.z + pose.n) : 0;
     let step = c.lastS == null ? 0 : Math.abs(pose.s - c.lastS);
-    if (line.omnibus && step > 50) step = 0;   // round the loop's start
+    if (step > 50) step = 0;   // round the loop's start (and a jump of the clock)
     c.lastS = pose.s;
-    // T-3978: the omnibus's wheels roll the way it goes, each by its own size
-    if (b.wheels?.length) { b.roll += step; for (const w of b.wheels) w.mesh.rotation.x = (b.roll / w.r) % (2 * Math.PI); }
+    // T-3978: the omnibus's wheels roll the way it goes, each by its own size; a horse car's the way
+    // it goes too, forwards on its +z end's leg and back on the other (`front`: it never turns)
+    if (b.wheels?.length) { b.roll += step * (pose.front ?? 1); for (const w of b.wheels) w.mesh.rotation.x = (b.roll / w.r) % (2 * Math.PI); }
     // the horses: on the track ahead of the car (or, at a stub, walked round to its other end)
     const fwd = { e: Math.sin(pose.yaw), n: -Math.cos(pose.yaw) };
     const leftOf = { e: -fwd.n, n: fwd.e };   // left of the facing
@@ -1551,6 +1585,7 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
       trackMat.dispose(); pathMat.dispose(); warpMat.dispose(); strapGeom.dispose(); strapMat.dispose(); collarGeom.dispose(); collarMat.dispose(); lettering.dispose(); busLettering?.dispose();
       for (const g of paintedGeom.values()) g.dispose();
       for (const g of busWheelGeom.values()) g.dispose();
+      for (const g of carWheelGeom.values()) g.dispose();
       for (const m of bodyMats.values()) m.dispose();
       for (const m of letterMats.values()) { m.map?.dispose(); m.dispose(); }
       tools?.then(T => { T.tack?.asset?.scene.traverse(n => { if (n.isMesh) { n.geometry.dispose(); n.material.dispose?.(); } }); }, () => {});
