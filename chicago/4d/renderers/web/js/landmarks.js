@@ -131,13 +131,13 @@ function thinFaces(w, h, d, shape = 'box') {
 /**
  * Kevin 2026-12-06 (Metropolitan Hall, "a big block"): the windows, doors and trim of the
  * landmarks' walls are their own meshes, cut in OPENING_CELL_M cells and drawn within
- * OPENING_REACH_M of the eye (and that much more for every metre the eye is over 20 m): a
- * window a few pixels high past it, the wall's own photographed brick reads the same. They
+ * OPENING_REACH_M of the eye, measured in three dimensions (so a view from high over the city
+ * draws only the walls near under it): a window a few pixels high past it, the wall's own
+ * photographed brick reads the same. They
  * cast no shadow (they stand a few centimetres off their wall).
  */
 const OPENING_CELL_M = 250;
 const OPENING_REACH_M = { full: 700, balanced: 450, light: 260 };
-const OPENING_REACH_RISE = 2;
 
 /* -------------------------------------------------------------------------- */
 /* the working ground (T-3871)                                                */
@@ -1113,11 +1113,12 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     }
     for (const m of viewCells) m.visible = !boxed || inView(m);
     // Kevin 2026-12-06: the walls' openings within their reach (OPENING_REACH_M)
-    const oFar = (OPENING_REACH_M[groundTier] ?? OPENING_REACH_M.full) + Math.max(0, camera.position.y - 20) * OPENING_REACH_RISE;
+    const oFar = OPENING_REACH_M[groundTier] ?? OPENING_REACH_M.full; const cy = camera.position.y;
     for (const m of openingMeshes) {
       const b = m.geometry.boundingBox;
       const dx = Math.max(b.min.x - cx, 0, cx - b.max.x); const dz = Math.max(b.min.z - cz, 0, cz - b.max.z);
-      m.visible = dx * dx + dz * dz < oFar * oFar && (!boxed || inView(m));
+      const dy = Math.max(b.min.y - cy, 0, cy - b.max.y);
+      m.visible = dx * dx + dy * dy + dz * dz < oFar * oFar && (!boxed || inView(m));
     }
     out.census.groundCellsShown = shown;
   };
