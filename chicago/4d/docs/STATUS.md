@@ -28751,3 +28751,7 @@ Five April 1933 Sanborn scans now align to the project datum, with a continuous 
 The Century of Progress tile opens the development preview on the mainland lagoon bank. Separate viewpoints reach the Field Museum grounds, Northerly Island, the south fairgrounds and Oakwood Boulevard. April Sanborn plans supply the fair and lagoon shoreline. The July Lake Survey chart extends the terrain to Oakwood, using 1932 observations south of the fair. The 5 m field preserves the mapped inlet and uses reconstructed ground and a July working lake level of −0.589 m in the project datum. [Sanborn registration](RESEARCH/century_progress_1933_registration.md) · [Oakwood registration](RESEARCH/century_progress_1933_oakwood.md)
 
 The isolated published build verified the exact packed heightfield and both web meshes on 390 × 780 touch and 1280 × 800 desktop viewports. All thirteen field controls and two lagoon arrival checks agreed with the ground and water. Both profiles walked on dry ground at the lagoon and Oakwood. The packed field uses 50,380 bytes and the two web meshes total 608,656 bytes.
+
+### 1933 Burnham Park approaches (T-4042)
+
+1933 Burnham Park has 40 route sections in 235 dry segments. The routes include Leif Eriksen Drive, the western approaches through Prairie Avenue, the Illinois Central corridor and the Oakwood lakeside approach. The period maps supply the alignments. The preview supplies the widths and grades. [Context research and reconstruction notes](RESEARCH/century_progress_1933_context.md)
