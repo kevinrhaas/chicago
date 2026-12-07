@@ -7494,6 +7494,16 @@ step "the 1871 yard ground draws under the working ground, by draw order (T-4002
 selftest "the 1871 ground-order check fires with the yard back after the ground (T-4002)" \
   node tools/test_ground_decal_order_1871.mjs --self-test
 
+# The owner, 2026-12-06, on 1871's Metropolitan Hall from Couch Place: "this does not look right
+# it is a big block prevent those kinds of things from happening". The landmarks were plain
+# masses with no window or door; landmark-openings.js now lays each wall's openings at load (its
+# authored facade, else the period's pattern for its kind). This holds every wall face of every
+# scene's landmarks to openings, and Metropolitan Hall to its 1858 photograph's bays.
+step "no landmark wall of any year stands bare: every face has its windows and doors" \
+  node tools/test_landmark_bare_walls.mjs
+selftest "the bare-wall check fires on a bare box, a foot-only box and a blank stretch" \
+  node tools/test_landmark_bare_walls.mjs --self-test
+
 # T-3231. A corner ramp's head corners lie exactly on its edge; where the parity test
 # put one outside the ramp and outside the face's bands it took the roadway's level
 # and the slab dropped off the curb. The test slices the shipped helpers out of
