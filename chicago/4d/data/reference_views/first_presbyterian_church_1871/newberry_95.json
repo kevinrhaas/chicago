@@ -1,0 +1,23 @@
+{
+ "structure_id": "first_presbyterian_church_1871",
+ "scene": "1871",
+ "source_id": "newberry_first_presbyterian_prefire_photo",
+ "photo": "../../sources/assets/landmarks_1871_t4024/newberry_first_presbyterian_prefire.jpg",
+ "image_px": [
+  1000,
+  1008
+ ],
+ "principal_px": [
+  500.0,
+  708.75
+ ],
+ "focal_px": 1500.0,
+ "eye": [
+  111.35,
+  68.39,
+  1.7
+ ],
+ "yaw_deg": 236.13,
+ "sky": "overcast",
+ "solve": "Fitted by T-4024 to the Newberry's photograph 'No. 95. 1st Pres. Church, Wabash Ave.' (CARLI nby_chicago 1704), the 1000-px copy committed whole. The view is from Wabash Avenue north-east of the church, looking south-west at the front: the main tower at left, the gable, the lesser tower at right and the north side's roof beyond. A level camera with its eye fixed at 1.7 m and its principal point on the picture's centre column was fitted by least squares on nine points (the two towers' feet at their three seen corners, the main tower's second stage at its corner, the belfry's cornice and the gable's apex), the towers' plans held at the record's (built to Andreas's engraving through its own camera) except the lesser tower's, whose place and width were left free with the heights. The photograph does not fix the lens: the focal length is set to 1500 px (37 degrees across), and lenses from 30 to 50 degrees move the solved heights by under 1 m. It returns the main tower's second stage at 30.4 m and its belfry's cornice at 43.7 m, the gable's apex at 23.3 m about 4.6 m behind the towers' faces, and the lesser tower about 3.4 m wide. Residuals up to 3 px. UNCERTAINTY: moderate; it sets the photograph's heights against the engraving's plan, and the two differ by about a tenth (see the match record)."
+}

@@ -1,0 +1,45 @@
+{
+  "structure_id": "holy_name_cathedral_1871",
+  "view": "clark_prefire",
+  "glb": "assets/gltf/holy_name_cathedral_1871__cathedral_church_1854_1871.glb",
+  "glb_sha256": "7bd591b0d5cf30ccc4fab7dcb70835b55e8cf35444f8fd026a036128bad814eb",
+  "camera_sha256": "25bc3921df663878ffec5d605255a4910d154089b7111edca742867b3b8144e4",
+  "photo_sha256": "b45d27a1b3489136a4338f6831cd078715e51fcd8541664cc968f2ae210a9778",
+  "side_by_side": "docs/RESEARCH/photo-match/holy_name_cathedral_1871/clark_prefire-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The square tower standing forward on the middle of the State Street front, with its doorway, the round window over it and the great louvred belfry openings under their gables, its flat top at 40 m, stands where the photograph draws it through the solved camera.",
+      "status": "fixed"
+    },
+    {
+      "what": "The north aisle's gabled front with its tall pointed window and its small door up a flight of steps, the octagonal corner turret with its tall pinnacle, and the long north side of eight tall lancets between buttresses with a pinnacle on each, its walls 21 m to the eave, stand where the photograph draws them.",
+      "status": "fixed"
+    },
+    {
+      "what": "The roofs behind the eaves are kept low, as the photograph shows sky over the north side's pinnacles.",
+      "status": "fixed"
+    },
+    {
+      "what": "The tower's buttresses have no stepped offsets or gabled set-offs, the gables' edges are plain where the photograph shows them stepped, the aisle front's projecting base is a string course, and the window tracery is left out.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The spire over the tower is not in the photograph, which was taken in the 1860s before it was raised; Andreas gives the steeple's 245 feet and Ruger's (1868) and Davis's (1871) views draw the spire, so the 1871 building carries it.",
+      "status": "not shown"
+    },
+    {
+      "what": "The photograph is black and white; the walls are built in the K03 kit's buff brick for the Milwaukee brick Andreas names.",
+      "status": "not shown"
+    },
+    {
+      "what": "The south aisle, the Superior Street side and the east end are not in the photograph and are built to match the north (inferred or reconstructed).",
+      "status": "not shown"
+    },
+    {
+      "what": "The trees, the lamp, the fence and the two boys belong to the street.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}
