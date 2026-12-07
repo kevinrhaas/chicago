@@ -155,6 +155,7 @@ import { t, applyStrings, LANG } from './strings/index.js';
 import './strings/arrival.js';
 import './strings/navigator.js'; // T-3571: the mute keys' titles
 import { createFlags } from './flags.js';
+import { createWeatherView, isWeatherSetting } from './weather-view.js';
 import { createFortGates, gatesOnRoute } from './fort-gates.js';
 import { createHouseDoors, registerDoorPlans } from './house-doors.js';
 import { floorDecks, stairSurface } from './house-floors.js';
@@ -1952,6 +1953,7 @@ const loadSound = (early = false) => (api.soundReady ??= import('./sound.js')
       // T-3865: 1871's fire, crowd and bell (city-audio.js), read only by that layer.
       groundAt: (e, n) => api.terrain?.surfaceHeight?.(e, n),
       get city1871() { return YEAR === '1871' ? cityHeard1871() : null; } }),
+    walls: () => api.soundWalls ?? null, // T-4037: heard through the walls between
     workEnvironment: () => {
       const time = api.timeOfDay?.current, [h, m] = String(time?.hhmm ?? '').split(':').map(Number);
       return { scene: YEAR, date: time?.date, hour: Number.isFinite(h) ? h + (m || 0) / 60 : null,
@@ -4375,6 +4377,7 @@ async function boot() {
       void standingHorses.setTier(level);
       void api.townTransport?.setTier(level);
       api.trafficCards?.setTier(level);
+      api.weather?.setTier(level);
       applyShadowTier(level);
       applyFurnitureReach(level);
       applyGroundDetailReach(level);
@@ -4468,6 +4471,7 @@ async function boot() {
     void standingHorses.setTier(level);
     void api.townTransport?.setTier(level);
     api.trafficCards?.setTier(level);
+    api.weather?.setTier(level);
     // The sun's half of the level takes effect on THIS frame rather than after
     // the replanting: it costs nothing to apply, and a visitor who turns the
     // setting down on a machine that is struggling should get the cheap half of
@@ -4991,6 +4995,7 @@ async function boot() {
           visitor: () => (walker.state.flying ? null : { e: walker.state.e, n: walker.state.n }),
           ear: () => camera.position,
           speech: () => api.sound?.speech ?? null,
+          walls: () => api.sound?.walls ?? null, // T-4037: heard through the walls between
           // Nobody speaks over a jaunt's voice, nor while a story or question card is open; and in
           // 1871 nobody chats on the fire night or in the ruins after it (city-audio.js has the
           // night's shouting and hush; the recorded words are an ordinary day's).
@@ -5517,6 +5522,9 @@ async function boot() {
         api.ring?.apply(value, hud.settings.bugKey);
       } else if (key === 'clouds') {
         if (world.clouds) world.clouds.enabled = value !== false;
+      } else if (isWeatherSetting(key)) {
+        // T-4035: Settings › Show › Weather, decided again and shown on the next frame.
+        api.weather?.refresh();
       } else if (key === 'overviewMap') {
         navigation.setMapVisible(value);
       } else if (key === 'streetNames') {
@@ -5563,6 +5571,12 @@ async function boot() {
   });
   // T-3900: Settings › Expert research › Clouds in the sky, remembered off.
   if (hud.settings.clouds === false && world.clouds) world.clouds.enabled = false;
+  // T-4035: the weather (weather-view.js): rain and snow round the eye, the clouds' cover,
+  // and the wind in the plants, the flags and the wind you hear. A jaunt (or the fire roam)
+  // that holds the hour or the season holds the weather to its words (weather.js).
+  api.weather = createWeatherView({ scene: scene3d, renderer, world, flags, settings: hud.settings,
+    held: () => !!timeState.transient || !!seasonState.held, tier: detailLevel });
+  hud.weatherStatus?.(api.weather);
 
   // Carry an arrival choice even when browser storage is unavailable.
   if (arrivalSoundSettings) {
@@ -6000,22 +6014,32 @@ async function boot() {
   // or chimney ... you should fly over or around"): what a flight must clear. Every drawn
   // structure's whole box (chimneys, towers, cresting) over its footprint, and the context
   // city's stand-ins, indexed once and again only when the drawn set changes.
+  // Each drawn structure's box in the world: its top, its foot and its plan rectangle (T-3734; T-4037
+  // reads the tops too, for the walls the town's sounds are heard through).
+  function drawnBoxes() {
+    const corner = new THREE.Vector3(), out = new Map();
+    for (const [id, box] of Object.entries(buildings.instanceBounds())) {
+      const matrix = buildings.matrixOf(id);
+      if (!matrix) continue;
+      let top = -Infinity, bottom = Infinity;
+      const rect = [];
+      for (const [x, z] of [[box.min[0], box.min[2]], [box.max[0], box.min[2]], [box.max[0], box.max[2]], [box.min[0], box.max[2]]]) {
+        corner.set(x, box.max[1], z).applyMatrix4(matrix); top = Math.max(top, corner.y); rect.push([corner.x, -corner.z]);
+        corner.set(x, box.min[1], z).applyMatrix4(matrix); bottom = Math.min(bottom, corner.y);
+      }
+      out.set(id, { top, bottom, rect });
+    }
+    return out;
+  }
+  const drawnStamp = () => `${Object.keys(buildings.instanceBounds()).length}|${contextCity?.census?.buildings ?? 0}|${contextCity?.group?.uuid ?? ''}`;
   const skyline = createSkyline({
     ground: (e, n) => walker.surfaceAt?.(e, n) ?? terrain.surfaceHeight(e, n),
-    stamp: () => `${Object.keys(buildings.instanceBounds()).length}|${contextCity?.census?.buildings ?? 0}|${contextCity?.group?.uuid ?? ''}`,
+    stamp: drawnStamp,
     sources: () => {
       const outlines = new Map();
       for (const f of footprints) { if (!outlines.has(f.id)) outlines.set(f.id, []); outlines.get(f.id).push(f.pts); }
-      const corner = new THREE.Vector3(), list = [];
-      for (const [id, box] of Object.entries(buildings.instanceBounds())) {
-        const matrix = buildings.matrixOf(id);
-        if (!matrix) continue;
-        let top = -Infinity, bottom = Infinity;
-        const rect = [];
-        for (const [x, z] of [[box.min[0], box.min[2]], [box.max[0], box.min[2]], [box.max[0], box.max[2]], [box.min[0], box.max[2]]]) {
-          corner.set(x, box.max[1], z).applyMatrix4(matrix); top = Math.max(top, corner.y); rect.push([corner.x, -corner.z]);
-          corner.set(x, box.min[1], z).applyMatrix4(matrix); bottom = Math.min(bottom, corner.y);
-        }
+      const list = [];
+      for (const [id, { top, bottom, rect }] of drawnBoxes()) {
         const own = outlines.get(id);
         // A structure with no walls of its own (a bridge, a pen) counts only where it stands tall.
         if (own) for (const pts of own) list.push({ pts, top });
@@ -6026,6 +6050,47 @@ async function boot() {
     },
   });
   api.skyline = skyline;
+  // T-4037 (the owner, 2026-12-06, from The Dark Mod's sound through areas and portals): the walls
+  // the town's sounds are heard through (sound-walls.js). The buildings' outlines and tops, the
+  // stockades as enclosures, each structure's doors and gates from Interact, a covered tunnel and a
+  // closed cab as places of their own; the 1871 city's own index for its thousands of rows.
+  void import('./sound-walls.js').then(({ createSoundWalls, openness }) => {
+    const pointOf = (at) => (Array.isArray(at) ? { e: at[0], n: at[1] } : at && Number.isFinite(at.e) ? { e: at.e, n: at.n } : null);
+    api.soundWalls = createSoundWalls({
+      // The scene's own structures, again as their models load (their tops are the drawn boxes').
+      stamp: () => `${footprints.length}|${footprints.wallsVersion ?? 0}|${Object.keys(buildings.instanceBounds()).length}`,
+      obstacles: () => {
+        const boxes = drawnBoxes(), list = [];
+        for (const f of footprints) {
+          if (f.ground) continue;
+          list.push({ id: f.id, pts: f.pts, top: boxes.get(f.id)?.top, kind: Array.isArray(f.walls) ? 'enclosure' : 'building' });
+        }
+        return list;
+      },
+      // The context rows, apart: thousands, indexed once per context build.
+      contextStamp: () => (typeof contextCity?.footprintsNear === 'function' ? 'near' : contextCity?.group?.uuid ?? ''),
+      context: () => (typeof contextCity?.footprintsNear === 'function' ? [] : contextCity?.skyline?.() ?? []),
+      near: (e, n) => (typeof contextCity?.footprintsNear === 'function' ? contextCity.footprintsNear(e, n) : null),
+      openings: (id) => {
+        const out = [];
+        for (const t of interactions.list) {
+          if (t.structureId !== id || (t.kind !== 'door' && t.kind !== 'gate')) continue;
+          const p = pointOf(t.at);
+          if (p) out.push({ ...p, open: openness(t) });
+        }
+        return out;
+      },
+      special: (eye) => {
+        const ride = api.townTransport?.ride;
+        if (ride?.inCab) {
+          const door = ride.actor?.assembly?.door;
+          return { kind: 'cab', id: `cab:${ride.actor?.id ?? ''}`, openings: door ? [{ e: eye.e, n: eye.n, open: Number.isFinite(door.fraction) ? door.fraction : door.state === 'open' ? 1 : 0 }] : [] };
+        }
+        return api.tunnels1871?.soundPlace?.(eye) ?? null;
+      },
+      groundAt: (e, n) => terrain.surfaceHeight(e, n),
+    });
+  }).catch(() => { api.soundWalls = null; });
   travel = createTravel({
     walker, intent, hud, settings: hud.settings, router, terrain, footprints,
     focusPoint, structurePosition, clearance: skyline,
@@ -6328,8 +6393,9 @@ async function boot() {
   // ---- picking ---------------------------------------------------------- //
 
   // Resolve the same frontmost object for a direct pick or a deliberate Nearby request.
-  function hitUnderAim(ndc = null, { names = true, pad = true } = {}) {
-    let hit = buildings.pickAt(ndc, camera);
+  function hitUnderAim(ndc = null, { names = true, pad = true, box = false } = {}) {
+    // `box`: the buildings answered from their boxes alone (gpu-pick.js boxPick), no draw.
+    let hit = box ? buildings.pickAtBox(ndc, camera) : buildings.pickAt(ndc, camera);
     // T-3978: which layer answered, for the Nearby menu's kinds (a building, a tree, a street …).
     let layer = 'building';
     /**
@@ -9146,8 +9212,13 @@ async function boot() {
     ...[1, 2, 3].flatMap((q) => NEARBY_SIDE_FAN.map(([x, y]) => [q, x, y])),
   ];
   let lookSeen = [], lookJob = 0, lookAt = 0;
+  // T-4009 (the owner's iPhone, 1871, 2026-12-06): a look round drew some 70 building picks in
+  // two seconds, each a pass per batch and a pixel read the GPU must finish first. On a phone
+  // the fan beside and behind asks the buildings' boxes, as the gaze probe does (T-2827); the
+  // crosshair's own pick, the one a tap would make, is still drawn.
   function lookOne(quarter, x, y) {
-    try { return hitUnderAim(nearbyNdc.set(x, y), { names: !quarter, pad: false }); } catch { return null; }
+    const box = coarse && (quarter || x || y);
+    try { return hitUnderAim(nearbyNdc.set(x, y), { names: !quarter, pad: false, box }); } catch { return null; }
   }
   function startLook() {
     const job = ++lookJob;
@@ -10579,6 +10650,7 @@ async function boot() {
     // T-3921: the 1871 fire lights the clouds' undersides over the burning district.
     if (fireState.engine) world.clouds?.setFire(fireState.engine.skyFire);
     world.updateClouds(camera, frameDt);
+    api.weather?.update(camera, frameDt, { light: scene3d.fog?.color });
     // After the camera has finished moving and before anything is submitted:
     // what the furniture's reach hides is a function of where the eye ended up
     // this frame (T-0150).

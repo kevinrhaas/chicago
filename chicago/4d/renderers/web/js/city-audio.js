@@ -35,6 +35,7 @@
  * L-city-audio-1871-3865: the levels, reaches, the bell's striking pattern and its height are
  * reconstructed listening choices, not measurements.
  */
+import { wallsHeard } from './sound-walls.js';
 export const CITY_AUDIO_LIMITS = Object.freeze({ sampleRate: 48000, sourceSeconds: 24, decodedBytes: 16 * 1024 * 1024,
   loops: 5, bellVoices: 3, fallVoices: 4, fallLateMs: 1500 });
 /** T-3891: what each kind of fall (fire-collapse.js) is heard as. */
@@ -185,7 +186,7 @@ export function fallHeard(p, d, size = 0.5) {
   return { gain, lowpassHz: Math.round(top[0] * (top[1] / top[0]) ** smooth(d / (p.lowpass_far_m ?? 350))) };
 }
 
-export function createCityAudio({ ctx, output, catalog, environment, decodeAudio,
+export function createCityAudio({ ctx, output, catalog, environment, decodeAudio, walls = null,
   fetcher = globalThis.fetch?.bind(globalThis), base = new URL('../audio/', import.meta.url), onError = () => {} } = {}) {
   let disposed = false, active = false, year = '', generation = 0, duck = 1, controller = null;
   let bellAt = null, bellRoundStart = null, bellPattern = '', lastStrike = -1;
@@ -256,16 +257,20 @@ export function createCityAudio({ ctx, output, catalog, environment, decodeAudio
       v = { source, gain, filter, pan }; voices.set(key, v);
       source.start(0, Math.random() * buffer.duration);
     }
-    v.gain.gain.setTargetAtTime(target.gain * duck, ctx.currentTime, .5);
-    if (finite(target.lowpassHz)) v.filter.frequency.setTargetAtTime(target.lowpassHz, ctx.currentTime, .5);
+    // T-4037: and through the walls between (a bed with no place, through the listener's own walls).
+    const heard = walls ? wallsHeard(walls, target.at ?? null) : null;
+    v.gain.gain.setTargetAtTime(target.gain * duck * (heard?.gain ?? 1), ctx.currentTime, .5);
+    const top = Math.min(finite(target.lowpassHz) ? target.lowpassHz : 18000, heard?.hz ?? Infinity);
+    if (finite(target.lowpassHz) || heard) v.filter.frequency.setTargetAtTime(top, ctx.currentTime, .5);
     if (v.pan && target.at) for (const axis of ['x', 'y', 'z']) v.pan[`position${axis.toUpperCase()}`].setTargetAtTime(target.at[axis], ctx.currentTime, .4);
   }
   function strike(p, when, heard) {
     const buffer = buffers.get(p.asset.id);
     if (!buffer || strikes.size >= CITY_AUDIO_LIMITS.bellVoices) return;
     const source = ctx.createBufferSource(), gain = ctx.createGain(), filter = ctx.createBiquadFilter(), pan = ctx.createPanner();
-    source.buffer = buffer; gain.gain.value = heard.gain * duck;
-    filter.type = 'lowpass'; filter.Q.value = Math.SQRT1_2; filter.frequency.value = heard.lowpassHz;
+    const through = walls ? wallsHeard(walls, bellAt) : null;
+    source.buffer = buffer; gain.gain.value = heard.gain * duck * (through?.gain ?? 1);
+    filter.type = 'lowpass'; filter.Q.value = Math.SQRT1_2; filter.frequency.value = Math.min(heard.lowpassHz, through?.hz ?? Infinity);
     pan.panningModel = 'HRTF'; pan.rolloffFactor = 0;
     for (const axis of ['x', 'y', 'z']) pan[`position${axis.toUpperCase()}`].value = bellAt[axis];
     source.connect(filter); filter.connect(gain); gain.connect(pan); pan.connect(output);
@@ -279,10 +284,11 @@ export function createCityAudio({ ctx, output, catalog, environment, decodeAudio
     const buffer = buffers.get(p.asset.id);
     if (!buffer || fallVoices.size >= CITY_AUDIO_LIMITS.fallVoices) return;
     const source = ctx.createBufferSource(), gain = ctx.createGain(), filter = ctx.createBiquadFilter(), pan = ctx.createPanner();
-    source.buffer = buffer; gain.gain.value = heard.gain * duck;
+    const through = walls ? wallsHeard(walls, f) : null;
+    source.buffer = buffer; gain.gain.value = heard.gain * duck * (through?.gain ?? 1);
     // A little of each take's pitch, so a street of falls is not one sound repeated.
     source.playbackRate.value = 0.92 + 0.16 * ((f.id * 0.618034) % 1);
-    filter.type = 'lowpass'; filter.Q.value = Math.SQRT1_2; filter.frequency.value = heard.lowpassHz;
+    filter.type = 'lowpass'; filter.Q.value = Math.SQRT1_2; filter.frequency.value = Math.min(heard.lowpassHz, through?.hz ?? Infinity);
     pan.panningModel = 'HRTF'; pan.rolloffFactor = 0;
     for (const axis of ['x', 'y', 'z']) pan[`position${axis.toUpperCase()}`].value = f[axis];
     source.connect(filter); filter.connect(gain); gain.connect(pan); pan.connect(output);
@@ -366,7 +372,8 @@ export function createCityAudio({ ctx, output, catalog, environment, decodeAudio
     reset,
     get state() {
       return { voices: [...voices.keys(), ...(strikes.size ? ['struck-bell'] : []), ...(fallVoices.size ? ['falls'] : [])], decodedBytes: bytes(), loading: loads.size,
-        errors: [...errors], gains: Object.fromEntries([...voices].map(([k, v]) => [k, +v.gain.gain.value.toFixed(3)])) };
+        errors: [...errors], gains: Object.fromEntries([...voices].map(([k, v]) => [k, +v.gain.gain.value.toFixed(3)])),
+        tops: Object.fromEntries([...voices].map(([k, v]) => [k, Math.round(v.filter.frequency.value)])) };
     },
     dispose() { disposed = true; reset(); },
   };

@@ -4103,6 +4103,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/derive_weather_climate.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/docx_text.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -7090,6 +7094,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_landmark_bare_walls.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_landmark_clearance.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -7875,6 +7883,10 @@
       "wrote_ignored": []
     },
     "tools/test_walkup_card.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_weather.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
