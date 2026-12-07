@@ -1780,3 +1780,13 @@ The allowance moves to **746 MiB**. §20 took production's other content from 19
 138.5 MiB, so 746 + 138.5 = 884.5 MiB, 69 MiB under the deploy's 1,000,000,000-byte limit
 (953.674 MiB). Storage only: the boot payload, frame, Light and memory limits, the 90 % warning
 and the duplicate guard are unchanged.
+
+## 22. Dev at the line on its own, 746 -> 748 MiB (T-4051, 2026-12-07)
+
+After three merges on 2026-12-07 (T-4049's sourced 1904 time-stream events, whiskers and
+haircuts in the character creator, T-4052's walking-key fix), `dev`'s published tree read about
+746.03 MiB by itself, so every open PR failed the storage line whatever it added. T-4051's PR
+(the default Adult telling) adds about 11 KB and was the first to meet it, at 746.04 MiB.
+
+The allowance moves to **748 MiB**: 748 + 138.5 = 886.5 MiB, 67 MiB under the deploy's
+1,000,000,000-byte limit (953.674 MiB). Storage only; every other gate is unchanged.

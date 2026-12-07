@@ -1,0 +1,22 @@
+{
+  "id": "wikipedia_our_lady_of_the_angels_school_fire",
+  "type": "website",
+  "citation": "Wikipedia, 'Our Lady of the Angels School fire'. Read 7 December 2026.",
+  "author": "Wikipedia contributors",
+  "date": "accessed 2026-12-07",
+  "url": "https://en.wikipedia.org/wiki/Our_Lady_of_the_Angels_School_fire",
+  "locator": "The article's own text, fetched whole as wikitext; each time-stream note quotes the sentence or list line it rests on.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "rights_note": "Wikipedia text (CC BY-SA 4.0); cited in words only, nothing copied beyond short quoted fragments.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-07 for the arrival's time-stream pools; every quoted fragment was matched by script against the fetched text before it was used.",
+  "note": "A general encyclopedia article, later scholarship at one remove. Used only for 1 dated event(s) the arrival's time-stream shows in transit between the present and a destination year; it builds nothing in any scene.",
+  "what_it_supplies": [
+    "the year and the plain facts of the events quoted in the time-stream notes"
+  ],
+  "what_it_does_not_supply": [
+    "any geometry, appearance or fact about a scene"
+  ]
+}

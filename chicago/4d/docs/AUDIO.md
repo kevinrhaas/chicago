@@ -224,6 +224,29 @@ replaced by another age's voiced one.
 **Liberty.** The voices are synthetic and chosen by ear, not the people's voices
 (L-jaunt-voices-3578). A stop's `narrative` and the road notes are not voiced yet.
 
+### Numbers said as they were said — T-4050 (2026-12-07)
+
+The owner, 2026-12-07: John Glessner said "1-800 Prairie Avenue" and "1 December". The voice is
+now sent figures written as an American of the time said them (`tools/speak_numbers.mjs`):
+house numbers and years in pairs (eighteen hundred Prairie, nineteen oh four), day-first dates
+month first with an ordinal (December first, eighteen eighty-seven), decades, ordinals and
+`No.`; counts, money and clock times stay as written. The panel keeps the figures, and a clip is
+still found by the panel's words. Every new recording is said this way. A clip already voiced
+from the figures stays current until `respeak_numbers` in voices.json asks for it again: `true`
+(all), `"misread"` (those with a house number before its street or a day before its month), a
+list of jaunt ids, or `{ "misread": true, "jaunts": [...] }`. That is spending, so it is set
+only on the owner's word. The owner chose `"misread"` (2026-12-07); it goes jaunt by jaunt as
+credits allow, the Glessner jaunts first, then prairie-built-so-far, battle-of-fort-dearborn,
+killing-of-jean-lalime, prairie-ghosts-at-night, prairie-architects (largest first).
+
+Names are respelled for the voice in `data/narration/say.json` (the owner, 2026-12-07:
+Ouilmette said the French way, "Wilmette", not "oily-met"). A respelled line is voiced again on
+the next run without asking, since its plain performance changed.
+
+The narration workflow checks out only what the voicer needs. Everything `narrate_jaunts.mjs`
+imports must be in its sparse list (test_narration checks this). A change to the voicer or to the
+workflow runs it on dev. Until #2743, a missing `sound-walls.js` failed every run at its first import.
+
 ### Street talk — T-3812 (2026-11-27)
 
 The owner, 2026-11-27: *"Let's do great fire plus street talk"*. In 1904 the people about the

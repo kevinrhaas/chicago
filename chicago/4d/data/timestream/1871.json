@@ -94,5 +94,404 @@
   },
   "log_note": "Operational arrival messages, not historical claims. This baseline draws reconstructed buildings and infrastructure; no named residents are placed yet.",
   "held_back": [],
-  "held_back_note": "Every caption is later than 1871. The deck does not introduce an event from before the destination date."
+  "held_back_note": "Every caption is later than 1871. The deck does not introduce an event from before the destination date.",
+  "pool": [
+    {
+      "year": 1903,
+      "text": "The City Club of Chicago is formed.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"City Club of Chicago formed\"."
+    },
+    {
+      "year": 1903,
+      "text": "The Iroquois Theater fire kills 602 people.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_iroquois_theatre_fire"
+      ],
+      "note": "Wikipedia, 'Iroquois Theatre fire' (read 2026-12-07): \"deaths = 602\"."
+    },
+    {
+      "year": 1902,
+      "text": "Meatpackers go on strike.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Meatpacking strike\"."
+    },
+    {
+      "year": 1901,
+      "text": "The White Sox win the first American League pennant.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_chicago_white_sox"
+      ],
+      "note": "Wikipedia, 'Chicago White Sox' (read 2026-12-07): \"PENNANTS = {{hlist| 1901\"."
+    },
+    {
+      "year": 1900,
+      "text": "Chicago counts 1,698,575 people.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Population: 1,698,575\"."
+    },
+    {
+      "year": 1900,
+      "text": "The Northwestern Elevated opens to the North Side.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"The Northwestern Elevated Railroad\"."
+    },
+    {
+      "year": 1900,
+      "text": "The new canal opens and the Chicago River runs backward.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"the Chicago River is completely reversed\"."
+    },
+    {
+      "year": 1899,
+      "text": "Cook County opens the first juvenile court.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Cook County juvenile court established\"."
+    },
+    {
+      "year": 1899,
+      "text": "Sullivan's Carson, Pirie, Scott store goes up on State Street.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Carson, Pirie, Scott and Company Building constructed\"."
+    },
+    {
+      "year": 1897,
+      "text": "The Union Loop elevated is finished. The Loop gets its name.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"The Union Loop Elevated is completed\"."
+    },
+    {
+      "year": 1897,
+      "text": "The main public library opens. Today it is the Cultural Center.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"The Chicago Cultural Center, originally the main library\"."
+    },
+    {
+      "year": 1896,
+      "text": "Bryan gives his Cross of Gold speech in Chicago.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Bryan delivers Cross of Gold speech\"."
+    },
+    {
+      "year": 1895,
+      "text": "Ida B. Wells marries Ferdinand Barnett and settles in Chicago.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_ida_b_wells"
+      ],
+      "note": "Wikipedia, 'Ida B. Wells' (read 2026-12-07): \"She married Ferdinand L. Barnett in 1895\"."
+    },
+    {
+      "year": 1895,
+      "text": "The Marquette Building is finished.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Marquette Building completed\"."
+    },
+    {
+      "year": 1895,
+      "text": "The Metropolitan West Side L opens.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"the Metropolitan West Side Elevated Railroad\"."
+    },
+    {
+      "year": 1894,
+      "text": "The Field Museum is founded.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Field Museum of Natural History established\"."
+    },
+    {
+      "year": 1894,
+      "text": "The Pullman Strike stops trains across the country.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"the Pullman Strike\"."
+    },
+    {
+      "year": 1893,
+      "text": "George Ferris builds the first Ferris wheel for the fair.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"First Ferris wheel built by George Washington Gale Ferris Jr.\"."
+    },
+    {
+      "year": 1893,
+      "text": "Mayor Carter Harrison is shot dead at his home.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Mayor Carter Harrison III was assassinated\"."
+    },
+    {
+      "year": 1893,
+      "text": "Sears, Roebuck and Company is in business.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Sears, Roebuck and Company in business\"."
+    },
+    {
+      "year": 1893,
+      "text": "The Art Institute opens its building on Michigan Avenue.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Art Institute of Chicago building opens\"."
+    },
+    {
+      "year": 1893,
+      "text": "The Monadnock Building is finished.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Monadnock Building completed\"."
+    },
+    {
+      "year": 1893,
+      "text": "The World's Parliament of Religions meets at the fair.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"World's Parliament of Religions held\"."
+    },
+    {
+      "year": 1892,
+      "text": "The Masonic Temple becomes the tallest building in town.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Masonic Temple for two years, the tallest building in Chicago\"."
+    },
+    {
+      "year": 1892,
+      "text": "The first L line opens on the South Side.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Chicago's first 'L' line, went into operation\"."
+    },
+    {
+      "year": 1891,
+      "text": "Provident Hospital is founded.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Provident Hospital founded\"."
+    },
+    {
+      "year": 1891,
+      "text": "Theodore Thomas founds the Chicago Symphony Orchestra.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Chicago Symphony Orchestra founded by Theodore Thomas\"."
+    },
+    {
+      "year": 1890,
+      "text": "Chicago passes a million people: 1,099,850.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Population: 1,099,850\"."
+    },
+    {
+      "year": 1890,
+      "text": "John D. Rockefeller founds the University of Chicago.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"The University of Chicago is founded by John D. Rockefeller\"."
+    },
+    {
+      "year": 1889,
+      "text": "Jane Addams opens Hull House on the West Side.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Hull House founded\"."
+    },
+    {
+      "year": 1889,
+      "text": "The Auditorium Building opens with its great theater.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Auditorium Theatre opened\"."
+    },
+    {
+      "year": 1887,
+      "text": "The Newberry Library is founded.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Newberry Library established\"."
+    },
+    {
+      "year": 1886,
+      "text": "A bomb goes off at a labor rally in the Haymarket.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"May 4, the Haymarket riot\"."
+    },
+    {
+      "year": 1885,
+      "text": "The Home Insurance Building rises, the world's first skyscraper.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"considered the world's first skyscraper\"."
+    },
+    {
+      "year": 1881,
+      "text": "Smallpox kills about 2,500 Chicagoans.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"A smallpox epidemic killed around 2,500 people\"."
+    },
+    {
+      "year": 1880,
+      "text": "Chicago passes half a million people: 503,185.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Population: 503,185\"."
+    },
+    {
+      "year": 1879,
+      "text": "The Art Institute of Chicago is founded.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Art Institute of Chicago founded\"."
+    },
+    {
+      "year": 1877,
+      "text": "A national railroad strike reaches Chicago.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Railroad strike\"."
+    },
+    {
+      "year": 1877,
+      "text": "Bohemian National Cemetery is founded.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Bohemian National Cemetery was founded\"."
+    },
+    {
+      "year": 1876,
+      "text": "The White Stockings win the first National League pennant.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_chicago_cubs"
+      ],
+      "note": "Wikipedia, 'Chicago Cubs' (read 2026-12-07): \"PENNANTS = {{hlist | 1876\"."
+    },
+    {
+      "year": 1875,
+      "text": "Holy Name Cathedral is dedicated.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Holy Name Cathedral dedicated\"."
+    },
+    {
+      "year": 1873,
+      "text": "The Chicago Public Library is founded.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Chicago Public Library established\"."
+    },
+    {
+      "year": 1872,
+      "text": "Montgomery Ward starts selling by mail.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Montgomery Ward in business\"."
+    },
+    {
+      "year": 1872,
+      "text": "The city's first Black fire company is formed.",
+      "grade": "attested",
+      "sources": [
+        "wikipedia_timeline_of_chicago_history"
+      ],
+      "note": "Wikipedia, 'Timeline of Chicago history' (read 2026-12-07): \"Establishment of the first Black fire company in the city\"."
+    }
+  ],
+  "pool_note": "A wider pool of sourced events the ticker passes on its way to 1871. Each load the arrival draws a fresh set from the deck's captions and this pool together, about one event per stretch of years, so no two trips read alike. Pool events carry no importance; the draw ranks its picks at random. Every event is graded and sourced like a caption, and tools/check_timestream.py holds them to the same rules."
 }

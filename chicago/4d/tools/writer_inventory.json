@@ -353,6 +353,13 @@
       "finding": "Reproduces: the bare writer rewrote the staged 25088-byte data/context/1893.json byte for byte, with no other changed byte in the private indexed fixture. The subsequent --check and canonical step isolation probe wrote nothing in-tree.",
       "placed": "After the checked Raymond route registration and before compile_source_use.py, which reads the compiled context. The committed Jackson Park heightfield metadata and water mask supply the terrain frame (T-4041)."
     },
+    "build_fair_context_1933.py": {
+      "placement": "manifest",
+      "write_mode": "(bare)",
+      "measured": "2026-12-07",
+      "finding": "Reproduces: a second run rewrote the two staged context outputs byte for byte. The --check gate and canonical step isolation probe wrote nothing in-tree.",
+      "placed": "Before the resident cycle and compile_source_use.py. The committed Burnham Park field metadata, water mask and dated route readings supply the inputs (T-4042)."
+    },
     "census_prairie_1904_background.py": {
       "placement": "pending",
       "write_mode": "(bare)",

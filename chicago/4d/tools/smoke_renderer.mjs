@@ -22378,15 +22378,16 @@ for (const [label, viewport, touch] of [
 
     // T-2611: the time-stream captions. Each shows only as the ticker passes its year
     // (the ticker at or below it), never twice, never clipped and inside the screen; at
-    // most 8 on any load and at most 3 on a fast one (landed inside 8 s); and the deck
+    // most 8 on any load (a pooled deck's draw: its slowCap, Kevin 2026-12-07) and at most
+    // 3 on a fast one (landed inside 8 s); and the deck
     // reached the page at all, so a mirror that dropped data/timestream/ fails by name.
     const stream = await p14.evaluate(() => ({ shown: window.__timeStream,
       state: window.__chicago4d.timeStream?.state ?? null }));
     // A trip is fast while it is under 8 s (time-stream.js SLOW_AFTER_MS): no more than
     // three captions may have come up inside that, however long this trip then ran.
     const inFast = (stream.state?.shown ?? []).filter((c) => c.at < 8000).length;
-    check(`${label}: time-stream captions show only as the ticker passes their year, once each, unclipped, 3 fast and 8 slow (T-2611)`,
-      !!stream.state && stream.state.deck >= 8 && stream.shown.length <= 8
+    check(`${label}: time-stream captions show only as the ticker passes their year, once each, unclipped, 3 fast and the deck's slow cap (T-2611)`,
+      !!stream.state && stream.state.deck >= 8 && stream.shown.length <= (stream.state.slowCap ?? 8)
       && inFast <= 3
       && new Set(stream.shown.map((c) => c.year)).size === stream.shown.length
       && stream.shown.every((c) => c.ticker != null && Number(c.ticker) <= Number(c.year)
