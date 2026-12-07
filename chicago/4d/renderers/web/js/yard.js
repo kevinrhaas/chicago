@@ -97,6 +97,7 @@
  */
 
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { resolveBases } from './scene-loader.js';
 import { loadTimberRelief } from './frontage.js';
 import { layerPick } from './gpu-pick.js';
@@ -560,7 +561,7 @@ function buildMarkAtlas(wanted, lowSpec = false) {
       v0: 1 - (r.ry + r.rh) / H, v1: 1 - r.ry / H,
     });
   });
-  const texture = new THREE.CanvasTexture(lowSpec ? shrinkForPhone(canvas) : canvas);
+  const texture = paintedOnce(new THREE.CanvasTexture(lowSpec ? shrinkForPhone(canvas) : canvas));
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
   texture.needsUpdate = true;

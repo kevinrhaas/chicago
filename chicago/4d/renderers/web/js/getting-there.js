@@ -1,6 +1,6 @@
 /**
- * Getting there (T-2652, DESIGN §07 "Move"): one choice — Teleport, Ride there or Fly
- * over — that Go to, the Map and Jaunts all use.
+ * Getting there (T-2652, DESIGN §07 "Move"): one choice — Teleport, Ride there, Fly
+ * over or Guide me (T-4031) — that Go to, the Map and Jaunts all use.
  *
  * The choice is stored as the travel mode the controller already reads ('instantly', a
  * ground pace for Ride there, or 'fly'; js/move-modes.js § arriveOf), so Go to and the
@@ -15,6 +15,9 @@ export const STYLES = [
   { id: 'instantly', label: 'Teleport' },
   { id: 'ride', label: 'Ride there' },
   { id: 'fly', label: 'Fly over' },
+  // T-4031: you walk, and the way is drawn on the maps (js/guide-me.js). A Jaunt is never
+  // travelled this way between its stops; each stop offers its own Guide me instead.
+  { id: 'guide', label: 'Guide me' },
 ];
 export const styleOf = arriveOf;
 

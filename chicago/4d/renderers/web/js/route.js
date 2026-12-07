@@ -581,17 +581,18 @@ export function createRouter({
     const surf = fast ?? (terrain?.surfaceHeight ? (e, n) => terrain.surfaceHeight(e, n) : () => 0);
     stats.sampler = fast ? 'field' : 'api';
 
-    // Water classification: by SHORE_Y from the sampled height, verified against
+    // Water classification from the epoch's shoreline height, verified against
     // the terrain's own isWater() on every 61st node; on any disagreement every
     // node is asked through the API instead.
-    let waterOf = (e, n, h) => h < SHORE_Y;
+    const shoreY = terrain?.shoreY ?? SHORE_Y;
+    let waterOf = (e, n, h) => h < shoreY;
     stats.shoreMismatch = false;
     if (terrain?.isWater) {
       const NC = cols + 1, NR = rows + 1;
       let mismatch = false;
       for (let k = 0; k < NC * NR && !mismatch; k += 61) {
         const e = e0 + (k % NC) * cell, n = n0 + ((k / NC) | 0) * cell;
-        if (terrain.isWater(e, n) !== (surf(e, n) < SHORE_Y)) mismatch = true;
+        if (terrain.isWater(e, n) !== (surf(e, n) < shoreY)) mismatch = true;
       }
       if (mismatch) { stats.shoreMismatch = true; waterOf = (e, n) => terrain.isWater(e, n); }
     }

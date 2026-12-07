@@ -16,6 +16,12 @@ derivative (ROADMAP K39). A third, `manifest.versions.json`, records both links 
 the structure VERSIONS under `gltf/versions/` and `web/versions/` (T-1727) — generated
 output of the same kind, from alternate records under `data/structures/versions/`.
 
+`gltf/terrain__e1893_jackson_park.glb`, `gltf/water__e1893_jackson_park.glb`,
+`web/terrain__e1893_jackson_park.glb` and `web/water__e1893_jackson_park.glb`
+are original generated project geometry. The inputs cite public-domain maps,
+engineering descriptions and gage records in the epoch's terrain spec and mask.
+The model uses the coordinate readings and reconstructed grades.
+
 ## Rights gating
 
 A source whose `rights_status` is `check_required` or `restricted` in `data/sources/`

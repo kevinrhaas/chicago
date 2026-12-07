@@ -4,6 +4,8 @@ export const ARRIVAL_SETTLE_S = 0.5;
 
 export const PACES = {
   instantly: { label: 'Instantly', hint: 'straight there, as before' },
+  // T-4031: not a pace either. Go to and the Map draw the way and the visitor walks it.
+  guide: { label: 'Guide me', hint: 'you walk; the way is drawn on the map' },
   // Each ground pace has its own slider (T-0823): `settingKey` names the stored
   // value, `defaultSpeed` is what a fresh visitor gets, `maxSpeed` is the slider's
   // ceiling — 20, 30 and 60 mph, the owner's figures, raised by T-2945 to 30, 40 and

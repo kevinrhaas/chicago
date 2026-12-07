@@ -28,12 +28,14 @@ export function scenePresentation(value, targetDate) {
   // T-2613: where the Navigator lands, said the same way on its Home, in its ARRIVED
   // stamp and in the line a screen reader hears.
   const place = es
-    ? (year === 1904 ? 'Prairie Avenue' : year === 1812 ? 'el fuerte Dearborn' : year === 1871 ? 'el Chicago de antes del incendio' : 'Chicago')
-    : (year === 1904 ? 'Prairie Avenue' : year === 1812 ? 'Fort Dearborn' : year === 1871 ? 'Pre-fire Chicago' : 'Chicago');
+    ? (year === 1904 ? 'Prairie Avenue' : year === 1812 ? 'el fuerte Dearborn' : year === 1871 ? 'el Gran Incendio' : 'Chicago')
+    : (year === 1904 ? 'Prairie Avenue' : year === 1812 ? 'Fort Dearborn' : year === 1871 ? 'The Great Fire' : 'Chicago');
   const where = es ? `en ${place}` : year === 1904 ? `on ${place}` : year === 1812 ? `at ${place}` : `in ${place}`;
   return { year, place,
     arrivalLine: t('arrival.arrived', { when }),
-    welcomeTitle: t('arrival.welcome.title', { where, when }),
+    // Kevin 2026-12-07: 1871 is named The Great Fire (the launch page's name for it); its Home
+    // says the name, then where and when, not "You're in The Great Fire".
+    welcomeTitle: year === 1871 ? t('arrival.welcome.title.1871', { place, when }) : t('arrival.welcome.title', { where, when }),
     announce: t('arrival.announce', { place, dated }),
     stamp: t('arrival.stamp', { date: date ? date.replace(/-/g, '.') : year }),
     eyebrow: t(`arrival.eyebrow.${[1835, 1904, 1812, 1871].includes(year) ? year : 'other'}`),

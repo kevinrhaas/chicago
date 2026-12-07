@@ -92,7 +92,7 @@ export function stalledLine(year) {
 
 const MB = 1e6;
 /** Teen playtest, 2026-12-05 ("T-00:16"): the time left in plain words, rounded so it does not
- *  flicker — "About 7 minutes on this connection", "Under a minute", "Almost there". */
+ *  flicker — "About 7 min at this speed", "Under a minute", "Almost there". */
 export function etaWords(eta) {
   if (!Number.isFinite(eta) || eta < 0) return t('arrival.eta.unknown');
   if (eta < 10) return t('arrival.eta.soon');

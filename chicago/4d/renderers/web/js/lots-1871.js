@@ -41,6 +41,7 @@
  * Every piece is reconstructed: docs/LIBERTIES.md L-1871-lots-3895.
  */
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { patchSeason } from './season.js';
 import { packGardenWind, patchGardenWind } from './garden-wind.js';
@@ -116,7 +117,7 @@ function canvas(w, h) {
 let seed = 1;
 const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 function tex(c, { repeat = true, srgb = true } = {}) {
-  const t = new THREE.CanvasTexture(c);
+  const t = paintedOnce(new THREE.CanvasTexture(c));
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
@@ -701,7 +702,13 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
       cellOf(p[0], p[1]).g.push(idx);
     }
   }
-  const FA = Float64Array.from(fences), IA = Float64Array.from(items), GA = Float64Array.from(grounds);
+  // T-4009: float32, as the instance matrices they are written into are (a metre's position is
+  // kept to the millimetre across the city); float64 kept 25 MB of a phone's page for nothing.
+  const FA = Float32Array.from(fences), IA = Float32Array.from(items), GA = Float32Array.from(grounds);
+  // And the lots document itself goes once it is laid out: every row's fences, items and grounds
+  // are in the arrays above, and nothing reads a row again (the lot's card is the layer's own).
+  const lotsCard = doc.card ?? null;
+  doc = null;
   stats.lots = lotE.length; stats.fences = FA.length / FEN; stats.items = IA.length / ITM; stats.grounds = GA.length / GRD;
   const cellList = [...cells.values()];
 
@@ -961,16 +968,16 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
       camE.e = e; camE.n = n;
       deal(e, n);
     },
-    /** The lot nearest a point: its data row, for QA and a card. */
+    /** The lot nearest a point, for QA: its index in the document, its centre and how far. */
     lotNear(e, n, within = 30) {
       let best = null, bd = within;
       for (let i = 0; i < lotE.length; i++) {
         const d = Math.hypot(lotE[i] - e, lotN[i] - n);
         if (d < bd) { bd = d; best = i; }
       }
-      return best === null ? null : { row: doc.lots[best], distance_m: bd };
+      return best === null ? null : { lot: best, e: lotE[best], n: lotN[best], distance_m: bd };
     },
-    card: doc.card ?? null,
+    card: lotsCard,
   };
   return layer;
 }

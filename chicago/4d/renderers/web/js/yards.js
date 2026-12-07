@@ -65,6 +65,7 @@
 
 import { fetchPublishedAssetBytes } from './published-assets.js';
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { retainYardStaticSupport } from './yard-static-support.js';
 import { GRIT_TILE_M } from './ground-strip-mask.js';
 import { DIRT_TONES, linearTone, roadGrit } from './streets.js';
@@ -671,7 +672,7 @@ function bedTexture() {
     }
   }
   ctx.putImageData(image, 0, 0);
-  const texture = new THREE.CanvasTexture(canvas);
+  const texture = paintedOnce(new THREE.CanvasTexture(canvas));
   texture.name = 'yard-garden_bed';
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;

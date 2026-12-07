@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1407,
+  "count": 1413,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -45829,7 +45829,7 @@
       "subjects": [],
       "covers": [],
       "recorded": "2026-11-03",
-      "revised": null,
+      "revised": "2026-12-06",
       "fields": [
         {
           "label": "Decision",
@@ -45854,12 +45854,54 @@
         {
           "label": "Recorded",
           "text": "2026-11-03 (T-3331)."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-12-06 (T-4032) — the resolution above is half made. The Moon's place, phase and brightness and the naked-eye stars' places are now computed for every date and hour (`renderers/web/js/sky-ephemeris.js`; checked against the U.S. Naval Observatory and Espenak's phase catalogue, `tools/test_sky_ephemeris.mjs`) and drawn (`night-sky.js`). While the Moon is up the night key comes from it, and the Moon's light (its phase, distance and height through the air) sets the key, the sky fill and the night sky's glow. What is still chosen: the key's floor on a moonless night (0.7 of the old key, not the hundredth starlight would give) and its ceiling under a full Moon (1.7), the fixed south-east key while the Moon is down, and the eye's exposure; the night is still lit for walking, and airglow and each night's weather are still unknown. L-moon-stars-4032 records the drawing."
         }
       ],
       "work_refs": [
         "T-3332",
         "T-3334",
         "T-3331"
+      ]
+    },
+    {
+      "id": "L-moon-stars-4032",
+      "title": "The Moon and the stars: computed places, drawn with chosen sizes",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-06",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "by night the sky draws the Moon where it stood at the scene's (or the Season's, or a jaunt stop's) date and hour, lit at its computed phase, and the 1,630 stars of the Yale Bright Star Catalogue down to magnitude 5.0 at their places for that date (proper motion and precession applied). Both fade in through twilight, dim near the horizon through the air, hide behind the clouds, and are not drawn by day (the walkthrough's night sky code)."
+        },
+        {
+          "label": "What it stands on",
+          "text": "the Moon's and Sun's places from Schlyter's published orbital elements and perturbation terms, with the Moon's parallax; sidereal time and precession from the IAU expressions in Meeus; the phase's brightness from Krisciunas & Schaefer (1991); the stars from Hoffleit, D. and Warren, W. H., Jr. The Bright Star Catalogue, 5th Revised… (the bright stars generator, the bright stars data). The Moon's rise, transit and set at Wolf Point agree with the U.S. Naval Observatory's within a minute on every scene's night, and its quarters with Espenak's catalogue within seven minutes (the ephemeris checks data, the sky ephemeris test). So, for example, the night of the Great Fire (8 October 1871) had no Moon until a waning crescent about a quarter lit rose at 00:33 on the 9th."
+        },
+        {
+          "label": "What is invented",
+          "text": "how they are drawn. The stars' sizes and the faintest one shown at each hour (about magnitude 6 at full night, less in twilight and under a bright Moon) are chosen to look like a photograph of a clear sky, not measured. The Moon is drawn at its true width wherever the screen has the pixels and never under 11 device pixels across, so on a coarse screen it is drawn up to about twice its width so its phase can be read. Its maria are soft discs at their gazetteer centres and sizes, at their mean places (the Moon's libration, up to 8°, is left out), with Tycho and Copernicus as two bright spots; the glow round it and the earthshine on its dark part are shaped, not measured. The planets are not drawn. The 1871 and 1904 cities' own glow on the sky, and each night's weather and haze, are not known; the clouds are “Clouds in every sky: a season's typical cloud, never a record of that day's”'s season's sky."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a measured lunar albedo map, with a licence that allows it, would replace the drawn maria; the planets' places are computable by the same method; a record of a night's weather would set its clouds."
+        },
+        {
+          "label": "Review",
+          "text": "the walkthrough's night sky code, the walkthrough's sky ephemeris code."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-06 (T-4032)."
+        }
+      ],
+      "work_refs": [
+        "T-4032"
       ]
     },
     {
@@ -92968,6 +93010,66 @@
       ]
     },
     {
+      "id": "L-night-light-people-4030",
+      "title": "By night the people, horses and driven vehicles catch the light of the lamps, the lit windows and the burning city",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-06",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-06, approved \"People, horses and wagons catch lamp, window and fire light at night\". Every light the scene draws at night is baked into one small map lying over the ground round the eye (the walkthrough's figure light code), and every person at every distance (the whole figure, the middle crowd, the far cards), every horse's coat and the driven vehicles read it where they stand: lit from the side the light comes from and a little from above, falling off with the distance from the light. On the 1871 fire night the burning and glowing buildings light the crowd the same way, orange."
+        },
+        {
+          "label": "What it stands on",
+          "text": "which houses are lit and the colour and strength of their glow are the scene's own (the <scene> data, “1812 by night: candlelit windows by the hour, and a lantern at the fort's gate”, “1835 by night: candle and lamp-lit windows by the hour, the lighthouse lit, a lantern at the fort's south gate”), drawn by the same per-house hash the window shader uses, so the houses that light the street are the houses whose windows are lit; the lanterns and street gas lamps are the ones the scene already draws (“1904 by night: the street lamps lit, gas and electric light in the houses' windows”); which buildings burn and how hot, by the hour, are the fire map's (the 1871 fire data, the walkthrough's city fire code)."
+        },
+        {
+          "label": "What is invented",
+          "text": "how far each light reaches and how strongly it lights a figure. A lit house's light stands at its walls and halves 2.5 m out, gone 14 m out, at 1.4 times the scene's window intensity in its colour; a lantern or gas lamp halves at 3 m and is gone at 16 m (the lamps' own ground pools are 4 to 7 m); a burning building lights 2.4 times its heat over its footprint, a quarter of that for embers, spread 10 m near and 44 m far, in a fire orange of linear (1.0, 0.45, 0.14). A figure takes 0.3 of the light on every side, 0.9 more on the side facing it and 0.25 more from above; the map is 2 m a texel (4 m at the Light detail) over a kilometre round the eye, so a light is placed to the nearest couple of metres and no wall stops it (a figure behind a house is lit by its windows as if through the wall). None of these is measured from a period source: they are chosen to read as candle, lamp and fire light against the scene's night grade."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a measured or described account of how far a candlelit window or an oil or gas street lamp lit a street, or of the light of the 1871 fire on the people in the streets (the accounts say the streets were \"as light as day\" near the front; no figure); a reading of the brightness at the scene's own night exposure against night photographs of gaslit streets."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-06 (T-4030)."
+        }
+      ],
+      "work_refs": [
+        "T-4030"
+      ]
+    },
+    {
+      "id": "L-weather-auto-4035",
+      "title": "The weather: Auto's rain, snow, wind and cloud, from the record or the climate",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-06",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-06: *\"for snow and rain that should be like clouds, can turn them on and off and be controlled, the whole weather settings including wind speed and have 'auto' so it's all automatically decided based on the day and time of the year and the likely forecasted weather if no actual record exists\"*. Settings › Show › Weather is Auto by default, or set by hand (rain, snow or nothing, how hard, the wind's speed and direction, and the cloud: clear, fair, mostly cloudy or overcast); a Rain and snow switch, on by default, stops anything being drawn falling. Rain falls as thin streaks and snow as soft flakes in a box round the eye (the walkthrough's precipitation code), drifting with the wind; the wind also turns and strengthens the gust that sways the trees, vines, crops and grass and the wind you hear (the walkthrough's wind gust code), turns the flags downwind and quickens their folds (the walkthrough's flags code), and drifts the clouds. An overcast is a low, flat deck over the sun: the sun's light on the town is taken by the clouds' shadow, as under any thick cloud (`“The clouds' shadows, reflections and fire glow, and the low sun's sky away from the sun”`). Snow lying on the ground is still the Season's (the walkthrough's season code), never the weather's. **Read, not invented.** Where a record of the day and hour survives, Auto draws it: no rain at all from 29 September 1871 to the fire (National Weather Service Chicago. 'The 150th Anniversary of the Great Chicago…); 8 October 1871 and the fire night dry, in a gale from the south-west (National Weather Service Chicago. 'The 150th Anniversary of the Great Chicago…; Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time p. 727, its speed the fire map's 12 m/s, the 1871 fire data); rain from about eleven o'clock on Monday night, 9 October (Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time p. 757). Chicago's own Signal Service observations, begun in November 1870, burned with the city, which is why the record here is the accounts'. Otherwise Auto reads the climate of that day and hour from NOAA's 1991–2020 normals for Chicago O'Hare (NOAA National Centers for Environmental Information, derived by the derive weather climate tool into the chicago normals 1991 2020 data): the month's days with 0.01, 0.10 and 0.50 in of precipitation and with 0.1 in of snowfall, each hour's normal temperature and its 10th–90th percentile spread, how often that hour is clear, few, scattered, broken or overcast, its mean wind speed and resultant direction. **What is reconstructed.** Everything Auto draws from the climate for a day with no record is a likely day, not that day: whether it is wet (a chance equal to the month's share of wet days), when its spell starts (any hour) and how long it lasts (two to eight hours), how hard (light, moderate or heavy in the month's proportions), rain or snow (snow at or below 33 °F, rain from 38 °F, either between, at the hour's normal temperature moved within its spread by the day), the cloud (drawn in the hour's proportions for the whole day, nudged every four hours; overcast through a spell and two hours before it), the wind (the hour's mean speed, the day 0.6–1.5 times it, a fifth more while it falls; its resultant direction veered or backed up to 30°). The draw is seeded by the date, so the same day has the same weather on every visit. Modern normals at an airport stand for the 19th-century lake-shore town, which ran somewhat cooler and windier. The cloud's look in each cover (how much of the sky, how low and flat an overcast is), the streak's length and width, the flake's size and sway, the fall speeds (7.5 m/s for rain, 1.1 m/s for snow), how much of the wind each takes, the box's size and how many drops and flakes each Scene detail draws, how far the plants sway for a given wind (the old sway at 5 m/s, from 0.15 to 2.2 times it) and how fast a flag's folds roll. **A jaunt that holds the hour** is written for the weather its words describe: a record stands (the Great Fire's jaunts are dry and windy because the record is), and without one nothing falls during it and its sky is never overcast, whatever Auto or the visitor chose."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a weather diary, a newspaper's weather column or an Army post's meteorological register for a scene's own day (14 August 1812, 1 July 1835, 1 July 1904) replaces the climate's draw for that day with a record; the Signal Service's or the Weather Bureau's Chicago observations from 1871 on would date the years after the fire hour by hour."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-06."
+        }
+      ],
+      "work_refs": [
+        "T-4035"
+      ]
+    },
+    {
       "id": "L-sound-walls-4037",
       "title": "The town's sounds heard through walls, doors, gates, a tunnel and a cab",
       "section": "per_subject",
@@ -93233,6 +93335,153 @@
       ],
       "work_refs": [
         "T-4025"
+      ]
+    },
+    {
+      "id": "L-readables-4033",
+      "title": "Readable documents set out in each year: a newspaper on its office wall, a notice on a board, a paper on a front walk",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-06",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "This work asks for a first set of readable documents placed where they belong in each year, drawn only from the cited source records we hold, each opening a reader card with its text, its citation and its picture where we have one. No building is drawn with an interior, so every one is set outside: the 1835 papers posted beside their own offices' doors, the 1812 garrison's printed Act on its barracks, a commanding officer's notice and the 1871 items on a post-and-board, and the 1904 Tribune items lying on the front walk of the house each one concerns. the readables tool derives each placement from the building's footprint and, for a wall, from its archetype's doors and windows (a sheet is refused over an opening), and the walkthrough's readables code draws them; the <scene> data holds them."
+        },
+        {
+          "label": "What is attested",
+          "text": "every word a card shows as the document's own: a newspaper claim's reading (the extracted data), an issue's transcription lines (the text data), or a quotation held inside the cited the sources data record, each checked character for character by the readables tool --check, transcribers' brackets kept. Each document's date, which is never after its scene's date. The Merchants' Insurance Company's engraving is the advertisement's own (public domain, a small copy shipped in the images data)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "where each one is and that it is there at all: that the American and the Democrat posted their own numbers on their walls, that the Fort's notice was put up on a board before the guard house as well as printed, that the Acts of 1802 hung on the barracks, that the Tribune notices lay outside 1811 and 2100 Prairie. Which numbers, which columns and which lines are shown is our choice. The sheet a visitor sees in the world prints only the document's heading; its lines are drawn as grey bars, never written. Each card's opening line and its plainer retelling for a younger reader are ours, and say so."
+        },
+        {
+          "label": "What we do not claim",
+          "text": "that the 1903 Sherman item names 2100 Prairie (it names no address; the house is his by other sources), or that any card's text is complete: a card holds only what our records hold."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a description or picture of the 1835 offices' fronts or of the fort's parade with its notices; a photograph of the 1871 ball grounds' or the Merchants' Insurance Building's street front."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the readables tool --check, python3 the readables tool --self-test, node the readables test, the readables data."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-06 (T-4033)."
+        }
+      ],
+      "work_refs": [
+        "T-4033"
+      ]
+    },
+    {
+      "id": "L-landmark-openings-4040",
+      "title": "Every context landmark's windows, doors and shop fronts laid at load in the period's common pattern for its kind, and Metropolitan Hall built to Hesler's 1858 photograph",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-07",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-06, on 1871's Metropolitan Hall seen from LaSalle Street and Couch Place: *\"this does not look right it is a big block prevent those kinds of things from happening\"*. The context cities' landmarks (the <scene> data) were drawn as their plain masses, and 357 of 1871's and 30 of 1904's had walls twenty metres and more without a window or a door. Their openings are now laid when the scene loads by the walkthrough's landmark openings code: a record's authored `facade` first (the rows, bays and doors read from its picture), then, on every wall face still without them, the period's common pattern for its kind (wall class, from its name: a church's tall windows, a house's storeys and door, a works' arched ground row and freight doors, a shed's freight doors and high lights, a block's shop storey, sash storeys and arched top storey). A wall the record names in blank faces (a party wall, with its reason) is left blank. The openings are drawn within a few hundred metres of the eye, past which a wall's windows are under a pixel."
+        },
+        {
+          "label": "What is attested",
+          "text": "Metropolitan Hall's form, from Alexander Hesler's 1858 photograph from the Court House cupola (Alexander Hesler, 'View from Court House Cupola, Northwest', photograph, 1858): three storeys of pale brick, five bays on Randolph Street and a longer side on LaSalle, glazed shop fronts between stone piers, a storey of sash windows, the hall's storey of tall round-headed windows, quoins at the corner, a cornice, a low hipped roof and a chimney at nearly every bay along its eaves. For every other landmark only what its own record already cites."
+        },
+        {
+          "label": "What is inferred",
+          "text": "Metropolitan Hall's lengths, heights and bay widths, read from the print by eye; its north and west walls, which the print does not show, drawn as its front's rows; its LaSalle side's eight bays."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every other landmark's openings: their number, size, spacing and kind are the period's common pattern for a building of its kind and height, not read from any picture of it; which face carries the door, where no source says (the front the record names, else its middle bay). Metropolitan Hall's colour (a cream brick: the photograph is monochrome)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a picture of each landmark, read into its record's `facade` (rows, bays, doors per face), which then replaces the pattern on the faces it covers; a fire-insurance atlas for the party walls, named in blank faces."
+        },
+        {
+          "label": "Review",
+          "text": "node the landmark bare walls test, the walkthrough's landmark openings code, the research data (metropolitan hall 1871's `facade`)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-07 (T-4040)."
+        }
+      ],
+      "work_refs": [
+        "T-4040"
+      ]
+    },
+    {
+      "id": "L-1893-jackson-park-ground",
+      "title": "Jackson Park and the Midway at fair season",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [
+        {
+          "domain": "terrain",
+          "epoch": "e1893_jackson_park",
+          "claim": "bank"
+        },
+        {
+          "domain": "terrain",
+          "epoch": "e1893_jackson_park",
+          "claim": "graded_ground"
+        },
+        {
+          "domain": "terrain",
+          "epoch": "e1893_jackson_park",
+          "claim": "lake_shelf"
+        },
+        {
+          "domain": "terrain",
+          "epoch": "e1893_jackson_park",
+          "claim": "lake_surface"
+        }
+      ],
+      "recorded": "2026-12-06",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Give the first terrain preview a walkable surface from the Midway to the Jackson Park lake edge and through the main fairground precincts."
+        },
+        {
+          "label": "What is attested",
+          "text": "The Union News and Raymond & Whitcomb plans depict the fairgrounds and vicinity. The Park District drawing shows the relationships among the basins, islands and water crossings. Gottlieb describes the fair's open-ground and terrace grades."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The registered plans supply the outline within the modeled window. A common grade represents open fairground, including the dry Midway. The signed terrain field derives its banks and submerged ground from the trace with a uniform short transition. The July Milwaukee gage provides a regional lake-stage proxy under the project's working vertical datum."
+        },
+        {
+          "label": "Covers",
+          "text": "`terrain.e1893_jackson_park.graded_ground`, `terrain.e1893_jackson_park.bank`, `terrain.e1893_jackson_park.lake_surface`, `terrain.e1893_jackson_park.lake_shelf`."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Register dated finished-grade sheets and period soundings. Revisit the apron and canal joins when plans with finer survey control become available."
+        },
+        {
+          "label": "Review",
+          "text": "Compare the banks with the registered plans and check dry footing at the Grand Basin, Stony Island entrance, Midway and Wooded Island viewpoints."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-06 (T-4027)."
+        }
+      ],
+      "work_refs": [
+        "T-4027"
       ]
     },
     {

@@ -1,0 +1,23 @@
+{
+ "id": "espenak_moon_phases_1801_2000",
+ "type": "website",
+ "citation": "Espenak, Fred. Six Millennium Catalog of Phases of the Moon: Phases of the Moon 1801 to 1900 and 1901 to 2000 (Universal Time). AstroPixels.",
+ "author": "Fred Espenak",
+ "repository": "astropixels.com",
+ "url": "https://astropixels.com/ephemeris/phasescat/phases1801.html",
+ "archived_url": "http://web.archive.org/web/20260212112419/http://astropixels.com/ephemeris/phasescat/phases1801.html",
+ "locator": "Tables for 1812, 1835 and 1871 (phases1801.html) and 1904 (phases1901.html, archived http://web.archive.org/web/20260114125428/http://astropixels.com/ephemeris/phasescat/phases1901.html).",
+ "tier": 4,
+ "rights_status": "no_known_restrictions",
+ "rights_note": "Sixteen phase instants are copied as facts into data/sky/ephemeris_checks.json for a check; nothing else is taken.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Read 2026-12-06.",
+ "note": "The phase instants the walkthrough's Moon is checked against (T-4032); they agree with the Naval Observatory's closest phase for the same days.",
+ "what_it_supplies": [
+  "the instants of new Moon, first quarter, full Moon and last quarter, Universal Time"
+ ],
+ "what_it_does_not_supply": [
+  "the Moon's place in the sky over Chicago"
+ ]
+}

@@ -118,6 +118,15 @@ export function noteReleasedLevels(bytes) {
   census.compressedBytes += bytes;
 }
 
+/**
+ * T-4036: canvas-release.js let go of one painted canvas (`bytes`) after its upload. Counted
+ * as a let-go picture, so a lost context reloads the page on restore (crash-guard.js).
+ */
+export function noteReleasedPicture(bytes) {
+  census.images += 1;
+  census.imageBytes += bytes;
+}
+
 function release(attr, drop = dropArray) {
   if (!attr || !attr.array || attr.userData?.uploadReleased) return;
   if (attr.usage !== THREE.StaticDrawUsage) return;
@@ -225,9 +234,20 @@ function markObject(o, layerKeep) {
 }
 
 /** Mark one layer's geometries to let go of their page arrays once uploaded. */
+/**
+ * T-4009 (the owner's phone, 1871, 2026-12-06): an attribute a layer keeps for only some
+ * of its objects. The fire reads a detail front's normals to cut its walls (city-fire.js
+ * placeDetail) and no other 1871 normal: the far forms, landmarks, river front and
+ * infrastructure kept 20-odd MB of normals on a phone for nothing.
+ */
+const KEEP_ONLY_WHERE = {
+  'context:1871': { normal: (o) => o.userData?.contextTier === 'detail' },
+};
+
 function markLayer(layer, keep) {
   markRailwayStaticMatrices(layer);
-  layer.traverse((o) => markObject(o, keep));
+  const only = KEEP_ONLY_WHERE[layer?.name];
+  layer.traverse((o) => markObject(o, only ? keep.filter((a) => !only[a] || only[a](o)) : keep));
 }
 
 const _box = new THREE.Box3();

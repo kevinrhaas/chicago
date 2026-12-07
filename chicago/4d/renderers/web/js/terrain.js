@@ -47,7 +47,9 @@
  */
 
 import { fetchPublishedAssetBytes, registerPublishedTextureBuffers } from './published-assets.js';
+import { unpackHeightfield } from './heightfield-storage.js';
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { registerGhostGround } from './ghost-ground.js';
 import { definitelyCutByRedMask } from './pedestrian-ground.js';
 import { spatialBatch, spatialBatchAsync, batchPieces } from './spatial-batch.js';
@@ -306,12 +308,13 @@ export class Heightfield {
 
   /**
    * @param {object} meta  { cols, rows, cell_m, origin_e, origin_n, encoding?, scale?, offset? }
-   * @param {ArrayBuffer} buffer  raw samples, row-major from the south-west corner
+   * @param {ArrayBuffer} buffer  sample bytes, packed only when named by bin_storage
    */
   adopt(meta, buffer) {
     const cols = meta.cols | 0;
     const rows = meta.rows | 0;
     if (!(cols > 1 && rows > 1)) throw new Error('heightfield: cols/rows must be > 1');
+    if (meta.bin_storage !== undefined) buffer = unpackHeightfield(meta, buffer);
 
     const encoding = meta.encoding || 'float32';
     let data;
@@ -450,6 +453,11 @@ export async function createTerrain({
       meta = null;
     }
   }
+
+  const waterY = meta?.water_surface_m ?? WATER_Y;
+  const shoreY = waterY + SHORE_Y;
+  const waterBarrierY = waterY + WATER_BARRIER_Y;
+  const boundedWalk = meta?.bounded_walk === true;
 
   // ---- the ground -------------------------------------------------------- //
 
@@ -723,18 +731,25 @@ export async function createTerrain({
     });
   }
   if (!water) {
-    const g = new THREE.PlaneGeometry(2400, 2400, 1, 1);
+    const apron = meta?.skirt?.margin_m ?? 0;
+    const width = boundedWalk ? Math.max(2400, heightfield.widthM + 2 * apron) : 2400;
+    const depth = boundedWalk ? Math.max(2400, heightfield.depthM + 2 * apron) : 2400;
+    const g = new THREE.PlaneGeometry(width, depth, 1, 1);
     g.rotateX(-Math.PI / 2);
     // The confidence channel is part of the contract even for a fallback mesh:
     // the water surface at the datum is the one DOCUMENTED thing in this layer.
     g.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(4), 1));
     water = new THREE.Mesh(g);
     water.name = `water__${epochId ?? 'flat'}`;
+    water.position.y = waterY;
+    if (boundedWalk) {
+      water.position.x = heightfield.originE + heightfield.widthM / 2;
+      water.position.z = -(heightfield.originN + heightfield.depthM / 2);
+    }
   } else {
     confidence?.ensureAttribute(water.geometry, `terrain ${epochId} water`);
   }
   water.material = waterMat;
-  water.position.y = WATER_Y;
   water.receiveShadow = false;
   water.castShadow = false;
   water.frustumCulled = false;
@@ -1000,13 +1015,18 @@ export async function createTerrain({
     surfaceHeight(e, n) { return heightfield.sample(e, n); },
     get contextCoast() { return heightfield.contextCoast ?? null; },
 
+    /** Keep steps inside a bounded field. Visitors returning from the apron may still step onto it. */
+    walkSegment: boundedWalk ? (fromE, fromN, toE, toN) =>
+      !heightfield.contains(fromE, fromN) || heightfield.contains(toE, toN) : undefined,
+
     /**
      * The WALKABLE surface: the rendered terrain on land, with the documented
      * navigation barrier over open water. See the note at the top of this file.
      */
     walkHeight(e, n) {
+      if (boundedWalk && !heightfield.contains(e, n)) return waterBarrierY;
       const h = heightfield.sample(e, n);
-      if (h < SHORE_Y) return WATER_BARRIER_Y;
+      if (h < shoreY) return waterBarrierY;
       const sunk = passageGround.length ? passageDepth(passageGround, e, n) : null;
       if (sunk !== null) return h + sunk;
       return walkOffset ? h + walkOffset(e, n) : h;
@@ -1055,16 +1075,17 @@ export async function createTerrain({
 
     /** Backward-compatible names for older harnesses and external consumers. */
     height(e, n) {
+      if (boundedWalk && !heightfield.contains(e, n)) return waterBarrierY;
       const h = heightfield.sample(e, n);
-      return h < SHORE_Y ? WATER_BARRIER_Y : h;
+      return h < shoreY ? waterBarrierY : h;
     },
     groundHeight(e, n) { return heightfield.sample(e, n); },
 
     /** True where the terrain is below the water surface. */
-    isWater(e, n) { return heightfield.sample(e, n) < SHORE_Y; },
+    isWater(e, n) { return heightfield.sample(e, n) < shoreY; },
     /** The height below which `isWater` answers true (T-2695: flora's worker
      *  ground asks the same question of the same grid). */
-    shoreY: SHORE_Y,
+    shoreY,
 
     /** True where (e, n) is on the measured grid — where `surfaceHeight()` is
      * a sample rather than the out-of-bounds fallback (T-0110). */
@@ -2868,7 +2889,7 @@ export function prairieTexture() {
   const img = new ImageData(prairieTilePixels(), S, S);
   ctx.putImageData(img, 0, 0);
 
-  const tex = new THREE.CanvasTexture(c);
+  const tex = paintedOnce(new THREE.CanvasTexture(c));
   // The divisor that makes a substrate zone average exactly the triple its flora
   // record states — see zoneGlsl. Measured from the pixels, not a constant.
   tex.userData.meanLinearLuma = prairieTileMeanLuma(img.data);
@@ -2906,7 +2927,7 @@ export function swardTexture() {
   const c = document.createElement('canvas');
   c.width = c.height = GRASS_GRAIN_PX;
   c.getContext('2d').putImageData(new ImageData(data, GRASS_GRAIN_PX, GRASS_GRAIN_PX), 0, 0);
-  const tex = new THREE.CanvasTexture(c);
+  const tex = paintedOnce(new THREE.CanvasTexture(c));
   tex.name = 'sward-grain';
   tex.colorSpace = THREE.NoColorSpace;
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
@@ -2995,7 +3016,7 @@ function rippleTexture() {
     }
   }
   ctx.putImageData(img, 0, 0);
-  const tex = new THREE.CanvasTexture(c);
+  const tex = paintedOnce(new THREE.CanvasTexture(c));
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   return tex;
 }

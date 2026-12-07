@@ -1,0 +1,17 @@
+{
+  "id": "raymond_whitcomb_jackson_park_1893",
+  "type": "map",
+  "citation": "Map of the World’s Columbian Exposition grounds and vicinity, Chicago, Illinois, 1893. Prepared for Raymond & Whitcomb’s Exposition Tours. Approximate scale 1:8,450.",
+  "author": "A. N. Houghton for Raymond & Whitcomb",
+  "date": "1893 (sheet corrected April 1, 1893)",
+  "repository": "University of Chicago Library Map Collection, G4104.C6:2W95 1893 .R2",
+  "url": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-2W95-1893-R2.html",
+  "locator": "Zoomify level 4, 3795 × 2616; street grid, Midway and lake shore at southeast",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "U.S. map published in 1893. University of Chicago Library credit retained. The reconstruction uses coordinate readings and links to the Library’s scan.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": ["Fair-season street and rail layout west of Stony Island Avenue", "Cross-check of the Jackson Park lake edge and continuation to 67th Street"],
+  "what_it_does_not_supply": ["Finish grade elevations or widths suitable for construction plans", "Later fair-season modifications"]
+}

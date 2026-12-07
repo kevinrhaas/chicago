@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// T-2652 (NAV-702): getting there — Teleport, Ride there or Fly over — one choice that Go
+// T-2652 (NAV-702): getting there — Teleport, Ride there, Fly over or Guide me (T-4031) — one choice that Go
 // to, the Map and Jaunts all use; T-2727: Jaunts take it only with Move › Jaunts use my choice on. Reads js/getting-there.js, then drives the real Jaunt
 // controller (js/jaunts.js) over a fake ride to show each choice is the mode it rides
 // between stops. No browser; the smoke (part 13) makes the choice in a page.
@@ -17,8 +17,10 @@ const json = (p) => JSON.parse(read(p));
 const labels = Object.fromEntries(Object.entries(PACES).map(([k, v]) => [k, v.label]));
 
 // ---- the three choices -----------------------------------------------------------------
-assert.deepEqual(STYLES.map((s) => s.label), ['Teleport', 'Ride there', 'Fly over']);
-assert.deepEqual(['instantly', 'walk', 'run', 'horse', 'fly'].map(styleOf), ['instantly', 'ride', 'ride', 'ride', 'fly']);
+assert.deepEqual(STYLES.map((s) => s.label), ['Teleport', 'Ride there', 'Fly over', 'Guide me']);
+assert.deepEqual(['instantly', 'walk', 'run', 'horse', 'fly', 'guide'].map(styleOf), ['instantly', 'ride', 'ride', 'ride', 'fly', 'guide']);
+// T-4031: Guide me is a choice in words, and no Jaunt is travelled that way between its stops.
+assert.equal(styleWords({ travelMode: 'guide', pace: 'horse' }, labels), 'Guide me');
 assert.equal(styleWords({ travelMode: 'instantly', pace: 'horse' }, labels), 'Teleport');
 assert.equal(styleWords({ travelMode: 'horse', pace: 'horse' }, labels), 'Ride there · Horse');
 assert.equal(styleWords({ travelMode: 'run', pace: 'run' }, labels), 'Ride there · Run');
@@ -47,6 +49,7 @@ assert.equal(jauntModeFor(on('instantly'), footOnly), 'instantly');
 // On, but not a way this Jaunt can be travelled: it keeps its own, and says which choice it could not take.
 assert.deepEqual(jauntChoice(on('horse', 'horse'), footOnly), { mode: null, kept: true, want: 'horse' }, 'a horse on a foot-only outing: kept');
 assert.deepEqual(jauntChoice(on('fly'), footOnly), { mode: null, kept: true, want: 'fly' });
+assert.deepEqual(jauntChoice(on('guide'), all), { mode: null, kept: true, want: 'guide' }, 'Guide me: a Jaunt keeps its own way, each stop offers its own Guide me');
 assert.deepEqual(jauntChoice(on('horse', 'horse'), all), { mode: 'horse', kept: false, want: 'horse' });
 assert.equal(jauntModeFor(on('walk'), null), null, 'no Jaunt, no mode');
 // The stored switch: a stored true is on; missing, corrupt or anything else is off.

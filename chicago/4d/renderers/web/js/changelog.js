@@ -1,4 +1,81 @@
 export const CHANGELOG = [ // newest first
+  { v: 3614, ts: '2026-12-07T12:12:49.703Z', date: 'Dec 7, 2026, 6:12 AM CT', title: 'Walk the 1893 Jackson Park terrain', kind: 'feature',
+    items: [
+      'Open the 1893 Columbian Exposition card in the launcher to explore the Midway, Wooded Island and the fairground shore. The terrain preview is in development.',
+    ] },
+  { v: 3613, ts: '2026-12-07T11:11:10.361Z', date: 'Dec 7, 2026, 5:11 AM CT', title: 'Switching to Light uses fewer city meshes on touch', kind: 'fix',
+    items: [
+      'The 1871 city now groups buildings the same way whenever Light detail is selected.',
+    ] },
+  { v: 3612, ts: '2026-12-07T10:20:31.768Z', date: 'Dec 7, 2026, 4:20 AM CT', title: '1933 fairgrounds shoreline mapped from Sanborn', kind: 'chore',
+    items: [
+      'Five period scans trace Burnham Park, Northerly Island and the lagoon.',
+      'The map keeps water open beneath the wooden bridges.',
+    ] },
+  { v: 3611, ts: '2026-12-07T07:09:05.501Z', date: 'Dec 7, 2026, 1:09 AM CT', title: 'Phones free painted pictures\' memory once they are drawn', kind: 'improvement',
+    items: [
+      'Nothing you can see changes. On a phone, painted signs, flags, bark and ground tiles let go of their page copy once drawn.',
+    ] },
+  { v: 3610, ts: '2026-12-07T07:09:05.501Z', date: 'Dec 7, 2026, 1:09 AM CT', title: 'An outline marks the door or person you can use', kind: 'feature',
+    items: [
+      'Walk up to a door, gate, person, horse or team: a thin light line marks the one Interact (R) would use.',
+      'Turn it off under Settings › Show › On screen › Outline what you can use.',
+    ] },
+  { v: 3609, ts: '2026-12-07T07:09:05.501Z', date: 'Dec 7, 2026, 1:09 AM CT', title: 'Newspapers, notices and printed laws to read in every year', kind: 'feature',
+    items: [
+      'Papers on the 1835 printers\' walls, a fort notice, the 1812 barracks\' Act, 1871 boards, 1904 Tribunes on front walks.',
+      'Look at one and press Interact, or tap it, to read the words we hold, with source and picture.',
+    ] },
+  { v: 3608, ts: '2026-12-07T07:09:05.501Z', date: 'Dec 7, 2026, 1:09 AM CT', title: 'The real Moon and stars over every night', kind: 'feature',
+    items: [
+      'The Moon stands where it was that night, at its true phase; 1,630 naked-eye stars turn overhead.',
+      'Moonlit nights are brighter and moonless nights darker, with shadows cast from the Moon.',
+      'Both fade in at dusk and hide behind the clouds.',
+    ] },
+  { v: 3607, ts: '2026-12-07T07:09:05.501Z', date: 'Dec 7, 2026, 1:09 AM CT', title: 'Guide me: walk yourself there along a drawn route', kind: 'feature',
+    items: [
+      'Move, the Map and Jaunt stops offer Guide me: the way is drawn on the round map and the Map.',
+      'A chip shows which way to turn and how far is left; stray and it plans again.',
+      'It clears on arrival, with its Clear key, or Esc.',
+    ] },
+  { v: 3606, ts: '2026-12-07T07:09:05.501Z', date: 'Dec 7, 2026, 1:09 AM CT', title: 'Night lamps and windows light the people, horses and carriages', kind: 'feature',
+    items: [
+      'At night people, horses and driven vehicles are lit by nearby lamps and lit windows, on the side facing the light.',
+      'On the 1871 fire night the burning buildings light the crowd\'s faces orange.',
+    ] },
+  { v: 3605, ts: '2026-12-07T06:20:40.939Z', date: 'Dec 7, 2026, 12:20 AM CT', title: '1871 roams start where you choose', kind: 'feature',
+    items: [
+      'Before the fire now opens on the Court House instead of a plank walk.',
+      'Under each roam on Home, pick where it starts: a hotel or ballpark, a place at its hour of the fire, or a ruin.',
+      'The showpiece places lead Go to\'s quick starts.',
+    ] },
+  { v: 3604, ts: '2026-12-07T05:16:53.443Z', date: 'Dec 6, 2026, 11:16 PM CT', title: '1871 on phones holds about 100 MB less memory', kind: 'fix',
+    items: [
+      'Phones keep less of 1871\'s street trees, house lots and rail yards in memory, with nothing drawn differently.',
+      'Nearby\'s look around you no longer redraws the buildings beside and behind you on a phone.',
+    ] },
+  { v: 3603, ts: '2026-12-07T03:34:01.023Z', date: 'Dec 6, 2026, 9:34 PM CT', title: 'Landmark walls have their windows, doors and shop fronts', kind: 'fix',
+    items: [
+      '1871\'s Metropolitan Hall stands as Hesler\'s 1858 photograph shows it: shop fronts, sash windows, the hall\'s tall arched windows.',
+      'Every church, works, hall and elevator in 1871 and 1904 now has windows and doors on every wall.',
+    ] },
+  { v: 3602, ts: '2026-12-07T03:30:30.633Z', date: 'Dec 6, 2026, 9:30 PM CT', title: 'Archived the first 1893 Jackson Park map registration', kind: 'chore',
+    items: [
+      'The first shoreline and lagoon traces now have a reproducible period-map source and a checked local-coordinate fit.',
+    ] },
+  { v: 3601, ts: '2026-12-07T03:05:28.995Z', date: 'Dec 6, 2026, 9:05 PM CT', title: 'A tidier loading screen, and 1871 called The Great Fire', kind: 'fix',
+    items: [
+      'The loading readings line up in one column of names and one of values; the download size is no longer cut short.',
+      'The device lines under the meter turn a whole line at a time.',
+      '1871 is The Great Fire on the loading screen and its Home.',
+      'On a phone, 1871\'s Home no longer runs over All destinations and the offline copy.',
+    ] },
+  { v: 3600, ts: '2026-12-07T03:05:28.995Z', date: 'Dec 6, 2026, 9:05 PM CT', title: 'Weather: rain, snow, wind and clouds, Auto or by hand', kind: 'feature',
+    items: [
+      'Settings › Show › Weather: Auto picks each day\'s likely weather, or the record where one survives.',
+      'Rain and snow fall round you and drift with the wind; trees, crops and flags follow it.',
+      'The Great Fire stays dry in its south-west gale until Monday night\'s rain.',
+    ] },
   { v: 3599, ts: '2026-12-07T02:22:47.434Z', date: 'Dec 6, 2026, 8:22 PM CT', title: 'Street sounds muffled through walls; open doors let them in', kind: 'feature',
     items: [
       'Indoors, in the fort or a tunnel, or in a closed cab, the street, teams, crowd and fire are quieter and duller.',

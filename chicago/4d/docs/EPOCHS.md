@@ -16,8 +16,8 @@ against that date. Adding a year is a new scene file plus, if the ground moved, 
 
 ## Terrain epochs
 
-`data/terrain/epochs.json` is a registry of non-overlapping intervals. Each epoch owns a bundle
-of vector layers and a heightfield spec.
+`data/terrain/epochs.json` is a registry of terrain intervals by geographic area. Each epoch
+owns a bundle of vector layers and a heightfield spec.
 
 ```jsonc
 { "id": "e1834_harbor_cut", "from": "1833-07-01", "to": "1848-12-31",
@@ -27,7 +27,9 @@ of vector layers and a heightfield spec.
 
 Rules:
 
-- Intervals must not overlap, and a scene's date must fall inside its epoch's interval.
+- Intervals may overlap across geographic areas. Within an area they are disjoint, and a
+  scene's date must fall inside its explicitly named epoch's interval. The existing Chicago
+  chronology is the default area for date-based shoreline lookups.
 - An epoch is a *state of the ground*, not a year. `e1834_harbor_cut` covers well over a decade
   because the ground did not meaningfully move again until the canal era.
 - Only one epoch may be `active` at a time until the first milestone ships. Others sit as

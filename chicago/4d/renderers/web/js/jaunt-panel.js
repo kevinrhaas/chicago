@@ -7,6 +7,8 @@ import { ambienceLabel } from './jaunt-menu.js';
 import { clockText } from './jaunt-pace.js';
 import { readingTabs, forgetAge, levelOfGrade, WRITTEN } from './reading-level.js';
 import { narrationScripts } from './narration.js';
+import { t } from './strings/index.js';
+import './strings/guide-me.js';
 
 /** T-3432: a jaunt's opening, in paragraphs, without the "JAUNT: ITS TITLE." its welcome
  *  already shows as a heading. */
@@ -719,6 +721,16 @@ export function createJauntPanel({ destinations, actions, catalogRow = () => nul
         }
         body.append(choices, node('p', choicesFor(state).find(c => c.id === state.choice)?.consequence
           || (stop.next ? 'Choose a preference, or continue without one.' : 'Choose an option to continue.')));
+      }
+      // T-4031: at a stop, Guide me to the next one: the visitor walks there on their own, the
+      // way drawn on the maps; Next stop picks up the story when they arrive.
+      const ahead = state.phase === 'atStop' ? actions.guideAhead?.(state) : null;
+      if (ahead?.name) {
+        const row = node('div', '', 'jaunt-stage jaunt-guide-row');
+        const go = button(t('guideme.jaunt.key', { place: ahead.name }), () => actions.guideNext?.());
+        go.dataset.action = 'guide'; go.className = 'jaunt-replay jaunt-guide';
+        row.append(go, node('p', t('guideme.jaunt.note'), 'jaunt-stage-caption'));
+        body.append(row);
       }
     }
     const here = state.visited[state.stopIndex];

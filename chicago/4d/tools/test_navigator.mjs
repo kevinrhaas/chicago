@@ -1406,11 +1406,14 @@ function delayedTagScene() {
   const el = mk('div'); el.ownerDocument = doc;
   let player = { e: 0, n: 0, bearingDeg: 90 };
   const went = [];
-  const navigation = { field: () => field, player, outlines: [yard, shed, far], drawView: (dest, view) => calls.push(['field', view.eMin]), drawMarker: (dest, x, y) => calls.push(['arrow', Math.round(x), Math.round(y)]), units: 'imperial' };
-  const docked = [], opened = [];
+  const navigation = { field: () => field, player, outlines: [yard, shed, far], drawView: (dest, view) => calls.push(['field', view.eMin]), drawMarker: (dest, x, y) => calls.push(['arrow', Math.round(x), Math.round(y)]), units: 'imperial',
+    drawGuide: () => calls.push(['guide']) };
+  const docked = [], opened = [], guided = [];
   const ctx = { scene: { id: '1904' }, api: { navigation, registry: new Map([['shed', { sidecar: { name: 'Tool shed' } }], ['far', { sidecar: { name: 'Far House' } }]]) },
     navigator: { level: 1, detent: 'half', dock: () => docked.push(1), open: (l) => opened.push(l) },
-    actions: { goTo: (id) => { went.push(id); return true; }, jauntRoute: () => ({ stops: [[0, 0], [20, 10], [40, 0]], at: 1 }), travelRoute: () => [] } };
+    actions: { goTo: (id) => { went.push(id); return true; }, jauntRoute: () => ({ stops: [[0, 0], [20, 10], [40, 0]], at: 1 }), travelRoute: () => [],
+      // T-4031: Guide me beside Go, and its way drawn once it is under way.
+      guideTo: (id) => { guided.push(id); return true; }, guideRoute: () => (guided.length ? [[0, 0], [5, 5]] : null) } };
   mapView.mount(el, ctx);
   const [scope, preview, bar, foot] = el.children;
   mapView.shown(el, ctx);
@@ -1438,6 +1441,13 @@ function delayedTagScene() {
   listeners.get('nav-key nav-map-go|click')();
   assert.deepEqual(went, ['shed'], 'Go travels there');
   assert.deepEqual(docked, [1], 'and on a phone the device steps down so the ride is in view');
+  // T-4031: Guide me beside Go: the visitor walks, and the way is drawn on the Map.
+  const guideKey = preview.children[3].children[1];
+  assert.equal(guideKey.textContent, 'Guide me'); assert.equal(guideKey.hidden, false);
+  calls.length = 0;
+  listeners.get('nav-key nav-map-guide|click')();
+  assert.deepEqual(guided, ['shed'], 'Guide me guides there');
+  assert(calls.some((c) => c[0] === 'guide'), 'and the way is drawn on the Map');
   // T-3673: the places you stood at, outlined, and their count; a shed is not a place.
   const foundToggle = bar.children[3].children[0];
   assert.equal(foundToggle.textContent, 'Found 0 of 1 places');

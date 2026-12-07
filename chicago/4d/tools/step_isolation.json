@@ -2652,6 +2652,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/build_bright_stars.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/build_context_1904.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -4107,6 +4111,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/derive_weather_climate.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/docx_text.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -5414,6 +5422,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/readables.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/reading_levels.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -5507,6 +5519,10 @@
       "wrote_ignored": []
     },
     "tools/refuse_reconstructed_grade.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/register_century_progress_1933.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -5958,6 +5974,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_canvas_release.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_capture_restore_state.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6150,6 +6170,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_figure_light.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_figure_pick.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6323,6 +6347,10 @@
       "wrote_ignored": []
     },
     "tools/test_guide_glossary.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_guide_me.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7090,6 +7118,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_landmark_bare_walls.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_landmark_clearance.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -7247,6 +7279,10 @@
       "wrote_ignored": []
     },
     "tools/test_pacing_read.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_packed_heightfields.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7438,6 +7474,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_readables.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_reader_text.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7475,6 +7515,10 @@
       "wrote_ignored": []
     },
     "tools/test_river_work_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_roam_starts.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7551,6 +7595,10 @@
       "wrote_ignored": []
     },
     "tools/test_sign_in.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_sky_ephemeris.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7834,6 +7882,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_use_outline.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_validate.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -7871,6 +7923,10 @@
       "wrote_ignored": []
     },
     "tools/test_walkup_card.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_weather.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

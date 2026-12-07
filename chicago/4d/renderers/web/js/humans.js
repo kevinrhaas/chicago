@@ -78,6 +78,7 @@ import { fitFrockCoat } from './human-frockcoat.js';
 import { fitGown } from './human-gown.js';
 import { dressGarrison, garrisonCarry, createArmsPiles } from './human-garrison.js';
 import { clothHuman } from './fabric.js';
+import { lightFigure } from './figure-light.js';
 // T-3553 (Kevin, 2026-11-27): a recorded dress is worn over the plain clothes of its body as the
 // town wore them, each wearer in a colouring of their own (human-wear.js).
 import { wornDress } from './human-wear.js';
@@ -1840,6 +1841,9 @@ export class HumanActor {
     // each resident's colours and any replacement uniform materials are chosen.
     // No texture or material is allocated; a driver's later call is idempotent.
     clothHuman(scene);
+    // T-4030: every piece of them catches the lamps', windows' and fire's light at night
+    // (figure-light.js), chained last over every hook above; nothing by day.
+    lightFigure(scene);
     const extras = [];
     for (const g of armed?.meshes ?? []) g.traverse((o) => { if (o.isMesh) extras.push(o); });
     const clips = new Map();

@@ -39,6 +39,7 @@
  */
 
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { LEVELS } from './confidence.js';
 import { flownFlags, flagMount } from './flag-anchors.js';
 
@@ -386,6 +387,9 @@ export function createFlags({ registry, buildings, confidence = null, problems =
   group.name = 'flags';
   const uniforms = { uFlagTime: { value: 0 } };
   const drawn = [];
+  // T-4035: every flag's holder, turned downwind when the weather's wind moves (setWind).
+  const holders = [];
+  let flutterRate = 1;
   const bounds = buildings?.instanceBounds?.() ?? {};
   const ropeMat = new THREE.MeshStandardMaterial({ color: HALYARD.color, roughness: 1, metalness: 0 });
   if (confidence?.patch) confidence.patch(ropeMat);
@@ -396,7 +400,7 @@ export function createFlags({ registry, buildings, confidence = null, problems =
     const staffH = axis.y - foot.y;
     const { radius, fly, hoist } = mount;
 
-    const tex = new THREE.CanvasTexture(paintFlag(flag.pattern, { seed: flag.id.length * 7919, hoistToFly: hoist / fly }));
+    const tex = paintedOnce(new THREE.CanvasTexture(paintFlag(flag.pattern, { seed: flag.id.length * 7919, hoistToFly: hoist / fly })));
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 4;
     // Wool is matte with a soft sheen at grazing light, never a gloss: the
@@ -431,6 +435,7 @@ export function createFlags({ registry, buildings, confidence = null, problems =
     const holder = new THREE.Group();
     holder.position.set(axis.x, axis.y - TRUCK_GAP_M, axis.z);
     holder.rotation.y = Math.atan2(-Math.cos(to), Math.sin(to)) * -1;
+    holders.push(holder);
     mesh.position.x = radius;
     holder.add(mesh);
     holder.add(halyard({ fly, hoist, radius, staffH, material: ropeMat }));
@@ -481,7 +486,17 @@ export function createFlags({ registry, buildings, confidence = null, problems =
     drawn,
     /** Advance the cloth. `dt` is 0 while the animation clock is held. */
     update(dt) {
-      if (drawn.length) uniforms.uFlagTime.value += dt || 0;
+      if (drawn.length) uniforms.uFlagTime.value += (dt || 0) * flutterRate;
+    },
+    /**
+     * T-4035: Settings › Weather's wind. The fly streams toward the bearing the wind blows
+     * TO, and its folds roll faster in a stronger wind (the cloth's shape is the breeze's).
+     */
+    setWind({ mps = 5, fromDeg = WIND_FROM_DEG } = {}) {
+      const to = ((Number(fromDeg) || 0) + 180) * Math.PI / 180;
+      const yaw = Math.atan2(-Math.cos(to), Math.sin(to)) * -1;
+      for (const h of holders) h.rotation.y = yaw;
+      flutterRate = Math.min(2.5, Math.max(0.3, (Number(mps) || 0) / 5));
     },
     dispose() {
       group.traverse((o) => {

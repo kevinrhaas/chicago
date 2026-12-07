@@ -34,6 +34,7 @@
  */
 import * as THREE from 'three';
 import { awningForm } from './city-fronts.js';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 
 const FACES = {
   roman: { family: '"Old Standard TT", Georgia, "Times New Roman", serif', weight: 700, scaleX: 1, track: 0.06 },
@@ -620,7 +621,7 @@ export async function paintSigns(plans, cellOf, detail, problems = []) {
     it.s.uv = [(it.x + 0.5) / tier.w, 1 - (it.y + 0.5) / tier.h, (it.x + it.w - 0.5) / tier.w, 1 - (it.y + it.h - 0.5) / tier.h];
   }
   const textures = pages.map(canvas => {
-    const t = new THREE.CanvasTexture(canvas);
+    const t = paintedOnce(new THREE.CanvasTexture(canvas));
     t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true;
     t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
     t.needsUpdate = true;
@@ -766,7 +767,7 @@ export async function paintFasciae(plans, cellOf, detail, problems = []) {
     // Give the page back to the frame now and then: a phone paints a thousand and more boards.
     if (++n % 250 === 0) await new Promise((r) => setTimeout(r, 0));
   }
-  const t = new THREE.CanvasTexture(canvas);
+  const t = paintedOnce(new THREE.CanvasTexture(canvas));
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true;
   t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
   t.needsUpdate = true;

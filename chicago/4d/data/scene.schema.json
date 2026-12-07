@@ -134,6 +134,34 @@
         }
       }
     },
+    "roam_starts": {
+      "type": "object",
+      "description": "T-4046 (the owner, 2026-12-07): Free roam's starting places, chosen on Home under Free roam (renderers/web/js/roam-starts.js). Each id names one of this scene's anchors; `default` is where Free roam lands until the visitor picks another, `phone_default` where a phone (or Light detail) lands, a lighter view.",
+      "required": [
+        "default",
+        "ids"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "default": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "phone_default": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "ids": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          }
+        }
+      }
+    },
     "layers": {
       "type": "array",
       "items": {

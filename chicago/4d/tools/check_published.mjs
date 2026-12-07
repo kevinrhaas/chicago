@@ -93,9 +93,13 @@ const COPIES = [
   ['data/enclosures/', 'data/enclosures/'],
   // T-3332: a scene's night lights (lit windows by the hour, the lamps outside); night-lights.js reads them.
   ['data/night_lights/', 'data/night_lights/'],
+  // T-4032: the naked-eye stars; night-sky.js reads them.
+  ['data/sky/bright_stars.json', 'data/sky/bright_stars.json'],
   // T-3737: a scene's house numbers; house-numbers.js reads them.
   ['data/house_numbers/', 'data/house_numbers/'],
   ['data/tales/', 'data/tales/'],
+  // T-4033: a scene's readable documents and their pictures; readables.js and readable-card.js read them.
+  ['data/readables/', 'data/readables/'],
   // T-3812: a scene's street talk (street-talk.js); its clips are on the media host.
   ['data/street/', 'data/narration/street/'],
   ['data/reading/', 'data/reading/'], // T-3645: the cards' words at other ages
@@ -166,8 +170,14 @@ for (const scene of existsSync(path.join(REPO, 'data/sidecars')) ? readdirSync(p
   }
 }
 
+// The narrow mirror fixtures used by other gates carry only the inputs they check.
+const packedHeightfields = existsSync(path.join(HERE, 'pack_heightfields.mjs'))
+  ? await import('./pack_heightfields.mjs') : null;
 let photoFaceSheetProof;
 const TRANSFORMED = [
+  ...(packedHeightfields ? [{ re: packedHeightfields.PACKED_HEIGHTFIELD_FILES,
+    what: 'tools/pack_heightfields.mjs stores the two bounded fair heightfields as signed int16 runs',
+    gate: 'verifyPackedHeightfields requires each published pair, compares its metadata and checks every decoded sample byte against the canonical field' }] : []),
   { re: /^places\//,
     what: 'tools/write_places.mjs generates the Places catalogue and walkthrough doors, checks source permissions and assembles split desktop GLBs (T-3970)',
     gate: 'checked here: rebuild both Places routes in a temporary directory and verify the complete published file lists and bytes' },
@@ -404,7 +414,7 @@ const walk = (dir, base = '') => {
 };
 const sha = (p) => createHash('sha1').update(readFileSync(p)).digest('hex');
 
-const problems = [];
+const problems = packedHeightfields?.verifyPackedHeightfields(REPO, SITE) ?? [];
 if (existsSync(path.join(REPO,'tools/audio-hosting.json')) && !existsSync(path.join(SITE,'walk/audio/catalog.json')))
   problems.push('Published audio catalogue is missing');
 
