@@ -252,8 +252,7 @@ html:not([data-researcher-mode]) :is(
   #nav-code,                                      /* the screen code, SCR 01 · HOME */
   #nav-mute-music, #nav-mute-narration,           /* one mute in the head; the rest in Sound */
   .nav-tiles,                                     /* Home's Move and Confidence view tiles */
-  #target-tag,                                    /* the name tag: the Inspect key names it */
-  .quick-inspect .chip-label,                     /* …in place of the word Inspect */
+  #target-tag,                                    /* the name tag: the Nearby menu names things */
   #street-toggle, #today-view,                   /* the readout's switch, and Street View */
   .street-today-key svg,                          /* TODAY stays, as a label, not Street View's key */
   .insp-meter,                                    /* Inspect's confidence meter */
@@ -271,8 +270,3 @@ html:not([data-researcher-mode]) :is(
 .street-today-key:disabled b { min-width: 3.4em; }  /* the address lines up under THEN's */
 /* With the screen code gone, the sound key and the close key keep to the head's right end (Kevin, 2026-11-29). */
 html:not([data-researcher-mode]) #nav-mute-all { margin-left: auto; }
-html[data-researcher-mode] .quick-inspect .ik-name { display: none; }
-.quick-inspect .ik-name { max-width: min(46vw, 260px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width: 560px) {
-  html:not([data-researcher-mode]) #btn-inspect { width: auto; padding: 8px 12px; }
-}

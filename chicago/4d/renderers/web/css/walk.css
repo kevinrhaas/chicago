@@ -1577,40 +1577,25 @@ body.is-touch .crosshair { display: none; }
   display: grid; gap: 8px; justify-items: end; pointer-events: none;
 }
 .quick-column > [hidden] { display: none; }
-.quick-inspect { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--edge)); }
-/* T-2977 (owner, 2026-10-21: "fade in and out reasonably quickly ... not so jarring"): the
-   Inspect key keeps its place while hidden and fades, 200 ms in and 250 ms out, sliding a
-   few pixels from the edge. Hidden, it is invisible to the pointer, the tab order and a
-   screen reader (visibility), which flips only once the fade is done. A target lost and
-   found again inside the fade just turns the fade round. */
-.quick-column > .quick-inspect {
-  transition: opacity .2s ease-out, transform .2s ease-out, visibility 0s linear 0s;
-}
-.quick-column > .quick-inspect[hidden] {
-  display: inline-flex;
-  opacity: 0; visibility: hidden; pointer-events: none;
-  transform: translateX(8px);
-  transition: opacity .25s ease-in, transform .25s ease-in, visibility 0s linear .25s;
-}
-@media (prefers-reduced-motion: reduce) {
-  .quick-column > .quick-inspect, .quick-column > .quick-inspect[hidden] { transition: none; transform: none; }
-}
-/* T-3319: the Interact key, under Inspect while a gate is in reach. It says what a press
-   will do ("Open gate"), so it keeps its words on a phone where Inspect goes icon-only;
-   the "Interact ·" lead and the R key hint are for a wider screen. It fades like Inspect. */
+/* T-3319: the Interact key. With one thing to do it says what a press will do ("Open gate"),
+   and keeps those words on a phone; the "Interact ·" lead and the R key hint are for a wider
+   screen. T-2977: it keeps its place while hidden and fades, 200 ms in and 250 ms out. */
 .quick-interact { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--edge)); }
 .quick-interact .ik-verb { color: var(--ink-dim); }
+/* Kevin 2026-12-07: a person picked by a click or a tap: the key names them, and a small
+   Let go key under it (Escape too) puts the pick down. Walking off or looking away does it. */
+.quick-interact[data-selected] { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 70%, transparent); }
+.quick-column > .ik-clear:not([hidden]) { pointer-events: auto; display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 9px; font-size: 12px; color: var(--ink-dim); border-color: var(--edge); }
+.ik-clear:hover, .ik-clear:focus-visible { color: var(--ink); }
+.ik-clear .ik-kbd { font: inherit; font-size: 10px; line-height: 1; padding: 2px 4px; border: 1px solid var(--edge); border-radius: 4px; }
+html[data-nearby] .quick-column > .ik-clear { display: none; }
+@media (max-width: 560px), (pointer: coarse) { .ik-clear .ik-kbd { display: none; } }
 .quick-interact .ik-kbd {
   font: inherit; font-size: 10px; line-height: 1; padding: 2px 4px; margin-left: 2px;
   border: 1px solid var(--edge); border-radius: 4px; color: var(--ink-dim);
 }
 .quick-interact[aria-disabled="true"] { opacity: .75; cursor: default; }
-/* T-3629: Inspect names its key too (E), as Interact names R: the game's own prompt. */
-.quick-inspect .ik-kbd {
-  font: inherit; font-size: 10px; line-height: 1; padding: 2px 4px; margin-left: 4px;
-  border: 1px solid var(--edge); border-radius: 4px; color: var(--ink-dim);
-}
-@media (max-width: 560px), (pointer: coarse) { .quick-inspect .ik-kbd { display: none; } }
 .quick-column > .quick-interact {
   transition: opacity .2s ease-out, transform .2s ease-out, visibility 0s linear 0s;
 }
@@ -2379,7 +2364,7 @@ body:is(.is-touch, .touch-first) .ring-move { width: 38px; height: 38px; }
      meaning; both keep their title and aria-label, and the Evidence tab
      explains the dot at length. */
   .chip-label { display: none; }
-  #btn-confidence, #btn-inspect { width: var(--hud-row); justify-content: center; padding: 8px; }
+  #btn-confidence { width: var(--hud-row); justify-content: center; padding: 8px; }
   /* And when an altitude is showing, it says more than a date that never
      changes — so the date yields rather than the badge growing. */
   .badge.has-alt .badge-sub { display: none; }
