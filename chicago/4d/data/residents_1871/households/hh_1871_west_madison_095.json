@@ -1,0 +1,357 @@
+{
+ "id": "hh_1871_west_madison_095",
+ "scene": "1871",
+ "name": "The Fitzgerald household at 36 W. Madison",
+ "head": "hh_1871_west_madison_095_1",
+ "division": "west_madison",
+ "present_on_scene_date": {
+  "value": "present",
+  "confidence": "reconstructed",
+  "sources": [
+   "census_1870_us_vol1"
+  ],
+  "note": "A reconstructed household of the 1870 census's city."
+ },
+ "associated_with": [
+  {
+   "kind": "home",
+   "place_or_structure_id": "context1871_core_0229_003_s_r04",
+   "resolves_to": "context_building",
+   "tier": "inferred",
+   "source_id": "edwards_chicago_directory_1871",
+   "note": "Edwards' 1871 directory prints Patrick Fitzgerald at 36 W. Madison (p. 319); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+  }
+ ],
+ "arrival": {
+  "value": "1857",
+  "precision": "year",
+  "tier": "reconstructed"
+ },
+ "card_evidence": [
+  {
+   "source_id": "census_1870_us_vol1",
+   "locator": "Population of Chicago, 1870",
+   "quote": "the 1870 Census counted 298,977 people living in Chicago, Illinois",
+   "claim": "The city's count; this card is one of the reconstructed households drawn at about one person in eighty-five."
+  },
+  {
+   "source_id": "edwards_chicago_directory_1871",
+   "locator": "p. 319",
+   "claim": "The head of the household as the alphabetical directory prints them: Fitzgerald Patrick, dancing master and musician, 233 Randolph, r. 36 W. Madison. The rest of the household is reconstructed."
+  }
+ ],
+ "persons": [
+  {
+   "id": "hh_1871_west_madison_095_1",
+   "name": "Patrick Fitzgerald",
+   "relationship": "head",
+   "grade": "attested",
+   "sources": [
+    "edwards_chicago_directory_1871",
+    "census_1870_us_vol1"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "33-33",
+    "low": 33,
+    "high": 33,
+    "tier": "reconstructed",
+    "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "inferred",
+    "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
+   },
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
+   "reconstruction": {
+    "stage": "directory_resident",
+    "ticket": "T-4023",
+    "liberty": "L-1871-people-at-work-4023",
+    "name": "attested",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "attested",
+    "grade": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "Edwards' 1871 alphabetical directory, p. 319: printed 'Fitzgerald Patrick', read from the OCR text of the book."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "As Edwards' 1871 directory prints it (p. 319)",
+     "grade": "attested"
+    },
+    {
+     "label": "Lives at",
+     "value": "36 W. Madison",
+     "grade": "attested"
+    },
+    {
+     "label": "Which house",
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 33",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "County Roscommon, Ireland",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "Irish (read from the printed name)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "233 Randolph",
+     "grade": "inferred"
+    }
+   ],
+   "evidence": [
+    {
+     "source_id": "edwards_chicago_directory_1871",
+     "locator": "p. 319",
+     "claim": "Fitzgerald Patrick, dancing master and musician, 233 Randolph, r. 36 W. Madison"
+    }
+   ],
+   "history": {
+    "title": "From the directory, and a reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-1871-people-at-work-4023",
+    "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
+    "paragraphs": [
+     "Edwards' 1871 directory prints Patrick Fitzgerald living at 36 W. Madison (p. 319). He was born about 1838 in County Roscommon, Ireland and came to Chicago about 1857. On a working day he leaves home in the morning for work at 233 Randolph (the directory prints it). The family's church is Holy Family."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_west_madison_095_2",
+   "name": "Kate Fitzgerald",
+   "relationship": "wife",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "female",
+   "age_band": {
+    "value": "29-29",
+    "low": 29,
+    "high": 29,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 29",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "County Roscommon, Ireland",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "Irish",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Keeping house",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "She was born about 1842 in County Roscommon, Ireland and came to Chicago about 1857. She keeps house for her husband Patrick and their family on the West Side near Halsted and Madison streets. The family's church is Holy Family."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_west_madison_095_3",
+   "name": "Peter Fitzgerald",
+   "relationship": "son",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "10-10",
+    "low": 10,
+    "high": 10,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 10",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Illinois",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "Irish",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "At school",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1861 in Illinois and born in Chicago."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_west_madison_095_4",
+   "name": "Thomas Fitzgerald",
+   "relationship": "son",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "9-9",
+    "low": 9,
+    "high": 9,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 9",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Illinois",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "Irish",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "At school",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1862 in Illinois and born in Chicago."
+    ]
+   }
+  }
+ ]
+}

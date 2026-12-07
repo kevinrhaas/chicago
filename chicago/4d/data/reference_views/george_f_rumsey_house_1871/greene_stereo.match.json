@@ -1,0 +1,45 @@
+{
+  "structure_id": "george_f_rumsey_house_1871",
+  "view": "greene_stereo",
+  "glb": "assets/gltf/george_f_rumsey_house_1871__house_1871.glb",
+  "glb_sha256": "0683a2684196195520e92b9820021a3dfec7820ade9a7c1ef8ee9360785f0bb9",
+  "camera_sha256": "7ae004db70b19fbefdc804dab3810fe1611e87f045b93e7cc53eafc858c85903",
+  "photo_sha256": "2d39967efbb3f04d86532b91b732f0c5ad777f38bac582c8545aa75dcf67c145",
+  "side_by_side": "docs/RESEARCH/photo-match/george_f_rumsey_house_1871/greene_stereo-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The pavilion breaking forward at the front's west end, with its bay window of three tall round-headed lights in the principal storey and its round-headed upper windows under the bracketed cornice.",
+      "status": "fixed"
+    },
+    {
+      "what": "The two-tier arcaded verandah across the rest of the front: the basement's low arches, the principal storey's round arches on slender piers, the balustrade at its floor and the stone balcony over it; first built as a columned porch with flat heads, now arched as the card shows.",
+      "status": "fixed"
+    },
+    {
+      "what": "The stair up to the verandah at the front's east end, the main block's bracketed cornice and low hipped roof.",
+      "status": "fixed"
+    },
+    {
+      "what": "The square belvedere with paired round-headed windows under its bracketed cornice, over the middle of the verandah; first set floating clear of the roof's slopes, now standing through the roof.",
+      "status": "fixed"
+    },
+    {
+      "what": "The piers carry no carved capitals and the upper windows' hoods are plain; the arches' archivolts and the cornice's brackets are drawn plainly. Under a foot at the card's distance.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The lower wall seen west of the pavilion behind the left-hand tree: the card does not show enough of it to tell a west wing of the house from the neighbouring house; not built.",
+      "status": "not shown"
+    },
+    {
+      "what": "Colour: the card is a sepia print; the stone is built pale and the roof's tin painted, both reconstructed.",
+      "status": "not shown"
+    },
+    {
+      "what": "The picket fence, the trees and the yard before the house are not part of this building.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

@@ -121,6 +121,18 @@
       "asset": "gltf/adams_70_front_1871__store_1870_1871.glb"
     },
     {
+      "id": "alexian_brothers_hospital_1871",
+      "name": "Alexian Brothers' Hospital, North Franklin Street",
+      "sidecar": "sidecars/1871/alexian_brothers_hospital_1871.json",
+      "asset": "gltf/alexian_brothers_hospital_1871__hospital_1871.glb"
+    },
+    {
+      "id": "archer_police_station_1871",
+      "name": "Twenty-second Street Police Sub-Station, Archer Avenue",
+      "sidecar": "sidecars/1871/archer_police_station_1871.json",
+      "asset": "gltf/archer_police_station_1871__police_station_1871.glb"
+    },
+    {
       "id": "armour_dole_elevator_1871",
       "name": "Armour, Dole & Co.'s Elevator (C., B. & Q. Elevator A)",
       "sidecar": "sidecars/1871/armour_dole_elevator_1871.json",
@@ -151,10 +163,22 @@
       "asset": "gltf/batehams_yard_1871__yard_1871.glb"
     },
     {
+      "id": "bennett_stable_1871",
+      "name": "H. J. Bennett's Livery Stable, State Street",
+      "sidecar": "sidecars/1871/bennett_stable_1871.json",
+      "asset": "gltf/bennett_stable_1871__stable_1871.glb"
+    },
+    {
       "id": "bigelow_house_1871",
       "name": "The Bigelow House, Dearborn and Adams Streets",
       "sidecar": "sidecars/1871/bigelow_house_1871.json",
       "asset": "gltf/bigelow_house_1871__hotel_1871.glb"
+    },
+    {
+      "id": "blue_island_avenue_primary_1871",
+      "name": "Blue Island Avenue Primary School",
+      "sidecar": "sidecars/1871/blue_island_avenue_primary_1871.json",
+      "asset": "gltf/blue_island_avenue_primary_1871__school_1871.glb"
     },
     {
       "id": "booksellers_row_1871",
@@ -169,10 +193,40 @@
       "asset": "gltf/briggs_house_1871__hotel_1853_1871.glb"
     },
     {
+      "id": "brookman_skinner_stable_1871",
+      "name": "Brookman & Skinner's Livery Stables, Wabash Avenue",
+      "sidecar": "sidecars/1871/brookman_skinner_stable_1871.json",
+      "asset": "gltf/brookman_skinner_stable_1871__stable_1871.glb"
+    },
+    {
+      "id": "brown_school_1871",
+      "name": "Brown School, Warren Avenue",
+      "sidecar": "sidecars/1871/brown_school_1871.json",
+      "asset": "gltf/brown_school_1871__school_1871.glb"
+    },
+    {
+      "id": "campbell_stable_1871",
+      "name": "James A. Campbell & Co.'s Livery Stables, State Street",
+      "sidecar": "sidecars/1871/campbell_stable_1871.json",
+      "asset": "gltf/campbell_stable_1871__stable_1871.glb"
+    },
+    {
+      "id": "carpenter_school_1871",
+      "name": "Carpenter School, Centre Avenue and Second Street",
+      "sidecar": "sidecars/1871/carpenter_school_1871.json",
+      "asset": "gltf/carpenter_school_1871__school_1871.glb"
+    },
+    {
       "id": "cemetery_dead_house_1871",
       "name": "The cemetery's dead-house",
       "sidecar": "sidecars/1871/cemetery_dead_house_1871.json",
       "asset": "gltf/cemetery_dead_house_1871__dead_house_1860_1871.glb"
+    },
+    {
+      "id": "centenary_methodist_church_1871",
+      "name": "Centenary Methodist Episcopal Church, West Monroe Street",
+      "sidecar": "sidecars/1871/centenary_methodist_church_1871.json",
+      "asset": "gltf/centenary_methodist_church_1871__church_1867_1871.glb"
     },
     {
       "id": "central_elevator_a_1871",
@@ -187,10 +241,22 @@
       "asset": "gltf/central_elevator_b_1871__elevator_1871.glb"
     },
     {
+      "id": "central_high_school_1871",
+      "name": "Central High School, West Monroe Street",
+      "sidecar": "sidecars/1871/central_high_school_1871.json",
+      "asset": "gltf/central_high_school_1871__school_1871.glb"
+    },
+    {
       "id": "chamber_of_commerce_1871",
       "name": "The Chamber of Commerce (E. Burling, 1865), LaSalle and Washington Streets",
       "sidecar": "sidecars/1871/chamber_of_commerce_1871.json",
       "asset": "gltf/chamber_of_commerce_1871__chamber_1865_1871.glb"
+    },
+    {
+      "id": "chicago_engine_house_1871",
+      "name": "Chicago Engine and America Hose House, Blue Island Avenue",
+      "sidecar": "sidecars/1871/chicago_engine_house_1871.json",
+      "asset": "gltf/chicago_engine_house_1871__engine_house_1871.glb"
     },
     {
       "id": "chicago_historical_society_1871",
@@ -217,6 +283,24 @@
       "asset": "gltf/chicago_water_tower_1871__tower_1869_1871.glb"
     },
     {
+      "id": "city_armory_1871",
+      "name": "The Armory, Franklin and Adams Streets",
+      "sidecar": "sidecars/1871/city_armory_1871.json",
+      "asset": "gltf/city_armory_1871__armory_1857_1871.glb"
+    },
+    {
+      "id": "city_bridewell_1871",
+      "name": "City Bridewell, Fifth Avenue and Polk Street",
+      "sidecar": "sidecars/1871/city_bridewell_1871.json",
+      "asset": "gltf/city_bridewell_1871__jail_1871.glb"
+    },
+    {
+      "id": "clarke_school_1871",
+      "name": "Clarke School, Ashland Avenue",
+      "sidecar": "sidecars/1871/clarke_school_1871.json",
+      "asset": "gltf/clarke_school_1871__school_1871.glb"
+    },
+    {
       "id": "clinton_mather_drug_store_1871",
       "name": "The drug store at the north-west corner of Clinton and Mather Streets",
       "sidecar": "sidecars/1871/clinton_mather_drug_store_1871.json",
@@ -235,16 +319,52 @@
       "asset": "gltf/clinton_street_row_1871__row_1871.glb"
     },
     {
+      "id": "cnw_wells_street_depot_1871",
+      "name": "The North-Western's Wells Street depot",
+      "sidecar": "sidecars/1871/cnw_wells_street_depot_1871.json",
+      "asset": "gltf/cnw_wells_street_depot_1871__depot_1865_1871.glb"
+    },
+    {
       "id": "cook_county_court_house_1871",
       "name": "The Court House and City Hall (J. M. Van Osdel 1853; wings 1870), Court House square",
       "sidecar": "sidecars/1871/cook_county_court_house_1871.json",
       "asset": "gltf/cook_county_court_house_1871__court_house_1870_1871.glb"
     },
     {
+      "id": "cook_county_hospital_1871",
+      "name": "Cook County Hospital, Eighteenth and Arnold Streets",
+      "sidecar": "sidecars/1871/cook_county_hospital_1871.json",
+      "asset": "gltf/cook_county_hospital_1871__hospital_1871.glb"
+    },
+    {
+      "id": "cottage_grove_police_station_1871",
+      "name": "Cottage Grove Police Sub-Station",
+      "sidecar": "sidecars/1871/cottage_grove_police_station_1871.json",
+      "asset": "gltf/cottage_grove_police_station_1871__police_station_1871.glb"
+    },
+    {
+      "id": "cottage_grove_school_1871",
+      "name": "Cottage Grove School, Douglas Avenue",
+      "sidecar": "sidecars/1871/cottage_grove_school_1871.json",
+      "asset": "gltf/cottage_grove_school_1871__school_1871.glb"
+    },
+    {
       "id": "court_house_square_1871",
       "name": "Court House Square",
       "sidecar": "sidecars/1871/court_house_square_1871.json",
       "asset": "gltf/court_house_square_1871__square_1853_1871.glb"
+    },
+    {
+      "id": "coventry_engine_house_1871",
+      "name": "A. C. Coventry Engine House, Michigan Street",
+      "sidecar": "sidecars/1871/coventry_engine_house_1871.json",
+      "asset": "gltf/coventry_engine_house_1871__engine_house_1871.glb"
+    },
+    {
+      "id": "cregan_stable_1871",
+      "name": "Henry Cregan's Livery Stable, Ohio Street",
+      "sidecar": "sidecars/1871/cregan_stable_1871.json",
+      "asset": "gltf/cregan_stable_1871__stable_1871.glb"
     },
     {
       "id": "crosbys_opera_house_1871",
@@ -271,6 +391,12 @@
       "asset": "gltf/dalton_shed_1871__shed_1871.glb"
     },
     {
+      "id": "deaconess_hospital_1871",
+      "name": "Protestant Deaconess' Hospital, North Dearborn Street",
+      "sidecar": "sidecars/1871/deaconess_hospital_1871.json",
+      "asset": "gltf/deaconess_hospital_1871__hospital_1871.glb"
+    },
+    {
       "id": "dearborn_51_55_block_1871",
       "name": "Bank and railroad-office block, 51 to 55 Dearborn Street",
       "sidecar": "sidecars/1871/dearborn_51_55_block_1871.json",
@@ -289,10 +415,76 @@
       "asset": "gltf/dearborn_randolph_corner_1871__block_1866_1871.glb"
     },
     {
+      "id": "dore_school_1871",
+      "name": "Dore School, West Harrison Street",
+      "sidecar": "sidecars/1871/dore_school_1871.json",
+      "asset": "gltf/dore_school_1871__school_1871.glb"
+    },
+    {
+      "id": "doughty_stable_1871",
+      "name": "Addison Doughty's Livery Stable, North Clark Street",
+      "sidecar": "sidecars/1871/doughty_stable_1871.json",
+      "asset": "gltf/doughty_stable_1871__stable_1871.glb"
+    },
+    {
+      "id": "douglas_school_1871",
+      "name": "Douglas School, Forest Avenue and Thirty-second Street",
+      "sidecar": "sidecars/1871/douglas_school_1871.json",
+      "asset": "gltf/douglas_school_1871__school_1871.glb"
+    },
+    {
       "id": "drake_block_1871",
       "name": "The Drake Block, Wabash Avenue and Washington Street",
       "sidecar": "sidecars/1871/drake_block_1871.json",
       "asset": "gltf/drake_block_1871__block_1871.glb"
+    },
+    {
+      "id": "dutton_stable_1871",
+      "name": "Silas Dutton's Livery Stable, Franklin Street",
+      "sidecar": "sidecars/1871/dutton_stable_1871.json",
+      "asset": "gltf/dutton_stable_1871__stable_1871.glb"
+    },
+    {
+      "id": "economy_engine_house_1871",
+      "name": "Economy Engine House, Twenty-second Street",
+      "sidecar": "sidecars/1871/economy_engine_house_1871.json",
+      "asset": "gltf/economy_engine_house_1871__engine_house_1871.glb"
+    },
+    {
+      "id": "egleston_stable_1871",
+      "name": "W. W. Egleston & Co.'s Livery Stable, State Street",
+      "sidecar": "sidecars/1871/egleston_stable_1871.json",
+      "asset": "gltf/egleston_stable_1871__stable_1871.glb"
+    },
+    {
+      "id": "eighth_presbyterian_church_1871",
+      "name": "Eighth Presbyterian Church, West Washington and Robey Streets",
+      "sidecar": "sidecars/1871/eighth_presbyterian_church_1871.json",
+      "asset": "gltf/eighth_presbyterian_church_1871__church_1867_1871.glb"
+    },
+    {
+      "id": "elizabeth_street_primary_1871",
+      "name": "Elizabeth Street Primary School",
+      "sidecar": "sidecars/1871/elizabeth_street_primary_1871.json",
+      "asset": "gltf/elizabeth_street_primary_1871__school_1871.glb"
+    },
+    {
+      "id": "elm_street_primary_1871",
+      "name": "Elm Street Primary School",
+      "sidecar": "sidecars/1871/elm_street_primary_1871.json",
+      "asset": "gltf/elm_street_primary_1871__school_1871.glb"
+    },
+    {
+      "id": "erring_womans_refuge_1871",
+      "name": "Erring Woman's Refuge, Indiana Avenue and Thirty-first",
+      "sidecar": "sidecars/1871/erring_womans_refuge_1871.json",
+      "asset": "gltf/erring_womans_refuge_1871__asylum_1871.glb"
+    },
+    {
+      "id": "eye_ear_infirmary_1871",
+      "name": "Illinois Charitable Eye and Ear Infirmary, Pearson Street",
+      "sidecar": "sidecars/1871/eye_ear_infirmary_1871.json",
+      "asset": "gltf/eye_ear_infirmary_1871__hospital_1871.glb"
     },
     {
       "id": "farwell_hall_1871",
@@ -307,10 +499,28 @@
       "asset": "gltf/field_leiter_1871__store_1868_1871.glb"
     },
     {
+      "id": "first_baptist_church_1871",
+      "name": "First Baptist Church, Wabash Avenue south of Hubbard Court",
+      "sidecar": "sidecars/1871/first_baptist_church_1871.json",
+      "asset": "gltf/first_baptist_church_1871__church_1866_1871.glb"
+    },
+    {
+      "id": "first_congregational_church_1871",
+      "name": "First Congregational Church, West Washington and Ann Streets",
+      "sidecar": "sidecars/1871/first_congregational_church_1871.json",
+      "asset": "gltf/first_congregational_church_1871__church_1870_1871.glb"
+    },
+    {
       "id": "first_national_bank_1871",
       "name": "The First National Bank, State and Washington Streets",
       "sidecar": "sidecars/1871/first_national_bank_1871.json",
       "asset": "gltf/first_national_bank_1871__bank_1868_1871.glb"
+    },
+    {
+      "id": "first_presbyterian_church_1871",
+      "name": "First Presbyterian Church, Wabash Avenue and Congress Street",
+      "sidecar": "sidecars/1871/first_presbyterian_church_1871.json",
+      "asset": "gltf/first_presbyterian_church_1871__church_1868_1871.glb"
     },
     {
       "id": "forbes_cottage_1871",
@@ -319,10 +529,58 @@
       "asset": "gltf/forbes_cottage_1871__cottage_1871.glb"
     },
     {
+      "id": "fort_wayne_freight_depot_north_1871",
+      "name": "The Fort Wayne freight depot, Madison Street to Monroe Street",
+      "sidecar": "sidecars/1871/fort_wayne_freight_depot_north_1871.json",
+      "asset": "gltf/fort_wayne_freight_depot_north_1871__freight_depot_1862_1871.glb"
+    },
+    {
+      "id": "fort_wayne_freight_depot_south_1871",
+      "name": "The Fort Wayne freight depot, Monroe Street to Adams Street",
+      "sidecar": "sidecars/1871/fort_wayne_freight_depot_south_1871.json",
+      "asset": "gltf/fort_wayne_freight_depot_south_1871__freight_depot_1862_1871.glb"
+    },
+    {
+      "id": "foster_school_1871",
+      "name": "Foster School, Union Street",
+      "sidecar": "sidecars/1871/foster_school_1871.json",
+      "asset": "gltf/foster_school_1871__school_1871.glb"
+    },
+    {
+      "id": "foundlings_home_1871",
+      "name": "Chicago Foundlings' Home, West Randolph Street",
+      "sidecar": "sidecars/1871/foundlings_home_1871.json",
+      "asset": "gltf/foundlings_home_1871__asylum_1871.glb"
+    },
+    {
+      "id": "franklin_school_1871",
+      "name": "Franklin School, Division and Sedgwick Streets",
+      "sidecar": "sidecars/1871/franklin_school_1871.json",
+      "asset": "gltf/franklin_school_1871__school_1871.glb"
+    },
+    {
       "id": "galena_elevator_1871",
       "name": "Galena Elevator",
       "sidecar": "sidecars/1871/galena_elevator_1871.json",
       "asset": "gltf/galena_elevator_1871__elevator_1871.glb"
+    },
+    {
+      "id": "george_f_rumsey_house_1871",
+      "name": "George F. Rumsey's house, Huron and Rush Streets",
+      "sidecar": "sidecars/1871/george_f_rumsey_house_1871.json",
+      "asset": "gltf/george_f_rumsey_house_1871__house_1871.glb"
+    },
+    {
+      "id": "german_english_school_van_buren_1871",
+      "name": "German and English School, Van Buren Street",
+      "sidecar": "sidecars/1871/german_english_school_van_buren_1871.json",
+      "asset": "gltf/german_english_school_van_buren_1871__school_1871.glb"
+    },
+    {
+      "id": "gillett_stable_1871",
+      "name": "G. W. Gillett's Livery Stable, North State Street",
+      "sidecar": "sidecars/1871/gillett_stable_1871.json",
+      "asset": "gltf/gillett_stable_1871__stable_1871.glb"
     },
     {
       "id": "grand_pacific_hotel_1871",
@@ -343,10 +601,118 @@
       "asset": "gltf/green_room_saloon_1871__saloon_by_1871.glb"
     },
     {
+      "id": "gund_engine_house_1871",
+      "name": "Fred. Gund Engine House, Chicago Avenue",
+      "sidecar": "sidecars/1871/gund_engine_house_1871.json",
+      "asset": "gltf/gund_engine_house_1871__engine_house_1871.glb"
+    },
+    {
+      "id": "haas_powell_stable_1871",
+      "name": "Haas & Powell's Livery Stable, West Madison Street",
+      "sidecar": "sidecars/1871/haas_powell_stable_1871.json",
+      "asset": "gltf/haas_powell_stable_1871__stable_1871.glb"
+    },
+    {
+      "id": "hanchett_carter_stable_1871",
+      "name": "Hanchett & Carter's Livery Stable, State Street",
+      "sidecar": "sidecars/1871/hanchett_carter_stable_1871.json",
+      "asset": "gltf/hanchett_carter_stable_1871__stable_1871.glb"
+    },
+    {
+      "id": "haven_school_1871",
+      "name": "Haven School, Wabash Avenue",
+      "sidecar": "sidecars/1871/haven_school_1871.json",
+      "asset": "gltf/haven_school_1871__school_1871.glb"
+    },
+    {
+      "id": "hayes_school_1871",
+      "name": "Hayes School, Leavitt Street",
+      "sidecar": "sidecars/1871/hayes_school_1871.json",
+      "asset": "gltf/hayes_school_1871__school_1871.glb"
+    },
+    {
+      "id": "healy_stable_1871",
+      "name": "P. J. Healy's Livery Stable, North Clark Street",
+      "sidecar": "sidecars/1871/healy_stable_1871.json",
+      "asset": "gltf/healy_stable_1871__stable_1871.glb"
+    },
+    {
+      "id": "holden_school_1871",
+      "name": "Holden School, Deering and Thirty-first Streets",
+      "sidecar": "sidecars/1871/holden_school_1871.json",
+      "asset": "gltf/holden_school_1871__school_1871.glb"
+    },
+    {
+      "id": "holstein_school_1871",
+      "name": "Holstein School, Cortland Street",
+      "sidecar": "sidecars/1871/holstein_school_1871.json",
+      "asset": "gltf/holstein_school_1871__school_1871.glb"
+    },
+    {
+      "id": "holy_family_boys_school_1871",
+      "name": "Holy Family School for Boys, Morgan Street",
+      "sidecar": "sidecars/1871/holy_family_boys_school_1871.json",
+      "asset": "gltf/holy_family_boys_school_1871__school_1871.glb"
+    },
+    {
+      "id": "holy_family_church_1871",
+      "name": "Church of the Holy Family (Jesuit), Twelfth and May Streets",
+      "sidecar": "sidecars/1871/holy_family_church_1871.json",
+      "asset": "gltf/holy_family_church_1871__church_1866_1871.glb"
+    },
+    {
+      "id": "holy_family_girls_school_1871",
+      "name": "Holy Family School for Girls, West Taylor Street",
+      "sidecar": "sidecars/1871/holy_family_girls_school_1871.json",
+      "asset": "gltf/holy_family_girls_school_1871__school_1871.glb"
+    },
+    {
+      "id": "holy_name_cathedral_1871",
+      "name": "The Cathedral of the Holy Name, State and Superior Streets",
+      "sidecar": "sidecars/1871/holy_name_cathedral_1871.json",
+      "asset": "gltf/holy_name_cathedral_1871__cathedral_church_1854_1871.glb"
+    },
+    {
+      "id": "holy_name_school_1871",
+      "name": "Holy Name School, Huron Street",
+      "sidecar": "sidecars/1871/holy_name_school_1871.json",
+      "asset": "gltf/holy_name_school_1871__school_1871.glb"
+    },
+    {
+      "id": "honore_block_1871",
+      "name": "The Honoré Block, Dearborn and Monroe Streets",
+      "sidecar": "sidecars/1871/honore_block_1871.json",
+      "asset": "gltf/honore_block_1871__block_1871.glb"
+    },
+    {
+      "id": "hose_elevator_house_1871",
+      "name": "Hose Elevator House, Franklin and Washington Streets",
+      "sidecar": "sidecars/1871/hose_elevator_house_1871.json",
+      "asset": "gltf/hose_elevator_house_1871__engine_house_1871.glb"
+    },
+    {
+      "id": "howes_stable_1871",
+      "name": "John Howes' Livery Stable, Franklin Street",
+      "sidecar": "sidecars/1871/howes_stable_1871.json",
+      "asset": "gltf/howes_stable_1871__stable_1871.glb"
+    },
+    {
+      "id": "huck_hose_house_1871",
+      "name": "J. A. Huck Hose House, North Dearborn Street",
+      "sidecar": "sidecars/1871/huck_hose_house_1871.json",
+      "asset": "gltf/huck_hose_house_1871__engine_house_1871.glb"
+    },
+    {
       "id": "huntoon_house_1871",
       "name": "The Huntoon Place, Harrison and Clinton Streets",
       "sidecar": "sidecars/1871/huntoon_house_1871.json",
       "asset": "gltf/huntoon_house_1871__house_1838_1871.glb"
+    },
+    {
+      "id": "ic_round_house_1871",
+      "name": "The Illinois Central round house",
+      "sidecar": "sidecars/1871/ic_round_house_1871.json",
+      "asset": "gltf/ic_round_house_1871__round_house_1866_1871.glb"
     },
     {
       "id": "illinois_central_land_department_1871",
@@ -355,16 +721,94 @@
       "asset": "gltf/illinois_central_land_department_1871__office_1871.glb"
     },
     {
+      "id": "illinois_engine_house_1871",
+      "name": "Illinois Engine House, Twenty-second and May Streets",
+      "sidecar": "sidecars/1871/illinois_engine_house_1871.json",
+      "asset": "gltf/illinois_engine_house_1871__engine_house_1871.glb"
+    },
+    {
       "id": "illinois_river_elevator_1871",
       "name": "Illinois River Elevator",
       "sidecar": "sidecars/1871/illinois_river_elevator_1871.json",
       "asset": "gltf/illinois_river_elevator_1871__elevator_1871.glb"
     },
     {
+      "id": "jewish_hospital_1871",
+      "name": "Jewish Hospital, North LaSalle Street",
+      "sidecar": "sidecars/1871/jewish_hospital_1871.json",
+      "asset": "gltf/jewish_hospital_1871__hospital_1871.glb"
+    },
+    {
+      "id": "jones_school_1871",
+      "name": "Jones School, Clark and Harrison Streets",
+      "sidecar": "sidecars/1871/jones_school_1871.json",
+      "asset": "gltf/jones_school_1871__school_1871.glb"
+    },
+    {
+      "id": "kinzie_school_1871",
+      "name": "Kinzie School, Ohio and LaSalle Streets",
+      "sidecar": "sidecars/1871/kinzie_school_1871.json",
+      "asset": "gltf/kinzie_school_1871__school_1871.glb"
+    },
+    {
+      "id": "lake_hospital_1871",
+      "name": "The Lake (Small-pox) Hospital, North Avenue",
+      "sidecar": "sidecars/1871/lake_hospital_1871.json",
+      "asset": "gltf/lake_hospital_1871__hospital_1871.glb"
+    },
+    {
       "id": "lake_shore_sands_1871",
       "name": "The lake shore sands",
       "sidecar": "sidecars/1871/lake_shore_sands_1871.json",
       "asset": "gltf/lake_shore_sands_1871__shore_1860_1871.glb"
+    },
+    {
+      "id": "larrabee_police_station_1871",
+      "name": "Larrabee Street Police Station, North Avenue",
+      "sidecar": "sidecars/1871/larrabee_police_station_1871.json",
+      "asset": "gltf/larrabee_police_station_1871__police_station_1871.glb"
+    },
+    {
+      "id": "lasalle_street_primary_1871",
+      "name": "LaSalle Street Primary School, North Clark Street",
+      "sidecar": "sidecars/1871/lasalle_street_primary_1871.json",
+      "asset": "gltf/lasalle_street_primary_1871__school_1871.glb"
+    },
+    {
+      "id": "lill_diversey_brewery_1871",
+      "name": "Lill & Diversey's Chicago Brewery, Chicago Avenue and Pine Street",
+      "sidecar": "sidecars/1871/lill_diversey_brewery_1871.json",
+      "asset": "gltf/lill_diversey_brewery_1871__brewery_1857_1871.glb"
+    },
+    {
+      "id": "lincoln_school_1871",
+      "name": "Lincoln School, Larrabee Street",
+      "sidecar": "sidecars/1871/lincoln_school_1871.json",
+      "asset": "gltf/lincoln_school_1871__school_1871.glb"
+    },
+    {
+      "id": "lincoln_street_primary_1871",
+      "name": "Lincoln Street Primary School",
+      "sidecar": "sidecars/1871/lincoln_street_primary_1871.json",
+      "asset": "gltf/lincoln_street_primary_1871__school_1871.glb"
+    },
+    {
+      "id": "lingle_stable_1871",
+      "name": "Alfred Lingle's Livery Stable, Dearborn Street",
+      "sidecar": "sidecars/1871/lingle_stable_1871.json",
+      "asset": "gltf/lingle_stable_1871__stable_1871.glb"
+    },
+    {
+      "id": "little_giant_engine_house_1871",
+      "name": "Little Giant Engine House, Maxwell Street",
+      "sidecar": "sidecars/1871/little_giant_engine_house_1871.json",
+      "asset": "gltf/little_giant_engine_house_1871__engine_house_1871.glb"
+    },
+    {
+      "id": "long_john_engine_house_1871",
+      "name": "Long John Engine House, LaSalle Street",
+      "sidecar": "sidecars/1871/long_john_engine_house_1871.json",
+      "asset": "gltf/long_john_engine_house_1871__engine_house_1871.glb"
     },
     {
       "id": "madison_dearborn_sw_corner_block_1871",
@@ -385,6 +829,30 @@
       "asset": "gltf/madison_low_front_east_of_green_room_1871__shop_by_1871.glb"
     },
     {
+      "id": "magdalen_asylum_1871",
+      "name": "Magdalen Asylum, North Market and Elm Streets",
+      "sidecar": "sidecars/1871/magdalen_asylum_1871.json",
+      "asset": "gltf/magdalen_asylum_1871__asylum_1871.glb"
+    },
+    {
+      "id": "marine_bank_building_1871",
+      "name": "Marine Bank Building, Lake and LaSalle Streets",
+      "sidecar": "sidecars/1871/marine_bank_building_1871.json",
+      "asset": "gltf/marine_bank_building_1871__bank_1858_1871.glb"
+    },
+    {
+      "id": "marine_hospital_1871",
+      "name": "United States Marine Hospital, Michigan Avenue",
+      "sidecar": "sidecars/1871/marine_hospital_1871.json",
+      "asset": "gltf/marine_hospital_1871__hospital_1871.glb"
+    },
+    {
+      "id": "matteson_house_1871",
+      "name": "Matteson House",
+      "sidecar": "sidecars/1871/matteson_house_1871.json",
+      "asset": "gltf/matteson_house_1871__hotel_1866_1871.glb"
+    },
+    {
       "id": "mcvickers_theatre_1871",
       "name": "McVicker's Theatre, Madison Street",
       "sidecar": "sidecars/1871/mcvickers_theatre_1871.json",
@@ -397,10 +865,58 @@
       "asset": "gltf/merchants_insurance_building_1871__office_1870_1871.glb"
     },
     {
+      "id": "mercy_hospital_1871",
+      "name": "Mercy Hospital, Calumet Avenue and Twenty-sixth Street",
+      "sidecar": "sidecars/1871/mercy_hospital_1871.json",
+      "asset": "gltf/mercy_hospital_1871__hospital_1871.glb"
+    },
+    {
+      "id": "methodist_church_block_1871",
+      "name": "The Methodist Church Block, Clark and Washington Streets",
+      "sidecar": "sidecars/1871/methodist_church_block_1871.json",
+      "asset": "gltf/methodist_church_block_1871__block_1859_1871.glb"
+    },
+    {
       "id": "michigan_avenue_hotel_1871",
       "name": "The Michigan Avenue Hotel, Michigan Avenue and Congress Street",
       "sidecar": "sidecars/1871/michigan_avenue_hotel_1871.json",
       "asset": "gltf/michigan_avenue_hotel_1871__hotel_1870_1871.glb"
+    },
+    {
+      "id": "michigan_southern_rock_island_depot_1871",
+      "name": "The Michigan Southern and Rock Island passenger depot",
+      "sidecar": "sidecars/1871/michigan_southern_rock_island_depot_1871.json",
+      "asset": "gltf/michigan_southern_rock_island_depot_1871__depot_1867_1871.glb"
+    },
+    {
+      "id": "millemann_stable_1871",
+      "name": "David Millemann's Livery Stable, Lincoln Avenue",
+      "sidecar": "sidecars/1871/millemann_stable_1871.json",
+      "asset": "gltf/millemann_stable_1871__stable_1871.glb"
+    },
+    {
+      "id": "milwaukee_police_station_1871",
+      "name": "Chicago Avenue Police Sub-Station, near Milwaukee Avenue",
+      "sidecar": "sidecars/1871/milwaukee_police_station_1871.json",
+      "asset": "gltf/milwaukee_police_station_1871__police_station_1871.glb"
+    },
+    {
+      "id": "mitchell_street_primary_1871",
+      "name": "Mitchell Street Primary School",
+      "sidecar": "sidecars/1871/mitchell_street_primary_1871.json",
+      "asset": "gltf/mitchell_street_primary_1871__school_1871.glb"
+    },
+    {
+      "id": "mortran_stable_1871",
+      "name": "Nathan Mortran's Livery Stable, North Wells Street",
+      "sidecar": "sidecars/1871/mortran_stable_1871.json",
+      "asset": "gltf/mortran_stable_1871__stable_1871.glb"
+    },
+    {
+      "id": "moseley_school_1871",
+      "name": "Moseley School, Michigan Avenue and Twenty-fourth Street",
+      "sidecar": "sidecars/1871/moseley_school_1871.json",
+      "asset": "gltf/moseley_school_1871__school_1871.glb"
     },
     {
       "id": "munger_armour_elevator_1871",
@@ -415,10 +931,76 @@
       "asset": "gltf/national_elevator_1871__elevator_1871.glb"
     },
     {
+      "id": "nau_stable_1871",
+      "name": "Charles Nau's Livery Stable, Washington Street",
+      "sidecar": "sidecars/1871/nau_stable_1871.json",
+      "asset": "gltf/nau_stable_1871__stable_1871.glb"
+    },
+    {
+      "id": "new_england_congregational_church_1871",
+      "name": "The New England Congregational Church, Dearborn and White Streets",
+      "sidecar": "sidecars/1871/new_england_congregational_church_1871.json",
+      "asset": "gltf/new_england_congregational_church_1871__church_1867_1871.glb"
+    },
+    {
+      "id": "newberry_school_1871",
+      "name": "Newberry School, Orchard and Willow Streets",
+      "sidecar": "sidecars/1871/newberry_school_1871.json",
+      "asset": "gltf/newberry_school_1871__school_1871.glb"
+    },
+    {
+      "id": "newsboys_home_1871",
+      "name": "Newsboys' and Bootblacks' Home, Quincy Street",
+      "sidecar": "sidecars/1871/newsboys_home_1871.json",
+      "asset": "gltf/newsboys_home_1871__asylum_1871.glb"
+    },
+    {
+      "id": "newton_stable_1871",
+      "name": "William Newton & Co.'s Livery Stable, Madison Street",
+      "sidecar": "sidecars/1871/newton_stable_1871.json",
+      "asset": "gltf/newton_stable_1871__stable_1871.glb"
+    },
+    {
+      "id": "niemann_stable_1871",
+      "name": "C. H. Niemann's Livery Stable, North Wells Street",
+      "sidecar": "sidecars/1871/niemann_stable_1871.json",
+      "asset": "gltf/niemann_stable_1871__stable_1871.glb"
+    },
+    {
+      "id": "north_branch_primary_1871",
+      "name": "North Branch Primary School, Vedder Street",
+      "sidecar": "sidecars/1871/north_branch_primary_1871.json",
+      "asset": "gltf/north_branch_primary_1871__school_1871.glb"
+    },
+    {
+      "id": "north_market_hall_1871",
+      "name": "North Market Hall, Michigan Street",
+      "sidecar": "sidecars/1871/north_market_hall_1871.json",
+      "asset": "gltf/north_market_hall_1871__market_hall_1871.glb"
+    },
+    {
+      "id": "north_presbyterian_church_1871",
+      "name": "North Presbyterian Church (the Fourth Presbyterian Church's from 1871), Cass and Indiana Streets",
+      "sidecar": "sidecars/1871/north_presbyterian_church_1871.json",
+      "asset": "gltf/north_presbyterian_church_1871__church_1866_1871.glb"
+    },
+    {
+      "id": "nursery_half_orphan_asylum_1871",
+      "name": "Nursery and Half Orphan Asylum, Wisconsin and Franklin",
+      "sidecar": "sidecars/1871/nursery_half_orphan_asylum_1871.json",
+      "asset": "gltf/nursery_half_orphan_asylum_1871__asylum_1871.glb"
+    },
+    {
       "id": "ogden_house_1871",
       "name": "Mahlon D. Ogden's house, Washington Square",
       "sidecar": "sidecars/1871/ogden_house_1871.json",
       "asset": "gltf/ogden_house_1871__house_1860_1871.glb"
+    },
+    {
+      "id": "ogden_school_1871",
+      "name": "Ogden School, Chestnut Street",
+      "sidecar": "sidecars/1871/ogden_school_1871.json",
+      "asset": "gltf/ogden_school_1871__school_1871.glb"
     },
     {
       "id": "old_city_cemetery_1871",
@@ -445,10 +1027,34 @@
       "asset": "gltf/palmer_house_1871__hotel_1870_1871.glb"
     },
     {
+      "id": "park_row_1871",
+      "name": "Park Row, Michigan Avenue to the lake",
+      "sidecar": "sidecars/1871/park_row_1871.json",
+      "asset": "gltf/park_row_1871__row_1866_1871.glb"
+    },
+    {
       "id": "parmelee_stables_1871",
       "name": "The Parmelee Omnibus and Stage Company's new stable, Jackson and Franklin Streets",
       "sidecar": "sidecars/1871/parmelee_stables_1871.json",
       "asset": "gltf/parmelee_stables_1871__stable_1871.glb"
+    },
+    {
+      "id": "pearson_street_primary_1871",
+      "name": "Pearson Street Primary School",
+      "sidecar": "sidecars/1871/pearson_street_primary_1871.json",
+      "asset": "gltf/pearson_street_primary_1871__school_1871.glb"
+    },
+    {
+      "id": "peoples_gas_works_1871",
+      "name": "The People's Gas Light and Coke Company's works, Centre Avenue",
+      "sidecar": "sidecars/1871/peoples_gas_works_1871.json",
+      "asset": "gltf/peoples_gas_works_1871__gas_works_1868_1871.glb"
+    },
+    {
+      "id": "plymouth_congregational_church_1871",
+      "name": "Plymouth Congregational Church, Wabash Avenue and Eldridge Court",
+      "sidecar": "sidecars/1871/plymouth_congregational_church_1871.json",
+      "asset": "gltf/plymouth_congregational_church_1871__church_1867_1871.glb"
     },
     {
       "id": "post_office_custom_house_1871",
@@ -457,16 +1063,64 @@
       "asset": "gltf/post_office_custom_house_1871__government_building_1855_1871.glb"
     },
     {
+      "id": "protection_hook_ladder_1871",
+      "name": "Protection Hook and Ladder House, South Clinton Street",
+      "sidecar": "sidecars/1871/protection_hook_ladder_1871.json",
+      "asset": "gltf/protection_hook_ladder_1871__engine_house_1871.glb"
+    },
+    {
+      "id": "protestant_orphan_asylum_1871",
+      "name": "Protestant Orphan Asylum, Michigan Avenue",
+      "sidecar": "sidecars/1871/protestant_orphan_asylum_1871.json",
+      "asset": "gltf/protestant_orphan_asylum_1871__asylum_1871.glb"
+    },
+    {
       "id": "pumping_works_grounds_1871",
       "name": "The pumping works' grounds",
       "sidecar": "sidecars/1871/pumping_works_grounds_1871.json",
       "asset": "gltf/pumping_works_grounds_1871__grounds_1867_1871.glb"
     },
     {
+      "id": "randolph_front_west_of_woods_museum_1871",
+      "name": "Baker's Wood Engraving Rooms block, Randolph Street",
+      "sidecar": "sidecars/1871/randolph_front_west_of_woods_museum_1871.json",
+      "asset": "gltf/randolph_front_west_of_woods_museum_1871__front_1866_1871.glb"
+    },
+    {
+      "id": "randolph_fronts_east_of_woods_museum_1871",
+      "name": "Chase & Hild's and the hat store, Randolph Street",
+      "sidecar": "sidecars/1871/randolph_fronts_east_of_woods_museum_1871.json",
+      "asset": "gltf/randolph_fronts_east_of_woods_museum_1871__fronts_1866_1871.glb"
+    },
+    {
       "id": "reeds_temple_of_music_1871",
       "name": "Reed's Temple of Music, 47 and 49 Dearborn Street",
       "sidecar": "sidecars/1871/reeds_temple_of_music_1871.json",
       "asset": "gltf/reeds_temple_of_music_1871__store_1866_1871.glb"
+    },
+    {
+      "id": "rehm_engine_house_1871",
+      "name": "Jacob Rehm Engine House, Larrabee Street and North Avenue",
+      "sidecar": "sidecars/1871/rehm_engine_house_1871.json",
+      "asset": "gltf/rehm_engine_house_1871__engine_house_1871.glb"
+    },
+    {
+      "id": "rescue_hook_ladder_1871",
+      "name": "Rescue Hook and Ladder House, Chicago Avenue",
+      "sidecar": "sidecars/1871/rescue_hook_ladder_1871.json",
+      "asset": "gltf/rescue_hook_ladder_1871__engine_house_1871.glb"
+    },
+    {
+      "id": "rice_engine_house_1871",
+      "name": "J. B. Rice Engine House, State Street",
+      "sidecar": "sidecars/1871/rice_engine_house_1871.json",
+      "asset": "gltf/rice_engine_house_1871__engine_house_1871.glb"
+    },
+    {
+      "id": "rinne_stable_1871",
+      "name": "L. H. Rinne's Livery Stable, State Street",
+      "sidecar": "sidecars/1871/rinne_stable_1871.json",
+      "asset": "gltf/rinne_stable_1871__stable_1871.glb"
     },
     {
       "id": "rock_island_elevator_a_1871",
@@ -487,10 +1141,52 @@
       "asset": "gltf/roelle_works_1871__works_1871.glb"
     },
     {
+      "id": "rolling_mill_primary_1871",
+      "name": "Rolling Mill Primary School",
+      "sidecar": "sidecars/1871/rolling_mill_primary_1871.json",
+      "asset": "gltf/rolling_mill_primary_1871__school_1871.glb"
+    },
+    {
       "id": "rush_medical_college_1871",
       "name": "Rush Medical College",
       "sidecar": "sidecars/1871/rush_medical_college_1871.json",
       "asset": "gltf/rush_medical_college_1871__college_1867_1871.glb"
+    },
+    {
+      "id": "sangamon_street_school_1871",
+      "name": "Sangamon Street School (the old Washington School)",
+      "sidecar": "sidecars/1871/sangamon_street_school_1871.json",
+      "asset": "gltf/sangamon_street_school_1871__school_1871.glb"
+    },
+    {
+      "id": "scammon_school_1871",
+      "name": "Scammon School, West Madison Street",
+      "sidecar": "sidecars/1871/scammon_school_1871.json",
+      "asset": "gltf/scammon_school_1871__school_1871.glb"
+    },
+    {
+      "id": "schall_trudell_stable_1871",
+      "name": "Schall & Trudell's Livery Stable, Randolph Street",
+      "sidecar": "sidecars/1871/schall_trudell_stable_1871.json",
+      "asset": "gltf/schall_trudell_stable_1871__stable_1871.glb"
+    },
+    {
+      "id": "schuman_stable_1871",
+      "name": "William Schuman's Livery Stable, Van Buren Street",
+      "sidecar": "sidecars/1871/schuman_stable_1871.json",
+      "asset": "gltf/schuman_stable_1871__stable_1871.glb"
+    },
+    {
+      "id": "second_baptist_church_1871",
+      "name": "Second Baptist Church, Morgan and Monroe Streets",
+      "sidecar": "sidecars/1871/second_baptist_church_1871.json",
+      "asset": "gltf/second_baptist_church_1871__church_1864_1871.glb"
+    },
+    {
+      "id": "second_precinct_police_station_1871",
+      "name": "Second Precinct Police Station, Madison and Union Streets",
+      "sidecar": "sidecars/1871/second_precinct_police_station_1871.json",
+      "asset": "gltf/second_precinct_police_station_1871__police_station_1871.glb"
     },
     {
       "id": "second_presbyterian_church_1871",
@@ -505,10 +1201,130 @@
       "asset": "gltf/second_presbyterian_north_block_1871__block_1865_1871.glb"
     },
     {
+      "id": "sheppard_stable_1871",
+      "name": "W. H. Sheppard's Livery Stable, Superior Street",
+      "sidecar": "sidecars/1871/sheppard_stable_1871.json",
+      "asset": "gltf/sheppard_stable_1871__stable_1871.glb"
+    },
+    {
+      "id": "sherman_engine_house_1871",
+      "name": "Frank Sherman Engine House, Cottage Grove Avenue",
+      "sidecar": "sidecars/1871/sherman_engine_house_1871.json",
+      "asset": "gltf/sherman_engine_house_1871__engine_house_1871.glb"
+    },
+    {
       "id": "sherman_house_1871",
       "name": "The Sherman House (W. W. Boyington, 1861), Clark and Randolph Streets",
       "sidecar": "sidecars/1871/sherman_house_1871.json",
       "asset": "gltf/sherman_house_1871__sherman_1861_1871.glb"
+    },
+    {
+      "id": "skinner_school_1871",
+      "name": "Skinner School, Jackson and Aberdeen Streets",
+      "sidecar": "sidecars/1871/skinner_school_1871.json",
+      "asset": "gltf/skinner_school_1871__school_1871.glb"
+    },
+    {
+      "id": "smith_flagg_stable_1871",
+      "name": "Smith & Flagg's Livery Stable, Indiana Street",
+      "sidecar": "sidecars/1871/smith_flagg_stable_1871.json",
+      "asset": "gltf/smith_flagg_stable_1871__stable_1871.glb"
+    },
+    {
+      "id": "soldiers_home_1871",
+      "name": "The old Soldiers' Home, Douglas Place",
+      "sidecar": "sidecars/1871/soldiers_home_1871.json",
+      "asset": "gltf/soldiers_home_1871__home_1866_1885.glb"
+    },
+    {
+      "id": "south_branch_police_station_1871",
+      "name": "South Branch Police Sub-Station, Archer Avenue",
+      "sidecar": "sidecars/1871/south_branch_police_station_1871.json",
+      "asset": "gltf/south_branch_police_station_1871__police_station_1871.glb"
+    },
+    {
+      "id": "st_boniface_school_1871",
+      "name": "St. Boniface School, Cornell and Noble Streets",
+      "sidecar": "sidecars/1871/st_boniface_school_1871.json",
+      "asset": "gltf/st_boniface_school_1871__school_1871.glb"
+    },
+    {
+      "id": "st_francis_school_1871",
+      "name": "St. Francis' Schools, West Twelfth and Newberry",
+      "sidecar": "sidecars/1871/st_francis_school_1871.json",
+      "asset": "gltf/st_francis_school_1871__school_1871.glb"
+    },
+    {
+      "id": "st_ignatius_college_1871",
+      "name": "St. Ignatius College, Twelfth Street",
+      "sidecar": "sidecars/1871/st_ignatius_college_1871.json",
+      "asset": "gltf/st_ignatius_college_1871__college_1870_1871.glb"
+    },
+    {
+      "id": "st_james_episcopal_church_1871",
+      "name": "St. James' Church (Episcopal), Cass and Huron Streets",
+      "sidecar": "sidecars/1871/st_james_episcopal_church_1871.json",
+      "asset": "gltf/st_james_episcopal_church_1871__church_1870_1871.glb"
+    },
+    {
+      "id": "st_johns_boys_school_1871",
+      "name": "St. John's School for Boys, Clark Street",
+      "sidecar": "sidecars/1871/st_johns_boys_school_1871.json",
+      "asset": "gltf/st_johns_boys_school_1871__school_1871.glb"
+    },
+    {
+      "id": "st_johns_girls_school_1871",
+      "name": "St. John's School for Girls, Fourth Avenue",
+      "sidecar": "sidecars/1871/st_johns_girls_school_1871.json",
+      "asset": "gltf/st_johns_girls_school_1871__school_1871.glb"
+    },
+    {
+      "id": "st_johns_lutheran_school_1871",
+      "name": "St. John's German Lutheran School, Fulton and Hoyne",
+      "sidecar": "sidecars/1871/st_johns_lutheran_school_1871.json",
+      "asset": "gltf/st_johns_lutheran_school_1871__school_1871.glb"
+    },
+    {
+      "id": "st_josephs_church_1871",
+      "name": "St. Joseph's Church (German Catholic), Chicago Avenue and Cass Street",
+      "sidecar": "sidecars/1871/st_josephs_church_1871.json",
+      "asset": "gltf/st_josephs_church_1871__church_1865_1871.glb"
+    },
+    {
+      "id": "st_josephs_school_1871",
+      "name": "St. Joseph's School, Chicago Avenue and Cass",
+      "sidecar": "sidecars/1871/st_josephs_school_1871.json",
+      "asset": "gltf/st_josephs_school_1871__school_1871.glb"
+    },
+    {
+      "id": "st_lukes_hospital_1871",
+      "name": "St. Luke's Hospital, Indiana Avenue",
+      "sidecar": "sidecars/1871/st_lukes_hospital_1871.json",
+      "asset": "gltf/st_lukes_hospital_1871__hospital_1871.glb"
+    },
+    {
+      "id": "st_mary_of_the_lake_school_1871",
+      "name": "St. Mary's of the Lake School, Cass Street",
+      "sidecar": "sidecars/1871/st_mary_of_the_lake_school_1871.json",
+      "asset": "gltf/st_mary_of_the_lake_school_1871__school_1871.glb"
+    },
+    {
+      "id": "st_mary_st_joseph_orphan_asylum_1871",
+      "name": "St. Mary and St. Joseph Orphan Asylum, Superior and State",
+      "sidecar": "sidecars/1871/st_mary_st_joseph_orphan_asylum_1871.json",
+      "asset": "gltf/st_mary_st_joseph_orphan_asylum_1871__asylum_1871.glb"
+    },
+    {
+      "id": "st_marys_church_1871",
+      "name": "St. Mary's Church (Catholic), Wabash Avenue and Madison Street",
+      "sidecar": "sidecars/1871/st_marys_church_1871.json",
+      "asset": "gltf/st_marys_church_1871__church_1843_1871.glb"
+    },
+    {
+      "id": "st_marys_girls_school_1871",
+      "name": "St. Mary's School for Girls, Wabash Avenue",
+      "sidecar": "sidecars/1871/st_marys_girls_school_1871.json",
+      "asset": "gltf/st_marys_girls_school_1871__school_1871.glb"
     },
     {
       "id": "st_michaels_church_1871",
@@ -517,10 +1333,34 @@
       "asset": "gltf/st_michaels_church_1871__church_1869_1871.glb"
     },
     {
+      "id": "st_michaels_school_1871",
+      "name": "St. Michael's School, Hurlbut Street",
+      "sidecar": "sidecars/1871/st_michaels_school_1871.json",
+      "asset": "gltf/st_michaels_school_1871__school_1871.glb"
+    },
+    {
+      "id": "st_patricks_church_1871",
+      "name": "St. Patrick's Church (Catholic), Adams and Desplaines Streets",
+      "sidecar": "sidecars/1871/st_patricks_church_1871.json",
+      "asset": "gltf/st_patricks_church_1871__church_1856_1871.glb"
+    },
+    {
+      "id": "st_patricks_school_1871",
+      "name": "St. Patrick's Schools, Desplaines Street",
+      "sidecar": "sidecars/1871/st_patricks_school_1871.json",
+      "asset": "gltf/st_patricks_school_1871__school_1871.glb"
+    },
+    {
       "id": "st_pauls_church_1871",
       "name": "St. Paul's Church (Catholic), Clinton and Mather Streets",
       "sidecar": "sidecars/1871/st_pauls_church_1871.json",
       "asset": "gltf/st_pauls_church_1871__church_1868_1871.glb"
+    },
+    {
+      "id": "st_pauls_orphan_asylum_1871",
+      "name": "St. Paul's Presbyterian Orphan Asylum, Ontario Street",
+      "sidecar": "sidecars/1871/st_pauls_orphan_asylum_1871.json",
+      "asset": "gltf/st_pauls_orphan_asylum_1871__asylum_1871.glb"
     },
     {
       "id": "st_pauls_priests_house_1871",
@@ -533,6 +1373,36 @@
       "name": "St. Paul's parish school, Clinton Street",
       "sidecar": "sidecars/1871/st_pauls_school_1871.json",
       "asset": "gltf/st_pauls_school_1871__school_1868_1871.glb"
+    },
+    {
+      "id": "st_pauls_second_school_1871",
+      "name": "St. Paul's Second School, Larrabee Street",
+      "sidecar": "sidecars/1871/st_pauls_second_school_1871.json",
+      "asset": "gltf/st_pauls_second_school_1871__school_1871.glb"
+    },
+    {
+      "id": "st_pauls_universalist_church_1871",
+      "name": "St. Paul's Universalist Church, Wabash Avenue and Van Buren Street",
+      "sidecar": "sidecars/1871/st_pauls_universalist_church_1871.json",
+      "asset": "gltf/st_pauls_universalist_church_1871__church_1857_1871.glb"
+    },
+    {
+      "id": "st_peters_lutheran_school_1871",
+      "name": "St. Peter's Church School, Chicago Avenue and Noble",
+      "sidecar": "sidecars/1871/st_peters_lutheran_school_1871.json",
+      "asset": "gltf/st_peters_lutheran_school_1871__school_1871.glb"
+    },
+    {
+      "id": "st_peters_school_1871",
+      "name": "St. Peter's School, Clark and Polk Streets",
+      "sidecar": "sidecars/1871/st_peters_school_1871.json",
+      "asset": "gltf/st_peters_school_1871__school_1871.glb"
+    },
+    {
+      "id": "st_vincent_house_of_providence_1871",
+      "name": "St. Vincent's House of Providence, Huron Street",
+      "sidecar": "sidecars/1871/st_vincent_house_of_providence_1871.json",
+      "asset": "gltf/st_vincent_house_of_providence_1871__asylum_1871.glb"
     },
     {
       "id": "state_street_block_north_of_field_leiter_1871",
@@ -553,10 +1423,46 @@
       "asset": "gltf/sullivan_house_1871__house_1871.glb"
     },
     {
+      "id": "tb_brown_engine_house_1871",
+      "name": "T. B. Brown Engine House, West Lake Street",
+      "sidecar": "sidecars/1871/tb_brown_engine_house_1871.json",
+      "asset": "gltf/tb_brown_engine_house_1871__engine_house_1871.glb"
+    },
+    {
+      "id": "tempest_hose_house_1871",
+      "name": "Tempest Hose House, Clinton and Washington Streets",
+      "sidecar": "sidecars/1871/tempest_hose_house_1871.json",
+      "asset": "gltf/tempest_hose_house_1871__engine_house_1871.glb"
+    },
+    {
       "id": "terrace_row_1871",
       "name": "Terrace Row, Michigan Avenue",
       "sidecar": "sidecars/1871/terrace_row_1871.json",
       "asset": "gltf/terrace_row_1871__terrace_1856_1871.glb"
+    },
+    {
+      "id": "third_avenue_primary_1871",
+      "name": "Third Avenue Primary School",
+      "sidecar": "sidecars/1871/third_avenue_primary_1871.json",
+      "asset": "gltf/third_avenue_primary_1871__school_1871.glb"
+    },
+    {
+      "id": "third_precinct_police_station_1871",
+      "name": "Third Precinct Police Station, Huron Street",
+      "sidecar": "sidecars/1871/third_precinct_police_station_1871.json",
+      "asset": "gltf/third_precinct_police_station_1871__police_station_1871.glb"
+    },
+    {
+      "id": "third_presbyterian_church_1871",
+      "name": "Third Presbyterian Church, West Washington and Carpenter Streets",
+      "sidecar": "sidecars/1871/third_presbyterian_church_1871.json",
+      "asset": "gltf/third_presbyterian_church_1871__church_1858_1871.glb"
+    },
+    {
+      "id": "titsworth_engine_house_1871",
+      "name": "A. D. Titsworth Engine House, Dearborn Street",
+      "sidecar": "sidecars/1871/titsworth_engine_house_1871.json",
+      "asset": "gltf/titsworth_engine_house_1871__engine_house_1871.glb"
     },
     {
       "id": "tremont_house_1871",
@@ -571,6 +1477,30 @@
       "asset": "gltf/tribune_building_1871__office_1869_1871.glb"
     },
     {
+      "id": "trinity_episcopal_church_1871",
+      "name": "Trinity Church (Episcopal), Jackson Street",
+      "sidecar": "sidecars/1871/trinity_episcopal_church_1871.json",
+      "asset": "gltf/trinity_episcopal_church_1871__church_1861_1871.glb"
+    },
+    {
+      "id": "union_park_congregational_church_1871",
+      "name": "Union Park Congregational Church, Ashland Avenue and Washington Street",
+      "sidecar": "sidecars/1871/union_park_congregational_church_1871.json",
+      "asset": "gltf/union_park_congregational_church_1871__church_1871.glb"
+    },
+    {
+      "id": "union_park_police_station_1871",
+      "name": "Union Park Police Sub-Station, West Lake and Paulina Streets",
+      "sidecar": "sidecars/1871/union_park_police_station_1871.json",
+      "asset": "gltf/union_park_police_station_1871__police_station_1871.glb"
+    },
+    {
+      "id": "unity_church_unitarian_1871",
+      "name": "Unity Church (Unitarian), Dearborn Avenue and Whiting Street",
+      "sidecar": "sidecars/1871/unity_church_unitarian_1871.json",
+      "asset": "gltf/unity_church_unitarian_1871__church_1869_1871.glb"
+    },
+    {
       "id": "university_grounds_1871",
       "name": "The University of Chicago's grounds",
       "sidecar": "sidecars/1871/university_grounds_1871.json",
@@ -583,10 +1513,34 @@
       "asset": "gltf/university_of_chicago_1871__university_1866_1871.glb"
     },
     {
+      "id": "us_express_stables_1871",
+      "name": "United States Express Co.'s Stables, Monroe Street",
+      "sidecar": "sidecars/1871/us_express_stables_1871.json",
+      "asset": "gltf/us_express_stables_1871__stable_1871.glb"
+    },
+    {
+      "id": "wabash_avenue_methodist_church_1871",
+      "name": "Wabash Avenue Methodist Church, Wabash Avenue and Harrison Street",
+      "sidecar": "sidecars/1871/wabash_avenue_methodist_church_1871.json",
+      "asset": "gltf/wabash_avenue_methodist_church_1871__church_1857_1871.glb"
+    },
+    {
+      "id": "walsh_primary_1871",
+      "name": "Walsh School, Twentieth and Johnson Streets",
+      "sidecar": "sidecars/1871/walsh_primary_1871.json",
+      "asset": "gltf/walsh_primary_1871__school_1871.glb"
+    },
+    {
       "id": "washington_block_west_of_wabash_1871",
       "name": "Brick block on Washington Street west of Wabash Avenue",
       "sidecar": "sidecars/1871/washington_block_west_of_wabash_1871.json",
       "asset": "gltf/washington_block_west_of_wabash_1871__block_1865_1871.glb"
+    },
+    {
+      "id": "washington_school_1871",
+      "name": "Washington School, Morgan Street",
+      "sidecar": "sidecars/1871/washington_school_1871.json",
+      "asset": "gltf/washington_school_1871__school_1871.glb"
     },
     {
       "id": "washington_square_1871",
@@ -601,10 +1555,28 @@
       "asset": "gltf/washington_street_block_east_of_field_leiter_1871__block_1868_1871.glb"
     },
     {
+      "id": "washingtonian_home_1871",
+      "name": "Washingtonian Home, Madison and Ogden",
+      "sidecar": "sidecars/1871/washingtonian_home_1871.json",
+      "asset": "gltf/washingtonian_home_1871__asylum_1871.glb"
+    },
+    {
       "id": "water_tower_grounds_1871",
       "name": "The Water Tower's grounds",
       "sidecar": "sidecars/1871/water_tower_grounds_1871.json",
       "asset": "gltf/water_tower_grounds_1871__grounds_1867_1871.glb"
+    },
+    {
+      "id": "wells_school_1871",
+      "name": "Wells School, Ashland Avenue and Cornelia Street",
+      "sidecar": "sidecars/1871/wells_school_1871.json",
+      "asset": "gltf/wells_school_1871__school_1871.glb"
+    },
+    {
+      "id": "wentworth_avenue_primary_1871",
+      "name": "Wentworth Avenue Primary School",
+      "sidecar": "sidecars/1871/wentworth_avenue_primary_1871.json",
+      "asset": "gltf/wentworth_avenue_primary_1871__school_1871.glb"
     },
     {
       "id": "wheeler_elevator_franklin_1871",
@@ -619,10 +1591,52 @@
       "asset": "gltf/white_stockings_ball_grounds_1871__grounds_1871.glb"
     },
     {
+      "id": "williams_engine_house_1871",
+      "name": "R. A. Williams Engine House, West Lake Street",
+      "sidecar": "sidecars/1871/williams_engine_house_1871.json",
+      "asset": "gltf/williams_engine_house_1871__engine_house_1871.glb"
+    },
+    {
+      "id": "winnebago_engine_house_1871",
+      "name": "Winnebago Engine House, Thirty-first Street",
+      "sidecar": "sidecars/1871/winnebago_engine_house_1871.json",
+      "asset": "gltf/winnebago_engine_house_1871__engine_house_1871.glb"
+    },
+    {
+      "id": "wm_james_engine_house_1871",
+      "name": "William James Engine House, West Chicago Avenue",
+      "sidecar": "sidecars/1871/wm_james_engine_house_1871.json",
+      "asset": "gltf/wm_james_engine_house_1871__engine_house_1871.glb"
+    },
+    {
+      "id": "womens_childrens_hospital_1871",
+      "name": "Chicago Hospital for Women and Children, North State Street",
+      "sidecar": "sidecars/1871/womens_childrens_hospital_1871.json",
+      "asset": "gltf/womens_childrens_hospital_1871__hospital_1871.glb"
+    },
+    {
+      "id": "woods_museum_1871",
+      "name": "Col. Wood's Museum, Randolph Street",
+      "sidecar": "sidecars/1871/woods_museum_1871.json",
+      "asset": "gltf/woods_museum_1871__museum_1864_1871.glb"
+    },
+    {
       "id": "wrights_stable_1871",
       "name": "Wright's livery stable, State and Kinzie Streets",
       "sidecar": "sidecars/1871/wrights_stable_1871.json",
       "asset": "gltf/wrights_stable_1871__stable_1871.glb"
+    },
+    {
+      "id": "yott_stable_1871",
+      "name": "Francis Yott's Livery Stable, State Street",
+      "sidecar": "sidecars/1871/yott_stable_1871.json",
+      "asset": "gltf/yott_stable_1871__stable_1871.glb"
+    },
+    {
+      "id": "zion_lutheran_school_1871",
+      "name": "Zion Church School, Union and Mitchell",
+      "sidecar": "sidecars/1871/zion_lutheran_school_1871.json",
+      "asset": "gltf/zion_lutheran_school_1871__school_1871.glb"
     }
   ],
   "excluded_by_date": [],

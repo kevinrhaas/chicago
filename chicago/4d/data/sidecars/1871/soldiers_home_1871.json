@@ -1,0 +1,855 @@
+{
+  "id": "soldiers_home_1871",
+  "phase": "home_1866_1885",
+  "name": "The old Soldiers' Home, Douglas Place",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/soldiers_home_1871__home_1866_1885.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "jevne_almini_1866_soldiers_home_plate"
+    ]
+  },
+  "documented_range": {
+    "from": "1866-05-10",
+    "to": "1885-01-01",
+    "confidence": "inferred",
+    "sources": [
+      "andreas_1885_v2"
+    ],
+    "note": "Opened 10 May 1866 (the wing in 1864); standing in 1885 as St. Joseph's Orphan Asylum (Andreas). Beyond the fire's reach."
+  },
+  "change_note": "",
+  "placement": {
+    "local_e": 2470.0,
+    "local_n": -6149.0,
+    "rotation_deg": 359.29,
+    "position_confidence": "reconstructed",
+    "position_sources": [
+      "andreas_1885_v2",
+      "jevne_almini_1866_soldiers_home_plate"
+    ],
+    "position_note": "The main building's north-east corner, the footprint's origin, at local E 2470.0 N -6149.0: on the south building line of the scene's reconstructed Thirty-fifth Street (its grid centreline at about N -6137.7 here, plus half its 18 m roadway and a 2.3 m walk) (the street the Douglas tomb's record stands 40 m north of), its lake front about 65 m east of the tomb, where the tomb's plot (Andreas: bounded on the east by the Illinois Central and the lake, 300 feet; on the south by Douglas Avenue, 402 feet) puts the railway. Andreas names the corner (Thirty-fifth Street and Lake Avenue); the plate shows the railway and the lake directly before its front. The 1870 plan does not draw this ground, so the spot is reconstructed, uncertain by some tens of metres.",
+    "symbolic_location": "Douglas Place, at Thirty-fifth Street and Lake Avenue, on the lake shore beside the Illinois Central's tracks, south of the Douglas tomb's plot.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        -19.8,
+        -32.64
+      ],
+      [
+        1.0,
+        -32.64
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        -19.8,
+        0.0
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "jevne_almini_1866_soldiers_home_plate",
+      "andreas_1885_v2"
+    ],
+    "note": "The lake front's parts as the plate draws them at its storeys' scale (about 32.6 m in all); the main building's 19.8 m depth is Andreas's 65 feet; the other parts' depths are reconstructed."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "attested",
+        "sheet": "soldiers_home_1871",
+        "tint": {
+          "marble_wall": [
+            1.18,
+            1.18,
+            1.2
+          ]
+        },
+        "blocks": [
+          {
+            "name": "the main building of 1865-1866: four storeys of brick over a basement under a hipped roof",
+            "box": [
+              -19.8,
+              -9.43,
+              0.0,
+              0.0
+            ],
+            "storeys": [
+              1.5,
+              3.4,
+              4.3,
+              4.4,
+              5.2
+            ],
+            "wall": "brick_red",
+            "trim": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_soldiers_home_plate",
+              "andreas_1885_v2"
+            ],
+            "water_table": 0.4,
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.9,
+              "brackets": 1.0,
+              "material": "wood_white"
+            },
+            "roof": {
+              "kind": "hip",
+              "h": 5.1,
+              "eave": 0.9,
+              "covering": "slate"
+            },
+            "faces": {
+              "E": {
+                "bays": {
+                  "at": [
+                    1.9,
+                    4.0,
+                    6.2
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 2.8,
+                    "sill": 0.5,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 3.4,
+                    "sill": 0.3,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 3.6,
+                    "sill": 0.4,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 3.8,
+                    "sill": 0.5,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "n": 5,
+                  "margin": 2.4
+                },
+                "confidence": "reconstructed",
+                "storeys": [
+                  null,
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 2.8,
+                    "sill": 0.5,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 3.4,
+                    "sill": 0.3,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 3.6,
+                    "sill": 0.4,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 3.8,
+                    "sill": 0.5,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "at": [
+                    1.9,
+                    4.7,
+                    7.5
+                  ]
+                },
+                "confidence": "reconstructed",
+                "storeys": [
+                  null,
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 2.8,
+                    "sill": 0.5,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 3.4,
+                    "sill": 0.3,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 3.6,
+                    "sill": 0.4,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 3.8,
+                    "sill": 0.5,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "S": {
+                "bays": {
+                  "n": 4,
+                  "margin": 3.0
+                },
+                "confidence": "reconstructed",
+                "storeys": [
+                  null,
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 2.8,
+                    "sill": 0.5,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 3.4,
+                    "sill": 0.3,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 3.6,
+                    "sill": 0.4,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 3.8,
+                    "sill": 0.5,
+                    "hood": "arch"
+                  }
+                ]
+              }
+            },
+            "note": "Three bays of round-headed windows in brick on its lake front, a bracketed wooden cornice and a hipped slate roof, as the plate draws it; Andreas gives the main building four storeys, 65 by 65 feet. The plate draws its lake front narrower (about 9 m at the storeys' scale), and it is built to the plate; the 65-foot depth is Andreas's."
+          },
+          {
+            "name": "the brick range between the main building and the entrance pavilion, set back from both",
+            "box": [
+              -16.0,
+              -19.43,
+              -5.0,
+              -9.43
+            ],
+            "storeys": [
+              2.4,
+              4.0,
+              4.0,
+              4.1
+            ],
+            "wall": "brick_red",
+            "trim": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_soldiers_home_plate"
+            ],
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.7,
+              "brackets": 1.0,
+              "material": "wood_white"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 4.0,
+              "eave": 0.6,
+              "covering": "slate",
+              "ridge": "y"
+            },
+            "faces": {
+              "E": {
+                "bays": {
+                  "at": [
+                    1.57,
+                    4.14,
+                    6.64
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 2.6,
+                    "sill": 0.7,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 2.8,
+                    "sill": 0.6,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 2.8,
+                    "sill": 0.6,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 3,
+                  "margin": 2.0
+                },
+                "confidence": "reconstructed",
+                "storeys": [
+                  null,
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 2.6,
+                    "sill": 0.7,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 2.8,
+                    "sill": 0.6,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 2.8,
+                    "sill": 0.6,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "N": "none",
+              "S": "none"
+            }
+          },
+          {
+            "name": "the entrance pavilion with its front gable to the lake, painted white",
+            "box": [
+              -14.0,
+              -26.21,
+              1.0,
+              -19.43
+            ],
+            "storeys": [
+              2.4,
+              4.1,
+              3.2,
+              4.3
+            ],
+            "wall": "limestone_pale",
+            "trim": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_soldiers_home_plate"
+            ],
+            "roof": {
+              "kind": "gable",
+              "h": 5.3,
+              "eave": 0.7,
+              "covering": "slate",
+              "ridge": "x"
+            },
+            "faces": {
+              "E": {
+                "bays": {
+                  "at": [
+                    1.92,
+                    4.64
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 0.6,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 2.8,
+                    "sill": 0.2,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 2.0,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "S": {
+                "bays": {
+                  "n": 3,
+                  "margin": 2.5
+                },
+                "confidence": "reconstructed",
+                "storeys": [
+                  null,
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 2.2,
+                    "sill": 0.6,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 2.6,
+                    "sill": 0.3,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 2.2,
+                    "sill": 1.0,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "N": "none"
+            }
+          },
+          {
+            "name": "the south wing, painted white, three storeys with windows in its frieze under a hipped roof",
+            "box": [
+              -12.0,
+              -32.64,
+              -0.5,
+              -26.21
+            ],
+            "storeys": [
+              2.4,
+              4.6,
+              4.2,
+              1.2
+            ],
+            "wall": "limestone_pale",
+            "trim": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_soldiers_home_plate"
+            ],
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.8,
+              "brackets": 0.9,
+              "material": "wood_white"
+            },
+            "roof": {
+              "kind": "hip",
+              "h": 3.6,
+              "eave": 0.8,
+              "covering": "slate"
+            },
+            "faces": {
+              "E": {
+                "bays": {
+                  "at": [
+                    1.78,
+                    3.57,
+                    5.35
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 0.9,
+                    "h": 2.2,
+                    "sill": 2.2,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.9,
+                    "h": 2.0,
+                    "sill": 1.4,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.6,
+                    "h": 0.45,
+                    "sill": 0.4,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "S": {
+                "bays": {
+                  "n": 4,
+                  "margin": 2.0
+                },
+                "confidence": "reconstructed",
+                "storeys": [
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 0.9,
+                    "h": 2.2,
+                    "sill": 2.2,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.9,
+                    "h": 2.0,
+                    "sill": 1.4,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.6,
+                    "h": 0.45,
+                    "sill": 0.4,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 3,
+                  "margin": 2.0
+                },
+                "confidence": "reconstructed",
+                "storeys": [
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 0.9,
+                    "h": 2.2,
+                    "sill": 2.2,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.9,
+                    "h": 2.0,
+                    "sill": 1.4,
+                    "hood": "cornice"
+                  },
+                  null
+                ]
+              },
+              "N": "none"
+            }
+          }
+        ],
+        "porches": [
+          {
+            "block": 2,
+            "face": "E",
+            "s0": 1.07,
+            "s1": 6.21,
+            "h": 5.0,
+            "depth": 2.6,
+            "columns": 2,
+            "column_r": 0.35,
+            "capitals": true,
+            "slab": 1.2,
+            "material": "wood_white",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_soldiers_home_plate"
+            ]
+          }
+        ],
+        "lettered": [
+          {
+            "block": 2,
+            "face": "E",
+            "s0": 1.4700000000000002,
+            "s1": 5.81,
+            "board": "sign",
+            "z": [
+              6.25,
+              7.0
+            ],
+            "d": 2.62,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_soldiers_home_plate"
+            ],
+            "note": "'SOLDIERS HOME' on the board over the entrance porch, as the plate letters it."
+          }
+        ],
+        "face_boxes": [
+          {
+            "name": "the gable's window",
+            "block": 2,
+            "face": "E",
+            "at": [
+              1.92,
+              4.64
+            ],
+            "w": 0.9,
+            "z0": 13.9,
+            "z1": 15.4,
+            "d0": 0.0,
+            "d1": 0.04,
+            "material": "backing",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_soldiers_home_plate"
+            ]
+          },
+          {
+            "name": "the grounds' board fence along the railway",
+            "block": 0,
+            "face": "E",
+            "s0": -26.6,
+            "s1": 15.4,
+            "z0": 0.0,
+            "z1": 1.4,
+            "d0": 16.0,
+            "d1": 16.08,
+            "material": "wood_white",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_soldiers_home_plate"
+            ]
+          }
+        ],
+        "chimneys": [
+          {
+            "at": [
+              -3.0,
+              -10.14
+            ],
+            "z0": 14.5,
+            "h": 8.6,
+            "w": 1.0,
+            "d": 0.8,
+            "material": "marble_wall",
+            "cap": true,
+            "cap_material": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_soldiers_home_plate"
+            ]
+          },
+          {
+            "at": [
+              -8.0,
+              -3.57
+            ],
+            "z0": 18.8,
+            "h": 3.0,
+            "w": 1.0,
+            "d": 0.8,
+            "material": "marble_wall",
+            "cap": true,
+            "cap_material": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_soldiers_home_plate"
+            ]
+          },
+          {
+            "at": [
+              -6.0,
+              -26.810000000000002
+            ],
+            "z0": 14.0,
+            "h": 6.8,
+            "w": 0.9,
+            "d": 0.7,
+            "material": "marble_wall",
+            "cap": true,
+            "cap_material": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_soldiers_home_plate"
+            ]
+          },
+          {
+            "at": [
+              -6.0,
+              -29.79
+            ],
+            "z0": 12.4,
+            "h": 4.2,
+            "w": 0.9,
+            "d": 0.7,
+            "material": "marble_wall",
+            "cap": true,
+            "cap_material": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_soldiers_home_plate"
+            ]
+          }
+        ],
+        "flagpoles": [
+          {
+            "at": [
+              2.6,
+              -21.57,
+              6.2
+            ],
+            "h": 21.0,
+            "flag": [
+              4.0,
+              2.4
+            ],
+            "wave": "us_flag_37_star",
+            "toward": [
+              -0.6,
+              -0.8
+            ]
+          }
+        ],
+        "note": "The Soldiers' Home read off the plate 'Soldiers Home' in Chicago Illustrated (1866-1867), drawn from the lake across the Illinois Central's tracks (camera fitted, data/reference_views/soldiers_home_1871/), with Sheahan's letterpress (four storeys of brick, with basement and attic) and Andreas (the 1864 wing and the main building of 1865-1866, four storeys, 65 by 65 feet). Reconstructed: the backs and sides no picture shows, the depths of the wing, range and pavilion, the colours. The plate's lake front is narrower than Andreas's 65 feet; it is built to the plate.",
+        "sources": [
+          "jevne_almini_1866_soldiers_home_plate",
+          "jevne_almini_1866_chicago_illustrated",
+          "andreas_1885_v2"
+        ]
+      },
+      "confidence": "attested",
+      "sources": [
+        "jevne_almini_1866_soldiers_home_plate",
+        "jevne_almini_1866_chicago_illustrated",
+        "andreas_1885_v2"
+      ],
+      "note": "Built to the plate and its letterpress; see the research note and L-1871-missing-buildings-3955."
+    },
+    "function": {
+      "value": "residence",
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1885_v2",
+        "jevne_almini_1866_chicago_illustrated"
+      ],
+      "note": "Built 1864-1866 by the ladies of the Soldiers' Home as the Permanent Soldiers' Home; the corporation sold 'the building and grounds on Douglas Place' on 3 June 1870, and by 1885 the Catholics occupied it as St. Joseph's Orphan Asylum (Andreas vol. 2, pp. 312-313). Who used it in October 1871 is not established by the sources read."
+    },
+    "built": {
+      "value": 1866,
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "note": "The wing opened 13 May 1864; the main building, erected 1865 and early 1866, opened 10 May 1866 (Andreas vol. 2, pp. 312-313)."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "jevne_almini_1866_chicago_illustrated",
+      "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan. Chicago: Jevne & Almini, 1866-1867. Lithographs by the Chicago Lithographing Co., 152 & 154 Clark Street.",
+      "url": "https://hdl.handle.net/2027/mdp.69015000002622",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the Chamber of Commerce's place, size, height, architect, date and cost",
+        "its Washington Street front and LaSalle Street side, drawn"
+      ],
+      "what_it_does_not_supply": [
+        "measured proportions (it is a drawing)",
+        "the east and south walls"
+      ]
+    },
+    {
+      "source_id": "jevne_almini_1866_soldiers_home_plate",
+      "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate 'Soldiers Home', with its letterpress 'Soldiers' Home'. Chicago Lithographing Co.",
+      "url": "",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the home's lake front: its parts, storeys, windows, roofs, porch, sign and flagstaff",
+        "its setting beside the railway on the lake shore",
+        "its storeys and material (letterpress)"
+      ],
+      "what_it_does_not_supply": [
+        "measured dimensions (it is a drawing, seen square on)",
+        "the home's other sides or its colours",
+        "its use in 1871 (it was sold in 1870)"
+      ]
+    }
+  ],
+  "research_note": "THE SOLDIERS' HOME, built by T-3955 for the 1871 scene to the plate 'Soldiers Home' in Jevne & Almini's Chicago Illustrated (1866-1867) and its letterpress ('near the south-eastern limits of the city, in the immediate vicinity of the Chicago University and of the Douglas Monument'; 'four stories high, and is built of brick, with basement and attic'). Andreas (vol. 2, pp. 311-313): the Langley estate 'at Cottage Grove, on the lake shore, near the projected Douglas monument'; the wing opened 13 May 1864; the main building, four storeys, 'a frontage of sixty-five feet on Douglas Place, the location being where is now the junction of Thirty-fifth Street and Lake Avenue', depth 65 feet, opened 10 May 1866; sold 3 June 1870; St. Joseph's Orphan Asylum in 1885. It stood, unburned, in October 1871. Its place in the scene is reconstructed against the Douglas tomb already standing (douglas_tomb_1871): south of the scene's Thirty-fifth Street, since the tomb's plot fills the north side to the railway, with its lake front about 65 m east of the tomb, where the railway ran.",
+  "research_doc": "",
+  "review_required": false
+}

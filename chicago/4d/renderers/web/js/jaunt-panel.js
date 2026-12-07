@@ -57,6 +57,20 @@ const pauseIcon = size => {
   return t.content.firstChild;
 };
 
+/** The teen playtest, 2026-12-05: how the way picked goes on after the flight to the start… */
+const AFTER_START = {
+  walk: 'You fly to the first stop. After that you walk.',
+  run: 'You fly to the first stop. After that you walk.',
+  horse: 'You fly to the first stop. After that you ride.',
+  wagon: 'You fly to the first stop. After that you go by wagon.',
+};
+/** …and what a leg flown for want of a ground way says while it is flown. */
+const FLOWN_LEG = {
+  walk: 'No path goes there on foot, so this part is a short, low flight.',
+  run: 'No path goes there on foot, so this part is a short, low flight.',
+  horse: 'No road goes there on horseback, so this part is a short, low flight.',
+  wagon: 'No road goes there by wagon, so this part is a short, low flight.',
+};
 /** The scrollable story and persistent controls have separate layout ownership. */
 export function createJauntPanel({ destinations, actions, catalogRow = () => null, narration = null, tellings = () => [] }) {
   // T-2946: a stop is headed by the jaunt's own name for it, the one its road notes use.
@@ -300,7 +314,10 @@ export function createJauntPanel({ destinations, actions, catalogRow = () => nul
   // touches, scrolls or keys in the panel while it is up holds it there until Finish jaunt.
   let engaged = false;
   for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart']) root.addEventListener(type, () => { if (root.classList.contains('jaunt-closing')) engaged = true; }, { passive: true });
-  root.append(collapse, body, stopsSheet, controls, bar, voiceNote, voiceNoteOther); document.body.append(root, status);
+  // The teen playtest, 2026-12-05 (Horse picked, "flew 169 ft up"): a leg flown because no ground
+  // way joins its stops says so in plain words, under the story, while it is flown (`way`).
+  const wayLine = node('p', '', 'jaunt-way-note'); wayLine.hidden = true; wayLine.setAttribute('role', 'status');
+  root.append(collapse, body, wayLine, stopsSheet, controls, bar, voiceNote, voiceNoteOther); document.body.append(root, status);
   // Native controls and translated/wrapped labels can make this row taller.
   // Reserve its measured height for cards and drawers instead of guessing it —
   // the controls' when the panel is open, the bar's when it is collapsed.
@@ -370,8 +387,9 @@ export function createJauntPanel({ destinations, actions, catalogRow = () => nul
     if (state?.phase === 'closing') return actions.finish?.();
     if (!needsChoice) return actions.next();
     setCollapsed(false, { focus: false });
-    const first = body.querySelector('[data-choice]:not(:disabled)');
-    first?.closest('.jaunt-choices')?.scrollIntoView({ block: 'nearest' });
+    const first = body.querySelector('[data-choice]:not(:disabled)'), box = first?.closest('.jaunt-choices');
+    // The choices end the story: scroll the story to its foot, so they stand right above this key.
+    if (box) { body.scrollTop = body.scrollHeight; box.scrollIntoView({ block: 'nearest' }); box.classList.remove('jaunt-choices-called'); void box.offsetWidth; box.classList.add('jaunt-choices-called'); }
     first?.focus({ preventScroll: true });
   }
   const saveView = () => { overlayView ??= { scroll: body.scrollTop, collapsed, focus: document.activeElement?.dataset.link }; };
@@ -491,6 +509,13 @@ export function createJauntPanel({ destinations, actions, catalogRow = () => nul
     story.append(...told);
     // Gap analysis item 15: a translated jaunt says once that its quotations are translated.
     if (state.jaunt.quotesNote) story.append(node('p', state.jaunt.quotesNote, 'jaunt-meta'));
+    // T-3755 round 2: the narrator's word that every stop may be explored (narration.js inviteLine).
+    const invite = scriptFor(state.jaunt, 'invite', 'opening');
+    if (invite) {
+      const line = node('p', invite, 'jaunt-onward'); line.dataset.readingSkip = ''; line.dataset.voiced = 'invite';
+      line.classList.toggle('jaunt-voicing', !!narration?.isPlaying(state.jaunt, 'invite', 'opening'));
+      story.append(line);
+    }
     body.append(story);
     transcript('opening', 'opening', [named, ...told], hear);
   }
@@ -597,6 +622,10 @@ export function createJauntPanel({ destinations, actions, catalogRow = () => nul
       const flying = node('p', '', 'jaunt-flying');
       flying.append(icon('fly', 18), node('span', `Flying to the start · ${stopName(state, stop)}`));
       body.append(flying);
+      // The teen playtest, 2026-12-05: Walk picked, and the trip flew. The way to the start is
+      // always flown; the way the visitor picked takes them between the stops, and this says so.
+      const after = AFTER_START[state.mode];
+      if (after) body.append(node('p', after, 'jaunt-meta jaunt-start-way'));
     } else if (travelling) {
       body.append(node('p', state.phase === 'paused' ? 'Ride paused. Explore here, or resume when you are ready.'
         : state.error || (final ? 'On the way to the final stop…' : 'On the way to the next stop…')));
@@ -667,6 +696,14 @@ export function createJauntPanel({ destinations, actions, catalogRow = () => nul
         if (passed.length) notes.append(node('p', `Along this route: ${passed.slice(0, 6).map(p => p.label).join(' · ')}${more > 0 ? ` · and ${more} more` : ''}`));
         body.append(notes);
       }
+      // The teen playtest, 2026-12-05 ("Choose an option" sent them to buttons below the fold):
+      // the stop's cards come before its choices, so the choices end the story, right above the
+      // key that asks for them.
+      const links = node('div', '', 'jaunt-links');
+      for (const link of stop.links || []) {
+        const chip = button(link.label, () => actions.detail(link)); chip.dataset.link = `${link.kind}:${link.id}`; links.append(chip);
+      }
+      body.append(links);
       const visit = state.visited[state.stopIndex];
       if (visit.committed) {
         const chosen = stop.choices?.find(c => c.id === visit.choice);
@@ -683,11 +720,6 @@ export function createJauntPanel({ destinations, actions, catalogRow = () => nul
         body.append(choices, node('p', choicesFor(state).find(c => c.id === state.choice)?.consequence
           || (stop.next ? 'Choose a preference, or continue without one.' : 'Choose an option to continue.')));
       }
-      const links = node('div', '', 'jaunt-links');
-      for (const link of stop.links || []) {
-        const chip = button(link.label, () => actions.detail(link)); chip.dataset.link = `${link.kind}:${link.id}`; links.append(chip);
-      }
-      body.append(links);
     }
     const here = state.visited[state.stopIndex];
     needsChoice = state.phase === 'atStop' && !canNext(state) && !here.committed && choicesFor(state).length > 0;
@@ -724,6 +756,12 @@ export function createJauntPanel({ destinations, actions, catalogRow = () => nul
     else if (onHeading || (state.phase === 'atStop' && (!same || old?.phase === 'travelling'))) heading.focus({ preventScroll: true });
   }
   return { render, get collapsed() { return collapsed; }, collapse: value => setCollapsed(value, { focus: false }),
+    /** The teen playtest, 2026-12-05: `forced` true while a leg is flown for want of a ground way. */
+    way(forced) {
+      const words = forced && state?.jaunt && ['travelling', 'paused'].includes(state.phase) ? FLOWN_LEG[state.mode] ?? '' : '';
+      if (wayLine.textContent !== words) wayLine.textContent = words;
+      wayLine.hidden = !words;
+    },
     /** T-3671: the visitor is at the closing scene (jaunt-pace.js createClosingClock `hold`). */
     get holding() { return engaged && root.classList.contains('jaunt-closing'); },
     /** The owner, 2026-11-16: the meter, from jaunt-pace.js meterReading (null hides it). */

@@ -4,8 +4,8 @@
  *   years     the page opens on Chicago 4D with no year chosen. The year tiles are the one
  *             picker (T-3849): choosing a tile sets the hero (its still, date, marker and words)
  *             and opens that year's way in on the tile itself, Play here or the cloud (Play from
- *             the cloud, or the waitlist); a resting mouse opens it too. A second click on the
- *             tile, or Enter, plays here. The links are plain hrefs, so the page works without
+ *             the cloud, or the waitlist). A second click on the tile, Play here, or Enter plays
+ *             here, the same on every computer (teen playtest, 2026-12-05). The links are plain hrefs, so the page works without
  *             this script.
  *   check     the System check runs by itself on arrival: the town's own device profile
  *             (graphics, cores, memory, the short draw test), a download timing, then one
@@ -27,6 +27,7 @@ import { verdictFor, checkRows, DETAIL_WORD } from './launch-check.js';
 import { askCloud, hereNote, langHere } from './cloud-ask.js';
 
 const $ = (s) => document.querySelector(s);
+const placesCatalog = document.documentElement.dataset.places === 'catalog';
 const $$ = (s) => [...document.querySelectorAll(s)];
 const store = {
   get(k, d = null) { try { return localStorage.getItem(k) ?? d; } catch { return d; } },
@@ -51,7 +52,8 @@ const state = { year: '', reading: null, device: null, verdict: null, failed: fa
 //   - a click on the chosen year, a double click, or its Play here goes there; Escape goes back
 //     to none.
 // T-3849 (owner, 2026-11-28: the cloud button above the years was "awkward"): each tile carries
-// its own two ways in, shown on the chosen tile, under a resting mouse, and to the keyboard.
+// its own two ways in, shown on the chosen tile and to the keyboard (no longer under a resting
+// mouse: teen playtest, 2026-12-05, below).
 const tiles = $$('.year-tile');
 const faceOf = (tile) => tile.querySelector('.tile-face');
 const stills = $$('.backdrop-still');
@@ -75,7 +77,7 @@ function writeHero(year) {
   const st = $('#hero-state');
   if (tile) {
     $('#hero-coord').textContent = `DESTINATION ${tile.dataset.index} · ${tile.dataset.date}`;
-    st.textContent = tile.dataset.state; st.classList.toggle('nominal', tile.dataset.state === 'LOCK NOMINAL');
+    st.textContent = tile.dataset.state; st.classList.toggle('nominal', tile.dataset.state === 'READY');
     $('#hero-year').replaceChildren(year);
     $('#hero-name').textContent = tile.querySelector('.tile-name').textContent;
     $('#hero-lede').textContent = tile.dataset.lede;
@@ -111,14 +113,17 @@ const preview = (year) => { clearTimeout(hoverTimer); hoverTimer = setTimeout(()
 // With nothing chosen and nothing under the mouse, the backdrop drifts from year to year.
 let hovering = false;
 let drift = 0;
-if (!reduced.matches) {
+if (tiles.length && !reduced.matches) {
   setInterval(() => {
     if (chosen || hovering || document.hidden) return;
     drift = (drift + 1) % tiles.length;
     showStill(tiles[drift].dataset.year);
   }, 9000);
 }
-backdrop = tiles[0]?.dataset.year || '';
+// The page opens on 1835's still (index.html), which is no longer the first tile now the years
+// run in order: read the year off the still itself, or hovering that year would not show it.
+backdrop = document.querySelector('.backdrop-still.is-on')?.getAttribute('src')?.match(/(\d{4})\.webp$/)?.[1] || tiles[0]?.dataset.year || '';
+drift = Math.max(0, tiles.findIndex((t) => t.dataset.year === backdrop));
 // T-3889 (owner, 2026-11-29: "some nice animation tile swirl spin"): the chosen tile spins away
 // and the time portal opens from where it was (walk/css/time-portal.css), the page behind it falls
 // back, and the year opens on the same portal, so the trip reads as one shot. The transfer stamp is
@@ -154,13 +159,24 @@ function launch(href, year) {
 }
 // A tap focuses the tile too, so a focus only chooses when it came from the keyboard
 // (:focus-visible), or the first tap would launch.
+// Teen playtest, 2026-12-05: on one computer the first click launched, on another it only chose
+// the year. Two things made a first click land on a chosen tile: a focus some browsers count as
+// :focus-visible choosing the year between the press and the click, and a resting mouse raising
+// Play here under the pointer (.is-peek). Now one rule holds everywhere: a press on a tile that
+// was not already chosen when the press BEGAN only chooses it; Play here, a second click, a
+// double click or Enter plays. A resting mouse fades the backdrop only.
 const plain = (e) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.button);
 for (const tile of tiles) {
   const face = faceOf(tile), year = tile.dataset.year;
+  let chosenAtPress = null;
+  face.addEventListener('pointerdown', () => { chosenAtPress = chosen; });
   face.addEventListener('click', (e) => {
     if (!plain(e)) return;
     e.preventDefault();
-    if (year === chosen) launch(face.getAttribute('href'), year);
+    // A click with no press before it (detail 0: Enter, or a script) reads the year as it is now.
+    const was = e.detail === 0 || chosenAtPress === null ? chosen : chosenAtPress;
+    chosenAtPress = null;
+    if (year === was) launch(face.getAttribute('href'), year);
     else choose(year);
   });
   face.addEventListener('dblclick', (e) => { e.preventDefault(); launch(face.getAttribute('href'), year); });
@@ -168,8 +184,7 @@ for (const tile of tiles) {
   const here = tile.querySelector('.depart-here');
   here.addEventListener('click', (e) => { if (!plain(e)) return; e.preventDefault(); if (year !== chosen) choose(year); launch(here.getAttribute('href'), year); });
   tile.querySelector('.depart-cloud').addEventListener('click', () => { if (year !== chosen) choose(year); void cloudClick(tile); });
-  tile.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovering = true; preview(year); tile.classList.add('is-peek'); } });
-  tile.addEventListener('pointerleave', () => tile.classList.remove('is-peek'));
+  tile.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovering = true; preview(year); } });
 }
 // T-3934: the public site's "Request teacher access" comes here as /4d/#teach: once the page knows
 // who is signed in, the Account sheet opens (on sign-in if needed) and stays open on Ask to teach.
@@ -189,6 +204,14 @@ let teachAsked = false;
     try { history.replaceState(history.state, '', location.pathname + location.search); } catch { /* sandboxed */ }
     teachAsked = true;
   }
+}
+for (const link of $$('[data-place-entry]')) {
+  const query = new URLSearchParams(location.search);
+  const href = new URL(link.href);
+  for (const key of ['skin', 'signin', 'utm_source', 'utm_medium', 'utm_campaign']) {
+    if (query.has(key)) href.searchParams.set(key, query.get(key));
+  }
+  link.href = href.href;
 }
 $('#year-rail').addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hovering = false; preview(''); } });
 addEventListener('keydown', (e) => {
@@ -373,7 +396,7 @@ async function runCheck() {
 function paintVerdict() {
   if (!state.reading) return;
   const chosen = DETAIL_WORD[readTown().detail] ? readTown().detail : '';
-  const v = verdictFor(state.reading, state.cloud, chosen);
+  const v = verdictFor(state.reading, state.cloud, chosen, { places: placesCatalog });
   $('#verdict-title').textContent = v.title;
   $('#verdict-advice').textContent = v.advice;
   check.dataset.verdict = v.kind;
@@ -392,7 +415,8 @@ function failCheck(err) {
   check.dataset.state = 'done';
   $('#check-phase').textContent = 'NO READING';
   $('#verdict-title').textContent = 'This computer could not be read';
-  $('#verdict-advice').textContent = 'You can still play. The town picks its own detail level when it opens.';
+  $('#verdict-advice').textContent = placesCatalog ? 'You can still explore Places and change texture detail in Settings.'
+    : 'You can still play. The town picks its own detail level when it opens.';
   state.failed = true;
   paintHere();
   settle();
@@ -417,10 +441,12 @@ function paintCloud() {
     btn.querySelector('b').textContent = title;
     btn.querySelector('small').textContent = note;
     btn.classList.toggle('is-recommended', cloudRecommended);
+    delete btn.dataset.said;
   }
 }
 // One line on the tile's cloud row, until the next paint.
-const tileSay = (tile, words) => { tile.querySelector('.depart-cloud small').textContent = words; };
+// (Waitlist rows show their second line only while it says something: the owner, 2026-12-03.)
+const tileSay = (tile, words) => { const btn = tile.querySelector('.depart-cloud'); btn.querySelector('small').textContent = words; btn.dataset.said = ''; };
 let joinAfterSignIn = null;
 async function joinWaitlist(tile) {
   const access = await loadAccess();
@@ -465,7 +491,7 @@ async function cloudClick(tile) {
     return;
   }
   closePortal();
-  line.textContent = 'LOCK CONFIRMED · LOADING THE TOWN';
+  line.textContent = 'ON OUR WAY · LOADING THE TOWN';
   tileSay(tile, r?.title || 'Cloud play did not start · try again');
 }
 paintCloud();
@@ -498,7 +524,7 @@ function paintPreview() {
   }
 }
 async function loadPreviewBuilds() {
-  if (!(state.rights.includes('preview') || state.rights.includes('admin'))) return;
+  if (!$('#preview') || !(state.rights.includes('preview') || state.rights.includes('admin'))) return;
   const access = await loadAccess();
   const r = access?.previewBuilds ? await access.previewBuilds({ account: state.account, config }).catch(() => null) : null;
   state.preview.latest = r?.ok ? r.latest : { mac: null, pc: null };
@@ -556,6 +582,37 @@ async function loadAccess() {
   return accessMod;
 }
 const gateModeHere = () => signIn.gateMode({ config, hostname: location.hostname, search: location.search, webdriver: !!navigator.webdriver });
+let sessionVersion = 0;
+let importPanel, invitationState = 'join', invitationVersion = 0, joinImportAfterSignIn = false;
+const importContext = () => ({ account: state.account, projectId: config?.firebase?.projectId, endpoint: config?.streamStarter });
+async function refreshInvitation(join = false) {
+  if (!placesCatalog) return;
+  const version = ++invitationVersion, context = importContext(), button = $('#import-open');
+  invitationState = 'loading'; button.disabled = true;
+  let result;
+  try {
+    const { invitation } = await import('./places-invitations.js');
+    result = await invitation(context, join);
+  } catch { result = 'error'; }
+  if (version !== invitationVersion || context.account !== state.account) return;
+  invitationState = result;
+  button.textContent = ({ ready: 'Import Model', pending: 'Import request pending', offline: 'Check importer availability',
+    setup: 'Join the import waitlist', error: 'Retry import access check', verify: 'Verified sign-in required' })[result] || 'Join the import waitlist';
+  button.disabled = ['setup', 'pending', 'verify'].includes(result);
+  $('#import-invitation').textContent = ({ offline: 'Approved. The private importer is currently unavailable.',
+    setup: 'The import waitlist is not open on this site yet.', pending: 'Your request is waiting for admin approval.', error: 'Could not confirm your import access.',
+    verify: 'Use a verified account to request import access.' })[result] || '';
+}
+if (placesCatalog) {
+  $('#import-open').addEventListener('click', async () => {
+    if (!state.account) { joinImportAfterSignIn = true; $('#account-open').click(); return; }
+    if (invitationState !== 'ready') { await refreshInvitation(invitationState === 'join'); return; }
+    const { mountImport } = await import('./places-import.js');
+    if (invitationState !== 'ready') return;
+    importPanel ??= mountImport(importContext);
+    importPanel.open();
+  });
+}
 function paintAccount() {
   const a = state.account;
   const label = $('#account-label');
@@ -568,13 +625,26 @@ function paintAccount() {
   $('#account-note').hidden = !!a;
 }
 async function afterSignIn(account) {
+  // The launcher's idle session restore can finish while the account sheet signs in.
+  if (placesCatalog && account?.uid && account.uid === state.account?.uid && !joinImportAfterSignIn) return;
+  sessionVersion++;
   const arrived = account?.uid && state.account?.uid !== account.uid;
+  if (state.account && account?.uid !== state.account.uid) {
+    importPanel?.dispose(); importPanel = null;
+    $('#admin-body').replaceChildren();
+    if ($('#admin').open) $('#admin').close();
+  }
   state.account = account || null;
+  const joinImport = joinImportAfterSignIn && !!account;
+  joinImportAfterSignIn = false;
+  void refreshInvitation(joinImport);
+  importPanel?.refresh();
   if (arrived && gateModeHere() === 'on') {
     void signIn.recordSignedInVisitor(account, { projectId: config.firebase.projectId });
   }
   const access = account ? await loadAccess() : null;
   const r = access?.myRights ? await access.myRights({ account, config }).catch(() => null) : null;
+  if (state.account !== (account || null)) return;
   state.rights = r?.rights ?? [];
   state.cloud = { offered: state.rights.includes('cloud'), ready: !!r?.cloudReady };
   state.waiting = !!r?.waiting;
@@ -593,7 +663,7 @@ async function afterSignIn(account) {
 }
 $('#admin-open').addEventListener('click', () => { $('#admin').showModal(); void accessMod?.refreshAdmin?.(); });
 // Closing the sheet without signing in drops a waitlist join that was waiting on the sign-in.
-accountDialog.addEventListener('close', () => { joinAfterSignIn = null; askAfterSignIn = false; teachAsked = false; });
+accountDialog.addEventListener('close', () => { joinImportAfterSignIn = false; joinAfterSignIn = null; askAfterSignIn = false; teachAsked = false; });
 $('#account-open').addEventListener('click', async () => {
   if (!joinAfterSignIn) $('#account-note').textContent = teachAsked ? 'Sign in with your school Google or Microsoft account to ask for teacher access.' : 'One sign-in opens every year.';
   if (!accountDialog.open) accountDialog.showModal();
@@ -619,7 +689,11 @@ $('#account-sign-out').addEventListener('click', async () => {
     note.hidden = false;
     return;
   }
+  sessionVersion++;
+  importPanel?.dispose(); importPanel = null;
+  $('#admin-body').replaceChildren();
   state.account = null; state.rights = []; state.cloud = { offered: false, ready: false }; state.waiting = false; state.preview = { waiting: false, latest: null }; paintCloud(); paintPreview();
+  void refreshInvitation();
   paintAccount(); paintVerdict();
   accountDialog.close();
 });
@@ -628,8 +702,14 @@ $('#account-sign-out').addEventListener('click', async () => {
   try {
     await loadSignIn();
     if (gateModeHere() !== 'on') return;
+    const restoreVersion = sessionVersion;
     const r = await signIn.signedInUser(config);
-    if (r?.account) await afterSignIn(r.account);
+    if (r?.account && !state.account && sessionVersion === restoreVersion) await afterSignIn(r.account);
+    if (placesCatalog && r?.authMod?.onAuthStateChanged) {
+      r.authMod.onAuthStateChanged(r.auth, user => {
+        if (state.account && state.account.uid !== user?.uid) void afterSignIn(null);
+      });
+    }
   } catch (err) { console.warn('[launch] account', err); }
   // T-3934: /4d/#teach, once the page knows who is signed in.
   if (teachAsked) $('#account-open').click();

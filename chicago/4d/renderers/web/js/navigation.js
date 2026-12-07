@@ -165,7 +165,7 @@ const CONTEXT_HOUSE_EDGE = 'rgba(52, 40, 26, .75)';
 const HOUSES_PER_PATH = 100;
 const CONTEXT_LABEL = '#f6e7c4';
 
-export function createNavigation({ root, terrain, registry, streets, year = '', where = null, onOpen = null, context = null } = {}) {
+export function createNavigation({ root, terrain, registry, streets, year = '', where = null, onOpen = null, context = null, floorPlan = null } = {}) {
   const compass = root?.querySelector('#compass');
   const needle = root?.querySelector('#compass-needle');
   const direction = root?.querySelector('#compass-direction');
@@ -200,7 +200,12 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
   // colors"): the 1871 transit network, handed in when the horse railways have loaded (setTransit).
   let transit = null;
 
-  const bounds = hf?.loaded ? {
+  const bounds = floorPlan ? {
+    eMin: floorPlan.east,
+    eMax: floorPlan.east + floorPlan.columns * floorPlan.cell,
+    nMin: floorPlan.north,
+    nMax: floorPlan.north + floorPlan.rows * floorPlan.cell,
+  } : hf?.loaded ? {
     eMin: hf.originE,
     eMax: hf.originE + hf.widthM,
     nMin: hf.originN,
@@ -210,7 +215,8 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
   const fieldN = bounds.nMax - bounds.nMin;
 
   // Background pixels per metre. Fixed for the life of the page — see SUPER.
-  const bgScale = SUPER / M_PER_PX;
+  const metresPerPixel = floorPlan ? Math.max(fieldE, fieldN) / 85 : M_PER_PX;
+  const bgScale = floorPlan ? 1 / floorPlan.cell : SUPER / metresPerPixel;
 
   let insetW = 0;
   let insetH = 0;
@@ -236,6 +242,16 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
   const modernLayer = document.createElement('canvas');
   const ml = modernLayer.getContext('2d');
   let modernPainted = false;
+  // The teen playtest (2026-12-05): "the whole-field view shows a modern full street grid, so
+  // 1835 looks like a huge city", and "N Wacker Dr" on the 1835 map. Today's streets stay a
+  // navigation aid (T-2741): the place plate's TODAY line still names today's street and
+  // number in every year. On the MAPS, a year drawn with streets of its own (1835's plat,
+  // 1871's context city) or with none yet (1812) shows only its own, and today's lines and
+  // names come back in Expert mode. 1904 has no period street layer of its own, so its maps
+  // keep today's lines as before.
+  const periodMaps = String(year) !== '1904';
+  const expertMode = () => !!document.documentElement?.hasAttribute?.('data-researcher-mode');
+  const todayOnMaps = () => streetVisible && !!modern && (!periodMaps || expertMode());
 
   /** World metres -> background pixels. The background IS the whole field. */
   function point(e, n) {
@@ -259,7 +275,14 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
         const gx = hf?.loaded
           ? Math.min(hf.cols - 1, Math.round(x * (hf.cols - 1)
             / Math.max(1, w - 1))) : 0;
-        groundRGB(hf?.loaded ? hf.data[gy * hf.cols + gx] : 1, rgb);
+        if (floorPlan) {
+          const open = floorPlan.floor_mm[(h - 1 - y) * w + x] !== null;
+          rgb[0] = open ? 125 : 26;
+          rgb[1] = open ? 109 : 28;
+          rgb[2] = open ? 84 : 29;
+        } else {
+          groundRGB(hf?.loaded ? hf.data[gy * hf.cols + gx] : 1, rgb);
+        }
         const i = (y * w + x) * 4;
         data[i] = rgb[0];
         data[i + 1] = rgb[1];
@@ -391,6 +414,22 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
   const OUTLINE_STROKE = 'rgba(42, 34, 22, .72)';
   // T-3391: boxes, so a crisp window strokes only the streets and footprints in it.
   const streetBoxes = (streets?.records ?? []).map((s) => (s.path?.length ? boxOf(s.path) : null));
+  /** The period streets as label pieces ({ name, pts: [e, n, …], box }), named as in their year. */
+  const periodSegments = (streets?.records ?? []).map((s, i) => {
+    const name = s.name_1835 ?? s.name ?? null;
+    return name && s.path?.length >= 2 && streetBoxes[i] ? { name, pts: s.path.flat(), box: streetBoxes[i] } : null;
+  }).filter(Boolean);
+  /** …and cut into pieces of about 110 m, so close up a street running past the window still
+   *  has a piece whose middle is inside it to carry its name. */
+  const periodPieces = periodSegments.map((s) => {
+    const pts = [s.pts[0], s.pts[1]];
+    for (let i = 2; i + 1 < s.pts.length; i += 2) {
+      const [ae, an, be, bn] = [s.pts[i - 2], s.pts[i - 1], s.pts[i], s.pts[i + 1]];
+      const cuts = Math.max(1, Math.round(Math.hypot(be - ae, bn - an) / 110));
+      for (let c = 1; c <= cuts; c++) pts.push(ae + ((be - ae) * c) / cuts, an + ((bn - an) * c) / cuts);
+    }
+    return { ...s, pts };
+  });
   const outlineBoxes = outlines.map(boxOf);
 
   /** The period streets' centrelines through `toPx` (and, given a `view`, only those in it). */
@@ -586,9 +625,9 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
   }
 
   /** One label per named street, on its longest piece in the window (T-2741; T-3896 the period's too). */
-  function labelSegments(dest, view, w, h, segments, fill, halo, fills = null) {
+  function labelSegments(dest, view, w, h, segments, fill, halo, fills = null, { minK = 0.5, max = Infinity } = {}) {
     const k = w / (view.eMax - view.eMin);
-    if (k < 0.5 || !segments?.length) return;
+    if (k < minK || !segments?.length) return;
     const toPx = (e, n) => [(e - view.eMin) * k, (view.nMax - n) * k];
     const best = new Map();
     for (const s of segments) {
@@ -609,9 +648,12 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
     dest.textAlign = 'center';
     dest.textBaseline = 'middle';
     dest.lineJoin = 'round';
-    for (const [name, b] of best) {
+    let placed = 0;
+    for (const [name, b] of [...best].sort((x, y) => y[1].len - x[1].len)) {
+      if (placed >= max) break;
       const label = name;
       if (b.len < dest.measureText(label).width + 8) continue;
+      placed += 1;
       let ang = b.ang;
       if (ang > Math.PI / 2) ang -= Math.PI;
       if (ang < -Math.PI / 2) ang += Math.PI;
@@ -630,7 +672,7 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
 
   /** The modern layer's part under a window, when the street names are showing. */
   function blitModern(dest, view, dx, dy, dw, dh) {
-    if (!streetVisible || !modern) return;
+    if (!todayOnMaps()) return;
     if (!modernPainted) paintModernLayer();
     const eMin = Math.max(view.eMin, bounds.eMin);
     const eMax = Math.min(view.eMax, bounds.eMax);
@@ -673,8 +715,8 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
    * stretching the field to fill it.
    */
   function viewport() {
-    const spanE = insetW * M_PER_PX;
-    const spanN = insetH * M_PER_PX;
+    const spanE = insetW * metresPerPixel;
+    const spanN = insetH * metresPerPixel;
     const centre = (min, max, at, span) => (span >= max - min
       ? (min + max) / 2
       : Math.min(Math.max(at, min + span / 2), max - span / 2));
@@ -737,8 +779,8 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
     blit(ctx, view, 0, 0, insetW, insetH);
     blitModern(ctx, view, 0, 0, insetW, insetH);
     marker(ctx,
-      (player.e - view.eMin) / M_PER_PX,
-      (view.nMax - player.n) / M_PER_PX);
+      (player.e - view.eMin) / metresPerPixel,
+      (view.nMax - player.n) / metresPerPixel);
   }
 
   // ---- the pop-out: the whole field at once --------------------------------
@@ -951,6 +993,14 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
 
   window.addEventListener('resize', resize);
   resize();
+  // Expert mode brings today's lines back onto the maps (todayOnMaps), so a switch repaints them.
+  if (periodMaps && typeof MutationObserver === 'function' && document.documentElement) {
+    new MutationObserver(() => {
+      lastPaint = { e: Infinity, n: Infinity, bearingDeg: Infinity };
+      paintMap();
+      if (fullOpen) paintFull();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-researcher-mode'] });
+  }
 
   return {
     bounds,
@@ -977,7 +1027,7 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
       dest.fillRect(0, 0, w, h);
       const k = w / (view.eMax - view.eMin);
       // T-3391: past the background's own detail the window is drawn, not blown up.
-      if (k > bgScale * CRISP_OVER) {
+      if (!floorPlan && k > bgScale * CRISP_OVER) {
         const toPx = (e, n) => [(e - view.eMin) * k, (view.nMax - n) * k];
         drawGround(dest, view, k);
         drawContext(dest, toPx, k, view);
@@ -987,7 +1037,13 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
         blit(dest, view, 0, 0, w, h);
       }
       if (streetVisible) labelSegments(dest, view, w, h, contextRoads, CONTEXT_LABEL, 'rgba(36, 26, 14, .88)');
-      if (streetVisible && modern) {
+      // The period's own street names: close up every one that fits, and on the whole field a
+      // few of the longest, so the map says where things are (the teen playtest: "no labels").
+      if (streetVisible && periodSegments.length) {
+        labelSegments(dest, view, w, h, k < 0.5 ? periodSegments : periodPieces, CONTEXT_LABEL, 'rgba(36, 26, 14, .88)', null,
+          k < 0.5 ? { minK: 0, max: 5 } : undefined);
+      }
+      if (todayOnMaps()) {
         strokeModern(dest, (e, n) => [(e - view.eMin) * k, (view.nMax - n) * k], 1.2, view);
         labelModern(dest, view, w, h);
       }

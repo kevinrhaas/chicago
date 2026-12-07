@@ -1,0 +1,29 @@
+{
+  "_doc": "T-3955. The Soldiers' Home's painted board: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/soldiers_home_1871.jpg (and its layout .json), which the landmark generator maps onto the quad the record places by the board's id.",
+  "structure_id": "soldiers_home_1871",
+  "px_per_m": 96,
+  "sheet_px": [
+    512,
+    128
+  ],
+  "grade": "attested",
+  "liberty": "L-1871-missing-buildings-3955",
+  "note": "The board over the entrance porch as the plate 'Soldiers Home' in Chicago Illustrated (1866-1867) letters it: SOLDIERS HOME. Its colours are reconstructed (the plate is tinted, not coloured).",
+  "boards": {
+    "sign": {
+      "w_m": 4.3,
+      "h_m": 0.75,
+      "ground": "#efebe0",
+      "letter": "#1f1b18",
+      "seams_m": 0,
+      "margin_m": 0.03,
+      "lines": [
+        {
+          "text": "SOLDIERS HOME",
+          "face": "roman",
+          "size": 0.8
+        }
+      ]
+    }
+  }
+}

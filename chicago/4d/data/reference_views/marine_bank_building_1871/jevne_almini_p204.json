@@ -1,0 +1,24 @@
+{
+ "structure_id": "marine_bank_building_1871",
+ "scene": "1871",
+ "source_id": "jevne_almini_1866_marine_bank_plate",
+ "photo": "../../sources/assets/landmarks_1871_t3955/jevne_almini_1866_marine_bank.jpg",
+ "image_px": [
+  1448,
+  1048
+ ],
+ "principal_px": [
+  724.0,
+  738.71
+ ],
+ "focal_px": 839.02,
+ "eye": [
+  -29.82,
+  -26.51,
+  5.25
+ ],
+ "yaw_deg": 52.75,
+ "sky": "overcast",
+ "solve": "Fitted by T-3955 to the lithograph 'Marine Bank Building' in Jevne & Almini's Chicago Illustrated (1866-67), cropped from the Wikimedia Commons page image (page 204) to the picture and committed at 1448 x 1048 px. The letterpress says the view was taken from the south-west, looking east, with Link's building on the north-west corner at the extreme left. A level camera with its principal point at the crop's centre column was solved by least squares on eight points with the building's height, depth and front free: the bank's corner at its foot and under its cornice, the north end of its LaSalle Street side and the east end of its Lake Street front at foot and cornice, the foot of Link's building's south-east corner on the far side of LaSalle Street (20 m across, the 1871 plan's width), and the head of the man standing there (taken as 1.75 m). It returns the front 14.1 m, the side 22.2 m and the wall head under the cornice 21.6 m, the camera 5.2 m up in Lake Street south-west of the corner; residuals are up to 20 px (at Link's corner and the man), 16 px elsewhere. UNCERTAINTY: high; a lithographer's view widens its angle (the solve returns a 78-degree field) and tends to stretch a building's height, and the scale rests on one street width and one man.",
+ "also_render": []
+}

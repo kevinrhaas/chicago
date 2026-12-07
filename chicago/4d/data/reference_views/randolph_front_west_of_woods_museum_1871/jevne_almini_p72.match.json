@@ -1,0 +1,112 @@
+{
+  "structure_id": "randolph_front_west_of_woods_museum_1871",
+  "view": "jevne_almini_p72",
+  "glb": "assets/gltf/randolph_front_west_of_woods_museum_1871__front_1866_1871.glb",
+  "glb_sha256": "c9fcb576b2aff011701e947c3b0bd813b24fde438f30b940043b2acffbb39f1d",
+  "camera_sha256": "22352560d0acfdfdd735e13c9043065a48dcfe7d9ef55078c1187c609ddc0f8b",
+  "photo_sha256": "f8dac235bb463da83cde5952d48b52370784df698e596e2ec74d51b65e5e4b63",
+  "rendered_members": [
+    {
+      "structure_id": "randolph_front_west_of_woods_museum_1871",
+      "glb": "assets/gltf/randolph_front_west_of_woods_museum_1871__front_1866_1871.glb",
+      "placement": {
+        "local_e": 591.88,
+        "local_n": -241.43,
+        "rotation_deg": 0,
+        "scene": "1871",
+        "target_date": "1871-10-08",
+        "phase": "front_1866_1871"
+      },
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation_y": 0,
+      "glb_sha256": "c9fcb576b2aff011701e947c3b0bd813b24fde438f30b940043b2acffbb39f1d"
+    },
+    {
+      "structure_id": "woods_museum_1871",
+      "glb": "assets/gltf/woods_museum_1871__museum_1864_1871.glb",
+      "placement": {
+        "local_e": 615.49,
+        "local_n": -241.43,
+        "rotation_deg": 0,
+        "scene": "1871",
+        "target_date": "1871-10-08",
+        "phase": "museum_1864_1871"
+      },
+      "position": [
+        23.610000000000014,
+        0,
+        0
+      ],
+      "rotation_y": 0,
+      "glb_sha256": "980f0e16267438b96203663e9a7639b1bf4d4f7ea39bb45103ac5a502f47221f"
+    },
+    {
+      "structure_id": "randolph_fronts_east_of_woods_museum_1871",
+      "glb": "assets/gltf/randolph_fronts_east_of_woods_museum_1871__fronts_1866_1871.glb",
+      "placement": {
+        "local_e": 638.35,
+        "local_n": -241.43,
+        "rotation_deg": 0,
+        "scene": "1871",
+        "target_date": "1871-10-08",
+        "phase": "fronts_1866_1871"
+      },
+      "position": [
+        46.47000000000003,
+        0,
+        0
+      ],
+      "rotation_y": 0,
+      "glb_sha256": "b4627ecf7d71ecb810b7be2f449a4e3db7f0b1b9d60ef59ee12492a25a5a9da3"
+    },
+    {
+      "structure_id": "matteson_house_1871",
+      "glb": "assets/gltf/matteson_house_1871__hotel_1866_1871.glb",
+      "placement": {
+        "local_e": 658.65,
+        "local_n": -241.43,
+        "rotation_deg": 0,
+        "scene": "1871",
+        "target_date": "1871-10-08",
+        "phase": "hotel_1866_1871"
+      },
+      "position": [
+        66.76999999999998,
+        0,
+        0
+      ],
+      "rotation_y": 0,
+      "glb_sha256": "d2076ed9bf163c1c9f2fea4dad619a8bf434def64e4d4bb132ca559928bd25fd"
+    }
+  ],
+  "group_sha256": "da0d5ec59c05108bc98630747f41633e3fc7f428af18d2a8d5638eafb253cbcc",
+  "side_by_side": "docs/RESEARCH/photo-match/randolph_front_west_of_woods_museum_1871/jevne_almini_p72-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The three-storey pale front from the corner front to the museum, eight windows a storey over its stores, its bracketed cornice (15.5 m through the camera), and the narrow four-storey corner front at Clark Street.",
+      "status": "fixed"
+    },
+    {
+      "what": "BAKER'S WOOD ENGRAVING ROOMS on the great board over the west half of the cornice; ISAAC HITT & CO., BOOK BINDERY, G. G. THOMAS IVORY TURNER, the PITTSBURGH FT. WAYNE & CHICAGO RAILWAY OFFICE fascia, CLEVELAND ROAD LINE, CHILD'S and CHILD'S ENGRAVER, and the engraver's awning, where the plate puts them.",
+      "status": "fixed"
+    },
+    {
+      "what": "The plate's three boards (BAKER'S, WOOD ENGRAVING, ROOMS) are one board lettered in three lines; the open stair up the front to W. D. Baker's door is left out and only its foot steps are built.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The plate draws the front about 1 m longer than the 1871 plan leaves between Clark Street and the museum, so its windows sit up to 1 m east of the plate's; the plate and the plan disagree.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The corner front's other boards are cut by the plate's left edge and are not lettered.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

@@ -1,0 +1,21 @@
+{
+  "id": "chicago_sun_times_baird_records_2021",
+  "type": "newspaper",
+  "citation": "Chicago Sun-Times, “Private firms’ search for property records helped Chicago’s post-fire recovery,” October 8, 2021.",
+  "date": "2021-10-08",
+  "describes_date": "1871",
+  "repository": "Chicago Sun-Times",
+  "url": "https://chicago.suntimes.com/2021/10/8/22680235/private-firms-baird-warner-search-property-records-helped-chicago-post-fire-recovery",
+  "locator": "Opening paragraphs tracing Lyman Baird from his Chicago home to his office, followed by the interview with company archivist Lucy Baird.",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "Text citation only.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "what_it_supplies": [
+    "Lyman Baird’s partnership in Baird & Bradley and residence in Chicago."
+  ],
+  "what_it_does_not_supply": [
+    "A home footprint or the position of a person at the scene hour."
+  ]
+}

@@ -2,6 +2,7 @@
  * Unknown addresses stay unknown. The public business index, when present,
  * owns firm identity and scene-date location; fallback rows are explicitly derived.
  */
+import { directorySearchTerms } from './directory-businesses-1871.js';
 import { displayName, searchTerms } from './display-name.js';
 import { KINDS, placeKind, structureGrade } from './place-kinds.js';
 import { spotTarget, yearLabel, captionOf, creditOf } from './photos-tab.js';
@@ -12,7 +13,7 @@ const idOf = field => (field && typeof field === 'object' ? field.value : field)
 const positioned = p => Number.isFinite(p?.e) && Number.isFinite(p?.n);
 const CARDINALS = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
 export const DESTINATION_GROUPS = [...KINDS.slice(0, 3), { id: 'businesses', label: 'Businesses' }, ...KINDS.slice(3),
-  { id: 'photos', label: 'Photos' }];
+  { id: 'landmarks', label: 'Landmarks' }, { id: 'photos', label: 'Photos' }];
 const labels = Object.fromEntries(DESTINATION_GROUPS.map(k => [k.id, k.label]));
 const order = Object.fromEntries(DESTINATION_GROUPS.map((k, i) => [k.id, i]));
 const tradeFunction = /(?:^|_)(?:store|shop|warehouse|manufactory|tannery|brickyard)(?:_|$)|tavern_inn|auction_room|printing_office|boarding_house|hotel_stable/;
@@ -150,7 +151,7 @@ function ownsPicture(p, sid, name) {
 }
 
 export function createDestinations({ scene, index, registry, people, positionOf, businesses = null,
-  standFor = null, router = null, terrain = null } = {}) {
+  directoryRows = [], standFor = null, router = null, terrain = null, places = null } = {}) {
   const targets = [];
   const titleOf = id => registry?.has?.(id) ? displayName(registry.get(id)?.sidecar ?? {}, id).title : null;
   const position = id => {
@@ -166,6 +167,20 @@ export function createDestinations({ scene, index, registry, people, positionOf,
     // searchable and is the row's tooltip.
     targets.push({ ...a, kind: 'anchor', group: 'viewpoints', label: a.short || a.label || a.id, title: a.label || null, sub: facing,
       glyph: a.glyph || null, e: a.local_e, n: a.local_n, search: normal([a.id, a.short, a.label, 'viewpoint'].filter(Boolean).join(' ')) });
+  }
+  /**
+   * T-3993 (Kevin 2026-12-04: "all of the notable stops in the go to list, like the [tunnel]
+   * entrances, and other general ones like the docks north of the River, the train station"):
+   * the places the town draws as layers rather than structure records — the river tunnels'
+   * entrances, the Lake Tunnel shaft and the crib, the depots, the swing bridges, the docks, the
+   * parks, the skyline's churches and works. data/goto/<scene>.json (tools/build_goto_places.mjs)
+   * gives each its stand, clear of every wall and out of the water, and the way to face. Listed
+   * under Places and in All.
+   */
+  for (const p of places?.places ?? []) {
+    if (!positioned(p)) continue;
+    targets.push({ ...p, kind: 'place', group: 'landmarks', local_e: p.e, local_n: p.n, presence: null,
+      search: normal([p.id.replace(/[_:]/g, ' '), p.label, p.title, p.sub, 'place landmark'].filter(Boolean).join(' ')) });
   }
   for (const i of index?.intersections ?? []) {
     targets.push({ ...i, kind: 'intersection', group: 'corners', label: i.label || i.id,
@@ -206,6 +221,13 @@ export function createDestinations({ scene, index, registry, people, positionOf,
     if (home && !home.owner && !home.vacant) home.owner = p.name;
   }
   const rows = businesses?.businesses ?? (Array.isArray(businesses) ? businesses : null);
+  for (const row of directoryRows) {
+    const premises = structureAt(row.directory?.research?.modeled_structure_id);
+    const location = positioned(premises) ? {
+      at: premises.id, e: premises.e, n: premises.n, mapE: premises.e, mapN: premises.n, limit: null
+    } : {};
+    targets.push({ ...row, ...location, search: normal(row.search) });
+  }
   if (rows) {
     for (const b of rows) {
       const w = b.where ?? {};
@@ -216,11 +238,11 @@ export function createDestinations({ scene, index, registry, people, positionOf,
       const limit = pos ? null : b.present_at_scene_date === false ? 'Not present at this scene date' : w.limit_reason || 'No known address';
       targets.push({ kind: 'business', group: 'businesses', id: b.id, label: b.name || b.id, at: pos ? at : null,
         sub: ['Business', b.trade || words(b.occupation), building || w.street, limit && `${limit} · open card`].filter(Boolean).join(' · '),
-        limit, grade: b.grade, e: pos?.e, n: pos?.n, location_from: w.from, location_to: w.to,
+        limit, grade: b.grade, presence: b.grade, e: pos?.e, n: pos?.n, location_from: w.from, location_to: w.to,
         address: pos ? structureAt(at)?.address ?? null : null, owner: b.people?.[0]?.name ?? null,
         search: normal([b.name, b.trade, b.occupation, building, w.street, ...(b.goods ?? []), ...(b.firm_styles ?? []), ...(b.people ?? []).map(p => p.name)].filter(Boolean).join(' ')) });
     }
-  } else {
+  } else if (!directoryRows.length) {
     for (const t of targets.filter(t => t.kind === 'structure')) {
       const fn = registry.get(t.id)?.sidecar?.attributes?.function?.value ?? '';
       if (tradeFunction.test(fn.split(';')[0])) targets.push({ ...t, kind: 'business', group: 'businesses', at: t.id,
@@ -282,25 +304,56 @@ export function createDestinations({ scene, index, registry, people, positionOf,
   // `sort` (T-2740) is one of SORTS: the rows come back as one list in that order. Without
   // it, the grouped order the in-town panel's kind headings read.
   function search(q = '', { kind = 'all', includeReconstructed = false, visitor = null, sort = null } = {}) {
-    const terms = normal(q).trim().split(/\s+/).filter(Boolean);
+    const query = normal(q).trim();
+    const terms = query.split(/\s+/).filter(Boolean);
+    const businessTerms = directorySearchTerms(query);
     const distance = t => positioned(visitor) && positioned(t) ? Math.hypot(t.e - visitor.e, t.n - visitor.n) : Infinity;
     const found = targets.filter(t => (includeReconstructed || !['structure', 'business'].includes(t.kind) || t.presence !== 'reconstructed')
-      && (kind === 'all' ? t.kind !== 'photo' : (t.group === kind || t.kind === kind)) && terms.every(w => t.search.includes(w)));
+      && (kind === 'all' ? t.kind !== 'photo' : (t.group === kind || t.kind === kind || (kind === 'structure' && t.kind === 'place')))
+      && (t.directory ? t.search.includes(query) || businessTerms.every(w => t.search.includes(w)) : terms.every(w => t.search.includes(w))));
     if (sort) return sortRows(found, sort, visitor);
     return found.sort((a, b) => order[a.group] - order[b.group] || (terms.length ? 0 : distance(a) - distance(b)) || a.label.localeCompare(b.label));
   }
   function resolve(target, { card = true } = {}) {
     const t = target && byId(target.kind, target.id);
     if (!positioned(t)) return null;
+    // T-3993: a place's stand was measured clear of every wall when the file was built; a
+    // drawn thing since (a parked wagon, a fence) moves it to the nearest open spot.
+    if (t.directory && t.at) {
+      if (!router?.blockedAt || !(standFor || router.standOff)) return null;
+      const building = resolve(structureAt(t.at), { card });
+      if (!building || terrain?.isWater?.(building.standOff.e, building.standOff.n)) return null;
+      return { ...t, local_e: building.standOff.e, local_n: building.standOff.n,
+        standOff: building.standOff, structureId: building.id, limit: null };
+    }
+    if (t.kind === 'place' || t.directory) {
+      if (t.directory && !router?.blockedAt) return null;
+      const open = openNear(t.e, t.n, !!t.directory);
+      if (!open) return null;
+      const y = terrain?.surfaceHeight(open.e, open.n);
+      return { ...t, e: open.e, n: open.n, local_e: open.e, local_n: open.n,
+        standOff: { ...open, ...(Number.isFinite(y) ? { y } : {}) }, structureId: null, limit: null };
+    }
     const structureId = t.kind === 'structure' ? t.id : t.at;
     const standOff = structureId ? (standFor?.(structureId, { card }) ?? router?.standOff?.(structureId, { e: t.e, n: t.n })) : { e: t.e, n: t.n };
     if (!positioned(standOff) || (structureId && router?.blockedAt(standOff.e, standOff.n))) return null;
     const y = terrain?.surfaceHeight(standOff.e, standOff.n);
     return { ...t, standOff: { ...standOff, ...(Number.isFinite(y) ? { y } : {}) }, structureId: structureId || null, limit: t.limit ?? null };
   }
+  function openNear(e, n, dry = false) {
+    const clear = (x, z) => !router?.blockedAt?.(x, z) && (!dry || !terrain?.isWater?.(x, z));
+    if (clear(e, n)) return { e, n };
+    for (let r = 1; r <= 12; r += 1) {
+      for (let k = 0; k < 16; k += 1) {
+        const a = (k / 16) * Math.PI * 2, q = { e: e + Math.sin(a) * r, n: n + Math.cos(a) * r };
+        if (clear(q.e, q.n)) return q;
+      }
+    }
+    return null;
+  }
   // An order the scene has nothing to sort on is not offered: 1835 had no house numbers yet.
   const sorts = SORTS.filter(s => (s.id !== 'address' || targets.some(t => t.address)) && (s.id !== 'owner' || targets.some(t => t.owner)));
-  return { sorts, targets, kinds: ['anchor', 'intersection', 'structure', 'business', 'person'], groups: DESTINATION_GROUPS,
+  return { sorts, targets, kinds: ['anchor', 'place', 'intersection', 'structure', 'business', 'person'], groups: DESTINATION_GROUPS,
     search, byId, resolve, addPhotos, get photosAdded() { return photosAdded; },
     get count() { return targets.length; }, peopleAvailable: people !== null && people !== undefined };
 }

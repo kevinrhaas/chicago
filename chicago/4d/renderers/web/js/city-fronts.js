@@ -84,6 +84,9 @@ const PORCH = new Set(['timber_house', 'timber_hip', 'timber_cottage']);
 // 1835 dooryard pickets (enclosures.js / gates.js): pale 0.075 m on a 0.17 m pitch.
 const PALE_PITCH_M = .17, PALE_W_M = .075, FENCE_H_M = 1.1, POST_PITCH_M = 2.4, GATE_W_M = 1.07;
 
+/** T-3984: the avenue a generated house fronts in detail (city_1871_emit.py MICHIGAN), or null. */
+const avenueOf = (r, value) => (r.row && !Array.isArray(r.row) ? r.row.avenue : value?.(r.row, 'avenue', null)) ?? null;
+
 /** Distance from (e, n) to a ring's point or polyline. */
 function ringDistance(ring, e, n) {
   const p = ring.points;
@@ -149,6 +152,10 @@ function ringKind(r, rings, radius, value) {
   if (!shop && !house) return null;
   let near = Infinity;
   for (const ring of rings.rings ?? []) near = Math.min(near, ringDistance(ring, r.e, r.n));
+  // T-3984: Michigan Avenue's houses along Lake Park are built in detail wherever they stand,
+  // as if on a stop's ring: they face the park the visitor crosses, and are few (about a hundred).
+  // T-3985: the Wabash row behind them is built in detail only in a ring, as any house.
+  if (house && avenueOf(r, value) === 'michigan') near = 0;
   if (near > radius) return null;
   return { shop, near };
 }
@@ -195,7 +202,7 @@ export function coverIndex(rows, rings, radius, blockers = []) {
     }
   };
   const ringNear = (e, n) => { let b = Infinity; for (const ring of rings.rings ?? []) b = Math.min(b, ringDistance(ring, e, n)); return b; };
-  for (const q of rows) if (!q.isTree && q.pts && ringNear(q.e, q.n) < radius + 40) index({ q, pts: q.pts }, q.pts);
+  for (const q of rows) if (!q.isTree && q.pts && (ringNear(q.e, q.n) < radius + 40 || avenueOf(q) === 'michigan')) index({ q, pts: q.pts }, q.pts);
   for (const f of blockers) if (f.pts?.length >= 3 && ringNear(f.pts[0][0], f.pts[0][1]) < radius + 150) index({ q: null, pts: f.pts }, f.pts);
   return (e, n, self) => {
     let top = -Infinity;
@@ -308,10 +315,54 @@ export function farShopFrames({ rows, rings, detail = 'full', value, districts =
     if (near <= radius) continue;
     const d = shopDims(r), c = r.cos, s = r.sin;
     const centre = [r.e + s * (-r.d / 2), r.n - c * (-r.d / 2)];
-    out.push({ r, w: r.w, h: r.h, gf: d.gf, storeys: d.storeys, bays: d.bays, bw: d.bw, awning: false,
+    // T-4025: a shop's canvas awning over the walk, as the rings' fronts let theirs down
+    out.push({ r, w: r.w, h: r.h, gf: d.gf, storeys: d.storeys, bays: d.bays, bw: d.bw, awning: !!t.shop && d.awning,
       bandH: 0, upperH: 0, out: [-s, c], centre, focus: false, near, far: true, cell: cellKeyOf(r.e, r.n, cellM) });
   }
   return out;
+}
+
+/**
+ * T-4025: the bare party walls of the far shop fronts (farShopFrames, three storeys and up), for
+ * their painted advertisements, as partyWallAd finds them round the stops: every placement and
+ * every structure (`blockers`) near the frames indexed once by 16 m cell. Sets `fr.wallAd`; returns
+ * how many walls carry one.
+ */
+export function farWallAds(frames, rows, blockers = []) {
+  const CM = 16, near = new Map(), want = new Set();
+  for (const fr of frames) if (fr.storeys >= 3) {
+    for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) want.add(`${Math.floor(fr.r.e / CM) + i},${Math.floor(fr.r.n / CM) + j}`);
+  }
+  if (!want.size) return 0;
+  const index = (item, pts) => {
+    const es = pts.map(p => p[0]), ns = pts.map(p => p[1]);
+    for (let i = Math.floor(Math.min(...es) / CM); i <= Math.floor(Math.max(...es) / CM); i++) {
+      for (let j = Math.floor(Math.min(...ns) / CM); j <= Math.floor(Math.max(...ns) / CM); j++) {
+        const key = `${i},${j}`;
+        if (!want.has(key)) continue;
+        if (!near.has(key)) near.set(key, []);
+        near.get(key).push(item);
+      }
+    }
+  };
+  for (const q of rows) if (!q.isTree && q.pts) index({ q, pts: q.pts }, q.pts);
+  for (const f of blockers) if (f.pts?.length >= 3) index({ q: null, pts: f.pts }, f.pts);
+  const coverAt = (e, n, self) => {
+    let top = -Infinity;
+    for (const it of near.get(`${Math.floor(e / CM)},${Math.floor(n / CM)}`) ?? []) {
+      if (it.q === self || !insidePts(e, n, it.pts)) continue;
+      if (!it.q) return Infinity;
+      top = Math.max(top, it.q.base + it.q.h);
+    }
+    return top;
+  };
+  let count = 0;
+  for (const fr of frames) {
+    if (fr.storeys < 3) continue;
+    fr.wallAd = partyWallAd(fr.r, sideRuns(fr.r, coverAt, .02));
+    if (fr.wallAd) count++;
+  }
+  return count;
 }
 
 /**
@@ -865,11 +916,17 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
       }
     } else {
       census.houses++;
-      const floor = HOUSE_FLOOR[kind];
+      // T-3984: an avenue house's principal floor stands where its stand-in's stoop lands, the
+      // kit's floor scaled with the house (a 13 m terrace front's is about 1.9 m up).
+      const avenue = avenueOf(r, value);
+      const floor = HOUSE_FLOOR[kind] * (avenue && t.eave_m ? h / t.eave_m : 1);
       const storeys = Math.max(1, t.storeys ?? 1);
       const bays = Math.max(1, t.front_bays ?? 3), bw = w / bays;
       const O = .1, sh = h / storeys;
-      const style = facade === 'stone' ? 'round' : facade === 'frame' ? 'flat' : 'segmental';
+      // T-3984: the avenue's stone and painted terraces wear corniced hoods on consoles over
+      // their windows, its villas round heads (Carbutt nos. 175 and 176).
+      const style = avenue && facade !== 'frame' && kind !== 'villa_hip' && facade !== 'brick' ? 'hood'
+        : facade === 'stone' ? 'round' : facade === 'frame' ? 'flat' : 'segmental';
       const centres = Array.from({ length: bays }, (_, k) => (k + .5) * bw);
       const doorAt = Math.floor(bays / 2);
       const ww = Math.min(bw * .45, 1.0);
@@ -892,7 +949,27 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
       // The front yard's fence, with a gate on the door's line (1835 dooryard
       // pickets, gates.js leaf), and the path from the gate to the steps.
       const yard = +value(r.row, 'yard_m', 0);
-      if (yard >= 2) {
+      if (yard >= 2 && value(r.row, 'fence', null) === 'iron') {
+        // T-3984: an avenue house's yard railed in iron on a stone coping, open at its gate,
+        // as Carbutt's no. 176 shows the fronts on Michigan Avenue at Adams Street.
+        census.fences++;
+        const o = yard - .25, cx = centres[doorAt], iron = [.16, .16, .15];
+        const a0 = -.15, a1 = w + .15, g0 = cx - GATE_W_M / 2, g1 = cx + GATE_W_M / 2;
+        box('trim', a0, a1, 0, .38, o - .18, o + .18, trimColor, 'ftlr');
+        for (const [r0, r1] of [[a0, g0], [g1, a1]]) {
+          if (r1 - r0 < .2) continue;
+          for (const y of [.5, 1.24]) box('iron', r0, r1, y, y + .045, o - .02, o + .02, iron, 'ft');
+          for (let a = r0 + .06; a < r1 - .03; a += lite ? .3 : .15) box('iron', a - .014, a + .014, .38, 1.36, o - .014, o + .014, iron, 'fl');
+        }
+        for (const a of [g0, g1]) box('trim', a - .16, a + .16, 0, 1.5, o - .16, o + .16, trimColor, 'ftlr');
+        census.gates++;
+        const risers = Math.max(2, Math.round(floor / .17)), from = 1.1 + .3 * (risers - 1);
+        if (o - from > .2) {
+          const uv = cellUv('flags');
+          buf('parts').poly([P(cx - .7, .05, from), P(cx + .7, .05, from), P(cx + .7, .05, o), P(cx - .7, .05, o)],
+            [[uv[0], uv[3]], [uv[2], uv[3]], [uv[2], uv[1]], [uv[0], uv[1]]], UP, [.95, .93, .9]);
+        }
+      } else if (yard >= 2) {
         census.fences++;
         const o = yard - .2, cx = centres[doorAt];
         const paint = facade === 'frame' ? [tint[0], tint[1], tint[2]] : FRAME_PAINT[(hash(String(r.id)) >>> 3) % FRAME_PAINT.length];

@@ -229,7 +229,11 @@ def corners(b):
     return [(b["e"] + c * x + s * z, b["n"] + s * x - c * z) for x, z in ((-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2))]
 
 
-def dropped(b, lms):
+REACH_M = 0.5        # city-context.js REACH_M
+CORNER_M = 10.0      # a landmark this near its face's corner owns the corner
+
+
+def dropped(b, lms, named=False):
     """city-context.js droppedByStructure: the centre inside a landmark, or a landmark corner inside the row."""
     w, d = b["width_m"], b["depth_m"]
     r = -b["bearing_deg"] * math.pi / 180
@@ -242,7 +246,39 @@ def dropped(b, lms):
             x, z = c * dx - s * dz, s * dx + c * dz
             if abs(x) < w / 2 + .25 and abs(z) < d / 2 + .25:
                 return True
+        # ...or a row's corner, REACH_M in from its own walls, inside the landmark (2026-12-04:
+        # a row whose middle fell just outside the Chamber of Commerce stood 0.8 m inside it).
+        for x, z in (() if named else ((-1, -1), (1, -1), (1, 1), (-1, 1))):
+            x, z = x * max(w / 2 - REACH_M, 0), z * max(d / 2 - REACH_M, 0)
+            if inside(b["e"] + c * x + s * z, b["n"] + s * x - c * z, P):
+                return True
     return False
+
+
+def overlaps(b, c, reach=REACH_M):
+    """Does row b stand more than `reach` inside row c (or c inside b)? Points over each box,
+    taken `reach` in from its walls, tested against the other box: two rectangles crossing in a
+    plus have no corner in each other, and the corner test let two such fronts stand (2026-12-04)."""
+    def grid(x):
+        w, d = x["width_m"] / 2 - reach, x["depth_m"] / 2 - reach
+        if w <= 0 or d <= 0:
+            return [(x["e"], x["n"])]
+        r = -x["bearing_deg"] * math.pi / 180
+        cs, sn = math.cos(r), math.sin(r)
+        nx, nz = max(2, int(w * 2) + 1), max(2, int(d * 2) + 1)
+        return [(x["e"] + cs * u + sn * v, x["n"] + sn * u - cs * v)
+                for u in (-w + 2 * w * i / (nx - 1) for i in range(nx))
+                for v in (-d + 2 * d * j / (nz - 1) for j in range(nz))]
+
+    def inbox(x, e, n):
+        r = -x["bearing_deg"] * math.pi / 180
+        cs, sn = math.cos(r), math.sin(r)
+        dx, dz = e - x["e"], -(n - x["n"])
+        return abs(cs * dx - sn * dz) < x["width_m"] / 2 and abs(sn * dx + cs * dz) < x["depth_m"] / 2
+
+    if math.dist((b["e"], b["n"]), (c["e"], c["n"])) > (math.hypot(b["width_m"], b["depth_m"]) + math.hypot(c["width_m"], c["depth_m"])) / 2:
+        return False
+    return any(inbox(c, e, n) for e, n in grid(b)) or any(inbox(b, e, n) for e, n in grid(c))
 
 
 def clip_band(poly, o0, o1):
@@ -335,7 +371,8 @@ def build():
     ctx = json.load(open(CONTEXT))
     dfr = json.load(open(DIRECTORY))
     lms = landmark_polys()
-    rows = [b for b in ctx["buildings"] if not dropped(b, lms)] if True else []
+    named_ids = {rid for bd in BUILDINGS for rid in bd["rows"]}
+    rows = [b for b in ctx["buildings"] if not dropped(b, lms, b["id"] in named_ids)]
     near = [b for b in rows if 250 < b["e"] < 1150 and -800 < b["n"] < 100]
     walks = [w for w in walk_rects(ctx) if 200 < w["a"][0] < 1150 and -850 < w["a"][1] < 150]
     byid = {b["id"]: b for b in near}
@@ -401,11 +438,20 @@ def build():
             span = clip_band([to_to(a, u, nrm, e, n) for e, n in w["poly"]], band0, band0 + max(band_m, 10.5))
             if span:
                 occ.append((span[0] - .05, span[1] + .05))
+        lo_t, hi_t = f["cross_half_m"][0] + .3, L - f["cross_half_m"][1] - .3
         for _, P in lms:
             span = clip_band([to_to(a, u, nrm, e, n) for e, n in P], band0, band0 + max(band_m, 10.5))
             if span:
                 # city-context.js drops a row a landmark's corner comes within 0.25 m of.
-                occ.append((span[0] - .4, span[1] + .4))
+                t0, t1 = span[0] - .4, span[1] + .4
+                # A landmark standing within CORNER_M of the face's corner is the corner building:
+                # no added front squeezes between it and the cross street (the Chamber of Commerce's
+                # corner of Washington and LaSalle had one, 2026-12-04).
+                if 0 < t0 - lo_t < CORNER_M:
+                    t0 = lo_t - 1
+                if 0 < hi_t - t1 < CORNER_M:
+                    t1 = hi_t + 1
+                occ.append((t0, t1))
         if f["id"] in SQUARE_FACES:
             continue
         # Restyle the rows on the face.
@@ -528,6 +574,22 @@ def build():
             for rid in bd["rows"]:
                 if rid not in byid:
                     raise SystemExit(f"{bd['id']}: row {rid} is not a standing generated row")
+                b0 = byid[rid]
+                if dropped(b0, lms):
+                    # The generated row reaches into a landmark behind it (the St. James's back
+                    # into Crosby's, 2026-12-04): the building takes the same front, cut back to
+                    # clear it, as a row of its own; the generated row is left to be dropped.
+                    rb = math.radians(b0["bearing_deg"])
+                    out = (math.sin(rb), math.cos(rb))
+                    front = (b0["e"] + out[0] * b0["depth_m"] / 2, b0["n"] + out[1] * b0["depth_m"] / 2)
+                    d = b0["depth_m"]
+                    while d > 4 and dropped({**b0, "depth_m": d, "e": front[0] - out[0] * d / 2, "n": front[1] - out[1] * d / 2}, lms):
+                        d -= .25
+                    cid = f"{bd['id']}_{rid.rsplit('_', 1)[-1]}"
+                    fill.append([cid, round(front[0] - out[0] * d / 2, 2), round(front[1] - out[1] * d / 2, 2), b0["width_m"], d, eave,
+                                 b0["bearing_deg"], kit, bd["tone"], bd["facade"], {k: v for k, v in st.items() if k != "tower"}, bd["id"], b0.get("base_m", 3.2)])
+                    rec["rows"] = [cid if x == rid else x for x in rec["rows"]]
+                    continue
                 out_rows[rid] = [kit, eave, bd["facade"], bd["tone"], {k: v for k, v in st.items() if k != "tower"}, bd["id"]]
             if st.get("tower"):
                 # One belvedere over the middle of the whole front, on the row that holds it:
@@ -566,15 +628,21 @@ def build():
     # Fill rows must not stand in each other: drop any whose footprint overlaps an earlier one.
     kept = []
     named_ids = {bd["id"] for bd in BUILDINGS}
+    # ...nor in a standing generated row (2026-12-04: a corner lot on South Water Street did).
     for x in sorted(fill, key=lambda x: 0 if x[11] in named_ids else 1):
         b = {"e": x[1], "n": x[2], "width_m": x[3], "depth_m": x[4], "bearing_deg": x[6]}
         P = corners(b)
         clash = False
         for y in kept:
+            if x[11] in named_ids and y[11] == x[11]:
+                continue    # one named building's own parts
             Q = corners({"e": y[1], "n": y[2], "width_m": y[3] - .2, "depth_m": y[4] - .2, "bearing_deg": y[6]})
-            if any(inside(e, n, Q) for e, n in P) or any(inside(e, n, P) for e, n in Q):
+            if any(inside(e, n, Q) for e, n in P) or any(inside(e, n, P) for e, n in Q) \
+                    or overlaps(b, {"e": y[1], "n": y[2], "width_m": y[3], "depth_m": y[4], "bearing_deg": y[6]}):
                 clash = True
                 break
+        if not clash and x[11] not in named_ids:
+            clash = any(overlaps(b, r) for r in near)
         if not clash:
             kept.append(x)
     fill = kept
@@ -612,7 +680,7 @@ def check(doc):
     lms = landmark_polys()
     for x in doc["fill"]:
         b = {"e": x[1], "n": x[2], "width_m": x[3], "depth_m": x[4], "bearing_deg": x[6]}
-        if dropped(b, lms):
+        if dropped(b, lms, x[11] in {bd["id"] for bd in doc["buildings"]}):
             problems.append(f"fill {x[0]} stands in a landmark's footprint")
     # T-3843: no added front stands across a street's or an alley's roadway.
     roads = []

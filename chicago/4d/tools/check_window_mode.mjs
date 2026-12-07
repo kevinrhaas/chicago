@@ -84,7 +84,7 @@ check('GPS wander under half the accuracy (never under 3 m) does not move you', 
   assert.equal(w.moveThreshold(20), 10);
 });
 
-function rig({ inBounds = () => true, search = '' } = {}) {
+function rig({ inBounds = () => true, search = '', atCurrentPosition = false } = {}) {
   const listeners = {};
   const win = {
     DeviceOrientationEvent: function () {},
@@ -108,7 +108,8 @@ function rig({ inBounds = () => true, search = '' } = {}) {
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }) };
   const clock = { t: 1000 };
   const mode = w.createWindowMode({ THREE, walker, intent, backends, fallback: () => page, datum, inBounds,
-    say: (l) => said.push(l), onChange: (on) => changes.push(on), surface, search, win, nav, now: () => clock.t });
+    say: (l) => said.push(l), onChange: (on) => changes.push(on), surface, search, win, nav,
+    atCurrentPosition, now: () => clock.t });
   return { mode, walker, intent, backends, page, said, changes, teleports, watched, listeners, surfaceListeners, win, clock };
 }
 
@@ -314,6 +315,25 @@ check('the key ships hidden, is offered only on a touch device or with ?window-a
   assert.match(main, /recenterKey\?\.addEventListener\('click', \(\) => windowMode\.recenter\(\)\)/);
   assert.match(main, /walkSpeed: \(\) => WALK\.speed/);
 });
+
+{
+  const r = rig({ atCurrentPosition: true, search: '?window-at=41.88,-87.63' });
+  Object.assign(r.walker.state, { e: -4, n: 1.7, yaw: 0.4, pitch: 0.1 });
+  assert.equal(await r.mode.start(), true);
+  assert.equal(r.watched.length, 0, 'indoor Window asks for no location watch');
+  assert.equal(r.mode.pinned, false, 'a historical GPS test address cannot relocate an indoor visitor');
+  r.mode.feedOrientation({ type: 'deviceorientation', alpha: 30, beta: 90, gamma: 0 });
+  r.mode.backend.update();
+  assert.ok(near(r.intent.yawDelta, 0, 1e-6), 'opening keeps the current view');
+  r.mode.feedOrientation({ type: 'deviceorientation', alpha: 60, beta: 90, gamma: 0 });
+  r.mode.backend.update();
+  assert.ok(near(r.intent.yawDelta, 30 * DEG, 1e-6), 'the current view follows relative motion');
+  assert.equal(r.mode.recenter(), true);
+  assert.deepEqual(r.teleports, [], 'neither opening nor recentering teleports');
+  r.mode.stop();
+  assert.equal(r.backends.active, r.page);
+  checks.push('Places Window stays at the visitor’s position and uses relative orientation');
+}
 
 for (const name of checks) console.log(`ok - ${name}`);
 console.log(`check_window_mode: ${checks.length} checks passed`);

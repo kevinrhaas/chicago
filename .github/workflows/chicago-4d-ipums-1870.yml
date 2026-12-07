@@ -1,0 +1,41 @@
+# T-4014 (owner, 2026-12-04/05: "Free IPUMS account only"; IPUMS_API_KEY added as an Actions secret).
+# Fetches the IPUMS USA 1870 full count's Chicago people, counts them into household shapes and
+# uploads ONLY the counts (data/context/1871/households_1870.json) as an artifact. IPUMS's terms
+# forbid redistributing its records: they stay inside this run and are deleted before it ends.
+name: chicago-4d-ipums-1870
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/project-thread-dugsoe']
+    paths:
+      - '.github/workflows/chicago-4d-ipums-1870.yml'
+      - 'chicago/4d/tools/ipums_1870_households.py'
+permissions:
+  contents: read
+concurrency:
+  group: ipums-1870
+  cancel-in-progress: false
+jobs:
+  counts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: chicago/4d/tools
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install ipumspy
+      - name: Fetch and count (records never leave this run)
+        env:
+          IPUMS_API_KEY: ${{ secrets.IPUMS_API_KEY }}
+        working-directory: chicago/4d
+        run: |
+          mkdir -p data/context/1871
+          python3 tools/ipums_1870_households.py --fetch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: households_1870
+          path: chicago/4d/data/context/1871/households_1870.json
+          retention-days: 30

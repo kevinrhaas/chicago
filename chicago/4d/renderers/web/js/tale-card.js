@@ -11,6 +11,7 @@
 import { iconSvg } from './menu-icons.js';
 import { readingTabs, forgetAge } from './reading-level.js';
 import { openerOf, giveBack, focusHeading } from './card-a11y.js';
+import { foldAndMove } from './card-move.js';
 
 /**
  * @param {object} o
@@ -39,6 +40,8 @@ export function createTaleCard({ doc = globalThis.document, parent = null, canFi
   shut.type = 'button';
   shut.setAttribute('aria-label', 'Close the story');
   head.append(tag, who, shut);
+  // T-3978: the card folds to its head and is moved by it, as the jaunt panel folds.
+  const moves = foldAndMove(card, head, { doc, what: 'story', before: shut });
   const persona = make('p', 'ask-persona');
   persona.hidden = true;
   const title = make('h3', 'tale-title');
@@ -120,6 +123,7 @@ export function createTaleCard({ doc = globalThis.document, parent = null, canFi
       card.removeAttribute?.('aria-label');
       card.setAttribute('aria-labelledby', `${who.id} ${title.id}`);
       card.hidden = false;
+      moves.shown();
       body.scrollTop = 0;
       card.scrollTop = 0;
       // 2.4.3: the story's title takes focus, so it is read first and Tab goes on into the card.

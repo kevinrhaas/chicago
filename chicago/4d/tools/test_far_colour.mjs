@@ -84,6 +84,26 @@ test('the studs close up and the wall\'s two halves survive, every attribute kep
   for (const v of t.geo.getIndex().array) assert(v < count);
 });
 
+test('measured reach includes a collapsed pool that emits no twin vertex', () => {
+  const points = [], normals = [], indices = [];
+  const face = coordinates => {
+    const start = points.length / 3;
+    points.push(...coordinates);
+    normals.push(0, 0, 1, 0, 0, 1, 0, 0, 1);
+    indices.push(start, start + 1, start + 2);
+  };
+  face([0, 0, 0, 2, 0, 0, 0, 2, 0]);
+  for (let i = 0; i < 510; i++) face([4, 0, 0, 4.375, 0, 0, 4, .375, 0]);
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(points, 3));
+  g.setAttribute('normal', new T.Float32BufferAttribute(normals, 3));
+  g.setIndex(indices);
+  const measured = S.shadowTwin(g, .5, { byNormal: true, measureReach: true });
+  assert.equal(measured.twinTriangles, 1);
+  assert.equal(measured.reach, Math.hypot(.25, .125));
+  assert(measured.reach < S.twinReachM(.5));
+});
+
 test('no normals, no colour twin; a coarse piece is left whole', () => {
   const g = studdedWall(); g.deleteAttribute('normal');
   assert.equal(S.shadowTwin(g, C.CELL_M, { byNormal: true }), null);
@@ -145,6 +165,55 @@ test('the bound is the screen pixel; the control hides both', () => {
   r = rig(); r.state.maxPixels = 4; r.view([1, 1, (at + radius) * 0.5]); assert.equal(r.state.swapped, 1);
   r = rig(); r.state.control = true; r.view([1, 1, 400]); assert.deepEqual(r.seen, [[false, false]]);
   assert.equal(r.batch.getVisibleAt(r.piece), true);
+});
+
+/** T-4001: the same piece with a fine twin and a coarse one (1871 at `light`). */
+function rigCoarse({ fine = true } = {}) {
+  const g = studdedWall(40);
+  const t = S.shadowTwin(g, C.CELL_M, { byNormal: true, keepRatio: C.KEEP_RATIO });
+  const c = S.shadowTwin(g, C.COARSE_CELL_M, { byNormal: true, keepRatio: C.KEEP_RATIO });
+  const batch = new T.BatchedMesh(3, g.getAttribute('position').count + t.geo.getAttribute('position').count + c.geo.getAttribute('position').count,
+    g.getIndex().count + t.geo.getIndex().count + c.geo.getIndex().count, new T.MeshBasicMaterial());
+  const piece = batch.addInstance(batch.addGeometry(g)), twin = batch.addInstance(batch.addGeometry(t.geo));
+  const coarse = batch.addInstance(batch.addGeometry(c.geo));
+  batch.setColorAt(piece, new T.Color(0.8, 0.2, 0.1));
+  for (const i of [twin, coarse]) { batch.setColorAt(i, new T.Color(0, 0, 0)); batch.setVisibleAt(i, false); }
+  batch.updateMatrixWorld(true);
+  const seen = [];
+  batch.onBeforeRender = function () { seen.push([this.getVisibleAt(piece), this.getVisibleAt(twin), this.getVisibleAt(coarse)]); };
+  const pair = fine ? { piece, twin, reachM: S.twinReachM(C.CELL_M), saved: t.triangles - t.twinTriangles }
+    : { piece, twin: null, reachM: Infinity, saved: 0 };
+  pair.coarse = { twin: coarse, reachM: S.twinReachM(C.COARSE_CELL_M), saved: c.triangles - c.twinTriangles };
+  const state = { on: true, pairs: [pair] };
+  C.drawFarColourAsTwins(batch, state);
+  const renderer = { getDrawingBufferSize: (v) => v.set(390, 780) };
+  const view = (eye) => {
+    const camera = new T.PerspectiveCamera(60, 0.5, 0.1, 5000);
+    camera.position.set(...eye); camera.lookAt(1, 1, 0); camera.updateMatrixWorld(true);
+    batch.onBeforeRender(renderer, new T.Scene(), camera, batch.geometry, batch.material, null);
+  };
+  return { batch, piece, twin, coarse, seen, state, view, t, c };
+}
+
+test('T-4001: the coarse twin is coarser, keeps one normal a triangle, and its reach is its own cell\'s', () => {
+  const r = rigCoarse();
+  assert(r.c.twinTriangles < r.t.twinTriangles, 'the 40 cm cut keeps fewer triangles than the 8 cm one');
+  assert.equal(mixed(r.c.geo), 0);
+  assert(S.twinReachM(C.COARSE_CELL_M) > S.twinReachM(C.CELL_M));
+});
+
+test('T-4001: near whole, middle fine twin, far coarse twin, each put back; a piece with no fine twin still takes the coarse', () => {
+  const P = 675.5, radius = Math.hypot(1, 1, 0.02);
+  const fineAt = S.twinReachM(C.CELL_M) * P / C.MAX_PIXELS + radius, coarseAt = S.twinReachM(C.COARSE_CELL_M) * P / C.MAX_PIXELS + radius;
+  let r = rigCoarse(); r.view([1, 1, fineAt * 0.9]); assert.deepEqual(r.seen, [[true, false, false]]);
+  r = rigCoarse(); r.view([1, 1, (fineAt + coarseAt) / 2]); assert.deepEqual(r.seen, [[false, true, false]]);
+  assert.equal(r.state.saved, r.t.triangles - r.t.twinTriangles);
+  r = rigCoarse(); r.view([1, 1, coarseAt * 1.1]); assert.deepEqual(r.seen, [[false, false, true]]);
+  assert.equal(r.state.saved, r.c.triangles - r.c.twinTriangles);
+  assert.deepEqual([r.batch.getVisibleAt(r.piece), r.batch.getVisibleAt(r.twin), r.batch.getVisibleAt(r.coarse)], [true, false, false]);
+  r = rigCoarse({ fine: false }); r.view([1, 1, (fineAt + coarseAt) / 2]); assert.deepEqual(r.seen, [[true, false, false]]);
+  r = rigCoarse({ fine: false }); r.view([1, 1, coarseAt * 1.1]); assert.deepEqual(r.seen, [[false, false, true]]);
+  assert.deepEqual([r.batch.getVisibleAt(r.piece), r.batch.getVisibleAt(r.coarse)], [true, false]);
 });
 
 console.log(`far colour twin: ${checks.length} checks passed`);

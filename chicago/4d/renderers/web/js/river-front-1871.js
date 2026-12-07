@@ -28,6 +28,7 @@
  * the detail level and never from high in the air, as the detailed fronts are.
  */
 import * as THREE from 'three';
+import { weather } from './weathering.js';
 import { WATER_Y } from './terrain.js';
 import { compactStreams } from './compact-streams.js';
 
@@ -45,7 +46,7 @@ const C = lin_({
   pile: [0.26, 0.21, 0.16],
   mast: [0.33, 0.26, 0.18], iron: [0.16, 0.15, 0.15], rope: [0.36, 0.31, 0.24], sill: [0.28, 0.22, 0.16],
   crate: [[0.62, 0.5, 0.34], [0.55, 0.43, 0.29], [0.68, 0.57, 0.4]], crateEdge: [0.38, 0.3, 0.21],
-  barrel: [[0.47, 0.33, 0.2], [0.41, 0.29, 0.18], [0.52, 0.38, 0.24]], hoop: [0.2, 0.18, 0.16],
+  barrel: [[0.36, 0.26, 0.17], [0.3, 0.22, 0.15], [0.4, 0.3, 0.2]], hoop: [0.2, 0.18, 0.16],
   sack: [[0.72, 0.66, 0.52], [0.66, 0.6, 0.46], [0.78, 0.72, 0.58]],
   bale: [[0.74, 0.7, 0.6], [0.63, 0.58, 0.46]], baleBand: [0.25, 0.22, 0.2],
   basket: [[0.6, 0.48, 0.28], [0.54, 0.43, 0.25]],
@@ -59,12 +60,19 @@ function rnd(seed) {
   return () => { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h / 4294967296; };
 }
 
+/** T-4025: the goods' surface patterns (the goods material's shader draws them from `aGoods`). */
+const PAT = Object.freeze({ none: 0, crate: 1, barrel: 2, sack: 3, bale: 4, lumber: 5, lumberEnd: 6, head: 7, basket: 8 });
+
 class Buf {
-  constructor() { this.p = []; this.n = []; this.c = []; this.i = []; }
+  constructor() { this.p = []; this.n = []; this.c = []; this.i = []; this.g = []; this.kind = 0; this.endKind = null; }
   get vertices() { return this.p.length / 3; }
-  quad(a, b, c, d, nrm, col) {
+  quad(a, b, c, d, nrm, col, kind = this.kind) {
     const v = this.vertices;
     for (const q of [a, b, c, d]) { this.p.push(q[0], q[1], q[2]); this.n.push(nrm[0], nrm[1], nrm[2]); this.c.push(col[0], col[1], col[2]); }
+    // T-4025: the face's own metres (a to b along it, b to c up it) and its size, for the pattern
+    const W = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), H = Math.min(15.9, Math.hypot(c[0] - b[0], c[1] - b[1], c[2] - b[2]));
+    const k = kind * 16 + H;
+    this.g.push(0, 0, W, k, W, 0, W, k, W, H, W, k, 0, H, W, k);
     // wind counter-clockwise seen from the normal's side
     const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
     const cr = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
@@ -74,6 +82,11 @@ class Buf {
   tri(a, b, c, nrm, col) {
     const v = this.vertices;
     for (const q of [a, b, c]) { this.p.push(q[0], q[1], q[2]); this.n.push(nrm[0], nrm[1], nrm[2]); this.c.push(col[0], col[1], col[2]); }
+    const k = this.kind === PAT.barrel ? PAT.head * 16 : 0;
+    // a flat face's own plane: the ground plane on a top, along and up a head that stands on edge
+    const up = Math.abs(nrm[1]) > 0.5, tx = -nrm[2], tz = nrm[0];
+    const G = (q) => (up ? [q[0], q[2]] : [q[0] * tx + q[2] * tz, q[1]]);
+    this.g.push(...G(a), 1, k, ...G(b), 1, k, ...G(c), 1, k);
     const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
     const cr = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
     if (cr[0] * nrm[0] + cr[1] * nrm[1] + cr[2] * nrm[2] >= 0) this.i.push(v, v + 1, v + 2); else this.i.push(v, v + 2, v + 1);
@@ -84,10 +97,12 @@ class Buf {
     const P = (a, y, b) => [o[0] + u[0] * a + s[0] * b, o[1] + y, o[2] + u[1] * a + s[1] * b];
     const x = w / 2, z = d / 2;
     const up = [0, 1, 0], out = [s[0], 0, s[1]], back = [-s[0], 0, -s[1]], rt = [u[0], 0, u[1]], lt = [-u[0], 0, -u[1]];
-    this.quad(P(-x, h, -z), P(x, h, -z), P(x, h, z), P(-x, h, z), up, col);
+    const ends = this.endKind ?? this.kind;
+    // the top of a piece is flagged (kind + 8): its pattern takes no tier courses
+    this.quad(P(-x, h, -z), P(x, h, -z), P(x, h, z), P(-x, h, z), up, col, this.kind ? this.kind + 8 : 0);
     this.quad(P(-x, 0, z), P(x, 0, z), P(x, h, z), P(-x, h, z), out, col);
-    this.quad(P(x, 0, -z), P(x, 0, z), P(x, h, z), P(x, h, -z), rt, col);
-    this.quad(P(-x, 0, -z), P(-x, 0, z), P(-x, h, z), P(-x, h, -z), lt, col);
+    this.quad(P(x, 0, -z), P(x, 0, z), P(x, h, z), P(x, h, -z), rt, col, ends);
+    this.quad(P(-x, 0, -z), P(-x, 0, z), P(-x, h, z), P(-x, h, -z), lt, col, ends);
     if (!skipBack) this.quad(P(-x, 0, -z), P(x, 0, -z), P(x, h, -z), P(-x, h, -z), back, col);
   }
   /** A flat panel on a wall: centre (a along u, y up) on the plane o + s * off. */
@@ -136,12 +151,36 @@ class Buf {
     }
     for (const sgn of [-1, 1]) for (let k = 1; k < sides - 1; k++) this.tri(P(0, sgn), P(k, sgn), P(k + 1, sgn), [ax[0] * sgn, 0, ax[1] * sgn], col);
   }
+  /** A spoked wheel (the owner, 2026-12-04: "machines with block wheels"): centre c, axle along
+   *  ax (xz unit), radius r, tread w; the rim's two faces and its tread over `seg` sides, `spokes`
+   *  flat spokes and the hub's faces. About 76 triangles at seg 8. */
+  spoked(c, ax, r, w, seg, spokes, col) {
+    const A = [ax[0], 0, ax[1]], U = [-ax[1], 0, ax[0]], h = w / 2, ri = r * 0.84, rh = r * 0.17;
+    const P = (rad, t, off) => [c[0] + U[0] * Math.cos(t) * rad + A[0] * off, c[1] + Math.sin(t) * rad, c[2] + U[2] * Math.cos(t) * rad + A[2] * off];
+    const nA = [-A[0], 0, -A[2]];
+    for (let k = 0; k < seg; k++) {
+      const t0 = (k / seg) * Math.PI * 2, t1 = ((k + 1) / seg) * Math.PI * 2, tm = (t0 + t1) / 2;
+      this.quad(P(ri, t0, h), P(r, t0, h), P(r, t1, h), P(ri, t1, h), A, col);
+      this.quad(P(ri, t0, -h), P(r, t0, -h), P(r, t1, -h), P(ri, t1, -h), nA, col);
+      this.quad(P(r, t0, -h), P(r, t1, -h), P(r, t1, h), P(r, t0, h), [U[0] * Math.cos(tm), Math.sin(tm), U[2] * Math.cos(tm)], col);
+    }
+    const sw = Math.max(0.025, r * 0.07);
+    for (let k = 0; k < spokes; k++) {
+      const t = (k / spokes) * Math.PI * 2 + Math.PI / spokes, dt = sw / (2 * r);
+      for (const [off, n] of [[h * 0.3, A], [-h * 0.3, nA]]) {
+        const Q = (rad, s) => P(rad, t + s * dt * (r / Math.max(rad, 1e-3)), off);
+        this.quad(Q(rh, -1), Q(ri, -1), Q(ri, 1), Q(rh, 1), n, col);
+      }
+    }
+    for (const [off, n] of [[h * 0.8, A], [-h * 0.8, nA]]) this.quad(P(rh, 0, off), P(rh, Math.PI / 2, off), P(rh, Math.PI, off), P(rh, Math.PI * 1.5, off), n, col);
+  }
   geometry() {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
     g.setAttribute('normal', compactNormals(this.n));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
     g.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(this.vertices).fill(1), 1));
+    if (this.g.some((v, i) => i % 4 === 3 && v >= 16)) g.setAttribute('aGoods', new THREE.Float32BufferAttribute(this.g, 4));
     g.setIndex(this.vertices > 65535 ? new THREE.Uint32BufferAttribute(this.i, 1) : new THREE.Uint16BufferAttribute(this.i, 1));
     g.computeBoundingSphere(); g.computeBoundingBox();
     return g;
@@ -152,18 +191,43 @@ class Buf {
 const dirOf = (deg) => { const a = deg * Math.PI / 180; return [Math.sin(a), -Math.cos(a)]; };
 const pick = (list, r) => list[Math.floor(r() * list.length) % list.length];
 
-/** Goods piled at (x, y, z) in a frame u (along) / s (across): crates, barrels, sacks, bales or baskets. */
+/** Goods piled at (x, y, z) in a frame u (along) / s (across): crates, barrels, sacks, bales or baskets.
+ *  T-4025 (the owner's survey, 2026-12-06: the docks' goods "plain light-brown cubes"): each tier is
+ *  its own crate, sack or bale, laid as goods are stacked by hand (sacks crosswise course on course,
+ *  barrels on end or on their sides in a rack), and the goods' shader draws their boards, battens,
+ *  staves, hoops, bands and burlap (PAT). */
 function goodsPile(buf, x, y, z, u, s, kind, r, size, sides) {
   let [W, D] = size;
+  const was = buf.kind;
   if (kind === 'barrels') {
     const rr = 0.31, cols = Math.max(1, Math.floor(W / 0.66)), rows = Math.max(1, Math.floor(D / 0.66));
-    for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
-      if (r() < 0.12) continue;
-      const a = -W / 2 + (i + 0.5) * W / cols, b = -D / 2 + (j + 0.5) * D / rows;
-      const tiers = r() < 0.3 && i > 0 && i < cols - 1 ? 2 : 1;
-      const o = [x + u[0] * a + s[0] * b, y, z + u[1] * a + s[1] * b];
-      buf.drum(o, rr, 0.86 * tiers, sides, pick(C.barrel, r), C.hoop);
+    buf.kind = PAT.barrel;
+    if (!buf.light && r() < 0.35 && cols >= 2) {
+      // a rack of barrels on their sides, a second tier in the hollows of the first
+      const ax = s;   // barrels lie across the pile
+      for (let tier = 0; tier < 2; tier++) {
+        const n = cols - tier;
+        for (let i = 0; i < n; i++) {
+          if (tier === 1 && r() < 0.25) continue;
+          const a = -W / 2 + (i + 0.5 + tier * 0.5) * W / cols;
+          const c = [x + u[0] * a, y + rr + tier * rr * 1.72, z + u[1] * a];
+          buf.disc(c, ax, rr, Math.min(D, 0.86), sides + 3, pick(C.barrel, r), true);   // its head faces the eye: rounder
+        }
+      }
+    } else {
+      for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+        if (r() < 0.12) continue;
+        const a = -W / 2 + (i + 0.5) * W / cols, b = -D / 2 + (j + 0.5) * D / rows;
+        const tiers = r() < 0.3 && i > 0 && i < cols - 1 ? 2 : 1;
+        // the light tier keeps one drum a stack (its hoops drawn by the tier, PAT), as before
+        if (buf.light) { buf.drum([x + u[0] * a + s[0] * b, y, z + u[1] * a + s[1] * b], rr, 0.86 * tiers, sides, pick(C.barrel, r), C.hoop); continue; }
+        for (let tier = 0; tier < tiers; tier++) {
+          const o = [x + u[0] * a + s[0] * b + (r() - 0.5) * 0.05, y + tier * 0.86, z + u[1] * a + s[1] * b + (r() - 0.5) * 0.05];
+          buf.drum(o, rr, 0.86, sides, pick(C.barrel, r), C.hoop);
+        }
+      }
     }
+    buf.kind = was;
     return;
   }
   if (kind === 'sacks' || kind === 'bales' || kind === 'baskets' || kind === 'crates') {
@@ -173,28 +237,45 @@ function goodsPile(buf, x, y, z, u, s, kind, r, size, sides) {
     W = cols * (dims[0] + 0.04); D = rows * (dims[1] + 0.04);
     const tiersMax = { sacks: 4, bales: 2, baskets: 2, crates: 2 }[kind];   // a man's reach: goods on a dock are stacked by hand
     const palette = { sacks: C.sack, bales: C.bale, baskets: C.basket, crates: C.crate }[kind];
+    buf.kind = { sacks: PAT.sack, bales: PAT.bale, baskets: PAT.basket, crates: PAT.crate }[kind];
     for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
       // a pile that rises to its middle, as goods are stacked
       const centre = 1 - Math.max(Math.abs((i + 0.5) / cols - 0.5), Math.abs((j + 0.5) / rows - 0.5)) * 2;
       const tiers = Math.max(1, Math.round(tiersMax * (0.35 + 0.65 * centre) * (0.7 + 0.5 * r())));
-      // each stack one block, its courses read from the light's breaks between stacks of other heights
       const a = -W / 2 + (i + 0.5) * W / cols + (r() - 0.5) * 0.08, b = -D / 2 + (j + 0.5) * D / rows + (r() - 0.5) * 0.08;
-      const o = [x + u[0] * a + s[0] * b, y, z + u[1] * a + s[1] * b];
-      buf.box(o, u, s, dims[0], tiers * dims[2] - (kind === 'sacks' ? 0.02 : 0), dims[1], pick(palette, r), true);
-      if (kind === 'bales') buf.box([o[0], o[1] + tiers * dims[2] - 0.04, o[2]], u, s, dims[0] + 0.03, 0.05, dims[1] + 0.03, kind === 'bales' ? C.baleBand : C.crateEdge, true);
+      const colour = pick(palette, r);
+      if (buf.light) {
+        // the light tier keeps one block a stack, as before; its tiers are drawn by the pattern (PAT)
+        buf.box([x + u[0] * a + s[0] * b, y, z + u[1] * a + s[1] * b], u, s, dims[0], tiers * dims[2] - (kind === 'sacks' ? 0.02 : 0), dims[1], colour, true);
+        continue;
+      }
+      for (let tier = 0; tier < tiers; tier++) {
+        // each tier its own piece, set down a little off the one under it; sacks crosswise course on course
+        const cross = kind === 'sacks' && tier % 2 === 1;
+        const fu = cross ? s : u, fs = cross ? [-u[0], -u[1]] : s;
+        const dw = (cross ? dims[1] * 1.6 : dims[0]) * (0.96 + r() * 0.06), dd = (cross ? dims[0] * 0.6 : dims[1]) * (0.96 + r() * 0.06);
+        const h = dims[2] - (kind === 'sacks' ? 0.02 : 0.005);
+        const o = [x + u[0] * a + s[0] * b + (r() - 0.5) * 0.06, y + tier * dims[2], z + u[1] * a + s[1] * b + (r() - 0.5) * 0.06];
+        buf.box(o, fu, fs, dw, h, dd, tier ? pick(palette, r) : colour, true);
+      }
     }
+    buf.kind = was;
   }
 }
 
 function lumberPile(buf, x, y, z, u, s, W, D, r, light) {
   const H = 1.6 + r() * 1.6;
+  const was = buf.kind;
   buf.box([x, y, z], u, s, W * 0.92, 0.3, D * 0.9, C.lumberDark, true);
+  // T-4025: the boards' edges along the pile and their sawn ends at its ends (PAT)
+  buf.kind = PAT.lumber; buf.endKind = PAT.lumberEnd;
   buf.box([x, y + 0.3, z], u, s, W, H - 0.3, D, C.lumber, false);
+  buf.kind = was; buf.endKind = null;
   if (!light) for (let yy = 0.9; yy < H - 0.25; yy += 0.7) buf.box([x, y + yy, z], u, s, W + 0.04, 0.05, D + 0.04, C.lumberDark, false);
   buf.box([x, y + H, z], u, s, W + 0.25, 0.1, D + 0.25, C.lumberCap, false);
 }
 
-function dray(buf, x, y, z, f, r, sides, loaded) {
+function dray(buf, x, y, z, f, r, sides, loaded, spoked = true) {
   // a dray with its shafts down: bed on two axles, four wheels, a load on some
   const side = [-f[1], f[0]];
   const bedY = y + 0.95;
@@ -203,7 +284,7 @@ function dray(buf, x, y, z, f, r, sides, loaded) {
   for (const [a, rad] of [[-1.15, 0.62], [1.2, 0.52]]) {
     for (const sg of [-1, 1]) {
       const c = [x + f[0] * a + side[0] * 0.82 * sg, y + rad, z + f[1] * a + side[1] * 0.82 * sg];
-      buf.disc(c, side, rad, 0.1, sides, C.wheel);
+      if (spoked) buf.spoked(c, side, rad, 0.1, sides + 2, 8, C.wheel); else buf.disc(c, side, rad, 0.1, sides, C.wheel);
     }
     buf.beam([x + f[0] * a - side[0] * 0.8, y + rad, z + f[1] * a - side[1] * 0.8], [x + f[0] * a + side[0] * 0.8, y + rad, z + f[1] * a + side[1] * 0.8], 0.1, C.wheel);
   }
@@ -239,12 +320,101 @@ function derrick(buf, d, sides) {
   buf.drum([x - f[0] * 0.7, y + 0.6, z - f[1] * 0.7], 0.22, 0.5, sides, C.iron);   // the crab winch's drum, upright for cost
 }
 
+/** T-4025: the goods' boards, battens, staves, hoops, bands and burlap, drawn from `aGoods` (the
+ *  face's own metres along and up it, its width, and its kind * 16 + its height). No texture. */
+function patchGoods(material) {
+  const prior = material.onBeforeCompile;
+  material.onBeforeCompile = (shader, renderer) => {
+    if (typeof prior === 'function' && prior !== THREE.Material.prototype.onBeforeCompile) prior.call(material, shader, renderer);
+    shader.vertexShader = 'attribute vec4 aGoods;\nvarying vec4 vGoods;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vGoods = aGoods;');
+    shader.fragmentShader = `varying vec4 vGoods;
+float goodsHash(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
+// a line every pitch metres, hw metres either side of it, faded where it is finer than a pixel
+float goodsLine(float t, float pitch, float hw) {
+  float d = abs(fract(t / pitch + 0.5) - 0.5) * pitch;
+  float w = fwidth(t);
+  return (1.0 - smoothstep(hw, hw + w * 1.5, d)) * (1.0 - smoothstep(pitch * 0.25, pitch * 0.6, w));
+}
+` + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  {
+    float gk = floor(vGoods.w / 16.0 + 0.001);
+    float gH = vGoods.w - gk * 16.0, gW = vGoods.z;
+    vec2 g = vGoods.xy;
+    // a piece's top takes no courses; a side's courses are its tiers (a stack drawn as one block
+    // reads as its crates, sacks, bales or barrels one on another)
+    float gTop = step(8.5, gk);
+    gk -= 8.0 * gTop;
+    float gTier = gk == 1.0 ? 0.72 : gk == 2.0 ? 0.86 : gk == 3.0 ? 0.34 : gk == 4.0 ? 0.72 : gk == 8.0 ? 0.5 : 0.0;
+    if (gTier > 0.0 && gTop < 0.5 && gH > gTier * 1.2) { g.y = mod(g.y, gTier); gH = gTier; }
+    vec3 c = diffuseColor.rgb;
+    float fw = fwidth(g.x) + fwidth(g.y);
+    if (gk > 0.5 && gk < 1.5) {
+      // a crate: boards across its sides, a batten frame round each face, the boards each a shade
+      float edge = min(min(g.x, gW - g.x), min(g.y, gH - g.y));
+      float batten = 1.0 - smoothstep(0.07, 0.07 + fw, edge);
+      c *= 0.88 + 0.24 * goodsHash(floor(g.y / 0.14) + gW * 7.1 + gH * 3.3);
+      c *= 1.0 - 0.5 * goodsLine(g.y, 0.14, 0.004) * (1.0 - batten);
+      c = mix(c, c * 0.8, batten);
+      c *= 1.0 - 0.45 * (1.0 - smoothstep(0.0, fw + 0.004, abs(edge - 0.07)));
+    } else if (gk > 1.5 && gk < 2.5) {
+      // a barrel: staves round it, iron hoops near its heads and its bilge, the bilge's light
+      float v = g.y / max(gH, 0.01);
+      c *= 0.9 + 0.2 * goodsHash(floor(g.x / 0.075) + gW * 3.7);
+      c *= 1.0 - 0.45 * goodsLine(g.x, 0.075, 0.003);
+      float hoop = 0.0;
+      for (int k = 0; k < 4; k++) { float hv = k == 0 ? 0.09 : k == 1 ? 0.26 : k == 2 ? 0.74 : 0.91; hoop = max(hoop, 1.0 - smoothstep(0.022, 0.022 + fwidth(v), abs(v - hv))); }
+      c = mix(c, vec3(0.03, 0.027, 0.024), hoop * 0.85);
+      c *= 0.82 + 0.18 * sin(3.14159 * clamp(v, 0.0, 1.0));
+    } else if (gk > 2.5 && gk < 3.5) {
+      // a sack: stuffed full, darker toward its seams, the burlap's weave close to
+      float px = clamp(g.x / max(gW, 0.01), 0.0, 1.0), py = clamp(g.y / max(gH, 0.01), 0.0, 1.0);
+      c *= 0.66 + 0.34 * pow(sin(3.14159 * px) * sin(3.14159 * py), 0.45);
+      float weave = (sin(g.x * 520.0) * sin(g.y * 520.0)) * (1.0 - smoothstep(0.0015, 0.006, fw));
+      c *= 0.95 + 0.06 * weave;
+    } else if (gk > 3.5 && gk < 4.5) {
+      // a bale: pressed, two iron bands round it, the fibre's grain along it
+      float px = clamp(g.x / max(gW, 0.01), 0.0, 1.0);
+      c *= 0.9 + 0.12 * goodsHash(floor(g.y / 0.018) + floor(g.x / 0.35) * 0.37);
+      float band = max(1.0 - smoothstep(0.012, 0.012 + fw, abs(g.x - gW * 0.24)), 1.0 - smoothstep(0.012, 0.012 + fw, abs(g.x - gW * 0.76)));
+      c = mix(c, vec3(0.035, 0.03, 0.026), band * 0.9);
+      c *= 0.82 + 0.18 * sin(3.14159 * px);
+    } else if (gk > 4.5 && gk < 5.5) {
+      // a lumber pile's side: the boards' edges course on course, each a shade, a stick between layers
+      c *= 0.86 + 0.26 * goodsHash(floor(g.y / 0.045) * 1.7 + floor(g.x / 3.7));
+      c *= 1.0 - 0.5 * goodsLine(g.y, 0.045, 0.003);
+      c *= 1.0 - 0.6 * goodsLine(g.y + 0.3, 0.7, 0.02);
+    } else if (gk > 5.5 && gk < 6.5) {
+      // its ends: the boards' sawn ends, a grid of them, the courses staggered
+      float row = floor(g.y / 0.045);
+      float col = floor((g.x + goodsHash(row) * 0.3) / 0.28);
+      c *= 1.08 + 0.22 * goodsHash(row * 3.1 + col * 7.7);
+      c *= 1.0 - 0.6 * max(goodsLine(g.y, 0.045, 0.004), goodsLine(g.x + goodsHash(row) * 0.3, 0.28, 0.006));
+    } else if (gk > 6.5 && gk < 7.5) {
+      // a barrel's head: its boards across it
+      c *= (0.62 + 0.22 * goodsHash(floor(g.x / 0.09))) * (0.85 + 0.15 * goodsHash(floor(g.y / 0.09) + 5.0));
+      c *= 1.0 - 0.4 * goodsLine(g.x, 0.09, 0.003);
+    } else if (gk > 7.5 && gk < 8.5) {
+      // a basket: the splints woven over and under
+      float a = goodsLine(g.x + g.y, 0.06, 0.008), b = goodsLine(g.x - g.y, 0.06, 0.008);
+      c *= 1.0 - 0.35 * max(a, b);
+    }
+    diffuseColor.rgb = c;
+  }`);
+  };
+  const priorKey = Object.prototype.hasOwnProperty.call(material, 'customProgramCacheKey') ? String(material.customProgramCacheKey()) : '';
+  material.customProgramCacheKey = () => `${priorKey}|chicago4d-goods-4025`;
+  material.needsUpdate = true;
+  return material;
+}
+
 export function buildRiverFront({ decks = [], props = null, detail = 'full', confidence = null } = {}) {
   const cells = new Map();
   const cellOf = (e, n) => {
     const key = `${Math.floor(e / CELL_M)},${Math.floor(n / CELL_M)}`;
     if (!cells.has(key)) cells.set(key, { e: (Math.floor(e / CELL_M) + 0.5) * CELL_M, n: (Math.floor(n / CELL_M) + 0.5) * CELL_M, goods: new Buf(), docks: new Buf(), ranges: [], meshes: [] });
-    return cells.get(key);
+    const cell = cells.get(key);
+    cell.goods.light = detail === 'light';
+    return cell;
   };
   const census = { quays: 0, posts: 0, piles: 0, derricks: 0, goods: 0, yard: 0, triangles: 0 };
   const light = detail === 'light', sides = detail === 'full' ? 6 : 5;
@@ -315,7 +485,8 @@ export function buildRiverFront({ decks = [], props = null, detail = 'full', con
       if (kind === 'walk') { goodsPile(buf, x, y, z, side, f, d.goods, r, [1.8 + r() * 1.2, 0.9 + r() * 0.5], sides); census.goods++; continue; }
       // the dock yards: u along the yard piece's heading
       const w = d.w ?? 3, dd = d.d ?? 2;
-      if (d.kind === 'wagon') dray(buf, x, y, z, side, r, sides, r() < 0.45 ? null : r() < 0.3 ? 'tilt' : pick(['crates', 'barrels', 'sacks'], r));
+      // the light tier (phones, the weakest computers) keeps the plain discs: 300 drays' spoked wheels are ~90k triangles
+      if (d.kind === 'wagon') dray(buf, x, y, z, side, r, sides, r() < 0.45 ? null : r() < 0.3 ? 'tilt' : pick(['crates', 'barrels', 'sacks'], r), !light);
       else if (d.kind === 'lumber') lumberPile(buf, x, y, z, f, side, w, dd, r, light);
       else if (d.kind === 'barrels') goodsPile(buf, x, y, z, f, side, 'barrels', r, [w, dd], sides);
       else goodsPile(buf, x, y, z, f, side, d.goods ?? 'crates', r, [w, dd], sides);
@@ -330,6 +501,8 @@ export function buildRiverFront({ decks = [], props = null, detail = 'full', con
   }
   const goodsMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.92, metalness: 0, name: 'context-1871-river-goods' });
   const dockMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.97, metalness: 0, name: 'context-1871-docks' });
+  patchGoods(goodsMaterial);
+  weather(goodsMaterial, 'goods'); weather(dockMaterial, 'goods');     // grime, faded paint, rust on the iron (weathering.js)
   confidence?.patch(goodsMaterial); confidence?.patch(dockMaterial);
   const meshes = [];
   for (const cell of cells.values()) {

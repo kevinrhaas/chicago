@@ -70,10 +70,18 @@ def build(plan_path: Path) -> str:
             omitted.append(record.get("name", record["id"].replace("_", " ")))
     # T-3880: the lumber district's slips, read as centrelines like the rivers.
     for record in plan.get("slips", []):
+        # T-4005: the Illinois Central's slips come from the 1869 harbour chart, not this map
+        if not record.get("source_pixels"):
+            omitted.append(record.get("name", record["id"].replace("_", " ")))
+            continue
         features.append(("waterway", record["id"], record["name"], record["source_pixels"], False))
     features.append(("coast", "outer_shoreline", "Outer shoreline / lake edge", plan["shoreline_source_pixels"], False))
     for key, kind in [("water_polygons", "lagoon"), ("parks", "park")]:
         for record in plan[key]:
+            # T-4005: a water body read off a period view, not the map (the basin's head), has no pixels
+            if not record.get("source_pixels"):
+                omitted.append(record.get("name", record["id"].replace("_", " ")))
+                continue
             features.append((kind, record["id"], record.get("name", record["id"].replace("_", " ")), record["source_pixels"], True))
     provenance = {
         "plan_path": "chicago/4d/data/context/1871/plan.json",

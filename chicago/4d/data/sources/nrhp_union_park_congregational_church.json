@@ -1,0 +1,26 @@
+{
+ "id": "nrhp_union_park_congregational_church",
+ "type": "manuscript",
+ "citation": "'National Register of Historic Places Registration Form: Union Park Congregational Church and Carpenter Chapel, 60 North Ashland Avenue, Chicago, Cook County, Illinois' (text), from the Internet Archive collection 'National Register Nominations for Chicago'.",
+ "author": "Anna Willis and others (preparers)",
+ "date": "undated (after 1987)",
+ "describes_date": "the church as it stands, with its history from 1851; built 1869-1871",
+ "repository": "Internet Archive, item NationalRegisterNominationsForChicago, file UnionParkCongregationalChurchAndCarpenterChapelNrNom_text.pdf",
+ "url": "https://archive.org/download/NationalRegisterNominationsForChicago/UnionParkCongregationalChurchAndCarpenterChapelNrNom_text.pdf",
+ "locator": "Section 7, pp. 1-3: 'located on the southwest corner of Ashland and Washington Boulevard at 60 North Ashland Avenue'; 'designed and constructed in 1869-1871 by ... Gurdon P. Randall'; 'three stories tall with a basement and a spire reaching over 200 feet in height from the ground'; 'measures about 90 feet wide and 117 feet long'; 'faced with rusticated Lemont limestone'; 'gabled with lower cross gables facing the north and south elevations'; the east front's gable, oculus, great window, protruding entrance gable and segmental windows; 'the larger spire is on the northeast corner and a smaller spire, which is about the same height as the cross'; the spire 'rests upon a 4 story stone tower ... The upper story is the lantern, with two Gothic-arched louver windows on each side ... A rose window is located on each side of the tower's third story'; the north elevation's great window and 'five segmental-arched openings beneath the water table'. Section 8: government offices set up at the church after the fire.",
+ "tier": 4,
+ "rights_status": "public_domain",
+ "rights_note": "A National Register registration form, a record of the United States government's programme; its text is cited, no picture is taken from it.",
+ "asset_use": "text_only",
+ "verified": true,
+ "access_notes": "Read 2026-12-04 (T-4005): the PDF fetched and converted to text (pdftotext); the passages quoted are the ones used.",
+ "note": "Describes the church as it stands; it is cited for the building's form on the reading that the exterior is little changed since 1871, which the nomination's 'excellent integrity' supports but does not state for 1871 itself.",
+ "what_it_supplies": [
+  "the church's corner, front, size (90 by 117 ft), stone, tower, spires, gables and windows",
+  "the date 1869-1871 and the architect"
+ ],
+ "what_it_does_not_supply": [
+  "the church's state on 8 October 1871, five weeks before its dedication",
+  "measured heights other than the spire's 'over 200 feet'"
+ ]
+}

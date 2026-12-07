@@ -1,0 +1,30 @@
+{
+  "id": "greene_1871_st_james_church_stereo",
+  "type": "photograph",
+  "citation": "P. B. Greene, 'St. James Church', stereograph from the series Views in Chicago & Vicinity Before and After the Fire (Chicago: P. B. Greene, photographer, 815 West Jackson Street, [1871]). The Newberry Library, Chicago, Midwest MS Barrett-Sandburg, Series 4, Box 5 (unique identifier mms_barrett_sandburg_bx_5_016).",
+  "author": "P. B. (Plymon B.) Greene, photographer",
+  "date": "[1870-1871] (the Newberry gives 1860/1950; the church it shows was finished in December 1870)",
+  "describes_date": "1870-12-24/1871-10-08",
+  "repository": "The Newberry Library, through the CARLI digital collections (collection nby_chicago, item 6846, part of compound object 6848); also on Wikimedia Commons as 'Views in Chicago & Vicinity before and after the Fire, St. James Church (NBY 6846).jpg'.",
+  "url": "https://collections.carli.illinois.edu/digital/collection/nby_chicago/id/6848",
+  "locator": "The left half of the card: the church from the north-west, across the corner of Cass and Huron Streets. The square tower at the corner with pointed windows, a louvred belfry of paired pointed openings, an open parapet and four corner pinnacles, the north-west one the tallest; the gabled front to Cass Street with three pointed doors, five lancets under a traceried gable window, a tall pointed window either side, between pinnacled buttresses; the north side along Huron Street with buttress pinnacles; a house and fence to the south. A man stands before the north door.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A stereograph published about 1871 in the United States; public domain. The Newberry makes its digital collections available for any lawful purpose.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-04 (T-3955) from the CARLI IIIF image server at 2400 x 1200 px (sha256 of the card image as fetched: see the asset README); the left half cropped to 1005 x 1035 px and committed as data/sources/assets/landmarks_1871_t3955/greene_1871_st_james_church.jpg; a camera is solved on it in data/reference_views/st_james_episcopal_church_1871/. The card's second copy (NBY 6847) was not read beyond a look.",
+  "note": "The card is undated and the series title covers views made before and after the fire. It shows the tower and the stone front that Andreas dates to 1868-1870, and the church whole and roofed, so it shows the church between Christmas 1870 and the fire, or the church rebuilt within the same walls after 1871; C. R. Clark's photograph of the church before the fire (newberry_clark_prefire_st_james_church) shows the same tower and front.",
+  "what_it_supplies": [
+    "the tower, its stages, belfry, parapet and pinnacles",
+    "the front's doors, lancets, gable window, buttresses and pinnacles",
+    "the first bays of the north side along Huron Street",
+    "heights through its solved camera"
+  ],
+  "what_it_does_not_supply": [
+    "measured dimensions (the camera is scaled by a figure)",
+    "the south side, the east end and the church's depth",
+    "colour",
+    "a certain date"
+  ]
+}

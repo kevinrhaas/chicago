@@ -115,7 +115,10 @@ for (const stop of jaunt.stops) {
   const here = fire.catchAt(v.e, v.n);
   report.push(`${stop.id} ${stop.hour}: ${out.length} people (${out.filter((o) => o.kind === 'run').length} running, ${out.filter((o) => o.load).length} laden, ${out.filter((o) => o.kind === 'sightseer').length} sightseers), ${ms.toFixed(1)} ms`);
   // The night's crowd at every stop the fire has not yet passed by hours.
-  if (here !== null && here - minute > -60) ok(out.length > 100, `${stop.id}: the streets in view carry the night's crowd (${out.length})`);
+  // T-3917: Harrison Street is where the fire was stopped: south of it the fire never came, so those streets are
+  // not fled (BANDS: none where it never burns), and the crowd is the north side's, thinner, beside the stop's own.
+  const LAST_LINE = new Set(['harrison-street']);
+  if (here !== null && here - minute > -60) ok(out.length > (LAST_LINE.has(stop.id) ? 15 : 100), `${stop.id}: the streets in view carry the night's crowd (${out.length})`);
   // The fire map's hours are read about a place as the crowd reads them (15 m each way) (its cells step by tens of minutes between
   // neighbours); a share of a few in a hundred may cross such a step the wrong way.
   // (The map steps by up to two hours across a river bank within a street's width, so these

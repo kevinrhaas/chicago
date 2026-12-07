@@ -15,7 +15,10 @@
  *   - at night nothing moves and no canvas is set; in winter only the moored hulls are drawn;
  *   - on the fire clock the named losses char and burn down to the deck, the other hulls on
  *     quays the fire reached are gone before it comes, and those beyond it stay;
- *   - a pick on a hull answers with its own card, naming her if a source does.
+ *   - a pick on a hull answers with its own card, naming her if a source does;
+ *   - nothing pops (T-3553): the lines are the same at both details and carry their thickness and
+ *     a line down each spar; walking up the river at Full, Balanced and Light no hull's share of
+ *     the near template or of being drawn jumps in a step, and every drawn rigged hull has lines.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -33,12 +36,14 @@ const { createVessels } = await import('../renderers/web/js/vessels.js');
 
 const ROOT = new URL('../', import.meta.url);
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, ROOT), 'utf8'));
+const DEG = Math.PI / 180;
 let checks = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); checks += 1; };
 
 // --- 1. the templates -----------------------------------------------------------------------
 const FAR_TRIS_MAX = 2600;
 const sizes = {};
+const linesAt = {};
 for (const key of TEMPLATE_KEYS) {
   for (const coarse of [false, true]) {
     const t = buildFleetTemplate(key, { coarse });
@@ -52,7 +57,21 @@ for (const key of TEMPLATE_KEYS) {
     ok(span >= L * 0.98 && span < L * 1.6, `${key}: spans ${span.toFixed(1)} m for a ${L} m hull`);
     ok(g.boundingBox.min.y > -FLEET_KINDS[t.kind].hull.T - 1, `${key}: reaches below her keel`);
     if (coarse) ok(tris <= FAR_TRIS_MAX, `${key}: the far template has ${tris} triangles (budget ${FAR_TRIS_MAX})`);
-    else ok(!!t.lines || t.kind === 'canal_boat', `${key}: the near template has no rigging`);
+    ok(!!t.lines || t.kind === 'canal_boat', `${key}: the ${coarse ? 'far' : 'near'} template has no rigging`);
+    // T-3553 (no pop): the lines are the same at either detail, each with its thickness.
+    if (t.lines) {
+      const pos = Array.from(t.lines.getAttribute('position').array);
+      linesAt[key] ??= JSON.stringify(pos);
+      ok(linesAt[key] === JSON.stringify(pos), `${key}: the rigging changes between the near and far template (it would pop)`);
+      const rope = t.lines.getAttribute('aRope');
+      ok(rope && rope.count === pos.length / 3, `${key}: lines carry no thickness`);
+      let spars = 0;
+      for (let i = 0; i < rope.count; i++) {
+        ok(rope.getX(i) > 0.005 && rope.getX(i) < 1.2, `${key}: line ${i} is ${rope.getX(i)} m thick`);
+        if (rope.getZ(i) > 0.5) spars++;
+      }
+      ok(spars >= 2, `${key}: no line down her spars (a mast thinner than a pixel would vanish)`);
+    }
     g.dispose();
   }
 }
@@ -100,6 +119,15 @@ tick();
 ok(layer.census.drawn === doc.vessels.length, `summer afternoon: ${layer.census.drawn} of ${doc.vessels.length} drawn`);
 ok(layer.census.sailing >= 3, `summer afternoon: ${layer.census.sailing} under canvas`);
 ok(layer.census.near > 0, 'no near hulls in the full template');
+const fullNear = layer.census.near;
+layer.setDetail('light');
+tick(1, 0);
+ok(layer.census.near < fullNear, 'a Full to Light switch kept Full near hulls');
+ok(layer.vessels.length === doc.vessels.length, 'changing detail lost a vessel');
+layer.setDetail('full');
+tick(1, 0);
+ok(layer.census.near === fullNear && layer.census.drawn === doc.vessels.length,
+  'switching back to Full did not restore its fleet at the same camera and time');
 const tug = at('v1871_tug_round_1'), tow = at('v1871_tug_tow_schooner'), towTug = at('v1871_tug_tow');
 const t0 = { ...tug.pose };
 tick(40);
@@ -141,5 +169,111 @@ tick(1);
 const pick = layer.pickAt(new THREE.Vector2(0, 0), cam);
 ok(pick?.record?.sidecar?.name === 'The propeller Navarino', `the pick answered ${pick?.record?.sidecar?.name}`);
 ok(pick.record.sidecar.attributes.fire.confidence === 'attested', 'her loss is not attested on her card');
+// --- 4. the helm (fleet-helm.js, Kevin 2026-12-04: "make sure we can pilot and drive boats in 1871") ---
+{
+  const { createBoatPilot, blockedAt } = await import('../renderers/web/js/boat-pilot.js');
+  const cityDoc = read('data/context/1871.json');
+  const city = { doc: cityDoc, group: new THREE.Group() };
+  const said = [];
+  const helmProblems = [];
+  const fleet = await createVessels({ dataBase: new URL('http://x/data/'), sceneId: '1871', terrain, problems: helmProblems,
+    hour: () => 16, season: () => 'summer', fire: () => null, city: () => city, pilot: () => pilot });
+  const pilot = createBoatPilot({ nav: () => fleet.nav, ground: (e, n) => fleet.bed(e, n), hulls: () => fleet.hulls(),
+    standable: () => true, say: (t) => said.push(t) });
+  const helm = fleet.helm;
+  ok(fleet.things.includes(helm.thing), 'the fleet offers no Take the helm');
+  ok(helm.bridges.rows.length === cityDoc.bridges.length, `the swing bridges: ${helm.bridges.rows.length} of ${cityDoc.bridges.length}`);
+  for (const kind of Object.keys(FLEET_KINDS)) ok(fleet.nav.kinds[kind]?.max_speed_m_s > 0, `no handling for ${kind}`);
+  // Stand on the quay by a moored tug: the thing stands at her.
+  const moored = fleet.vessels.find((v) => v.id === 'v1871_main_stem_015');
+  const step = (n, dt = 0.1) => { for (let i = 0; i < n; i++) { pilot.update(dt); fleet.update(dt, cam); } };
+  cam.position.set(moored.rec.bank[0], 1.6, -moored.rec.bank[1]); cam.updateMatrixWorld();
+  step(2);
+  ok(helm.thing.state === 'here' && Math.hypot(helm.thing.at[0] - moored.pose.e, helm.thing.at[1] - moored.pose.n) < 1,
+    'Take the helm does not stand at the nearest hull');
+  const craft = fleet.craftOf(moored.id);
+  ok(craft.helm.y > 2 && craft.helm.y < 8, `the tug's helm eye is at ${craft.helm.y} m`);
+  ok(pilot.take(craft) && helm.held === moored && helm.thing.state !== 'aboard', 'the tug was not taken');
+  step(1);
+  ok(helm.thing.state === 'aboard', 'aboard, the thing does not offer Go ashore');
+  // Ahead at full: she makes her way and turns to her helm, and nothing she lay against holds her.
+  const from = { ...moored.pose };
+  pilot.drive({ forward: 1, strafe: 0 });
+  step(30);
+  ok(Math.hypot(moored.pose.e - from.e, moored.pose.n - from.n) > 1, `the tug did not move (${pilot.blocked})`);
+  // A closed swing bridge stops her; asked, it turns open in its time, and closes behind her.
+  const state = helm.bridges.rows.find((r) => r.id === 'state_street_bridge');
+  const across = { e: state.c[0], n: state.c[1], bearing: (Math.atan2(state.ue, state.un) / DEG + 90 + 360) % 360 };
+  const why = blockedAt({ ...fleet.nav, obstacles: helm.bridges.obstaclesNear(across.e, across.n, 50) }, craft, across.e, across.n, across.bearing,
+    { ground: () => -3, depth: false });
+  ok(why === 'the bridge is closed', `a closed bridge said: ${why}`);
+  moored.pose.e = state.c[0] - state.ue * 0 + Math.sin(across.bearing * DEG) * -90;
+  moored.pose.n = state.c[1] + Math.cos(across.bearing * DEG) * -90;
+  moored.pose.bearing = across.bearing;
+  step(5);
+  ok(helm.bridges.census.swinging === 1 && state.target === 90, 'the bridge ahead was not asked to open');
+  step(200, 0.1);
+  ok(state.angle === 90, `the bridge is at ${state.angle} degrees after 20 s`);
+  // Open, she passes on either side of the protection pier the span lies along (not through it).
+  const side = (k) => [across.e + state.ue * state.span * 0.3 * k, across.n + state.un * state.span * 0.3 * k];
+  for (const k of [-1, 1]) {
+    const stop = blockedAt({ ...fleet.nav, obstacles: helm.bridges.obstaclesNear(across.e, across.n, 50) }, craft, ...side(k), across.bearing,
+      { ground: () => -3, depth: false });
+    ok(!stop, `the open bridge still stops her (${k < 0 ? 'one' : 'other'} side: ${stop} at ${side(k).map((x) => x.toFixed(1))} heading ${across.bearing.toFixed(0)}, ${JSON.stringify(helm.bridges.obstaclesNear(across.e, across.n, 50).map((o) => o.id))})`);
+  }
+  ok(blockedAt({ ...fleet.nav, obstacles: helm.bridges.obstaclesNear(across.e, across.n, 50) }, craft, across.e, across.n, across.bearing,
+    { ground: () => -3, depth: false }) === 'the pier', 'the open span\'s protection pier does not stop her');
+  moored.pose.e += Math.sin(across.bearing * DEG) * 400; moored.pose.n += Math.cos(across.bearing * DEG) * 400;
+  step(200, 0.1);
+  ok(state.angle === 0 && !state.mesh, 'the bridge did not close behind her');
+  // Ashore: she lies where she was left while the visitor is near, and goes home once they are far.
+  pilot.leave({ land: false });
+  ok(!helm.held && !moored.helm, 'she is still held ashore');
+  cam.position.set(moored.pose.e + 20, 1.6, -moored.pose.n); cam.updateMatrixWorld();
+  step(3);
+  ok(Math.hypot(moored.pose.e - moored.rec.e, moored.pose.n - moored.rec.n) > 100, 'she went home with the visitor beside her');
+  cam.position.set(-3000, 1.6, 3000); cam.updateMatrixWorld();
+  step(3);
+  ok(moored.pose.e === moored.rec.e && moored.pose.n === moored.rec.n && helm.census.home === 1, 'she did not go home');
+  ok(helmProblems.length === 0, `helm problems: ${helmProblems.join('; ')}`);
+  fleet.dispose();
+}
 layer.dispose();
+
+// --- 4. nothing pops as the visitor walks up (T-3553, Kevin 2026-12-04) --------------------------
+// Walk up the main river from the west in 2 m steps at each detail: every hull's share of the near
+// template and of being drawn at all changes a little per step, never at a stroke; the near
+// template never holds more than its cap; and every drawn hull with masts has her lines.
+const { createFleet } = await import('../renderers/web/js/fleet.js');
+h = 16; sea = 'summer';
+for (const detail of ['full', 'balanced', 'light']) {
+  const probs = [];
+  const f = createFleet({ doc, terrain, problems: probs, detail, hour: () => 16, season: () => 'summer', fire: () => null },
+    { group: new THREE.Group(), census: { refused: 0 }, things: [] });
+  ok(probs.length === 0, `${detail}: ${probs.join('; ')}`);
+  const walkCam = new THREE.PerspectiveCamera(62, 16 / 9, 0.5, 28000);
+  const prev = new Map();
+  let worstNear = 0, worstFar = 0, steps = 0, linesMin = Infinity;
+  for (let e = -2600; e <= 1400; e += 2) {
+    walkCam.position.set(e, 3, -60); walkCam.lookAt(e + 100, 3, -60); walkCam.updateMatrixWorld();
+    f.update(0, walkCam);
+    steps++;
+    for (const v of f.vessels) {
+      if (v.rec.route) continue;   // the movers move on their own
+      const p = prev.get(v);
+      if (p) { worstNear = Math.max(worstNear, Math.abs(v.nearF - p.nearF)); worstFar = Math.max(worstFar, Math.abs(v.farF - p.farF)); }
+      prev.set(v, { nearF: v.nearF, farF: v.farF });
+    }
+    let near = 0;
+    for (const m of f.fleet.meshes.values()) if (m && m.mesh.name.endsWith('|near')) near += m.used;
+    ok(near <= ({ full: 22, balanced: 14, light: 8 })[detail], `${detail}: ${near} hulls in the near template at e=${e}`);
+    const rigged = f.vessels.filter((v) => v.drawn && v.char <= 0.5 && v.kind !== 'canal_boat').length;
+    if (rigged) linesMin = Math.min(linesMin, f.census.lines / rigged);
+  }
+  ok(worstNear < 0.2, `${detail}: a hull's share of the near template jumped ${worstNear.toFixed(2)} in one 2 m step (a pop)`);
+  ok(worstFar < 0.05, `${detail}: a hull's fade far off jumped ${worstFar.toFixed(2)} in one 2 m step (a pop)`);
+  ok(linesMin >= 8, `${detail}: only ${linesMin.toFixed(1)} line ends per drawn rigged hull (masts and rigging would be missing far off)`);
+  f.dispose();
+}
+
 console.log(`test_fleet_1871: OK — ${checks} checks; ${doc.vessels.length} vessels; triangles per template ${JSON.stringify(sizes)}`);

@@ -352,6 +352,19 @@ check('layout detection, button labels and per-device reassignment describe the 
   reloaded.observe(ps); reloaded.reset(); assert.equal(reloaded.label(0), '✕');
 });
 
+check('Back restores the dock after Examine opens a mounted card synchronously', () => {
+  let screen = 'dock', origin;
+  const row = { id: 'examine', read: () => { screen = 'inspect'; } };
+  const m = createNearbyMenu({
+    targets: () => [row], origin: () => null, leave: () => {},
+    show: () => { if (m.reading) origin = screen; },
+    readerClose: () => { screen = origin; },
+  });
+  m.open(); m.choose(row); m.back();
+  assert.equal(screen, 'dock');
+  assert.equal(m.view.focus, 'examine');
+});
+
 check('Nearby keeps the selected subject and restores it one level at a time', () => {
   let shown = 0, left = 0, read = 0, releases = 0;
   const subject = { id: 'lamp', title: 'Street lamp', rows: () => [{ id: 'read', read: () => read++ }] };
@@ -361,6 +374,20 @@ check('Nearby keeps the selected subject and restores it one level at a time', (
   assert.equal(m.view, null); assert.equal(read, 1);
   m.back(); assert.equal(m.view.focus, 'read');
   m.back(); assert.equal(m.view.focus, 'lamp'); assert.equal(releases, 1);
-  m.back(); assert.equal(left, 1); assert.equal(shown, 4); assert.equal(m.active, false);
+  m.back(); assert.equal(left, 1); assert.equal(shown, 5); assert.equal(m.active, false);
+});
+
+check('Nearby stays on the page after an action, and Back from a card an action opened comes back to it (T-3978)', () => {
+  let ran = 0, left = 0;
+  const greet = { id: 'greet', run: () => { ran++; } };
+  const ride = { id: 'ride', run: () => 'close' };
+  const person = { id: 'p', rows: () => [greet, ride] };
+  const m = createNearbyMenu({ targets: () => [person], show: () => {}, leave: () => left++, origin: () => null });
+  m.open(); m.choose(person); m.choose(greet);
+  assert.equal(ran, 1); assert.equal(m.active, true); assert.equal(m.view.focus, 'greet'); assert.equal(m.depth, 2);
+  assert.equal(m.adoptReading(), true); assert.equal(m.view, null); assert.equal(m.adoptReading(), false);
+  m.back(); assert.equal(m.reading, false); assert.equal(m.view.focus, 'greet');
+  m.adoptReading(); assert.equal(m.doneReading(), true); assert.equal(m.depth, 2);
+  m.choose(ride); assert.equal(m.active, false); assert.equal(left, 1);
 });
 console.log(`check_gamepad: ${checks.length} checks — ${checks.join('; ')}`);

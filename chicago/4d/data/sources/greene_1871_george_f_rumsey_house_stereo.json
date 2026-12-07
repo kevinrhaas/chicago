@@ -1,0 +1,29 @@
+{
+  "id": "greene_1871_george_f_rumsey_house_stereo",
+  "type": "photograph",
+  "citation": "P. B. Greene, stereograph of George F. Rumsey's house, inscribed in ink 'Geo Rumsey's Residence', from the series Views in Chicago & Vicinity Before and After the Fire (Chicago: P. B. Greene, photographer, 815 West Jackson Street, [1871]). The Newberry Library, Chicago, Midwest MS Barrett-Sandburg, Series 4, Box 5.",
+  "author": "P. B. (Plymon B.) Greene, photographer",
+  "date": "[before 9 October 1871] (the Newberry gives 1871; the house burned in the fire)",
+  "describes_date": "1871",
+  "repository": "The Newberry Library, through the CARLI digital collections (collection nby_chicago, item 1684, 'Views in Chicago & Vicinity before and after the Fire: George F. Rumsey House'); also on Wikimedia Commons as 'Views in Chicago & Vicinity before and after the Fire, George F. Rumsey House (NBY 1684).jpg'.",
+  "url": "https://collections.carli.illinois.edu/digital/collection/nby_chicago/id/1684",
+  "locator": "The left half of the card: the house across the street through the front yard's bare trees, behind a picket fence: a pavilion breaking forward at the west end with a bay window and round-headed upper windows; a two-tier arcaded verandah with a balustraded balcony across the rest of the front; a stair rising to it at the east; tall windows under cornice hoods; a bracketed cornice; a large square belvedere with paired round-headed windows and a bracketed cornice; a chimney.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A stereograph published about 1871 in the United States; public domain. The Newberry makes its digital collections available for any lawful purpose.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-04 (T-3955) from the CARLI IIIF image server at 2400 x 1204 px; the left half cropped to 1015 x 1050 px and committed as data/sources/assets/landmarks_1871_t3955/greene_1871_george_f_rumsey_house.jpg; a camera is solved on it in data/reference_views/george_f_rumsey_house_1871/.",
+  "note": "The house burned in the fire (Andreas vol. 2, p. 741, 'Ruins of George F. Rumsey's House'), so the photograph was made before it. The trees hide the front's east half and the sides.",
+  "what_it_supplies": [
+    "the front's massing: the pavilion, the verandah, the cornice and the belvedere",
+    "the windows, the verandah's arcades and balcony, the stair",
+    "heights through its solved camera at a reconstructed scale"
+  ],
+  "what_it_does_not_supply": [
+    "measured dimensions",
+    "the sides, the back and the depth",
+    "colour",
+    "the address (the directory and Andreas give it)"
+  ]
+}

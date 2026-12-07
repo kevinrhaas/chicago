@@ -199,6 +199,26 @@ const COVERAGE = [
   ['renderers/web/vendor/MANIFEST.sha256', NONE, 'the vendored files\' hashes for sha256sum -c, never fetched'],
   ['renderers/web/vendor/polecat-shell-0.6.3/', NONE, 'the shell the admin console alone loads: test_console.mjs checks its hashes'],
   // T-2685: the Observatory home page is not the walk; no smoke part loads it.
+  ['renderers/web/js/settings-app.js', [12, 13], 'the Settings tabs, units, controls help and display choices'],
+  ['renderers/web/js/places-viewer.js', NONE, 'the scan entry: test_places.mjs --browser'],
+  ['renderers/web/js/places-objects.js', NONE, 'the Places-only object catalog: test_places.mjs --browser'],
+  ['renderers/web/js/places-cleanup-editor.js', NONE, 'the Places-only cleanup editor'],
+  ['renderers/web/js/places-cleanup-replay.js', NONE, 'the Places-only replay player: test_places_cleanup_replay.mjs'],
+  ['renderers/web/js/places-cleanup-view.js', NONE, 'the Places-only view of original and refined meshes'],
+  ['renderers/web/js/places-drag.js', NONE, 'the Places-only arrangement drag input: test_places.mjs --browser'],
+  ['renderers/web/js/places-furniture.js', NONE, 'the Places-only shared furniture display and placement'],
+  ['renderers/web/js/places-furniture-data.js', NONE, 'the source-bound Places furniture catalog and plan: test_places.mjs'],
+  ['renderers/web/js/places.js', NONE, 'the scan record and collision grid: test_places.mjs --browser'],
+  ['renderers/web/css/places.css', NONE, 'the scan launcher and walkthrough chrome: test_places.mjs --browser'],
+  ['places/packages/', NONE, 'the scan packages: test_places.mjs --browser'],
+  ['places/recipes/', NONE, 'the prepared scan recipes and comparison cameras: Places bake and browser checks'],
+  ['places/furniture/', NONE, 'the shared Places model library and its reproducible source recipe'],
+  ['tools/places/', NONE, 'Places-only import and published browser checks: test_places.mjs --browser'],
+  ['tools/write_places.mjs', NONE, 'generates the separate Places routes: test_places.mjs'],
+  ['tools/test_places.mjs', NONE, 'the Places-only package and browser tests'],
+  ['tools/test_places_cleanup_replay.mjs', NONE, 'the Places-only replay regression'],
+  ['tools/test_matterpak_scan.py', NONE, 'the offline MatterPak scan and recipe tests'],
+  ['tools/smoke_budget.mjs', NONE, 'the test selector itself: smoke_budget.mjs --self-test'],
   ['renderers/web/portal/', NONE, 'the Observatory home page: test_portal_clips.mjs --browser, write_entry_pages --self-test'],
   ['data/comparisons/glessner/', NONE, 'isolated comparison data: qa_glessner_t2200.mjs'],
   // T-2265: the K01 component contract and the Glessner baseline measured against it.
@@ -358,6 +378,9 @@ const COVERAGE = [
   ['renderers/web/js/fleet.js', [2], 'the 1871 port\'s crowd of vessels, drawn as instances (T-3877)'],
   ['renderers/web/js/fleet-model.js', [2], 'the 1871 fleet\'s hull templates (T-3877)'],
   ['renderers/web/js/boat-pilot.js', [2], 'taking the helm of a vessel or a crossing boat (T-3612)'],
+  ['renderers/web/js/fleet-decks.js', [2], 'the 1871 moored hulls\' decks and gangways as ground (T-3553)'],
+  ['renderers/web/js/fleet-helm.js', [2], 'taking the helm of an 1871 hull, her hands and her way home (T-3553)'],
+  ['renderers/web/js/swing-bridges-1871.js', [2], 'the 1871 swing bridges turned for a held hull (T-3553)'],
   ['renderers/web/js/confidence.js', [2, 3, 6], 'the confidence view, its card and its menu'],
   ['data/frontage/', [2], 'the frontage records'],
   ['data/wharves/', [2], 'the wharf records'],
@@ -611,7 +634,17 @@ const COVERAGE = [
   ['data/landmarks/', [14], 'the landmarks tools/build_landmarks.py places, read by landmarks.js (T-3859)'],
   // T-3879: a landmark dressed to its photograph (the 1871 Union Depot), built by landmarks.js
   // through this module; the landmarks layer loads it at every door that draws landmarks.
+  // Every landmark wall's windows and doors, laid at load by landmarks.js (statically imported).
+  ['renderers/web/js/landmark-openings.js', [14], 'the landmarks\u2019 windows, doors and shop fronts, laid at load'],
   ['renderers/web/js/landmark-dress.js', [14], 'a landmark built to its picture: coursed K02 stone, openings, parapets (T-3879)'],
+  // T-3994: the made wear tile and its shader patch, loaded by landmarks.js (so at the /1904/ door
+  // part 14 boots) and by the 1871-only trains, horse cars, river front and dock heaps;
+  // tools/test_trains_1871.mjs holds the tile, the patch and the spoked wheel.
+  ['renderers/web/js/weathering.js', [14], 'wear on the plain-coloured stock, goods and landmarks (T-3994)'],
+  // T-3994 mapped them on touching: the dock heaps load with landmarks.js (statically) and the
+  // river front's goods with city-context.js through context.js, so part 14 is the one that boots them.
+  ['renderers/web/js/dock-heaps-1871.js', [14], 'the 1871 coal, lumber and cord-wood heaps on the docks (T-3947), loaded by landmarks.js'],
+  ['renderers/web/js/river-front-1871.js', [14], 'the 1871 river front\u2019s goods, drays and derricks (T-3947), loaded by city-context.js'],
   // T-2109/T-2213. Only a transmissive pane is replaced, and only Glessner's GLB carries one: /1904/.
   ['renderers/web/js/glass.js', [14], "Glessner's dark panes, their blinds and sheen (T-2213)"],
   ['data/street_grid/', [14], 'the 1904 carriageways, block faces, alleys and parcels'],
@@ -798,6 +831,7 @@ const COVERAGE = [
   ['tools/lay_trains_1871.py', NONE, 'the 1871 trains\u2019 writer \u2014 read by no renderer: its own --check in check.sh'],
   ['tools/test_trains_1871.mjs', NONE, 'the 1871 trains\u2019 test, run by check.sh'],
   ['tools/train_shots_1871.mjs', NONE, 'the 1871 trains\u2019 before-and-after camera (T-3945), a diagnostic'],
+  ['tools/fleet_shots_1871.mjs', NONE, 'the 1871 hulls\u2019 before-and-after camera (T-3553), a diagnostic'],
   // T-3887: the 1871 river tunnels, the Lake Tunnel and the crib mount only in 1871 (main.js,
   // YEAR === '1871'); the smoke body walks 1835 and never loads them. test_tunnels_1871.mjs
   // (check.sh) walks them; tunnel_shots_1871.mjs renders them.

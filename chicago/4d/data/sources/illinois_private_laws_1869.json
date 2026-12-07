@@ -1,0 +1,27 @@
+{
+  "id": "illinois_private_laws_1869",
+  "type": "legal",
+  "citation": "Private Laws of the State of Illinois, Passed by the Twenty-Sixth General Assembly, Convened January 4, 1869. Vol. I. Springfield, 1869.",
+  "author": "State of Illinois, General Assembly",
+  "date": "1869",
+  "describes_date": "the act of 10 March 1869 amending Chicago's revised charter of 1863, sec. 4: the city's twenty wards, in force through the fire of October 1871",
+  "repository": "Internet Archive, digitized in 2010 with funding from CARLI (Consortium of Academic and Research Libraries in Illinois)",
+  "url": "https://archive.org/details/lawsofstateofilliv11869illi",
+  "archived_url": "https://archive.org/download/lawsofstateofilliv11869illi/lawsofstateofilliv11869illi_djvu.txt",
+  "locator": "Vol. I, pp. 329-332, 'An act to amend an act entitled \"An act to reduce the charter of the city of Chicago, and the several acts amendatory thereof, into one act, and to revise the same,\" approved February 13, 1863' (in force March 10, 1869), sec. 4: 'The city of Chicago shall be divided into twenty wards, as follows'.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "An Illinois statute printed in 1869; public domain in the United States.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-05 (T-4016) in the Internet Archive's OCR text of the scan (the djvu.txt at archived_url), sec. 4 in full, the scanning errors corrected by reading the sense; the page images were not opened.",
+  "note": "Sec. 4 bounds each ward by street centres. The South Division: the First from the centre of the main river to the centre of Monroe Street; the Second, Monroe to Harrison; the Third, Harrison to Sixteenth; the Fourth south of Sixteenth and east of the centre of Clark Street 'and a line corresponding with the centre of the last named street, projected southerly' to the centre of Twenty-sixth Street (projected easterly to the lake); the Fifth east of that line and south of Twenty-sixth to the city limits; the Sixth south of Sixteenth and west of the Clark line to the limits. The Seventh to the Fifteenth lie in the West Division, the Sixteenth to the Twentieth in the North. T-4016 counts the 1871 city's South Division homes ward by ward against the census of 1870 and the canvass of 1871 (tools/count_1871_housing.py).",
+  "what_it_supplies": [
+    "Which division each of Chicago's twenty wards lay in, 1869 to 1871",
+    "The street centres bounding the South Division's six wards, and the West and North wards'"
+  ],
+  "what_it_does_not_supply": [
+    "Where the city limits ran (an earlier act sets them)",
+    "How many people, families or dwellings any ward held"
+  ]
+}

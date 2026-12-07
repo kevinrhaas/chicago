@@ -61,7 +61,73 @@ export function buildingClasses(rows) {
   };
 }
 
-export function selfTest() {
+function sceneStructuresMatch(structures, manifest) {
+  const expected = new Set(manifest.structure_ids);
+  if (structures.length !== expected.size) return false;
+  return structures.every(({ id, sidecar }) => {
+    const range = sidecar?.documented_range;
+    return expected.delete(id) && sidecar?.id === id && sidecar.scene === manifest.id
+      && sidecar.target_date === manifest.target_date && range?.from <= manifest.target_date
+      && (!range.to || manifest.target_date <= range.to);
+  });
+}
+
+function cityCensusMatches(census, baseCount, wallCount, riverCount) {
+  return Number.isSafeInteger(census.dropped) && census.dropped >= 0
+    && census.wallFronts === wallCount && census.riverLots === riverCount
+    && census.buildings === baseCount + wallCount + riverCount - census.dropped;
+}
+
+function townPopulationMatches(sceneId, inside, directory, observedHouseholds) {
+  if (inside.scene !== sceneId || directory.scene !== sceneId
+      || directory.residents_root !== `data/residents_${sceneId}`) return false;
+  const listed = new Set(directory.people.map(person => person.id));
+  const entries = [...inside.people, ...inside.care];
+  const homes = new Set(entries.map(entry => entry.home));
+  return entries.length > 0 && homes.size === observedHouseholds
+    && entries.every(entry => entry.home && listed.has(entry.person));
+}
+
+function foreignLayerResource(url, sceneId) {
+  const path = new URL(url).pathname;
+  const match = path.match(/\/data\/(?:humans\/instances\/|humans\/(?:inside|doors)_|residents_|street_grid\/)(\d{4})(?:[/.]|$)/)
+    ?? path.match(/\/data\/sidecars\/(\d{4})\/(?:people|residents_sources)\.json$/);
+  return Boolean(match && match[1] !== sceneId);
+}
+
+// Three calls onUpload after the GPU has received the attribute, immediately before
+// the production release callback discards its CPU array. Retain only the verdict
+// and version, so a missing, altered or unobserved channel still fails the test.
+function observeConfidence({ BufferGeometry, BufferAttribute }) {
+  const grades = new WeakSet(), uploads = new WeakMap();
+  const set = BufferGeometry.prototype.setAttribute, onUpload = BufferAttribute.prototype.onUpload;
+  function reconstructed(a) {
+    if (a.itemSize !== 1 || !a.count || !a.array) return false;
+    for (let i = 0; i < a.count; i++) {
+      const grade = a.getX(i);
+      if (!Number.isFinite(grade) || Math.abs(grade - 1) > 1e-6) return false;
+    }
+    return true;
+  }
+  BufferGeometry.prototype.setAttribute = function (name, attr) {
+    if (name === '_confidence') grades.add(attr);
+    return set.call(this, name, attr);
+  };
+  BufferAttribute.prototype.onUpload = function (callback) {
+    if (!grades.has(this)) return onUpload.call(this, callback);
+    return onUpload.call(this, function (...args) {
+      uploads.set(this, { version: this.version, valid: reconstructed(this) });
+      return callback.apply(this, args);
+    });
+  };
+  return attr => {
+    if (attr.array) return reconstructed(attr);
+    const read = uploads.get(attr);
+    return read?.version === attr.version && read?.valid === true;
+  };
+}
+
+export async function selfTest() {
   assert.deepEqual(deckAxis({ pts: [[0, 0], [12, 0], [12, 80], [0, 80]], y: 3.34 }),
     { start: [6, -2], end: [6, 82], unit: [0, 1], length: 84 });
   const turned = deckAxis({ pts: [[0, 0], [80, 0], [80, 12], [0, 12]], y: 3.34 });
@@ -73,7 +139,44 @@ export function selfTest() {
     buildings: [['a', 0, 0], ['b', 1, 0], ['c', 2, 0]] });
   assert.equal(rows[0].district, 'centre');
   assert.deepEqual(Object.values(buildingClasses(rows)).map(r => r.length), [1, 1, 1]);
-  console.log('CITY 1871 SELF-TEST PASS — rotated bridge traversal, y contract, packed placements and all district uses');
+  const census = { buildings: 9, wallFronts: 2, riverLots: 4, dropped: 3 };
+  assert.ok(cityCensusMatches(census, 6, 2, 4));
+  for (const key of Object.keys(census)) {
+    assert.ok(!cityCensusMatches({ ...census, [key]: census[key] + 1 }, 6, 2, 4));
+  }
+  const manifest = { id: '1871', target_date: '1871-10-08', structure_ids: ['same'] };
+  const sidecar = { id: 'same', scene: '1871', target_date: manifest.target_date,
+    documented_range: { from: '1860-01-01', to: '1871-10-09' } };
+  const matches = changed => sceneStructuresMatch([{ id: 'same', sidecar: { ...sidecar, ...changed } }], manifest);
+  assert.ok(matches({}));
+  assert.ok(!matches({ scene: '1904' }) && !matches({ documented_range: { from: '1872-01-01' } }));
+  assert.ok(!sceneStructuresMatch([], manifest));
+  const inside = { scene: '1871', people: [{ person: 'p', home: 'hall' }], care: [] };
+  const directory = { scene: '1871', residents_root: 'data/residents_1871', people: [{ id: 'p' }] };
+  assert.ok(townPopulationMatches('1871', inside, directory, 1));
+  assert.ok(!townPopulationMatches('1871', inside, directory, 2));
+  assert.ok(!townPopulationMatches('1871', { ...inside, scene: '1904' }, directory, 1));
+  assert.ok(!townPopulationMatches('1871', inside, { ...directory, residents_root: 'data/residents_1904' }, 1));
+  assert.ok(!townPopulationMatches('1871', inside, { ...directory, people: [{ id: 'other' }] }, 1));
+  for (const prefix of ['humans/instances/', 'humans/inside_', 'humans/doors_', 'residents_', 'street_grid/']) {
+    assert.ok(foreignLayerResource('https://local/data/' + prefix + '1904/index.json', '1871'));
+    assert.ok(!foreignLayerResource('https://local/data/' + prefix + '1871/index.json', '1871'));
+  }
+  const three = await import('../renderers/web/vendor/three-0.185.1/three.core.js');
+  const readGrade = observeConfidence(three);
+  for (const values of [[1, 1], [1, 0], [NaN]]) {
+    const attr = new three.Float32BufferAttribute(values, 1);
+    new three.BufferGeometry().setAttribute('_confidence', attr);
+    const expected = values.every(v => v === 1);
+    assert.equal(readGrade(attr), expected);
+    attr.onUpload(function () { this.array = null; });
+    attr.onUploadCallback();
+    assert.equal(attr.array, null);
+    assert.equal(readGrade(attr), expected);
+    attr.needsUpdate = true;
+    assert.equal(readGrade(attr), false);
+  }
+  console.log('CITY 1871 SELF-TEST PASS — bridges, placements, district uses, scene provenance and live/released confidence grades');
 }
 
 function parseArgs(args) {
@@ -169,14 +272,24 @@ async function run(opts) {
   const require = createRequire(import.meta.url);
   const { chromium } = require('playwright');
   fs.mkdirSync(opts.out, { recursive: true });
-  const snapshotPaths = ['data/scenes/1871.json', 'data/context/1871.json', 'data/context/1871/kit.glb',
+  const snapshotPaths = ['data/scenes/1871.json', 'data/humans/instances/1871/index.json',
+    'data/humans/inside_1871.json', 'data/sidecars/1871/people.json',
+    'data/context/1871/quay_access.json', 'data/context/1871/river_front_1871.json', 'data/context/1871/street_walls.json', 'data/context/1871.json', 'data/context/1871/kit.glb',
     'data/context/1871/kit.json', 'data/context/1871/generated-assets.json',
     'data/context/1871/streets.glb', 'data/context/1871/bridges.glb', 'data/context/1871/rail.glb',
     'data/terrain/epochs/e1871_prefire/heightfield.json', 'data/terrain/epochs/e1871_prefire/heightfield.bin',
-    'walk/js/main.js', 'walk/js/city-context.js', 'walk/js/street-surfaces-1871.js', 'walk/js/walker.js',
+    'walk/js/main.js', 'walk/js/context.js', 'walk/js/quay-access-1871.js', 'walk/js/city-context.js', 'walk/js/street-surfaces-1871.js', 'walk/js/walker.js',
     'walk/js/world.js', 'walk/js/time-of-day.js'];
   const snapshot = () => Object.fromEntries(snapshotPaths.map(rel => [rel,
     createHash('sha256').update(fs.readFileSync(path.join(opts.root, rel))).digest('hex')]));
+  const readData = file => JSON.parse(fs.readFileSync(path.join(opts.root, 'data', file), 'utf8'));
+  const manifest = readData('scenes/1871.json');
+  const rawDecks = readData('context/1871.json').walk_decks;
+  const accessIds = readData('context/1871/quay_access.json').routes.map(r => r.id);
+  const humanIndex = readData('humans/instances/1871/index.json');
+  const town = readData('humans/inside_1871.json'), directory = readData('sidecars/1871/people.json');
+  const wallCount = readData('context/1871/street_walls.json').fill.length;
+  const riverCount = readData('context/1871/river_front_1871.json').buildings.length;
   const report = { date: new Date().toISOString(), root: opts.root, viewport: opts.viewport, tiers: opts.tiers,
     completeDetailCoverage: ['light', 'balanced', 'full'].every(tier => opts.tiers.includes(tier)), snapshot: snapshot(),
     method: 'Published /1871/ actual app; own dated terrain; three detail tiers; real walker bridge traversal, quay access and building collision; same-frame confidence readback. Instances counted per selected batch, not occlusion-visible roofs. Driver GPU draws and submitted triangles; Chromium heap only, no GPU-memory or hardware-frame-time claim.',
@@ -197,23 +310,49 @@ async function run(opts) {
       const page = await ctx.newPage(); page.setDefaultTimeout(90_000);
       const row = { viewport: vp, errors: [], failedResponses: [], failedRequests: [], frames: [] };
       report.viewports.push(row);
+      const layerRequests = new Set();
+      page.on('request', req => {
+        const url = req.url();
+        if (new URL(url).pathname.includes('/data/')) layerRequests.add(url);
+      });
+      let confidenceReader;
+      // Wait until the shared page has installed its import map, then observe Three
+      // before main creates scene geometry. All module responses remain unmodified.
+      await page.route('**/js/main.js', async route => {
+        try {
+          const map = page.locator('script[type="importmap"]');
+          await map.waitFor({ state: 'attached' });
+          const three = await map.evaluateHandle(el => {
+            const specifier = JSON.parse(el.textContent).imports.three;
+            return import(new URL(specifier, el.baseURI).href);
+          });
+          confidenceReader = await page.evaluateHandle(observeConfidence, three);
+        } finally { await route.continue(); }
+      }, { times: 1 });
       page.on('pageerror', error => row.errors.push(error.message));
       page.on('response', response => { if (response.status() >= 400) row.failedResponses.push({ url: response.url(), status: response.status() }); });
       page.on('requestfailed', request => row.failedRequests.push({ url: request.url(), error: request.failure()?.errorText }));
       try {
         const start = Date.now();
         await page.goto(`http://127.0.0.1:${server.address().port}/1871/?detail=light&seed=3654`, { waitUntil: 'domcontentloaded' });
-        await page.waitForFunction(() => window.__chicago4d?.ready || window.__chicago4d?.error, null, { timeout: 240_000 });
+        await page.waitForFunction(() => window.__chicago4d?.ready || window.__chicago4d?.error, null, { timeout: 240_000, polling: 250 });
         const bootError = await page.evaluate(() => window.__chicago4d?.error);
         if (bootError) throw Error(bootError);
-        await page.waitForFunction(() => ['welcome', 'world'].includes(window.__chicago4d?.welcome?.state), null, { timeout: 90_000 });
+        // The city has produced its real boot frame. Hold the renderer during the
+        // welcome UI just as during the stationary readings below; the welcome
+        // still has to reach its real state under the original deadline.
+        await page.evaluate(() => {
+          const a = window.__chicago4d;
+          a.renderer.setAnimationLoop(null);
+          a.setAnimationHold(true);
+        });
+        await page.waitForFunction(() => ['welcome', 'world'].includes(window.__chicago4d?.welcome?.state), null, { timeout: 90_000, polling: 250 });
         row.bootMs = Date.now() - start;
         await page.evaluate(() => {
           const a = window.__chicago4d;
           if (a.error) throw Error(a.error);
           if (a.welcome.state === 'welcome') a.welcome.enter('spawn');
           document.exitPointerLock?.(); document.getElementById('control-help-gotit')?.click();
-          a.renderer.setAnimationLoop(null); a.setAnimationHold(true);
         });
         await page.waitForFunction(() => document.getElementById('gate')?.hidden === true, null, { timeout: 15_000 });
         await page.evaluate(installReadings);
@@ -224,7 +363,8 @@ async function run(opts) {
             seasonHidden: document.getElementById('row-season')?.hidden,
             sceneDayLabel: document.querySelector('#s-season option[value="summer"]')?.textContent,
             fallLabel: document.querySelector('#s-season option[value="fall"]')?.textContent,
-            kind: c.doc?.kind, layers: a.sceneLayers, structures: [...a.registry].map(([id, r]) => ({ id, sidecar: r.sidecar })),
+            kind: c.doc?.kind, quayAccessIds: c.quayAccessIds, layers: a.sceneLayers, structures: [...a.registry].map(([id, r]) => ({ id, sidecar: r.sidecar })),
+            humanRecords: a.humans.records.map(r => ({ id: r.id, scene: r.scene })), townHouseholds: a.town1871?.households,
             census: c.census, doc: c.doc, problems: a.problems, streetLines: c.streetLines?.().length ?? 0,
             overflow: document.documentElement.scrollWidth > innerWidth };
         });
@@ -237,10 +377,19 @@ async function run(opts) {
           `${vp.name}: the Season setting is offered, fall naming the scene's own 8 October`);
         check(row.boot.epoch === 'e1871_prefire' && row.boot.loadedEpoch === 'e1871_prefire', `${vp.name}: dedicated pre-fire terrain loaded`);
         check(row.boot.kind === 'city_context_1871', `${vp.name}: 1871 context document loaded`);
-        check(row.boot.structures.length === 0, `${vp.name}: context baseline imports no later named structures`);
-        check(row.boot.layers.every(layer => !['humans', 'residents', 'street_grid'].includes(layer)), `${vp.name}: no other year's people or Prairie Avenue grid`);
-        check(buildings.length >= 10_000 && row.boot.census.buildings === buildings.length + (row.boot.census.wallFronts ?? 0) - row.boot.census.dropped,
-          `${vp.name}: entire-city building census reaches the renderer (${row.boot.census.buildings}, with ${row.boot.census.wallFronts ?? 0} T-3804 street-wall fronts)`);
+        check(sceneStructuresMatch(row.boot.structures, manifest), `${vp.name}: registry matches the published structure IDs, scene and date ranges`);
+        const seen = [...layerRequests];
+        row.foreignLayerRequests = seen.filter(url => foreignLayerResource(url, manifest.id));
+        check(JSON.stringify([...row.boot.layers].sort()) === JSON.stringify([...manifest.layers].sort())
+          && humanIndex.scene === manifest.id && row.boot.humanRecords.every(r => r.scene === manifest.id)
+          && JSON.stringify(row.boot.humanRecords.map(r => r.id).sort()) === JSON.stringify([...humanIndex.instances].sort())
+          && seen.some(url => new URL(url).pathname.endsWith('/data/humans/instances/1871/index.json'))
+          && !row.foreignLayerRequests.length, `${vp.name}: declared layers and scene-specific human, resident and street-grid resources`);
+        check(seen.some(url => new URL(url).pathname.endsWith('/data/humans/inside_1871.json'))
+          && townPopulationMatches(manifest.id, town, directory, row.boot.townHouseholds),
+          `${vp.name}: ${town.people.length} townspeople and ${town.care.length} dependants belong to the active resident directory and ${row.boot.townHouseholds} loaded households`);
+        check(buildings.length >= 10_000 && cityCensusMatches(row.boot.census, buildings.length, wallCount, riverCount),
+          `${vp.name}: city census includes ${buildings.length} base rows, ${wallCount} street-wall fronts and ${riverCount} river lots, less ${row.boot.census.dropped} overlaps`);
         check(Object.keys(row.boot.census.styleCounts).length >= 8 && Object.keys(row.boot.census.districtCounts).length >= 6,
           `${vp.name}: varied forms in multiple districts`);
         check(Object.values(uses).every(rows => rows.length > 0), `${vp.name}: commercial, residential and industrial forms present`);
@@ -299,7 +448,7 @@ async function run(opts) {
           }
         }
         // Same camera, same paused world: hide every reconstructed surface and restore it.
-        row.confidence = await page.evaluate(stand => {
+        row.confidence = await page.evaluate(({ stand, readGrade }) => {
           const a = window.__chicago4d, q = window.__city1871Read;
           q.stand(stand); a.confidence.set(false); a.confidence.setHidden('reconstructed', false);
           const original = q.frame();
@@ -307,20 +456,28 @@ async function run(opts) {
           const hiddenPick = a.contextCity.pickAt(null, a.camera);
           a.confidence.setHidden('reconstructed', false); const restored = q.frame();
           const diff = (x, y) => { let changed = 0; for (let i = 0; i < x.length; i += 4) if (Math.max(...[0, 1, 2].map(k => Math.abs(x[i + k] - y[i + k]))) > 8) changed++; return changed; };
-          let withoutChannel = 0, wrongGrade = 0;
-          a.contextCity.group.traverse(o => { if (!o.isMesh) return; const attr = o.geometry.getAttribute('_confidence');
-            if (!attr) withoutChannel++; else for (let i = 0; i < attr.count; i++) if (Math.abs(attr.getX(i) - 1) > 1e-6) { wrongGrade++; break; } });
+          const missingChannels = [], invalidGrades = [];
+          let liveGrades = 0, releasedGrades = 0;
+          a.contextCity.group.traverse(o => {
+            if (!o.isMesh) return;
+            const attr = o.geometry.getAttribute('_confidence');
+            if (!attr) { missingChannels.push(o.name); return; }
+            if (attr.array) liveGrades++;
+            else releasedGrades++;
+            if (!readGrade(attr)) invalidGrades.push(o.name);
+          });
           const hit = a.contextCity.pickAt(null, a.camera);
           a.contextCity.group.visible = false;
           const hiddenLayerPick = a.contextCity.pickAt(null, a.camera);
           a.contextCity.group.visible = true;
           return { pixels: original.pixels.length / 4, changed: diff(original.pixels, hidden.pixels), restoredChanged: diff(original.pixels, restored.pixels),
-            withoutChannel, wrongGrade, hiddenPick: hiddenPick?.id ?? null, hiddenLayerPick: hiddenLayerPick?.id ?? null,
+            missingChannels, invalidGrades, liveGrades, releasedGrades, hiddenPick: hiddenPick?.id ?? null, hiddenLayerPick: hiddenLayerPick?.id ?? null,
             pick: hit ? { id: hit.id, record: hit.record } : null };
-        }, stands.find(s => s.name === 'commercial'));
+        }, { stand: stands.find(s => s.name === 'commercial'), readGrade: confidenceReader });
         check(row.confidence.changed > row.confidence.pixels * .01 && row.confidence.restoredChanged < row.confidence.pixels * .001,
           `${vp.name}: hiding reconstructed geometry changes pixels and restores the same frame`);
-        check(!row.confidence.withoutChannel && !row.confidence.wrongGrade, `${vp.name}: buildings and infrastructure retain reconstructed channels`);
+        check(row.confidence.liveGrades + row.confidence.releasedGrades > 0
+          && !row.confidence.missingChannels.length && !row.confidence.invalidGrades.length, `${vp.name}: buildings and infrastructure retain reconstructed channels`);
         check(!row.confidence.hiddenPick && !row.confidence.hiddenLayerPick,
           `${vp.name}: hidden context cannot intercept inspection`);
         check(row.confidence.pick?.record?.sidecar?.placement?.position_confidence === 'reconstructed'
@@ -445,6 +602,11 @@ async function run(opts) {
               remaining: Math.hypot(s.e - end[0], s.n - end[1]), finalFloor: s.groundY };
           });
         }, (doc.walk_decks ?? []).filter(deck => deck.kind === 'quay'));
+        const withoutAccess = ({ access_path, ...deck }) => deck;
+        check(JSON.stringify((doc.walk_decks ?? []).map(withoutAccess)) === JSON.stringify(rawDecks.map(withoutAccess)),
+          `${vp.name}: all original docks, bridges, heights and floor polygons are unchanged`);
+        check(accessIds.length > 0 && JSON.stringify(row.boot.quayAccessIds) === JSON.stringify(accessIds),
+          `${vp.name}: exact published quay access revision loaded`);
         const failedQuays = row.quays.filter(q => q.error || !q.dryStart || !q.feetSupported || q.remaining >= .6
           || Math.abs(q.floor - q.y) > .03 || Math.abs(q.finalFloor - q.y) > .03);
         check(row.quays.length > 0 && !failedQuays.length,
@@ -533,6 +695,6 @@ async function run(opts) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (process.argv.includes('--self-test')) selfTest();
+  if (process.argv.includes('--self-test')) await selfTest();
   else await run(parseArgs(process.argv.slice(2)));
 }

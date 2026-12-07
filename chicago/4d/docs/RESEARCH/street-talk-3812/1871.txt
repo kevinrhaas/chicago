@@ -164,6 +164,44 @@ german_woman remark | My husband says next year we buy the lot. Next year, alway
 german_woman remark | The children speak English in the street and German at the table. That is how I want it.
 german_woman remark fall | The cabbage is in. Now we make the sauerkraut for the winter.
 
+## mannered_boy
+# The owner, 2026-12-03: "i suppose 1871 children would be like C". The city's children, written
+# for 1871 from the same common knowledge as the rest of this file; nobody foresees the fire.
+mannered_boy greet@morning | Good morning, sir. I'm going to school, honest I am.
+mannered_boy greet@afternoon | Good afternoon. Do you want to see the bridge swing? A schooner's coming.
+mannered_boy greet@evening | Good evening. I have to be home before the lamps are lit.
+mannered_boy greet | How do you do? Mother says I'm to say that to everybody.
+mannered_boy greet | Hello! Have you been through the tunnel? It's dark as a well.
+mannered_boy remark@morning | The milk wagon came by before it was light. I heard the cans.
+mannered_boy remark | I walked under the whole river in the tunnel and never got wet.
+mannered_boy remark | The sidewalk goes up three steps and down four. I count them every time.
+mannered_boy remark | Father took me to the lake front to see the White Stockings. They won.
+mannered_boy remark | Wood's Museum has wax figures that look as if they're about to speak.
+mannered_boy remark | When the fire bell rings, we run to the corner to see the engine go by.
+mannered_boy remark | The horse car is a nickel. I walk and keep the nickel.
+mannered_boy remark summer | It hasn't rained in ever so long. The dust gets in your teeth.
+mannered_boy remark summer | We went to Lincoln Park to see the swans. One of them hissed at me.
+mannered_boy remark fall | The leaves are all dry and crackly. They crunch like paper.
+mannered_boy remark winter | The river's frozen hard enough to skate, but Father says I mustn't.
+
+## mannered_girl
+mannered_girl greet@morning | Good morning. I'm to fetch the bread, and come straight back.
+mannered_girl greet@afternoon | Good afternoon. Are you visiting the city? I live just there.
+mannered_girl greet@evening | Good evening. Mother will be looking for me.
+mannered_girl greet | How do you do? I can say my letters backwards.
+mannered_girl greet | Hello. I'm not to talk to strangers, but you look kind.
+mannered_girl remark@morning | Lessons at nine, and I haven't learned my piece yet.
+mannered_girl remark | Mother took me to Field and Leiter's. I wasn't to touch anything.
+mannered_girl remark | The river smells dreadful. Father says the canal will make it better.
+mannered_girl remark | I'm sewing a sampler. It's taken me all year and it's only half done.
+mannered_girl remark | Grandmother came all the way on the cars from New York. Two whole days.
+mannered_girl remark | The organ grinder has a monkey in a red coat. He took off his hat to me.
+mannered_girl remark | I'm to wear my best boots on Sunday, and not step in the mud.
+mannered_girl remark summer | It's so dry the garden's all gone brown. Mother waters the roses at night.
+mannered_girl remark summer | We had lemonade on the steps, and the ice came all the way from the lake.
+mannered_girl remark fall | School's begun again. I have a new slate and a new pencil.
+mannered_girl remark winter | My fingers are so cold I can't feel my muff.
+
 ## conversations
 # The 1904 conversations whose every turn an 1871 pair could say, word for word (recorded already).
 

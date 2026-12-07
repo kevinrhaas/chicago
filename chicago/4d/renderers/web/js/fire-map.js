@@ -123,6 +123,14 @@ export function createFireMap(doc) {
   const zoneAt0 = (z, e, n) => e >= z.e0 && e <= z.e1 && n >= z.n0 && n <= z.n1 && inside(e, n, z.poly);
   const zoneAt = (e, n) => zones.find((z) => zoneAt0(z, e, n)) ?? null;
   const isSpared = (e, n) => spared.some((s) => (e - s.e) ** 2 + (n - s.n) ** 2 <= s.r * s.r);
+  // T-3917: the buildings blown up with gunpowder to stop the fire (`blasts`: Harrison Street on
+  // the Monday morning), each by its building's id, at the minute it went down.
+  const blasts = new Map();
+  for (const b of doc.blasts ?? []) {
+    const t = minutesOf(b.t);
+    if (!Number.isFinite(t)) continue;
+    for (const id of b.buildings ?? []) blasts.set(String(id), t);
+  }
   // The hours are laid on a triangulation of the timed places, in a frame where the
   // across-wind distance counts `stretch` times (the front runs down the gale), and read
   // linearly within each triangle: the hour at a timed place is its own, and between two
@@ -184,6 +192,9 @@ export function createFireMap(doc) {
     doc, zones, controls, spared, wind, model, survivors, fates,
     start: minutesOf(doc.start), end: minutesOf(doc.end), rain: minutesOf(doc.rain?.t),
     zoneAt, isSpared, hourAt, catchAt, pins,
+    /** T-3917: the minute a building (by its id) was blown up with powder, or null. */
+    blastAt: (key) => (key !== null && blasts.has(String(key)) ? blasts.get(String(key)) : null),
+    blasts,
     /** A named structure's fate: 'survives', 'walls_stand', 'roof_burns' or 'collapses' (null: by its build). */
     fateOf: (id) => fates[id] ?? null,
   };
@@ -224,6 +235,16 @@ export function burnState(kind, m, model = {}, { wallsFall = false, rainAfter = 
   return { heat: heat * damp, char: smooth((m - 2) / (p.full_min * 0.8)), fall, roof,
     embers: embers * damp, smoke: 1 - smooth((m - p.full_min) / p.smoke_min),
     ash: smooth((after - p.embers_min) / ASH_MIN) };
+}
+
+/**
+ * T-3917: a building blown up with powder `m` minutes ago (negative: not yet): down at once to a
+ * heap, unburnt by the blast itself (the dust and smoke of it over in a few minutes). Whatever it
+ * was before (alight or not) is burnState's; from the blast on it is this.
+ */
+export function blownState(m) {
+  if (!Number.isFinite(m) || m < 0) return null;
+  return { heat: 0, char: 0.35, fall: 1, roof: 1, embers: 0, smoke: 0.55 * (1 - smooth(m / 6)), ash: 0 };
 }
 
 /**

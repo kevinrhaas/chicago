@@ -1,0 +1,901 @@
+{
+  "id": "new_england_congregational_church_1871",
+  "phase": "church_1867_1871",
+  "name": "The New England Congregational Church, Dearborn and White Streets",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/new_england_congregational_church_1871__church_1867_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "newberry_lovejoy_foster_1871_new_england_church"
+    ]
+  },
+  "documented_range": {
+    "from": "1867-02-07",
+    "to": "1871-10-09",
+    "confidence": "attested",
+    "sources": [
+      "andreas_1885_v2"
+    ],
+    "note": "From its dedication, 7 February 1867, to the fire of 9 October 1871 (Andreas vol. 2, p. 429)."
+  },
+  "change_note": "",
+  "placement": {
+    "local_e": 694.1,
+    "local_n": 1330.5,
+    "rotation_deg": 359.1,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871",
+      "ruger_1868_chicago_panorama"
+    ],
+    "position_note": "At 'the corner of White and Dearborn streets' (Andreas) and 'Dearborn, cor. White' (the directory). Which corner is not in the words. The plate draws the front with its doorway and rose window to the right and a long side running away to the left with the transept's rose-windowed gable at its far end, a walk along both, so the front and that side each face a street; Ruger (1868) draws the church a block south of Unity Church's twin spires with its long axis east and west and the transept's rose window to the north. Both fit the south-east corner, the front to Dearborn Street and the north side, with the transept, along White Street; the north-east corner (the research massing's choice) fits neither picture. Its front on the east building line of Dearborn Street and its transept's north end on the south building line of White Street, each 11 m off the 1871 plan's centrelines (data/context/1871.json junction Dearborn/White at local E 683.1 N 1371.5), the nave's side set back the transept's 5 m projection. The footprint's origin is local E 694.1 N 1330.5.",
+    "symbolic_location": "South-east corner of Dearborn and White Streets, North Side, its front to Dearborn Street, its side along White Street.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        5.0
+      ],
+      [
+        15.7,
+        5.0
+      ],
+      [
+        15.7,
+        0.86
+      ],
+      [
+        26.1,
+        0.86
+      ],
+      [
+        26.1,
+        5.0
+      ],
+      [
+        30.0,
+        5.0
+      ],
+      [
+        30.0,
+        9.0
+      ],
+      [
+        35.0,
+        9.0
+      ],
+      [
+        35.0,
+        21.0
+      ],
+      [
+        30.0,
+        21.0
+      ],
+      [
+        30.0,
+        25.0
+      ],
+      [
+        26.1,
+        25.0
+      ],
+      [
+        26.1,
+        29.14
+      ],
+      [
+        15.7,
+        29.14
+      ],
+      [
+        15.7,
+        25.0
+      ],
+      [
+        0,
+        25.0
+      ],
+      [
+        0,
+        19.4
+      ],
+      [
+        -1.0,
+        19.4
+      ],
+      [
+        -1.0,
+        10.6
+      ],
+      [
+        0,
+        10.6
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "andreas_1885_v2_north_division_plates",
+      "newberry_lovejoy_foster_1871_new_england_church"
+    ],
+    "note": "The cruciform plan is Andreas's and the stereograph's. The nave's 20-m front is reconstructed (no source gives a size); on it the stereograph's solved camera reads the great arch standing 1 m forward of the gable, and the transept 10.4 m wide, standing 15.7 m back from the front and 4.1 m out from the side. The nave's and the chancel's length east of the transept are reconstructed."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "inferred",
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "andreas_1885_v2_north_division_plates",
+            "andreas_1885_v2"
+          ],
+          "note": "'This elegant church-edifice was destroyed by the great fire of 1871' (Andreas vol. 2, p. 429); the plate of the ruin shows the gables standing."
+        },
+        "blocks": [
+          {
+            "name": "the nave, its great gable to Dearborn Street",
+            "box": [
+              0.0,
+              5.0,
+              30.0,
+              25.0
+            ],
+            "storeys": [
+              8.4
+            ],
+            "wall": "limestone_rubble",
+            "trim": "stone_trim",
+            "water_table": 0.5,
+            "cornice": {
+              "kind": "light",
+              "proj": 0.3,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 15.7,
+              "eave": 0.45,
+              "covering": "slate",
+              "ridge": "x"
+            },
+            "faces": {
+              "W": {
+                "bays": {
+                  "at": [
+                    1.6,
+                    18.4
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "pointed",
+                    "w": 0.9,
+                    "h": 3.0,
+                    "sill": 2.0,
+                    "hood": "none"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 0.6,
+                    "w": 1.2,
+                    "proj": 0.9,
+                    "joints": false
+                  },
+                  {
+                    "s": 19.4,
+                    "w": 1.2,
+                    "proj": 0.9,
+                    "joints": false
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "at": [
+                    16.83,
+                    17.67,
+                    19.93,
+                    20.77,
+                    23.03,
+                    23.87,
+                    26.13,
+                    26.97
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "pointed",
+                    "w": 0.6,
+                    "h": 3.0,
+                    "sill": 3.6,
+                    "hood": "none"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 29.6,
+                    "w": 0.7,
+                    "proj": 0.6,
+                    "joints": false
+                  },
+                  {
+                    "s": 25.0,
+                    "w": 0.7,
+                    "proj": 0.6,
+                    "joints": false
+                  },
+                  {
+                    "s": 21.9,
+                    "w": 0.7,
+                    "proj": 0.6,
+                    "joints": false
+                  },
+                  {
+                    "s": 18.8,
+                    "w": 0.7,
+                    "proj": 0.6,
+                    "joints": false
+                  },
+                  {
+                    "s": 15.7,
+                    "w": 0.7,
+                    "proj": 0.6,
+                    "joints": false
+                  }
+                ]
+              },
+              "S": {
+                "bays": {
+                  "at": [
+                    3.03,
+                    3.87,
+                    6.13,
+                    6.97,
+                    9.23,
+                    10.07,
+                    12.33,
+                    13.17
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "pointed",
+                    "w": 0.6,
+                    "h": 3.0,
+                    "sill": 3.6,
+                    "hood": "none"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 0.4,
+                    "w": 0.7,
+                    "proj": 0.6,
+                    "joints": false
+                  },
+                  {
+                    "s": 5.0,
+                    "w": 0.7,
+                    "proj": 0.6,
+                    "joints": false
+                  },
+                  {
+                    "s": 8.1,
+                    "w": 0.7,
+                    "proj": 0.6,
+                    "joints": false
+                  },
+                  {
+                    "s": 11.2,
+                    "w": 0.7,
+                    "proj": 0.6,
+                    "joints": false
+                  },
+                  {
+                    "s": 14.3,
+                    "w": 0.7,
+                    "proj": 0.6,
+                    "joints": false
+                  }
+                ],
+                "confidence": "reconstructed"
+              },
+              "E": "blank"
+            },
+            "confidence": "attested",
+            "sources": [
+              "newberry_lovejoy_foster_1871_new_england_church"
+            ],
+            "note": "The nave of rough Athens marble under its steep slate roof as the stereograph draws it through its solved camera: the great gable to Dearborn Street rising to 24 m, buttressed at its corners, and the low side wall to White Street with its pointed windows, 8.4 m to the eave."
+          },
+          {
+            "name": "the great arch of the front, round the doorway and the rose window",
+            "box": [
+              -1.0,
+              10.6,
+              0.0,
+              19.4
+            ],
+            "storeys": [
+              8.4
+            ],
+            "wall": "limestone_rubble",
+            "trim": "stone_trim",
+            "water_table": 0.5,
+            "cornice": {
+              "kind": "light",
+              "proj": 0.15,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 7.6,
+              "eave": 0.2,
+              "covering": "stone_trim",
+              "ridge": "x"
+            },
+            "faces": {
+              "W": {
+                "bays": {
+                  "n": 1
+                },
+                "storeys": [
+                  {
+                    "kind": "door_pointed",
+                    "w": 2.6,
+                    "h": 5.8,
+                    "sill": 0.3,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "N": "blank",
+              "S": "blank",
+              "E": "none"
+            },
+            "confidence": "attested",
+            "sources": [
+              "newberry_lovejoy_foster_1871_new_england_church"
+            ],
+            "note": "The deep pointed arch on the front's middle, 16 m to its crown, framing the doorway with its gabled hood and the great rose window over it, as the stereograph draws it; built as a stone frame standing a metre forward of the gable."
+          },
+          {
+            "name": "the transept, its rose-windowed gable to White Street",
+            "box": [
+              15.7,
+              0.86,
+              26.1,
+              29.14
+            ],
+            "storeys": [
+              8.4
+            ],
+            "wall": "limestone_rubble",
+            "trim": "stone_trim",
+            "water_table": 0.5,
+            "cornice": {
+              "kind": "light",
+              "proj": 0.3,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 12.3,
+              "eave": 0.45,
+              "covering": "slate",
+              "ridge": "y"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "n": 1
+                },
+                "storeys": [
+                  {
+                    "kind": "door_pointed",
+                    "w": 1.8,
+                    "h": 4.4,
+                    "sill": 0.4,
+                    "hood": "arch"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 0.5,
+                    "w": 1.0,
+                    "proj": 0.7,
+                    "joints": false
+                  },
+                  {
+                    "s": 9.9,
+                    "w": 1.0,
+                    "proj": 0.7,
+                    "joints": false
+                  }
+                ]
+              },
+              "S": {
+                "bays": {
+                  "n": 1
+                },
+                "storeys": [
+                  {
+                    "kind": "door_pointed",
+                    "w": 1.8,
+                    "h": 4.4,
+                    "sill": 0.4,
+                    "hood": "arch"
+                  }
+                ],
+                "confidence": "reconstructed"
+              },
+              "W": {
+                "bays": {
+                  "at": [
+                    1.6,
+                    22.68
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "pointed",
+                    "w": 1.0,
+                    "h": 3.4,
+                    "sill": 3.4,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "at": [
+                    1.6,
+                    22.68
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "pointed",
+                    "w": 1.0,
+                    "h": 3.4,
+                    "sill": 3.4,
+                    "hood": "arch"
+                  }
+                ],
+                "confidence": "reconstructed"
+              }
+            },
+            "confidence": "attested",
+            "sources": [
+              "newberry_lovejoy_foster_1871_new_england_church"
+            ],
+            "note": "The transept, its end gable to White Street with a rose window over a pointed doorway, its roof's ridge at 20.7 m, as the stereograph draws it through its solved camera; the south end is built as the north (reconstructed)."
+          },
+          {
+            "name": "the chancel behind the transept",
+            "box": [
+              30.0,
+              9.0,
+              35.0,
+              21.0
+            ],
+            "storeys": [
+              7.0
+            ],
+            "wall": "limestone_rubble",
+            "trim": "stone_trim",
+            "water_table": 0.5,
+            "cornice": {
+              "kind": "light",
+              "proj": 0.3,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 7.0,
+              "eave": 0.35,
+              "covering": "slate",
+              "ridge": "x"
+            },
+            "faces": {
+              "E": {
+                "bays": {
+                  "n": 1
+                },
+                "storeys": [
+                  {
+                    "kind": "pointed",
+                    "w": 2.2,
+                    "h": 4.6,
+                    "sill": 1.4,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "S": "blank",
+              "N": "blank",
+              "W": "none"
+            },
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_north_division_plates",
+              "andreas_1885_v2"
+            ],
+            "note": "The chancel of the cruciform church (Andreas), which no picture shows; its size is reconstructed."
+          }
+        ],
+        "towers": [
+          {
+            "name": "the stone cross on the gable's apex",
+            "at": [
+              0.2,
+              15.0
+            ],
+            "z0": 24.1,
+            "plan": "square",
+            "wall": "limestone_rubble",
+            "stages": [
+              {
+                "w": 0.35,
+                "h": 2.0,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "attested",
+            "sources": [
+              "newberry_lovejoy_foster_1871_new_england_church"
+            ],
+            "note": "The cross on the front gable's apex, as the stereograph draws it."
+          },
+          {
+            "name": "the stone cross on the gable's apex",
+            "at": [
+              20.9,
+              28.94
+            ],
+            "z0": 20.7,
+            "plan": "square",
+            "wall": "limestone_rubble",
+            "stages": [
+              {
+                "w": 0.35,
+                "h": 2.0,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "attested",
+            "sources": [
+              "newberry_lovejoy_foster_1871_new_england_church"
+            ],
+            "note": "The cross on the transept's gable, as the stereograph draws it."
+          },
+          {
+            "name": "a small gabled light on the roof",
+            "at": [
+              11.95,
+              21.15
+            ],
+            "z0": 14.04,
+            "plan": "square",
+            "wall": "limestone_rubble",
+            "stages": [
+              {
+                "w": 1.4,
+                "h": 0.5,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 1.6,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "newberry_lovejoy_foster_1871_new_england_church"
+            ],
+            "note": "One of the small gabled lights on the roof's slopes, as the stereograph draws them through its solved camera (built as a small capped light)."
+          },
+          {
+            "name": "a small gabled light on the roof",
+            "at": [
+              7.46,
+              20.8
+            ],
+            "z0": 14.59,
+            "plan": "square",
+            "wall": "limestone_rubble",
+            "stages": [
+              {
+                "w": 1.4,
+                "h": 0.5,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 1.6,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "newberry_lovejoy_foster_1871_new_england_church"
+            ],
+            "note": "One of the small gabled lights on the roof's slopes, as the stereograph draws them through its solved camera (built as a small capped light)."
+          },
+          {
+            "name": "a small gabled light on the roof",
+            "at": [
+              2.82,
+              20.8
+            ],
+            "z0": 14.59,
+            "plan": "square",
+            "wall": "limestone_rubble",
+            "stages": [
+              {
+                "w": 1.4,
+                "h": 0.5,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 1.6,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "newberry_lovejoy_foster_1871_new_england_church"
+            ],
+            "note": "One of the small gabled lights on the roof's slopes, as the stereograph draws them through its solved camera (built as a small capped light)."
+          },
+          {
+            "name": "a small gabled light on the roof",
+            "at": [
+              17.5,
+              25.5
+            ],
+            "z0": 12.2,
+            "plan": "square",
+            "wall": "limestone_rubble",
+            "stages": [
+              {
+                "w": 1.4,
+                "h": 0.5,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 1.6,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "sources": [
+              "newberry_lovejoy_foster_1871_new_england_church"
+            ],
+            "note": "One of the small gabled lights on the roof's slopes, as the stereograph draws them through its solved camera (built as a small capped light)."
+          }
+        ],
+        "note": "Built to Lovejoy & Foster's stereograph 'No. 22. New England Church' (newberry_lovejoy_foster_1871_new_england_church) through its solved camera (T-4024); see the research note on its date.",
+        "sources": [
+          "andreas_1885_v2_north_division_plates",
+          "andreas_1885_v2",
+          "ruger_1868_chicago_panorama",
+          "davis_harpers_1871_birds_eye_view"
+        ],
+        "medallions": [
+          {
+            "at": [
+              -1.0,
+              15.0
+            ],
+            "normal": [
+              -1.0,
+              0.0
+            ],
+            "z": 10.5,
+            "r": 2.8,
+            "material": "stone_trim",
+            "face_material": "glass",
+            "confidence": "attested",
+            "sources": [
+              "newberry_lovejoy_foster_1871_new_england_church"
+            ],
+            "note": "The great rose window over the doorway, as the stereograph draws it."
+          },
+          {
+            "at": [
+              20.9,
+              29.14
+            ],
+            "normal": [
+              0.0,
+              1.0
+            ],
+            "z": 10.9,
+            "r": 2.5,
+            "material": "stone_trim",
+            "face_material": "glass",
+            "confidence": "attested",
+            "sources": [
+              "newberry_lovejoy_foster_1871_new_england_church"
+            ],
+            "note": "The rose window in the transept's gable to White Street, as the stereograph draws it."
+          },
+          {
+            "at": [
+              20.9,
+              0.86
+            ],
+            "normal": [
+              0.0,
+              -1.0
+            ],
+            "z": 10.9,
+            "r": 2.5,
+            "material": "stone_trim",
+            "face_material": "glass",
+            "confidence": "reconstructed",
+            "sources": [
+              "newberry_lovejoy_foster_1871_new_england_church"
+            ],
+            "note": "The south transept's rose, built as the north one's."
+          }
+        ]
+      },
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1885_v2",
+        "andreas_1885_v2_north_division_plates",
+        "newberry_lovejoy_foster_1871_new_england_church",
+        "ruger_1868_chicago_panorama"
+      ],
+      "note": "Built to Lovejoy & Foster's stereograph 'No. 22. New England Church' (newberry_lovejoy_foster_1871_new_england_church) through its solved camera (T-4024); see the research note on its date."
+    },
+    "function": {
+      "value": "church",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2",
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "The New England Congregational Church, at the corner of White and Dearborn Streets from 1867 (Andreas vol. 2, p. 429); the 1871 directory lists it at Dearborn corner White."
+    },
+    "built": {
+      "value": 1867,
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "note": "Corner-stone laid 10 August 1865; the completed house of worship dedicated on 7 February 1867 (Andreas vol. 2, p. 429)."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "andreas_1885_v2_north_division_plates",
+      "citation": "Wood engravings of North Division buildings before and after the fire of 1871, in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885): 'Cathedral of the Holy Name' and 'Ruins, Cathedral of the Holy Name' (p. 404); 'Ruins, St. Joseph's Church' (p. 406); 'New England Church' and 'Ruins, New England Church' (p. 429); 'Ruins of Lill & Diversy's Brewery' (p. 743).",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "the Cathedral of the Holy Name's composition: front tower, aisle gables, buttressed and pinnacled sides, pointed windows",
+        "St. Joseph's round-arched style, its three-arched porch and the Benedictines' house beside it",
+        "the New England Church's cruciform plan, rose windows, great doorway and slate roof",
+        "that Lill & Diversey's brewery was of brick in buildings of four and five storeys"
+      ],
+      "what_it_does_not_supply": [
+        "measured dimensions (engravings), colours, the far sides and backs",
+        "the Holy Name's spire above its belfry, which the plate's frame cuts off (its height is Andreas vol. 1, p. 297)"
+      ]
+    },
+    {
+      "source_id": "davis_harpers_1871_birds_eye_view",
+      "citation": "Theodore R. Davis. Bird's-eye view of Chicago as it was before the Great Fire. Harper's Weekly, 1871, pp. 984-985. Library of Congress 74693213.",
+      "url": "https://www.loc.gov/item/74693213/",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "The pre-fire city as one picture: the North Side and the West Side beyond the business district drawn as streets lined with dense trees, the business district without them.",
+        "A keyed list of 49 places the engraver judged landmarks."
+      ],
+      "what_it_does_not_supply": [
+        "Any single tree's place, kind or size; lot-by-lot buildings; measured heights.",
+        "A surveyed perspective: it is an artist's view drawn after the fire of the city before it."
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "newberry_lovejoy_foster_1871_new_england_church",
+      "citation": "Lovejoy & Foster, 'No. 22. New England Church', stereograph, printed 'Chicago & Vicinity, New Series 1874' on the card. The Newberry Library; CARLI nby_chicago 2023 ('New England Church before the fire, Chicago, circa 1871').",
+      "url": "https://collections.carli.illinois.edu/digital/singleitem/collection/nby_chicago/id/2023",
+      "archived_url": "",
+      "tier": 2,
+      "tier_label": "near-primary recollection",
+      "what_it_supplies": [
+        "the great gable to Dearborn Street with its arch, doorway and rose window",
+        "the side to White Street, the steep roof's small gabled lights and the transept's rose-windowed gable"
+      ],
+      "what_it_does_not_supply": [
+        "dimensions",
+        "colour"
+      ]
+    },
+    {
+      "source_id": "ruger_1868_chicago_panorama",
+      "citation": "A. Ruger. Chicago in 1868 from Schiller Street north side to 12th Street south side. Chicago Lithographing Co., 1868. Library of Congress 73693350.",
+      "url": "https://www.loc.gov/item/73693350/",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Contemporary pictorial context: dense commercial buildings, low gabled dwellings, churches, warehouses, railway facilities and waterfront activity.",
+        "Central-city spatial relationships from Schiller Street to Twelfth Street."
+      ],
+      "what_it_does_not_supply": [
+        "Surveyed footprints, accurate heights, calibrated roof pitches or unchanged October 1871 appearance for individual properties.",
+        "Photographic color or an exhaustive citywide building inventory."
+      ]
+    }
+  ],
+  "research_note": "THE NEW ENGLAND CONGREGATIONAL CHURCH, built by T-4005 for the 1871 scene from the plate in Andreas vol. 2, p. 429. Andreas: in 1863 'another church lot bought, and the church-building removed to the new location'; the corner-stone of the new church was laid on 10 August 1865 and the completed house of worship dedicated on 7 February 1867. 'It was located at the corner of White and Dearborn streets. The building was of massive rough Athens marble, with cut trimmings, in the cruciform shape and Gothic style.' Beside the doorway stood a pillar of polished Scotch marble, and above were three niches holding stones from Scrooby Manor, Delft Haven and Plymouth Rock; the woodwork within was carved black walnut. 'This elegant church-edifice was destroyed by the great fire of 1871.' Its pastor in 1871 was the Rev. Leander T. Chamberlain (the directory). Ruger's view of 1868 and Davis's of 1871 both draw it a block south of Unity Church, across Dearborn Street from Washington Square's south-east corner. It replaces the massing block data/landmarks/research.json held here (new_england_congregational_1871). Lovejoy & Foster photographed the church from the corner of Dearborn and White Streets (newberry_lovejoy_foster_1871_new_england_church, found by T-4024): the great gable to Dearborn Street with its deep arch round the doorway and the rose window, the steep slate roof with small gabled lights, and the transept's rose-windowed gable to White Street. The Newberry dates it about 1871, before the fire; the card itself is printed 'Chicago & Vicinity, New Series 1874', so the view may show the church as rebuilt on its old walls after the fire. Andreas prints an engraving of the same view in his account of the 1867 church, beside a view of its ruin with the same gables standing, so it is taken as the 1871 church's form (L-1871-picture-hunt-T-4024). T-4024 solved a camera on it and rebuilt the church to it (data/reference_views/new_england_congregational_church_1871/).",
+  "research_doc": "",
+  "review_required": false
+}

@@ -1,0 +1,79 @@
+{
+  "schema": "chicago-1871-business-placements-v1",
+  "ticket": "T-3990",
+  "key": "Stable directory_fronts.firms[].id identifies an address listing. Separate address IDs may represent the same firm.",
+  "grades": {
+    "attested_address": "A directory address whose block has not been independently corroborated.",
+    "inferred_interval": "An interval estimated from historical numbers or nearby anchors.",
+    "corroborated_block": "Independent evidence identifies the side and block.",
+    "corroborated_corner": "A named corner linked to the numbered address through an additional entry.",
+    "solved_lot": "A lot or entrance identified by surveyed control or independently solved image geometry."
+  },
+  "placements": {
+    "bassett_hammond_124_lake": {
+      "grade": "corroborated_block",
+      "label": "north side of Lake, just east of Clark",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "nypl_carbutt_lake_street_east_from_clark_stereo",
+        "mitchell_1870_chicago_map"
+      ],
+      "note": "Edwards lists hats, caps and furs at 124 Lake. Carbutt’s eastward view from Clark shows 124 and a fur sign on the near north frontage, with 118 farther east. This corroborates the block and number sequence. The painted sign and perspective do not fix this tenant’s entrance or lot width."
+    },
+    "cogswell_co_120_lake": {
+      "grade": "inferred_interval",
+      "label": "estimated interval between 118 and 124 Lake",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "nypl_carbutt_lake_street_east_from_clark_stereo"
+      ],
+      "note": "Edwards lists Cogswell & Co. at 120 Lake. On Carbutt’s north-side skyline 124 and 118 are clear. The smaller jewelry sign below 124 has an ambiguous last digit. The sequence brackets 120, but the photograph does not identify Cogswell’s doorway."
+    },
+    "b_f_norris_co_123_lake": {
+      "grade": "corroborated_corner",
+      "label": "Lake and Clark corner",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "mitchell_1870_chicago_map"
+      ],
+      "note": "Edwards pp. 671 and 1038 give both addresses for B. F. Norris & Co. On p. 1038 another jeweler, Theodor Schrader, prints 123 Lake Street, corner Clark, room 22. The janitor and Saloon Building entries also tie 123 Lake to the corner (OCR lines 114905 and 206142). Norris’s two address views describe one firm. Its entrance and occupied space remain unknown."
+    },
+    "b_f_norris_co_35_clark": {
+      "grade": "corroborated_corner",
+      "label": "Lake and Clark corner",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "mitchell_1870_chicago_map"
+      ],
+      "note": "Edwards pp. 671 and 1038 give both addresses for B. F. Norris & Co. On p. 1038 another jeweler, Theodor Schrader, prints 123 Lake Street, corner Clark, room 22. The janitor and Saloon Building entries also tie 123 Lake to the corner (OCR lines 114905 and 206142). Norris’s two address views describe one firm. Its entrance and occupied space remain unknown."
+    },
+    "e_brown_co_123_lake": {
+      "grade": "corroborated_corner",
+      "label": "Lake and Clark corner",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "mitchell_1870_chicago_map"
+      ],
+      "note": "The engravers’ address shares 123 Lake with Norris. Edwards locates the Saloon Building’s janitor at 123 Lake and the building at Lake corner Clark (OCR lines 114905 and 206142). This identifies the corner. No suite, floor or frontage width has been measured."
+    },
+    "gilbert_sampson_113_state": {
+      "grade": "inferred_interval",
+      "label": "estimated Booksellers’ Row interval",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2_buildings",
+        "mitchell_1870_chicago_map"
+      ],
+      "note": "Edwards lists Gilbert & Sampson and booksellers Keen & Cooke at 113 and 115 State (OCR lines 269240 and 261963). Andreas’s later engraving, volume 2 p. 484, numbers the Western News end of the row 121 and 123. It supports a numbered commercial row but does not distinguish two entrances at 113 or establish which shop occupied the drawn front."
+    },
+    "l_j_walter_129_state": {
+      "grade": "attested_address",
+      "label": "address documented; block assignment disputed",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "mitchell_1870_chicago_map"
+      ],
+      "note": "Edwards lists the dentist at 129 State and in room 3 there (OCR lines 244725 and 266885). Collins, Kessler & Co. also give 129 State and the southeast corner of Madison (50710 and 277070). The current numbering model places 129 north of Madison. The map shows the intersection without parcel numbers. The rendered location remains provisional."
+    }
+  }
+}

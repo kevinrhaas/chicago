@@ -111,3 +111,15 @@ export function autoGraphicsLine({ detail, quality, weakDesktop }) {
     aa: str(`settings.graphics.aa.${autoAntialias(weakDesktop)}`),
   });
 }
+
+/** T-4038: Sharpen when softer (sharpen.js) for a visitor who never chose — on: measured to
+ *  cost under 1 % of the frame it sharpens (docs/measurements/T-4038-sharpen.md). */
+export const SHARPEN_DEFAULT = true;
+
+/** The sharpen switch in force: `?sharpen=1|0` first, then the stored choice, else the default. */
+export function resolveSharpen(stored, query = null) {
+  if (query === '1') return true;
+  if (query === '0') return false;
+  if (stored === true || stored === false) return stored;
+  return SHARPEN_DEFAULT;
+}

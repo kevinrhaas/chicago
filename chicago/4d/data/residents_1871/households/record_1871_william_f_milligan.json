@@ -1,0 +1,53 @@
+{
+  "id": "record_1871_william_f_milligan",
+  "scene": "1871",
+  "name": "William F. Milligan — directory record",
+  "persons": [
+    {
+      "id": "person_1871_william_f_milligan",
+      "name": "William F. Milligan",
+      "grade": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1886_v3"
+      ],
+      "note": "William F. Milligan is independently identified as a member of the Heath & Milligan partnership. The 1871 directory lists the person and the firm separately. The year identifies the directory issue; exact tenure is unknown.",
+      "occupation": {
+        "value": "paint manufacturer",
+        "confidence": "attested",
+        "sources": [
+          "edwards_chicago_directory_1871",
+          "andreas_1886_v3"
+        ]
+      },
+      "business_roles": [
+        {
+          "firm_id": "heath_milligan_172_randolph",
+          "role": "partner",
+          "start_year": 1871,
+          "end_year": 1871,
+          "confidence": "attested",
+          "sources": [
+            "edwards_chicago_directory_1871",
+            "andreas_1886_v3"
+          ],
+          "note": "William F. Milligan is independently identified as a member of the Heath & Milligan partnership. The 1871 directory lists the person and the firm separately. The year identifies the directory issue; exact tenure is unknown."
+        }
+      ]
+    }
+  ],
+  "card_evidence": [
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "locator": "1871 alphabetical entry: OCR 165673, individual listing for the partner, distinct from H. J. Milligan the foreman at 165660. Firm: OCR 105424, 172 Randolph.",
+      "claim": "Connects the named individual to Heath & Milligan in the 1871 directory issue."
+    },
+    {
+      "source_id": "andreas_1886_v3",
+      "locator": "Heath & Milligan Manufacturing Company, printed p. 276, OCR 39360–39376. William F. Milligan joined Monroe Heath as a partner in 1865; the account identifies the firm through the fire.",
+      "claim": "Independently corroborates the identity and partnership."
+    }
+  ],
+  "record_kind": "individual",
+  "residence_status": "resident"
+}

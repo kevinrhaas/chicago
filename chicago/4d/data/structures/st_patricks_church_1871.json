@@ -1,0 +1,514 @@
+{
+ "id": "st_patricks_church_1871",
+ "name": "St. Patrick's Church (Catholic), Adams and Desplaines Streets",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "church",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2"
+  ],
+  "note": "'ST. PATRICK'S- Desplaines, cor. Adams. Rev. Thomas O'Gara, pastor' (Edwards's 1871 directory, Catholic churches)."
+ },
+ "built": {
+  "value": 1856,
+  "confidence": "inferred",
+  "sources": [
+   "wikipedia_old_st_patricks_church"
+  ],
+  "note": "Built in the 1850s of Cream City brick, Carter & Bauer architects (Wikipedia, 'Old St. Patrick's Church (Chicago)'); the year 1856 is the dedication the later histories give, not read in Andreas."
+ },
+ "research_note": "ST. PATRICK'S CHURCH, built by T-4005 for the 1871 scene: the Irish parish's church on the north-west corner of Adams and Desplaines Streets (Andreas vol. 2, p. 400), of Cream City brick (Wikipedia), drawn by Ruger in 1868 with two towers and tall spires on its front. In 1871 it was raised to the street grade for a stone basement, and on the night of the fire it stood on the screws that lifted it (Andreas). It survived and stands as Old St. Patrick's. It replaces the landmark massing st_patricks_adams_desplaines in 1871.",
+ "phases": [
+  {
+   "id": "church_1856_1871",
+   "documented_range": {
+    "from": "1868-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+     "ruger_1868_chicago_panorama",
+     "andreas_1885_v2",
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "Standing when Ruger drew the city in 1868; listed at 'Desplaines, cor. Adams' in Edwards's 1871 directory; raised on screws in 1871 (Andreas vol. 2, p. 400). The range opens at the picture, not at the church's building in the 1850s. The scene's phase ends with the fire, which it survived."
+   },
+   "build_note": "Built T-4005 (2026-12-04): replaces the landmark massing st_patricks_adams_desplaines in 1871 (kept for 1904); read off Ruger's 1868 view at full size (no camera solved).",
+   "history": "In 1871 the congregation was raising the church to the new street grade and building a stone basement under it. On the night of the fire it stood on its lifting screws. It stands today as Old St. Patrick's.",
+   "position": {
+    "utm_e": 446509.2,
+    "utm_n": 4636582.1,
+    "rotation_deg": 359.49,
+    "symbolic_location": "North-west corner of Adams and Desplaines Streets, its front on Desplaines Street.",
+    "confidence": "attested",
+    "sources": [
+     "andreas_1885_v2",
+     "edwards_chicago_directory_1871",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "'The church-building, which stands on the north-west corner of Adams and Desplaines streets' (Andreas vol. 2, p. 400). Its front 1 m inside Desplaines Street's west building line and its side 1 m inside Adams Street's north building line on the 1871 scene (13 m streets with 3.5 m walks); the front to Desplaines Street as the standing church has it. The footprint's origin is local E -563.50 N -813.70.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 scene's street lines at the corner Andreas names; no traced footprint of the church is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      41.0,
+      0.0
+     ],
+     [
+      41.0,
+      20.0
+     ],
+     [
+      0.0,
+      20.0
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "ruger_1868_chicago_panorama"
+    ],
+    "note": "No text read gives the church's size: 41 by 20 m is read off Ruger's drawing against the lots round it and the class of the city's churches; the research massing it replaces stood 51 by 22 m."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "inferred",
+      "fire": {
+       "fate": "survived",
+       "left": "whole",
+       "sources": [
+        "andreas_1885_v2",
+        "wikipedia_old_st_patricks_church"
+       ],
+       "note": "North of where the fire crossed the West Division (Andreas vol. 2, pp. 717-718); the church stands today, one of the few buildings in the city older than the fire."
+      },
+      "blocks": [
+       {
+        "name": "the screws and cribbing under the church",
+        "box": [
+         0.4,
+         0.4,
+         40.6,
+         19.6
+        ],
+        "storeys": [
+         1.2
+        ],
+        "wall": "boards",
+        "faces": {
+         "S": "blank",
+         "N": "blank",
+         "E": "blank",
+         "W": "blank"
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin_dark"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2"
+        ],
+        "note": "'At the time of the fire the building was standing on the screws used to elevate it to the grade' (Andreas vol. 2, p. 400): the church raised for its new stone basement, built here as timber cribbing 1.2 m high (the height raised is reconstructed)."
+       },
+       {
+        "name": "the church",
+        "box": [
+         0.0,
+         0.0,
+         41.0,
+         20.0
+        ],
+        "z0": 1.2,
+        "storeys": [
+         11.6
+        ],
+        "wall": "brick_cream",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.35,
+         "material": "stone_trim"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 7.0,
+         "eave": 0.35,
+         "covering": "slate",
+         "ridge": "x"
+        },
+        "faces": {
+         "E": {
+          "levels": [
+           5.2,
+           6.4
+          ],
+          "bays": {
+           "at": [
+            10.0
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "door_round",
+            "w": 2.8,
+            "h": 4.6,
+            "sill": 0.0,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 2.6,
+            "h": 4.4,
+            "sill": 1.0,
+            "hood": "arch"
+           }
+          ]
+         },
+         "S": {
+          "bays": {
+           "at": [
+            5.75,
+            12.25,
+            18.75,
+            25.25,
+            31.75
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 2.0,
+            "h": 6.6,
+            "sill": 2.6,
+            "hood": "arch"
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 2.5,
+            "w": 0.6,
+            "proj": 0.25,
+            "joints": false
+           },
+           {
+            "s": 9.0,
+            "w": 0.6,
+            "proj": 0.25,
+            "joints": false
+           },
+           {
+            "s": 15.5,
+            "w": 0.6,
+            "proj": 0.25,
+            "joints": false
+           },
+           {
+            "s": 22.0,
+            "w": 0.6,
+            "proj": 0.25,
+            "joints": false
+           },
+           {
+            "s": 28.5,
+            "w": 0.6,
+            "proj": 0.25,
+            "joints": false
+           },
+           {
+            "s": 35.0,
+            "w": 0.6,
+            "proj": 0.25,
+            "joints": false
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "N": {
+          "bays": {
+           "at": [
+            9.25,
+            15.75,
+            22.25,
+            28.75,
+            35.25
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 2.0,
+            "h": 6.6,
+            "sill": 2.6,
+            "hood": "arch"
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 2.5,
+            "w": 0.6,
+            "proj": 0.25,
+            "joints": false
+           },
+           {
+            "s": 9.0,
+            "w": 0.6,
+            "proj": 0.25,
+            "joints": false
+           },
+           {
+            "s": 15.5,
+            "w": 0.6,
+            "proj": 0.25,
+            "joints": false
+           },
+           {
+            "s": 22.0,
+            "w": 0.6,
+            "proj": 0.25,
+            "joints": false
+           },
+           {
+            "s": 28.5,
+            "w": 0.6,
+            "proj": 0.25,
+            "joints": false
+           },
+           {
+            "s": 35.0,
+            "w": 0.6,
+            "proj": 0.25,
+            "joints": false
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "W": {
+          "bays": {
+           "at": [
+            10.0
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 2.4,
+            "h": 5.0,
+            "sill": 4.0,
+            "hood": "arch"
+           }
+          ],
+          "confidence": "reconstructed"
+         }
+        },
+        "confidence": "inferred",
+        "sources": [
+         "ruger_1868_chicago_panorama",
+         "andreas_1885_v2",
+         "wikipedia_old_st_patricks_church"
+        ],
+        "note": "The church of Cream City brick (Wikipedia), its gabled front to Desplaines Street between two towers as Ruger draws it in 1868; its round-arched windows and doorway are the Romanesque church's as it stands, not read off a picture of 1871 (inferred); its size is reconstructed."
+       }
+      ],
+      "towers": [
+       {
+        "name": "the south tower",
+        "at": [
+         38.5,
+         2.5
+        ],
+        "z0": 1.2,
+        "plan": "square",
+        "wall": "brick_cream",
+        "stages": [
+         {
+          "w": 5.0,
+          "h": 13.0,
+          "openings": {
+           "kind": "round",
+           "w": 1.0,
+           "h": 3.0,
+           "sill": 7.0
+          },
+          "cornice_proj": 0.3
+         },
+         {
+          "w": 4.6,
+          "h": 5.5,
+          "openings": {
+           "kind": "round",
+           "w": 1.3,
+           "h": 3.4,
+           "sill": 1.0,
+           "louvre": true
+          },
+          "cornice_proj": 0.35
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "inferred",
+        "note": "One of the two towers at the front's corners, its belfry under the spire, as Ruger draws them.",
+        "sources": [
+         "ruger_1868_chicago_panorama",
+         "andreas_1885_v2",
+         "wikipedia_old_st_patricks_church"
+        ]
+       },
+       {
+        "name": "the south spire",
+        "at": [
+         38.5,
+         2.5
+        ],
+        "z0": 20.3,
+        "plan": "octagon",
+        "wall": "brick_cream",
+        "stages": [
+         {
+          "w": 3.8,
+          "h": 0.5,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 15.0,
+         "covering": "slate"
+        },
+        "confidence": "reconstructed",
+        "note": "The tall spire Ruger draws on each tower in 1868; its height is reconstructed from the drawing, and the present octagonal spires date from 1885 (Wikipedia).",
+        "finial": 1.2,
+        "sources": [
+         "ruger_1868_chicago_panorama"
+        ]
+       },
+       {
+        "name": "the north tower",
+        "at": [
+         38.5,
+         17.5
+        ],
+        "z0": 1.2,
+        "plan": "square",
+        "wall": "brick_cream",
+        "stages": [
+         {
+          "w": 5.0,
+          "h": 13.0,
+          "openings": {
+           "kind": "round",
+           "w": 1.0,
+           "h": 3.0,
+           "sill": 7.0
+          },
+          "cornice_proj": 0.3
+         },
+         {
+          "w": 4.6,
+          "h": 5.5,
+          "openings": {
+           "kind": "round",
+           "w": 1.3,
+           "h": 3.4,
+           "sill": 1.0,
+           "louvre": true
+          },
+          "cornice_proj": 0.35
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "inferred",
+        "note": "One of the two towers at the front's corners, its belfry under the spire, as Ruger draws them.",
+        "sources": [
+         "ruger_1868_chicago_panorama",
+         "andreas_1885_v2",
+         "wikipedia_old_st_patricks_church"
+        ]
+       },
+       {
+        "name": "the north spire",
+        "at": [
+         38.5,
+         17.5
+        ],
+        "z0": 20.3,
+        "plan": "octagon",
+        "wall": "brick_cream",
+        "stages": [
+         {
+          "w": 3.8,
+          "h": 0.5,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 15.0,
+         "covering": "slate"
+        },
+        "confidence": "reconstructed",
+        "note": "The tall spire Ruger draws on each tower in 1868; its height is reconstructed from the drawing, and the present octagonal spires date from 1885 (Wikipedia).",
+        "finial": 1.2,
+        "sources": [
+         "ruger_1868_chicago_panorama"
+        ]
+       },
+       {
+        "name": "the cross on the gable",
+        "at": [
+         40.7,
+         10.0
+        ],
+        "z0": 19.8,
+        "plan": "square",
+        "wall": "brick_cream",
+        "stages": [
+         {
+          "w": 0.45,
+          "h": 2.2,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 0.3,
+         "covering": "stone_trim"
+        },
+        "confidence": "reconstructed",
+        "note": "A cross on the front gable (reconstructed).",
+        "sources": [
+         "ruger_1868_chicago_panorama"
+        ]
+       }
+      ],
+      "note": "The church as Ruger's 1868 view draws it from the north-east: a pale gabled front between two towers with tall spires, the long side to Adams Street. Its brick is the Cream City brick it is built of (Wikipedia); its round-arched openings are the standing church's. On 8 October 1871 it stood raised on screws for its new stone basement (Andreas vol. 2, p. 400), built as timber cribbing under it. Reconstructed: its size, the spires' height and form (the present octagonal spires are of 1885), the cribbing's height.",
+      "sources": [
+       "ruger_1868_chicago_panorama",
+       "andreas_1885_v2",
+       "wikipedia_old_st_patricks_church"
+      ]
+     },
+     "confidence": "inferred",
+     "sources": [
+      "ruger_1868_chicago_panorama",
+      "andreas_1885_v2",
+      "wikipedia_old_st_patricks_church"
+     ],
+     "note": "Built to Ruger's 1868 view and the texts; see the research note."
+    }
+   }
+  }
+ ]
+}

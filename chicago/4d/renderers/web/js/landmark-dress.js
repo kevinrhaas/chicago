@@ -30,6 +30,7 @@
  * `light` each wall run as one textured face. The openings and the lines are the same on all.
  */
 import * as THREE from 'three';
+import { weather } from './weathering.js';
 import { resolveBases } from './scene-loader.js';
 import { barrelGeometry, crateGeometry, packingCaseGeometry, poleGeometry } from './street-furniture.js';
 
@@ -653,6 +654,7 @@ export function buildDress(L, { base, sheets = {}, detail = 'full', terrain = nu
       g.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(n).fill(1), 1));
       g.computeBoundingSphere(); g.computeBoundingBox();
       const mat = new THREE.MeshStandardMaterial({ name: 'landmark-dress-goods', vertexColors: true, roughness: 0.8, metalness: 0 });
+      weather(mat, 'goods');        // grime, faded paint, rusted hoops (weathering.js)
       confidence?.patch(mat);
       const mesh = new THREE.Mesh(g, mat); mesh.name = `landmark-dress:${L.id}:goods`; mesh.castShadow = detail !== 'light'; mesh.receiveShadow = true;
       mesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: n / 3, landmark: L.id };
@@ -661,6 +663,13 @@ export function buildDress(L, { base, sheets = {}, detail = 'full', terrain = nu
     for (const g of goods) {
       if (g.kind !== 'pole') continue;
       const geo = poleGeometry({ height_m: g.h ?? 12.5, butt_d_m: 0.32, top_d_m: 0.2, arms: g.arms ?? 8, arm_len_m: g.arm ?? 2.1, arm_step_m: 0.55, arm_below_top_m: 0.35, pins: g.pins ?? 6 });
+      // The yard's reconstructed pole uses the street furniture shapes as ordinary
+      // meshes, so its grade belongs to each vertex instead of a street instance.
+      for (const geometry of [geo.near.wood, geo.near.glass]) {
+        if (!geometry) continue;
+        const count = geometry.getAttribute('position').count;
+        geometry.setAttribute('_confidence', new THREE.BufferAttribute(new Uint8Array(count).fill(1), 1));
+      }
       const [e, , nz] = W(g.at[0], 0, g.at[1]);
       const ground = terrain ? terrain.surfaceHeight(e, -nz) : base;
       const wood = new THREE.Mesh(geo.near.wood, new THREE.MeshStandardMaterial({ name: 'landmark-dress-pole', color: 0x6a5a48, roughness: 0.9 }));
@@ -672,6 +681,7 @@ export function buildDress(L, { base, sheets = {}, detail = 'full', terrain = nu
       if (geo.near.glass) {
         const ins = new THREE.Mesh(geo.near.glass, new THREE.MeshStandardMaterial({ name: 'landmark-dress-insulators', color: 0x6f9a92, roughness: 0.3 }));
         ins.position.copy(wood.position); ins.rotation.copy(wood.rotation); ins.name = `landmark-dress:${L.id}:insulators`;
+        confidence?.patch(ins.material);
         ins.userData = { layer: 'context', confidence: 'reconstructed', landmark: L.id };
         meshes.push(ins);
       }

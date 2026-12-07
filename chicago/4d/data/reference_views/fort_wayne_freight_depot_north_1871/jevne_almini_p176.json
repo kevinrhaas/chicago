@@ -1,0 +1,24 @@
+{
+ "structure_id": "fort_wayne_freight_depot_north_1871",
+ "scene": "1871",
+ "source_id": "jevne_almini_1866_fort_wayne_freight_depot_plate",
+ "photo": "../../sources/assets/landmarks_1871_t3955/jevne_almini_1866_fort_wayne_freight_depot.jpg",
+ "image_px": [
+  1523,
+  1038
+ ],
+ "principal_px": [
+  761.5,
+  636.79
+ ],
+ "focal_px": 1501.0,
+ "eye": [
+  84.04,
+  -11.12,
+  0.66
+ ],
+ "yaw_deg": 321.48,
+ "sky": "overcast",
+ "solve": "Fitted by T-3955 to the lithograph 'Pittsb. Ft. Wayne & Chicago R.R. Freight Dep.' in Jevne & Almini's Chicago Illustrated (1866-67), cropped from the Wikimedia Commons page image (page 176) to the picture and committed at 1523 x 1038 px. The plate looks north-west across the South Branch from a lumber pier on the east bank: the depot's river front runs from the left edge into the distance, its far (Madison Street) end about two-thirds across, half hidden by the moored ships. A level camera with its principal point at the crop's centre column was solved by least squares on nine points: a figure on the quay (1.75 m, which sets the scale), the front's foot and eave at two places, the ridge at two places and the eave at the house's far end, which is held at the north-east corner of this length (Madison Street). The focal length is held at 1500 px (a natural view for the plate's width; left free it runs away to a telephoto from far down the river, which the plate's steep foreground does not allow). Free: the eye (some 84 m out from the front, across the river, opposite this length's south end, 0.7 m above the quay's level), heading, horizon, the eave (4.5 m), the ridge (9.2 m) and where along the house each point lies. Residuals are up to 2 px. UNCERTAINTY: high; with the focal length assumed and the house's ends hidden, where along the river the eye stood is fixed only by holding the far end at Madison Street; the heights rest on one figure and are good to perhaps 15 per cent.",
+ "also_render": []
+}

@@ -33,6 +33,11 @@ const RGB = {
   straw: 0xb59b5a, bristle: 0x5a4632, leather: 0x6a4428, rag: 0xb7ad97, hide: 0xc9b38c, clay: 0xddd6c8,
   pail: 0x8d6e48, hoop: 0x2e2e2e, water: 0x4e5f66, bark: 0x5b4632, cut: 0xb89a6a, stone: 0x77746c,
   ember: 0x3a1608, meat: 0x8a3a30, cloth: 0x3d3b48, gun: 0x5e3f24, wool: 0x5a4a3c,
+  // T-4023: the 1871 trades' things: common red brick and its lime mortar, soft coal, sacking, newsprint,
+  // a willow basket, a woollen rug.
+  brick: 0x8e4632, mortar: 0xb9b3a5, coal: 0x1d1d20, sacking: 0xa48e64, paper: 0xd6cfbb, wicker: 0x9a7843, rug: 0x5e2626,
+  // and the builders' sand and the elevators' spilled grain (wheat).
+  sand: 0xb39a6c, grain: 0x9c7f45,
 };
 let shared = null;
 function parts() {
@@ -74,6 +79,20 @@ function parts() {
   mat.plank = new THREE.MeshStandardMaterial({ color: 0xffffff, map: plank, roughness: 0.9 });
   if (!plank) mat.plank.color.set(0x8a6a44);
   mat.plank.name = 'task_plank';
+  // T-4023: common brick laid in running bond with its lime joints, drawn once, so a wall's courses or a
+  // hod's stack of bricks is one box (one draw) and not a box a brick.
+  const bricks = tex((g, w, h) => {
+    g.fillStyle = '#b8b1a2'; g.fillRect(0, 0, w, h);
+    const rows = 8, cols = 4, bh = h / rows, bw = w / cols;
+    for (let r = 0; r < rows; r++) for (let c = -1; c <= cols; c++) {
+      const x = c * bw + (r % 2 ? bw / 2 : 0), t = rnd();
+      g.fillStyle = `rgb(${120 + t * 34},${52 + t * 18},${36 + t * 12})`;
+      g.fillRect(x + 1.5, r * bh + 1.5, bw - 3, bh - 3);
+    }
+  }, 128, 128);
+  mat.brickwall = new THREE.MeshStandardMaterial({ color: 0xffffff, map: bricks, roughness: 0.92 });
+  if (!bricks) mat.brickwall.color.set(0x8e4632);
+  mat.brickwall.name = 'task_brickwall';
   mat.twine = new THREE.MeshStandardMaterial({ color: 0x3f3a30, roughness: 0.9 }); mat.twine.name = 'task_twine';
   mat.turned = new THREE.MeshStandardMaterial({ color: 0xa88a5f, roughness: 0.55 }); mat.turned.name = 'task_turned';
   shared = { mat, box: new THREE.BoxGeometry(1, 1, 1), cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 10),
@@ -173,7 +192,8 @@ export const TOOLS = Object.freeze({
     P(g, 'box', 'edge', [0.02, 0.1, 0.03], [0, 0.7, 0.115]);
   },
   // A wooden pestle as long as a man, thick at its foot, hands near its middle.
-  pestle(g) { handle(g, -0.38, 0.5, 0.028, 'oak'); P(g, 'cyl', 'oak', [0.085, 0.3, 0.085], [0, 0.65, 0]); },
+  // T-3553: its shaft worked down to a hand's grip, 4 cm through (at 5.6 cm the fingers met it before they closed round it).
+  pestle(g) { handle(g, -0.38, 0.5, 0.02, 'oak'); P(g, 'cyl', 'oak', [0.085, 0.3, 0.085], [0, 0.65, 0]); },
   // A ladle: an iron bowl on a long handle.
   ladle(g) { handle(g, -0.06, 0.38, 0.009, 'dark'); P(g, 'ball', 'iron', [0.08, 0.05, 0.08], [0, 0.41, 0.02]); },
   // T-3553: a hearth ladle, its handle long enough to stir the kettle standing (a woman in a full skirt).
@@ -228,6 +248,75 @@ export const TOOLS = Object.freeze({
   garment(g) { P(g, 'box', 'wool', [0.42, 0.4, 0.035], [-0.2, 0.1, 0.0]); P(g, 'box', 'wool', [0.05, 0.42, 0.06], [0.0, 0.1, 0.0]); },
   // A clothes brush.
   clothes_brush(g) { P(g, 'box', 'oak', [0.03, 0.06, 0.16], [0.02, 0, 0.03]); P(g, 'box', 'bristle', [0.02, 0.055, 0.15], [0.045, 0, 0.03]); },
+  // T-4023: a carpenter's handsaw: the wooden handle in the fist, the tapering steel blade out ahead of it.
+  handsaw(g) {
+    P(g, 'box', 'oak', [0.03, 0.12, 0.07], [0, 0.02, 0.01]);
+    P(g, 'box', 'edge', [0.002, 0.6, 0.11], [0, 0.38, -0.01]);
+    P(g, 'box', 'edge', [0.002, 0.2, 0.05], [0, 0.6, 0.02], [0.18, 0, 0]);
+  },
+  // A claw hammer: a hickory handle up out of the thumb side, the iron head across its end.
+  hammer(g) {
+    handle(g, -0.06, 0.28, 0.013, 'ash');
+    P(g, 'box', 'iron', [0.03, 0.03, 0.12], [0, 0.29, 0.01]);
+    P(g, 'cyl6', 'iron', [0.032, 0.02, 0.032], [0, 0.29, 0.07], [Math.PI / 2, 0, 0]);
+  },
+  // A bricklayer's trowel: a wooden grip, the iron shank and the pointed blade flat ahead of it.
+  trowel(g) {
+    P(g, 'cyl6', 'oak', [0.028, 0.11, 0.028], [0, 0.0, 0]);
+    P(g, 'box', 'iron', [0.008, 0.05, 0.008], [0, 0.08, -0.01]);
+    P(g, 'box', 'edge', [0.11, 0.2, 0.004], [0, 0.18, -0.02]);
+  },
+  // A brick held in the left hand, its face down under the palm.
+  brick(g) { P(g, 'box', 'brick', [0.065, 0.1, 0.2], [0.035, 0.02, 0.02]); },
+  // A newsboy's bundle of papers under the arm, folded.
+  bundle(g) { P(g, 'box', 'paper', [0.06, 0.3, 0.24], [0.04, 0.0, 0.06]); P(g, 'box', 'cloth', [0.062, 0.02, 0.245], [0.04, 0.0, 0.06]); },
+  // The one paper held up, open to its front page.
+  paper(g) { P(g, 'box', 'paper', [0.004, 0.36, 0.26], [0.0, 0.16, 0.02]); P(g, 'box', 'cloth', [0.005, 0.05, 0.22], [0.0, 0.3, 0.02]); },
+  // A pedlar's willow basket hanging from the fist by its handle, a cloth over the wares.
+  basket(g) {
+    for (const s of [-1, 1]) P(g, 'box', 'wicker', [0.012, 0.16, 0.012], [0, -0.07, s * 0.16], [s * 0.5, 0, 0]);
+    P(g, 'tube', 'wicker', [0.4, 0.2, 0.28], [0, -0.24, 0]);
+    P(g, 'box', 'wicker', [0.36, 0.02, 0.25], [0, -0.335, 0]);
+    P(g, 'box', 'rag', [0.34, 0.02, 0.24], [0, -0.15, 0]);
+  },
+  // A rug beater: a cane handle and a flat loop of cane at its end.
+  beater(g) {
+    handle(g, -0.06, 0.42, 0.011, 'straw');
+    P(g, 'tube', 'straw', [0.2, 0.02, 0.24], [0, 0.56, 0], [Math.PI / 2, 0, 0]);
+  },
+  // A long-handled shovel, built from its head (LONG_TOOLS): the blade's point at the bottom, the iron
+  // blade up to the socket, an ash handle on up to its D grip.
+  shovel(g) {
+    P(g, 'box', 'iron', [0.24, 0.3, 0.012], [0, 0.15, 0], [0.12, 0, 0]);
+    P(g, 'box', 'iron', [0.03, 0.12, 0.03], [0, 0.34, 0.012]);
+    handle(g, 0.36, 1.2, 0.017, 'ash');
+    P(g, 'box', 'ash', [0.12, 0.02, 0.025], [0, 1.24, 0]);
+    for (const s of [-1, 1]) P(g, 'box', 'ash', [0.015, 0.06, 0.022], [s * 0.05, 1.21, 0]);
+  },
+  // T-4023: a hod: the open wooden trough of bricks a hod carrier bore on his shoulder, on its pole,
+  // built from the fist that holds the pole (+Y up the pole to the trough over the shoulder).
+  hod(g) {
+    handle(g, -0.02, 0.24, 0.016, 'ash');
+    P(g, 'box', 'oak', [0.2, 0.018, 0.44], [0, 0.28, -0.05], [0.6, 0, 0]);
+    for (const s of [-1, 1]) P(g, 'box', 'oak', [0.018, 0.16, 0.44], [s * 0.1, 0.34, -0.08], [0.6, 0, 0]);
+    P(g, 'box', 'brickwall', [0.17, 0.12, 0.36], [0, 0.36, -0.1], [0.6, 0, 0]);
+  },
+  // The things hauled pile to pile (HAUL), each about its own middle: a stack of bricks, a sack of
+  // grain, a keg stood on end, an armful of boards.
+  bricks(g) { P(g, 'box', 'brickwall', HAUL.bricks.size, [0, 0, 0]); },
+  sack(g) {
+    const [w, h, d] = HAUL.sack.size;
+    P(g, 'ball', 'sacking', [w, h, d], [0, 0, 0]);
+    P(g, 'box', 'sacking', [w * 0.86, h * 0.6, d * 0.8], [0, 0, 0]);
+    P(g, 'cyl6', 'twine', [0.05, 0.04, 0.05], [w * 0.5, 0, 0], [0, 0, Math.PI / 2]);
+  },
+  keg(g) {
+    const [w, h] = HAUL.keg.size;
+    P(g, 'cyl', 'oak', [w * 0.92, h, w * 0.92], [0, 0, 0]);
+    P(g, 'cyl', 'oak', [w, h * 0.5, w], [0, 0, 0]);
+    for (const y of [-0.38, 0.38]) P(g, 'tube', 'hoop', [w * 0.96, 0.03, w * 0.96], [0, y * h, 0]);
+  },
+  boards(g) { P(g, 'box', 'plank', HAUL.boards.size, [0, 0, 0]); },
   // A cane fishing pole.
   rod_fish(g) { P(g, 'cyl6', 'straw', [0.018, 2.8, 0.018], [0, 1.2, 0]); },
   // A clay pipe: the bowl by the fist, the stem out toward the mouth.
@@ -248,6 +337,7 @@ export const LONG_TOOLS = Object.freeze({
   broom: Object.freeze({ contact: [0, 0, 0], end: 1.42, low: 0.56, gap: [0.24, 0.6] }),
   hoe: Object.freeze({ contact: [0, -0.012, -0.168], end: 1.45, low: 0.3, gap: [0.3, 0.7] }),
   rake: Object.freeze({ contact: [0, -0.002, -0.088], end: 1.5, low: 0.3, gap: [0.3, 0.7] }),
+  shovel: Object.freeze({ contact: [0, 0, 0], end: 1.24, low: 0.5, gap: [0.35, 0.7] }),
 });
 
 const LX = new THREE.Vector3(), LY = new THREE.Vector3(), LZ = new THREE.Vector3(), LUP = new THREE.Vector3(0, 1, 0), LC = new THREE.Vector3();
@@ -294,6 +384,11 @@ export const HAUL = Object.freeze({
   crate: Object.freeze({ size: [0.4, 0.28, 0.32], hold: [0, 0.1, 0.34], grip: [0.205, -0.06], fresh: [2, 5], layer: 0.28 }),
   armful: Object.freeze({ size: [0.5, 0.2, 0.22], hold: [0, 0.16, 0.3], grip: [0.16, -0.08], fresh: [2, 6], layer: 0.13 }),
   pail: Object.freeze({ size: [0.26, 0.45, 0.26], hold: null, grip: null, fresh: [1, 1], layer: 0 }),
+  // T-4023: a hod's load of bricks, a sack, a keg, three boards carried across the forearms.
+  bricks: Object.freeze({ size: [0.22, 0.26, 0.2], hold: [0, 0.12, 0.3], grip: [0.115, -0.04], fresh: [4, 8], layer: 0.26 }),
+  sack: Object.freeze({ size: [0.46, 0.26, 0.3], hold: [0, 0.14, 0.32], grip: [0.2, -0.06], fresh: [3, 8], layer: 0.24 }),
+  keg: Object.freeze({ size: [0.36, 0.46, 0.36], hold: [0, 0.06, 0.34], grip: [0.18, -0.05], fresh: [2, 6], layer: 0.46 }),
+  boards: Object.freeze({ size: [1.5, 0.09, 0.22], hold: [0, 0.16, 0.3], grip: [0.17, -0.05], fresh: [6, 14], layer: 0.09 }),
 });
 
 /**
@@ -308,10 +403,13 @@ export function createPile(kind) {
   const items = [];
   // Stacked no higher than a person lifts from: three boxes, five layers of wood, then a new stack
   // beside the first.
-  const high = kind === 'crate' ? 3 : 5;
+  // T-4023: sacks four high, kegs two (stood on end, one on another), bricks in stacks, boards in a long pile.
+  const high = { crate: 3, sack: 4, keg: 2, bricks: 4, boards: 14 }[kind] ?? 5;
   const slot = (i) => {
     const col = Math.floor(i / high), lvl = i % high, x = (col % 2 ? -1 : 1) * Math.ceil(col / 2) * (spec.size[0] + 0.06);
-    if (kind === 'crate') return [x + ((i % 2) - 0.5) * 0.02, spec.size[1] / 2 + lvl * spec.layer, ((i * 7) % 3 - 1) * 0.015];
+    if (kind === 'crate' || kind === 'sack' || kind === 'keg' || kind === 'bricks' || kind === 'boards') {
+      return [x + ((i % 2) - 0.5) * 0.02, spec.size[1] / 2 + lvl * spec.layer, ((i * 7) % 3 - 1) * 0.015];
+    }
     return [x * 1.1, 0.1 + lvl * spec.layer, 0];
   };
   const make = (i) => {
@@ -376,6 +474,46 @@ export const GROUND = Object.freeze({
     const at = [[0.02, 0.06], [-0.05, 0.03], [0.07, -0.02], [-0.02, -0.05], [0.05, 0.1], [-0.08, -0.08]];
     for (const [i, [x, z]] of at.entries()) P(g, 'ball', i % 3 ? 'clay' : 'stone', [0.026, 0.024, 0.026], [x, 0.012, z]);
     P(g, 'ball', 'cut', [0.03, 0.028, 0.03], [0.02, 0.014, -0.17]);
+  },
+  // T-4023: a carpenter's trestle (a sawhorse) with a board laid across it, the board's end out
+  // over the side where it is sawn or nailed.
+  sawhorse(g) {
+    for (const x of [-0.42, 0.42]) {
+      for (const z of [-1, 1]) P(g, 'box', 'oak', [0.05, 0.62, 0.05], [x, 0.3, z * 0.11], [z * 0.2, 0, 0]);
+    }
+    P(g, 'box', 'oak', [1.0, 0.08, 0.09], [0, 0.6, 0]);
+    P(g, 'box', 'plank', [1.6, 0.03, 0.24], [0.25, 0.655, 0.0]);
+  },
+  // The courses of a brick wall going up, the mortar showing in its joints, a line stretched along it.
+  courses(g) {
+    P(g, 'box', 'brickwall', [1.6, 0.56, 0.32], [0, 0.28, 0]);
+    P(g, 'box', 'mortar', [1.56, 0.012, 0.3], [0, 0.566, 0]);
+    for (const x of [-0.95, 0.95]) P(g, 'cyl6', 'oak', [0.03, 1.0, 0.03], [x, 0.5, -0.05]);
+    P(g, 'box', 'twine', [1.9, 0.004, 0.004], [0, 0.62, -0.05]);
+  },
+  // The mortar box (a shallow trough of boards on the ground) with its lime mortar.
+  mortar_box(g) {
+    P(g, 'box', 'plank', [0.7, 0.16, 0.42], [0, 0.08, 0]);
+    P(g, 'box', 'mortar', [0.64, 0.02, 0.36], [0, 0.15, 0]);
+  },
+  // A heap of soft coal (or earth) on the ground before the shovel.
+  heap(g) {
+    P(g, 'ball', 'coal', [1.2, 0.5, 0.9], [0, 0.12, 0.05]);
+    P(g, 'ball', 'coal', [0.8, 0.4, 0.7], [0.2, 0.2, -0.1]);
+  },
+  // T-4023: the builders' sand for the mortar, and the grain spilled at an elevator's car doors.
+  sand_heap(g) {
+    P(g, 'ball', 'sand', [1.3, 0.45, 1.0], [0, 0.1, 0.05]);
+    P(g, 'ball', 'sand', [0.8, 0.36, 0.7], [0.25, 0.17, -0.1]);
+  },
+  grain_heap(g) {
+    P(g, 'ball', 'grain', [1.1, 0.3, 0.9], [0, 0.06, 0.05]);
+  },
+  // A rug hung over a trestle in the yard to be beaten.
+  rug_rack(g) {
+    for (const x of [-0.7, 0.7]) for (const z of [-1, 1]) P(g, 'box', 'oak', [0.05, 1.3, 0.05], [x, 0.63, z * 0.18], [z * 0.14, 0, 0]);
+    P(g, 'cyl6', 'oak', [0.05, 1.5, 0.05], [0, 1.26, 0], [0, 0, Math.PI / 2]);
+    for (const z of [-1, 1]) P(g, 'box', 'rug', [1.3, 0.62, 0.012], [0, 0.96, z * 0.035], [z * 0.05, 0, 0]);
   },
   // A board on the ground with the meat or squash being cut.
   board(g) {

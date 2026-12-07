@@ -1,0 +1,373 @@
+{
+  "id": "lasalle_street_primary_1871",
+  "phase": "school_1871",
+  "name": "LaSalle Street Primary School, North Clark Street",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/lasalle_street_primary_1871__school_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1869-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "Standing by 1869 (attested) and listed in the 1871 directory; burned in the fire of 8-10 October 1871."
+  },
+  "change_note": "",
+  "placement": {
+    "local_e": 522.438,
+    "local_n": 2812.047,
+    "rotation_deg": 266.52,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871"
+    ],
+    "position_note": "'La Salle Street Primary School - Bet. LaSalle and Clark, north of North av.' (the directory); Andreas: 'located on Clark Street, near North Avenue, and opened in November, 1869 ... destroyed by the great fire' ($32,650), 'on North Clark Street, opposite Lincoln Park'. Set on the west side of Clark (the LaSalle side, facing the park) 70 m up the street from North Avenue. Its middle stands at local E 522.4 N 2812.0, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "symbolic_location": "North Clark Street north of North Avenue, opposite Lincoln Park.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        -10.0,
+        -9.0
+      ],
+      [
+        10.0,
+        -9.0
+      ],
+      [
+        10.0,
+        9.0
+      ],
+      [
+        -10.0,
+        9.0
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "20.0 m across the front by 18.0 m deep: the period's type for its use, reconstructed."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "blocks": [
+          {
+            "name": "the school-house: class-rooms on every floor, the assembly hall at the top",
+            "box": [
+              -10.0,
+              -9.0,
+              10.0,
+              9.0
+            ],
+            "storeys": [
+              4.4,
+              4.2
+            ],
+            "wall": "brick_red",
+            "trim": "stone_trim",
+            "water_table": 0.45,
+            "belts": [
+              1
+            ],
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.6,
+              "brackets": 0.6
+            },
+            "roof": {
+              "kind": "hip",
+              "h": 3.96,
+              "eave": 0.55,
+              "covering": "slate"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "n": 7,
+                  "margin": 1.8
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 0.4,
+                    "w": 0.8,
+                    "proj": 0.12
+                  },
+                  {
+                    "s": 19.6,
+                    "w": 0.8,
+                    "proj": 0.12
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      3
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "door_round",
+                    "w": 1.9,
+                    "h": 3.4,
+                    "sill": 0.0,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "n": 6,
+                  "margin": 1.8
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 6,
+                  "margin": 1.8
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "n": 7,
+                  "margin": 1.8
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "steps": [
+          {
+            "block": 0,
+            "face": "S",
+            "s0": 8.4,
+            "s1": 11.6,
+            "n": 6,
+            "rise": 0.167,
+            "tread": 0.25
+          }
+        ],
+        "towers": [
+          {
+            "name": "the bell cupola",
+            "at": [
+              0.0,
+              0.0
+            ],
+            "z0": 11.96,
+            "plan": "square",
+            "wall": "clapboard",
+            "stages": [
+              {
+                "w": 2.6,
+                "h": 2.6,
+                "cornice": true,
+                "cornice_proj": 0.25,
+                "openings": {
+                  "kind": "round",
+                  "w": 0.83,
+                  "h": 1.69,
+                  "sill": 0.4,
+                  "hood": "none",
+                  "count": 1
+                }
+              }
+            ],
+            "cap": {
+              "kind": "dome",
+              "h": 1.69,
+              "covering": "tin"
+            },
+            "finial": 0.8
+          }
+        ],
+        "chimneys": [
+          {
+            "at": [
+              -8.8,
+              7.0
+            ],
+            "z0": 8.600000000000001,
+            "h": 4.96,
+            "w": 0.8,
+            "d": 0.8,
+            "material": "brick_wall",
+            "cap": true,
+            "cap_material": "stone_trim"
+          },
+          {
+            "at": [
+              8.8,
+              7.0
+            ],
+            "z0": 8.600000000000001,
+            "h": 4.96,
+            "w": 0.8,
+            "d": 0.8,
+            "material": "brick_wall",
+            "cap": true,
+            "cap_material": "stone_trim"
+          }
+        ],
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "Andreas lists the LaSalle-street Primary, 'Clark Street near North Avenue', among the school-houses the fire destroyed; the fire reached North Avenue and the park's edge late on the Monday night. One o'clock on the Tuesday morning is inferred."
+        },
+        "note": "No picture of this building is read: its form is the period's type for a school-house at the size its use needs (forms.py), reconstructed; see L-1871-civic-schools-3955.",
+        "sources": [
+          "andreas_1885_v2",
+          "edwards_chicago_directory_1871"
+        ]
+      },
+      "confidence": "reconstructed",
+      "sources": [
+        "andreas_1885_v2",
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "The period's type for its use, at its use's size; see L-1871-civic-schools-3955."
+    },
+    "function": {
+      "value": "school",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2",
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "LaSalle-street Primary School (Elizabeth C. Rust, principal); the deaf-mute class's first room (1870). Clark Street near North Avenue, opposite Lincoln Park."
+    },
+    "built": {
+      "value": 1869,
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2",
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "Built 1869 (vol. 2, 'The Schools', the public schools one by one and the schools the fire destroyed (djvu.txt lines 28370-29330))."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    }
+  ],
+  "research_note": "LASALLE STREET PRIMARY SCHOOL, NORTH CLARK STREET, built by T-3955 (Kevin 2026-12-04, asked what civic buildings were missing: 'Schools, asylums, markets next'; 'Oh plus the parochial schools too'; of stables, 'i am wondering if we are missing a bunch of those'). LaSalle-street Primary School (Elizabeth C. Rust, principal); the deaf-mute class's first room (1870). Clark Street near North Avenue, opposite Lincoln Park. Read in: vol. 2, 'The Schools', the public schools one by one and the schools the fire destroyed (djvu.txt lines 28370-29330); City and County Record, 'Schools and Boundaries of Districts' (Internet Archive OCR djvu.txt lines 5048-5446). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-schools-3955).",
+  "research_doc": "",
+  "review_required": false
+}

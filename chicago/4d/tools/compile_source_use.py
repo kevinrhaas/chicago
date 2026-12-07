@@ -69,7 +69,17 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # pictures, the elevators', river front's and street fronts' engravings and photographs, the ruins
 # of the Clark album, the 1870 map's North Water Street) read 356 485; 364 000, the compressed
 # first-open limit unchanged, nothing cut.
-INDEX_BUDGET = 364_000
+# T-3955 (2026-12-04): twenty-two new records for the 1871 buildings the Chicago Illustrated plates
+# and the stereographs show (each plate's crop, Greene's and Clark's pictures) read 369 606; 374 000,
+# the compressed first-open limit unchanged, nothing cut.
+# T-4005 (2026-12-04): the bird's-eye-view round's records (Flint's 1872 view, the court's 1892
+# statement of the Illinois Central's lake front, Andreas's division plates, and the West Side
+# churches' and college's own histories) read about 376 000; 382 000, the compressed first-open
+# limit unchanged, nothing cut.
+# T-4024 (2026-12-06): the 1871 picture hunt's records (LOC, Newberry and Andreas pictures of
+# twelve buildings rebuilt to them) read 382 940; 388 000, the compressed first-open limit
+# unchanged, nothing cut.
+INDEX_BUDGET = 388_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}
@@ -249,6 +259,18 @@ class Compiler:
                                 grade=person.get('grade') if person.get('grade') in GRADES else 'inferred')
             else:
                 self.record('resident decisions', 'decision', path.stem, row, 'research')
+        # A later scene can name a person in a directory without claiming a household.
+        # Their work affiliation still appears on the People and business cards.
+        for other in sorted(others):
+            records = data / f'residents_{other}' / 'households'
+            for path in sorted(records.glob('record_*.json')):
+                row = read(path)
+                if row.get('record_kind') != 'individual':
+                    continue
+                for person in row['persons']:
+                    self.record('people', 'person', person['id'],
+                                {**person, 'card_evidence': row.get('card_evidence', [])},
+                                'other_scene', elsewhere=(other,), grade=person['grade'])
         for row in read(data / 'residents/index.json', {}).get('researched_not_resident', []):
             self.record('resident exclusions', 'person', row['id'], row, 'exclusion')
         for path in sorted((data / 'businesses').glob('biz_*.json')):

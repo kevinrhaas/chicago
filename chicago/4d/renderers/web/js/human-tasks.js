@@ -92,6 +92,13 @@ const H = (pos, pole = [0.6, 0.4, -0.3]) => ({ pos, pole });
 // tool's axis that far from the right fist (negative: behind it, toward the end of the handle).
 const R = (at, axis, palm = [1, 0, 0], pole = [-0.9, -0.4, -0.2]) => ({ at, axis, palm, pole });
 const L = (at, axis, palm = [-1, 0, 0], pole = [0.9, -0.4, -0.2]) => ({ at, axis, palm, pole });
+// T-3553: a hand's key on a round handle (a pole, a pestle, a ladle): the hand may turn round it as far
+// as its wrist is easier for it (human-actions.js gripKeys `turn`), and `girth` the handle's radius
+// (task-props.js), so the fist closes on a thick pestle or a thin rod as it is.
+// `flip`: a pole the same either end, which the hand may take thumb toward either (a pestle, a rod).
+const round = (k, girth, flip = false) => ({ ...k, girth, flip, turn: 0.05 });
+// And a thin thing pinched in the fist (a spoon, a pipe), kept turned as keyed.
+const thin = (k, girth) => ({ ...k, girth });
 
 /**
  * The kinds of work. Each: `cycle` (seconds, before the person's own pace), `body(u, d, own)` the
@@ -120,12 +127,12 @@ export const TASKS = Object.freeze({
     cycle: 1.7, label: 'hoeing', tool: { r: 'hoe' },
     body: (u, d) => standing(d, { tip: 14 + 8 * pulse(u, 0.42, 0.25), stance: 0.32, look: -24 }),
     hands: (u) => lineKeyed(u, 'r', [
-      [0, [-0.02, 0.46, 0.86], [0.1, -0.26, 0.2]],
-      [0.36, [-0.02, 0, 0.82], [0.1, -0.42, 0.3]],
-      [0.62, [-0.02, 0, 0.5], [0.08, -0.36, 0.12]],
-      [0.8, [-0.02, 0.1, 0.56], [0.09, -0.32, 0.12]],
-      [1, [-0.02, 0.46, 0.86], [0.1, -0.26, 0.2]],
-    ], { top: [0, -0.4, -1], low: [0, 0.5, 1] }),
+      [0, [-0.02, 0.46, 1.25], [0.1, -0.26, 0.2]],
+      [0.36, [-0.02, 0, 1.2], [0.1, -0.42, 0.3]],
+      [0.62, [-0.02, 0, 0.9], [0.08, -0.36, 0.12]],
+      [0.8, [-0.02, 0.1, 0.95], [0.09, -0.32, 0.12]],
+      [1, [-0.02, 0.46, 1.25], [0.1, -0.26, 0.2]],
+    ], { top: [0, -0.4, -1], low: [0, 0.5, 1], reach: 0.92 }),
   },
   // Raking: the head reached out onto the ground, drawn back toward the feet along it, lifted a
   // little and put out again.
@@ -133,11 +140,11 @@ export const TASKS = Object.freeze({
     cycle: 2.0, label: 'raking', tool: { r: 'rake' },
     body: (u, d) => standing(d, { tip: 12 + 7 * pulse(u, 0.12, 0.3), stance: 0.3, look: -24 }),
     hands: (u) => lineKeyed(u, 'r', [
-      [0, [0, 0, 1.0], [0.1, -0.34, 0.28]],
-      [0.55, [0, 0, 0.46], [0.08, -0.32, 0.06]],
-      [0.72, [0, 0.07, 0.5], [0.08, -0.3, 0.08]],
-      [1, [0, 0, 1.0], [0.1, -0.34, 0.28]],
-    ], { top: [0, -0.4, -1], low: [0, 0.5, 1] }),
+      [0, [0, 0, 1.35], [0.1, -0.34, 0.28]],
+      [0.55, [0, 0, 0.85], [0.08, -0.32, 0.06]],
+      [0.72, [0, 0.07, 0.9], [0.08, -0.3, 0.08]],
+      [1, [0, 0, 1.35], [0.1, -0.34, 0.28]],
+    ], { top: [0, -0.4, -1], low: [0, 0.5, 1], reach: 0.92 }),
   },
   // Sweeping, as Muybridge photographed a woman at it (Animal Locomotion, 1887; Library of Congress
   // 92502831): the broom held across the body, the left hand high on the handle before the chest, the
@@ -149,12 +156,12 @@ export const TASKS = Object.freeze({
     cycle: 1.35, label: 'sweeping', tool: { r: 'broom' },
     body: (u, d) => standing(d, { tip: 12 + 12 * pulse(u, 0.4, 0.32), stance: 0.3, look: -28, lean: -4 * pulse(u, 0.4, 0.32) }),
     hands: (u) => lineKeyed(u, 'l', [
-      [0, [-0.68, 0, 0.22], [-0.06, -0.24, 0.18]],
-      [0.2, [-0.58, 0, 0.4], [-0.05, -0.27, 0.22]],
-      [0.42, [-0.24, 0, 0.52], [-0.02, -0.31, 0.27]],
-      [0.5, [-0.17, 0.025, 0.55], [-0.02, -0.31, 0.27]],
-      [0.76, [-0.56, 0.025, 0.5], [-0.05, -0.27, 0.22]],
-      [1, [-0.68, 0, 0.22], [-0.06, -0.24, 0.18]],
+      [0, [-0.52, 0, 0.3], [-0.08, -0.12, 0.3]],
+      [0.2, [-0.46, 0, 0.44], [-0.07, -0.14, 0.33]],
+      [0.42, [-0.22, 0, 0.56], [-0.04, -0.17, 0.38]],
+      [0.5, [-0.16, 0.025, 0.58], [-0.04, -0.17, 0.38]],
+      [0.76, [-0.45, 0.025, 0.54], [-0.07, -0.14, 0.33]],
+      [1, [-0.52, 0, 0.3], [-0.08, -0.12, 0.3]],
     ], { top: [0.3, -0.3, -1], low: [-0.3, 0.2, 1] }),
   },
   // Splitting wood at a block: the axe up over the shoulder, a pause, down into the round, a
@@ -186,10 +193,10 @@ export const TASKS = Object.freeze({
     cycle: 1.25, label: 'pounding corn', tool: { r: 'pestle' }, props: [['mortar', 0.6, 0, 0]],
     body: (u, d) => standing(d, { tip: 6 + 6 * pulse(u, 0.55, 0.2), stance: 0.26, look: -24 }),
     hands: (u) => keyed(u, [
-      [0, R([0.16, -0.14, 0.42], [0, -1, 0.04], [1, 0, 0], [-0.9, -0.3, -0.2]), { fore: -0.2 }],
-      [0.45, R([0.16, 0.04, 0.42], [0, -1, 0.04], [1, 0, 0], [-0.9, -0.2, -0.2]), { fore: -0.2 }],
-      [0.62, R([0.16, -0.38, 0.44], [0, -1, 0.02], [1, 0, 0], [-0.9, -0.4, -0.1]), { fore: -0.2 }],
-      [1, R([0.16, -0.14, 0.42], [0, -1, 0.04], [1, 0, 0], [-0.9, -0.3, -0.2]), { fore: -0.2 }],
+      [0, round(R([0.16, -0.14, 0.42], [0, -1, 0.04], [1, 0, 0], [-0.9, -0.3, -0.2]), 0.02, true), { fore: -0.2 }],
+      [0.45, round(R([0.16, 0.04, 0.42], [0, -1, 0.04], [1, 0, 0], [-0.9, -0.2, -0.2]), 0.02, true), { fore: -0.2 }],
+      [0.62, round(R([0.16, -0.38, 0.44], [0, -1, 0.02], [1, 0, 0], [-0.9, -0.4, -0.1]), 0.02, true), { fore: -0.2 }],
+      [1, round(R([0.16, -0.14, 0.42], [0, -1, 0.04], [1, 0, 0], [-0.9, -0.3, -0.2]), 0.02, true), { fore: -0.2 }],
     ]),
   },
   // At the fire: crouched before the kettle, stirring it round with a ladle.
@@ -198,8 +205,9 @@ export const TASKS = Object.freeze({
     body: (u, d) => crouched(d, { tip: 22, lean: -12, look: -26 }),
     hands: (u) => {
       const a = u * Math.PI * 2;
-      return { r: R([0.08 + 0.07 * Math.cos(a), -0.46, 0.4 + 0.07 * Math.sin(a)], [0.05, -0.8, 0.6], [1, 0, 0], [-0.9, -0.2, -0.3]),
-        l: L([-0.02, -0.62, 0.3], [0, 1, 0], [0, -0.2, -1], [0.9, -0.3, 0.1]) };
+      return { r: round(R([0.08 + 0.07 * Math.cos(a), -0.46, 0.4 + 0.07 * Math.sin(a)], [0.05, -0.8, 0.6], [1, 0, 0], [-0.9, -0.2, -0.3]), 0.009),
+        // The other hand laid flat on the knee (it held nothing: a fist round the air).
+        l: { ...L([-0.02, -0.62, 0.3], [-1, 0, 0], [0, -1, 0], [0.9, -0.3, 0.1]), open: true } };
     },
     // T-3553 (the owner, 2026-11-30: "in 1904 i saw people holding brooms and they penetrated through
     // their dresses"): crouched in a full skirt, her hands and the ladle went into the skirt over her
@@ -211,7 +219,7 @@ export const TASKS = Object.freeze({
       body: (u, d) => standing(d, { tip: 30, soft: 0.04, stance: 0.16, look: -36 }),
       hands: (u) => {
         const a = u * Math.PI * 2;
-        return { r: R([0.06 + 0.04 * Math.cos(a), -0.24, 0.5 + 0.04 * Math.sin(a)], [0.05, -0.57, 0.82], [1, 0, 0], [-0.9, -0.2, -0.3]),
+        return { r: round(R([0.06 + 0.04 * Math.cos(a), -0.24, 0.5 + 0.04 * Math.sin(a)], [0.05, -0.57, 0.82], [1, 0, 0], [-0.9, -0.2, -0.3]), 0.009),
           l: { fore: 0.14 } };
       },
     },
@@ -242,14 +250,14 @@ export const TASKS = Object.freeze({
     body: (u, d) => seated(d, { look: -24 }),
     hands: (u) => {
       const k = pulse(u, 0.4, 0.45);
-      return { l: L([-0.1, -0.3, 0.36], [0.25, 0.75, 0.6], [-1, 0, 0], [0.9, -0.4, -0.2]),
+      return { l: round(L([-0.1, -0.3, 0.36], [0.25, 0.75, 0.6], [-1, 0, 0], [0.9, -0.4, -0.2]), 0.013),
         r: R(mix([0.04, -0.2, 0.38], [0.02, -0.4, 0.52], k), [0.3, 0.2, 0.93], [0.2, -1, 0], [-0.9, -0.3, -0.2]) };
     },
     // T-3553: sat in a full skirt, the stave held higher, its foot over her lap and not in it.
     skirt: {
       hands: (u) => {
         const k = pulse(u, 0.4, 0.45);
-        return { l: L([-0.1, -0.14, 0.4], [0.25, 0.75, 0.6], [-1, 0, 0], [0.9, -0.4, -0.2]),
+        return { l: round(L([-0.1, -0.14, 0.4], [0.25, 0.75, 0.6], [-1, 0, 0], [0.9, -0.4, -0.2]), 0.013),
           r: R(mix([0.04, -0.04, 0.42], [0.02, -0.22, 0.54], k), [0.3, 0.2, 0.93], [0.2, -1, 0], [-0.9, -0.3, -0.2]) };
       },
     },
@@ -261,7 +269,7 @@ export const TASKS = Object.freeze({
     hands: (u) => {
       const k = pulse(u, 0.5, 0.5);
       return { l: L([-0.1, -0.22, 0.32], [0, 1, 0], [-1, 0, 0], [0.9, -0.4, -0.2]),
-        r: R(mix([0.18, 0.08, 0.36], [0.18, -0.08, 0.36], k), [0, -1, 0], [1, 0, 0], [-0.9, -0.2, -0.2]) };
+        r: round(R(mix([0.18, 0.08, 0.36], [0.18, -0.08, 0.36], k), [0, -1, 0], [1, 0, 0], [-0.9, -0.2, -0.2]), 0.005, true) };
     },
   },
   // Scrubbing a step or a pot, washing linen: on the knees over it, both hands working the
@@ -333,7 +341,9 @@ export const TASKS = Object.freeze({
     hands: (u) => {
       const k = pulse(u, 0.45, 0.45);
       return { l: L([-0.08, -0.32, 0.34], [-0.2, 0.9, 0.4], [-0.3, 0, -1], [0.9, -0.4, -0.2]),
-        r: R(mix([0.12, -0.28, 0.34], [0.12, -0.52, 0.36], k), [0, 1, 0], [0.2, 0, -1], [-0.9, -0.3, -0.2]) };
+        // T-3553: the rag rubbed down the strap where it rises from the other fist (it was rubbed down the
+        // air 20 cm beside it), its palm toward the strap.
+        r: round(R(mix([0.21, -0.02, 0.5], [0.25, -0.2, 0.42], k), [-0.2, 0.9, 0.4], [0.2, 0, -1], [-0.9, -0.3, -0.2]), 0.025, true) };
     },
   },
   // Brushing household things aired out: a garment over the left arm, brushed down with the right.
@@ -361,7 +371,7 @@ export const TASKS = Object.freeze({
     body: (u, d) => standing(d, { tip: 4, stance: 0.28, look: -12 }),
     hands: (u) => {
       const k = pulse(u, 0.7, 0.12);
-      return { r: R([0.06, lerp(-0.34, -0.24, k), 0.34], [0, lerp(0.62, 0.78, k), 0.75], [1, 0, 0], [-0.9, -0.4, -0.2]), l: { fore: -0.22 } };
+      return { r: round(R([0.06, lerp(-0.34, -0.24, k), 0.34], [0, lerp(0.62, 0.78, k), 0.75], [1, 0, 0], [-0.9, -0.4, -0.2]), 0.009), l: { fore: -0.22 } };
     },
   },
   // A pipe: drawn on now and then, held at the chest between times.
@@ -370,7 +380,7 @@ export const TASKS = Object.freeze({
     body: (u, d) => standing(d, { tip: 0, stance: 0.18, look: 2 }),
     hands: (u) => {
       const k = pulse(u, 0.25, 0.14);
-      return { r: R(mix([0.1, -0.48, 0.24], [0.17, -0.12, 0.16], k), [0.8, 0.1, 0.55], [0, 0.3, -1], [-0.9, -0.6, -0.1]) };
+      return { r: thin(R(mix([0.1, -0.48, 0.24], [0.17, -0.12, 0.16], k), [0.8, 0.1, 0.55], [0, 0.3, -1], [-0.9, -0.6, -0.1]), 0.006) };
     },
   },
   // Eating: sat with the bowl in the left hand, the right bringing it up to the mouth.
@@ -380,7 +390,7 @@ export const TASKS = Object.freeze({
     hands: (u) => {
       const k = pulse(u, 0.45, 0.25);
       return { l: L([-0.1, -0.4, 0.3], [1, 0, 0], [0, 1, 0], [0.9, -0.5, -0.1]),
-        r: R(mix([0.06, -0.38, 0.34], [0.16, -0.08, 0.18], k), [0.2, 0.5, 0.85], [0, 1, 0], [-0.9, -0.5, -0.1]) };
+        r: thin(R(mix([0.06, -0.38, 0.34], [0.16, -0.08, 0.18], k), [0.2, 0.5, 0.85], [0, 1, 0], [-0.9, -0.5, -0.1]), 0.006) };
     },
     // The bowl on the left palm, turned up (its thumb out to the left: a thumb along the palm's
     // facing gave the hand no grip, and it hung). T-3553: sat in a full skirt, her lap is the
@@ -389,7 +399,7 @@ export const TASKS = Object.freeze({
       hands: (u) => {
         const k = pulse(u, 0.45, 0.25);
         return { l: L([-0.06, -0.1, 0.36], [1, 0, 0], [0, 1, 0], [0.9, -0.5, -0.1]),
-          r: R(mix([0.06, -0.06, 0.38], [0.16, -0.08, 0.18], k), [0.2, 0.5, 0.85], [0, 1, 0], [-0.9, -0.5, -0.1]) };
+          r: thin(R(mix([0.06, -0.06, 0.38], [0.16, -0.08, 0.18], k), [0.2, 0.5, 0.85], [0, 1, 0], [-0.9, -0.5, -0.1]), 0.006) };
       },
     },
   },
@@ -408,6 +418,156 @@ export const TASKS = Object.freeze({
   },
   // Looking things over: walking the place, hands behind the back (human-actions.js `behind`).
   inspect: { cycle: 6, label: 'looking things over', handPose: 'behind', body: null },
+  // ── T-4023: the 1871 city's trades at work (the owner, 2026-12-06: "people acting and doing tasks
+  // and actions as they existed in 1871"). Each is read from how the trade is drawn and photographed
+  // at it in the period (the carpenters and masons of the building trades' plates, the porters and
+  // draymen at the store doors, the newsboys at the corners); every key and timing is reconstructed
+  // (L-human-tasks-3553, L-1871-people-at-work-4023).
+  // A carpenter sawing a board laid across a trestle: bent over it, the left hand flat on the board
+  // holding it down, the handsaw driven down and forward through it and drawn back, stroke on stroke.
+  saw: {
+    cycle: 0.9, label: 'sawing', tool: { r: 'handsaw' }, props: [['sawhorse', 0.55, -0.12, 90]],
+    body: (u, d, own) => ({ ...standing(d, { tip: 30 + 4 * pulse(u, 0.5, 0.4), stance: 0.36, look: -30, lean: 4 }),
+      hands: { b: H([0.5 + own.reach, 0.64, 0.24], [0.6, 0.6, 0.2]) } }),
+    hands: (u) => {
+      const k = pulse(u, 0.5, 0.45);
+      return { r: R(mix([0.06, -0.34, 0.3], [0.08, -0.5, 0.56], k), [0.02, -0.55, 0.83], [1, 0, 0], [-0.9, -0.3, -0.2]) };
+    },
+  },
+  // Nailing a board on the trestle: the left hand holds the nail and the board, the hammer up and
+  // down on it in short blows, a pause for the next nail.
+  hammer: {
+    cycle: 1.1, label: 'hammering', tool: { r: 'hammer' }, props: [['sawhorse', 0.55, 0.05, 90]],
+    body: (u, d, own) => ({ ...standing(d, { tip: 26, stance: 0.3, look: -34 }),
+      hands: { b: H([0.5 + own.reach, 0.66, 0.06], [0.6, 0.6, 0.2]) } }),
+    hands: (u) => keyed(u, [
+      [0, R([0.12, -0.22, 0.3], [0, 0.85, 0.5], [1, 0, 0], [-0.9, -0.2, -0.3])],
+      [0.3, R([0.14, -0.1, 0.22], [0, 0.95, -0.25], [1, 0, 0], [-0.8, 0.1, -0.3])],
+      [0.45, R([0.1, -0.42, 0.42], [0, -0.2, 0.98], [1, 0, 0], [-0.9, -0.4, -0.1])],
+      [0.6, R([0.1, -0.4, 0.42], [0, -0.15, 0.99], [1, 0, 0], [-0.9, -0.4, -0.1])],
+      [1, R([0.12, -0.22, 0.3], [0, 0.85, 0.5], [1, 0, 0], [-0.9, -0.2, -0.3])],
+    ]),
+  },
+  // A bricklayer at his wall: the trowel in the right hand spreads the mortar along the top course,
+  // the left takes up a brick and lays it on the bed, and the trowel's heel taps it down.
+  trowel: {
+    cycle: 2.6, label: 'laying brick', tool: { r: 'trowel', l: 'brick' }, props: [['courses', 0.62, 0, 0], ['mortar_box', 0.24, -0.62, 0]],
+    body: (u, d) => standing(d, { tip: 30 + 8 * pulse(u, 0.7, 0.2), stance: 0.34, look: -34 }),
+    hands: (u) => {
+      const spread = pulse(u, 0.25, 0.25), lay = pulse(u, 0.68, 0.2), tap = pulse(u, 0.86, 0.06);
+      return { r: R([lerp(0.22, -0.04, spread), -0.5 - 0.05 * tap, 0.46 + 0.04 * spread], [0.4, -0.3, 0.86], [0.2, -0.95, 0.1], [-0.9, -0.3, -0.2]),
+        l: L(mix([-0.14, -0.5, 0.22], [-0.08, -0.56, 0.5], lay), [-0.95, 0, 0.3], [0, -1, 0], [0.9, -0.3, -0.2]) };
+    },
+  },
+  // A hod carrier's bricks, a stack taken up off the pile by the cart and set down by the mason.
+  bricks: {
+    cycle: 3.2, label: 'carrying bricks', tool: { r: 'bricks' }, carry: true, haul: 'bricks',
+    body: (u, d, own, low = 0.2) => haulStoop(d, haulDepth(u), low),
+    hands: null,
+  },
+  // Sacks of grain, flour or coffee, taken off the pile at the door and stacked by the dray.
+  sack: {
+    cycle: 3.2, label: 'carrying sacks', tool: { r: 'sack' }, carry: true, haul: 'sack',
+    body: (u, d, own, low = 0.3) => haulStoop(d, haulDepth(u), low),
+    hands: null,
+  },
+  // Kegs and half barrels of the packing and the commission houses, pile to pile.
+  barrel: {
+    cycle: 3.4, label: 'moving kegs', tool: { r: 'keg' }, carry: true, haul: 'keg',
+    body: (u, d, own, low = 0.3) => haulStoop(d, haulDepth(u), low),
+    hands: null,
+  },
+  // Boards of the lumber yard, an armful taken off the pile and laid on the next.
+  boards: {
+    cycle: 3.4, label: 'carrying boards', tool: { r: 'boards' }, carry: true, haul: 'boards',
+    body: (u, d, own, low = 0.3) => haulStoop(d, haulDepth(u), low),
+    hands: null,
+  },
+  // Shovelling coal, grain or earth: the blade driven into the heap along the ground, lifted, swung
+  // to the side and turned over, and back; the right hand on the grip, the left low on the handle.
+  shovel: {
+    cycle: 2.2, label: 'shovelling', tool: { r: 'shovel' }, props: [['heap', 1.15, 0.1, 0]],
+    body: (u, d) => standing(d, { tip: 18 + 14 * pulse(u, 0.22, 0.2), soft: 0.04 + 0.06 * pulse(u, 0.22, 0.2), stance: 0.38, look: -26 }),
+    hands: (u) => lineKeyed(u, 'r', [
+      [0, [0.02, 0.06, 0.92], [0.12, -0.5, 0.18]],
+      [0.22, [0.02, 0, 1.08], [0.1, -0.58, 0.32]],
+      [0.42, [0.02, 0.32, 0.88], [0.12, -0.42, 0.14]],
+      [0.62, [-0.55, 0.42, 0.66], [0.06, -0.38, 0.1]],
+      [0.74, [-0.6, 0.3, 0.62], [0.06, -0.42, 0.1]],
+      [1, [0.02, 0.06, 0.92], [0.12, -0.5, 0.18]],
+    ], { top: [0, -0.4, -1], low: [0, 0.5, 1], reach: 0.9 }),
+  },
+  // T-4023: the same shovel in the builders' sand for the mortar, and in the grain spilled at an
+  // elevator's car doors, each before its own heap (task-props.js).
+  shovel_sand: {
+    cycle: 2.2, label: 'shovelling', tool: { r: 'shovel' }, props: [['sand_heap', 1.15, 0.1, 0]],
+    body: (u, d) => standing(d, { tip: 18 + 14 * pulse(u, 0.22, 0.2), soft: 0.04 + 0.06 * pulse(u, 0.22, 0.2), stance: 0.38, look: -26 }),
+    hands: (u) => lineKeyed(u, 'r', [
+      [0, [0.02, 0.06, 0.92], [0.12, -0.5, 0.18]],
+      [0.22, [0.02, 0, 1.08], [0.1, -0.58, 0.32]],
+      [0.42, [0.02, 0.32, 0.88], [0.12, -0.42, 0.14]],
+      [0.62, [-0.55, 0.42, 0.66], [0.06, -0.38, 0.1]],
+      [0.74, [-0.6, 0.3, 0.62], [0.06, -0.42, 0.1]],
+      [1, [0.02, 0.06, 0.92], [0.12, -0.5, 0.18]],
+    ], { top: [0, -0.4, -1], low: [0, 0.5, 1], reach: 0.9 }),
+  },
+  shovel_grain: {
+    cycle: 2.2, label: 'shovelling', tool: { r: 'shovel' }, props: [['grain_heap', 1.15, 0.1, 0]],
+    body: (u, d) => standing(d, { tip: 18 + 14 * pulse(u, 0.22, 0.2), soft: 0.04 + 0.06 * pulse(u, 0.22, 0.2), stance: 0.38, look: -26 }),
+    hands: (u) => lineKeyed(u, 'r', [
+      [0, [0.02, 0.06, 0.92], [0.12, -0.5, 0.18]],
+      [0.22, [0.02, 0, 1.08], [0.1, -0.58, 0.32]],
+      [0.42, [0.02, 0.32, 0.88], [0.12, -0.42, 0.14]],
+      [0.62, [-0.55, 0.42, 0.66], [0.06, -0.38, 0.1]],
+      [0.74, [-0.6, 0.3, 0.62], [0.06, -0.42, 0.1]],
+      [1, [0.02, 0.06, 0.92], [0.12, -0.5, 0.18]],
+    ], { top: [0, -0.4, -1], low: [0, 0.5, 1], reach: 0.9 }),
+  },
+  // T-4023 (the coordinator, 2026-12-06: "a real hod on the shoulder"): a hod carrier with the hod on
+  // his right shoulder, his right hand on its pole before it and the trough of bricks over the shoulder
+  // behind; at the pile he stoops to have it filled, at the wall he leans to tip it out to the mason,
+  // and he carries it between the two (the work's places) on his shoulder all the way.
+  hod: {
+    cycle: 3.0, label: 'carrying the hod', tool: { r: 'hod' },
+    body: (u, d) => standing(d, { tip: 6 + 16 * pulse(u, 0.5, 0.3), soft: 0.03 + 0.08 * pulse(u, 0.5, 0.3), stance: 0.3, look: -10 }),
+    hands: () => ({ r: R([0.0, -0.12, 0.3], [0, 0.83, -0.555], [1, 0, 0], [-0.5, -0.8, -0.2]) }),
+  },
+  // A newsboy calling his papers: the bundle under the left arm, one paper held up in the right
+  // hand and shaken at the passers-by.
+  papers: {
+    cycle: 1.6, label: 'calling papers', tool: { l: 'bundle', r: 'paper' },
+    body: (u, d) => standing(d, { tip: -2, stance: 0.22, look: 6 }),
+    hands: (u) => {
+      const k = Math.sin(u * Math.PI * 2);
+      return { l: L([-0.04, -0.46, 0.18], [0.2, 0.1, 0.97], [0.3, 0.9, 0], [0.9, -0.6, -0.1]),
+        r: R([0.06 + 0.04 * k, 0.12 + 0.03 * Math.abs(k), 0.3], [0.1, 0.98, 0.1], [0, 0, 1], [-0.9, -0.2, -0.3]) };
+    },
+  },
+  // A pedlar with his basket on his arm, holding out his wares to a customer.
+  basket: {
+    cycle: 4.0, label: 'peddling', tool: { r: 'basket' }, carry: true,
+    body: (u, d) => standing(d, { tip: 6, stance: 0.2, look: -10 }),
+    hands: (u) => {
+      const k = pulse(u, 0.5, 0.35);
+      return { r: R(mix([0.06, -0.52, 0.2], [0.1, -0.4, 0.38], k), [0, 0.15, 1], [1, 0, 0], [-0.7, -0.3, -0.6]) };
+    },
+  },
+  // Beating a rug hung over a trestle in the yard: the beater swung up over the shoulder and down
+  // on the rug, the dust coming out of it.
+  beat_rug: {
+    cycle: 1.0, label: 'beating a rug', tool: { r: 'beater' }, props: [['rug_rack', 0.9, 0.1, 0]],
+    body: (u, d) => standing(d, { tip: 4 + 6 * pulse(u, 0.55, 0.2), stance: 0.3, look: -4 }),
+    hands: (u) => keyed(u, [
+      [0, R([0.16, -0.12, 0.18], [0.1, 0.9, -0.3], [1, 0, 0], [-0.8, 0, -0.4])],
+      [0.35, R([0.18, 0.08, 0.1], [0.05, 0.7, -0.7], [1, 0, 0], [-0.7, 0.3, -0.4])],
+      [0.55, R([0.1, -0.3, 0.44], [0, 0.2, 0.98], [1, 0, 0], [-0.9, -0.3, -0.2])],
+      [0.7, R([0.1, -0.28, 0.42], [0, 0.3, 0.95], [1, 0, 0], [-0.9, -0.3, -0.2])],
+      [1, R([0.16, -0.12, 0.18], [0.1, 0.9, -0.3], [1, 0, 0], [-0.8, 0, -0.4])],
+    ]),
+  },
+  // A policeman on his beat: walking it at a steady pace, his hands behind his back, and at each
+  // end a look up and down the street.
+  patrol: { cycle: 6, label: 'walking his beat', handPose: 'behind', body: null },
 });
 export const TASK_KINDS = Object.freeze(Object.keys(TASKS));
 
@@ -427,8 +587,9 @@ function keyed(u, keys) {
   while (i < keys.length - 2 && u >= keys[i + 1][0]) i++;
   const a = keys[i], b = keys[i + 1];
   const k = smooth((u - a[0]) / Math.max(1e-6, b[0] - a[0]));
-  const hand = (x, y) => (x?.fore !== undefined ? { fore: lerp(x.fore, y?.fore ?? x.fore, k) }
-    : { at: mix(x.at, y.at, k), axis: mix(x.axis, y.axis, k), palm: mix(x.palm, y.palm, k), pole: mix(x.pole, y.pole, k) });
+  // (A key's own words, `girth`, `turn`, `flip` (human-actions.js gripKeys), come with it.)
+  const hand = (x, y) => (x?.fore !== undefined ? { ...x, fore: lerp(x.fore, y?.fore ?? x.fore, k) }
+    : { ...x, at: mix(x.at, y.at, k), axis: mix(x.axis, y.axis, k), palm: mix(x.palm, y.palm, k), pole: mix(x.pole, y.pole, k) });
   return { r: hand(a[1], b[1]), l: a[2] ? hand(a[2], b[2]) : null };
 }
 
@@ -440,7 +601,8 @@ function keyed(u, keys) {
  * handle on the line from the head to `top`, and the other hand lower down the same handle, where
  * its shoulder reaches it best; humans.js lays the tool along the line from the head on the ground
  * to the upper fist, so the head is where it was keyed and both hands are on the handle.
- * `palms`: each hand's palm, figure frame (top and low).
+ * `palms`: each hand's palm, figure frame (top and low), and `reach` (optional): the lower arm hung that share
+ * of its length down the handle (human-actions.js).
  */
 function lineKeyed(u, top, keys, palms) {
   let i = 0;
@@ -487,6 +649,15 @@ export const CARRY_HOLDS = Object.freeze({
   rod_fish: { r: R([0.02, -0.5, 0.1], [0, 0.85, 0.5], [1, 0, 0], [-0.9, -0.3, -0.3]), slide: 0 },
   // A pail by its bail, the arm hanging a little out from the side with its weight.
   pail: { r: R([-0.05, -0.6, 0.04], [0, 0.15, 1], [1, 0, 0], [-0.7, -0.2, -0.7]), slide: 0 },
+  // T-4023: the shovel by its handle at the side, blade down clear of the ground; the handsaw and the
+  // hammer in the hanging hand; the pedlar's basket by its handle on the arm; the rug beater.
+  shovel: { r: R([0.02, -0.56, 0.1], [0.05, 0.96, -0.26], [1, 0, 0], [-0.9, -0.3, -0.3]), slide: 0.55 },
+  handsaw: { r: R([0.02, -0.6, 0.06], [0, -0.3, 0.95], [1, 0, 0], [-0.9, -0.3, -0.3]), slide: 0 },
+  hammer: { r: R([0.02, -0.6, 0.06], [0, -0.96, 0.26], [1, 0, 0], [-0.9, -0.3, -0.3]), slide: 0 },
+  basket: { r: R([0.04, -0.52, 0.18], [0, 0.15, 1], [1, 0, 0], [-0.7, -0.3, -0.6]), slide: 0 },
+  beater: { r: R([0.02, -0.6, 0.06], [0, -0.96, 0.26], [1, 0, 0], [-0.9, -0.3, -0.3]), slide: 0 },
+  // T-4023: the hod stays on the shoulder between the pile and the wall, the hand on its pole.
+  hod: { r: R([0.0, -0.12, 0.3], [0, 0.83, -0.555], [1, 0, 0], [-0.5, -0.8, -0.2]), slide: 0 },
 });
 /**
  * T-3553 (the owner, 2026-11-30: "in 1904 i saw people holding brooms and they penetrated through
@@ -518,7 +689,7 @@ export const SKIRT_WAIST_HOLDS = Object.freeze({
   l: Object.freeze({ l: L([-0.1, -0.38, 0.34], [-0.25, 0.3, 0.92], [0, -0.95, 0.31], [0.7, -0.6, -0.2]), slide: 0 }),
 });
 /** Tools long enough to be keyed by their head (lineKeyed) and carried by `slide`. */
-export const LINE_TOOLS = Object.freeze(['broom', 'hoe', 'rake']);
+export const LINE_TOOLS = Object.freeze(['broom', 'hoe', 'rake', 'shovel']);
 
 /** Each person's own: their pace and a little of their own in the pose. */
 export function taskOwn(id) {
@@ -564,11 +735,39 @@ export function walkHands(kind, { skirt = false } = {}) {
   return r || l ? { r, l } : null;
 }
 
+// ── the ground each kind of work is done on ──────────────────────────────────────────────────────
+// The owner, 2026-12-04: "I have seen lots of maids sweeping the lawn which does not make sense".
+// A broom is for a floor, a step, a walk, a porch, an area-way or a deck, and a scrubbing brush the
+// same; a hoe, a rake and the weeding are for the earth of a garden, a field or a lawn. So work done
+// on `hard` ground is done only at the places its span writes (the records lay those on paving: the
+// entrance's step and walk, the deck, the shop's door), and is never moved about to places a day
+// invents near them (human-days.js jobAbout), which fall where they will, on the grass beside;
+// work done on `soft` ground may potter about its place, as it always has.
+export const TASK_GROUND = Object.freeze({ sweep: 'hard', scrub: 'hard', hoe: 'soft', weed: 'soft', rake: 'soft' });
+/** True when `kind` is done only at the places its span writes, never about them (TASK_GROUND). */
+export const keepsPlace = (kind) => TASK_GROUND[kind] === 'hard';
+
 // ── which work a span's words name ────────────────────────────────────────────────────────────
 // First match wins; read in order. `adult`: a child does not split wood or pound corn (a child
 // helping at the mortar or with the wood carries); `season`: a garden in the growing months is
 // weeded and in the rest raked.
 const RULES = [
+  // T-4023: the 1871 city's trades, read before the older words they share ('sacks', 'carrying').
+  [/calling (the |his )?(evening |morning )?papers|newspapers/i, 'papers'],
+  [/beating (the )?(rugs?|carpets?)/i, 'beat_rug'],
+  [/walking (his|the) beat|on (his|the) beat|his rounds/i, 'patrol'],
+  [/pedd?l|basket of|his basket|her basket/i, 'basket'],
+  [/laying (the )?brick|the mason'?s? (line|wall)/i, 'trowel'],
+  [/\bhod\b/i, 'hod'],
+  [/carrying (the )?bricks/i, 'bricks'],
+  [/hammering|nailing/i, 'hammer'],
+  [/\bsawing\b|at the trestle/i, 'saw'],
+  [/shovell?ing (the )?sand/i, 'shovel_sand'],
+  [/shovell?ing (the )?grain/i, 'shovel_grain'],
+  [/shovell?ing/i, 'shovel'],
+  [/(carrying|rolling|moving|loading|stacking) (the )?(kegs|barrels)/i, 'barrel'],
+  [/carrying (the )?(boards|planks|lumber)|unloading the lumber|piling (the )?(boards|lumber)/i, 'boards'],
+  [/carrying (the )?(sacks|grain bags)|sacks of|loading (the )?sacks/i, 'sack'],
   [/play|toddling/i, 'play'],
   [/eating|evening meal with|meal at the|meal with the lodge|early meal/i, 'eat'],
   [/smoking|his pipe|a pipe/i, 'smoke'],
@@ -576,7 +775,7 @@ const RULES = [
   [/clean(ing)? (his|the) gun|cleaning and mending equipment|arms inspected/i, 'clean_gun'],
   [/pound|mortar|grinding corn|horse mill/i, 'pound'],
   [/splitt|cutting (and splitting )?(fire)?wood|cutting wood|chopp|woodpile|cutting poles/i, 'split'],
-  [/harness|carriage washed|rubbing down/i, 'harness'],
+  [/harness|carriage washed|\brubbing down/i, 'harness'],
   [/over the men|seeing the|staved|overseeing/i, 'inspect'],
   [/sweep|swept|servants' entry/i, 'sweep'],
   [/\brack\b|scaffold|game/i, 'cut'],
@@ -594,8 +793,8 @@ const RULES = [
   [/water|milking|pails/i, 'water'],
   [/firewood|wood|sticks/i, 'wood'],
   [/whittl|shaving|bow stave|fish spear|paddle|poles for/i, 'whittle'],
-  [/mend|sew|moccasin|strap|tack|saddle|bridle|cord|weav|mat\b|cloth/i, 'sew'],
-  [/harness|pony|horse|team|stable|carriage washed|rubbing down/i, 'harness'],
+  [/mend|sew|moccasin|strap|\btack|saddle|bridle|cord|weav|mat\b|cloth/i, 'sew'],
+  [/harness|pony|horse|\bteam|stable|carriage washed|\brubbing down/i, 'harness'],
   [/air and brush|brush/i, 'brush'],
   [/carry|carrying|deliver|goods|chests|boxes|bundles|bedding|baggage|provisions|loading|stowing|packing|stacking|kitchen work|sacks/i, 'carry'],
   [/minding|(?<!a walk )with the children/i, 'sew'],   // out on a walk with them she does not sit down to sew
@@ -652,11 +851,15 @@ const SUN = [null, [7.3, 16.7], [6.9, 17.3], [6.2, 17.9], [5.4, 18.4], [4.7, 19.
 const TWILIGHT_H = 0.5;
 /** Kinds that need daylight: none of them is done by a lantern or the fire's light. */
 const DAYLIGHT = new Set(['weed', 'hoe', 'rake', 'sweep', 'split', 'pound', 'sew', 'whittle', 'clean_gun', 'scrub',
-  'wash', 'scrape', 'cut', 'fish', 'play']);
+  'wash', 'scrape', 'cut', 'fish', 'play',
+  // T-4023: and the 1871 trades out of doors: no building, yard or street trade after dark.
+  'saw', 'hammer', 'trowel', 'bricks', 'shovel', 'boards', 'beat_rug', 'basket', 'papers', 'hod', 'shovel_sand', 'shovel_grain']);
 /** Months each seasonal kind is done in: the garden grows April to September, its leaves are raked
  *  in the fall and the spring clearing, the wash and the fishing stop while the ground is frozen. */
 const MONTHS = { weed: [4, 5, 6, 7, 8, 9], hoe: [4, 5, 6, 7, 8, 9, 10], rake: [3, 4, 9, 10, 11],
-  wash: [3, 4, 5, 6, 7, 8, 9, 10, 11], fish: [3, 4, 5, 6, 7, 8, 9, 10, 11], scrub: [3, 4, 5, 6, 7, 8, 9, 10, 11] };
+  wash: [3, 4, 5, 6, 7, 8, 9, 10, 11], fish: [3, 4, 5, 6, 7, 8, 9, 10, 11], scrub: [3, 4, 5, 6, 7, 8, 9, 10, 11],
+  // T-4023: brick is not laid in the frost (the mortar freezes), and rugs are beaten in the open months.
+  trowel: [4, 5, 6, 7, 8, 9, 10, 11], bricks: [4, 5, 6, 7, 8, 9, 10, 11], hod: [4, 5, 6, 7, 8, 9, 10, 11], beat_rug: [3, 4, 5, 6, 7, 8, 9, 10, 11] };
 /** True when `hour` (0-24, local) is light enough for out-of-doors work in `month` (1-12). */
 export function daylight(hour, month) {
   if (!Number.isFinite(hour)) return true;

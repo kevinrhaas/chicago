@@ -1,0 +1,24 @@
+{
+ "structure_id": "city_armory_1871",
+ "scene": "1871",
+ "source_id": "jevne_almini_1866_armory_gas_works_plate",
+ "photo": "../../sources/assets/landmarks_1871_t3955/jevne_almini_1866_armory_gas_works.jpg",
+ "image_px": [
+  1456,
+  1050
+ ],
+ "principal_px": [
+  728.0,
+  733.58
+ ],
+ "focal_px": 1054.93,
+ "eye": [
+  42.98,
+  12.54,
+  2.89
+ ],
+ "yaw_deg": 257.02,
+ "sky": "overcast",
+ "solve": "Fitted by T-3955 to the lithograph 'Armory & Gas Works' in Jevne & Almini's Chicago Illustrated (1866-67), cropped from the Wikimedia Commons page image (page 172) to the picture and committed at 1456 x 1050 px. The plate looks west along Adams Street from Franklin Street: the Armory's Franklin Street front faces the viewer, its Adams Street side recedes on the left, the gas works' long house lines the street's north side on the right and the river's masts close the street. A level camera with its principal point at the crop's centre column was solved by least squares on twelve points: the front's two feet and two cornice heads, the side's far foot and cornice head, the ground storey's head at both ends of the front, and two feet and two eaves along the gas works' front, held on the scene's north building line of Adams Street 20 m from the Armory's side (the scene's platted street: a 13 m carriageway and two 3.5 m walks), which sets the scale. Free: the eye, yaw, focal length and horizon, the front's width (26.6 m), the side's length (26.3 m), the cornice height (18.1 m), the ground storey (5.9 m) and the gas works' eave (5.2 m). Residuals are up to 9 px. UNCERTAINTY: high; the scale rests on the street's width and the lithographer's perspective, whose two vanishing points along Adams Street disagree by about 100 px, so every size here may be off by 10-15 per cent.",
+ "also_render": []
+}

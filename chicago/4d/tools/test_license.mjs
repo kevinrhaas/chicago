@@ -40,7 +40,7 @@ function runTour(tour, probe) {
   probe.e += 6; tour.tick();
   probe.opens += 1; probe.selected = true; tour.tick();
   probe.selected = false; tour.tick();
-  probe.acts = (probe.acts ?? 0) + 1; tour.tick(); // T-3642: Interact
+  probe.meets = (probe.meets ?? 0) + 1; tour.tick(); // teen playtest: Meet someone passes on a card opened, not a key press
   probe.apps = { ...probe.apps, jaunts: (probe.apps.jaunts ?? 0) + 1 }; tour.tick(); // T-3642
   probe.gotos = (probe.gotos ?? 0) + 1; tour.tick(); // T-3914: Home's Go to
   probe.apps = { ...probe.apps, settings: (probe.apps.settings ?? 0) + 1 }; tour.tick();
@@ -171,7 +171,7 @@ const openBook = (root) => { root.querySelector('[data-action="daybook"]').click
   const license = createLicense({ storage: s, now: () => WHEN });
   // Not held: the daybook is as it was.
   let { root } = await daybookOf(license, s);
-  assert.match(root.querySelector('[data-action="daybook"]').textContent, /· 0 kept$/);
+  assert.match(root.querySelector('[data-action="daybook"]').textContent, /· 0 keepsakes$/);
   let view = openBook(root);
   assert.equal(view.querySelectorAll('[data-keepsake="navigator-license"]').length, 0, 'no license before the tour is finished');
   assert.match(view.textContent, /No keepsakes yet\./);
@@ -179,7 +179,7 @@ const openBook = (root) => { root.querySelector('[data-action="daybook"]').click
   // Awarded, then a reload: a fresh license and daybook from the same storage.
   license.award();
   ({ root } = await daybookOf(createLicense({ storage: s }), s));
-  assert.match(root.querySelector('[data-action="daybook"]').textContent, /· 1 kept$/, 'the daybook chip counts it');
+  assert.match(root.querySelector('[data-action="daybook"]').textContent, /· 1 keepsake$/, 'the daybook chip counts it');
   view = openBook(root);
   const [card] = view.querySelectorAll('[data-keepsake="navigator-license"]');
   assert.ok(card, 'shown in the daybook after a reload');
@@ -196,7 +196,7 @@ const openBook = (root) => { root.querySelector('[data-action="daybook"]').click
   const family = book.families[0];
   journal.award({ id: 'test-jaunt', keepsake: { id: 'k', family: family.name, title: 'A Test Memento', text: 'Kept for the test.' } });
   await preview.open();
-  assert.match(r2.querySelector('[data-action="daybook"]').textContent, /· 2 kept$/);
+  assert.match(r2.querySelector('[data-action="daybook"]').textContent, /· 2 keepsakes$/);
   view = openBook(r2);
   const shelf = view.querySelector('.jaunt-keepsakes');
   assert.deepEqual(shelf.children.map((c) => c.dataset.keepsake), ['test-jaunt:k', 'navigator-license'], 'with the Jaunt keepsakes, on one shelf');

@@ -1,0 +1,362 @@
+{
+ "kind": "parks_1871",
+ "ticket": "T-3985",
+ "liberty": "L-1871-parks-3985",
+ "generated_by": "docs/RESEARCH/parks-1871-3985/build.py",
+ "note": "Each park's ground on the 1871 streets. `polygon` keeps buildings and the lattice off it; `cut_streets` closes the streets that ran through it (cut_polygon, set in 1.5 m from its edge so the streets along it keep their walks); `replaces` names the map reading (plan.json parks) it takes the place of; `trees` are [e, n, kind], drawn by tools/lay_1871_street_furniture.py with the park's card.",
+ "parks": [
+  {
+   "id": "dearborn_park",
+   "name": "Dearborn Park",
+   "polygon": [
+    [
+     1050.0,
+     -267.6
+    ],
+    [
+     1105.4,
+     -267.6
+    ],
+    [
+     1108.6,
+     -385.3
+    ],
+    [
+     1050.0,
+     -385.3
+    ]
+   ],
+   "placed_by": "between Michigan Avenue's west walk, Dearborn Place's east walk and the walks of Randolph and Washington streets as the 1871 streets draw them",
+   "state": "an iron railing round an unkept lawn, trodden across",
+   "sources": [
+    {
+     "id": "chicago_strangers_guide_1866_parks",
+     "locator": "'The Parks': Dearborn, Union, Jefferson, Vernon, Washington and Lincoln parks, their bounds and state"
+    },
+    {
+     "id": "chicago_tribune_1868_12_06_parks",
+     "locator": "'Our Parks' (6 December 1868): each city park's size, state and the season's work"
+    },
+    {
+     "id": "nr_chicago_park_district_mps_1990",
+     "locator": "section F II, 'Chicago's Early Parks 1839-1869'"
+    }
+   ],
+   "says": "Chicago's first park, given by the United States: an oblong of about an acre and a half from Randolph to Washington Street, between Michigan Avenue and Dearborn Place, inclosed by an iron railing. Its lawn and trees were smothered by the Sanitary Fair building of 1865; replanted after, it was 'admirably adapted for cutting cross lots' in 1868 and stayed barren until 1872."
+  },
+  {
+   "id": "washington_square",
+   "name": "Washington Square",
+   "polygon": [
+    [
+     573.7,
+     1340.5
+    ],
+    [
+     672.0,
+     1340.5
+    ],
+    [
+     672.0,
+     1437.0
+    ],
+    [
+     573.7,
+     1437.0
+    ]
+   ],
+   "placed_by": "between the walks of Clark and Dearborn streets and of White and Whiting streets (Washington and Lafayette places) as the 1871 streets draw them",
+   "state": "fenced, a few trees, two diagonal concrete walks",
+   "sources": [
+    {
+     "id": "chicago_strangers_guide_1866_parks",
+     "locator": "'The Parks': Dearborn, Union, Jefferson, Vernon, Washington and Lincoln parks, their bounds and state"
+    },
+    {
+     "id": "chicago_tribune_1868_12_06_parks",
+     "locator": "'Our Parks' (6 December 1868): each city park's size, state and the season's work"
+    },
+    {
+     "id": "nr_washington_square_1991",
+     "locator": "section 7: the city's improvements of 1869, a few trees, diagonal walks, limestone coping and a board fence"
+    },
+    {
+     "id": "nr_chicago_park_district_mps_1990",
+     "locator": "section F II, 'Chicago's Early Parks 1839-1869'"
+    }
+   ],
+   "says": "A square of two acres and a half between North Clark and North Dearborn streets, 'with no improvements beyond a fence, a few trees and foot walks', the walks laid with concrete in 1868-69 from corner to corner, crossing at the centre."
+  },
+  {
+   "id": "jefferson_park",
+   "name": "Jefferson Park",
+   "polygon": [
+    [
+     -1967.2,
+     -797.5
+    ],
+    [
+     -1784.3,
+     -797.5
+    ],
+    [
+     -1784.3,
+     -689.9
+    ],
+    [
+     -1967.2,
+     -689.5
+    ]
+   ],
+   "replaces": "jefferson_park",
+   "placed_by": "between the walks of Monroe and Adams streets and of Throop (then Rucker) and Loomis streets as the 1871 streets draw them; the map's reading (plan.json jefferson_park) lay 60 to 90 m west of the block the guides name",
+   "state": "being laid out: a winding pond with rustic bridges, walks and young trees",
+   "sources": [
+    {
+     "id": "chicago_strangers_guide_1866_parks",
+     "locator": "'The Parks': Dearborn, Union, Jefferson, Vernon, Washington and Lincoln parks, their bounds and state"
+    },
+    {
+     "id": "chicago_tribune_1868_12_06_parks",
+     "locator": "'Our Parks' (6 December 1868): each city park's size, state and the season's work"
+    },
+    {
+     "id": "land_owner_1871_01_jefferson_park",
+     "locator": "'Jefferson Park, Chicago \u2014 as it is being transformed', the whole view"
+    },
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "list of public parks: Jefferson Park's keeper; Vernon Park 'bet. Lytle and Sibley, Macalaster and Gilpin pl.'"
+    }
+   ],
+   "says": "A single square of five and a half acres between Monroe and Adams, Throop and Loomis streets, 'simply a breathing space' in 1868; The Land Owner of January 1871 drew it 'as it is being transformed', with a winding pond crossed by rustic bridges and walks about it, and Edwards' directory of 1871 names its keeper."
+  },
+  {
+   "id": "union_park",
+   "name": "Union Park",
+   "polygon": [
+    [
+     -2379.5,
+     -148.9
+    ],
+    [
+     -2283.0,
+     -148.9
+    ],
+    [
+     -2105.0,
+     -272.0
+    ],
+    [
+     -2260.4,
+     -455.0
+    ],
+    [
+     -2379.5,
+     -455.0
+    ]
+   ],
+   "replaces": "union_park",
+   "cut_streets": true,
+   "placed_by": "the pentagon of Lake Street, Bryan Place, Ogden (Southwestern) Avenue, Warren Avenue and Reuben Street as the 1871 streets draw them, inside their walks; the lattice's street stubs inside it are closed",
+   "state": "improved 1865-68: drives, walks, a pond of three circles with iron bridges and a rustic bridge to an island, seats",
+   "sources": [
+    {
+     "id": "chicago_strangers_guide_1866_parks",
+     "locator": "'The Parks': Dearborn, Union, Jefferson, Vernon, Washington and Lincoln parks, their bounds and state"
+    },
+    {
+     "id": "chicago_tribune_1868_12_06_parks",
+     "locator": "'Our Parks' (6 December 1868): each city park's size, state and the season's work"
+    },
+    {
+     "id": "nr_chicago_park_district_mps_1990",
+     "locator": "section F II, 'Chicago's Early Parks 1839-1869'"
+    },
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "the parks printed on the sheet"
+    }
+   ],
+   "says": "About fourteen acres of flat prairie in the West Division, an irregular pentagon. In 1868 'the carriage drives and walks have been finished; the miniature lake filled with water and sloped; two iron and two rustic bridges erected for carriages and pedestrians; a number of seats supplied, and the ground seeded anew'; at its centre a pond 'in the shape of three partly formed circles', and at its north end a rustic bridge out to a diminutive island.",
+   "cut_polygon": [
+    [
+     -2378.0,
+     -150.4
+    ],
+    [
+     -2283.5,
+     -150.4
+    ],
+    [
+     -2107.2,
+     -272.3
+    ],
+    [
+     -2261.1,
+     -453.5
+    ],
+    [
+     -2378.0,
+     -453.5
+    ]
+   ]
+  },
+  {
+   "id": "vernon_park",
+   "name": "Vernon Park",
+   "polygon": [
+    [
+     -1956.0,
+     -1679.0
+    ],
+    [
+     -1773.5,
+     -1679.0
+    ],
+    [
+     -1773.5,
+     -1588.0
+    ],
+    [
+     -1956.0,
+     -1588.0
+    ]
+   ],
+   "cut_streets": true,
+   "placed_by": "between the walks of Loomis and Throop (Rucker) streets as the 1871 streets draw them, 300 feet across Polk Street's line",
+   "state": "vacant public ground, Polk Street closed across it",
+   "sources": [
+    {
+     "id": "chicago_strangers_guide_1866_parks",
+     "locator": "'The Parks': Dearborn, Union, Jefferson, Vernon, Washington and Lincoln parks, their bounds and state"
+    },
+    {
+     "id": "chicago_tribune_1868_12_06_parks",
+     "locator": "'Our Parks' (6 December 1868): each city park's size, state and the season's work"
+    },
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "list of public parks: Jefferson Park's keeper; Vernon Park 'bet. Lytle and Sibley, Macalaster and Gilpin pl.'"
+    },
+    {
+     "id": "nr_chicago_park_district_mps_1990",
+     "locator": "section F II, 'Chicago's Early Parks 1839-1869'"
+    }
+   ],
+   "says": "'An oblong piece of ground about 300 feet wide by 600 feet long ... just west of Rucker street', which 'interrupts the continuity of Polk street' (1866); 'another vacant piece of public property' of about an acre and a quarter, 'more a public square than a park' (1868).",
+   "cut_polygon": [
+    [
+     -1954.5,
+     -1677.5
+    ],
+    [
+     -1775.0,
+     -1677.5
+    ],
+    [
+     -1775.0,
+     -1589.5
+    ],
+    [
+     -1954.5,
+     -1589.5
+    ]
+   ]
+  },
+  {
+   "id": "wicker_park",
+   "name": "Wicker Park",
+   "polygon": [
+    [
+     -3213.7,
+     2310.0
+    ],
+    [
+     -3060.0,
+     2310.0
+    ],
+    [
+     -3213.7,
+     2470.0
+    ]
+   ],
+   "cut_streets": true,
+   "placed_by": "the modern park's triangle (OpenStreetMap) set against the reconstructed lattice; the lattice street across it is closed",
+   "state": "a four-acre triangle given to the city in 1870, unimproved",
+   "sources": [
+    {
+     "id": "chicago_park_district_wicker_park_history",
+     "locator": "'History': the Wickers' gift of a four-acre triangle in 1870, fenced to keep cows out"
+    },
+    {
+     "id": "nr_chicago_park_district_mps_1990",
+     "locator": "section F II, 'Chicago's Early Parks 1839-1869'"
+    }
+   ],
+   "says": "In 1870, laying out their subdivision, Charles G. and Joel H. Wicker gave the city a four-acre triangle for a park. Its fence and artificial lake came later; it is drawn as the new, open ground.",
+   "cut_polygon": [
+    [
+     -3212.2,
+     2311.5
+    ],
+    [
+     -3063.5,
+     2311.5
+    ],
+    [
+     -3212.2,
+     2466.3
+    ]
+   ]
+  },
+  {
+   "id": "lincoln_park",
+   "name": "Lincoln Park",
+   "polygon": [
+    [
+     116.8,
+     4262.0
+    ],
+    [
+     499.7,
+     4262.1
+    ],
+    [
+     638.2,
+     3392.4
+    ],
+    [
+     243.1,
+     3392.3
+    ]
+   ],
+   "replaces": "lincoln_park",
+   "placed_by": "the outline read off Mitchell's 1870 map (plan.json lincoln_park, kept); the lakes, drives and walks traced from the 1870 plan of the park, registered on five street corners of the 1871 streets",
+   "state": "improved since 1865: drives, gravel walks, lakes, mounds and plantations; the ground north of Webster Avenue newly added",
+   "sources": [
+    {
+     "id": "lincoln_park_plan_1870",
+     "locator": "'Plan of Lincoln Park, 1870', scale 500 ft to one inch, Webster Avenue to North Avenue"
+    },
+    {
+     "id": "chicago_strangers_guide_1866_parks",
+     "locator": "'The Parks': Dearborn, Union, Jefferson, Vernon, Washington and Lincoln parks, their bounds and state"
+    },
+    {
+     "id": "chicago_tribune_1868_12_06_parks",
+     "locator": "'Our Parks' (6 December 1868): each city park's size, state and the season's work"
+    },
+    {
+     "id": "nr_chicago_park_district_mps_1990",
+     "locator": "section F II, 'Chicago's Early Parks 1839-1869'"
+    },
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "the parks printed on the sheet"
+    }
+   ],
+   "says": "Sixty acres on the lake shore north of the old City Cemetery, 'the only park in the city which presents any variety of surface'. By 1868 its drives and gravel walks were laid, small lakes dug and its ground planted; the plan of 1870 shows two lakes and a pond among looping drives and walks between Webster Avenue and the Milliman tract."
+  }
+ ]
+}

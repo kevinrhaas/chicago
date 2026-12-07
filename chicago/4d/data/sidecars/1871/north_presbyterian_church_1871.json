@@ -1,0 +1,896 @@
+{
+  "id": "north_presbyterian_church_1871",
+  "phase": "church_1866_1871",
+  "name": "North Presbyterian Church (the Fourth Presbyterian Church's from 1871), Cass and Indiana Streets",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/north_presbyterian_church_1871__church_1866_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "jevne_almini_1866_north_presbyterian_plate"
+    ]
+  },
+  "documented_range": {
+    "from": "1866-06-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "jevne_almini_1866_north_presbyterian_plate",
+      "andreas_1885_v2"
+    ],
+    "note": "Drawn in 1866; burned in the fire of 9 October 1871 (Andreas vol. 2, pp. 419 and 423). The range opens at the picture, not at the building's completion."
+  },
+  "change_note": "",
+  "placement": {
+    "local_e": 947.39,
+    "local_n": 507.64,
+    "rotation_deg": 358.92,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "edwards_chicago_directory_1871",
+      "jevne_almini_1866_north_presbyterian_plate"
+    ],
+    "position_note": "Its front on the east building line of Cass Street and its north side on the south building line of Indiana Street, at the corner the 1871 directory names; the tower at the corner as the plate draws it, seen from across Cass Street, and as the letterpress puts it ('the main tower on the corner'). The building lines are 11 m off the 1871 plan's centrelines (data/context/1871.json junction Cass/Indiana, local E 935.9 N 544.6), as the neighbouring North Side records set them. The footprint's origin, the front's south end, is local E 947.39 N 507.64. CORRIDOR (T-3955): TWO TRACINGS OF ONE STREET, SIX METRES APART. The corridor is the plat's Cass Street, derived from the street control; the church's Cass Street front stands on the east building line of the 1871 plan's Cass Street (traced from Mitchell's 1870 map, the street the 1871 scene draws). The two disagree by about 5.7 m here, a measurement about the plat and the georeference rather than a church in the road. North Presbyterian stood on the south-east corner of Cass and Indiana Streets (Sheahan's letterpress to its plate; Andreas). The only escape (5.7 m east) would set its front back from the street it faces in the plate. Refused rather than repaired; argued in the record's own position.note.",
+    "symbolic_location": "South-east corner of Cass and Indiana Streets, North Side, its front to Cass Street.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        31.796,
+        0
+      ],
+      [
+        31.796,
+        25.96
+      ],
+      [
+        0,
+        25.96
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "jevne_almini_1866_north_presbyterian_plate"
+    ],
+    "note": "The front's 25.96 m (85 ft) and the depth are the plate's proportions scaled to the letterpress's figures (page 89), the nave lengthened 5.6 m to hold its 90 ft audience room: 31.8 m to the back of the lower rear block, against the plate's 26.2 m."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "attested",
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "Burned in the fire of 9 October 1871; Andreas prints an engraving of its ruins (vol. 2, p. 419), so its walls are taken to have stood."
+        },
+        "blocks": [
+          {
+            "name": "the front on Cass Street between the tower and the stair turret: the aisle bays and the gabled middle with its great round-headed window over the round-arched door",
+            "box": [
+              0.0,
+              6.608,
+              4.13,
+              20.803
+            ],
+            "storeys": [
+              6.844,
+              10.667
+            ],
+            "wall": "brick_red",
+            "trim": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_north_presbyterian_plate"
+            ],
+            "water_table": 0.59,
+            "belts": [
+              1
+            ],
+            "cornice": {
+              "kind": "light",
+              "proj": 0.413,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "W": {
+                "bays": {
+                  "at": [
+                    1.77,
+                    7.552,
+                    12.862
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.062,
+                    "h": 2.596,
+                    "sill": 2.124,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.416,
+                    "h": 8.968,
+                    "sill": 0.472,
+                    "hood": "arch"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      1
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "door_round",
+                    "w": 3.068,
+                    "h": 5.428,
+                    "sill": 0.0,
+                    "hood": "arch"
+                  },
+                  {
+                    "bays": [
+                      1
+                    ],
+                    "storeys": [
+                      1
+                    ],
+                    "kind": "round",
+                    "w": 4.956,
+                    "h": 10.03,
+                    "sill": 0.531,
+                    "hood": "arch"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 3.54,
+                    "w": 0.826,
+                    "proj": 0.531
+                  },
+                  {
+                    "s": 11.446,
+                    "w": 0.826,
+                    "proj": 0.531
+                  }
+                ]
+              },
+              "N": "none",
+              "S": "none",
+              "E": "none"
+            }
+          },
+          {
+            "name": "the tower's shaft at the corner of Cass and Indiana Streets, its door to Cass Street",
+            "box": [
+              0.0,
+              20.803,
+              5.157,
+              25.96
+            ],
+            "storeys": [
+              5.9,
+              14.396
+            ],
+            "wall": "brick_red",
+            "trim": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_north_presbyterian_plate"
+            ],
+            "water_table": 0.59,
+            "quoins": true,
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.531,
+              "brackets": 0.708
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "W": {
+                "bays": {
+                  "at": [
+                    2.578
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "door_round",
+                    "w": 1.888,
+                    "h": 4.602,
+                    "sill": 0.0,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.18,
+                    "h": 7.316,
+                    "sill": 3.776,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "at": [
+                    2.578
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.062,
+                    "h": 2.832,
+                    "sill": 1.888,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.18,
+                    "h": 7.316,
+                    "sill": 3.776,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "S": "none",
+              "E": "blank"
+            }
+          },
+          {
+            "name": "the stair turret at the front's south corner",
+            "box": [
+              0.0,
+              0.0,
+              6.608,
+              6.608
+            ],
+            "storeys": [
+              6.372,
+              12.744
+            ],
+            "wall": "brick_red",
+            "trim": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_north_presbyterian_plate"
+            ],
+            "water_table": 0.59,
+            "quoins": true,
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.472,
+              "brackets": 0.708
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "W": {
+                "bays": {
+                  "at": [
+                    3.304
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.062,
+                    "h": 3.068,
+                    "sill": 1.888,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.062,
+                    "h": 3.304,
+                    "sill": 1.416,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "S": {
+                "bays": {
+                  "at": [
+                    3.304
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.062,
+                    "h": 3.068,
+                    "sill": 1.888,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.062,
+                    "h": 3.304,
+                    "sill": 1.416,
+                    "hood": "arch"
+                  }
+                ],
+                "confidence": "reconstructed"
+              },
+              "N": "none",
+              "E": "blank"
+            }
+          },
+          {
+            "name": "the nave behind the front, its tall round-headed windows along Indiana Street",
+            "box": [
+              4.13,
+              0.0,
+              23.064,
+              25.96
+            ],
+            "storeys": [
+              13.688
+            ],
+            "wall": "brick_red",
+            "trim": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_north_presbyterian_plate"
+            ],
+            "water_table": 0.59,
+            "cornice": {
+              "kind": "light",
+              "proj": 0.472,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 11.552,
+              "eave": 0.472,
+              "covering": "slate",
+              "ridge": "x"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "n": 4,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.65,
+                    "h": 7.1,
+                    "sill": 4.25,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "S": {
+                "bays": {
+                  "n": 4,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.65,
+                    "h": 7.1,
+                    "sill": 4.25,
+                    "hood": "arch"
+                  }
+                ],
+                "confidence": "reconstructed"
+              },
+              "W": "none",
+              "E": "none"
+            }
+          },
+          {
+            "name": "the lower block behind the nave, its gable to Indiana Street",
+            "box": [
+              23.064,
+              0.0,
+              31.796,
+              25.96
+            ],
+            "storeys": [
+              13.452
+            ],
+            "wall": "brick_red",
+            "trim": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_north_presbyterian_plate"
+            ],
+            "water_table": 0.59,
+            "cornice": {
+              "kind": "light",
+              "proj": 0.413,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 3.54,
+              "eave": 0.472,
+              "covering": "slate",
+              "ridge": "y"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "at": [
+                    2.596,
+                    6.136
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.534,
+                    "h": 6.136,
+                    "sill": 4.012,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "S": {
+                "bays": {
+                  "at": [
+                    2.596,
+                    6.136
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.534,
+                    "h": 6.136,
+                    "sill": 4.012,
+                    "hood": "arch"
+                  }
+                ],
+                "confidence": "reconstructed"
+              },
+              "E": {
+                "bays": {
+                  "n": 4,
+                  "margin": 3.54
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.534,
+                    "h": 6.136,
+                    "sill": 4.012,
+                    "hood": "arch"
+                  }
+                ],
+                "confidence": "reconstructed"
+              },
+              "W": "none"
+            }
+          }
+        ],
+        "towers": [
+          {
+            "name": "the belfry stage over the tower's shaft, paired round-headed openings on each face",
+            "at": [
+              2.578,
+              23.382
+            ],
+            "z0": 20.65,
+            "plan": "square",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 4.567,
+                "h": 10.148,
+                "openings": {
+                  "kind": "round",
+                  "count": 2,
+                  "w": 0.885,
+                  "h": 5.428,
+                  "sill": 1.888,
+                  "louvre": true
+                },
+                "cornice_proj": 0.472
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_north_presbyterian_plate"
+            ]
+          },
+          {
+            "name": "the tall octagonal spire",
+            "at": [
+              2.578,
+              23.382
+            ],
+            "z0": 31.624,
+            "plan": "octagon",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 4.366,
+                "h": 0.708,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 25.146,
+              "covering": "slate"
+            },
+            "finial": 1.652,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_north_presbyterian_plate"
+            ]
+          },
+          {
+            "name": "the turret's pointed cap",
+            "at": [
+              3.304,
+              3.304
+            ],
+            "z0": 19.47,
+            "plan": "octagon",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 5.9,
+                "h": 0.472,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 7.08,
+              "covering": "slate"
+            },
+            "finial": 1.888,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_north_presbyterian_plate"
+            ]
+          },
+          {
+            "at": [
+              0.413,
+              25.547
+            ],
+            "z0": 20.65,
+            "plan": "square",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 0.944,
+                "h": 1.888,
+                "cornice_proj": 0.094
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.596,
+              "covering": "stone_trim"
+            },
+            "finial": 0.708,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_north_presbyterian_plate"
+            ]
+          },
+          {
+            "at": [
+              4.744,
+              25.547
+            ],
+            "z0": 20.65,
+            "plan": "square",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 0.944,
+                "h": 1.888,
+                "cornice_proj": 0.094
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.596,
+              "covering": "stone_trim"
+            },
+            "finial": 0.708,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_north_presbyterian_plate"
+            ]
+          },
+          {
+            "at": [
+              0.413,
+              21.216
+            ],
+            "z0": 20.65,
+            "plan": "square",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 0.944,
+                "h": 1.888,
+                "cornice_proj": 0.094
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.596,
+              "covering": "stone_trim"
+            },
+            "finial": 0.708,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_north_presbyterian_plate"
+            ]
+          },
+          {
+            "at": [
+              4.744,
+              21.216
+            ],
+            "z0": 20.65,
+            "plan": "square",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 0.944,
+                "h": 1.888,
+                "cornice_proj": 0.094
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.596,
+              "covering": "stone_trim"
+            },
+            "finial": 0.708,
+            "confidence": "reconstructed",
+            "sources": [
+              "jevne_almini_1866_north_presbyterian_plate"
+            ]
+          },
+          {
+            "at": [
+              -0.118,
+              17.228
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 1.062,
+                "h": 23.128,
+                "cornice_proj": 0.094
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 3.304,
+              "covering": "stone_trim"
+            },
+            "finial": 0.708,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_north_presbyterian_plate"
+            ]
+          },
+          {
+            "at": [
+              -0.118,
+              9.322
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 1.062,
+                "h": 23.128,
+                "cornice_proj": 0.094
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 3.304,
+              "covering": "stone_trim"
+            },
+            "finial": 0.708,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_north_presbyterian_plate"
+            ]
+          }
+        ],
+        "pediments": [
+          {
+            "name": "the front's gable over the great window, its corbelled edge",
+            "block": 0,
+            "face": "W",
+            "s": 7.552,
+            "w": 8.142,
+            "h": 7.729,
+            "z": 17.511,
+            "depth": 0.708,
+            "kind": "pediment",
+            "material": "brick_wall",
+            "covering": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_north_presbyterian_plate"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "block": 0,
+            "face": "W",
+            "s0": 5.782,
+            "s1": 9.322,
+            "n": 4,
+            "rise": 0.17,
+            "tread": 0.32,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_north_presbyterian_plate"
+            ]
+          },
+          {
+            "block": 1,
+            "face": "W",
+            "s0": 1.062,
+            "s1": 4.13,
+            "n": 5,
+            "rise": 0.17,
+            "tread": 0.32,
+            "landing": 0.4,
+            "confidence": "attested",
+            "sources": [
+              "jevne_almini_1866_north_presbyterian_plate"
+            ]
+          }
+        ],
+        "note": "The church read off the plate 'North Presbyterian Church' in Jevne & Almini's Chicago Illustrated (1866-1867), drawn from the north-west across Cass Street, through its solved camera (data/reference_views/north_presbyterian_church_1871/), and sized to the plate's letterpress (page 89): the tower and spire at the corner of Cass and Indiana Streets, the gabled front with its great round-headed window over the round-arched door between pinnacled buttresses, the stair turret with its pointed cap at the front's south corner, the nave with its tall windows along Indiana Street and the lower gabled block behind it, in red brick with stone trimmings. The plate's proportions are scaled by 1.18 to meet the letterpress's figures (front 85 ft; ridge 83 ft against its 80; tower 101 ft against 104; turret 95 ft against 100; side walls 45 ft against 43); the spire is carried to the letterpress's 194 ft overall, taller than the plate draws it; the nave is lengthened 5.6 m past the plate's short side so that nave and rear block hold the 90 ft audience room. Reconstructed: the south side, the back and the nave's window count, which the plate does not show. Not followed: the letterpress's 24 ft tower and 16 ft turret squares (the plate's are about 17 and 22 ft at this scale; the plate's front is kept).",
+        "sources": [
+          "jevne_almini_1866_north_presbyterian_plate",
+          "andreas_1885_v2"
+        ]
+      },
+      "confidence": "attested",
+      "sources": [
+        "jevne_almini_1866_north_presbyterian_plate",
+        "andreas_1885_v2"
+      ],
+      "note": "Built to the plate; see the research note and L-1871-missing-buildings-3955."
+    },
+    "function": {
+      "value": "church",
+      "confidence": "attested",
+      "sources": [
+        "jevne_almini_1866_north_presbyterian_plate",
+        "andreas_1885_v2",
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "The North Presbyterian Church's building (the plate's title); the North Presbyterian and Westminster churches united on 6 February 1871 as the Fourth Presbyterian Church (Andreas vol. 2, p. 423), which Edwards's 1871 directory lists at 'Cass se. cor. Indiana', the Rev. David Swing pastor."
+    },
+    "built": {
+      "value": 1866,
+      "confidence": "inferred",
+      "sources": [
+        "jevne_almini_1866_north_presbyterian_plate"
+      ],
+      "note": "Standing when Jevne & Almini drew it (the plate was issued in June 1866: the Newberry Library's copy, catalogued 'Part 6, June 1866; corner of Cass and Indiana streets'); its building date is not read here."
+    },
+    "land_owner": {
+      "value": "The ground was entered by Robert A Kenzie, 7 May 1831",
+      "confidence": "inferred",
+      "sources": [
+        "isa_public_domain_land_tract_sales"
+      ],
+      "note": "KINZIE'S ADDITION. The north fraction of section 10 is the section north of the river, which is why the register prints 102.29 acres and not a quarter's 160. It is resolved as the section's own grid box clipped to the committed north bank of the main stem (`e1834_harbor_cut/shoreline.geojson`), so no boundary here is authored. The two rows the register carries for it — one plain, one with the school-section marker — are the same entry printed twice. THE REGISTER SPELLS THE PURCHASER MORE THAN ONE WAY for this same tract — Robert A Kenzie; Robert A Kinzie — and the spellings are carried rather than merged, which is the land_sales crosswalk's standing rule: tract agreement is where two spellings MIGHT be one man and is never proof that they are. THE MARGIN IS 101 m: this footprint stands that far inside the tract's nearest boundary, which is more than twice the working horizontal uncertainty of anything traced off the 1834 sheets (about 20 m), so the assignment survives the error the construction carries. WHAT THIS ROW CLAIMS AND WHAT IT DOES NOT. It claims that the tract the Illinois State Archives' land-sale register describes contains this structure's committed position — the patent for this ground was ENTERED by this man on this date. It does not claim he still held the ground on 1 July 1835, that he lived here, or that he ever stood on it: a sale is a transaction, and the register's only column about residence names a county. THE SECTION LINES ARE CONSTRUCTED, NOT TRACED (L219): the grid is carried from the single PLSS corner at State & Madison, on the plat's own east-west bearing, in nominal one-mile squares."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "isa_public_domain_land_tract_sales",
+      "citation": "Illinois State Archives, Illinois Public Domain Land Tract Sales Database (Springfield: Office of the Secretary of State).",
+      "url": "https://apps.ilsos.gov/isa/landSalesSearch.do",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness"
+    },
+    {
+      "source_id": "jevne_almini_1866_north_presbyterian_plate",
+      "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate 'North Presbyterian Church', drawn by Louis Kurz. Chicago Lithographing Co.",
+      "url": "https://commons.wikimedia.org/wiki/File:Chicago_Illustrated_by_Sheahan,_Jevne_%26_Almini,_1866-67.pdf",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the tower, belfry and spire at the corner, the turret, the gabled front, its great window, doors, buttresses and pinnacles, the nave's windows along Indiana Street and the lower gabled block behind (the plate)",
+        "the heights of the tower, spire, turret, side walls and ridge, the tower's and turret's squares and the audience room's size (the letterpress)",
+        "the material: red brick with stone trimmings (the letterpress)",
+        "the architect, W. W. Boyington (the letterpress)"
+      ],
+      "what_it_does_not_supply": [
+        "the south side and the back",
+        "the building date",
+        "the church as it stood in October 1871 (it is drawn and described in 1866)"
+      ]
+    }
+  ],
+  "research_note": "NORTH PRESBYTERIAN CHURCH, built by T-3955 for the 1871 scene to the plate 'North Presbyterian Church' in Jevne & Almini's Chicago Illustrated (1866-1867). The congregation united with Westminster's on 6 February 1871 as the Fourth Presbyterian Church, which Edwards's 1871 directory lists at the south-east corner of Cass and Indiana Streets, Professor Swing pastor; the church-building was destroyed by the fire (Andreas vol. 2, p. 423), and Andreas prints its ruins (p. 419). It replaces the massing block data/landmarks/research.json held at this corner (fourth_presbyterian_1871). The plate draws it from the north-west: its tower stands at the street corner and its nave runs back along Indiana Street, so its front is to Cass Street.",
+  "research_doc": "",
+  "review_required": false
+}

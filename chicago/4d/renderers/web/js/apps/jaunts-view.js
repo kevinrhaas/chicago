@@ -114,7 +114,8 @@ export function mount(el, ctx = {}) {
       b.dataset.roam = r.id;
       const [head, sub] = ROAM_WORDS[r.id] ?? [r.id, ''];
       const strong = doc.createElement('strong'); strong.textContent = t(head);
-      const span = doc.createElement('span'); span.textContent = sub ? t(sub) : '';
+      // T-3863: a roam may name its own day (Before the fire: the visitor's Season's day).
+      const span = doc.createElement('span'); span.textContent = r.sub ?? (sub ? t(sub) : '');
       b.append(strong, span);
       if (r.current) {
         b.classList.add('is-on'); b.setAttribute('aria-current', 'true');
@@ -186,12 +187,14 @@ export function mount(el, ctx = {}) {
 }
 
 /** Each time the app is opened (the rail, a Home choice): show its current segment again,
- * so a list the Welcome card took back is lent to it anew. */
-export function shown(el, ctx = {}) {
+ * so a list the Welcome card took back is lent to it anew. The rail's own Jaunts key always
+ * opens the jaunt list (the teen playtest, 2026-12-05: it reopened Go to, the last segment
+ * used); Go to keeps its own ways in (Home's Go to, G, the segment tab). */
+export function shown(el, ctx = {}, { key = false } = {}) {
   if (!view) return;
   if (ctx.api) ctx.api.jauntsApp = view;
   routePanel?.refresh(ctx);
-  view.segment(view.current);
+  view.segment(key ? 'jaunts' : view.current);
 }
 
 export function unmount(el) {

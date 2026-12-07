@@ -369,7 +369,12 @@ class Compiler:
                     # Students see build-up and aftermath (2026-11-14): no weapon raised, no blow, no shot, no blood.
                     fights = [k for k in ('arm', 'act', 'wound') if k in c or any(k in b for b in c.get('beats', []))]
                     require(adults or not fights, f'{stop["id"]}: {who} has {"/".join(fights)}; only an adults jaunt stages the fighting')
-                    if c.get('person'): self.resolve({'kind': 'person', 'id': c['person']})
+                    if c.get('person'):
+                        self.resolve({'kind': 'person', 'id': c['person']})
+                        # T-3553: a person may stand in another's dress for the stop, both named.
+                        if c.get('dress') or c.get('dress_of'):
+                            require(c.get('dress') in self.figures() and c.get('dress_of'), f'{stop["id"]}: {who} wears another\'s dress: a figure (`dress`) and whose dress (`dress_of`), both')
+                            self.resolve({'kind': 'person', 'id': c['dress_of']})
                     else:
                         # A figure is its recipe (the GLB is built from it); the changelog fold's
                         # sparse checkout carries no GLBs, so the recipe is what it can see. T-3606:
@@ -407,6 +412,21 @@ class Compiler:
                         who = c.get('person') or c.get('extra')
                         require(not any('walk' in b or 'place' in b for b in c.get('beats', [])) and 'ride' not in c and 'mount' not in c,
                                 f'{stop["id"]}: {who} stands {c["up"]} m up, on a roof; they do not walk, ride or get placed there')
+                # T-3917: one standing in the lake (`wade`) stays there too, and a team in it is not driven.
+                for c in cast:
+                    if 'wade' in c:
+                        who = c.get('person') or c.get('extra')
+                        require(not any('walk' in b or 'place' in b for b in c.get('beats', [])) and 'ride' not in c and 'mount' not in c and 'up' not in c,
+                                f'{stop["id"]}: {who} stands in the lake ({c["wade"]} m); they do not walk, ride or get placed there')
+                for t in taken:
+                    if 'wade' in t:
+                        require(not any('walk' in b for b in t.get('beats', [])), f'{stop["id"]}: {t["team"]} stands in the lake; it is not driven')
+                # T-3917: a house a stage blows up is one the fire document blows up.
+                if stage.get('blasts'):
+                    fire_doc = json.loads((self.root / f'data/fire/{doc["scene"]}.json').read_text()) if (self.root / f'data/fire/{doc["scene"]}.json').exists() else {}
+                    known = {i for b in fire_doc.get('blasts', []) for i in b.get('buildings', [])}
+                    for b in stage['blasts']:
+                        require(b['building'] in known, f'{stop["id"]}: the stage blows up {b["building"]}, which data/fire/{doc["scene"]}.json does not')
                 for c in cast:
                     if 'ride' in c:
                         require(c['ride']['team'] in [t['team'] for t in taken], f'{stop["id"]}: {c.get("person") or c.get("extra")} rides {c["ride"]["team"]}, which the stage does not take')
@@ -426,7 +446,7 @@ class Compiler:
                     require(str(doc['scene']) in saddle['tack'], f'{stop["id"]}: no tack for {doc["scene"]}')
                     tk = c['mount'].get('tack')
                     require(tk is None or tk in saddle.get('tack_variants', {}), f'{stop["id"]}: {who} rides on {tk}, which is no tack variant')
-                    asset = (self.instance_asset(c['person']) if c.get('person') else c.get('dress'))
+                    asset = c.get('dress') or (self.instance_asset(c['person']) if c.get('person') else None)
                     riders = {saddle['rider']['assets'].get(str(doc['scene']))} | {r['asset'] for r in saddle.get('riders', [])} | set(saddle['rider'].get('also', {}).get(str(doc['scene']), []))
                     require(asset in riders, f'{stop["id"]}: {who} ({asset}) is not a figure tools/test_riding.mjs seats on a horse (saddle_horses.json rider.also)')
                     up_to = downs[0] if downs else float('inf')

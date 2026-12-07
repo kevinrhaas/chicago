@@ -1,0 +1,30 @@
+{
+ "id": "andreas_1885_v2_west_division_plates",
+ "type": "illustration",
+ "citation": "Wood engravings in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885): 'Church of the Holy Family', p. 401; 'First Congregational Church' (signed Blomgren Bros.), p. 762.",
+ "author": "Forbes-Bertram and Blomgren Bros., engravers, for A. T. Andreas",
+ "date": "1885",
+ "describes_date": "p. 401: the Church of the Holy Family and St. Ignatius College on Twelfth Street as they stood after the church's tower of 1874 and the college's west addition of 1874; p. 762: the First Congregational Church of 1870 at West Washington and Ann Streets",
+ "repository": "Internet Archive, item historyofchicago02andr (printed pages 401 and 762; leaves n406 and n797). The engravings are committed at data/sources/assets/landmarks_1871_t4005_west/.",
+ "url": "https://archive.org/details/historyofchicago02andr",
+ "locator": "p. 401, captioned 'CHURCH OF THE HOLY FAMILY.' (signed Forbes-Bertram): from Twelfth Street, the church's gabled front at left (a corner turret with spirelet, the west aisle's gable, the nave's gable with its doorway, pointed window and round traceried light) with the tall tower of 1874 on its east, the nave's long side behind; at right St. Ignatius College, a pavilion with a double stair, a gable over its cornice and a domed octagonal cupola, wings of four storeys of round-arched windows over a raised basement under a slated mansard with dormers, a fenced yard before it. p. 762, captioned 'FIRST CONGREGATIONAL CHURCH.' (signed Blomgren Bros.): from the street corner, the gabled front of rock-faced stone with three gabled doorways, the great traceried pointed window over the middle one, a pointed window over each side one and a star light high in the gable; the long side of five tall lancets between buttresses over a raised basement of small pointed lights, gabled dormers on the roof, and a cross-gable at the back with a great traceried window.",
+ "tier": 3,
+ "rights_status": "public_domain",
+ "rights_note": "Published 1885 in the United States; public domain.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Read 2026-12-04 (T-4005) from the Internet Archive's 2400 px page images; each engraving cropped and committed: andreas_1885_v2_p401_holy_family.jpg fb734c8161145a060ad4b72987efd6f0f27c8d94f8bef3ba6a1d0a11ec61086c; andreas_1885_v2_p762_first_congregational.jpg 9f1c890a22931d8d480ac9138c70c1f3bac89fe3c2c9008385bf525c48c428f4. Forms are read from them; no camera was solved.",
+ "note": "Drawn for the 1885 history. The Holy Family plate shows the church after its tower of 1874 and the college after its west addition of 1874, so for the 1871 scene the tower is left out and the addition's bays are not built; the First Congregational plate shows the church of 1870, which survived the fire.",
+ "what_it_supplies": [
+  "the Holy Family church's front: its corner turret, aisle and nave gables, doorways, windows and the nave's long side",
+  "St. Ignatius College's front: the pavilion, stair, gable and cupola, the wing's bays, storeys and mansard",
+  "the First Congregational Church's front, long side and cross-gable: doorways, windows, buttresses, basement lights",
+  "the proportions of each, as drawn"
+ ],
+ "what_it_does_not_supply": [
+  "measured sizes",
+  "the sides and backs the draughtsman did not draw",
+  "colour",
+  "the Holy Family church's front before its 1874 tower"
+ ]
+}

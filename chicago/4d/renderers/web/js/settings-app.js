@@ -127,7 +127,7 @@ const SET_TAB_ICON = Object.freeze({
  * `section()` reads which HUD section is showing. Returns `paint(section)` (the HUD calls it on
  * every section change), `select(tab)` and the tab in force, or null without the bar.
  */
-export function wireSettingsTabs({ doc = globalThis.document, selectSection = () => {}, section = () => null } = {}) {
+export function wireSettingsTabs({ doc = globalThis.document, selectSection = () => {}, section = () => null, expertTabs = EXPERT_SETTINGS_TABS } = {}) {
   const bar = doc?.getElementById?.('settings-tabs') ?? null;
   if (!bar) return null;
   const body = doc.querySelector?.('.panel-body[data-panel="settings"]') ?? null;
@@ -140,7 +140,7 @@ export function wireSettingsTabs({ doc = globalThis.document, selectSection = ()
       b.id = `set-tab-${key}`;
       b.dataset.setTab = key;
       b.setAttribute('role', 'tab');
-      if (EXPERT_SETTINGS_TABS.includes(key)) b.setAttribute(EXPERT_ATTR, '');
+      if (expertTabs.includes(key)) b.setAttribute(EXPERT_ATTR, '');
       b.innerHTML = `<svg class="set-tab-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SET_TAB_ICON[key]}</svg>`;
       const label = doc.createElement('span');
       label.className = 'set-tab-label';
@@ -170,7 +170,7 @@ export function wireSettingsTabs({ doc = globalThis.document, selectSection = ()
   const paint = (now = section()) => {
     const shown = SETTINGS_SECTIONS.includes(now);
     // T-3897: a tab Expert mode holds is left for Display when the mode goes off.
-    if (EXPERT_SETTINGS_TABS.includes(pane) && !expertOn(doc)) pane = SETTINGS_TABS[0];
+    if (expertTabs.includes(pane) && !expertOn(doc)) pane = SETTINGS_TABS[0];
     bar.hidden = !shown;
     const sel = now === 'whatsnew' ? 'whatsnew' : pane;
     for (const b of buttons()) {

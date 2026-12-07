@@ -904,6 +904,11 @@ def draft_record(rules, block, sheet, parcel, b, kind, f, cp, fid, frow, row, fr
     feats = []
     for ft in (frow.get("features", []) if kind == "house" else []):
         ft = dict(ft)
+        if ft["kind"] == "street_boundary":
+            # T-2163: a draft's own street boundary is laid off its plan's street line and lot
+            # lines (prairie_draft.street_boundary), so it carries no `at`
+            feats.append(ft)
+            continue
         if "at_m" in ft:
             # a feature the row places itself (Second Presbyterian's tower, read off the HABS plan)
             at = [float(x) for x in ft.pop("at_m")]

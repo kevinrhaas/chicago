@@ -4,6 +4,7 @@
  * A Navigator app (T-2618): see js/nav-rail.js for the fields. Its lane owns this file.
  */
 import { sectionScreen } from './drawer-host.js';
+import * as controls from './guide-view.js';
 
 export default {
   id: 'guide',
@@ -16,15 +17,13 @@ export default {
   // with T-2662's glossary and questions. Under it, the drawer's Guide and Sources
   // sections, moved in as they are (T-2620); the old Sources hub is Guide › About this
   // destination, four cards (T-2667), which the sheet's own block opens.
-  // `load` hands back the screen at once, so the rail switches to Guide in the same turn;
-  // the sheet's module loads behind it and fills its own element when it arrives (on a
-  // starved runner a first lazy load took longer than a 10 s wait, T-2620). The sheet
-  // repaints its own element, so it gets one of its own, and the moved #panel sits after it.
+  // The controls mount in the same turn as the Guide screen; the additional
+  // sections can load later without replacing the selected controls.
   load: () => screen,
 };
 
 const sections = sectionScreen('guide');
-const state = { sheet: null, view: null, ctx: null, on: false, notebook: null, notebookHost: null };
+const state = { sheet: null, ctx: null, notebook: null, notebookHost: null };
 const screen = {
   mount(el, ctx) {
     // T-3021 (the owner, 2026-10-22: "there should be an option to take the tour anytime
@@ -40,6 +39,7 @@ const screen = {
     el.append(sheet);
     state.sheet = sheet;
     state.ctx = ctx;
+    void controls.mount(sheet, ctx);
     sections.mount(el, ctx);
     // The notebook's views and export code load only when Guide is first opened.
     import('../field-notebook-view.js').then(({ mountFieldNotebook }) => {
@@ -54,31 +54,21 @@ const screen = {
       retry.addEventListener('click', () => el.ownerDocument.defaultView?.location.reload());
       notebookHost.append(retry);
     });
-    // Not returned: the rail would wait for it, and the point is that it does not.
-    import('./guide-view.js').then((view) => {
-      if (state.sheet !== sheet) return;
-      state.view = view;
-      view.mount(sheet, state.ctx);
-      if (state.on) view.shown?.(sheet, state.ctx);
-    }).catch(() => { /* the sections stay; the sheet's lane reports its own load */ });
   },
   shown(el, ctx) {
-    state.on = true;
     state.ctx = ctx;
-    state.view?.shown?.(state.sheet, ctx);
+    controls.shown(state.sheet, ctx);
     state.notebook?.refresh();
     sections.shown(el, ctx);
   },
   hidden(el, ctx) {
-    state.on = false;
     sections.hidden(el, ctx);
   },
   unmount() {
     state.notebook?.destroy();
     state.notebook = null;
     state.notebookHost = null;
-    state.view?.unmount?.(state.sheet);
+    if (state.sheet) controls.unmount(state.sheet);
     state.sheet = null;
-    state.view = null;
   },
 };

@@ -7,8 +7,10 @@
 //   - cut the skirt close over the hips and flaring from about the knee: the hem's half-width
 //     at most HEM_RATIO of the hips' and its depth front to back at most HEM_DEPTH_M, the knee
 //     taking at most KNEE_SHARE of the flare (as drawn: 1.91, 0.78 m, 0.31);
-//   - move nothing above the hold line (the waist, the hips, the basque over them), and no
-//     other mesh of the asset;
+//   - move nothing above the hold line (the waist, the hips, the basque over them) but to let
+//     the cloth out across the seat, and no other mesh of the asset; behind, span the hollow
+//     between the cheeks from the waist to the knee (SEAT_DIP_M; the owner, 2026-12-05: "when
+//     women walk away from you their butt cheeks flash in and out of their clothing");
 //   - keep the cloth off the legs and shoes standing (CLEAR_M on every ray, at every height);
 //   - draw gore seams and, at the near levels, folds at the hem (relief the light can catch),
 //     its normals turned outward; and (round 4: "her gore seams are faint in black wool at
@@ -50,7 +52,7 @@ await MeshoptDecoder.ready;
 globalThis.self ??= globalThis;
 const js = (name) => import(new URL(`renderers/web/js/${name}`, here).href);
 // GOWN_JS=<file> measures another copy of the module (the round-3 code, to show the seam test fails on it).
-const { fitGown: realFit, GOWNS, CUT, SEAM, FRILL, gownFrame } = await import(process.env.GOWN_JS ? new URL(process.env.GOWN_JS, 'file:///').href : new URL('renderers/web/js/human-gown.js', here).href);
+const { fitGown: realFit, GOWNS, CUT, SEAM, SEAT, FRILL, gownFrame } = await import(process.env.GOWN_JS ? new URL(process.env.GOWN_JS, 'file:///').href : new URL('renderers/web/js/human-gown.js', here).href);
 const { createHumanSkirt, skirtMeshes } = await js('human-skirt.js');
 const { TRIMS } = await js('human-finery.js');
 const BEFORE = [(await js('human-collar.js')).dressCollars, (await js('human-seat.js')).easeSeats, (await js('human-coat.js')).fitCoats, (await js('human-sleeve.js')).fitSleeves];
@@ -59,7 +61,10 @@ const OFF = process.env.GOWN_OFF === '1';
 const fitGown = OFF ? () => null : realFit;
 
 export const HEM_RATIO = 1.6, HEM_DEPTH_M = 0.7, KNEE_SHARE = 0.2, CLEAR_M = 0.012;
-export const SEAM_DIP_M = 0.0015, FOLD_RMS_M = { 0: 0.005, 1: 0.004 }, FRILL_CLEAR_M = 0.002;
+export const SEAT_DIP_M = 0.004;
+// SEAM_DIP_M is measured on the six side seams (the back one lies flat over the seat, SEAT): with
+// the cleft in it the back seam once carried a 7-seam average of 1.5 mm while the six read -0.3 mm.
+export const SEAM_DIP_M = 0.001, FOLD_RMS_M = { 0: 0.005, 1: 0.004 }, FRILL_CLEAR_M = 0.002;
 export const SEAM_TURN_DEG = 20, SEAM_TURN_DEG_1 = 3.5;
 const TAU = Math.PI * 2, wrapA = (a) => ((a + Math.PI) % TAU + TAU) % TAU - Math.PI;
 /**
@@ -172,7 +177,7 @@ function outline(skirt, fr) {
 
 const ASSET = 'glessner_frances_m_1904';
 assert(GOWNS.some((g) => g.asset === ASSET), 'the gown is cut for Frances Glessner\'s body');
-const lines = [], meshCounts = [];
+const lines = [], meshCounts = [], seatDips = [];
 for (const lod of [0, 1, 2, 3]) {
   const ref = await load(ASSET, lod, false), cut = await load(ASSET, lod, true);
   const tag = `${ASSET} LOD${lod}`;
@@ -189,11 +194,44 @@ for (const lod of [0, 1, 2, 3]) {
   assert(o1.depth <= HEM_DEPTH_M, `${tag}: the hem is ${(o1.depth * 100).toFixed(1)} cm front to back, at most ${HEM_DEPTH_M * 100}`);
   assert(o1.share <= KNEE_SHARE, `${tag}: the knee takes ${(o1.share * 100).toFixed(0)} % of the flare, at most ${KNEE_SHARE * 100} %`);
   assert(Math.abs(o1.hip - o0.hip) < 0.003, `${tag}: the hips are as drawn (${(o0.hip * 100).toFixed(1)} -> ${(o1.hip * 100).toFixed(1)} cm)`);
-  // 2. Nothing above the hold line, and no other mesh, moves.
+  // 2. Above the hold line the skirt moves only out across the seat (SEAT), never in, never
+  // more than SEAT.maxM, the waistband not at all; no other mesh moves.
   const P0 = inFrame(sRef, fr), P1 = inFrame(sCut, fr);
-  let above = 0;
-  for (let i = 0; i < P0.length / 3; i++) if (P0[i * 3 + 1] > o0.yA + SEAM.fadeM * fr.scale) above = Math.max(above, Math.hypot(P1[i * 3] - P0[i * 3], P1[i * 3 + 1] - P0[i * 3 + 1], P1[i * 3 + 2] - P0[i * 3 + 2]));
-  assert(above < 1e-4, `${tag}: the skirt above the hold line moves ${(above * 1000).toFixed(2)} mm`);
+  let above = 0, inward = 0, band = 0, yTop0 = -Infinity;
+  for (let i = 0; i < P0.length / 3; i++) yTop0 = Math.max(yTop0, P0[i * 3 + 1]);
+  for (let i = 0; i < P0.length / 3; i++) {
+    if (!(P0[i * 3 + 1] > o0.yA + SEAM.fadeM * fr.scale)) continue;
+    const d = Math.hypot(P1[i * 3] - P0[i * 3], P1[i * 3 + 1] - P0[i * 3 + 1], P1[i * 3 + 2] - P0[i * 3 + 2]);
+    above = Math.max(above, d);
+    inward = Math.max(inward, Math.hypot(P0[i * 3], P0[i * 3 + 2]) - Math.hypot(P1[i * 3], P1[i * 3 + 2]));
+    if (P0[i * 3 + 1] > yTop0 - 0.004) band = Math.max(band, d);
+  }
+  assert(above <= SEAT.maxM * fr.scale + 1e-4, `${tag}: above the hold line the skirt moves ${(above * 1000).toFixed(1)} mm, at most ${SEAT.maxM * 1000}`);
+  assert(inward < 1e-4, `${tag}: above the hold line the skirt is taken in ${(inward * 1000).toFixed(2)} mm (only ever let out over the seat)`);
+  assert(band < 1e-3, `${tag}: the waistband moves ${(band * 1000).toFixed(2)} mm, under 1`);
+  // 2b. The seat (the owner, 2026-12-05: "when women walk away from you their butt cheeks flash in
+  // and out of their clothing"): behind, from the waist to the knee, the cloth spans the hollow
+  // between the cheeks: at every height no point at the middle of the back lies more than
+  // SEAT_DIP_M inside the line between the cloth 20 degrees either side of it.
+  {
+    const rows = new Map();
+    for (let i = 0; i < P1.length / 3; i++) {
+      const y = P1[i * 3 + 1]; if (y > yTop0 - 0.04 || y < fr.knee) continue;
+      const th = Math.atan2(P1[i * 3], P1[i * 3 + 2]), off = Math.PI - Math.abs(th), r = Math.hypot(P1[i * 3], P1[i * 3 + 2]);
+      if (off > 0.45) continue;
+      const k = Math.round(y / 0.012); if (!rows.has(k)) rows.set(k, []); rows.get(k).push([th >= 0 ? off : -off, r]);
+    }
+    let dip = 0, at = 0;
+    for (const [k, pts] of rows) {
+      const out = (lo, hi) => Math.max(-Infinity, ...pts.filter(([a]) => a >= lo && a <= hi).map(([, r]) => r));
+      const m = out(-0.04, 0.04), L = out(-0.4, -0.3), R = out(0.3, 0.4);
+      if (![m, L, R].every(Number.isFinite)) continue;
+      const chord = (L * R * Math.sin(0.7)) / (L * Math.sin(0.35) + R * Math.sin(0.35));
+      if (chord - m > dip) { dip = chord - m; at = k * 0.012; }
+    }
+    if (!OFF) assert(dip <= SEAT_DIP_M, `${tag}: behind, the cloth lies ${(dip * 1000).toFixed(1)} mm inside the line across the seat at ${(at * 100).toFixed(0)} cm (at most ${SEAT_DIP_M * 1000})`);
+    seatDips.push(`LOD${lod} ${(dip * 1000).toFixed(1)} mm`);
+  }
   const others = meshes(ref.scene).filter((m) => m !== sRef);
   const frill = cut.report?.frills?.[0] ?? null;
   for (const m of others) {
@@ -237,7 +275,8 @@ for (const lod of [0, 1, 2, 3]) {
   let dip = 0, rms = 0, turn = 0;
   if (lod <= 1) {
     const band = resid(fr.knee + 0.04, o1.yA - 0.05);
-    const near = band.filter(([th, , r]) => seamDist(th, r) < 0.008), far = band.filter(([th, , r]) => seamDist(th, r) > 0.03);
+    // The back seam lies flat over the seat and the thighs (SEAT.seamTopM): the other six are measured.
+    const near = band.filter(([th, , r]) => seamDist(th, r) < 0.008 && Math.abs(th) < Math.PI - 0.2), far = band.filter(([th, , r]) => seamDist(th, r) > 0.03);
     dip = far.reduce((a, p) => a + p[1], 0) / far.length - near.reduce((a, p) => a + p[1], 0) / near.length;
     assert(dip >= SEAM_DIP_M, `${tag}: the gore seams lie ${(dip * 1000).toFixed(1)} mm in from the gores, at least ${SEAM_DIP_M * 1000}`);
     turn = seamTurn(sCut, fr, fr.knee + 0.04, o1.yA - 0.05);
@@ -297,6 +336,7 @@ for (const lod of [0, 1, 2, 3]) {
 }
 console.log(`${ASSET}: ${lines.join('; ')}: PASS`);
 console.log(`${ASSET} meshes per level (with the gown / the export): ${meshCounts.join(', ')}; no mesh, draw call or material added: PASS`);
+console.log(`${ASSET} behind, the cloth inside the line across the seat at most: ${seatDips.join(', ')}: PASS`);
 
 /**
  * The frill against the sleeve and the wrist: how many of its points lie inside the sleeve's

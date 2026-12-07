@@ -76,7 +76,7 @@ export function intersectionWords(a, b) {
 /** A cross street said short, as the directory does: "Washington", "Fifth Avenue". */
 const crossWords = (name) => name.replace(/ Street$/, '');
 
-export function createWhere({ streets = null, grid = null, lines = [], junctions = [], lineHalfWidth = 5.8, corner = 10, near = 60, lotReach = 25, junctionReach = 25, betweenReach = 600, nearJunction = 200 } = {}) {
+export function createWhere({ streets = null, grid = null, lines = [], junctions = [], fronts = [], lineHalfWidth = 5.8, corner = 10, near = 60, lotReach = 25, junctionReach = 25, betweenReach = 600, nearJunction = 200 } = {}) {
   const ways = (grid?.carriageways ?? [])
     .filter((c) => c?.street && c.polygon_local_m?.length >= 3)
     .map((c) => ({ street: c.street, name: grid.streets?.[c.street]?.name_1904 ?? null,
@@ -102,6 +102,38 @@ export function createWhere({ streets = null, grid = null, lines = [], junctions
     if (!best) return null;
     const ns = best.numbers;
     return ns.length > 1 ? `${ns[0]}–${ns[ns.length - 1]}` : ns[0];
+  }
+
+  // 1871: the block faces the directory numbers (data/context/1871/directory_fronts.json
+  // `faces`: a street's side between two cross streets, the old numbers at either end, one
+  // parity a side). A number is read along the face as its share of the span, the same
+  // model that places the directory's firms on their fronts (inferred, not a parcel's own).
+  const faces1871 = (fronts ?? []).filter((f) => f?.street && f.a && f.b && f.numbers?.length === 2 && f.side)
+    .map((f) => {
+      const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) || 1;
+      return { ...f, L, ux: (f.b[0] - f.a[0]) / L, uy: (f.b[1] - f.a[1]) / L };
+    });
+  /** The 1871 number of the front beside you on `street`, or null off the numbered faces. */
+  function number1871(street, e, n) {
+    let best = null;
+    for (const f of faces1871) {
+      if (f.street !== street) continue;
+      const dx = e - f.a[0], dy = n - f.a[1];
+      const t = dx * f.ux + dy * f.uy, across = dx * f.uy - dy * f.ux;
+      if (t < 0 || t > f.L || Math.abs(across) > f.half_m + 20) continue;
+      // Which side of the street you stand: its north/south (east/west) by your offset.
+      const toward = { n: [0, 1], s: [0, -1], e: [1, 0], w: [-1, 0] }[f.side];
+      if (!toward) continue;
+      if ((e - (f.a[0] + f.ux * t)) * toward[0] + (n - (f.a[1] + f.uy * t)) * toward[1] < 0) continue;
+      if (!best || Math.abs(across) < best.d) best = { d: Math.abs(across), f, t };
+    }
+    if (!best) return null;
+    const { f, t } = best;
+    const raw = f.numbers[0] + (t / f.L) * (f.numbers[1] - f.numbers[0]);
+    const even = f.parity === 'even';
+    let k = Math.round(raw);
+    if ((k % 2 === 0) !== even) k += raw >= k ? 1 : -1;
+    return Math.max(1, k);
   }
 
   const meets = (junctions ?? []).filter((j) => Array.isArray(j) && j[2] && j[3] && Number.isFinite(j[0]) && Number.isFinite(j[1]));
@@ -168,7 +200,11 @@ export function createWhere({ streets = null, grid = null, lines = [], junctions
       // South before north on a north–south street, west before east otherwise.
       const forward = Math.abs(line.uy) >= Math.abs(line.ux) ? line.uy >= 0 : line.ux >= 0;
       const [x, y] = forward ? [behind, ahead] : [ahead, behind];
-      return { mode: 'on', place: `${line.name}, between ${crossWords(x.name)} and ${crossWords(y.name)}`, street: line.name };
+      const place = `${line.name}, between ${crossWords(x.name)} and ${crossWords(y.name)}`;
+      const number = number1871(line.name, e, n);
+      return number
+        ? { mode: 'on', place, address: `${number} ${line.name}`, number, street: line.name }
+        : { mode: 'on', place, street: line.name };
     }
     const one = ahead ?? behind;
     if (one) {

@@ -57,6 +57,15 @@ export function createRecall({
   present = new Date().getFullYear(),
 } = {}) {
   const hooks = new Set();
+  // The teen playtest, 2026-12-05: the jaunt under way ({ title }), if any (main.js
+  // `outing`), so leaving for the Observatory or another year says the jaunt ends.
+  let outingOf = () => null;
+  const jauntNote = () => {
+    let o = null; try { o = outingOf(); } catch { o = null; }
+    if (!o) return '';
+    const title = String(o.title ?? '').trim();
+    return ` ${title ? t('recall.jaunt', { title }) : t('recall.jaunt.plain')}`;
+  };
   let prompt = null;    // { el, href, back, keys: [no, yes] }
   let ring = null;      // { el, timers }
 
@@ -133,8 +142,8 @@ export function createRecall({
     return open({
       eyebrow: t('recall.eyebrow'),
       code: year ? t('recall.code', { year }) : t('recall.code.plain'),
-      title: t('recall.title'),
-      body: year ? t('recall.body', { year }) : t('recall.body.plain'),
+      title: year ? t('recall.title', { year }) : t('recall.title.plain'),
+      body: `${year ? t('recall.body', { year }) : t('recall.body.plain')}${jauntNote()}`,
       confirm: t('recall.confirm'),
       onYes: () => depart(href),
     });
@@ -151,7 +160,7 @@ export function createRecall({
       eyebrow: t('recall.jump.eyebrow'),
       code: year ? t('recall.jump.code', { from: year, to: dest }) : t('recall.jump.code.plain', { to: dest }),
       title: year ? t('recall.jump.title', { from: year, to: dest }) : t('recall.jump.title.plain', { to: dest }),
-      body: year ? t('recall.jump.body', { from: year, when }) : t('recall.jump.body.plain', { when }),
+      body: `${year ? t('recall.jump.body', { from: year, when }) : t('recall.jump.body.plain', { when })}${jauntNote()}`,
       confirm: t('recall.jump.confirm'),
       onYes: () => go?.(),
     });
@@ -239,6 +248,8 @@ export function createRecall({
     depart,
     close,
     abort: stopRing,
+    /** The jaunt under way, `fn() -> { title } | null` (the teen playtest, 2026-12-05). */
+    outing(fn) { outingOf = typeof fn === 'function' ? fn : () => null; },
     /** Called as the page leaves for the Observatory, with the href. */
     onReturn(fn) { hooks.add(fn); return () => hooks.delete(fn); },
     get open() { return prompt ? 'prompt' : ring ? 'ring' : null; },

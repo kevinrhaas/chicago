@@ -287,18 +287,19 @@ FIRE_WARP = {
 # T-3868: who stands on the platforms. No source read names or dresses an 1871 car's crew; each car's driver
 # wears a working man's dress of the 1871 town (shirt, vest and soft felt hat, or a cap) and its conductor a
 # tradesman's (dark sack coat, waistcoat, round felt hat), taken from the town's own carded dress
-# (assets/humans/web/hm08_variation_persons_1871.json `dress_of`), one per car by its number.
+# (assets/humans/web/hm08_variation_persons_1871.json `dress_of`), one per car by its number. T-4023 re-drew
+# the town from the directory's households, so seven of these now name a neighbour's dress.
 CREW = {
     "driver": {"asset_id": "mahoney_patrick_1835",
-               "dress_of": ["hh_1871_dekoven_059_1", "hh_1871_canal_street_008_10", "hh_1871_city_13_003_1",
-                            "hh_1871_north_clark_023_1", "hh_1871_state_madison_036_1", "hh_1871_west_madison_038_1",
-                            "hh_1871_city_11_003_10", "hh_1871_south_clark_012_1", "hh_1871_kilgubbin_009_10",
+               "dress_of": ["hh_1871_dekoven_059_1", "hh_1871_canal_street_013_1", "hh_1871_city_13_003_1",
+                            "hh_1871_north_clark_013_1", "hh_1871_state_madison_036_1", "hh_1871_west_madison_006_1",
+                            "hh_1871_city_11_006_1", "hh_1871_south_clark_012_1", "hh_1871_kilgubbin_001_1",
                             "hh_1871_water_works_013_1"]},
     "conductor": {"asset_id": "glessner_john_j_1904",
                   "dress_of": ["hh_1871_city_05_005_1", "hh_1871_archer_road_017_1", "hh_1871_south_wabash_035_1",
-                               "hh_1871_union_park_009_1", "hh_1871_union_park_006_1", "hh_1871_state_madison_107_1",
+                               "hh_1871_union_park_009_1", "hh_1871_union_park_002_1", "hh_1871_state_madison_107_1",
                                "hh_1871_west_madison_050_1", "hh_1871_north_clark_083_1", "hh_1871_west_madison_094_1",
-                               "hh_1871_north_clark_080_1"]},
+                               "hh_1871_north_clark_001_1"]},
     "grade": "reconstructed", "liberty": LIBERTY_3868,
     "basis": ("No source read names, describes or uniforms the companies' drivers and conductors in 1871. Each car's driver, "
               "standing at the front dash with the reins, wears the dress of one of the 1871 town's working men (a shirt, "
@@ -398,6 +399,9 @@ OMNIBUS_RUNS = [
              "shed's side, out through the Water Street gate and down the back lane, and west along Lake Street, round by Dearborn, "
              "Randolph and Clark to the hotel's door again.")},
     {"id": "omnibus_sherman_wells", "hotel": "sherman_house_1871", "depot": "northwestern_wells_depot_1871",
+     # the head house at the depot ground's north-east corner on Wells Street (the depot is a
+     # structure since T-3944, data/structures/cnw_wells_street_depot_1871.json, not a landmark)
+     "depot_door": [306.0, 228.0],
      "board": "SHERMAN HOUSE — N. W. DEPOT", "cars": 2,
      "name": "The Sherman House to the North-Western's Wells Street depot",
      # Westbound on Randolph, the outer lane grazes the Sherman House and crosses the
@@ -420,18 +424,22 @@ OMNIBUS_RUNS = [
              "Street bridge, round by Michigan and Kingsbury Streets into Kinzie Street past the depot, back by North Water Street and "
              "over the Clark Street bridge.")},
     {"id": "omnibus_palmer_rock_island", "hotel": "palmer_house_1871", "depot": "michigan_southern_depot_1871",
+     # the head house's door under the central tower on Jackson Street, at the head of LaSalle Street (the
+     # depot is a structure since T-3996, data/structures/michigan_southern_rock_island_depot_1871.json)
+     "depot_door": [469.6, -967.5],
      "board": "PALMER HOUSE — ROCK ISLAND DEPOT", "cars": 2,
      "name": "The Palmer House to the Michigan Southern and Rock Island depot",
+     # the stand is on the round's right: the hotel's door is on State Street southbound, the depot's on
+     # Jackson Street eastbound
      "legs": [(["State Street"], "Adams Street", "Van Buren Street"),
-              (["Van Buren Street"], "State Street", "e:395.0"),
-              # Sherman Street south of Van Buren (the plan's run there, e 394-396; its run north of Van Buren is
-              # set 32 m east, so the leg is given by its points)
-              ("pts", [[395.4, -1200.0], [395.9, -1361.0]]),
-              (["Harrison Street"], "e:395.9", "Wabash Avenue"),
-              (["Wabash Avenue"], "Harrison Street", "Adams Street"),
-              (["Adams Street"], "Wabash Avenue", "State Street")],
-     "way": ("South on State Street from the Palmer House, west on Van Buren, south on Sherman Street past the "
-             "depot, east on Harrison, and back up Wabash Avenue and in by Adams Street.")},
+              (["Van Buren Street"], "State Street", "Fifth Avenue"),
+              (["Fifth Avenue"], "Van Buren Street", "Jackson Street"),
+              (["Jackson Street"], "Fifth Avenue", "Clark Street"),
+              (["Clark Street"], "Jackson Street", "Adams Street"),
+              (["Adams Street"], "Clark Street", "State Street")],
+     "way": ("South on State Street from the Palmer House, west on Van Buren past the depot's train shed, north on "
+             "Fifth Avenue, east on Jackson Street past the depot's front at the head of LaSalle Street, and back by "
+             "Clark and Adams Streets.")},
     {"id": "omnibus_briggs_union", "hotel": "briggs_house_1871", "depot": "union_depot_west_side_1871",
      "board": "BRIGGS HOUSE — UNION DEPOT", "cars": 2,
      "name": "The Briggs House to the Union Depot",
@@ -571,8 +579,75 @@ def chain(segs):
         if best[0] > 600:
             break
         _, i, j = best
-        edges[i].append((j, best[0])); edges[j].append((i, best[0]))
+        way = round_parks(nodes[i], nodes[j])
+        if way:
+            # T-3985: a join that would cross a park laid on its block goes round it by the streets
+            # along its edge, as the cars could, never over its grass and pond
+            prev = i
+            for q in way:
+                nodes.append(q); k = len(nodes) - 1; edges[k] = []
+                w = math.hypot(q[0] - nodes[prev][0], q[1] - nodes[prev][1])
+                edges[prev].append((k, w)); edges[k].append((prev, w)); prev = k
+            w = math.hypot(nodes[j][0] - nodes[prev][0], nodes[j][1] - nodes[prev][1])
+            edges[prev].append((j, w)); edges[j].append((prev, w))
+        else:
+            edges[i].append((j, best[0])); edges[j].append((i, best[0]))
     return nodes, edges
+
+
+PARKS_1871 = ROOT / "data" / "context" / "1871" / "parks_1871.json"
+PARK_STREET_M = 16.0   # a park's edge (inside its streets' walks) to the bordering street's centreline
+
+
+def _inside(p, poly):
+    x, y = p
+    c = False
+    j = len(poly) - 1
+    for i in range(len(poly)):
+        xi, yi = poly[i]; xj, yj = poly[j]
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi:
+            c = not c
+        j = i
+    return c
+
+
+def _grown(poly, d):
+    """a convex polygon moved out by d metres"""
+    n = len(poly)
+    area = sum(poly[i][0] * poly[i - 1][1] - poly[i - 1][0] * poly[i][1] for i in range(n))
+    sgn = -1 if area > 0 else 1
+    lines = []
+    for i in range(n):
+        a, b = poly[i], poly[(i + 1) % n]
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        nx, ny = sgn * (b[1] - a[1]) / L, -sgn * (b[0] - a[0]) / L
+        lines.append(((a[0] + nx * d, a[1] + ny * d), (b[0] + nx * d, b[1] + ny * d)))
+    out = []
+    for i in range(n):
+        (p1, p2), (p3, p4) = lines[i - 1], lines[i]
+        den = (p1[0] - p2[0]) * (p3[1] - p4[1]) - (p1[1] - p2[1]) * (p3[0] - p4[0])
+        t = ((p1[0] - p3[0]) * (p3[1] - p4[1]) - (p1[1] - p3[1]) * (p3[0] - p4[0])) / den
+        out.append((p1[0] + t * (p2[0] - p1[0]), p1[1] + t * (p2[1] - p1[1])))
+    return out
+
+
+def round_parks(a, b):
+    """the corners of the shorter way round a laid park that a..b would cross, or None"""
+    if not PARKS_1871.exists():
+        return None
+    for park in json.loads(PARKS_1871.read_text())["parks"]:
+        poly = [tuple(q) for q in park["polygon"]]
+        if not any(_inside((a[0] + (b[0] - a[0]) * k / 50, a[1] + (b[1] - a[1]) * k / 50), poly) for k in range(51)):
+            continue
+        ring = _grown(poly, PARK_STREET_M)
+        n = len(ring)
+        ia = min(range(n), key=lambda k: math.hypot(ring[k][0] - a[0], ring[k][1] - a[1]))
+        ib = min(range(n), key=lambda k: math.hypot(ring[k][0] - b[0], ring[k][1] - b[1]))
+        fwd = [ring[(ia + k) % n] for k in range((ib - ia) % n + 1)]
+        back = [ring[(ia - k) % n] for k in range((ia - ib) % n + 1)]
+        length = lambda w: sum(math.hypot(q[0] - p[0], q[1] - p[1]) for p, q in zip([a] + w, w + [b]))
+        return min((fwd, back), key=length)
+    return None
 
 
 def path_between(segs, x1, x2):

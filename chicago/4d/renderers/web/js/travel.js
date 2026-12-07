@@ -107,7 +107,8 @@ const LAND_HORIZ_M = 2.5;
 const LAND_ALT_M = 4;
 const GATE_OPEN_M = 6;         // T-3405: a walking ride opens a shut gate from this far …
 const GATE_WAIT_M = 2.5;       // … and waits this far short of it until the leaves are still
-const DEFAULT_RADIUS_M = 6;    // half a footprint diagonal when no footprint is known
+const DEFAULT_RADIUS_M = 6;
+const FORCED_CRUISE_M = 18;    // a ride flown for want of a ground way keeps this low (roofs lift it)    // half a footprint diagonal when no footprint is known
 const BOB_DECAY_M_PER_S = 0.35; // the gait dies within 0.3 s of stopping
 
 /**
@@ -306,6 +307,12 @@ export function createTravel({
       return arrived(true, callbacks);
     }
     // T-3436: a photo view stands you where its camera stood, looking its way and its tilt.
+    // T-3993: a Go to place (a tunnel entrance, a depot, the docks) stands you on its own stand,
+    // facing the place.
+    if (target.kind === 'place' && p) {
+      teleport?.({ local_e: p.e, local_n: p.n, yaw_deg: target.yaw_deg ?? 0, pitch_deg: target.pitch_deg ?? 0 });
+      return arrived(true, callbacks);
+    }
     if (target.kind === 'photo' && p) {
       teleport?.({ local_e: p.e, local_n: p.n, yaw_deg: target.yaw_deg ?? 0, pitch_deg: target.pitch_deg ?? 0 });
       return arrived(true, callbacks);
@@ -466,7 +473,8 @@ export function createTravel({
     } else if (Number.isFinite(r.target?.yaw_deg)) yaw = bearingToYaw(r.target.yaw_deg);
     // T-3436: a photo view settles to its camera's tilt, and a viewpoint to its own (a church
     // spire is looked up at); every other arrival looks level.
-    const pitch = (r.kind === 'photo' || r.kind === 'anchor') && Number.isFinite(r.target?.pitch_deg) ? r.target.pitch_deg * DEG : 0;
+    // T-3993: so does a Go to place (a church's spire, a tunnel's cut).
+    const pitch = (r.kind === 'photo' || r.kind === 'anchor' || r.kind === 'place') && Number.isFinite(r.target?.pitch_deg) ? r.target.pitch_deg * DEG : 0;
     r.arrive = { point, yaw, yawOff, pitchOff, pitch, t: ARRIVE_TURN_S, startYaw: s.yaw };
   }
 
@@ -660,12 +668,16 @@ export function createTravel({
     const to = destinationOf(target, { card: !callbacks });
     if (!to) return false;
 
-    const flight = () => {
+    const flight = (forced = false) => {
       const s = walker.state;
       const d = Math.hypot(to.e - s.e, to.n - s.n);
       setFly?.(true);
       ride = newRide(target, to, [[to.e, to.n]], 'fly', callbacks);
       ride.cruise = PACES.fly.cruise(d);
+      // The teen playtest, 2026-12-05: a ride sent up because no ground way was found flies low,
+      // just over the roofs (the clearance floor lifts it over anything taller), not at a
+      // chosen flight's 50 m, and says so (`state.forced`, the jaunt panel's line).
+      if (forced) { ride.forced = true; ride.cruise = Math.min(ride.cruise, FORCED_CRUISE_M); }
       if (target.kind === 'anchor' && isAerial(target)) { ride.aerial = true; ride.cruise = target.altitude_m; }
       ride.progressRef = d;
       clearance?.refresh?.();
@@ -679,7 +691,7 @@ export function createTravel({
     // there", the walker against the palisade): a ride that starts in the air over a wall (the
     // view from above the sally port) has no ground to come down on, so it goes by air.
     const aloft = walker.state.flying || intent.flying;
-    if (aloft && typeof setFly === 'function' && router?.blockedAt?.(walker.state.e, walker.state.n)) return flight();
+    if (aloft && typeof setFly === 'function' && router?.blockedAt?.(walker.state.e, walker.state.n)) return flight(true);
     // A ground ride. Down to earth first: the route is walked, not flown.
     if (aloft) setFly?.(false);
     const s = walker.state;
@@ -705,7 +717,7 @@ export function createTravel({
       }
       if (!walker.state.flying && typeof setFly === 'function') {
         hud?.say?.('No way there on foot. Flying instead.');
-        return flight();
+        return flight(true);
       }
       callbacks?.onStop?.({ ...callbacks.token, reason: 'unreachable' });
       hud?.say?.('No safe street route was found. Choose another destination or Go instantly.');
@@ -884,6 +896,7 @@ export function createTravel({
         remaining_points: ride ? Math.max(0, ride.points.length - ride.index) : 0,
         started_at: ride?.startedAt ?? null,
         glide: ride?.glide ? { t: ride.glide.elapsed, d: ride.glide.seconds } : null, // the jaunt meter
+        forced: !!ride?.forced, // flying because no ground way was found (the teen playtest, 2026-12-05)
         flying: !!walker?.state?.flying,
         bob: walker?.state?.bob ?? 0,
       };

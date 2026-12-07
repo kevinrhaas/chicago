@@ -1,0 +1,26 @@
+{
+  "id": "andreas_1885_v2_haven_school_plate",
+  "type": "illustration",
+  "citation": "Wood engraving 'HAVEN-SCHOOL BUILDING.' in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885), p. 107.",
+  "describes_date": "the Haven School on Wabash Avenue, before the fire of October 1871",
+  "locator": "p. 107, captioned 'HAVEN-SCHOOL BUILDING.': the school seen obliquely from the street, three storeys of round-headed windows under a mansard roof with dormers and chimneys, a gabled centre pavilion with a round window, lettered with the school's name; children in front, trees round it.",
+  "access_notes": "Read 2026-12-06 (T-4024) from the Internet Archive's page image of p. 107 (leaf n108); the engraving cropped and committed as data/sources/assets/landmarks_1871_t4024/andreas_1885_v2_p107_haven_school.jpg. A camera is solved on it in data/reference_views/haven_school_1871/ (T-4024).",
+  "note": "Drawn for the 1885 history; its proportions are drawn, not measured.",
+  "what_it_supplies": [
+    "the school's storeys, bays, pavilion and mansard roof",
+    "the name lettered in the pavilion's gable"
+  ],
+  "what_it_does_not_supply": [
+    "dimensions",
+    "colour"
+  ],
+  "tier": 3,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1885 in the United States; public domain.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "author": "Engravers for A. T. Andreas",
+  "date": "1885",
+  "repository": "Internet Archive, item historyofchicago02andr.",
+  "url": "https://archive.org/details/historyofchicago02andr"
+}

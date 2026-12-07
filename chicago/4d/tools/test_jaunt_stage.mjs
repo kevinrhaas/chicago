@@ -429,6 +429,41 @@ console.log('PASS the burning of the fort: the brands to the buildings, the visi
 }
 console.log('PASS a staged figure goes in and out by a swinging door, and a stop opens and shuts its gates');
 
+// T-3553 (the owner, 2026-12-04: "people disappearing"): one standing at a hung door who is
+// hidden (no walk) goes in through it, the door opening, not out of sight where they stand;
+// one hidden away from any door is gone at once, as before.
+{
+  const made = [];
+  const fig = (instance) => {
+    const a = { instance, e: 0, n: 0, heading: 0, posture: null, indoors: false, disposed: false, body: {}, path: null, walks: [],
+      root: { visible: true, position: { clone() { return { x: a.e, z: -a.n }; } } },
+      setState() {}, place() {}, setIndoors(v) { a.indoors = v; }, turnTo() {}, setPosture() {}, update() {}, dispose() {},
+      walkPath(pts, o = {}) { a.path = pts; a.walks.push(pts.map((q) => [q.e, q.n])); a.arrive = () => { a.path = null; const q = pts.at(-1); a.e = q.e; a.n = q.n; o.onArrive?.(); }; return true; } };
+    made.push(a); return a;
+  };
+  const humans = { shown: true, get: () => null, createActor: (i) => fig(i) };
+  const leaf = { e: 0, n: 0 };
+  const passage = { id: 'h:front', held: new Set(), hold(k) { this.held.add(k); }, release(k) { this.held.delete(k); }, isOpen() { return this.held.size > 0; },
+    way() { const w = [{ e: 0, n: -2 }, { e: 0, n: -1 }, leaf, { e: 0, n: 0.6 }]; w.door = 1; w.leaf = leaf; return w; } };
+  const stop = { id: 'k', stage: { caption: 'x', liberty: 'L-x', cast: [
+    { extra: 'doctor', dress: 'potawatomi_man_1812', at: [0, -1.5], beats: [{ t: 0.5, hide: true }] },
+    { extra: 'away', dress: 'potawatomi_man_1812', at: [30, 30], beats: [{ t: 0.5, hide: true }] },
+  ] } };
+  const st = createJauntStage({ humans, parent: { add() {} }, eye: () => ({ x: 0, y: 1.6, z: 0 }), doors: () => ({ passages: [passage] }) });
+  st.sync(stop, { arrived: true });
+  const [doc, away] = made;
+  doc.e = 0; doc.n = -1.5; away.e = 30; away.n = 30;
+  st.update(0.6);
+  assert.ok(!doc.indoors && doc.walks.length === 1, 'hidden at a door, the doctor is still out, walking in');
+  assert.deepEqual(doc.walks[0].at(-1), [0, 0.6], '... through the door, past its leaf');
+  assert.ok(passage.held.size >= 1, '... the door held open for him');
+  doc.arrive(); st.update(0.1);
+  assert.ok(doc.indoors, 'through it, he is in');
+  assert.ok(away.indoors && away.walks.length === 0, 'one hidden away from any door is out of sight at once');
+  st.release();
+}
+console.log('PASS a staged figure hidden at a swinging door goes in through it');
+
 // A castmate crosses in a drawn boat, sitting in it, and steps ashore on the far bank; the boat
 // is laid back when the stop is let go. The dead are carried on a bier at the bearers' hands, head
 // first, and set down (the owner, 2026-11-16: "he just disappears in front of your eyes"; "they
@@ -866,6 +901,8 @@ console.log('PASS the 1812 fort\'s goods are carried out and piled, its kegs and
           const a = castAt(w, t), b = castAt(w, t + 0.2);
           if (Math.hypot(b.e - a.e, b.n - a.n) < 0.05) continue;
           for (const c of s.stage.cast) {
+            // (T-3830: one riding a team is aboard it, not in another's way on foot.)
+            if (c.ride && !(t >= (c.ride.until ?? Infinity))) continue;
             const p = castAt(c, t);
             if (p.hidden) continue;
             const g = boxGap(p, a, box);
@@ -961,3 +998,138 @@ console.log('PASS the fire night\'s one runaway gets away from its teamster at a
   assert.equal(cleared, 1, 'and takes them in when it is let go');
 }
 console.log('PASS the council\'s guns run out of the blockhouse ports and are laid on the assembly; Wells and the war party wear their faces blackened');
+
+// ---- T-3553 (the owner, 2026-12-04: "some guys in the column in solid white"): the men of the
+// company drawn at their chores in fatigue linen march out with it in its coats. A person may stand
+// in another man's dress for a stop (`dress` the body, `dress_of` whose dress); he is still himself.
+{
+  const made = [];
+  const fig = (instance) => { const a = { instance, cast: null, setState() {}, place() {}, setIndoors() {}, turnTo() {}, setPosture() {}, walkPath() { return true; },
+    actions: { setTalk() {}, greet() {} }, update() {}, dispose() {} }; made.push(a); return a; };
+  const humans = { shown: true, get: (id) => ({ instance: { id: `hi_${id}`, scene: '1812', appearance: { asset_id: 'settler_1812' } }, person: { id } }), createActor: (i) => fig(i) };
+  const st = createJauntStage({ humans, eye: () => ({ x: 0, y: 1.6, z: 0 }) });
+  st.sync({ id: 'm', stage: { cast: [{ person: 'latta_james', dress: 'private_first_infantry_1812', dress_of: 'adams_george', at: [0, 10] },
+    { person: 'smith_john_sr', at: [2, 10] }, { person: 'starr_james', dress: 'private_first_infantry_1812', at: [4, 10] }] } }, { arrived: true });
+  const [lat, smith, starr] = made.map((a) => a.instance);
+  assert.deepEqual([lat.person_id, lat.appearance.asset_id, lat.appearance.dress_of], ['latta_james', 'private_first_infantry_1812', 'adams_george'], 'in the company\'s coat, still himself');
+  assert.deepEqual([smith.appearance.asset_id, smith.appearance.dress_of], ['settler_1812', undefined], 'a person given no dress stands in his own');
+  assert.deepEqual([starr.appearance.asset_id, starr.appearance.dress_of], ['settler_1812', undefined], 'a body without whose dress it is is not taken');
+  // His card describes the dress he is shown in, while the stop plays (main.js personFace).
+  assert.deepEqual([st.dressOf('latta_james'), st.dressOf('smith_john_sr'), st.dressOf('starr_james'), st.dressOf(null)], ['adams_george', null, null, null], 'whose dress each stands in');
+  const main = fs.readFileSync(new URL('../renderers/web/js/main.js', import.meta.url), 'utf8');
+  assert.match(main, /const shown = api\.jauntStage\?\.dressOf\?\.\(id\), dr = shown \? d\?\.persons\?\.\[shown\]\?\.dress/, 'the card reads the dress he stands in');
+  st.release?.();
+  assert.equal(st.dressOf('latta_james'), null, 'and his own again once the stop is let go');
+  // In the staged jaunts, every man of the company in the column is in its coat.
+  const garrison = read('data/humans/variation/dress_1812_garrison.json').persons;
+  const fatigue = new Set(Object.entries(garrison).filter(([, d]) => d.asset === 'settler_1812').map(([id]) => id));
+  for (const f of fs.readdirSync(new URL('../data/jaunts/', import.meta.url)).filter((n) => /^battle-of-fort-dearborn.*\.json$/.test(n))) {
+    for (const s of read(`data/jaunts/${f}`).stops.filter((s) => ['river-mouth', 'the-bank', 'cottonwoods'].includes(s.id))) {
+      for (const c of s.stage.cast.filter((c) => fatigue.has(c.person))) {
+        assert.equal(c.dress, 'private_first_infantry_1812', `${f} ${s.id}: ${c.person} marches in the company's coat`);
+        assert.equal(garrison[c.dress_of]?.asset, 'private_first_infantry_1812', `${f} ${s.id}: ${c.person} wears a private's dress`);
+      }
+    }
+  }
+}
+console.log('PASS the men at their chores march out of the fort in the company\'s coats, still themselves');
+
+// T-3917: the Great Fire's people in the lake and the powder at Harrison Street. A castmate and a team
+// stand `wade` metres down in the water; a pile is alight; the kegs are taken away at their `until`,
+// the second the stage blows the house up (city-fire.js blastNow, through `burning.blast`).
+{
+  const v3 = (x = 0, y = 0, z = 0) => ({ x, y, z, set(a, b, d) { this.x = a; this.y = b; this.z = d; return this; }, copy(o) { return this.set(o.x, o.y, o.z); } });
+  const made = [];
+  const thing = (kind, o = {}) => { const g = { kind, still: !!o.still, visible: true, userData: {}, position: v3(), rotation: v3(), scale: v3(1, 1, 1),
+    quaternion: { set() { return this; }, normalize() { return this; } }, removeFromParent() { g.gone = true; } }; made.push(g); return g; };
+  const actors = [];
+  const humans = { shown: true, get: () => null,
+    createActor(instance) { const a = { instance, e: 0, n: 0, heading: 0, standY: null, placed: 0, root: { visible: true }, path: null, heightAt: () => 3.2,
+      setState() {}, place() { a.placed++; }, setIndoors() {}, setPosture() {}, turnTo() {}, walkPath() {}, actions: {}, update() {}, dispose() {} }; actors.push(a); return a; } };
+  const team = { mode: 'route', places: [], stage() { this.mode = 'staged'; return true; }, unstage() { this.mode = 'route'; return true; },
+    stageTo(p) { this.places.push(p); this.pose = { e: p.e, n: p.n, height: p.height ?? 3.2 }; return true; }, loose() {} };
+  const lit = new Set(), blown = [];
+  const stop = { id: 'lake', stage: { caption: 'x', liberty: 'L-x',
+    cast: [{ extra: 'wader', dress: 'x', at: [10, 0], heading: 64.8, wade: 0.9 }, { extra: 'onlooker', dress: 'x', at: [-20, 0] }],
+    teams: [{ team: 'wagon', at: [12, 4], heading: 64.8, wade: 0.8 }],
+    props: [{ kind: 'featherbed', at: [-5, 2], burning: true }, { kind: 'keg', at: [-8, 2], until: 3 }],
+    blasts: [{ t: 3, building: 'context1871_core_0088_001_n_01' }] } };
+  const st = createJauntStage({ humans, eye: () => ({ x: 0, y: 1.6, z: 0 }), teams: { get: () => team, load() {}, release() {} },
+    goods: { create: (k, o) => thing(k, o), spec: () => null },
+    burning: { add: (fn) => { lit.add(fn); return () => lit.delete(fn); }, blast: (id) => { blown.push(id); return true; } } });
+  st.sync(stop, { arrived: true }); st.update(0.1);
+  const wader = actors.find((a) => a.instance?.extra === 'wader' || a.instance?.id === 'wader') ?? actors[0];
+  assert.equal(wader.standY, -0.9, `standing in the lake to her waist, on the depth and not the bed (${wader.standY})`);
+  assert.equal(team.places.at(-1).height, -0.8, 'the team driven into the lake stands in it');
+  assert.equal(lit.size, 1, 'the pile on the sand is alight');
+  const [pile] = lit, f = pile();
+  assert.ok(f && f.flames.length >= 2 && f.flames.every((x) => x.y >= 0), 'its flames over the pile');
+  const keg = made.find((g) => g.kind === 'keg');
+  assert.ok(keg.visible && blown.length === 0, 'before its second the kegs stand and the house stands');
+  st.update(1.5); st.update(1.5);
+  assert.deepEqual(blown, ['context1871_core_0088_001_n_01'], 'at its second the house is blown up, once');
+  assert.equal(keg.visible, false, 'and the kegs go with it');
+  st.update(2);
+  assert.equal(blown.length, 1, 'only once');
+  const snap = st.snapshot();
+  assert.ok(snap.cast.find((c) => c.extra === 'wader').wade === 0.9 && snap.gone === 1 && snap.alight === 1 && snap.blasts[0].done, 'the snapshot says so');
+  st.release();
+  assert.equal(lit.size, 0, 'the stage let go, the pile is put out');
+  // In the jaunt, every telling: the sands stop's people stand in the lake, and Harrison Street blows the frame house up.
+  for (const fn of fs.readdirSync(new URL('../data/jaunts/', import.meta.url)).filter((x) => /^the-great-fire(-.*)?\.json$/.test(x))) {
+    const j = read(`data/jaunts/${fn}`), stops = new Map(j.stops.map((s) => [s.id, s]));
+    const sands = stops.get('the-sands')?.stage, harrison = stops.get('harrison-street')?.stage;
+    assert.ok(sands && sands.cast.filter((c) => Number.isFinite(c.wade)).length >= 8 && sands.teams.some((w) => Number.isFinite(w.wade)), `${fn}: people and a team in the lake`);
+    assert.ok(sands.cast.filter((c) => c.ride?.team === sands.teams[0].team).length >= 1, `${fn}: people up on the wagon in the water`);
+    assert.ok(harrison && harrison.blasts?.length === 1 && harrison.props.every((p) => p.until === harrison.blasts[0].t), `${fn}: the kegs go when the house goes`);
+  }
+}
+console.log('PASS the Great Fire\'s people stand in the lake, a team in it with them, the piles alight, and the house at Harrison Street goes up at its second');
+
+// T-3830: the Little Giant at the O'Leary barn, in every telling of the Great Fire: the engine at
+// the plug, its suction on it, two lines through the lot each run out by its pipeman and held,
+// their streams on the fire, Musham and Campion riding up and getting down to run them.
+{
+  for (const f of fs.readdirSync(new URL('../data/jaunts/', import.meta.url)).filter((x) => /^the-great-fire(-.*)?\.json$/.test(x))) {
+    const s = read(`data/jaunts/${f}`).stops.find((x) => x.id === 'oleary-barn').stage;
+    const engine = s.teams.find((t) => t.body === 'steamer'), cart = s.teams.find((t) => t.body === 'hose_carriage');
+    assert.ok(engine && cart && Number.isFinite(engine.working), `${f}: the steamer and its hose carriage, the steamer set to work`);
+    const at = castAt(engine, engine.working);
+    assert.ok(Math.hypot(at.e - engine.beats.at(-1).walk.at(-1)[0], at.n - engine.beats.at(-1).walk.at(-1)[1]) < 0.05, `${f}: at work where it stopped`);
+    const plug = s.props.find((p) => p.kind === 'hydrant');
+    assert.ok(plug && s.suction?.length === 1 && s.suction[0].team === engine.team && Math.hypot(s.suction[0].to.e - plug.at[0], s.suction[0].to.n - plug.at[1]) < 1.0, `${f}: its suction on the plug`);
+    assert.equal(s.hoses?.length, 2, `${f}: two lines`);
+    for (const h of s.hoses) {
+      const pipe = s.cast.find((c) => c.extra === h.pipe);
+      assert.ok(pipe && pipe.beats.some((b) => b.hands === 'pipe'), `${f}: ${h.pipe} takes the pipe`);
+      assert.ok(pipe.ride?.until > 0 && pipe.ride.team && s.teams.some((t) => t.team === pipe.ride.team), `${f}: ${h.pipe} rides up and gets down`);
+      assert.ok(h.team === engine.team && h.stream > engine.working && h.aim && h.path.length >= 4, `${f}: a line from the engine, its stream on the fire once at work`);
+      for (const id of h.holders ?? []) assert.ok(s.cast.find((c) => c.extra === id)?.beats.some((b) => b.hands === 'line'), `${f}: ${id} holds the line`);
+    }
+  }
+}
+console.log('PASS the Little Giant at the barn: at the plug, two lines run through the lot and held, streams on the fire');
+
+// T-3830 (the owner, 2026-12-04, on Forquer Street): the "Chicago" No. 5 at its plug at Forquer and
+// Jefferson in free roam: at work, one line to Taylor held by Kenyon with Conway behind him, broken
+// down, sidewalk boards carried to it, going again (Andreas II p. 712).
+{
+  const sc = read('data/fire/1871_scenes.json').scenes.find((x) => x.id === 'chicago-no5'), s = sc.stage;
+  const engine = s.teams.find((t) => t.body === 'steamer');
+  assert.ok(Array.isArray(engine.working) && engine.working.length === 2 && engine.working[0][1] < engine.working[1][0], 'No. 5 works, breaks down and goes again');
+  const at = castAt(engine, engine.working[0][0]);
+  const plug = s.props.find((p) => p.kind === 'hydrant');
+  const ctx = read('data/context/1871.json');
+  const corner = ctx.junctions.find((j) => j.includes('Forquer Street') && j.includes('South Jefferson Street'));
+  assert.ok(corner && Math.hypot(plug.at[0] - corner[0], plug.at[1] - corner[1]) < 12, 'the plug at the corner of Forquer and Jefferson');
+  assert.ok(Math.hypot(at.e - plug.at[0], at.n - plug.at[1]) < 6 && s.suction[0].team === engine.team, 'the engine at the plug, its suction on it');
+  const [h] = s.hoses;
+  assert.ok(s.hoses.length === 1 && h.pipe === 'fire_no5_kenyon' && h.holders.includes('fire_no5_conway') && h.stream > engine.working[0][0] && h.stream < engine.working[0][1], 'Kenyon\'s line, Conway behind him, the stream on while it works');
+  const taylor = ctx.streets.filter((r) => /Taylor/.test(r.name ?? '') && Math.min(r.a[0], r.b[0]) < h.path.at(-1)[0] && Math.max(r.a[0], r.b[0]) > h.path.at(-1)[0]);
+  assert.ok(taylor.some((r) => h.path.at(-1)[1] < r.a[1] && r.a[1] - h.path.at(-1)[1] < 8) && h.path.at(-1)[0] - corner[0] > 25, 'the pipe about a hundred feet east of Jefferson on Taylor\'s south side');
+  const carriers = s.cast.filter((c) => (c.beats ?? []).some((b) => b.carry === 'boards'));
+  assert.ok(carriers.length === 2 && carriers.every((c) => c.beats.filter((b) => b.carry === 'boards').every((b) => b.t > engine.working[0][1] && b.t < engine.working[1][0])), 'two men carry boards while the engine is down');
+  for (const name of ['Christian Schimmels', 'Henry V. Coleman', 'David B. Kenyon', 'Michael W. Conway']) assert.ok(s.cast.some((c) => c.name === name), `${name} of No. 5`);
+  assert.ok(sc.evidence.some((e) => e.id === 'chicago-no5' && /p\. 712/.test(e.locator)), 'cited to Andreas p. 712');
+}
+console.log('PASS No. 5 at Forquer and Jefferson: at the plug, a line to Taylor, broken down, boards for fuel, going again');

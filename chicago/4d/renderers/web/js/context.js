@@ -448,11 +448,12 @@ function touchesStructure(fps, e, n, w, d, bearing, grow = 1.0) {
  * @param {Array}  [o.footprints] placed structures' plan footprints ({pts}) to give way to
  * @param {object} [o.confidence] the confidence view
  * @param {string} [o.detail]     full | balanced | light: light draws a nearer ring and fewer trees
+ * @param {boolean} [o.splitNearTiles] split the 1871 Light near batches into smaller frustum groups
  * @param {string[]} [o.problems]
  */
 export async function createContext({
   dataBase, sceneId, terrain, footprints = [], confidence = null, detail = 'full', problems = [],
-  trackLaid = false,
+  trackLaid = false, splitNearTiles = true,
 } = {}) {
   // T-3732: the empty layer is built in inert-layers.js, the one source main.js stands in from.
   const out = inertContext();
@@ -468,14 +469,23 @@ export async function createContext({
   out.doc = doc;
   // T-3859: the skyline's landmarks (churches, elevators, works and their stacks), drawn
   // before the stand-ins, which give way to each one drawn as to a placed structure.
+  const isCity1871 = doc.kind === 'city_context_1871';
+  const quayAccess = isCity1871 ? Promise.all([
+    import('./quay-access-1871.js'),
+    getJSON(new URL('context/1871/quay_access.json', dataBase)),
+  ]).then(([{ applyQuayAccess }, overlay]) => applyQuayAccess(doc, overlay, terrain)).catch(error => {
+    problems.push(`1871 quay access: ${error.message}`);
+    return null;
+  }) : null;
   const marks = await loadLandmarks({ dataBase, sceneId, terrain, footprints, confidence, detail, problems,
-    fireTier: doc.kind === 'city_context_1871',
+    fireTier: isCity1871,
     // T-3951: the grounds lie under the city's streets, never over them
     streetTopY: Number.isFinite(+doc.surface_heights_m?.road) ? +doc.surface_heights_m.road : null });
   if (marks) footprints = footprints.concat(marks.footprints, marks.clears ?? []);
-  if (doc.kind === 'city_context_1871') {
-    const { createCityContext } = await import('./city-context.js');
-    return withLandmarks(await createCityContext({ doc, dataBase, terrain, footprints, confidence, detail, problems, trackLaid }), marks);
+  if (isCity1871) {
+    const [{ createCityContext }, access] = await Promise.all([import('./city-context.js'), quayAccess]);
+    return withLandmarks(await createCityContext({ doc: access?.doc ?? doc, quayRoutes: access?.corrections,
+      dataBase, terrain, footprints, confidence, detail, problems, trackLaid, splitNearTiles }), marks);
   }
   const F = doc.fields?.buildings ?? [];
   const at = Object.fromEntries(F.map((k, i) => [k, i]));
@@ -769,6 +779,13 @@ function withLandmarks(out, marks) {
   out.group.add(marks.group);
   out.census = { ...(out.census ?? {}), landmarks: marks.census };
   out.landmarks = marks;
+  // T-4001: the landmarks' ground keeps its own reach by tier (landmarks.js GROUND_REACH_M)
+  if (typeof marks.update === 'function') {
+    const update = out.update;
+    out.update = (dt, camera) => { update?.(dt, camera); marks.update(camera); };
+    const setDetail = out.setDetail;
+    out.setDetail = (level) => { setDetail?.(level); marks.setDetail?.(level); };
+  }
   const skyline = out.skyline;
   out.skyline = () => [...(skyline?.() ?? []), ...marks.skyline()];
   const pick = out.pickAt;

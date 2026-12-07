@@ -33,7 +33,7 @@ import { audit } from './console-audit.js';
 import {
   DAY, when, tally, byDay, methodLabel, mergePeople, filterPeople, overview, toCsv, EXPORTS, saveFile, stamp,
   healthTargets, checkAll, ENDED_WORDS, minutes, dollars, monthChoices, sessionWho, fetchSessions, stopSession,
-  resumeStarter, demoSessions, demoRows, demoAdmin, SITES, scopeToSite,
+  resumeStarter, demoSessions, demoRows, demoAdmin, SITES, scopeVisitorEntries,
 } from './visitors.js';
 
 const THEME_KEY = 'chicago4d.console.theme';
@@ -52,11 +52,16 @@ const S = {
   cloud: null, sessions: null, month: '', health: null, why: {}, loadedAt: 0,
   peopleFilter: params.get('filter') || 'all', peopleQ: '', inboxKind: 'all',
   // Live / Dev / Both, at the top of every page (remembered in this browser; Live by default).
-  site: readSite(), raw: {},
+  site: readSite(), surface: 'all', raw: {},
 };
 function readSite() { try { const v = localStorage.getItem('chicago4d.console.site'); return SITES.some(([k]) => k === v) ? v : 'live'; } catch { return 'live'; } }
 /** Keep what was read whole in S.raw, and show one site's share of it. */
-function scope() { Object.assign(S, scopeToSite(S.raw, S.site)); }
+function scope() { Object.assign(S, scopeVisitorEntries(S.raw, S.site, S.surface)); }
+function scopedPeople() {
+  const people = mergePeople({ visitors: S.visitors || [], access: S.access || [], waitlist: S.waitlist || [] });
+  if (!S.visits) for (const person of people) person.visits = null;
+  return S.surface === 'all' && S.site === 'both' ? people : people.filter(person => person.visitor);
+}
 const token = () => S.account?.idToken();
 
 // ---- sections -----------------------------------------------------------------------------
@@ -161,7 +166,7 @@ const VIEWS = {
     const go = (k, q) => () => nav(k, q);
     const tiles = el('div', { class: 'grid stats ov' }, [
       stat({ k: 'People', v: o.people ?? '—', d: o.people == null ? 'visitor list unavailable' : `${o.newWeek} new this week`, go: go('people') }),
-      stat({ k: 'Entered a year today', v: o.today ?? '—', d: o.entriesMonth == null ? '' : `${o.week} this week · ${o.month} in 30 days`, go: go('people') }),
+      stat({ k: 'People entering today', v: o.today ?? '—', d: o.entriesMonth == null ? '' : `${o.week} this week · ${o.month} in 30 days`, go: go('people') }),
       stat({ k: 'Cloud spend', v: o.cloud ? dollars(o.cloud.dollars) : '—', d: o.cloud ? `of $${o.cloud.cap} this month · ${o.cloud.live} live` : 'starter not read', go: go('cloud'), meter: o.cloud ? o.cloud.dollars / o.cloud.cap : null, tone: o.cloud?.stopped ? 'tone-bad' : o.cloud && o.cloud.dollars / o.cloud.cap > 0.75 ? 'tone-warn' : '' }),
       stat({ k: 'Waitlist', v: o.waiting ?? '—', d: 'asked for cloud play', go: go('people', 'waiting'), tone: o.waiting ? 'tone-warn' : '' }),
       stat({ k: 'Reports this week', v: o.bugsWeek ?? '—', d: o.bugsWeek == null ? 'owner only' : `${o.crashesWeek} crash${o.crashesWeek === 1 ? '' : 'es'} · ${o.messagesWeek ?? 0} message${o.messagesWeek === 1 ? '' : 's'}`, go: go('inbox'), tone: o.crashesWeek ? 'tone-bad' : '' }),
@@ -183,7 +188,7 @@ const VIEWS = {
     const visits = S.visits;
     const charts = el('div', { class: 'grid charts' }, visits ? [
       card('Entries by day · 14 days', columns(byDay(visits)), { cls: 'wide' }),
-      card('Entries by year · 30 days', bars(tally(visits, 'year').sort((a, b) => String(a[0]).localeCompare(String(b[0]))))),
+      card('Entries by destination · 30 days', bars(tally(visits, 'destination').sort((a, b) => String(a[0]).localeCompare(String(b[0]))))),
       card('Entries by device · 30 days', bars(tally(visits, 'device'))),
       card('People by sign-in', bars(tally(S.visitors || [], 'method').map(([m, n]) => [methodLabel(m), n]), { unit: 'people' })),
     ] : [card('Entries', unreadable(S.why.visits), { cls: 'wide' })]);
@@ -213,7 +218,7 @@ const VIEWS = {
 
   people() {
     if (!S.visitors && !S.access) return [card('People', unreadable(S.why.visitors))];
-    const people = mergePeople({ visitors: S.visitors || [], access: S.access || [], waitlist: S.waitlist || [] });
+    const people = scopedPeople();
     const counts = { all: people.length, cloud: 0, admin: 0, waiting: 0, invited: 0 };
     for (const k of ['cloud', 'admin', 'waiting', 'invited']) counts[k] = filterPeople(people, { filter: k }).length;
     const shown = filterPeople(people, { filter: S.peopleFilter, q: S.peopleQ });
@@ -224,12 +229,12 @@ const VIEWS = {
     const tools = el('div', { class: 'toolbar' }, [search, btn('Add person', { kind: 'primary', ic: 'plus', onclick: () => addPerson() }), btn('CSV', { ic: 'download', onclick: () => exportList('people', shown) })]);
     const rows = shown.map(p => {
       const tr = el('tr', { class: 'clickable', tabindex: '0' });
-      const who = el('td', { class: 'who' }, [h('b', null, p.email || p.name || p.uid), p.name && p.email ? h('small', 'muted', p.name) : null, h('small', 'muted sm-only', p.lastSeen ? `last seen ${when(p.lastSeen)} · ${p.visits} ${p.visits === 1 ? "entry" : "entries"}` : 'not signed in yet')]);
-      tr.append(who, el('td', { class: 'rights' }, rightChips(p)), h('td', 'hide-sm', methodLabel(p.method)), h('td', 'hide-sm', p.lastSeen ? when(p.lastSeen) : '—'), h('td', 'num hide-sm', p.visitor ? String(p.visits) : '—'), h('td', 'hide-sm', p.years.join(', ') || '—'));
+      const who = el('td', { class: 'who' }, [h('b', null, p.email || p.name || p.uid), p.name && p.email ? h('small', 'muted', p.name) : null, h('small', 'muted sm-only', p.lastSeen ? `last seen ${when(p.lastSeen)}` : 'not signed in yet')]);
+      tr.append(who, el('td', { class: 'rights' }, rightChips(p)), h('td', 'hide-sm', methodLabel(p.method)), h('td', 'hide-sm', p.lastSeen ? when(p.lastSeen) : '—'), h('td', 'num hide-sm', p.visitor && p.visits != null ? String(p.visits) : '—'), h('td', 'hide-sm', p.years.join(', ') || '—'));
       tr.onclick = () => personPanel(p); tr.onkeydown = e => { if (e.key === 'Enter') personPanel(p); };
       return tr;
     });
-    const head = [{ label: 'Person' }, { label: 'Rights' }, { label: 'Signed in with', cls: 'hide-sm' }, { label: 'Last seen', cls: 'hide-sm' }, { label: 'Entries', cls: 'num hide-sm' }, { label: 'Years', cls: 'hide-sm' }];
+    const head = [{ label: 'Person' }, { label: 'Rights' }, { label: 'Signed in with', cls: 'hide-sm' }, { label: 'Last seen', cls: 'hide-sm' }, { label: 'Entries · 30 days', cls: 'num hide-sm' }, { label: 'Years', cls: 'hide-sm' }];
     const notes = [];
     if (S.why.visitors === 'denied') notes.push(h('p', 'note', 'This account cannot read visitor records. Rights and waitlist records are shown.'));
     else if (S.why.visitors) notes.push(h('p', 'note', 'Visitor records failed to load. Use the refresh button to try again.'));
@@ -301,10 +306,10 @@ const VIEWS = {
   },
 
   export() {
-    const people = mergePeople({ visitors: S.visitors || [], access: S.access || [], waitlist: S.waitlist || [] });
+    const people = scopedPeople();
     const lists = [
       ['people', 'People', 'Everyone with their rights, sign-in and entries', S.visitors || S.access ? people : null],
-      ['visits', 'Entries', 'Every entry into a year, last 30 days', S.visits],
+      ['visits', 'Entries', 'Entries in the selected environment and surface, last 30 days', S.visits],
       ['waitlist', 'Waitlist', 'Who asked for cloud play', S.waitlist],
       ['messages', 'Messages', 'The contact page', S.messages],
       ['bugs', 'Bug reports', 'Reports and crashes, without pictures or the black box', S.bugs],
@@ -316,7 +321,7 @@ const VIEWS = {
     ], { cls: rows ? '' : 'dim' })));
     grid.querySelectorAll('.dim button').forEach(b => { b.disabled = true; });
     const all = btn('Everything as one JSON file', { kind: 'primary', ic: 'archive', onclick: () => {
-      const out = { exported: new Date().toISOString(), site: siteHere(), ...Object.fromEntries(lists.filter(l => l[3]).map(([k, , , rows]) => [k, rows])) };
+      const out = { exported: new Date().toISOString(), site: S.site, surface: S.surface, ...Object.fromEntries(lists.filter(l => l[3]).map(([k, , , rows]) => [k, rows])) };
       saveFile(`4d-chicago-console-${stamp()}.json`, JSON.stringify(out, null, 1), 'application/json');
     } });
     return [card('Export', [h('p', 'muted', 'Files are made in this browser from what the console has read; nothing is sent anywhere. Times are UTC.'), all]), grid];
@@ -377,7 +382,7 @@ function personPanel(p) {
   const body = el('div', { class: 'person' });
   const facts = [
     ['Name', p.name || '—'], ['Signed in with', p.visitor ? methodLabel(p.method) : 'Not signed in yet'],
-    ['First seen', when(p.firstSeen)], ['Last seen', when(p.lastSeen)], ['Entries', p.visitor ? String(p.visits) : '—'],
+    ['First seen', when(p.firstSeen)], ['Last seen', when(p.lastSeen)], ['Entries · 30 days', p.visitor && p.visits != null ? String(p.visits) : '—'],
     ['Years', p.years.join(', ') || '—'], ['Last device', p.device || '—'],
   ];
   if (p.rights.length) facts.push(['Rights', `${p.rights.map(r => RIGHT_WORD[r]).join(' and ')}${p.note ? ` · ${p.note}` : ''}${p.grantedBy ? ` · by ${p.grantedBy}` : ''}`]);
@@ -389,8 +394,8 @@ function personPanel(p) {
       h('p', 'muted', [`Asked ${when(p.waiting.at)}`, p.waiting.year && `chose ${p.waiting.year}`, p.waiting.check].filter(Boolean).join(' · ')),
       el('div', { class: 'row-btns' }, [btn('Let in', { kind: 'primary', onclick: () => letPersonIn(p) }), btn('Remove from the waitlist', { kind: 'danger', onclick: () => dropWaiting(p) })])]));
   }
-  const theirs = (S.visits || []).filter(v => v.uid === p.uid || (p.email && emailId(v.email) === p.email));
-  if (theirs.length) body.append(el('section', { class: 'panel-sec' }, [h('h3', null, `Entries · 30 days · ${theirs.length}`), bars(tally(theirs, 'year'))]));
+  const theirs = (S.visits || []).filter(v => v.uid === p.uid || (!p.uid && p.email && emailId(v.email) === p.email));
+  if (theirs.length) body.append(el('section', { class: 'panel-sec' }, [h('h3', null, `Entries · 30 days · ${theirs.length}`), bars(tally(theirs, 'destination'))]));
   const bugs = (S.bugs || []).filter(b => (p.uid && b.uid === p.uid) || (p.email && emailId(b.email) === p.email));
   if (bugs.length) body.append(el('section', { class: 'panel-sec' }, [h('h3', null, `Reports · ${bugs.length}`), el('ul', { class: 'mini' }, bugs.map(b => h('li', null, `${KIND_WORDS[b.kind] || 'Report'} · ${when(b.at)} · ${b.comment || ''}`)))]));
   const sess = (S.sessions?.rows || []).filter(x => p.uid && x.uid === p.uid);
@@ -521,6 +526,7 @@ function render() {
   paintBadges();
 }
 function nav(key, filter) {
+  if (key === 'visitor-entries' && SIGN_IN.visitorSources) { location.hash = key; location.reload(); return; }
   current = VIEWS[key] ? key : 'overview';
   if (current === 'people' && filter) S.peopleFilter = filter;
   if (location.hash !== `#${current}`) history.replaceState(null, '', `${location.pathname}${location.search}#${current}`);
@@ -536,11 +542,15 @@ function buildShell() {
   title = el('b', { class: 'tb-title' }); sub = el('small', { class: 'tb-sub muted' });
   const who = el('span', { class: 'tb-who muted', text: DEMO ? 'Sample data' : (S.account?.email || '') });
   const siteSwitch = el('div', { class: 'site-switch', role: 'group', 'aria-label': 'Which site the numbers are for', title: 'Which site the numbers are for. Rights, blocks, backups and spend cover both.' },
-    SITES.map(([k, label]) => el('button', { type: 'button', class: `ss-${k}`, 'aria-pressed': String(S.site === k), text: label, onclick: () => {
+    SITES.map(([k, label]) => el('button', { type: 'button', class: `ss-${k}`, 'aria-pressed': String(S.site === k), text: ({ live: 'Prod', dev: 'Dev', both: 'All' })[k], onclick: () => {
       S.site = k; try { localStorage.setItem('chicago4d.console.site', k); } catch { /* remembered for this visit only */ }
       for (const b of siteSwitch.children) b.setAttribute('aria-pressed', String(b.classList.contains(`ss-${k}`)));
       scope(); render();
     } })));
+  const surfaceSwitch = el('select', { class: 'input', 'aria-label': 'Visitor surface', title: 'Visitor surface' },
+    [['all', 'All surfaces'], ['years', '4D Years'], ['places', 'Places']].map(([value, label]) =>
+      el('option', { value, text: label })));
+  surfaceSwitch.onchange = () => { S.surface = surfaceSwitch.value; scope(); render(); };
   const reload = el('button', { class: 'btn icon ghost', type: 'button', 'aria-label': 'Read everything again', title: 'Read everything again', html: icon('refresh', 18), onclick: async () => { reload.disabled = true; await refresh(); reload.disabled = false; toast('Read again'); } });
   const theme = el('button', { class: 'btn icon ghost', type: 'button', 'aria-label': 'Light or dark', title: 'Light or dark', html: icon('sun', 18), onclick: () => { const m = getTheme().mode === 'light' ? 'dark' : 'light'; setTheme('chicago', m); } });
   const out = DEMO || !S.signOut ? null : el('button', { class: 'btn sm ghost', type: 'button', text: 'Sign out', onclick: S.signOut });
@@ -549,7 +559,7 @@ function buildShell() {
     sections: SECTIONS.map(s => (s.group ? s : { ...s, icon: icon(s.icon) })),
     onNav: k => nav(k),
     rail: { storageKey: 'chicago4d.console.rail' },
-    topbar: { left: [el('div', { class: 'tb-head' }, [title, sub])], right: [siteSwitch, who, reload, theme, out].filter(Boolean) },
+    topbar: { left: [el('div', { class: 'tb-head' }, [title, sub])], right: [siteSwitch, surfaceSwitch, who, reload, theme, out].filter(Boolean) },
   });
   view = shell.els.main;
   view.classList.add('console-view');
@@ -596,4 +606,10 @@ async function main() {
   window.addEventListener('hashchange', () => { const k = location.hash.slice(1); if (k && k !== current) nav(k); });
 }
 
-main();
+if (!DEMO && SIGN_IN.visitorSources && (!location.hash || location.hash === '#visitor-entries')) {
+  import('./console-visitor-sources.js').then(module => module.openVisitorSources(SIGN_IN))
+    .catch(() => gate('Visitor sources could not be opened.', { bad: true }));
+} else {
+  if (!DEMO && SIGN_IN.visitorSources) SECTIONS.splice(1, 0, { key: 'visitor-entries', label: 'Visitor entries', icon: 'users' });
+  main();
+}

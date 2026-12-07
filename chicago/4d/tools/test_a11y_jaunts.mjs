@@ -128,7 +128,7 @@ try {
       return { status: document.querySelector('[data-jaunt-status]')?.getAttribute('role'), live: document.querySelector('[data-jaunt-status]')?.getAttribute('aria-live'),
         outside: !p.contains(document.querySelector('[data-jaunt-status]')),
         voice: keys && !keys.hidden ? keys.getAttribute('aria-label') : null, barVoice: bar?.getAttribute('aria-label'),
-        lit: [...p.querySelectorAll('.jaunt-welcome-story [data-voiced]')].map(el => el.classList.contains('jaunt-voicing')),
+        lit: [...p.querySelectorAll('.jaunt-welcome-story [data-voiced="opening"]')].map(el => el.classList.contains('jaunt-voicing')),
         fold: p.querySelector('[data-transcript="opening:opening"]')?.hidden, described: document.getElementById(listen?.getAttribute('aria-describedby'))?.textContent,
         names: ['prev', 'menu', 'end'].map(a => p.querySelector(`[data-action="${a}"]`).getAttribute('aria-label')) };
     });
@@ -137,6 +137,9 @@ try {
     assert.equal(seen.voice, 'Pause narration', '1.4.2: a Pause key while the opening is read');
     assert.equal(seen.barVoice, 'Pause narration', '1.4.2: and on the collapsed bar');
     assert.deepEqual(seen.lit, [true, true, true], '1.2.1: the title and both paragraphs are lit as the voice reads them');
+    const invite = page.locator('.jaunt-welcome-story [data-voiced="invite"]');
+    assert.equal(await invite.count(), 1, 'the invitation has its own transcript line');
+    assert.equal(await invite.evaluate(el => el.classList.contains('jaunt-voicing')), false, 'the invitation waits for its own voice');
     assert.equal(seen.fold, true, 'the card shows the voiced words, so no separate transcript is shown');
     assert.match(seen.described, /the words on this card/);
     assert.deepEqual(seen.names, ['Previous stop', 'Jaunts menu', 'End jaunt']);
@@ -146,6 +149,10 @@ try {
     assert.deepEqual(seen, { paused: true, media: true, label: 'Resume narration', action: 'voice' }, '1.4.2: Enter pauses, focus stays on the key');
     await page.keyboard.press('Enter');
     assert.deepEqual(await rig(() => ({ paused: window.__rig.narration.paused, media: window.__media.paused })), { paused: false, media: false }, 'and resumes');
+    await rig(() => window.__media.dispatchEvent(new Event('ended')));
+    await page.waitForFunction(() => window.__rig.narration.state.playing === 'a11y-walk:invite:opening');
+    assert.equal(await invite.evaluate(el => el.classList.contains('jaunt-voicing')), true, 'the invitation lights when its clip follows the opening');
+    assert.equal(await page.locator('.jaunt-welcome-story [data-voiced="opening"].jaunt-voicing').count(), 0, 'the opening transcript is no longer lit');
     console.log(`PASS ${width} opening: transcript on the card, lit; Pause/Resume by keyboard; started said`);
 
     // ---- arrival at stop 1: said once; the stop's words are its transcript; another age's words put its voice away.

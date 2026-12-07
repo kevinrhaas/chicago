@@ -226,6 +226,9 @@ if (args.includes('--all') || given) {
       const title = displayName(sc, sc.id).title;
       titles.add(`<h2>${title}</h2>`);
       if (/\bK\d\d\b|map-led|district draft|refined by|frontage assembly/i.test(title)) titles.r.leaks.push(`the production step in "${title}"`);
+      // The teen playtest (2026-12-05): a title says what the house is, never which picture
+      // it was modelled from ("…, its veranda front from the c. 1890 photograph").
+      if (/\bmodell?ed\b|\bfront from\b|\bfrom (?:the )?[^,—]*\b(?:photograph|plate|drawing|print)s?\b/i.test(title)) titles.r.leaks.push(`a modelling note in "${title}"`);
     }
     cards.done();
     titles.done();

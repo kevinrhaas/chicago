@@ -543,7 +543,7 @@
   "phrase_in_the_corpus": {
     "claim": "The phrase 'Kinzie Block' appears nowhere in this project's newspaper, directory and book corpus.",
     "confidence": "documented",
-    "units_searched": 151,
+    "units_searched": 152,
     "phrase_hits": [],
     "sets": [
       {
@@ -559,7 +559,7 @@
       {
         "set": "directories",
         "glob": "directories/**/*.json",
-        "units": 35
+        "units": 36
       },
       {
         "set": "books/text",
@@ -696,6 +696,7 @@
         "directories/claims/norris_1844_town_findings.json",
         "directories/coverage.json",
         "directories/crosswalk.json",
+        "directories/edwards_1871/catalog_notes.json",
         "directories/fergus_1839_crosswalk_1835.json",
         "directories/fergus_1839_election_crosswalk_1835.json",
         "directories/fergus_1839_first_ward_scan.json",
@@ -779,7 +780,7 @@
       }
     ],
     "ruling": "Every one of the co-occurrences above was read and none is the phrase. They are Kinzie STREET beside a block number in a lot advertisement, Kinzie's ADDITION beside a water lot, and John H. Kinzie beside somebody else's block. The nearest thing the corpus has is Fergus's 1843 directory on a hotel 'occupying w. half of block fronting on Rush, Michigan, and Kinzie' \u2014 which is the Lake House, on the river tier one block south of this one, described by the streets it fronts and not by a name.",
-    "what_this_is_evidence_of": "That the name was Wright's label on a survey and not a term the town used in print, as far as this corpus goes. It is a search of 148 units, not of everything printed in Chicago: a page this project has not transcribed could overturn it, and finding one would be worth a ticket."
+    "what_this_is_evidence_of": "That the name was Wright's label on a survey and not a term the town used in print, as far as this corpus goes. It is a search of 152 units, not of everything printed in Chicago: a page this project has not transcribed could overturn it, and finding one would be worth a ticket."
   },
   "stands_on_modelled_ground": {
     "epoch": "e1834_harbor_cut",

@@ -1,0 +1,270 @@
+{
+ "id": "archer_police_station_1871",
+ "name": "Twenty-second Street Police Sub-Station, Archer Avenue",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "police_station",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "Sub-station, First Precinct: Thomas Clayton and Mergenthaler, sergeants; 24 patrolmen. Twenty-second Street, corner of Archer Avenue."
+ },
+ "built": {
+  "value": 1866,
+  "confidence": "reconstructed",
+  "sources": [
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "No date of building is read; 1866 is reconstructed, bounded by the company's or station's first listing at the place."
+ },
+ "research_note": "TWENTY-SECOND STREET POLICE SUB-STATION, ARCHER AVENUE, built by T-3955 (Kevin 2026-12-04: 'I assume there are firehouses and police stations and hospitals from before the fire also and they burn too'; 'And also any jails?'). Sub-station, First Precinct: Thomas Clayton and Mergenthaler, sergeants; 24 patrolmen. Twenty-second Street, corner of Archer Avenue. Read in: City and County Record, 'Police Department', 'Stations and Precincts' (printed p. 34; djvu.txt lines 2257-2294). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-houses-3955).",
+ "phases": [
+  {
+   "id": "police_station_1871",
+   "documented_range": {
+    "from": "1866-01-01",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "Standing by 1866 (reconstructed) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
+   },
+   "position": {
+    "utm_e": 447333.025,
+    "utm_n": 4633612.367,
+    "rotation_deg": 185.6,
+    "symbolic_location": "Twenty-second Street at Archer Avenue.",
+    "confidence": "reconstructed",
+    "sources": [
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "'Sub-station, First precinct, Twenty-second street, cor. Archer avenue' (the directory). Which corner is reconstructed. Slid 12 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E 260.3 N -3783.4, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      -4.3,
+      -7.0
+     ],
+     [
+      4.3,
+      -7.0
+     ],
+     [
+      4.3,
+      7.0
+     ],
+     [
+      -4.3,
+      7.0
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "8.6 m across the front by 14.0 m deep: the period's type for its use, reconstructed."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "blocks": [
+       {
+        "name": "the sub-station house",
+        "box": [
+         -4.3,
+         -7.0,
+         4.3,
+         7.0
+        ],
+        "storeys": [
+         3.4,
+         3.0
+        ],
+        "wall": "clapboard",
+        "trim": "wood_trim",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.3,
+         "material": "wood_trim"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 3.2,
+         "eave": 0.45,
+         "covering": "shingle",
+         "ridge": "y"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            1.9,
+            4.3,
+            6.7
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 1.9,
+            "sill": 0.8,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 0.85,
+            "h": 1.7,
+            "sill": 0.8,
+            "hood": "cornice"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             1
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_flat",
+            "w": 1.1,
+            "h": 2.4,
+            "sill": 0.3,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "n": 3,
+           "margin": 2.4
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.85,
+            "h": 1.8,
+            "sill": 0.9,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 0.85,
+            "h": 1.6,
+            "sill": 0.8,
+            "hood": "none"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 3,
+           "margin": 2.4
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.85,
+            "h": 1.8,
+            "sill": 0.9,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 0.85,
+            "h": 1.6,
+            "sill": 0.8,
+            "hood": "none"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "at": [
+            4.3
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.5,
+            "h": 0.5,
+            "sill": 1.6,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 0.85,
+            "h": 1.6,
+            "sill": 0.8,
+            "hood": "none"
+           }
+          ]
+         }
+        }
+       }
+      ],
+      "tint": {
+       "clapboard": [
+        0.82,
+        0.8,
+        0.72
+       ]
+      },
+      "steps": [
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 3.5,
+        "s1": 5.1,
+        "n": 4,
+        "rise": 0.15,
+        "tread": 0.25
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         0.0,
+         1.0
+        ],
+        "z0": 7.6,
+        "h": 1.4,
+        "w": 0.6,
+        "d": 0.6,
+        "material": "brick_wall",
+        "cap": true,
+        "cap_material": "brick_wall"
+       }
+      ],
+      "fire": {
+       "fate": "survived",
+       "left": "whole",
+       "sources": [
+        "edwards_chicago_directory_1871"
+       ],
+       "note": "Outside the burnt district (data/fire/1871.json): it stood."
+      },
+      "note": "No picture of this building is read: its form is the period's type for a police station at the size its use needs (recipes.py), reconstructed; see L-1871-civic-houses-3955.",
+      "sources": [
+       "edwards_chicago_directory_1871"
+      ]
+     },
+     "confidence": "reconstructed",
+     "sources": [
+      "edwards_chicago_directory_1871"
+     ],
+     "note": "The period's type for its use, at its use's size; see L-1871-civic-houses-3955."
+    }
+   }
+  }
+ ]
+}

@@ -3,6 +3,7 @@
 """Roster identity, portrait and seasonal routine contract for Prairie Avenue."""
 import json
 import copy
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -131,7 +132,59 @@ def main():
     shared = [(a[2], b[2]) for i, a in enumerate(places) for b in places[i + 1:]
               if a[2] != b[2] and abs(a[0] - b[0]) < APART_M and math.hypot(a[0] - b[0], a[1] - b[1]) < APART_M - .01]
     assert not shared, f'outdoor places shared: {shared[:5]}'
-    print(f'ok Prairie Avenue: {len(ids)} cards, {len(inside)} distinct lazy residents, complete seasonal days and canonical doors')
+    # T-3553 (owner, 2026-12-04: "lots of maids sweeping the lawn which does not make sense"): every
+    # place a day sweeps (where it stands, the spots it goes on to, the end of its walk) is on the
+    # house's front walk or the public walk across its mouth, as built; most maids have one.
+    from prairie_people import front_walks, paved_at
+    walks, swept, lawn, maids = front_walks(), 0, [], set()
+    for p in inside:
+        for day in p['day']:
+            for s in day['spans']:
+                if s['indoors'] or not re.search(r'sweep|swept', s.get('doing', '')):
+                    continue
+                maids.add(p['person'])
+                for q in [s['at'], *s.get('spots', []), *([s['to_point']] if s.get('to_point') else [])]:
+                    swept += 1
+                    if p['home'] not in walks or not paved_at(walks[p['home']], q['local_e'], q['local_n']):
+                        lawn.append((p['person'], s['doing'], q['local_e'], q['local_n']))
+    assert not lawn, f'swept off the paving: {lawn[:5]}'
+    assert len(maids) >= 75, f'only {len(maids)} sweep their entrance'
+    # T-3553 (owner, 2026-12-04, 1912 Prairie at 9:15 on 1 July: ten of one household at the front
+    # gate at once, "sometimes it gets excessively crowded"): a household takes turns out of its
+    # door, never more than OUT_AT_ONCE out before it at any quarter hour (a supervised child counts
+    # with the adult who comes out with them), and nobody loses an outing for it.
+    from prairie_people import OUT_AT_ONCE, SPREAD_M
+    bydoor = {}
+    for p in inside:
+        bydoor.setdefault(p['door'], []).append(p)
+    crowded, close, pairs = [], 0, 0
+    for door, ps in bydoor.items():
+        for si in range(3):
+            for q in range(96):
+                h = q / 4 + .01
+                n = sum(2 if p.get('supervised') else 1 for p in ps for s in p['day'][si]['spans']
+                        if not s['indoors'] and s['from'] <= h < s['to'])
+                if n > OUT_AT_ONCE:
+                    crowded.append((door, si, h, n))
+            for i, a in enumerate(ps):
+                for b in ps[i + 1:]:
+                    for x in a['day'][si]['spans']:
+                        for y in b['day'][si]['spans']:
+                            if x['indoors'] or y['indoors'] or not (x['from'] < y['to'] and y['from'] < x['to']):
+                                continue
+                            pairs += 1
+                            close += math.hypot(x['at']['local_e'] - y['at']['local_e'], x['at']['local_n'] - y['at']['local_n']) < SPREAD_M
+    assert not crowded, f'more than {OUT_AT_ONCE} of a household out at once: {crowded[:5]}'
+    for p in inside:
+        for day in p['day']:
+            outs = [s for s in day['spans'] if not s['indoors']]
+            assert len(outs) == 3 and all(s['to'] - s['from'] >= .25 for s in outs), f"{p['person']}: an outing lost"
+    # Those out together stand apart where their frontage has room (2,311 of 7,762 such pairs were
+    # within SPREAD_M before; the rest are pinched frontages).
+    assert close <= max(60, pairs // 50), f'{close} of {pairs} household pairs out together stand within {SPREAD_M} m'
+    print(f'ok Prairie Avenue: {len(ids)} cards, {len(inside)} distinct lazy residents, complete seasonal days and canonical doors; '
+          f'{len(maids)} sweep {swept} places, all paved; at most {OUT_AT_ONCE} of a household out at once, '
+          f'{close} of {pairs} out together within {SPREAD_M} m')
 
 
 if __name__ == '__main__':

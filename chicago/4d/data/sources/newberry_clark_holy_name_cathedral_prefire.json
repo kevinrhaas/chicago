@@ -1,0 +1,26 @@
+{
+  "id": "newberry_clark_holy_name_cathedral_prefire",
+  "type": "photograph",
+  "citation": "C. R. Clark, photograph, 'Chicago pre-fire: Cathedral of Holy Name' (1860s). The Newberry Library, Midwest Manuscript Collection; CARLI nby_chicago 1696.",
+  "author": "Charles R. Clark, photographer",
+  "date": "1860/1869?",
+  "describes_date": "the Cathedral of the Holy Name before the fire",
+  "url": "https://collections.carli.illinois.edu/digital/singleitem/collection/nby_chicago/id/1696",
+  "locator": "The whole picture, as the Newberry titles it; its catalogue record read 2026-12-06 (T-4024).",
+  "access_notes": "Read 2026-12-06 (T-4024) from the Library's IIIF copy; the photograph cropped and committed as data/sources/assets/landmarks_1871_t4024/newberry_clark_holy_name_cathedral_prefire.jpg. A camera is solved on it in data/reference_views/holy_name_cathedral_1871/ (T-4024).",
+  "note": "Registered so the building's card links to it; not yet read for form.",
+  "what_it_supplies": [
+    "the State Street front's tower, aisle gables and turrets",
+    "the north side's lancets, buttresses and pinnacles"
+  ],
+  "what_it_does_not_supply": [
+    "dimensions",
+    "colour"
+  ],
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "The Newberry Library: it 'makes its collections available for any lawful purpose, commercial or non-commercial, without licensing or permission fees to the library'; a picture of the 1860s, public domain by age.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "repository": "The Newberry Library, Chicago, through the CARLI Digital Collections (collection nby_chicago)."
+}

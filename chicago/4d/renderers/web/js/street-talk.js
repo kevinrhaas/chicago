@@ -49,6 +49,7 @@
  * jaunt host's does. A caption names who said what (`onCaption`), for anyone without sound.
  */
 import { textKey, indexLocation, voiceLevel, VOICE } from './narration.js';
+import { wallsHeard } from './sound-walls.js';
 
 export const STREET_SPEAKER = (voice) => `street:${voice}`;
 /** The narration index key of a street line: its words' SHA-256 and its voice, so two voices
@@ -133,7 +134,9 @@ export function talksFor(doc, [p, q], { hour = null, season = null, heard = new 
 export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind(globalThis), humans = null,
   days = null, visitor = () => null, ear = () => null, hour = () => null, season = () => null, speech = () => null,
   busy = () => false, host = () => false, onCaption = () => {}, media = () => new Audio(), random = Math.random,
-  subtle = globalThis.crypto?.subtle, location = null, audioBase } = {}) {
+  subtle = globalThis.crypto?.subtle, location = null, audioBase,
+  // T-4037: the walls between the listener and the speaker (sound-walls.js), a getter; null: none.
+  walls = null } = {}) {
   let doc = null, index = null, indexUrl = null, loading = null, failed = false;
   const shas = new Map();         // line id → its words' key (a clip is that and the voice that says it)
   const byId = new Map();         // line id → line
@@ -182,7 +185,7 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
   function route() {
     const out = speech(); if (!out?.ctx || !out.bus) return false;
     if (routed?.ctx !== out.ctx) {
-      try { routed?.node.disconnect(); routed?.gain.disconnect(); routed?.pan?.disconnect(); routed?.ear?.disconnect?.(); } catch {}
+      try { routed?.node.disconnect(); routed?.wall?.disconnect(); routed?.gain.disconnect(); routed?.pan?.disconnect(); routed?.ear?.disconnect?.(); } catch {}
       // T-3922: sound woke on a new context (an iPhone back from another app). A media element
       // feeds one context only, ever, so the line under way ends and the next takes a new element.
       if (routed && el) { stop(); const old = el; el = null; try { old.pause(); old.removeAttribute('src'); old.load?.(); } catch {} }
@@ -191,11 +194,13 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
       // the voice to where the speaker stands; its own rolloff is off, the gain does the distance.
       let pan = null;
       try { if (typeof ctx.createPanner === 'function') { pan = ctx.createPanner(); pan.panningModel = 'HRTF'; pan.rolloffFactor = 0; } } catch { pan = null; }
-      node.connect(gain);
+      let wall = null;
+      try { if (walls && typeof ctx.createBiquadFilter === 'function') { wall = ctx.createBiquadFilter(); wall.type = 'lowpass'; wall.Q.value = Math.SQRT1_2; wall.frequency.value = 20000; } } catch { wall = null; }
+      if (wall) { node.connect(wall); wall.connect(gain); } else node.connect(gain);
       if (pan) { gain.connect(pan); pan.connect(out.bus); } else gain.connect(out.bus);
       let probe = null;
       try { if (typeof ctx.createAnalyser === 'function') { probe = ctx.createAnalyser(); probe.fftSize = VOICE.window; node.connect(probe); } } catch { probe = null; }
-      routed = { ctx, node, gain, pan, ear: probe, samples: probe ? new Uint8Array(VOICE.window) : null };
+      routed = { ctx, node, gain, pan, wall, ear: probe, samples: probe ? new Uint8Array(VOICE.window) : null };
     }
     return true;
   }
@@ -214,7 +219,10 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
   }
   function place(actor, level) {
     if (!routed) return 0;
-    const d = distanceTo(actor), g = gainAt(d, level), t = routed.ctx.currentTime ?? 0;
+    const d = distanceTo(actor), t = routed.ctx.currentTime ?? 0;
+    // T-4037: a speaker beyond the walls is heard through them.
+    const through = routed.wall ? wallsHeard(walls, headOf(actor)) : null, g = gainAt(d, level) * (through?.gain ?? 1);
+    if (through) routed.wall.frequency.setTargetAtTime(through.hz, t, 0.1);
     if (routed.gain.gain.setTargetAtTime) routed.gain.gain.setTargetAtTime(g, t, 0.08); else routed.gain.gain.value = g;
     const h = headOf(actor);
     if (routed.pan && h) for (const axis of ['x', 'y', 'z']) {
@@ -407,8 +415,9 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
     /** T-3553: `personId` tells the visitor these words (a story's or an answer's paragraphs, as
      *  the card shows them), each from its recording in their voice. Only when every paragraph
      *  is recorded in one voice of theirs: a story half said aloud and half not is not told aloud. */
-    async speak(personId, texts) {
+    async speak(personId, texts, { lead = null } = {}) {
       const words = (texts ?? []).map((t) => String(t ?? '').trim()).filter(Boolean);
+      const echo = String(lead ?? '').trim();
       if (!words.length) return false;
       const asked = hushed;
       await load();
@@ -416,17 +425,22 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
       const actor = humans?.get?.(personId);
       if (!actor || actor.disposed || actor.indoors) return false;
       const shas = await Promise.all(words.map((t) => textKey(t, subtle)));
+      const echoSha = echo ? await textKey(echo, subtle) : null;
       if (asked !== hushed) return false;
       for (const speaker of speakersOf(doc, personId)) {
         const clips = shas.map((k) => clipAt(sayKey(k, speaker)));
         if (!clips.every(Boolean)) continue;
+        // T-3553 (the owner, 2026-12-03): an answer opens on its question said back, where that is
+        // recorded in the same voice; without it, the answer alone.
+        const first = echoSha ? clipAt(sayKey(echoSha, speaker)) : null;
         stop();
-        telling = { c: { id: personId, actor, who: personVoice(doc, personId) }, clips, texts: words, i: 0, wait: clock };
+        telling = { c: { id: personId, actor, who: personVoice(doc, personId) },
+          clips: first ? [first, ...clips] : clips, texts: first ? [echo, ...words] : words, i: 0, wait: clock };
         return true;
       }
       return false;
     },
     stop,
-    dispose() { stop(); try { routed?.node.disconnect(); routed?.gain.disconnect(); routed?.pan?.disconnect(); } catch {} routed = null; },
+    dispose() { stop(); try { routed?.node.disconnect(); routed?.wall?.disconnect(); routed?.gain.disconnect(); routed?.pan?.disconnect(); } catch {} routed = null; },
   };
 }

@@ -1,0 +1,14 @@
+{
+ "structure_id": "plymouth_congregational_church_1871",
+ "scene": "1871",
+ "source_id": "jevne_almini_1866_plymouth_congregational_plate",
+ "photo": "../../sources/assets/landmarks_1871_t3955/jevne_almini_1866_plymouth_congregational.jpg",
+ "image_px": [1447, 1016],
+ "principal_px": [723.5, 830.57],
+ "focal_px": 1146.02,
+ "eye": [-38.97, 37.97, 0.5],
+ "yaw_deg": 116.5,
+ "sky": "overcast",
+ "solve": "Fitted by T-3955 to the lithograph 'Plymouth Congregational Church' in Jevne & Almini's Chicago Illustrated (1866-67), cropped from the Wikimedia Commons page image (page 120) to the picture and committed at 1447 x 1016 px. The view is from across the Wabash Avenue and Eldridge Court crossing to the north-west, looking east-south-east: the side along Eldridge Court runs away to the left to the north transept and the front faces the viewer. The church is taken at the letterpress's 120 ft depth (36.58 m), a body 21.3 m (70 ft) wide and transepts standing 2.15 m out each side (84 ft over all). A level camera with its principal point at the crop's centre column was solved by least squares on nine points: the front's two corners at the foot and the north one at the eaves, the two spires' tips, the gable's apex and the front's middle at the foot, the north transept's foot and its gable's apex, with the eaves, spires, gable, transept and the towers' spacing free. It returns the eaves 12.7 m, the spires' tips 29.6 m, the gable's apex 24.7 m, the transept's apex 23.2 m and the towers 5.7 m either side of the front's middle; residuals are up to 8 px. The eye's height runs to its 0.5 m bound. UNCERTAINTY: moderate; the fit is tight, but the eye's height is at its bound and the letterpress's storey heights (13 ft basement, 36 ft main storey) would put the eaves near 15 m, higher than the drawing's.",
+ "also_render": []
+}

@@ -159,6 +159,22 @@ const json = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
     assert.equal(w.at(sm[0] + 0.5, sm[1] + 70)?.place, 'State Street, between Madison and Washington');
     const cw = doc1871.junctions.find((j) => j.includes('Clark Street') && j.includes('Washington Street'));
     assert.equal(w.at(cw[0] + 0.5, cw[1] + 60)?.place, 'Clark Street, between Washington and Randolph');
+    // Kevin (2026-12-04): on a block the directory numbers, the THEN line gives the old number,
+    // odd on State Street's east side, even on its west, between Washington's 108 and Madison's 142.
+    {
+      const dir1871 = json('data/context/1871/directory_fronts.json');
+      const listed = new Set(dir1871.firms.map((f) => f.face));
+      const wn = createWhere({ lines, junctions: doc1871.junctions, fronts: dir1871.faces.filter((f) => listed.has(f.id)) });
+      assert.ok(!listed.has('randolph_s_clark_lasalle'), 'the Court House square\'s Randolph side lists no firm, so names no number');
+      const east = wn.at(sm[0] + 4, sm[1] + 70), west = wn.at(sm[0] - 4, sm[1] + 70);
+      assert.equal(east?.place, 'State Street, between Madison and Washington');
+      assert.match(east?.address ?? '', /^\d+ State Street$/);
+      assert.ok(east.number % 2 === 1 && east.number > 108 && east.number < 142, `east side ${east.number}`);
+      assert.ok(west.number % 2 === 0 && west.number > 108 && west.number < 142, `west side ${west.number}`);
+      assert.ok(Math.abs(wn.at(sm[0] + 4, sm[1] + 40).number - 142) < Math.abs(wn.at(sm[0] + 4, sm[1] + 100).number - 142), 'numbers fall going north');
+      assert.equal(wn.at(cw[0] + 0.5, cw[1] + 60)?.number % 2, 1, 'Clark Street across from the Court House square, its east side, is odd');
+      assert.equal(wn.at(sm[0] + 4, sm[1] + 6)?.address, undefined, 'at the corner the THEN line names the intersection');
+    }
     assert.ok(!doc1871.streets.some((s) => /reconstructed/i.test(s.name ?? '')), 'no 1871 street is named as a reconstruction');
     // Kevin's stands at 148 E Wacker Dr, on the river bank by Michigan Avenue.
     for (const [e, n] of [[1196, 100], [1196, 60]]) assert.match(w.at(e, n)?.place ?? '', /Michigan Avenue/);
@@ -1484,7 +1500,9 @@ function delayedTagScene() {
   assert.match(html, /<link rel="stylesheet" href="\.\/css\/navigator\.css">/);
   // T-2627: the quick column holds the Inspect key alone — T-2977 moved Walk/Fly into the
   // instrument's heading row, so the key appearing no longer shifts it.
-  const quick = html.slice(html.indexOf('<div class="quick-column"'), html.indexOf('</div>', html.indexOf('<div class="quick-column"')));
+  const quick = html.slice(html.indexOf('<div class="quick-column"'), html.indexOf('<div id="interact-more"', html.indexOf('<div class="quick-column"')));
+  // T-3978: the Nearby menu opens under its key, on the right, for every input.
+  assert.match(quick, /id="btn-interact"[\s\S]*?<div id="nearby-panel" class="nearby-panel" hidden><\/div>[\s\S]*?id="btn-follow"/, 'the Nearby menu sits under the Interact key');
   // T-3319: and the Interact key under it, there only while a gate is in reach — both
   // keep their places while hidden (walk.css), so neither appearing shifts the other.
   // T-3404: and Stop following, there only while the visitor walks alongside a person.

@@ -77,7 +77,10 @@ function harness({ reduced = false, year = '1904' } = {}) {
   assert.ok(shade, 'the prompt is on screen');
   assert.equal(shade.getAttribute('role'), 'alertdialog');
   assert.equal(shade.getAttribute('aria-modal'), 'true');
-  assert.match(text(shade), /Return to the Temporal Observatory\?/);
+  // The teen playtest, 2026-12-05: plain words for where Return goes.
+  assert.match(text(shade), /Leave Chicago, 1904\?/);
+  assert.match(text(shade), /You'll go back to the year picker\./);
+  assert.doesNotMatch(text(shade), /lock|Temporal Observatory/, 'no machine jargon in the question');
   assert.match(text(shade), /Chicago, 1904/, 'it says which destination you leave');
   assert.match(text(shade), /Temporal recall/);
   assert.doesNotMatch(text(shade), /[a-z0-9]+_[a-z0-9]+|\{|\}/i, 'no id, snake_case or unfilled placeholder');
@@ -182,8 +185,23 @@ function harness({ reduced = false, year = '1904' } = {}) {
 {
   const h = harness({ year: null });
   h.r.ask('../');
-  assert.match(text(find(h.doc, 'recall-confirm')), /this destination/);
+  assert.match(text(find(h.doc, 'recall-confirm')), /Leave this place\?/);
   assert.doesNotMatch(text(find(h.doc, 'recall-confirm')), /null|undefined|\{/);
+}
+
+// ---- the teen playtest, 2026-12-05: leaving during a jaunt says the jaunt ends ----------
+{
+  const h = harness();
+  h.r.outing(() => ({ title: 'Gossip or Printed Notice?' }));
+  h.r.ask('../');
+  assert.match(text(find(h.doc, 'recall-confirm')), /Your jaunt, Gossip or Printed Notice\?, ends\./);
+  h.r.close();
+  h.r.askJump({ year: 1835, when: '1 July 1835' }, () => {});
+  assert.match(text(find(h.doc, 'recall-confirm')), /Your jaunt, Gossip or Printed Notice\?, ends\./, 'a Jump says so too');
+  h.r.close();
+  h.r.outing(() => null);
+  h.r.ask('../');
+  assert.doesNotMatch(text(find(h.doc, 'recall-confirm')), /jaunt/i, 'and nothing is said with no jaunt under way');
 }
 
 // ---- T-3390: a Jump to another year asks the same way: CANCEL / DEPART --------------
@@ -201,7 +219,7 @@ function harness({ reduced = false, year = '1904' } = {}) {
   assert.match(text(shade), /Temporal jump/);
   assert.match(text(shade), /1904 › 1835/, 'the code reads from › to');
   assert.match(text(shade), /Depart 1904 for 1835\?/, 'it says the year you leave and the one you go to');
-  assert.match(text(shade), /Chicago, 1904/);
+  assert.match(text(shade), /You'll arrive in Chicago on/);
   assert.match(text(shade), /1\u00a0July\u00a01835/, 'and the destination\'s date, kept on one line');
   assert.doesNotMatch(text(shade), /[a-z0-9]+_[a-z0-9]+|\{|\}|undefined|null/i, 'no id or unfilled placeholder');
   const no = find(h.doc, 'recall-cancel'), yes = find(h.doc, 'recall-go');
@@ -234,7 +252,7 @@ function harness({ reduced = false, year = '1904' } = {}) {
   assert.deepEqual(leaving, [], 'and is not a recall: the journey is not told');
   const n = harness({ year: null });
   n.r.askJump({ year: 1812, when: '14 August 1812' }, () => {});
-  assert.match(text(find(n.doc, 'recall-confirm')), /Depart for 1812\?[^]*this destination/);
+  assert.match(text(find(n.doc, 'recall-confirm')), /Depart for 1812\?[^]*You'll arrive on/);
   assert.doesNotMatch(text(find(n.doc, 'recall-confirm')), /null|undefined|\{/);
 }
 

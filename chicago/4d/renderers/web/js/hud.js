@@ -15,16 +15,18 @@ import { isTyping } from './controls/pointerlock.js';
 import { formatDistance, formatHeight, formatSpeed, formatStature, normalUnitSystem } from './units.js';
 import { createGoTo } from './goto.js';
 import { PACES } from './travel.js';
-import { migratePaceDefaults, PACE_DEFAULTS_VERSION } from './travel-settings.js';
+import { migratePaceDefaults, PACE_DEFAULTS_VERSION, PLACES_WALK, paceSpeed } from './travel-settings.js';
 import { GROUND_MODES, groundPace as groundOf, nextPace, moveView, travelModeFor, arriveOf } from './move-modes.js';
 import { jauntsFollowFrom } from './getting-there.js';
 import { versionBadge } from './structure-versions.js';
 import { wireSettingsApp, wireSettingsTabs, SOUND_DEFAULTS, soundLevelsFrom } from './settings-app.js';
-import { storedPacing, storedAntialias, resolvePacing, autoAntialias } from './graphics-settings.js';
+import { storedPacing, storedAntialias, resolvePacing, autoAntialias, resolveSharpen } from './graphics-settings.js';
 import { t as str } from './strings/index.js';
 import './strings/hud.js';
 import './strings/bugs.js';
 import { languageRow } from './language.js';
+import { weatherGroup } from './weather-settings.js';
+import { WEATHER_DEFAULTS } from './weather.js';
 import { ringList, ringValue, ringSettings } from './instrument-ring.js';
 // T-2649: the colouring and the hidden set are kept in the Confidence view's one record,
 // beside its looks, so all three carry to the next page and year together.
@@ -54,6 +56,9 @@ const DEFAULT_SETTINGS = {
   // T-3736: Antialiasing — '' = Auto (off on a weak computer), 'on' or 'off'. Read when
   // the page is made, so a change shows on the next load.
   antialias: '',
+  // T-4038: Sharpen when softer — '' = never chosen (graphics-settings.js SHARPEN_DEFAULT),
+  // true or false the visitor's choice. Only acts on a frame drawn below the Sharpness above.
+  sharpen: '',
   // R-A1. The road-legibility aid is OFF by default and off is the frame that
   // shipped before it existed. It is a viewing accommodation, not an
   // alternative reconstruction — see streets.js § R-A1 and ROADMAP R-A1.
@@ -122,6 +127,8 @@ const DEFAULT_SETTINGS = {
   // T-2656: Settings › Sound, master, effects and ambience (0..1), for T-2659's sounds.
   // T-2941: off by default (Master 0); `soundChosen` is set once the visitor moves a slider.
   ...SOUND_DEFAULTS, soundChosen: false,
+  // T-4035: Settings › Show › Weather — Auto, rain and snow on (weather.js).
+  ...WEATHER_DEFAULTS,
 };
 
 function readSettings() {
@@ -157,7 +164,7 @@ function store(key, value) {
 export function createHud({
   root, destinations, scene, registry, intersections = [], people = null, positionOf = null, visitor = null,
   onConfidence, onConfidenceKey = null, onFly, onHelp, onSetting, onGoTo, onHideLevel, onTravelStop, onShowGuide,
-  isTouch, resolvedDetail = 'full', resolvedQuality = 1.5, resolvedSeason = null, lowered = null, device = null, structureVersion = null,
+  isTouch, indoor = false, resolvedDetail = 'full', resolvedQuality = 1.5, resolvedSeason = null, lowered = null, device = null, structureVersion = null,
 }) {
   // T-2620: the drawer's sections live inside the Navigator now (a sibling of #hud), so
   // lookups by id and of the sections' own parts are made in the document, not under #hud.
@@ -309,6 +316,7 @@ export function createHud({
   // Move's picker shows Fly while flying (T-2651); it is wired further down.
   let paintMoveHook = null;
   function setFly(on, { announce = true } = {}) {
+    if (indoor) return false;
     flying = !!on;
     btnFly?.setAttribute('aria-pressed', String(flying));
     if (flyLabel) flyLabel.textContent = str(flying ? 'hud.fly.walk' : 'hud.fly.fly');
@@ -548,7 +556,7 @@ export function createHud({
   // The readout names the researched default rather than only the number, so
   // moving off it is a visible choice instead of a silent drift.
   const paintEye = wireRange('s-eye', 'v-eye', 'eyeHeight',
-    (v) => `${formatStature(v, settings.units)}${Math.abs(v - 1.68) < 0.01 ? ' · 1830s average' : ''}`);
+    (v) => `${formatStature(v, settings.units)}${!indoor && Math.abs(v - 1.68) < 0.01 ? ' · 1830s average' : ''}`);
   wireRange('s-fov', 'v-fov', 'fov', (v) => `${Math.round(v)}°`);
   // R-A1, and it copies the eye-height precedent for the same reason: the
   // default position is the one the evidence and R-BUG3's measurement put
@@ -577,6 +585,7 @@ export function createHud({
       goTo?.refreshDistances?.();
       setAltitude(lastAltitudeM);
       onSetting?.('units', settings.units);
+      weatherRows?.paint();
       store(SET_KEY, JSON.stringify(settings));
     });
   }
@@ -701,6 +710,28 @@ export function createHud({
       store(SET_KEY, JSON.stringify(settings));
     });
   }
+  // T-4038: Sharpen when softer, a row under Antialiasing (built here for the 64 KiB door floor).
+  {
+    const aaRow = $('s-antialias')?.closest?.('.field');
+    if (aaRow && !$('s-sharpen')) {
+      const row = document.createElement('label');
+      row.className = 'field row check-field';
+      row.id = 'row-sharpen';
+      row.title = str('settings.graphics.sharpen.note');
+      const span = document.createElement('span');
+      span.textContent = str('settings.graphics.sharpen');
+      const box = document.createElement('input');
+      box.type = 'checkbox'; box.id = 's-sharpen';
+      box.checked = resolveSharpen(settings.sharpen);
+      box.addEventListener('change', () => {
+        settings.sharpen = box.checked;
+        onSetting?.('sharpen', settings.sharpen);
+        store(SET_KEY, JSON.stringify(settings));
+      });
+      row.append(span, box);
+      aaRow.after(row);
+    }
+  }
   const aaSel = $('s-antialias');
   if (aaSel) {
     aaSel.value = storedAntialias(settings) || autoAntialias(weakDesktop);
@@ -770,6 +801,9 @@ export function createHud({
   wireToggle('s-bug-key', 'bugKey');
   cloudsRow();
   wireToggle('s-clouds', 'clouds');
+  // T-4035: Settings › Show › Weather, after The town (weather-settings.js).
+  const weatherRows = weatherGroup({ doc, after: $('s-town'), settings, onSetting,
+    save: () => store(SET_KEY, JSON.stringify(settings)) });
   // The owner, 2026-11-17: which name cards, by grade, any mix of the three. Built here, not in
   // index.html: the page is copied to every year's door, and at 64 KiB a copy is a merge refusal
   // (validate.py SITE_DUPE_FLOOR, T-0722), which index.html had 40 bytes left before.
@@ -795,7 +829,8 @@ export function createHud({
     openWhatsNew: () => selectTab('whatsnew'),
     isTouch: !!isTouch,
   });
-  settingsTabs = wireSettingsTabs({ doc, selectSection: (tab) => selectTab(tab), section: () => currentTab });
+  settingsTabs = wireSettingsTabs({ doc, selectSection: (tab) => selectTab(tab), section: () => currentTab,
+    expertTabs: indoor ? [] : undefined });
   // The dot may have been painted before the bar drew its tab.
   void paintUnseen();
 
@@ -811,7 +846,7 @@ export function createHud({
   // this only paints them. The pace chip in the top bar cycles the ground modes.
   const btnPace = $('btn-pace');
   const paceLabel = $('pace-label');
-  const PACE_CYCLE = GROUND_MODES;
+  const PACE_CYCLE = indoor ? ['walk', 'run'] : GROUND_MODES;
   // Single-colour stroke glyphs, the rail's icon family at chip size. A walker, a
   // runner, a cart, a horseshoe: the horseshoe rather than a horse because a horse's
   // head does not survive sixteen pixels of stroke and a shoe does.
@@ -827,20 +862,28 @@ export function createHud({
     horse: svg('<path d="M6.5 19.5v-8a5.5 5.5 0 0 1 11 0v8"/><path d="M4.5 19.5h4M15.5 19.5h4"/>'
       + '<path d="M8.5 9h.01M15.5 9h.01M7 13h.01M17 13h.01M7 16.5h.01M17 16.5h.01"/>'),
   };
-  const groundPace = () => groundOf(settings.pace);
+  let indoorMode = 'walk';
+  const speedKey = 'chicago4d.places.walk-speed.v1';
+  const savedSpeed = indoor ? readStored(speedKey, '') : '';
+  let indoorSpeed = savedSpeed.trim() && Number.isFinite(Number(savedSpeed))
+    ? paceSpeed(PLACES_WALK, { placesWalkSpeed: Number(savedSpeed) }) : PLACES_WALK.defaultSpeed;
+  const groundPace = () => indoor ? indoorMode : (PACE_CYCLE.includes(settings.pace) ? settings.pace : groundOf());
+  const paceAfter = (pace) => indoor ? PACE_CYCLE[(PACE_CYCLE.indexOf(pace) + 1) % PACE_CYCLE.length] : nextPace(pace);
   const moveSlider = $('s-speed');
   const moveReadout = $('v-speed');
   const moveLabel = $('move-speed-label');
   const moveField = $('move-speed-field');
+  const resetWalk = $('place-speed-reset');
   function paintMove() {
-    const view = moveView(settings, { flying });
+    const view = moveView({ ...settings, placesWalkSpeed: indoorSpeed, pace: groundPace() },
+      { flying, walk: indoor ? PLACES_WALK : PACES.walk });
     const { pace, mode, slider } = view;
     if (paceLabel) paceLabel.textContent = PACES[pace]?.label ?? pace;
     if (btnPace) {
       btnPace.dataset.pace = pace;
       const glyph = btnPace.querySelector('.pace-glyph');
       if (glyph) glyph.innerHTML = PACE_GLYPH[pace] ?? '';
-      btnPace.title = `Your pace — ${PACES[pace]?.label ?? pace}. Tap for ${PACES[nextPace(pace)]?.label} (P)`;
+      btnPace.title = `Your pace — ${PACES[pace]?.label ?? pace}. Tap for ${PACES[paceAfter(pace)]?.label} (P)`;
     }
     doc.querySelectorAll('#s-move .seg-btn').forEach((b) => {
       b.setAttribute('aria-checked', String(b.dataset.mode === mode));
@@ -849,15 +892,21 @@ export function createHud({
     // The one slider: the picked mode's range, value and named speed. Fly has no
     // slider — its speed grows with height — so the field is hidden and the note
     // says so.
+    const indoorWalk = indoor && mode === 'walk';
+    if (resetWalk) resetWalk.hidden = !indoorWalk;
     if (moveField) moveField.hidden = !slider.shown;
     if (moveSlider) {
+      moveSlider.step = indoorWalk ? '0.1' : '0.01';
       moveSlider.min = String(slider.min);
       moveSlider.max = String(slider.max);
       moveSlider.value = String(slider.value);
       moveSlider.setAttribute('aria-label', slider.label);
     }
     if (moveLabel) moveLabel.textContent = slider.label;
-    if (moveReadout) moveReadout.textContent = slider.readout;
+    const speedText = indoorWalk ? slider.value.toFixed(1) + ' m/s' : slider.readout;
+    if (moveReadout) moveReadout.textContent = speedText;
+    if (moveSlider && indoorWalk) moveSlider.setAttribute('aria-valuetext', speedText);
+    else moveSlider?.removeAttribute('aria-valuetext');
     const note = $('travel-note');
     if (note) note.textContent = view.note;
     doc.querySelectorAll('#s-arrive .seg-btn').forEach((b) => {
@@ -876,10 +925,13 @@ export function createHud({
   }
   function setPace(pace, { announce = true } = {}) {
     if (!PACE_CYCLE.includes(pace)) return settings.pace;
-    settings.pace = pace;
-    store(SET_KEY, JSON.stringify(settings));
+    if (indoor) indoorMode = pace;
+    else {
+      settings.pace = pace;
+      store(SET_KEY, JSON.stringify(settings));
+    }
     // Ride there rides at the mode you move at, so it follows a new one.
-    if (arriveOf(settings.travelMode) === 'ride' && settings.travelMode !== pace) setTravelMode(pace);
+    if (!indoor && arriveOf(settings.travelMode) === 'ride' && settings.travelMode !== pace) setTravelMode(pace);
     paintMove();
     onSetting?.('pace', pace);
     if (announce) say(`${PACES[pace]?.label ?? pace} — ${PACES[pace]?.hint ?? ''}`.replace(/ — $/, ''));
@@ -887,19 +939,19 @@ export function createHud({
   }
   /** The picker: a ground mode lands you if you were flying; Fly takes off. */
   function setMoveMode(mode) {
-    if (mode === 'fly') { if (!flying) setFly(true); return 'fly'; }
+    if (mode === 'fly' && !indoor) { if (!flying) setFly(true); return 'fly'; }
     if (!PACE_CYCLE.includes(mode)) return flying ? 'fly' : groundPace();
     if (flying) setFly(false, { announce: false });
-    if (settings.pace !== mode) setPace(mode); else paintMove();
+    if (groundPace() !== mode) setPace(mode); else paintMove();
     return mode;
   }
   // A Ride there stored before Run and the one picker (a ride by horse while the
   // pace was the wagon) rides at the pace now, as the choice says. Not stored: the
   // next choice the visitor makes stores it.
-  if (arriveOf(settings.travelMode) === 'ride' && settings.travelMode !== groundPace()) {
+  if (!indoor && arriveOf(settings.travelMode) === 'ride' && settings.travelMode !== groundPace()) {
     settings.travelMode = groundPace();
   }
-  btnPace?.addEventListener('click', () => setPace(nextPace(groundPace())));
+  btnPace?.addEventListener('click', () => setPace(paceAfter(groundPace())));
   doc.querySelectorAll('#s-move .seg-btn').forEach((b) => {
     b.addEventListener('click', () => setMoveMode(b.dataset.mode));
   });
@@ -919,11 +971,21 @@ export function createHud({
     });
   }
   moveSlider?.addEventListener('input', () => {
-    const key = PACES[groundPace()].settingKey;
-    settings[key] = Number(moveSlider.value);
-    if (moveReadout) moveReadout.textContent = moveView(settings, { flying }).slider.readout;
-    onSetting?.(key, settings[key]);
-    store(SET_KEY, JSON.stringify(settings));
+    if (indoor && groundPace() === 'walk') {
+      indoorSpeed = Number(moveSlider.value);
+      store(speedKey, String(indoorSpeed));
+      onSetting?.(PLACES_WALK.settingKey, indoorSpeed);
+    } else {
+      const key = PACES[groundPace()].settingKey;
+      settings[key] = Number(moveSlider.value);
+      onSetting?.(key, settings[key]);
+      store(SET_KEY, JSON.stringify(settings));
+    }
+    paintMove();
+  });
+  resetWalk?.addEventListener('click', () => {
+    moveSlider.value = String(PLACES_WALK.defaultSpeed);
+    moveSlider.dispatchEvent(new Event('input', { bubbles: true }));
   });
   wireToggle('s-head-bob', 'headBob');
   wireToggle('s-snap-turn', 'snapTurn');
@@ -982,7 +1044,7 @@ export function createHud({
     // T-2622: N is the Navigator's now (navigator.js); What's new is under Settings and H.
     else if (k === 'g') { e.preventDefault(); openGoTo(); }
     else if (k === 'f') { e.preventDefault(); setFly(!flying); }
-    else if (k === 'p') { e.preventDefault(); setPace(nextPace(groundPace())); }
+    else if (k === 'p') { e.preventDefault(); setPace(paceAfter(groundPace())); }
     else if (e.key === 'Escape' && panelOpen()) setPanel(false);
   });
 
@@ -990,6 +1052,8 @@ export function createHud({
     say,
     announceStructureVersion,
     settings,
+    /** T-4035: bind Settings › Weather's status line to the live weather (weather-view.js). */
+    weatherStatus(view) { weatherRows?.paint(view); },
     /** T-2656: the Settings app's rows (light or dark, Auto) for a test to read. */
     settingsApp,
     /** T-3563: the Settings card's tabs — `select('sound')`, `pane`, `paint()`. */
@@ -1033,6 +1097,7 @@ export function createHud({
     /** The owner, 2026-11-15: whether the adults-only jaunts are listed (Move › Adults-only jaunts). */
     get gettingThere() { return { travelMode: settings.travelMode, pace: groundPace(), follow: settings.jauntsFollowChoice === true }; },
     /** Move's mode: 'fly' while flying, else the ground pace (T-2651). */
+    get indoorWalkSpeed() { return indoorSpeed; },
     get moveMode() { return flying ? 'fly' : groundPace(); },
     showControlHelp,
     dismissControlHelp,

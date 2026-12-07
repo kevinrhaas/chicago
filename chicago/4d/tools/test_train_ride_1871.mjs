@@ -1,0 +1,181 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: GPL-3.0-or-later
+/** T-3945 ride (the owner, 2026-12-01: "I need to be able to board and ride or drive any of the trains"):
+ * renderers/web/js/train-ride-1871.js over the mounted 1871 trains (trains-1871.js), driven through the
+ * Interact key's own sequencer (interact.js) with a stand-in walker.
+ *
+ * Holds: a coach standing in a yard is boarded and left again, the visitor put down off the track; a
+ * train made up at its platform is boarded, leaves soon after and carries the eye inside its coach (the
+ * coach then drawn from inside only); the cab of an engine is climbed into, its throttle taken, it runs
+ * no faster than an engine of 1871 and stops short of the end of the line; handed back, the engineer
+ * has it; Climb down stops it and puts the visitor on clear ground; a moving train waved down pulls up. */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { registerHooks } from 'node:module';
+
+const here = new URL('../', import.meta.url);
+const vendor = new URL('renderers/web/vendor/three-0.185.1/', here).href;
+registerHooks({ resolve: (s, c, next) => s === 'three' ? { url: vendor + 'three.module.js', shortCircuit: true }
+  : s.startsWith('three/addons/') ? { url: vendor + 'addons/' + s.slice(13), shortCircuit: true } : next(s, c) });
+const THREE = await import(vendor + 'three.module.js');
+const T = await import(new URL('renderers/web/js/trains-1871.js', here).href);
+const R = await import(new URL('renderers/web/js/train-ride-1871.js', here).href);
+const { createInteractions } = await import(new URL('renderers/web/js/interact.js', here).href);
+
+const doc = JSON.parse(fs.readFileSync(new URL('data/transport/trains_1871.json', here), 'utf8'));
+const layer = await T.mountTrains1871({ dataBase: new URL('data/', here), doc, hour: () => 16, document: null });
+// the eye looks straight up, so trains may come on anywhere
+const cam = new THREE.PerspectiveCamera(60, 1.6, 0.5, 28000);
+cam.position.set(0, 5000, 0); cam.lookAt(0, 6000, 0); cam.updateMatrixWorld();
+
+// the stand-in walker: what train-ride-1871.js reads and writes
+const state = { e: 0, n: 0, eyeY: 1.6, groundY: 0, yaw: 0, pitch: 0, flying: false, altitude: 0, stepEase: 0, bob: 0 };
+const walker = {
+  state, applied: 0,
+  get bearingDeg() { return ((180 - state.yaw * 180 / Math.PI) % 360 + 360) % 360; },
+  apply() { this.applied++; },
+  teleport({ local_e, local_n }) { state.e = local_e; state.n = local_n; state.eyeY = 1.6; this.teleported = [local_e, local_n]; },
+};
+const WALK = { eyeHeight: 1.6 };
+const boards = [];
+const ride = R.createTrainRide({
+  trains: layer,
+  visitor: () => ({ e: state.e, n: state.n, y: state.eyeY, bearing: walker.bearingDeg, flying: state.flying }),
+  standable: () => true, groundAt: () => 0, walkEye: () => 1.6,
+  onBoard: (on, why) => boards.push([on, why]),
+});
+const interactions = createInteractions();
+for (const thing of ride.things) interactions.add(thing);
+
+/** One frame of the town, in main.js's order. */
+function frame(dt = 1 / 30) {
+  interactions.update(dt);
+  const intent = { forward: frame.forward ?? 0, strafe: 0, rise: 0, sprint: false };
+  ride.drive(intent);
+  if (ride.active) assert.equal(intent.forward, 0, 'aboard, the keys never walk');
+  ride.update(dt);
+  layer.update(dt, cam);
+  ride.hold(walker, WALK);
+}
+const run = (s, dt = 1 / 30) => { for (let t = 0; t < s; t += dt) frame(dt); };
+const press = (id, action = null) => { const r = interactions.act(id, action); assert.ok(r.ok, `${id} ${action ?? ''}: ${r.why}`); return r; };
+function standBy(c, off = 2.2) {
+  // beside the car's middle, on its left
+  const fe = Math.sin(c.yaw), fn = -Math.cos(c.yaw);
+  state.e = c.e - fn * off; state.n = c.n + fe * off; state.eyeY = 1.6;
+}
+const offTrack = (e, n) => !layer.trackNear(e, n, 2.3);
+
+layer.update(0.016, cam);
+
+// 1. a coach standing in a yard: Board, then Get off on clear ground
+const yardCoach = doc.standing.findIndex(c => c.kind === 'coach');
+assert.ok(yardCoach >= 0, 'a coach stands in a yard');
+standBy(layer.poseOf({ standing: yardCoach }, {}));
+run(0.3);
+assert.equal(ride.candidate?.kind, 'coach', 'beside a coach, the key offers it');
+assert.equal(interactions.offer(ride.things[0]).label, 'Board');
+press('train:near');
+run(R.RIDE_S.board + 0.3);
+let snap = ride.snapshot();
+assert.ok(snap.aboard && snap.phase === 'seated' && snap.kind === 'coach' && snap.standing === yardCoach, `seated: ${JSON.stringify(snap)}`);
+assert.ok(snap.inside, 'seated, the coach is drawn from inside');
+const c0 = layer.poseOf({ standing: yardCoach }, {});
+const local = R.worldToCar(c0, state.e, state.n, state.eyeY, {});
+assert.ok(Math.abs(local.x) < 1.4 && Math.abs(local.z) < c0.length / 2 && local.y > 2, `the eye is in the coach: ${JSON.stringify(local)}`);
+assert.equal(interactions.offer(ride.things[1]).label, 'Get off');
+press('train:aboard', 'get-off');
+run(R.RIDE_S.alight + 0.5);
+assert.ok(!ride.active, 'off again');
+assert.ok(walker.teleported && offTrack(...walker.teleported), 'put down off the track');
+
+// 2. a train made up at its platform: it leaves soon after the visitor sits down, carrying them
+let made = null;
+for (let h = 6 * 3600; h < 22 * 3600 && !made; h += 300) {
+  layer.setClock(h); layer.update(0, cam);
+  for (const x of layer.snapshot().shown) {
+    const info = layer.trip(x.id);
+    if (info?.madeUp && !info.local && info.cars.includes('coach')) { made = info; break; }
+  }
+}
+assert.ok(made, 'a train stands made up at its platform');
+const ci = made.cars.indexOf('coach');
+standBy(layer.poseOf({ trip: made.id, car: ci }, {}));
+walker.teleported = null;
+run(0.3);
+assert.equal(ride.candidate?.kind, 'coach');
+press('train:near');
+run(R.RIDE_S.board + 0.3);
+assert.ok(ride.seated, 'seated in the made-up train');
+const start = [state.e, state.n];
+run(60, 0.1);
+const moved = Math.hypot(state.e - start[0], state.n - start[1]);
+assert.ok(moved > 30, `the train left with the visitor aboard (${moved.toFixed(0)} m in a minute)`);
+const cNow = layer.poseOf({ trip: made.id, car: ci }, {});
+const l2 = R.worldToCar(cNow, state.e, state.n, state.eyeY, {});
+assert.ok(Math.abs(l2.x) < 1.4 && Math.abs(l2.z) < cNow.length / 2, 'the eye rides in its coach');
+assert.ok(ride.carried || ride.speed < 0.05, 'carried while it moves');
+press('train:aboard', 'get-off');
+run(R.RIDE_S.stop, 0.1);
+assert.ok(!ride.active, 'asked, the train stopped and the visitor got off');
+if (walker.teleported) assert.ok(offTrack(...walker.teleported), 'put down off the track');
+
+// 3. the cab: climb in, take the throttle, drive, hand back, climb down
+let eng = null;
+for (let h = 6 * 3600; h < 22 * 3600 && !eng; h += 300) {
+  layer.setClock(h); layer.update(0, cam);
+  for (const x of layer.snapshot().shown) {
+    const info = layer.trip(x.id);
+    if (info?.madeUp && !info.local) { eng = info; break; }
+  }
+}
+assert.ok(eng, 'an engine stands at its platform');
+standBy(layer.poseOf({ trip: eng.id, car: 0 }, {}));
+walker.teleported = null;
+run(0.3);
+assert.equal(ride.candidate?.kind, 'loco');
+assert.equal(interactions.offer(ride.things[0]).label, 'Climb into the cab');
+press('train:near');
+run(R.RIDE_S.cab + 0.3);
+assert.ok(ride.seated && ride.kind === 'loco', 'in the cab');
+assert.equal(interactions.offer(ride.things[1]).label, 'Take the throttle');
+press('train:aboard', 'throttle');
+run(0.1);
+assert.ok(ride.driving, 'the throttle taken');
+frame.forward = 1; run(4, 0.1); frame.forward = 0;
+let top = 0;
+let stoppedAt = null;
+for (let i = 0; i < 20000 && stoppedAt === null; i++) { frame(0.1); top = Math.max(top, ride.speed); if (i > 100 && ride.speed < 0.02) stoppedAt = i / 10; }
+assert.ok(top > 3, `it gets under way (${top.toFixed(1)} m/s)`);
+assert.ok(top <= R.TRAIN_DRIVE.vmax_m_s + 0.01, `no faster than an engine of 1871 (${(top * R.MPH).toFixed(1)} mph)`);
+// held open, it is brought up short of whatever is ahead (a train, the end of the line on the map) and never runs on past it
+assert.ok(stoppedAt !== null && ride.held, `held open, it stops of itself (${stoppedAt} s, held by ${ride.held})`);
+const heldBy = ride.held;
+press('train:aboard', 'hand-back');
+run(0.1);
+assert.ok(!ride.driving && layer.trip(eng.id) && !layer.trip(eng.id).driven, 'handed back to the engineer');
+press('train:aboard', 'get-off');
+run(R.RIDE_S.stop, 0.1);
+assert.ok(!ride.active, 'climbed down');
+if (walker.teleported) assert.ok(offTrack(...walker.teleported), 'put down off the track');
+
+// 4. a train on the move, waved down, pulls up
+let mover = null;
+for (let h = 7 * 3600; h < 21 * 3600 && !mover; h += 600) {
+  layer.setClock(h); layer.update(0, cam); run(2, 0.1);
+  mover = layer.snapshot().shown.map(x => layer.trip(x.id)).find(i => i && !i.local && i.speed > 3 && i.cars.includes('coach'));
+}
+assert.ok(mover, 'a passenger train on the move');
+assert.ok(layer.waveDown(mover.id), 'waved down');
+let stood = false;
+for (let i = 0; i < 1200 && !stood; i++) { layer.update(0.1, cam); stood = layer.stood({ trip: mover.id, car: 0 }); }
+assert.ok(stood, 'it pulled up for the visitor');
+
+// the inside of a coach: small, one mesh, only while aboard
+const g = R.coachInteriorGeometry(doc.stock.coach.length_m);
+const tris = g.getAttribute('position').count / 3;
+assert.ok(tris < 6000, `the coach's inside is ${tris} triangles`);
+assert.ok(boards.filter(([on]) => on).length >= 3 && boards.at(-1)[0] === false, 'told on and off each time');
+ride.dispose(); layer.dispose();
+console.log(`train ride 1871: yard coach boarded and left; ${made.id} carried the visitor ${moved.toFixed(0)} m in a minute; `
+  + `${eng.id} driven to ${(top * R.MPH).toFixed(1)} mph, brought up by ${heldBy} after ${stoppedAt} s, handed back; ${mover.id} waved down; coach inside ${tris} triangles`);

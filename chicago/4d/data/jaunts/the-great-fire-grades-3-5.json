@@ -20,7 +20,7 @@
     "season": "fall"
   },
   "opening": {
-    "text": "JAUNT: THE GREAT CHICAGO FIRE. It is Sunday night, 8 October 1871. The summer has been very dry. Since July almost no rain has come. Most houses on the West Side are made of wood. A strong wind blows from the south-west. The firemen are tired. Last night they fought a big fire, and they worked until this afternoon.\n\nThere are twelve stops. You will follow the fire hour by hour, over two rivers, all the way to the north end of the city. Long rides go Instantly. Every place keeps its stop.\n\nIt starts in a barn on DeKoven Street, at about nine o'clock.",
+    "text": "JAUNT: THE GREAT CHICAGO FIRE. It is Sunday night, 8 October 1871. The summer has been very dry. Since July almost no rain has come. Most houses on the West Side are made of wood. A strong wind blows from the south-west. The firemen are tired. Last night they fought a big fire, and they worked until this afternoon.\n\nThere are fourteen stops. You will follow the fire hour by hour, over two rivers, all the way to the north end of the city. Long rides go Instantly. Every place keeps its stop.\n\nIt starts in a barn on DeKoven Street, at about nine o'clock.",
     "read_s": 28
   },
   "stops": [
@@ -40,6 +40,8 @@
         "lee",
         "alarm",
         "wind",
+        "little-giant",
+        "little-giant-lines",
         "drought",
         "goods",
         "stand",
@@ -93,7 +95,24 @@
               -310.83,
               -1948.62
             ],
-            "heading": 339.3
+            "heading": 339.3,
+            "beats": [
+              {
+                "t": 9.5,
+                "walk": [
+                  [
+                    -308.0,
+                    -1956.2
+                  ],
+                  [
+                    -303.6,
+                    -1957.1
+                  ]
+                ],
+                "pace": "brisk",
+                "heading": 332.9
+              }
+            ]
           },
           {
             "extra": "fire_oleary_barn_watch_4",
@@ -103,7 +122,24 @@
               -309.51,
               -1948.32
             ],
-            "heading": 336.0
+            "heading": 336.0,
+            "beats": [
+              {
+                "t": 9.5,
+                "walk": [
+                  [
+                    -307.7,
+                    -1956.6
+                  ],
+                  [
+                    -302.2,
+                    -1957.5
+                  ]
+                ],
+                "pace": "brisk",
+                "heading": 331.2
+              }
+            ]
           },
           {
             "extra": "fire_oleary_barn_flee_0",
@@ -145,6 +181,10 @@
               {
                 "t": 4,
                 "walk": [
+                  [
+                    -307.9,
+                    -1955.7
+                  ],
                   [
                     -304.34,
                     -1955.91
@@ -241,6 +281,523 @@
             ],
             "carry": "featherbed",
             "tier": "desktop"
+          },
+          {
+            "extra": "fire_little_giant_driver",
+            "dress": "anonymous_working_driver_1904",
+            "wear": "fireman_1871",
+            "name": "The Little Giant's driver (unnamed)",
+            "about": "The engine's driver: unnamed; his place on the engine is reconstructed.",
+            "at": [
+              -358.0,
+              -1968.6
+            ],
+            "heading": 0.0,
+            "ride": {
+              "team": "hay_wagon_dekoven_1871",
+              "seat": [
+                0.2,
+                1.49,
+                1.16
+              ],
+              "heading": 0.0
+            }
+          },
+          {
+            "extra": "fire_little_giant_engineer",
+            "dress": "anonymous_working_driver_1904",
+            "wear": "fireman_1871",
+            "name": "The Little Giant's engineer (unnamed)",
+            "about": "He keeps the fire and the steam; unnamed, his place on the engine is reconstructed.",
+            "at": [
+              -358.0,
+              -1968.6
+            ],
+            "heading": 0.0,
+            "pose": "stand",
+            "ride": {
+              "team": "hay_wagon_dekoven_1871",
+              "seat": [
+                0.22,
+                0.52,
+                -1.66
+              ],
+              "heading": 0.0
+            }
+          },
+          {
+            "extra": "fire_little_giant_hose_driver",
+            "dress": "anonymous_working_driver_1904",
+            "wear": "fireman_1871",
+            "name": "The hose carriage's driver (unnamed)",
+            "about": "He drives the company's hose carriage; unnamed, his place is reconstructed.",
+            "at": [
+              -367.9,
+              -1985.5
+            ],
+            "heading": 0.0,
+            "ride": {
+              "team": "express_wagon_state_madison_1871",
+              "seat": [
+                0.0,
+                1.59,
+                1.04
+              ],
+              "heading": 0.0
+            }
+          },
+          {
+            "extra": "fire_little_giant_musham",
+            "dress": "anonymous_working_driver_1904",
+            "wear": "fireman_1871",
+            "look": "faded",
+            "name": "William Musham",
+            "about": "Foreman of the \"Little Giant\" No. 6, who laid the first line through the O'Leary lot (Andreas, vol. 2, p. 711); his figure is reconstructed.",
+            "at": [
+              -360.1,
+              -1967.4
+            ],
+            "heading": 0.0,
+            "pose": "stand",
+            "ride": {
+              "team": "hay_wagon_dekoven_1871",
+              "seat": [
+                -0.22,
+                0.52,
+                -1.66
+              ],
+              "heading": 0.0,
+              "until": 10.5
+            },
+            "beats": [
+              {
+                "t": 10.5,
+                "place": [
+                  -360.1,
+                  -1967.4
+                ],
+                "heading": 71.6
+              },
+              {
+                "t": 10.7,
+                "walk": [
+                  [
+                    -358.6,
+                    -1966.9
+                  ]
+                ],
+                "pace": "run"
+              },
+              {
+                "t": 11.4,
+                "hands": "pipe",
+                "walk": [
+                  [
+                    -356.8,
+                    -1960.6
+                  ],
+                  [
+                    -316.2,
+                    -1959.7
+                  ],
+                  [
+                    -311.6,
+                    -1957.2
+                  ],
+                  [
+                    -311.3,
+                    -1947.2
+                  ],
+                  [
+                    -308.4,
+                    -1946.0
+                  ],
+                  [
+                    -308.3,
+                    -1933.0
+                  ],
+                  [
+                    -308.0,
+                    -1923.0
+                  ],
+                  [
+                    -311.6,
+                    -1921.3
+                  ]
+                ],
+                "pace": "flee",
+                "heading": 239.0
+              }
+            ]
+          },
+          {
+            "extra": "fire_little_giant_campion",
+            "dress": "anonymous_working_driver_1904",
+            "wear": "fireman_1871",
+            "name": "John Campion",
+            "about": "Assistant foreman of the \"Little Giant\" No. 6, who with Musham did \"the pipe-work\" (Andreas, vol. 2, p. 711); his figure is reconstructed.",
+            "at": [
+              -357.2,
+              -1970.3
+            ],
+            "heading": 0.0,
+            "pose": "sit",
+            "ride": {
+              "team": "hay_wagon_dekoven_1871",
+              "seat": [
+                -0.2,
+                1.49,
+                1.16
+              ],
+              "heading": 0.0,
+              "until": 10.5
+            },
+            "beats": [
+              {
+                "t": 10.5,
+                "place": [
+                  -357.2,
+                  -1970.3
+                ],
+                "heading": 284.0
+              },
+              {
+                "t": 10.7,
+                "walk": [
+                  [
+                    -358.4,
+                    -1970.0
+                  ]
+                ],
+                "pace": "run"
+              },
+              {
+                "t": 11.8,
+                "hands": "pipe",
+                "walk": [
+                  [
+                    -361.3,
+                    -1970.2
+                  ],
+                  [
+                    -361.3,
+                    -1962.4
+                  ],
+                  [
+                    -318.0,
+                    -1961.6
+                  ],
+                  [
+                    -309.6,
+                    -1958.6
+                  ],
+                  [
+                    -309.5,
+                    -1947.6
+                  ],
+                  [
+                    -307.7,
+                    -1945.6
+                  ],
+                  [
+                    -307.6,
+                    -1934.0
+                  ],
+                  [
+                    -307.8,
+                    -1931.2
+                  ],
+                  [
+                    -311.0,
+                    -1931.1
+                  ]
+                ],
+                "pace": "flee",
+                "heading": 300.8
+              }
+            ]
+          },
+          {
+            "extra": "fire_oleary_neighbour_hose_0",
+            "dress": "peck_philip_1835",
+            "name": "A neighbour holding the hose (unnamed)",
+            "about": "One of the men the firemen called on \"in carrying and holding their hose and pipes\" (Andreas, vol. 2, p. 711).",
+            "at": [
+              -305.6,
+              -1957.6
+            ],
+            "heading": 336.4,
+            "beats": [
+              {
+                "t": 24.0,
+                "walk": [
+                  [
+                    -311.6,
+                    -1957.2
+                  ],
+                  [
+                    -311.3,
+                    -1947.2
+                  ],
+                  [
+                    -308.4,
+                    -1946.0
+                  ],
+                  [
+                    -308.3,
+                    -1933.0
+                  ],
+                  [
+                    -308.0,
+                    -1923.0
+                  ],
+                  [
+                    -310.06,
+                    -1922.03
+                  ]
+                ],
+                "pace": "run",
+                "heading": 295.4
+              },
+              {
+                "t": 37.1,
+                "hands": "line"
+              }
+            ]
+          },
+          {
+            "extra": "fire_oleary_neighbour_hose_1",
+            "dress": "mahoney_patrick_1835",
+            "name": "A neighbour holding the hose (unnamed)",
+            "about": "One of the men the firemen called on \"in carrying and holding their hose and pipes\" (Andreas, vol. 2, p. 711).",
+            "at": [
+              -304.2,
+              -1958.2
+            ],
+            "heading": 334.6,
+            "beats": [
+              {
+                "t": 26.8,
+                "walk": [
+                  [
+                    -309.6,
+                    -1958.6
+                  ],
+                  [
+                    -309.5,
+                    -1947.6
+                  ],
+                  [
+                    -307.7,
+                    -1945.6
+                  ],
+                  [
+                    -307.6,
+                    -1934.0
+                  ],
+                  [
+                    -307.8,
+                    -1931.2
+                  ],
+                  [
+                    -309.3,
+                    -1931.15
+                  ]
+                ],
+                "pace": "run",
+                "heading": 271.7
+              },
+              {
+                "t": 37.3,
+                "hands": "line"
+              }
+            ]
+          }
+        ],
+        "teams": [
+          {
+            "team": "hay_wagon_dekoven_1871",
+            "at": [
+              -367.3,
+              -2004.0
+            ],
+            "heading": 0.0,
+            "body": "steamer",
+            "working": 15.9,
+            "beats": [
+              {
+                "t": 1.0,
+                "walk": [
+                  [
+                    -367.8,
+                    -1982.0
+                  ],
+                  [
+                    -364.0,
+                    -1971.0
+                  ],
+                  [
+                    -358.0,
+                    -1968.6
+                  ]
+                ],
+                "pace": 4.5,
+                "heading": 90.0
+              }
+            ]
+          },
+          {
+            "team": "express_wagon_state_madison_1871",
+            "at": [
+              -367.1,
+              -2022.0
+            ],
+            "heading": 0.0,
+            "body": "hose_carriage",
+            "beats": [
+              {
+                "t": 5.0,
+                "walk": [
+                  [
+                    -367.9,
+                    -1985.5
+                  ]
+                ],
+                "pace": 4.5,
+                "heading": 0.0
+              }
+            ]
+          }
+        ],
+        "hoses": [
+          {
+            "team": "hay_wagon_dekoven_1871",
+            "side": "l",
+            "path": [
+              [
+                -358.6,
+                -1966.9
+              ],
+              [
+                -356.8,
+                -1960.6
+              ],
+              [
+                -316.2,
+                -1959.7
+              ],
+              [
+                -311.6,
+                -1957.2
+              ],
+              [
+                -311.3,
+                -1947.2
+              ],
+              [
+                -308.4,
+                -1946.0
+              ],
+              [
+                -308.3,
+                -1933.0
+              ],
+              [
+                -308.0,
+                -1923.0
+              ],
+              [
+                -311.6,
+                -1921.3
+              ]
+            ],
+            "pipe": "fire_little_giant_musham",
+            "holders": [
+              "fire_oleary_neighbour_hose_0"
+            ],
+            "aim": {
+              "e": -318.6,
+              "n": -1925.5,
+              "y": 3.2
+            },
+            "stream": 33.0
+          },
+          {
+            "team": "hay_wagon_dekoven_1871",
+            "side": "r",
+            "path": [
+              [
+                -358.4,
+                -1970.0
+              ],
+              [
+                -361.3,
+                -1970.2
+              ],
+              [
+                -361.3,
+                -1962.4
+              ],
+              [
+                -318.0,
+                -1961.6
+              ],
+              [
+                -309.6,
+                -1958.6
+              ],
+              [
+                -309.5,
+                -1947.6
+              ],
+              [
+                -307.7,
+                -1945.6
+              ],
+              [
+                -307.6,
+                -1934.0
+              ],
+              [
+                -307.8,
+                -1931.2
+              ],
+              [
+                -311.0,
+                -1931.1
+              ]
+            ],
+            "pipe": "fire_little_giant_campion",
+            "holders": [
+              "fire_oleary_neighbour_hose_1"
+            ],
+            "aim": {
+              "e": -317.2,
+              "n": -1927.4,
+              "y": 2.8
+            },
+            "stream": 33.8
+          }
+        ],
+        "suction": [
+          {
+            "team": "hay_wagon_dekoven_1871",
+            "side": "r",
+            "to": {
+              "e": -355.6,
+              "n": -1972.9
+            },
+            "from": 11.9
+          }
+        ],
+        "props": [
+          {
+            "kind": "hydrant",
+            "at": [
+              -355.6,
+              -1972.9
+            ],
+            "heading": 0.0
           }
         ]
       }
@@ -2114,7 +2671,7 @@
         "stand",
         "stage"
       ],
-      "next": "tribune",
+      "next": "the-sands",
       "hour": "03:20",
       "date": "1871-10-09",
       "hour_evidence": [
@@ -2520,6 +3077,564 @@
       }
     },
     {
+      "id": "the-sands",
+      "destination": {
+        "kind": "anchor",
+        "id": "fire_the_sands"
+      },
+      "text": "It is seven o'clock on Monday morning, on the sand by the lake. In the night thousands of people ran here to get away from the fire, and Judge Lambert Tree came too. Families piled their trunks, chairs, tables and beds all over the sand. At daylight the piles began to burn! Then the lumber yards nearby caught fire. People and animals ran to the edge of the lake, and into the water. Some drove their horses and wagons into the lake, and people climbed up on the wagons. All along the shore people stood in the water, some up to their knees and some up to their waists. They all turned their backs to the fire. A girl near the judge had a bird in a cage. She kept checking to see if her bird was all right.",
+      "read_s": 37,
+      "evidence": [
+        "tree-grounds",
+        "tree-water",
+        "tree-canary",
+        "sands-hour",
+        "goods",
+        "stand",
+        "stage"
+      ],
+      "next": "tribune",
+      "hour": "07:00",
+      "date": "1871-10-09",
+      "hour_evidence": [
+        "sands-hour"
+      ],
+      "since": "A few hours later",
+      "stage": {
+        "caption": "People stand in the lake with their backs to the fire. A team stands in the water with people up on its wagon. Piles of goods burn on the sand.",
+        "liberty": "L-1871-great-fire-jaunt",
+        "cast": [
+          {
+            "extra": "fire_the_sands_wade_0",
+            "dress": "bardwell_otis_1835",
+            "name": "A man standing in the lake (unnamed)",
+            "at": [
+              1456.1,
+              843.28
+            ],
+            "heading": 58.8,
+            "wade": 0.61,
+            "beats": [
+              {
+                "t": 9.0,
+                "heading": 20.8
+              },
+              {
+                "t": 13.5,
+                "heading": 58.8
+              }
+            ]
+          },
+          {
+            "extra": "fire_the_sands_wade_1",
+            "dress": "reynolds_mary_1904_maid",
+            "name": "A woman standing in the lake (unnamed)",
+            "at": [
+              1456.9,
+              849.77
+            ],
+            "heading": 71.8,
+            "wade": 0.81
+          },
+          {
+            "extra": "fire_the_sands_wade_2",
+            "dress": "child_girl_1904",
+            "name": "A child standing in the lake (unnamed)",
+            "at": [
+              1450.18,
+              853.94
+            ],
+            "heading": 58.8,
+            "wade": 0.47
+          },
+          {
+            "extra": "fire_the_sands_wade_3",
+            "dress": "mahoney_patrick_1835",
+            "name": "A man standing in the lake (unnamed)",
+            "at": [
+              1453.98,
+              861.83
+            ],
+            "heading": 71.8,
+            "wade": 0.95,
+            "beats": [
+              {
+                "t": 21.0,
+                "heading": 109.8
+              },
+              {
+                "t": 25.5,
+                "heading": 71.8
+              }
+            ]
+          },
+          {
+            "extra": "fire_the_sands_wade_4",
+            "dress": "reynolds_mary_1904_maid",
+            "name": "A woman standing in the lake (unnamed)",
+            "at": [
+              1446.64,
+              865.7
+            ],
+            "heading": 58.8,
+            "wade": 0.67,
+            "beats": [
+              {
+                "t": 14.0,
+                "heading": 20.8
+              },
+              {
+                "t": 18.5,
+                "heading": 58.8
+              }
+            ]
+          },
+          {
+            "extra": "fire_the_sands_wade_5",
+            "dress": "bardwell_otis_1835",
+            "name": "A man standing in the lake (unnamed)",
+            "at": [
+              1447.79,
+              880.9
+            ],
+            "heading": 71.8,
+            "wade": 1.05,
+            "tier": "desktop"
+          },
+          {
+            "extra": "fire_the_sands_wade_6",
+            "dress": "reynolds_mary_1904_maid",
+            "name": "A woman standing in the lake (unnamed)",
+            "at": [
+              1438.4,
+              881.36
+            ],
+            "heading": 58.8,
+            "wade": 0.63
+          },
+          {
+            "extra": "fire_the_sands_wade_7",
+            "dress": "peck_philip_1835",
+            "name": "A man standing in the lake (unnamed)",
+            "at": [
+              1438.85,
+              888.98
+            ],
+            "heading": 71.8,
+            "wade": 0.83,
+            "beats": [
+              {
+                "t": 27.0,
+                "heading": 109.8
+              },
+              {
+                "t": 31.5,
+                "heading": 71.8
+              }
+            ]
+          },
+          {
+            "extra": "fire_the_sands_wade_8",
+            "dress": "child_girl_1904",
+            "name": "A child standing in the lake (unnamed)",
+            "at": [
+              1431.4,
+              894.11
+            ],
+            "heading": 58.8,
+            "wade": 0.48,
+            "tier": "desktop"
+          },
+          {
+            "extra": "fire_the_sands_wade_9",
+            "dress": "reynolds_mary_1904_maid",
+            "name": "A woman standing in the lake (unnamed)",
+            "at": [
+              1430.54,
+              902.34
+            ],
+            "heading": 71.8,
+            "wade": 0.75,
+            "beats": [
+              {
+                "t": 17.0,
+                "heading": 109.8
+              },
+              {
+                "t": 21.5,
+                "heading": 71.8
+              }
+            ]
+          },
+          {
+            "extra": "fire_the_sands_wade_10",
+            "dress": "bardwell_otis_1835",
+            "name": "A man standing in the lake (unnamed)",
+            "at": [
+              1430.19,
+              912.04
+            ],
+            "heading": 58.8,
+            "wade": 0.97,
+            "tier": "desktop"
+          },
+          {
+            "extra": "fire_the_sands_wade_11",
+            "dress": "reynolds_mary_1904_maid",
+            "name": "A woman standing in the lake (unnamed)",
+            "at": [
+              1420.67,
+              919.7
+            ],
+            "heading": 71.8,
+            "wade": 0.67,
+            "tier": "desktop"
+          },
+          {
+            "extra": "fire_the_sands_wagon_0",
+            "dress": "ryan_kate_1904_cook",
+            "name": "A woman up on a wagon in the lake (unnamed)",
+            "at": [
+              1448.38,
+              871.41
+            ],
+            "heading": 64.8,
+            "ride": {
+              "team": "grocer_wagon_lake_street_1871",
+              "seat": [
+                0.32,
+                0.955,
+                -0.55
+              ]
+            }
+          },
+          {
+            "extra": "fire_the_sands_wagon_1",
+            "dress": "child_girl_1904",
+            "name": "A child up on a wagon in the lake (unnamed)",
+            "at": [
+              1448.38,
+              871.41
+            ],
+            "heading": 64.8,
+            "ride": {
+              "team": "grocer_wagon_lake_street_1871",
+              "seat": [
+                -0.3,
+                0.955,
+                -0.1
+              ]
+            }
+          },
+          {
+            "extra": "fire_the_sands_sand_0",
+            "dress": "child_girl_1904",
+            "name": "A girl with her canary in a cage (unnamed)",
+            "at": [
+              1447.42,
+              844.08
+            ],
+            "heading": 64.8,
+            "carry": "birdcage"
+          },
+          {
+            "extra": "fire_the_sands_sand_1",
+            "dress": "flynn_mary_1835_dress_study",
+            "name": "A woman by her family's goods (unnamed)",
+            "at": [
+              1436.29,
+              857.17
+            ],
+            "heading": 84.8,
+            "pose": "crouch"
+          },
+          {
+            "extra": "fire_the_sands_sand_2",
+            "dress": "bardwell_otis_1835",
+            "name": "A man looking back at the fire (unnamed)",
+            "at": [
+              1427.5,
+              866.46
+            ],
+            "heading": 228.0
+          },
+          {
+            "extra": "fire_the_sands_flee_0",
+            "dress": "flynn_mary_1835_dress_study",
+            "name": "A woman coming down to the water (unnamed)",
+            "at": [
+              1424.52,
+              823.52
+            ],
+            "heading": 60.7,
+            "carry": "featherbed",
+            "beats": [
+              {
+                "t": 1.0,
+                "walk": [
+                  [
+                    1451.62,
+                    838.72
+                  ]
+                ],
+                "pace": "hurry"
+              },
+              {
+                "t": 23.0,
+                "heading": 64.8
+              }
+            ]
+          },
+          {
+            "extra": "fire_the_sands_flee_1",
+            "dress": "mahoney_patrick_1835",
+            "name": "A man coming down to the water (unnamed)",
+            "at": [
+              1414.21,
+              840.67
+            ],
+            "heading": 60.9,
+            "carry": "trunk",
+            "beats": [
+              {
+                "t": 4.0,
+                "walk": [
+                  [
+                    1442.67,
+                    856.51
+                  ]
+                ],
+                "pace": "hurry"
+              },
+              {
+                "t": 26.0,
+                "heading": 64.8
+              }
+            ]
+          },
+          {
+            "extra": "fire_the_sands_flee_2",
+            "dress": "peck_philip_1835",
+            "name": "A man coming down to the water (unnamed)",
+            "at": [
+              1404.56,
+              870.38
+            ],
+            "heading": 60.4,
+            "carry": "bundle",
+            "beats": [
+              {
+                "t": 7.0,
+                "walk": [
+                  [
+                    1429.81,
+                    884.72
+                  ]
+                ],
+                "pace": "hurry"
+              },
+              {
+                "t": 29.0,
+                "heading": 64.8
+              }
+            ],
+            "tier": "desktop"
+          },
+          {
+            "extra": "fire_the_sands_flee_3",
+            "dress": "flynn_mary_1835_dress_study",
+            "name": "A woman coming down to the water (unnamed)",
+            "at": [
+              1397.43,
+              889.23
+            ],
+            "heading": 60.1,
+            "carry": "shawl_bundle",
+            "beats": [
+              {
+                "t": 10.0,
+                "walk": [
+                  [
+                    1421.05,
+                    902.81
+                  ]
+                ],
+                "pace": "hurry"
+              },
+              {
+                "t": 32.0,
+                "heading": 64.8
+              }
+            ],
+            "tier": "desktop"
+          }
+        ],
+        "teams": [
+          {
+            "team": "grocer_wagon_lake_street_1871",
+            "at": [
+              1448.38,
+              871.41
+            ],
+            "heading": 64.8,
+            "wade": 0.8,
+            "load": "load_household"
+          }
+        ],
+        "props": [
+          {
+            "kind": "featherbed",
+            "at": [
+              1439.61,
+              847.74
+            ],
+            "heading": 30.0,
+            "burning": true
+          },
+          {
+            "kind": "trunk",
+            "at": [
+              1440.27,
+              849.15
+            ],
+            "heading": 110.0,
+            "burning": true
+          },
+          {
+            "kind": "chair",
+            "at": [
+              1438.19,
+              848.42
+            ],
+            "heading": 200.0
+          },
+          {
+            "kind": "featherbed",
+            "at": [
+              1432.2,
+              856.46
+            ],
+            "heading": 30.0
+          },
+          {
+            "kind": "trunk",
+            "at": [
+              1432.86,
+              857.88
+            ],
+            "heading": 110.0
+          },
+          {
+            "kind": "bundle",
+            "at": [
+              1433.26,
+              855.62
+            ],
+            "heading": 0.0
+          },
+          {
+            "kind": "featherbed",
+            "at": [
+              1424.78,
+              865.19
+            ],
+            "heading": 30.0,
+            "burning": true
+          },
+          {
+            "kind": "chair",
+            "at": [
+              1423.36,
+              865.86
+            ],
+            "heading": 200.0
+          },
+          {
+            "kind": "bundle",
+            "at": [
+              1425.84,
+              864.34
+            ],
+            "heading": 0.0
+          },
+          {
+            "kind": "trunk",
+            "at": [
+              1421.13,
+              889.15
+            ],
+            "heading": 110.0
+          },
+          {
+            "kind": "chair",
+            "at": [
+              1419.04,
+              888.42
+            ],
+            "heading": 200.0
+          },
+          {
+            "kind": "bundle",
+            "at": [
+              1421.58,
+              886.9
+            ],
+            "heading": 0.0
+          },
+          {
+            "kind": "featherbed",
+            "at": [
+              1407.5,
+              906.25
+            ],
+            "heading": 30.0,
+            "burning": true
+          },
+          {
+            "kind": "trunk",
+            "at": [
+              1408.18,
+              907.66
+            ],
+            "heading": 110.0,
+            "burning": true
+          },
+          {
+            "kind": "chair",
+            "at": [
+              1406.11,
+              906.93
+            ],
+            "heading": 200.0
+          },
+          {
+            "kind": "featherbed",
+            "at": [
+              1405.82,
+              922.38
+            ],
+            "heading": 30.0
+          },
+          {
+            "kind": "trunk",
+            "at": [
+              1406.5,
+              923.79
+            ],
+            "heading": 110.0
+          },
+          {
+            "kind": "bundle",
+            "at": [
+              1406.85,
+              921.54
+            ],
+            "heading": 0.0
+          }
+        ]
+      }
+    },
+    {
       "id": "tribune",
       "destination": {
         "kind": "anchor",
@@ -2542,7 +3657,7 @@
       "hour_evidence": [
         "tribune-hour"
       ],
-      "since": "Four hours later",
+      "since": "Thirty minutes later",
       "stage": {
         "caption": "Printers and clerks come out with armfuls of papers and hurry away. A few men stand on the burnt corner across the street.",
         "liberty": "L-1871-great-fire-jaunt",
@@ -2706,7 +3821,7 @@
         "stand",
         "stage"
       ],
-      "next": "ogden-house",
+      "next": "harrison-street",
       "hour": "08:00",
       "date": "1871-10-09",
       "hour_evidence": [
@@ -3285,6 +4400,280 @@
       }
     },
     {
+      "id": "harrison-street",
+      "destination": {
+        "kind": "anchor",
+        "id": "fire_harrison_wabash"
+      },
+      "text": "It is ten o'clock on Monday morning, on Harrison Street. All morning the fire has burned south, block after block. There are only two fire engines here, and they have no water. So the men try something else: gunpowder. A wagon has brought kegs of it. They will knock down the houses in the fire's way, so the fire has nothing to burn. The wooden house on the corner is already flat. So is the brick house next to it. Now the small wooden house beside the church is on fire. Men set the kegs against it and run back. Far away, people hear the loud booms, and they feel hope again. The church will stand. Here the fire stops moving south.",
+      "read_s": 32,
+      "evidence": [
+        "harrison-powder",
+        "church-stands",
+        "white-powder",
+        "harrison-hour",
+        "stand",
+        "stage"
+      ],
+      "next": "ogden-house",
+      "hour": "10:00",
+      "date": "1871-10-09",
+      "hour_evidence": [
+        "harrison-hour"
+      ],
+      "since": "Two hours later",
+      "stage": {
+        "caption": "Two men set kegs against the burning house and run back. The powder wagon drives off, the crowd steps back, and the house is blown down. The church beyond it stands.",
+        "liberty": "L-1871-great-fire-jaunt",
+        "cast": [
+          {
+            "extra": "fire_harrison_wabash_watch_0",
+            "dress": "peck_philip_1835",
+            "name": "A man watching (unnamed)",
+            "at": [
+              887.7,
+              -1373.25
+            ],
+            "heading": 39.1,
+            "beats": [
+              {
+                "t": 22.5,
+                "walk": [
+                  [
+                    886.77,
+                    -1377.14
+                  ]
+                ],
+                "pace": "hurry",
+                "heading": 35.9
+              }
+            ]
+          },
+          {
+            "extra": "fire_harrison_wabash_watch_1",
+            "dress": "glessner_john_j_1904",
+            "name": "A man watching (unnamed)",
+            "at": [
+              890.14,
+              -1373.57
+            ],
+            "heading": 34.6,
+            "beats": [
+              {
+                "t": 22.9,
+                "walk": [
+                  [
+                    888.44,
+                    -1377.19
+                  ]
+                ],
+                "pace": "hurry",
+                "heading": 33.3
+              }
+            ]
+          },
+          {
+            "extra": "fire_harrison_wabash_watch_2",
+            "dress": "ryan_kate_1904_cook",
+            "name": "A woman watching (unnamed)",
+            "at": [
+              891.91,
+              -1375.84
+            ],
+            "heading": 28.8,
+            "beats": [
+              {
+                "t": 23.2,
+                "walk": [
+                  [
+                    889.42,
+                    -1378.97
+                  ]
+                ],
+                "pace": "hurry",
+                "heading": 30.0
+              }
+            ]
+          },
+          {
+            "extra": "fire_harrison_wabash_watch_3",
+            "dress": "mahoney_patrick_1835",
+            "name": "A man watching (unnamed)",
+            "at": [
+              894.88,
+              -1375.32
+            ],
+            "heading": 23.5,
+            "beats": [
+              {
+                "t": 23.6,
+                "walk": [
+                  [
+                    891.95,
+                    -1378.04
+                  ]
+                ],
+                "pace": "hurry",
+                "heading": 26.6
+              }
+            ]
+          },
+          {
+            "extra": "fire_harrison_wabash_watch_4",
+            "dress": "child_boy_1904",
+            "name": "A child watching (unnamed)",
+            "at": [
+              894.46,
+              -1378.58
+            ],
+            "heading": 21.6,
+            "tier": "desktop",
+            "beats": [
+              {
+                "t": 23.9,
+                "walk": [
+                  [
+                    891.07,
+                    -1380.7
+                  ]
+                ],
+                "pace": "hurry",
+                "heading": 25.9
+              }
+            ]
+          },
+          {
+            "extra": "fire_harrison_wabash_powder_0",
+            "dress": "bardwell_otis_1835",
+            "name": "A man laying the powder (unnamed)",
+            "at": [
+              893.0,
+              -1359.8
+            ],
+            "heading": 0.0,
+            "pose": "crouch",
+            "beats": [
+              {
+                "t": 7.5,
+                "pose": "stand"
+              },
+              {
+                "t": 8.2,
+                "walk": [
+                  [
+                    883.8,
+                    -1369.4
+                  ],
+                  [
+                    877.0,
+                    -1379.0
+                  ]
+                ],
+                "pace": "run"
+              },
+              {
+                "t": 19.0,
+                "heading": 31.2
+              }
+            ]
+          },
+          {
+            "extra": "fire_harrison_wabash_powder_1",
+            "dress": "glessner_john_j_1904",
+            "name": "A man laying the powder (unnamed)",
+            "at": [
+              896.8,
+              -1360.0
+            ],
+            "heading": 0.0,
+            "pose": "crouch",
+            "beats": [
+              {
+                "t": 8.3,
+                "pose": "stand"
+              },
+              {
+                "t": 9.0,
+                "walk": [
+                  [
+                    889.85,
+                    -1370.5
+                  ],
+                  [
+                    880.5,
+                    -1381.0
+                  ]
+                ],
+                "pace": "run"
+              },
+              {
+                "t": 19.0,
+                "heading": 24.8
+              }
+            ]
+          }
+        ],
+        "teams": [
+          {
+            "team": "express_wagon_south_clark_1871",
+            "at": [
+              906.0,
+              -1374.2
+            ],
+            "heading": 90.0,
+            "load": "load_powder",
+            "beats": [
+              {
+                "t": 3.0,
+                "walk": [
+                  [
+                    988.0,
+                    -1372.6
+                  ]
+                ],
+                "pace": "brisk"
+              }
+            ]
+          }
+        ],
+        "props": [
+          {
+            "kind": "keg",
+            "at": [
+              893.7,
+              -1357.9
+            ],
+            "heading": 90.0,
+            "until": 26.0
+          },
+          {
+            "kind": "keg",
+            "at": [
+              895.1,
+              -1358.1
+            ],
+            "heading": 115.0,
+            "until": 26.0
+          },
+          {
+            "kind": "keg",
+            "at": [
+              896.5,
+              -1357.9
+            ],
+            "heading": 140.0,
+            "until": 26.0
+          }
+        ],
+        "blasts": [
+          {
+            "t": 26.0,
+            "building": "context1871_core_0088_000_n_06"
+          }
+        ]
+      }
+    },
+    {
       "id": "ogden-house",
       "destination": {
         "kind": "anchor",
@@ -3307,7 +4696,7 @@
       "hour_evidence": [
         "ogden-hour"
       ],
-      "since": "Four hours later",
+      "since": "Two hours later",
       "stage": {
         "caption": "The men who saved the house stand in the burnt park and look at it. A family looks at what is left of their furniture.",
         "liberty": "L-1871-great-fire-jaunt",
@@ -3685,7 +5074,18 @@
       ]
     },
     {
-      "note": "Back over the river to the South Side, four hours on: this leg goes Instantly.",
+      "note": "South along the lake shore to the foot of Erie Street, hours on: this leg goes Instantly.",
+      "mode": "instantly",
+      "story": "South along the lake shore, as the sun comes up over the water.",
+      "evidence": [
+        "tree-grounds"
+      ],
+      "story_evidence": [
+        "tree-grounds"
+      ]
+    },
+    {
+      "note": "Back over the river to the South Side: this leg goes Instantly.",
       "mode": "instantly",
       "story": "Back over the river to the South Side. The sun is up behind the smoke.",
       "evidence": [
@@ -3702,6 +5102,17 @@
       ],
       "story_evidence": [
         "field-leiter"
+      ]
+    },
+    {
+      "note": "South down State Street to Harrison Street, two hours on: this leg goes Instantly.",
+      "mode": "instantly",
+      "story": "South down State Street to Harrison Street, two hours later.",
+      "evidence": [
+        "harrison-powder"
+      ],
+      "story_evidence": [
+        "harrison-powder"
       ]
     },
     {
@@ -3807,6 +5218,24 @@
       "locator": "p. 709, Andreas vol. II (1885), Internet Archive historyofchicago02andr plain-text OCR read as corrected: the report of the Board of Police and Fire Commissioners, 1871"
     },
     {
+      "id": "little-giant",
+      "text": "The \"Little Giant\", engine No. 6, took the plug at DeKoven and Jefferson streets and laid its hose through Patrick O'Leary's lot: \"For more than thirty minutes this engine battled alone.\" Its foreman, William Musham: \"It was too much for us.\"",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "locator": "p. 711, Andreas vol. II (1885), Internet Archive historyofchicago02andr plain-text OCR read as corrected: the statement of William Musham, foreman of the \"Little Giant\" No. 6"
+    },
+    {
+      "id": "little-giant-lines",
+      "text": "Musham: \"the engine was in position at the corner of DeKoven and Jefferson streets. With John Campion, assistant, they laid a line through Patrick O'Leary's lot\". \"A second line was quickly laid from the same engine\". \"When we took out the single-line there was so much propelling power that one man could not hold the pipe\". Campion: there was \"no one but Foreman Musham and himself to do the pipe-work\", and \"The men were obliged to call for such aid as could be obtained, in carrying and holding their hose and pipes.\"",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "locator": "p. 711, Andreas vol. II (1885), Internet Archive historyofchicago02andr plain-text OCR read as corrected: the statements of William Musham and John Campion, of the \"Little Giant\" No. 6"
+    },
+    {
       "id": "drought",
       "text": "Andreas: \"One and a half inches of rain fell in Chicago on the 3d of July, but from that date to the time of the fire, on the 9th of October, only two and a half inches fell, whereas the quantity falling in that line had averaged eight and three-quarter inches in former years.\"",
       "confidence": "attested",
@@ -3837,15 +5266,6 @@
       "confidence": "reconstructed",
       "sources": [],
       "liberty": "L-1871-great-fire-jaunt"
-    },
-    {
-      "id": "little-giant",
-      "text": "The \"Little Giant\", engine No. 6, took the plug at DeKoven and Jefferson streets and laid its hose through Patrick O'Leary's lot: \"For more than thirty minutes this engine battled alone.\" Its foreman, William Musham: \"It was too much for us.\"",
-      "confidence": "attested",
-      "sources": [
-        "andreas_1885_v2"
-      ],
-      "locator": "p. 711, Andreas vol. II (1885), Internet Archive historyofchicago02andr plain-text OCR read as corrected: the statement of William Musham, foreman of the \"Little Giant\" No. 6"
     },
     {
       "id": "riley",
@@ -4067,6 +5487,42 @@
       "reasoning": "Colbert and Chamberlin, writing weeks after the fire, describe the tower in the present tense: \"It is situated about half a block west of the old pumping works, on the east end of Chicago Avenue\" (p. 154), where of every building burned they write in the past; Andreas (p. 742) has the brand fly \"toward the water-tower\" and the engine-house roof, not the tower, catch."
     },
     {
+      "id": "tree-grounds",
+      "text": "Judge Lambert Tree: \"We continued along Ontario Street until we struck the vacant grounds on the shore of the lake. These grounds then occupied a space from St. Clair Street to the lake, and from Superior to about Indiana or Illinois Street\". \"When we arrived on the lake shore we found thousands of men, women and children, and hundreds of horses and dogs, who had already fled there for refuge. The grounds were dotted all over, at short intervals, with piles of trunks, chairs, tables, beds and houshold furniture of every description.\" \"It was between three and four o'clock when we arrived on the grounds.\" (The OCR prints \"houshold\".)",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "locator": "p. 744, Andreas vol. II (1885), Internet Archive historyofchicago02andr plain-text OCR read as corrected: Judge Lambert Tree's narrative"
+    },
+    {
+      "id": "tree-water",
+      "text": "Tree: \"soon after daylight, to add to our discomfort and danger, the piles of household stuff, which covered the ground everywhere, began to burn.\" \"An hour later, and the immense piles of lumber on the south of us were all afire\". \"Man and beast alike rushed to the water's edge, and into the water, to avoid suffocation.\" \"Some persons drove their horses into the lake as far as the poor beasts could safely go, and men, women and children waded out and clambered upon the wagons to which the horses were attached, while the lake was lined with people who were standing in the water at various depths, from their knees to their waists, all with their backs to the storm of fire which raged behind them.\" \"We remained in this position several hours\". (The OCR reads \"Mar. and beast\".)",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "locator": "p. 744, Andreas vol. II (1885), Internet Archive historyofchicago02andr plain-text OCR read as corrected: Judge Lambert Tree's narrative"
+    },
+    {
+      "id": "tree-canary",
+      "text": "Tree: \"One young girl sat near me, with a cage containing a canary bird in her lap, whose life she was seeking to protect. She had covered the cage with her shawl, and from time to time raised it to see if the bird was all right.\"",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "locator": "p. 744, Andreas vol. II (1885), Internet Archive historyofchicago02andr plain-text OCR read as corrected: Judge Lambert Tree's narrative"
+    },
+    {
+      "id": "sands-hour",
+      "text": "People stood in the lake on the shore below Superior Street at about seven o'clock on Monday morning.",
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "reasoning": "Judge Tree reached the grounds \"between three and four o'clock\"; the piles began to burn \"soon after daylight\" (sunrise at Chicago on 9 October is about six by the town's own time), and \"An hour later\" the lumber yards to the south were afire and the people went into the water, where they stayed \"several hours\" (Andreas p. 744). Seven o'clock is a time inside that, not a recorded hour."
+    },
+    {
       "id": "bross",
       "text": "William Bross, \"Ex-Lieutenant-Governor Bross\" of Illinois and one of the Tribune's owners, reached home on Michigan Avenue toward five, as \"the day was beginning to break\", and \"rode as fast as I could to the Tribune office. I found everything safe\". The fire had \"crawled under the sidewalk from the wooden pavement, and caught the woodwork of the barber's shop, which comprised a portion of our basement\". They put it out \"believing, as we did, that the building was fire-proof. My associates, Mr. Medill and Mr. White, were present, and, with the help of some of our employes, we went to work with water and one of Babcock's fire-extinguishers.\" \"The forms had been sent down stairs\", to issue the paper.",
       "confidence": "attested",
@@ -4134,6 +5590,42 @@
         "andreas_1885_v2"
       ],
       "reasoning": "Colbert and Chamberlin (pp. 209-210) take the fire from the Tribune building through Booksellers' Row to Potter Palmer's store, in that order; Horace White saw the store's own streams playing after daylight and stopped by the time he came back from breakfast (Andreas p. 735). After the Tribune (about half past seven) and after breakfast makes about eight."
+    },
+    {
+      "id": "harrison-powder",
+      "text": "Andreas prints: \"Only two engines were in that section of the city, and these were powerless from want of water. After the conflagration had successively passed Adams, Jackson and VanBuren, and had arrived at Congress Street, a determined and vigorous effort was made at Harrison Street\". \"Leaving the block between Congress, Harrison, State and Wabash as certain prey for the flames, the attempt to save was concentrated on the line of buildings on the north side of Harrison.\" \"the principal actor in the contest was thereafter a red-capped chap, in a square box-wagon, in which were also placed several hundred pounds of powder. The wooden building, on the northeast corner of State and Harrison, was first to go, and was laid flat by two charges of powder. Next to this, on the east, was a three-story double brick, which met the same fate as its neighbor, and in a moment only the front walls remained.\" Between it and the church \"was a small frame building, which was an extremely dangerous customer, and partook of the same treatment which cured the next house; but not until after it had so far been enveloped in flame as to seriously endanger the church.\" The church \"stood its ground nobly. It was commonly called the Wabash-avenue Methodist Church\". \"Here, then, was the real turning-point of the disaster\". (The OCR reads \"successivelv\".)",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "locator": "pp. 739-740, Andreas vol. II (1885), Internet Archive historyofchicago02andr plain-text OCR read as corrected: the stopping of the fire in the South Division, as Andreas quotes it"
+    },
+    {
+      "id": "church-stands",
+      "text": "The church \"occupied the (northwest) corner of Wabash\"; \"nothing took fire except the ornamental tower on the northeast corner of the building. This was extinguished by a citizen volunteer, who showed most wonderful indifference to danger\". After the fire there remained \"the Wabash-avenue Methodist Church, standing on the northwest corner of the Avenue and Harrison Street\".",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "locator": "pp. 739-740, Andreas vol. II (1885), Internet Archive historyofchicago02andr plain-text OCR read as corrected"
+    },
+    {
+      "id": "white-powder",
+      "text": "White, on Michigan Avenue that morning: \"Presently, we heard loud detonations, and a rumor went around that buildings were being blown up with gunpowder.\" \"The reverberations of the powder, whoever was handling it, gave us all heart again. Think of a people feeling encouraged by the fact that somebody was blowing up houses in the midst of the city, and that a shower of bricks was very likely to come down on their heads.\"",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "locator": "p. 735, Andreas vol. II (1885), Internet Archive historyofchicago02andr plain-text OCR read as corrected: Horace White's narrative"
+    },
+    {
+      "id": "harrison-hour",
+      "text": "The houses on Harrison Street were blown up at about ten o'clock on Monday morning.",
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "reasoning": "At about seven a gust carried the fire back across Dearborn Street at Jackson, and it worked \"up Wabash Avenue and State Street\" past Adams, Jackson and Van Buren to Congress Street before the effort at Harrison Street (Andreas p. 739); the Post (p. 740): \"By noon (Monday) the fire had ceased in its progress southward.\" Ten o'clock is a time inside that, not a recorded hour."
     },
     {
       "id": "ogden",
@@ -4275,7 +5767,8 @@
   ],
   "liberties": [
     "L-1871-great-fire-jaunt",
-    "L-1871-fire-night-3814"
+    "L-1871-fire-night-3814",
+    "L-1871-firemen-3830"
   ],
   "version_of": "the-great-fire"
 }

@@ -1,0 +1,41 @@
+{
+  "structure_id": "unity_church_unitarian_1871",
+  "view": "clark_ruins",
+  "glb": "assets/gltf/unity_church_unitarian_1871__church_1869_1871.glb",
+  "glb_sha256": "a550229cf2e00882636ca88edbfc623a92c668077524b29efe77bd64be02ce7b",
+  "camera_sha256": "baf6e3a52e207d45b581d48cd0c6ae0a367f102a816ea573deaf11fb608a64ae",
+  "photo_sha256": "11e9179dae4b0bc5e8b0ad806d48603278f6f4b7c33b5056b3b97cc190aa2196",
+  "side_by_side": "docs/RESEARCH/photo-match/unity_church_unitarian_1871/clark_ruins-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The two square towers at the front's corners, the north one a little taller and narrower than the south, each with three pointed windows one over another, corner buttresses, a bevelled cornice and an octagonal belfry of tall pointed openings, where the photograph shows them; the belfries were first built 2 m short and are now carried to the ruin's tops.",
+      "status": "fixed"
+    },
+    {
+      "what": "The gabled porch between the towers, its finial at 8.3 m and its deep pointed arch (first built 0.8 m low, now to the photograph's), and the narrow pointed window either side of it.",
+      "status": "fixed"
+    },
+    {
+      "what": "The spires over the belfries, the slate roofs and the front's gable with its great window: the photograph shows the ruin, these burned or fell before it was made; the gable is the engraving's, the spires and roofs are reconstructed.",
+      "status": "not shown"
+    },
+    {
+      "what": "The buttresses' set-offs and the belfries' gablets and pinnacles are drawn plainly; under a foot at the photograph's distance.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The towers' edges lean in a little upward in the print (the camera was tilted up from the street below the church's grade); the level camera does not model it, under a foot at the cornices.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Colour: the print is monochrome; the stone is built as Chicago limestone, reconstructed.",
+      "status": "not shown"
+    },
+    {
+      "what": "The fence, the trees, the shed to the south and the man in the street are not part of this building.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

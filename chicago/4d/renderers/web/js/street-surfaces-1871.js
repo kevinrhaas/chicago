@@ -85,7 +85,7 @@ const grey = v => { const g = Math.max(0, Math.min(255, Math.round(v))); return 
  * below — roadways (dirt, then boulders, then wood block), the gutters, the plank
  * crossings, then the raised walks, the stone flags laid over them and the raised
  * stretches. Keep anything opaque that lies under the streets below 10 (the yard
- * ground is 9.5).
+ * ground is 0.1, see DRESS_ORDER).
  */
 export const STREET_DECAL_ORDER = Object.freeze({ streets: 10, crossings: 10.2, walks: 10.3 });
 /**
@@ -100,7 +100,15 @@ export const STREET_DECAL_ORDER = Object.freeze({ streets: 10, crossings: 10.2, 
  */
 export const DECAL_OFFSET = Object.freeze({ factor: -2, units: -8 });
 const ROADWAY_RANK = Object.freeze({ dirt: 0, setts: 0.01, woodblock: 0.02 });
-const DRESS_ORDER = Object.freeze({ yard: 9.5, samuels: 10.05, worn: 10.06, gutters: 10.1, flags: 10.31, raised: 10.32, raisedFlags: 10.33 });
+/**
+ * `yard` draws first of all the dress, after the terrain (order 0) and BEFORE the landmarks'
+ * working ground (landmarks.js GROUND_RENDER_ORDER, 0.2): the North Division box runs over the
+ * docks' ground by the river, 3 mm under it, and drawn after it (it was 9.5) the yard's stronger
+ * pull won past some 20 m and lost nearer, so the line between them walked with the walker and
+ * the square flashed (the owner, 2026-12-04). Writing no depth, the yard is drawn over by any
+ * ground laid after it, and still lies over the terrain it is laid on.
+ */
+const DRESS_ORDER = Object.freeze({ yard: 0.1, samuels: 10.05, worn: 10.06, gutters: 10.1, flags: 10.31, raised: 10.32, raisedFlags: 10.33 });
 
 /**
  * How much of a winter's snow each 1871 ground layer keeps: season.js chiSeason's `kind`
@@ -192,6 +200,8 @@ export const YARD_GROUND = Object.freeze([
 /** Lawns inside a yard box that keep their grass. */
 export const YARD_KEEP = Object.freeze([
   { id: 'court_house_square', e: [467, 567], n: [-384, -265], basis: "the square's lawn inside its four walks (loc_stereo_1s12325_court_house)" },
+  { id: 'dearborn_park', e: [1047, 1108], n: [-383, -267],
+    basis: 'T-3984: the public square on Michigan Avenue between Randolph and Washington, "Dearborn Park, bet. Randolph and Washington, Michigan av. and Dearborn pl." (edwards_chicago_directory_1871); open ground on Ruger\'s view of 1868 (ruger_1868_chicago_panorama)' },
 ]);
 
 /**
@@ -1219,12 +1229,17 @@ export function dressStreetSurfaces(meshes, { walkSurfaces = [], heights = {}, d
     const yardSink = quadSink(), Y = ground + 0.012;
     const lots = yardLotMap(YARD_LOT_CELL_M[detail] ?? 2);
     for (const box of YARD_GROUND) {
-      // each box less the lawns inside it, as up to four rectangles round each (one lawn a box here)
-      const [e0, e1] = box.e, [n0, n1] = box.n;
-      const hole = YARD_KEEP.find(k => k.e[0] >= e0 && k.e[1] <= e1 && k.n[0] >= n0 && k.n[1] <= n1);
-      if (!hole) { yardSink.rect(e0, e1, n0, n1, Y); continue; }
-      yardSink.rect(e0, e1, n0, hole.n[0], Y); yardSink.rect(e0, e1, hole.n[1], n1, Y);
-      yardSink.rect(e0, hole.e[0], hole.n[0], hole.n[1], Y); yardSink.rect(hole.e[1], e1, hole.n[0], hole.n[1], Y);
+      // each box less the lawns inside it: every lawn cuts each rectangle left into up to four round it
+      let rects = [[box.e[0], box.e[1], box.n[0], box.n[1]]];
+      for (const k of YARD_KEEP) {
+        rects = rects.flatMap(([e0, e1, n0, n1]) => {
+          const he0 = Math.max(e0, k.e[0]), he1 = Math.min(e1, k.e[1]), hn0 = Math.max(n0, k.n[0]), hn1 = Math.min(n1, k.n[1]);
+          if (he0 >= he1 || hn0 >= hn1) return [[e0, e1, n0, n1]];
+          return [[e0, e1, n0, hn0], [e0, e1, hn1, n1], [e0, he0, hn0, hn1], [he1, e1, hn0, hn1]]
+            .filter(([a, b, c, d]) => b > a && d > c);
+        });
+      }
+      for (const [e0, e1, n0, n1] of rects) yardSink.rect(e0, e1, n0, n1, Y);
     }
     for (const g of WORKS_GROUND.grounds) if (ringDistance(ringList, ...g.polygon[0]) <= radius + 100) yardSink.poly(g.polygon, Y);
     const geometry = sinkGeometry(yardSink, { upward: true });

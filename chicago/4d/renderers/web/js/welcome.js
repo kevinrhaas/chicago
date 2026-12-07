@@ -38,7 +38,7 @@ export const QUICK_STARTS = {
     ['pullman_house', 'Pullman', 'mansion'], ['field_house', 'Field', 'mansard'],
     ['first_presbyterian', 'Church', 'church'], ['haunted_battle_ground', '1812 battle', 'ghost']],
 };
-export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-07-01' }, sceneDate = () => scene.target_date, destinations, enter, resume, pause, hasEntered, onJaunts = () => {}, onExplore = () => {}, isTouch = false,
+export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-07-01' }, sceneDate = () => scene.target_date, destinations, enter, resume, pause, hasEntered, onJaunts = () => {}, onExplore = () => {}, onYears = null, isTouch = false,
   // T-2630: told before the card shows, so the Navigator's Jaunts app hands back the
   // Jaunts list and the Go to search it borrowed.
   onShow = () => {},
@@ -55,6 +55,7 @@ export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-0
   const $ = id => document.getElementById(id);
   const title = $('gate-title'), body = $('welcome'), close = $('welcome-close');
   const closeX = $('welcome-x'); // T-3578: the upper-right close key
+  const years = $('welcome-years');
   const picker = $('welcome-picker'), jaunts = $('welcome-jaunts-region');
   const search = $('welcome-search'), list = $('welcome-results'), message = $('welcome-message');
   const roam = $('home-roam'), back = $('welcome-back');
@@ -134,20 +135,20 @@ export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-0
         img.className = 'welcome-thumb'; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.src = row.thumb;
         img.addEventListener('error', () => img.classList.add('is-missing'), { once: true });
         button.classList.add('has-lead'); button.append(img);
-      } else if (row.kind === 'anchor') {
+      } else if (row.kind === 'anchor' || row.kind === 'place') {
         const lead = document.createElement('i'); lead.className = 'welcome-glyph'; lead.innerHTML = iconSvg(row.glyph || 'view', 18);
         button.classList.add('has-lead'); button.append(lead);
       }
       const located = Number.isFinite(row.e) && Number.isFinite(row.n);
       // No invented destination for a person or firm whose address is unknown.
-      detail.textContent = located ? row.sub : `${row.label} — no known starting place`;
+      detail.textContent = located || row.directory ? row.sub : `${row.label} — no known starting place`;
       if (row.kind === 'photo' && row.credit) detail.textContent += ` · ${row.credit}`;
       // T-2740: the line says what the list is ordered by when the title does not.
       const by = sort === 'owner' ? row.owner : sort === 'address' ? row.address?.text : null;
       if (by && !normal(row.label).includes(normal(sort === 'address' ? String(row.address.number) : by))) detail.textContent += ` · ${by}`;
       const text = document.createElement('div'); text.className = 'welcome-dest-text';
       text.append(name, ' ', detail);
-      button.append(text); button.disabled = !located;
+      button.append(text); button.disabled = !located && !row.directory;
       // T-2633: a grade the Confidence view is hiding is dimmed, and says why in one line.
       let off = null; try { off = new Set(hiddenGrades() ?? []); } catch { off = new Set(); }
       if ((row.kind === 'structure' || row.kind === 'business') && row.presence && off.has(row.presence)) {
@@ -247,6 +248,8 @@ export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-0
     gate.querySelector('.gate-eyebrow').textContent = presentation.stamp;
     close.hidden = !hasEntered();
     if (closeX) closeX.hidden = close.hidden;
+    // The teen playtest, 2026-12-05: Other years, from the town's Home, jaunt or no jaunt.
+    if (years) years.hidden = !onYears || !hasEntered();
     if (tourOffer) { let due = false; try { due = !!offer?.due?.(); } catch { due = false; } tourOffer.hidden = !due; }
     if (focus) title.focus({ preventScroll: true });
   }
@@ -257,7 +260,7 @@ export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-0
     if (type === 'jaunts' || type === 'explore') { region(type); return true; }
     const target = type === 'spawn' ? null : destinations.byId(type, id);
     if (type !== 'spawn' && !target) return false;
-    onExplore();
+    if (!target?.directory) onExplore();
     if (!enter(target)) {
       message.textContent = 'There is no safe starting place here. Please choose another.';
       return false;
@@ -290,6 +293,7 @@ export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-0
   });
   $('btn-start').addEventListener('click', show);
   close.addEventListener('click', returnToWorld);
+  years?.addEventListener('click', () => { if (returnToWorld()) onYears?.(); });
   closeX?.addEventListener('click', returnToWorld);
   search.addEventListener('input', () => { limit = 40; render(); });
   window.addEventListener('keydown', event => {

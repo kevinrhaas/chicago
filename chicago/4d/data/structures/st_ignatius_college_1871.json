@@ -1,0 +1,530 @@
+{
+ "id": "st_ignatius_college_1871",
+ "name": "St. Ignatius College, Twelfth Street",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "college",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2"
+  ],
+  "note": "'ST. IGNATIUS COLLEGE.- North side W. 12th, bet. Blue Island av. and May' (Edwards's 1871 directory, colleges and seminaries)."
+ },
+ "built": {
+  "value": 1870,
+  "confidence": "attested",
+  "sources": [
+   "andreas_1885_v2",
+   "chicago_landmarks_st_ignatius_college"
+  ],
+  "note": "Begun 1869, classes from September 1870 (Andreas vol. 2, p. 403); Toussaint Menard and John P. Huber, architects, with a west addition of 1874 (City of Chicago landmark designation)."
+ },
+ "research_note": "ST. IGNATIUS COLLEGE, built by T-4005 for the 1871 scene: the Jesuits' college beside the Church of the Holy Family, begun in 1869, its classes organized in September 1870 (Andreas vol. 2, p. 403), a Second Empire building by Toussaint Menard and John P. Huber that stands today, its west addition built in 1874 (City of Chicago landmark designation). Read off the engraving of the church and college in Andreas vol. 2, p. 401. Not in the scene before.",
+ "phases": [
+  {
+   "id": "college_1870_1871",
+   "documented_range": {
+    "from": "1870-09-01",
+    "to": "1871-10-09",
+    "confidence": "attested",
+    "sources": [
+     "andreas_1885_v2",
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "'The St. Ignatius College was begun in 1869, and classes were organized in it in September, 1870' (Andreas vol. 2, p. 403); listed on 'North side W. 12th, bet. Blue Island av. and May' in Edwards's 1871 directory. It survived the fire and stands."
+   },
+   "build_note": "Built T-4005 (2026-12-04): stands in the 1871 scene on the landmark_1871 archetype, read off the Andreas engraving without the 1874 west addition (no camera solved).",
+   "history": "The Jesuits' college beside the Church of the Holy Family, opened to classes in September 1870, a year before the fire; the building stands today as St. Ignatius College Prep, one of the few in the city older than the fire.",
+   "position": {
+    "utm_e": 445717.67,
+    "utm_n": 4635215.34,
+    "rotation_deg": 359.06,
+    "symbolic_location": "North side of Twelfth Street between May Street and Blue Island Avenue, east of the Church of the Holy Family.",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "On the north side of Twelfth Street east of the church, as the directory and the engraving put it; set back 5 m behind Twelfth Street's north building line for the stair and the fenced yard the engraving draws, and 25 m east of the church, the ground where the 1874 west addition was later built (reconstructed). The footprint's origin is local E -1355.03 N -2180.46.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 scene's street lines beside the church; no traced footprint of the college is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      7.6,
+      0.0
+     ],
+     [
+      7.6,
+      0.8
+     ],
+     [
+      24.0,
+      0.8
+     ],
+     [
+      24.0,
+      21.0
+     ],
+     [
+      0.0,
+      21.0
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "andreas_1885_v2_west_division_plates"
+    ],
+    "note": "No text read gives the building's size. Its front, 24 m for the pavilion and the five-bay wing, is read off the engraving at the scale the church's 85-foot front gives it; its 21 m depth from the five bays of its receding east side."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "attested",
+      "fire": {
+       "fate": "survived",
+       "left": "whole",
+       "sources": [
+        "andreas_1885_v2",
+        "chicago_landmarks_st_ignatius_college"
+       ],
+       "note": "Outside the burnt district: the fire crossed the West Division only south of Van Buren Street and east of Jefferson Street (Andreas vol. 2, pp. 717-718), and this building stood after it. The building stands today."
+      },
+      "blocks": [
+       {
+        "name": "the middle pavilion",
+        "box": [
+         0.0,
+         0.0,
+         7.6,
+         21.0
+        ],
+        "storeys": [
+         2.6,
+         4.4,
+         4.2,
+         4.2,
+         4.2
+        ],
+        "wall": "limestone_pale",
+        "water_table": 0.4,
+        "belts": [
+         1
+        ],
+        "quoins": true,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.6,
+         "material": "stone_trim",
+         "brackets": 1.1
+        },
+        "roof": {
+         "kind": "mansard",
+         "h": 5.5,
+         "covering": "slate",
+         "curb": "stone"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            3.8
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 1.3,
+            "sill": 0.7,
+            "hood": "none"
+           },
+           {
+            "kind": "door_round",
+            "w": 2.2,
+            "h": 3.6,
+            "sill": 0.0,
+            "hood": "arch"
+           },
+           {
+            "kind": "pair_round",
+            "w": 2.4,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "arch"
+           },
+           {
+            "kind": "pair_round",
+            "w": 2.4,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "arch"
+           },
+           {
+            "kind": "pair_round",
+            "w": 2.4,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "arch"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "at": [
+            3.0,
+            7.0,
+            11.0,
+            15.0,
+            19.0
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 1.3,
+            "sill": 0.7,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 1.0,
+            "h": 2.8,
+            "sill": 1.0,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.0,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.0,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.0,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "arch"
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "N": "blank",
+         "E": "none"
+        },
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_west_division_plates"
+        ],
+        "note": "The pavilion with the college's door at the head of its double stair and paired round-arched windows over it, quoined, under a gable over the cornice, as the engraving draws it. Its west side, against which the addition of 1874 was built, is reconstructed."
+       },
+       {
+        "name": "the east wing",
+        "box": [
+         7.6,
+         0.8,
+         24.0,
+         21.0
+        ],
+        "storeys": [
+         2.6,
+         4.4,
+         4.2,
+         4.2,
+         4.2
+        ],
+        "wall": "limestone_pale",
+        "water_table": 0.4,
+        "belts": [
+         1
+        ],
+        "quoins": true,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.6,
+         "material": "stone_trim",
+         "brackets": 1.1
+        },
+        "roof": {
+         "kind": "mansard",
+         "h": 5.0,
+         "covering": "slate",
+         "curb": "stone",
+         "dormers": {
+          "S": {
+           "w": 1.2,
+           "h": 2.0,
+           "kind": "arched",
+           "head": "pediment"
+          },
+          "E": {
+           "w": 1.2,
+           "h": 2.0,
+           "kind": "arched",
+           "head": "pediment"
+          }
+         }
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            1.75,
+            4.95,
+            8.15,
+            11.35,
+            14.55
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 1.3,
+            "sill": 0.7,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 1.0,
+            "h": 2.8,
+            "sill": 1.0,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.0,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.0,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.0,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "arch"
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "at": [
+            2.0,
+            6.0,
+            10.0,
+            14.0,
+            18.0
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 1.3,
+            "sill": 0.7,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 1.0,
+            "h": 2.8,
+            "sill": 1.0,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.0,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.0,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.0,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "arch"
+           }
+          ]
+         },
+         "N": "blank",
+         "W": "none"
+        },
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_west_division_plates"
+        ],
+        "note": "Five bays of round-arched windows on four storeys over a raised basement, quoined, under a slated mansard with pedimented dormers, as the engraving draws the wing east of the pavilion; its east end of five bays is read off the same engraving's receding side."
+       }
+      ],
+      "pediments": [
+       {
+        "block": 0,
+        "face": "S",
+        "s": 3.8,
+        "w": 7.2,
+        "h": 3.4,
+        "kind": "pediment",
+        "depth": 0.5,
+        "z": 19.68,
+        "material": "stone_trim",
+        "covering": "slate",
+        "oculus": 0.9,
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_west_division_plates"
+        ],
+        "note": "the pointed gable the pavilion's front rises into over the cornice"
+       }
+      ],
+      "towers": [
+       {
+        "name": "the cupola",
+        "at": [
+         3.8,
+         10.5
+        ],
+        "z0": 25.1,
+        "plan": "octagon",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 3.6,
+          "h": 3.0,
+          "openings": {
+           "kind": "round",
+           "w": 0.6,
+           "h": 1.7,
+           "sill": 0.7
+          },
+          "cornice_proj": 0.25
+         }
+        ],
+        "cap": {
+         "kind": "dome",
+         "h": 2.6,
+         "covering": "tin_dark"
+        },
+        "confidence": "attested",
+        "note": "The octagonal cupola with its ribbed dome over the pavilion, as the engraving draws it.",
+        "finial": 0.8,
+        "sources": [
+         "andreas_1885_v2_west_division_plates"
+        ]
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         10.5,
+         3.5
+        ],
+        "z0": 23.0,
+        "h": 3.2,
+        "w": 0.9,
+        "d": 0.6,
+        "material": "brick_wall",
+        "confidence": "reconstructed"
+       },
+       {
+        "at": [
+         16.0,
+         3.5
+        ],
+        "z0": 23.0,
+        "h": 3.2,
+        "w": 0.9,
+        "d": 0.6,
+        "material": "brick_wall",
+        "confidence": "reconstructed"
+       },
+       {
+        "at": [
+         21.5,
+         3.5
+        ],
+        "z0": 23.0,
+        "h": 3.2,
+        "w": 0.9,
+        "d": 0.6,
+        "material": "brick_wall",
+        "confidence": "reconstructed"
+       },
+       {
+        "at": [
+         21.5,
+         18.0
+        ],
+        "z0": 23.0,
+        "h": 3.2,
+        "w": 0.9,
+        "d": 0.6,
+        "material": "brick_wall",
+        "confidence": "reconstructed"
+       }
+      ],
+      "steps": [
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 1.2,
+        "s1": 6.4,
+        "n": 14,
+        "rise": 0.186,
+        "tread": 0.3,
+        "material": "stone_trim",
+        "confidence": "reconstructed"
+       }
+      ],
+      "note": "The college building begun in 1869 and in use from September 1870, read off the engraving 'Church of the Holy Family' in Andreas vol. 2, p. 401, which draws it east of the church: the pavilion with its double stair, gable and cupola, and the wing east of it, four storeys of round-arched windows over a raised basement under a slated mansard. The engraving was drawn after the west addition of 1874 (City of Chicago landmark designation); the four bays it draws between the pavilion and the church are taken to be that addition and left out (reconstructed reading). Reconstructed: the depth, the back, the stone's colour.",
+      "sources": [
+       "andreas_1885_v2_west_division_plates",
+       "chicago_landmarks_st_ignatius_college",
+       "edwards_chicago_directory_1871"
+      ]
+     },
+     "confidence": "attested",
+     "sources": [
+      "andreas_1885_v2_west_division_plates",
+      "chicago_landmarks_st_ignatius_college",
+      "edwards_chicago_directory_1871"
+     ],
+     "note": "Built to the Andreas engraving; see the research note."
+    }
+   }
+  }
+ ]
+}

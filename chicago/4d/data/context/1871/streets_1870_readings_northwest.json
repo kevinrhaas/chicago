@@ -1,0 +1,295 @@
+{
+ "_doc": "T-4017: hand readings of the 1870 map's lettering west of the North Branch, Division Street to Fullerton Avenue. Each label is the scan pixel where a name is printed, the modern line it lies on (tied only where today's line keeps the name or plainly carries the printed street), and the name as printed. tools/read_1870_streets.py reads them.",
+ "ticket": "T-4017",
+ "source": "mitchell_1870_chicago_map",
+ "labels": [
+  {
+   "modern": "W Fullerton Ave",
+   "read": "Fullerton Avenue",
+   "pixel": [
+    320,
+    320
+   ]
+  },
+  {
+   "modern": "W Armitage Ave",
+   "read": "Armitage Road",
+   "pixel": [
+    288,
+    505
+   ]
+  },
+  {
+   "modern": "W Homer St",
+   "read": "Homer Street",
+   "pixel": [
+    283,
+    527
+   ]
+  },
+  {
+   "modern": "W Cortland St",
+   "read": "Cortland Street",
+   "pixel": [
+    290,
+    546
+   ],
+   "where": {
+    "e": [
+     -1000000.0,
+     -3255.0
+    ]
+   }
+  },
+  {
+   "modern": "W Churchill St",
+   "read": "Churchill Street",
+   "pixel": [
+    340,
+    585
+   ]
+  },
+  {
+   "modern": "W Bloomingdale Ave",
+   "read": "Bloomingdale Street",
+   "pixel": [
+    485,
+    601
+   ],
+   "where": {
+    "e": [
+     -3255.0,
+     0
+    ]
+   }
+  },
+  {
+   "modern": "N Elston Ave",
+   "read": "Elston Road",
+   "pixel": [
+    473,
+    353
+   ]
+  },
+  {
+   "modern": "N Wilmot Ave",
+   "read": "Wilmot Avenue",
+   "pixel": [
+    277,
+    577
+   ]
+  },
+  {
+   "modern": "W North Ave",
+   "read": "North Avenue",
+   "pixel": [
+    325,
+    698
+   ]
+  },
+  {
+   "modern": "W Wabansia Ave",
+   "read": "Wabansia Street",
+   "pixel": [
+    472,
+    647
+   ]
+  },
+  {
+   "modern": "N Milwaukee Ave",
+   "read": "Milwaukee Avenue",
+   "pixel": [
+    390,
+    683
+   ]
+  },
+  {
+   "modern": "N Elk Grove Ave",
+   "read": "Elkgrove Street",
+   "pixel": [
+    452,
+    697
+   ]
+  },
+  {
+   "modern": "N Wood St",
+   "read": "Wood Street",
+   "pixel": [
+    500,
+    738
+   ]
+  },
+  {
+   "modern": "W Julian St",
+   "read": "Julian Street",
+   "pixel": [
+    540,
+    759
+   ]
+  },
+  {
+   "modern": "W Ellen St",
+   "read": "Ellen Street",
+   "pixel": [
+    522,
+    840
+   ]
+  },
+  {
+   "modern": "N Ashland Ave",
+   "read": "Reuben Street",
+   "pixel": [
+    598,
+    777
+   ]
+  },
+  {
+   "modern": "W Hirsch St",
+   "read": "Hirsch Street",
+   "pixel": [
+    260,
+    800
+   ]
+  },
+  {
+   "modern": "W Blackhawk St",
+   "read": "Blackhawk Street",
+   "pixel": [
+    653,
+    812
+   ]
+  },
+  {
+   "modern": "N Cleaver St",
+   "read": "Cleaver Street",
+   "pixel": [
+    675,
+    857
+   ]
+  },
+  {
+   "modern": "W Cortland St",
+   "read": "Clybourn Place",
+   "pixel": [
+    470,
+    552
+   ],
+   "where": {
+    "e": [
+     -3255.0,
+     0
+    ]
+   }
+  },
+  {
+   "modern": "W Armitage Ave",
+   "read": "Armitage Road",
+   "pixel": [
+    530,
+    500
+   ]
+  },
+  {
+   "modern": "N Mendell St",
+   "read": "Mendel Street",
+   "pixel": [
+    643,
+    507
+   ]
+  },
+  {
+   "modern": "N Elston Ave",
+   "read": "Elston Road",
+   "pixel": [
+    653,
+    570
+   ]
+  },
+  {
+   "modern": "N Western Ave",
+   "read": "Western Avenue",
+   "pixel": [
+    219,
+    870
+   ]
+  }
+ ],
+ "through": [
+  "N Western Ave",
+  "N Milwaukee Ave",
+  "W Fullerton Ave",
+  "W North Ave"
+ ],
+ "overrides": [
+  {
+   "modern": "N Kennedy Express Rl",
+   "drawn": false,
+   "note": "the Kennedy Expressway, 1960"
+  },
+  {
+   "modern": "N Kennedy Expy IB",
+   "drawn": false,
+   "note": "the Kennedy Expressway, 1960"
+  },
+  {
+   "modern": "N Kennedy Expy OB",
+   "drawn": false,
+   "note": "the Kennedy Expressway, 1960"
+  },
+  {
+   "modern": "N Kennedy Fullerton Av Xr",
+   "drawn": false,
+   "note": "the Kennedy Expressway, 1960"
+  },
+  {
+   "modern": "W Medill Ave",
+   "drawn": true,
+   "note": "printed west of Robey Street (lettered Berlin); T-3896's later-street rule is the North Division's",
+   "where": {
+    "e": [
+     -1000000.0,
+     -2600
+    ]
+   }
+  },
+  {
+   "modern": "W Shakespeare Ave",
+   "drawn": true,
+   "note": "printed west of Robey Street (lettered S. Park); T-3896's later-street rule is the North Division's",
+   "where": {
+    "e": [
+     -1000000.0,
+     -2600
+    ]
+   }
+  },
+  {
+   "modern": "W Mclean Ave",
+   "drawn": true,
+   "note": "printed west of Robey Street (lettered Coblentz); T-3896's later-street rule is the North Division's",
+   "where": {
+    "e": [
+     -1000000.0,
+     -2600
+    ]
+   }
+  },
+  {
+   "modern": "N Ashland Ave",
+   "drawn": true,
+   "note": "printed unlettered from North Avenue up to Clybourn Place; T-3896's later-street rule holds north of it, where the river's low ground lies",
+   "where": {
+    "n": [
+     2680,
+     3330
+    ]
+   }
+  }
+ ],
+ "carry": [
+  {
+   "modern": "N Western Ave",
+   "name": "Western Avenue"
+  }
+ ]
+}

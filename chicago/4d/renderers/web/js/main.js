@@ -24,10 +24,13 @@ import * as THREE from 'three';
  *  aspect, see resize()). Named because the framing rule reads it too. */
 const H_FOV_DEG = 76;
 const DEG = Math.PI / 180;
-/** T-3816: free roam through the Great Fire starts here, three minutes before the barn catches. */
-const FIRE_ROAM_FROM = '1871-10-08T20:57';
+/** T-3816: free roam through the Great Fire starts here, five minutes before the barn is drawn
+ *  catching (fire-clock.js BARN_CATCH, 8:55), so the clock's words and the flames agree. */
+const FIRE_ROAM_FROM = '1871-10-08T20:50';
 /** T-3893: where After the fire opens when its data has not loaded yet (after-fire.js AFTER_START). */
 const AFTER_ROAM_START = '1871-10-11T10:00';
+/** The fire roam's clock ends here (fire-clock.js CLOCK_TO); a later fire time is After the fire's. */
+const FIRE_ROAM_TO = '1871-10-10T04:00';
 
 import { createBoot, createCheckpoint, yieldToPaint } from './boot-phases.js';
 import { createForecast, createNetMeter, expectedBytes } from './boot-forecast.js';
@@ -73,7 +76,9 @@ import { createTouchBackend, prefersTouch } from './controls/touch.js';
 import { createGamepadBackend } from './controls/gamepad.js';
 import { controller } from './controls/controller-profile.js';
 import { mountControllerSetup, mountControllerHud } from './controls/controller-ui.js';
-import { createNearbyMenu } from './nearby-menu.js';
+import { createNearbyMenu, renderNearby, rowsSignature, splitTitle } from './nearby-menu.js';
+import { iconSvg } from './menu-icons.js';
+import { formatDistance } from './units.js';
 import { viewportSize } from './viewport.js';
 import { isStandaloneHeadset, vrScale } from './controls/xr-detect.js'; // T-3627: the session half loads where a headset is offered
 import { createWindowMode, windowAt, toLocal as toLocalLL } from './controls/window.js';
@@ -119,14 +124,15 @@ import { createWharves } from './wharves.js';
 import { createWorkingBank } from './working-bank.js';
 import { createBoats } from './boats.js';
 import { createVessels } from './vessels.js';
-import { insideDeck } from './deck-surface.js';
+import { hasLandingDeck, insideDeck } from './deck-surface.js';
 import { mountHumans, useFightMotions } from './humans.js';
 import { createCrowd } from './crowd.js';
 import { createFireCrowd } from './fire-crowd.js';
 import { createHumanDuties } from './human-duties.js';
-import { createHumanDays, createDayRouter, clearWayOf, JAUNT_LOCALS } from './human-days.js';
+import { createHumanDays, createDayRouter, clearWayOf, standOutOf, JAUNT_LOCALS } from './human-days.js';
 import * as humanTasks from './human-tasks.js';
 import { createJauntHosts } from './jaunt-hosts.js';
+import { standOk, pickStand } from './jaunt-start.js'; // the teen playtest: a jaunt stop faces what it names
 import { createHumanSpacing, BODY_R_M } from './human-spacing.js';
 import { suitWords, bodyOf } from './human-menswear.js'; // T-3553: a man's card names his suit
 import { createHouseBarriers, BARRIER_STAND_M } from './house-barriers.js';
@@ -134,6 +140,8 @@ import { createInteractions, createInteractKey, actionStyle, isDoorAction } from
 import { createMetFoundWatch, placeIndex, sceneTitle, metFound } from './met-found.js';
 import { createFollow } from './follow.js';
 import { createPeopleLook } from './people-look.js';
+import { nearestFigure, personWins } from './figure-pick.js';
+import { createPersonAttention } from './person-attention.js';
 import { createNameCards, cardTheme, gradeOf, nameCardGrades } from './name-cards.js';
 import { supportsTownTransport } from './transport-scenes.js';
 import { createWells } from './wells.js';
@@ -147,6 +155,7 @@ import { t, applyStrings, LANG } from './strings/index.js';
 import './strings/arrival.js';
 import './strings/navigator.js'; // T-3571: the mute keys' titles
 import { createFlags } from './flags.js';
+import { createWeatherView, isWeatherSetting } from './weather-view.js';
 import { createFortGates, gatesOnRoute } from './fort-gates.js';
 import { createHouseDoors, registerDoorPlans } from './house-doors.js';
 import { floorDecks, stairSurface } from './house-floors.js';
@@ -176,13 +185,14 @@ import { createTravel, PACES } from './travel.js';
 import { createSkyline } from './flight-clearance.js'; // T-3734
 import { mountPeople } from './people.js';
 import { openPictureViewer } from './pictures.js';
+import { directoryBusinesses, directoryRecord } from './directory-businesses-1871.js';
 import { firmCrosswalk, mountBusinesses } from './businesses.js';
 import { createEvidenceHub } from './evidence.js';
 import { parseNavLink, createNavHistory } from './nav-link.js';
 import { createNavigator, PHONE_MAX_PX } from './navigator.js';
 import { paintAbout } from './about.js';
 import { createResearcherMode } from './researcher.js';
-import { createTour } from './tour.js';
+import { createTour, theName } from './tour.js';
 import { createTourOverlay } from './tour-overlay.js';
 import { markTerms } from './term-tips.js';
 import { createRoamTip } from './roam-tip.js';
@@ -203,7 +213,8 @@ import { isoOf as fireMapIsoOf, minutesOf as fireMapMinutesOf } from './fire-map
 import { loadModernStreets } from './modern-streets.js';
 import { resolveSharpness } from './sharpness.js';
 import { createFrameGovernor, GOVERNOR } from './frame-governor.js';
-import { isWeakDesktop, resolveAntialias, resolvePacing, describeDrawing } from './graphics-settings.js'; // T-3736
+import { createSharpen, sharpenWanted } from './sharpen.js';
+import { isWeakDesktop, resolveAntialias, resolvePacing, describeDrawing, resolveSharpen } from './graphics-settings.js'; // T-3736
 import { mountPacingRead } from './pacing-read.js';
 import { decide as deviceChoice, profileDevice, readCached as cachedDeviceProfile } from './device-profile.js';
 import { advanceGust, syncGustUniform } from './wind-gust.js';
@@ -214,6 +225,7 @@ import { withStory } from './tale-actions.js'; // T-3627: the teller itself (tal
 import { reducedMotion, motionQuery } from './motion.js'; // T-3671: the one motion choice
 import { installDisposalSafeCompilation, warmBeforeDraw } from './program-warm.js';
 import { createFreezeSpinner } from './freeze-spinner.js'; // a ring under the crosshair while a frame runs long
+import { createTransitRide } from './transit-ride.js'; // T-3978: board the 1871 trains, horse cars and omnibuses
 // T-3732 (docs/SITE-BUDGET.md § 4s): a layer the scene does not list is never downloaded. Each
 // of these factories, handed no data base, returns its empty layer and nothing else, so until
 // T-3732 the 1835 first visit fetched 0.16 MB of 1904 code (the street grid, parkway elms, gas
@@ -1941,6 +1953,7 @@ const loadSound = (early = false) => (api.soundReady ??= import('./sound.js')
       // T-3865: 1871's fire, crowd and bell (city-audio.js), read only by that layer.
       groundAt: (e, n) => api.terrain?.surfaceHeight?.(e, n),
       get city1871() { return YEAR === '1871' ? cityHeard1871() : null; } }),
+    walls: () => api.soundWalls ?? null, // T-4037: heard through the walls between
     workEnvironment: () => {
       const time = api.timeOfDay?.current, [h, m] = String(time?.hhmm ?? '').split(':').map(Number);
       return { scene: YEAR, date: time?.date, hour: Number.isFinite(h) ? h + (m || 0) / 60 : null,
@@ -2400,6 +2413,10 @@ async function boot() {
   };
   const governor = createFrameGovernor({ tier: detailLevel, weak: bootPacing === 'fast',
     enabled: bootPacing !== 'fixed', onChange: (state) => paintDrawing(state) });
+  // T-4038: a contrast-adaptive sharpen (sharpen.js) on a frame the governor draws below
+  // the Sharpness above, so the stretch to the window costs less of the town's detail.
+  const sharpen = createSharpen(renderer);
+  let sharpenOn = resolveSharpen(readStoredSettings().sharpen, params.get('sharpen'));
   function applySharpness(value) {
     if (value !== undefined) {
       graphicsQuality = value;
@@ -2734,9 +2751,12 @@ async function boot() {
     // cells identical so a same-asset Balanced -> Light switch stays culled.
     spatialCells: inspectionLod && detailLevel !== 'full' ? { cellM: 4, heightM: 2 } : null,
     lowSpec: lowMem,
-    // T-3312: the colour twins are cut only for a tier below `full`, which is the
-    // only place they are drawn; a desktop at `full` carries none of them.
-    colourTwins: detailLevel !== 'full', farColourTier,
+    // The ordinary 1871 scene keeps its authored building batches across tier
+    // switches. Prepare its existing Light twins regardless of the starting tier.
+    // farColourTier still selects when these representations may be drawn.
+    colourTwins: YEAR === '1871' || detailLevel !== 'full', farColourTier,
+    coarseTwins: YEAR === '1871',
+    farColourMaxPixels: YEAR === '1871' ? 1.5 : undefined,
     glass: glassForDetail(detailLevel, GLASS_REQUEST),
     checkpoint: bootCheckpoint,
     onProgress: (done, total) => bootController.progress('buildings', done, total),
@@ -2878,12 +2898,16 @@ async function boot() {
   // projected past them), so Prairie Avenue reads in full colour against a sketch of the
   // city around it. Each gives way to any placed structure whose footprint it touches.
   // Built before the parkway elms, which draw its trees as their own (T-2833).
-  let contextCity = await createContext({
+  const buildCityContext = (level, diagnostics, splitNearTiles = true) => createContext({
     dataBase: layerBase('context'), sceneId: loaded.scene.id ?? YEAR, terrain, footprints,
-    confidence, problems: layerProblems('context'), detail: detailLevel,
+    confidence, problems: diagnostics, detail: level, splitNearTiles,
     // T-3944: a scene that lays its railways (data/railway/<scene>.json) drops the context's own rail strips
     trackLaid: Boolean(layerBase('railway')),
   });
+  // A native touch Light boot keeps the kit's original tile batches: finer culling
+  // creates over twenty thousand more Three meshes for the same 1871 rows.
+  const nativeTouchLight = coarse && detailLevel === 'light';
+  let contextCity = await buildCityContext(detailLevel, layerProblems('context'), !nativeTouchLight);
   scene3d.add(contextCity.group);
   api.contextCity = contextCity;
   // T-3654: bridge surfaces share the walker’s deck contract; nearby context
@@ -3106,7 +3130,14 @@ async function boot() {
     // shows that year on the chip, not the town's; the town's comes back after.
     const year = iso ? m[1] : String(loaded.scene.id ?? m[1]);
     const yearEl = document.querySelector('#year-badge .badge-year');
-    if (yearEl && yearEl.textContent !== year) yearEl.textContent = year;
+    if (yearEl && yearEl.textContent !== year) {
+      // The teen playtest, 2026-12-05: a jaunt's hop to another year (1812 → 1804) is flashed on
+      // the arrival's odometer (year-hop.js), not changed quietly on the chip.
+      const was = yearEl.textContent;
+      let hopping = false; try { hopping = !!jauntRuntime?.state?.jaunt && api.ready; } catch { hopping = false; }
+      if (hopping && /^\d{4}$/.test(was)) void import('./year-hop.js').then((m) => m.showYearHop(was, year)).catch(() => {});
+      yearEl.textContent = year;
+    }
     const badge = document.getElementById('year-badge');
     const label = badge?.getAttribute('aria-label');
     if (label) badge.setAttribute('aria-label', label.replace(/^\d{1,2} [A-Z][a-z]+( \d{4})?/, (_, y) => `${spokenDay(shown)}${y ? ` ${year}` : ''}`));
@@ -3243,6 +3274,15 @@ async function boot() {
   // T-3377: `own` is the visitor's Season; `held` is a jaunt's, set for the outing and
   // given back by api.season.restore() (a choice made by hand ends the hold).
   const seasonState = { season: 'summer', date: null, treesShown: seasonPref.treesShown, own: seasonPref.season, held: null };
+  // T-3863 (the owner, 2026-12-05: "it says i am at before the fire and the date is not right"):
+  // Before the fire is the town on the visitor's own Season's day (8 October in the fall,
+  // 15 July in summer), so its card names that day, as the chip does, not a fixed 8 October.
+  const beforeRoamDay = () => timeNavMod.dayWords(seasonDate(seasonState.own, loaded.scene.target_date) || loaded.scene.target_date, LANG);
+  function paintBeforeRoam() {
+    if (String(YEAR) !== '1871') return;
+    const sub = document.querySelector('.welcome-actions[data-roams="3"] #home-roam > span');
+    if (sub) sub.textContent = beforeRoamDay();
+  }
   let structuresSeasoned = false;
   let seasonPlants = async () => null;
   /**
@@ -3318,6 +3358,7 @@ async function boot() {
     else world.setSun({ date: day, time: world.resolveTime(timeState.own, day).hhmm });
     paintChipDay(timeState.transient?.date);
     paintTime();
+    paintBeforeRoam();
     contextCity.setSeason?.(s);
     // T-3553: the people's season dress (humans.js), once they are mounted.
     api.humans?.setSeason?.(s);
@@ -3611,13 +3652,17 @@ async function boot() {
     detail: detailLevel, coarse: coarse || lowMem, humans: () => api.humans ?? null,
     getPeople: () => peopleDirectory.load(), hour: sunHourNow, season: () => api.season?.current ?? 'summer',
     pilot: () => api.pilot ?? helmUnloaded, date: () => world.sunDate ?? null,
+    // Kevin, 2026-12-04 ("make sure we can pilot and drive boats in 1871"): the 1871 port's hulls
+    // are taken out past its quays and through its swing bridges, her hands aboard with her.
+    city: () => api.contextCity ?? null,
+    people: () => (api.humans ? { humans: api.humans, hands: (id) => api.fleetHands?.get(id) ?? [], decks: api.fleetDecks } : null),
   });
   scene3d.add(vessels.group);
   for (const thing of vessels.things) interactions.add(thing);
   api.vessels = vessels;
   /** Where a visitor stepping off a boat can be put down: a deck, or dry ground outside every wall. */
   const standableAt = (e, n) => {
-    if (decks.some((d) => insideDeck(e, n, d.pts))) return true;
+    if (hasLandingDeck(decks, e, n)) return true;
     if (terrain.isWater(e, n)) return false;
     if (api.router?.built) return !api.router.blockedAt(e, n);
     return !footprints.some((f) => insideDeck(e, n, f.pts));
@@ -4173,6 +4218,21 @@ async function boot() {
       Object.assign(row, got[i].value, { node: null, instanceId: null, sourceReleased: false });
     });
   };
+  function keepDetail(layer, error, wanted, retained) {
+    const message = `Could not load ${wanted} detail; keeping ${retained}. ${error.message}`;
+    problems.push(`${layer} detail: ${message}`);
+    console.error(`[4D Chicago] ${message}`);
+    hud.say(message, 9000);
+    // The level kept is stored, so the next visit does not walk into the same failure.
+    // T-3542: and it is marked as kept, not chosen (the owner, 2026-11-10: fine "as long as
+    // you tell the user that you are stepping it down"): the loading screen's device line
+    // says so until the visitor picks a Scene detail again (hud.js clears the mark).
+    hud.settings.detail = retained;
+    hud.settings.detailKept = { wanted, kept: retained };
+    const select = document.getElementById('s-detail');
+    if (select) select.value = retained;
+    try { window.localStorage.setItem('chicago4d.settings', JSON.stringify(hud.settings)); } catch { /* optional */ }
+  }
   const inspectionSwitch = inspectionLod ? createLatestDetailSwitch({
     initial: detailLevel,
     async prepare(level) {
@@ -4317,6 +4377,7 @@ async function boot() {
       void standingHorses.setTier(level);
       void api.townTransport?.setTier(level);
       api.trafficCards?.setTier(level);
+      api.weather?.setTier(level);
       applyShadowTier(level);
       applyFurnitureReach(level);
       applyGroundDetailReach(level);
@@ -4333,21 +4394,30 @@ async function boot() {
       hud.say(`${level[0].toUpperCase()}${level.slice(1)} detail loaded.`);
     },
     discard: discardDetail,
-    onError(error, wanted, retained) {
-      const message = `Could not load ${wanted} detail; keeping ${retained}. ${error.message}`;
-      problems.push(`Glessner v4 detail: ${message}`);
-      console.error(`[4D Chicago] ${message}`);
-      hud.say(message, 9000);
-      // The level kept is stored, so the next visit does not walk into the same failure.
-      // T-3542: and it is marked as kept, not chosen (the owner, 2026-11-10: fine "as long as
-      // you tell the user that you are stepping it down"): the loading screen's device line
-      // says so until the visitor picks a Scene detail again (hud.js clears the mark).
-      hud.settings.detail = retained;
-      hud.settings.detailKept = { wanted, kept: retained };
-      const select = document.getElementById('s-detail');
-      if (select) select.value = retained;
-      try { window.localStorage.setItem('chicago4d.settings', JSON.stringify(hud.settings)); } catch { /* optional */ }
+    onError: (error, wanted, retained) => keepDetail('Glessner v4', error, wanted, retained),
+  }) : null;
+  const citySwitch = YEAR === '1871' ? createLatestDetailSwitch({
+    initial: detailLevel,
+    async prepare(level) {
+      const diagnostics = [];
+      const city = await buildCityContext(level, diagnostics);
+      if (diagnostics.length) { city.dispose?.(); throw Error(diagnostics.join('; ')); }
+      return city;
     },
+    commit(city) {
+      api.tunnels1871?.cutStreets(city.group);
+      city.group.visible = contextCity.group.visible;
+      if (fireState.engine?.iso) city.setSignsBurnt?.((e,n) => fireState.engine.treeBurnt(e,n));
+      afterRoam.detailAt = null;
+      scene3d.add(city.group);
+      scene3d.remove(contextCity.group);
+      contextCity.dispose?.();
+      api.contextCity = contextCity = city;
+      structuresSeasoned = false;
+      void applySeason(seasonState.season);
+    },
+    discard: city => city.dispose?.(),
+    onError: (error, wanted, retained) => keepDetail('1871 city', error, wanted, retained),
   }) : null;
   async function applyDetail(level) {
     if (inspectionSwitch) {
@@ -4357,10 +4427,16 @@ async function boot() {
       await Promise.all([streetTrees.setDetail(detailLevel), frontYards.setDetail(detailLevel)]);
       return changed;
     }
-    if (!DETAIL[level] || level === detailLevel) return;
+    if (!DETAIL[level]) return;
+    if (citySwitch) {
+      await citySwitch.set(level);
+      if (citySwitch.current !== level) return false;
+    }
+    if (level === detailLevel) return;
     detailLevel = level;
     paintDrawing();
     contextCity.setDetail?.(level);
+    vessels.setDetail?.(level);
     blackbox.log('detail', { to: level });
     residency?.setTier(level);
     BUDGET.triangles = sceneDetailLevels[level].triangles;
@@ -4395,6 +4471,7 @@ async function boot() {
     void standingHorses.setTier(level);
     void api.townTransport?.setTier(level);
     api.trafficCards?.setTier(level);
+    api.weather?.setTier(level);
     // The sun's half of the level takes effect on THIS frame rather than after
     // the replanting: it costs nothing to apply, and a visitor who turns the
     // setting down on a machine that is struggling should get the cheap half of
@@ -4614,7 +4691,7 @@ async function boot() {
     })).filter((l) => l.name);
   })();
   const eraWhere = createWhere({ streets, grid: streetGrid?.grid ?? null, lines: contextStreetLines,
-    junctions: contextCity?.junctions?.() ?? [] });
+    junctions: contextCity?.junctions?.() ?? [], fronts: contextCity?.directoryFaces?.() ?? [] });
   const navigation = createNavigation({
     root: hudRoot, terrain, registry: loaded.registry, streets, year: loaded.scene.id ?? YEAR, where: eraWhere,
     // T-3896: 1871's streets are its context city's, so the maps draw them and its houses.
@@ -4695,6 +4772,10 @@ async function boot() {
   // T-3553: people dress for the season the visitor chose (a summer lawn, a winter velvet).
   api.humans.setSeason?.(api.season?.current ?? 'summer');
   let nearbyMenu = null;
+  // Kevin, 2026-12-04: "you should go to the examine card when you click examine not after an
+  // interaction". Greet from the Nearby menu greets and stays on the menu's row; only Examine
+  // opens the card. Greeted with no menu up (a jaunt's host, a script), the card opens as before.
+  const greetCard = (actor) => { if (!nearbyMenu?.active) api.humans.select(actor.id); };
   api.humans.on('open', ({ personId, approach }) => {
     if (!api.people || (approach && hud.settings.walkUpCards !== true)) return;
     // T-3521 (the owner, 2026-11-08: "when you click and select someone i think that person
@@ -4775,6 +4856,14 @@ async function boot() {
       api.roadHeight1871 = (e, n) => api.contextCity?.viaductHeight?.(e, n) ?? roadHeight(e, n);
       // T-3553: and the river's hands their places aboard the hulls and on the swing bridges.
       const placed = placeTown1871(inside, api.contextCity, { vesselPlaces: (id) => api.fleetDecks?.places(id) ?? null });
+      // Each moored hull's own hands, for the helm to take with her (fleet-helm.js).
+      api.fleetHands = new Map();
+      for (const entry of inside.people ?? []) {
+        const vessel = entry.work_door ? inside.workplaces?.[entry.work]?.vessel : null;
+        if (!vessel) continue;
+        if (!api.fleetHands.has(vessel)) api.fleetHands.set(vessel, []);
+        api.fleetHands.get(vessel).push(entry.person);
+      }
       doors = placed.doors;
       api.town1871 = placed.census;
       if (placed.census.dropped) layerProblems('humans').push(`town-1871: ${placed.census.dropped} of ${placed.census.households} households have no walk near their place and are not drawn`);
@@ -4815,13 +4904,23 @@ async function boot() {
           placement: { local_e: 0, local_n: 0, heading_deg: 0, anchor: 'terrain' }, provenance: entry.provenance ?? null } };
     };
     const dayClear = clearWayOf(footprints.concat(lodgeWalls), { barriers: houseBarriers });
+    // T-3553: a place a day or the crowd stands someone is never inside a building (a ring about a
+    // door or a muster point laid half through the wall): moved out to the nearest clear place.
+    const outOfWalls = standOutOf(footprints.concat(lodgeWalls), { margin_m: BODY_R_M,
+      ok: (q) => !houseBarriers?.near(q.e, q.n, BARRIER_STAND_M) });
+    const standPlace = (q) => (houseBarriers ? houseBarriers.clearOf(q.e, q.n, BARRIER_STAND_M, (r) => dayClear(r, r)) : null) ?? outOfWalls(q);
+    standPlace.clear = outOfWalls.clear;
+    api.standPlace = standPlace;
     const workActors = new Set();   // T-3553: drawn at their work by work-activity.js, not human-tasks.js
     api.days = createHumanDays({ humans: api.humans, three: THREE, hour: sunHour, date: () => world.sunDate ?? null,
       doors, interactions, inside, spawn,
+      // T-3553: a 1904 household takes turns out of its door, three at a time (prairie_people.py
+      // OUT_AT_ONCE); a talk at its hour calls no fourth out of it.
+      householdOut: String(YEAR) === '1904' ? 3 : Infinity,
       // T-3553: the kinds of work a span's words name, so people at work do it (human-tasks.js);
       // not the one whose work work-activity.js draws with its own kit and hands.
       tasks: { ...humanTasks, skip: (id) => workActors.has(id) },
-      openCard: (actor) => api.humans.select(actor.id),
+      openCard: greetCard,
       openResident: (id) => openPersonCard(id),
       held: (actor) => !!api.houseErrands?.get(actor.id)?.running,
       despawn: (actor) => api.humans?.remove?.(actor.id),
@@ -4839,7 +4938,7 @@ async function boot() {
       // T-3573: someone who stepped out for Find or Follow walks on while the visitor follows.
       followed: (actor) => !!api.follow?.personId && api.follow.personId === (actor.personId ?? actor.id),
       // T-3554: every place a day stands someone, clear of every stair (and of a building).
-      standClear: houseBarriers ? (q) => houseBarriers.clearOf(q.e, q.n, BARRIER_STAND_M, (r) => dayClear(r, r)) : null,
+      standClear: standPlace,
       // T-3556: 1835's town is thousands under its roofs, so more of them are out about the
       // visitor at once; fewer on a lighter detail (a phone), never none (people are core).
       residentsNear: ['1835', '1871'].includes(daysScene) ? ({ full: 8, balanced: 6 }[detailLevel] ?? 4) : 3,
@@ -4855,8 +4954,9 @@ async function boot() {
     // T-3555 (owner, 2026-11-12: "a living town at a phone's cost"): the town's people beyond
     // the built figures, the middle distance as instanced shared bodies and the far as cards
     // from one atlas (crowd.js). It reads who is out from the day above and draws nobody built.
-    api.crowd = createCrowd({ humans: api.humans, days: api.days, renderer, tier: detailLevel,
+    api.crowd = createCrowd({ humans: api.humans, days: api.days, renderer, tier: detailLevel, scene: daysScene,
       heightAt: (e, n) => figureGround(e, n), problems: layerProblems('humans'), run: daysScene === '1871',
+      standable: api.standPlace ? (e, n) => api.standPlace.clear({ e, n }) : null,
       assetIds: [...new Set([...(inside?.people ?? []).map((x) => x.asset_id),
         ...(api.humans.records ?? []).map((r) => r.appearance?.asset_id)].filter(Boolean))] });
     scene3d.add(api.crowd.group);
@@ -4886,13 +4986,16 @@ async function boot() {
     // with distance as the street's other sounds, and anyone greeted answers, in the stock voice
     // for their kind (street-talk.js). T-3553 (the owner, 2026-11-30, 1871: "when i walk up to just
     // a couple people i hear crowd noises not a discussion"): 1871 too, from 1904's recorded words.
-    if (daysScene === '1904' || daysScene === '1871') {
+    // 2026-12-03 ("cast street voices for the other years"): 1812 and 1835 too, whose people have
+    // no street lines but tell their stories and answers aloud (build_street_talk.mjs TALES_ONLY).
+    if (['1904', '1871', '1812', '1835'].includes(daysScene)) {
       void import('./street-talk.js').then(({ createStreetTalk }) => {
         api.streetTalk = createStreetTalk({ scene: daysScene, base: new URL('street/', resolveBases().dataBase),
           humans: api.humans, days: api.days, hour: sunHour, season: () => api.humans?.season ?? null,
           visitor: () => (walker.state.flying ? null : { e: walker.state.e, n: walker.state.n }),
           ear: () => camera.position,
           speech: () => api.sound?.speech ?? null,
+          walls: () => api.sound?.walls ?? null, // T-4037: heard through the walls between
           // Nobody speaks over a jaunt's voice, nor while a story or question card is open; and in
           // 1871 nobody chats on the fire night or in the ruins after it (city-audio.js has the
           // night's shouting and hush; the recorded words are an ordinary day's).
@@ -4931,7 +5034,7 @@ async function boot() {
     // T-3554: anyone standing in a stair steps out of it (never into a building).
     clearOf: houseBarriers ? (e, n) => houseBarriers.clearOf(e, n, BODY_R_M,
       (q) => !(api.router?.built && api.router.blockedAt(q.e, q.n))) : null,
-    keepOut: lodgeWalls });
+    keepOut: lodgeWalls, more: () => api.jauntStage?.cast ?? null });
   // T-3553 (owner, 2026-11-14: "you should not see inside people's heads and bodies"): every
   // drawn figure is solid to the visitor on foot, who slides round them (walker.js).
   // T-3945: and the 1871 trains, standing and running, are solid too (discs along each car).
@@ -4966,7 +5069,7 @@ async function boot() {
   api.houseErrands = createHouseErrands({ days: api.days, humans: api.humans, houseDoors, interactions,
     visitor: () => (walker.state.flying ? null : { e: walker.state.e, n: walker.state.n }),
     eye: () => camera.getWorldPosition(new THREE.Vector3()),
-    openCard: (actor) => api.humans.select(actor.id),
+    openCard: greetCard,
     // T-3444: asked for at his door, he can walk the visitor round the house or into the
     // court — by the router's ways (made below), to the Meet the Glessner House stands —
     // the visitor walking with him (follow.js, made later still).
@@ -4977,6 +5080,28 @@ async function boot() {
       else if (api.follow?.personId === actor.personId) api.follow.stop('arrived');
     },
     groundAt: (e, n) => figureGround(e, n), problems: layerProblems('humans') });
+
+  // T-3978 (Kevin, 2026-12-03: "impossible to board trains in 1871 because they are moving and you
+  // click or you try to hit interact and you never get a board oppy", and "the omnibus ... could not
+  // board that"): Board follows the nearest train, horse car or omnibus as it moves (transit-ride.js);
+  // it is in the Nearby menu first, on the Interact key, and a click on the car offers it.
+  const transitRide = createTransitRide({
+    // The steam trains are boarded, ridden and driven by train-ride-1871.js (T-3945) once it is up;
+    // this one boards them only until then, and the horse cars and omnibuses always.
+    sources: () => [api.trainRide ? null : api.trains1871, api.horseRailway].filter((x) => typeof x?.boardable === 'function'),
+    say: (text) => hud.say(text),
+    standable: (e, n) => (api.router?.built ? !api.router.blockedAt(e, n) : true),
+    onBoard: (on) => {
+      if (!on) return;
+      api.travel?.stop?.('board');
+      if (api.follow?.active) api.follow.stop('board');
+      if (nearbyMenu?.active) nearbyMenu.close();
+    },
+  });
+  interactions.add(transitRide.thing);
+  api.transitRide = transitRide;
+  api.transitUnderAim = (point = null) => transitUnderAim(point);
+
   // Read only the small route table at boot. Actual occupied assets and full
   // rendered-ground/collision readings begin after the visitor approaches a circuit.
   api.townTransport = null;
@@ -5058,7 +5183,7 @@ async function boot() {
       hour: () => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; },
       date: () => world.sunDate ?? null,
       hidden: () => confidence.hidden.reconstructed || !shownLayers.vehicles,
-      visitor: () => (walker.state.flying ? null : walker.state),
+      visitor: () => (walker.state.flying || api.transitRide?.aboard ? null : walker.state),
       blockers: () => [...(api.townTransport?.footprintsAhead?.([0, 1.5], .2) ?? []), ...(api.riding?.obstacles?.() ?? [])],
     }).then((rail) => {
       // T-3898: the lines, the omnibus runs and the departure points on the minimap and the Map
@@ -5071,6 +5196,7 @@ async function boot() {
   // steam railways' trains, standing in the yards and running in and out of the depots
   // (trains-1871.js). Read without holding up the boot.
   api.trains1871 = null;
+  api.trainRide = null;
   if (String(YEAR) === '1871') {
     import('./trains-1871.js').then(({ mountTrains1871 }) => mountTrains1871({
       dataBase: bases.dataBase, confidence, problems, coarse: lowMem,
@@ -5078,9 +5204,33 @@ async function boot() {
       hour: () => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; },
       hidden: () => confidence.hidden.reconstructed || !shownLayers.vehicles,
       trackLaid: Boolean(layerBase('railway')),
-    })).then((trains) => { if (trains) { api.trains1871 = trains; scene3d.add(trains.group); } })
-      .catch((error) => { problems.push(`trains: ${error.message}`); });
+    })).then((trains) => {
+      if (!trains) return null;
+      api.trains1871 = trains; scene3d.add(trains.group);
+      // T-3945 ride (owner, 2026-12-01: "I need to be able to board and ride or drive any of the
+      // trains"): Interact by a coach boards it, by an engine climbs into the cab, by a train on the
+      // move waves it down; in the cab the movement keys are the throttle and brake (train-ride-1871.js).
+      return import('./train-ride-1871.js').then(({ createTrainRide }) => {
+        const ride = createTrainRide({
+          trains, confidence,
+          // on a horse car or an omnibus (transit-ride.js) the visitor is offered no train, as in the air
+          visitor: () => ({ e: walker.state.e, n: walker.state.n, y: walker.state.eyeY, bearing: walker.bearingDeg, flying: walker.state.flying || !!api.transitRide?.aboard }),
+          standable: standableAt,
+          groundAt: (e, n) => walker.surfaceAt?.(e, n) ?? terrain.surfaceHeight(e, n),
+          walkEye: () => WALK.eyeHeight,
+          say: (text) => hud.say(text),
+          onBoard: (on) => {
+            if (!on) return;
+            api.travel?.stop?.('train');
+            if (api.follow?.active) api.follow.stop('train');
+          },
+        });
+        for (const thing of ride.things) interactions.add(thing);
+        api.trainRide = ride;
+      });
+    }).catch((error) => { problems.push(`trains: ${error.message}`); });
   }
+
 
   // T-3560 (owner, 2026-11-17: "definite prioritize the horse riding"): a saddle horse near
   // where the walk begins in each year, mounted with Interact and ridden with the movement keys
@@ -5132,6 +5282,20 @@ async function boot() {
     api.personSettings = wirePersonSettings({ doc: document, person, year: YEAR, portrait, tints: COMPLEXION_TINT, eyes: EYE_COLOUR,
       photoTown: { humans: () => api.humans, position: () => walker.state, year: YEAR, storage: safeStorage() } });
     person.onChange(() => { void api.riding?.reseat?.(); });
+    // The teen playtest (2026-12-05): "the character creator, which kids would love, is buried in
+    // Settings › You". A visitor with no person of their own yet is offered it once on Home; Make
+    // or Not now (or any change to the person) puts the offer away for good. It never blocks play.
+    const maker = document.getElementById('nav-maker');
+    const OFFERED = 'chicago4d.person.offered';
+    const store = safeStorage();
+    const kept = (k) => { try { return store?.getItem(k) ?? null; } catch { return null; } };
+    if (maker && api.personSettings && kept(person.catalog?.storage_key ?? 'chicago4d.person') === null && kept(OFFERED) === null) {
+      const putAway = () => { maker.hidden = true; try { store?.setItem(OFFERED, '1'); } catch { /* shown again next visit */ } };
+      document.getElementById('nav-maker-go')?.addEventListener('click', () => { putAway(); void api.personSettings?.openCreator?.(); });
+      document.getElementById('nav-maker-later')?.addEventListener('click', putAway);
+      person.onChange(() => { if (!maker.hidden) putAway(); });
+      maker.hidden = false;
+    }
   })().catch((error) => { problems.push(`person: ${error.message}`); });
 
   /** A structure's ground position in local ENU metres — footprint centroid where
@@ -5248,10 +5412,34 @@ async function boot() {
     }
     return null;
   })();
+  // T-3993: the places the town draws as layers (tunnel entrances, depots, docks, bridges, parks),
+  // each with its stand (tools/build_goto_places.mjs). Go to works without them.
+  const gotoPlaces = await (async () => {
+    try {
+      const res = await fetch(new URL(`goto/${loaded.scene.id}.json`, bases.dataBase), { cache: 'no-cache' });
+      return res.ok ? res.json() : null;
+    } catch { return null; }
+  })();
+  const readDirectoryFile = async path => {
+    try {
+      const res = await fetch(new URL(path, bases.dataBase));
+      return res.ok ? await res.json() : null;
+    } catch { return null; }
+  };
+  const directoryRows = String(loaded.scene.id) === '1871' ? await (async () => {
+    const [directory, catalog, directoryPeople, placements] = await Promise.all([
+      contextCity?.businessDirectory ?? readDirectoryFile('context/1871/directory_fronts.json'),
+      contextCity?.businessCatalog ?? readDirectoryFile('context/1871/business_catalog.json'),
+      readDirectoryFile('sidecars/1871/business_people.json'),
+      contextCity?.businessPlacements ?? readDirectoryFile('context/1871/business_placements.json')
+    ]);
+    return directoryBusinesses(directory, catalog, directoryPeople, contextCity?.businessFronts, placements);
+  })() : [];
   const destinations = createDestinations({
+    directoryRows,
     scene: loaded.scene, index: loaded.index, registry: loaded.registry, people,
     businesses: api.businessIndex, positionOf: structurePosition,
-    standFor: framing, router, terrain,
+    standFor: framing, router, terrain, places: gotoPlaces,
   });
   api.destinations = destinations;
   const hud = createHud({
@@ -5320,6 +5508,8 @@ async function boot() {
         applyPacing(resolvePacing(hud.settings, weakDesktop));
       } else if (key === 'antialias') {
         paintDrawing();
+      } else if (key === 'sharpen') {
+        sharpenOn = resolveSharpen(value, params.get('sharpen'));
       } else if (key === 'detail') {
         crashGuard.chosen('detail');
         applyDetail(value);
@@ -5332,6 +5522,9 @@ async function boot() {
         api.ring?.apply(value, hud.settings.bugKey);
       } else if (key === 'clouds') {
         if (world.clouds) world.clouds.enabled = value !== false;
+      } else if (isWeatherSetting(key)) {
+        // T-4035: Settings › Show › Weather, decided again and shown on the next frame.
+        api.weather?.refresh();
       } else if (key === 'overviewMap') {
         navigation.setMapVisible(value);
       } else if (key === 'streetNames') {
@@ -5378,6 +5571,12 @@ async function boot() {
   });
   // T-3900: Settings › Expert research › Clouds in the sky, remembered off.
   if (hud.settings.clouds === false && world.clouds) world.clouds.enabled = false;
+  // T-4035: the weather (weather-view.js): rain and snow round the eye, the clouds' cover,
+  // and the wind in the plants, the flags and the wind you hear. A jaunt (or the fire roam)
+  // that holds the hour or the season holds the weather to its words (weather.js).
+  api.weather = createWeatherView({ scene: scene3d, renderer, world, flags, settings: hud.settings,
+    held: () => !!timeState.transient || !!seasonState.held, tier: detailLevel });
+  hud.weatherStatus?.(api.weather);
 
   // Carry an arrival choice even when browser storage is unavailable.
   if (arrivalSoundSettings) {
@@ -5423,23 +5622,25 @@ async function boot() {
       const css = getComputedStyle(document.documentElement);
       return cardTheme((k) => css.getPropertyValue(k), document.documentElement.dataset.skin ?? '');
     },
-    list: () => {
-      const out = [];
-      for (const a of api.humans?.actors ?? []) {
-        if (a.identity?.kind !== 'person' || !a.instance?.interaction?.selectable) continue;
-        const name = a.person?.name ?? null;
-        if (name) out.push({ key: a.id, actor: a, name, personId: a.personId, grade: gradeOf(a.person) });
-      }
-      for (const m of api.jauntStage?.named ?? []) if (m.name) out.push(m);
-      // T-3816: and the fire night's scenes about the visitor in free roam.
-      for (const m of api.fireScenes?.named ?? []) if (m.name) out.push(m);
-      // T-3863: and the burnt district's people in the days after.
-      for (const m of api.afterScenes?.named ?? []) if (m.name) out.push(m);
-      // T-3780: and classmates walking the town with the visitor, by first name.
-      for (const m of api.classmates?.named ?? []) if (m.name) out.push(m);
-      return out;
-    },
+    list: () => namedFigures(),
   });
+  /** Every named figure drawn about the visitor: the town's, the stages', the classmates'. */
+  function namedFigures() {
+    const out = [];
+    for (const a of api.humans?.actors ?? []) {
+      if (a.identity?.kind !== 'person' || !a.instance?.interaction?.selectable) continue;
+      const name = a.person?.name ?? null;
+      if (name) out.push({ key: a.id, actor: a, name, personId: a.personId, grade: gradeOf(a.person) });
+    }
+    for (const m of api.jauntStage?.named ?? []) if (m.name) out.push(m);
+    // T-3816: and the fire night's scenes about the visitor in free roam.
+    for (const m of api.fireScenes?.named ?? []) if (m.name) out.push(m);
+    // T-3863: and the burnt district's people in the days after.
+    for (const m of api.afterScenes?.named ?? []) if (m.name) out.push(m);
+    // T-3780: and classmates walking the town with the visitor, by first name.
+    for (const m of api.classmates?.named ?? []) if (m.name) out.push(m);
+    return out;
+  }
   scene3d.add(api.nameCards.group);
   // A new appearance (Settings › Machine, or the dial) draws every card again in its colours.
   new MutationObserver(() => api.nameCards?.refresh()).observe(document.documentElement,
@@ -5813,22 +6014,32 @@ async function boot() {
   // or chimney ... you should fly over or around"): what a flight must clear. Every drawn
   // structure's whole box (chimneys, towers, cresting) over its footprint, and the context
   // city's stand-ins, indexed once and again only when the drawn set changes.
+  // Each drawn structure's box in the world: its top, its foot and its plan rectangle (T-3734; T-4037
+  // reads the tops too, for the walls the town's sounds are heard through).
+  function drawnBoxes() {
+    const corner = new THREE.Vector3(), out = new Map();
+    for (const [id, box] of Object.entries(buildings.instanceBounds())) {
+      const matrix = buildings.matrixOf(id);
+      if (!matrix) continue;
+      let top = -Infinity, bottom = Infinity;
+      const rect = [];
+      for (const [x, z] of [[box.min[0], box.min[2]], [box.max[0], box.min[2]], [box.max[0], box.max[2]], [box.min[0], box.max[2]]]) {
+        corner.set(x, box.max[1], z).applyMatrix4(matrix); top = Math.max(top, corner.y); rect.push([corner.x, -corner.z]);
+        corner.set(x, box.min[1], z).applyMatrix4(matrix); bottom = Math.min(bottom, corner.y);
+      }
+      out.set(id, { top, bottom, rect });
+    }
+    return out;
+  }
+  const drawnStamp = () => `${Object.keys(buildings.instanceBounds()).length}|${contextCity?.census?.buildings ?? 0}|${contextCity?.group?.uuid ?? ''}`;
   const skyline = createSkyline({
     ground: (e, n) => walker.surfaceAt?.(e, n) ?? terrain.surfaceHeight(e, n),
-    stamp: () => `${Object.keys(buildings.instanceBounds()).length}|${contextCity?.census?.buildings ?? 0}|${contextCity?.group?.uuid ?? ''}`,
+    stamp: drawnStamp,
     sources: () => {
       const outlines = new Map();
       for (const f of footprints) { if (!outlines.has(f.id)) outlines.set(f.id, []); outlines.get(f.id).push(f.pts); }
-      const corner = new THREE.Vector3(), list = [];
-      for (const [id, box] of Object.entries(buildings.instanceBounds())) {
-        const matrix = buildings.matrixOf(id);
-        if (!matrix) continue;
-        let top = -Infinity, bottom = Infinity;
-        const rect = [];
-        for (const [x, z] of [[box.min[0], box.min[2]], [box.max[0], box.min[2]], [box.max[0], box.max[2]], [box.min[0], box.max[2]]]) {
-          corner.set(x, box.max[1], z).applyMatrix4(matrix); top = Math.max(top, corner.y); rect.push([corner.x, -corner.z]);
-          corner.set(x, box.min[1], z).applyMatrix4(matrix); bottom = Math.min(bottom, corner.y);
-        }
+      const list = [];
+      for (const [id, { top, bottom, rect }] of drawnBoxes()) {
         const own = outlines.get(id);
         // A structure with no walls of its own (a bridge, a pen) counts only where it stands tall.
         if (own) for (const pts of own) list.push({ pts, top });
@@ -5839,6 +6050,47 @@ async function boot() {
     },
   });
   api.skyline = skyline;
+  // T-4037 (the owner, 2026-12-06, from The Dark Mod's sound through areas and portals): the walls
+  // the town's sounds are heard through (sound-walls.js). The buildings' outlines and tops, the
+  // stockades as enclosures, each structure's doors and gates from Interact, a covered tunnel and a
+  // closed cab as places of their own; the 1871 city's own index for its thousands of rows.
+  void import('./sound-walls.js').then(({ createSoundWalls, openness }) => {
+    const pointOf = (at) => (Array.isArray(at) ? { e: at[0], n: at[1] } : at && Number.isFinite(at.e) ? { e: at.e, n: at.n } : null);
+    api.soundWalls = createSoundWalls({
+      // The scene's own structures, again as their models load (their tops are the drawn boxes').
+      stamp: () => `${footprints.length}|${footprints.wallsVersion ?? 0}|${Object.keys(buildings.instanceBounds()).length}`,
+      obstacles: () => {
+        const boxes = drawnBoxes(), list = [];
+        for (const f of footprints) {
+          if (f.ground) continue;
+          list.push({ id: f.id, pts: f.pts, top: boxes.get(f.id)?.top, kind: Array.isArray(f.walls) ? 'enclosure' : 'building' });
+        }
+        return list;
+      },
+      // The context rows, apart: thousands, indexed once per context build.
+      contextStamp: () => (typeof contextCity?.footprintsNear === 'function' ? 'near' : contextCity?.group?.uuid ?? ''),
+      context: () => (typeof contextCity?.footprintsNear === 'function' ? [] : contextCity?.skyline?.() ?? []),
+      near: (e, n) => (typeof contextCity?.footprintsNear === 'function' ? contextCity.footprintsNear(e, n) : null),
+      openings: (id) => {
+        const out = [];
+        for (const t of interactions.list) {
+          if (t.structureId !== id || (t.kind !== 'door' && t.kind !== 'gate')) continue;
+          const p = pointOf(t.at);
+          if (p) out.push({ ...p, open: openness(t) });
+        }
+        return out;
+      },
+      special: (eye) => {
+        const ride = api.townTransport?.ride;
+        if (ride?.inCab) {
+          const door = ride.actor?.assembly?.door;
+          return { kind: 'cab', id: `cab:${ride.actor?.id ?? ''}`, openings: door ? [{ e: eye.e, n: eye.n, open: Number.isFinite(door.fraction) ? door.fraction : door.state === 'open' ? 1 : 0 }] : [] };
+        }
+        return api.tunnels1871?.soundPlace?.(eye) ?? null;
+      },
+      groundAt: (e, n) => terrain.surfaceHeight(e, n),
+    });
+  }).catch(() => { api.soundWalls = null; });
   travel = createTravel({
     walker, intent, hud, settings: hud.settings, router, terrain, footprints,
     focusPoint, structurePosition, clearance: skyline,
@@ -6086,10 +6338,12 @@ async function boot() {
     // under it, as a tap does, since there is no crosshair to inspect down.
     if (pointerlock.dragLook) {
       if (pointerlock.dragged) return;
+      const r = canvas.getBoundingClientRect();
+      const at = new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+      if ((popup.openId || inspectingByHand()) && switchPersonCard(at)) return;
       if (popup.openId) { popup.close(); return; }
       if (inspectingByHand()) { releaseInspect(); return; }
-      const r = canvas.getBoundingClientRect();
-      inspect(new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), { by: 'hand' });
+      inspect(at, { by: 'hand' });
       return;
     }
     // T-3614: with the mouse free, a click on a person's name card opens their card, where a
@@ -6099,6 +6353,12 @@ async function boot() {
       const ndc = new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
       if (api.nameCards.pickAt(ndc)) { inspect(ndc, { by: 'hand' }); return; }
     }
+    // The teen playtest (2026-12-05): a click on another person with a card open opens
+    // theirs at once, rather than only putting the first card away.
+    if (!pointerlock.isLocked && (popup.openId || inspectingByHand() || personCardOpen())) {
+      const r = canvas.getBoundingClientRect();
+      if (switchPersonCard(new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1))) return;
+    }
     // A click on the scene with a card open is the release (T-2954): the card goes and
     // the same click takes the look back.
     if (popup.openId) popup.close();
@@ -6106,13 +6366,15 @@ async function boot() {
     if (!pointerlock.isLocked) pointerlock.lock();
   });
 
-  // A person record may be hosted by People or Inspect. Back from either reader
-  // belongs to the Nearby visit before the older drawer handlers close the device.
-  document.addEventListener('keydown', (event) => {
-    if (!nearbyMenu?.active || event.defaultPrevented || event.key !== 'Escape' || isTyping(event.target)
+  // A card Examine opened from the Nearby menu (People, Inspect or the floating card):
+  // Esc puts it away and goes back to the menu on the right (T-3978), before the older
+  // drawer handlers close the device. A story or question card keeps its own Esc.
+  window.addEventListener('keydown', (event) => {
+    if (!nearbyMenu?.reading || event.defaultPrevented || event.key !== 'Escape' || isTyping(event.target)
+        || event.target?.closest?.('#nearby-panel, .tale-card')
         || document.querySelector('dialog[open], .pic-viewer:not([hidden])')) return;
     event.preventDefault(); event.stopPropagation(); nearbyMenu.back();
-  }, true);
+  }, { capture: true });
 
   // Escape closes an open inspection card (T-0108). Escape is ALSO the
   // browser's own pointer-lock release, which no page may intercept — so this
@@ -6131,8 +6393,11 @@ async function boot() {
   // ---- picking ---------------------------------------------------------- //
 
   // Resolve the same frontmost object for a direct pick or a deliberate Nearby request.
-  function hitUnderAim(ndc = null) {
-    let hit = buildings.pickAt(ndc, camera);
+  function hitUnderAim(ndc = null, { names = true, pad = true, box = false } = {}) {
+    // `box`: the buildings answered from their boxes alone (gpu-pick.js boxPick), no draw.
+    let hit = box ? buildings.pickAtBox(ndc, camera) : buildings.pickAt(ndc, camera);
+    // T-3978: which layer answered, for the Nearby menu's kinds (a building, a tree, a street …).
+    let layer = 'building';
     /**
      * A fence can be the thing you are aiming at. The estray pen's geometry
      * lives on the enclosure layer now (T-0051), and it is still a structure
@@ -6145,7 +6410,7 @@ async function boot() {
     const fence = enclosures.pickAt(ndc, camera);
     if (fence && (!hit || fence.distance < hit.distance)) {
       const record = loaded.registry.get(fence.id);
-      if (record) hit = { ...fence, record };
+      if (record) { hit = { ...fence, record }; layer = 'building'; }
     }
     /**
      * And so can a signboard, which is the whole function of one: it hangs a
@@ -6160,7 +6425,7 @@ async function boot() {
       // advertises rather than the roof behind it (T-1325). A later layer that
       // wins the ray — the goods at the door, the walk underfoot — replaces the
       // hit and the flag with it, which is right: that aim was not at the board.
-      if (record) hit = { ...board, record, fromSign: true };
+      if (record) { hit = { ...board, record, fromSign: true }; layer = 'building'; }
     }
     /**
      * And so can a barrel at a shop door, which is where a visitor's crosshair
@@ -6172,7 +6437,7 @@ async function boot() {
     const goods = yard.pickAt(ndc, camera);
     if (goods && (!hit || goods.distance < hit.distance)) {
       const record = loaded.registry.get(goods.id);
-      if (record) hit = { ...goods, record };
+      if (record) { hit = { ...goods, record }; layer = 'building'; }
     }
     /**
      * And so can the walk under a visitor's feet, or the board on its post at
@@ -6186,7 +6451,7 @@ async function boot() {
       // own subject — the river plank walk (T-0119) — carries its card on the
       // layer, the same arrangement the boats keep.
       const record = loaded.registry.get(frontageHit.id) ?? frontageHit.record;
-      if (record) hit = { ...frontageHit, record };
+      if (record) { hit = { ...frontageHit, record }; layer = loaded.registry.get(frontageHit.id) ? 'building' : 'street'; }
     }
     /**
      * And so can a wharf, which is the largest thing on any of these derived
@@ -6197,7 +6462,7 @@ async function boot() {
     const dock = wharves.pickAt(ndc, camera);
     if (dock && (!hit || dock.distance < hit.distance)) {
       const record = loaded.registry.get(dock.id);
-      if (record) hit = { ...dock, record };
+      if (record) { hit = { ...dock, record }; layer = 'building'; }
     }
     /**
      * And so can a boat, which is the one pickable thing here that belongs to
@@ -6207,17 +6472,17 @@ async function boot() {
      */
     const boat = boats.pickAt(ndc, camera);
     if (boat && boat.record && (!hit || boat.distance < hit.distance)) {
-      hit = { ...boat };
+      hit = { ...boat }; layer = 'boat';
     }
     // T-3510: and so can a crossing boat, with its own card the same way.
     const crossingBoat = crossings.pickAt(ndc, camera);
-    if (crossingBoat?.record && (!hit || crossingBoat.distance < hit.distance)) hit = { ...crossingBoat };
+    if (crossingBoat?.record && (!hit || crossingBoat.distance < hit.distance)) { hit = { ...crossingBoat }; layer = 'boat'; }
     const vessel = vessels.pickAt(ndc, camera);
-    if (vessel?.record && (!hit || vessel.distance < hit.distance)) hit = { ...vessel };
+    if (vessel?.record && (!hit || vessel.distance < hit.distance)) { hit = { ...vessel }; layer = 'boat'; }
     const vehicle = parkedTransport.pickAt(ndc, camera);
-    if (vehicle?.record && (!hit || vehicle.distance < hit.distance)) hit = vehicle;
+    if (vehicle?.record && (!hit || vehicle.distance < hit.distance)) { hit = vehicle; layer = 'vehicle'; }
     const horse = standingHorses.pickAt(ndc, camera);
-    if (horse?.record && (!hit || horse.distance < hit.distance)) hit = horse;
+    if (horse?.record && (!hit || horse.distance < hit.distance)) { hit = horse; layer = 'vehicle'; }
     /**
      * And so can the fort's well, which is the second thing here belonging to no
      * structure at all: a curb answers with its OWN card record, built by the
@@ -6226,10 +6491,10 @@ async function boot() {
      */
     // T-3887: and the 1871 tunnels and the crib, with their own cards.
     const tunnelHit = api.tunnels1871?.pickAt(ndc, camera);
-    if (tunnelHit?.record && (!hit || tunnelHit.distance < hit.distance)) hit = { ...tunnelHit };
+    if (tunnelHit?.record && (!hit || tunnelHit.distance < hit.distance)) { hit = { ...tunnelHit }; layer = 'tunnel'; }
     const well = wells.pickAt(ndc, camera);
     if (well && well.record && (!hit || well.distance < hit.distance)) {
-      hit = { ...well };
+      hit = { ...well }; layer = 'well';
     }
     /**
      * And so can the 1904 street grid (T-0474), whose cards belong to no structure
@@ -6239,48 +6504,48 @@ async function boot() {
      */
     const gridHit = streetGrid.pickAt(ndc, camera);
     if (gridHit && gridHit.record && (!hit || gridHit.distance < hit.distance)) {
-      hit = { ...gridHit };
+      hit = { ...gridHit }; layer = 'street';
     }
     // And a parkway elm's trunk (T-2473), with its own card.
     const treeHit = streetTrees.pickAt(ndc, camera);
     if (treeHit && treeHit.record && (!hit || treeHit.distance < hit.distance)) {
-      hit = { ...treeHit };
+      hit = { ...treeHit }; layer = 'tree';
     }
     // And a street lamp's post (T-3199), a fire hydrant (T-3201) or a wooden pole (T-3202), with its
     // own card: what it is, its grade, its pictures.
     const furnitureHit = streetFurniture.pickAt(ndc, camera);
     if (furnitureHit && furnitureHit.record && (!hit || furnitureHit.distance < hit.distance)) {
-      hit = { ...furnitureHit };
+      hit = { ...furnitureHit }; layer = 'furniture';
     }
     // And a front yard's shrub, ivy or bed (T-3203): what it is and whether a picture shows it.
     const yardHit = frontYards.pickAt(ndc, camera);
     if (yardHit && yardHit.record && (!hit || yardHit.distance < hit.distance)) {
-      hit = { ...yardHit };
+      hit = { ...yardHit }; layer = 'yard';
     }
     // And a back yard's paving, back door and steps, clothes post or crop row (T-3488).
     const backHit = backYards.pickAt(ndc, camera);
     if (backHit && backHit.record && (!hit || backHit.distance < hit.distance)) {
-      hit = { ...backHit };
+      hit = { ...backHit }; layer = 'yard';
     }
     // And a kitchen garden's bed (T-3407): what grows in it and what that rests on.
     const gardenHit = gardens.pickAt(ndc, camera);
     if (gardenHit && gardenHit.record && (!hit || gardenHit.distance < hit.distance)) {
-      hit = { ...gardenHit };
+      hit = { ...gardenHit }; layer = 'yard';
     }
     // ...and a stand-in of the context city (T-2477) answers with what it is and what it
     // rests on: a sheet's outline or a projection, and the rule its height came from.
     const contextHit = contextCity.pickAt(ndc, camera);
     if (contextHit && contextHit.record && (!hit || contextHit.distance < hit.distance)) {
-      hit = { ...contextHit };
+      hit = { ...contextHit }; layer = 'building';
     }
     // And the lakefront railway (T-2478): its ground answers with the track nearest
     // the point, or the right-of-way's own card.
     const railHit = railway.pickAt(ndc, camera);
     if (railHit && railHit.record && (!hit || railHit.distance < hit.distance)) {
-      hit = { ...railHit };
+      hit = { ...railHit }; layer = 'street';
     }
     // T-3614: a person's name card opens their card, as the person does.
-    const nameCard = api.nameCards?.pickAt(ndc);
+    const nameCard = names ? api.nameCards?.pickAt(ndc) : null;
     if (nameCard && (!hit || nameCard.depth < hit.distance)) return { kind: 'name', hit: nameCard };
     // A figure answers with its PERSON, not a card of its own (T-1788): the layer's
     // `open` event takes the visitor to the resident card the directory already draws.
@@ -6293,12 +6558,77 @@ async function boot() {
       return { kind: 'staged', hit: staged };
     }
     if (figure && (!hit || figure.distance < hit.distance)) return { kind: 'figure', hit: figure };
-    return hit ? { kind: 'record', hit } : null;
+    // The teen playtest (2026-12-05): a click or tap NEAR a person, a moving one above all,
+    // picks them before the building behind (figure-pick.js; on a click only, never a frame).
+    const near = pad ? figureNear(ndc, hit) : null;
+    if (near) return near;
+    return hit ? { kind: 'record', hit, layer } : null;
+  }
+
+  /** Every drawn figure's pick box: the town's, the stages' (both in the humans group) and the
+   *  crowd's whole walkers. A click's worth of work: a walk over the groups' children. */
+  function figureBoxes() {
+    const out = [];
+    const walkers = api.crowd?.group?.getObjectByName?.('crowd-walkers') ?? null;
+    for (const group of [api.humans?.group, walkers]) {
+      for (const root of group?.children ?? []) {
+        if (!root.visible) continue;
+        for (const box of root.children) {
+          const a = box.userData?.actor;
+          if (!a || a.proxy !== box || !a.body || a.indoors || a.disposed) continue;
+          out.push({ box, actor: a, moving: !!(a.path && !a.path.arrived && a.state === 'walking') || a.state === 'running' });
+        }
+      }
+    }
+    return out;
+  }
+  const figureRay = new THREE.Raycaster(), figureAt = new THREE.Vector3();
+  /** The person nearest a click that missed every pick box, asked again through their own
+   *  layer at a point on them; an unnamed walker of the crowd answers as `extra`. */
+  function figureNear(ndc, hit) {
+    const r = renderer.domElement.getBoundingClientRect?.();
+    const near = nearestFigure(figureBoxes(), ndc, camera, { width: r?.width || innerWidth, height: r?.height || innerHeight, touch: coarse });
+    if (!near) return null;
+    let hitY = null;
+    if (hit && Number.isFinite(hit.distance)) {
+      figureRay.setFromCamera(ndc ?? new THREE.Vector2(0, 0), camera);
+      hitY = figureRay.ray.at(hit.distance, figureAt).y;
+    }
+    if (!personWins(near, hit?.distance ?? null, hitY)) return null;
+    const at = new THREE.Vector2(near.ndc.x, near.ndc.y);
+    const staged = pickStaged(at);
+    if (staged?.actor === near.figure.actor) return { kind: 'staged', hit: staged };
+    const figure = api.humans?.pickAt(at, camera);
+    if (figure?.actor === near.figure.actor) return { kind: 'figure', hit: figure };
+    if (near.figure.actor.identity?.kind === 'extra') return { kind: 'extra', hit: { actor: near.figure.actor, distance: near.distance } };
+    return null;
   }
 
   function inspect(ndc = null, { by = 'code' } = {}) {
     blackbox.log('tap', { to: ndc ? 'point' : 'crosshair' });
     return inspectHit(hitUnderAim(ndc), by);
+  }
+
+  /** The person whose card is on screen now (Inspect's person card or the People card), or null. */
+  function shownPersonId() {
+    const shown = (n) => !!n && (n.checkVisibility?.() ?? n.offsetParent !== null);
+    const card = [...document.querySelectorAll('.insp-person-card[data-person-id]')].find(shown);
+    if (card) return card.dataset.personId || null;
+    return shown(document.querySelector('.people-card-name')) ? api.people?.state?.open ?? null : null;
+  }
+  /**
+   * The teen playtest (2026-12-05: "clicking a person while a card is open only closes the
+   * card, so it takes two clicks"): with a card open, a click on ANOTHER person opens theirs at
+   * once. A click on the same person, a building or nothing still puts the card away (T-2954).
+   * True when it opened one.
+   */
+  function switchPersonCard(ndc) {
+    const found = hitUnderAim(ndc);
+    if (!['figure', 'staged', 'name'].includes(found?.kind)) return false;
+    const id = found.hit.personId ?? null;
+    if (id && id === shownPersonId()) return false;
+    inspectHit(found, 'hand');
+    return true;
   }
 
   function inspectHit(found, by) {
@@ -6327,11 +6657,23 @@ async function boot() {
     if (found?.kind === 'figure') {
       popup.close(); api.humans.select(hit); return hit;
     }
+    // A walker of the crowd no record names (crowd-walkers.js): said so, plainly.
+    if (found?.kind === 'extra') {
+      popup.close(); hud.say("Someone in the crowd. We don't have a name for them."); return hit;
+    }
     if (!hit) {
       popup.close();
-      hud.say('Nothing there — aim at a building');
+      hud.say('Nothing there. Try a person or a building.');
       return null;
     }
+    // T-4007: an 1871 context building's occupancy loads on the first pick; a card drawn
+    // before it landed is filled in place and drawn again where it is still open.
+    const refill = contextCity?.occupancyFor?.(hit.record);
+    if (refill) void refill.then((changed) => {
+      if (!changed) return;
+      if (handInspect?.id === hit.record.id) openBuilding(hit.record.id, { record: hit.record });
+      else if (popup.openId === hit.record.id) popup.show(hit.record, { fromSign: !!hit.fromSign });
+    }).catch(() => {});
     // Layer-owned records (streets, lamps, tunnels, boats) use the same Inspect reader.
     if (by === 'hand' && openBuilding(hit.record.id, { record: hit.record })) return hit;
     popup.show(hit.record, { fromSign: !!hit.fromSign });
@@ -6354,7 +6696,16 @@ async function boot() {
   // the town so WASD still walks, E and a click aim at the town as usual, and walking out of
   // the person's reach puts it away. Clicking or tabbing into it makes it the visitor's own.
   function inspectRecord(id) {
-    return (handInspect?.id === id && handInspect.record) || loaded.registry.get(id);
+    const record = (handInspect?.id === id && handInspect.record) || loaded.registry.get(id);
+    if (record || !id?.startsWith('business_1871_')) return record;
+    const row = destinations.byId('business', id.slice('business_1871_'.length));
+    return row?.directory ? directoryRecord(row) : null;
+  }
+  function inspectBusiness(id) {
+    const row = destinations.byId('business', id);
+    if (!row?.directory) return false;
+    const record = directoryRecord(row);
+    return !!openBuilding(record.id, { record });
   }
   function openBuilding(id, { person = null, photo = null, approach = false, record = loaded.registry.get(id) } = {}) {
     if (!record?.sidecar || !navigatorUi?.has?.('inspect')) return pick(id);
@@ -6674,6 +7025,8 @@ async function boot() {
     const plan = api.days?.outing?.(target.id, { loop: outingLoop });
     const label = target.label ?? plan?.name ?? 'They';
     if (!plan?.ok) { hud.say(`${label}: ${plan?.why ?? 'not out in town now'}`); return false; }
+    // The teen playtest: said plainly before the walk to their door, not only on arrival.
+    hud.say(`${label} ${label === 'They' ? 'are' : 'is'} inside right now`);
     const come = () => {
       const r = plan.start();
       if (!r.ok) { hud.say(`${label}: ${r.why}`); return; }
@@ -6724,7 +7077,7 @@ async function boot() {
   // stop takes the visitor on from wherever they followed them to. Every other Go to is the
   // visitor leaving the jaunt to explore, as before.
   function goToTarget(target, { keepJaunt = false } = {}) {
-    if (jauntRuntime?.state.jaunt && !keepJaunt) jauntRuntime.explore();
+    if (jauntRuntime?.state.jaunt && !keepJaunt && !destinations.byId(target?.kind, target?.id)?.directory) jauntRuntime.explore();
     // Explicit coordinate viewpoints predate the shared picker and are used by
     // the scene measurement harness. Named picker rows still resolve strictly.
     if (!target?.id && target?.kind === 'intersection'
@@ -6734,6 +7087,11 @@ async function boot() {
     }
     // T-3404: a person asked for by name (Find this person) is found where they are in town;
     // a card's "Go to where they lived/worked" names that place and goes there instead.
+    // The teen playtest (2026-12-05: Go to "Alanson Hogan" landed by a log house with no
+    // Alanson in sight): a person's row in Go to (group `people`) goes to the PERSON, as Find
+    // does; the house they lived or worked at is where they are looked for when not out.
+    const goToRow = target?.kind === 'person' && target.group === 'people';
+    if (goToRow) target = { ...target, home: target.home ?? target.lives_at ?? target.works_at ?? null, lives_at: null, works_at: null };
     const findInTown = target?.kind === 'person' && target.lives_at == null && target.works_at == null;
     const anchor = findInTown ? api.townTransport?.driverAnchorForPerson(target.id) : null;
     if (anchor) {
@@ -6797,10 +7155,31 @@ async function boot() {
       }
       if (!target.home) { hud.say('No clear place beside this person'); return false; }
     }
+    // The teen playtest: out in town but not yet a whole figure (the crowd draws them down the
+    // street): set down a few metres from where they are, facing them; the crowd hands them over
+    // as a whole figure as the visitor arrives (crowd.js, human-days.js `materialize`).
+    const drawn = findInTown && !figure ? api.crowd?.placeOf?.(target.id) : null;
+    if (drawn && Number.isFinite(drawn.e) && Number.isFinite(drawn.n)) {
+      for (const r of [3, 4.5, 6, 9]) for (let k = 0; k < 8; k++) {
+        const e = drawn.e + Math.sin(k * Math.PI / 4) * r, n = drawn.n + Math.cos(k * Math.PI / 4) * r;
+        if (router.blockedAt(e, n) || api.houseBarriers?.near?.(e, n, BODY_R_M)) continue;
+        const face = (Math.atan2(drawn.e - e, drawn.n - n) * 180 / Math.PI + 360) % 360;
+        api.townTransport?.cancelDriverApproaches();
+        return travel.go({ kind: 'intersection', local_e: e, local_n: n, yaw_deg: face, label: target.label ?? 'Person' },
+          { onArrive: () => target.then?.() });
+      }
+    }
     // T-3521: someone not out in town now (indoors, or not drawn at this detail) is found at
-    // their door: the card's Find goes to the house they are in, and says so.
+    // their door: the card's Find goes to the house they are in, and says so plainly, set down
+    // outside the door facing it (never inside the house) where a door of it is known.
     if (findInTown && target.home && loaded.registry.has(target.home)) {
-      hud.say(`${target.label ?? 'They'}: at home now`);
+      hud.say(`${target.label ?? 'They'} ${target.label ? 'is' : 'are'} not out in town right now`);
+      const knock = interactions.list.find((t) => t.kind === 'door' && t.structure === target.home && t.door?.step && !/:back$/.test(t.door.id ?? ''));
+      const stand = knock ? doorStand({ step: { e: knock.door.step.local_e, n: knock.door.step.local_n }, outward_deg: knock.door.outward_deg }, target.home) : null;
+      if (stand) {
+        api.townTransport?.cancelDriverApproaches();
+        return travel.go({ kind: 'intersection', ...stand, label: target.label ?? 'Person' }, { onArrive: () => target.then?.() });
+      }
       return goToTarget({ kind: 'structure', id: target.home }, { keepJaunt });
     }
     const resolved = destinations.resolve(target);
@@ -6810,6 +7189,7 @@ async function boot() {
         if (!draws('residents')) { void openPersonCard(row.id); return true; }
         hud.setPanel(true); hud.selectTab('people'); api.people?.open?.(row.id); return true;
       }
+      if (row?.directory) return inspectBusiness(row.id);
       if (row?.kind === 'business' && !row.derived_from) { openBusiness(row.id); return true; }
       if (row?.kind === 'business' && row.derived_from === 'structure') {
         // A fallback firm owns no separate register card; its source building does.
@@ -6823,6 +7203,7 @@ async function boot() {
     // The building's card then opens on its Photos tab with that picture large (the owner,
     // 2026-11-07: "pop open the photo in the card ... see the larger version and be able to
     // open in new window").
+    if (resolved.directory) return travel.go({ ...resolved, kind: 'place' }, { onArrive: () => inspectBusiness(resolved.id) });
     if (resolved.kind === 'photo') {
       return travel.go(resolved, { onArrive: () => {
         void api.fromSpot?.(resolved.of, resolved.picture);
@@ -6873,6 +7254,40 @@ async function boot() {
     }
     return true;
   }
+  /**
+   * The teen playtest, 2026-12-05 (jaunt-start.js): a jaunt is set down at a stop the way Go to
+   * would, and then, if that stand is far off, in the reeds or behind another building, moved to
+   * one near the stop's building, on dry ground and in clear view of it, and turned to face it.
+   */
+  const WET_GROUND = /marsh|wet_prairie|sedge/;
+  const DRY_WAYS = new Set(['sidewalk', 'track', 'deck', 'crossing']);
+  function placeJauntStop(target) {
+    if (!spawnAtDestination(target)) return false;
+    const id = target?.kind === 'structure' ? target.id : null, centre = id ? structurePosition(id) : null;
+    if (!centre) return true;
+    try {
+      const fp = footprints.find((f) => f.id === id);
+      const r = fp?.pts?.length ? Math.max(...fp.pts.map(([e, n]) => Math.hypot(e - centre.e, n - centre.n))) : 6;
+      const front = router.frontage?.(id, centre);
+      const subject = { e: centre.e, n: centre.n, r, front_deg: Number.isFinite(front?.bearing) ? ((front.bearing / DEG) + 360) % 360 : null };
+      const wet = (e, n) => WET_GROUND.test(String(api.flora?.zoneAt?.(e, n) ?? '')) && !DRY_WAYS.has(router.classAt?.(e, n));
+      const clear = (a, b) => router.clearView?.(a.e, a.n, b.e, b.n, id) ?? true;
+      const w = walker.state;
+      let stand = { e: w.e, n: w.n };
+      if (!standOk(stand, subject, { clear, wet })) {
+        const better = pickStand(subject, { blocked: (e, n) => router.blockedAt(e, n), clear, wet });
+        if (better) stand = better;
+      }
+      const aim = focusPoint(id);
+      const to = aim ? { e: aim.x, n: -aim.z } : centre;
+      const yaw = ((Math.atan2(to.e - stand.e, to.n - stand.n) / DEG) + 360) % 360;
+      walker.teleport({ local_e: stand.e, local_n: stand.n });
+      const eye = walker.state, flat = Math.max(Math.hypot(to.e - eye.e, to.n - eye.n), 0.1);
+      const pitch = aim ? THREE.MathUtils.clamp(Math.atan2(aim.y - eye.eyeY, flat) / DEG, -10, 18) : 0;
+      walker.teleport({ local_e: eye.e, local_n: eye.n, yaw_deg: yaw, pitch_deg: pitch });
+    } catch (err) { console.warn('[jaunt] stand', err?.message ?? err); }
+    return true;
+  }
 
   // ---- gate ------------------------------------------------------------- //
 
@@ -6908,7 +7323,7 @@ async function boot() {
   // the town in free roam. Its bar (fire-clock-view.js) and arithmetic (fire-clock.js) load on
   // first use; Leave puts the fire out and gives back the scene's own hour.
   const fireRoam = { bar: null, opening: false, edges: null, sky: { m: null, at: 0 }, scenes: null };
-  async function openFireRoam({ at = null, place = null, rate = 1 } = {}) {
+  async function openFireRoam({ at = null, place = null, rate = null, keepJaunt = false } = {}) {
     if (String(YEAR) !== '1871' || fireRoam.opening) return false;
     fireRoam.opening = true;
     try {
@@ -6917,8 +7332,9 @@ async function boot() {
       const { mountFireClockBar } = fireView;
       fireRoam.view = fireView; // T-3893: the time window borrows the bar's burn-through words
       fireClockMod = clockMod; // T-3893: the time navigator reads the night's span and moments
-      // A jaunt runs its own fire hours: the clock is free roam's.
-      if (jauntRuntime?.state.jaunt) jauntRuntime.explore();
+      // A jaunt runs its own fire hours: the clock is free roam's. (One just finished, its
+      // last card still up, keeps the card: `keepJaunt`, from jauntHandoff.)
+      if (jauntRuntime?.state.jaunt && !keepJaunt) jauntRuntime.explore();
       // T-3863: the days after give way to the night itself.
       afterRoam.bar?.close();
       const anchorAt = (id) => (Array.isArray(loaded.scene.anchors) ? loaded.scene.anchors.find((a) => a.id === id) : null) ?? null;
@@ -6935,7 +7351,8 @@ async function boot() {
       };
       stand(place ? anchorAt(place) : null);
       const startMin = at ? fireMinutes(at) : (minute() ?? fireMinutes(clockMod.FIRE_START));
-      await setMinute(startMin, { rate });
+      // The playtest of 2026-12-05: at real time the fire takes 26 hours; it opens fast (fire-clock.js DEFAULT_RATE).
+      await setMinute(startMin, { rate: rate ?? clockMod.DEFAULT_RATE });
       fireRoam.bar?.close();
       navigatorUi?.dock();
       // T-3893: inside the time window, which is the roam's one window.
@@ -6959,14 +7376,15 @@ async function boot() {
             if (m === null || !fireState.engine || typeof contextCity?.streetRows !== 'function') return null;
             const engine = fireState.engine;
             fireRoam.edges ??= clockMod.createEdgeFinder({ rows: contextCity.streetRows(), catchAt: (e, n) => engine.catchMinute(e, n) });
-            const where = fireRoam.edges.edge({ e: walker.state.e, n: walker.state.n }, m, clockMod.edgeAhead(engine.rate));
+            const where = fireRoam.edges.edge({ e: walker.state.e, n: walker.state.n }, m, clockMod.edgeAhead(engine.rate),
+              { fireAt: (e, n) => engine.nearestAlightAt?.(e, n) ?? null });
             if (where) stand(where);
             return where;
           },
         },
         standingNow: () => clockMod.standing(api.fire.stateAt(walker.state.e, walker.state.n), minute(),
           { alightM: fireState.engine?.nearestAlight?.(walker.state.e, walker.state.n) ?? null }),
-        onLeave: () => { fireRoam.bar = null; fireRoam.scenes?.release(); if (!afterRoam.opening) void api.fire.set(null); },
+        onLeave: () => { fireRoam.bar = null; fireRoam.scenes?.release(); if (!afterRoam.opening) { void api.fire.set(null); giveBackSeason(); } },
         // The owner, 2026-11-28: distances as Settings has them (Imperial or Metric).
         units: () => hud.settings.units,
       });
@@ -6994,13 +7412,32 @@ async function boot() {
   // streamed team a stage takes is built for it at any hour, wherever the visitor is), saddle
   // horses for the castmates who ride (T-3560: Wells, the surgeon's mate, 1812; T-3816: the fire
   // night's riders), and a team's load alight (T-3815), drawn by the Great Fire once it is up.
+  // T-3830: the fire department's engines, hose and streams (fire-engines.js), loaded with the
+  // first stage that dresses a team as one; until it is up a stage asks again each frame.
+  let fireKit = null, fireKitLoading = null;
+  const fireEngines = {
+    get PIPE_M() { return fireKit?.PIPE_M ?? 1.05; },
+    want() {
+      fireKitLoading ??= import('./fire-engines.js').then(({ createFireEngines }) => {
+        fireKit = createFireEngines({ parent: api.humans?.group ?? scene3d, groundAt: (e, n) => terrain.surfaceHeight(e, n), tier: () => api.humans?.tier ?? 'full' });
+      }).catch(() => { fireKitLoading = null; });
+      return fireKit;
+    },
+    dress: (actor, kind) => fireEngines.want()?.dress(actor, kind) ?? null,
+    hose: (spec) => fireEngines.want()?.hose(spec) ?? null,
+    stream: () => fireEngines.want()?.stream() ?? null,
+    pipe: () => fireEngines.want()?.pipe() ?? null,
+  };
   function stageTown() {
     return {
+      engines: fireEngines,
       teams: { get: (id) => api.townTransport?.actorById?.(id) ?? null,
         load: (ids = []) => { for (const id of ids) void api.townTransport?.stageWant?.(id)?.catch?.(() => {}); void api.townTransport?.ready?.()?.catch?.(() => {}); },
         release: (id) => api.townTransport?.stageRelease?.(id) },
       horses: { create: (spec) => api.riding?.stageHorse?.(spec) ?? null },
-      burning: { add: (fn) => fireState.engine?.alight?.(fn) ?? null },
+      burning: { add: (fn) => fireState.engine?.alight?.(fn) ?? null,
+        // T-3917: a stage's powder going off at its second (city-fire.js blastNow).
+        blast: (id) => fireState.engine?.blastNow?.(id) ?? false },
     };
   }
   async function startFireScenes() {
@@ -7017,36 +7454,63 @@ async function boot() {
     // front of me"): a plan made again lets the last one's stage go as its people go (`drain`:
     // those out walk on in at a front, the rest stay until out of sight), beside the new one's;
     // only a jump, or leaving the roam, takes them away at once.
-    const fs = { stage: makeStage(), plan: null, seq: 0, since: 0, finder: null, draining: [], from: null,
-      release() { fs.stage.release(); for (const d of fs.draining) d.release(); fs.draining = []; fs.plan = null; },
+    // T-3830 (restoring T-3816's, lost in a merge on 2026-11-29; the owner, 2026-11-29: "add anything
+    // you may have had there that is not already in free roam"): the Great Fire jaunt's own scene at a
+    // stop's place in its hour, in a stage of its own (fire-scenes.js stopAt): the student telling's, read once.
+    const stopStage = makeStage();
+    const jauntDoc = fetch(new URL('sidecars/1871/jaunts/the-great-fire.json', resolveBases().dataBase))
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    // T-3830: free roam's own fire scenes beside the stops' (fire-scenes.js roamScenes).
+    const roamDoc = fetch(new URL('fire/1871_scenes.json', resolveBases().dataBase))
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const anchorOf = (id) => (Array.isArray(loaded.scene.anchors) ? loaded.scene.anchors.find((a) => a.id === id) : null) ?? null;
+    const fs = { stage: makeStage(), stopStage, plan: null, seq: 0, since: 0, finder: null, draining: [], from: null, stops: null, stop: null,
+      release() { fs.stage.release(); stopStage.release(); for (const d of fs.draining) d.release(); fs.draining = []; fs.plan = null; fs.stop = null; },
       update(dt) {
         const engine = fireState.engine;
-        if (!fireRoam.bar || !engine || jauntRuntime?.state.jaunt) { if (fs.plan || fs.draining.length) fs.release(); return; }
+        if (!fireRoam.bar || !engine || jauntRuntime?.state.jaunt) { if (fs.plan || fs.stop || fs.draining.length) fs.release(); return; }
         fs.since += dt;
         if (fs.since >= 1) {
           fs.since = 0;
           fs.finder ??= typeof contextCity?.streetRows === 'function' ? scenesMod.createStreetFinder(contextCity.streetRows()) : null;
-          const at = { visitor: { e: walker.state.e, n: walker.state.n }, minute: engine.minute, catchAt: (e, n) => engine.catchMinute(e, n), finder: fs.finder };
+          // T-3830: the bridges' ends where the engines draft from the river after the Water Works burns.
+          fs.banks ??= typeof contextCity?.bridgeDecks === 'function' && typeof terrain.isWater === 'function'
+            ? scenesMod.riverBanks(contextCity.bridgeDecks(), (e, n) => terrain.isWater(e, n),
+              typeof contextCity.containsBuilding === 'function' ? (e, n) => !contextCity.containsBuilding(e, n, 0.6) : null) : null;
+          const at = { visitor: { e: walker.state.e, n: walker.state.n }, minute: engine.minute, catchAt: (e, n) => engine.catchMinute(e, n), finder: fs.finder, banks: fs.banks };
           const jumped = !fs.from || Math.hypot(at.visitor.e - fs.from.e, at.visitor.n - fs.from.n) > 40;
           fs.from = at.visitor;
           if (jumped) { for (const d of fs.draining) d.release(); fs.draining = []; }
-          if (!scenesMod.planHolds(fs.plan, { ...at, clock: fs.stage.clock })) {
-            fs.plan = scenesMod.planScenes({ ...at, seq: ++fs.seq });
+          if (!fs.stops) void Promise.all([jauntDoc, roamDoc]).then(([doc, roam]) => { fs.stops ??= [...scenesMod.stopScenes(doc, anchorOf), ...scenesMod.roamScenes(roam)]; });
+          const stop = scenesMod.stopAt(fs.stops, { visitor: at.visitor, minute: at.minute, current: fs.stop?.id ?? null });
+          if ((stop?.id ?? null) !== (fs.stop?.id ?? null)) {
+            fs.stop = stop; fs.plan = null;
+            if (stop) {
+              stopStage.sync({ id: `fire-stop:${stop.id}:${++fs.seq}`, stage: stop.stage }, { arrived: true });
+              if (stop.caption) hud.say(stop.caption, 6000);
+            } else stopStage.release();
+          }
+          const only = fs.stop ? (fs.stop.teams ? 'none' : 'traffic') : null;
+          if (!scenesMod.planHolds(fs.plan, { ...at, clock: fs.stage.clock }) || (fs.plan.only ?? null) !== only) {
+            fs.plan = scenesMod.planScenes({ ...at, seq: ++fs.seq, only });
             if (fs.stage.active && !jumped) { fs.stage.drain(); fs.draining.push(fs.stage); fs.stage = makeStage(); }
             if (fs.plan.stage) fs.stage.sync(fs.plan, { arrived: true }); else fs.stage.release();
           }
         }
         fs.stage.update(dt);
+        stopStage.update(dt);
         for (const d of fs.draining) d.update(dt);
         if (fs.draining.length) fs.draining = fs.draining.filter((d) => d.active);
       },
     };
     fireRoam.scenes = fs;
     api.fireScenes = {
-      pick: (ray) => fs.stage.pick(ray), meet: (hit, v) => fs.stage.meet(hit, v),
-      get named() { return fs.stage.named; }, get plan() { return fs.plan; },
+      pick: (ray) => { const a = fs.stage.pick(ray), b = stopStage.pick(ray); return a && b ? (a.distance <= b.distance ? a : b) : a ?? b; },
+      meet: (hit, v) => fs.stage.meet(hit, v) || stopStage.meet(hit, v),
+      get named() { return [...fs.stage.named, ...stopStage.named]; }, get plan() { return fs.plan; },
       snapshot: () => ({ plan: fs.plan ? { id: fs.plan.id, kind: fs.plan.kind, why: fs.plan.why ?? null, dm: fs.plan.dm ?? null, street: fs.plan.street ?? null,
-        movers: (fs.plan.stage?.teams ?? []).map((t) => t.mover) } : null, ...fs.stage.snapshot(), draining: fs.draining.length }),
+        only: fs.plan.only ?? null, draft: fs.plan.draft ?? null, movers: (fs.plan.stage?.teams ?? []).map((t) => t.mover) } : null, ...fs.stage.snapshot(), draining: fs.draining.length,
+        stop: fs.stop ? { id: fs.stop.id, ...stopStage.snapshot() } : null }),
       update: (dt) => fs.update(dt),
     };
   }
@@ -7067,14 +7531,14 @@ async function boot() {
   const afterDoc = () => afterRoam.docLoading ??= fetch(new URL('fire/1871_after.json', resolveBases().dataBase))
     .then((r) => { if (!r.ok) throw Error(`after the fire: ${r.status}`); return r.json(); })
     .catch((err) => { afterRoam.docLoading = null; console.warn('[after fire] not drawn:', err?.message ?? err); return null; });
-  async function openAfterFire({ at = null, place = 'court-house' } = {}) {
+  async function openAfterFire({ at = null, place = 'court-house', keepJaunt = false } = {}) {
     if (String(YEAR) !== '1871' || afterRoam.opening) return false;
     afterRoam.opening = true;
     try {
       const [{ mountAfterFireBar }, mod, { isoOf: fireIso, minutesOf: fireMinutes }, { createFireRuins }, doc] = await Promise.all([
         import('./after-fire-view.js'), import('./after-fire.js'), import('./fire-map.js'), import('./fire-ruins.js'), afterDoc()]);
       if (!doc) return false;
-      if (jauntRuntime?.state.jaunt) jauntRuntime.explore();
+      if (jauntRuntime?.state.jaunt && !keepJaunt) jauntRuntime.explore();
       // The night's clock gives way to the days after (its Leave does not put the fire out here),
       // and a bar already up is closed before the time is set (its Leave neither).
       fireRoam.bar?.close();
@@ -7139,7 +7603,37 @@ async function boot() {
     fireState.engine?.setCellars?.(null);
     api.streetFurniture?.setBurnt?.(null);
     if (!jauntRuntime?.state.jaunt) api.humans?.releaseCrowd?.();
-    if (!fireRoam.opening && !afterRoam.opening) void api.fire.set(null);
+    if (!fireRoam.opening && !afterRoam.opening) { void api.fire.set(null); giveBackSeason(); }
+  }
+  // T-3863 (the owner, 2026-12-05: "i left the great fire and then it says i am at before the fire
+  // and the date is not right"): a jaunt left while the city burns (End, its last card, Look
+  // around) stays on the fire night, in The Great Fire roam at the fire's minute where the visitor
+  // stands (a fire time past the roam's clock, in After the fire). The jaunt's October season
+  // goes on with it; leaving the roam for Before the fire gives the visitor's own season back,
+  // so the chip's day and the roam marked Now always agree. Any other jaunt gives its light back.
+  function jauntHandoff() {
+    if (String(YEAR) !== '1871' || fireRoam.opening || afterRoam.opening || fireRoam.bar || afterRoam.bar) return false;
+    const iso = api.fire.time();
+    if (!iso || iso < FIRE_ROAM_FROM) return false;
+    const opened = iso < FIRE_ROAM_TO ? openFireRoam({ rate: 1, keepJaunt: true }) : openAfterFire({ at: iso, place: null, keepJaunt: true });
+    // A roam that could not open gives the jaunt's hour and season back, as the jaunt would have.
+    void opened.then((ok) => { if (!ok && !fireRoam.bar && !afterRoam.bar) { void api.fire.set(null, { light: false }).then(() => api.timeOfDay.restore()); giveBackSeason(); } },
+      () => { void api.fire.set(null, { light: false }).then(() => api.timeOfDay.restore()); giveBackSeason(); });
+    return true;
+  }
+  /** Out of a roam into the town: a season a jaunt left held goes back to the visitor's, unless a jaunt is taking over. */
+  function giveBackSeason() {
+    if (roamsYield) return;
+    const outing = jauntRuntime?.state;
+    if (outing?.jaunt && !['menu', 'outcome'].includes(outing.phase)) return;
+    void api.season.restore().then(() => paintBeforeRoam());
+  }
+  // A jaunt starting (or resumed) takes the clock: any roam open closes first, its season left to the jaunt.
+  let roamsYield = false;
+  function roamsYieldToJaunt() {
+    if (!fireRoam.bar && !afterRoam.bar) return;
+    roamsYield = true;
+    try { fireRoam.bar?.close(); afterRoam.bar?.close(); } finally { roamsYield = false; }
   }
   // The sky follows the day clock when it runs: relit every half hour of fire time, at most every two seconds.
   api.fire.onFire((iso) => {
@@ -7157,7 +7651,8 @@ async function boot() {
     if (afterRoam.scenes || !api.humans) return;
     const stage = createJauntStage({ humans: api.humans, parent: api.humans.group, tier: () => api.humans?.tier ?? 'full',
       eye: () => camera.getWorldPosition(new THREE.Vector3()), view: () => camera, bier: createBier,
-      goods: { create: createGoods, cord: createCord, mattress: createMattress, spec: (kind) => GOODS[kind] ?? null } });
+      goods: { create: createGoods, cord: createCord, mattress: createMattress, spec: (kind) => GOODS[kind] ?? null },
+      engines: stageTown().engines });
     const as = { stage, plan: null, seq: 0, since: 0, finder: null,
       release() { stage.release(); as.plan = null; },
       update(dt) {
@@ -7244,7 +7739,7 @@ async function boot() {
       fireBtn.hidden = false;
       fireBtn.addEventListener('click', () => {
         if (!api.welcome?.enter('spawn')) return;
-        void openFireRoam({ at: FIRE_ROAM_FROM, place: 'fire_oleary_barn', rate: 1 });
+        void openFireRoam({ at: FIRE_ROAM_FROM, place: 'fire_oleary_barn' });
       });
       const actions = fireBtn.closest('.welcome-actions'), head = document.getElementById('welcome-roams-head');
       const roamBtn = document.getElementById('home-roam');
@@ -7267,14 +7762,15 @@ async function boot() {
             tab.className = 'welcome-roam-tab'; tab.textContent = t('afterfire.roamTab');
             strong.replaceChildren(full, tab);
           }
-          const sub = roamBtn?.querySelector(':scope > span');
-          if (sub) sub.textContent = t('afterfire.beforeSub');
+          paintBeforeRoam();
           if (!fireBtn.querySelector('.menu-icon')) fireBtn.insertAdjacentHTML('afterbegin', iconSvg('night', 22));
           if (!afterBtn.querySelector('.menu-icon')) afterBtn.insertAdjacentHTML('afterbegin', iconSvg('day', 22));
           words(fireBtn, t('afterfire.fire'), t('afterfire.fireSub'));
           words(afterBtn, t('afterfire.welcome'), t('afterfire.welcomeSub'));
           if (head) head.textContent = t('afterfire.roams');
         }).catch(() => {});
+        // T-3863: Before the fire from Home is that roam: a fire or after-fire roam still open closes.
+        roamBtn?.addEventListener('click', () => { if (api.welcome?.state === 'world') { fireRoam.bar?.close(); afterRoam.bar?.close(); } });
         afterBtn.hidden = false;
         afterBtn.addEventListener('click', () => {
           if (!api.welcome?.enter('spawn')) return;
@@ -7296,7 +7792,9 @@ async function boot() {
   const chipEl = () => document.getElementById('year-badge');
   const sunMinute = () => timeNavMod.minutesOf(world.sunTime) ?? 0;
   // (The jaunt runtime is declared further down this boot: read before it is, nobody holds the hour.)
-  const jauntHolds = () => { try { return !!jauntRuntime?.state.jaunt && !fireRoam.bar && !afterRoam.bar; } catch { return false; } };
+  // A jaunt parked at Home (menu) or finished (outcome) holds nothing: the teen playtest,
+  // 2026-12-05, found the chip still reading JAUNT after Finish, and a tap on it did nothing.
+  const jauntHolds = () => { try { const rs = jauntRuntime?.state; return !!rs?.jaunt && !['menu', 'outcome'].includes(rs.phase) && !fireRoam.bar && !afterRoam.bar; } catch { return false; } };
   const timeNavMode = () => timeNavMod.navMode({ jaunt: jauntHolds(),
     fire: !!fireRoam.bar && !!fireState.engine, after: !!afterRoam.bar && !!fireState.engine });
   /** Hold the town clock where it stands and keep that minute as the visitor's hour. */
@@ -7397,12 +7895,15 @@ async function boot() {
       where(id) {
         if (id === 'fire') return { when: timeNavMod.whenWords(FIRE_ROAM_FROM, LANG), place: t('timenav.placeBarn') };
         if (id === 'after') return { when: timeNavMod.whenWords(afterRoam.clock ? fireMapIsoOf(afterRoam.clock.start) : AFTER_ROAM_START, LANG), place: t('timenav.placeCourt') };
-        return { when: timeNavMod.whenWords(`${loaded.scene.target_date}T${timeNavMod.hhmm(town.minute())}`, LANG), place: t('timenav.placeHere') };
+        // T-3863: the visitor's own Season's day and own hour, where Before the fire lands.
+        const ownDay = seasonDate(seasonState.own, loaded.scene.target_date) || loaded.scene.target_date;
+        const ownHour = world.resolveTime(timeState.own, ownDay).hhmm;
+        return { when: timeNavMod.whenWords(`${ownDay}T${timeNavMode() === 'town' ? timeNavMod.hhmm(town.minute()) : ownHour}`, LANG), place: t('timenav.placeHere') };
       },
       open(id) {
         holdTownClock();
         if (id === 'before') { afterRoam.bar?.close(); fireRoam.bar?.close(); }
-        else if (id === 'fire' && !fireRoam.bar) void openFireRoam({ at: FIRE_ROAM_FROM, place: 'fire_oleary_barn', rate: 1 });
+        else if (id === 'fire' && !fireRoam.bar) void openFireRoam({ at: FIRE_ROAM_FROM, place: 'fire_oleary_barn' });
         else if (id === 'after' && !afterRoam.bar) void openAfterFire({ place: 'court-house' });
       },
     } : null,
@@ -7418,6 +7919,12 @@ async function boot() {
   }
   /** The chip's time and its tag: ▶ ×60 while the town clock runs, JAUNT, FIRE or AFTER. */
   let chipPaintKey = '';
+  /** The chip's clock, { time, ampm }: the one clock the Navigator's Home says too (teen playtest). */
+  function chipClockText() {
+    const mode = timeNavMode(), seq = (mode === 'fire' || mode === 'after') ? sequence() : null;
+    const m = seq ? seq.minute() : town.minute();
+    return seq && Number.isFinite(m) ? fireText(m) : timeNavMod.clockText(Number.isFinite(m) ? m : 0);
+  }
   function paintChipClock() {
     const chip = chipEl(); if (!chip) return;
     const mode = timeNavMode(), seq = (mode === 'fire' || mode === 'after') ? sequence() : null;
@@ -7462,6 +7969,8 @@ async function boot() {
     get mode() { return timeNavCtx.mode(); },
     /** The town clock: { minute, rate } (rate 0 is held). */
     get town() { return { minute: town.minute(), rate: townClock.rate }; },
+    /** What the chip's clock reads, { time, ampm } (a fire roam's hour in a fire roam). */
+    get clock() { return chipClockText(); },
     run: (rate = timeNavMod.TOWN_DEFAULT_RATE) => town.setRate(rate),
     hold: () => town.setRate(0),
     set: (m) => town.set(m),
@@ -7498,7 +8007,10 @@ async function boot() {
   let guideFaq = null; // T-2662
   const jauntCatalogs = {}; // T-2666: each destination's Jaunt catalog, for Guide › For teachers
   // T-2634: Free roam's one-time tip, once per device.
-  const roamTip = createRoamTip({ el: document.getElementById('roam-tip'), padLabel: () => controller.device && controller.label(0) });
+  // Teen playtest, 2026-12-05: one hint at a time while the Field Check runs: the tip waits
+  // (still owed) behind the tour's bubble, as the Navigator's hints do.
+  const roamTip = createRoamTip({ el: document.getElementById('roam-tip'), padLabel: () => controller.device && controller.label(0),
+    blocked: () => !!(api.tour?.running || api.tour?.pending) });
   api.roamTip = roamTip;
   // Any first move of the visitor's own puts the tip away: it has said its piece.
   for (const type of ['pointerdown', 'keydown']) {
@@ -7556,7 +8068,9 @@ async function boot() {
     // T-2614: audio was resumed by the Home choice that brought us here (gesture-gate.js);
     // the look waits for a click on the scene, and the tag says so until it is taken.
     gesture.setLook({ inWorld: true, backend: backends.name, locked: pointerlock.isLocked });
-    hud.say(controller.device ? `Inspect with ${controller.label(0)} or E · Nearby with ${controller.label(2)} or R` : backends.name === 'touch'
+    // Teen playtest, 2026-12-05: not under a Field Check starting or picked up again, whose
+    // own steps say how to walk and look; one hint at a time.
+    if (!(tourEntering || api.tour?.running || api.tour?.pending)) hud.say(controller.device ? `Inspect with ${controller.label(0)} or E · Nearby with ${controller.label(2)} or R` : backends.name === 'touch'
       ? 'Left thumb walks · drag the right side to look · tap a building'
       : 'W A S D to walk · E to inspect what you are looking at');
     // T-2634: Free roam (no destination, not a resume) docks the Navigator, above, and
@@ -7578,6 +8092,10 @@ async function boot() {
     return true;
   }
   let jauntPreview, jauntRuntime, jauntPanel, jauntReady, jauntReturnId;
+  // The teen playtest, 2026-12-05: leaving for the year picker or another year while a jaunt is
+  // under way (parked at Home included) says, in the same question, that the jaunt ends.
+  recallHome?.outing?.(() => { const rs = jauntRuntime?.state; return rs?.jaunt && rs.phase !== 'outcome' ? { title: rs.jaunt.title } : null; });
+  recallHome?.onReturn(() => { try { if (jauntRuntime?.state?.jaunt && jauntRuntime.state.phase !== 'outcome') jauntRuntime.explore(); } catch { /* the page leaves anyway */ } });
   let jauntEntering = false;
   // T-3923: seconds until the closing scene's last words are done, for its music (sound.js).
   let jauntClosingLeft = () => null;
@@ -7752,6 +8270,12 @@ async function boot() {
         preferredMode: (jaunt) => jauntModeFor(hud.gettingThere, jaunt),
         modeNote: (jaunt) => jauntWay(jaunt).note,
         license, narration,
+        // The teen playtest, 2026-12-05: Outing complete's Explore here (back into the town, where
+        // the outing set you down) and Another year (the Navigator's Other years).
+        afterOuting: {
+          explore: () => { api.welcome.close(); },
+          years: () => { api.welcome.close(); void navigatorUi?.select('jump', { focus: true }); },
+        },
         estimate: menuEstimate });
       const actions = Object.fromEntries(['next', 'prev', 'jump', 'end', 'menu', 'choose', 'revise', 'retry', 'detail', 'returnFromDetail', 'setMode', 'straight', 'resumeRide', 'dismissContext', 'replay', 'kindle', 'skip', 'finish'].map(name => [name, (...args) => {
         // T-3578: Next, Previous and End are the visitor moving on: the voice still speaking stops
@@ -7793,7 +8317,7 @@ async function boot() {
       let meterTimer = null, meterLeg = null, meterWay = 0, meterSince = 0;
       const meterNow = () => {
         const outing = jauntRuntime?.state;
-        if (!outing?.jaunt || !['opening', 'travelling', 'paused', 'atStop', 'closing'].includes(outing.phase)) { jauntPanel.meter(null); jauntPanel.loading(null); return false; }
+        if (!outing?.jaunt || !['opening', 'travelling', 'paused', 'atStop', 'closing'].includes(outing.phase)) { jauntPanel.meter(null); jauntPanel.loading(null); jauntPanel.way?.(false); return false; }
         const leg = `${outing.session}:${outing.leg}:${outing.phase === 'atStop'}`, ride = travel.state;
         if (leg !== meterLeg) { meterLeg = leg; meterWay = ride.dist_m ?? 0; meterSince = performance.now() / 1000; }
         // T-3754: the stop on this route (a branching jaunt's stopIndex counts the route, not
@@ -7807,11 +8331,12 @@ async function boot() {
           stage: staged ? { t: stage.clock, d: stage.length } : null }));
         // T-3753: the stop's scene is still coming (its cast's figures, its guide on the way), and its voice.
         jauntPanel.loading({ scene: outing.phase === 'atStop' && (!!outing.hostWaiting || (stage?.loading ?? 0) > 0), voice: !!narration.buffering });
+        jauntPanel.way?.(!!ride.forced); // the teen playtest, 2026-12-05: a leg flown for want of a ground way says so
         return true;
       };
       jauntRuntime = runtime.createJaunts({ scene: YEAR, load: jauntPreview.load, travel,
         preferredMode: (jaunt) => jauntModeFor(hud.gettingThere, jaunt),
-        resolve: resolveJaunt, place: spawnAtDestination,
+        resolve: resolveJaunt, place: placeJauntStop,
         // T-3432: the start is flown to (travel.glide, at most 8 s), from where the eye was;
         // from Home, where it has not been anywhere yet, down onto it from behind and above.
         approach: () => {
@@ -7824,7 +8349,7 @@ async function boot() {
             const seconds = pace.openingFlightSeconds(callbacks.seconds);
             if (seconds) {
               const via = pace.openingOverlook(to, seconds);
-              const start = from ?? { e: to.e + (via.e - to.e) * 1.5, n: to.n + (via.n - to.n) * 1.5, altitude: via.altitude * 1.4, yaw: to.yaw, pitch: -20 * DEG };
+              const start = from ?? { e: to.e + (via.e - to.e) * 1.5, n: to.n + (via.n - to.n) * 1.5, altitude: via.altitude * 1.15, yaw: to.yaw, pitch: -20 * DEG };
               return travel.glide(start, to, callbacks, { label: callbacks.label, seconds, via: from ? via : null });
             }
             const start = from ?? { e: eye.e + Math.sin(eye.yaw) * 90, n: eye.n - Math.cos(eye.yaw) * 90,
@@ -7853,6 +8378,15 @@ async function boot() {
             return travel.glide(from, to, callbacks, { label: 'a last look', seconds, hover: true });
           },
         },
+        // The teen playtest, 2026-12-05: the outing over, the visitor stands on the ground at its
+        // last stop (not hovering over the closing's last look), facing what that stop showed.
+        settle: ({ stop }) => {
+          const target = stop?.destination ? resolveJaunt(stop.destination) : null;
+          if (!target || !placeJauntStop(target)) { travel.stop('jaunt'); hud.setFly(false, { announce: false }); }
+          // The chip gives the clock back now, not at the next frame (the outcome card may hold them).
+          try { api.timeNav?.paint?.(); } catch { /* the chip repaints on its next tick */ }
+          gateFrame.invalidate();
+        },
         contextForRoute(state, route) {
           const to = runtime.currentStop(state), from = state.jaunt.stops.find(s => s.id === state.fromStopId);
           // T-2946: measured to the building's walls and named as the jaunt names it.
@@ -7874,6 +8408,7 @@ async function boot() {
         enter(target, { resume = false } = {}) {
           jauntEntering = true;
           try {
+            roamsYieldToJaunt(); // T-3863: the jaunt takes the clock from a roam left open
             const ok = api.welcome.state === 'world' || (resume ? api.welcome.close() : api.welcome.enter(target.kind, target.id));
             // T-2630: a Jaunt started from the Navigator's Jaunts app pockets the device.
             if (ok) navigatorUi?.dock();
@@ -7907,6 +8442,8 @@ async function boot() {
         },
         // T-3377: a jaunt's own season, held for the outing and given back after.
         season: api.season,
+        // T-3863: or carried on into the fire roam, when the jaunt is left while the city burns.
+        handoff: () => jauntHandoff(),
         // T-3495: the everyday people held out while a jaunt is on, but for those its stop
         // calls for; Settings › Show › People hidden stays hidden either way.
         crowd: {
@@ -8052,17 +8589,29 @@ async function boot() {
     hiddenGrades: () => hud.hiddenLevels,
     onExplore: () => { if (!jauntEntering && jauntRuntime?.state.jaunt) jauntRuntime.explore(); },
     onJaunts: () => openJauntList(),
+    // The teen playtest, 2026-12-05: Home's Other years, in the town (a jaunt's Home too): the
+    // Navigator's Jump, whose Depart asks first and says a jaunt under way ends.
+    onYears: () => { void navigatorUi?.select('jump', { focus: true }); },
     // T-2630: the Navigator's Jaunts app hands back what it borrowed before the card shows.
     onShow: () => api.jauntsApp?.restore(),
     // T-2613: into the town is the journey's next state — on a Jaunt, or exploring.
     // T-2620: in the town a pick goes through goToTarget (see goToPick); from the gate, in.
-    enter: goToPick({
+    enter: (target) => {
+      if (target?.directory) {
+        if (gateOpen) {
+          if (!enterWorld({ resume: enteredWorld })) return false;
+          journey.go(jauntRuntime?.state.jaunt ? 'on-jaunt' : 'exploring');
+        }
+        return goToTarget(target, { keepJaunt: true });
+      }
+      return goToPick({
       inTown: () => !gateOpen && enteredWorld,
       goTo: (target) => goToTarget(target),
       enterWorld: (target) => enterWorld({ spawn: target }),
       dock: () => navigatorUi?.dock(),
-      entered: () => journey.go(jauntEntering ? 'on-jaunt' : 'exploring'),
-    }),
+        entered: () => journey.go(jauntEntering ? 'on-jaunt' : 'exploring'),
+      })(target);
+    },
     resume: () => { const ok = enterWorld({ resume: true }); if (ok) journey.go(jauntEntering ? 'on-jaunt' : 'exploring'); return ok; },
     pause: () => {
       warmJauntsSoon(500); // T-3694: back at Home, the Jaunts list's files, if not read yet
@@ -8082,14 +8631,16 @@ async function boot() {
       hudRoot.inert = true;
     },
     hasEntered: () => enteredWorld,
-    // T-2664: Home's "First time? Take the 60-second tour": into the town as Free roam
+    // T-2664: Home's "First time? Take the 3-minute tour": into the town as Free roam
     // goes (without Free roam's tip, which the tour's own steps cover), then step 01.
     offer: { due: () => tourOffer.due() && !api.tour?.running, spend: (how) => tourOffer.spend(how) },
     onTour: () => {
       tourEntering = true;
       let ok = false;
       try { ok = api.welcome.enter('spawn'); } finally { tourEntering = false; }
-      if (ok) api.tour?.start();
+      // Teen playtest, 2026-12-05: Home keeps the offer while a tour a reload left running is
+      // unfinished; taking it then picks the tour up (entering the town resumed it), not over.
+      if (ok && !api.tour?.running) api.tour?.start();
       return ok;
     },
   });
@@ -8142,7 +8693,10 @@ async function boot() {
       // T-3553: a man's card names the suit he is drawn in (human-menswear.js suitWords).
       const season = api.season?.current ?? 'summer';
       const body = r?.scene === '1904' ? (r.dress?.asset ?? bodyOf(null, r.dress)) : null;
-      const worn = body ? suitWords(r.dress, { key: id, asset: body, year: YEAR, season }) : (r?.dress?.seasons?.[season]?.worn ?? r?.dress?.worn);
+      // T-3553 (the owner, 2026-12-04): a person a jaunt stop stands in another man's dress (the
+      // 1812 column's men in the company's coats) is described in that dress while it plays.
+      const shown = api.jauntStage?.dressOf?.(id), dr = shown ? d?.persons?.[shown]?.dress ?? r?.dress : r?.dress;
+      const worn = body ? suitWords(r.dress, { key: id, asset: body, year: YEAR, season }) : (dr?.seasons?.[season]?.worn ?? dr?.worn);
       let looks = r?.looks ? { ...r.looks, worn: worn ?? '' } : null;
       if(looks&&photo?.historical?.shape_mode==='new_photo_fit'){
         const h=photo.historical;
@@ -8198,7 +8752,10 @@ async function boot() {
     // Walked up to with no house to show them on: no card, rather than the People list
     // raised over the town and left there (nothing puts it away when they walk on).
     if (approach) return false;
-    return navigatorUi?.select?.('people') ?? false;
+    const selected = await navigatorUi?.select?.('people') ?? false;
+    if (!selected || !row?.business_roles?.length) return selected;
+    const { openDirectoryPerson } = await import('./apps/people-view.js');
+    return openDirectoryPerson(id);
   }
   async function findSceneDirectoryPerson(id) {
     const row = (await peopleDirectory.load().catch(() => null))?.people?.find(r => r.id === id);
@@ -8493,6 +9050,37 @@ async function boot() {
   followKey?.addEventListener('click', (ev) => { ev.preventDefault(); follow.stop('button'); });
   api.follow = follow;
   api.followPerson = followPerson;
+  // The teen playtest (2026-12-05): the person looked at, or whose card is open, stops and faces
+  // the visitor, and goes on with their day after (person-attention.js; the day engine's hold).
+  const attention = createPersonAttention({
+    attend: (id) => api.days?.attend?.(id) ?? null,
+    face: (id) => {
+      const a = api.humans?.get?.(id);
+      if (!a || a.indoors || (a.path && !a.path.arrived)) return;
+      const to = (Math.atan2(walker.state.e - a.e, walker.state.n - a.n) * 180 / Math.PI + 360) % 360;
+      if (Math.abs((((to - (a.heading ?? 0)) % 360) + 540) % 360 - 180) > 40) a.turnTo?.(to);
+    },
+  });
+  api.attention = attention;
+  setInterval(() => {
+    if (gateOpen || !api.ready) { attention.clear(); return; }
+    // Who is under the crosshair, by the screen-space test the click uses (no raycast, no
+    // matrix update: a few microseconds), within LOOK_M of the eye.
+    let look = null;
+    if (!walker.state.flying) {
+      const r = renderer.domElement.getBoundingClientRect?.();
+      const near = nearestFigure(figureBoxes(), null, camera, { width: r?.width || innerWidth, height: r?.height || innerHeight });
+      const id = near?.figure.actor.personId;
+      if (id && near.score <= 0.5) look = { personId: id, distance: near.distance };
+    }
+    const shown = shownPersonId();
+    // A card the visitor walked into never holds anyone (Kevin, 2026-11-23): only one they opened.
+    // And only while they are near enough to be talking to (a card read from across town holds nobody).
+    const there = shown && handInspect?.approach !== shown ? api.humans?.get?.(shown) : null;
+    const carded = there && Math.hypot(there.e - walker.state.e, there.n - walker.state.n) <= 30 ? shown : null;
+    attention.update({ looked: look?.personId ?? null, lookedM: look?.distance ?? Infinity, carded,
+      following: follow.personId, flying: !!walker.state.flying });
+  }, 250);
   api.personInTown = personInTown;
   api.placedInTown = placedInTown;
   api.atHome = atHome;
@@ -8524,87 +9112,367 @@ async function boot() {
     const { e, n, flying } = walker.state;
     return !flying && interactions.inReach(thing, e, n);
   }
+  // ---- T-3978: the Nearby menu, on the right, for every input ---------------------------- //
+  // Kevin, 2026-12-03: people and buildings first, each with at least Examine; trees, streets
+  // and the like rolled up under one Around you at the end; and an action (Ask a question)
+  // leaves the menu where it was, so the next one is a press away. nearby-menu.js is the menu.
+  const nearbyPanel = document.getElementById('nearby-panel');
+  /** Actions that take the visitor off to drive or ride: the sticks are wanted for that. */
+  const NEARBY_CLOSES = new Set(['get-in', 'climb-up', 'take-reins', 'board', 'alight']);
+  /** Around you's kinds, by the layer that answered a look (hitUnderAim's `layer`). */
+  const AROUND_KINDS = {
+    tree: ['Trees', 'garden'], street: ['Streets and walks', 'street'], furniture: ['Lamps and posts', 'Wayfinding'],
+    yard: ['Yards and gardens', 'garden'], vehicle: ['Horses and vehicles', 'horse'], boat: ['Boats', 'wharf'],
+    well: ['Wells', 'view'], tunnel: ['Tunnels', 'view'],
+  };
+  /** Where the menu looks when it opens: the crosshair first, then a fan across the view, and
+   *  a smaller fan to each side and behind, so Around you is all round the visitor. */
+  const NEARBY_FAN = [[0, 0], [-0.45, 0], [0.45, 0], [-0.85, 0], [0.85, 0], [-0.25, -0.35], [0.25, -0.35],
+    [-0.65, -0.4], [0.65, -0.4], [0, -0.65], [-0.3, 0.3], [0.3, 0.3], [0, 0.55]];
+  const NEARBY_SIDE_FAN = [[0, 0], [-0.5, 0], [0.5, 0], [-0.4, -0.5], [0.4, -0.5], [0, -0.75]];
+  const nearbyNdc = new THREE.Vector2(), nearbyUp = new THREE.Vector3(0, 1, 0), nearbyTurn = new THREE.Quaternion();
+  const distanceWords = (m) => formatDistance(m, hud.settings.units);
+  /** One action of a thing as a row; `live` re-reads what it says while the page is up. */
+  function actionRow(thing, action, { id = action.id, door = false } = {}) {
+    const style = actionStyle(action);
+    const now = () => {
+      if (!inReach(thing)) return null;
+      if (door) {
+        const offer = interactions.offer(thing);
+        const act = offer && [offer.action, ...(offer.more ?? [])].find((a) => isDoorAction(thing, a));
+        return act ? { title: offer.busy || offer.waiting ? offer.label : act.label, busy: !!offer.busy, act } : null;
+      }
+      const r = thing.running;
+      if (!r) return { title: action.label, busy: false };
+      const step = r.action.steps?.[r.index];
+      if (r.action.id !== action.id) return { title: action.label, busy: true };
+      return r.waiting ? { title: step?.prompt ?? action.label, busy: false } : { title: `${step?.label ?? action.label}…`, busy: true };
+    };
+    return {
+      id, title: action.label, detail: door ? thing.name : null, icon: door ? (thing.kind === 'gate' ? 'gate' : 'door') : style.icon, tone: style.tone,
+      live: now,
+      run() {
+        if (!inReach(thing)) { hud.say('Out of reach'); return false; }
+        const which = door ? now()?.act?.id ?? action.id : action.id;
+        pendingReader = { ...screenNow(), thing }; // a card the action opens (an errand's) reads like Examine's
+        const result = interactions.act(thing, which);
+        if (result.ok) tourInteracted(); else if (result.why) hud.say(result.why);
+        return result.ok && NEARBY_CLOSES.has(which) ? 'close' : result.ok;
+      },
+    };
+  }
+  /** A thing's actions as rows, a door's open and close as one row that follows the leaf. */
   function nearbyActions(thing) {
     const offer = inReach(thing) && interactions.offer(thing);
     if (!offer) return [];
-    const actions = [offer.action, ...(offer.more ?? [])];
+    // While one runs, the rest stay listed (greyed), so the rows do not jump about.
+    const actions = thing.running ? [...interactions.actionsOf(thing)] : [offer.action, ...(offer.more ?? [])];
+    if (thing.running && !actions.some((x) => x.id === thing.running.action.id)) actions.unshift(thing.running.action);
     if (thing.kind === 'person') actions.sort((a, b) => actionStyle(a).order - actionStyle(b).order);
-    const rows = actions.map(action => ({
-      id: action.id, title: offer.busy || offer.waiting ? offer.label : action.label, busy: offer.busy,
-      door: isDoorAction(thing, action),
-      run() {
-        if (!inReach(thing)) { hud.say('Out of reach'); return false; }
-        const current = interactions.offer(thing);
-        if (!current || offer.busy || current.busy || current.waiting !== offer.waiting
-            || (current.waiting && (current.action.id !== action.id || current.label !== offer.label))) return false;
-        const result = interactions.act(thing, action.id);
-        if (result.ok) tourInteracted(); else hud.say(result.why);
-        return result.ok;
-      },
-    }));
-    if (thing.kind === 'person' && ['role_card', 'resident_card'].includes(thing.actor?.instance?.interaction?.opens)) rows.unshift({
-      id: 'examine', title: 'Examine', read: () => api.humans.select({ actor: thing.actor }),
-    });
+    const rows = [];
+    let door = false;
+    for (const action of actions) {
+      if (isDoorAction(thing, action)) {
+        if (!door) rows.push(actionRow(thing, action, { id: `${thing.id}/door`, door: true }));
+        door = true;
+      } else rows.push(actionRow(thing, action, { id: `${thing.id}/${action.id}` }));
+    }
     return rows;
   }
+  const personThing = (actor) => (actor ? interactions.list.find((t) => t.kind === 'person' && t.actor === actor) ?? null : null);
+  /** The first row of everyone and everything: Examine, which opens its card. */
+  const examineRow = (read) => ({ id: 'examine', title: 'Examine', icon: 'view', read });
+  function personRows(entry) {
+    const thing = (entry.thing && interactions.get(entry.thing.id) === entry.thing ? entry.thing : null) ?? personThing(entry.actor);
+    const rows = [];
+    const opens = (thing?.actor ?? entry.actor)?.instance?.interaction?.opens;
+    if (thing && ['role_card', 'resident_card'].includes(opens)) rows.push(examineRow(() => api.humans.select({ actor: thing.actor })));
+    else if (entry.found) rows.push(examineRow(() => inspectHit(entry.found, 'hand')));
+    if (thing) rows.push(...nearbyActions(thing));
+    return rows;
+  }
+  function placeRows(place) {
+    const rows = [examineRow(() => (place.found ? inspectHit(place.found, 'hand') : openBuilding(place.id)))];
+    for (const thing of place.things) if (interactions.get(thing.id) === thing) rows.push(...nearbyActions(thing));
+    return rows;
+  }
+  /** What the visitor sees round about: the layers' own picks along a fan across the view and to
+   *  each side and behind. The crosshair is asked at once; the rest a few picks at a time after
+   *  the menu is up (a full look is tens of milliseconds a pick on a weak machine), and the list
+   *  fills in when it is done. */
+  const NEARBY_POINTS = [
+    ...NEARBY_FAN.slice(1).map(([x, y]) => [0, x, y]),
+    ...[1, 2, 3].flatMap((q) => NEARBY_SIDE_FAN.map(([x, y]) => [q, x, y])),
+  ];
+  let lookSeen = [], lookJob = 0, lookAt = 0;
+  // T-4009 (the owner's iPhone, 1871, 2026-12-06): a look round drew some 70 building picks in
+  // two seconds, each a pass per batch and a pixel read the GPU must finish first. On a phone
+  // the fan beside and behind asks the buildings' boxes, as the gaze probe does (T-2827); the
+  // crosshair's own pick, the one a tap would make, is still drawn.
+  function lookOne(quarter, x, y) {
+    const box = coarse && (quarter || x || y);
+    try { return hitUnderAim(nearbyNdc.set(x, y), { names: !quarter, pad: false, box }); } catch { return null; }
+  }
+  function startLook() {
+    const job = ++lookJob;
+    const ahead = lookOne(0, 0, 0);
+    lookSeen = ahead ? [{ ...ahead, ahead: true }] : [];
+    lookAt = 0;
+    const slice = () => {
+      if (job !== lookJob || !nearbyMenu.active) return;
+      const held = camera.quaternion.clone();
+      try {
+        const until = performance.now() + 12;
+        for (let k = 0; lookAt < NEARBY_POINTS.length && (k < 1 || performance.now() < until); k++, lookAt++) {
+          const [quarter, x, y] = NEARBY_POINTS[lookAt];
+          camera.quaternion.copy(held);
+          if (quarter) camera.quaternion.premultiply(nearbyTurn.setFromAxisAngle(nearbyUp, quarter * Math.PI / 2));
+          camera.updateMatrixWorld(true);
+          const found = lookOne(quarter, x, y);
+          if (found) lookSeen.push({ ...found, ahead: false });
+        }
+      } finally { camera.quaternion.copy(held); camera.updateMatrixWorld(true); }
+      if (lookAt < NEARBY_POINTS.length) { setTimeout(slice, 0); return; }
+      lookJob++;
+      nearbyMenu.refreshTop();
+      if (nearbyMenu.page?.top && !nearbyMenu.reading) paintNearby({ focus: !!nearbyPanel?.contains(document.activeElement) });
+    };
+    setTimeout(slice, 0);
+  }
+  /** The whole look at once (for the smoke and the console). */
+  function lookAround() {
+    const out = [];
+    const held = camera.quaternion.clone();
+    try {
+      for (const [quarter, x, y] of [[0, 0, 0], ...NEARBY_POINTS]) {
+        camera.quaternion.copy(held);
+        if (quarter) camera.quaternion.premultiply(nearbyTurn.setFromAxisAngle(nearbyUp, quarter * Math.PI / 2));
+        camera.updateMatrixWorld(true);
+        const found = lookOne(quarter, x, y);
+        if (found) out.push({ ...found, ahead: !quarter && !x && !y });
+      }
+    } finally { camera.quaternion.copy(held); camera.updateMatrixWorld(true); }
+    return out;
+  }
+  /** Anyone drawn this near is listed by Nearby, ahead or not (metres). */
+  const NEARBY_PERSON_M = 6;
   function nearbyTargets() {
     const { e, n, flying } = walker.state;
-    const near = flying ? [] : interactions.nearby(e, n, walker.bearingDeg);
-    const doors = [], entries = [];
+    if (flying) return [];
+    const near = interactions.nearby(e, n, walker.bearingDeg);
+    const dist = (at) => (at ? Math.hypot(at[0] - e, at[1] - n) : Infinity);
+    const people = new Map(), places = new Map(), others = [], around = new Map();
+    const placeOf = (id, record) => {
+      if (!places.has(id)) places.set(id, { id, record, things: [], d: Infinity, found: null, ahead: false });
+      return places.get(id);
+    };
+    let transit = null;
     for (const thing of near) {
-      const rows = () => nearbyActions(thing);
-      const choices = rows();
-      const door = choices.find(row => row.door);
-      if (door) {
-        const place = thing.structureId && sceneTitle(loaded.registry, thing.structureId);
-        doors.push({ id: thing.id + '/swing', title: door.title, detail: [thing.name, place].filter(Boolean).join(' · '),
-          live: () => rows().find(row => row.door) });
+      const d = dist(thing.at);
+      if (thing.kind === 'transit') { transit = thing; continue; }
+      if (thing.kind === 'person') { people.set(thing.actor ?? thing.id, { thing, actor: thing.actor ?? null, name: thing.name, d }); continue; }
+      const record = thing.structureId && loaded.registry.get(thing.structureId);
+      if (record) { const place = placeOf(thing.structureId, record); place.things.push(thing); place.d = Math.min(place.d, d); }
+      else others.push({ thing, d });
+    }
+    // The teen playtest (2026-12-05: John Murphy stood a metre to the right and Nearby listed
+    // only the building): everyone drawn within a few metres is listed first, whichever way
+    // the visitor faces and whatever the look round's rays happened to meet.
+    for (const m of namedFigures()) {
+      const a = m.actor;
+      if (!a || (!m.personId && !m.staged) || a.disposed || a.indoors || !a.body || a.root?.visible === false || !Number.isFinite(a.e)) continue;
+      const d = Math.hypot(a.e - e, a.n - n);
+      if (!(d <= NEARBY_PERSON_M)) continue;
+      const was = people.get(a);
+      if (was) { was.close = true; was.d = Math.min(was.d, d); continue; }
+      const found = m.staged ? { kind: 'staged', hit: { actor: a, personId: m.personId ?? null, person: a.person ?? null, name: m.name, about: null, distance: d } } : null;
+      people.set(a, { thing: personThing(a), actor: a, name: m.name, d, close: true, found });
+    }
+    for (const found of lookSeen) {
+      const hit = found.hit, d = hit.distance ?? hit.depth ?? Infinity;
+      if (found.kind === 'record' && found.layer === 'building') {
+        if (d > 45) continue;
+        const id = hit.record?.id ?? hit.id;
+        if (!id) continue;
+        const place = placeOf(id, hit.record);
+        if (!place.found || found.ahead) place.found = found;
+        place.ahead ||= found.ahead; place.d = Math.min(place.d, d);
+      } else if (found.kind === 'record') {
+        const key = hit.record?.id ?? hit.id;
+        if (d > 30 || !key) continue;
+        const was = around.get(key);
+        if (was) { was.ahead ||= found.ahead; was.d = Math.min(was.d, d); } else around.set(key, { found, d, ahead: found.ahead });
+      } else {
+        if (d > 30) continue;
+        const actor = hit.actor ?? null;
+        const key = actor ?? hit.personId ?? hit.id ?? hit.name;
+        const was = people.get(key);
+        if (was) { was.found ??= found; was.ahead ||= found.ahead; continue; }
+        people.set(key, { actor, found, d, ahead: found.ahead,
+          name: hit.label ?? hit.name ?? hit.person?.name ?? hit.roleCard?.title ?? 'Someone' });
       }
-      if (choices.some(row => !row.door)) entries.push({
-        id: thing.id, title: thing.name, thing, rows: () => rows().filter(row => !row.door || !door),
-      });
     }
-    const found = hitUnderAim(), hit = found?.hit;
-    if (hit && (hit.distance ?? hit.depth) <= 40 && !near.some(t => t.actor && t.actor === hit.actor)) {
-      const title = found.kind === 'record' ? tagName(hit) : hit.label ?? hit.name ?? hit.person?.name ?? hit.roleCard?.title ?? 'Person ahead';
-      entries.unshift({ id: 'ahead', title, detail: 'In front of you', read: () => inspectHit(found, 'hand') });
+    const order = (a, b) => (b.ahead - a.ahead) || (a.d - b.d);
+    const where = (x) => (x.ahead ? 'In front of you' : Number.isFinite(x.d) ? distanceWords(x.d) : '');
+    const rows = [];
+    // The key's own promise first: the nearest door, a press away as before.
+    const nearest = interactions.nearest(e, n, walker.bearingDeg);
+    const offer = nearest && interactions.offer(nearest);
+    const doorAction = offer && [offer.action, ...(offer.more ?? [])].find((a) => isDoorAction(nearest, a));
+    if (doorAction) {
+      const row = actionRow(nearest, doorAction, { id: `${nearest.id}/door`, door: true });
+      const place = nearest.structureId && sceneTitle(loaded.registry, nearest.structureId);
+      rows.push({ ...row, detail: [nearest.name, place && splitTitle(place)[0]].filter(Boolean).join(' · ') });
     }
-    return [...doors, ...entries];
+    // T-3978: a train, a horse car or an omnibus going by: Board (or, aboard, Get off) leads, a
+    // press away, since it will not wait.
+    if (transit) for (const action of interactions.actionsOf(transit)) {
+      rows.push({ ...actionRow(transit, action, { id: `transit/${action.id}` }), detail: transit.name });
+    }
+    for (const who of [...people.values()].sort((a, b) => (!!b.close - !!a.close) || order(a, b))) {
+      const key = who.thing?.id ?? who.actor?.personId ?? who.actor?.id ?? who.name;
+      rows.push({ id: `p:${key}`, title: who.name, detail: where(who), icon: 'People', actor: who.actor,
+        rows: () => personRows(who) });
+    }
+    for (const place of [...places.values()].sort(order)) {
+      const [title] = splitTitle(place.found ? tagName(place.found.hit) : sceneTitle(loaded.registry, place.id) ?? 'A building');
+      rows.push({ id: `b:${place.id}`, title, detail: where(place), icon: 'Architecture', rows: () => placeRows(place) });
+    }
+    for (const o of others.sort(order)) {
+      rows.push({ id: `t:${o.thing.id}`, title: o.thing.name, detail: where(o), icon: o.thing.kind === 'gate' ? 'gate' : 'more',
+        rows: () => nearbyActions(o.thing) });
+    }
+    const kinds = new Map();
+    for (const [key, a] of [...around.entries()].sort((x, y) => order(x[1], y[1]))) {
+      const [group, icon] = AROUND_KINDS[a.found.layer] ?? ['Other things', 'view'];
+      const [title] = splitTitle(tagName(a.found.hit));
+      if (!kinds.has(group)) kinds.set(group, { icon, items: [] });
+      kinds.get(group).items.push({ id: `a:${key}`, title, detail: where(a), icon, read: () => inspectHit(a.found, 'hand') });
+    }
+    if (kinds.size) {
+      const groups = [];
+      for (const [group, { icon, items }] of kinds) {
+        groups.push(items.length === 1 ? { ...items[0], detail: [group.replace(/s$/, '').replace(/ and .*/, ''), items[0].detail].filter(Boolean).join(' · ') }
+          : { id: `g:${group}`, title: group, detail: `${items.length}`, icon, rows: () => items });
+      }
+      const count = [...kinds.values()].reduce((s, k) => s + k.items.length, 0);
+      rows.push({ id: 'around', title: 'Around you', detail: [...kinds.keys()].join(', ').toLowerCase(), icon: 'explore',
+        count, rows: () => groups });
+    }
+    return rows;
+  }
+  // The card Examine opened: where the Navigator was, so Back puts it there again.
+  let reader = null, pendingReader = null, nearbyOpenedAt = null;
+  const screenNow = () => ({ app: navigatorUi?.app ?? null, level: navigatorUi?.level ?? 0, panel: hud.panelOpen(), seen: false, at: performance.now() });
+  function openReader() { reader = screenNow(); }
+  function readerAway(r = reader) {
+    if (!r) return false;
+    return !!popup.openId || !!document.querySelector('dialog[open]') || hud.panelOpen() !== r.panel
+      || (navigatorUi?.level ?? 0) !== r.level || (r.level > 0 && navigatorUi?.app !== r.app);
+  }
+  function closeReader() {
+    const from = reader; reader = null;
+    if (popup.openId) popup.close();
+    const role = document.getElementById('human-role-card');
+    if (role?.open) role.close();
+    if (handInspect) { handInspect = null; inspectHold = null; }
+    if (navigatorUi && from) {
+      if (from.level === 0) { if (navigatorUi.level > 0) navigatorUi.closeApp(); }
+      else if (navigatorUi.app !== from.app) void navigatorUi.select(from.app);
+    }
+    if (from && !from.panel && hud.panelOpen()) hud.setPanel(false);
+  }
+  const nearbyLabels = () => (controller.device ? `${controller.label(0)} select · ${controller.label(1)} back · ${controller.label(2)} close` : '');
+  let cardWasUp = false;
+  function paintNearby({ focus = true } = {}) {
+    if (!nearbyPanel) return;
+    const active = document.activeElement;
+    const row = active?.closest?.('#nearby-panel [data-choice]');
+    if (row && nearbyMenu.page && !focus) nearbyMenu.page.focus = row.dataset.choice;
+    renderNearby(nearbyPanel, nearbyMenu, nearbyLabels, { icon: iconSvg, focus: focus && !nearbyMenu.reading });
+    document.documentElement.toggleAttribute('data-nearby', nearbyMenu.active);
+    document.getElementById('btn-interact')?.setAttribute('aria-expanded', String(nearbyMenu.active));
   }
   nearbyMenu = createNearbyMenu({
     targets: nearbyTargets,
-    attend: row => row.thing?.kind === 'person' ? api.days?.attend?.(row.thing.actor?.id) : null,
-    origin: () => ({ app: navigatorUi.app, level: navigatorUi.level, focus: document.activeElement }),
+    attend: (row) => (row.actor ? api.days?.attend?.(row.actor.id) : null),
+    origin: () => { nearbyOpenedAt = [walker.state.e, walker.state.n]; startLook(); return { focus: document.activeElement }; },
+    readerClose: closeReader,
     show: () => {
-      handInspect = null; inspectHold = null;
-      if (popup.openId) popup.close();
+      if (nearbyMenu.reading) openReader();
       if (document.pointerLockElement) { cardTookPointer = true; document.exitPointerLock?.(); }
-      void navigatorUi.openLink({ app: 'inspect' });
+      paintNearby();
     },
-    leave: from => {
-      handInspect = null; inspectHold = null;
-      if (from?.level && from.app !== 'inspect') void navigatorUi.select(from.app, { focus: true });
-      else navigatorUi.closeApp();
-      if (!from?.level) {
-        const trigger = from?.focus;
-        if (trigger?.isConnected && trigger !== document.body && trigger.getClientRects().length) trigger.focus({ preventScroll: true });
-        else canvas.focus({ preventScroll: true });
-      }
+    leave: (from) => {
+      lookJob++; pendingReader = null;
+      if (reader) closeReader();
+      const had = nearbyPanel?.contains(document.activeElement) || document.activeElement === document.body;
+      if (nearbyPanel) { nearbyPanel.hidden = true; nearbyPanel.replaceChildren(); }
+      document.documentElement.removeAttribute('data-nearby');
+      document.getElementById('btn-interact')?.setAttribute('aria-expanded', 'false');
+      if (!had) return;
+      const trigger = from?.focus;
+      if (trigger?.isConnected && trigger !== document.body && !nearbyPanel?.contains(trigger) && trigger.getClientRects().length) trigger.focus({ preventScroll: true });
+      else canvas.focus({ preventScroll: true });
     },
   });
+  // For the smoke and the console: the menu, and what a look round finds (kind, layer, how far).
+  api.nearbyMenu = nearbyMenu;
+  api.nearbyLookState = () => ({ seen: lookSeen.length, at: lookAt, of: NEARBY_POINTS.length, job: lookJob });
+  api.nearbyLook = () => lookAround().map((f) => ({ kind: f.kind, layer: f.layer ?? null, ahead: f.ahead,
+    d: Math.round(f.hit.distance ?? f.hit.depth ?? -1), title: f.kind === 'record' ? tagName(f.hit) : f.hit.label ?? f.hit.name ?? null }));
+  /** Four times a second while the menu is up: its rows kept true, and put away when walked from. */
+  function tickNearby() {
+    if (!nearbyMenu.active) return;
+    const { e, n } = walker.state;
+    if (nearbyOpenedAt && !transitRide.aboard && Math.hypot(e - nearbyOpenedAt[0], n - nearbyOpenedAt[1]) > 12) { nearbyMenu.close(); return; }
+    if (nearbyMenu.reading) {
+      // Examine's card put away by its own close, or nothing opened at all: back to the menu.
+      if (readerAway()) reader.seen = true;
+      else if (reader?.seen || (reader && performance.now() - reader.at > 3000)) { reader = null; nearbyMenu.doneReading(); }
+      return;
+    }
+    if (pendingReader) {
+      // Watched while the action runs and a moment after it ends.
+      if (pendingReader.thing?.running) pendingReader.at = performance.now();
+      if (performance.now() - pendingReader.at > 3000) pendingReader = null;
+      else if (readerAway(pendingReader)) {
+        reader = { ...pendingReader, seen: true }; pendingReader = null;
+        if (nearbyMenu.adoptReading()) paintNearby({ focus: false });
+        return;
+      }
+    }
+    const page = nearbyMenu.page;
+    page?.refresh?.();
+    const inside = nearbyPanel?.contains(document.activeElement);
+    if (page && !page.top && !page.paragraphs && rowsSignature(page.rows()) !== page.signature) paintNearby({ focus: inside });
+    // A story or question card closed with its opener redrawn: focus comes back to the menu.
+    const cardUp = !!document.querySelector('.tale-card:not([hidden])');
+    if (cardWasUp && !cardUp && !inside && (document.activeElement === document.body || document.activeElement === canvas)) paintNearby();
+    // Focus dropped on nothing (a card closed under it) while the menu is up: it comes back here.
+    else if (!inside && !cardUp && document.activeElement === document.body && !readerAway(screenNow())
+      && !document.querySelector('dialog[open], [aria-modal="true"]:not([hidden])')) paintNearby();
+    cardWasUp = cardUp;
+  }
   const interactKey = createInteractKey({ interactions,
     keyEl: document.getElementById('btn-interact'),
     moreEl: document.getElementById('interact-more'),
     // T-3642: the Field Check's Interact step waits on the key used: a press, or its list opened.
     onPress: () => tourInteracted(),
-    onChoose: () => { if (!navigatorUi || gateOpen) return false; tourInteracted(); return nearbyMenu.open(); },
+    // T-3978: R, the key and the controller's Nearby button open the menu on the right, and close it.
+    onChoose: () => {
+      if (gateOpen) return false;
+      if (nearbyMenu.active) { nearbyMenu.close(); return true; }
+      tourInteracted(); return nearbyMenu.open();
+    },
     onExpand: (thing) => {
       tourInteracted();
       api.navigator?.dock?.();
       return thing?.kind === 'person' ? api.days?.attend?.(thing.actor?.id) : null;
     },
     where: () => ({ e: walker.state.e, n: walker.state.n, bearing: walker.bearingDeg, flying: walker.state.flying }),
-    say: text => hud.say(text), enabled: () => !gateOpen && !nearbyMenu?.active, keys: window, isTyping,
+    say: text => hud.say(text), enabled: () => !gateOpen, keys: window, isTyping,
+    menuUp: () => !!nearbyMenu?.active,
   });
   api.interactKey = interactKey;
   // T-3673: people met and places found, by the two rules in met-found.js: a talk that ends
@@ -8614,7 +9482,7 @@ async function boot() {
   api.metFound = createMetFoundWatch({ year: String(loaded.scene.id ?? YEAR).slice(0, 4),
     walker: () => {
       const pose = metFoundPose, ws = walker.state;
-      pose.e = ws.e; pose.n = ws.n; pose.flying = !!ws.flying; pose.aboard = !!api.townTransport?.ride?.aboard;
+      pose.e = ws.e; pose.n = ws.n; pose.flying = !!ws.flying; pose.aboard = !!api.townTransport?.ride?.aboard || !!api.trainRide?.active;
       pose.riding = !!api.riding?.active; pose.piloting = !!api.pilot?.active; pose.inspecting = inspectingByHand(); pose.gate = gateOpen;
       return pose;
     },
@@ -8622,6 +9490,14 @@ async function boot() {
   interactions.on((thing, event) => { if (event === 'done') try { api.metFound.talked(thing, thing.last?.id); } catch { /* nor a talk */ } });
   /** T-3557: Get down, from the travel bar's key: true when the visitor was aboard. */
   api.getDown = () => {
+    // T-3945 ride: aboard a train, the bar's key is Get off (Climb down from a cab).
+    if (api.trainRide?.active) {
+      const res = interactions.act('train:aboard', 'get-off');
+      if (res.refused) hud.say(res.why);
+      return true;
+    }
+    // T-3978: on a train, a horse car or an omnibus, the bar's key is Get off.
+    if (transitRide.aboard) { const res = interactions.act(transitRide.thing, 'alight'); if (res.refused) hud.say(res.why); return true; }
     // T-3612: at the helm of a boat, the bar's key is Go ashore.
     if (api.pilot?.active) { api.pilot.leave(); return true; }
     // T-3560: in the saddle, the bar's key is Get down.
@@ -8632,6 +9508,47 @@ async function boot() {
     if (res.refused) hud.say(res.why);
     return true;
   };
+  /** T-3978: the travel bar on a train, a horse car or an omnibus: Riding · its name · Get off. */
+  let transitPainted = '';
+  function paintTransit() {
+    const a = transitRide.aboard;
+    if (!a) {
+      if (transitPainted) { transitPainted = ''; if (travel?.state?.phase === 'idle') hud.travelBanner(null); }
+      return;
+    }
+    const state = { kind: 'ride', verb: t('hud.transit.riding'), dest: a.name, destTitle: a.name, note: '', stop: t('hud.transit.getOff') };
+    const key = JSON.stringify(state);
+    if (key === transitPainted) return;
+    transitPainted = key;
+    hud.travelBanner(state);
+  }
+  /** T-3978: is the car Board would take under the click (ndc) or the crosshair? */
+  const transitRay = new THREE.Raycaster(), transitLocal = new THREE.Vector3(), transitDir = new THREE.Vector3();
+  function transitUnderAim(point) {
+    const car = transitRide.target && transitRide.targetCar?.();
+    if (!car || !Number.isFinite(car.y)) return false;
+    transitRay.setFromCamera(point ? new THREE.Vector2(point.x, point.y) : new THREE.Vector2(0, 0), camera);
+    // into the car's frame: x across, y up from its floor line, z forward (e = sin yaw, n = -cos yaw)
+    const o = transitRay.ray.origin, d = transitRay.ray.direction;
+    const c = Math.cos(car.yaw), s = Math.sin(car.yaw);
+    const toLocal = (v, out, pos) => {
+      const e = v.x - (pos ? car.e : 0), n = -v.z - (pos ? car.n : 0), y = v.y - (pos ? car.y : 0);
+      return out.set(e * c + n * s, y, e * s - n * c);
+    };
+    const lo = toLocal(o, transitLocal, true), ld = toLocal(d, transitDir, false);
+    // a hand's slack about it: a car in motion slides on under the crosshair between look and click
+    const half = [car.width / 2 + 1.2, null, car.length / 2 + 1.5];
+    let t0 = 0, t1 = 60;
+    for (const [k, min, max] of [['x', -half[0], half[0]], ['y', -0.5, car.height + 1], ['z', -half[2], half[2]]]) {
+      const oo = lo[k], dd = ld[k];
+      if (Math.abs(dd) < 1e-9) { if (oo < min || oo > max) return false; continue; }
+      let a = (min - oo) / dd, b = (max - oo) / dd;
+      if (a > b) [a, b] = [b, a];
+      t0 = Math.max(t0, a); t1 = Math.min(t1, b);
+      if (t0 > t1) return false;
+    }
+    return true;
+  }
   /** T-3557: the travel bar while the visitor rides a team: Aboard or Driving, the keys, Get down. */
   let ridePainted = '', ridePaintAt = 0;
   function paintRide(ride, elapsed) {
@@ -8684,6 +9601,31 @@ async function boot() {
     const key = JSON.stringify(state);
     if (key === pilotPainted && (pilotPaintAt += elapsed) < .5) return;
     pilotPainted = key; pilotPaintAt = 0;
+    hud.travelBanner(state);
+  }
+  /** T-3945 ride: the travel bar aboard a train: which train, its speed, the throttle's keys, Get off. */
+  let trainPainted = '', trainPaintAt = 0;
+  function paintTrain(elapsed) {
+    const ride = api.trainRide;
+    if (!ride?.active) {
+      if (trainPainted) { trainPainted = ''; if (travel?.state?.phase === 'idle') hud.travelBanner(null); }
+      return;
+    }
+    const touch = backends.name === 'touch' || (backends.name === 'none' && coarse);
+    const cab = ride.kind === 'loco';
+    const notes = [t('hud.train.speed', { mph: Math.round(ride.speed * 2.23694) })];
+    if (ride.driving) {
+      if (ride.held) notes.push(t('hud.train.held', { why: t(`hud.train.why.${ride.held}`, null, ride.held) }));
+      notes.push(t(touch ? 'hud.train.stick' : 'hud.train.keys'));
+    }
+    // The train in a few words on the bar ("the 4:50 p.m. express"); its whole name is the bar's tooltip:
+    // on a phone the whole one pushed Get off past the screen's edge.
+    const name = ride.car?.name ?? '';
+    const state = { kind: 'ride', verb: t(ride.driving ? 'hud.train.driving' : cab ? 'hud.train.cab' : 'hud.train.aboard'),
+      dest: ride.car?.short || name, destTitle: name, note: notes.join(' · '), stop: t(cab ? 'hud.train.down' : 'hud.train.off') };
+    const key = JSON.stringify(state);
+    if (key === trainPainted && (trainPaintAt += elapsed) < .5) return;
+    trainPainted = key; trainPaintAt = 0;
     hud.travelBanner(state);
   }
   /** T-3560: the travel bar in the saddle: the horse, its gait, the keys, Get down. */
@@ -8836,6 +9778,8 @@ async function boot() {
     target,
     where: eraWhere,
     pose: () => ({ e: walker.state.e, n: walker.state.n, bearingDeg: walker.bearingDeg }),
+    // The teen playtest: Home's hour is the chip's, not the scene file's fixed one.
+    clock: () => { const c = api.timeNav?.clock; return c?.time ? `${c.time} ${String(c.ampm ?? '').toLowerCase()}`.trim() : ''; },
     jaunt: () => jauntRuntime?.state ?? null,
     move: () => ({ flying: hud.flying, pace: hud.settings.pace, riding: (travel?.state?.phase ?? 'idle') !== 'idle' }),
     confidence: () => hud.confidenceOn,
@@ -8882,10 +9826,10 @@ async function boot() {
         // change to the other roam modes"): in 1871 Free roam is three roams, any of them reached
         // from inside another; `current` marks the one the visitor is in.
         roams: () => (String(YEAR) !== '1871' ? null : [
-          { id: 'before', current: !fireRoam.bar && !afterRoam.bar,
+          { id: 'before', current: !fireRoam.bar && !afterRoam.bar, sub: beforeRoamDay(),
             go: () => { fireRoam.bar?.close(); afterRoam.bar?.close(); navigatorUi?.dock(); } },
           { id: 'fire', current: !!fireRoam.bar,
-            go: () => { navigatorUi?.dock(); void openFireRoam({ at: FIRE_ROAM_FROM, place: 'fire_oleary_barn', rate: 1 }); } },
+            go: () => { navigatorUi?.dock(); void openFireRoam({ at: FIRE_ROAM_FROM, place: 'fire_oleary_barn' }); } },
           { id: 'after', current: !!afterRoam.bar,
             go: () => { navigatorUi?.dock(); void openAfterFire({ place: 'court-house' }); } },
         ]),
@@ -8893,12 +9837,15 @@ async function boot() {
         // T-2654: the Map app's Go (the getting-there style decides how), the active
         // Jaunt's stops for its dotted route, and a ride's remaining waypoints.
         goTo: (id) => goToTarget({ kind: 'structure', id }),
+        inspectBusiness,
+        goToBusiness: id => goToTarget({ kind: 'business', id }, { keepJaunt: true }),
         jauntRoute: () => mapJauntRoute(),
         travelRoute: () => travel.routeAhead(),
         // T-2735: Recall asks first; the journey moves only as the page leaves.
         recall: (href) => recallHome?.ask(href),
         // T-3390: a Jump to another year asks the same way before its ring runs.
-        confirmJump: (to, go) => (recallHome ? recallHome.askJump(to, go) : go()),
+        // The teen playtest, 2026-12-05: the question says a jaunt under way ends, so it does.
+        confirmJump: (to, go) => (recallHome ? recallHome.askJump(to, () => { if (jauntRuntime?.state?.jaunt && jauntRuntime.state.phase !== 'outcome') jauntRuntime.explore(); go(); }) : go()),
         // T-3669: where you stand, for Jump to land on the same ground in the far year.
         jumpPose: () => {
           if (!api.ready || gateOpen) return null;
@@ -8972,8 +9919,8 @@ async function boot() {
         // T-3816: the Great Fire in free roam (1871): from the barn, or where the visitor stands.
         fireRoam: {
           available: String(YEAR) === '1871',
-          start: () => openFireRoam({ at: FIRE_ROAM_FROM, place: 'fire_oleary_barn', rate: 1 }),
-          here: () => openFireRoam({ rate: 1 }),
+          start: () => openFireRoam({ at: FIRE_ROAM_FROM, place: 'fire_oleary_barn' }),
+          here: () => openFireRoam(),
           get active() { return !!fireRoam.bar; },
         },
         // T-2825: the record as the card says it — its notes without a ticket, a record id or
@@ -9045,15 +9992,25 @@ async function boot() {
     if (hud.confidenceOn || [...(hud.hiddenLevels ?? [])].length) applyPreset('normal', { hud, view: confidence, storage: safeStorage(), announce: false });
     if (navigatorUi?.app === 'confidence') navigatorUi.closeApp();
   };
+  // Kevin, 2026-12-04: the TODAY address line shows in both modes; its key opens Google
+  // Street View in Expert mode only. Off Expert the key is a label and the window closes,
+  // quietly: a visitor's Settings › Show choice is kept and comes back with Expert mode.
+  const todayKeyMode = () => {
+    const expert = api.researcher?.on === true;
+    const key = document.getElementById('street-today-key');
+    if (key) key.disabled = !expert;
+    api.todayView?.setShown(expert && hud.settings.todayView === true, { quiet: true });
+  };
   simpleAgain();
+  todayKeyMode();
   api.researcher?.onChange?.(simpleAgain);
+  api.researcher?.onChange?.(todayKeyMode);
   paintChipDay(timeState.transient?.date); // T-3437: the Navigator's date is the Season's too
   // T-3022: Inspect opened on a building by hand is let go once the device leaves it.
   navigatorUi?.onChange?.(({ app, level }) => { if (handInspect && !handInspect.opening && (app !== 'inspect' || level === 0)) handInspect = null; });
   api.openBuilding = openBuilding;
   /** T-3022: put away what the visitor has open on a building: the card, or Inspect. */
   navigatorUi?.onChange?.(({ app, level }) => {
-    if (nearbyMenu.active && (level === 0 || (app !== 'inspect' && !(nearbyMenu.reading && app === 'people')))) nearbyMenu.clear();
     if (app !== 'settings' || !level) controller.cancel();
   });
   api.closeBuilding = () => { popup.close(); if (handInspect) releaseInspect(); };
@@ -9303,7 +10260,7 @@ async function boot() {
   }
 
   if (!sharedMoment && !sharedRoute && navLink && navigatorUi?.has(navLink.app)) {
-    const link = navLink.app === 'inspect' && navLink.id && !loaded.registry.has(navLink.id)
+    const link = navLink.app === 'inspect' && navLink.id && !inspectRecord(navLink.id)
       ? null : navLink;
     const open = () => {
       if (!link) return;
@@ -9331,9 +10288,93 @@ async function boot() {
     if (now && now !== navOpenWas) tourCounts.apps[now] = (tourCounts.apps[now] ?? 0) + 1;
     navOpenWas = now;
   });
+  // Teen playtest, 2026-12-05 (js/tour.js): Select a building turns the visitor to the nearest
+  // named building, ahead of them by preference (in 1904 the Glessner House), and names it; Meet
+  // someone turns them towards the nearest person out in town and says how far. A person's card
+  // opening, or a talk with someone ending, is what meets them (`meets`), never a press of the
+  // Interact key with nobody in reach.
+  const TOUR_AIM = { buildingM: 90, personM: 160, turnToM: 70, turnMs: 700 };
+  let tourAim = null, tourCardWas = false;
+  const tourMet = () => { tourCounts.meets = (tourCounts.meets ?? 0) + 1; };
+  api.tourMet = tourMet; // the smoke's stand-in for a person met, where no one may be out
+  interactions.on((thing, event) => { if (event === 'done' && thing?.kind === 'person') tourMet(); });
+  const tourBearing = (e, n) => (Math.atan2(e - walker.state.e, n - walker.state.n) * 180 / Math.PI + 360) % 360;
+  function tourTurnTo(e, n) {
+    if (walker.state.flying || !Number.isFinite(e) || !Number.isFinite(n)) return;
+    const from = walker.bearingDeg, delta = ((tourBearing(e, n) - from + 540) % 360) - 180;
+    if (Math.abs(delta) < 2) return;
+    const t0 = performance.now(), ms = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : TOUR_AIM.turnMs;
+    const turn = () => {
+      if (!tour.running || walker.state.flying) return;
+      const k = ms ? Math.min(1, (performance.now() - t0) / ms) : 1, ease = k < 0.5 ? 2 * k * k : 1 - ((2 - 2 * k) ** 2) / 2;
+      walker.teleport({ local_e: walker.state.e, local_n: walker.state.n, yaw_deg: (from + delta * ease + 360) % 360 });
+      if (k < 1) requestAnimationFrame(turn);
+    };
+    requestAnimationFrame(turn);
+  }
+  function tourNearestBuilding() {
+    const at = walker.state, ahead = walker.bearingDeg;
+    if (String(loaded.scene?.id ?? YEAR).startsWith('1904')) {
+      const g = destinations.byId('structure', 'glessner_house');
+      if (g && Number.isFinite(g.e) && Math.hypot(g.e - at.e, g.n - at.n) < 400) return g;
+    }
+    for (const withReconstructed of [false, true]) {
+      let best = null, bestScore = Infinity;
+      for (const t of destinations.targets) {
+        if (t.kind !== 'structure' || !Number.isFinite(t.e) || !Number.isFinite(t.n) || !loaded.registry.has(t.id)) continue;
+        if ((!withReconstructed && t.presence === 'reconstructed') || !theName(t.label)) continue;
+        const d = Math.hypot(t.e - at.e, t.n - at.n);
+        if (d > TOUR_AIM.buildingM || d < 3) continue;
+        const off = Math.abs(((tourBearing(t.e, t.n) - ahead + 540) % 360) - 180);
+        // Nearer, and more nearly ahead, wins; but a wall a few steps off fills the screen and
+        // shows nothing of the building, so one whose footprint comes within 8 m counts double.
+        const fp = loaded.registry.get(t.id)?.sidecar?.footprint?.polygon;
+        const reach = Array.isArray(fp) && fp.length > 2
+          ? Math.hypot(...[0, 1].map(k => Math.max(...fp.map(q => +q[k] || 0)) - Math.min(...fp.map(q => +q[k] || 0)))) / 2 : 0;
+        const score = d * (1 + off / 90) * (d - reach < 8 ? 2 : 1);
+        if (score < bestScore) { best = t; bestScore = score; }
+      }
+      if (best) return best;
+    }
+    return null;
+  }
+  function tourNearestPerson() {
+    const at = walker.state;
+    let best = null, bestD = TOUR_AIM.personM;
+    for (const a of api.humans?.actors ?? []) {
+      if (!a || a.disposed || a.indoors || !a.root?.parent || a.root.visible === false || !a.person?.name) continue;
+      const pos = a.position;
+      if (!Number.isFinite(pos?.e) || !Number.isFinite(pos?.n)) continue;
+      const d = Math.hypot(pos.e - at.e, pos.n - at.n);
+      if (d < bestD) { best = { name: a.person.name, e: pos.e, n: pos.n, d }; bestD = d; }
+    }
+    return best;
+  }
+  /** "About 40 ft" in round tens of feet (or fives of metres), so the bubble does not tick. */
+  function tourAway(m) {
+    const units = hud.settings.units;
+    if (formatDistance(1, units).endsWith(' m')) return formatDistance(Math.max(5, Math.round(m / 5) * 5), units);
+    const ft = Math.max(10, Math.round((m * 3.28084) / 10) * 10);
+    return formatDistance(ft / 3.28084, units);
+  }
   const tourOverlay = createTourOverlay({ onNext: () => tour.press(), onSkip: () => tour.skip() });
   const tour = createTour({
-    probe: () => {
+    act: (aim) => {
+      tourAim = null;
+      if (aim === 'building') {
+        const b = tourNearestBuilding();
+        if (b) { tourAim = { id: b.id, name: b.label }; tourTurnTo(b.e, b.n); }
+      } else if (aim === 'person') {
+        const near = tourNearestPerson();
+        if (near && near.d <= TOUR_AIM.turnToM) tourTurnTo(near.e, near.n);
+      }
+    },
+    probe: (step) => {
+      // Teen playtest, 2026-12-05: a person's card coming up is a person met.
+      const personCard = personCardOpen();
+      if (personCard && !tourCardWas) tourMet();
+      tourCardWas = personCard;
+      const near = step?.aim === 'person' ? tourNearestPerson() : null;
       // Inspect opening on a structure counts as opening its record, as the card does.
       const app = navigatorUi?.app ?? null;
       if (app === 'inspect' && tourApp !== 'inspect') tourCounts.opens++;
@@ -9347,12 +10388,16 @@ async function boot() {
         acts: tourCounts.acts, gotos: tourCounts.gotos, apps: { ...tourCounts.apps }, touch: backends.name === 'touch', level, app,
         selected: !!popup.openId || (app === 'inspect' && level > 0), card: !!popup.openId,
         scene: loaded.scene?.id ?? YEAR, front: navigatorUi?.snapshot?.()?.front?.name ?? null,
-        bugKey: !!api.bugKey && !api.bugKey.key.hidden };
+        bugKey: !!api.bugKey && !api.bugKey.key.hidden,
+        aim: step?.aim === 'building' ? tourAim : null, person: near ? { name: near.name, away: tourAway(near.d) } : null,
+        meets: tourCounts.meets ?? 0, personCard };
     },
     render: (v) => {
       // T-3743: on a phone an open Navigator hides the compass row and its bug key, so the
       // Report a bug step docks it, and the key is there to ring.
       if (v?.target === '#bug-key' && backends.name === 'touch' && (navigatorUi?.level ?? 0) > 0) navigatorUi.dock();
+      // Teen playtest, 2026-12-05: one hint at a time; the bubble has the screen.
+      if (v) { roamTip.hide(); if (hints.current !== 'license') hints.hide(); }
       tourOverlay.paint(v);
       if (v && !tourTimer) tourTimer = setInterval(() => { tour.tick(); tourOverlay.place(); }, 250);
       if (!v && tourTimer) { clearInterval(tourTimer); tourTimer = null; }
@@ -9476,22 +10521,29 @@ async function boot() {
     advanceGust(dt); syncGustUniform();
     const asked = intent.takeInteract();
     if (asked && !gateOpen) travel.stop('input');
+    // T-3978: Board follows the nearest moving car (or Get off, aboard).
+    transitRide.aim(walker.state.e, walker.state.n, { onFoot: !walker.state.flying && !api.trainRide?.active && !api.townTransport?.ride?.actor && !api.pilot?.active && !api.riding?.active });
     interactions.update(frameDt);
     // The inspect KEY toggles: the reach that opened the card also closes it
     // (T-0108). Since T-2954 a click or tap on the scene does too: an open card
     // holds the visitor until it is closed or the town is touched again (the owner,
     // 2026-10-20), so a second building is one more click away, not one less.
     // T-3022: Inspect opened on a building by hand is released the same way.
-    if (asked && popup.openId) popup.close();
+    const askedAt = asked?.point ? new THREE.Vector2(asked.point.x, asked.point.y) : null;
+    if (asked && (popup.openId || inspectingByHand()) && switchPersonCard(askedAt)) { /* their card, at once */ }
+    else if (asked && popup.openId) popup.close();
     else if (asked && inspectingByHand()) releaseInspect();
+    // T-3978: a click or tap on a train, horse car or omnibus in reach offers Board (the Nearby menu, Board first).
+    else if (asked && transitUnderAim(asked.point)) { tourInteracted(); nearbyMenu.open(); }
     else if (asked) inspect(asked.point ? new THREE.Vector2(asked.point.x, asked.point.y) : null, { by: 'hand' });
     // T-3557: aboard a team, a Go to or a walk with someone takes the visitor off it where they
     // sit; otherwise the movement keys are the team's reins (or nothing) and never walk.
     const teamRide = api.townTransport?.ride ?? null;
     if (teamRide?.actor && (travel.state.phase !== 'idle' || follow.active)) teamRide.release('travel', { land: false });
+    if (transitRide.aboard && (travel.state.phase !== 'idle' || follow.active)) transitRide.leave('travel', { land: false });
     // The touch stick writes the intent only when the thumb moves, so the walk is kept from it
     // for this frame and it is put back after: a thumb held to the side keeps the team turning.
-    const heldStick = teamRide?.actor && backends.name === 'touch'
+    const heldStick = (teamRide?.actor || api.trainRide?.active) && backends.name === 'touch'
       ? { forward: intent.forward, strafe: intent.strafe, sprint: intent.sprint } : null;
     teamRide?.drive(intent);
     // T-3612: at the helm, a Go to or a walk with someone puts the visitor ashore; else the keys steer.
@@ -9500,6 +10552,10 @@ async function boot() {
     // T-3560: in the saddle, a Go to or a walk with someone puts the visitor down; else the keys are the reins.
     if (api.riding?.active && (travel.state.phase !== 'idle' || follow.active)) api.riding.leave();
     api.riding?.drive(intent);
+    // T-3945 ride: aboard a train, a Go to or a walk with someone puts the visitor down beside it;
+    // else the movement keys are the throttle and brake in the cab (or nothing).
+    if (api.trainRide?.active && (travel.state.phase !== 'idle' || follow.active)) api.trainRide.release('travel', true);
+    api.trainRide?.drive(intent);
     const walkSteps = Math.max(1, Math.ceil(frameDt / 0.05));
     const walkDt = frameDt / walkSteps;
     if (!gateOpen) for (let i = 0; i < walkSteps; i++) {
@@ -9525,6 +10581,8 @@ async function boot() {
     // T-3560: every saddle horse near the visitor; the one ridden carries the eye.
     api.riding?.update(visualDt, camera.position, { paused: animationHold || gateOpen || document.hidden });
     if (api.riding?.hold(walker, WALK)) visitorCarried = true;
+    // T-3945 ride: a moving train carries the eye too (it is placed after the trains move, below).
+    if (api.trainRide?.carried) visitorCarried = true;
     // T-3553: carried, the shadow box rides with the visitor (world.js setCarried).
     world.setCarried?.(visitorCarried);
     // T-3575: in a headset, the reference space follows the walker (controls/xr.js).
@@ -9538,10 +10596,13 @@ async function boot() {
     // whether it actually moved, so the two surfaces that copy the haze are
     // only rewritten on the frames the view crossed one of the ring's bearings.
     if (world.aim(camera)) terrain.setHaze(scene3d.fog?.color);
+    // The 2026-12-05 playtest (1812 at 469 ft, "the edge of the world is a flat grey slab"): the haze grows with height.
+    world.setEyeAltitude?.(walker.state.flying ? walker.state.altitude : 0);
     // The clouds' sky picture, re-projected to this eye (sky-clouds.js).
     // T-3921: the 1871 fire lights the clouds' undersides over the burning district.
     if (fireState.engine) world.clouds?.setFire(fireState.engine.skyFire);
     world.updateClouds(camera, frameDt);
+    api.weather?.update(camera, frameDt, { light: scene3d.fog?.color });
     // After the camera has finished moving and before anything is submitted:
     // what the furniture's reach hides is a function of where the eye ended up
     // this frame (T-0150).
@@ -9582,7 +10643,14 @@ async function boot() {
     // T-3806: the horse cars on their runs (their own clock, the scene's hour).
     api.horseRailway?.update(visualDt, camera.position, { paused: animationHold || gateOpen || document.hidden });
     // T-3945: the 1871 trains on their timetable (their own clock from the scene's hour).
+    // T-3945 ride: the train the visitor drives, and the car they stand by, before the trains move;
+    // after, the eye on its seat or on its way aboard or off.
+    api.trainRide?.update(visualDt, { paused: animationHold || gateOpen || document.hidden });
     api.trains1871?.update(visualDt, camera, { paused: animationHold || gateOpen || document.hidden });
+    if (api.trainRide?.hold(walker, WALK)) { setNearFor(walker.state.altitude); world.follow(camera.position); }
+    // T-3978: aboard a train, a horse car or an omnibus, the eye rides on its platform or seat.
+    if (transitRide.hold(walker, WALK)) { visitorCarried = true; world.setCarried?.(true); setNearFor(walker.state.altitude); world.follow(camera.position); }
+    paintTransit(elapsed);
     api.trafficCards?.update(visualDt, camera, { hidden: confidence.hidden.reconstructed || !shownLayers.vehicles || document.hidden,
       hour: (() => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; })() });
     // T-3557: the team has moved this frame; the eye goes with it, and the bar says so.
@@ -9590,6 +10658,7 @@ async function boot() {
     paintRide(teamRide, elapsed);
     paintPilot(elapsed);
     paintRiding(elapsed);
+    paintTrain(elapsed);
     // Contacts follow the loaded horses' accepted gait advance in this frame.
     // Held/hidden frames clear the baseline rather than replaying missed steps.
     api.sound?.transportFrame({ active: !visualHeld && visualDt > 0 });
@@ -9598,7 +10667,7 @@ async function boot() {
     // T-3445: the first time the key offers something, once per device, what it is.
     if ((interactPaintAt += elapsed) >= .25) {
       interactPaintAt = 0;
-      nearbyMenu.view?.refresh?.();
+      tickNearby();
       if (interactKey.refresh() && !interactHinted) interactHinted = hints.show('interact') || hints.seen('interact');
     }
     if (shownLayers.vehicles) standingHorses.update(camera, visualDt, { paused: animationHold || gateOpen, visualFrame: true });
@@ -9610,7 +10679,9 @@ async function boot() {
     api.humans?.update(frameDt, camera, walker.state, visualDt);
     // T-3555: after the figures, so a figure that left its range this frame is a card at once.
     // T-3816: the burning district's light on the crowd (none when the fire is out).
-    api.crowd?.setGlow?.(fireState.engine?.glow ?? 0);
+    // The 2026-12-05 playtest: people flat in the firelight. The way to the fire gives them a lit side.
+    { const sf = fireState.engine?.skyFire ?? null;
+      api.crowd?.setGlow?.(fireState.engine?.glow ?? 0, sf ? { x: sf.x - walker.state.e, z: sf.z + walker.state.n } : null); }
     api.crowd?.update(frameDt, camera, walker.state);
     api.duties?.update(frameDt);
     // T-3527: the 1812 gathering's camps, their worn ground and paths come and go with
@@ -9670,6 +10741,8 @@ async function boot() {
       // ghosted with the Confidence view on — that grade drawn see-through, last,
       // in a pass of its own (confidence.js § render).
       confidence.render(renderer, scene3d, camera);
+      if (sharpenWanted({ enabled: sharpenOn, scale: governor.scale, xr: renderer.xr.isPresenting })) sharpen.apply();
+      else sharpen.release();
       bootController.frameRendered();
       resolveFirstFrame();
     }
@@ -10025,6 +11098,10 @@ async function boot() {
     /** T-2555, HARNESS ONLY: force the governor's scale and pace, as a slow
      *  moving window would, so a GPU-less runner can ask what a rest does. */
     forceGovernor(state) { return governor.force(state); },
+    /** T-4038: the sharpen pass (sharpen.js) — `apply()` sharpens the canvas as drawn now,
+     *  `stats` its copy's size; `setSharpen(on)` is Settings' switch, for this page only. */
+    sharpen,
+    setSharpen(on) { sharpenOn = !!on; return sharpenOn; },
     /** T-2106. Let `step()` spread the flora rebuild as the animation loop
      *  does — for `tools/measure_walk_frames.mjs`, which times that loop. */
     setFloraSpread(on) { stepFloraSpread = !!on; return stepFloraSpread; },
@@ -10081,6 +11158,8 @@ async function boot() {
      *  cadence and whether the camera is moving. */
     governor: { get: () => ({ ...governor.state, ceiling: sharpnessCap, ratio: renderer.getPixelRatio() }),
       enumerable: true },
+    /** T-4038: whether the sharpen pass is switched on, and whether it ran on the last frame. */
+    sharpenState: { get: () => ({ on: sharpenOn, ...sharpen.stats }), enumerable: true },
     /** The ride in progress — phase, destination, distance left — live. */
     travelState: { get: () => travel?.state ?? { phase: 'idle' }, enumerable: true },
     /**

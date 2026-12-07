@@ -82,6 +82,12 @@ export const RELEASE_KEEP = {
   // T-3510: the 1812 crossing boats answer a tap by raycasting their merged hulls
   // (crossings.js pickAt), so their positions stay; colour, uv, normal and grade go.
   crossings: ['position'],
+  // T-4001 (the owner's phone downtown in 1871, 2026-12-04): the 1871 city's page copies were
+  // all kept (147 MB at spawn on a phone), because city-fire.js reads and writes the far forms',
+  // fronts' and landmarks' positions and colours as the fire burns them (and reads the fronts'
+  // normals), and a tap raycasts their triangles. Those four stay; the uvs, grades and photo
+  // layers, which only the shaders read, go once uploaded.
+  'context:1871': ['position', 'index', 'color', 'normal'],
 };
 
 function dropArray() { this.array = null; }
@@ -198,9 +204,13 @@ function readConfidenceRange(geo, keep) {
   if (conf.count && Number.isFinite(lo) && Number.isFinite(hi)) geo.userData.confidenceRange = [lo, hi];
 }
 
-function markObject(o, keep) {
+function markObject(o, layerKeep) {
   if (!releasable(o)) return;
   const geo = o.geometry;
+  // T-4001: a geometry can keep less than its layer (the 1871 landmark grounds keep only
+  // what their pick reads, though the fire needs the rest of the city's colours).
+  const own = geo.userData.releaseKeep;
+  const keep = own ? layerKeep.filter((a) => own.includes(a)) : layerKeep;
   geo.userData.uploadReleased = true;
   if (!geo.boundingSphere) geo.computeBoundingSphere();
   if (!geo.boundingBox) geo.computeBoundingBox();
@@ -215,9 +225,20 @@ function markObject(o, keep) {
 }
 
 /** Mark one layer's geometries to let go of their page arrays once uploaded. */
+/**
+ * T-4009 (the owner's phone, 1871, 2026-12-06): an attribute a layer keeps for only some
+ * of its objects. The fire reads a detail front's normals to cut its walls (city-fire.js
+ * placeDetail) and no other 1871 normal: the far forms, landmarks, river front and
+ * infrastructure kept 20-odd MB of normals on a phone for nothing.
+ */
+const KEEP_ONLY_WHERE = {
+  'context:1871': { normal: (o) => o.userData?.contextTier === 'detail' },
+};
+
 function markLayer(layer, keep) {
   markRailwayStaticMatrices(layer);
-  layer.traverse((o) => markObject(o, keep));
+  const only = KEEP_ONLY_WHERE[layer?.name];
+  layer.traverse((o) => markObject(o, only ? keep.filter((a) => !only[a] || only[a](o)) : keep));
 }
 
 const _box = new THREE.Box3();
