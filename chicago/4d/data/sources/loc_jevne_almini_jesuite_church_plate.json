@@ -1,0 +1,28 @@
+{
+  "id": "loc_jevne_almini_jesuite_church_plate",
+  "type": "illustration",
+  "citation": "'Jesuite Church', lithograph published by Jevne & Almini, Chicago; printed by the Chicago Lithographing Co., 150 & 154 Clark St. Library of Congress Prints and Photographs Division, LC-DIG-pga-11144.",
+  "author": "Jevne & Almini, publishers; Chicago Lithographing Co., printers",
+  "date": "undated (before 1874)",
+  "describes_date": "the Church of the Holy Family on Twelfth Street before its tower of 1874, with its twin-towered front",
+  "repository": "Library of Congress, Prints and Photographs Division (call number PGA - Jevne & Almini--Jesuite church (A size)).",
+  "url": "https://www.loc.gov/pictures/item/2004670640/",
+  "locator": "The whole print: the church from the south-east, its front at left between two square corner towers with gabled corner pinnacles, a gable over a great pointed window and a three-arched porch, a cross on a tall pinnacle at the apex; the east side's pointed windows between buttresses under one long roof, and the taller transept behind with its corbel table and gable window. A four-storey gabled building stands west of the front; street, people and carts in front.",
+  "tier": 2,
+  "rights_status": "no_known_restrictions",
+  "rights_note": "The Library of Congress: 'No known restrictions on publication.' A nineteenth-century print.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-06 (T-4024) from the Library's master TIFF (tile.loc.gov storage-services, master/pnp/pga/11100/11144u.tif). The picture area is cropped and committed (data/sources/assets/landmarks_1871_t4024/loc_jevne_almini_jesuite_church.jpg). The Library records no date; the print shows the church before the tower of 1874. A camera is solved on it in data/reference_views/holy_family_church_1871/ (T-4024).",
+  "note": "An artist's view for a picture series; its proportions are drawn, not measured. It is the one pre-tower picture of the church found; Andreas's engraving (vol. 2, p. 401) shows it after 1874.",
+  "what_it_supplies": [
+    "the front before 1874: the two corner towers, the gable, the great window and the porch",
+    "the east side's bays and roof",
+    "the transept's height and gable"
+  ],
+  "what_it_does_not_supply": [
+    "dimensions",
+    "colour",
+    "the west side or the back"
+  ]
+}

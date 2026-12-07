@@ -1,0 +1,23 @@
+{
+ "structure_id": "great_central_depot_1871",
+ "scene": "1871",
+ "source_id": "loc_stereo_1s01449_corlies_ic_depot_1863",
+ "photo": "../../sources/assets/landmarks_1871_t4024/loc_stereo_1s01449_ic_depot_right.jpg",
+ "image_px": [
+  1400,
+  966
+ ],
+ "principal_px": [
+  700.0,
+  470.73
+ ],
+ "focal_px": 1700,
+ "eye": [
+  -4.25,
+  -99.53,
+  2.5
+ ],
+ "yaw_deg": 14.91,
+ "sky": "overcast",
+ "solve": "Fitted by T-4024 to the right half of the 1863 stereograph 'Depot of the Ill. Central R.R. Chicago, Illinois' (LC-DIG-stereo-1s01449), cropped from the Library's master TIFF and committed at 1400 x 966 px. The view is from the tracks in the yard south of the depot, looking north-north-east at its south front. The points nearly all lie on the front's one plane, so a free solve is degenerate: the focal length is fixed at 1700 px (about the stereo lens's for the half-plate's width) and the eye at 2.5 m over the yard, and the eye's place, the heading and the principal point's row were solved by least squares on seven points (the three arches' crowns, the arches' outer springings, the front's east end top and the pavilion's eave corner) on the front's 166-ft width. Residuals up to 32 px. UNCERTAINTY: moderate; heights scale with the 166-ft width, and the fixed focal length trades against the eye's distance."
+}

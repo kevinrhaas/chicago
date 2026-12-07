@@ -1,0 +1,23 @@
+{
+ "structure_id": "union_park_congregational_church_1871",
+ "scene": "1871",
+ "source_id": "newberry_clark_union_park_congregational_prefire",
+ "photo": "../../sources/assets/landmarks_1871_t4024/newberry_clark_union_park_congregational_prefire.jpg",
+ "image_px": [
+  1600,
+  1318
+ ],
+ "principal_px": [
+  800.0,
+  1108.23
+ ],
+ "focal_px": 2500.0,
+ "eye": [
+  173.1,
+  33.27,
+  1.7
+ ],
+ "yaw_deg": 255.74,
+ "sky": "overcast",
+ "solve": "Fitted by T-4024 to C. R. Clark's photograph catalogued 'Mn. Park Congregational Church' (the Newberry Library, CARLI nby_chicago 1661), cropped from the Library's 3600-px IIIF copy to the print's picture and committed at 1600 x 1318 px. The view is from Union Park, east across Ashland Avenue, looking west at the front. A level camera with its eye at 1.7 m was fitted: its horizon set by the heads of the women standing in the park (the camera stood level, the tower's edges upright), its principal point on the crop's centre column, and its bearing and place solved by least squares on seven points (the tower's two top front corners, the spire's tip, the gable's apex midway between the tower and the small spire on the front's south corner, the small spire's finial and the two cross-gables' outer ends, held 27.4 m apart by the nomination's 90 feet), with the tower's sides, the front's south corner and the heights free. The photograph does not fix the lens: the focal length is set to a normal lens (35 degrees across), and any lens from 25 to 50 degrees changes the solved heights by under 5 per cent. It returns the gable's apex at 25.0 m, the tower 5.9 m square and 25.9 m to its spire's eave, the spire's cross at 57 m, the front's gable 11.9 m across. Residuals up to 5 px. UNCERTAINTY: moderate; the ground is hidden by the park's trees and its music stand."
+}

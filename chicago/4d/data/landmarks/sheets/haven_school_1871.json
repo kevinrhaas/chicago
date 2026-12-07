@@ -1,0 +1,13 @@
+{
+ "_doc": "T-4024. The Haven School's name in its pavilion's gable: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/haven_school_1871.jpg (and its layout .json), which the landmark generator maps onto the quad the record places by the board's id.",
+ "structure_id": "haven_school_1871",
+ "px_per_m": 48,
+ "sheet_px": [512, 128],
+ "grade": "attested",
+ "liberty": "L-1871-picture-hunt-T-4024",
+ "note": "The school's name in the pavilion's gable under the round window, as Andreas's engraving (vol. 2, p. 107) letters it. The words and their place are read from the engraving; the date the engraving cuts under them is left off, and the letters' face and colours are reconstructed, the ground matched to the wall.",
+ "boards": {
+  "haven_school": {"w_m": 5.6, "h_m": 0.7, "ground": "#7e4636", "letter": "#efe4cc", "seams_m": 0, "margin_m": 0.02,
+   "lines": [{"text": "HAVEN  SCHOOL", "face": "roman", "size": 1.0}], "border": false}
+ }
+}
