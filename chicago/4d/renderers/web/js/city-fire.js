@@ -502,14 +502,16 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
   }
 
   // T-3802: the named structures' records, fetched as the fire is first drawn (a few small
-  // files), so each one's mass is ready by the time its flames are laid.
+  // files), so each one's mass is ready by the time its flames are laid. Only for the named
+  // structures the town has drawn (bindNamed, below, right after the fire is built): the fire's
+  // own list also gives fates to a landmark and a context-city house, which have no record, and
+  // asking for every entry of it stood two 404s in each visit's console (2026-12-07).
   const records = new Map();
   const structureRecord = (id) => {
     if (!sidecar) return Promise.resolve(null);
     if (!records.has(id)) records.set(id, Promise.resolve().then(() => sidecar(id)).catch(() => null));
     return records.get(id);
   };
-  for (const id of Object.keys(doc?.structures ?? {})) structureRecord(id);
   /** A named structure's mass from its record's composition, or null. */
   function compositionMass(id, groundY) {
     return structureRecord(id).then((sc) => {
