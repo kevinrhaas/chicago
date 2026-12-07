@@ -1,0 +1,26 @@
+{
+  "id": "usgs_jackson_park_quadrangle_1929",
+  "type": "map",
+  "citation": "U.S. Geological Survey. Jackson Park, Ill.–Ind., 1:24,000 quadrangle, edition of 1929, surveyed 1926. O. H. Nelson, topography. USGS Historical Topographic Map Collection, 307882.",
+  "author": "U.S. Geological Survey",
+  "date": "1929",
+  "describes_date": "1926",
+  "repository": "USGS Historical Topographic Map Collection",
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/PDF/IL/24000/IL_Jackson%20Park_307882_1929_24000_geo.pdf",
+  "archived_url": "https://ngmdb.usgs.gov/topoview/viewer/",
+  "locator": "Northern half of the sheet, from Field Museum and Soldier Field to the 39th Street section line. The lower margin records the survey date, 5 ft contour interval, and mean sea level basis.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "U.S. Geological Survey federal publication. Credit USGS.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Compared the original edition (stamp APR 27 1929 and no partial-revision line) with the different 1939 reprint of the 1936 partial revision. Original GeoPDF SHA-256 af85abf0885ef6a608e08064ee3e4bda7b158384c699b07e8516dc9658ef79d1. Warped its embedded datum to EPSG:26916 before comparison.",
+  "what_it_supplies": [
+    "Pre-fair straight street grid and Illinois Central rail corridor.",
+    "Earlier island cap and mainland shore, with unfinished lake fill farther south.",
+    "Spot-height context of 611–612 ft by Field Museum and 591 ft south of Soldier Field, and a marked 601 ft island hill on the map's historical sea-level basis."
+  ],
+  "what_it_does_not_supply": [
+    "Final 1933 ground grades or the fair-period southern island and filled park perimeter."
+  ]
+}

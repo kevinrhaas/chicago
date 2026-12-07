@@ -7142,3 +7142,7 @@ Restore the south flank and wing’s masonry bands at the existing floor levels 
 Verify the Places-only Walk speed control across room entry, analog movement and the desktop and touch Navigator. Track release in T-4011.
 
 T-4012 tracks the local owner-scoped CPU geometry review and textured derivatives on the private import branch. Hosted rollout depends on dev isolation.
+
+## 1933 Century of Progress terrain
+
+T-4039 archived the five April Sanborn scans by checksum and registered the shorelines in the common Chicago datum. T-4028 uses those traces to build and test a terrain preview with an explicit lake level, reconstructed grades and a dry start. Follow with the compact Roosevelt, 23rd, 31st and 39th Street context using the 1929 USGS survey and 1933 approach evidence. [Registration notes](RESEARCH/century_progress_1933_registration.md)

@@ -1,0 +1,20 @@
+{
+  "id": "osm_chicago_fair_1933_control",
+  "type": "dataset",
+  "citation": "OpenStreetMap contributors. East 23rd Street and East 31st Street centrelines in Chicago. OpenStreetMap API 0.6, December 6, 2026.",
+  "author": "OpenStreetMap contributors",
+  "date": "2026-12-06",
+  "repository": "OpenStreetMap",
+  "url": "https://www.openstreetmap.org/way/1379854811",
+  "archived_url": "https://www.openstreetmap.org/way/57254847",
+  "locator": "Ways 1379854811 and 57254847. Only the extents of two surviving street segments are read.",
+  "tier": 4,
+  "rights_status": "no_known_restrictions",
+  "rights_note": "© OpenStreetMap contributors, ODbL 1.0. https://www.openstreetmap.org/copyright",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Retrieved via the OpenStreetMap API map export. Reproducible control endpoints are stored in sanborn_inputs.json.",
+  "what_it_does_not_supply": [
+    "The 1933 grade separation, routing or landing of fair bridges. The two centreline extrapolations are independent diagnostics."
+  ]
+}
