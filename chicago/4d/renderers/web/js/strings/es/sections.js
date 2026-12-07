@@ -1305,5 +1305,33 @@ export default {
   "placeCourt": "la plaza del Palacio de Justicia",
   "placeHere": "donde estás",
   "loading": "Cargando el incendio…"
+ },
+ "weather": {
+  "title": "Tiempo",
+  "mode": "Tiempo",
+  "auto": "Automático: el registro, o el tiempo probable",
+  "manual": "A mano",
+  "falling": "Lluvia y nieve",
+  "precip": "Cae",
+  "precip.none": "Nada",
+  "precip.rain": "Lluvia",
+  "precip.snow": "Nieve",
+  "intensity": "Intensidad",
+  "wind": "Velocidad del viento",
+  "windFrom": "Viento del",
+  "from.N": "Norte",
+  "from.NE": "Noreste",
+  "from.E": "Este",
+  "from.SE": "Sureste",
+  "from.S": "Sur",
+  "from.SW": "Suroeste",
+  "from.W": "Oeste",
+  "from.NW": "Noroeste",
+  "cloud": "Nubes",
+  "cloud.clear": "Despejado",
+  "cloud.fair": "Buen tiempo",
+  "cloud.broken": "Mayormente nublado",
+  "cloud.overcast": "Cubierto",
+  "note": "Automático usa un registro del día si sobrevive; si no, el clima de ese día y hora. Un paseo mantiene su propio tiempo. La nieve en el suelo sigue la Estación."
  }
 };
