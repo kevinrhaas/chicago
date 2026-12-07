@@ -71,7 +71,7 @@ export const LAMP = Object.freeze({ gain: 1.6, soft_m: 3.0, reach_m: 16 });
 /** A burning building: light over it (x its heat; embers a share), its colour, the coarse
  *  grid's cell (texels a side), and the near and far spreads' box radii (m) and shares. */
 export const FIRE = Object.freeze({ gain: 2.4, ember: 0.25, colour: Object.freeze([1.0, 0.45, 0.14]),
-  cell: 4, near_m: 10, far_m: 44, near: 0.75, far: 0.9 });
+  cell: 4, spread_near_m: 10, spread_far_m: 44, near: 0.75, far: 0.9 });
 /** How long the fire's map stands before it is baked again (s). */
 export const FIRE_EVERY_S = 0.75;
 
@@ -278,8 +278,8 @@ export function createFigureLight({ buildings = () => null, nightLights = () => 
       fires++;
     });
     far.set(near);
-    boxBlur(near, w, w, Math.max(1, Math.round(FIRE.near_m / cellM)), 2);
-    boxBlur(far, w, w, Math.max(1, Math.round(FIRE.far_m / cellM)), 2);
+    boxBlur(near, w, w, Math.max(1, Math.round(FIRE.spread_near_m / cellM)), 2);
+    boxBlur(far, w, w, Math.max(1, Math.round(FIRE.spread_far_m / cellM)), 2);
     for (let i = 0; i < near.length; i++) near[i] = FIRE.near * near[i] + FIRE.far * far[i];
     fire = fires > 0 ? coarse : null;
     stats.fires = fires; stats.fireBakes++;
