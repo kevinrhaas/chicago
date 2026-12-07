@@ -695,9 +695,21 @@ PRODUCTION_WORDS = re.compile(r"\b(?:map-led|traced)\s+|\bon(?:to)?\s+(?:the\s+)
                               r"\bthe\s+K\d{2}\s+(?=\w)|\bK\d{2}\s+(?=\w)",
                               re.IGNORECASE)
 SEEN_IN = re.compile(r"^(.*?—\s*)([A-Z][\w'’.-]+)\s+partly seen in\b.*$")
+# The teen playtest of 2026-12-05: "1736 Prairie Avenue — the Ingraham/McBirney house, its
+# veranda front from the c. 1890 photograph" is a note on which picture the model was built
+# from, not a name. A trailing clause that says so (", its … front from the … photograph",
+# ", from Treat & Foltz's drawing", ", built at the massing … photograph shows") comes off
+# whole; a phrase that only ends in one (" … stone front from the 1888 Inland Architect
+# plate") loses that ending. The picture stays cited on the card's Sources.
+PICTURE = r"(?:photograph|photo|plate|drawing|print|engraving|lithograph|sketch|elevation)s?"
+PICTURE_CLAUSE = re.compile(
+    rf",\s*(?:its\s+[^,()]*?\s+from|from|built\s+(?:at|to)\s+the\s+massing)\s[^,()]*\b{PICTURE}\b"
+    r"(?:\s+shows)?\s*$", re.IGNORECASE)
+PICTURE_TAIL = re.compile(rf"\s+from\s+(?:the\s+)?[^,()—]*\b{PICTURE}\s*$", re.IGNORECASE)
 # What reads as the production step in a name, so the gate can refuse one that slipped by.
 NAME_MACHINERY = re.compile(r"\b(?:map-led|frontage assembly|district draft|refined by|K\d{2}|"
-                            r"massing read off|partly seen in)\b", re.IGNORECASE)
+                            r"massing read off|partly seen in|modell?ed|front from|"
+                            rf"from\s+(?:the\s+)?[^,()—]*\b{PICTURE}(?:\s+shows)?\s*$)", re.IGNORECASE)
 
 
 def plain_name(name: str) -> str:
@@ -708,7 +720,9 @@ def plain_name(name: str) -> str:
     kit code before a noun ("the K16 timber house" → "the timber house"), or after the "on"
     it was built on ("built on K01 at the massing" → "built at the massing"); and "partly seen
     in <a photograph>", which leaves the family's name as the house's ("Roloson" → "the
-    Roloson house"). A name with none of those is returned as it is."""
+    Roloson house"); and a clause or ending that names the picture the model was built from
+    (", its veranda front from the c. 1890 photograph"). A name with none of those is
+    returned as it is."""
     n = str(name or "")
     if not NAME_MACHINERY.search(n) and not PRODUCTION_BRACKET.search(n) and "traced" not in n:
         return n
@@ -718,6 +732,8 @@ def plain_name(name: str) -> str:
     n = PRODUCTION_BRACKET.sub("", n)
     n = PRODUCTION_TAIL.sub("", n)
     n = PRODUCTION_WORDS.sub(lambda m: "the " if m.group(0).lower().startswith("the ") else "", n)
+    n = PICTURE_CLAUSE.sub("", n.rstrip(" ,;"))
+    n = PICTURE_TAIL.sub("", n)
     return re.sub(r"\s{2,}", " ", n).strip(" ,;")
 
 
@@ -960,7 +976,14 @@ def self_test() -> int:
          "Shortall-Gregory house (1638 Prairie Avenue): the timber house"),
         ("2109 Prairie Avenue — Roloson partly seen in Armour photograph", "2109 Prairie Avenue — the Roloson house"),
         ("1801 Prairie Avenue — Kimball house in Bedford stone, built on K01 at the massing a photograph shows (T-2538)",
-         "1801 Prairie Avenue — Kimball house in Bedford stone, built at the massing a photograph shows"),
+         "1801 Prairie Avenue — Kimball house in Bedford stone"),
+        ("1736 Prairie Avenue — the Ingraham/McBirney house, its veranda front from the c. 1890 photograph",
+         "1736 Prairie Avenue — the Ingraham/McBirney house"),
+        ("1621 Prairie Avenue — John H. Hamline's stone-front house with its swell bay, from Treat & Foltz's drawing",
+         "1621 Prairie Avenue — John H. Hamline's stone-front house with its swell bay"),
+        ("1811 Prairie Avenue — the Ames house, Cobb & Frost's stone front from the 1888 Inland Architect plate",
+         "1811 Prairie Avenue — the Ames house, Cobb & Frost's stone front"),
+        ("Baker's Wood Engraving Rooms block, Randolph Street", "Baker's Wood Engraving Rooms block, Randolph Street"),
         ("1635 Prairie Avenue — Italianate villa of 1863 (the Forsyth house)",
          "1635 Prairie Avenue — Italianate villa of 1863 (the Forsyth house)"),
         ("Green Tree Tavern", "Green Tree Tavern")]:

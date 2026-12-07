@@ -1,0 +1,26 @@
+{
+  "id": "andreas_1885_v2_wrights_livery_stables_plate",
+  "type": "illustration",
+  "citation": "Wood engraving 'WRIGHT'S LIVERY STABLES.' in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885), p. 740.",
+  "describes_date": "Wright's livery stables, State and Kinzie Streets, before the fire of October 1871",
+  "locator": "p. 740, captioned 'WRIGHT'S LIVERY STABLES.': a three-storey brick block with a bracketed cornice seen obliquely from the street corner, lettered 'WRIGHT BROTHERS' on its side; carriages and horses in front, masts and smoke beyond.",
+  "access_notes": "Read 2026-12-06 (T-4024) from the Internet Archive's page image of p. 740 (leaf n771); the engraving cropped and committed as data/sources/assets/landmarks_1871_t4024/andreas_1885_v2_p740_wrights_livery_stables.jpg. A camera is solved on it in data/reference_views/wrights_stable_1871/ (T-4024).",
+  "note": "Drawn for the 1885 history; its proportions are drawn, not measured.",
+  "what_it_supplies": [
+    "the stable's storeys, window groups, carriage doorways, pavilion and cornice",
+    "the signs 'LIVERY STABLE' and 'WRIGHT BROTHERS'"
+  ],
+  "what_it_does_not_supply": [
+    "dimensions",
+    "colour"
+  ],
+  "tier": 3,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1885 in the United States; public domain.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "author": "Engravers for A. T. Andreas",
+  "date": "1885",
+  "repository": "Internet Archive, item historyofchicago02andr.",
+  "url": "https://archive.org/details/historyofchicago02andr"
+}

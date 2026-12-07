@@ -1,0 +1,33 @@
+{
+  "structure_id": "holy_family_church_1871",
+  "view": "loc_jevne_almini",
+  "glb": "assets/gltf/holy_family_church_1871__church_1866_1871.glb",
+  "glb_sha256": "f99635aab1eaf858278e255aacfca0e73a3e04c3953d673c44a2bc3a98dc19b5",
+  "camera_sha256": "78807610ec4fbd162c876565c0ea09cca53cacc9cbaa6dbb5451b787da4cd221",
+  "photo_sha256": "775c1910cf6bff1bd650aad9e85394bb245dce55688a3a6c941792ea4af41cc6",
+  "side_by_side": "docs/RESEARCH/photo-match/holy_family_church_1871/loc_jevne_almini-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The twin-towered front of before 1874, the gable between the towers with its great window, round light and pinnacle, the east side's pointed windows between buttresses under one long roof, and the taller transept with its great end window stand where the lithograph draws them through the solved camera.",
+      "status": "fixed"
+    },
+    {
+      "what": "The transept stands as wide as the lithograph draws it, 42.6 m across, which conflicts with Wikipedia's 125 ft (38.1 m); the picture governs and the conflict is recorded as a liberty (L-1871-picture-hunt-T-4024).",
+      "status": "fixed"
+    },
+    {
+      "what": "The towers' quatrefoil panels, the tracery in the windows, the corbel tables and the porch's carving are plain or left out; the corner pinnacles are plain finials where the lithograph draws small gablets.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The lithograph is tinted, not coloured, so it does not show the walls' colour; the build keeps the record's brick.",
+      "status": "not shown"
+    },
+    {
+      "what": "The four-storey building west of the church, the fence, the lamp, the alarm tower and the people belong to the street.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

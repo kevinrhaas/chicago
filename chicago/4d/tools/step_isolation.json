@@ -6146,6 +6146,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_figure_pick.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_fire_clock.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7274,6 +7278,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_person_attention.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_person_card.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7414,6 +7422,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_quay_access_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_rail_geometry_lifecycle.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7483,6 +7495,10 @@
       "wrote_ignored": []
     },
     "tools/test_season_regrow_budget.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_seat_plain.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

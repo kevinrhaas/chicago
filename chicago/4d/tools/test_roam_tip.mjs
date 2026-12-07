@@ -44,6 +44,18 @@ const clock = () => { const q = []; return { wait: (fn, ms) => { q.push({ fn, ms
   assert.equal(e.hidden, true, 'a tap on it puts it away');
   assert.equal(tip.showing, false);
 }
+// Teen playtest, 2026-12-05: one hint at a time. Held back while the Field Check has the screen,
+// the tip is not spent: the next Free roam still shows it.
+{
+  const e = el(), c = clock(), s = store();
+  let busy = true;
+  const tip = createRoamTip({ el: e, storage: s, blocked: () => busy, wait: c.wait, cancel: c.cancel });
+  assert.equal(tip.show({ touch: false }), false, 'held while the tour runs');
+  assert.equal(e.hidden, true);
+  assert.equal(s.m.get(ROAM_TIP_KEY), undefined, 'and not spent');
+  busy = false;
+  assert.equal(tip.show({ touch: false }), true, 'shown once the tour is over');
+}
 // Storage refused: no error, and once per page.
 {
   const refusing = { getItem() { throw new Error('denied'); }, setItem() { throw new Error('denied'); }, removeItem() { throw new Error('denied'); } };

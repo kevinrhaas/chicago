@@ -1,0 +1,23 @@
+{
+ "structure_id": "first_presbyterian_church_1871",
+ "scene": "1871",
+ "source_id": "andreas_1885_v2_south_division_plates",
+ "photo": "../../sources/assets/landmarks_1871_t4005_south/andreas_v2_p416_first_presbyterian.jpg",
+ "image_px": [
+  1025,
+  1100
+ ],
+ "principal_px": [
+  512.5,
+  843.9
+ ],
+ "focal_px": 1492.67,
+ "eye": [
+  59.6,
+  -102.84,
+  2.04
+ ],
+ "yaw_deg": 350.97,
+ "sky": "overcast",
+ "solve": "Fitted by T-4024 to the engraving 'First Presbyterian Church' in Andreas vol. 2, p. 416, the crop committed by T-4005 at 1025 x 1100 px. The view is from Wabash Avenue south of the church, looking north up the avenue: the tall south-east tower in front, the side to the avenue receding behind it. A level camera with its principal point on the crop's centre column was solved by least squares on six points (the tower's two feet on the avenue, the top of its belfry stage, and the far corner's foot and eave) on the 112-ft depth the record takes from Andreas's 63-by-97-ft audience room. Residuals up to 15 px. The engraving's perspective is drawn, not optical. UNCERTAINTY: high; every size scales with the reconstructed walls round Andreas's interior dimensions."
+}

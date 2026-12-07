@@ -1,0 +1,26 @@
+{
+  "id": "newberry_kurz_1866_briggs_house_plate",
+  "type": "illustration",
+  "citation": "Louis Kurz, 'Briggs House', lithograph in Chicago Illustrated, part 7 (Chicago: Jevne & Almini, July 1866). The Newberry Library, CARLI nby_chicago 1718.",
+  "author": "Louis Kurz (1833-1921), artist; published by Jevne & Almini",
+  "date": "1866-07",
+  "describes_date": "the Briggs House hotel at Randolph and Wells Streets in 1866",
+  "url": "https://collections.carli.illinois.edu/digital/singleitem/collection/nby_chicago/id/1718",
+  "locator": "The whole picture, as the Newberry titles it; its catalogue record read 2026-12-06 (T-4024).",
+  "access_notes": "Read 2026-12-06 (T-4024) from the Library's IIIF copy; the plate's picture cropped and committed as data/sources/assets/landmarks_1871_t4024/newberry_kurz_1866_briggs_house.jpg. A camera is solved on it in data/reference_views/briggs_house_1871/ (T-4024).",
+  "note": "Registered so the building's card links to it; not yet read for form.",
+  "what_it_supplies": [
+    "the hotel's two fronts: storeys, bays, windows, balconies, porch, dome and flagstaff",
+    "the name lettered on both fronts"
+  ],
+  "what_it_does_not_supply": [
+    "dimensions",
+    "colour"
+  ],
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "The Newberry Library: it 'makes its collections available for any lawful purpose, commercial or non-commercial, without licensing or permission fees to the library'; a picture of the 1860s, public domain by age.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "repository": "The Newberry Library, Chicago, through the CARLI Digital Collections (collection nby_chicago)."
+}

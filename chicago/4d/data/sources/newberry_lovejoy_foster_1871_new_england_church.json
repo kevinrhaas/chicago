@@ -1,0 +1,26 @@
+{
+  "id": "newberry_lovejoy_foster_1871_new_england_church",
+  "type": "photograph",
+  "citation": "Lovejoy & Foster, 'No. 22. New England Church', stereograph, printed 'Chicago & Vicinity, New Series 1874' on the card. The Newberry Library; CARLI nby_chicago 2023 ('New England Church before the fire, Chicago, circa 1871').",
+  "author": "Lovejoy & Foster, photographers, 309 W. Randolph St., Chicago",
+  "date": "1871/1874?",
+  "describes_date": "the church before the fire, about 1871 (the Library's date); the card is printed in the 1874 series, so the view may show the church as rebuilt on its old walls",
+  "repository": "The Newberry Library, Chicago, through the CARLI Digital Collections (collection nby_chicago).",
+  "url": "https://collections.carli.illinois.edu/digital/singleitem/collection/nby_chicago/id/2023",
+  "locator": "The whole card: the church from the street corner, its gabled front with a great rose window over a deep arched doorway and a smaller gabled front beside it, the long side under a steep roof with small dormers, a picket fence before it.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "The Newberry Library: it 'makes its collections available for any lawful purpose, commercial or non-commercial, without licensing or permission fees to the library'; a picture of 1871 or earlier, public domain by age.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-06 (T-4024) from the Library's IIIF copy; the left half of the card cropped and committed as data/sources/assets/landmarks_1871_t4024/newberry_lovejoy_foster_new_england_church_left.jpg. A camera is solved on it in data/reference_views/new_england_congregational_church_1871/ (T-4024). The card is printed in the publisher's 'Chicago & Vicinity, New Series 1874'; the Library dates the view about 1871, before the fire.",
+  "note": "Registered so the building's card links to it; not yet read for form.",
+  "what_it_supplies": [
+    "the great gable to Dearborn Street with its arch, doorway and rose window",
+    "the side to White Street, the steep roof's small gabled lights and the transept's rose-windowed gable"
+  ],
+  "what_it_does_not_supply": [
+    "dimensions",
+    "colour"
+  ]
+}

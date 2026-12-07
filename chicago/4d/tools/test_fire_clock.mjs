@@ -41,7 +41,18 @@ const p3 = fc.clockParts(minutesOf('1871-10-09T12:00'));
 ok(p3.h12 === 12 && p3.pm, 'Monday noon is 12 pm');
 ok(fc.clockParts(minutesOf('1871-10-10T03:59')).day === 'tuesday', 'Tuesday before dawn');
 ok(fc.clampMinute(-500) === minutesOf(fc.CLOCK_FROM) && fc.clampMinute(1e6) === minutesOf(fc.CLOCK_TO), 'the clock is held to its span');
-ok(fc.RATES[0] === 1 && fc.DEFAULT_RATE === 1 && fc.RATES.every((r, i) => i === 0 || r > fc.RATES[i - 1]), 'speeds from real time up');
+ok(fc.RATES[0] === 1 && fc.RATES.every((r, i) => i === 0 || r > fc.RATES[i - 1]), 'speeds from real time up');
+// The 2026-12-05 playtest: at real time the fire takes 26 hours. Free roam opens at a minute a second.
+ok(fc.DEFAULT_RATE === 60 && fc.RATES.includes(fc.DEFAULT_RATE), 'free roam opens fast, on the ladder, real time one choice away');
+// The barn is pinned ablaze at nine (T-3751), so it is drawn catching a frame rise earlier: the
+// clock's "The barn catches in N minutes" counts to that, not to nine (the playtest saw flames at 8:57).
+{
+  const pin = fire.structures.oleary_barn_1871.burning_by.t, rise = fire.model.frame.rise_min;
+  ok(minutesOf(fc.BARN_CATCH) === minutesOf(pin) - rise, `the barn catches when it is drawn catching (${fc.BARN_CATCH})`);
+  ok(minutesOf(fc.BARN_CATCH) === createFireMap(fire).pins.get('oleary_barn_1871'), 'the clock\'s barn catch is the fire map\'s pin');
+  ok(fc.standing({ phase: 'none' }, minutesOf(fc.BARN_CATCH) - 3).minutes === 3 && fc.standing({ phase: 'none' }, minutesOf(fc.BARN_CATCH) + 1).kind !== 'before',
+    'three minutes before the flames: "catches in 3 minutes"; once they show, not "before"');
+}
 ok(fc.stepRate(1, -1) === 1 && fc.stepRate(1, 1) === 10 && fc.stepRate(900, 1) === 900 && fc.stepRate(60, -1) === 10, 'faster and slower step the ladder, held at its ends');
 
 // ── the fire's edge, on the real streets and fire map ──────────────────────────────────────
@@ -60,6 +71,14 @@ for (const mo of fc.MOMENTS.slice(0, 8)) {
   ok(look !== null && look < c, `${mo.id}: facing the way the fire comes (${at.yaw_deg} deg)`);
 }
 ok(edges.edge({ e: 0, n: 0 }, minutesOf(fc.FIRE_END) + 60) === null, 'once the fire is out, no edge');
+{
+  // Given the drawn fire, the edge faces the flames (a building alight 100 m due east: 90 deg).
+  const a = anchors.get('fire_oleary_barn'), m = minutesOf('1871-10-08T21:00');
+  const at = edges.edge({ e: a.local_e, n: a.local_n }, m, fc.EDGE_AHEAD_MIN, { fireAt: (e, n) => ({ e: e + 100, n }) });
+  ok(at && at.yaw_deg === 90 && at.faces === 'flames', `the edge faces the flames when it can see them (${at?.yaw_deg})`);
+  const none = edges.edge({ e: a.local_e, n: a.local_n }, m, fc.EDGE_AHEAD_MIN, { fireAt: () => null });
+  ok(none && none.faces === 'catch', 'nothing alight in reach: the way the catch falls');
+}
 ok(fc.edgeAhead(1)[0] === 8 && fc.edgeAhead(60)[0] === 30 && fc.edgeAhead(900)[0] === 90 && fc.edgeAhead(0)[0] === 8, 'at speed the edge is further ahead: half a minute of the visitor\'s time');
 {
   const a = anchors.get('fire_court_house'), m = minutesOf('1871-10-09T01:30'), at = edges.edge({ e: a.local_e, n: a.local_n }, m, fc.edgeAhead(60));

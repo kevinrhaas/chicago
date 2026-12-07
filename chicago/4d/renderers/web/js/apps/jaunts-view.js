@@ -187,12 +187,14 @@ export function mount(el, ctx = {}) {
 }
 
 /** Each time the app is opened (the rail, a Home choice): show its current segment again,
- * so a list the Welcome card took back is lent to it anew. */
-export function shown(el, ctx = {}) {
+ * so a list the Welcome card took back is lent to it anew. The rail's own Jaunts key always
+ * opens the jaunt list (the teen playtest, 2026-12-05: it reopened Go to, the last segment
+ * used); Go to keeps its own ways in (Home's Go to, G, the segment tab). */
+export function shown(el, ctx = {}, { key = false } = {}) {
   if (!view) return;
   if (ctx.api) ctx.api.jauntsApp = view;
   routePanel?.refresh(ctx);
-  view.segment(view.current);
+  view.segment(key ? 'jaunts' : view.current);
 }
 
 export function unmount(el) {

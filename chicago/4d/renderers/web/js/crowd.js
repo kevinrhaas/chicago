@@ -659,11 +659,22 @@ if (crowdSlot > -0.5) { vec4 own = texelFetch(uDress, ivec2(int(crowdSlot + 0.5)
  * added) whenever the fire is out. Shared by every crowd material and the distant teams' cards.
  */
 export const CROWD_GLOW = { value: new THREE.Color(0, 0, 0) };
+/**
+ * Which way the fire lies (world, level, unit; zero: no way, the light even all round). The
+ * 2026-12-05 playtest at the Court House found the people "flat" in the firelight: an even
+ * emitted share has no lit side. With a way, the side turned to the fire takes more of it and
+ * the far side less (a wrap, never black), the same few instructions in the same programs.
+ */
+export const CROWD_GLOW_DIR = { value: new THREE.Vector3(0, 0, 0) };
 function glowFragment(shader) {
   shader.uniforms.uCrowdGlow = CROWD_GLOW;
+  shader.uniforms.uCrowdGlowDir = CROWD_GLOW_DIR;
   shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', '#include <common>\nuniform vec3 uCrowdGlow;')
-    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uCrowdGlow;');
+    .replace('#include <common>', '#include <common>\nuniform vec3 uCrowdGlow;\nuniform vec3 uCrowdGlowDir;')
+    .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+{ float chiWrap = 1.0;
+  if (dot(uCrowdGlowDir, uCrowdGlowDir) > 0.25) chiWrap = 0.35 + 1.05 * max(dot(normal, normalize((viewMatrix * vec4(uCrowdGlowDir, 0.0)).xyz)), 0.0);
+  totalEmissiveRadiance += diffuseColor.rgb * uCrowdGlow * chiWrap; }`);
 }
 
 function crowdFragment(shader, mode) {
@@ -672,6 +683,36 @@ function crowdFragment(shader, mode) {
     .replace('#include <common>', `#include <common>\nvarying float vCrowdFade;\n${DITHER_GLSL}`)
     .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
 ${mode === 'card' ? 'if (crowdDither(gl_FragCoord.xy) < 1.0 - vCrowdFade) discard;' : 'if (crowdDither(gl_FragCoord.xy) >= vCrowdFade) discard;'}`);
+}
+
+/**
+ * A dragged trunk as a trunk (the 2026-12-05 playtest at the Court House: "plain glowing orange
+ * boxes"): its body, a domed lid and two darker straps round it, `w` across, `h` high to the lid's
+ * crown, `d` long, its foot at the origin. Vertex colours are shares of the instance's colour.
+ * One geometry for every trunk carried, the same one draw.
+ */
+function trunkGeometry(w, h, d) {
+  const bodyH = h * 0.72, lidH = h - bodyH, r = w / 2;
+  const coloured = (g, k) => {
+    const n = g.getAttribute('position').count, c = new Float32Array(n * 3).fill(k);
+    g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    return g.index ? g.toNonIndexed() : g;
+  };
+  const parts = [
+    coloured(new THREE.BoxGeometry(w, bodyH, d).translate(0, bodyH / 2, 0), 1),
+    coloured(new THREE.CylinderGeometry(r, r, d, 8, 1, false, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2).scale(1, lidH / r, 1).translate(0, bodyH, 0), 1.08),
+    ...[-0.3, 0.3].map((z) => coloured(new THREE.BoxGeometry(w + 0.02, bodyH + 0.01, 0.05).translate(0, (bodyH + 0.01) / 2, z * d), 0.42)),
+  ];
+  const out = new THREE.BufferGeometry();
+  for (const name of ['position', 'normal', 'color']) {
+    const arrays = parts.map((g) => g.getAttribute(name).array), size = parts[0].getAttribute(name).itemSize;
+    const all = new Float32Array(arrays.reduce((n, a) => n + a.length, 0));
+    let o = 0;
+    for (const a of arrays) { all.set(a, o); o += a.length; }
+    out.setAttribute(name, new THREE.BufferAttribute(all, size));
+  }
+  for (const g of parts) g.dispose();
+  return out;
 }
 
 /** The middle tier's material for one shared body. */
@@ -1425,8 +1466,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     const geometry = kind === 'bed'
       ? new THREE.CylinderGeometry(h / 2, h / 2, w, 7, 1).rotateZ(Math.PI / 2).translate(0, h / 2, 0)
       : kind === 'bundle' ? new THREE.IcosahedronGeometry(0.5, 1).scale(w, h, d).translate(0, h / 2, 0)
-        : new THREE.BoxGeometry(w, h, d, 1, 1, 1).translate(0, h / 2, 0);
-    const material = new THREE.MeshLambertMaterial({ color: 0xffffff });
+        : kind === 'trunk' ? trunkGeometry(w, h, d)
+          : new THREE.BoxGeometry(w, h, d, 1, 1, 1).translate(0, h / 2, 0);
+    const material = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: kind === 'trunk' });
     material.name = `crowd_load_${kind}`;
     material.onBeforeCompile = glowFragment;
     material.customProgramCacheKey = () => 'crowd-load-v1';
@@ -1500,7 +1542,13 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     get shown() { return shown; },
     setShown(on) { shown = on !== false; group.visible = shown; return shown; },
     /** T-3816: the fire's light on the crowd (0..1 of the burning district's glow; 0 when out). */
-    setGlow(k = 0) { const g = Math.max(0, Math.min(1, Number(k) || 0)); CROWD_GLOW.value.setRGB(1.1 * g, 0.55 * g, 0.22 * g); return g; },
+    setGlow(k = 0, toward = null) {
+      const g = Math.max(0, Math.min(1, Number(k) || 0)); CROWD_GLOW.value.setRGB(1.1 * g, 0.55 * g, 0.22 * g);
+      // `toward` ({ x, z }, world): the way the fire lies from the eye, or null (the light even).
+      const L = toward ? Math.hypot(toward.x, toward.z) : 0;
+      if (L > 1) CROWD_GLOW_DIR.value.set(toward.x / L, 0, toward.z / L); else CROWD_GLOW_DIR.value.set(0, 0, 0);
+      return g;
+    },
     setTier(next) {
       if (!CAPS[next] || next === tier) return false;
       for (const p of people.values()) if (p.walker) giveBack(p);
