@@ -326,7 +326,8 @@ console.log('test_nav_jaunt_cards: credited plates of the stops or none, keepsak
 {
   const { filterJaunts, LISTENS } = await import('../renderers/web/js/jaunt-menu.js');
   const { readFileSync, existsSync } = await import('node:fs');
-  const listed = (p) => new Set((existsSync(new URL(p, import.meta.url)) ? JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8')).jaunts : [])
+  // T-4051: `jaunts_later` are voiced too (after the street talk), and hold the full (M) tellings.
+  const listed = (p) => new Set((existsSync(new URL(p, import.meta.url)) ? (({ jaunts = [], jaunts_later = [] }) => [...jaunts, ...jaunts_later])(JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'))) : [])
     .map((e) => (typeof e === 'string' ? e : e.id)));
   const voiced = listed('../data/narration/voices.json'), scored = listed('../data/music/jaunts.json');
   assert.deepEqual(LISTENS.map((l) => l.id), ['narrated', 'music']);

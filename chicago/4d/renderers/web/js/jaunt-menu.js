@@ -239,7 +239,8 @@ export function createJauntMenu({ root, estimate, onStart, onPreview, plateFor =
     }
     const body = node('div', '', 'jaunt-row-body'), head = node('div', '', 'jaunt-head');
     const title = node('h3', row.title); title.id = `jaunt-title-${section}-${row.id}`;
-    if (row.featured) title.append(node('span', '★', 'jaunt-star'));
+    // T-4051: the full (M) telling listed by default carries its jaunt's star.
+    if (row.featured || (isAdults(row) && rows.find((r) => r.id === row.version_of)?.featured)) title.append(node('span', '★', 'jaunt-star'));
     // The teen playtest (2026-12-05): a Start here mark on the one or two jaunts the list leads with.
     if (lead) head.append(node('p', 'Start here', 'jaunt-start-here'));
     head.append(title);
