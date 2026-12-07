@@ -5136,6 +5136,8 @@ step "1871 West Side streets are the 1870 map's reading of today's lines, curren
   python3 tools/read_1870_streets.py --check
 step "1871 city, infrastructure and terrain are reproducible" \
   bash -c 'python3 generators/city_1871_emit.py --check || { python3 tools/explain_1871_emit.py; exit 1; }'
+step "Fairground fields and meshes rederive from the dated water masks" \
+  python3 generators/fair_terrain_emit.py --all --check
 
 # T-3686. The 1871 streetscape (owner, 2026-11-21): the lamps, telegraph poles and wires and
 # hitching posts on the walks, and the street trees on the house streets, are laid from the
@@ -5368,8 +5370,8 @@ step "home page destination clips: named, in both formats, inside the cap (T-268
   node tools/test_portal_clips.mjs
 
 # The launch page at /4d/ (T-3798): the System check's verdict for every kind of computer,
-# four year tiles with their stills, the tools and dialogs. `--browser` drives the page.
-step "launch page: check verdicts, four year tiles and stills, tools (T-3798)" \
+# year tiles with status badges and stills, the tools and dialogs. `--browser` drives the page.
+step "launch page: check verdicts, year tiles with status badges and stills, tools (T-3798)" \
   node tools/test_launch_page.mjs
 
 step "Places routes, source permissions and the walking grid (T-3970)" \
@@ -5742,7 +5744,7 @@ step "the boot sidecars rehydrate to the records at their own URLs (T-2315)" \
   node tools/pack_boot_sidecars.mjs --check
 
 step "publish.sh produces a mirror that matches its source" \
-  bash -c 'node tools/check_published.mjs && node tools/audio_hosting.mjs --check ../../site/4d'
+  bash -c 'node tools/test_packed_heightfields.mjs && node tools/check_published.mjs && node tools/audio_hosting.mjs --check ../../site/4d'
 
 # T-3232: a texture sheet two or more published GLBs carry ships once, under
 # data/gltf/sheets/, and each GLB names it as an external buffer. The committed GLBs

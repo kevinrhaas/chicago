@@ -1,0 +1,17 @@
+{
+  "id": "noaa_milwaukee_igld85_historical_levels",
+  "type": "dataset",
+  "citation": "NOAA National Ocean Service. Milwaukee, Lake Michigan water level gage 7058, 1860–1969 monthly elevations, IGLD 1985.",
+  "author": "NOAA National Ocean Service",
+  "date": "1860–1969",
+  "repository": "Indiana Department of Natural Resources historic water-level archive",
+  "url": "https://www.in.gov/dA/b505bee038/10HistoricalWaterLevelTable1860-1969MilwaukeeGageIGLD1985.pdf?language_id=1",
+  "locator": "1893 row, July column (580.09 ft IGLD 1985)",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "U.S. government gauge observations.",
+  "asset_use": "text_only",
+  "verified": true,
+  "what_it_supplies": ["Regional 1893 lake-stage check"],
+  "what_it_does_not_supply": ["A contemporaneous Jackson Park gauge reading or completed fair lagoon water level"]
+}

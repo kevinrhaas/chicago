@@ -186,6 +186,12 @@ export const SCENE_POSES = Object.freeze({
     turn: { at: [900, -532.4], yaw_deg: 0 }, // downtown
     flight: { from: [-400, 200], yaw_deg: 100, altitude_m: 350, pitch_deg: -22 }, // river_from_above
   },
+  1893: {
+    // Follow the dry Midway east from Woodlawn and turn on the Grand Basin bank.
+    walk: { from: [3363.46, -11109.76], legs: [[90, 120]] },
+    turn: { at: [4800, -11901.89], yaw_deg: 90 },
+    flight: { from: [4130, -11750], yaw_deg: 78, altitude_m: 250, pitch_deg: -35 },
+  },
   1904: {
     // Prairie Avenue's east walk, south from 18th Street along the middle of the
     // walk band (data/street_grid/1904.json, face prairie__prairie_calumet_18_20),

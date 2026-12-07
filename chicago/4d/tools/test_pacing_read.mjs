@@ -13,6 +13,7 @@ import {
   describeSharpness, ratioRange, drawNotes,
 } from '../renderers/web/js/pacing-read.js';
 import { WALK } from '../renderers/web/js/travel-settings.js';
+import { loadHeightfield } from './measure_anchors.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -259,8 +260,19 @@ for (const scene of scenes) {
   const poses = SCENE_POSES[scene];
   assert.ok(poses, `scene ${scene} has reading poses of its own`);
   const fps = footprints(scene);
-  assert.ok(fps.length > 0, `scene ${scene} has footprints to walk against`);
+  const sceneDoc = JSON.parse(readFileSync(join(ROOT, 'data/scenes', `${scene}.json`), 'utf8'));
+  const layers = sceneDoc.layers ?? [];
+  const terrainOnly = layers.includes('terrain') && layers.every((layer) => layer === 'terrain' || layer === 'water');
+  const field = terrainOnly ? await loadHeightfield(sceneDoc.terrain_epoch, sceneDoc.terrain_apron) : null;
+  if (field) assert.ok(Number.isFinite(field.meta.water_surface_m), `scene ${scene} records the water level`);
+  else assert.ok(fps.length > 0, `scene ${scene} has footprints to walk against`);
   const clear = (e, n, what) => {
+    if (field) {
+      for (const [de, dn] of [[0, 0], [CLEARANCE_M, 0], [-CLEARANCE_M, 0], [0, CLEARANCE_M], [0, -CLEARANCE_M]]) {
+        assert.ok(field.contains(e + de, n + dn) && field.sample(e + de, n + dn) > field.meta.water_surface_m,
+          `${scene} ${what} at ${e.toFixed(1)},${n.toFixed(1)} has dry ground for the walker`);
+      }
+    }
     for (const fp of fps) {
       if (e < fp.e0 - CLEARANCE_M || e > fp.e1 + CLEARANCE_M
         || n < fp.n0 - CLEARANCE_M || n > fp.n1 + CLEARANCE_M) continue;

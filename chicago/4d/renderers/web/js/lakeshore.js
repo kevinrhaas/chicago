@@ -83,12 +83,13 @@ const SHORE_MEDIAN_M = 50;
 export function lakeShoreLine(hf) {
   if (!hf?.loaded || !(hf.cols > 1 && hf.rows > 1)) return null;
   const { cols, rows, cellM, originE, originN } = hf;
+  const shoreY = LAKE_SHORE_Y + (hf.meta?.water_surface_m ?? 0);
   const raw = new Float64Array(rows).fill(NaN);
   for (let j = 0; j < rows; j++) {
     const n = originN + j * cellM;
     for (let i = cols - 1; i >= 0; i--) {
       const e = originE + i * cellM;
-      if (hf.sample(e, n) >= LAKE_SHORE_Y) { raw[j] = e; break; }
+      if (hf.sample(e, n) >= shoreY) { raw[j] = e; break; }
     }
   }
   const wm = Math.max(1, Math.round(SHORE_MEDIAN_M / cellM));

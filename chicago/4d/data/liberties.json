@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1411,
+  "count": 1412,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -93377,6 +93377,69 @@
       ],
       "work_refs": [
         "T-4040"
+      ]
+    },
+    {
+      "id": "L-1893-jackson-park-ground",
+      "title": "Jackson Park and the Midway at fair season",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [
+        {
+          "domain": "terrain",
+          "epoch": "e1893_jackson_park",
+          "claim": "bank"
+        },
+        {
+          "domain": "terrain",
+          "epoch": "e1893_jackson_park",
+          "claim": "graded_ground"
+        },
+        {
+          "domain": "terrain",
+          "epoch": "e1893_jackson_park",
+          "claim": "lake_shelf"
+        },
+        {
+          "domain": "terrain",
+          "epoch": "e1893_jackson_park",
+          "claim": "lake_surface"
+        }
+      ],
+      "recorded": "2026-12-06",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Give the first terrain preview a walkable surface from the Midway to the Jackson Park lake edge and through the main fairground precincts."
+        },
+        {
+          "label": "What is attested",
+          "text": "The Union News and Raymond & Whitcomb plans depict the fairgrounds and vicinity. The Park District drawing shows the relationships among the basins, islands and water crossings. Gottlieb describes the fair's open-ground and terrace grades."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The registered plans supply the outline within the modeled window. A common grade represents open fairground, including the dry Midway. The signed terrain field derives its banks and submerged ground from the trace with a uniform short transition. The July Milwaukee gage provides a regional lake-stage proxy under the project's working vertical datum."
+        },
+        {
+          "label": "Covers",
+          "text": "`terrain.e1893_jackson_park.graded_ground`, `terrain.e1893_jackson_park.bank`, `terrain.e1893_jackson_park.lake_surface`, `terrain.e1893_jackson_park.lake_shelf`."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Register dated finished-grade sheets and period soundings. Revisit the apron and canal joins when plans with finer survey control become available."
+        },
+        {
+          "label": "Review",
+          "text": "Compare the banks with the registered plans and check dry footing at the Grand Basin, Stony Island entrance, Midway and Wooded Island viewpoints."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-06 (T-4027)."
+        }
+      ],
+      "work_refs": [
+        "T-4027"
       ]
     },
     {

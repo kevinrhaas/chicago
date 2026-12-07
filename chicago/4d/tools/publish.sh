@@ -455,10 +455,9 @@ cp -f data/reconstruction/1835_reconstruction_order_book.json "$SITE/data/recons
 # which is the sentence this file exists to replace.
 cp -f data/reconstruction/1835_address_book.json "$SITE/data/reconstruction/"
 
-# Terrain: the epoch registry, the traced river vectors, and the heightfield the
-# renderer samples. The .bin is a plain binary and must travel with its meta —
-# publishing heightfield.json without heightfield.bin gives a flat world and a
-# 404 that only appears on the deployed site, never in the dev tree.
+# Terrain: the epoch registry, the traced river vectors, and the field the
+# renderer samples. The two bounded fair grids ship as lossless runs at their
+# binary URLs, with their storage named in the matching published metadata.
 mkdir -p "$SITE/data/terrain"
 cp -f data/terrain/epochs.json \
       data/terrain/shoreline_states.json \
@@ -467,6 +466,7 @@ cp -f data/terrain/epochs.json \
 if [ -d data/terrain/epochs ]; then
   rm -rf "$SITE/data/terrain/epochs"
   cp -a data/terrain/epochs "$SITE/data/terrain/epochs"
+  node tools/pack_heightfields.mjs "$SITE"
 fi
 
 if [ -d data/sidecars ]; then
