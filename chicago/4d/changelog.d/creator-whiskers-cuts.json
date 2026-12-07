@@ -1,0 +1,9 @@
+{
+  "title": "Whiskers and haircuts show in the character creator",
+  "kind": "fix",
+  "items": [
+    "Moustache, side whiskers and short beard now show in the creator, its pictures and in the saddle in town, as fine hair.",
+    "On Hair your person takes their hat off, so each cut can be seen.",
+    "Auto no longer gives a clean-shaven person a face photographed with a moustache."
+  ]
+}

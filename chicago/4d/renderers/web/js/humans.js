@@ -640,6 +640,11 @@ function turnLimit(actor, dt) {
   return actor.root?.visible && actor.inRange ? Math.min(most, TURN_FRAME_MAX_DEG) : most;
 }
 
+/** The visitor's own whiskers (Kevin, 2026-12-07, the character creator's Moustache): grown as
+ * fine hairs in their hundreds, as the photographed beards are (human-hair.js `fine_facial`),
+ * not the town's few broad cards. Everyone else's style as it was. */
+const fineFacial = (style, record) => (style && record?.visitor ? { ...style, fine_facial: true } : style);
+
 export class HumanActor {
   constructor({ instance, person = null, identity = null, assets, heightAt = () => 0, clipLibrary = [], tier = 'full', variation = 'full', variationRecord = null, prepare = null, hairBudget = null, expressionPool = null }) {
     this.instance = instance;
@@ -1896,7 +1901,7 @@ export class HumanActor {
     // own scalp and face, by the person's cut (human-hair-styles.js). Not counted in its height.
     const year = Number(this.instance.scene) || null;
     // T-3639: a near level's first head of hair grows over a few frames (dressHairSteps).
-    const hair = yield* dressHairSteps(scene, { lod, person: this.personId ?? null, year, style, budgeted: !!this.hairBudget });
+    const hair = yield* dressHairSteps(scene, { lod, person: this.personId ?? null, year, style: fineFacial(style, record), budgeted: !!this.hairBudget });
     if (this.variation?.photoFace) scene.traverse(o => {
       if (o.isMesh && o.material?.userData?.chiPhotoOwned && !looked.includes(o.material)) looked.push(o.material);
     });
