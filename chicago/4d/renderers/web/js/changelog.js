@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3614, ts: '2026-12-07T12:12:49.703Z', date: 'Dec 7, 2026, 6:12 AM CT', title: 'Walk the 1893 Jackson Park terrain', kind: 'feature',
+    items: [
+      'Open the 1893 Columbian Exposition card in the launcher to explore the Midway, Wooded Island and the fairground shore. The terrain preview is in development.',
+    ] },
   { v: 3613, ts: '2026-12-07T11:11:10.361Z', date: 'Dec 7, 2026, 5:11 AM CT', title: 'Switching to Light uses fewer city meshes on touch', kind: 'fix',
     items: [
       'The 1871 city now groups buildings the same way whenever Light detail is selected.',
