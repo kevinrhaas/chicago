@@ -82,7 +82,10 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # T-4027 (2026-12-07): the Jackson Park source index reads 388 344 bytes. The fair terrain,
 # street, and downtown source sets together project 395 231 bytes. Allow 396 000 raw bytes
 # while retaining the existing compressed first-open limit.
-INDEX_BUDGET = 396_000
+# T-4049 (2026-12-07): the arrival time-stream pools' 49 Wikipedia article records (Kevin:
+# hundreds of sourced Chicago events for the 1904 trip) read 405 766 on dev's 396 000;
+# 412 000, the compressed first-open limit unchanged, nothing cut.
+INDEX_BUDGET = 412_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}

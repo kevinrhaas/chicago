@@ -62,4 +62,13 @@ export default register('settings', {
   // The owner, 2026-12-01: a class holds its students' reading age.
   'reading.capped': 'Set by your class, {name}: ages up to {age}.',
   'reading.cappedNoName': 'Set by your class: ages up to {age}.',
+  // T-4048: the search box at the top of the card (js/settings-search.js).
+  'search.label': 'Search settings',
+  'search.placeholder': 'Search settings',
+  'search.one': '1 setting found.',
+  'search.count': '{n} settings found.',
+  'search.none': 'No setting matches “{q}”.',
+  'search.expert': 'In Expert mode: {names}.',
+  'search.more': '{n} more',
+  'search.expertGo': 'Expert mode',
 });

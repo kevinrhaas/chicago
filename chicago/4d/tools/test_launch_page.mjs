@@ -163,11 +163,11 @@ check(!/year-tile is-selected/.test(html) && /<body[^>]*data-selected=""/.test(h
 // Teen playtest, 2026-12-05 ("CALIBRATING" made me think 1904 was broken): plain status words a
 // teenager reads right, still in the page's terse machine voice; each tile keeps its badge.
 check(!/LOCK NOMINAL|CALIBRATING|STANDING BY|LOCK CONFIRMED/.test(html + fs.readFileSync(path.join(PORTAL, 'launch.js'), 'utf8')), 'a control-room status word is back on the launch page');
-for (const [, , year, body] of tiles) {
+for (const [tile, , year, body] of tiles) {
   const m = body.match(/<span class="tile-marker( nominal)?"><i aria-hidden="true"><\/i>([A-Z ]+)<\/span>/);
-  const statuses = PREVIEW_YEARS.includes(year) ? ['IN DEVELOPMENT'] : ['READY'];
+  const status = PREVIEW_YEARS.includes(year) ? 'IN DEVELOPMENT' : 'OPEN';
   const position = String(ALL_YEARS.indexOf(year) + 1).padStart(2, '0');
-  check(m && statuses.includes(m[2]) && html.includes(`data-year="${year}" data-index="${position}"`) && html.includes(`data-state="${m[2]}"`), `${year}'s tile has the wrong status badge or position`);
+  check(m?.[2] === status && tile.includes(`data-index="${position}"`) && tile.includes(`data-state="${status}"`), `${year}'s tile has the wrong status badge or position`);
 }
 check(!/id="play"|id="play-cloud"/.test(html), 'a separate Play or cloud button is back above the years; the tiles carry them (T-3849)');
 for (const id of ['music-toggle', 'settings-open', 'account-open', 'admin-open', 'check', 'check-meter', 'verdict-title', 'hero-verdict', 'settings', 'account', 'admin', 'launching', 's-skins', 'set-detail', 'set-lang', 'set-music', 'admin-body',
@@ -277,6 +277,16 @@ if (process.argv.includes('--browser')) {
       }
       check(read.sideways <= 1, `${name}: the page scrolls sideways by ${read.sideways}px`);
       check(read.tilesShown === ALL_YEARS.length, `${name}: ${read.tilesShown} tiles shown`);
+      const sizes = await page.locator('.year-tile').evaluateAll((tiles) => tiles.map((tile) => {
+        const { left, width, height } = tile.getBoundingClientRect();
+        return { year: tile.dataset.year, left, width, height };
+      }));
+      const columns = new Set(sizes.map(({ left }) => Math.round(left))).size;
+      const widths = sizes.map(({ width }) => width);
+      const heights = sizes.map(({ height }) => height);
+      check(columns === (phone ? 2 : 4) && Math.max(...widths) - Math.min(...widths) <= 1
+        && Math.max(...heights) - Math.min(...heights) <= 1, `${name}: year tiles do not share the expected grid (${JSON.stringify(sizes)})`);
+      console.log(`${name} year grid: ${columns} columns, ${sizes.length} tiles at ${sizes[0].width} × ${sizes[0].height} px`);
       // No year is chosen at first, and no tile shows its ways in.
       const hero = () => page.evaluate(() => ({ year: document.getElementById('hero-year').textContent,
         state: document.getElementById('hero-state').textContent,
@@ -314,7 +324,7 @@ if (process.argv.includes('--browser')) {
       await press('1835');
       await page.waitForTimeout(600);
       if (!phone) { await page.mouse.move(640, 120); await page.waitForTimeout(300); }
-      assert.deepEqual(await hero(), { year: '1835', state: 'READY', selected: 1, open: '1835' }, `${name}: selecting 1835`);
+      assert.deepEqual(await hero(), { year: '1835', state: 'OPEN', selected: 1, open: '1835' }, `${name}: selecting 1835`);
       check(page.url() === base, `${name}: the first ${phone ? 'tap' : 'click'} left the page`);
       check((await railAt()) === railBox, `${name}: choosing a year moved the tiles (${railBox} → ${await railAt()})`);
       const hereSays = await page.locator('.year-tile[data-year="1835"] .depart-here small').textContent();
@@ -374,7 +384,9 @@ if (process.argv.includes('--browser')) {
         await page.waitForFunction((value) => document.body.dataset.selected === value, year);
         assert.deepEqual(await hero(), { year, state: 'IN DEVELOPMENT', selected: 1, open: year }, `${name}: selecting ${year}`);
         const card = page.locator(`.year-tile[data-year="${year}"]`);
-        check((await card.locator('.tile-marker').textContent()).trim() === 'IN DEVELOPMENT', `${name}: ${year} lost its status`);
+        const marker = await card.locator('.tile-marker').evaluate((element) => ({ text: element.textContent.trim(), opacity: getComputedStyle(element).opacity }));
+        assert.deepEqual(marker, { text: 'IN DEVELOPMENT', opacity: '1' }, `${name}: ${year} keeps its visible status when selected`);
+        check(await card.evaluate((tile) => getComputedStyle(tile).getPropertyValue('--depart-h').trim()) === '54px', `${name}: ${year} lost its single-action spacing`);
         if (phone) await card.locator('.depart-here').tap();
         else await card.locator('.depart-here').click();
         await page.waitForURL(new URL(`${year}/`, base).href);
@@ -413,10 +425,11 @@ if (process.argv.includes('--browser')) {
       await page.goto(`${base}#1904`);
       await page.waitForTimeout(800);
       const got = await page.evaluate(() => ({ year: document.getElementById('hero-year').textContent,
+        state: document.getElementById('hero-state').textContent,
         selected: [...document.querySelectorAll('.year-tile.is-selected')].map((t) => t.dataset.year).join(),
         open: [...document.querySelectorAll('.year-tile')].filter((t) => getComputedStyle(t.querySelector('.tile-depart')).visibility === 'visible').map((t) => t.dataset.year).join(),
         still: document.querySelector('.backdrop-still.is-on')?.getAttribute('src') || '', veil: !document.getElementById('launching').hidden }));
-      check(got.year === '1904' && got.selected === '1904' && got.open === '1904' && !got.veil, `${name}: /4d/#1904 opened ${JSON.stringify(got)}`);
+      check(got.year === '1904' && got.state === 'OPEN' && got.selected === '1904' && got.open === '1904' && !got.veil, `${name}: /4d/#1904 opened ${JSON.stringify(got)}`);
       check(got.still.endsWith('/1904.webp'), `${name}: /4d/#1904 shows the still ${got.still}`);
       check(page.url() === base, `${name}: the address kept the year (${page.url()})`);
       await page.goto('about:blank');

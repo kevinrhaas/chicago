@@ -2120,7 +2120,8 @@ api.arrival = arrival;
 // Start alongside scene loading; optional presentation never joins the ready barrier.
 if (YEAR === '1835') void arrival.content?.load(new URL('loading/statuses.json', resolveBases().dataBase));
 // T-2611: the time-stream captions — this destination's deck of landmark years, shown as
-// the ticker passes each (3 at most on a fast load, up to 8 on a slow one). Optional:
+// the ticker passes each (3 at most on a fast load, up to 8 on a slow one; a deck with a
+// pool draws a fresh set each load and may show more on a slow one). Optional:
 // the fetch never joins the ready barrier, and no deck simply shows no caption.
 // T-2612: YEARS TO GO, the four named lamps and the log, over the same boot.
 api.telemetry = createTelemetry({ boot: bootController, targetYear: Number(YEAR) || 1835,
@@ -2129,7 +2130,7 @@ api.telemetry = createTelemetry({ boot: bootController, targetYear: Number(YEAR)
 api.timeStream = createTimeStream({ boot: bootController, forecast: bootForecast,
   el: document.getElementById('arrival-timestream'), sayEl: document.getElementById('arrival-timestream-say'),
   tapeEl: document.getElementById('arrival-tape'), onShow: caption => api.portal?.caption(caption),
-  onDeck: deck => api.telemetry?.setDeck(deck) });
+  onDeck: deck => api.telemetry?.setDeck(deck), target: Number(YEAR) || null });
 void api.timeStream.load(new URL(`timestream/${YEAR}.json`, resolveBases().dataBase));
 bootController.on('ready', () => { try { sessionStorage.setItem(`c4d.loading.build.${YEAR}`, VERSION); } catch { /* optional */ } });
 bootController.on('ready', () => crashGuard.live());
@@ -4936,7 +4937,14 @@ async function boot() {
       householdOut: String(YEAR) === '1904' ? 3 : Infinity,
       // T-3553: the kinds of work a span's words name, so people at work do it (human-tasks.js);
       // not the one whose work work-activity.js draws with its own kit and hands.
-      tasks: { ...humanTasks, skip: (id) => workActors.has(id) },
+      tasks: { ...humanTasks, skip: (id) => workActors.has(id),
+        // T-3553 (owner, 2026-12-07, of Frances Glessner weeding the open lawn of her court): weeding and
+        // hoeing go to the nearest bed of the scene's gardens and yards; with none near, a walk about the
+        // grounds looking the house over (lookAt: the nearest wall's bearing).
+        bedNear: humanTasks.bedFinder(humanTasks.gardenBeds({ gardens: api.gardens?.records ?? [],
+          // The front yards' records hold the back yards' lots too (their beds and kitchen-garden surfaces).
+          lots: api.frontYards?.records?.length ? api.frontYards.records : (api.backYards?.doc?.lots ?? []) })),
+        lookAt: humanTasks.wallFacer(footprints.concat(lodgeWalls)) },
       openCard: greetCard,
       openResident: (id) => openPersonCard(id),
       held: (actor) => !!api.houseErrands?.get(actor.id)?.running,
@@ -5294,7 +5302,10 @@ async function boot() {
     const person = await loadVisitorPerson({ dataBase: bases.dataBase, assetBase: bases.assetBase, storage: safeStorage(),
       account: api.signIn?.account ?? null, tier: () => api.humans?.tier ?? detailLevel });
     api.person = person;
-    const portrait = createPersonPortrait({ renderer, humans: () => api.humans ?? null, person, lod: 1 });
+    const portrait = createPersonPortrait({ renderer, humans: () => api.humans ?? null, person,
+      // The near level (Kevin, 2026-12-07: whiskers and cuts as photographed, up close on the
+      // creator's stage): its full head of strands and whiskers. The Light tier keeps the lighter one.
+      lod: () => ((api.humans?.tier ?? detailLevel) === 'light' ? 1 : 0) });
     api.personPortrait = portrait;   // its stats() for the QA run: builds and renders, and their time
     api.personSettings = wirePersonSettings({ doc: document, person, year: YEAR, portrait, tints: COMPLEXION_TINT, eyes: EYE_COLOUR,
       photoTown: { humans: () => api.humans, position: () => walker.state, year: YEAR, storage: safeStorage() } });
@@ -8189,6 +8200,7 @@ async function boot() {
   let jauntEntering = false;
   // T-3923: seconds until the closing scene's last words are done, for its music (sound.js).
   let jauntClosingLeft = () => null;
+  let jauntOpeningHold = () => {}; // the owner, 2026-12-07: the opening flight stays up while its voice reads
   // T-1256: a saved outing is offered back once, the first time the Jaunts menu opens in
   // this visit, and never over an outing already under way.
   let jauntRestoreTried = false;
@@ -8421,6 +8433,16 @@ async function boot() {
         if (spoken && Number.isFinite(spoken.d) && spoken.d > 0) return Math.max(0, spoken.d - spoken.t);
         return closingClock.left();
       };
+      // The owner, 2026-12-07 ("there is a narration at the beginning, you skip that and jump
+      // there"): while the opening's voice reads, the flight to the first stop stays in the air
+      // until it is nearly done, however late it began (the index still loading at take-off).
+      jauntOpeningHold = () => {
+        const outing = jauntRuntime?.state, ride = travel.state;
+        if (outing?.phase !== 'opening' || ride?.phase !== 'gliding' || !ride.glide) return;
+        const spoken = narration.position(outing.jaunt, 'opening', 'opening');
+        const longer = spoken && !spoken.done ? pace.openingStretch(ride.glide, spoken) : null;
+        if (longer) travel.stretchGlide(longer);
+      };
       // The owner, 2026-11-16: the jaunt's meter, the stop's scene filling as it plays.
       let meterTimer = null, meterLeg = null, meterWay = 0, meterSince = 0;
       const meterNow = () => {
@@ -8454,7 +8476,9 @@ async function boot() {
             const eye = walker.state, to = { e: eye.e, n: eye.n, altitude: eye.eyeY - eye.groundY, yaw: eye.yaw, pitch: eye.pitch };
             // The owner, 2026-11-16: with its opening read aloud, the flight lasts as long as
             // the voice, by way of a high look over the town behind the start (jaunt-pace.js).
-            const seconds = pace.openingFlightSeconds(callbacks.seconds);
+            // The owner, 2026-12-07: from in the world it always rises and comes round, however
+            // near the start the visitor stands (jaunt-pace.js openingFlightFromWorld).
+            const seconds = from ? pace.openingFlightFromWorld(callbacks.seconds) : pace.openingFlightSeconds(callbacks.seconds);
             if (seconds) {
               const via = pace.openingOverlook(to, seconds);
               const start = from ?? { e: to.e + (via.e - to.e) * 1.5, n: to.n + (via.n - to.n) * 1.5, altitude: via.altitude * 1.15, yaw: to.yaw, pitch: -20 * DEG };
@@ -8570,15 +8594,20 @@ async function boot() {
         },
         // T-3525: the people who tell a stop come to their marks, turned to its stand.
         hosts: {
-          sync: (stop, { arrived, retain = [], cut = false, onReady = null }) => {
+          sync: (stop, { arrived, retain = [], cut = false, onReady = null, ahead = [] }) => {
             if (!api.humans) return;
             api.jauntHosts ??= createJauntHosts({ humans: api.humans, days: api.days ?? null,
               router: { plan: (...args) => api.router?.plan(...args) ?? null },
               visitor: () => ({ e: walker.state.e, n: walker.state.n }),
               eye: () => camera.getWorldPosition(new THREE.Vector3()) });
-            const target = stop ? resolveJaunt(stop.destination) : null;
-            const stand = target ? travel.destinationOf(target, { mode: 'walk', card: false }) : null;
-            api.jauntHosts.sync(stop?.hosts ?? [], { stand: stand && Number.isFinite(stand.e) ? stand : null, arrived, retain, cut, onReady });
+            const standOf = (at) => {
+              const target = at ? resolveJaunt(at.destination) : null;
+              const stand = target ? travel.destinationOf(target, { mode: 'walk', card: false }) : null;
+              return stand && Number.isFinite(stand.e) ? stand : null;
+            };
+            // The owner, 2026-12-07: the hosts of the stops ahead are already out at their marks.
+            const early = (ahead ?? []).map((at) => ({ hosts: at?.hosts ?? [], stand: standOf(at) }));
+            api.jauntHosts.sync(stop?.hosts ?? [], { stand: standOf(stop), arrived, retain, cut, onReady, ahead: early });
             gateFrame.invalidate();
             return { waiting: api.jauntHosts.waiting.length > 0 };
           },
@@ -10880,6 +10909,7 @@ async function boot() {
       blockGrow.scene?.reapply();
     }
     api.days?.update(frameDt);
+    jauntOpeningHold(); // the owner, 2026-12-07: the opening flight stays up while its voice reads
     api.jauntHosts?.update(frameDt);
     // T-3553: the host whose voice is reading their stop aloud moves their mouth with it.
     api.jauntHosts?.speak(api.narration?.voice?.() ?? null);

@@ -1,0 +1,6 @@
+{
+  "$comment": "How names are said to the voice (tools/narrate_jaunts.mjs said()). Each key, as a whole word, is respelled to its value in what is sent to ElevenLabs only; the panel keeps the written name, and the app finds each clip by its written words. A line whose respelling changes is voiced again on the next run (its plain performance changed), unlike speak_numbers.mjs, whose re-voicing waits for voices.json respeak_numbers. The owner, 2026-12-07: Ouilmette is said the French way, as the town named for him is (wil-MET), not 'oily-met'.",
+  "words": {
+    "Ouilmette": "Wilmette"
+  }
+}

@@ -984,7 +984,15 @@ export default {
   "cloud.saving": "Guardando en tu cuenta…",
   "cloud.device": "Guardado en este dispositivo. No se pudo llegar a tu cuenta.",
   "reading.capped": "Lo fija tu clase, {name}: edades hasta {age}.",
-  "reading.cappedNoName": "Lo fija tu clase: edades hasta {age}."
+  "reading.cappedNoName": "Lo fija tu clase: edades hasta {age}.",
+  "search.label": "Buscar ajustes",
+  "search.placeholder": "Buscar ajustes",
+  "search.one": "1 ajuste encontrado.",
+  "search.count": "{n} ajustes encontrados.",
+  "search.none": "Ningún ajuste coincide con «{q}».",
+  "search.expert": "Con Investigación experta: {names}.",
+  "search.more": "{n} más",
+  "search.expertGo": "Investigación experta"
  },
  "teachers": {
   "k": "Para docentes",

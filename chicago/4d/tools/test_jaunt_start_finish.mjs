@@ -178,6 +178,31 @@ assert.equal(pace.closingFlightSeconds(null), null);
   assert.equal(state.e, 0); assert.equal(state.flying, false, 'and lands at the start');
 }
 {
+  // The owner, 2026-12-07: "even if you are close make sure you fly up and around for at the
+  // beginning and during the narration". Started a step from the first stand, it still rises to
+  // the overlook, for the voice's length when known, else OPENING_PLAIN_S.
+  assert.equal(pace.openingFlightFromWorld(null), pace.OPENING_PLAIN_S, 'no voice known yet: still the overlook, not a hop');
+  assert.equal(pace.openingFlightFromWorld(49.1).toFixed(1), '48.1');
+  const { state, travel, poses } = rig();
+  const stand = { e: 0, n: 0, altitude: 1.68, yaw: 0, pitch: 0 }, near = { e: 3, n: 2, altitude: 1.68, yaw: 0.4, pitch: 0 };
+  const seconds = pace.openingFlightFromWorld(null), via = pace.openingOverlook(stand, seconds);
+  assert(travel.glide(near, stand, { token: {} }, { seconds, via }), 'three metres off, it flies');
+  // A voice that began late, 4 s in, reading 30 s: the flight is stretched to land a second before it ends.
+  for (let i = 0; i < 40; i++) { travel.afterWalk(undefined, 0.1); }
+  const g = travel.state.glide, at = { e: state.e, n: state.n, altitude: state.altitude };
+  const longer = pace.openingStretch(g, { t: 0, d: 30 });
+  assert(Math.abs(longer - (g.t + 29)) < 1e-6, 'the flight is lengthened to the voice');
+  assert.equal(pace.openingStretch({ t: 2, d: 40 }, { t: 0, d: 20 }), null, 'never shortened');
+  assert.equal(pace.openingStretch({ t: 2, d: 40 }, { t: 0, d: 200 }), pace.OPENING_MAX_S, 'within OPENING_MAX_S');
+  travel.stretchGlide(longer);
+  travel.afterWalk(undefined, 0.001);
+  assert(Math.hypot(state.e - at.e, state.n - at.n) < 0.5 && Math.abs(state.altitude - at.altitude) < 0.5, 'a stretch never jumps the eye');
+  const run = travel.simulate(120, 1 / 10);
+  assert(Math.abs(4 + run.seconds - longer) < 0.3, `landed when the stretched flight ends (${(4 + run.seconds).toFixed(1)} of ${longer.toFixed(1)} s)`);
+  assert(poses.some(p => p.altitude > 20), 'it rose and came round over the town');
+  assert.equal(state.flying, false, 'and set down at the start');
+}
+{
   // The closing flight ends in the air, on the view, and stays there.
   const { state, travel } = rig();
   const view = pace.closingView({ e: 100, n: 100, aim: { e: 100, n: 120 } });

@@ -354,6 +354,8 @@ step "The Navigator docks, opens and snaps between its heights, Home reads the s
   node tools/test_navigator.mjs
 step "Settings lays out Display, Machine, Performance with Auto, Sound, Units and About & What's new, every id kept, every choice stored (T-2656)" \
   node tools/test_settings_app.mjs
+step "Settings search finds a setting on any tab by its words in either language, holds Expert's rows back with a line naming them, and jumps to a match (T-4048)" \
+  node tools/test_settings_search.mjs
 step "The Navigator's MUTE ALL, MUTE MUSIC and MUTE NARRATION keys flip their levels, and lit is the quiet kind on every machine (T-3571)" \
   node tools/test_sound_keys.mjs
 step "The map's ring: the heading pill on the face's rim, every key in a slot hugging the face in the visitor's order, a second orbit when the first is full, Sound on it, a context key hidden or dimmed, words in both languages (T-3939)" \
@@ -9457,11 +9459,13 @@ step "the 1904 houses' former residents re-derive from the Blue Book and census 
 # that does not resolve, no note, more than 70 characters or 20 words, an id, path or
 # ticket number (T-2635's lint, imported), a year the ticker never passes, a tie in
 # importance (the fast-load pick), and Native history without its review flags and reason.
-step "every time-stream caption is graded, sourced, at most 70 characters and free of ids" \
+# Kevin 2026-12-07: each deck also carries a pool (1904's in the hundreds) the arrival draws
+# a fresh set from on every load; every pool event is held to the same rules.
+step "every time-stream caption and pool event is graded, sourced, at most 70 characters and free of ids" \
   python3 tools/check_timestream.py --check
 selftest "…and each planted fault (no grade, no source, an invented source, too long, an id, a removal caption unflagged) is refused" \
   python3 tools/check_timestream.py --self-test
-step "time-stream: shown only as the ticker passes, about 2 s each, 3 fast and 8 slow, once each (T-2611)" \
+step "time-stream: shown only as the ticker passes, about 5 s each, 3 fast, a fresh draw each load, once each (T-2611)" \
   node tools/test_time_stream.mjs
 # T-3889. The arrival as a time portal: the ticker's year sets the portal's era colours, the
 # stream's NOW row and the era themes from the score (opt-in, held against a fast trip's

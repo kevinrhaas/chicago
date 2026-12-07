@@ -1,4 +1,37 @@
 export const CHANGELOG = [ // newest first
+  { v: 3625, ts: '2026-12-07T19:07:42.026Z', date: 'Dec 7, 2026, 1:07 PM CT', title: 'Whiskers and haircuts show in the character creator', kind: 'fix',
+    items: [
+      'Moustache, side whiskers and short beard now show in the creator, its pictures and in the saddle in town, as fine hair.',
+      'On Hair your person takes their hat off, so each cut can be seen.',
+      'Auto no longer gives a clean-shaven person a face photographed with a moustache.',
+    ] },
+  { v: 3624, ts: '2026-12-07T19:07:42.026Z', date: 'Dec 7, 2026, 1:07 PM CT', title: 'The 1904 time-stream fills with Chicago history, new each trip', kind: 'feature',
+    items: [
+      'On the way to 1904 the stream draws from over 200 real Chicago events, 1905 to today, so no two trips read alike.',
+      '1812, 1835 and 1871 each draw from their own century\'s events too.',
+    ] },
+  { v: 3623, ts: '2026-12-07T18:22:22.594Z', date: 'Dec 7, 2026, 12:22 PM CT', title: 'Jaunts fly in over the town; guides wait for you', kind: 'fix',
+    items: [
+      'A jaunt always rises and circles in to its first stop while the opening is read, however close you start.',
+      'Each stop\'s guide is already out and in view when you arrive.',
+      'New recordings say addresses and dates as people did: eighteen hundred Prairie Avenue, December first.',
+      'Ouilmette is said the French way, like the town named for him.',
+    ] },
+  { v: 3622, ts: '2026-12-07T18:22:22.594Z', date: 'Dec 7, 2026, 12:22 PM CT', title: 'Gardeners kneel at their beds, not on the lawn', kind: 'fix',
+    items: [
+      'People weeding kneel on one knee at a bed\'s edge with a trowel, pulling weeds by hand.',
+      'With no bed nearby, they do their other chores or walk the grounds looking the house over.',
+      'Frances and John Glessner now walk their court and look over the house.',
+    ] },
+  { v: 3621, ts: '2026-12-07T18:17:00.105Z', date: 'Dec 7, 2026, 12:17 PM CT', title: 'Use equal year cards in the launcher', kind: 'fix',
+    items: [
+      'All six launcher tiles share the same size. The four finished years show Open, and the 1893 and 1933 fair previews show In development.',
+    ] },
+  { v: 3620, ts: '2026-12-07T18:11:32.250Z', date: 'Dec 7, 2026, 12:11 PM CT', title: 'Search box in Settings finds any setting', kind: 'feature',
+    items: [
+      'Type a word to see matching settings from every tab at once; Enter goes to the first.',
+      'Settings kept for Expert mode are named under the box instead of shown.',
+    ] },
   { v: 3619, ts: '2026-12-07T17:16:20.041Z', date: 'Dec 7, 2026, 11:16 AM CT', title: '1871: steady schooner decks, deeper awnings, block names', kind: 'fix',
     items: [
       'At a schooner\'s helm her crew stand still on her heeling deck, and her paint stays put.',
