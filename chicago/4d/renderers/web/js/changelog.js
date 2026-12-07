@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3604, ts: '2026-12-07T05:16:53.443Z', date: 'Dec 6, 2026, 11:16 PM CT', title: '1871 on phones holds about 100 MB less memory', kind: 'fix',
+    items: [
+      'Phones keep less of 1871\'s street trees, house lots and rail yards in memory, with nothing drawn differently.',
+      'Nearby\'s look around you no longer redraws the buildings beside and behind you on a phone.',
+    ] },
   { v: 3603, ts: '2026-12-07T03:34:01.023Z', date: 'Dec 6, 2026, 9:34 PM CT', title: 'Landmark walls have their windows, doors and shop fronts', kind: 'fix',
     items: [
       '1871\'s Metropolitan Hall stands as Hesler\'s 1858 photograph shows it: shop fronts, sash windows, the hall\'s tall arched windows.',
