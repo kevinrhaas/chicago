@@ -63,6 +63,17 @@ for (const kind of ['carry', 'wood', 'water']) {
   if (T.haulDepth(T.HAUL_CONTACT) !== 1 || T.haulDepth(0) !== 0 || T.haulDepth(1) > 1e-6) fail.push(`${kind}: the stoop does not go down to the thing and back`);
 }
 if (!/createPile/.test(props) || !/\bHAUL\b/.test(props)) fail.push('no piles for the hauled things in task-props.js');
+// Kevin, 2026-12-07: a box carried in both hands stayed level while the carrier bobbed and heaved
+// round it. The hold rides the chest (haulFollow) up from the carrier's own ground (a hull's deck),
+// and turns with the shoulders (tilt), the hands put on its sides as it lies.
+{
+  const humans = fs.readFileSync(path.join(root, 'renderers/web/js/humans.js'), 'utf8');
+  const place = humans.slice(humans.indexOf('  haulPlace() {'), humans.indexOf('  haulFollow() {'));
+  if (!/this\.haulFollow\(\)/.test(place)) fail.push('haulPlace: the hauled thing does not ride the carrier\'s chest');
+  if (!/hold\.y = this\.spotPoint\(0, 0, 0/.test(place)) fail.push('haulPlace: the hold stands on the ground under the thing, not under the carrier');
+  if (!/getObjectByName\('spine_03'\)/.test(humans.slice(humans.indexOf('  haulFollow() {'), humans.indexOf('  heldHands() {')))) fail.push('haulFollow: not read off the chest');
+  if (!/hp\.tilt/.test(humans)) fail.push('the hauled thing and its grips do not turn with the shoulders');
+}
 // Every outdoor work span of every year's days.
 const spans = new Map();
 const walk = (o) => {
