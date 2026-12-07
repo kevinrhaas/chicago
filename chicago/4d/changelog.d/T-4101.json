@@ -1,8 +1,0 @@
-{
-  "title": "Places is hidden from the launch page",
-  "kind": "change",
-  "items": [
-    "The launch page's top bar no longer shows Places; the years are the way in.",
-    "Places itself is kept and still opens at its own address, with its Years link back."
-  ]
-}

@@ -1,4 +1,13 @@
 export const CHANGELOG = [ // newest first
+  { v: 3634, ts: '2026-12-07T22:05:57.100Z', date: 'Dec 7, 2026, 4:05 PM CT', title: 'Places is hidden from the launch page', kind: 'change',
+    items: [
+      'The launch page\'s top bar no longer shows Places; the years are the way in.',
+      'Places itself is kept and still opens at its own address, with its Years link back.',
+    ] },
+  { v: 3633, ts: '2026-12-07T22:05:57.100Z', date: 'Dec 7, 2026, 4:05 PM CT', title: 'Memory-saving devices keep jaunts lighter in every year', kind: 'fix',
+    items: [
+      'On memory-saving computers, jaunts in 1812 and 1835 use far less memory and start with shorter pauses.',
+    ] },
   { v: 3632, ts: '2026-12-07T21:38:02.566Z', date: 'Dec 7, 2026, 3:38 PM CT', title: 'Jaunts after the Great Fire start more smoothly', kind: 'fix',
     items: [
       'The Opera House jaunt no longer stalls as the fire\'s light goes out on low-end computers.',
