@@ -289,6 +289,33 @@ export function expandInside(inside) {
   }
   return inside;
 }
+/** T-4023: the pace a walk to work is timed at (m/s), a little under a walker's, so it ends in its span. */
+export const WALK_TO_WORK_M_S = 1.1;
+
+/**
+ * T-4023 (the coordinator, 2026-12-06: "the walk to work ... draw the walk at the right hours"): a span
+ * the routine marks `commute` ('to' work or 'home') is walked along the walks where the town found a
+ * short way (`entry.walkTo`, town-1871.js): out of the home's door and along the streets to the
+ * workplace's door, or back, at the span's end (to work) or its start (home), the rest of it indoors at
+ * home. Without a way it stays the walk off the scene it was (`away`: in at one door, out at the other).
+ */
+function commuteSpans(out, sp, entry, place, end) {
+  const way = entry.walkTo;
+  const { commute, ...plain } = out;
+  const from = place(sp.commute === 'to' ? 'front' : 'work'), to = end(sp.commute === 'to' ? 'work' : 'front');
+  if (!Array.isArray(way) || !from || !to || !entry.points?.work) return [plain];
+  const len = Math.max(20, Number(entry.commute_m) || 400);
+  const dur = Math.min((out.to - out.from) * 0.9, Math.round((len / WALK_TO_WORK_M_S / 3600 + 0.03) * 100) / 100);
+  const legs = way.map((q) => ({ local_e: q[0], local_n: q[1] }));
+  const walk = { indoors: false, activity: 'walk', at: from, to_point: to, via: sp.commute === 'to' ? legs : legs.reverse(), once: true,
+    doing: sp.doing, commute: sp.commute };
+  const home = { indoors: true, where: entry.home, doing: sp.commute === 'to' ? 'at home, ready for work' : 'home from work' };
+  const cut = Math.round((sp.commute === 'to' ? out.to - dur : out.from + dur) * 100) / 100;
+  return sp.commute === 'to'
+    ? [{ ...home, from: out.from, to: cut }, { ...walk, from: cut, to: out.to }]
+    : [{ ...walk, from: out.from, to: cut }, { ...home, from: cut, to: out.to }];
+}
+
 function dayOfTemplate(variants, entry) {
   if (!Array.isArray(variants)) return null;
   const pts = entry.points ?? {};
@@ -296,8 +323,9 @@ function dayOfTemplate(variants, entry) {
   const t = (h) => (h <= 0 || h >= 24 ? h : Math.round((h + shift) * 100) / 100);
   const place = (key) => { const q = pts[key]; return q ? { local_e: q[0], local_n: q[1], heading_deg: q[2] ?? 0 } : null; };
   const end = (key) => { const q = pts[key]; return q ? { local_e: q[0], local_n: q[1] } : null; };
-  return variants.map((v) => ({ ...(v.dates ? { dates: v.dates } : {}), spans: v.spans.map((sp) => {
+  return variants.map((v) => ({ ...(v.dates ? { dates: v.dates } : {}), spans: v.spans.flatMap((sp) => {
     const out = { ...sp, from: t(sp.from), to: t(sp.to) };
+    if (sp.commute) return commuteSpans(out, sp, entry, place, end);
     if (sp.indoors) {
       if (!sp.away) out.where = sp.where === 'work' ? (entry.work ?? entry.home) : entry.home;
       return out;
@@ -336,7 +364,9 @@ export function templateSpanAt(variants, entry, date, hour) {
   const spans = v.spans ?? [];
   if (!spans.length) return null;
   const sp = h == null ? spans[0] : spans.find((x) => inSpan(h, { from: t(x.from), to: t(x.to) })) ?? spans[spans.length - 1];
-  return dayOfTemplate([{ spans: [sp] }], entry)[0].spans[0];
+  const got = dayOfTemplate([{ spans: [sp] }], entry)[0].spans;
+  // T-4023: a walk to work is played as two spans (at home, then the walk): the one at this hour.
+  return got.length > 1 && h != null ? (got.find((x) => inSpan(h, x)) ?? got[got.length - 1]) : got[0];
 }
 
 /** The span of `day` at `hour` (0-24); the first span when the hour is unknown. */
@@ -2266,12 +2296,26 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
         if (entry.points) {
           let close = false;
           for (const q of Object.values(entry.points)) if (Math.abs(q[0] - v.e) < within + 40 && Math.abs(q[1] - v.n) < within + 40) { close = true; break; }
+          // T-4023: and the corners of their way to work, which the crowd draws them along.
+          if (!close && entry.walkTo) for (const q of entry.walkTo) if (Math.abs(q[0] - v.e) < within + 40 && Math.abs(q[1] - v.n) < within + 40) { close = true; break; }
           if (!close) continue;
         }
         if (!onDate(today, entry.presence)) continue;
-        const span = entry.routine && routines ? templateSpanAt(routines[entry.routine], entry, today, now)
+        let span = entry.routine && routines ? templateSpanAt(routines[entry.routine], entry, today, now)
           : spanAt(dayOn(entry, today, entry.person), now);
         if (!span || span.indoors || span.away || !span.at || restedIn(entry.person, span)) continue;
+        // T-4023: one walking a way of several legs (to work along the streets) is drawn afar on the
+        // leg of it nearest the visitor, to and fro along that street, never straight across the blocks.
+        if (span.via?.length && span.to_point) {
+          const way = [span.at, ...span.via, span.to_point];
+          let k = 0, best = Infinity;
+          for (let i = 0; i < way.length - 1; i += 1) {
+            const m = Math.hypot((way[i].local_e + way[i + 1].local_e) / 2 - v.e, (way[i].local_n + way[i + 1].local_n) / 2 - v.n);
+            if (m < best) { best = m; k = i; }
+          }
+          span = { ...span, at: { ...way[k], heading_deg: bearing(way[k + 1].local_e - way[k].local_e, way[k + 1].local_n - way[k].local_n) },
+            to_point: way[k + 1], via: [] };
+        }
         const at = { e: span.at.local_e, n: span.at.local_n, heading_deg: span.at.heading_deg ?? 0 };
         const d = Math.hypot(at.e - v.e, at.n - v.n);
         if (d > within || !allows(entry.person, at)) continue;

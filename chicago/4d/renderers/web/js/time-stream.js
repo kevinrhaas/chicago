@@ -2,7 +2,7 @@
  * T-2611 — the time-stream captions (design doc "Field Navigator Mk II", section 05).
  *
  * As the arrival's ticker rolls down from the present year to the destination, a
- * one-line caption shows for about two seconds as it passes a landmark year:
+ * one-line caption shows for about five seconds as it passes a landmark year:
  * "1966 · A group of architects buys the Glessner House for $35,000 to save it."
  * The deck is data/timestream/<scene>.json, 8 to 12 graded and sourced captions,
  * held by tools/check_timestream.py; this module only decides which to show, when.
@@ -29,7 +29,8 @@ import { gradeTerm } from './strings/terms.js';
 
 export const FAST_LIMIT = 3;
 export const SLOW_LIMIT = 8;
-export const HOLD_MS = 2000;
+// Teen playtest, 2026-12-05 ("the facts scroll past too fast to read"): five seconds a caption.
+export const HOLD_MS = 5000;
 export const SLOW_AFTER_MS = 8000;
 /** A trip forecast at this many seconds or more is treated as slow from the start. */
 export const SLOW_FORECAST_S = 12;

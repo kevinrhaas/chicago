@@ -164,7 +164,9 @@ export function createRail({
     b.append(dot);
     b.hidden = !!app.when || offRail(app);
     if (offRail(app)) b.classList.add('nav-app-off-rail');
-    b.addEventListener('click', () => { void select(app.id, { by: 'hand' }); });
+    // The teen playtest (2026-12-05): the rail's Jaunts key reopened the last segment (Go to).
+    // A rail key says it was one (`key`), so an app can open on its own first screen.
+    b.addEventListener('click', () => { void select(app.id, { by: 'hand', key: true }); });
     return b;
   }
 
@@ -335,7 +337,7 @@ export function createRail({
     return s.loading;
   }
 
-  async function select(id, { by = 'code' } = {}) {
+  async function select(id, { by = 'code', key = false } = {}) {
     const s = apps.get(id);
     if (!s) return false;
     const ticket = ++switching;
@@ -379,7 +381,7 @@ export function createRail({
     // Docking while this selection loads keeps its eventual screen pocketed.
     // A later selection has its own ticket and retains its ordinary opening.
     onOpen(id, ticket === dockedSelection ? 'quiet' : by);
-    (s.module ?? s.app).shown?.(panel, ctx);
+    (s.module ?? s.app).shown?.(panel, ctx, { by, key });
     headScreen(s);
     return true;
   }

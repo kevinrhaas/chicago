@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Laborer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A lumber yard",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1814 in Tennessee and came to Chicago about 1852. He works as a laborer, and the household lives on the South Side near Clark Street. The family's church is Quinn Chapel."
+     "He was born about 1814 in Tennessee and came to Chicago about 1852. He works as a laborer, and the household lives on the South Side near Clark Street. On a working day he leaves home in the morning for work at a lumber yard. The family's church is Quinn Chapel."
     ]
    }
   },

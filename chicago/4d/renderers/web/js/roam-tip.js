@@ -12,7 +12,7 @@ export const ROAM_TIP_MS = 6000;
 
 export const tipText = (touch) => (touch ? 'Tap any building or person to inspect it.' : 'Click any building or person, or press E, to inspect it.');
 
-export function createRoamTip({ el, padLabel = () => null, storage = (() => { try { return globalThis.localStorage; } catch { return null; } })(),
+export function createRoamTip({ el, padLabel = () => null, blocked = () => false, storage = (() => { try { return globalThis.localStorage; } catch { return null; } })(),
   wait = (fn, ms) => setTimeout(fn, ms), cancel = (id) => clearTimeout(id) } = {}) {
   let shownThisPage = false;
   let timer = null;
@@ -29,6 +29,11 @@ export function createRoamTip({ el, padLabel = () => null, storage = (() => { tr
     /** Show the tip if this device has not had it; true when it showed. */
     show({ touch = false } = {}) {
       if (seen()) return false;
+      // Teen playtest, 2026-12-05: one hint at a time. While something else has the screen (the
+      // Field Check), the tip is not shown and not spent: it is still owed to the next Free roam.
+      let held = false;
+      try { held = !!blocked(); } catch { held = false; }
+      if (held) return false;
       shownThisPage = true;
       try { storage?.setItem(ROAM_TIP_KEY, '1'); } catch { /* remembered for this page only */ }
       const pad = padLabel();

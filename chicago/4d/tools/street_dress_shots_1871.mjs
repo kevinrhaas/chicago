@@ -1,7 +1,7 @@
 /**
  * street_dress_shots_1871.mjs — the fixed stands T-3805 judges the 1871 street furniture
  * round the jaunt stops from (fire-alarm boxes, hydrants, the Lake Street telegraph poles,
- * the goods on the walks, the barbers' poles and the tobacconists' figures).
+ * the goods on the walks and the barbers' poles).
  *
  *   node tools/street_dress_shots_1871.mjs <site-root> <out-dir> [--label before|after]
  *        [--viewport desktop|mobile|both] [--detail full|balanced|light] [--stands a,b]
@@ -13,7 +13,7 @@
  *
  * A diagnostic, not a gate. It serves a PUBLISHED mirror (`tools/publish.sh` writes
  * site/4d), opens the 1871 scene, holds the animation clock and hides the HUD the way
- * critic_shots.mjs does, and stands at the ten stands below, each a jaunt stop's own
+ * critic_shots.mjs does, and stands at the eleven stands below, each a jaunt stop's own
  * anchor or a walk-level stand beside it, so a before and an after are the same pose by
  * construction. 1280x800 and 390x780 at device scale 1. It prints the renderer's own
  * stats and the street-furniture layer's at every stand, which is the cost a review
@@ -66,6 +66,9 @@ const STANDS = [
   { name: 'court-house-cupola-wires', local_e: 535, local_n: -320, yaw_deg: 244, pitch_deg: 20 },
   { name: 'dearborn-at-madison-walk', local_e: 697.5, local_n: -503, yaw_deg: 180, pitch_deg: -6 },
   { name: 'pine-street-water-works', local_e: 1151, local_n: 1146, yaw_deg: 20, pitch_deg: -3 },
+  // Where the owner stood on 2026-12-06: the walk at Dearborn and Madison's north-west corner,
+  // where the tobacconist's figure stood before it was withdrawn.
+  { name: 'dearborn-madison-cigar-store', local_e: 700, local_n: -509, yaw_deg: 204, pitch_deg: -3 },
 ];
 const only = flags['--stands'] ? new Set(flags['--stands'].split(',')) : null;
 const shots = only ? STANDS.filter((s) => only.has(s.name)) : STANDS;

@@ -1,0 +1,28 @@
+{
+ "_doc": "Written by tools/paint_landmark_sheets.py from data/landmarks/sheets/briggs_house_1871.json: each board's UV rectangle [u0, v0, u1, v1] in the sheet (glTF's, v down from the top).",
+ "sheet": "briggs_house_1871.jpg",
+ "px": [
+  1024,
+  256
+ ],
+ "boards": {
+  "briggs": [
+   0.004395,
+   0.017578,
+   0.396973,
+   0.201172
+  ],
+  "briggs_house": [
+   0.004395,
+   0.236328,
+   0.987793,
+   0.419922
+  ],
+  "house": [
+   0.004395,
+   0.455078,
+   0.350098,
+   0.638672
+  ]
+ }
+}

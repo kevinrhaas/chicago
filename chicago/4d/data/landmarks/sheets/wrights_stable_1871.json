@@ -1,0 +1,15 @@
+{
+ "_doc": "T-4024. Wright's livery stable's signs: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/wrights_stable_1871.jpg (and its layout .json), which the landmark generator maps onto the quads the record places by each board's id.",
+ "structure_id": "wrights_stable_1871",
+ "px_per_m": 40,
+ "sheet_px": [1024, 128],
+ "grade": "attested",
+ "liberty": "L-1871-picture-hunt-T-4024",
+ "note": "The sign-board over the pavilion and the owners' name along the side to State Street, as Andreas's engraving (vol. 2, p. 740) letters them. The words and their places are read from the engraving (the side's band runs out of the picture after 'WRIGHT BROTHERS'); the letters' face and colours are reconstructed.",
+ "boards": {
+  "livery_stable": {"w_m": 3.6, "h_m": 0.7, "ground": "#e8dfcb", "letter": "#2b221a", "seams_m": 0, "margin_m": 0.02,
+   "lines": [{"text": "LIVERY STABLE", "face": "roman", "size": 1.0}], "border": false},
+  "wright_brothers": {"w_m": 18.0, "h_m": 0.9, "ground": "#3a2a22", "letter": "#efe4cc", "seams_m": 0, "margin_m": 0.02,
+   "lines": [{"text": "W  R  I  G  H  T     B  R  O  T  H  E  R  S", "face": "roman", "size": 1.0}], "border": false}
+ }
+}

@@ -59,7 +59,8 @@ try {
   for (let i = 0; i < 10; i++) { await frames(3); await settle(300); }
   let r = await reading(); console.log('  at the barn:', JSON.stringify(r));
   if (!r.bar || !/Sunday 8 October, 8:5\d pm/.test(r.time ?? '')) fail.push(`the clock does not start before nine on Sunday: ${r.time}`);
-  if (r.running !== 'yes' || r.speed !== 'Real time') fail.push(`not running at real time: ${r.running} ${r.speed}`);
+  // The 2026-12-05 playtest: at real time the fire takes 26 hours; free roam opens at a minute a second.
+  if (r.running !== 'yes' || r.speed !== 'A minute a second') fail.push(`not running at a minute a second: ${r.running} ${r.speed}`);
   if (Math.hypot(r.at.e + 311, r.at.n + 1962) > 5) fail.push(`not at the barn: ${JSON.stringify(r.at)}`);
   await shot('2-barn-start');
   // On a quarter hour: the barn alight; on another half hour, its block.

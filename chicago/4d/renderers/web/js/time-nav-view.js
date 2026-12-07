@@ -190,8 +190,11 @@ export function mountTimeNav(host, ctx) {
   const readKey = button('tn-read', '', () => setReading(root.dataset.reading !== 'yes'));
   jhead.append(jlabel, readKey);
   const jline = make('button', 'tn-jline'); jline.type = 'button';
-  const jlineTime = make('b'), jlineStop = make('span');
-  jline.append(jlineTime, jlineStop);
+  // The teen playtest, 2026-12-05 ("the time box takes about a third of the panel"): in a jaunt
+  // the window starts folded to this one line (the hour and the stop), and opens on a tap.
+  const jlineLabel = make('span', 'tn-jline-k', t('timenav.title')), jlineTime = make('b'), jlineStop = make('span');
+  const jlineMore = make('i', 'tn-jline-more', '▾'); jlineMore.setAttribute('aria-hidden', 'true');
+  jline.append(jlineLabel, jlineTime, jlineStop, jlineMore);
   jline.addEventListener('click', (e) => { e.stopPropagation(); setReading(false); });
   const ownNote = make('p', 'tn-note tn-own');
 
@@ -493,6 +496,7 @@ export function mountTimeNav(host, ctx) {
     refresh();
   }
   try { root.dataset.folded = win?.localStorage?.getItem(FOLD_KEY) === '1' ? 'yes' : 'no'; } catch { root.dataset.folded = 'no'; }
+  root.dataset.reading = 'yes';
   function setReading(on) {
     root.dataset.reading = on ? 'yes' : 'no';
     (on ? jline : readKey).focus({ preventScroll: true });
@@ -562,6 +566,11 @@ export function mountTimeNav(host, ctx) {
     shownBy ??= 'visitor';
     lastMode = mode = ctx.mode();
     builtFor = '';
+    // The teen playtest (2026-12-05): on a phone an open fire or after-fire bar covered a good
+    // part of the town, so with no choice kept a roam's bar starts folded there (a chip).
+    let kept = null;
+    try { kept = win?.localStorage?.getItem(FOLD_KEY) ?? null; } catch { kept = null; }
+    if (kept === null && (mode === 'fire' || mode === 'after') && win?.matchMedia?.('(max-width: 560px)')?.matches) setFolded(true, { keep: false });
     refresh();
     timer = win?.setInterval ? win.setInterval(refresh, REFRESH_MS) : null;
     ctx.onToggle?.(true);
@@ -580,6 +589,9 @@ export function mountTimeNav(host, ctx) {
   /** The chip and T: free roam opens and closes the window; a fire roam folds and unfolds it; a
    *  jaunt folds and unfolds its own panel (main.js ctx.jaunt.toggle). */
   function toggle(o = {}) {
+    // The teen playtest, 2026-12-05: after a jaunt the chip "did nothing". The window the jaunt
+    // opened was still counted open inside its hidden panel until the next tick; catch up first.
+    sync();
     const m = ctx.mode();
     if (m === 'jaunt') { ctx.jaunt?.toggle?.(); if (root.hidden) open(o); return; }
     if (m === 'fire' || m === 'after') { if (root.hidden) open(o); else setFolded(root.dataset.folded !== 'yes'); return; }

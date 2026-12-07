@@ -342,6 +342,7 @@
     {
       "id": "sunday_lake_street",
       "label": "Lake Street east of Clark, the old wholesale row",
+      "short": "Lake Street",
       "local_e": 585,
       "local_n": -110,
       "yaw_deg": 90
@@ -349,6 +350,7 @@
     {
       "id": "sunday_sherman_house",
       "label": "Clark and Randolph, across from the Sherman House",
+      "short": "The Sherman House",
       "local_e": 592,
       "local_n": -276,
       "yaw_deg": 315
@@ -356,6 +358,7 @@
     {
       "id": "sunday_court_house",
       "label": "Clark Street, facing the Court House square",
+      "short": "The Court House square",
       "local_e": 592,
       "local_n": -330,
       "yaw_deg": 270
@@ -363,6 +366,7 @@
     {
       "id": "sunday_chamber",
       "label": "Washington and LaSalle, facing the Chamber of Commerce",
+      "short": "Chamber of Commerce",
       "local_e": 450,
       "local_n": -382,
       "yaw_deg": 135
@@ -370,6 +374,7 @@
     {
       "id": "sunday_crosbys",
       "label": "Washington Street, facing Crosby's Opera House",
+      "short": "At Crosby's Opera House",
       "local_e": 777,
       "local_n": -405,
       "yaw_deg": 0
@@ -377,6 +382,7 @@
     {
       "id": "sunday_state_street",
       "label": "State Street at Madison, looking north",
+      "short": "State and Madison",
       "local_e": 862,
       "local_n": -540,
       "yaw_deg": 0
@@ -384,6 +390,7 @@
     {
       "id": "sunday_water_tower",
       "label": "Chicago Avenue at Pine Street, the Water Tower",
+      "short": "The Water Tower",
       "local_e": 1135,
       "local_n": 1070,
       "yaw_deg": 355
@@ -391,6 +398,7 @@
     {
       "id": "sunday_van_buren_bridge",
       "label": "The east end of the Van Buren Street bridge over the South Branch",
+      "short": "Van Buren Street bridge",
       "local_e": 115,
       "local_n": -1086,
       "yaw_deg": 300
@@ -398,6 +406,7 @@
     {
       "id": "sunday_dekoven",
       "label": "DeKoven Street, before the O'Leary cottage",
+      "short": "The O'Leary cottage",
       "local_e": -318,
       "local_n": -1966,
       "yaw_deg": 355
@@ -513,6 +522,7 @@
     {
       "id": "case_sullivan_seat",
       "label": "DeKoven Street, south side, a few lots east of the O'Learys",
+      "short": "Sullivan's seat",
       "local_e": -308,
       "local_n": -1972.5,
       "yaw_deg": 343
@@ -520,6 +530,7 @@
     {
       "id": "case_oleary_yard",
       "label": "The yard between the O'Leary cottage and the barn",
+      "short": "The O'Leary yard",
       "local_e": -319,
       "local_n": -1937,
       "yaw_deg": 0
@@ -527,6 +538,7 @@
     {
       "id": "case_oleary_front",
       "label": "Before the O'Leary cottage, 137 DeKoven Street",
+      "short": "137 DeKoven Street",
       "local_e": -319.2,
       "local_n": -1959.5,
       "yaw_deg": 0
@@ -534,6 +546,7 @@
     {
       "id": "case_court_tower",
       "label": "The Court House cupola, looking southwest",
+      "short": "The Court House cupola",
       "local_e": 592,
       "local_n": -330,
       "altitude_m": 37,
@@ -543,6 +556,7 @@
     {
       "id": "case_barn_alley",
       "label": "The alley behind the O'Leary barn",
+      "short": "Alley behind the barn",
       "local_e": -312,
       "local_n": -1921.6,
       "yaw_deg": 195
@@ -550,6 +564,7 @@
     {
       "id": "case_fire_academy",
       "label": "DeKoven Street toward Jefferson, the Fire Academy's site",
+      "short": "The Fire Academy's site",
       "local_e": -345,
       "local_n": -1965.3,
       "yaw_deg": 60

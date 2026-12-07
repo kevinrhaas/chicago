@@ -20,7 +20,8 @@ for (const year of [1812, 1835, 1871, 1904, 1920]) {
 const prefire = scenePresentation('1871', '1871-10-08');
 assert.equal(prefire.place, 'Pre-fire Chicago');
 assert.equal(prefire.eyebrow, 'Chicago before the fire');
-assert(prefire.intro.includes('8 October 1871') && prefire.intro.includes('city baseline') && prefire.intro.includes('Reconstructed'));
+// Teen playtest (2026-12-06): plain words, still saying most houses are typical, not the real ones.
+assert(prefire.intro.includes('8 October 1871') && prefire.intro.includes('typical buildings of the period, not the real ones'));
 assert(!prefire.welcomeTitle.includes('summer'));
 const prairie = scenePresentation('1904', '1904-07-01');
 assert(prairie.intro.includes('1 July 1904'));

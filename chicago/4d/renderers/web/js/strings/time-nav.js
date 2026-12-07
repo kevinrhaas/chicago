@@ -46,6 +46,9 @@ export default register('timenav', {
   year: 'Year',
   otherYears: 'Other years',
   yearNote: 'Another year takes time to load.',
+  // The teen playtest, 2026-12-05: a jaunt's hop to another year, flashed on the year's odometer.
+  hop: 'Through time',
+  hopSaid: 'Through time, from {from} to {to}',
   stop: 'Stop {n} of {of}',
   stopBack: 'Stop {n}',
   stopAhead: 'Stop {n}',

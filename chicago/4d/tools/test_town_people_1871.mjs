@@ -25,7 +25,9 @@ const inside = {
   care: [],
 };
 const { doors, census } = placeTown1871(inside, city);
-assert.deepEqual(census, { households: 2, placed: 1, dropped: 1, faces: 1, workplaces: 0, unplaced_work: 0, river: 0, river_unplaced: 0 }, 'one household placed at a building face, one with no walk dropped');
+// T-4023: the census also counts the yards, their hands and the walks to work (none here).
+assert.deepEqual(census, { households: 2, placed: 1, dropped: 1, faces: 1, workplaces: 0, unplaced_work: 0, river: 0, river_unplaced: 0,
+  yards: 0, yard_hands: 0, walks_to_work: 0 }, 'one household placed at a building face, one with no walk dropped');
 assert.equal(inside.people.length, 2, 'the household with no walk is not drawn');
 const [s] = doors.structures;
 assert.equal(s.structure, 'hh_a');
@@ -104,7 +106,15 @@ for (const p of doc.people) {
   if (!p.work) continue;
   // T-3553: a river hand's place is a hull at her quay or a swing bridge, his week the river's.
   if (p.river_routine) assert(works[p.work] && (works[p.work].vessel || works[p.work].bridge) && /_river$/.test(p.routine) && doc.routines[p.river_routine], `${p.person} works on the river`);
-  else assert(works[p.work] && inTown(works[p.work].near) && /_town$/.test(p.routine), `${p.person} works at a place down town`);
+  // T-4023: a trade's working week goes to its own workplace (the directory's, a listed place of the
+  // calling, a building going up, a yard or a beat): a reconstructed one within about two miles of
+  // home, a printed one wherever the book prints it.
+  else if (!/_town$/.test(p.routine)) {
+    const w = works[p.work];
+    // T-4023: and the hands of the yards, freight houses, elevators and mills, and the dray stands' men.
+    assert(w && /_(shop|porter|dray|carpenter|mason|hod|lumber|coal|cooper|works|office|police|newsboy|freight|elevator|mill|dray_stand)$/.test(p.routine), `${p.person} has a trade's week and a place for it (${p.routine})`);
+    if (!/_newsboy$/.test(p.routine)) assert(Math.hypot(w.near[0] - p.near[0], w.near[1] - p.near[1]) < 9000, `${p.person} walks to work (${p.work})`);
+  } else assert(works[p.work] && inTown(works[p.work].near), `${p.person} works at a place down town`);
 }
 const weekday = townAt('1871-07-15', 15), sunday = townAt('1871-10-08', 15), after = townAt('1871-10-09', 15);
 assert(weekday > 700, `a July weekday afternoon has the business streets crowded (${weekday} out down town)`);
@@ -120,6 +130,33 @@ for (const [k, variants] of Object.entries(doc.routines)) {
     assert(!v.spans.some((sp) => sp.where === 'work' || sp.at === 'work'), `${k} on ${date} (the fire and the days after) keeps nobody at a place of business`);
   }
 }
+// T-4023: the yards' hands work on their yard's ground and come and go by its house's door; a dray
+// stand's men carry to the pile at its tail; and one who lives within a short walk of work walks
+// there along the streets at the end of "walking to work", never across the blocks.
+const yardHands = doc.people.filter((p) => doc.workplaces[p.work]?.yard);
+assert(yardHands.length > 60 && new Set(yardHands.map((p) => p.work)).size > 15, `the yards, freight houses, elevators and mills have their hands (${yardHands.length})`);
+for (const p of yardHands) {
+  const y = doc.workplaces[p.work].yard;
+  assert(y.door?.leaf && y.spots.length >= 2 && y.piles.length === y.spots.length, `${p.work} has a door, places and piles`);
+}
+const standMen = doc.people.filter((p) => Array.isArray(doc.workplaces[p.work]?.pile));
+assert(standMen.length > 20, `men load the drays standing at the doors (${standMen.length})`);
+const walkers = doc.people.filter((p) => Array.isArray(p.commute));
+assert(walkers.length > 100, `some walk to work (${walkers.length})`);
+{
+  const w = walkers.find((p) => /_(shop|porter|lumber|works|dray_stand|carpenter)$/.test(p.routine));
+  const pts = { front: [0, 0, 0], front_end: [1, 0], stroll: [0, 0, 0], stroll_end: [1, 0], work: [50, 50, 90], work_end: [55, 50] };
+  const e = { ...w, points: pts, walkTo: w.commute };
+  const spans = doc.routines[w.routine].find((v) => !v.dates).spans;
+  const go = spans.find((sp) => sp.commute === 'to');
+  const late = templateSpanAt(doc.routines[w.routine], e, '1871-07-14', go.to - 0.01 + (Number(w.shift) || 0));
+  const early = templateSpanAt(doc.routines[w.routine], e, '1871-07-14', go.from + 0.01 + (Number(w.shift) || 0));
+  assert(late.activity === 'walk' && late.once && late.via.length === w.commute.length && late.to_point.local_e === 50, `${w.person} walks to work by the streets`);
+  assert(early.indoors && !early.away, `${w.person} is at home until it is time to go`);
+  const far = templateSpanAt(doc.routines[w.routine], { ...e, walkTo: undefined }, '1871-07-14', go.to - 0.01 + (Number(w.shift) || 0));
+  assert(far.indoors && far.away, 'without a short way the walk to work is off the scene');
+}
+console.log(`T-4023: ${yardHands.length} hands at ${new Set(yardHands.map((p) => p.work)).size} yards, ${standMen.length} at the dray stands, ${walkers.length} walk to work`);
 console.log(`town people 1871: ${doc.people.length} people placed on the walks at run time; ${out16} out at 16:00; ${loops.length} wagons each led by its carded driver; down town at 15:00 ${weekday} on a July Saturday, ${sunday} on the Sunday, ${after} the day after the fire PASS`);
 
 // The teams read the roadway alone, never a walk laid across it.

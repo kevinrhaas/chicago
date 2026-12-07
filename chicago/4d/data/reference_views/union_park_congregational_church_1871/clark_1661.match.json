@@ -1,0 +1,45 @@
+{
+  "structure_id": "union_park_congregational_church_1871",
+  "view": "clark_1661",
+  "glb": "assets/gltf/union_park_congregational_church_1871__church_1871.glb",
+  "glb_sha256": "935b87ce93c7079341cdf61b0ee83caa52af4e87c08fcd7301934545a5f7ec96",
+  "camera_sha256": "4affd5ed63f2e60e930d5225471c42377219d5e54f6a2e57255ea539acdc17b2",
+  "photo_sha256": "f1dbdab2396f32a17d209162312b5ec97dff28cf512b26b1c917b80b7473661d",
+  "side_by_side": "docs/RESEARCH/photo-match/union_park_congregational_church_1871/clark_1661-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The front's gable to Ashland Avenue, 12 m across and rising to its cross at 25 m, with the small round window under the apex and the top of the great pointed window, stands where the photograph draws it through the solved camera.",
+      "status": "fixed"
+    },
+    {
+      "what": "The tower on the front's north corner, 5.9 m square, with its tall pointed window, its rose window and its two louvred lancets, and the tall spire over it with its flared eave, gabled lucarnes and corner pinnacles, its cross at 57 m, stand where the photograph draws them.",
+      "status": "fixed"
+    },
+    {
+      "what": "The slender spire on the front's south corner, its louvred belfry and its finial a little above the gable's cross, and the ends of the two cross-gables standing out past the front, stand where the photograph draws them.",
+      "status": "fixed"
+    },
+    {
+      "what": "The tower's corner buttresses, the spire's crockets and the stone tracery are left out, and the cross is a plain post.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The front's lower part, the entrance and its steps are hidden in the photograph behind the park's music stand and trees; they are built as the nomination describes them.",
+      "status": "not shown"
+    },
+    {
+      "what": "The photograph is black and white; the walls are built in the kit's pale limestone and the roofs in slate.",
+      "status": "not shown"
+    },
+    {
+      "what": "The sides and the west end are not in the photograph (reconstructed).",
+      "status": "not shown"
+    },
+    {
+      "what": "The music stand, the trees and the people in Union Park, and the gabled building and the tall block beyond the church to the south, belong to the park and to other lots, not to this record.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

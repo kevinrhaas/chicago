@@ -522,6 +522,9 @@ html[data-theme="light"] .arrival-lamps i { background: color-mix(in srgb, var(-
 .arrival-readout dt { margin: 0; opacity: .8; white-space: nowrap; }
 .arrival-readout dd { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: clip; font-variant-numeric: tabular-nums; }
 .arrival-readout dd[data-read="eta"], .arrival-readout dd[data-telemetry="years"] { color: var(--lamp, inherit); }
+/* Teen playtest, 2026-12-05: the time left is said in words ("About 7 minutes on this connection"),
+   so it takes the whole line. */
+.arrival-readout > .arrival-readout-eta { grid-column: 1 / -1; }
 /* T-3539: the device meter — the Observatory's twenty segments, its score, why it reads so and
    what this device draws. */
 .arrival-device { display: grid; gap: 2px; }
@@ -2386,6 +2389,10 @@ body:is(.is-touch, .touch-first) .ring-move { width: 38px; height: 38px; }
   .street-modern { font-size: 10.5px; }
   /* A phone has room for where you are, not for what is coming. */
   .street-approach { display: none; }
+  /* The teen playtest (2026-12-05): the Then/Today plate took four lines under the map. On a
+     phone it is a compact chip: each line one line long, cut short with an ellipsis. */
+  .street-readout { max-width: min(176px, calc(100vw - 24px)); padding: 3px 7px 4px; gap: 1px; }
+  .street-line strong, .street-line .street-modern { display: block; white-space: nowrap; text-overflow: ellipsis; -webkit-line-clamp: none; line-clamp: none; }
   /* The mobile panel spans the same left edge as the navigation readouts. Hide
      them while it is open instead of letting its translucent surface mix the
      map into sliders and search results. Desktop keeps both columns visible. */
@@ -2640,6 +2647,12 @@ html[data-skin="brass"] .arrival-year.is-arrived .arrival-digit, html[data-skin=
 .welcome-tour-offer:hover { border-color: var(--accent); }
 .welcome-tour-offer[hidden], .gate[data-region] .welcome-tour-offer { display: none; }
 .gate.welcome-compact .welcome-tour-offer { margin-top: 2px; padding: 4px 12px; }
+/* The teen playtest (2026-12-05): Other years, one line under Home's choices, in the town only. */
+.welcome-years { display: flex; align-items: baseline; justify-content: center; gap: 10px; margin-top: 8px; min-height: 40px; }
+.welcome-years[hidden] { display: none; }
+.welcome-years span { font-weight: 600; color: var(--accent); }
+.welcome-years small { font: 400 10px/1.3 var(--font-mono, ui-monospace, monospace); letter-spacing: .1em; color: var(--ink-dim); }
+.gate[data-region] .welcome-years { margin-top: 4px; min-height: 34px; padding: 4px 12px; }
 .welcome-region { margin-top: 10px; min-height: 0; flex: 1 1 auto; }
 /* T-2561, quieted by T-2947: the offline copy is one small mono line at the right under
    the choices, in the same voice as the choices' captions. Tapping it opens a short
@@ -2875,6 +2888,16 @@ html[data-skin="brass"] .arrival-year.is-arrived .arrival-digit, html[data-skin=
 .jaunt-adults { white-space: nowrap; border: 1px solid color-mix(in srgb, var(--alert, #e0703a) 70%, transparent); color: var(--alert-ink, var(--alert, #e0703a)); border-radius: 999px; padding: 0 6px; font-weight: 600; }
 .jaunt-warning { margin: 4px 0 0; font-size: 12px; line-height: 1.35; color: var(--alert-ink, var(--alert, #e0703a)); }
 .jaunt-grade { white-space: nowrap; border: 1px solid color-mix(in srgb, var(--ink-dim) 45%, transparent); border-radius: 999px; padding: 0 6px; }
+/* The teen playtest (2026-12-05): the closed card is title, one line and minutes; its age and
+   grade ride small beside the minutes, as plain words, not pills. The rest opens with the card. */
+.jaunt-row-body > .jaunt-tags .jaunt-grade { border: 0; padding: 0; opacity: .85; }
+.jaunt-more-tags { margin: 0 0 6px; }
+.jaunt-details .jaunt-credit { white-space: normal; margin: 0 0 6px; }
+.jaunt-tellings { margin: 0 0 8px; }
+/* Start here: the one or two jaunts the year's list leads with (its menu_rank, else featured). */
+.jaunt-start-here { margin: 0 0 2px; font: 600 9.5px/1.3 var(--font-mono, ui-monospace, monospace); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.jaunt-card.jaunt-lead { border-color: color-mix(in srgb, var(--accent) 55%, var(--edge)); border-left-color: var(--fam);
+  background: color-mix(in srgb, var(--accent) 9%, transparent); }
 .jaunt-held { color: var(--ink-dim); border: 1px dashed var(--edge); border-radius: 999px; padding: 0 6px; }
 /* T-2631: a route's plate (a credited picture of its stops), its keepsake, and the outing
    in progress pinned on top with Continue. */
@@ -2910,6 +2933,12 @@ html[data-skin="brass"] .arrival-year.is-arrived .arrival-digit, html[data-skin=
 .jaunt-outcome-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .jaunt-outcome-actions .welcome-link { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px; font-size: 13px; }
 .jaunt-outcome-actions .menu-icon { color: var(--accent); }
+/* The teen playtest (2026-12-05): three plain ways on from Outing complete, in sight under its head. */
+.jaunt-outcome-next { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 10px 0 2px; }
+.jaunt-outcome-next .welcome-link { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 6px 8px; font-size: 13px; text-align: center; }
+.jaunt-outcome-next .welcome-link:first-child { border-color: var(--accent); color: var(--accent); }
+.jaunt-outcome-next .menu-icon { flex: none; color: var(--accent); }
+@media (max-width: 420px) { .jaunt-outcome-next { grid-template-columns: 1fr; } }
 .jaunt-actions { display: flex; align-items: center; gap: 4px; }
 .jaunt-start { width: 40px; height: 40px; display: grid; place-items: center; padding: 0 0 0 2px; cursor: pointer;
   color: var(--accent-ink, var(--panel-solid)); border: 0; border-radius: 50%; background: var(--accent);

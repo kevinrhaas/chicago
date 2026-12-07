@@ -556,6 +556,11 @@
      "label": "Work",
      "value": "Teamster",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "Works at 44 Chicago av.",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -565,7 +570,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1845 in County Roscommon, Ireland. He boards with the Nolan household and works as a teamster."
+     "He was born about 1845 in County Roscommon, Ireland. He boards with the Nolan household and works as a teamster. On a working day he leaves home in the morning for work at works at 44 Chicago av.."
     ]
    }
   }

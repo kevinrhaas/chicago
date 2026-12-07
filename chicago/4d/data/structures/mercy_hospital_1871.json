@@ -20,7 +20,7 @@
   ],
   "note": "In use there by 1869: vol. 2, 'Medical History', the hospitals (pp. 535-539)."
  },
- "research_note": "MERCY HOSPITAL, CALUMET AVENUE AND TWENTY-SIXTH STREET, built by T-3955 (Kevin 2026-12-04: 'I assume there are firehouses and police stations and hospitals from before the fire also and they burn too'; 'And also any jails?'). Mercy Hospital, the Sisters of Mercy; room for three hundred patients. Calumet Avenue, corner of Twenty-sixth Street. Read in: 'Hospitals and Asylums' (front matter; djvu.txt lines 5691-5723); vol. 2, 'Medical History', the hospitals (pp. 535-539). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-houses-3955).",
+ "research_note": "MERCY HOSPITAL, CALUMET AVENUE AND TWENTY-SIXTH STREET, built by T-3955 (Kevin 2026-12-04: 'I assume there are firehouses and police stations and hospitals from before the fire also and they burn too'; 'And also any jails?'). Mercy Hospital, the Sisters of Mercy; room for three hundred patients. Calumet Avenue, corner of Twenty-sixth Street. Read in: 'Hospitals and Asylums' (front matter; djvu.txt lines 5691-5723); vol. 2, 'Medical History', the hospitals (pp. 535-539). Andreas draws the hospital (vol. 2, p. 537; andreas_1885_v2_mercy_hospital_plate, found by T-4024) from the corner of Calumet Avenue and Twenty-sixth Street: a pinnacled corner wing with a gable to Twenty-sixth Street, a long wing behind it on that street, a central building set back under a belfry and spire, and a gabled north wing, the name lettered on two walls. T-4024 solved a camera on it and rebuilt the hospital to it (data/reference_views/mercy_hospital_1871/); its sizes are scaled on the windows' bays (reconstructed).",
  "phases": [
   {
    "id": "hospital_1871",
@@ -57,119 +57,133 @@
       -10.0
      ],
      [
+      -8.0,
+      -10.0
+     ],
+     [
+      -8.0,
+      -7.0
+     ],
+     [
+      9.0,
+      -7.0
+     ],
+     [
+      9.0,
+      -10.0
+     ],
+     [
       25.0,
       -10.0
      ],
      [
       25.0,
-      10.0
+      8.0
+     ],
+     [
+      9.0,
+      8.0
+     ],
+     [
+      9.0,
+      12.0
+     ],
+     [
+      -11.0,
+      12.0
+     ],
+     [
+      -11.0,
+      25.0
      ],
      [
       -25.0,
-      10.0
+      25.0
      ]
     ],
     "confidence": "reconstructed",
     "sources": [
-     "edwards_chicago_directory_1871",
-     "andreas_1885_v2"
+     "andreas_1885_v2",
+     "andreas_1885_v2_mercy_hospital_plate",
+     "edwards_chicago_directory_1871"
     ],
-    "note": "50.0 m across the front by 20.0 m deep: the period's type for its use, reconstructed."
+    "note": "The plan as Andreas's engraving draws it through its solved camera: a corner wing 17 m on Calumet Avenue and 13 m on Twenty-sixth Street, a wing running back 22 m along Twenty-sixth Street, the central building set back 3 m between piers, and the north wing. Its sizes are scaled on the windows' bays at about 3 m; the wings' depths and the part of the north wing past the engraving's edge are reconstructed."
    },
    "form": {
     "composition": {
      "value": {
       "blocks": [
        {
-        "name": "the central building of 1869",
+        "name": "the south wing on the corner of Twenty-sixth Street",
         "box": [
-         -9.0,
+         -25.0,
          -10.0,
-         9.0,
-         10.0
+         -8.0,
+         3.0
         ],
         "storeys": [
-         4.4,
-         4.2,
-         4.0,
-         3.8
+         4.8,
+         5.8,
+         5.0,
+         4.8
         ],
         "wall": "brick_red",
         "trim": "stone_trim",
-        "water_table": 0.4,
+        "water_table": 0.6,
         "belts": [
          1
         ],
         "cornice": {
-         "kind": "bracketed",
-         "proj": 0.6,
-         "brackets": 0.6
+         "kind": "light",
+         "proj": 0.4,
+         "material": "stone_trim"
         },
         "roof": {
-         "kind": "mansard",
-         "h": 4.0,
+         "kind": "gable",
+         "h": 5.6,
+         "eave": 0.3,
          "covering": "slate",
-         "dormers": {
-          "S": {
-           "kind": "arched",
-           "w": 1.2,
-           "h": 2.0,
-           "body": "wood_trim",
-           "at": [
-            2.25,
-            6.75,
-            11.25,
-            15.75
-           ]
-          },
-          "N": {
-           "kind": "arched",
-           "w": 1.2,
-           "h": 2.0,
-           "body": "wood_trim",
-           "at": [
-            2.25,
-            6.75,
-            11.25,
-            15.75
-           ]
-          }
-         }
+         "ridge": "x"
         },
         "faces": {
          "S": {
           "bays": {
-           "n": 5,
-           "margin": 1.8
+           "at": [
+            2.6,
+            5.7,
+            8.8,
+            12.0,
+            15.0
+           ]
           },
           "storeys": [
            {
             "kind": "segment",
-            "w": 1.05,
-            "h": 2.6,
-            "sill": 0.9,
-            "hood": "cornice"
+            "w": 1.0,
+            "h": 1.8,
+            "sill": 1.6,
+            "hood": "none"
            },
            {
-            "kind": "segment",
-            "w": 1.05,
-            "h": 2.6,
-            "sill": 0.9,
-            "hood": "cornice"
+            "kind": "round",
+            "w": 1.1,
+            "h": 3.5,
+            "sill": 1.4,
+            "hood": "arch"
            },
            {
-            "kind": "segment",
-            "w": 1.05,
-            "h": 2.6,
-            "sill": 0.9,
-            "hood": "cornice"
+            "kind": "round",
+            "w": 1.1,
+            "h": 2.9,
+            "sill": 1.1,
+            "hood": "arch"
            },
            {
-            "kind": "segment",
-            "w": 1.05,
-            "h": 2.5,
-            "sill": 0.9,
-            "hood": "cornice"
+            "kind": "round",
+            "w": 1.1,
+            "h": 3.0,
+            "sill": 1.0,
+            "hood": "arch"
            }
           ],
           "override": [
@@ -178,12 +192,166 @@
              2
             ],
             "storeys": [
-             0
+             1
             ],
             "kind": "door_round",
-            "w": 1.7,
-            "h": 3.3,
-            "sill": 0.0,
+            "w": 1.8,
+            "h": 3.6,
+            "sill": 0.2,
+            "hood": "arch"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "at": [
+            1.6,
+            4.6,
+            7.6,
+            10.6
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.0,
+            "h": 1.8,
+            "sill": 1.6,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 1.1,
+            "h": 3.5,
+            "sill": 1.4,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.1,
+            "h": 2.9,
+            "sill": 1.1,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.1,
+            "h": 3.0,
+            "sill": 1.0,
+            "hood": "arch"
+           }
+          ]
+         },
+         "E": "blank",
+         "N": "none"
+        },
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mercy_hospital_plate"
+        ],
+        "note": "The corner wing as Andreas's engraving draws it through its solved camera: five bays of round-headed windows on Calumet Avenue over a high basement, a gable end to Twenty-sixth Street, a gabled dormer on the front and a crenellated parapet; its storeys are the engraving's, its 17-m front scaled on its five bays (reconstructed)."
+       },
+       {
+        "name": "the wing along Twenty-sixth Street",
+        "box": [
+         -25.0,
+         3.0,
+         -11.0,
+         25.0
+        ],
+        "storeys": [
+         4.8,
+         5.8,
+         5.0,
+         4.8
+        ],
+        "wall": "brick_red",
+        "trim": "stone_trim",
+        "water_table": 0.6,
+        "belts": [
+         1
+        ],
+        "cornice": {
+         "kind": "light",
+         "proj": 0.4,
+         "material": "stone_trim"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 5.0,
+         "eave": 0.4,
+         "covering": "slate",
+         "ridge": "y"
+        },
+        "faces": {
+         "W": {
+          "bays": {
+           "n": 7,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.0,
+            "h": 1.8,
+            "sill": 1.6,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 1.1,
+            "h": 3.5,
+            "sill": 1.4,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.1,
+            "h": 2.9,
+            "sill": 1.1,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.1,
+            "h": 3.0,
+            "sill": 1.0,
+            "hood": "arch"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 4,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.0,
+            "h": 1.8,
+            "sill": 1.6,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 1.1,
+            "h": 3.5,
+            "sill": 1.4,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.1,
+            "h": 2.9,
+            "sill": 1.1,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.1,
+            "h": 3.0,
+            "sill": 1.0,
             "hood": "arch"
            }
           ]
@@ -191,399 +359,539 @@
          "E": {
           "bays": {
            "n": 5,
-           "margin": 1.8
+           "margin": 2.0
           },
           "storeys": [
            {
             "kind": "segment",
-            "w": 1.05,
-            "h": 2.6,
-            "sill": 0.9,
-            "hood": "cornice"
+            "w": 1.0,
+            "h": 1.8,
+            "sill": 1.6,
+            "hood": "none"
            },
            {
-            "kind": "segment",
-            "w": 1.05,
-            "h": 2.6,
-            "sill": 0.9,
-            "hood": "cornice"
+            "kind": "round",
+            "w": 1.1,
+            "h": 3.5,
+            "sill": 1.4,
+            "hood": "arch"
            },
            {
-            "kind": "segment",
-            "w": 1.05,
-            "h": 2.6,
-            "sill": 0.9,
-            "hood": "cornice"
+            "kind": "round",
+            "w": 1.1,
+            "h": 2.9,
+            "sill": 1.1,
+            "hood": "arch"
            },
            {
-            "kind": "segment",
-            "w": 1.05,
-            "h": 2.5,
-            "sill": 0.9,
-            "hood": "cornice"
+            "kind": "round",
+            "w": 1.1,
+            "h": 3.0,
+            "sill": 1.0,
+            "hood": "arch"
            }
-          ]
+          ],
+          "confidence": "reconstructed"
          },
-         "W": {
+         "S": "none"
+        },
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mercy_hospital_plate"
+        ],
+        "note": "The long wing running back along Twenty-sixth Street with its row of chimneys and its gable at the far end, the hospital's name on its wall, as the engraving draws it; its depth is reconstructed."
+       },
+       {
+        "name": "the central building with its belfry",
+        "box": [
+         -8.0,
+         -7.0,
+         9.0,
+         12.0
+        ],
+        "storeys": [
+         4.8,
+         5.8,
+         5.0,
+         4.8
+        ],
+        "wall": "brick_red",
+        "trim": "stone_trim",
+        "water_table": 0.6,
+        "belts": [
+         1
+        ],
+        "cornice": {
+         "kind": "light",
+         "proj": 0.4,
+         "material": "stone_trim"
+        },
+        "roof": {
+         "kind": "hip",
+         "h": 3.0,
+         "eave": 0.3,
+         "covering": "slate"
+        },
+        "faces": {
+         "S": {
           "bays": {
-           "n": 5,
-           "margin": 1.8
+           "at": [
+            5.0,
+            8.0,
+            11.0,
+            14.0
+           ]
           },
           "storeys": [
            {
             "kind": "segment",
-            "w": 1.05,
-            "h": 2.6,
-            "sill": 0.9,
-            "hood": "cornice"
+            "w": 1.0,
+            "h": 1.8,
+            "sill": 1.6,
+            "hood": "none"
            },
            {
-            "kind": "segment",
-            "w": 1.05,
-            "h": 2.6,
-            "sill": 0.9,
-            "hood": "cornice"
+            "kind": "round",
+            "w": 1.1,
+            "h": 3.5,
+            "sill": 1.4,
+            "hood": "arch"
            },
            {
-            "kind": "segment",
-            "w": 1.05,
-            "h": 2.6,
-            "sill": 0.9,
-            "hood": "cornice"
+            "kind": "round",
+            "w": 1.1,
+            "h": 2.9,
+            "sill": 1.1,
+            "hood": "arch"
            },
            {
-            "kind": "segment",
-            "w": 1.05,
-            "h": 2.5,
-            "sill": 0.9,
-            "hood": "cornice"
+            "kind": "round",
+            "w": 1.1,
+            "h": 3.0,
+            "sill": 1.0,
+            "hood": "arch"
            }
           ]
          },
          "N": {
           "bays": {
            "n": 5,
-           "margin": 1.8
+           "margin": 2.0
           },
           "storeys": [
            {
             "kind": "segment",
-            "w": 1.05,
-            "h": 2.6,
-            "sill": 0.9,
-            "hood": "cornice"
+            "w": 1.0,
+            "h": 1.8,
+            "sill": 1.6,
+            "hood": "none"
            },
            {
-            "kind": "segment",
-            "w": 1.05,
-            "h": 2.6,
-            "sill": 0.9,
-            "hood": "cornice"
+            "kind": "round",
+            "w": 1.1,
+            "h": 3.5,
+            "sill": 1.4,
+            "hood": "arch"
            },
            {
-            "kind": "segment",
-            "w": 1.05,
-            "h": 2.6,
-            "sill": 0.9,
-            "hood": "cornice"
+            "kind": "round",
+            "w": 1.1,
+            "h": 2.9,
+            "sill": 1.1,
+            "hood": "arch"
            },
            {
-            "kind": "segment",
-            "w": 1.05,
-            "h": 2.5,
-            "sill": 0.9,
-            "hood": "cornice"
+            "kind": "round",
+            "w": 1.1,
+            "h": 3.0,
+            "sill": 1.0,
+            "hood": "arch"
            }
-          ]
-         }
-        }
-       },
-       {
-        "name": "the 1864 wing (the old St. Agnes Academy)",
-        "box": [
-         -25.0,
-         -9.0,
-         -9.0,
-         9.0
-        ],
-        "storeys": [
-         4.2,
-         4.0,
-         3.8
-        ],
-        "wall": "brick_red",
-        "trim": "stone_trim",
-        "water_table": 0.4,
-        "belts": [
-         1
-        ],
-        "cornice": {
-         "kind": "bracketed",
-         "proj": 0.6,
-         "brackets": 0.6
-        },
-        "roof": {
-         "kind": "hip",
-         "h": 2.6,
-         "eave": 0.5,
-         "covering": "slate"
-        },
-        "faces": {
-         "S": {
-          "bays": {
-           "n": 4,
-           "margin": 1.8
-          },
-          "storeys": [
-           {
-            "kind": "segment",
-            "w": 1.05,
-            "h": 2.6,
-            "sill": 0.9,
-            "hood": "cornice"
-           },
-           {
-            "kind": "segment",
-            "w": 1.05,
-            "h": 2.6,
-            "sill": 0.9,
-            "hood": "cornice"
-           },
-           {
-            "kind": "segment",
-            "w": 1.05,
-            "h": 2.5,
-            "sill": 0.9,
-            "hood": "cornice"
-           }
-          ]
+          ],
+          "confidence": "reconstructed"
          },
          "E": "none",
-         "W": {
-          "bays": {
-           "n": 4,
-           "margin": 1.8
-          },
-          "storeys": [
-           {
-            "kind": "segment",
-            "w": 1.05,
-            "h": 2.6,
-            "sill": 0.9,
-            "hood": "cornice"
-           },
-           {
-            "kind": "segment",
-            "w": 1.05,
-            "h": 2.6,
-            "sill": 0.9,
-            "hood": "cornice"
-           },
-           {
-            "kind": "segment",
-            "w": 1.05,
-            "h": 2.5,
-            "sill": 0.9,
-            "hood": "cornice"
-           }
-          ]
-         },
-         "N": {
-          "bays": {
-           "n": 4,
-           "margin": 1.8
-          },
-          "storeys": [
-           {
-            "kind": "segment",
-            "w": 1.05,
-            "h": 2.6,
-            "sill": 0.9,
-            "hood": "cornice"
-           },
-           {
-            "kind": "segment",
-            "w": 1.05,
-            "h": 2.6,
-            "sill": 0.9,
-            "hood": "cornice"
-           },
-           {
-            "kind": "segment",
-            "w": 1.05,
-            "h": 2.5,
-            "sill": 0.9,
-            "hood": "cornice"
-           }
-          ]
-         }
-        }
+         "W": "none"
+        },
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mercy_hospital_plate"
+        ],
+        "note": "The middle of the front, set back between pinnacled piers, with the belfry and its spire over it, as the engraving draws it; how far it is set back is reconstructed."
        },
        {
-        "name": "the 1869 wing",
+        "name": "the north wing",
         "box": [
          9.0,
-         -9.0,
+         -10.0,
          25.0,
-         9.0
+         8.0
         ],
         "storeys": [
-         4.2,
-         4.0,
-         3.8
+         4.8,
+         5.8,
+         5.0,
+         4.8
         ],
         "wall": "brick_red",
         "trim": "stone_trim",
-        "water_table": 0.4,
+        "water_table": 0.6,
         "belts": [
          1
         ],
         "cornice": {
-         "kind": "bracketed",
-         "proj": 0.6,
-         "brackets": 0.6
+         "kind": "light",
+         "proj": 0.4,
+         "material": "stone_trim"
         },
         "roof": {
          "kind": "hip",
-         "h": 2.6,
-         "eave": 0.5,
+         "h": 3.6,
+         "eave": 0.4,
          "covering": "slate"
         },
         "faces": {
          "S": {
           "bays": {
-           "n": 4,
-           "margin": 1.8
+           "at": [
+            2.5,
+            3.6,
+            5.6,
+            6.7,
+            10.5,
+            13.5
+           ]
           },
           "storeys": [
            {
             "kind": "segment",
-            "w": 1.05,
-            "h": 2.6,
-            "sill": 0.9,
-            "hood": "cornice"
+            "w": 1.0,
+            "h": 1.8,
+            "sill": 1.6,
+            "hood": "none"
            },
            {
-            "kind": "segment",
-            "w": 1.05,
-            "h": 2.6,
-            "sill": 0.9,
-            "hood": "cornice"
+            "kind": "round",
+            "w": 1.1,
+            "h": 3.5,
+            "sill": 1.4,
+            "hood": "arch"
            },
            {
-            "kind": "segment",
-            "w": 1.05,
-            "h": 2.5,
-            "sill": 0.9,
-            "hood": "cornice"
+            "kind": "round",
+            "w": 1.1,
+            "h": 2.9,
+            "sill": 1.1,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.1,
+            "h": 3.0,
+            "sill": 1.0,
+            "hood": "arch"
            }
           ]
          },
          "E": {
           "bays": {
-           "n": 4,
-           "margin": 1.8
+           "n": 5,
+           "margin": 2.0
           },
           "storeys": [
            {
             "kind": "segment",
-            "w": 1.05,
-            "h": 2.6,
-            "sill": 0.9,
-            "hood": "cornice"
+            "w": 1.0,
+            "h": 1.8,
+            "sill": 1.6,
+            "hood": "none"
            },
            {
-            "kind": "segment",
-            "w": 1.05,
-            "h": 2.6,
-            "sill": 0.9,
-            "hood": "cornice"
+            "kind": "round",
+            "w": 1.1,
+            "h": 3.5,
+            "sill": 1.4,
+            "hood": "arch"
            },
            {
-            "kind": "segment",
-            "w": 1.05,
-            "h": 2.5,
-            "sill": 0.9,
-            "hood": "cornice"
+            "kind": "round",
+            "w": 1.1,
+            "h": 2.9,
+            "sill": 1.1,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.1,
+            "h": 3.0,
+            "sill": 1.0,
+            "hood": "arch"
            }
-          ]
+          ],
+          "confidence": "reconstructed"
          },
-         "W": "none",
          "N": {
           "bays": {
-           "n": 4,
-           "margin": 1.8
+           "n": 5,
+           "margin": 2.0
           },
           "storeys": [
            {
             "kind": "segment",
-            "w": 1.05,
-            "h": 2.6,
-            "sill": 0.9,
-            "hood": "cornice"
+            "w": 1.0,
+            "h": 1.8,
+            "sill": 1.6,
+            "hood": "none"
            },
            {
-            "kind": "segment",
-            "w": 1.05,
-            "h": 2.6,
-            "sill": 0.9,
-            "hood": "cornice"
+            "kind": "round",
+            "w": 1.1,
+            "h": 3.5,
+            "sill": 1.4,
+            "hood": "arch"
            },
            {
-            "kind": "segment",
-            "w": 1.05,
-            "h": 2.5,
-            "sill": 0.9,
-            "hood": "cornice"
+            "kind": "round",
+            "w": 1.1,
+            "h": 2.9,
+            "sill": 1.1,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.1,
+            "h": 3.0,
+            "sill": 1.0,
+            "hood": "arch"
            }
-          ]
-         }
-        }
+          ],
+          "confidence": "reconstructed"
+         },
+         "W": "blank"
+        },
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mercy_hospital_plate"
+        ],
+        "note": "The north wing with its gable to Calumet Avenue and the hospital's name on its front, as the engraving draws it as far as the picture's edge; the part beyond the edge is reconstructed."
        }
       ],
       "towers": [
        {
-        "name": "the cupola over the centre",
+        "name": "the pier on the corner of Calumet Avenue and Twenty-sixth Street",
         "at": [
-         0.0,
-         0.0
+         -25.0,
+         -10.0
         ],
-        "z0": 20.4,
+        "z0": 0.0,
         "plan": "square",
         "wall": "brick_red",
         "stages": [
          {
-          "w": 3.4,
-          "h": 3.0,
-          "openings": {
-           "kind": "round",
-           "w": 1.0,
-           "h": 2.0,
-           "sill": 0.5,
-           "hood": "none",
-           "count": 1
-          },
-          "cornice": true,
-          "cornice_proj": 0.3
+          "w": 1.6,
+          "h": 25.6,
+          "cornice_proj": 0.12
          }
         ],
         "cap": {
-         "kind": "dome",
-         "h": 2.0,
-         "covering": "tin"
+         "kind": "pyramid",
+         "h": 3.2,
+         "covering": "slate"
         },
-        "finial": 1.2
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mercy_hospital_plate"
+        ],
+        "note": "One of the square piers that rise to pinnacles at the wings' corners, as the engraving draws them.",
+        "finial": 0.6
+       },
+       {
+        "name": "the pier at the corner wing's north end",
+        "at": [
+         -7.4,
+         -9.6
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "brick_red",
+        "stages": [
+         {
+          "w": 1.6,
+          "h": 25.0,
+          "cornice_proj": 0.12
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 2.6,
+         "covering": "slate"
+        },
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mercy_hospital_plate"
+        ],
+        "note": "One of the square piers that rise to pinnacles at the wings' corners, as the engraving draws them.",
+        "finial": 0.6
+       },
+       {
+        "name": "the pier at the north wing's south end",
+        "at": [
+         9.4,
+         -9.6
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "brick_red",
+        "stages": [
+         {
+          "w": 1.6,
+          "h": 24.0,
+          "cornice_proj": 0.12
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 2.4,
+         "covering": "slate"
+        },
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mercy_hospital_plate"
+        ],
+        "note": "One of the square piers that rise to pinnacles at the wings' corners, as the engraving draws them.",
+        "finial": 0.6
+       },
+       {
+        "name": "the pier at the north wing's gable",
+        "at": [
+         17.6,
+         -9.6
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "brick_red",
+        "stages": [
+         {
+          "w": 1.6,
+          "h": 23.6,
+          "cornice_proj": 0.12
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 2.4,
+         "covering": "slate"
+        },
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mercy_hospital_plate"
+        ],
+        "note": "One of the square piers that rise to pinnacles at the wings' corners, as the engraving draws them.",
+        "finial": 0.6
+       },
+       {
+        "name": "the pier at the end of the corner wing on Twenty-sixth Street",
+        "at": [
+         -24.6,
+         3.0
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "brick_red",
+        "stages": [
+         {
+          "w": 1.6,
+          "h": 23.6,
+          "cornice_proj": 0.12
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 2.6,
+         "covering": "slate"
+        },
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mercy_hospital_plate"
+        ],
+        "note": "One of the square piers that rise to pinnacles at the wings' corners, as the engraving draws them.",
+        "finial": 0.6
+       },
+       {
+        "name": "the belfry over the central building",
+        "at": [
+         6.6,
+         -5.0
+        ],
+        "z0": 21.3,
+        "plan": "square",
+        "wall": "brick_red",
+        "stages": [
+         {
+          "w": 3.2,
+          "h": 4.0,
+          "openings": {
+           "kind": "round",
+           "w": 0.9,
+           "h": 2.2,
+           "sill": 0.6,
+           "count": 2
+          },
+          "cornice_proj": 0.25
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 12.0,
+         "covering": "slate"
+        },
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mercy_hospital_plate"
+        ],
+        "note": "The open belfry and its slender spire with a cross over the central building, as the engraving draws them.",
+        "finial": 1.5
+       },
+       {
+        "name": "the cross on the north wing's gable",
+        "at": [
+         13.6,
+         -9.4
+        ],
+        "z0": 25.3,
+        "plan": "square",
+        "wall": "brick_red",
+        "stages": [
+         {
+          "w": 0.3,
+          "h": 1.6,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mercy_hospital_plate"
+        ],
+        "note": "The cross on the north wing's gable, as the engraving draws it."
        }
       ],
       "steps": [
        {
         "block": 0,
         "face": "S",
-        "s0": 7.4,
-        "s1": 10.6,
-        "n": 6,
-        "rise": 0.167,
-        "tread": 0.25
+        "s0": 7.6,
+        "s1": 10.0,
+        "n": 16,
+        "rise": 0.3,
+        "tread": 0.3,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mercy_hospital_plate"
+        ]
        }
       ],
       "fire": {
@@ -594,20 +902,154 @@
        ],
        "note": "Outside the burnt district (data/fire/1871.json): it stood."
       },
-      "note": "No picture of this building is read: its form is the period's type for a hospital at the size its use needs (recipes.py), reconstructed; see L-1871-civic-houses-3955.",
+      "note": "Built to Andreas's engraving 'MERCY HOSPITAL.' (andreas_1885_v2_mercy_hospital_plate) through its solved camera (T-4024): the corner wing, the wing along Twenty-sixth Street, the central building and the north wing on Calumet Avenue. Its sizes are scaled on the windows' bays (reconstructed) and its heights are the engraving's.",
       "sources": [
        "edwards_chicago_directory_1871",
        "andreas_1885_v2"
-      ]
+      ],
+      "pediments": [
+       {
+        "block": 0,
+        "face": "S",
+        "s": 8.8,
+        "w": 5.0,
+        "h": 5.6,
+        "z": 20.5,
+        "depth": 1.2,
+        "material": "stone_trim",
+        "covering": "slate",
+        "oculus": true,
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mercy_hospital_plate"
+        ],
+        "note": "The gabled dormer on the corner wing's front, as the engraving draws it."
+       },
+       {
+        "block": 3,
+        "face": "S",
+        "s": 4.6,
+        "w": 8.0,
+        "h": 4.8,
+        "z": 20.5,
+        "depth": 1.5,
+        "material": "stone_trim",
+        "covering": "slate",
+        "oculus": true,
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mercy_hospital_plate"
+        ],
+        "note": "The north wing's gable to Calumet Avenue with its cross, as the engraving draws it."
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         -23.6,
+         6.0
+        ],
+        "w": 1.2,
+        "d": 0.8,
+        "z0": 20.4,
+        "h": 3.0,
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mercy_hospital_plate"
+        ]
+       },
+       {
+        "at": [
+         -23.6,
+         9.5
+        ],
+        "w": 1.2,
+        "d": 0.8,
+        "z0": 20.4,
+        "h": 3.0,
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mercy_hospital_plate"
+        ]
+       },
+       {
+        "at": [
+         -23.6,
+         13.0
+        ],
+        "w": 1.2,
+        "d": 0.8,
+        "z0": 20.4,
+        "h": 3.0,
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mercy_hospital_plate"
+        ]
+       },
+       {
+        "at": [
+         -23.6,
+         16.5
+        ],
+        "w": 1.2,
+        "d": 0.8,
+        "z0": 20.4,
+        "h": 3.0,
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mercy_hospital_plate"
+        ]
+       }
+      ],
+      "sheet": "mercy_hospital_1871",
+      "lettered": [
+       {
+        "board": "mercy_north",
+        "block": 3,
+        "face": "S",
+        "s0": 0.6,
+        "s1": 8.6,
+        "z": [
+         13.0,
+         13.9
+        ],
+        "d": 0.04,
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mercy_hospital_plate"
+        ],
+        "note": "'MERCY HOSPITAL' on the north wing's front between the second and third storeys, as the engraving letters it; the letters' face and colours are reconstructed (L-1871-picture-hunt-T-4024)."
+       },
+       {
+        "board": "mercy_side",
+        "block": 1,
+        "face": "W",
+        "s0": 5.0,
+        "s1": 19.0,
+        "z": [
+         13.0,
+         14.1
+        ],
+        "d": 0.04,
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mercy_hospital_plate"
+        ],
+        "note": "'MERCY HOSPITAL' on the wing along Twenty-sixth Street, as the engraving letters it; the letters' face and colours are reconstructed (L-1871-picture-hunt-T-4024)."
+       }
+      ],
+      "confidence": "inferred"
      },
-     "confidence": "reconstructed",
+     "confidence": "inferred",
      "sources": [
-      "edwards_chicago_directory_1871",
-      "andreas_1885_v2"
+      "andreas_1885_v2",
+      "andreas_1885_v2_mercy_hospital_plate",
+      "edwards_chicago_directory_1871"
      ],
-     "note": "The period's type for its use, at its use's size; see L-1871-civic-houses-3955."
+     "note": "Built to Andreas's engraving 'MERCY HOSPITAL.' (andreas_1885_v2_mercy_hospital_plate) through its solved camera (T-4024): the corner wing, the wing along Twenty-sixth Street, the central building and the north wing on Calumet Avenue. Its sizes are scaled on the windows' bays (reconstructed) and its heights are the engraving's."
     }
-   }
+   },
+   "build_note": "Built T-3955 (2026-12-04) as the period's type for a hospital. Rebuilt T-4024 (2026-12-06) to Andreas's engraving (andreas_1885_v2_mercy_hospital_plate) through its solved camera (data/reference_views/mercy_hospital_1871/)."
   }
  ]
 }

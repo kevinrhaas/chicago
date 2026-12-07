@@ -91,14 +91,22 @@ export function stalledLine(year) {
 }
 
 const MB = 1e6;
+/** Teen playtest, 2026-12-05 ("T-00:16"): the time left in plain words, rounded so it does not
+ *  flicker — "About 7 minutes on this connection", "Under a minute", "Almost there". */
+export function etaWords(eta) {
+  if (!Number.isFinite(eta) || eta < 0) return t('arrival.eta.unknown');
+  if (eta < 10) return t('arrival.eta.soon');
+  if (eta < 60) return t('arrival.eta.seconds');
+  if (eta < 90) return t('arrival.eta.minute');
+  return t('arrival.eta.minutes', { n: Math.round(eta / 60) });
+}
 /** The readout's figures: fixed-width, so the device never reflows as they change. */
 export function formatReadout({ bytes = 0, total = 0, rate = null, eta = null } = {}, ready = false) {
   const mb = n => (n / MB).toFixed(n >= 100 * MB ? 0 : 1);
-  const secs = Math.max(0, Math.round(Number.isFinite(eta) ? eta : 0));
   return {
     bytes: `${mb(bytes)} / ${mb(Math.max(bytes, total))} MB`,
     rate: rate == null ? '— MB/s' : `${(rate / MB).toFixed(rate >= 10 * MB ? 0 : 1)} MB/s`,
-    eta: ready ? t('arrival.readout.locked') : `T-${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`,
+    eta: ready ? t('arrival.readout.locked') : etaWords(eta),
   };
 }
 

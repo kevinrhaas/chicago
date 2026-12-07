@@ -11,7 +11,7 @@
  *
  * (Adapted from street_dress_shots_1871.mjs — the fixed stands T-3805 judges the 1871 street furniture
  * round the jaunt stops from (fire-alarm boxes, hydrants, the Lake Street telegraph poles,
- * the goods on the walks, the barbers' poles and the tobacconists' figures).
+ * the goods on the walks and the barbers' poles).
  *
  *   node tools/street_dress_shots_1871.mjs <site-root> <out-dir> [--label before|after]
  *        [--viewport desktop|mobile|both] [--detail full|balanced|light] [--stands a,b]
