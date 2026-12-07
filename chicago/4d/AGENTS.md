@@ -218,16 +218,17 @@ or blood shown).
   The moment itself is left to the stop's text; the dead are shown only lying still afterwards. The owner,
   2026-11-15, for the adults tellings of the 1812 battle and the Lalime killing: *"this one is targeted at
   adults and shows everything incredibly graphically"*, *"We can alter some of these internal rules to
-  accomplish this goal"*. An adults jaunt (the full telling, marked "M"; never in a teacher's handout or a
+  accomplish this goal"*. An adults jaunt (the full telling, marked "Adult"; never in a teacher's handout or a
   class) may stage the fighting
   from its accounts (L-1812-adult-jaunts), and the scalping of the dead (owner, 2026-11-15: *"Yes scalpings did
   occur so we want to be honest about it"*), and their blood and wounds (`wound` beats, human-blood.js), but still
   shows no child struck or wounded; other mutilation of the dead is told. Native men waiting before the attack are each their own card, the unnamed
   graded "likely" as their card already says.
 - **The full (M) telling is the default** (the owner, 2026-12-07: *"11-13 will be our 'default' telling language
-  but with the most graphic content"*, *"this application will be rated M"*; T-4051). With no reading age picked,
-  each jaunt is listed and started in its `audience: "adults"` telling, marked M, written to MEASURE at grades
-  6-8 (ages 11-13, tools/jaunt_reading_level.py); the 18+ age lists the same tellings. A picked younger age
+  but with the most graphic content"*, *"this application will be rated M"*, *"make M read Adult and that can be the
+  default"*; T-4051). The reading age Adult (id `18+`) is the default, and under it, or with none picked, each jaunt
+  is listed and started in its `audience: "adults"` telling, marked Adult, written to MEASURE at grades 6-8 (ages
+  11-13, tools/jaunt_reading_level.py). A picked younger age
   still gets its own student telling, and a class's age cap never reaches the M tellings. Every other telling
   (3-5, 6-8, 9-10, 11-12) is kept.
 

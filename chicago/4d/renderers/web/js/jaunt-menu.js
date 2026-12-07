@@ -36,12 +36,12 @@ export const ADULTS = '18+';
 const isAdults = (row) => row?.audience === 'adults';
 /** T-4051 (the owner, 2026-12-07: "they can see the most robust telling with M for mature
  *  items"): the mark a full telling carries on its card, its first page and its age tab. */
-export const MATURE = 'M';
-export const MATURE_TITLE = 'Mature: told in full, the violence of the history shown';
+export const MATURE = 'Adult';
+export const MATURE_TITLE = 'Adult: told in full, the violence of the history shown';
 export function matureTag(row, node) {
   const tag = node('span', MATURE, 'jaunt-adults');
   tag.title = [MATURE_TITLE, row?.content_warning && row.content_warning !== 'Told in full, for adults.' ? row.content_warning : ''].filter(Boolean).join('. ');
-  tag.setAttribute('aria-label', 'Mature telling');
+  tag.setAttribute('aria-label', 'Adult telling');
   return tag;
 }
 const gradeOf = (row) => (isAdults(row) ? '' : row.grade_band);
@@ -117,7 +117,7 @@ export function oneTellingEach(rows, grade = '', ok = () => true) {
   for (const tellings of groups.values()) {
     const base = tellings.find((r) => !r.version_of) || tellings[0];
     // T-4051 (the owner, 2026-12-07): with no age picked, the default telling is the full one,
-    // marked M, where the jaunt has one (`rows` holds it only while the reader may see it).
+    // marked Adult, where the jaunt has one (`rows` holds it only while the reader may see it).
     if (!want.length) { const full = tellings.find(isAdults); keep.add([full, base].filter(Boolean).find(ok) || full || base); continue; }
     const picks = want.map((g) => (g === ADULTS ? tellings.find(isAdults) : tellings.find((r) => gradeOf(r) === g)) || base);
     keep.add(picks.find(ok) || picks[0]);
@@ -214,7 +214,7 @@ export function createJauntMenu({ root, estimate, onStart, onPreview, plateFor =
         swapped?.querySelector('.jaunt-tellings')?.querySelector('[aria-selected="true"]')?.focus({ preventScroll: true });
       }, 'reading-tab');
       tab.setAttribute('role', 'tab'); tab.setAttribute('aria-selected', String(on)); tab.tabIndex = on ? 0 : -1;
-      tab.setAttribute('aria-label', isAdults(other) ? 'Mature telling, told in full' : age === WRITTEN ? 'Ages 18 and over' : `Ages ${levelLabel(age)}`);
+      tab.setAttribute('aria-label', isAdults(other) ? 'Adult telling, told in full' : age === WRITTEN ? 'Adult' : `Ages ${levelLabel(age)}`);
       tab.title = [tab.getAttribute('aria-label'), mine.has(age) ? 'your reading age' : ''].filter(Boolean).join(' · ');
       if (mine.has(age)) tab.classList.add('reading-tab-yours');
       tab.dataset.readingAge = age; tab.dataset.telling = other.id; tab.dataset.section = section;
@@ -413,12 +413,12 @@ export function createJauntMenu({ root, estimate, onStart, onPreview, plateFor =
       // T-3645: several ages may be picked; Any lets them all go.
       const pill = button('', () => { if (age) choice.toggle(age); else choice.clear(); }, 'jaunt-pill jaunt-grade-pill');
       const band = age ? bandOfAge(age) : '';
-      const label = age === WRITTEN ? 'Ages 18 and over' : age ? ageLabel(band) : 'Any age';
+      const label = age === WRITTEN ? 'Adult' : age ? ageLabel(band) : 'Any age';
       pill.append(node('span', age ? levelLabel(age) : 'Any'));
       pill.setAttribute('aria-label', label);
-      pill.title = age === WRITTEN ? (adults ? 'Each jaunt in its full telling, marked M, where it has one' : 'Each jaunt as first told')
+      pill.title = age === WRITTEN ? (adults ? 'Each jaunt in its full telling, marked Adult, where it has one' : 'Each jaunt as first told')
         : age ? `Each jaunt as told for ${ageLabel(band).toLowerCase()} (${gradeLabel(band).toLowerCase()})`
-          : adults ? 'Each jaunt in its full telling, marked M, where it has one' : 'Each jaunt as first told';
+          : adults ? 'Each jaunt in its full telling, marked Adult, where it has one' : 'Each jaunt as first told';
       pill.dataset.grade = band; pill.dataset.age = age; grades.append(pill);
     }
     grades.hidden = bands.length < 2;

@@ -467,7 +467,7 @@ export function createJauntPanel({ destinations, actions, catalogRow = () => nul
    * at stop 1 later in the outing, the opening folds away.
    */
   const adultsTelling = () => state?.jaunt?.audience === 'adults';
-  // T-4051 (the owner, 2026-12-07): a full telling is marked M (mature), not 18+: it is the
+  // T-4051 (the owner, 2026-12-07): a full telling is marked Adult (first "M"), not 18+: it is the
   // default telling, written for ages 11-13 with the violence of the history shown.
   function adultsTag() { return matureTag(state.jaunt, node); }
   function welcome(opening) {
