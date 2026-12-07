@@ -662,7 +662,8 @@ Owner request, 27 November 2026: photo-match the streets round the 1871 jaunt st
 detail rings: the fire-alarm telegraph boxes at the stations Edwards' 1871 directory lists (55
 placed; the rest are buildings or corners outside the drawn grid, listed in the data's `unplaced`),
 the year's new hydrants at the corners the Board of Public Works lists and one at about every other
-junction, five barbers' poles and two tobacconists' figures at the directory's corners, the
+junction, five barbers' poles at the directory's corners (the two tobacconists' figures were
+withdrawn 2026-12-06: no picture shows one), the
 wholesale streets' cases, barrels, crates and sacks on the walks, coal-hole plates, cellar doors and
 carriage blocks; Lake Street's poles at 15 m with eight crossarms (the late-1860s stereoview), and
 the fire-alarm wires from the Court House cupola to the roofs round the square (Andreas). Sunday:
