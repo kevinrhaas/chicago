@@ -88,5 +88,42 @@ export function paintArrivalDevice(root, options) {
   root.setAttribute('aria-label', `${t('arrival.device.head')}: ${status.score} of 100, ${status.grade.label}. `
     + `${status.assess.join(', ')}. ${status.setup.join(', ')}.`);
   Object.assign(root.dataset, { state: 'ready', grade: status.grade.id, detail: options?.detail || '' });
+  stepSpecLines(root);
   return status;
+}
+
+const CRAWL_HOLD_MS = 2600;
+/**
+ * Kevin 2026-12-07: the spec lines under the meter crawl (owner, 2026-12-01) a whole line at a
+ * time, held, then back to the top, so a line is never seen half-cut under the meter. The
+ * window is two lines tall; each stop is the top of a line, the last one shows the last two.
+ * Stops on its own once the loading screen has gone. Under Settings › Motion › Reduce the
+ * slide is instant (walk.css), the lines still turn so every one can be read.
+ */
+export function crawlStops(lineTops, total, windowH) {
+  const last = Math.max(0, total - windowH);
+  const stops = lineTops.filter(top => top < last - 0.5);
+  if (last > 0.5) stops.push(last);
+  return stops.length > 1 ? stops : [0];
+}
+
+function stepSpecLines(root) {
+  const win = root.querySelector('.arrival-crt-window'), roll = root.querySelector('.arrival-crt-roll');
+  if (!win || !roll || typeof setInterval !== 'function') return;
+  clearInterval(root._crawl);
+  roll.style.transform = '';
+  let i = 0, seen = false;
+  root._crawl = setInterval(() => {
+    if (!root.isConnected || win.offsetParent === null) { if (seen || !root.isConnected) clearInterval(root._crawl); return; }
+    seen = true;
+    const lh = parseFloat(getComputedStyle(roll).lineHeight) || 13;
+    const tops = [];
+    for (const p of roll.children) {
+      const n = Math.max(1, Math.round(p.offsetHeight / lh));
+      for (let j = 0; j < n; j++) tops.push(p.offsetTop + j * lh);
+    }
+    const stops = crawlStops(tops, roll.scrollHeight, win.clientHeight);
+    i = (i + 1) % stops.length;
+    roll.style.transform = stops[i] ? `translateY(${-stops[i]}px)` : '';
+  }, CRAWL_HOLD_MS);
 }

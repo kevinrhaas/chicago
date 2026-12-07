@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1405,
+  "count": 1407,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -83976,6 +83976,10 @@
           "text": "the lay 1871 street furniture tool (build dress, check dress), the street furniture 1871 data, the walkthrough's street furniture code."
         },
         {
+          "label": "Retired in part",
+          "text": "the tobacconists' figures, 2026-12-06. The owner, of the one at Dearborn and Madison: *\"this looks really janky, our standard is photographic and this is not even close\"*. The figure was a carved Highlander built of boxes and cylinders, and no picture read shows a carved figure at either of the directory's cigar stores (Daniel at Dearborn and Madison, Frost at State and Randolph) or any pre-fire Chicago figure to carve one to, so both are withdrawn and the two stores are listed in the data file's `unplaced` with that reason. The directory's stores stand. A figure comes back only where a picture shows one, carved on the people rigs as the Fort Dearborn monument's figures are (the monument figures generator), never built of primitives. The leads: the Chicago History Museum's \"Dearborn street looking north from Madison, before fire\" (ICHi-050225), which faces the Daniel store's corner, and the 1860s stereoviews of State and Randolph."
+        },
+        {
           "label": "Recorded",
           "text": "2026-11-27 (T-3805)."
         }
@@ -92961,6 +92965,62 @@
       ],
       "work_refs": [
         "T-3955"
+      ]
+    },
+    {
+      "id": "L-weather-auto-4035",
+      "title": "The weather: Auto's rain, snow, wind and cloud, from the record or the climate",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-06",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-06: *\"for snow and rain that should be like clouds, can turn them on and off and be controlled, the whole weather settings including wind speed and have 'auto' so it's all automatically decided based on the day and time of the year and the likely forecasted weather if no actual record exists\"*. Settings › Show › Weather is Auto by default, or set by hand (rain, snow or nothing, how hard, the wind's speed and direction, and the cloud: clear, fair, mostly cloudy or overcast); a Rain and snow switch, on by default, stops anything being drawn falling. Rain falls as thin streaks and snow as soft flakes in a box round the eye (the walkthrough's precipitation code), drifting with the wind; the wind also turns and strengthens the gust that sways the trees, vines, crops and grass and the wind you hear (the walkthrough's wind gust code), turns the flags downwind and quickens their folds (the walkthrough's flags code), and drifts the clouds. An overcast is a low, flat deck over the sun: the sun's light on the town is taken by the clouds' shadow, as under any thick cloud (`“The clouds' shadows, reflections and fire glow, and the low sun's sky away from the sun”`). Snow lying on the ground is still the Season's (the walkthrough's season code), never the weather's. **Read, not invented.** Where a record of the day and hour survives, Auto draws it: no rain at all from 29 September 1871 to the fire (National Weather Service Chicago. 'The 150th Anniversary of the Great Chicago…); 8 October 1871 and the fire night dry, in a gale from the south-west (National Weather Service Chicago. 'The 150th Anniversary of the Great Chicago…; Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time p. 727, its speed the fire map's 12 m/s, the 1871 fire data); rain from about eleven o'clock on Monday night, 9 October (Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time p. 757). Chicago's own Signal Service observations, begun in November 1870, burned with the city, which is why the record here is the accounts'. Otherwise Auto reads the climate of that day and hour from NOAA's 1991–2020 normals for Chicago O'Hare (NOAA National Centers for Environmental Information, derived by the derive weather climate tool into the chicago normals 1991 2020 data): the month's days with 0.01, 0.10 and 0.50 in of precipitation and with 0.1 in of snowfall, each hour's normal temperature and its 10th–90th percentile spread, how often that hour is clear, few, scattered, broken or overcast, its mean wind speed and resultant direction. **What is reconstructed.** Everything Auto draws from the climate for a day with no record is a likely day, not that day: whether it is wet (a chance equal to the month's share of wet days), when its spell starts (any hour) and how long it lasts (two to eight hours), how hard (light, moderate or heavy in the month's proportions), rain or snow (snow at or below 33 °F, rain from 38 °F, either between, at the hour's normal temperature moved within its spread by the day), the cloud (drawn in the hour's proportions for the whole day, nudged every four hours; overcast through a spell and two hours before it), the wind (the hour's mean speed, the day 0.6–1.5 times it, a fifth more while it falls; its resultant direction veered or backed up to 30°). The draw is seeded by the date, so the same day has the same weather on every visit. Modern normals at an airport stand for the 19th-century lake-shore town, which ran somewhat cooler and windier. The cloud's look in each cover (how much of the sky, how low and flat an overcast is), the streak's length and width, the flake's size and sway, the fall speeds (7.5 m/s for rain, 1.1 m/s for snow), how much of the wind each takes, the box's size and how many drops and flakes each Scene detail draws, how far the plants sway for a given wind (the old sway at 5 m/s, from 0.15 to 2.2 times it) and how fast a flag's folds roll. **A jaunt that holds the hour** is written for the weather its words describe: a record stands (the Great Fire's jaunts are dry and windy because the record is), and without one nothing falls during it and its sky is never overcast, whatever Auto or the visitor chose."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a weather diary, a newspaper's weather column or an Army post's meteorological register for a scene's own day (14 August 1812, 1 July 1835, 1 July 1904) replaces the climate's draw for that day with a record; the Signal Service's or the Weather Bureau's Chicago observations from 1871 on would date the years after the fire hour by hour."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-06."
+        }
+      ],
+      "work_refs": [
+        "T-4035"
+      ]
+    },
+    {
+      "id": "L-sound-walls-4037",
+      "title": "The town's sounds heard through walls, doors, gates, a tunnel and a cab",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-06",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-06, from The Dark Mod's sound propagation: street, crowd, transport, work and fire sounds are muffled by the walls between the listener and the source when the visitor is inside a building or a source is behind one, an open door or window toward the source lets more through, and walking out restores them smoothly. the walkthrough's sound walls code keeps the idea of The Dark Mod's areas and portals (game/SndProp.cpp, GPLv3, credited in the file) in a much smaller form written for this town: the listener's place (a building walked into, such as Glessner's vestibule or coach house; a fort's stockade; a covered river tunnel, the foot passage or the Lake Tunnel; a closed carriage's cab) has walls and openings (its Interact doors and gates as open as they swing, the tunnel's portals and shafts, the cab's door), and out of doors each building on the line to a source, below its roof, takes its share. Every recorded layer is heard through them: the river, lake and leaf rustle, the birds, the teams, the work, 1871's fire, crowd, bell and falls, the street talk and the battle's shots. Music and narration are not."
+        },
+        {
+          "label": "Invented",
+          "text": "every level, every top and every reach: through a house's walls a fifth of the sound with its top at 480 Hz; a stockade's pickets 70 % at 2.6 kHz; a tunnel 12 % at 320 Hz; a closed cab half at 1.5 kHz; a building between a half (45 %) at 1.1 kHz, two at most counted; an opening's share falling to a half 4 m into a house (9 m in a stockade, 12 m in a tunnel, 2 m in a cab), most for a source out beyond its face; the ease in and out over about a second; 250 m past which a source is heard over the roofs. They are listening choices, not measurements of 1835 timber, 1871 brick or 1904 stone. Windows are taken as shut: no window in the town opens yet."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "a measured transmission loss for a period wall, door or carriage body; an openable window."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-06."
+        }
+      ],
+      "work_refs": [
+        "T-4037"
       ]
     },
     {
