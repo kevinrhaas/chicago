@@ -779,17 +779,19 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # restaling on none of the shared rows.
 # 1383 -> 1385 (T-4027). Jackson Park adds a ground and water mesh. The fair
 # recipe tracks its emitter, the vector helpers, and the shared Mesh methods.
+# 1385 -> 1387 (T-4028). Burnham Park adds two assets through the same recipe.
+# Each adds one to the fair emitter, terrain vector and shared mesh reaches.
 STATED = {
-    "assets": 1385,
+    "assets": 1387,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,
         "generators/common/phases.py": 0,
         "generators/emit.py": 814,
         "generators/build.py": 0,
-        "generators/terrain_gen.py": 8,
-        "generators/city_1871_emit.py": 4,
-        "generators/fair_terrain_emit.py": 2,
+        "generators/terrain_gen.py": 10,
+        "generators/city_1871_emit.py": 6,
+        "generators/fair_terrain_emit.py": 4,
         "generators/archetypes/pier_crib.py": 3,
     },
     "layers_drawn_at_load": 10,

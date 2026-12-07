@@ -158,6 +158,30 @@
         "terrain_spec": "e1893_jackson_park/terrain_spec.json",
         "heightfield": "e1893_jackson_park/heightfield.json"
       }
+    },
+    {
+      "id": "e1933_burnham_park",
+      "area": "burnham_park",
+      "from": "1933-07-01",
+      "to": "1933-07-01",
+      "representative_date": "1933-07-01",
+      "title": "Burnham Park during the Century of Progress",
+      "status": "planned",
+      "note": "Terrain for the 1933 Burnham Park fair from Roosevelt Road through Oakwood Boulevard, including Northerly Island and its lagoon.",
+      "sources": [
+        "kaufmann_fabry_century_progress_panorama_1933",
+        "noaa_calumet_lake_michigan_water_levels_1933",
+        "noaa_vdatum_burnham_park_1933_working_conversion",
+        "rand_mcnally_century_progress_road_map_1933",
+        "sanborn_1933_century_progress",
+        "us_lake_survey_chicago_harbor_july_1933",
+        "usgs_jackson_park_quadrangle_1929"
+      ],
+      "layers": {
+        "water_mask": "e1933_burnham_park/water_mask.geojson",
+        "terrain_spec": "e1933_burnham_park/terrain_spec.json",
+        "heightfield": "e1933_burnham_park/heightfield.json"
+      }
     }
   ]
 }

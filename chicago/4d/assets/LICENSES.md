@@ -3867,3 +3867,10 @@ textures/photo_1871_cc0/tar_gravel/tar_gravel_basecolor.jpg
 textures/photo_1871_cc0/tar_gravel/tar_gravel_normal_gl.jpg
 textures/photo_1871_cc0/tar_gravel/tar_gravel_roughness.jpg
 ```
+
+
+`gltf/terrain__e1933_burnham_park.glb`, `gltf/water__e1933_burnham_park.glb`,
+`web/terrain__e1933_burnham_park.glb` and `web/water__e1933_burnham_park.glb`
+are original generated project geometry. The terrain spec credits the Sanborn
+plan, U.S. Lake Survey chart, topographic readings and lake gage. The panorama
+is cited for comparison.

@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3615, ts: '2026-12-07T15:06:35.914Z', date: 'Dec 7, 2026, 9:06 AM CT', title: 'Walk the 1933 Century of Progress terrain', kind: 'feature',
+    items: [
+      'Open the Century of Progress card to explore the 1933 lagoon, Northerly Island and the Burnham Park shoreline through Oakwood Boulevard. The terrain preview is in development.',
+    ] },
   { v: 3614, ts: '2026-12-07T12:12:49.703Z', date: 'Dec 7, 2026, 6:12 AM CT', title: 'Walk the 1893 Jackson Park terrain', kind: 'feature',
     items: [
       'Open the 1893 Columbian Exposition card in the launcher to explore the Midway, Wooded Island and the fairground shore. The terrain preview is in development.',

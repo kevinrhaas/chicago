@@ -7146,3 +7146,8 @@ T-4012 tracks the local owner-scoped CPU geometry review and textured derivative
 ## 1933 Century of Progress terrain
 
 T-4039 archived the five April Sanborn scans by checksum and registered the shorelines in the common Chicago datum. T-4028 uses those traces to build and test a terrain preview with an explicit lake level, reconstructed grades and a dry start. Follow with the compact Roosevelt, 23rd, 31st and 39th Street context using the 1929 USGS survey and 1933 approach evidence. [Registration notes](RESEARCH/century_progress_1933_registration.md)
+
+
+## T-4028 — 1933 streets and buildings after the terrain preview
+
+Extend the route layer along Leif Eriksen Drive, the mainland approaches and Oakwood Boulevard. Reuse the earlier Prairie Avenue streets and buildings where period sources support their 1933 form. Resolve grades at the rail crossings and fair bridges with period profiles before drawing their decks. Use period soundings and finished grades to refine the banks and underwater surface. [Oakwood evidence](RESEARCH/century_progress_1933_oakwood.md)

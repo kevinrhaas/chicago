@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1414,
+  "count": 1415,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -93440,6 +93440,69 @@
       ],
       "work_refs": [
         "T-4027"
+      ]
+    },
+    {
+      "id": "L-1933-burnham-park-ground",
+      "title": "Burnham Park and Northerly Island in 1933",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [
+        {
+          "domain": "terrain",
+          "epoch": "e1933_burnham_park",
+          "claim": "bank"
+        },
+        {
+          "domain": "terrain",
+          "epoch": "e1933_burnham_park",
+          "claim": "graded_ground"
+        },
+        {
+          "domain": "terrain",
+          "epoch": "e1933_burnham_park",
+          "claim": "lake_shelf"
+        },
+        {
+          "domain": "terrain",
+          "epoch": "e1933_burnham_park",
+          "claim": "lake_surface"
+        }
+      ],
+      "recorded": "2026-12-06",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Build the first walkable terrain for Burnham Park, Northerly Island, and the fair lagoon from the mapped 1933 reach."
+        },
+        {
+          "label": "What is attested",
+          "text": "The April Sanborn register depicts the fair shore and lagoon openings. The 1933 photographs corroborate the main lagoon and island. The July Lake Survey chart shows the shore and the Oakwood approach, drawing on 1932 inshore observations. The Calumet Harbor monthly table gives July lake stage."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "A 590 ft pre-fair contour east of the 31st Street railroad crossing gives local grade context. The walk uses a uniform fill grade 3 m above the working July lake stage, with short bank transitions and a simplified submerged bed."
+        },
+        {
+          "label": "Covers",
+          "text": "`terrain.e1933_burnham_park.graded_ground`, `terrain.e1933_burnham_park.bank`, `terrain.e1933_burnham_park.lake_surface`, `terrain.e1933_burnham_park.lake_shelf`."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Match finished fair-grade surveys and soundings, and confirm the 1933 grade and structures at the rail crossings."
+        },
+        {
+          "label": "Review",
+          "text": "Compare the lagoon with the April Sanborn views and the southern shore with the July Lake Survey chart. Check dry footing on the mainland, Northerly Island and at the Oakwood lakeside approach."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-06 (T-4028)."
+        }
+      ],
+      "work_refs": [
+        "T-4028"
       ]
     },
     {
