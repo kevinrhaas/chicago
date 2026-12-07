@@ -84,14 +84,15 @@ def derive(hourly: list[dict], monthly: list[dict]) -> dict:
                 # NCEI marks a value it does not publish -9999 (or -7777/-8888): left out of
                 # the month's mean; a slot with none at all is filled from its neighbours below.
                 v = [float(x[k]) for x in rs if float(x[k]) > -7000]
-                return sum(v) / len(v) if v else None
+                # math.fsum, not sum(): exactly rounded on every Python (3.12 changed sum() of floats).
+                return math.fsum(v) / len(v) if v else None
             # The most frequent direction: the octant most days name at this hour.
             octs = [int(float(x["HLY-WIND-1STDIR"])) for x in rs if 1 <= float(x["HLY-WIND-1STDIR"]) <= 8]
             mode = max(range(1, 9), key=lambda o: (octs.count(o), -o))
             # The resultant (vector) direction, a circular mean of the days'.
             vd = [float(x["HLY-WIND-VCTDIR"]) for x in rs if float(x["HLY-WIND-VCTDIR"]) >= 0]
-            sx = sum(math.sin(math.radians(v)) for v in vd)
-            cx = sum(math.cos(math.radians(v)) for v in vd)
+            sx = math.fsum(math.sin(math.radians(v)) for v in vd)
+            cx = math.fsum(math.cos(math.radians(v)) for v in vd)
             slots.append({
                 "h": h,
                 "t": round(mean("HLY-TEMP-NORMAL"), 1), "t10": round(mean("HLY-TEMP-10PCTL"), 1),
