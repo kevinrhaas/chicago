@@ -216,4 +216,4 @@ for (const [scene, deck] of Object.entries(decks)) {
 }
 
 assert.equal(easeInOut(0.5), 0.5);
-console.log('TIME-STREAM PASS — shown only as passed, ~2 s, once each; fast ≤ 3, slow ≤ 8, reduced motion and ready hold');
+console.log('TIME-STREAM PASS — shown only as passed, ~5 s, once each; fast ≤ 3, slow ≤ 8, reduced motion and ready hold');

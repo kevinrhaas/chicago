@@ -851,6 +851,32 @@ ${SKY_COMPOSITE_GLSL}
     // and a silent fallback to the white sky is exactly the failure this guards.
     console.warn(`[4D Chicago] ${said}`);
   }
+  // THE HAZE AT THE HORIZON FROM THE AIR (the 2026-12-05 playtest, 1812 at 469 ft: "the edge of
+  // the world is a flat grey slab"). The fog takes the ground to the clear sky's own colour at the
+  // horizon (HORIZON_RING), but the clouds since T-3921 brighten the sky there, so from high up the
+  // whole fogged plain ended in a hard straight step against a brighter horizon, and read as the end
+  // of the map. With the eye up (`setEyeAltitude`), a band of the same haze is laid over the sky
+  // from the horizon up, and thickens with height, so the plain fades into it with no step; on
+  // the ground the band is nothing and the sky is the shipped sky to the bit. The colour is the
+  // fog's own, as the renderer hands it to the fog (output space to the screen, working space
+  // into a target), so the two are one colour wherever they meet. The env bake and the horizon
+  // sampler render other scenes and never see it.
+  sky.material.uniforms.uHazeBand = { value: 0 };
+  sky.material.uniforms.uHazeColor = { value: new THREE.Vector3() };
+  sky.material.fragmentShader = sky.material.fragmentShader
+    .replace('uniform float time;', 'uniform float time;\n\t\tuniform float uHazeBand;\n\t\tuniform vec3 uHazeColor;')
+    .replace('#include <colorspace_fragment>', `#include <colorspace_fragment>
+			if ( uHazeBand > 0.0 ) gl_FragColor.rgb = mix( gl_FragColor.rgb, uHazeColor, 1.0 - smoothstep( 0.0, uHazeBand, direction.y ) );`);
+  if (!sky.material.fragmentShader.includes('uHazeBand )')) problems.push('world: the sky\'s horizon haze could not be patched; from the air the plain ends in a step');
+  const hazeRGB = new THREE.Color();
+  sky.onBeforeRender = (r, drawn) => {
+    const u = sky.material.uniforms;
+    if (drawn !== scene || !scene.fog || !(hazeBand > 0)) { u.uHazeBand.value = 0; return; }
+    u.uHazeBand.value = hazeBand;
+    scene.fog.color.getRGB(hazeRGB, r.getRenderTarget() ? THREE.ColorManagement.workingColorSpace : r.outputColorSpace);
+    u.uHazeColor.value.set(hazeRGB.r, hazeRGB.g, hazeRGB.b);
+  };
+  let hazeBand = 0;
   sky.material.needsUpdate = true;
   scene.add(sky);
 
@@ -1064,6 +1090,9 @@ ${SKY_COMPOSITE_GLSL}
   // of what is drawn, not because the fog itself is green. See the constant for
   // what the green-tinted haze it replaces did to the horizon.
   scene.fog = new THREE.FogExp2(HORIZON_HAZE, sceneJson.id === '1871' ? CITY_HAZE_DENSITY : HAZE_DENSITY);
+  // The density as installed; `setEyeAltitude` only ever thickens it from here.
+  const hazeBaseDensity = scene.fog.density;
+  let hazeAltStep = 0;
 
   // The haze COLOUR is not this constant for long: `aim()` below replaces it
   // every time the view turns far enough, with the colour this scene's own sky
@@ -1258,6 +1287,21 @@ ${SKY_COMPOSITE_GLSL}
     get direction() { return dir.clone(); },
     /** The sampled horizon sky, or null where the sampler could not read it. */
     get horizonRing() { return ring; },
+    /**
+     * The eye's height over the ground (m), each frame: from 30 m up the haze thickens (to 1.6
+     * times its density by 300 m) and lays its band over the horizon sky (to about six degrees),
+     * so the plain fades out with no edge; below, nothing changes. Stepped, so a steady flight
+     * writes nothing. See THE HAZE AT THE HORIZON FROM THE AIR.
+     */
+    setEyeAltitude(m) {
+      if (!scene.fog) return;
+      const t = Math.min(1, Math.max(0, ((Number(m) || 0) - 30) / 270));
+      const a = Math.round(t * t * (3 - 2 * t) * 20) / 20;
+      if (a === hazeAltStep) return;
+      hazeAltStep = a;
+      scene.fog.density = hazeBaseDensity * (1 + 0.6 * a);
+      hazeBand = a > 0 ? 0.012 + 0.09 * a : 0;
+    },
     /**
      * Point the haze at the sky the visitor is looking at — T-1631, and see
      * HORIZON_RING above for why the fog cannot be one colour.

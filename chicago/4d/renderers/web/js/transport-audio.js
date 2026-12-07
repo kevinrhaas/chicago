@@ -2,6 +2,7 @@
 // Recorded mechanical textures and 1812 gait contacts, never synthetic hoofs.
 import { createHoofContactEvents, hoofRecording, hoofCandidates, hoofSurfaceProfile,
   extractHoofBuffers, HOOF_RECORDING, WALK_V2_CONTACTS, TEAM_FALLOFF } from './hoof-contact-events.js';
+import { wallsHeard } from './sound-walls.js';
 export const TRANSPORT_AUDIO_LIMITS = Object.freeze({ actors: 2, voices: 4,
   decodedBytes: 8 * 1024 * 1024, sampleRate: 48000, sourceSeconds: 24,
   // Hoofbeats (1812 first; every year since T-3587): retain all four mechanical
@@ -50,7 +51,7 @@ export function transportCandidates(catalog, env, year) {
 /** Two mechanical buffers and two tiny recorded hoof cuts share ONE fetch/decode
  * reservation, retained across resets until it settles. Contact timing comes
  * from the actual loaded horse's gait; the full hoof recording is never looped. */
-export function createTransportAudio({ ctx, output, catalog, environment, decodeAudio,
+export function createTransportAudio({ ctx, output, catalog, environment, decodeAudio, walls = null,
   fetcher = globalThis.fetch?.bind(globalThis), base = new URL('../audio/', import.meta.url),
   now = () => performance.now(), random = Math.random, onError = () => {} } = {}) {
   let disposed = false, active = false, year = '', scope = '', generation = 0, duck = 1;
@@ -92,7 +93,10 @@ export function createTransportAudio({ ctx, output, catalog, environment, decode
   }
   function apply(key, candidate) {
     const v = voices.get(key); if (!v || v.stopping) return;
-    v.gain.gain.setTargetAtTime(candidate.gain * duck, ctx.currentTime, .08);
+    // T-4037: through the walls between the listener and the team.
+    const heard = walls ? wallsHeard(walls, candidate.anchor) : null;
+    v.gain.gain.setTargetAtTime(candidate.gain * duck * (heard?.gain ?? 1), ctx.currentTime, .08);
+    if (heard && v.filter) v.filter.frequency.setTargetAtTime(Math.min(candidate.lowpassHz ?? 20000, heard.hz), ctx.currentTime, .1);
     for (const axis of ['x', 'y', 'z'])
       v.pan[`position${axis.toUpperCase()}`].setTargetAtTime(candidate.anchor[axis], ctx.currentTime, .1);
   }
@@ -101,12 +105,14 @@ export function createTransportAudio({ ctx, output, catalog, environment, decode
     if (!active || disposed || voices.has(candidate.key) || voices.size >= voiceLimit()
       || (hoof && !hoofAsset) || countVoices(kind) >= (hoof ? TRANSPORT_AUDIO_LIMITS.contactVoices : TRANSPORT_AUDIO_LIMITS.voices)) return;
     const source = ctx.createBufferSource(), envelope = ctx.createGain(), gain = ctx.createGain(), pan = ctx.createPanner();
-    const filter = hoof ? ctx.createBiquadFilter() : null;
-    source.buffer = buffer; source.loop = false; gain.gain.value = candidate.gain * duck;
+    // T-4037: every voice gets a low-pass where there are walls to hear it through.
+    const heard = walls ? wallsHeard(walls, candidate.anchor) : null;
+    const filter = hoof || heard ? ctx.createBiquadFilter() : null;
+    source.buffer = buffer; source.loop = false; gain.gain.value = candidate.gain * duck * (heard?.gain ?? 1);
     pan.panningModel = 'HRTF'; pan.rolloffFactor = 0;
     for (const axis of ['x', 'y', 'z']) pan[`position${axis.toUpperCase()}`].value = candidate.anchor[axis];
     if (filter) {
-      filter.type = 'lowpass'; filter.frequency.value = candidate.lowpassHz; filter.Q.value = Math.SQRT1_2;
+      filter.type = 'lowpass'; filter.frequency.value = Math.min(candidate.lowpassHz ?? 20000, heard?.hz ?? Infinity); filter.Q.value = Math.SQRT1_2;
       source.connect(filter); filter.connect(envelope);
     } else source.connect(envelope);
     envelope.connect(gain); gain.connect(pan); pan.connect(output);

@@ -2685,6 +2685,13 @@
       "measured": "2026-12-07",
       "finding": "Reproduces: ran `--source bsc5p.tdat.gz --write` on a clean tree with NASA HEASARC's bsc5p table (sha256 122628cd…) in under 1s; it rewrote its one output, data/sky/bright_stars.json (1,630 stars to V 5.0), byte for byte and changed no committed byte. A deliberately perturbed file (one star's magnitude +0.5) was restored byte for byte by the same run. --check reads only the committed file (its shape and anchor stars) and writes nothing (T-4032).",
       "placed": "Not placed, because it needs the HEASARC catalogue file, fetched over the network, and a rederive must run offline (the same reason as build_modern_streets.py). It reads nothing any stage writes and nothing but the renderer reads its output, so it has no ordering hazard; its offline half, --check, gates the committed file in check.sh."
+    },
+    "derive_weather_climate.py": {
+      "placement": "pending",
+      "write_mode": "(bare); --fetch re-downloads the cache",
+      "measured": "2026-12-06",
+      "finding": "Reproduces: two bare runs on the working tree rewrote data/weather/chicago_normals_1991_2020.json (sha256 ce12873b) and renderers/web/js/weather-climate.js (e59e95f0) with identical bytes and changed no other file; three wind speeds raised by 0.1 in the JSON made --check exit 1 ('drifts from the normals'), and a bare run restored the exact bytes. Means use math.fsum so Python 3.11 and 3.13 agree to the last rounded digit. --check writes nothing (T-4035).",
+      "placed": "Reads only its own committed cache, data/weather/raw/ohare_hourly_used.csv and ohare_monthly_used.json (written by its --fetch from NCEI, never by another stage), and nothing downstream of any other writer; no stage reads its outputs except the renderer. It can sit anywhere in the order; joining the manifest waits only on that ordering pass."
     }
   }
 }

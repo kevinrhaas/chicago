@@ -163,7 +163,7 @@ const text = (el) => [el.textContent, ...el.children.map(text)].join('');
   assert.match(css, /prefers-reduced-motion: reduce\) \{\s*\.nav-jump-ring, \.nav-jump-ring i \{ animation: none; \}/);
   assert.match(css, /\.nav-key[\s\S]*?background: var\(--signal/, 'the key is signal red');
   const main = readFileSync(path.join(web, 'js/main.js'), 'utf8');
-  assert.match(main, /confirmJump: \(to, go\) => \(recallHome \? recallHome\.askJump\(to, go\) : go\(\)\)/, 'the page asks before a Jump (T-3390)');
+  assert.match(main, /confirmJump: \(to, go\) => \(recallHome \? recallHome\.askJump\(to, [^\n]*\bgo\(\);? ?\}?\) : go\(\)\)/, 'the page asks before a Jump (T-3390); a jaunt under way ends first (teen playtest)');
   // T-3893: the year chip opens the time navigator; its Other years opens Jump, focus into it (T-3671).
   assert.match(main, /getElementById\('year-badge'\)\?\.addEventListener\('click', \(\) => \{ api\.timeNav\?\.toggle\(\); \}\)/, 'the year chip opens the time navigator (T-3893)');
   assert.match(main, /year: \{ label: String\(YEAR\), open: \(\) => \{ void navigatorUi\?\.select\('jump', \{ focus: true \}\); \} \}/, 'its Other years opens Jump, focus into it (T-2626, T-3671)');

@@ -19,12 +19,20 @@
 .jaunt-resources { display: flex; flex-wrap: wrap; gap: 5px; list-style: none; padding: 0; margin: 8px 0 10px; }
 .jaunt-resources li { white-space: nowrap; font-size: .78rem; padding: 4px 7px; border: 1px solid #88968c; border-radius: 999px; background: #ffffff0d; }
 .jaunt-choices { display: grid; gap: 7px; }
+/* The teen playtest (2026-12-05): a leg flown for want of a ground way says so, under the story. */
+.jaunt-way-note { flex: none; margin: 0; padding: 7px 12px; border-top: 1px solid var(--edge, #64716e); font-size: .84rem; line-height: 1.35; color: var(--ink, inherit); background: color-mix(in srgb, var(--accent, #8cf5a8) 9%, transparent); }
+.jaunt-way-note[hidden] { display: none; }
+.jaunt-start-way { margin-top: 4px; }
 .jaunt-stage { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
 .jaunt-stage-caption { flex: 1 1 14em; margin: 0; font-size: .86rem; opacity: .82; }
 .jaunt-fire-note { flex-basis: 100%; }
 .jaunt-choice { display: grid; grid-template-columns: minmax(112px, auto) 1fr; gap: 8px; align-items: center; }
 .jaunt-choice small { line-height: 1.3; opacity: .84; }
 .jaunt-choices [aria-pressed=true] { border-color: #ead09e; background: #c9a96233; }
+/* The teen playtest (2026-12-05): "Choose an option" brings the choices to its key and lights them once. */
+.jaunt-choices.jaunt-choices-called { animation: jaunt-choices-called 900ms ease-out; border-radius: 6px; }
+@keyframes jaunt-choices-called { 0%, 35% { box-shadow: 0 0 0 2px var(--accent, #8cf5a8); } 100% { box-shadow: 0 0 0 2px transparent; } }
+@media (prefers-reduced-motion: reduce) { .jaunt-choices.jaunt-choices-called { animation: none; box-shadow: 0 0 0 2px var(--accent, #8cf5a8); } }
 .jaunt-detail { top: auto; bottom: calc(150px + env(safe-area-inset-bottom)); }
 .jaunt-panel .jaunt-collapse { position: absolute; top: 6px; right: 6px; z-index: 1; width: 44px; padding: 0; font-size: 1.1rem; line-height: 1; background: color-mix(in srgb, var(--panel-solid, #182326) 90%, transparent); }
 .jaunt-body > .jaunt-progress:first-child { padding-right: 46px; }

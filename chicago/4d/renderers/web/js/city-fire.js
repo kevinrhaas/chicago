@@ -344,7 +344,9 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
   function build() {
     if (fx) return;
     budget = cityFireBudget(budgetTier = tier());
-    fx = createFireFx(group, { budget, wind: windWorld, windMps: map.wind.mps * 0.5 });
+    // The playtest of 2026-12-05 at the Court House: "no smoke or embers". An ember a street off
+    // is a few centimetres at a hundred metres, under a pixel: held to two (points; no new draw).
+    fx = createFireFx(group, { budget, wind: windWorld, windMps: map.wind.mps * 0.5, sparkMinPx: 2 });
     plume = createFireFx(group, { budget: { flames: 1, smoke: budget.plume, sparks: 1, octaves: 2, spacing: 1 }, wind: windWorld, windMps: map.wind.mps });
     fx.group.name = 'city-fire:near'; plume.group.name = 'city-fire:plume';
     const g = 1 / adapt ** 0.65; fx.setGain(g); plume.setGain(g);
@@ -998,7 +1000,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
   }
   function flick(seed) { return 0.86 + 0.14 * Math.sin(visual * 1.7 + seed) + 0.08 * Math.sin(visual * 4.3 + seed * 2.1); }
 
-  let smokeCarry = 0, plumeCarry = 0, sparkCarry = 0;
+  let smokeCarry = 0, plumeCarry = 0, sparkCarry = 0, midSparkCarry = 0;
   function draw(dt, camera) {
     fx.begin(); plume.begin();
     let flames = 0;
@@ -1125,8 +1127,12 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       const st = pick.st, H = pick.top - pick.base, down = pick.kind === 'frame' ? st.fall : 0;
       const u = rnd(), v = rnd(), pts = cornersOf(pick);
       const e = lerp(lerp(pts[0][0], pts[1][0], u), lerp(pts[3][0], pts[2][0], u), v), n = lerp(lerp(pts[0][1], pts[1][1], u), lerp(pts[3][1], pts[2][1], u), v);
+      // A big hot fire lights its own column from below a good way up (by night the column IS the
+      // fire seen over the roofs): the glow lasts with the heat and the size, the same puffs, no
+      // more of them. A shed's or a barn's few puffs darken a roof's height above it: lit for 2.5 s
+      // they rose as orange balls over the roofs with the flames hidden (phone playtest, DeKoven St).
       fx.smoke({ x: e, y: pick.base + H * (1 - 0.85 * down) + 1, z: -n }, { dark: st.heat > 0.1 ? 0.6 + 0.4 * st.heat : 0.25, glow: Math.min(1, st.heat + 0.4 * st.embers),
-        size: 2.5 + Math.sqrt(pick.area) * 0.12, up: 2.5 + 3.5 * st.heat, life, spread: Math.min(pick.w, pick.d) * 0.4, glowLife: 2.5, thin: 0.025 });
+        size: 2.5 + Math.sqrt(pick.area) * 0.12, up: 2.5 + 3.5 * st.heat, life, spread: Math.min(pick.w, pick.d) * 0.4, glowLife: 0.9 + 6.5 * st.heat * clamp(Math.sqrt(pick.area) / 25, 0, 1), thin: 0.025 });
     }
     void scale;
     sparkCarry += step * Math.min(budget.sparks / 2.4, near.reduce((s, rec) => s + 6 * rec.st.heat, 0));
@@ -1135,6 +1141,15 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       const rec = near[Math.floor(rnd() * Math.min(near.length, 8))];
       if (rec.st.heat < 0.1) continue;
       fx.sparks({ x: rec.x + (rnd() - 0.5) * rec.w * 0.6, y: rec.top - 0.5, z: rec.z + (rnd() - 0.5) * rec.d * 0.6 }, 1, { up: 4 + 6 * rec.st.heat, spread: 2 });
+    }
+    // Embers over the blocks burning a street or two off, too (the same budget: a share of it).
+    const hotMid = [];
+    for (const rec of mid) { if (rec.st.heat > 0.35) hotMid.push(rec); if (hotMid.length >= 12) break; }
+    midSparkCarry += step * Math.min(budget.sparks / 6, hotMid.reduce((s, rec) => s + 3 * rec.st.heat, 0));
+    while (midSparkCarry >= 1 && hotMid.length) {
+      midSparkCarry -= 1;
+      const rec = hotMid[Math.floor(rnd() * hotMid.length)];
+      fx.sparks({ x: rec.x + (rnd() - 0.5) * rec.w * 0.7, y: rec.top + 1, z: rec.z + (rnd() - 0.5) * rec.d * 0.7 }, 1, { up: 7 + 7 * rec.st.heat, spread: 4 });
     }
     // The plume: great billows over the burning district, from the fires the eye is not among.
     const sources = [];
@@ -1177,7 +1192,11 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       // T-3816: the same glow's light on the people in the streets (crowd.js setGlow).
       glowNear = clamp(Math.sqrt(heatSum) / 70, 0, 1) * lerp(0.1, 1, night) * lerp(0.35, 1, smooth(1 - dist / 1800));
       // T-3921: the same fire seen from under the clouds: where it stands and how strong.
-      skyFire.x = fxp; skyFire.z = fzp; skyFire.k = clamp(Math.sqrt(heatSum) / 70, 0, 1) * lerp(0.15, 1, night);
+      // A district alight lights the cloud deck over it; a barn or two does not (the playtest of
+      // 2026-12-05 at 8:57 on DeKoven Street: "floating orange glow blobs in the sky", the clouds
+      // over the first barn lit as if the city burned). Faded in as the burning grows.
+      const fk = clamp(Math.sqrt(heatSum) / 70, 0, 1);
+      skyFire.x = fxp; skyFire.z = fzp; skyFire.k = fk * smooth((fk - 0.06) / 0.25) * lerp(0.15, 1, night);
       if (glowLight) {
         // From the fire's side and a little above it; strongest at night, close to it.
         const L = Math.max(dist, 1);
@@ -1351,6 +1370,24 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
         if (rec.kind === 'tree' || !rec.st || !(rec.st.heat > 0.05)) continue;
         const d = Math.max(0, Math.hypot(rec.e - e, rec.n - n) - Math.max(rec.w ?? 0, rec.d ?? 0) / 2);
         if (d < best) best = d;
+      }
+      return best;
+    },
+    /**
+     * The nearest building alight to (e, n), weighed by how hard it burns ({ e, n, d }: its centre and
+     * its distance in metres), or null where none burns within `reach`. The fire clock's Go to the
+     * fire's edge turns the visitor to face it (the 2026-12-05 playtest: it faced a dark factory).
+     */
+    nearestAlightAt(e, n, reach = 600) {
+      if (minute === null) return null;
+      let best = null, bestScore = Infinity;
+      for (const rec of recs) {
+        if (rec.kind === 'tree' || !rec.st || !(rec.st.heat > 0.05)) continue;
+        const d = Math.hypot(rec.e - e, rec.n - n);
+        if (d > reach) continue;
+        // A big fire a little farther off is the one to face, not a smouldering shed beside you.
+        const score = d / (0.35 + rec.st.heat * Math.min(2, Math.sqrt(rec.area ?? 100) / 10));
+        if (score < bestScore) { bestScore = score; best = { e: rec.e, n: rec.n, d }; }
       }
       return best;
     },

@@ -6,7 +6,7 @@
  */
 import * as THREE from 'three';
 import { patchLeafLight } from './leaf-light.js';
-import { GUST_GLSL, WIND_FRAME_GLSL, uGustClock } from './wind-gust.js';
+import { GUST_GLSL, WIND_FRAME_GLSL, uGustClock, uTownWind } from './wind-gust.js';
 
 export const TREE_ALPHA_CUTOFF = 0.38;
 const TILE = 512;
@@ -259,6 +259,7 @@ export function patchTreeWind(material, uWind, { surface = false, leaves = false
     // T-3586: the shared gust rhythm (wind-gust.js) scales the sway; 1 at a gust's top
     // is the sway every plant had before, so nothing swings farther than it did.
     shader.uniforms.uGustClock = uGustClock;
+    shader.uniforms.uTownWind = uTownWind; // T-4035: the weather's wind, direction and strength
     shader.vertexShader = `attribute float aFlex;\nuniform float uWind;\nuniform float uGustClock;\n${leaves ? 'uniform float uChiLeafFlutter;\n' : ''}${GUST_GLSL}${WIND_FRAME_GLSL}`
       + shader.vertexShader.replace('#include <begin_vertex>', `
 #include <begin_vertex>

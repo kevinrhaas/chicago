@@ -157,6 +157,7 @@ const MARCH_FS = /* glsl */`
   uniform float uSunElev;       // radians
   uniform vec2 uHoleXZ;         // where the sun's line from the eye crosses the layer
   uniform float uHoleR;
+  uniform float uHoleK;         // T-4035: 1 keeps the sun clear; 0 (an overcast) does not
   uniform float uBase, uTop, uCoverage, uPuff, uFlat, uDensity, uSeed, uWisp;
   uniform float uSteps;
   uniform float uVis;           // haze visibility, m
@@ -177,7 +178,7 @@ const MARCH_FS = /* glsl */`
     float c = a * 0.65 + b * 0.35;
     // The sun is kept clear: no cloud stands between it and the eye. The gap's edge
     // is the field's own noise, so it reads as a break in the cloud, not a circle.
-    float hole = smoothstep(uHoleR, uHoleR * 2.0, length(xz - uHoleXZ) * (0.75 + 0.5 * b));
+    float hole = mix(1.0, smoothstep(uHoleR, uHoleR * 2.0, length(xz - uHoleXZ) * (0.75 + 0.5 * b)), uHoleK);
     return sat(remap(c, 1.0 - uCoverage * 1.25, 1.0, 0.0, uWeatherK)) * hole;
   }
 
@@ -354,6 +355,7 @@ export const SKY_UNIFORMS_GLSL = /* glsl */`
   uniform vec4 uCloudTexel;     // 1/w, 1/h, w, h of the sky picture
   uniform float uCloudCubic;    // 1: a cubic B-spline look-up (a smaller picture)
   uniform vec3 uCloudFire;      // T-3921: a fire under the clouds: x, z, strength
+  uniform float uCloudSunGap;   // T-4035: 1 thins cloud off the disc; 0 under an overcast
   // The fire's light on a cloud base straight over its heat at full strength, in the
   // sky's exposed units: about the burning district's own sky glow (city-fire.js).
   const float CHI_FIRE_K = 0.45;
@@ -414,7 +416,7 @@ export const SKY_COMPOSITE_GLSL = /* glsl */`
 				}
 				// And whatever drifts toward the disc between two pictures thins away
 				// within two degrees of it: the town is in full sun, so the sun is clear.
-				float chiNear = smoothstep( 0.99920, 0.99985, dot( direction, vSunDirection ) );
+				float chiNear = uCloudSunGap * smoothstep( 0.99920, 0.99985, dot( direction, vSunDirection ) );
 				chiC = mix( chiC, vec4( 0.0, 0.0, 0.0, 1.0 ), chiNear );
 				chiC = mix( vec4( 0.0, 0.0, 0.0, 1.0 ), chiC, uCloudOn );
 				chiOut = chiOut * chiC.a + chiC.rgb * uCloudGain;
@@ -543,8 +545,30 @@ export function cloudSkyUniforms() {
     uCloudTexel: { value: new THREE.Vector4(1, 1, 1, 1) },
     uCloudCubic: { value: 0 },
     uCloudFire: { value: new THREE.Vector3() },
+    uCloudSunGap: { value: 1 },
   };
   return SHARED_UNIFORMS;
+}
+
+/**
+ * T-4035: the season's field as the weather's cover makes it. 'fair' is the season's own
+ * (L-sky-clouds-3900); 'clear' keeps a few clouds; 'broken' covers most of the sky; an
+ * 'overcast' is a low, flat, dense deck over the sun. Reconstructed (L-weather-auto-4035).
+ */
+export function cloudLook(regime, cover = 'fair') {
+  switch (cover) {
+    case 'clear': return { ...regime, coverage: regime.coverage * 0.45, wisp: Math.max(regime.wisp, 0.5) };
+    case 'broken': return { ...regime, coverage: Math.max(0.64, regime.coverage + 0.24), flat: Math.max(regime.flat, 0.3) };
+    case 'overcast': return { ...regime, base: 1000, top: Math.max(1900, regime.top - 600), coverage: 0.96,
+      puff: 0.3, flat: 0.9, density: regime.density * 1.5, wisp: 0.1, sunClear: false };
+    default: return regime;
+  }
+}
+/** A wind FROM `from` degrees at `mps` (m/s at the ground), as the field's drift [east, south]
+ *  at the clouds' height, where it blows about half again as hard. */
+export function cloudWind({ mps = 0, from = 225 } = {}) {
+  const a = from * DEG, k = Math.max(1, mps) * 1.5;
+  return [-Math.sin(a) * k, Math.cos(a) * k];
 }
 
 /** Meteorological season of a 'YYYY-MM-DD'. */
@@ -628,7 +652,7 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
       uNoise: { value: nt }, uSkyCube: { value: cubeRT.texture },
       uEye: { value: new THREE.Vector3() }, uField: { value: new THREE.Vector2() },
       uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunRad: { value: new THREE.Vector3(1, 1, 1) },
-      uSunElev: { value: 0.5 }, uHoleXZ: { value: new THREE.Vector2() }, uHoleR: { value: 900 },
+      uSunElev: { value: 0.5 }, uHoleXZ: { value: new THREE.Vector2() }, uHoleR: { value: 900 }, uHoleK: { value: 1 },
       uBase: { value: 1500 }, uTop: { value: 3000 }, uCoverage: { value: 0.35 },
       uPuff: { value: 1 }, uFlat: { value: 0 }, uDensity: { value: 0.04 }, uWisp: { value: 0.45 },
       uSeed: { value: seedOf(seed) }, uSteps: { value: quality.steps },
@@ -692,19 +716,26 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
   let fade = 0;               // 0..1, the cross-fade to the marched picture
   let sunDirty = true;
   const sun = { dir: new THREE.Vector3(0, 1, 0), elevDeg: 45, exposure: 1 };
+  let sunDate = '';
   const stats = { noiseMs, builds: 0, slices: 0, syncBuilds: 0, lastSyncMs: 0 };
   const _eye = new THREE.Vector3();
   const lastEye = new THREE.Vector3(Infinity, 0, 0);
 
+  // T-4035: Settings › Weather's cloud and wind (weather.js), or null for the season's own.
+  let weatherCloud = null;
   function setRegime(date) {
     regime = CLOUD_REGIMES[cloudSeasonOf(date)] ?? CLOUD_REGIMES.summer;
-    wind = new THREE.Vector2(...regime.wind);
+    const look = weatherCloud ? cloudLook(regime, weatherCloud.cover) : regime;
+    wind = weatherCloud?.wind ? new THREE.Vector2(...weatherCloud.wind) : new THREE.Vector2(...regime.wind);
     const m = marchMat.uniforms;
-    m.uBase.value = regime.base; m.uTop.value = regime.top;
-    m.uCoverage.value = regime.coverage; m.uPuff.value = regime.puff;
-    m.uFlat.value = regime.flat; m.uDensity.value = regime.density;
-    m.uWisp.value = regime.wisp;
-    U.uCloudMid.value = regime.base + (regime.top - regime.base) * 0.3;
+    m.uBase.value = look.base; m.uTop.value = look.top;
+    m.uCoverage.value = look.coverage; m.uPuff.value = look.puff;
+    m.uFlat.value = look.flat; m.uDensity.value = look.density;
+    m.uWisp.value = look.wisp;
+    // An overcast hides the sun: no clear gap round it, and its shadow is everywhere.
+    m.uHoleK.value = look.sunClear === false ? 0 : 1;
+    U.uCloudSunGap.value = m.uHoleK.value;
+    U.uCloudMid.value = look.base + (look.top - look.base) * 0.3;
   }
 
   /** The sky alone (no clouds, no disc) into the little cube. */
@@ -871,6 +902,20 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
       const u = U.uCloudFire.value;
       if (f && f.k > 0) u.set(f.x, f.z, f.k); else if (u.z !== 0) u.set(0, 0, 0);
     },
+    /**
+     * T-4035: the weather's cloud ('clear' | 'fair' | 'broken' | 'overcast') and the wind
+     * at the clouds ({ mps, from } in m/s and degrees it blows FROM), or null for the
+     * season's own sky. A new cover marches a whole new picture at once, as an hour does.
+     */
+    setWeather(w) {
+      const next = w ? { cover: w.cover ?? 'fair', wind: w.wind ? cloudWind(w.wind) : null } : null;
+      const key = (o) => (o ? `${o.cover}|${o.wind?.map((v) => v.toFixed(1)).join(',')}` : '');
+      if (key(next) === key(weatherCloud)) return;
+      weatherCloud = next;
+      setRegime(sunDate);
+      // A new drift would jump the shown picture along: march afresh, as a new hour does.
+      sunDirty = true;
+    },
     /** T-3921: the shadows on the town alone (the cost harness's `cloudShade`). */
     get shadows() { return shadowsOn; },
     set shadows(v) { shadowsOn = !!v; if (!shadowsOn) shade.chiShadeP.value.w = 0; },
@@ -881,6 +926,7 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
     setSun({ dir, elevDeg, date, exposure }) {
       sun.dir.copy(dir); sun.elevDeg = elevDeg;
       if (exposure !== undefined) sun.exposure = exposure;
+      sunDate = date;
       setRegime(date);
       sunDirty = true;
     },

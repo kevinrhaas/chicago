@@ -1,0 +1,27 @@
+{
+  "id": "ncei_normals_1991_2020_chicago_ohare",
+  "type": "dataset",
+  "citation": "NOAA National Centers for Environmental Information. U.S. Climate Normals 1991-2020: hourly and monthly normals for Chicago O'Hare International Airport, Illinois (GHCN station USW00094846). Asheville, NC: NOAA NCEI, 2021.",
+  "author": "NOAA National Centers for Environmental Information",
+  "date": "2021",
+  "describes_date": "1991-2020, Chicago's climate by day of year and hour",
+  "repository": "ncei.noaa.gov",
+  "url": "https://www.ncei.noaa.gov/products/land-based-station/us-climate-normals",
+  "locator": "Data access service datasets normals-hourly-1991-2020 (HLY-TEMP-NORMAL, HLY-TEMP-10PCTL, HLY-TEMP-90PCTL, HLY-CLOD-PCTCLR/FEW/SCT/BKN/OVC, HLY-WIND-AVGSPD, HLY-WIND-1STDIR, HLY-WIND-VCTDIR) and normals-monthly-1991-2020 (MLY-PRCP-NORMAL, MLY-PRCP-AVGNDS-GE001HI/GE010HI/GE050HI, MLY-SNOW-AVGNDS-GE001TI), station USW00094846.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "A work of the United States government; public domain.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-06 (T-4035) from the NCEI data access service by tools/derive_weather_climate.py --fetch; the fields used are cached in data/weather/raw/.",
+  "note": "Modern normals (1991-2020) at an airport 23 km north-west of the Loop. The 19th-century city was somewhat cooler and its lake-shore station windier; these stand for the likely weather of a day of the year when no record of that day exists, never for that day's own weather (liberty L-weather-auto-4035).",
+  "what_it_supplies": [
+    "the normal temperature at each hour of each day, with its 10th and 90th percentiles",
+    "how often an hour is clear, few, scattered, broken or overcast",
+    "the mean wind speed and the most frequent wind direction at each hour",
+    "the days per month with 0.01, 0.10 and 0.50 in of precipitation and with 0.1 in of snowfall"
+  ],
+  "what_it_does_not_supply": [
+    "the weather on any particular day before 1991, or in the 19th century"
+  ]
+}

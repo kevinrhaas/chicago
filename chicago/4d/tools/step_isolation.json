@@ -4107,6 +4107,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/derive_weather_climate.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/docx_text.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -6150,6 +6154,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_figure_pick.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_fire_clock.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7086,6 +7094,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_landmark_bare_walls.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_landmark_clearance.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -7278,6 +7290,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_person_attention.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_person_card.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7418,6 +7434,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_quay_access_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_rail_geometry_lifecycle.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7490,6 +7510,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_seat_plain.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_second_fort_commandants_gallery.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -7515,6 +7539,10 @@
       "wrote_ignored": []
     },
     "tools/test_shared_images.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_sharpen.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7855,6 +7883,10 @@
       "wrote_ignored": []
     },
     "tools/test_walkup_card.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_weather.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

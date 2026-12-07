@@ -1,0 +1,23 @@
+{
+ "structure_id": "wrights_stable_1871",
+ "scene": "1871",
+ "source_id": "andreas_1885_v2_wrights_livery_stables_plate",
+ "photo": "../../sources/assets/landmarks_1871_t4024/andreas_1885_v2_p740_wrights_livery_stables.jpg",
+ "image_px": [
+  810,
+  620
+ ],
+ "principal_px": [
+  405.0,
+  481.95
+ ],
+ "focal_px": 5059.16,
+ "eye": [
+  -72.07,
+  238.34,
+  1.7
+ ],
+ "yaw_deg": 158.77,
+ "sky": "overcast",
+ "solve": "Fitted by T-4024 to Andreas's engraving 'WRIGHT'S LIVERY STABLES.' (vol. 2, p. 740), cropped from the Internet Archive's page image (historyofchicago02andr, leaf n771) and committed at 810 x 620 px. The view is from the north-west, across the corner of State and Kinzie Streets, the front to Kinzie Street receding to the left and the side to State Street to the right. A level camera with its eye fixed at 1.7 m and its principal point on the crop's centre column was solved by least squares on ten points (the corner's foot and cornice, the five windows of the front's right-hand group, the centre pavilion's two edges and the side's far end at the picture's edge), with the cornice held at 14.5 m (reconstructed: three storeys of the period) and the windows' places, the pavilion's and the side's length free. It returns the windows at about 1.7 m centres, the pavilion 4 m wide 10.3 m from the corner, and the side about 30 m long to the picture's edge. Residuals up to 1 px. UNCERTAINTY: high; the engraving is drawn, not photographed, its sizes scale with the reconstructed height, and the camera stands far off (a long lens), as the drawing's flat front and open side require."
+}

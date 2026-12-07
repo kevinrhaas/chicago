@@ -1,8 +1,8 @@
-== title @d212c407
-Cada edificio modelado hasta ahora
+== title @96147b0b
+Prairie Avenue, casa por casa
 
-== premise @fc8f6027
-Recorre cada edificio de Prairie Avenue modelado en detalle hasta ahora, del más detallado al menos, agrupados zona por zona. Crece a medida que se construyen más edificios.
+== premise @1c9949e0
+Pasea por Prairie Avenue frente a sus grandes casas, una tras otra, y abre la ficha de cada una para ver quién vivía allí.
 
 == opening @46ffec17
 RECORRIDO: LO CONSTRUIDO HASTA AHORA. Los 50 más detallados de los 110 edificios de Prairie Avenue modelados más allá de su primer modelo aproximado, en 1 zona. Un recorrido tiene 50 paradas, así que 60 edificios menos detallados esperan fuera de él hasta que ganen detalle. Del más detallado al menos, una zona a la vez, para que la ruta no vuelva sobre sus pasos. Se reescribe a partir de los registros de los edificios cada vez que uno gana detalle.
@@ -160,8 +160,8 @@ Elbridge Keith House, 1900 de Prairie. DETALLE 3/5: una construcción de kit com
 == ending finish @40d89a39
 Fin del recorrido hasta ahora. A medida que se construyan más edificios se irán sumando a él, en su lugar según su detalle y su zona.
 
-== keepsake title @9597f67c
-Registro de construcción de Prairie Avenue
+== keepsake title @d7bf519f
+Un paseo por Prairie Avenue
 
-== keepsake text @d934a507
-Una nota de los edificios modelados en detalle cuando lo recorriste; un registro del proyecto, no un artefacto histórico.
+== keepsake text @3edbae32
+Una nota de las casas por las que pasaste en Prairie Avenue; un recuerdo de tu paseo, no un artefacto histórico.

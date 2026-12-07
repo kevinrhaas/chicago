@@ -1,0 +1,41 @@
+{
+  "structure_id": "haven_school_1871",
+  "view": "andreas_p107",
+  "glb": "assets/gltf/haven_school_1871__school_1871.glb",
+  "glb_sha256": "a1e5735b325b23eb14120bbcf51109f5a6b3df98618e6d846f63ba8867c656bf",
+  "camera_sha256": "85eb8a1f3c6d3b832758da549788d1a2168876d334eabaf991bd759e6edd6700",
+  "photo_sha256": "4807713ea2fe983cc1b0da0960667686c7964642a626d5810c3e87f451b25202",
+  "side_by_side": "docs/RESEARCH/photo-match/haven_school_1871/andreas_p107-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The school-house's front and side, three storeys of round-headed windows over a low basement to the bracketed cornice at 13 m, and the mansard roof with its arched dormers, stand where the engraving draws them through the solved camera; the side's seven bays set its depth.",
+      "status": "fixed"
+    },
+    {
+      "what": "The gabled pavilion on the front with its round window, the school's name lettered under it, the capped pedestals on its piers, its doorway with paired windows over it and the small arched lantern on the roof's corner stand where the engraving draws them.",
+      "status": "fixed"
+    },
+    {
+      "what": "The pavilion's gable is drawn with curved shoulders where the model has a plain gable, the part of the front right of the pavilion is drawn set back in shadow where the model keeps it in one plane, and the quoins, the entrance porch's hood and the window hoods' carving are left out.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The date cut under the name reads '1961', a slip of the engraver's; it is left off.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The engraving is black and white; the walls are built in red brick and the roof in slate (reconstructed).",
+      "status": "not shown"
+    },
+    {
+      "what": "The back and the far side are not in the engraving (reconstructed); the front's 22-m width is reconstructed and the rest is scaled on it.",
+      "status": "not shown"
+    },
+    {
+      "what": "The children at play and the trees belong to the yard, not to this record.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}
