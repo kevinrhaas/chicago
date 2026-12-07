@@ -157,9 +157,19 @@ export function streetVariants(config, voice) {
  * before that, so plan() can tell a clip voiced from the figures (still up to date until
  * voices.json `respeak_numbers` asks for them again) from one whose words changed.
  */
-export function said(performed) {
-  const spoken = speakNumbers(performed);
-  return { spoken, spoken_sha256: sha(spoken), spoken_plain_sha256: sha(performed) };
+export function said(performed, words = SAY) {
+  const plain = pronounce(performed, words);
+  const spoken = speakNumbers(plain);
+  return { spoken, spoken_sha256: sha(spoken), spoken_plain_sha256: sha(plain) };
+}
+
+/** data/narration/say.json: names respelled for the voice (the owner, 2026-12-07: Ouilmette said
+ *  the French way). A respelled line's plain performance changes, so it is voiced again. */
+export const SAY = (() => { try { return read(path.join(ROOT, 'data/narration/say.json')).words ?? {}; } catch { return {}; } })();
+export function pronounce(text, words = SAY) {
+  let out = text;
+  for (const [name, as] of Object.entries(words)) out = out.replace(new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=s?\\b)`, 'g'), as);
+  return out;
 }
 
 /** Every script of the configured jaunts, with its words' key and its clip's index key. A

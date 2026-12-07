@@ -10,7 +10,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { narrationScripts, openingScript, textKey, clipFor, clipKey, silentWav, createNarration, NARRATOR, NARRATORS, DEFAULT_NARRATOR, normalNarrator, VOICE, voiceLevel } from '../renderers/web/js/narration.js';
 import { echoOf } from '../renderers/web/js/asks.js';
-import { loadConfig, scriptsFor, voiceFor, plan, voice, synthesize, verify, ROOT, spokenWords, sameWords, loadDirection, directionProblems, styleProblems, loadDirectionFile, quota, quotaLine, jauntEntries, jauntIds, takeWithin, cutMp3, trimClips, loadTrims, streetTag, streetVariants, talesToVoice, said, respeaks } from './narrate_jaunts.mjs';
+import { loadConfig, scriptsFor, voiceFor, plan, voice, synthesize, verify, ROOT, spokenWords, sameWords, loadDirection, directionProblems, styleProblems, loadDirectionFile, quota, quotaLine, jauntEntries, jauntIds, takeWithin, cutMp3, trimClips, loadTrims, streetTag, streetVariants, talesToVoice, said, respeaks, pronounce, SAY } from './narrate_jaunts.mjs';
 import { speakNumbers, misreadNumbers, paired, ordinal } from './speak_numbers.mjs';
 
 const sha = s => createHash('sha256').update(s).digest('hex');
@@ -1136,6 +1136,20 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
   assert.equal(fresh.spoken, s.spoken, 'a new clip is voiced with its figures written as said');
   const re = { ...index, clips: { [s.key]: { ...index.clips[s.key], spoken_sha256: s.spoken_sha256 } } };
   assert.deepEqual(plan([s], { ...config, respeak_numbers: true }, re).todo, [], 'once said right, it is current');
+}
+{
+  // The owner, 2026-12-07: Ouilmette is said the French way. say.json respells it for the voice
+  // only, and a line it changes is voiced again without asking (its plain performance changed).
+  assert.equal(SAY.Ouilmette, 'Wilmette');
+  assert.equal(pronounce("[warmly] Antoine Ouilmette's cabin; the Ouilmettes came in 1790."), "[warmly] Antoine Wilmette's cabin; the Wilmettes came in 1790.");
+  assert.equal(pronounce('Ouilmettesque'), 'Ouilmettesque', 'whole words only');
+  const config = { ...loadConfig(), narrators: { essayist: { voice: 'AAAAAAAAAAAAAAAAAAAA', label: 'Cultivated Essayist' } } };
+  const text = 'Antoine Ouilmette kept the house north of the river.', k = sha(text);
+  const s = { part: 'opening', id: 'opening', speaker: NARRATOR, narrator: 'essayist', jaunt: 'j', text, text_sha256: k, key: clipKey(k, NARRATOR, 'essayist'), ...said(text) };
+  const v = voiceFor(config, NARRATOR, null, 'essayist');
+  const old = { version: 1, clips: { [s.key]: { text_sha256: k, settings_sha256: v.settings_sha256, spoken_sha256: sha(text) } } };
+  assert.equal(plan([s], config, old).todo.length, 1, 'a clip that said oily-met is voiced again');
+  assert.ok(Object.keys(SAY).every(name => /^[A-Z][\w' -]+$/.test(name)), 'say.json keys are names');
 }
 
 console.log('NARRATION PASS — one script for app and voicer, keyed by its words; only changed words or voices are voiced; the index only grows; the player follows, queues, ducks and stops on mute, and says who is speaking and how loud');

@@ -235,7 +235,13 @@ still found by the panel's words. Every new recording is said this way. A clip a
 from the figures stays current until `respeak_numbers` in voices.json asks for it again: `true`
 (all), `"misread"` (those with a house number before its street or a day before its month), a
 list of jaunt ids, or `{ "misread": true, "jaunts": [...] }`. That is spending, so it is set
-only on the owner's word.
+only on the owner's word. The owner chose `"misread"` (2026-12-07); it goes jaunt by jaunt as
+credits allow, the Glessner jaunts first, then prairie-built-so-far, battle-of-fort-dearborn,
+killing-of-jean-lalime, prairie-ghosts-at-night, prairie-architects (largest first).
+
+Names are respelled for the voice in `data/narration/say.json` (the owner, 2026-12-07:
+Ouilmette said the French way, "Wilmette", not "oily-met"). A respelled line is voiced again on
+the next run without asking, since its plain performance changed.
 
 ### Street talk — T-3812 (2026-11-27)
 

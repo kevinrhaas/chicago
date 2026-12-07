@@ -17,6 +17,22 @@
   "max_chars_per_run": 250000,
   "concurrency": 4,
   "quota_reserve": 2000,
+  "respeak_numbers": {
+    "$comment": "T-4050, the owner 2026-12-07 chose re-voicing the clips where a house number or a day-first date was misread (898 clips, ~592k characters), as credits allow. With 28,843 credits: Charles's new lines and the Ouilmette respelling (always re-voiced) and the two Glessner jaunts' misread clips first (~57k characters). Next batches by adding jaunt ids here: prairie-built-so-far, battle-of-fort-dearborn (all tellings), killing-of-jean-lalime, prairie-ghosts-at-night, prairie-architects ... (docs/AUDIO.md). Drop `jaunts` to re-voice every misread clip.",
+    "misread": true,
+    "jaunts": [
+      "glessner-household-tour",
+      "glessner-household-tour-grades-3-5",
+      "glessner-household-tour-grades-9-10",
+      "glessner-household-tour-grades-11-12",
+      "glessner-household-tour-adults",
+      "frances-glessner-lee",
+      "frances-glessner-lee-grades-3-5",
+      "frances-glessner-lee-grades-9-10",
+      "frances-glessner-lee-grades-11-12",
+      "frances-glessner-lee-adults"
+    ]
+  },
   "jaunts": [
     "glessner-household-tour-grades-3-5",
     { "id": "battle-of-fort-dearborn", "narrators": ["essayist"] },
