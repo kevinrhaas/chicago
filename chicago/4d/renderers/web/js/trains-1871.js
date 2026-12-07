@@ -49,6 +49,7 @@
  * the visitor sits in is not drawn from outside while the eye is inside it (`setInside`).
  */
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createFireMap, minutesOf } from './fire-map.js';
 import { weather, spokedWheelGeometry } from './weathering.js';
@@ -445,7 +446,7 @@ function letteringAtlas(roads, doc = globalThis.document) {
     c.font = `bold ${Math.round(ch * 0.58)}px Georgia, 'Times New Roman', serif`;
     c.fillText(r.initials, 2 * cw + cw / 2, y + 2, cw * 0.9);
   });
-  const t = new THREE.CanvasTexture(canvas);
+  const t = paintedOnce(new THREE.CanvasTexture(canvas));
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return { texture: t, cols: COLS, rows: roads.length };
 }
@@ -554,7 +555,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     const c = cv.getContext('2d'), g = c.createRadialGradient(32, 32, 2, 32, 32, 31);
     g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.5, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
     c.fillStyle = g; c.fillRect(0, 0, 64, 64);
-    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+    const t = paintedOnce(new THREE.CanvasTexture(cv)); t.colorSpace = THREE.SRGBColorSpace; return t;
   })();
   const smokeGeom = new THREE.PlaneGeometry(1, 1);
   const puffAlpha = new THREE.InstancedBufferAttribute(new Float32Array(smokeCap), 1);

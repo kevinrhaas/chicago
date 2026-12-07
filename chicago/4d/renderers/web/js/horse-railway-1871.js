@@ -47,6 +47,7 @@
  *   warped one (arches, bends and twists, seeded by the piece) stands in it.
  */
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -770,7 +771,7 @@ function letteringTexture(company, service, px, doc = globalThis.document) {
   c.strokeRect(px * .01, h * .04, px * .98, h * .42);
   c.font = `bold ${Math.round(h * .27)}px Georgia, 'Times New Roman', serif`;
   c.fillText(service.board, px / 2, h * .76, px * .9);
-  const t = new THREE.CanvasTexture(canvas);
+  const t = paintedOnce(new THREE.CanvasTexture(canvas));
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
 }

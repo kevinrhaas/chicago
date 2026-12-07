@@ -34,6 +34,7 @@
  * Tunnel) are L-1871-tunnels-crib-3887.
  */
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { createTunnelWalk, profileAt, frameOf, tunnelCrowd, fireMinute, cribPentagon,
   MOUTH_H_M, NEWEL_R, STAIR_STEPS, TOP_LANDING_RAD } from './tunnels-1871-walk.js';
 import { paintSurface } from './street-surfaces-1871.js';
@@ -665,7 +666,7 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
   // ---------------------------------------------------------------- materials and meshes
   const textures = [];
   const tex = (c, rx, ry, srgb = true) => {
-    const t = new THREE.CanvasTexture(c);
+    const t = paintedOnce(new THREE.CanvasTexture(c));
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4;
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     textures.push(t);

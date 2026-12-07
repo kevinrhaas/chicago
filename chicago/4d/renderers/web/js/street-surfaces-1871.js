@@ -55,6 +55,7 @@
  * Lake and Clark streets), not copied from them.
  */
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { resolveBases } from './scene-loader.js';
 
 function rng(seed) {
@@ -673,7 +674,7 @@ function addYardPatches(material, lots = null) {
 function tileTextures(kind, px, anisotropy, made, textures) {
   if (made.has(kind)) return made.get(kind);
   const { color, height } = paintSurface(kind, px);
-  const map = new THREE.CanvasTexture(color), bump = new THREE.CanvasTexture(height);
+  const map = paintedOnce(new THREE.CanvasTexture(color)), bump = paintedOnce(new THREE.CanvasTexture(height));
   const repeat = 2 / SURFACES[kind].metres; // UVs: one unit to two metres
   for (const t of [map, bump]) {
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = anisotropy;
@@ -1013,7 +1014,7 @@ export function dressStreetSurfaces(meshes, { walkSurfaces = [], heights = {}, d
   let grime = null; // painted on first need, as the tiles are (no canvas before a paved street)
   const grimeTexture = () => {
     if (grime) return grime;
-    grime = new THREE.CanvasTexture(paintGrime(px / 2));
+    grime = paintedOnce(new THREE.CanvasTexture(paintGrime(px / 2)));
     grime.wrapS = grime.wrapT = THREE.RepeatWrapping; grime.anisotropy = anisotropy;
     grime.colorSpace = THREE.NoColorSpace; // a multiplier, read as data
     textures.push(grime);

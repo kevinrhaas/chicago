@@ -39,6 +39,7 @@
  */
 
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { ktx2Beside, loadSheet } from './ktx2.js';
 import {
   PRAIRIE_FRAGMENT, WORLD_POS_VERT, prairieTexture, SWARD_HEAD, swardTexture, swardUniforms, variationUniforms,
@@ -277,7 +278,7 @@ export async function createGroundStrip({ terrain, assetBase, problems = [] } = 
   const c = document.createElement('canvas');
   c.width = mask.w; c.height = mask.h;
   c.getContext('2d').putImageData(new ImageData(mask.data, mask.w, mask.h), 0, 0);
-  const maskTex = new THREE.CanvasTexture(c);
+  const maskTex = paintedOnce(new THREE.CanvasTexture(c));
   maskTex.colorSpace = THREE.NoColorSpace;
   maskTex.wrapS = maskTex.wrapT = THREE.ClampToEdgeWrapping;
   const prairie = prairieTexture();
@@ -287,7 +288,7 @@ export async function createGroundStrip({ terrain, assetBase, problems = [] } = 
   const gc = document.createElement('canvas');
   gc.width = gc.height = GRIT_TILE_PX;
   gc.getContext('2d').putImageData(new ImageData(gritData, GRIT_TILE_PX, GRIT_TILE_PX), 0, 0);
-  const gritTex = new THREE.CanvasTexture(gc);
+  const gritTex = paintedOnce(new THREE.CanvasTexture(gc));
   gritTex.colorSpace = THREE.NoColorSpace;
   gritTex.wrapS = gritTex.wrapT = THREE.RepeatWrapping;
   gritTex.anisotropy = 4;

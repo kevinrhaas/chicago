@@ -325,7 +325,7 @@ if (part('1835')) {
       });
       return out;
     };
-    return { error: a.error ?? null, census: a.uploadRelease,
+    return { error: a.error ?? null, census: a.uploadRelease, canvases: a.canvasRelease ?? null,
       frontage: drawn('frontage'), enclosures: drawn('enclosures'), terrain: drawn('terrain') };
   });
   check('phone: 1835 boots with no page error', !state.error && errors.length === 0,
@@ -344,6 +344,11 @@ if (part('1835')) {
     JSON.stringify(state.enclosures));
   check('phone: drawn ground tiles are released', state.terrain.released > 0,
     JSON.stringify(state.terrain));
+  // T-4036: a painted texture's canvas goes once uploaded (canvas-release.js), counted for crash-guard.
+  check('phone: painted canvases are let go once uploaded, and none was cloned or uploaded again after',
+    state.canvases?.enabled === true && state.canvases.released > 0 && state.canvases.late === 0
+      && state.canvases.reuploaded === 0,
+    JSON.stringify(state.canvases));
 
   // 2. A tap on each layer, aimed at through the bounding spheres they keep
   // (T-2572); the buildings below (T-2573).

@@ -20,6 +20,7 @@
  * docs/LIBERTIES.md (L-night-lights-3332).
  */
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { captureHooks, registerPatch } from './batch-material.js';
 import { onDaylight, minutesOf } from './time-of-day.js';
 
@@ -148,7 +149,7 @@ export function glowTexture(size = 64, inner = 0.0) {
   grad.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = grad;
   g.fillRect(0, 0, size, size);
-  const t = new THREE.CanvasTexture(c);
+  const t = paintedOnce(new THREE.CanvasTexture(c));
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }

@@ -39,6 +39,7 @@
  */
 
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { LEVELS } from './confidence.js';
 import { flownFlags, flagMount } from './flag-anchors.js';
 
@@ -396,7 +397,7 @@ export function createFlags({ registry, buildings, confidence = null, problems =
     const staffH = axis.y - foot.y;
     const { radius, fly, hoist } = mount;
 
-    const tex = new THREE.CanvasTexture(paintFlag(flag.pattern, { seed: flag.id.length * 7919, hoistToFly: hoist / fly }));
+    const tex = paintedOnce(new THREE.CanvasTexture(paintFlag(flag.pattern, { seed: flag.id.length * 7919, hoistToFly: hoist / fly })));
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 4;
     // Wool is matte with a soft sheen at grazing light, never a gloss: the

@@ -41,6 +41,7 @@
  * Every piece is reconstructed: docs/LIBERTIES.md L-1871-lots-3895.
  */
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { patchSeason } from './season.js';
 import { packGardenWind, patchGardenWind } from './garden-wind.js';
@@ -116,7 +117,7 @@ function canvas(w, h) {
 let seed = 1;
 const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 function tex(c, { repeat = true, srgb = true } = {}) {
-  const t = new THREE.CanvasTexture(c);
+  const t = paintedOnce(new THREE.CanvasTexture(c));
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;

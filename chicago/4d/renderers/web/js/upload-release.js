@@ -118,6 +118,15 @@ export function noteReleasedLevels(bytes) {
   census.compressedBytes += bytes;
 }
 
+/**
+ * T-4036: canvas-release.js let go of one painted canvas (`bytes`) after its upload. Counted
+ * as a let-go picture, so a lost context reloads the page on restore (crash-guard.js).
+ */
+export function noteReleasedPicture(bytes) {
+  census.images += 1;
+  census.imageBytes += bytes;
+}
+
 function release(attr, drop = dropArray) {
   if (!attr || !attr.array || attr.userData?.uploadReleased) return;
   if (attr.usage !== THREE.StaticDrawUsage) return;
