@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3621, ts: '2026-12-07T18:17:00.105Z', date: 'Dec 7, 2026, 12:17 PM CT', title: 'Use equal year cards in the launcher', kind: 'fix',
+    items: [
+      'All six launcher tiles share the same size. The four finished years show Open, and the 1893 and 1933 fair previews show In development.',
+    ] },
   { v: 3620, ts: '2026-12-07T18:11:32.250Z', date: 'Dec 7, 2026, 12:11 PM CT', title: 'Search box in Settings finds any setting', kind: 'feature',
     items: [
       'Type a word to see matching settings from every tab at once; Enter goes to the first.',
