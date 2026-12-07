@@ -1,4 +1,17 @@
 export const CHANGELOG = [ // newest first
+  { v: 3623, ts: '2026-12-07T18:22:22.594Z', date: 'Dec 7, 2026, 12:22 PM CT', title: 'Jaunts fly in over the town; guides wait for you', kind: 'fix',
+    items: [
+      'A jaunt always rises and circles in to its first stop while the opening is read, however close you start.',
+      'Each stop\'s guide is already out and in view when you arrive.',
+      'New recordings say addresses and dates as people did: eighteen hundred Prairie Avenue, December first.',
+      'Ouilmette is said the French way, like the town named for him.',
+    ] },
+  { v: 3622, ts: '2026-12-07T18:22:22.594Z', date: 'Dec 7, 2026, 12:22 PM CT', title: 'Gardeners kneel at their beds, not on the lawn', kind: 'fix',
+    items: [
+      'People weeding kneel on one knee at a bed\'s edge with a trowel, pulling weeds by hand.',
+      'With no bed nearby, they do their other chores or walk the grounds looking the house over.',
+      'Frances and John Glessner now walk their court and look over the house.',
+    ] },
   { v: 3621, ts: '2026-12-07T18:17:00.105Z', date: 'Dec 7, 2026, 12:17 PM CT', title: 'Use equal year cards in the launcher', kind: 'fix',
     items: [
       'All six launcher tiles share the same size. The four finished years show Open, and the 1893 and 1933 fair previews show In development.',
