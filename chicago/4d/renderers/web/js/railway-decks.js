@@ -204,6 +204,8 @@ export function buildDecks({ tracks, paths, spec, terrain, maps, confidence = nu
     q.setFromEuler(e3.set(0, -pr.yaw, 0, 'YXZ'));
     m4.compose(v3.set(wx(pr.e), (pr.y0 + pr.y1) / 2, wz(pr.n)), q, s3.set(7, Math.max(1, pr.y1 - pr.y0), 7));
   });
+  // T-4009: the lists are in the instance matrices now; `update` shares this scope, so let go.
+  for (const list of [piles, caps, braces, stringers, piers]) list.length = 0;
   return {
     group, census, meshes,
     update(camera, tier) { updateCells(meshes, camera, tier); },
@@ -321,6 +323,11 @@ export function buildCribs({ edge, maps, confidence = null }) {
     merged(`railway-crib-fill:${key}`, c.stone, fillMat);
     merged(`railway-crib-top:${key}`, c.made, topMat);
   }
+  // T-4009: the cells' plain-number buffers are copied into the geometries above; `update`'s
+  // closure shares this scope, so unless they are let go of here a phone keeps them all (about
+  // 1.3 million numbers, 12 MB of its script heap) for as long as the railway stands.
+  const cellCount = cellBufs.size;
+  cellBufs.clear(); timber = null; stone = null; made = null;
   const m4 = new THREE.Matrix4(); const q = new THREE.Quaternion(); const v3 = new THREE.Vector3(); const s3 = new THREE.Vector3();
   const e3 = new THREE.Euler(); const col = new THREE.Color();
   const inst = (name, geo, m, list, place, colour = null) => {
@@ -353,7 +360,8 @@ export function buildCribs({ edge, maps, confidence = null }) {
     m4.compose(v3.set(r.e, r.y, -r.n), q, s3.set(r.s, r.s * 0.62, r.s * 0.9));
   }, (r) => col.setScalar(r.tone));
   census.piles = piles.length; census.headers = headers.length; census.riprap = rocks.length;
-  census.cells = cellBufs.size;
+  census.cells = cellCount;
+  headers.length = 0; piles.length = 0; rocks.length = 0;
   return {
     group, census, meshes,
     update(camera, tier) { updateCells(meshes, camera, tier); },
