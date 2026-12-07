@@ -6393,8 +6393,9 @@ async function boot() {
   // ---- picking ---------------------------------------------------------- //
 
   // Resolve the same frontmost object for a direct pick or a deliberate Nearby request.
-  function hitUnderAim(ndc = null, { names = true, pad = true } = {}) {
-    let hit = buildings.pickAt(ndc, camera);
+  function hitUnderAim(ndc = null, { names = true, pad = true, box = false } = {}) {
+    // `box`: the buildings answered from their boxes alone (gpu-pick.js boxPick), no draw.
+    let hit = box ? buildings.pickAtBox(ndc, camera) : buildings.pickAt(ndc, camera);
     // T-3978: which layer answered, for the Nearby menu's kinds (a building, a tree, a street …).
     let layer = 'building';
     /**
@@ -9204,8 +9205,13 @@ async function boot() {
     ...[1, 2, 3].flatMap((q) => NEARBY_SIDE_FAN.map(([x, y]) => [q, x, y])),
   ];
   let lookSeen = [], lookJob = 0, lookAt = 0;
+  // T-4009 (the owner's iPhone, 1871, 2026-12-06): a look round drew some 70 building picks in
+  // two seconds, each a pass per batch and a pixel read the GPU must finish first. On a phone
+  // the fan beside and behind asks the buildings' boxes, as the gaze probe does (T-2827); the
+  // crosshair's own pick, the one a tap would make, is still drawn.
   function lookOne(quarter, x, y) {
-    try { return hitUnderAim(nearbyNdc.set(x, y), { names: !quarter, pad: false }); } catch { return null; }
+    const box = coarse && (quarter || x || y);
+    try { return hitUnderAim(nearbyNdc.set(x, y), { names: !quarter, pad: false, box }); } catch { return null; }
   }
   function startLook() {
     const job = ++lookJob;

@@ -1,0 +1,8 @@
+{
+  "title": "1871 on phones holds about 100 MB less memory",
+  "kind": "fix",
+  "items": [
+    "Phones keep less of 1871's street trees, house lots and rail yards in memory, with nothing drawn differently.",
+    "Nearby's look around you no longer redraws the buildings beside and behind you on a phone."
+  ]
+}
