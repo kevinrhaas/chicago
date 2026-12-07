@@ -1,0 +1,8 @@
+{
+  "title": "Shorter freezes when detail or jaunt dates change",
+  "kind": "fix",
+  "items": [
+    "On low-end computers, changing between Light and Balanced detail in 1871 now pauses for seconds less.",
+    "Jaunts that turn the date, like the Battle of Fort Dearborn, restart everyone's day without a long stall."
+  ]
+}

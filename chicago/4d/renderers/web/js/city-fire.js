@@ -301,6 +301,12 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
   sidecar = (id) => fetch(new URL(`sidecars/1871/${encodeURIComponent(id)}.json`, resolveBases().dataBase)).then((r) => (r.ok ? r.json() : null)) } = {}) {
   const map = createFireMap(doc);
   const group = new THREE.Group(); group.name = 'city-fire'; parent?.add?.(group);
+  // The fire's lights live outside the group, which hides when the fire ends: a light leaving the
+  // scene changes every lit material's program, and on a low-power PC relinking them all stood
+  // the Opera House jaunt after the fire still 4.5 + 1.7 s (2026-12-07; 3.6 s with this, the rest
+  // its route). Once the fire has burned its lights stay, dark, so the city's programs keep one
+  // light setup from then on: three dark lights cost the UHD 630 about 3% of its frame rate.
+  const lightRig = new THREE.Group(); lightRig.name = 'city-fire:lights'; parent?.add?.(lightRig);
   const treeCatch = new Map();
   const kitCache = new WeakMap();
   // T-3891: the pieces that fall (fire-collapse.js), and what is heard of them (`heard().falls`).
@@ -356,11 +362,11 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     // strength the sky glow's own near the eye (`glowNear`). Kept in the scene while the fire is.
     glowLight = new THREE.DirectionalLight(0xff7e3a, 0);
     glowLight.name = 'city-fire:glow'; glowLight.castShadow = false;
-    group.add(glowLight); group.add(glowLight.target);
+    lightRig.add(glowLight); lightRig.add(glowLight.target);
     for (let i = 0; i < 2; i++) {
       const l = new THREE.PointLight(0xff8a3a, 0, 420, 2);
       l.name = `city-fire:light:${i}`; l.castShadow = false; l.visible = false;
-      lights.push(l); group.add(l);
+      lights.push(l); lightRig.add(l);
     }
     const box = new THREE.BoxGeometry(1, 1, 1); box.translate(0, 0.5, 0);
     const brick = new THREE.MeshStandardMaterial({ color: 0x3a2a22, roughness: 0.95, metalness: 0 });
@@ -502,14 +508,16 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
   }
 
   // T-3802: the named structures' records, fetched as the fire is first drawn (a few small
-  // files), so each one's mass is ready by the time its flames are laid.
+  // files), so each one's mass is ready by the time its flames are laid. Only for the named
+  // structures the town has drawn (bindNamed, below, right after the fire is built): the fire's
+  // own list also gives fates to a landmark and a context-city house, which have no record, and
+  // asking for every entry of it stood two 404s in each visit's console (2026-12-07).
   const records = new Map();
   const structureRecord = (id) => {
     if (!sidecar) return Promise.resolve(null);
     if (!records.has(id)) records.set(id, Promise.resolve().then(() => sidecar(id)).catch(() => null));
     return records.get(id);
   };
-  for (const id of Object.keys(doc?.structures ?? {})) structureRecord(id);
   /** A named structure's mass from its record's composition, or null. */
   function compositionMass(id, groundY) {
     return structureRecord(id).then((sc) => {
@@ -1265,7 +1273,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
           minute = null;
           restoreCity();
           fx?.clear(); plume?.clear();
-          for (const l of lights) { l.visible = false; l.intensity = 0; }
+          for (const l of lights) l.intensity = 0;
           if (glowLight) glowLight.intensity = 0;
           if (sky) sky.visible = false;
           if (chimneys) chimneys.count = 0;
@@ -1511,7 +1519,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       sky?.geometry.dispose(); sky?.material.dispose();
       chimneys?.geometry.dispose(); chimneys?.material.dispose();
       goods?.dispose(); collapse?.dispose();
-      group.removeFromParent();
+      group.removeFromParent(); lightRig.removeFromParent();
     },
   };
   group.visible = false;

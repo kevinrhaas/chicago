@@ -1531,7 +1531,12 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     for (const geometry of geometries) geometry.dispose();
     for (const material of materials) material.dispose();
     for (const texture of textures) { texture.dispose(); texture.source?.data?.close?.(); }
-    depthMaterials.clear(); collisions.clear(); tiles.clear(); floors.clear(); treeStems.length=0; group.clear();
+    depthMaterials.clear(); collisions.clear(); tiles.clear(); floors.clear(); treeStems.length=0;
+    // Not group.clear(): Object3D.remove splices each child off the front of the list, so clearing
+    // the city's thousands of meshes was quadratic, about 1.2 s of a detail switch on a low-power PC
+    // (2026-12-07). The children are let go in one pass instead.
+    const children=group.children; group.children=[];
+    for (const child of children) { child.parent=null; child.dispatchEvent({ type:'removed' }); }
   };
   return out;
 }

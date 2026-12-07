@@ -159,6 +159,12 @@ export const LEAVE_S = 4;
 /** How many Ask for <name> a door offers at once. */
 export const ASK_PAGE = 6;
 const HEAD_M = 1.6;
+/** Milliseconds of new days begun in one frame (Bill's PC, 2026-12-07): the Battle of Fort
+ * Dearborn jaunt turns the date, every person's day begins again at once and each one's walk is
+ * planned on the route grid inside that frame: 3.2 s of a 6.8 s stand-still on a UHD 630 (its
+ * worst frame 6.1 s, 4.4 s with this). Past this budget the rest begin on the frames after, a few
+ * frames late, as no one sees. */
+const ENTER_BUDGET_MS = 12;
 /** T-3554: two in a chat face each other to within this many degrees. */
 export const FACE = Object.freeze({ slack_deg: 20 });
 /** T-3504: a talk's ring: neighbours GAP_M apart, never nearer the middle than MIN_R_M; a knot
@@ -2554,6 +2560,8 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       const h = hour();
       const today = date();
       frame++;
+      const enterUntil = performance.now() + ENTER_BUDGET_MS;
+      let entered = 0;
       byKnot = new Map();
       for (const p of people) {
         const k = p.round?.knot;
@@ -2617,7 +2625,10 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
           } else span = p.override.span;
         }
         if (!span) continue;
-        if (span !== p.span) enter(p, span);
+        if (span !== p.span) {
+          if (entered > 0 && performance.now() > enterUntil) continue;   // begins next frame
+          enter(p, span); entered++;
+        }
         else if (p.round) stepRound(p);
         else if (p.mode === 'out') stepJob(p);
       }
