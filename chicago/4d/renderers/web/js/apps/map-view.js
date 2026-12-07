@@ -21,6 +21,7 @@ import { mountFireClockEntry } from '../fire-clock-entry.js';
 import { metFound, placeIndex, sceneTitle } from '../met-found.js';
 import { metFoundRow } from '../met-found-view.js';
 import { t } from '../strings/index.js';
+import '../strings/guide-me.js';
 
 export const GRADES = Object.freeze(['attested', 'inferred', 'reconstructed']);
 const GRADE_LABEL = Object.freeze({ attested: 'Attested', inferred: 'Inferred', reconstructed: 'Reconstructed' });
@@ -180,9 +181,15 @@ export function mount(el, ctx = {}) {
   const psub = make('span', 'nav-sub');
   const go = make('button', 'nav-key nav-map-go', 'Go');
   go.type = 'button';
+  // T-4031: beside Go, Guide me: the visitor walks, and the way is drawn on both maps.
+  const guideKey = make('button', 'nav-key nav-map-guide', t('guideme.map.key'));
+  guideKey.type = 'button';
+  guideKey.hidden = typeof ctx.actions?.guideTo !== 'function';
   const pk = make('span', 'nav-k', 'On the map');
   pk.setAttribute('role', 'heading'); pk.setAttribute('aria-level', '3'); // T-3671 (WCAG 1.3.1)
-  preview.append(pk, pname, psub, go);
+  const keys = make('div', 'nav-map-keys');
+  keys.append(go, guideKey);
+  preview.append(pk, pname, psub, keys);
 
   const foot = make('p', 'nav-sub nav-map-foot');
   // The preview sits right under the map, so Go is in reach at HALF on a phone.
@@ -381,6 +388,8 @@ export function mount(el, ctx = {}) {
     // A ride under way: dashed, from where you are to where it ends.
     const ride = ctx.actions?.travelRoute?.() ?? null;
     if (ride?.length) line(g, [[p.e, p.n], ...ride], [5, 4], '#f4b54f', 1.6);
+    // T-4031: Guide me's way ahead, the same line the round map draws.
+    if (ctx.actions?.guideRoute?.()?.length) navigation.drawGuide?.(g, toPx, fit.k);
     if (selected) { g.save(); ring(selected); g.lineWidth = 2.4; g.strokeStyle = '#f4b54f'; g.stroke(); g.restore(); }
     const [mx, my] = toPx(p.e, p.n);
     navigation.drawMarker(g, mx, my);
@@ -398,6 +407,7 @@ export function mount(el, ctx = {}) {
     pname.textContent = name;
     psub.textContent = [GRADE_LABEL[r.grade], `${formatDistance(Math.hypot(ce - p.e, cn - p.n), units())} away`].filter(Boolean).join(' · ');
     go.setAttribute('aria-label', `Go to ${name}`);
+    guideKey.setAttribute('aria-label', t('guideme.map.label', { place: name }));
     preview.hidden = false;
   }
 
@@ -418,6 +428,13 @@ export function mount(el, ctx = {}) {
     // On a phone the device steps down so the ride (or the arrival) is in view.
     if (ok !== false && ['half', 'full'].includes(ctx.navigator?.detent)) ctx.navigator?.dock?.();
   });
+  guideKey.addEventListener('click', () => {
+    if (!selected) return;
+    const ok = ctx.actions?.guideTo?.(selected.id);
+    // The way is drawn here and on the round map; on a phone the device steps down to show it.
+    if (ok !== false && ['half', 'full'].includes(ctx.navigator?.detent)) ctx.navigator?.dock?.();
+    last = null; paint();
+  });
   legendBtn.addEventListener('click', () => {
     legendOn = !legendOn;
     try { win.localStorage?.setItem(LEGEND_KEY, legendOn ? '1' : '0'); } catch { /* a convenience */ }
@@ -433,7 +450,8 @@ export function mount(el, ctx = {}) {
     const p = nav()?.player;
     const route = ctx.actions?.jauntRoute?.();
     const ride = ctx.actions?.travelRoute?.();
-    const key = p ? `${p.e.toFixed(1)},${p.n.toFixed(1)},${Math.round(p.bearingDeg)},${route?.at ?? ''},${route?.stops?.length ?? 0},${ride?.length ?? 0},${fit.w}x${fit.h},${foundSeen}` : '';
+    const way = ctx.actions?.guideRoute?.() ?? [];
+    const key = p ? `${p.e.toFixed(1)},${p.n.toFixed(1)},${Math.round(p.bearingDeg)},${route?.at ?? ''},${route?.stops?.length ?? 0},${ride?.length ?? 0},${way.length}:${way.at(-1)?.join(',') ?? ''},${fit.w}x${fit.h},${foundSeen}` : '';
     if (key === last) return;
     if (paint()) last = key;
   }

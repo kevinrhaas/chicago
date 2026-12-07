@@ -586,8 +586,148 @@
       "local_e": 885.0,
       "local_n": -1384.5,
       "yaw_deg": 31.6
+    },
+    {
+      "id": "start_court_house",
+      "label": "Clark and Washington, the Court House across its square",
+      "short": "The Court House",
+      "glyph": "court",
+      "local_e": 586,
+      "local_n": -399,
+      "yaw_deg": 316.7,
+      "pitch_deg": 8.5
+    },
+    {
+      "id": "start_state_street",
+      "label": "State Street north of Madison, looking toward Field, Leiter and Co.",
+      "short": "State Street",
+      "glyph": "street",
+      "local_e": 836,
+      "local_n": -470,
+      "yaw_deg": 17.6,
+      "pitch_deg": 6.9
+    },
+    {
+      "id": "start_palmer_house",
+      "label": "State and Quincy, the Palmer House on its corner",
+      "short": "The Palmer House",
+      "glyph": "mansard",
+      "local_e": 848,
+      "local_n": -905,
+      "yaw_deg": 319.5,
+      "pitch_deg": 11.1
+    },
+    {
+      "id": "start_sherman_house",
+      "label": "Clark and Randolph, the Sherman House and the horse cars",
+      "short": "The Sherman House",
+      "glyph": "mansard",
+      "local_e": 590,
+      "local_n": -262,
+      "yaw_deg": 310.6,
+      "pitch_deg": 9.2
+    },
+    {
+      "id": "start_tremont_house",
+      "label": "Lake and Dearborn, the Tremont House",
+      "short": "The Tremont House",
+      "glyph": "mansard",
+      "local_e": 699,
+      "local_n": -106,
+      "yaw_deg": 144.9,
+      "pitch_deg": 7.0
+    },
+    {
+      "id": "start_crosbys",
+      "label": "Washington Street, Crosby’s Opera House",
+      "short": "Crosby’s Opera House",
+      "glyph": "arch",
+      "local_e": 735,
+      "local_n": -399,
+      "yaw_deg": 38.2,
+      "pitch_deg": 12.0
+    },
+    {
+      "id": "start_chamber",
+      "label": "Washington and LaSalle, the Chamber of Commerce",
+      "short": "Chamber of Commerce",
+      "glyph": "court",
+      "local_e": 455,
+      "local_n": -398,
+      "yaw_deg": 137.4,
+      "pitch_deg": 12.0
+    },
+    {
+      "id": "start_grand_pacific",
+      "label": "Clark and Jackson, the new Grand Pacific Hotel",
+      "short": "The Grand Pacific",
+      "glyph": "mansard",
+      "local_e": 590,
+      "local_n": -962,
+      "yaw_deg": 301.6,
+      "pitch_deg": 9.2
+    },
+    {
+      "id": "start_clark_bridge",
+      "label": "The Clark Street bridge, looking north across the river",
+      "short": "Clark Street bridge",
+      "glyph": "bridge",
+      "local_e": 576.8,
+      "local_n": -0.6,
+      "yaw_deg": 359.2,
+      "pitch_deg": 0
+    },
+    {
+      "id": "start_river_mouth",
+      "label": "The river near its mouth, steamers and schooners at the piers",
+      "short": "The river mouth",
+      "glyph": "wharf",
+      "local_e": 1600,
+      "local_n": 60,
+      "yaw_deg": 68.7,
+      "pitch_deg": 1.9
+    },
+    {
+      "id": "start_ball_grounds",
+      "label": "Inside the White Stockings’ ball grounds in Lake Park",
+      "short": "The ball grounds",
+      "glyph": "park",
+      "local_e": 1195,
+      "local_n": -372,
+      "yaw_deg": 335,
+      "pitch_deg": 2
+    },
+    {
+      "id": "start_great_central",
+      "label": "Michigan Avenue at Lake Street, the Great Central Depot",
+      "short": "Great Central Depot",
+      "glyph": "train",
+      "local_e": 1130,
+      "local_n": -125,
+      "yaw_deg": 84.6,
+      "pitch_deg": 3.7
     }
   ],
+  "roam_starts": {
+    "default": "start_court_house",
+    "phone_default": "sunday_water_tower",
+    "ids": [
+      "start_court_house",
+      "start_state_street",
+      "start_palmer_house",
+      "start_sherman_house",
+      "start_tremont_house",
+      "start_crosbys",
+      "start_chamber",
+      "start_grand_pacific",
+      "sunday_lake_street",
+      "start_clark_bridge",
+      "start_river_mouth",
+      "start_ball_grounds",
+      "start_great_central",
+      "sunday_water_tower"
+    ]
+  },
   "layers": [
     "terrain",
     "water",

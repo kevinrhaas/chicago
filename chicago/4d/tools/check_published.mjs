@@ -93,9 +93,13 @@ const COPIES = [
   ['data/enclosures/', 'data/enclosures/'],
   // T-3332: a scene's night lights (lit windows by the hour, the lamps outside); night-lights.js reads them.
   ['data/night_lights/', 'data/night_lights/'],
+  // T-4032: the naked-eye stars; night-sky.js reads them.
+  ['data/sky/bright_stars.json', 'data/sky/bright_stars.json'],
   // T-3737: a scene's house numbers; house-numbers.js reads them.
   ['data/house_numbers/', 'data/house_numbers/'],
   ['data/tales/', 'data/tales/'],
+  // T-4033: a scene's readable documents and their pictures; readables.js and readable-card.js read them.
+  ['data/readables/', 'data/readables/'],
   // T-3812: a scene's street talk (street-talk.js); its clips are on the media host.
   ['data/street/', 'data/narration/street/'],
   ['data/reading/', 'data/reading/'], // T-3645: the cards' words at other ages

@@ -41,6 +41,7 @@
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { lightMaterial } from './figure-light.js';
 
 /** The bodies, and the seats and fittings the stage reads (vehicle-local metres). */
 export const ENGINE_BODIES = Object.freeze({
@@ -79,7 +80,8 @@ const RGB = { red: 0x7e170f, brass: 0xb48c38, nickel: 0xaeb0aa, iron: 0x1b1a19, 
 let kit = null;
 function mats() {
   if (kit) return kit;
-  const std = (c, r, m) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
+  // T-4030: the engine and its carriage catch the fire's light like the crowd (figure-light.js).
+  const std = (c, r, m) => lightMaterial(new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m }));
   kit = {
     red: std(RGB.red, 0.42, 0.12), brass: std(RGB.brass, 0.34, 0.6), nickel: std(RGB.nickel, 0.32, 0.55), iron: std(RGB.iron, 0.62, 0.45),
     wood: std(RGB.wood, 0.85, 0), leather: std(RGB.leather, 0.6, 0), hose: std(RGB.hose, 0.7, 0.05),

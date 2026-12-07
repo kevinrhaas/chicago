@@ -38,6 +38,7 @@
  */
 
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import {
   PRAIRIE_FRAGMENT, WORLD_POS_VERT, prairieTexture, SWARD_HEAD, swardTexture, swardUniforms, variationUniforms,
 } from './terrain.js';
@@ -570,7 +571,7 @@ export async function createWorkingBank({
   const gc = document.createElement('canvas');
   gc.width = gc.height = GRIT_TILE_PX;
   gc.getContext('2d').putImageData(new ImageData(gritData, GRIT_TILE_PX, GRIT_TILE_PX), 0, 0);
-  const gritTex = new THREE.CanvasTexture(gc);
+  const gritTex = paintedOnce(new THREE.CanvasTexture(gc));
   gritTex.colorSpace = THREE.NoColorSpace;
   gritTex.wrapS = gritTex.wrapT = THREE.RepeatWrapping;
   gritTex.anisotropy = 4;

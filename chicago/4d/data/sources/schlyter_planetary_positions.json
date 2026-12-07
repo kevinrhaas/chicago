@@ -1,0 +1,24 @@
+{
+ "id": "schlyter_planetary_positions",
+ "type": "website",
+ "citation": "Schlyter, Paul. How to compute planetary positions. Web page, stjarnhimlen.se/comp/ppcomp.html.",
+ "author": "Paul Schlyter",
+ "repository": "stjarnhimlen.se",
+ "url": "https://stjarnhimlen.se/comp/ppcomp.html",
+ "archived_url": "http://web.archive.org/web/20261203163559/https://stjarnhimlen.se/comp/ppcomp.html",
+ "locator": "§ 3 (the day number), § 4 (orbital elements of the Sun and the Moon), § 9 (perturbations of the Moon), § 12b (azimuthal coordinates), § 13 (the Moon's topocentric position).",
+ "tier": 4,
+ "rights_status": "no_known_restrictions",
+ "rights_note": "Formulas and published constants, re-implemented in this project's own code; no text or code is copied.",
+ "asset_use": "text_only",
+ "verified": true,
+ "access_notes": "Read 2026-12-06 (57,278 bytes).",
+ "note": "The Moon's and Sun's places in renderers/web/js/sky-ephemeris.js (T-4032). The author states 1-2 arc minutes for the Moon; tools/test_sky_ephemeris.mjs holds the result to the U.S. Naval Observatory's rise and set times on each scene's night.",
+ "what_it_supplies": [
+  "mean orbital elements and the largest perturbation terms of the Moon",
+  "the Moon's topocentric parallax correction"
+ ],
+ "what_it_does_not_supply": [
+  "anything about a particular night's sky or weather"
+ ]
+}

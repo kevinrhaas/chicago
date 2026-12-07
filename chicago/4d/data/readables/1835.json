@@ -1,0 +1,231 @@
+{
+ "_doc": "T-4033: the readable documents in this scene. Every word a reader card shows as the document's own is held, character for character, where its `from` points (a newspaper claim's reading, an issue's transcription lines, or a quotation inside a data/sources/ record); tools/readables.py --check refuses any that is not. `about`, `cite`, `levels` (plainer words for a younger reader) and the placement are ours: where each lies is liberty L-readables-4033. `at`, `normal`, `at_enu` and `facing_deg` are derived by tools/readables.py from the building's footprint and, for a wall, its archetype's doors and windows; do not hand-edit them.",
+ "scene": "1835",
+ "scene_date": "1835-07-01",
+ "liberty": "L-readables-4033",
+ "readables": [
+  {
+   "id": "american_1835_06_27",
+   "kind": "newspaper",
+   "title": "The Chicago American, 27 June 1835",
+   "source_id": "chicago_american_1835",
+   "date": "1835-06-27",
+   "cite": "The Chicago American, Vol. I, No. 4, Saturday 27 June 1835: masthead, page 1; page 3, columns 5 and 6. Read in the project’s OCR-assisted transcription.",
+   "reading": "transcription_mediated",
+   "about": "This week's copy of the town's second newspaper, put up at the office that printed it.",
+   "print": {
+    "style": "newspaper",
+    "head": [
+     "CHICAGO AMERICAN."
+    ],
+    "from": {
+     "file": "data/research/newspapers/text/chicago_american_1835_06_27.txt",
+     "lines": [
+      14,
+      14
+     ]
+    }
+   },
+   "excerpt": [
+    {
+     "text": "CHICAGO AMERICAN.\nBY T. O. DAVIS.\nCHICAGO, ILL. SATURDAY, JUNE 27, 1835.\nVOL. I.—NO. 4.",
+     "where": "Page 1, the masthead",
+     "from": {
+      "file": "data/research/newspapers/text/chicago_american_1835_06_27.txt",
+      "lines": [
+       14,
+       17
+      ]
+     },
+     "lines": true
+    },
+    {
+     "text": "[… ] may be obtained at the office o[f] the [C]HICAGO A[M]ERI[C]AN, wh[ere] subscriptions will be received.",
+     "where": "Page 3, column 6",
+     "from": {
+      "claim": "chicago_american_1835_06_27#c014"
+     },
+     "levels": {
+      "8-10": "You can get it at the office of the Chicago American. You can pay for the paper there too."
+     }
+    },
+    {
+     "text": "NEW ESTABLISHME[NT]. Auction & Commissi[on]. [T]HE subscriber has ta[k]en the H[ouse …] Cor[ner], Sou[th] W[a]te[r street …] w[e]st of J. Wright's, for the purpose [of carrying on] a G[e]neral Commi[ss]ion and Auctio[n business]. Hi[s] first Public Sale will take place [on … the] la[s]t day of July. Person[s] de[si]ring Merchandize, Real Estate, [&c.] to [be] dispo[s]ed of will please furni[s]h the Auction Room prior to the la[s]t July. June [27]. W. MONT[GOMERY?]",
+     "where": "Page 3, column 5",
+     "from": {
+      "claim": "chicago_american_1835_06_27#c008"
+     },
+     "levels": {
+      "8-10": "A new shop is open. It is a sale room on a corner of South Water Street, west of J. Wright's. Its first sale is in July. If you want to sell goods or land, bring them to the room before then."
+     }
+    }
+   ],
+   "place": {
+    "structure": "chicago_american_office",
+    "mount": "wall",
+    "face": "v1",
+    "s": 2.2,
+    "z": 1.5,
+    "size": [
+     0.45,
+     0.6
+    ]
+   },
+   "at": [
+    2.2,
+    1.5,
+    -7.66
+   ],
+   "normal": [
+    0,
+    0,
+    -1
+   ],
+   "at_enu": [
+    713.262,
+    -7.346
+   ],
+   "facing_deg": 0.0
+  },
+  {
+   "id": "democrat_1835_07_01",
+   "kind": "newspaper",
+   "title": "The Chicago Democrat, 1 July 1835",
+   "source_id": "chicago_democrat_1833_1835",
+   "date": "1835-07-01",
+   "cite": "The Chicago Democrat, Vol. II, No. 11, Wednesday 1 July 1835: masthead, page 1; page 3, columns 2 and 5. Read in the project’s OCR-assisted transcriptions.",
+   "reading": "transcription_mediated",
+   "about": "Today's paper, on the wall of its own office at South Water and Clark.",
+   "print": {
+    "style": "newspaper",
+    "head": [
+     "CHICAGO DEMOCRAT."
+    ],
+    "from": {
+     "file": "data/research/newspapers/text/chicago_democrat_1835_07_01__alt_transcription_2.txt",
+     "lines": [
+      14,
+      14
+     ]
+    }
+   },
+   "excerpt": [
+    {
+     "text": "CHICAGO DEMOCRAT.\n“Where Liberty dwells, there is my Country.”—Franklin.\nBY J. CALHOUN.\nCHICAGO, ILL. WEDNESDAY, JULY 1, 1835.\nVOL. II.—NO. 11.",
+     "where": "Page 1, the masthead",
+     "from": {
+      "file": "data/research/newspapers/text/chicago_democrat_1835_07_01__alt_transcription_2.txt",
+      "lines": [
+       14,
+       18
+      ]
+     },
+     "lines": true
+    },
+    {
+     "text": "[The corner ]stone of a new Bapti[st] [m]eeting [house will] be laid with appropriate services [on the 4th] July inst., at ten o'clock, A. M. […one block so]uth of the public square, citizens [… an]d especially clergymen and lay[men of all] denominations, are respectfully [invited to att]end.—Com.",
+     "where": "Page 3, column 2",
+     "from": {
+      "claim": "chicago_democrat_1835_07_01#c007"
+     },
+     "levels": {
+      "8-10": "On the Fourth of July, at ten in the morning, the first stone of a new Baptist church will be laid. It is one block south of the town square. All are asked to come, and church men most of all."
+     }
+    },
+    {
+     "text": "Notice. [A M]E[E]TING of the in[habitants of School] District No. 4, will b[e held on Tuesday the] 7th July, at 6 o'clock, P. M[. in the Presbyteri]an Church, to take into con[sideration measures] for bu[i]lding a School Hou[se in said district — also] the election of a Trustee, ar[nd to transact any oth]er business that may come [before the meeting.] BYRA[M KING, Clerk.] Chicago, Ju[n]e 17, 1[835].",
+     "where": "Page 3, column 5",
+     "from": {
+      "claim": "chicago_democrat_1835_07_01#c012"
+     },
+     "levels": {
+      "8-10": "The people of School District 4 will meet on July 7. They will meet at six in the evening, in the church. They will talk about a new school. They will pick a man to help run it."
+     }
+    }
+   ],
+   "place": {
+    "structure": "chicago_democrat_office",
+    "mount": "wall",
+    "face": "v1",
+    "s": 2.2,
+    "z": 1.5,
+    "size": [
+     0.45,
+     0.6
+    ]
+   },
+   "at": [
+    2.2,
+    1.5,
+    -7.66
+   ],
+   "normal": [
+    0,
+    0,
+    -1
+   ],
+   "at_enu": [
+    553.653,
+    -4.849
+   ],
+   "facing_deg": 0.0
+  },
+  {
+   "id": "fort_arms_notice_1835",
+   "kind": "notice",
+   "title": "Notice from the commanding officer at Fort Dearborn",
+   "source_id": "chicago_american_1835",
+   "date": "1835-05-23",
+   "cite": "Notice dated 23 May 1835, printed in The Chicago American, Vol. I, No. 1, 8 June 1835, page 3, column 5. Read in the project’s OCR-assisted transcription; the officer’s name is cut from it.",
+   "reading": "transcription_mediated",
+   "about": "The garrison calling in the army’s muskets and gear from the townspeople who held them.",
+   "print": {
+    "style": "broadside",
+    "head": [
+     "Notice."
+    ],
+    "from": {
+     "claim": "chicago_american_1835_06_08#c003"
+    }
+   },
+   "excerpt": [
+    {
+     "text": "Notice. [T]he public are hereby notified [that the] command[ing] officer a[t] Fort Dear[born, Ill]inois, is authorized to call in all [United] States Arm[s] and Accoutr[ements in the] hands of citizens of the country. All persons having such Arms [or accoutrements] in their possession, by purch[ase or other]wise, will do well to bri[n]g or send [them in and] obtain the necessary receipts, [as soon] as possible, [as] a contrary course may [subject any person] possessed of them to prose[cution under] the law. [… signed] Major, [5]th Infantry, Co[mmanding]. May 23, 1835.",
+     "where": "The whole notice",
+     "from": {
+      "claim": "chicago_american_1835_06_08#c003"
+     },
+     "levels": {
+      "8-10": "The officer in charge of Fort Dearborn may take back all army guns and gear that people in town have. If you have some, bring them to the fort soon and get a paper for them. If you keep them, you can be taken to court."
+     }
+    }
+   ],
+   "place": {
+    "structure": "fort_dearborn_guard_house",
+    "mount": "board",
+    "face": "v1",
+    "s": 5.45,
+    "out": 1.2,
+    "size": [
+     0.4,
+     0.52
+    ]
+   },
+   "at": [
+    5.45,
+    0.0,
+    -5.42
+   ],
+   "normal": [
+    0,
+    0,
+    -1
+   ],
+   "at_enu": [
+    1144.421,
+    205.519
+   ],
+   "facing_deg": 8.0
+  }
+ ]
+}

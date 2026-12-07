@@ -59,6 +59,7 @@
  */
 
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { inertRailway } from './inert-layers.js';
 import { createCheckpoint } from './boot-phases.js';
 import { spatialBatchAsync } from './spatial-batch.js';
@@ -738,7 +739,7 @@ function halved(t) {
   g.drawImage(img, 0, 0, w, h);
   t.image = canvas;
   t.needsUpdate = true;
-  return t;
+  return paintedOnce(t);
 }
 
 async function loadMaps(assetBase, half = false) {
