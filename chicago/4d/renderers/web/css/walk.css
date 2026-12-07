@@ -2653,15 +2653,35 @@ html[data-skin="brass"] .arrival-year.is-arrived .arrival-digit, html[data-skin=
   .welcome-actions[data-roams] .welcome-roams { gap: 5px; padding: 5px; }
   .welcome-actions[data-roams] .welcome-action strong { font-size: 14px; }
 }
-/* T-4046: Free roam's starting place, one quiet row under the roams; gone inside a choice. */
+/* T-4046: each roam's starting place, one quiet row under the roams; gone inside a choice.
+   A pick is a face (the place in a word or two; the Great Fire's hour under it) with the native
+   select laid over it, invisible, so a tap opens the phone's own picker of full lines. Other
+   years: the words, then one pick. 1871 (data-roams): the words over a pick under each card. */
 .welcome-roam-start { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0 2px; }
-.welcome-roam-start > span { flex: none; font: 400 9.5px/1.3 var(--font-mono, ui-monospace, monospace);
+.welcome-roam-start-words { flex: none; font: 400 9.5px/1.3 var(--font-mono, ui-monospace, monospace);
   letter-spacing: .12em; text-transform: uppercase; color: var(--ink-dim); }
-.welcome-roam-start select { flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 6px 30px 6px 10px; font: inherit; font-size: 14px;
-  font-weight: 600; color: var(--ink); cursor: pointer; border: 1px solid var(--edge); border-radius: 10px;
-  background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23999' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 11px center;
-  appearance: none; -webkit-appearance: none; text-overflow: ellipsis; }
-.welcome-roam-start select:hover, .welcome-roam-start select:focus-visible { border-color: var(--accent); }
+.roam-start-pick { position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: center;
+  min-height: 40px; padding: 5px 26px 5px 10px; border: 1px solid var(--edge); border-radius: 10px; cursor: pointer;
+  background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23999' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 9px center; }
+.roam-start-pick:hover, .roam-start-pick:focus-within { border-color: var(--accent); }
+.roam-start-pick:focus-within { outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 1px; }
+.roam-start-face { display: flex; flex-direction: column; min-width: 0; gap: 1px; pointer-events: none; }
+.roam-start-face b { font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--ink);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.roam-start-face small { font: 400 10px/1.25 var(--font-mono, ui-monospace, monospace); color: var(--ink-dim);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.roam-start-face small[hidden] { display: none; }
+.roam-start-pick select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer;
+  font-size: 16px; appearance: none; -webkit-appearance: none; border: 0; }
+.welcome-actions[data-roams] .welcome-roam-start { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 6px; margin: 2px 0 0; }
+.welcome-actions[data-roams] .welcome-roam-start-words { grid-column: 1 / -1; order: 0; margin: 0 2px; }
+.welcome-actions[data-roams] .roam-start-pick { min-height: 46px; padding: 5px 22px 5px 9px; background-position: right 7px center; }
+@media (max-width: 520px) {
+  .welcome-actions[data-roams] .welcome-roam-start { gap: 5px; }
+  .welcome-actions[data-roams] .roam-start-pick { padding: 4px 18px 4px 7px; background-position: right 5px center; }
+  .welcome-actions[data-roams] .roam-start-face b { font-size: 12.5px; }
+  .welcome-actions[data-roams] .roam-start-face small { font-size: 9px; }
+}
 .gate[data-region] .welcome-roam-start { display: none; }
 .welcome-link { padding: 9px 12px; background: none; }
 /* T-2664: the tour offer — one quiet line under the three choices, gone in a sub-view. */

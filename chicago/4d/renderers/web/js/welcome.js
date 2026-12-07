@@ -1,4 +1,5 @@
 /** Welcome presentation; destinations and safe spawn belong to the shared model. */
+import { startRow, addStartPick } from './roam-start-pick.js';
 import { scenePresentation } from './scene-presentation.js';
 import { iconSvg } from './menu-icons.js';
 import { markTerms } from './term-tips.js';
@@ -78,25 +79,11 @@ export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-0
   roam.setAttribute('aria-label', isTouch ? 'Free roam: tap to enter Chicago' : 'Free roam: enter Chicago');
   // T-4046 (the owner, 2026-12-07: "free roam starting at…", from a list of the best places):
   // one quiet "Starting at" choice under Free roam, kept per year on this device. A native
-  // select, so a phone gets its own picker; gone inside a choice's tabs (walk.css).
-  const startList = starts?.list?.() ?? [];
-  if (startList.length > 1) {
-    const row = document.createElement('label');
-    row.className = 'welcome-roam-start';
-    const words = document.createElement('span');
-    words.textContent = t('arrival.welcome.startAt', null, 'Starting at');
-    const pick = document.createElement('select');
-    pick.id = 'roam-start';
-    pick.setAttribute('aria-label', t('arrival.welcome.startAtLabel', null, 'Free roam starts at'));
-    for (const s of startList) pick.add(new Option(s.short, s.id, false, s.id === starts.current()));
-    pick.value = starts.current();
-    pick.title = startList.find((s) => s.id === pick.value)?.label ?? '';
-    pick.addEventListener('change', () => {
-      starts.pick(pick.value);
-      pick.title = startList.find((s) => s.id === pick.value)?.label ?? '';
-    });
-    row.append(words, pick);
-    roam.parentElement.appendChild(row);
+  // select under a face (roam-start-pick.js), so a phone gets its own picker; gone inside a
+  // choice's tabs (walk.css). In 1871 the Great Fire and After the fire add theirs (main.js).
+  if ((starts?.list?.() ?? []).length > 1) {
+    const row = startRow(roam.parentElement, t('arrival.welcome.startAt', null, 'Starting at'));
+    addStartPick(row, starts, { slot: 'before', id: 'roam-start', aria: t('arrival.welcome.startAtLabel', null, 'Free roam starts at') });
   }
   back.innerHTML = iconSvg('back', 20);
   search.insertAdjacentHTML('beforebegin', iconSvg('search', 16));

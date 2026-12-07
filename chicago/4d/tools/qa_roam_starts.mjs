@@ -3,7 +3,7 @@
  * each, so the list is picked by eye. Also shoots the chosen starts as a visitor arrives
  * (Home > Free roam with a start picked) for the PR.
  *   node tools/qa_roam_starts.mjs <site-root> <out-dir> [--viewport desktop|mobile|both]
- *        [--detail full|balanced|light] [--only name,name] [--mode candidates|starts] [--year 1871]
+ *        [--detail full|balanced|light] [--only name,name] [--mode candidates|starts|home|before|roams] [--year 1871]
  * <site-root> is the folder holding 4d/ (the repo's site/ after tools/publish.sh).
  */
 import { createServer } from 'node:http';
@@ -123,6 +123,39 @@ for (const vp of WANT_VP) {
       await page.keyboard.press('Escape').catch(() => {});
     }
     report.viewports[vp] = { errors, starts: await page.evaluate(() => window.__chicago4d.roamStarts?.list?.() ?? null) };
+    await page.close();
+    continue;
+  }
+  if (MODE === 'roams') {
+    // T-4046: the Great Fire and After the fire from a chosen start, picked on Home's selects
+    // as a visitor would (--only fire:court-house,after:tribune).
+    const want = [...(only ?? new Set(['fire:court-house', 'after:tribune']))].map((x) => x.split(':'));
+    await page.waitForFunction(() => document.getElementById('roam-start-after'), null, { timeout: 120000 }).catch(() => {});
+    for (const [roam, id] of want) {
+      await page.evaluate(([roam, id]) => {
+        const a = window.__chicago4d;
+        if (a.welcome.state !== 'welcome') a.welcome.show?.();
+        const sel = document.getElementById(`roam-start-${roam}`);
+        sel.value = id; sel.dispatchEvent(new Event('change', { bubbles: true }));
+      }, [roam, id]);
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: path.join(OUT, `home-${roam}-${id}-${vp}-${LABEL}.jpg`), type: 'jpeg', quality: 86 });
+      await page.evaluate((roam) => {
+        document.getElementById(roam === 'fire' ? 'welcome-fire' : 'welcome-after-fire')?.click();
+        for (const b of document.querySelectorAll('button')) if (/got it/i.test(b.textContent ?? '')) b.click();
+      }, roam);
+      await page.waitForTimeout(25000);
+      await page.evaluate(() => { window.__chicago4d.fire?.engine?.setRate?.(0); window.__chicago4d.streetTrees?.settle?.(); });
+      await page.waitForTimeout(4000);
+      const file = path.join(OUT, `roam-${roam}-${id}-${vp}-${LABEL}.jpg`);
+      await page.screenshot({ path: file, type: 'jpeg', quality: 86, timeout: 300000 });
+      const at = await page.evaluate(() => ({ e: Math.round(window.__chicago4d.walker.state.e), n: Math.round(window.__chicago4d.walker.state.n) }));
+      rows.push({ roam, id, file, at });
+      console.log(vp, roam, id, JSON.stringify(at));
+      await page.evaluate(() => document.getElementById('btn-start')?.click());
+      await page.waitForTimeout(1500);
+    }
+    report.viewports[vp] = { rows, errors };
     await page.close();
     continue;
   }
