@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1415,
+  "count": 1417,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -93296,6 +93296,48 @@
       ]
     },
     {
+      "id": "L-1871-block-names",
+      "title": "The 1871 business blocks' names lettered across their fronts, and the shops' awnings to the photograph of Dearborn Street",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-07",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Kevin, 2026-12-07, shared the photograph of Dearborn Street north from Madison before the fire ('Dearborn street looking north from Madison - before fire - storefronts and…) and asked that the awnings match it (\"the awnings pictured look taller than the ones you depict\") and that its period signs be how 1871 looks. the 1871 block names generator reads Edwards' 1871 directory (Edwards’ Annual Directory of the City of Chicago, 1871, the same Internet Archive text as `“The 1871 shop signs round the jaunt stops: real firms by their listed numbers, set on generated fronts, in reconstructed sign forms”`) for the business blocks it prints among its people with where they stand, and writes the block names data; the walkthrough's city signs 1871 code (`matchBlocks`) puts each on a front, and the walkthrough's city fronts code letters it. The shops' awnings everywhere (`awningForm`, the far fronts' too) take the photograph's form."
+        },
+        {
+          "label": "What is attested",
+          "text": "each block's name, as its directory entry prints it (page and line kept), and where the entry says it stands (a corner, a number, or between two streets); Speed's Block's name and its place on the east side of Dearborn north of Madison, from the photograph. A name the scanned text has misread is left out, not mended."
+        },
+        {
+          "label": "What is inferred",
+          "text": "which generated front carries the name: the corner front the entry names, the front at its number's share of the face (the numbering of `“The 1871 shop signs round the jaunt stops: real firms by their listed numbers, set on generated fronts, in reconstructed sign forms”`), any front about the middle of a face it is \"between\" the ends of, and for Speed's Block the second front north of the corner. A block drawn as a landmark of its own is left to its own front."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the lettering's form, face and colour (Roman capitals painted across the wall between the first and second upper storeys, as SPEED'S BLOCK is; along the frieze on a front of two storeys), on one front of the block. The awnings' measures: hung 0.82 m under the storefront's head, let down 2.75 to 3 m over the walk (never nearer the kerb than 0.6 m) to a front edge 2.65 to 2.95 m up (lower only on a low storefront), a 0.3 m valance with a scalloped edge, a canvas cheek at either end; one awning to a shop over its own one or two bays, the piers bare between them and one in eight rolled up (Kevin: \"the awning do not often appear as wide as what you have\"); on about one front in three, short awnings over the first floor's windows; plain duck on three fronts in four, ticking on the rest. The photograph is monochrome: the canvas colours are those of `“The 1871 generic city weathered building by building: walls, roofs, blinds, neighbours' paint, the far shops' boards and awnings, the docks' goods and the made land”`."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph or survey of a given block's front settles where and how its name was lettered; a dated photograph of a given shop settles its awning."
+        },
+        {
+          "label": "Review",
+          "text": "the 1871 block names generator, the block names data, 'Dearborn street looking north from Madison - before fire - storefronts and…, the walkthrough's city signs 1871 code (`matchBlocks`, `buildFasciae`), the walkthrough's city fronts code (`awningForm`, `kerbFinder`, the window awnings, the block lettering), the walkthrough's city context code."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-07 (Kevin's photograph)."
+        }
+      ],
+      "work_refs": [
+        "T-4025"
+      ]
+    },
+    {
       "id": "L-readables-4033",
       "title": "Readable documents set out in each year: a newspaper on its office wall, a notice on a board, a paper on a front walk",
       "section": "per_subject",
@@ -93579,6 +93621,40 @@
       ],
       "work_refs": [
         "T-4041"
+      ]
+    },
+    {
+      "id": "L-gardening-at-beds-3553",
+      "title": "A garden's work is done at a bed; the Glessners walk their court",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-07",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-07, of Frances Glessner in her court, weeding on all fours in the middle of the lawn: *\"this does not look natural she is apparently gardening but is just all over the grass. if you have people gardening they should garden. she can walk around and inspect the house, that also would be a natural looking thing\"*. Added to “People at work do the work their day names, with its tools” and L-other work-household-routines, which stand as written. Weeding and hoeing that a day's words put in a garden, a bed or among plants are done at the nearest drawn bed within 14 m of the place the day writes (the gardens layer's beds, and the 1904 front and back yards' beds and kitchen gardens): the worker kneels, or stands with the hoe, just off the bed's edge nearest them, turned into it, and moves along that edge between its places; someone whose day writes them on a plot's own ground works about that place inside it. Where no bed is near, the span's other work is done where its words name one (\"milking, the hens and the garden\": the milking), and otherwise the worker walks about the grounds between three places 3 to 7 m apart, stopping at each to look at the nearest house wall. Weeding is drawn on one knee, the other foot set flat, a garden hand trowel in the right hand worked into the soil and levered up, the left hand pulling."
+        },
+        {
+          "label": "What is read, not invented",
+          "text": "Frances Glessner's gardening and bee-keeping are recorded at The Rocks, the family's New Hampshire summer place, in her 1903 paper for the Fortnightly (borage and mignonette beds grown for the bees; hives from 1895 to 1909), as the Glessner House blog quotes it; nothing found records her gardening the Chicago court (the house museum's collection lists a court wall hung with ivy). So the four seasonal garden spans she and John J. Glessner had in the court (\"tend the spring garden\", \"tend and inspect the courtyard flowers\", \"inspect the garden and clear fallen leaves\", \"check the sheltered court and dormant plants\") now read \"walk the court and look over the house\" (the summer one \"and its ivy\"); their hours are unchanged."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the 14 m reach, the distances off the edge (0.4 m kneeling, 0.8 m with the hoe) and between places (1.2 m), the walk's places and pauses, the half-kneel and every key of the weeding motion, the trowel's make; that the Glessners walked their court at those hours at all."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph of the Glessner court before 1904 showing beds, which would bring them back as a bed in the back yards' record and the weeding with it; a diary entry placing Frances Glessner at work in the Chicago court."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-07."
+        }
+      ],
+      "work_refs": [
+        "T-3553"
       ]
     },
     {

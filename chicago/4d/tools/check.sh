@@ -354,6 +354,8 @@ step "The Navigator docks, opens and snaps between its heights, Home reads the s
   node tools/test_navigator.mjs
 step "Settings lays out Display, Machine, Performance with Auto, Sound, Units and About & What's new, every id kept, every choice stored (T-2656)" \
   node tools/test_settings_app.mjs
+step "Settings search finds a setting on any tab by its words in either language, holds Expert's rows back with a line naming them, and jumps to a match (T-4048)" \
+  node tools/test_settings_search.mjs
 step "The Navigator's MUTE ALL, MUTE MUSIC and MUTE NARRATION keys flip their levels, and lit is the quiet kind on every machine (T-3571)" \
   node tools/test_sound_keys.mjs
 step "The map's ring: the heading pill on the face's rim, every key in a slot hugging the face in the visitor's order, a second orbit when the first is full, Sound on it, a context key hidden or dimmed, words in both languages (T-3939)" \
@@ -5188,6 +5190,11 @@ step "1871 expanded listings retain their citations and location status (T-3989)
   python3 -I tools/build_1871_business_catalog.py --check
 step "1871 frontage evidence resolves to the cited listings and sources (T-3990)" \
   node tools/test_1871_business_placements.mjs
+# Kevin 2026-12-07 (the photograph of Dearborn Street north from Madison): the named blocks whose
+# names are lettered across their fronts are named as Edwards' 1871 directory (or the photograph)
+# names them, each on a listed face, every source resolving.
+step "1871 block names are their listings' and stand on listed faces" \
+  python3 -I tools/build_1871_block_names.py --check
 
 # T-4007. Every 1871 shop, business block and works carries a use: the business Edwards' 1871
 # classified directory lists at its number, or an estimated trade from its street's listings.

@@ -2624,6 +2624,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/build_1871_block_names.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/build_1871_business_catalog.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -7567,6 +7571,10 @@
       "wrote_ignored": []
     },
     "tools/test_settings_app.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_settings_search.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

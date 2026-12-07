@@ -240,6 +240,69 @@ ok(pick.record.sidecar.attributes.fire.confidence === 'attested', 'her loss is n
 }
 layer.dispose();
 
+// --- 4b. at a schooner's helm, her deck holds still (Kevin 2026-12-06: "the people looked like they
+// were jumping up and down and the surfaces on the boat were moving as the boat moved") -----------
+// Her wear is keyed to her, not to where she lies; her heel comes and goes slowly as the wind crosses
+// her stern; a hand carried aboard stands on her deck as it is drawn (heave and heel), never a jump.
+{
+  const { fleetDeckPlan } = await import('../renderers/web/js/fleet-model.js');
+  const cityDoc = read('data/context/1871.json');
+  const city = { doc: cityDoc, group: new THREE.Group() };
+  const probs = [];
+  let take = null;
+  // One hand at her starboard rail, a figure as humans.js makes it (only what fleet-helm.js asks of one).
+  const hand = { personId: 'p_hand', e: 0, n: 0, heading: 0, standY: null, indoors: false, root: new THREE.Object3D(),
+    update() {}, place() {}, stopPath() {}, setState() {} };
+  const humans = { withhold: () => () => {}, get: () => hand, transferred: () => false };
+  const fleet = await createVessels({ dataBase: new URL('http://x/data/'), sceneId: '1871', terrain, problems: probs,
+    hour: () => 11, season: () => 'summer', fire: () => null, city: () => city,
+    people: () => ({ humans, hands: (id) => (id === take?.id ? ['p_hand'] : []), decks: null }), pilot: () => null });
+  take = fleet.vessels.find((v) => v.kind === 'schooner' && v.rec.state === 'moored');
+  ok(take, 'no moored schooner to take');
+  const plan = fleetDeckPlan('schooner');
+  const hx = 0, hz = plan.half(0) - 0.6;
+  const b = (take.rec.bearing ?? 0) * DEG;
+  hand.e = take.rec.e + Math.sin(b) * hx + Math.cos(b) * hz; hand.n = take.rec.n + Math.cos(b) * hx - Math.sin(b) * hz;
+  const at = new THREE.PerspectiveCamera(62, 16 / 9, 0.5, 28000);
+  at.position.set(take.pose.e, 4, -take.pose.n); at.updateMatrixWorld();
+  fleet.update(0.1, at);
+  const seed0 = take.seed;
+  fleet.craftOf(take.id).begin();
+  ok(take.hands?.length === 1 && take.hands[0].actor === hand, 'her hand at the rail was not carried');
+  const windFrom = 225;
+  let worstY = 0, worstHeel = 0, lastY = null, lastHeel = take.heel, off = 0, crossed = false;
+  for (let i = 0; i < 240; i++) {
+    // Way on, and her head swung slowly through the wind astern (relative 180 at bearing 45).
+    take.speed = 3;
+    take.pose.bearing = (20 + i * 0.25) % 360;
+    take.pose.e += Math.sin(take.pose.bearing * DEG) * 0.3; take.pose.n += Math.cos(take.pose.bearing * DEG) * 0.3;
+    at.position.set(take.pose.e, 4, -take.pose.n); at.updateMatrixWorld();
+    fleet.update(0.1, at);
+    if ((((windFrom - take.pose.bearing) % 360) + 360) % 360 < 180) crossed = true;
+    worstHeel = Math.max(worstHeel, Math.abs(take.heel - lastHeel)); lastHeel = take.heel;
+    // Where her deck is under his feet as she is drawn: her matrix on the plan's floor at his spot.
+    const foot = new THREE.Vector3(hx, plan.floor(hx, hz), hz).applyMatrix4(take.matrix);
+    off = Math.max(off, Math.abs(hand.standY - foot.y), Math.hypot(hand.e - foot.x, hand.n + foot.z));
+    if (lastY !== null) worstY = Math.max(worstY, Math.abs(hand.standY - lastY));
+    lastY = hand.standY;
+  }
+  ok(crossed, 'the test never brought the wind across her stern');
+  ok(off < 1e-6, `her hand stood ${off.toFixed(3)} m off her deck as drawn`);
+  ok(worstHeel <= 1.5 * DEG * 0.1 + 1e-9, `her heel changed ${(worstHeel / DEG).toFixed(2)} degrees in 0.1 s (at a stroke)`);
+  ok(worstY < 0.03, `her hand jumped ${worstY.toFixed(3)} m in 0.1 s`);
+  ok(take.seed === seed0, 'her wear seed changed as she moved');
+  for (const m of fleet.fleet.meshes.values()) {
+    if (!m) continue;
+    for (let i = 0; i < m.used; i++) ok(m.aSeed.getX(i) >= 0 && m.aSeed.getX(i) < 1, `${m.mesh.name}: wear seed ${m.aSeed.getX(i)}`);
+  }
+  const slots = [...fleet.fleet.meshes.values()].filter((m) => m && m.used);
+  const hers = slots.some((m) => [...Array(m.used).keys()].some((i) => Math.abs(m.aSeed.getX(i) - Math.fround(seed0)) < 1e-6));
+  ok(hers, 'her own wear seed is not drawn with her');
+  ok(take.pose.y === take.heave, 'the helm eye does not ride her heave');
+  ok(probs.length === 0, `schooner helm problems: ${probs.join('; ')}`);
+  fleet.dispose();
+}
+
 // --- 4. nothing pops as the visitor walks up (T-3553, Kevin 2026-12-04) --------------------------
 // Walk up the main river from the west in 2 m steps at each detail: every hull's share of the near
 // template and of being drawn at all changes a little per step, never at a stroke; the near

@@ -10,7 +10,8 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { narrationScripts, openingScript, textKey, clipFor, clipKey, silentWav, createNarration, NARRATOR, NARRATORS, DEFAULT_NARRATOR, normalNarrator, VOICE, voiceLevel } from '../renderers/web/js/narration.js';
 import { echoOf } from '../renderers/web/js/asks.js';
-import { loadConfig, scriptsFor, voiceFor, plan, voice, synthesize, verify, ROOT, spokenWords, sameWords, loadDirection, directionProblems, styleProblems, loadDirectionFile, quota, quotaLine, jauntEntries, jauntIds, takeWithin, cutMp3, trimClips, loadTrims, streetTag, streetVariants, talesToVoice } from './narrate_jaunts.mjs';
+import { loadConfig, scriptsFor, voiceFor, plan, voice, synthesize, verify, ROOT, spokenWords, sameWords, loadDirection, directionProblems, styleProblems, loadDirectionFile, quota, quotaLine, jauntEntries, jauntIds, takeWithin, cutMp3, trimClips, loadTrims, streetTag, streetVariants, talesToVoice, said, respeaks, pronounce, SAY } from './narrate_jaunts.mjs';
+import { speakNumbers, misreadNumbers, paired, ordinal } from './speak_numbers.mjs';
 
 const sha = s => createHash('sha256').update(s).digest('hex');
 const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jaunts/glessner-household-tour.json'), 'utf8'));
@@ -162,7 +163,7 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
   assert.equal(calls.length, 3);
   assert.match(calls[0].url, /\/v1\/text-to-speech\/AAAAAAAAAAAAAAAAAAAA\?output_format=mp3_44100_64$/);
   assert.equal(calls[0].body.text, scripts[0].spoken, 'the performance is sent'); assert.equal(calls[0].body.model_id, config.model_id);
-  assert.ok(scripts[0].directed && scripts[0].spoken !== scripts[0].text && sameWords(scripts[0].spoken, scripts[0].text), 'performed from its direction, with the same words');
+  assert.ok(scripts[0].directed && scripts[0].spoken !== scripts[0].text && sameWords(scripts[0].spoken, speakNumbers(scripts[0].text)), 'performed from its direction, with the same words (its figures written as said)');
   assert.equal(calls[0].key, 'test-key');
   assert.ok(index.clips.keep, 'the index only gains clips: an older build still finds its own');
   for (const file of made) assert.ok(fs.existsSync(path.join(out, file)));
@@ -1094,6 +1095,61 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
   assert.equal(clipFor(next, sha(newWords), NARRATOR, 'essayist'), clip, 'the app finds the cut clip by the new words');
   assert.deepEqual(plan([script], config, next, null, map).trim, [], 'once made, it is current');
   fs.rmSync(out, { recursive: true, force: true });
+}
+
+// ---- the owner, 2026-12-07: figures said as an American of the time said them ---------------
+{
+  const cases = [
+    ['This is 1800 Prairie, the house.', 'This is eighteen hundred Prairie, the house.'],
+    ['since 1 December 1887.', 'since December first, eighteen eighty-seven.'],
+    ['On December 16, 1904, she', 'On December sixteenth, nineteen oh four, she'],
+    ['in the 1880s', 'in the eighteen eighties'],
+    ['[short pause] 16 August, morning,', '[short pause] August sixteenth, morning,'],
+    ['225 East Eighteenth Street', 'two twenty-five East Eighteenth Street'],
+    ['at No. 137 stands', 'at number one thirty-seven stands'],
+    ['2115 Prairie and 1801 Prairie', 'twenty-one fifteen Prairie and eighteen oh one Prairie'],
+    ['the 19th of May', 'the nineteenth of May'],
+    ['In 1900 Martha', 'In nineteen hundred Martha'],
+    // Counts, money, clock times and tags are left as written.
+    ['about 1500 men came', 'about 1500 men came'],
+    ['$10,000 a month and 17,450 buildings', '$10,000 a month and 17,450 buildings'],
+    ['11:20 at night', '11:20 at night'],
+    ['[measured] 130 feet high', '[measured] 130 feet high'],
+  ];
+  for (const [text, want] of cases) assert.equal(speakNumbers(text), want, text);
+  assert.equal(paired(1904), 'nineteen oh four'); assert.equal(paired(2007), 'two thousand seven'); assert.equal(ordinal(22), 'twenty-second');
+  assert.ok(misreadNumbers('at 1800 Prairie') && misreadNumbers('on 1 December') && !misreadNumbers('in 1833 and December 16, 1904'));
+  assert.ok(sameWords(speakNumbers('[warmly] At 1800 Prairie'), '[warmly] At 1800 Prairie') === false, 'the voice is sent words, not figures');
+  // A clip voiced from the figures stays current until voices.json asks for it again.
+  const config = { ...loadConfig(), narrators: { essayist: { voice: 'AAAAAAAAAAAAAAAAAAAA', label: 'Cultivated Essayist' }, storyteller: { voice: null, label: 'Midwestern Storyteller' } } };
+  const text = 'Welcome to 1800 Prairie, since 1 December 1887.', k = sha(text);
+  const s = { part: 'opening', id: 'opening', speaker: NARRATOR, narrator: 'essayist', jaunt: 'j', text, text_sha256: k, key: clipKey(k, NARRATOR, 'essayist'), ...said(text) };
+  assert.equal(s.spoken, 'Welcome to eighteen hundred Prairie, since December first, eighteen eighty-seven.');
+  const v = voiceFor(config, NARRATOR, null, 'essayist');
+  const index = { version: 1, clips: { [s.key]: { text_sha256: k, settings_sha256: v.settings_sha256, spoken_sha256: s.spoken_plain_sha256 } } };
+  assert.deepEqual(plan([s], config, index).todo, [], 'a clip voiced from the figures is not re-voiced unasked');
+  assert.equal(plan([s], { ...config, respeak_numbers: true }, index).todo.length, 1, 'respeak_numbers: true voices it again');
+  assert.equal(plan([s], { ...config, respeak_numbers: 'misread' }, index).todo.length, 1, 'and "misread" takes this one');
+  assert.equal(plan([s], { ...config, respeak_numbers: ['other'] }, index).todo.length, 0, 'a list names the jaunts');
+  assert.ok(respeaks({ misread: true, jaunts: ['j'] }, s) && !respeaks({ misread: true, jaunts: ['x'] }, s));
+  const fresh = plan([s], config, { version: 1, clips: {} }).todo[0];
+  assert.equal(fresh.spoken, s.spoken, 'a new clip is voiced with its figures written as said');
+  const re = { ...index, clips: { [s.key]: { ...index.clips[s.key], spoken_sha256: s.spoken_sha256 } } };
+  assert.deepEqual(plan([s], { ...config, respeak_numbers: true }, re).todo, [], 'once said right, it is current');
+}
+{
+  // The owner, 2026-12-07: Ouilmette is said the French way. say.json respells it for the voice
+  // only, and a line it changes is voiced again without asking (its plain performance changed).
+  assert.equal(SAY.Ouilmette, 'Wilmette');
+  assert.equal(pronounce("[warmly] Antoine Ouilmette's cabin; the Ouilmettes came in 1790."), "[warmly] Antoine Wilmette's cabin; the Wilmettes came in 1790.");
+  assert.equal(pronounce('Ouilmettesque'), 'Ouilmettesque', 'whole words only');
+  const config = { ...loadConfig(), narrators: { essayist: { voice: 'AAAAAAAAAAAAAAAAAAAA', label: 'Cultivated Essayist' } } };
+  const text = 'Antoine Ouilmette kept the house north of the river.', k = sha(text);
+  const s = { part: 'opening', id: 'opening', speaker: NARRATOR, narrator: 'essayist', jaunt: 'j', text, text_sha256: k, key: clipKey(k, NARRATOR, 'essayist'), ...said(text) };
+  const v = voiceFor(config, NARRATOR, null, 'essayist');
+  const old = { version: 1, clips: { [s.key]: { text_sha256: k, settings_sha256: v.settings_sha256, spoken_sha256: sha(text) } } };
+  assert.equal(plan([s], config, old).todo.length, 1, 'a clip that said oily-met is voiced again');
+  assert.ok(Object.keys(SAY).every(name => /^[A-Z][\w' -]+$/.test(name)), 'say.json keys are names');
 }
 
 console.log('NARRATION PASS — one script for app and voicer, keyed by its words; only changed words or voices are voiced; the index only grows; the player follows, queues, ducks and stops on mute, and says who is speaking and how loud');

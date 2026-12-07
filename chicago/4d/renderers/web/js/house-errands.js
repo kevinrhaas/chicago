@@ -72,7 +72,7 @@ export function activityOffer(activity) {
   let label = 'Outdoor duties', icon = '⚒';
   if (activity.span?.activity === 'talk') { label = /provisions/.test(text) ? 'Discuss provisions' : 'Chat together'; icon = '💬'; }
   else if (/garden|flowers|plants|leaves/.test(text)) { label = 'Tend garden'; icon = '❧'; }
-  else if (/house and grounds/.test(text)) { label = 'Inspect grounds'; icon = '⌂'; }
+  else if (/house and grounds|look over the house/.test(text)) { label = 'Inspect grounds'; icon = '⌂'; }
   else if (/evening walk/.test(text)) { label = 'Take a walk'; icon = '↗'; }
   else if (/walk the block/.test(text)) { label = 'Run an errand'; icon = '↗'; }
   else if (/air and brush/.test(text)) label = 'Air household things';

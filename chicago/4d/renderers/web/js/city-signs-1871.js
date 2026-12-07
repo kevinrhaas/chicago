@@ -33,6 +33,7 @@
  *     Nothing is shipped but the period faces the 1835 signs already use.
  */
 import * as THREE from 'three';
+import { awningForm } from './city-fronts.js';
 import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 
 const FACES = {
@@ -307,6 +308,30 @@ export function matchFronts(doc, fronts) {
   return unplaced.length;
 }
 
+/**
+ * Kevin 2026-12-07: the named blocks of block_names.json (tools/build_1871_block_names.py), each on
+ * the front of its face that stands at its place: the corner its entry names, its number's share of
+ * the face, the photograph's place, or (a block only "between" the face's ends) any front about the
+ * middle. A front takes one block; a named building's front keeps its own lettering. Writes fr.block;
+ * returns how many are placed.
+ */
+export function matchBlocks(blocks, fronts) {
+  const order = { corner: 0, number: 0, photograph: 0, between: 1 };
+  let placed = 0;
+  for (const b of [...blocks].sort((p, q) => (order[p.placed_by] ?? 1) - (order[q.placed_by] ?? 1))) {
+    const slack = b.placed_by === 'between' ? 0.25 : 0.04;
+    let best = null, bd = Infinity;
+    for (const fr of fronts) {
+      if (fr.face?.id !== b.face || fr.block || fr.r.wall?.building || fr.storeys < 2) continue;
+      const d = b.along < fr.t0 ? fr.t0 - b.along : b.along > fr.t1 ? b.along - fr.t1 : 0;
+      const tie = best && d === bd && Math.abs(b.along - fr.t) < Math.abs(b.along - best.t);
+      if (d <= slack && (d < bd || tie)) { best = fr; bd = d; }
+    }
+    if (best) { best.block = b; placed++; }
+  }
+  return placed;
+}
+
 /** A board as long as its lettering wants, never longer than the front (the painters' boards ran
  * to the words, and the atlas holds no blank board). */
 function fitBoard(full, hM, ls, pad = 0.6) {
@@ -329,7 +354,7 @@ function planForms(fronts, tier, plans, census, adFirm = new Map()) {
     // A board is as long as its lettering wants, never longer than the front: the
     // painters' boards ran to the words, and the atlas holds no blank board.
     const fit = fitBoard;
-    const add = (kind, wM, hM, spec) => signs.push({ kind, wM: ['fascia', 'band', 'frieze', 'valance', 'upper'].includes(kind) ? fit(wM, hM, spec.lines) : wM, hM, ...spec });
+    const add = (kind, wM, hM, spec) => signs.push({ kind, wM: ['fascia', 'band', 'frieze', 'valance', 'upper', 'block'].includes(kind) ? fit(wM, hM, spec.lines) : wM, hM, ...spec });
     const lines = name ? [{ text: name, face, size: 1 }, ...(trade ? [{ text: trade, face: 'trade', size: 0.5 }] : [])]
       : [{ text: trade, face, size: 1 }];
     const number = fr.firm ? fr.firm.numbers.join(' & ') : null;
@@ -373,6 +398,20 @@ function planForms(fronts, tier, plans, census, adFirm = new Map()) {
         ...(fr.upper.trade ? [{ text: tradeWords(fr.upper.trade), face: 'trade', size: 0.55 }] : [])],
         board: BOARDS[[4, 5, 6, 0][pick(4, 'upb')]], framed: true });
       census.upstairs++;
+    }
+    // Kevin 2026-12-07: a named block's name painted across its front between the first and second
+    // upper storeys, as SPEED'S BLOCK in the photograph of Dearborn Street (in the upstairs office's
+    // place); on a front of two storeys, along its cornice frieze.
+    if (fr.block) {
+      const text = fr.block.lettering;
+      const bare = /brick/i.test(String(fr.r.t?.material ?? '')) ? BARE[1] : BARE[2];
+      if (fr.storeys >= 3 && fr.upperH > 0.3) {
+        for (let i = signs.length - 1; i >= 0; i--) if (signs[i].kind === 'upper') signs.splice(i, 1);
+        add('block', Math.min(fr.w - 0.6, 14), Math.min(0.95, fr.upperH + 0.2), { lines: [{ text, face: 'roman', size: 1 }], bare, landmark: true });
+      } else {
+        for (let i = signs.length - 1; i >= 0; i--) if (signs[i].kind === 'frieze') signs.splice(i, 1);
+        add('frieze', fr.w - 0.6, 0.46, { lines: [{ text, face: 'roman', size: 1 }], bare, landmark: true });
+      }
     }
     // T-3804: a named building's own name along its cornice frieze, once on each street it
     // fronts (street_walls.json `lettering`), in place of a firm's frieze lettering.
@@ -787,22 +826,29 @@ export function buildFasciae(frames, plans, material, awnings = null) {
       boards.push({ e: fr.centre[0], n: fr.centre[1], row:r, kind:'fascia', v0: i * 4, v1:i * 4 + 3, burnt: false });
       ce += fr.centre[0]; cn += fr.centre[1];
     });
-    // T-4025: the awning: canvas from just under the storefront's head, 1.5 m out over the walk and
-    // 0.6 m down, its valance hanging a hand's breadth; its width the storefront's less the piers.
+    // T-4025: the awning: canvas from just under the storefront's head, its width the storefront's
+    // less the piers; let down deep and steep with a deep valance, to the rings' fronts' own form
+    // (city-fronts.js awningForm, Kevin's photograph of Dearborn Street north from Madison, 2026-12-07).
     shades.forEach(({ fr }, k) => {
       const r = fr.r, c = r.cos, sn = r.sin, w = r.w, d = r.d;
       const oe = r.e + c * w / 2 - sn * d / 2, on = r.n + sn * w / 2 + c * d / 2;
       const A = [-c, -sn], N = [-sn, c];
       const P = (a, y, o) => [oe + A[0] * a + N[0] * o, r.base + y, -(on + A[1] * a + N[1] * o)];
-      const h0 = hash(`${r.id}:awning`), sw = awnings[h0 % awnings.length];
-      const a0 = 0.35, a1 = w - 0.35, top = fr.gf - 0.12, out = 1.35 + (h0 >>> 8) % 4 * 0.1, drop = 0.55;
-      const slope = [P(a0, top, 0.08), P(a1, top, 0.08), P(a1, top - drop, out), P(a0, top - drop, out)];
-      const valance = [P(a0, top - drop - 0.24, out), P(a1, top - drop - 0.24, out), P(a1, top - drop, out), P(a0, top - drop, out)];
-      const slopeN = [N[0] * 0.75, 0.66, -N[1] * 0.75];
+      const h0 = hash(`${r.id}:awning`), f = awningForm(fr.gf, h0, fr.kerbM);
+      // plain duck on three in four, as the photograph's; ticking on the rest
+      const sw = h0 % 4 ? awnings[(h0 >>> 4) % 2] : awnings[2 + (h0 >>> 4) % (awnings.length - 2)];
+      // one shop's awning over two of the front's bays (Kevin, 2026-12-07: not the whole front's width)
+      const bays = Math.max(1, fr.bays ?? 1), bw = w / bays, k0 = bays > 2 ? (h0 >>> 3) % (bays - 1) : 0;
+      const a0 = Math.max(0.35, k0 * bw + (k0 ? 0.3 : 0)), a1 = Math.min(w - 0.35, (k0 + 2) * bw - (k0 + 2 < bays ? 0.3 : 0));
+      const top = f.top, oIn = 0.3, out = f.out, low = f.low;
+      const slope = [P(a0, top, oIn), P(a1, top, oIn), P(a1, low, out), P(a0, low, out)];
+      const valance = [P(a0, low - f.valance, out), P(a1, low - f.valance, out), P(a1, low, out), P(a0, low, out)];
+      const rise = top - low, run = out - oIn, L = Math.hypot(rise, run);
+      const slopeN = [N[0] * rise / L, run / L, -N[1] * rise / L];
       [[slope, slopeN], [valance, [N[0], 0, -N[1]]]].forEach(([pts, nv], q) => {
         const j = list.length + k * 2 + q;
-        const along = Math.max(1, Math.round((a1 - a0) / 1.2));
-        const uvs = [[sw[0], sw[3]], [sw[0] + (sw[2] - sw[0]) * along, sw[3]], [sw[0] + (sw[2] - sw[0]) * along, sw[1]], [sw[0], sw[1]]];
+        // one swatch across the width (its stripes run down the slope); the swatch is the atlas's, it does not repeat
+        const uvs = [[sw[0], sw[3]], [sw[2], sw[3]], [sw[2], sw[1]], [sw[0], sw[1]]];
         pts.forEach((pt, m) => { p.set(pt, (j * 4 + m) * 3); nrm.set(nv, (j * 4 + m) * 3); uv.set(uvs[m], (j * 4 + m) * 2); });
         const b = j * 4;
         idx.push(b, b + 1, b + 2, b, b + 2, b + 3, b, b + 2, b + 1, b, b + 3, b + 2);

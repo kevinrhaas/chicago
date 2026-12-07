@@ -267,6 +267,17 @@ export const TOOLS = Object.freeze({
     P(g, 'box', 'iron', [0.008, 0.05, 0.008], [0, 0.08, -0.01]);
     P(g, 'box', 'edge', [0.11, 0.2, 0.004], [0, 0.18, -0.02]);
   },
+  // T-3553: a garden hand trowel, as the period's seed and tool catalogues draw it: a turned ash
+  // grip, a short iron neck and a dished, pointed blade out ahead of the thumb side (+Y), its point
+  // put into the soil.
+  hand_trowel(g) {
+    P(g, 'cyl6', 'ash', [0.03, 0.12, 0.03], [0, 0.0, 0]);
+    P(g, 'cyl6', 'iron', [0.012, 0.05, 0.012], [0, 0.085, 0]);
+    P(g, 'box', 'edge', [0.07, 0.11, 0.005], [0, 0.16, 0.004], [0.1, 0, 0]);
+    P(g, 'box', 'edge', [0.04, 0.05, 0.005], [0, 0.235, 0.01], [0.1, 0, 0]);
+    P(g, 'box', 'edge', [0.005, 0.12, 0.014], [0.034, 0.17, 0.0]);
+    P(g, 'box', 'edge', [0.005, 0.12, 0.014], [-0.034, 0.17, 0.0]);
+  },
   // A brick held in the left hand, its face down under the palm.
   brick(g) { P(g, 'box', 'brick', [0.065, 0.1, 0.2], [0.035, 0.02, 0.02]); },
   // A newsboy's bundle of papers under the arm, folded.

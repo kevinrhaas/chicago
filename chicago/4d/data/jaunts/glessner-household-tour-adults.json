@@ -14,7 +14,7 @@
   "id": "glessner-household-tour-adults",
   "scene": "1904",
   "title": "The Glessner Household",
-  "premise": "Spend a spring morning in 1904 round 1800 Prairie Avenue with the people who live and work there: the Glessners, their cook and maids, the stable boy, and the old coachman come back for the morning, each at their own door.",
+  "premise": "Spend a spring morning in 1904 round 1800 Prairie Avenue with the people who live and work there: the Glessners, their cook and maids, the stable boy, and their longtime coachman, each at their own door.",
   "default_mode": "walk",
   "allowed_modes": [
     "walk",
@@ -27,7 +27,7 @@
   },
   "opening": {
     "read_s": 37,
-    "text": "JAUNT: THE GLESSNER HOUSEHOLD. A spring morning, April 1904, at 1800 Prairie Avenue, one of the richest households on the richest street in Chicago.\n\nSeven stops round the outside of the house, and at each one somebody who lives or works here is waiting at their own door: John and Frances Glessner, their cook, the parlor maid and the house maid, the stable helper, and the old coachman, who left the Glessners in 1902 and has come back this morning to show you his stable. Two of them own the house. The rest keep it, for wages, and sleep in the wings built for them, men in one, women in the other.\n\nThe people and the facts are from the house's own records: John Glessner's 1923 account of the house, the museum's research into Frances Glessner's journals, and the census of 1900. The words they say are written for this walk, and this time nobody is minding their manners.\n\nLet's start the morning with Mr. Glessner, out on his front walk."
+    "text": "JAUNT: THE GLESSNER HOUSEHOLD. A spring morning, April 1904, at 1800 Prairie Avenue, one of the richest households on the richest street in Chicago.\n\nSeven stops round the outside of the house, and at each one somebody who lives or works here is waiting at their own door: John and Frances Glessner, their cook, the parlor maid and the house maid, the stable helper, and Charles, their coachman of many years, who has come by this morning to show you his stable. Two of them own the house. The rest keep it, for wages, and sleep in the wings built for them, men in one, women in the other.\n\nThe people and the facts are from the house's own records: John Glessner's 1923 account of the house, the museum's research into Frances Glessner's journals, and the census of 1900. The words they say are written for this walk, and this time nobody is minding their manners.\n\nLet's start the morning with Mr. Glessner, out on his front walk."
   },
   "stops": [
     {
@@ -188,7 +188,7 @@
           "local_n": -3209.32
         }
       ],
-      "text": "I'm Mary Reynolds, the house maid, an Illinois girl. Under the great arch is our own front door, and our own address, 35 Eighteenth Street, so our letters never mix with the family's. We women sleep up above the kitchen wing, four bedrooms off one hall, one bathroom between us. The men live over the coach house, and there is no way through from their wing to ours. I'll let you guess why. This door is where the music gets smuggled in. On the twenty-fifth wedding anniversary Mr. Thomas brought the entire orchestra this way and up the back stairs. Our stairs, for their surprise. Charles, the coachman until 1902, is back at the stable doors.",
+      "text": "I'm Mary Reynolds, the house maid, an Illinois girl. Under the great arch is our own front door, and our own address, 35 Eighteenth Street, so our letters never mix with the family's. We women sleep up above the kitchen wing, four bedrooms off one hall, one bathroom between us. The men live over the coach house, and there is no way through from their wing to ours. I'll let you guess why. This door is where the music gets smuggled in. On the twenty-fifth wedding anniversary Mr. Thomas brought the entire orchestra this way and up the back stairs. Our stairs, for their surprise. Charles, their longtime coachman, waits at the stable doors.",
       "evidence": [
         "voices",
         "outing",
@@ -222,7 +222,7 @@
           "local_n": -3211.63
         }
       ],
-      "text": "Good morning. Charles Nelson. I'll be honest: I'm not the coachman here in 1904. I drove for Mr. Glessner from 1878, back at the old house on Washington Street, until 1902, twenty-four years at the reins, and I've come back this morning to show you my old stable. I came from Sweden in 1871, and by 1900 Martha and I had five children in the rear building here, a family of seven over the horses. Six stalls, all white glazed brick so it can be washed down like a dairy. The furnace room is underneath, so the coal, the ash and the dirt never come near the family. That's the arrangement. Who holds the reins now, the records don't say. August is round the corner at the courtyard gates.",
+      "text": "Good morning. Charles Nelson. I drove for Mr. Glessner from 1878, back at the old house on Washington Street, twenty-four years at the reins, and I've come by this morning to show you the stable. I came from Sweden in 1871, and by 1900 Martha and I had five children in the rear building here, a family of seven over the horses. Six stalls, all white glazed brick so it can be washed down like a dairy. The furnace room is underneath, so the coal, the ash and the dirt never come near the family. That's the arrangement. August is round the corner at the courtyard gates.",
       "evidence": [
         "voices",
         "outing",
@@ -243,7 +243,7 @@
         }
       ],
       "next": "august",
-      "read_s": 38
+      "read_s": 37
     },
     {
       "id": "august",
