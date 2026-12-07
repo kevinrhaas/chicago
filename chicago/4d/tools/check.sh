@@ -9446,11 +9446,13 @@ step "the 1904 houses' former residents re-derive from the Blue Book and census 
 # that does not resolve, no note, more than 70 characters or 20 words, an id, path or
 # ticket number (T-2635's lint, imported), a year the ticker never passes, a tie in
 # importance (the fast-load pick), and Native history without its review flags and reason.
-step "every time-stream caption is graded, sourced, at most 70 characters and free of ids" \
+# Kevin 2026-12-07: each deck also carries a pool (1904's in the hundreds) the arrival draws
+# a fresh set from on every load; every pool event is held to the same rules.
+step "every time-stream caption and pool event is graded, sourced, at most 70 characters and free of ids" \
   python3 tools/check_timestream.py --check
 selftest "…and each planted fault (no grade, no source, an invented source, too long, an id, a removal caption unflagged) is refused" \
   python3 tools/check_timestream.py --self-test
-step "time-stream: shown only as the ticker passes, about 2 s each, 3 fast and 8 slow, once each (T-2611)" \
+step "time-stream: shown only as the ticker passes, about 5 s each, 3 fast, a fresh draw each load, once each (T-2611)" \
   node tools/test_time_stream.mjs
 # T-3889. The arrival as a time portal: the ticker's year sets the portal's era colours, the
 # stream's NOW row and the era themes from the score (opt-in, held against a fast trip's

@@ -7,6 +7,12 @@
  * The deck is data/timestream/<scene>.json, 8 to 12 graded and sourced captions,
  * held by tools/check_timestream.py; this module only decides which to show, when.
  *
+ * A deck may also carry a `pool` of more sourced events (hundreds, for 1904). Then each
+ * load draws its own set (`drawDeck`): about one event per stretch of years, from the
+ * captions and the pool together, ranked at random, so no two trips read alike and the
+ * ticker has something to pass from its first years. A pooled deck may show up to
+ * POOL_SLOW_LIMIT on a slow load; a fast one still shows at most 3.
+ *
  *   - A caption shows only as the ticker passes its year — the frame the ticker first
  *     reads that year or an earlier one. Years crossed while another caption is up are
  *     passed, not queued: a caption never shows after the ticker has left its year.
@@ -41,6 +47,51 @@ export const MAX_REACH = 4;
 /** No caption starts when the forecast lands the trip sooner than this: it would be
  * cut off by the landing before it could be read. */
 export const LAST_CALL_S = 0.6;
+/** How many events a pooled deck draws for one trip, and how many a slow trip may show. */
+export const DRAW_COUNT = 28;
+export const POOL_SLOW_LIMIT = DRAW_COUNT;
+
+/** Kevin, 2026-12-07 ("make it vary when you run it"): one trip's captions, drawn from the
+ * deck's captions and its pool. The trip is cut into DRAW_COUNT equal stretches of TIME,
+ * newest first: the ticker eases (arrival.js yearForProgress, a smoothstep), lingering on
+ * the first and last years and racing through the middle, so each band is the years the
+ * ticker passes in one stretch. Each band gives one event at random (one per year), so a
+ * caption is ready as soon as the ticker moves and about one comes up per stretch; bands
+ * with nothing in them leave their slot to a random event from the rest. The present
+ * year itself is left out: the ticker starts on it, so it is never passed. The picks are ranked at random,
+ * every rank unique, so the fast load's three differ from trip to trip too. `random` is
+ * a function returning [0, 1), injectable for the tests. */
+export function drawDeck({ captions = [], pool = [], target, present, count = DRAW_COUNT, random = Math.random } = {}) {
+  const valid = c => Number.isInteger(c?.year) && typeof c.text === 'string' && c.text.trim()
+    && (!Number.isFinite(target) || c.year > target) && (!Number.isFinite(present) || c.year < present);
+  const all = [...captions, ...pool].filter(valid);
+  if (!all.length) return [];
+  const hi = Number.isFinite(present) ? present : Math.max(...all.map(c => c.year));
+  const lo = Number.isFinite(target) ? target : Math.min(...all.map(c => c.year)) - 1;
+  const span = Math.max(1, hi - lo);
+  const ease = t => t * t * (3 - 2 * t); // arrival.js easeInOut: the ticker's own curve
+  const pickOne = list => list[Math.min(list.length - 1, Math.floor(random() * list.length))];
+  const years = new Set();
+  const picks = [];
+  const take = c => { years.add(c.year); picks.push(c); };
+  for (let b = 0; b < count; b++) {
+    const top = hi - span * ease(b / count), bottom = hi - span * ease((b + 1) / count);
+    const band = all.filter(c => c.year <= top && c.year > bottom && !years.has(c.year));
+    if (band.length) take(pickOne(band));
+  }
+  while (picks.length < count) {
+    const rest = all.filter(c => !years.has(c.year));
+    if (!rest.length) break;
+    take(pickOne(rest));
+  }
+  // Rank at random: a shuffle of 1..n, so no two picks share an importance.
+  const ranks = picks.map((_, i) => i + 1);
+  for (let i = ranks.length - 1; i > 0; i--) {
+    const j = Math.min(i, Math.floor(random() * (i + 1)));
+    [ranks[i], ranks[j]] = [ranks[j], ranks[i]];
+  }
+  return picks.map((c, i) => ({ ...c, importance: ranks[i] })).sort((a, b) => b.year - a.year);
+}
 
 
 /** The years of the `limit` most important captions. Importance is unique per deck
@@ -88,9 +139,13 @@ export function createTimeStream({
   tapeEl = null,
   tapeMax = 4,
   onShow = () => {},
+  // The destination year, for drawing a pooled deck (the span the ticker passes).
+  target = null,
+  random = Math.random,
 } = {}) {
   const startedAt = now();
   let captions = [];
+  let slowCap = SLOW_LIMIT;
   let lastYear = Math.trunc(Number(currentYear)) || new Date().getFullYear();
   let stopped = false;
   let shownAt = -Infinity;
@@ -174,10 +229,10 @@ export function createTimeStream({
     const slow = isSlow();
     const c = pickCaption({
       captions, from, to: y, shown,
-      eligible: eligibleYears(captions, slow || slowForecast() ? SLOW_LIMIT : FAST_LIMIT),
+      eligible: eligibleYears(captions, slow || slowForecast() ? slowCap : FAST_LIMIT),
       busy: now() - shownAt < HOLD_MS,
       count: shown.size,
-      cap: slow ? SLOW_LIMIT : FAST_LIMIT,
+      cap: slow ? slowCap : FAST_LIMIT,
       reach: Math.min(MAX_REACH, pace() * HOLD_MS),
     });
     if (c) show({ ...c, _ticker: y });
@@ -185,7 +240,16 @@ export function createTimeStream({
 
   function setDeck(deck) {
     const list = Array.isArray(deck?.captions) ? deck.captions : [];
-    captions = list.filter(c => Number.isInteger(c?.year) && typeof c.text === 'string' && c.text.trim());
+    const pool = Array.isArray(deck?.pool) ? deck.pool : [];
+    const t = Number(target ?? deck?.scene);
+    if (pool.length) {
+      captions = drawDeck({ captions: list, pool, target: Number.isFinite(t) ? t : undefined,
+        present: Math.trunc(Number(currentYear)) || new Date().getFullYear(), random });
+      slowCap = POOL_SLOW_LIMIT;
+    } else {
+      captions = list.filter(c => Number.isInteger(c?.year) && typeof c.text === 'string' && c.text.trim());
+      slowCap = SLOW_LIMIT;
+    }
     try { if (deck) onDeck(deck); } catch { /* the log is optional too */ }
     return captions.length;
   }
@@ -209,7 +273,8 @@ export function createTimeStream({
   return {
     passYear, setDeck, load, stop,
     get state() {
-      return { stopped, count: shown.size, shown: log.map(r => ({ ...r })), slow: isSlow(), deck: captions.length };
+      return { stopped, count: shown.size, shown: log.map(r => ({ ...r })), slow: isSlow(), deck: captions.length,
+        slowCap, drawn: captions.map(c => c.year) };
     },
   };
 }
