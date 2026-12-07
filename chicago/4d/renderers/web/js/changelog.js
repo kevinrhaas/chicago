@@ -1,4 +1,14 @@
 export const CHANGELOG = [ // newest first
+  { v: 3632, ts: '2026-12-07T21:38:02.566Z', date: 'Dec 7, 2026, 3:38 PM CT', title: 'Jaunts after the Great Fire start more smoothly', kind: 'fix',
+    items: [
+      'The Opera House jaunt no longer stalls as the fire\'s light goes out on low-end computers.',
+      'The fire no longer asks for records that don\'t exist.',
+    ] },
+  { v: 3631, ts: '2026-12-07T21:38:02.566Z', date: 'Dec 7, 2026, 3:38 PM CT', title: 'Shorter freezes when detail or jaunt dates change', kind: 'fix',
+    items: [
+      'On low-end computers, changing between Light and Balanced detail in 1871 now pauses for seconds less.',
+      'Jaunts that turn the date, like the Battle of Fort Dearborn, restart everyone\'s day without a long stall.',
+    ] },
   { v: 3630, ts: '2026-12-07T21:36:22.179Z', date: 'Dec 7, 2026, 3:36 PM CT', title: 'One Interact key, and picks that let go', kind: 'improvement',
     items: [
       'One thing to do: the key does it. More: Interact opens one menu, and a lone choice is done at once.',
