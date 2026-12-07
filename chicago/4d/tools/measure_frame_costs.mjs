@@ -99,6 +99,7 @@ function install() {
   const PASSES = {
     terrain: [() => a.terrain, 'update'], groundReach: [() => a.terrain, 'updateGroundReach'],
     nightLights: [() => P().nightLights, 'update'], interactions: [() => P().interactions, 'update'],
+    figureLight: [() => a.figureLight, 'update'],
     worldFollow: [() => a.world, 'follow'], worldAim: [() => a.world, 'aim'],
     contextCity: [() => P().contextCity, 'update'], flora: [() => a.flora, 'update'],
     trees: [() => a.trees, 'update'], streetTrees: [() => P().streetTrees, 'update'],

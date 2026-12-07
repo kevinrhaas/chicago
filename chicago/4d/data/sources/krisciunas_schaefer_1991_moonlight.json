@@ -1,0 +1,15 @@
+{
+ "id": "krisciunas_schaefer_1991_moonlight",
+ "type": "article",
+ "citation": "Krisciunas, Kevin and Schaefer, Bradley E. A model of the brightness of moonlight. Publications of the Astronomical Society of the Pacific 103 (1991): 1033-1039.",
+ "author": "Kevin Krisciunas and Bradley E. Schaefer",
+ "date": "1991",
+ "locator": "Eq. 9: the Moon's V magnitude by phase angle.",
+ "tier": 4,
+ "rights_status": "check_required",
+ "rights_note": "Cited for one published formula only.",
+ "asset_use": "text_only",
+ "verified": false,
+ "access_notes": "Not retrieved in this session (the ADS abstract page returned nothing to an automated read on 2026-12-06); the formula is the one widely quoted from this paper.",
+ "note": "The Moon's brightness by phase in renderers/web/js/sky-ephemeris.js (T-4032), which sets how much the Moon lights the night."
+}

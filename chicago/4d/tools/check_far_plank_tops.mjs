@@ -14,7 +14,7 @@ const threeURL = pathToFileURL(path.join(web, 'vendor/three-0.185.1/three.module
 const THREE = await import(threeURL);
 const source = await readFile(path.join(web, 'js/frontage.js'), 'utf8');
 const moduleURL = text => `data:text/javascript;base64,${Buffer.from(text).toString('base64')}`;
-const mod = await import(moduleURL(source.replace("from 'three'", `from '${threeURL}'`)
+const mod = await import(moduleURL(source.replace("import { paintedOnce } from './canvas-release.js';", 'const paintedOnce = (t) => t; //').replace("from 'three'", `from '${threeURL}'`)
   .replace("from './published-assets.js'", `from '${pathToFileURL(path.join(web, 'js/published-assets.js')).href}'`)
   .replace("import { resolveBases } from './scene-loader.js';",
     "const resolveBases=()=>({assetBase:new URL('file:///tmp/t2037-no-assets/')});")

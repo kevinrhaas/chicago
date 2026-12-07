@@ -20,6 +20,7 @@
  * before the fire).
  */
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { minutesOf, hash01 } from './fire-map.js';
 
@@ -113,7 +114,7 @@ function scorchTexture() {
     img.data[i] = 20 + ash * 70; img.data[i + 1] = 17 + ash * 66; img.data[i + 2] = 15 + ash * 62; img.data[i + 3] = Math.round(255 * a * 0.96);
   }
   g.putImageData(img, 0, 0);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const t = paintedOnce(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
 

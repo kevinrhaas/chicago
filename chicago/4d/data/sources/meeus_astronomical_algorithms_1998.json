@@ -1,0 +1,15 @@
+{
+ "id": "meeus_astronomical_algorithms_1998",
+ "type": "book",
+ "citation": "Meeus, Jean. Astronomical Algorithms, 2nd edition. Richmond, Virginia: Willmann-Bell, 1998.",
+ "author": "Jean Meeus",
+ "date": "1998",
+ "locator": "Chapter 12, eq. 12.4 and example 12.a (sidereal time); chapter 21, eqs. 21.2-21.4 and example 21.b (precession); chapter 48, eqs. 48.2-48.3 (the Moon's elongation and phase angle).",
+ "tier": 4,
+ "rights_status": "check_required",
+ "rights_note": "Cited for published formulas (the IAU expressions) only; no text, table or figure is reproduced or derived as an asset.",
+ "asset_use": "text_only",
+ "verified": false,
+ "access_notes": "Not retrieved in this session: the formulas are the standard IAU 1976/1982 expressions as the book gives them. tools/test_sky_ephemeris.mjs reproduces the book's examples 12.a and 21.b to 0.01 arc second from the inputs and results recorded in data/sky/ephemeris_checks.json, which a misremembered constant could not do; a reader with the book should confirm those recorded values.",
+ "note": "Sidereal time and precession in renderers/web/js/sky-ephemeris.js (T-4032)."
+}
