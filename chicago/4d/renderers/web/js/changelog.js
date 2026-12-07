@@ -1,4 +1,29 @@
 export const CHANGELOG = [ // newest first
+  { v: 3601, ts: '2026-12-07T03:05:28.995Z', date: 'Dec 6, 2026, 9:05 PM CT', title: 'A tidier loading screen, and 1871 called The Great Fire', kind: 'fix',
+    items: [
+      'The loading readings line up in one column of names and one of values; the download size is no longer cut short.',
+      'The device lines under the meter turn a whole line at a time.',
+      '1871 is The Great Fire on the loading screen and its Home.',
+      'On a phone, 1871\'s Home no longer runs over All destinations and the offline copy.',
+    ] },
+  { v: 3600, ts: '2026-12-07T03:05:28.995Z', date: 'Dec 6, 2026, 9:05 PM CT', title: 'Weather: rain, snow, wind and clouds, Auto or by hand', kind: 'feature',
+    items: [
+      'Settings › Show › Weather: Auto picks each day\'s likely weather, or the record where one survives.',
+      'Rain and snow fall round you and drift with the wind; trees, crops and flags follow it.',
+      'The Great Fire stays dry in its south-west gale until Monday night\'s rain.',
+    ] },
+  { v: 3599, ts: '2026-12-07T02:22:47.434Z', date: 'Dec 6, 2026, 8:22 PM CT', title: 'Street sounds muffled through walls; open doors let them in', kind: 'feature',
+    items: [
+      'Indoors, in the fort or a tunnel, or in a closed cab, the street, teams, crowd and fire are quieter and duller.',
+      'An open door, gate or carriage door toward a sound lets it through; walking out brings it back.',
+      'A building between you and a sound dulls it too.',
+    ] },
+  { v: 3598, ts: '2026-12-07T01:52:11.300Z', date: 'Dec 6, 2026, 7:52 PM CT', title: 'Every wheel turns as its vehicle rolls', kind: 'fix',
+    items: [
+      'The 1871 horse cars\' wheels roll forward and back with the car, on every detail level and on phones.',
+      'Every train car\'s truck wheels and the locomotive\'s leading wheels now turn as the train moves.',
+      'The Lake Tunnel\'s earth car rolls on spoked wheels behind its mule.',
+    ] },
   { v: 3597, ts: '2026-12-07T01:26:28.844Z', date: 'Dec 6, 2026, 7:26 PM CT', title: 'Sharper picture while slow computers and phones move', kind: 'improvement',
     items: [
       'When the town is drawn at fewer pixels to keep moving smooth, a sharpening pass restores its edges.',

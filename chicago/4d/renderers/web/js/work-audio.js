@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Recorded sparse impacts, only from the visible generated tool's actual contact serial.
+import { wallsHeard } from './sound-walls.js';
 export const WORK_RECORDING = Object.freeze({id:'hammer-nail',encodedBytes:384812,
   sha256:'ef84f820c11c538ca8276e0303c89de16de02de30a643fe183e29ed39b34526c',
   offset:21.526,duration:.36,sampleRate:48000,sourceSeconds:24});
@@ -45,14 +46,14 @@ export function workCandidate(policy,sources,{scene,date,hour,eye,now}={}) {
   if(candidates.length!==1)return null;
   return candidates[0];
 }
-export function createWorkAudio({ctx,output,catalog,decodeAudio,fetcher=globalThis.fetch?.bind(globalThis),base,
+export function createWorkAudio({ctx,output,catalog,decodeAudio,walls=null,fetcher=globalThis.fetch?.bind(globalThis),base,
   now=()=>performance.now(),hashAudio=hashBytes,onError=()=>{}}={}) {
   let disposed=false,generation=0,scope='',buffer=null,loading=null,controller=null,voice=null,failed=false,duck=1;
   let observed=null,lastStartedAt=-Infinity,started=0,lastContact=null;
   const errors=new Set();
   const report=message=>{errors.add(message);onError(message);};
   const retained=()=>buffer?buffer.length*buffer.numberOfChannels*4:0;
-  function release(v){v.source.onended=null;for(const n of [v.source,v.envelope,v.gain,v.pan])n.disconnect();if(voice===v)voice=null;}
+  function release(v){v.source.onended=null;for(const n of [v.source,v.filter,v.envelope,v.gain,v.pan])n?.disconnect();if(voice===v)voice=null;}
   function stop(immediate=false){const v=voice;if(!v)return;
     if(immediate){try{v.source.stop();}catch{}release(v);}
     else if(!v.stopping){v.stopping=true;v.gain.gain.cancelScheduledValues(ctx.currentTime);
@@ -88,14 +89,18 @@ export function createWorkAudio({ctx,output,catalog,decodeAudio,fetcher=globalTh
   function start(candidate){
     if(voice||!buffer||disposed)return;
     const source=ctx.createBufferSource(),envelope=ctx.createGain(),gain=ctx.createGain(),pan=ctx.createPanner();
-    source.buffer=buffer;source.loop=false;source.playbackRate.value=1;gain.gain.value=candidate.gain*duck;
+    // T-4037: heard through the walls between the listener and the work, where there are walls.
+    const heard=walls?wallsHeard(walls,candidate.source.anchor):null,filter=heard?ctx.createBiquadFilter():null;
+    source.buffer=buffer;source.loop=false;source.playbackRate.value=1;gain.gain.value=candidate.gain*duck*(heard?.gain??1);
     pan.panningModel='HRTF';pan.rolloffFactor=0;
     for(const axis of ['x','y','z'])pan[`position${axis.toUpperCase()}`].value=candidate.source.anchor[axis];
-    source.connect(envelope);envelope.connect(gain);gain.connect(pan);pan.connect(output);
+    if(filter){filter.type='lowpass';filter.Q.value=Math.SQRT1_2;filter.frequency.value=heard.hz;source.connect(filter);filter.connect(envelope);}
+    else source.connect(envelope);
+    envelope.connect(gain);gain.connect(pan);pan.connect(output);
     const t=ctx.currentTime,duration=buffer.duration;
     envelope.gain.setValueAtTime(0,t);envelope.gain.linearRampToValueAtTime(1,t+.001);
     envelope.gain.setValueAtTime(1,t+duration-.035);envelope.gain.linearRampToValueAtTime(0,t+duration);
-    const v={source,envelope,gain,pan,key:candidate.key,level:candidate.gain,stopping:false};voice=v;
+    const v={source,filter,envelope,gain,pan,key:candidate.key,level:candidate.gain*(heard?.gain??1),stopping:false};voice=v;
     source.onended=()=>release(v);
     try{source.start(t);lastStartedAt=now();started++;lastContact={taskId:candidate.source.id,session:candidate.source.session,
       serial:candidate.source.contactSerial,at:candidate.source.contactAt,anchor:{...candidate.source.anchor}};}
@@ -117,7 +122,7 @@ export function createWorkAudio({ctx,output,catalog,decodeAudio,fetcher=globalTh
         const fresh=finite(s.contactAt)&&time-s.contactAt>=0&&time-s.contactAt<=WORK_AUDIO_LIMITS.contactAgeMs;
         if(next&&fresh&&buffer&&!voice&&time-lastStartedAt>=WORK_AUDIO_LIMITS.minImpactGapMs)start(candidate);
       }
-      if(voice&&!voice.stopping){voice.level=candidate.gain;voice.gain.gain.setTargetAtTime(candidate.gain*duck,ctx.currentTime,.02);}
+      if(voice&&!voice.stopping){voice.level=candidate.gain*(walls?wallsHeard(walls,candidate.source.anchor).gain:1);voice.gain.gain.setTargetAtTime(candidate.gain*duck,ctx.currentTime,.02);}
       if(!buffer&&!failed)void load(policy);
     },
     reset,

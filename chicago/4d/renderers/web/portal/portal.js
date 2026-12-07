@@ -62,7 +62,7 @@
   function telemetry(name, text, state) { const c = tele[name]; if (!c) return; c.querySelector('b').textContent = text; if (state) c.dataset.state = state; }
 
   // The destination readout and the reticle follow whichever coordinate you point at.
-  const PLACES = { 1835: 'RIVER SETTLEMENT', 1904: 'PRAIRIE AVENUE', 1812: 'FORT DEARBORN', 1871: 'PRE-FIRE CHICAGO' };
+  const PLACES = { 1835: 'RIVER SETTLEMENT', 1904: 'PRAIRIE AVENUE', 1812: 'FORT DEARBORN', 1871: 'THE GREAT FIRE' };
   let shown = '1835', rollTimer;
   function roll(year) {
     if (!readout || year === shown) return; shown = year;

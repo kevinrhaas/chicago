@@ -551,7 +551,6 @@ export default {
  "Preparing the Prairie Avenue scene": "Preparando la escena de Prairie Avenue",
  "The narrow north windows lit corridors along Eighteenth Street": "Las angostas ventanas del norte iluminaban pasillos a lo largo de Eighteenth Street",
  "Finding your starting place at Prairie and Eighteenth": "Buscando tu punto de partida en Prairie y Eighteenth",
- "Pre-fire Chicago": "Chicago antes del incendio",
  "Seated at a named roof": "Ubicado bajo un techo nombrado",
  "Placed on a lot the plat holds": "Ubicado en un lote del plano",
  "Dealt a place, on nothing its record says": "Asignado a un lugar, sin base en su registro",

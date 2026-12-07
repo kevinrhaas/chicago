@@ -25,7 +25,8 @@ export default register('arrival', {
   'eta.soon': 'Almost there',
   'eta.seconds': 'Under a minute',
   'eta.minute': 'About a minute',
-  'eta.minutes': 'About {n} minutes on this connection',
+  // Kevin 2026-12-07: short enough for a phone's value column (it was cut off there).
+  'eta.minutes': 'About {n} min at this speed',
   'readout.years': 'Years to go',
   'readout.locked': 'Arrived',
   'timestream.head': 'Time-stream',
@@ -33,6 +34,7 @@ export default register('arrival', {
   ready: 'Ready to explore.',
   arrived: 'You have arrived in Chicago, {when}.',
   'welcome.title': 'You’re {where}, {when}.',
+  'welcome.title.1871': '{place}: Chicago, {when}.',
   // T-4046 (the owner, 2026-12-07): Free roam's starting place, chosen on Home.
   'welcome.startAt': 'Starting at',
   'welcome.startAtLabel': 'Free roam starts at',
