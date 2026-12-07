@@ -29142,6 +29142,46 @@ replace the fixed night key with the moon where it stood, or no key on a moonles
 **Ticket:** T-3331.
 **Review:** `renderers/web/js/time-of-day.js`.
 **Recorded:** 2026-11-03 (T-3331).
+**Revised:** 2026-12-06 (T-4032) — the resolution above is half made. The Moon's place, phase and
+brightness and the naked-eye stars' places are now computed for every date and hour
+(`renderers/web/js/sky-ephemeris.js`; checked against the U.S. Naval Observatory and Espenak's phase
+catalogue, `tools/test_sky_ephemeris.mjs`) and drawn (`night-sky.js`). While the Moon is up the
+night key comes from it, and the Moon's light (its phase, distance and height through the air) sets
+the key, the sky fill and the night sky's glow. What is still chosen: the key's floor on a moonless
+night (0.7 of the old key, not the hundredth starlight would give) and its ceiling under a full
+Moon (1.7), the fixed south-east key while the Moon is down, and the eye's exposure; the night is
+still lit for walking, and airglow and each night's weather are still unknown. L-moon-stars-4032
+records the drawing.
+
+### L-moon-stars-4032 — The Moon and the stars: computed places, drawn with chosen sizes
+**Decision:** by night the sky draws the Moon where it stood at the scene's (or the Season's, or a
+jaunt stop's) date and hour, lit at its computed phase, and the 1,630 stars of the Yale Bright Star
+Catalogue down to magnitude 5.0 at their places for that date (proper motion and precession
+applied). Both fade in through twilight, dim near the horizon through the air, hide behind the
+clouds, and are not drawn by day (`renderers/web/js/night-sky.js`).
+**What it stands on:** the Moon's and Sun's places from Schlyter's published orbital elements and
+perturbation terms, with the Moon's parallax; sidereal time and precession from the IAU expressions
+in Meeus; the phase's brightness from Krisciunas & Schaefer (1991); the stars from
+`yale_bright_star_catalogue_bsc5` (`tools/build_bright_stars.py`, `data/sky/bright_stars.json`).
+The Moon's rise, transit and set at Wolf Point agree with the U.S. Naval Observatory's within a
+minute on every scene's night, and its quarters with Espenak's catalogue within seven minutes
+(`data/sky/ephemeris_checks.json`, `tools/test_sky_ephemeris.mjs`). So, for example, the night of the
+Great Fire (8 October 1871) had no Moon until a waning crescent about a quarter lit rose at 00:33 on the 9th.
+**What is invented:** how they are drawn. The stars' sizes and the faintest one shown at each hour
+(about magnitude 6 at full night, less in twilight and under a bright Moon) are chosen to look like
+a photograph of a clear sky, not measured. The Moon is drawn at its true width wherever the screen
+has the pixels and never under 11 device pixels across, so on a coarse screen it is drawn up to
+about twice its width so its phase can be read. Its maria are soft discs at their gazetteer centres
+and sizes, at their mean places (the Moon's libration, up to 8°, is left out), with Tycho and
+Copernicus as two bright spots; the glow round it and the earthshine on its dark part are shaped,
+not measured. The planets are not drawn. The 1871 and 1904 cities' own glow on the sky, and each
+night's weather and haze, are not known; the clouds are L-sky-clouds-3900's season's sky.
+**How to resolve:** a measured lunar albedo map, with a licence that allows it, would replace the drawn maria;
+the planets' places are computable by the same method; a record of a night's weather would set its
+clouds.
+**Ticket:** T-4032.
+**Review:** `renderers/web/js/night-sky.js`, `renderers/web/js/sky-ephemeris.js`.
+**Recorded:** 2026-12-06 (T-4032).
 
 ### L-night-lights-3334 — 1904 by night: the street lamps lit, gas and electric light in the houses' windows
 

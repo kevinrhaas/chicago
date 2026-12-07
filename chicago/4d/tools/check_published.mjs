@@ -93,6 +93,8 @@ const COPIES = [
   ['data/enclosures/', 'data/enclosures/'],
   // T-3332: a scene's night lights (lit windows by the hour, the lamps outside); night-lights.js reads them.
   ['data/night_lights/', 'data/night_lights/'],
+  // T-4032: the naked-eye stars; night-sky.js reads them.
+  ['data/sky/bright_stars.json', 'data/sky/bright_stars.json'],
   // T-3737: a scene's house numbers; house-numbers.js reads them.
   ['data/house_numbers/', 'data/house_numbers/'],
   ['data/tales/', 'data/tales/'],

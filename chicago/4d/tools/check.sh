@@ -9641,5 +9641,13 @@ step "Imported head geometry, textures and asynchronous actor leases retire with
 step "Local face previews preserve historical identities and restore exact unnamed instances or period extras (T-3933)" \
   node tools/test_photo_town_preview.mjs
 
+# T-4032: the Moon and the stars are computed, so they are checked against the almanacs
+# they would be read off: the Naval Observatory's rise, set and lit fraction for Wolf Point
+# on each scene's night, Espenak's phase instants, Meeus's worked examples.
+step "The moon's rise, set and phase agree with the Naval Observatory and Espenak on every scene's night (T-4032)" \
+  node tools/test_sky_ephemeris.mjs
+step "The naked-eye star list holds its shape and its anchor stars (T-4032)" \
+  python3 tools/build_bright_stars.py --check
+
 check_summary
 exit $CHECK_FAILED

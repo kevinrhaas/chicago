@@ -2648,6 +2648,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/build_bright_stars.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/build_context_1904.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -7563,6 +7567,10 @@
       "wrote_ignored": []
     },
     "tools/test_sign_in.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_sky_ephemeris.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
