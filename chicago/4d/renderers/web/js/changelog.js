@@ -1,4 +1,35 @@
 export const CHANGELOG = [ // newest first
+  { v: 3611, ts: '2026-12-07T07:09:05.501Z', date: 'Dec 7, 2026, 1:09 AM CT', title: 'Phones free painted pictures\' memory once they are drawn', kind: 'improvement',
+    items: [
+      'Nothing you can see changes. On a phone, painted signs, flags, bark and ground tiles let go of their page copy once drawn.',
+    ] },
+  { v: 3610, ts: '2026-12-07T07:09:05.501Z', date: 'Dec 7, 2026, 1:09 AM CT', title: 'An outline marks the door or person you can use', kind: 'feature',
+    items: [
+      'Walk up to a door, gate, person, horse or team: a thin light line marks the one Interact (R) would use.',
+      'Turn it off under Settings › Show › On screen › Outline what you can use.',
+    ] },
+  { v: 3609, ts: '2026-12-07T07:09:05.501Z', date: 'Dec 7, 2026, 1:09 AM CT', title: 'Newspapers, notices and printed laws to read in every year', kind: 'feature',
+    items: [
+      'Papers on the 1835 printers\' walls, a fort notice, the 1812 barracks\' Act, 1871 boards, 1904 Tribunes on front walks.',
+      'Look at one and press Interact, or tap it, to read the words we hold, with source and picture.',
+    ] },
+  { v: 3608, ts: '2026-12-07T07:09:05.501Z', date: 'Dec 7, 2026, 1:09 AM CT', title: 'The real Moon and stars over every night', kind: 'feature',
+    items: [
+      'The Moon stands where it was that night, at its true phase; 1,630 naked-eye stars turn overhead.',
+      'Moonlit nights are brighter and moonless nights darker, with shadows cast from the Moon.',
+      'Both fade in at dusk and hide behind the clouds.',
+    ] },
+  { v: 3607, ts: '2026-12-07T07:09:05.501Z', date: 'Dec 7, 2026, 1:09 AM CT', title: 'Guide me: walk yourself there along a drawn route', kind: 'feature',
+    items: [
+      'Move, the Map and Jaunt stops offer Guide me: the way is drawn on the round map and the Map.',
+      'A chip shows which way to turn and how far is left; stray and it plans again.',
+      'It clears on arrival, with its Clear key, or Esc.',
+    ] },
+  { v: 3606, ts: '2026-12-07T07:09:05.501Z', date: 'Dec 7, 2026, 1:09 AM CT', title: 'Night lamps and windows light the people, horses and carriages', kind: 'feature',
+    items: [
+      'At night people, horses and driven vehicles are lit by nearby lamps and lit windows, on the side facing the light.',
+      'On the 1871 fire night the burning buildings light the crowd\'s faces orange.',
+    ] },
   { v: 3605, ts: '2026-12-07T06:20:40.939Z', date: 'Dec 7, 2026, 12:20 AM CT', title: '1871 roams start where you choose', kind: 'feature',
     items: [
       'Before the fire now opens on the Court House instead of a plank walk.',

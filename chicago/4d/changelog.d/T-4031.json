@@ -1,9 +1,0 @@
-{
-  "title": "Guide me: walk yourself there along a drawn route",
-  "kind": "feature",
-  "items": [
-    "Move, the Map and Jaunt stops offer Guide me: the way is drawn on the round map and the Map.",
-    "A chip shows which way to turn and how far is left; stray and it plans again.",
-    "It clears on arrival, with its Clear key, or Esc."
-  ]
-}
