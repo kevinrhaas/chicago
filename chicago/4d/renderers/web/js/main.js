@@ -93,6 +93,7 @@ import { loadReaderText, readerCopy } from './reader-text.js';
 import { localCatalog, localJaunt } from './jaunt-language.js';
 import { showHumanRoleCard } from './human-role-card.js';
 import { createWelcome } from './welcome.js';
+import { roamStarts } from './roam-starts.js';
 import { createYearPack } from './year-pack.js';
 import { createDestinations } from './destinations.js';
 import { createHud } from './hud.js';
@@ -7697,6 +7698,9 @@ async function boot() {
             strong.replaceChildren(full, tab);
           }
           paintBeforeRoam();
+          // T-4046: the starting place is Before the fire's; the other two roams keep their own.
+          const startWords = document.querySelector('.welcome-roam-start > span');
+          if (startWords) startWords.textContent = t('afterfire.startAt');
           if (!fireBtn.querySelector('.menu-icon')) fireBtn.insertAdjacentHTML('afterbegin', iconSvg('night', 22));
           if (!afterBtn.querySelector('.menu-icon')) afterBtn.insertAdjacentHTML('afterbegin', iconSvg('day', 22));
           words(fireBtn, t('afterfire.fire'), t('afterfire.fireSub'));
@@ -7976,9 +7980,15 @@ async function boot() {
         if (!spawnAtDestination(destination)) return false;
       } else {
         api.townTransport?.cancelDriverApproaches();
-        travel.stop('spawn'); popup.close();
-        hud.setFly(false, { announce: false });
-        walker.teleport(loaded.scene.spawn ?? spawn);
+        // T-4046: Free roam from Home starts at the chosen showpiece (an anchor, stood where Go to
+        // would stand); every other way in, and a start that cannot be stood on, keeps the spawn.
+        const startId = tourEntering ? null : roamStart?.take();
+        const start = startId ? destinations.byId('anchor', startId) : null;
+        if (!(start && spawnAtDestination(start))) {
+          travel.stop('spawn'); popup.close();
+          hud.setFly(false, { announce: false });
+          walker.teleport(loaded.scene.spawn ?? spawn);
+        }
       }
     }
     const firstEntry = !enteredWorld;
@@ -8511,7 +8521,14 @@ async function boot() {
       root.textContent = 'Jaunt previews could not load. Choose Jaunts to try again, or explore on your own.';
     } finally { root.removeAttribute('aria-busy'); }
   }
+  // T-4046 (the owner, 2026-12-07: "start 1871 at a more impressive view"): Free roam's
+  // starting place, from the scene's `roam_starts`; a phone (or Light detail) takes the lighter
+  // `phone_default`. Free roam from Home arms it, and enterWorld takes it once.
+  const roamStart = roamStarts(loaded.scene, { phone: coarse || api.detail === 'light',
+    store: (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })() });
+  api.roamStarts = roamStart;
   api.welcome = createWelcome({ gate, scene: loaded.scene, destinations, isTouch: coarse,
+    starts: roamStart,
     // T-3437: Home's stamp names the Season's day, as the year chip does.
     sceneDate: () => seasonDate(api.season?.current ?? 'summer', loaded.scene.target_date),
     // T-3436: Go to's Photos read the cards' pictures file the first time Go to shows.

@@ -7,6 +7,7 @@ export default register('afterfire', {
   roams: 'Free roam',
   before: 'Before the fire',
   beforeSub: 'Sunday 8 October',
+  startAt: 'Before the fire from',
   fire: 'The Great Fire',
   fireSub: 'From the O\'Leary barn',
   roamTab: 'Free roam',

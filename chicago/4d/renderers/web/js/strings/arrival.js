@@ -33,6 +33,9 @@ export default register('arrival', {
   ready: 'Ready to explore.',
   arrived: 'You have arrived in Chicago, {when}.',
   'welcome.title': 'You’re {where}, {when}.',
+  // T-4046 (the owner, 2026-12-07): Free roam's starting place, chosen on Home.
+  'welcome.startAt': 'Starting at',
+  'welcome.startAtLabel': 'Free roam starts at',
   announce: 'Arrived: {place}, {dated}',
   stamp: 'Arrived · {date}',
   'eyebrow.1835': 'A town at the water’s edge',
