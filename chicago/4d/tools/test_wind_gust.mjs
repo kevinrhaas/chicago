@@ -2,8 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { GUST, GUST_GLSL, WIND_SOUND, gustAt, gustAtScene, windGustGain, advanceGust, setGustClock, gustClock }
-  from '../renderers/web/js/wind-gust.js';
+import { GUST, GUST_GLSL, WIND_SOUND, gustAt, gustAtScene, windGustGain, advanceGust, setGustClock, gustClock,
+  WIND_FRAME_GLSL, WIND_SCENE, TOWN_WIND, uTownWind, townWindScene, setTownWind } from '../renderers/web/js/wind-gust.js';
 const src = f => fs.readFileSync(new URL(`../renderers/web/js/${f}`, import.meta.url), 'utf8');
 
 test('a gust never swings a plant past the sway it had, and lulls are calmer', () => {
@@ -35,7 +35,35 @@ test('the GLSL twin carries the same numbers as the JS', () => {
     assert(GUST_GLSL.includes((2 * Math.PI / p).toFixed(6)), `swell ${p} s`);
     assert(GUST_GLSL.includes(`${a.toFixed(4)} * sin(`)); assert(GUST_GLSL.includes(ph.toFixed(4)));
   }
-  assert(GUST_GLSL.includes(`w.x * ${GUST.dir[0].toFixed(4)} - w.z * ${GUST.dir[1].toFixed(4)}`));
+  // T-4035: the front's direction and the sway's strength are the weather's uniform; at
+  // its default it is the south-westerly breeze, the same numbers as gustAt.
+  assert(GUST_GLSL.includes('uniform vec4 uTownWind;'));
+  assert(GUST_GLSL.includes('dot(w.xz, uTownWind.xy)'));
+  assert(GUST_GLSL.includes('* uTownWind.z'));
+  assert.match(WIND_FRAME_GLSL, /#define chiWindDirection \(uTownWind\.xy\)/);
+  assert(Math.abs(uTownWind.value.x - WIND_SCENE[0]) < 1e-12 && Math.abs(uTownWind.value.y - WIND_SCENE[2]) < 1e-12);
+  assert.equal(uTownWind.value.z, 1);
+});
+
+test('T-4035: the weather\'s wind turns the gust front and scales the sway and its sound', () => {
+  try {
+    const was = gustAt(300, -120, 10);
+    setTownWind({ mps: TOWN_WIND.baseMps });
+    assert(Math.abs(gustAt(300, -120, 10) - was) < 1e-9, 'the default breeze is the rhythm it was');
+    assert(Math.abs(uTownWind.value.x - WIND_SCENE[0]) < 1e-9 && Math.abs(uTownWind.value.y - WIND_SCENE[2]) < 1e-9);
+    // A north wind blows south: scene +z. Its front reaches the south later.
+    setTownWind({ mps: 10, fromDeg: 0 });
+    assert(Math.abs(uTownWind.value.x) < 1e-9 && Math.abs(uTownWind.value.y - 1) < 1e-9);
+    assert.equal(townWindScene.y, uTownWind.value.y, 'flora reads the same direction');
+    assert(Math.abs(gustAt(0, -70, 5 + 70 / GUST.speed) - gustAt(0, 0, 5)) < 1e-9);
+    assert.equal(uTownWind.value.z, 2, 'twice the breeze sways twice as far');
+    setTownWind({ mps: 40 });
+    assert.equal(uTownWind.value.z, TOWN_WIND.maxSway, 'a gale is capped');
+    setTownWind({ mps: 0 });
+    assert.equal(uTownWind.value.z, TOWN_WIND.minSway, 'a calm still stirs a little');
+    assert(windGustGain(1) < WIND_SOUND.peak, 'a calm is quieter');
+  } finally { setTownWind(); }
+  assert.equal(windGustGain(1), WIND_SOUND.peak);
 });
 
 test('every swaying shader and the wind sound read the one gust', () => {
@@ -44,6 +72,9 @@ test('every swaying shader and the wind sound read the one gust', () => {
   assert.match(tree, /chiS \*= chiGust;/);
   assert.match(tree, /float chiFlutter =[^;]+\* chiGust;/);
   assert.match(tree, /shader\.uniforms\.uGustClock = uGustClock;/);
+  assert.match(tree, /shader\.uniforms\.uTownWind = uTownWind;/);
+  assert.match(src('garden-wind.js'), /shader\.uniforms\.uTownWind = uTownWind;/);
+  assert.match(src('flora.js'), /uTownWind, \/\/ T-4035/);
   assert.match(src('flora.js'), /\* chiTownGust\(chiInst\);/);
   assert.match(src('flora.js'), /uGustClock,\n/);
   assert.match(src('main.js'), /advanceGust\(dt\); syncGustUniform\(\);/);
