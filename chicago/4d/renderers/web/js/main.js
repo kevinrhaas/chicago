@@ -93,6 +93,8 @@ import { loadReaderText, readerCopy } from './reader-text.js';
 import { localCatalog, localJaunt } from './jaunt-language.js';
 import { showHumanRoleCard } from './human-role-card.js';
 import { createWelcome } from './welcome.js';
+import { roamStarts, startChoice } from './roam-starts.js';
+import { startRow, addStartPick, splitPlaceLine } from './roam-start-pick.js';
 import { createYearPack } from './year-pack.js';
 import { createDestinations } from './destinations.js';
 import { createHud } from './hud.js';
@@ -7729,6 +7731,32 @@ async function boot() {
     snapshot: () => ({ active: !!afterRoam.bar, time: fireState.engine?.iso ?? null, ruins: afterRoam.ruins?.snapshot() ?? null,
       scenes: api.afterScenes?.snapshot() ?? null, crowd: api.fireCrowd?.stats ?? null }),
   };
+  // T-4046: the Great Fire's and After the fire's starting places, chosen on Home and kept on
+  // this device (roam-starts.js startChoice), each read when its card is pressed.
+  const roamChoices = api.roamChoices = { fire: null, after: null };
+  let FIRE_MOMENTS = [];
+  const fireStartAt = (id) => {
+    const mo = FIRE_MOMENTS.find((m) => m.id === id);
+    return !mo || mo.id === 'oleary-barn' ? { at: FIRE_ROAM_FROM, place: 'fire_oleary_barn' } : { at: mo.at, place: mo.anchor };
+  };
+  const addRoamStartPicks = (parent) => {
+    if (!parent) return;
+    const row = startRow(parent, t('arrival.welcome.startAt', null, 'Starting at'));
+    const line = (key) => splitPlaceLine(t(key));
+    roamChoices.fire ??= startChoice({ key: `chicago4d.roamStart.${YEAR}.fire`, store: localStorage, defaults: ['oleary-barn'],
+      list: FIRE_MOMENTS.map((m) => ({ id: m.id, label: t(`fireclock.m.${m.id}`) })) });
+    addStartPick(row, roamChoices.fire, { slot: 'fire', id: 'roam-start-fire', aria: t('afterfire.fireStartAt'),
+      face: (s) => line(`fireclock.m.${s.id}`) });
+    void afterDoc().then((doc) => {
+      const ids = (doc?.places ?? []).map((spot) => spot.id).filter(Boolean);
+      const placeWords = (id) => t(['afterfire', 'p', id].join('.'), {});
+      if (!ids.length) return;
+      roamChoices.after ??= startChoice({ key: `chicago4d.roamStart.${YEAR}.after`, store: localStorage, defaults: ['court-house'],
+        list: ids.map((id) => ({ id, label: placeWords(id) || id })) });
+      addStartPick(row, roamChoices.after, { slot: 'after', id: 'roam-start-after', aria: t('afterfire.afterStartAt'),
+        face: (s) => ({ name: splitPlaceLine(placeWords(s.id)).name }) });
+    }).catch(() => {});
+  };
   // Home's fourth choice in 1871: free roam from the O'Leary barn, the fire about to catch.
   // T-3863 (the owner, 2026-11-29: "the three roams are organized together alongside the other
   // two options of [Jaunt] and go to"): in 1871 Free roam is a group of three, before the fire
@@ -7737,9 +7765,13 @@ async function boot() {
     const fireBtn = document.getElementById('welcome-fire'), afterBtn = document.getElementById('welcome-after-fire');
     if (fireBtn && String(YEAR) === '1871') {
       fireBtn.hidden = false;
+      // T-4046 (the owner, 2026-12-07: "could it be also for during and after the fire? … There
+      // would be a default start like the barn for the fire"): each roam starts where Home's
+      // "Starting at" row says. The Great Fire's places are its moments (fire-clock.js, a place
+      // at its hour); the barn opens just before it catches, as it always has.
       fireBtn.addEventListener('click', () => {
         if (!api.welcome?.enter('spawn')) return;
-        void openFireRoam({ at: FIRE_ROAM_FROM, place: 'fire_oleary_barn' });
+        void openFireRoam(fireStartAt(roamChoices.fire?.current()));
       });
       const actions = fireBtn.closest('.welcome-actions'), head = document.getElementById('welcome-roams-head');
       const roamBtn = document.getElementById('home-roam');
@@ -7753,7 +7785,8 @@ async function boot() {
           if (title) title.textContent = strong;
           if (sub) sub.textContent = span;
         };
-        void Promise.all([import('./strings/after-fire.js'), import('./menu-icons.js')]).then(([, { iconSvg }]) => {
+        void Promise.all([import('./strings/after-fire.js'), import('./menu-icons.js'), import('./strings/fire-clock.js'), import('./fire-clock.js')]).then(([, { iconSvg }, , clock]) => {
+          FIRE_MOMENTS = clock.MOMENTS;
           // Before the fire is Free roam itself: as a tab (inside a choice) it says so.
           const strong = roamBtn?.querySelector('strong');
           if (strong) {
@@ -7763,9 +7796,11 @@ async function boot() {
             strong.replaceChildren(full, tab);
           }
           paintBeforeRoam();
+          // T-4046: a starting place under each of the three cards.
+          addRoamStartPicks(roamBtn?.parentElement);
+          words(fireBtn, t('afterfire.fire'), t('afterfire.fireNight'));
           if (!fireBtn.querySelector('.menu-icon')) fireBtn.insertAdjacentHTML('afterbegin', iconSvg('night', 22));
           if (!afterBtn.querySelector('.menu-icon')) afterBtn.insertAdjacentHTML('afterbegin', iconSvg('day', 22));
-          words(fireBtn, t('afterfire.fire'), t('afterfire.fireSub'));
           words(afterBtn, t('afterfire.welcome'), t('afterfire.welcomeSub'));
           if (head) head.textContent = t('afterfire.roams');
         }).catch(() => {});
@@ -7774,7 +7809,7 @@ async function boot() {
         afterBtn.hidden = false;
         afterBtn.addEventListener('click', () => {
           if (!api.welcome?.enter('spawn')) return;
-          void openAfterFire({ place: 'court-house' });
+          void openAfterFire({ place: roamChoices.after?.current() ?? 'court-house' });
         });
       }
     }
@@ -8042,9 +8077,15 @@ async function boot() {
         if (!spawnAtDestination(destination)) return false;
       } else {
         api.townTransport?.cancelDriverApproaches();
-        travel.stop('spawn'); popup.close();
-        hud.setFly(false, { announce: false });
-        walker.teleport(loaded.scene.spawn ?? spawn);
+        // T-4046: Free roam from Home starts at the chosen showpiece (an anchor, stood where Go to
+        // would stand); every other way in, and a start that cannot be stood on, keeps the spawn.
+        const startId = tourEntering ? null : roamStart?.take();
+        const start = startId ? destinations.byId('anchor', startId) : null;
+        if (!(start && spawnAtDestination(start))) {
+          travel.stop('spawn'); popup.close();
+          hud.setFly(false, { announce: false });
+          walker.teleport(loaded.scene.spawn ?? spawn);
+        }
       }
     }
     const firstEntry = !enteredWorld;
@@ -8577,7 +8618,14 @@ async function boot() {
       root.textContent = 'Jaunt previews could not load. Choose Jaunts to try again, or explore on your own.';
     } finally { root.removeAttribute('aria-busy'); }
   }
+  // T-4046 (the owner, 2026-12-07: "start 1871 at a more impressive view"): Free roam's
+  // starting place, from the scene's `roam_starts`; a phone (or Light detail) takes the lighter
+  // `phone_default`. Free roam from Home arms it, and enterWorld takes it once.
+  const roamStart = roamStarts(loaded.scene, { phone: coarse || api.detail === 'light',
+    store: (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })() });
+  api.roamStarts = roamStart;
   api.welcome = createWelcome({ gate, scene: loaded.scene, destinations, isTouch: coarse,
+    starts: roamStart,
     // T-3437: Home's stamp names the Season's day, as the year chip does.
     sceneDate: () => seasonDate(api.season?.current ?? 'summer', loaded.scene.target_date),
     // T-3436: Go to's Photos read the cards' pictures file the first time Go to shows.
