@@ -141,3 +141,9 @@ with three storeys in walls of 6.6 to 7.7 m, under 2.5 m floor to floor, and fou
 villa_hips have a front door scaled to under 0.58 m. A street door may be as narrow as a
 narrow house front draws it (0.58 m; 0.59 m is the narrowest a timber_hip is drawn with).
 Every other house plans (2026-12-07).
+
+A house's ground floor stands at grade, as its front door is drawn: the outside paints the
+door from the ground up, then builds a stoop or porch in front of it to a landing 0.34 to
+1.36 m high (`entrance()` in `generators/city_context_emit.py`). The landing and the door
+disagree outside, so the plan follows the door; raising the principal floor is an exterior
+change, and the back door has no steps drawn either way.
