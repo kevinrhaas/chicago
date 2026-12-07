@@ -9749,7 +9749,7 @@ async function boot() {
   // picked says so (or their name cards are off); a door, gate or team where Outline what you can use is on.
   const outlinePerson = () => ['person', 'both'].includes(hud.settings.pickMark) || (hud.settings.pickMark !== 'none' && hud.settings.nameCards === false);
   api.useOutline = createUseOutline({ scene: scene3d,
-    current: () => { const t = interactKey.current; return !t ? null : t.kind === 'person' ? (outlinePerson() ? t : null) : hud.settings.useOutline !== false ? t : null; },
+    current: () => { const t = interactKey.lead ?? interactKey.current; return !t ? null : t.kind === 'person' ? (outlinePerson() && t === interactKey.selected ? t : null) : hud.settings.useOutline !== false ? t : null; },
     enabled: () => !gateOpen && !walker.state.flying && !pendingPhoto
       && !api.townTransport?.ride?.aboard && !api.townTransport?.ride?.actor && !api.trainRide?.active && !api.riding?.active && !api.pilot?.active,
     height: () => renderer.getDrawingBufferSize(outlineSize).y });

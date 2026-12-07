@@ -184,7 +184,9 @@ for (const [file, re] of [
   ['js/transport-interactions.js', /outline: \(\) => live\?\.assembly\?\.root/],
   ['js/vessels.js', /outline: \(\) => v\.model\?\.group/],
   ['js/riding.js', /outline: \(\) => h\.built\?\.root/],
-  ['js/main.js', /createUseOutline\(\{ scene: scene3d,\s*current: \(\) => \{ const t = interactKey\.current;/],
+  ['js/main.js', /createUseOutline\(\{ scene: scene3d,\s*current: \(\) => \{ const t = interactKey\.lead \?\? interactKey\.current;/],
+  // Kevin 2026-12-07: a person is outlined only once picked, and only when the setting says so.
+  ['js/main.js', /outlinePerson\(\) && t === interactKey\.selected/],
   // Kevin 2026-12-07: a picked person is marked on their name card by default; the outline is a choice.
   ['js/main.js', /setPicked\?\.\(\['card', 'both'\]\.includes\(hud\.settings\.pickMark \?\? 'card'\)/],
   ['js/hud.js', /pickMark: 'card',/],

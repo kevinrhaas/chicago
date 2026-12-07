@@ -272,6 +272,8 @@ export function createInteractKey({ interactions, keyEl = null, where, say = () 
   others = () => 0, now = () => performance.now() / 1000, doc = globalThis.document ?? null } = {}) {
   let near = null;
   let selected = null, lastReach = -Infinity, releaseAttention = null, lookedAway = null, inReachCount = 0;
+  /** The pick, else the nearest thing in reach ahead: what the use outline marks, even when the key is a plain Interact. */
+  let lead = null;
   let expanded = false;
   const menu = (o) => !!(moreEl && o?.more?.length && !o.busy && !o.waiting);
   const valid = (t) => !!t && interactions.get(t.id) === t && !!t.at && !!interactions.offer(t);
@@ -303,7 +305,7 @@ export function createInteractKey({ interactions, keyEl = null, where, say = () 
     if (value) releaseAttention = onExpand(near) ?? null;
     else { const release = releaseAttention; releaseAttention = null; if (typeof release === 'function') release(); }
   }
-  function dismiss() { expand(false); selected = null; lookedAway = null; lastReach = -Infinity; if (onChoose) near = null; paint(); }
+  function dismiss() { expand(false); selected = null; lookedAway = null; lastReach = -Infinity; if (onChoose) { near = null; lead = null; } paint(); }
   let shown = [];             // the actions the keys offer now, in order: [first, ...more]
   const words = keyEl?.querySelector?.('.ik-what') ?? null;
   moreEl?.setAttribute?.('role', 'group');
@@ -419,11 +421,12 @@ export function createInteractKey({ interactions, keyEl = null, where, say = () 
       // Kevin 2026-12-07: what the key does is what is in reach now; a pick lasts only while kept.
       if (selected && !keep(selected, here)) { selected = null; lookedAway = null; }
       let next = null;
-      inReachCount = 0;
+      inReachCount = 0; lead = selected;
       if (here && !here.flying) {
         const list = interactions.nearby(here.e, here.n, here.bearing);
         inReachCount = list.length + (Number(others(list)) || 0);
         next = selected ?? (inReachCount === 1 && list.length === 1 && single(list[0]) ? list[0] : null);
+        lead = selected ?? list[0] ?? null;
       }
       if (next !== near) { expand(false); near = next; }
       paint();
@@ -504,6 +507,7 @@ export function createInteractKey({ interactions, keyEl = null, where, say = () 
 
   return {
     get current() { return near; },
+    get lead() { return onChoose ? lead : near; },
     /** Available action ids, in the order shown when the list opens. */
     get choices() { return shown.map((a) => a.id); },
     refresh,

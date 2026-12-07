@@ -82,6 +82,7 @@ key.dispose(); assert.equal(released, held, 'every menu attention hold was relea
   const horse = ix2.add({ id: 'horse', kind: 'horse', name: 'Saddle horse', states: ['idle'], state: 'idle', at: [1, 0], reach: 3,
     actions: { idle: [{ id: 'mount', label: 'Mount', steps: [] }] } });
   assert.equal(k2.refresh(), null); assert.equal(key2El.textContent, 'Interact', 'two things in reach: Interact');
+  assert(k2.lead === gate2 || k2.lead === horse, 'with several, the nearest ahead is still the lead the use outline marks');
   ix2.remove('horse'); ix2.remove('gate'); void horse;
   const sam = ix2.add({ id: 'Sam', name: 'Sam Smith', kind: 'person', states: ['out'], state: 'out', at: [0, 2], reach: 2.5,
     actions: { out: [{ id: 'greet', label: 'Greet', steps: [] }, { id: 'tale', label: 'Tell me a story', steps: [] }] } });
