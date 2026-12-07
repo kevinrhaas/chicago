@@ -16592,8 +16592,10 @@ for (const [label, viewport, touch] of [
         // the record itself reaches no roof — which is why the seat is the only way out
         locationGo: !!card?.querySelector('.biz-locs .biz-go'),
         go: seatGo?.dataset.structure ?? null, want: pick?.seat?.id ?? null,
-        verb: seatGo?.querySelector('.people-go-verb')?.textContent.trim() ?? '',
-        sub: seatGo?.querySelector('.seat-go-sub')?.textContent.trim() ?? '',
+        // The Expert words carry the rung; the plain visitor line (#2706) says
+        // "a building on that street" / "a stand-in" and is not what this reads.
+        verb: seatGo?.querySelector('.people-go-verb[data-researcher]')?.textContent.trim() ?? '',
+        sub: seatGo?.querySelector('.seat-go-sub[data-researcher]')?.textContent.trim() ?? '',
         rung: card?.querySelector('.biz-seat-slot .people-seat')?.dataset.rung ?? '',
         words: card?.querySelector('.biz-seat-slot .people-seat-words')?.textContent.trim() ?? '',
       };
