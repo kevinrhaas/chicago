@@ -634,6 +634,8 @@ const COVERAGE = [
   ['data/landmarks/', [14], 'the landmarks tools/build_landmarks.py places, read by landmarks.js (T-3859)'],
   // T-3879: a landmark dressed to its photograph (the 1871 Union Depot), built by landmarks.js
   // through this module; the landmarks layer loads it at every door that draws landmarks.
+  // Every landmark wall's windows and doors, laid at load by landmarks.js (statically imported).
+  ['renderers/web/js/landmark-openings.js', [14], 'the landmarks\u2019 windows, doors and shop fronts, laid at load'],
   ['renderers/web/js/landmark-dress.js', [14], 'a landmark built to its picture: coursed K02 stone, openings, parapets (T-3879)'],
   // T-3994: the made wear tile and its shader patch, loaded by landmarks.js (so at the /1904/ door
   // part 14 boots) and by the 1871-only trains, horse cars, river front and dock heaps;

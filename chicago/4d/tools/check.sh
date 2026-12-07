@@ -370,12 +370,18 @@ step "Recorded transport follows moving dated actors with bounded spatial voices
   node tools/test_transport_audio.mjs
 step "1871 heard: the fire by distance on its clock, the crowd, the Court House bell, the teams, the river, the ruins and each roam's bed (T-3865)" \
   node --test tools/test_city_audio_1871.mjs
+step "The town heard through walls: indoors, a stockade, a tunnel or a cab muffles the street, an open door toward it lets it in, walking out eases it back, a building between dulls a source, a few line tests a tick (T-4037)" \
+  node --test tools/test_sound_walls.mjs
 step "1812 nature follows actual seasonal habitats with sparse wildlife and cold-season silence (T-3551)" \
   node tools/test_habitat_audio_1812.mjs
 step "1904 nature sounds perch in the parkway elms by season: robins, afternoon cicadas, dusk crickets, silent winter (T-3585)" \
   node tools/test_habitat_audio_1904.mjs
 step "One gust rhythm: trees, vines and grass sway with the wind you hear, never past their old sway, seamless clock (T-3586)" \
   node tools/test_wind_gust.mjs
+step "Weather: Auto from the record or the climate normals, a jaunt's own weather, rain and snow one draw each (T-4035)" \
+  node tools/test_weather.mjs
+step "Weather: the climate table re-derives from the cached NCEI normals (T-4035)" \
+  python3 tools/derive_weather_climate.py --check
 step "1812 hoof events follow actual gait crossings without paused-frame catch-up (T-3551)" \
   node tools/test_hoof_contact_events.mjs
 step "Recorded dirt and snow hoof proxies preserve mechanics and bounded decode/voice budgets (T-3551)" \
@@ -7498,6 +7504,16 @@ step "the 1871 yard ground draws under the working ground, by draw order (T-4002
   node tools/test_ground_decal_order_1871.mjs
 selftest "the 1871 ground-order check fires with the yard back after the ground (T-4002)" \
   node tools/test_ground_decal_order_1871.mjs --self-test
+
+# The owner, 2026-12-06, on 1871's Metropolitan Hall from Couch Place: "this does not look right
+# it is a big block prevent those kinds of things from happening". The landmarks were plain
+# masses with no window or door; landmark-openings.js now lays each wall's openings at load (its
+# authored facade, else the period's pattern for its kind). This holds every wall face of every
+# scene's landmarks to openings, and Metropolitan Hall to its 1858 photograph's bays.
+step "no landmark wall of any year stands bare: every face has its windows and doors" \
+  node tools/test_landmark_bare_walls.mjs
+selftest "the bare-wall check fires on a bare box, a foot-only box and a blank stretch" \
+  node tools/test_landmark_bare_walls.mjs --self-test
 
 # T-3231. A corner ramp's head corners lie exactly on its edge; where the parity test
 # put one outside the ramp and outside the face's bands it took the roadway's level

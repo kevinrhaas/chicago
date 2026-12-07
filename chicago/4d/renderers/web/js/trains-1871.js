@@ -73,7 +73,7 @@ const IRON = C('#24211e'), DARK = C('#171615'), JACKET = C('#56656e'), BRASS = C
 
 /** A builder: solids pushed in the car's frame (x across, y up from the rail head, z forward). */
 function builder() {
-  const parts = [];
+  const parts = [], axles = [];
   const paint = (g, color, livery) => {
     if (g.index) g = g.toNonIndexed();
     g.deleteAttribute('uv');
@@ -112,25 +112,35 @@ function builder() {
       g.computeVertexNormals();
       paint(g, color, livery);
     },
+    /** Where a wheelset turns under this car (its axle's z), drawn on its own (wheelsetGeometry). */
+    axle(z) { axles.push(z); },
     done() {
       const g = mergeGeometries(parts, false);
       for (const p of parts) p.dispose();
       g.computeBoundingSphere();
+      g.userData.axles = axles.slice();
       return g;
     },
   };
   return api;
 }
 
-/** A four-wheel truck's spoked cast-iron wheels and frame at z, wheel centres ±half wheelbase
- * (solid discs until the owner's 2026-12-04 "machines with block wheels"). */
+/** A four-wheel truck's frame at z and its two wheelsets' places, wheel centres ±half wheelbase.
+ * The wheelsets themselves are drawn on their own so they turn as the car goes (wheelsetGeometry;
+ * Kevin, 2026-12-06: "make sure all wheels rotate"). */
 function truck(B, z, wb = 0.8) {
-  for (const dz of [-wb, wb]) {
-    for (const s of [-1, 1]) B.add(spokedWheelGeometry(WHEEL_R, 0.12, { spokes: 6, seg: 10, hubSides: 6 }).translate(s * GAUGE_HALF, WHEEL_R, z + dz), IRON);
-    B.cyl('x', WHEEL_R, z + dz, -GAUGE_HALF, GAUGE_HALF, 0.06, 0.06, IRON, 0, 6);
-  }
+  for (const dz of [-wb, wb]) B.axle(z + dz);
   B.pair(GAUGE_HALF + 0.07, WHEEL_R - 0.12, z - wb - 0.35, GAUGE_HALF + 0.17, WHEEL_R + 0.22, z + wb + 0.35, DARK);
   B.box(-1.0, WHEEL_R + 0.22, z - 0.25, 1.0, WHEEL_R + 0.42, z + 0.25, DARK);
+}
+
+/** A truck's wheelset, its axle on x through the origin: two spoked cast-iron wheels (solid discs until
+ * the owner's 2026-12-04 "machines with block wheels") on their axle, drawn as their own instances. */
+export function wheelsetGeometry() {
+  const B = builder();
+  for (const s of [-1, 1]) B.add(spokedWheelGeometry(WHEEL_R, 0.12, { spokes: 6, seg: 10, hubSides: 6 }).translate(s * GAUGE_HALF, 0, 0), IRON);
+  B.cyl('x', 0, 0, -GAUGE_HALF, GAUGE_HALF, 0.06, 0.06, IRON, 0, 6);
+  return B.done();
 }
 
 /** The locomotive's driving wheels: the turning ones, drawn as their own instances (driverGeometry). */
@@ -151,7 +161,7 @@ export function locoGeometry() {
       B.box(Math.min(x0, x0 + s * 0.04), 0.14, z0 - 0.02 - 0.3 * (1 - f), Math.max(x0, x0 + s * 0.04), 0.95 - 0.1 * f, z0 + 0.02, C('#5e1d13'));
     }
   }
-  // leading truck (static) and the drivers' splashers
+  // leading truck and the drivers' splashers
   truck(B, 3.05, 0.55);
   for (const z of DRIVERS_Z) B.pair(0.68, 1.42, z - 0.85, 0.92, 1.62, z + 0.85, BRASS);
   // cylinders and steam chests
@@ -519,6 +529,11 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   const locoFar = instanced(locoFarGeometry(), MOVING_MAX, 'trains:loco-far', false);
   const drivers = instanced(driverGeometry(), MOVING_MAX * 4, 'trains:drivers');
   meshes.loco.castShadow = drivers.castShadow = true;
+  // every truck's wheelsets, turning with their car wherever the car is drawn near (all tiers)
+  const AXLES = Object.fromEntries(Object.entries(kinds).map(([k, g]) => [k, g.userData.axles ?? []]));
+  let axleCap = 0;
+  for (const [k, m] of Object.entries(meshes)) axleCap += m.instanceMatrix.count * AXLES[k].length;
+  const wheelsets = instanced(wheelsetGeometry(), axleCap, 'trains:wheelsets');
 
   // the lettering: one instanced quad per car side, its cell picked per instance
   const atlas = dom ? letteringAtlas(roadsList, dom) : null;
@@ -1003,6 +1018,12 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     const d = Math.hypot(e - cam.x, n + cam.z);
     if (d < NEAR_M[tier]) {
       put(meshes[kind], m, color);
+      for (const z of AXLES[kind]) {
+        dR.makeRotationX(roll / WHEEL_R);
+        dL.makeTranslation(0, WHEEL_R, z).multiply(dR);
+        dM.multiplyMatrices(m, dL);
+        put(wheelsets, dM, null);
+      }
       if (d < LETTER_M[tier]) letter(kind === 'loco' ? null : kind === 'tender' ? 'tender' : kind, roadId, m);
       if (loco && d < WHEEL_M[tier]) {
         for (const z of DRIVERS_Z) for (const s of [-1, 1]) {
@@ -1133,7 +1154,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
       }
       if (Math.hypot(x.way.at(x.head, tmpB).e - cam.x, tmpB.n + cam.z) < SMOKE_M[tier]) puffs(x, tier, camera);
     }
-    for (const m of [...Object.values(meshes), farBox, locoFar, drivers, smoke, letters].filter(Boolean)) {
+    for (const m of [...Object.values(meshes), farBox, locoFar, drivers, wheelsets, smoke, letters].filter(Boolean)) {
       m.count = cursor[m.name] ?? 0;
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
@@ -1206,7 +1227,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
         clock: clock === null ? null : Math.round(clock), roads: Object.keys(doc.routes).length, trips: trips.length,
         standing: standing.length, shown: shown.map(x => ({ id: x.id, road: x.road, dir: x.dir, kind: x.kind, cars: x.cons.cars.length,
           head: Math.round(x.head), speed: +x.speed.toFixed(2), at: (() => { const p = x.way.at(x.head, {}); return [Math.round(p.e), Math.round(p.n)]; })() })),
-        drawn: Object.fromEntries([...Object.values(meshes), farBox, locoFar, drivers, smoke, letters].filter(Boolean).map(m => [m.name, m.count])),
+        drawn: Object.fromEntries([...Object.values(meshes), farBox, locoFar, drivers, wheelsets, smoke, letters].filter(Boolean).map(m => [m.name, m.count])),
         closed: [...closedAt.entries()].filter(([, m]) => { const f = fireMinute(); return f !== null && f >= m; }).map(([k]) => k),
       };
     },
@@ -1397,7 +1418,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     get visitorTrip() { return vtrip?.id ?? null; },
     dispose() {
       for (const g of Object.values(kinds)) g.dispose();
-      for (const m of [farBox, locoFar, drivers, smoke, letters].filter(Boolean)) m.geometry.dispose();
+      for (const m of [farBox, locoFar, drivers, wheelsets, smoke, letters].filter(Boolean)) m.geometry.dispose();
       countryMesh?.geometry.dispose();
       for (const m of shared) { m.map?.dispose?.(); m.dispose(); }
       group.removeFromParent();

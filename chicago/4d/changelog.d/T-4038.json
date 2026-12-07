@@ -1,8 +1,0 @@
-{
-  "title": "Sharper picture while slow computers and phones move",
-  "kind": "improvement",
-  "items": [
-    "When the town is drawn at fewer pixels to keep moving smooth, a sharpening pass restores its edges.",
-    "Settings › Graphics › Sharpen when softer turns it off."
-  ]
-}

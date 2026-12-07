@@ -260,6 +260,18 @@ assert.ok(wid > 2.0 && wid < 2.6, `car width ${wid.toFixed(2)}`);
 assert.ok(hi > 3.0 && hi < 3.5, `car height ${hi.toFixed(2)}`);
 assert.ok(bb.min.y >= -0.01, 'the wheels stand on the rail');
 assert.ok(g.getAttribute('position').count / 3 < 6000, 'the car is cheap');
+// Kevin, 2026-12-06 ("the chicago city railway the wheels dont rotate"): a running car's wheelsets are
+// drawn on their own and turned as it goes, which way it goes; the still car's shape keeps them
+{
+  const bare = R.carGeometry(car, doc.companies.ccr.livery, doc.gauge_m, { wheels: false });
+  const ws = R.carWheelsetGeometry(car, doc.companies.ccr.livery, doc.gauge_m);
+  const n = x => x.getAttribute('position').count;
+  assert.equal(n(g), n(bare) + 2 * n(ws), 'the still car is the running car and its two wheelsets');
+  ws.computeBoundingBox();
+  assert.ok(Math.abs(ws.boundingBox.max.y - car.wheel_d_m / 2) < .01 && ws.boundingBox.max.x > doc.gauge_m / 2, 'a wheelset is its wheels about its axle, on x');
+  const src = fs.readFileSync(new URL('renderers/web/js/horse-railway-1871.js', here), 'utf8');
+  assert.ok(/carGeometry\(car, [^\n]*\{ wheels: false \}\)/.test(src) && /b\.roll \+= step \* \(pose\.front \?\? 1\)/.test(src), 'a running car turns its own wheels, back or forth');
+}
 
 // mount: far from every line, nothing is built
 const rail = await R.mountHorseRailway1871({ dataBase: here, doc, height: () => 3.23, hour: () => 15, date: () => '1871-10-08' });

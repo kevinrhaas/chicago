@@ -20,6 +20,7 @@
  *     state                       { ready, voices, failed }
  */
 import { AUDIO_BASE } from './recorded-audio.js';
+import { wallsHeard } from './sound-walls.js';
 
 export const SHOT_MODE = 'battle-shot';
 /** At most this many shots sound at once (a volley of 30 is 6 voices, the rest heard in them). */
@@ -94,8 +95,10 @@ export function createBattleAudio({ sound = () => null, fetcher = globalThis.fet
     }
     const source = ctx.createBufferSource(), gain = ctx.createGain(), filter = ctx.createBiquadFilter(), pan = ctx.createPanner();
     source.buffer = buffer; source.playbackRate.value = 0.9 + 0.2 * random();
-    gain.gain.value = heard.gain;
-    filter.type = 'lowpass'; filter.Q.value = Math.SQRT1_2; filter.frequency.value = heard.lowpassHz;
+    // T-4037: a shot beyond the walls (the stockade, a house) is heard through them.
+    const through = wallsHeard(s.walls ?? null, at);
+    gain.gain.value = heard.gain * through.gain;
+    filter.type = 'lowpass'; filter.Q.value = Math.SQRT1_2; filter.frequency.value = Math.min(heard.lowpassHz, through.hz);
     // Distance is authored above; the panner gives the direction only.
     pan.panningModel = 'HRTF'; pan.rolloffFactor = 0;
     pan.positionX.value = at.x; pan.positionY.value = at.y; pan.positionZ.value = at.z;
