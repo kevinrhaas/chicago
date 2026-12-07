@@ -2598,6 +2598,7 @@ async function boot() {
 
   const world = createWorld({
     renderer, scene: scene3d, sceneJson: loaded.scene, datum: loaded.datum, lowSpec: lowMem,
+    dataBase: bases.dataBase, // T-4032: the stars (data/sky/bright_stars.json)
   });
 
   const roughSurfaceLighting = createRoughSurfaceLighting();

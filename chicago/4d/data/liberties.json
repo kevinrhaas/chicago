@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1401,
+  "count": 1402,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -45817,7 +45817,7 @@
       "subjects": [],
       "covers": [],
       "recorded": "2026-11-03",
-      "revised": null,
+      "revised": "2026-12-06",
       "fields": [
         {
           "label": "Decision",
@@ -45842,12 +45842,54 @@
         {
           "label": "Recorded",
           "text": "2026-11-03 (T-3331)."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-12-06 (T-4032) — the resolution above is half made. The Moon's place, phase and brightness and the naked-eye stars' places are now computed for every date and hour (`renderers/web/js/sky-ephemeris.js`; checked against the U.S. Naval Observatory and Espenak's phase catalogue, `tools/test_sky_ephemeris.mjs`) and drawn (`night-sky.js`). While the Moon is up the night key comes from it, and the Moon's light (its phase, distance and height through the air) sets the key, the sky fill and the night sky's glow. What is still chosen: the key's floor on a moonless night (0.7 of the old key, not the hundredth starlight would give) and its ceiling under a full Moon (1.7), the fixed south-east key while the Moon is down, and the eye's exposure; the night is still lit for walking, and airglow and each night's weather are still unknown. L-moon-stars-4032 records the drawing."
         }
       ],
       "work_refs": [
         "T-3332",
         "T-3334",
         "T-3331"
+      ]
+    },
+    {
+      "id": "L-moon-stars-4032",
+      "title": "The Moon and the stars: computed places, drawn with chosen sizes",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-06",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "by night the sky draws the Moon where it stood at the scene's (or the Season's, or a jaunt stop's) date and hour, lit at its computed phase, and the 1,630 stars of the Yale Bright Star Catalogue down to magnitude 5.0 at their places for that date (proper motion and precession applied). Both fade in through twilight, dim near the horizon through the air, hide behind the clouds, and are not drawn by day (the walkthrough's night sky code)."
+        },
+        {
+          "label": "What it stands on",
+          "text": "the Moon's and Sun's places from Schlyter's published orbital elements and perturbation terms, with the Moon's parallax; sidereal time and precession from the IAU expressions in Meeus; the phase's brightness from Krisciunas & Schaefer (1991); the stars from yale bright star catalogue bsc5 (the bright stars generator, the bright stars data). The Moon's rise, transit and set at Wolf Point agree with the U.S. Naval Observatory's within a minute on every scene's night, and its quarters with Espenak's catalogue within seven minutes (the ephemeris checks data, the sky ephemeris test). So, for example, the night of the Great Fire (8 October 1871) had no Moon until a waning crescent about a quarter lit rose at 00:33 on the 9th."
+        },
+        {
+          "label": "What is invented",
+          "text": "how they are drawn. The stars' sizes and the faintest one shown at each hour (about magnitude 6 at full night, less in twilight and under a bright Moon) are chosen to look like a photograph of a clear sky, not measured. The Moon is drawn at its true width wherever the screen has the pixels and never under 11 device pixels across, so on a coarse screen it is drawn up to about twice its width so its phase can be read. Its maria are soft discs at their gazetteer centres and sizes, at their mean places (the Moon's libration, up to 8°, is left out), with Tycho and Copernicus as two bright spots; the glow round it and the earthshine on its dark part are shaped, not measured. The planets are not drawn. The 1871 and 1904 cities' own glow on the sky, and each night's weather and haze, are not known; the clouds are “Clouds in every sky: a season's typical cloud, never a record of that day's”'s season's sky."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a measured lunar albedo map, with a licence that allows it, would replace the drawn maria; the planets' places are computable by the same method; a record of a night's weather would set its clouds."
+        },
+        {
+          "label": "Review",
+          "text": "the walkthrough's night sky code, the walkthrough's sky ephemeris code."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-06 (T-4032)."
+        }
+      ],
+      "work_refs": [
+        "T-4032"
       ]
     },
     {
