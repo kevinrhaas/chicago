@@ -188,6 +188,7 @@ import { mountGround } from './ground.js';
 import { mountCityCensus } from './census.js';
 import { mountLiberties } from './liberties.js';
 import { createRouter, WINDOW_CELLS } from './route.js';
+const ROUTE_CELLS_LOW_MEMORY = 4e6;
 import { createTravel, PACES } from './travel.js';
 import { createSkyline } from './flight-clearance.js'; // T-3734
 import { mountPeople } from './people.js';
@@ -5392,7 +5393,12 @@ async function boot() {
     // T-3691: a world too big for one grid (1871) keeps a window round the visitor, held
     // still while they fly, and half the size on a phone or at the Light detail.
     focus: () => (walker.state.flying ? null : walker.state),
-    windowCells: () => (prefersTouch() || detailLevel === 'light' ? WINDOW_CELLS / 2 : WINDOW_CELLS),
+    windowCells: () => (lowMem ? ROUTE_CELLS_LOW_MEMORY : prefersTouch() || detailLevel === 'light' ? WINDOW_CELLS / 2 : WINDOW_CELLS),
+    // A memory-saving device keeps a window in every year (Bill's PC, 2026-12-07): 1812's whole
+    // grid is 18.4 million cells at about 25 bytes each, 460 MB built by the first jaunt and kept,
+    // against the year's 550 MB for everything; 1835's 335 MB. A window of 4 million cells is
+    // about 100 MB, two kilometres a side round the visitor; past it travel flies, as in 1871.
+    ...(lowMem ? { maxCells: ROUTE_CELLS_LOW_MEMORY } : {}),
     // T-3691: the 1871 context city's buildings, streets and plank walks (city-context.js).
     extra: (box) => contextCity?.routeFeatures?.(box) ?? null,
   });
