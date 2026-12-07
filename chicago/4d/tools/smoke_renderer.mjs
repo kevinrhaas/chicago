@@ -13034,7 +13034,7 @@ for (const [label, viewport, touch] of [
               && m.emissive?.getHex() === 0 && !m.flatShading && !m.polygonOffset
               && (brick ? Boolean(m.map && mapped) : !m.map) && !m.alphaMap && !m.alphaTest && !m.transmission
               && (mapped && !brick ? Boolean(m.aoMap && m.roughnessMap) : !m.aoMap && !m.roughnessMap)
-              && (!u.nightWindows || (u.nightWindows === 'night-windows-v2' && !mapped && !m.transparent))
+              && (!u.nightWindows || (u.nightWindows === 'night-windows-v3' && !mapped && !m.transparent))
               && !u.glassPanes
               && [u.chiRoofRelief, u.chiWallRelief, u.chiBrickBond, u.chiMasonrySurface, u.nightWindows].filter(Boolean).length <= 1
               && (m.transparent ? Math.abs(m.opacity - 0.18) <= 1e-6 : m.opacity === 1) };

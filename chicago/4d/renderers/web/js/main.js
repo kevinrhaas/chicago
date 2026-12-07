@@ -164,6 +164,7 @@ import { floorDecks, stairSurface } from './house-floors.js';
 import { createHouseErrands } from './house-errands.js';
 import { blockLoop, footprintCentre, walkDoing, BLOCK_WAYS } from './block-walk.js';
 import { createNightLights } from './night-lights.js';
+import { createFigureLight } from './figure-light.js';
 import { initKTX2, ktx2State } from './ktx2.js';
 import { jobsState } from './jobs/pool.js';
 import { createGardens } from './gardens.js';
@@ -3700,6 +3701,11 @@ async function boot() {
   });
   scene3d.add(nightLights.group);
   api.nightLights = nightLights;
+  // T-4030 — the people, horses and driven vehicles catch the lamps', the lit windows' and the
+  // burning city's light at night: one small light map round the eye, read in their shaders.
+  // No three.js light, +0 draws; by day nothing is baked and the frame is unchanged.
+  api.figureLight = createFigureLight({ buildings: () => buildings, nightLights: () => api.nightLights,
+    streetLamps: () => api.streetFurniture, tier: detailLevel });
   // T-3737 — each house's street number on its front door's transom (data/house_numbers/<scene>.json),
   // gilt figures from one canvas atlas, one draw for the district, through the buildings' own placements.
   // Imported only where the scene lists the layer (T-3732: a year that does not draw it never fetches it).
@@ -4368,6 +4374,7 @@ async function boot() {
       const streetsRebuilt = streets.setDetail?.(level);
       void streetTrees.setDetail(level);
       streetFurniture.setDetail(level);
+      api.figureLight?.setDetail(level);
       lots1871?.setDetail(level);
       frontYards.setDetail(level);
       backYards.setDetail(level);
@@ -4456,6 +4463,7 @@ async function boot() {
     // T-2473: the parkway elms rebuild their dozen crowns at the new spray count.
     void streetTrees.setDetail(level);
     streetFurniture.setDetail(level);
+    api.figureLight?.setDetail(level);
     lots1871?.setDetail(level);
     frontYards.setDetail(level);
     backYards.setDetail(level);
@@ -10803,6 +10811,9 @@ async function boot() {
     // The 2026-12-05 playtest: people flat in the firelight. The way to the fire gives them a lit side.
     { const sf = fireState.engine?.skyFire ?? null;
       api.crowd?.setGlow?.(fireState.engine?.glow ?? 0, sf ? { x: sf.x - walker.state.e, z: sf.z + walker.state.n } : null); }
+    // T-4030: the lamps', windows' and fire's light map under the figures (nothing by day).
+    api.figureLight?.setFire(fireState.engine ?? null);
+    api.figureLight?.update(frameDt, camera);
     api.crowd?.update(frameDt, camera, walker.state);
     api.duties?.update(frameDt);
     // T-3527: the 1812 gathering's camps, their worn ground and paths come and go with

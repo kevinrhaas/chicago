@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Reconstructed individual coats over the licensed source maps. No geometry,
 // texture allocation, historical identity or photographic acceptance is implied.
+import { figureLightShader, FIGURE_LIGHT_PATCH } from './figure-light-shader.js';
 const recipes = new Map(), applied = new WeakMap();
 export const hashHorse = text => {
   let h = 2166136261;
@@ -212,9 +213,11 @@ export function applyHorseAppearance(root, { recipe, sourceSha, scene, row, indi
           Object.assign(shader.uniforms, uniforms);
           shader.vertexShader = 'varying vec3 vChiHorseP;\n'+shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vChiHorseP=position;');
           shader.fragmentShader = noise+shader.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n'+colourCode(recipe));
+          // T-4030: the lamps', windows' and fire's light on the coat at night (figure-light.js).
+          figureLightShader(shader);
         };
         const codeKey = hashHorse(JSON.stringify([recipe.mask_choices, recipe.foot_centres_m]));
-        material.customProgramCacheKey = () => `${priorKey}|chicago-horse-coat-v2:${codeKey}`;
+        material.customProgramCacheKey = () => `${priorKey}|chicago-horse-coat-v2:${codeKey}|${FIGURE_LIGHT_PATCH}`;
         material.userData.chicagoHorseCoat = { ...identity, source_sha256: sourceSha };
         material.needsUpdate = true;
       }
