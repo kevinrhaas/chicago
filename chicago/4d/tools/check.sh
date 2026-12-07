@@ -516,8 +516,11 @@ step "Guide › For teachers prints the Field Check's seven steps from the tour 
 step "Guide › About this destination folds every research topic into one of four cards, How we grade, Sources, Liberties and What lived and grew here, in every destination, with the order book behind Researcher mode and every id kept (T-2667)" \
   node tools/test_guide_about.mjs
 # T-2652: getting there — one choice for Go to, the Map and Jaunts.
-step "Getting there is one choice, Teleport, Ride there or Fly over, and a Jaunt rides between its stops at it where it may (T-2652)" \
+step "Getting there is one choice, Teleport, Ride there, Fly over or Guide me, and a Jaunt rides between its stops at it where it may (T-2652)" \
   node tools/test_getting_there.mjs
+# T-4031: Guide me — walking directions the visitor follows on foot.
+step "Guide me draws the planner's walking way, points the chip along it, plans again when the visitor strays, clears on arrival, by its key or Esc, and only on the maps (T-4031)" \
+  node tools/test_guide_me.mjs
 # T-2653: Move's comfort settings.
 step "Move's Comfort holds the head bob, the eye height at its researched default with its Why, and snap-turn on touch (T-2653)" \
   node tools/test_move_comfort.mjs

@@ -438,12 +438,14 @@
         <input type="range" id="s-speed" min="0.5" max="13.41" step="0.01"></label>
       <p class="legend-note" id="travel-note"></p>
       <!-- How you are taken to a place you picked, from Go to, the map or a Jaunt
-           (T-2652). Ride there goes along the streets at the mode above. -->
+           (T-2652). Ride there goes along the streets at the mode above. Guide me (T-4031)
+           moves nothing: the way is drawn on the maps and you walk it. -->
       <div class="field"><span>When you pick a place</span>
         <div class="seg" role="radiogroup" id="s-arrive" aria-label="When you pick a place">
           <button type="button" class="seg-btn" data-arrive="instantly" role="radio" aria-checked="true">Teleport</button>
           <button type="button" class="seg-btn" data-arrive="ride" role="radio" aria-checked="false">Ride there</button>
           <button type="button" class="seg-btn" data-arrive="fly" role="radio" aria-checked="false">Fly over</button>
+          <button type="button" class="seg-btn" data-arrive="guide" role="radio" aria-checked="false">Guide me</button>
         </div></div>
       <!-- T-2652: one choice for every way of picking a place. The map's own Go (T-2654) goes
            by goToTarget like Go to, so it takes this choice too. T-3629: the note sits under

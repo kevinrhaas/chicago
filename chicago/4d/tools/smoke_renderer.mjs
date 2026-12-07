@@ -15944,8 +15944,8 @@ for (const [label, viewport, touch] of [
     check(`${label}: Move offers one picker, Walk, Run, Wagon, Horse or Fly, one slider, and the old pickers and sliders are gone`,
       travelUi.modes.join(',') === 'walk,run,wagon,horse,fly' && travelUi.shape.ranges === 1 && travelUi.shape.gone.length === 0,
       JSON.stringify({ modes: travelUi.modes, shape: travelUi.shape }));
-    check(`${label}: Go to's choice is Teleport, Ride there or Fly over; Ride there rides at the mode picked, follows it, and is the one stored`,
-      travelUi.arrives.join(',') === 'Teleport,Ride there,Fly over'
+    check(`${label}: Go to's choice is Teleport, Ride there, Fly over or Guide me; Ride there rides at the mode picked, follows it, and is the one stored`,
+      travelUi.arrives.join(',') === 'Teleport,Ride there,Fly over,Guide me'
       && travelUi.chosen.stored === 'horse' && travelUi.chosen.mode === 'horse' && travelUi.chosen.pace === 'horse'
       && travelUi.chosen.on === 'ride' && travelUi.chosen.checked === 'ride'
       && travelUi.follows.stored === 'wagon' && travelUi.follows.mode === 'wagon'
