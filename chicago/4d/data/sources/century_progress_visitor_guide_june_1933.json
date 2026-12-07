@@ -1,0 +1,25 @@
+{
+  "id": "century_progress_visitor_guide_june_1933",
+  "type": "newspaper",
+  "citation": "E. Ross Bartley. Helpful Information for Visitors to Century of Progress, with the accompanying Map of the Grounds. Midget Village News, June 1933, pp. 8–9. University of Chicago Library, Century of Progress International Exposition Collection.",
+  "author": "E. Ross Bartley, Director of Promotion, A Century of Progress",
+  "date": "1933-06",
+  "describes_date": "1933-06",
+  "repository": "University of Chicago Library, Special Collections Research Center",
+  "url": "https://www.lib.uchicago.edu/ead/pdf/century0515.pdf#page=8",
+  "archived_url": "https://www.lib.uchicago.edu/e/scrc/findingaids/view.php?eadid=ICU.SPCL.COPIE",
+  "locator": "June issue pp. 8–9. Sections Which Way is North?, Four Groups, Chicago Street Numbers and the map between pages.",
+  "tier": 1,
+  "rights_status": "check_required",
+  "rights_note": "Used to confirm period street and fair entrance names and connections. Keep the scan as a linked archival source.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Inspected the original page spread with its Map of the Grounds and period visitor directions.",
+  "what_it_supplies": [
+    "Roosevelt Road's former Twelfth Street name, the 23rd, 31st and 39th Street visitor approaches, and the Illinois Central corridor west of the grounds.",
+    "Venetian Bridge at the island's southern end, named in the June visitor text."
+  ],
+  "what_it_does_not_supply": [
+    "Registered geometry or cadastral street widths."
+  ]
+}

@@ -49709,6 +49709,16 @@ What is the book's, and what is ours:
 **Ticket:** T-3553.
 **Recorded:** 2026-12-07.
 
+### L-1933-fair-neighborhood-routes — Burnham Park streets and fair approaches
+
+**Decision:** Display the period western street approaches, Illinois Central corridor, Leif Eriksen Drive and the Oakwood approaches as surface markings over the 1933 ground.
+**What is inferred:** The 1926 USGS survey locates the pre-fair streets and railroad. April 1933 Sanborn readings place Leif Eriksen Drive. Chicago street sections reused from the dated Prairie Avenue registration have continuity evidence. The July Lake Survey chart places the Oakwood approaches. The June visitor guide, panorama and Rand McNally corroborate the fair approaches.
+**What is reconstructed:** The 10.5 m street, 12 m fair drive and 14 m rail bands depict the alignments at the preview grade. The traces use a five-metre clearance at mapped water. The Cermak and Oakwood viaducts stay in the archive pending crossing profiles.
+**How to resolve:** Register period cross-sections and plans for street widths, grades, stations, tracks and the grade-separated approaches.
+**Ticket:** T-4042.
+**Review:** Start on the mainland lagoon bank and follow the fair drive. Check the compass name and compare the road and rail bands with their alignments on the dated maps.
+**Recorded:** 2026-12-06.
+
 ### L-interiors-generated-4055 — Generated interiors are reconstructions
 
 **Decision:** the owner, 2026-12-07, asked for walkable, interactive, photographic interiors for every building, 1871 first and every scene year after it. Almost no ordinary building of 1871 has a surviving plan, so every interior not built to a source is generated: its rooms laid out by a room library and a generator from the building's own kit template, footprint and storeys, seeded by its id, under the plan contract in docs/INTERIORS.md.

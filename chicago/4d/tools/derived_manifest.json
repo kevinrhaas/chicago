@@ -1431,6 +1431,17 @@
       ]
     },
     {
+      "why": "T-4042: Use the registered Prairie, April Sanborn and July Lake Survey readings with the committed Burnham Park field and water mask before compiling scene sources.",
+      "command": [
+        "python3",
+        "tools/build_fair_context_1933.py"
+      ],
+      "resolves": [
+        "chicago/4d/data/traces/century_progress_1933/period_context.local.geojson",
+        "chicago/4d/data/context/1933.json"
+      ]
+    },
+    {
       "why": "A RECONSTRUCTION STAGE WRITES CARDS, so it belongs where the other card writers are: after the index is rebuilt and before anything counts the town. Listed 2026-09-18 because outside the manifest there is NO hand order that converges — measured on #1452: build the stage, all three `--check`s green, run the 50-step manifest, and two of the three are red again, because the manifest's own card writers move their inputs. Run them after instead and every counter downstream is stale. That is a two-cycle, not a step somebody forgot. T-1169's arrival fill: arrival year, origin and reason on 1,258 households.",
       "command": [
         "python3",
@@ -2432,6 +2443,7 @@
         "chicago/4d/data/sidecars/1835/sources/bancroft_1893_book_of_the_fair_v1.json",
         "chicago/4d/data/sidecars/1835/sources/baptisthistoryhomepage.json",
         "chicago/4d/data/sidecars/1835/sources/base_ball_guide_1871.json",
+        "chicago/4d/data/sidecars/1835/sources/bell_1876_us174465_telegraphy.json",
         "chicago/4d/data/sidecars/1835/sources/berrien_eben_griswold.json",
         "chicago/4d/data/sidecars/1835/sources/bhm_umfa53226_1855_hembitrade_anna_akerman.json",
         "chicago/4d/data/sidecars/1835/sources/bioimages_ulmus_americana_11688.json",
@@ -2467,6 +2479,7 @@
         "chicago/4d/data/sidecars/1835/sources/census_1900_chicago_t623_roll245.json",
         "chicago/4d/data/sidecars/1835/sources/census_1910_chicago_t624_roll241.json",
         "chicago/4d/data/sidecars/1835/sources/century_of_progress_1933_official_guide.json",
+        "chicago/4d/data/sidecars/1835/sources/century_progress_visitor_guide_june_1933.json",
         "chicago/4d/data/sidecars/1835/sources/chicago_american_1835.json",
         "chicago/4d/data/sidecars/1835/sources/chicago_antiquities_american_fur_co.json",
         "chicago/4d/data/sidecars/1835/sources/chicago_antiquities_pratt.json",
@@ -2677,7 +2690,9 @@
         "chicago/4d/data/sidecars/1835/sources/dupage_history_david_brookins.json",
         "chicago/4d/data/sidecars/1835/sources/earle_chicago_national_bank_1902_dearborn_bridge.json",
         "chicago/4d/data/sidecars/1835/sources/early_illinois_barrows_school.json",
+        "chicago/4d/data/sidecars/1835/sources/eastlake_1872_hints_household_taste.json",
         "chicago/4d/data/sidecars/1835/sources/eastman_schoolcraft_chicago_1820_engraving.json",
+        "chicago/4d/data/sidecars/1835/sources/edison_1880_us223898_electric_lamp.json",
         "chicago/4d/data/sidecars/1835/sources/edwards_1871_merchants_insurance_advertisement.json",
         "chicago/4d/data/sidecars/1835/sources/edwards_chicago_census_report_1871.json",
         "chicago/4d/data/sidecars/1835/sources/edwards_chicago_directory_1867.json",

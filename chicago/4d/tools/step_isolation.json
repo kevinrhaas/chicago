@@ -2664,6 +2664,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/build_fair_context_1933.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/build_former_residents_1904.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -6223,6 +6227,10 @@
       "wrote_ignored": []
     },
     "tools/test_fort_picture_fronts.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_frame_faults.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
