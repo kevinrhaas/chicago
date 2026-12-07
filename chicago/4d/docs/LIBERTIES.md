@@ -49656,3 +49656,15 @@ What is the book's, and what is ours:
 **Ticket:** T-4027.
 **Review:** Compare the banks with the registered plans and check dry footing at the Grand Basin, Stony Island entrance, Midway and Wooded Island viewpoints.
 **Recorded:** 2026-12-06 (T-4027).
+
+
+### L-1933-burnham-park-ground — Burnham Park and Northerly Island in 1933
+
+**Decision:** Build the first walkable terrain for Burnham Park, Northerly Island, and the fair lagoon from the mapped 1933 reach.
+**What is attested:** The April Sanborn register depicts the fair shore and lagoon openings. The 1933 photographs corroborate the main lagoon and island. The July Lake Survey chart shows the shore and the Oakwood approach, drawing on 1932 inshore observations. The Calumet Harbor monthly table gives July lake stage.
+**What is reconstructed:** A 590 ft pre-fair contour east of the 31st Street railroad crossing gives local grade context. The walk uses a uniform fill grade 3 m above the working July lake stage, with short bank transitions and a simplified submerged bed.
+**Covers:** `terrain.e1933_burnham_park.graded_ground`, `terrain.e1933_burnham_park.bank`, `terrain.e1933_burnham_park.lake_surface`, `terrain.e1933_burnham_park.lake_shelf`.
+**How to resolve:** Match finished fair-grade surveys and soundings, and confirm the 1933 grade and structures at the rail crossings.
+**Ticket:** T-4028.
+**Review:** Compare the lagoon with the April Sanborn views and the southern shore with the July Lake Survey chart. Check dry footing on the mainland, Northerly Island and at the Oakwood lakeside approach.
+**Recorded:** 2026-12-06 (T-4028).

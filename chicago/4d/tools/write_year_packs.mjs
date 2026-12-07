@@ -11,6 +11,7 @@
 //                          content hash and size. renderers/web/js/year-pack.js
 //                          downloads it into Cache Storage and, on a later
 //                          publish, fetches only the entries whose hash moved.
+//                          The fair lists share unchanged entries with 1904.
 //   packs/index.json       one line per year (id, file count, bytes), so the
 //                          welcome can quote the size without the whole list.
 //   <year>/app.webmanifest the home-screen app for that year's door.
@@ -32,7 +33,7 @@ import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdirSy
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { planUpdate } from '../renderers/web/js/year-pack.js';
+import { expandYearPack, FAIR_PACK_BASE, planUpdate } from '../renderers/web/js/year-pack.js';
 import { sheetsNamedBy } from './share_glb_sheets.mjs';
 import { createAssetAliasContract, validateAssetAliases, assetAliasIdInput } from '../renderers/web/js/published-assets.js';
 
@@ -46,6 +47,7 @@ export const HASH_HEX = 16;
 // Read from the network first while online; the pack's copy answers offline.
 export const NETWORK_FIRST = ['build.json', 'js/changelog.js', 'walk/js/changelog.js'];
 const GLB_REF = /gltf\/[A-Za-z0-9_.\/-]+?\.(?:glb|ktx2|bin)/g;
+const SIDE_YEAR = /^data\/sidecars\/(\d{4})(?:_[a-z0-9_-]+)?\//;
 
 export const hashOf = (bytes) => createHash('sha256').update(bytes).digest('hex').slice(0, HASH_HEX);
 
@@ -83,7 +85,7 @@ export function glbOwners(files, read, sheetsOf = () => []) {
   const add = (glb, owner) => (owners.get(glb) || owners.set(glb, new Set()).get(glb)).add(owner);
   for (const rel of files) {
     if (!/\.(json|js)$/.test(rel)) continue;
-    const year = rel.match(/^data\/sidecars\/(\d{4})\//)?.[1];
+    const year = rel.match(SIDE_YEAR)?.[1];
     const every = rel.startsWith('data/terrain/');
     if (!year && !every) continue;
     for (const m of read(rel).matchAll(GLB_REF)) add(`data/${m[0]}`, year || '*');
@@ -111,12 +113,12 @@ export function yearFiles(files, year, owners) {
     if (rel.startsWith('walk/') || rel === `${year}/index.html` || rel === `${year}/app.webmanifest`
       || NETWORK_FIRST.includes(rel)) return true;
     if (!rel.startsWith('data/')) return false;
-    const side = rel.match(/^data\/sidecars\/(\d{4})\//)?.[1];
+    const side = rel.match(SIDE_YEAR)?.[1];
     if (side) return side === year;
     // A year's prebuilt layers (T-2677) are that year's alone, like its sidecars.
     const pre = rel.match(/^data\/prebuilt\/(\d{4})\//)?.[1];
     if (pre) return pre === year;
-    const contextYear = rel.match(/^data\/context\/(\d{4})(?:\/|\.json$|-kit\.json$)/)?.[1];
+    const contextYear = rel.match(/^data\/context\/(\d{4})(?:_[a-z0-9_-]+)?(?:\/|\.json$|-kit\.json$)/)?.[1];
     if (contextYear) return contextYear === year;
     if (/^data\/gltf\/.+\.(glb|ktx2|bin)$/.test(rel)) {
       const o = owners.get(rel);
@@ -184,6 +186,22 @@ export function publicationAliases(site, { assetAliases = null, canonicalRoot = 
   return { catalogue, filename: path.basename(file), canonicalRoot, bytes };
 }
 
+function packDelta(pack, base) {
+  const { files } = pack;
+  const header = { ...pack };
+  delete header.files;
+  delete header.assetAliases;
+  const next = new Set(files.map(row => row[0]));
+  const previous = new Map(base.files.map(row => [row[0], row]));
+  // The base ID covers the order, so positions suffice for entries left out.
+  const drop = base.files.flatMap(([rel], index) => next.has(rel) ? [] : [index]);
+  const add = files.filter(([rel, hash, bytes]) => {
+    const row = previous.get(rel);
+    return !row || row[1] !== hash || row[2] !== bytes;
+  });
+  return { ...header, delta: { baseId: base.id, drop, add } };
+}
+
 export function writeYearPacks(site, options = {}) {
   const aliases = publicationAliases(site, options);
   writeFileSync(path.join(site, 'sw.js'), swText());
@@ -208,15 +226,20 @@ export function writeYearPacks(site, options = {}) {
     return [hashOf(bytes), bytes.length];
   })()).get(rel);
   mkdirSync(path.join(site, 'packs'), { recursive: true });
-  const summary = {};
-  for (const year of years) {
+  const packs = years.map((year) => {
     const list = yearFiles(files, year, owners).map((rel) => [rel, ...sum(rel)]);
     const id = hashOf(list.map((f) => f.join(' ')).join('\n') + (aliases ? `\naliases ${aliases.catalogue.id}` : ''));
     const bytes = list.reduce((s, f) => s + f[2], 0);
-    const pack = { year, id, count: list.length, bytes, network_first: NETWORK_FIRST, files: list,
+    return { year, id, count: list.length, bytes, network_first: NETWORK_FIRST, files: list,
       ...(aliases ? { assetAliases: aliases.catalogue } : {}) };
-    writeFileSync(path.join(site, 'packs', `${year}.json`), `${JSON.stringify(pack)}\n`);
-    summary[year] = { id, count: list.length, bytes };
+  });
+  const summary = {};
+  const base = packs.find(pack => pack.year === FAIR_PACK_BASE);
+  for (const pack of packs) {
+    const { year, id, count, bytes } = pack;
+    const published = ['1893', '1933'].includes(year) && base ? packDelta(pack, base) : pack;
+    writeFileSync(path.join(site, 'packs', `${year}.json`), `${JSON.stringify(published)}\n`);
+    summary[year] = { id, count, bytes };
   }
   writeFileSync(path.join(site, 'packs', 'index.json'), `${JSON.stringify(summary, null, 1)}\n`);
   return summary;
@@ -231,11 +254,16 @@ export function checkYearPacks(site, options = {}) {
     problems.push(`sw.js is not offline/sw.js${killed ? ' with KILL = true' : ''} — publish.sh was not re-run`);
   }
   const summary = JSON.parse(readFileSync(path.join(site, 'packs/index.json'), 'utf8'));
-  for (const year of packYears(site)) {
-    const pack = JSON.parse(readFileSync(path.join(site, 'packs', `${year}.json`), 'utf8'));
+  const years = packYears(site);
+  const readPack = (year) => JSON.parse(readFileSync(path.join(site, 'packs', `${year}.json`), 'utf8'));
+  const base = years.includes(FAIR_PACK_BASE) ? readPack(FAIR_PACK_BASE) : null;
+  for (const year of years) {
+    const pack = expandYearPack(year === FAIR_PACK_BASE ? base : readPack(year), base);
     if (JSON.stringify(pack.assetAliases || null) !== JSON.stringify(aliases?.catalogue || null))
       problems.push(`${year}: the pack does not carry the exact publication alias catalogue`);
     if (summary[year]?.id !== pack.id) problems.push(`packs/index.json does not carry ${year}'s pack id`);
+    const identity = hashOf(pack.files.map(f => f.join(' ')).join('\n') + (aliases ? `\naliases ${aliases.catalogue.id}` : ''));
+    if (identity !== pack.id) problems.push(`${year}: the expanded inventory does not match its pack id`);
     for (const [rel, hash, size] of pack.files) {
       const abs = path.join(aliases?.catalogue.aliases[rel] ? aliases.canonicalRoot : site, rel);
       if (!existsSync(abs)) { problems.push(`${year}: ${rel} is in the pack and not in its declared source`); continue; }
@@ -294,6 +322,27 @@ function selfTest() {
   ok(y1835.has('js/changelog.js') && y1835.has('build.json'), 'the network-first files are in the pack for offline');
   ok(!y1835.has('tickets.json') && !y1835.has('prairie-1904/index.html') && !y1835.has('index.html'),
     'files the walk never loads stay out');
+  const district = ['data/sidecars/1893_downtown/index.json', 'data/gltf/district.glb',
+    'data/context/1893_downtown.json'];
+  const districtOwners = glbOwners(district, () => '{"asset":"gltf/district.glb"}');
+  ok(yearFiles(district, '1893', districtOwners).length === district.length
+    && yearFiles(district, '1933', districtOwners).length === 0,
+  'the 1893 pack holds its downtown sidecars, context and referenced GLBs');
+  const shared = ['walk/index.html', 'same', 6];
+  const oldPack = { year: '1904', id: 'before', files: [['1904/index.html', 'old', 5], shared,
+    ['walk/js/year-pack.js', 'old', 3]], assetAliases: { id: 'aliases' } };
+  for (const year of ['1893', '1933']) {
+    const nextPack = { year, id: 'after', count: 3, bytes: 17, network_first: [],
+      files: [[`${year}/index.html`, 'new', 7], shared, ['walk/js/year-pack.js', 'new', 4]],
+      assetAliases: oldPack.assetAliases };
+    const compressed = packDelta(nextPack, oldPack);
+    const expanded = expandYearPack(compressed, oldPack);
+    ok(JSON.stringify(expanded) === JSON.stringify(nextPack)
+      && planUpdate(expanded, nextPack).fetch.length === 0, `the ${year} delta reproduces the full offline manifest`);
+    let rejected = false;
+    try { expandYearPack(compressed, { ...oldPack, id: 'stale' }); } catch { rejected = true; }
+    ok(rejected, `the ${year} delta refuses a different build of the 1904 pack`);
+  }
   const context1871 = yearFiles(files, '1871', owners).filter(p => p.startsWith('data/context/'));
   ok(context1871.includes('data/context/1871.json') && context1871.includes('data/context/1871/kit.glb')
     && context1871.includes('data/context/1871/infrastructure.glb') && context1871.includes('data/context/1871-kit.json')

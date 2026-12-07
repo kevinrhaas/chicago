@@ -1,0 +1,273 @@
+{
+  "scene": "1933",
+  "target_date": "1933-07-01",
+  "epoch": "e1933_burnham_park",
+  "scope": "Terrain for the 1933 Burnham Park fair from Roosevelt Road through Oakwood Boulevard, including Northerly Island and its lagoon.",
+  "standard": "The April Sanborn shows the fair shore and lagoon openings. The July 1933 Lake Survey chart uses 1932 inshore observations near Oakwood. Ground heights and underwater depths use a simplified first pass.",
+  "context": [
+    {
+      "label": "Zero",
+      "text": "Calumet Harbor July 1933 monthly mean is 176.03 m IGLD85. NOAA VDatum converts this to 176.195 m NAVD88 at the fair coast, or -0.589 m relative to the project working zero of 580 ft."
+    },
+    {
+      "label": "Vertical exaggeration",
+      "text": "One metre of modeled relief equals one metre in the scene."
+    },
+    {
+      "label": "The modelled box",
+      "text": "The 5 m field includes Oakwood Boulevard, its lakeside approach and a lake buffer beyond the bank."
+    }
+  ],
+  "claims": [
+    {
+      "id": "bank",
+      "group": "the bank",
+      "label": "Burnham Park and Northerly Island shore",
+      "confidence": "reconstructed",
+      "confidence_key": "confidence",
+      "fields": [],
+      "sources": [
+        "sanborn_1933_century_progress",
+        "usgs_jackson_park_quadrangle_1929",
+        "kaufmann_fabry_century_progress_panorama_1933",
+        "us_lake_survey_chicago_harbor_july_1933",
+        "rand_mcnally_century_progress_road_map_1933"
+      ],
+      "citations": [
+        {
+          "source_id": "kaufmann_fabry_century_progress_panorama_1933",
+          "citation": "Kaufmann & Fabry Co. A Century of Progress Exposition, Chicago, Ill., 1933. Panoramic gelatin silver print. Library of Congress 2007663370, pan.6a27910.",
+          "url": "https://www.loc.gov/pictures/item/2007663370/",
+          "archived_url": "https://www.loc.gov/resource/pan.6a27910/",
+          "tier": 1,
+          "tier_label": "period/eyewitness",
+          "what_it_supplies": [
+            "1933-season photographic check of positions of the lagoon basins, the Hall of Science, the park and railroad boundary and the fair's southern approach."
+          ],
+          "what_it_does_not_supply": [
+            "An orthographic control surface or usable scale for fitting map pixels. The photograph compresses depth and hides part of the far shoreline."
+          ]
+        },
+        {
+          "source_id": "rand_mcnally_century_progress_road_map_1933",
+          "citation": "Rand McNally & Company. Cities Service Pictorial Road Map: Chicago and Vicinity, World's Fair edition, 1933, O-188. David Rumsey Historical Map Collection, list 14545.039.",
+          "url": "https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~371517~90138718:Cities-service-pictorial-road-map--",
+          "archived_url": "https://www.davidrumsey.com/rumsey/download.pl?image=/218/14545039.jp2",
+          "tier": 6,
+          "tier_label": "decorative/popular cartography",
+          "what_it_supplies": [
+            "Fair-era orientation for Roosevelt Road, Cermak Road, the 31st Street entrance, Illinois Central Railroad and Oakwood Boulevard."
+          ],
+          "what_it_does_not_supply": [
+            "Engineering distances, terrain elevations or cadastral positions."
+          ]
+        },
+        {
+          "source_id": "sanborn_1933_century_progress",
+          "citation": "Sanborn Map Company. A Century of Progress International Exposition, Burnham Park, Chicago, Ill. New York and Chicago, April 1933. Library of Congress, sanborn01790 190.",
+          "url": "https://www.loc.gov/item/sanborn01790_190/",
+          "archived_url": "https://www.loc.gov/resource/g4104cm.g017901933/",
+          "tier": 1,
+          "tier_label": "period/eyewitness",
+          "what_it_supplies": [
+            "Period plan of Burnham Park and Northerly Island, the mainland and island bank lines, and the fair's three lagoon crossing groups.",
+            "Island fill and lagoon shape through the area labelled South Entrance, plus alignable original Field Museum and Adler Planetarium outlines."
+          ],
+          "what_it_does_not_supply": [
+            "A verified heightfield or vertical datum. The generic key has a ground elevation symbol; nearby unlabeled circles and building heights cannot serve as elevation controls.",
+            "The railway land and city blocks beyond the mapped park margin, exact 39th Street crossing geometry, and final-season confirmation of exhibits marked proposed or from plans."
+          ]
+        },
+        {
+          "source_id": "us_lake_survey_chicago_harbor_july_1933",
+          "citation": "United States War Department, Corps of Engineers, U.S. Lake Survey. Chicago Harbor. Catalogue No. 752, 1:15,000, July 1933. NOAA Office of Coast Survey Historical Map and Chart Collection, lc00752 07 1933 ls.",
+          "url": "https://www.historicalcharts.noaa.gov/image.php?filename=LC00752_07_1933_LS",
+          "archived_url": "https://historicalcharts.noaa.gov/includes/downloadsingle.php?filename=LC00752_07_1933_LS&fileExt=.jpg",
+          "tier": 1,
+          "tier_label": "period/eyewitness",
+          "what_it_supplies": [
+            "Printed graticule and a continuous inshore line from the southern portion of the fair through the Oakwood approach.",
+            "Outline of the small Oakwood inlet and the course of Oakwood Boulevard, Cottage Grove Avenue and the rail crossing."
+          ],
+          "what_it_does_not_supply": [
+            "Elevations of the railway crossing or fairgrounds and a shoreline survey tied directly to July 1, 1933."
+          ]
+        },
+        {
+          "source_id": "usgs_jackson_park_quadrangle_1929",
+          "citation": "U.S. Geological Survey. Jackson Park, Ill.–Ind., 1:24,000 quadrangle, edition of 1929, surveyed 1926. O. H. Nelson, topography. USGS Historical Topographic Map Collection, 307882.",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/PDF/IL/24000/IL_Jackson%20Park_307882_1929_24000_geo.pdf",
+          "archived_url": "https://ngmdb.usgs.gov/topoview/viewer/",
+          "tier": 1,
+          "tier_label": "period/eyewitness",
+          "what_it_supplies": [
+            "Pre-fair straight street grid and Illinois Central rail corridor.",
+            "Earlier island cap and mainland shore, with unfinished lake fill farther south.",
+            "Spot-height context of 611–612 ft by Field Museum and 591 ft south of Soldier Field, and a marked 601 ft island hill on the map's historical sea-level basis."
+          ],
+          "what_it_does_not_supply": [
+            "Final 1933 ground grades or the fair-period southern island and filled park perimeter."
+          ]
+        }
+      ],
+      "notes": [
+        "The April Sanborn supplies the lagoon and principal fair shore. The July Lake Survey chart extends the shore through Oakwood. A uniform transition models the banks."
+      ]
+    },
+    {
+      "id": "lake_surface",
+      "group": "the lake surface",
+      "label": "July 1933 lake stage",
+      "confidence": "reconstructed",
+      "confidence_key": "confidence",
+      "fields": [],
+      "sources": [
+        "noaa_calumet_lake_michigan_water_levels_1933",
+        "noaa_vdatum_burnham_park_1933_working_conversion"
+      ],
+      "citations": [
+        {
+          "source_id": "noaa_calumet_lake_michigan_water_levels_1933",
+          "citation": "NOAA National Ocean Service. Great Lakes Water Levels, 1860–1990. September 1992. Station 908-7044, Calumet Harbor, Illinois, printed p. 190, 1933 row.",
+          "url": "https://repository.library.noaa.gov/view/noaa/14354",
+          "archived_url": "https://repository.library.noaa.gov/view/noaa/14354/noaa_14354_DS1.pdf#page=198",
+          "tier": 1,
+          "tier_label": "period/eyewitness",
+          "what_it_supplies": [
+            "Monthly mean lake level at a nearby long-running gauge, with a named vertical datum."
+          ],
+          "what_it_does_not_supply": [
+            "A survey of 1933 Burnham Park ground, water depth or local short-term water levels."
+          ]
+        },
+        {
+          "source_id": "noaa_vdatum_burnham_park_1933_working_conversion",
+          "citation": "NOAA VDatum Web API, IGLD85 to NAVD88 at Burnham Park, Chicago",
+          "url": "https://vdatum.noaa.gov/vdatumweb/api/convert?s_x=-87.602&s_y=41.854&s_z=176.03&s_v_frame=IGLD85&t_v_frame=NAVD88",
+          "archived_url": "",
+          "tier": 1,
+          "tier_label": "period/eyewitness"
+        }
+      ],
+      "notes": [
+        "Calumet Harbor supplies a nearby lake-level proxy. The same stage carries through the lagoon openings."
+      ]
+    },
+    {
+      "id": "graded_ground",
+      "group": "the graded lots",
+      "label": "Fairground fill and open ground",
+      "confidence": "reconstructed",
+      "confidence_key": "confidence",
+      "fields": [],
+      "sources": [
+        "usgs_jackson_park_quadrangle_1929"
+      ],
+      "citations": [
+        {
+          "source_id": "usgs_jackson_park_quadrangle_1929",
+          "citation": "U.S. Geological Survey. Jackson Park, Ill.–Ind., 1:24,000 quadrangle, edition of 1929, surveyed 1926. O. H. Nelson, topography. USGS Historical Topographic Map Collection, 307882.",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/PDF/IL/24000/IL_Jackson%20Park_307882_1929_24000_geo.pdf",
+          "archived_url": "https://ngmdb.usgs.gov/topoview/viewer/",
+          "tier": 1,
+          "tier_label": "period/eyewitness",
+          "what_it_supplies": [
+            "Pre-fair straight street grid and Illinois Central rail corridor.",
+            "Earlier island cap and mainland shore, with unfinished lake fill farther south.",
+            "Spot-height context of 611–612 ft by Field Museum and 591 ft south of Soldier Field, and a marked 601 ft island hill on the map's historical sea-level basis."
+          ],
+          "what_it_does_not_supply": [
+            "Final 1933 ground grades or the fair-period southern island and filled park perimeter."
+          ]
+        }
+      ],
+      "notes": [
+        "The 1929 USGS sheet, surveyed in 1926, labels a 590 ft contour in the mainland fill east of the 31st Street railroad crossing. The contour uses the sheet’s historical mean sea level datum. The preview uses a uniform 3 m of fill above the working July lake stage. Museum terraces and the island hill await their own grade surfaces."
+      ]
+    },
+    {
+      "id": "lake_shelf",
+      "group": "the lake bed",
+      "label": "Submerged ground",
+      "confidence": "reconstructed",
+      "confidence_key": "confidence",
+      "fields": [],
+      "sources": [
+        "sanborn_1933_century_progress",
+        "usgs_jackson_park_quadrangle_1929",
+        "kaufmann_fabry_century_progress_panorama_1933"
+      ],
+      "citations": [
+        {
+          "source_id": "kaufmann_fabry_century_progress_panorama_1933",
+          "citation": "Kaufmann & Fabry Co. A Century of Progress Exposition, Chicago, Ill., 1933. Panoramic gelatin silver print. Library of Congress 2007663370, pan.6a27910.",
+          "url": "https://www.loc.gov/pictures/item/2007663370/",
+          "archived_url": "https://www.loc.gov/resource/pan.6a27910/",
+          "tier": 1,
+          "tier_label": "period/eyewitness",
+          "what_it_supplies": [
+            "1933-season photographic check of positions of the lagoon basins, the Hall of Science, the park and railroad boundary and the fair's southern approach."
+          ],
+          "what_it_does_not_supply": [
+            "An orthographic control surface or usable scale for fitting map pixels. The photograph compresses depth and hides part of the far shoreline."
+          ]
+        },
+        {
+          "source_id": "sanborn_1933_century_progress",
+          "citation": "Sanborn Map Company. A Century of Progress International Exposition, Burnham Park, Chicago, Ill. New York and Chicago, April 1933. Library of Congress, sanborn01790 190.",
+          "url": "https://www.loc.gov/item/sanborn01790_190/",
+          "archived_url": "https://www.loc.gov/resource/g4104cm.g017901933/",
+          "tier": 1,
+          "tier_label": "period/eyewitness",
+          "what_it_supplies": [
+            "Period plan of Burnham Park and Northerly Island, the mainland and island bank lines, and the fair's three lagoon crossing groups.",
+            "Island fill and lagoon shape through the area labelled South Entrance, plus alignable original Field Museum and Adler Planetarium outlines."
+          ],
+          "what_it_does_not_supply": [
+            "A verified heightfield or vertical datum. The generic key has a ground elevation symbol; nearby unlabeled circles and building heights cannot serve as elevation controls.",
+            "The railway land and city blocks beyond the mapped park margin, exact 39th Street crossing geometry, and final-season confirmation of exhibits marked proposed or from plans."
+          ]
+        },
+        {
+          "source_id": "usgs_jackson_park_quadrangle_1929",
+          "citation": "U.S. Geological Survey. Jackson Park, Ill.–Ind., 1:24,000 quadrangle, edition of 1929, surveyed 1926. O. H. Nelson, topography. USGS Historical Topographic Map Collection, 307882.",
+          "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/PDF/IL/24000/IL_Jackson%20Park_307882_1929_24000_geo.pdf",
+          "archived_url": "https://ngmdb.usgs.gov/topoview/viewer/",
+          "tier": 1,
+          "tier_label": "period/eyewitness",
+          "what_it_supplies": [
+            "Pre-fair straight street grid and Illinois Central rail corridor.",
+            "Earlier island cap and mainland shore, with unfinished lake fill farther south.",
+            "Spot-height context of 611–612 ft by Field Museum and 591 ft south of Soldier Field, and a marked 601 ft island hill on the map's historical sea-level basis."
+          ],
+          "what_it_does_not_supply": [
+            "Final 1933 ground grades or the fair-period southern island and filled park perimeter."
+          ]
+        }
+      ],
+      "notes": [
+        "A 3 m limiting depth gives the water mask a consistent bed for the first preview. Period soundings would establish depth variation."
+      ]
+    },
+    {
+      "id": "datum.lake_stage",
+      "group": "the vertical datum",
+      "label": "How high the 1835 water surface stood",
+      "confidence": "reconstructed",
+      "confidence_key": "lake_stage_confidence",
+      "fields": [
+        {
+          "key": "export_offset_ft_asl",
+          "value": 580.0
+        }
+      ],
+      "sources": [],
+      "citations": [],
+      "notes": [
+        "No 1835 Lake Michigan stage record located. The mid-1830s fall in a high-water phase; 580 +/- 1.5 ft ASL is the working assumption. Check NOAA/GLERL historical Michigan-Huron reconstructions to narrow it.",
+        "Z = 0.0 ft at the summer-1835 lake and river water surface"
+      ]
+    }
+  ],
+  "not_modelled": []
+}

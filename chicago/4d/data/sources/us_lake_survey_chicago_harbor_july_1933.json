@@ -1,0 +1,25 @@
+{
+  "id": "us_lake_survey_chicago_harbor_july_1933",
+  "type": "map",
+  "citation": "United States War Department, Corps of Engineers, U.S. Lake Survey. Chicago Harbor. Catalogue No. 752, 1:15,000, July 1933. NOAA Office of Coast Survey Historical Map and Chart Collection, LC00752_07_1933_LS.",
+  "author": "U.S. Lake Survey, War Department Corps of Engineers",
+  "date": "1933-07",
+  "describes_date": "1933-07",
+  "repository": "NOAA Office of Coast Survey Historical Map and Chart Collection",
+  "url": "https://www.historicalcharts.noaa.gov/image.php?filename=LC00752_07_1933_LS",
+  "archived_url": "https://historicalcharts.noaa.gov/includes/downloadsingle.php?filename=LC00752_07_1933_LS&fileExt=.jpg",
+  "locator": "Catalogue 752, July 1933 issue. Lower mainland shore and the Oakwood Boulevard road bend between the lake and the Illinois Central corridor, south of 41°50′ N.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "U.S. federal chart. Attribute the original chart and NOAA scan. The project traces and registration are derived geometry.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Inspected the 10,950 × 12,689 pixel NOAA scan. SHA-256 840769a3930400bd44d4323bc47d63550d2580a2af1a423b12723f3a5315d96a. The legend identifies 1932 inshore hydrography and aerial survey south of the harbor entrance, with harbor improvements to issue.",
+  "what_it_supplies": [
+    "Printed graticule and a continuous inshore line from the southern portion of the fair through the Oakwood approach.",
+    "Outline of the small Oakwood inlet and the course of Oakwood Boulevard, Cottage Grove Avenue and the rail crossing."
+  ],
+  "what_it_does_not_supply": [
+    "Elevations of the railway crossing or fairgrounds and a shoreline survey tied directly to July 1, 1933."
+  ]
+}
