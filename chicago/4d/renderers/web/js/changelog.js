@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3630, ts: '2026-12-07T21:36:22.179Z', date: 'Dec 7, 2026, 3:36 PM CT', title: 'One Interact key, and picks that let go', kind: 'improvement',
+    items: [
+      'One thing to do: the key does it. More: Interact opens one menu, and a lone choice is done at once.',
+      'A person you click opens on their own page, and lets go when you walk or look away.',
+      'Everyone listed can be greeted or asked. Inspect folds into the menu.',
+    ] },
   { v: 3629, ts: '2026-12-07T21:14:03.150Z', date: 'Dec 7, 2026, 3:14 PM CT', title: 'Arrival recovers when part of the town fails to load', kind: 'fix',
     items: [
       'If a piece of the town doesn\'t arrive, the page tries again on its own a few times.',
