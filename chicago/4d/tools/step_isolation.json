@@ -6226,6 +6226,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_frame_faults.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_frame_governor.mjs": {
       "wrote": [],
       "wrote_ignored": []
