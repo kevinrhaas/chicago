@@ -9676,5 +9676,10 @@ step "1933 Sanborn registration and shore traces rederive from the dated reading
 step "Interior plans hold their contract, answer the outside and pass the anachronism gate (T-4055, T-4057)" \
   node --test tools/test_interiors_plan.mjs
 
+# T-4062, T-4064, T-4065: every 1871 shop block is planned by the generator from its kit,
+# footprint and storeys, and each plan is checked against the contract and its own outside.
+step "Every 1871 shop block gets a plan that is reachable, stair-safe and answers its outside (T-4064, T-4065)" \
+  node --test tools/test_interiors_generate.mjs
+
 check_summary
 exit $CHECK_FAILED

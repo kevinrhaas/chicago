@@ -1,0 +1,108 @@
+{
+  "schema": "interior-library/1",
+  "id": "rooms-1871",
+  "year": 1871,
+  "serves": [1871],
+  "note": "Room library v1 (T-4062): the rooms of a business block with a shop below, the kits commercial_2 to commercial_6 and frame_shop. Every kind is a recipe the generator (interiors/lib/generate.mjs) reads: where it may stand, how big it may be, how its ceiling sits, what lights it and what furnishes it. All are graded reconstructed: their sizes come from the building around them, and the source records that would date a finish, a fitting or a lamp (T-4058) are not yet registered, so no kind claims one. Furnishing groups are named here and placed by T-4073.",
+  "grade": "reconstructed",
+  "sources": [],
+  "kinds": {
+    "sales_room": {
+      "label": "Sales room",
+      "levels": "ground",
+      "area_m2": [25, 600],
+      "min_width_m": 3.5,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_painted", "ceiling": "lime_plaster" },
+      "furnishing": ["counter_run", "wall_shelving", "show_case", "stove"],
+      "lamps": [{ "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.03 }],
+      "grade": "reconstructed",
+      "sources": []
+    },
+    "back_store": {
+      "label": "Back store",
+      "levels": "ground",
+      "area_m2": [8, 500],
+      "min_width_m": 2.0,
+      "ceiling": { "form": "open_joists", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "brick_limewashed", "ceiling": "joists" },
+      "furnishing": ["crates_and_barrels", "rack_shelving", "hand_truck"],
+      "lamps": [{ "kind": "oil_lamp_bracket", "tags": ["kerosene"], "per_m2": 0.02 }],
+      "grade": "reconstructed",
+      "sources": []
+    },
+    "counting_room": {
+      "label": "Counting room",
+      "levels": "ground",
+      "area_m2": [6, 60],
+      "min_width_m": 2.0,
+      "ceiling": { "form": "flat", "drop_m": 0.6 },
+      "finishes": { "floor": "pine_boards", "walls": "grained_wainscot_plaster", "ceiling": "lime_plaster" },
+      "furnishing": ["standing_desk", "letter_press", "safe", "stool"],
+      "lamps": [{ "kind": "oil_lamp_desk", "tags": ["kerosene"], "per_m2": 0.06 }],
+      "grade": "reconstructed",
+      "sources": []
+    },
+    "stair_hall": {
+      "label": "Stair hall",
+      "levels": "upper",
+      "area_m2": [3, 120],
+      "min_width_m": 1.5,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_painted", "ceiling": "lime_plaster" },
+      "furnishing": ["stair_rail", "name_board"],
+      "lamps": [{ "kind": "gas_bracket", "tags": ["gas"], "per_m2": 0.04 }],
+      "grade": "reconstructed",
+      "sources": []
+    },
+    "office": {
+      "label": "Office",
+      "levels": "first_upper",
+      "area_m2": [6, 120],
+      "min_width_m": 2.2,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "wallpaper", "ceiling": "lime_plaster" },
+      "furnishing": ["office_desk", "chairs", "letter_files", "stove"],
+      "lamps": [{ "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.04 }],
+      "grade": "reconstructed",
+      "sources": []
+    },
+    "upper_room": {
+      "label": "Upper room",
+      "levels": "upper",
+      "area_m2": [6, 200],
+      "min_width_m": 2.2,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_painted", "ceiling": "lime_plaster" },
+      "furnishing": ["work_tables", "chairs", "stove", "stock_shelving"],
+      "lamps": [{ "kind": "oil_lamp_bracket", "tags": ["kerosene"], "per_m2": 0.03 }],
+      "grade": "reconstructed",
+      "sources": []
+    },
+    "loft": {
+      "label": "Loft",
+      "levels": "upper",
+      "area_m2": [6, 300],
+      "min_width_m": 2.0,
+      "ceiling": { "form": "open_joists", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "brick_limewashed", "ceiling": "joists" },
+      "furnishing": ["crates_and_barrels", "hoist_tackle", "rack_shelving"],
+      "lamps": [{ "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.015 }],
+      "grade": "reconstructed",
+      "sources": []
+    },
+    "basement_store": {
+      "label": "Basement store",
+      "levels": "basement",
+      "area_m2": [10, 600],
+      "min_width_m": 2.0,
+      "ceiling": { "form": "open_joists", "drop_m": 0 },
+      "finishes": { "floor": "brick_paving", "walls": "brick_limewashed", "ceiling": "joists" },
+      "furnishing": ["crates_and_barrels", "coal_bin", "furnace"],
+      "lamps": [{ "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.015 }],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "Listed for the contract; the generator places no basement until plans carry a level below the street (T-4083)."
+    }
+  }
+}

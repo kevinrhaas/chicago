@@ -16,7 +16,7 @@ export const PORTALS = {
   sliding_doors: { walk: true, see: true, min_w: 1.2 },
   open: { walk: true, see: true, min_w: 0.9 },            // two cells of one room, no wall
   street_door: { walk: true, see: true, outside: true, min_w: 0.75 },
-  hoist_door: { walk: false, see: true, outside: true, min_w: 0.9 },
+  hoist_door: { walk: false, see: true, outside: true, min_w: 0.6 },  // drawn narrower on a narrow front
   window: { walk: false, see: true, outside: true, min_w: 0.4 },
   blind: { walk: false, see: false, outside: true, min_w: 0 },     // a party-wall bay
   stair_well: { walk: false, see: true, min_w: 0.7 },
