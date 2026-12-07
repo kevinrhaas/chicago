@@ -18,8 +18,12 @@ const FAR_HOUSE_M=1500;
 /** The detail ring's radius at Light, metres (see the rings' load below). */
 const LIGHT_RING_M = 60;
 import { dressStreetSurfaces, STREET_DECAL_ORDER, snowKind } from './street-surfaces-1871.js';
-import { buildFronts, shopFrames, farShopFrames, farWallAds, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT, ringedShop } from './city-fronts.js';
-import { planSigns, paintSigns, matchFronts, planFasciae, paintFasciae, buildFasciae, FAR_SHOW_M, FAR_CELL_M, FAR_DISTRICTS } from './city-signs-1871.js';
+/** The viaduct draws after every street decal (their orders run to 10.33), so none shows through its deck. */
+const VIADUCT_ORDER=10.5;
+/** A shop's walk apron draws just before the walk it meets (STREET_DECAL_ORDER.walks), never in turn with it. */
+const APRON_BEFORE_WALK=0.005;
+import { buildFronts, shopFrames, farShopFrames, farWallAds, kerbFinder, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT, ringedShop } from './city-fronts.js';
+import { planSigns, paintSigns, matchFronts, matchBlocks, planFasciae, paintFasciae, buildFasciae, FAR_SHOW_M, FAR_CELL_M, FAR_DISTRICTS } from './city-signs-1871.js';
 import { buildViaducts } from './viaduct-1871.js';
 import { buildRiverFront } from './river-front-1871.js';
 import { weatherCity } from './city-weather-1871.js';
@@ -177,7 +181,7 @@ export function createContextFloorIndex(surfaces = [], cellM = 64) {
 // T-3803: the sign forms in a visitor's words.
 const SIGN_WORDS={fascia:'a signboard over the shop',band:'a board on the wall above the shop',frieze:'lettering in the cornice frieze',
   hanging:'a sign hung from an iron bracket',pier:'boards on the door piers',glass:'gilt letters on the window',valance:'lettering on the awning',
-  upper:'an upstairs office\u2019s board between the windows'};
+  upper:'an upstairs office\u2019s board between the windows',block:'the block\u2019s name across its front'};
 
 /** Resolve a hit on a real batched sign, not a separate invisible proxy. */
 export function cityContextSignHit(hit) {
@@ -673,6 +677,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   out.census.walkSurfaces=doc.walk_surfaces?.length ?? 0;
   out.census.floorCells=floors.cells;
   const infrastructureMeshes=[];
+  const PLANK_FLOOR=new Map();
   let walkMaterial=null;
   out.census.infrastructureSourceMeshes=0;
   out.census.infrastructureTriangles=0;
@@ -710,11 +715,25 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       out.census.infrastructureSourceMeshes++;
     });
     for (const batch of batches.values()) {
+      const decal=[...batch.layers].some((l)=>STREET_DECAL_ORDER[l]!=null);
       const geometry=mergeGeometries(batch.parts,false);
       for (const part of batch.parts) part.dispose();
       if (!geometry) throw Error('1871 infrastructure: incompatible portable geometry attributes');
       geometry.computeBoundingBox(); geometry.computeBoundingSphere(); geometries.add(geometry);
-      const mesh=new THREE.Mesh(geometry,batch.material);
+      // Kevin, 2026-12-06, on the State Street bridge: "some pixely surfaces show ... they flash and
+      // flicker". Each bridge's edge stringers (city_1871_emit.py draw_bridge) lie with their tops
+      // in its deck's plane, a 0.6 m band along each footway by the railing, and the quays' and
+      // tenders' plank floors meet the same timbers: two floors in one plane, each won by the
+      // other a pixel at a time as the eye moves. The plank floors that write depth (not the
+      // walks and crossings, which are decals) are pulled toward the eye a little, as the docks'
+      // ground is (landmarks.js, factor -1), so the boards always lie over the timbers.
+      let material=batch.material;
+      if (!decal && material.depthWrite!==false && /_plank$/.test(material.name ?? '')) {
+        material=PLANK_FLOOR.get(material) ?? PLANK_FLOOR.set(material,material.clone()).get(material);
+        material.polygonOffset=true; material.polygonOffsetFactor=-1; material.polygonOffsetUnits=-1;
+        materials.add(material);
+      }
+      const mesh=new THREE.Mesh(geometry,material);
       mesh.name=`context:1871:infrastructure:${[...batch.layers].join('+')}:${batch.material.name}`;
       mesh.receiveShadow=true; mesh.castShadow=batch.castShadow;
       if (mesh.castShadow) mesh.customDepthMaterial=depthFor(batch.material);
@@ -764,6 +783,11 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       for (const material of viaductBuilt.materials) { confidence?.patch(material); materials.add(material); }
       for (const mesh of viaductBuilt.meshes) {
         if (mesh.castShadow) mesh.customDepthMaterial=depthFor(mesh.material);
+        // Kevin, 2026-12-06, the north end of the State Street bridge flickering: the viaduct's
+        // first deck strips lie a centimetre or less over the roadway, and the street's surfaces
+        // (decals pulled toward the eye, STREET_DECAL_ORDER) came through them in patches. Drawn
+        // after the street decals, the viaduct's timber is laid over whatever they painted.
+        mesh.renderOrder=Math.max(mesh.renderOrder,VIADUCT_ORDER);
         geometries.add(mesh.geometry); infrastructureMeshes.push(mesh); group.add(mesh);
         out.census.infrastructureTriangles+=mesh.userData.triangles;
       }
@@ -1205,8 +1229,11 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       geometries.add(geometry);
       const mesh=new THREE.Mesh(geometry,walkMaterial);
       mesh.name=`context:1871:tile:${tile.e},${tile.n}:aprons`; mesh.receiveShadow=true;
-      // The walk's planking draws as a ground decal after everything opaque; its apron with it.
-      mesh.renderOrder=STREET_DECAL_ORDER.walks;
+      // The walk's planking draws as a ground decal after everything opaque; its apron with it,
+      // just before it: at one order the two swapped places as the eye moved (Kevin, 2026-12-06,
+      // "pixely surfaces ... flash and flicker"), the apron's boards and the walk's lying
+      // differently, so where they overlap the walk's own boards always show.
+      mesh.renderOrder=STREET_DECAL_ORDER.walks-APRON_BEFORE_WALK;
       mesh.userData={layer:'infrastructure',confidence:'reconstructed',triangles:idx.length/3};
       apronMeshes.push(mesh); group.add(mesh);
     }
@@ -1230,13 +1257,15 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       frontMaterials.set(key,material);
     }
     const rows=[];
+    // the awnings reach no further than each front's walk (city-fronts.js awningForm)
+    const kerbAt=kerbFinder(doc.streets);
     for (const tile of tiles.values()) for (const set of tile.sets.values()) for (const r of set) if (!r.isTree) rows.push(r);
     // T-3803: the firms of 1871 on the shops round the stops, lettered at runtime.
     let signs=null;
     if (rings.directory_fronts) {
       try {
         const ringsBase=new URL(doc.detail_rings,dataBase);
-        const [directory,crosswalk,catalog]=await Promise.all([
+        const [directory,crosswalk,catalog,blockNames]=await Promise.all([
           json(new URL(rings.directory_fronts,ringsBase)),
           rings.business_placements ? json(new URL(rings.business_placements,ringsBase)).catch(error=>{
             problems.push(`1871 business placement evidence: ${error.message}`);
@@ -1244,6 +1273,11 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
           }) : null,
           rings.business_catalog ? json(new URL(rings.business_catalog,ringsBase)).catch(error=>{
             problems.push(`1871 business catalog: ${error.message}`);
+            return null;
+          }) : null,
+          // Kevin 2026-12-07: the named blocks' names across their fronts (block_names.json)
+          rings.block_names ? json(new URL(rings.block_names,ringsBase)).catch(error=>{
+            problems.push(`1871 block names: ${error.message}`);
             return null;
           }) : null
         ]);
@@ -1270,12 +1304,13 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
         const frames=shopFrames({rows,rings,detail,value,blockers:placed});
         const cellOf=new Map(frames.map(f=>[f.r.id,f.cell]));
         // T-3885: the downtown fronts outside the rings, matched with the rings' in one pass.
-        const far=farShopFrames({rows,rings,detail,value,cellM:FAR_CELL_M,districts:FAR_DISTRICTS[detail] ?? FAR_DISTRICTS.full});
+        const far=farShopFrames({rows,rings,detail,value,cellM:FAR_CELL_M,districts:FAR_DISTRICTS[detail] ?? FAR_DISTRICTS.full,kerb:kerbAt});
         // T-4025: the tall far fronts' bare party walls lettered (not on a phone's Light)
         if (detail!=='light') out.census.farWallAds=farWallAds(far,rows,placed);
         out.businessDirectory=directory;
         directoryFrames=[...frames,...far];
         matchFronts(directory,directoryFrames);
+        out.census.blockNames=matchBlocks(blockNames?.blocks ?? [],frames);
         const planned=planSigns(directory,frames,detail,{matched:true});
         try {
           const farPlanned=planFasciae(far);
@@ -1300,7 +1335,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
         out.census.signs={...planned.census,pages:painted.pages,density:painted.density,textureMiB:+((painted.bytes ?? 0)/1048576).toFixed(1)};
       } catch (error) { problems.push(`1871 shop signs: ${error.message}`); }
     }
-    fronts=buildFronts({rows,rings,fronts:definition.fronts,materials:frontMaterials,detail,value,signs,blockers:placed});
+    fronts=buildFronts({rows,rings,fronts:definition.fronts,materials:frontMaterials,detail,value,signs,blockers:placed,kerb:kerbAt});
     for (const mesh of fronts.meshes) { geometries.add(mesh.geometry); group.add(mesh); }
     const businessFronts=new Map();
     for (const frame of directoryFrames) {
