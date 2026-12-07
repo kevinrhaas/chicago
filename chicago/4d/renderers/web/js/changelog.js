@@ -1,4 +1,22 @@
 export const CHANGELOG = [ // newest first
+  { v: 3595, ts: '2026-12-07T00:29:13.579Z', date: 'Dec 6, 2026, 6:29 PM CT', title: '1871 streets look lived in: weathered walls, signs, goods', kind: 'improvement',
+    items: [
+      'Walls show mud splash, soot streaks and worn paint; roofs are tar, gravel, tin or shingle, each house its own.',
+      'More shops carry name boards and canvas awnings, and no two neighbours repeat the same paint.',
+      'Dock goods are crates, barrels, sacks, bales and lumber; the wharves and made land lose their grass.',
+    ] },
+  { v: 3594, ts: '2026-12-07T00:29:13.579Z', date: 'Dec 6, 2026, 6:29 PM CT', title: 'Twelve 1871 buildings rebuilt to match their old pictures', kind: 'improvement',
+    items: [
+      'Holy Family, the Great Central Depot, the Honoré and Methodist Church blocks and First Presbyterian now match their old pictures.',
+      'So do the Briggs House, Holy Name Cathedral, the New England and Union Park churches, Mercy Hospital, the Haven School and Wright\'s stables.',
+      'Seven more buildings\' cards show newly found pictures.',
+    ] },
+  { v: 3593, ts: '2026-12-07T00:29:13.579Z', date: 'Dec 6, 2026, 6:29 PM CT', title: '1871 Chicagoans go to work on a working day', kind: 'feature',
+    items: [
+      'Most households of 1871 are now headed by people the 1871 city directory names, living at the address it prints.',
+      'On a weekday they go to their work: shops, offices, lumber yards, freight houses, grain elevators, mills, building sites and police beats. Those who live nearby walk there along the streets.',
+      'Drays stand at commission-house doors on South Water, Lake and North Water streets while their men load them. Hod carriers shoulder their hods, and police walk their beats in dark blue coats.',
+    ] },
   { v: 3592, ts: '2026-12-06T22:07:45.488Z', date: 'Dec 6, 2026, 4:07 PM CT', title: 'Walk onto more 1871 riverfront docks', kind: 'fix',
     items: [
       'Fifteen dock approaches lead around grain elevators and works instead of through them.',
