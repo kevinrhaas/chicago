@@ -1,0 +1,8 @@
+{
+  "title": "Search box in Settings finds any setting",
+  "kind": "feature",
+  "items": [
+    "Type a word to see matching settings from every tab at once; Enter goes to the first.",
+    "Settings kept for Expert mode are named under the box instead of shown."
+  ]
+}

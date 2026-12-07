@@ -613,6 +613,50 @@ button.nav-person:focus-visible { outline: 2px solid var(--accent); outline-offs
 .panel-body[data-panel="settings"] .settings-group:not([hidden]) ~ .settings-group:not([hidden]) {
   margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--edge); }
 .navigator .panel-head { padding-left: 16px; }
+/* T-4048 (Kevin, 2026-12-07: "add a search for the settings ... its hard to find one"): the
+   search box leads the Settings card and stays in reach while it scrolls (js/settings-search.js).
+   While a search is on, every tab's groups that hold a match show at once under their tab's
+   name, only the matching rows in them; the words found are marked by ::highlight. */
+.set-search { position: sticky; top: 0; z-index: 2; margin: -14px -18px 12px; padding: 12px 18px 8px;
+  background: var(--panel-solid, var(--panel)); border-bottom: 1px solid var(--edge); }
+.set-search-wrap { position: relative; display: block; color: var(--ink-dim); }
+.set-search-wrap > svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.set-search input[type="search"] { width: 100%; min-height: 40px; padding: 8px 10px 8px 32px; border: 1px solid var(--edge);
+  border-radius: 10px; background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink);
+  font: inherit; font-size: 14px; outline: none; transition: border-color .12s, background .12s; }
+.set-search input[type="search"]:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.set-search input[type="search"]:focus { border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+html[data-input="gamepad"] .set-search input[type="search"]:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.set-search input[type="search"]::placeholder { color: var(--ink-dim); opacity: .8; }
+/* A phone zooms the page into a box whose text is under 16 px: it never does here. */
+.set-search.is-touch input[type="search"] { min-height: 44px; font-size: 16px; }
+@media (pointer: coarse) { .set-search input[type="search"] { min-height: 44px; font-size: 16px; } }
+.set-search-status { margin: 6px 2px 0; }
+.set-search-status:empty { display: none; }
+.set-search-expert { display: flex; align-items: center; gap: 10px; margin: 6px 2px 0; }
+.set-search-expert[hidden] { display: none; }
+.set-search-expert .legend-note { flex: 1 1 auto; margin: 0; }
+.set-search-expert .setting-button { flex: none; }
+.panel-body[data-panel="settings"][data-searching] .settings-group { display: none !important; }
+.panel-body[data-panel="settings"][data-searching] .settings-group.set-hit-group { display: block !important; }
+.panel-body[data-panel="settings"][data-searching] .settings-group .set-miss { display: none !important; }
+.panel-body[data-panel="settings"][data-searching] .settings-group { margin-top: 0 !important; padding-top: 0 !important; border-top: 0 !important; }
+.panel-body[data-panel="settings"][data-searching] .settings-group.set-hit-group ~ .settings-group.set-hit-group {
+  margin-top: 18px !important; padding-top: 14px !important; border-top: 1px solid var(--edge) !important; }
+.panel-body[data-panel="settings"][data-searching] .settings-group[data-set-tab-name]::before {
+  content: attr(data-set-tab-name); display: block; margin: 0 0 2px; color: var(--accent, currentColor);
+  font: 600 0.6875rem/1.2 var(--font-body, inherit); letter-spacing: .06em; text-transform: uppercase; }
+::highlight(settings-search) { background-color: color-mix(in srgb, var(--accent, #e0b54a) 38%, transparent); color: inherit; }
+/* A row a search jumped to flashes once in its own tab. */
+.panel-body[data-panel="settings"] .set-flash { animation: set-flash 1.6s ease-out 1; border-radius: 8px; }
+@keyframes set-flash {
+  0%, 30% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #e0b54a) 70%, transparent);
+    background: color-mix(in srgb, var(--accent, #e0b54a) 14%, transparent); }
+  100% { box-shadow: 0 0 0 3px transparent; background: transparent; }
+}
+html[data-motion="reduce"] .panel-body[data-panel="settings"] .set-flash { animation: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #e0b54a) 70%, transparent); }
 /* On a laptop the card and the Navigator stand on opposite edges: the card stays put. */
 @media (min-width: 621px) {
   #hud.panel-open ~ #popup { transform: none; visibility: visible; pointer-events: auto; transition: none; }

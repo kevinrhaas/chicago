@@ -19,7 +19,8 @@ import { migratePaceDefaults, PACE_DEFAULTS_VERSION, PLACES_WALK, paceSpeed } fr
 import { GROUND_MODES, groundPace as groundOf, nextPace, moveView, travelModeFor, arriveOf } from './move-modes.js';
 import { jauntsFollowFrom } from './getting-there.js';
 import { versionBadge } from './structure-versions.js';
-import { wireSettingsApp, wireSettingsTabs, SOUND_DEFAULTS, soundLevelsFrom } from './settings-app.js';
+import { wireSettingsApp, wireSettingsTabs, SOUND_DEFAULTS, soundLevelsFrom, EXPERT_SETTINGS_TABS } from './settings-app.js';
+import { wireSettingsSearch } from './settings-search.js'; // T-4048
 import { storedPacing, storedAntialias, resolvePacing, autoAntialias, resolveSharpen } from './graphics-settings.js';
 import { t as str } from './strings/index.js';
 import './strings/hud.js';
@@ -836,6 +837,8 @@ export function createHud({
   });
   settingsTabs = wireSettingsTabs({ doc, selectSection: (tab) => selectTab(tab), section: () => currentTab,
     expertTabs: indoor ? [] : undefined });
+  // T-4048: the search box that finds a setting on any tab.
+  const settingsSearch = wireSettingsSearch({ doc, tabs: settingsTabs, expertTabs: indoor ? [] : EXPERT_SETTINGS_TABS, isTouch: !!isTouch });
   // The dot may have been painted before the bar drew its tab.
   void paintUnseen();
 
@@ -1063,6 +1066,8 @@ export function createHud({
     settingsApp,
     /** T-3563: the Settings card's tabs — `select('sound')`, `pane`, `paint()`. */
     get settingsTabs() { return settingsTabs; },
+    /** T-4048: the Settings search — `run('sound')`, `jump()`, `clear()`, `hits`. */
+    settingsSearch,
     setPanel,
     selectTab,
     setTitle,
