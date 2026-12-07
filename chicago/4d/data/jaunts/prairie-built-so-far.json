@@ -8,8 +8,8 @@
   "review_required": false,
   "id": "prairie-built-so-far",
   "scene": "1904",
-  "title": "Every building modelled so far",
-  "premise": "Walk every building on Prairie Avenue modelled in detail so far, most detailed first, kept area by area. It grows as buildings are built out.",
+  "title": "Prairie Avenue, house by house",
+  "premise": "Stroll Prairie Avenue past its great houses, one after another, and open each one's card to see who lived there.",
   "default_mode": "walk",
   "allowed_modes": [
     "walk",
@@ -1103,8 +1103,8 @@
   "keepsake": {
     "family": "Wayfinding",
     "id": "prairie-build-log",
-    "title": "Prairie Avenue build log",
-    "text": "A note of the buildings modelled in detail when you walked it; a project record, not a historical artifact."
+    "title": "A Prairie Avenue stroll",
+    "text": "A note of the houses you passed on Prairie Avenue; a souvenir of your walk, not a historical artifact."
   },
   "evidence": [
     {

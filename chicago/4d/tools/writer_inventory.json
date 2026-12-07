@@ -2678,6 +2678,13 @@
       "write_mode": "--fetch",
       "measured": "2026-12-05",
       "finding": "Cannot rebuild in the tree: --fetch asks IPUMS's API for the 1870 full count with the owner's key, which exists only as the IPUMS_API_KEY Actions secret (.github/workflows/chicago-4d-ipums-1870.yml), and IPUMS's terms forbid keeping the records it counts from; --check only holds the committed counts to their own rules (counts only, no cell under ten households) and writes nothing (T-4014)."
+    },
+    "derive_weather_climate.py": {
+      "placement": "pending",
+      "write_mode": "(bare); --fetch re-downloads the cache",
+      "measured": "2026-12-06",
+      "finding": "Reproduces: two bare runs on the working tree rewrote data/weather/chicago_normals_1991_2020.json (sha256 ce12873b) and renderers/web/js/weather-climate.js (e59e95f0) with identical bytes and changed no other file; three wind speeds raised by 0.1 in the JSON made --check exit 1 ('drifts from the normals'), and a bare run restored the exact bytes. Means use math.fsum so Python 3.11 and 3.13 agree to the last rounded digit. --check writes nothing (T-4035).",
+      "placed": "Reads only its own committed cache, data/weather/raw/ohare_hourly_used.csv and ohare_monthly_used.json (written by its --fetch from NCEI, never by another stage), and nothing downstream of any other writer; no stage reads its outputs except the renderer. It can sit anywhere in the order; joining the manifest waits only on that ordering pass."
     }
   }
 }

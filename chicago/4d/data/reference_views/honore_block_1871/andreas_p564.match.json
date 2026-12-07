@@ -1,0 +1,41 @@
+{
+  "structure_id": "honore_block_1871",
+  "view": "andreas_p564",
+  "glb": "assets/gltf/honore_block_1871__block_1871.glb",
+  "glb_sha256": "d85231973d508a1ed20c3c83a6329a1a1c3130a9da2d6f9dac32d21e96d72629",
+  "camera_sha256": "c08ade67ae666a2e6d82a1172448f94bbe6c4b73d4e74a116790887fe144d039",
+  "photo_sha256": "2ae79fc94205b0b6bcab2a5afd84318c9457db359d9d1e85768e12f6f17da8a1",
+  "side_by_side": "docs/RESEARCH/photo-match/honore_block_1871/andreas_p564-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The long Dearborn Street front with its paired round-headed windows over the shop fronts, the cut corner with its single windows and the brick Monroe Street front stand where the engraving draws them through the solved camera, five storeys under a bracketed cornice.",
+      "status": "fixed"
+    },
+    {
+      "what": "The crest over the cut corner, with its clock, shoulder urns and flagpole, now stands at the engraving's height (about 2.2 m over the cornice) and on the corner.",
+      "status": "fixed"
+    },
+    {
+      "what": "The Monroe Street front, which the engraving's hatching reads as brick, is pale stone like the Dearborn front in C. R. Clark's photograph of the 1860s (newberry_clark_honore_block_prefire); built so. The photograph agrees with the engraving on the five storeys, the paired windows and the crest.",
+      "status": "fixed"
+    },
+    {
+      "what": "The crest's head is a low pediment over a pierced parapet where the engraving draws a solid wall under a curved head; the outline differs by well under a foot at this height.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The figure on the crest over the Dearborn front is a carved stand-in finial, not a statue; statues are not modelled.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The window pairs' spacing and the carving round each window are a little simpler than the engraving's.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The sign on the corner, the lamp post, the cart and the awnings' exact places belong to the street, not to this building.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

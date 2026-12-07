@@ -107,7 +107,7 @@
             var p = (location.pathname.match(/\/(\d{4})\/?(?:index\.html)?$/) || [])[1], to = '1835', t = document.getElementById('arrival-destination'), b = document.createElement('b');
             try { to = String(new URLSearchParams(location.search).get('year') || p || '1835').replace(/[^0-9a-z_-]/gi, ''); } catch (e) { to = p || '1835'; }
             if (!/^\d{4}$/.test(to)) to = '1835'; b.textContent = to;
-            t.textContent = 'Destination '; t.appendChild(b); t.appendChild(document.createTextNode(' \u00b7 ' + ({ 1812: 'Fort Dearborn', 1835: 'River settlement', 1904: 'Prairie Ave', 1871: 'Pre-fire Chicago' }[to] || 'Chicago')));
+            t.textContent = 'Destination '; t.appendChild(b); t.appendChild(document.createTextNode(' \u00b7 ' + ({ 1812: 'Fort Dearborn', 1835: 'River settlement', 1904: 'Prairie Ave', 1871: 'The Great Fire' }[to] || 'Chicago')));
             h.textContent = ''; for (var i = 0; i < 4; i++) { var d = document.createElement('span'); d.className = 'arrival-digit'; d.dataset.value = y[i];
             d.innerHTML = '<span class="arrival-digit-half arrival-digit-top"><span>' + y[i] + '</span></span><span class="arrival-digit-half arrival-digit-bottom"><span>' + y[i] + '</span></span><span class="arrival-digit-half arrival-digit-flap"><span>' + y[i] + '</span></span>';
             h.appendChild(d); } h.dataset.year = y;
@@ -130,7 +130,7 @@
            the ticker is passing (js/time-portal.js) and where the trip stands. So a caption is never
            read as the present once the ticker has gone by it. -->
       <div class="arrival-screen">
-        <div class="arrival-screen-head" aria-hidden="true"><span data-str="arrival.timestream.head">Time-stream</span><span class="arrival-live"><i></i>Link</span></div>
+        <div class="arrival-screen-head" aria-hidden="true"><span data-str="arrival.timestream.head">Time-stream</span><span class="arrival-live"><i></i><span data-str="arrival.screen.link">Live</span></span></div>
         <ol id="arrival-tape" class="arrival-tape" aria-hidden="true"></ol>
         <!-- T-2611: the caption the ticker is passing; its words are spoken once, by the polite line under it. -->
         <div id="arrival-timestream" class="arrival-timestream" data-state="off" aria-hidden="true">
@@ -150,9 +150,9 @@
           <p id="arrival-card" class="arrival-card" data-str="arrival.card.default">Drawing on previously researched sources</p>
         </div>
           <dl id="arrival-readout" class="arrival-readout" aria-hidden="true">
-            <div><dt data-str="arrival.readout.payload">Payload</dt><dd data-read="bytes">— MB</dd></div>
-            <div><dt data-str="arrival.readout.link">Link</dt><dd data-read="rate">— MB/s</dd></div>
-            <div><dt data-str="arrival.readout.eta">ETA</dt><dd data-read="eta">T-··:··</dd></div>
+            <div><dt data-str="arrival.readout.payload">Download</dt><dd data-read="bytes">— MB</dd></div>
+            <div><dt data-str="arrival.readout.link">Speed</dt><dd data-read="rate">— MB/s</dd></div>
+            <div class="arrival-readout-eta"><dt data-str="arrival.readout.eta">Time left</dt><dd data-read="eta">Working it out</dd></div>
             <!-- T-2612: the ticker's distance from the destination, painted by arrival-telemetry.js. -->
             <div><dt data-str="arrival.readout.years">Years to go</dt><dd data-telemetry="years">—</dd></div>
           </dl>
@@ -195,8 +195,11 @@
         </div>
         <button id="welcome-back" class="welcome-back" type="button" aria-label="Back to the arrival choices" title="Back"></button>
       </div>
+      <!-- The teen playtest, 2026-12-05: Other years from Home in the town too, during a jaunt as
+           well (js/welcome.js shows it once the visitor is in; leaving asks first, js/recall.js). -->
+      <button id="welcome-years" class="welcome-link welcome-years" type="button" hidden><span>Other years</span><small>1812 · 1835 · 1871 · 1904</small></button>
       <!-- T-2664: the Field Check offered once per device after the first landing (§11, M2). -->
-      <button id="tour-offer" class="welcome-link welcome-tour-offer" type="button" hidden data-str="tour.offer">First time? Take the 60-second tour</button>
+      <button id="tour-offer" class="welcome-link welcome-tour-offer" type="button" hidden data-str="tour.offer">First time? Take the 3-minute tour</button>
       <div id="welcome-pack" class="welcome-pack" role="group" aria-label="Offline copy" hidden></div>
       <section id="welcome-jaunts-region" class="welcome-region" aria-label="Jaunts" hidden>
         <div id="welcome-jaunts-content"><p>Choose Jaunts to see the first route preview.</p></div>
@@ -1000,6 +1003,7 @@
       <dl class="keys" id="keys-desktop">
         <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>walk</dd>
         <dt><kbd>Shift</kbd></dt><dd>run</dd>
+        <dt><kbd>Z</kbd><kbd>X</kbd></dt><dd>turn left / right</dd>
         <dt>mouse</dt><dd>look around</dd>
         <dt>click <kbd>E</kbd></dt><dd>inspect a building or a person</dd>
         <dt><kbd>R</kbd></dt><dd>interact: open or shut a gate in reach</dd>
@@ -1153,6 +1157,15 @@
         <span class="nav-sub" id="nav-front-detail"></span>
         <!-- T-3629: Inspect wears the accent, not signal red; red is for Recall, which leaves. -->
         <button class="nav-key nav-roam nav-inspect-key" id="nav-inspect" type="button" hidden>Inspect <span aria-hidden="true">→</span></button>
+      </section>
+      <!-- The teen playtest (2026-12-05): the character creator was buried in Settings › You. A new
+           visitor is offered it here once (main.js shows it; it never blocks the town). -->
+      <section class="nav-block nav-maker" id="nav-maker" aria-labelledby="nav-maker-k" hidden>
+        <span class="nav-k" id="nav-maker-k" role="heading" aria-level="3" data-str="nav.maker.k">Your time traveller</span>
+        <strong class="nav-place" data-str="nav.maker.title">Make your time traveller</strong>
+        <span class="nav-sub" data-str="nav.maker.sub">Pick a face, hair and the clothes of the year. You can change them any time in Settings › You.</span>
+        <span class="nav-maker-keys"><button class="nav-key nav-tour-key" id="nav-maker-go" type="button"><span data-str="nav.maker.go">Make my time traveller</span> <span aria-hidden="true">→</span></button>
+        <button class="nav-link nav-maker-later" id="nav-maker-later" type="button" data-str="nav.maker.later">Not now</button></span>
       </section>
       <section class="nav-block" id="nav-jaunt" aria-labelledby="nav-jaunt-k" hidden>
         <span class="nav-k nav-k-row"><span id="nav-jaunt-k" role="heading" aria-level="3" data-str="nav.jaunt.k">Jaunt in progress</span><span class="nav-step" id="nav-jaunt-step"></span></span>

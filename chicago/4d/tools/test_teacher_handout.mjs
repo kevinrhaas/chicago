@@ -169,7 +169,7 @@ STEPS.forEach((s, i) => {
   assert.equal(byClass(stepEls[i], 'handout-bubble')[0].textContent, s.bubble({ scene: '1904', front: null }));
 });
 const dests = byClass(handout, 'handout-dest');
-assert.deepEqual(dests.map((d) => byClass(d, 'handout-dest-name')[0].textContent), ['1835 · Chicago', '1904 · Prairie Avenue', '1812 · Fort Dearborn', '1871 · Pre-fire Chicago']);
+assert.deepEqual(dests.map((d) => byClass(d, 'handout-dest-name')[0].textContent), ['1835 · Chicago', '1904 · Prairie Avenue', '1812 · Fort Dearborn', '1871 · The Great Fire']);
 assert.equal(dests[1].dataset.here, 'true', 'the destination in hand');
 for (const d of dests) {
   const titles = byClass(d, 'handout-jaunt-title').map((e) => e.textContent);

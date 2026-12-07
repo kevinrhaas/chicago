@@ -7,9 +7,14 @@ export default register('recall', {
   eyebrow: 'Temporal recall',
   code: '{year} › Observatory',
   'code.plain': 'Observatory',
-  title: 'Return to the Temporal Observatory?',
-  body: 'This releases the lock on Chicago, {year}.',
-  'body.plain': 'This releases the lock on this destination.',
+  // The teen playtest, 2026-12-05: plain words for where Return goes.
+  title: 'Leave Chicago, {year}?',
+  'title.plain': 'Leave this place?',
+  body: "You'll go back to the year picker.",
+  'body.plain': "You'll go back to the year picker.",
+  // …and, when a jaunt is under way, that it ends.
+  jaunt: 'Your jaunt, {title}, ends.',
+  'jaunt.plain': 'Your jaunt ends.',
   cancel: 'Cancel',
   confirm: 'Return',
   'ring.release': 'Releasing field lock',
@@ -25,8 +30,8 @@ export default register('recall', {
   'jump.code.plain': '› {to}',
   'jump.title': 'Depart {from} for {to}?',
   'jump.title.plain': 'Depart for {to}?',
-  'jump.body': 'This releases the lock on Chicago, {from}. Course set: {when}.',
-  'jump.body.plain': 'This releases the lock on this destination. Course set: {when}.',
+  'jump.body': "You'll arrive in Chicago on {when}.",
+  'jump.body.plain': "You'll arrive on {when}.",
   'jump.confirm': 'Depart',
   // The owner, 2026-11-27: the same prompt before End leaves a jaunt.
   'end.eyebrow': 'Outing control',

@@ -315,10 +315,54 @@ export function farShopFrames({ rows, rings, detail = 'full', value, districts =
     if (near <= radius) continue;
     const d = shopDims(r), c = r.cos, s = r.sin;
     const centre = [r.e + s * (-r.d / 2), r.n - c * (-r.d / 2)];
-    out.push({ r, w: r.w, h: r.h, gf: d.gf, storeys: d.storeys, bays: d.bays, bw: d.bw, awning: false,
+    // T-4025: a shop's canvas awning over the walk, as the rings' fronts let theirs down
+    out.push({ r, w: r.w, h: r.h, gf: d.gf, storeys: d.storeys, bays: d.bays, bw: d.bw, awning: !!t.shop && d.awning,
       bandH: 0, upperH: 0, out: [-s, c], centre, focus: false, near, far: true, cell: cellKeyOf(r.e, r.n, cellM) });
   }
   return out;
+}
+
+/**
+ * T-4025: the bare party walls of the far shop fronts (farShopFrames, three storeys and up), for
+ * their painted advertisements, as partyWallAd finds them round the stops: every placement and
+ * every structure (`blockers`) near the frames indexed once by 16 m cell. Sets `fr.wallAd`; returns
+ * how many walls carry one.
+ */
+export function farWallAds(frames, rows, blockers = []) {
+  const CM = 16, near = new Map(), want = new Set();
+  for (const fr of frames) if (fr.storeys >= 3) {
+    for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) want.add(`${Math.floor(fr.r.e / CM) + i},${Math.floor(fr.r.n / CM) + j}`);
+  }
+  if (!want.size) return 0;
+  const index = (item, pts) => {
+    const es = pts.map(p => p[0]), ns = pts.map(p => p[1]);
+    for (let i = Math.floor(Math.min(...es) / CM); i <= Math.floor(Math.max(...es) / CM); i++) {
+      for (let j = Math.floor(Math.min(...ns) / CM); j <= Math.floor(Math.max(...ns) / CM); j++) {
+        const key = `${i},${j}`;
+        if (!want.has(key)) continue;
+        if (!near.has(key)) near.set(key, []);
+        near.get(key).push(item);
+      }
+    }
+  };
+  for (const q of rows) if (!q.isTree && q.pts) index({ q, pts: q.pts }, q.pts);
+  for (const f of blockers) if (f.pts?.length >= 3) index({ q: null, pts: f.pts }, f.pts);
+  const coverAt = (e, n, self) => {
+    let top = -Infinity;
+    for (const it of near.get(`${Math.floor(e / CM)},${Math.floor(n / CM)}`) ?? []) {
+      if (it.q === self || !insidePts(e, n, it.pts)) continue;
+      if (!it.q) return Infinity;
+      top = Math.max(top, it.q.base + it.q.h);
+    }
+    return top;
+  };
+  let count = 0;
+  for (const fr of frames) {
+    if (fr.storeys < 3) continue;
+    fr.wallAd = partyWallAd(fr.r, sideRuns(fr.r, coverAt, .02));
+    if (fr.wallAd) count++;
+  }
+  return count;
 }
 
 /**

@@ -60,13 +60,33 @@ export function decodeOuter(outer) {
   if (!Array.isArray(rows) || fields.length !== 4 || rows.length % 4) return [];
   const y = Number(outer.y_m);
   const sc = outer.species_code ?? SPECIES_CODE, yc = outer.yard_code ?? YARD_CODE;
-  const out = [];
-  for (let i = 0; i < rows.length; i += 4) {
-    const s = rows[i + 3], v = rows[i + 2];
-    out.push({ e: rows[i] / 100, n: rows[i + 1] / 100, y: Number.isFinite(y) ? y : null, variant: (v % sc) % yc,
-      species: Math.floor(v / sc), scale: Math.abs(s) / 100, young: s < 0, yard: (v % sc) >= yc });
+  const n = rows.length / 4;
+  const cols = { e: new Float64Array(n), n: new Float64Array(n), s: new Int32Array(n), v: new Int32Array(n),
+    y: Number.isFinite(y) ? y : null, sc, yc };
+  const out = new Array(n);
+  for (let k = 0; k < n; k++) {
+    cols.e[k] = rows[k * 4] / 100; cols.n[k] = rows[k * 4 + 1] / 100;
+    cols.v[k] = rows[k * 4 + 2]; cols.s[k] = rows[k * 4 + 3];
+    out[k] = new OuterTree(cols, k);
   }
   return out;
+}
+
+/**
+ * One outer street tree, read off its document's columns (T-4009, the owner's iPhone in 1871):
+ * as a plain object with its own eight fields and four boxed numbers, the 88,000 outer trees held
+ * about 8 MB of a phone's script heap for the life of the page. The same fields, as getters.
+ */
+class OuterTree {
+  constructor(cols, k) { this.c = cols; this.k = k; }
+  get e() { return this.c.e[this.k]; }
+  get n() { return this.c.n[this.k]; }
+  get y() { return this.c.y; }
+  get variant() { return (this.c.v[this.k] % this.c.sc) % this.c.yc; }
+  get species() { return Math.floor(this.c.v[this.k] / this.c.sc); }
+  get scale() { return Math.abs(this.c.s[this.k]) / 100; }
+  get young() { return this.c.s[this.k] < 0; }
+  get yard() { return (this.c.v[this.k] % this.c.sc) >= this.c.yc; }
 }
 
 /** A crown's mass: eight faces spanning the template's own box (a bare crown's a little inside its wood's). */
@@ -243,8 +263,11 @@ export function createStreetCanopy({ rows, spec, templates, materials, rings, re
   const at = new Float32Array(N * 3);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
   const pos = new THREE.Vector3(), scl = new THREE.Vector3();
+  // T-4009: the slots' rows and variants as two typed arrays, not an object a tree.
+  const rowOf = new Int32Array(N), variantOf = new Uint8Array(N);
   items.forEach((it, k) => {
     const { r } = it;
+    rowOf[k] = it.i; variantOf[k] = it.v;
     const x = r.e, z = -r.n, y = r.y ?? 0;
     const s = stemOf(spec, x, z, r.scale);
     const k0 = s.h / templates[it.v].H;
@@ -259,6 +282,7 @@ export function createStreetCanopy({ rows, spec, templates, materials, rings, re
   // Contiguous runs per variant.
   const byVariant = [];
   for (const it of items) (byVariant[it.v] ??= { start: it.k, count: 0 }).count++;
+  items.length = 0;
   stats.trees = N;
 
   const tris = (g) => (g.index ? g.index.count : g.attributes.position.count) / 3;
@@ -279,6 +303,46 @@ export function createStreetCanopy({ rows, spec, templates, materials, rings, re
     return sphere;
   };
 
+  // T-4009 (the owner's iPhone, 1871): the cells were a Map of string keys to arrays, with an
+  // object a cell, per set and per variant: some 125,000 arrays and 380,000 objects of a phone's
+  // script heap for 86,000 trees. Now each index is four typed arrays: the cells in the order they
+  // were first met (so every fill copies the same trees in the same order), each cell's slots in a
+  // run of `order`, and the cells' keys sorted for a binary search by (i, j).
+  const cellIndex = (start, count, cellM) => {
+    const keyOf = (k) => (Math.floor(at[k * 3] / cellM) + 32768) * 65536 + (Math.floor(at[k * 3 + 2] / cellM) + 32768);
+    const first = new Map();
+    const cellOfSlot = new Int32Array(count);
+    for (let k = start; k < start + count; k++) {
+      const key = keyOf(k);
+      let c = first.get(key);
+      if (c === undefined) first.set(key, c = first.size);
+      cellOfSlot[k - start] = c;
+    }
+    const n = first.size;
+    const keys = new Float64Array(n);
+    for (const [key, c] of first) keys[c] = key;
+    first.clear();
+    const begin = new Int32Array(n + 1);
+    for (let t = 0; t < count; t++) begin[cellOfSlot[t] + 1]++;
+    for (let c = 0; c < n; c++) begin[c + 1] += begin[c];
+    const fillAt = begin.slice(0, n), order = new Int32Array(count);
+    for (let t = 0; t < count; t++) order[fillAt[cellOfSlot[t]]++] = start + t;
+    const sorted = Int32Array.from({ length: n }, (_, c) => c).sort((a, b) => keys[a] - keys[b]);
+    const sortedKeys = Float64Array.from(sorted, (c) => keys[c]);
+    const find = (i, j) => {
+      const key = (i + 32768) * 65536 + (j + 32768);
+      let lo = 0, hi = n - 1;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1, v = sortedKeys[mid];
+        if (v === key) return sorted[mid];
+        if (v < key) lo = mid + 1; else hi = mid - 1;
+      }
+      return -1;
+    };
+    const ci = (c) => Math.floor(keys[c] / 65536) - 32768, cj = (c) => (keys[c] % 65536) - 32768;
+    return { n, begin, order, find, x: (c) => (ci(c) + 0.5) * cellM, z: (c) => (cj(c) + 0.5) * cellM };
+  };
+
   // THE SETS. Each level's draws hold their own copy of the matrices and states of the trees within
   // their reach (`slot` says whose), refilled from a grid of `cellM` cells when the eye has moved
   // `step`; a draw draws `count`, so what is counted is what is in reach (the shader trims the band's
@@ -286,17 +350,8 @@ export function createStreetCanopy({ rows, spec, templates, materials, rings, re
   // sun's pass too; `distant`: its leaves, one draw per variant; `blob`: the mass, one draw.
   const sets = [];
   const makeSet = (level, start, count, radius, cellM, step) => {
-    const grid = new Map();
-    for (let k = start; k < start + count; k++) {
-      const key = `${Math.floor(at[k * 3] / cellM)},${Math.floor(at[k * 3 + 2] / cellM)}`;
-      let list = grid.get(key);
-      if (!list) grid.set(key, list = []);
-      list.push(k);
-    }
-    const set = { level, radius, cellM, step, grid, cells: [...grid.entries()].map(([key, ks]) => {
-      const [i, j] = key.split(',').map(Number);
-      return { x: (i + 0.5) * cellM, z: (j + 0.5) * cellM, ks };
-    }), matrices: new Float32Array(count * 16), state: new Float32Array(count), slot: new Int32Array(count),
+    const set = { level, radius, cellM, step, cells: cellIndex(start, count, cellM),
+      matrices: new Float32Array(count * 16), state: new Float32Array(count), slot: new Int32Array(count),
     filled: 0, meshes: [], perTree: 0, last: null };
     set.matrixAttr = new THREE.InstancedBufferAttribute(set.matrices, 16);
     set.stateAttr = new THREE.InstancedBufferAttribute(set.state, 1);
@@ -342,23 +397,25 @@ export function createStreetCanopy({ rows, spec, templates, materials, rings, re
     set.last = { x: eye.x, z: eye.z };
     const r = set.radius + set.cellM * Math.SQRT1_2 + set.step;
     let n = 0;
-    const take = (ks) => {
-      for (const k of ks) {
+    const cells = set.cells;
+    const take = (c) => {
+      for (let t = cells.begin[c], end = cells.begin[c + 1]; t < end; t++) {
+        const k = cells.order[t];
         set.matrices.set(matrices.subarray(k * 16, k * 16 + 16), n * 16);
         set.state[n] = state[k]; set.slot[n] = k; n++;
       }
     };
     const span = Math.ceil(r / set.cellM);
-    if ((2 * span + 1) ** 2 < set.cells.length) {
+    if ((2 * span + 1) ** 2 < cells.n) {
       const ci = Math.floor(eye.x / set.cellM), cj = Math.floor(eye.z / set.cellM);
       for (let i = ci - span; i <= ci + span; i++) {
         for (let j = cj - span; j <= cj + span; j++) {
-          const ks = set.grid.get(`${i},${j}`);
-          if (ks && ((i + 0.5) * set.cellM - eye.x) ** 2 + ((j + 0.5) * set.cellM - eye.z) ** 2 <= r * r) take(ks);
+          const c = cells.find(i, j);
+          if (c >= 0 && ((i + 0.5) * set.cellM - eye.x) ** 2 + ((j + 0.5) * set.cellM - eye.z) ** 2 <= r * r) take(c);
         }
       }
     } else {
-      for (const c of set.cells) if ((c.x - eye.x) ** 2 + (c.z - eye.z) ** 2 <= r * r) take(c.ks);
+      for (let c = 0; c < cells.n; c++) if ((cells.x(c) - eye.x) ** 2 + (cells.z(c) - eye.z) ** 2 <= r * r) take(c);
     }
     set.filled = n;
     for (const mesh of set.meshes) {
@@ -386,20 +443,17 @@ export function createStreetCanopy({ rows, spec, templates, materials, rings, re
 
   // The spatial index for `nearest`: 50 m cells of the trees' slots.
   const CELL = 50;
-  const cells = new Map();
-  for (let k = 0; k < N; k++) {
-    const key = `${Math.floor(at[k * 3] / CELL)},${Math.floor(at[k * 3 + 2] / CELL)}`;
-    let list = cells.get(key);
-    if (!list) cells.set(key, list = []);
-    list.push(k);
-  }
+  const cells = cellIndex(0, N, CELL);
   /** The slots of the `limit` trees nearest (x, z) within `radius`, nearest first. */
   const nearest = (x, z, radius, limit) => {
     const found = [];
     const r2 = radius * radius;
     for (let i = Math.floor((x - radius) / CELL); i <= Math.floor((x + radius) / CELL); i++) {
       for (let j = Math.floor((z - radius) / CELL); j <= Math.floor((z + radius) / CELL); j++) {
-        for (const k of cells.get(`${i},${j}`) ?? []) {
+        const c = cells.find(i, j);
+        if (c < 0) continue;
+        for (let t = cells.begin[c], end = cells.begin[c + 1]; t < end; t++) {
+          const k = cells.order[t];
           const d = (at[k * 3] - x) ** 2 + (at[k * 3 + 2] - z) ** 2;
           if (d <= r2) found.push([d, k]);
         }
@@ -409,8 +463,10 @@ export function createStreetCanopy({ rows, spec, templates, materials, rings, re
     return found.slice(0, limit).map((f) => f[1]);
   };
   const row = (k) => {
-    const it = items[k];
-    return it ? { ...it.r, slot: k, x: at[k * 3], y: at[k * 3 + 1], z: at[k * 3 + 2], variant: it.v } : null;
+    if (!(k >= 0 && k < N)) return null;
+    const r = rows[rowOf[k]];
+    return { e: r.e, n: r.n, species: r.species, scale: r.scale, young: r.young, yard: r.yard,
+      slot: k, x: at[k * 3], y: at[k * 3 + 1], z: at[k * 3 + 2], variant: variantOf[k] };
   };
   let dirty = false;
   const setPooled = (k, on) => {

@@ -518,6 +518,30 @@ export default [
   "Abre {v1} en la barra: {v2}."
  ],
  [
+  "Walk up to {v1}, {v2} away. Tap them, or tap Interact.",
+  "Acércate a {v1}, a {v2}. Tócalo, o toca Interactuar."
+ ],
+ [
+  "Walk up to {v1}, {v2} away. Click them, or press R.",
+  "Acércate a {v1}, a {v2}. Haz clic en esa persona, o pulsa R."
+ ],
+ [
+  "Click {v1}. Its card opens: Overview, People, Photos, Sources.",
+  "Haz clic en {v1}. Se abre su ficha: Resumen, Gente, Fotos, Fuentes."
+ ],
+ [
+  "Tap {v1}. Its card opens: Overview, People, Photos, Sources.",
+  "Toca {v1}. Se abre su ficha: Resumen, Gente, Fotos, Fuentes."
+ ],
+ [
+  "Click {v1} in the Navigator: {v2}.",
+  "Haz clic en {v1} en el Navegador: {v2}."
+ ],
+ [
+  "Tap {v1} in the Navigator: {v2}.",
+  "Toca {v1} en el Navegador: {v2}."
+ ],
+ [
   "Written for readers {v1}",
   "Escrito para lectores: {v1}"
  ],
@@ -548,6 +572,18 @@ export default [
  [
   "Housed on a face of {v1}",
   "Alojado en un frente de {v1}"
+ ],
+ [
+  "The records only say the {v1} part of town. We placed them in a likely house.",
+  "Los registros solo dicen la parte {v1} del pueblo. Los ubicamos en una casa probable."
+ ],
+ [
+  "It was on {v1}. We don't know which building.",
+  "Estaba en {v1}. No sabemos en qué edificio."
+ ],
+ [
+  "The records only say the {v1} part of town.",
+  "Los registros solo dicen la parte {v1} del pueblo."
  ],
  [
   "Summer — {v1}, full leaf",
@@ -826,6 +862,14 @@ export default [
   "Interactuar: {v1} — {v2}"
  ],
  [
+  "{v1} is not out in town right now",
+  "{v1} no está fuera, en el pueblo, ahora mismo"
+ ],
+ [
+  "{v1} is inside right now",
+  "{v1} está dentro ahora mismo"
+ ],
+ [
   "{v1}: at home now",
   "{v1}: en casa ahora"
  ],
@@ -936,6 +980,10 @@ export default [
  [
   "New rank: {v1}",
   "Nuevo rango: {v1}"
+ ],
+ [
+  "Daybook · {v1} keepsakes",
+  "Diario · {v1} recuerdos"
  ],
  [
   "Daybook · {v1}",
@@ -1064,6 +1112,10 @@ export default [
  [
   "{v1} · {v2} kept",
   "{v1} · {v2} guardados"
+ ],
+ [
+  "Open your daybook · Daybook · {v1} keepsakes",
+  "Abre tu diario · Diario · {v1} recuerdos"
  ],
  [
   "Age in {v1}",

@@ -274,16 +274,18 @@ async function run(opts) {
   fs.mkdirSync(opts.out, { recursive: true });
   const snapshotPaths = ['data/scenes/1871.json', 'data/humans/instances/1871/index.json',
     'data/humans/inside_1871.json', 'data/sidecars/1871/people.json',
-    'data/context/1871/river_front_1871.json', 'data/context/1871/street_walls.json', 'data/context/1871.json', 'data/context/1871/kit.glb',
+    'data/context/1871/quay_access.json', 'data/context/1871/river_front_1871.json', 'data/context/1871/street_walls.json', 'data/context/1871.json', 'data/context/1871/kit.glb',
     'data/context/1871/kit.json', 'data/context/1871/generated-assets.json',
     'data/context/1871/streets.glb', 'data/context/1871/bridges.glb', 'data/context/1871/rail.glb',
     'data/terrain/epochs/e1871_prefire/heightfield.json', 'data/terrain/epochs/e1871_prefire/heightfield.bin',
-    'walk/js/main.js', 'walk/js/city-context.js', 'walk/js/street-surfaces-1871.js', 'walk/js/walker.js',
+    'walk/js/main.js', 'walk/js/context.js', 'walk/js/quay-access-1871.js', 'walk/js/city-context.js', 'walk/js/street-surfaces-1871.js', 'walk/js/walker.js',
     'walk/js/world.js', 'walk/js/time-of-day.js'];
   const snapshot = () => Object.fromEntries(snapshotPaths.map(rel => [rel,
     createHash('sha256').update(fs.readFileSync(path.join(opts.root, rel))).digest('hex')]));
   const readData = file => JSON.parse(fs.readFileSync(path.join(opts.root, 'data', file), 'utf8'));
   const manifest = readData('scenes/1871.json');
+  const rawDecks = readData('context/1871.json').walk_decks;
+  const accessIds = readData('context/1871/quay_access.json').routes.map(r => r.id);
   const humanIndex = readData('humans/instances/1871/index.json');
   const town = readData('humans/inside_1871.json'), directory = readData('sidecars/1871/people.json');
   const wallCount = readData('context/1871/street_walls.json').fill.length;
@@ -361,7 +363,7 @@ async function run(opts) {
             seasonHidden: document.getElementById('row-season')?.hidden,
             sceneDayLabel: document.querySelector('#s-season option[value="summer"]')?.textContent,
             fallLabel: document.querySelector('#s-season option[value="fall"]')?.textContent,
-            kind: c.doc?.kind, layers: a.sceneLayers, structures: [...a.registry].map(([id, r]) => ({ id, sidecar: r.sidecar })),
+            kind: c.doc?.kind, quayAccessIds: c.quayAccessIds, layers: a.sceneLayers, structures: [...a.registry].map(([id, r]) => ({ id, sidecar: r.sidecar })),
             humanRecords: a.humans.records.map(r => ({ id: r.id, scene: r.scene })), townHouseholds: a.town1871?.households,
             census: c.census, doc: c.doc, problems: a.problems, streetLines: c.streetLines?.().length ?? 0,
             overflow: document.documentElement.scrollWidth > innerWidth };
@@ -600,6 +602,11 @@ async function run(opts) {
               remaining: Math.hypot(s.e - end[0], s.n - end[1]), finalFloor: s.groundY };
           });
         }, (doc.walk_decks ?? []).filter(deck => deck.kind === 'quay'));
+        const withoutAccess = ({ access_path, ...deck }) => deck;
+        check(JSON.stringify((doc.walk_decks ?? []).map(withoutAccess)) === JSON.stringify(rawDecks.map(withoutAccess)),
+          `${vp.name}: all original docks, bridges, heights and floor polygons are unchanged`);
+        check(accessIds.length > 0 && JSON.stringify(row.boot.quayAccessIds) === JSON.stringify(accessIds),
+          `${vp.name}: exact published quay access revision loaded`);
         const failedQuays = row.quays.filter(q => q.error || !q.dryStart || !q.feetSupported || q.remaining >= .6
           || Math.abs(q.floor - q.y) > .03 || Math.abs(q.finalFloor - q.y) > .03);
         check(row.quays.length > 0 && !failedQuays.length,

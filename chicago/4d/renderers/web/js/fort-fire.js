@@ -165,11 +165,12 @@ const SPARK_VERT = /* glsl */`
   attribute float aSize;
   attribute float aHeat;
   uniform float uScale;
+  uniform float uMinPx;
   varying float vHeat;
   void main() {
     vHeat = aHeat;
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    gl_PointSize = clamp(aSize * uScale / max(0.5, -mv.z), 1.0, 9.0);
+    gl_PointSize = clamp(aSize * uScale / max(0.5, -mv.z), uMinPx, 9.0);
     gl_Position = projectionMatrix * mv;
   }
 `;
@@ -250,8 +251,10 @@ export function fireBudget(tier = 'full') {
  * (fireBudget's shape), the `wind` the smoke and sparks go down (a unit vector, world) and
  * its speed `windMps`, and later `setGain(g)`, which scales the flames' and sparks' light
  * (1, the default, draws exactly what it always did: a night's exposure whitens them).
+ * `sparkMinPx` is the least a spark is drawn across, in pixels (1, as it always was; the Great
+ * Fire's embers, seen from a street off, are held to more so they read: city-fire.js).
  */
-export function createFireFx(parent, { tier = 'full', budget: given = null, wind: windDir = WIND, windMps = WIND_MPS } = {}) {
+export function createFireFx(parent, { tier = 'full', budget: given = null, wind: windDir = WIND, windMps = WIND_MPS, sparkMinPx = 1 } = {}) {
   const budget = given ?? fireBudget(tier);
   const wind = windDir.clone().normalize();
   const group = new THREE.Group(); group.name = 'fort-fire'; parent?.add?.(group);
@@ -318,7 +321,7 @@ export function createFireFx(parent, { tier = 'full', budget: given = null, wind
   const sHeat = new THREE.BufferAttribute(new Float32Array(budget.sparks), 1).setUsage(THREE.DynamicDrawUsage);
   sg.setAttribute('position', sPos); sg.setAttribute('aSize', sSize); sg.setAttribute('aHeat', sHeat);
   sg.setDrawRange(0, 0);
-  const sparkMat = new THREE.ShaderMaterial({ uniforms: { uScale: { value: 260 }, uGain: { value: 1 } }, vertexShader: SPARK_VERT, fragmentShader: SPARK_FRAG,
+  const sparkMat = new THREE.ShaderMaterial({ uniforms: { uScale: { value: 260 }, uGain: { value: 1 }, uMinPx: { value: sparkMinPx } }, vertexShader: SPARK_VERT, fragmentShader: SPARK_FRAG,
     transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
   sparkMat.name = 'fort_fire_sparks';
   const sparkPoints = new THREE.Points(sg, sparkMat); sparkPoints.frustumCulled = false; sparkPoints.renderOrder = 8; sparkPoints.name = 'fort-fire:sparks';

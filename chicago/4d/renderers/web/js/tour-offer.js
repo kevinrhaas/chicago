@@ -2,11 +2,11 @@
  * The Field Check's offer, and the one-time hints after it (T-2664, NAV-802; design doc
  * section 11 and M2).
  *
- * THE OFFER. Home's "First time? Take the 60-second tour", under its three choices. It is
+ * THE OFFER. Home's "First time? Take the 3-minute tour", under its three choices. It is
  * offered once per device: whatever the visitor does with it the first time — takes it, or
  * goes into the town by any other choice, which declines it — is remembered, and it is not
- * shown again. A Field Check already finished, or left running for a reload to resume
- * (js/tour.js, `chicago4d.tour`), is not offered either.
+ * shown again. A Field Check already finished is not offered either; one left running for a
+ * reload to resume (js/tour.js, `chicago4d.tour`) is, until it is finished or skipped.
  *
  * THE HINTS. One line each, once per device, for the first Jaunt (at its first stop), the
  * first Jump (on the far year's way into the town) and the first Reconstructed building
@@ -40,14 +40,17 @@ export function createTourOffer({ storage = local() } = {}) {
   let spentHere = null;
   const get = (k) => { try { return storage?.getItem(k) ?? null; } catch { return null; } };
   return {
-    /** Whether Home should offer the tour now. */
+    /** Whether Home should offer the tour now. Teen playtest, 2026-12-05 (after a reload the
+     *  offer had gone from Home): a tour left running is still offered, until it is finished or
+     *  ended with Skip; taking the offer then picks it up where it was (main.js). */
     due() {
       if (spentHere) return false;
-      const v = get(OFFER_KEY);
-      if (v === 'taken' || v === 'declined') return false;
       let tour = null;
       try { tour = JSON.parse(get(TOUR_KEY) || 'null'); } catch { tour = null; }
-      return !(tour?.active || tour?.done);
+      if (tour?.done) return false;
+      if (tour?.active) return true;
+      const v = get(OFFER_KEY);
+      return !(v === 'taken' || v === 'declined');
     },
     /** The visitor answered: 'taken', or 'declined' (any other way into the town). */
     spend(how = 'declined') {

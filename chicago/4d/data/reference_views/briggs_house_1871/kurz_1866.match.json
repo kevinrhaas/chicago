@@ -1,0 +1,57 @@
+{
+  "structure_id": "briggs_house_1871",
+  "view": "kurz_1866",
+  "glb": "assets/gltf/briggs_house_1871__hotel_1853_1871.glb",
+  "glb_sha256": "7f3d412485787b532f35754145856c18583fd5d59be6f575bcf429f723d7f592",
+  "camera_sha256": "b0cb602f9289c26235322e5efe16f974175b60dd3ce96c6a796c44fffd03e352",
+  "photo_sha256": "00b313d93369f5d5cf60dea2480d9096466d8b73115c73dd18d241f16ff050fd",
+  "side_by_side": "docs/RESEARCH/photo-match/briggs_house_1871/kurz_1866-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The corner of Randolph Street and Fifth Avenue as the plate draws it through the solved camera: five storeys of buff brick, nine bays to Randolph Street and twenty-one to Fifth Avenue, the tall parlour storey of round-arched windows (in pairs on Randolph Street, single on Fifth Avenue), a storey of pedimented windows, two of corniced ones and the deep bracketed cornice.",
+      "status": "fixed"
+    },
+    {
+      "what": "The iron balconies under the Randolph Street parlour windows, the columned bay over the hotel's door with its balcony on top, the steps to the door, the shop fronts and the flagstaff stand where the plate draws them.",
+      "status": "fixed"
+    },
+    {
+      "what": "The hotel's name, 'BRIGGS' and 'HOUSE' either side of the middle window on Randolph Street and 'BRIGGS HOUSE' over the parlour windows on Fifth Avenue, is lettered on the wall.",
+      "status": "fixed"
+    },
+    {
+      "what": "The six northern bays on Fifth Avenue stand as their own section behind the joint the plate draws, with plain square-headed parlour windows.",
+      "status": "fixed"
+    },
+    {
+      "what": "The wall was red brick and is now buff, the plate's tint; the review render's light leaves it darker than the paper's tint.",
+      "status": "fixed"
+    },
+    {
+      "what": "The carving round the parlour windows, the window hoods' scrolls and the cornice's modillions are simpler than the plate's; the corner chimney is not built.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The plate's perspective is drawn, not optical: its Fifth Avenue bays are drawn about 2.3 m apart near the corner and 3.0 m at the far end, which the build follows; the feet of the walls sit up to 17 px off the camera fit.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The flag on the staff is not built.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The dome the texts name ('the dome in the Briggs House') stands on the roof behind the cornice, out of this view, as the plate shows none.",
+      "status": "not shown"
+    },
+    {
+      "what": "The north and east walls are not in the plate and are reconstructed.",
+      "status": "not shown"
+    },
+    {
+      "what": "The iron-front block across Fifth Avenue, Blair's hardware store next door, the horse cars, carriages and people belong to the street.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

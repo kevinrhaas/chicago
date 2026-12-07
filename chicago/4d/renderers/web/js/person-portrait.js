@@ -26,8 +26,22 @@ import { likenessSheetsReady, photoFacePagesReady, photoFaceTextureStats } from 
 
 export const PREVIEW_PERSON_ID = `${VISITOR_PERSON_ID}:preview`;
 
+/**
+ * The teen playtest (2026-12-05): the You tab's picture sat on "Drawing…" with blank boxes. The
+ * picture waited for every face sheet in flight anywhere in the town to arrive, with no limit:
+ * on a slow connection that is minutes, and a sheet that never answers held it for good. It now
+ * waits at most this long, then draws with what has arrived (a face page that comes later
+ * sharpens the next picture, as it does in the town).
+ */
+export const READY_WAIT_MS = 6000;
+export function readyWithin(ready, ms = READY_WAIT_MS) {
+  let timer = null;
+  const late = new Promise((done) => { timer = setTimeout(done, ms); });
+  return Promise.race([Promise.resolve().then(ready).catch(() => {}), late]).finally(() => clearTimeout(timer));
+}
+
 export function createPersonPortrait({ renderer, humans, person, lod = 1,
-  ready = () => Promise.all([likenessSheetsReady(), photoFacePagesReady()]) }) {
+  ready = () => readyWithin(() => Promise.all([likenessSheetsReady(), photoFacePagesReady()])) }) {
   const stage = new THREE.Scene();
   stage.add(new THREE.HemisphereLight(0xdfe8f2, 0x5a4a3a, 1.6));
   const key = new THREE.DirectionalLight(0xfff2e0, 2.6); key.position.set(1.6, 2.6, 2.4); stage.add(key);
