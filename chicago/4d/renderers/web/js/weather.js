@@ -25,6 +25,9 @@
  *    visit. Liberty L-weather-auto-4035.
  * 3. A jaunt that holds the hour is written for the weather its words describe. A record
  *    stands; without one, nothing falls during it and its sky is not overcast.
+ *
+ * SET BY HAND wins over both, jaunts included (Kevin, 2026-12-07: rain set by hand in a
+ * 1904 jaunt showed nothing). A choice made by hand is the visitor's to see at once.
  */
 import { CLIMATE } from './weather-climate.js';
 
@@ -192,12 +195,14 @@ export function decideWeather({ date, hhmm, jaunt = false, settings = {} } = {})
     w = { basis: 'climate', ...clim };
   }
   // A jaunt's words: a record stands; without one it stays dry and out of the overcast.
-  if (jaunt) {
+  // Only Auto yields to them: weather set by hand is shown as set, jaunt or no jaunt.
+  if (jaunt && w.basis !== 'manual') {
     const precip = record ? record.precip : 'none';
     if (w.precip !== precip) { w.precip = precip; w.intensity = precip === 'none' ? 0 : record?.intensity ?? 0.5; }
     if (!record && w.cloud === 'overcast') w.cloud = 'broken';
     w.jaunt = true;
   }
+  w.inJaunt = !!jaunt;
   // The Rain and snow switch, off: nothing is drawn falling, whatever was decided.
   w.falling = s.weatherFalling !== false && w.precip !== 'none' && w.intensity > 0;
   w.record = record ? { id: record.id, sources: record.sources, says: record.says, grade: record.grade } : null;
@@ -216,7 +221,9 @@ export function describeWeather(w, { units = 'imperial' } = {}) {
     : `${hard}${w.precip}${w.falling ? '' : ' (not drawn)'}`;
   const speed = units === 'metric' ? `${Math.round(w.windMps * 3.6)} km/h` : `${Math.round(w.windMps / MPH)} mph`;
   const wind = w.windMps < 0.5 ? 'calm' : `wind ${compassPoint(w.windFrom)} ${speed}`;
-  const why = w.jaunt && w.basis !== 'record' ? 'as the jaunt tells it'
-    : w.basis === 'record' ? 'from the record' : w.basis === 'climate' ? 'likely for the day (climate normals)' : 'set by hand';
+  // In a jaunt, Auto says plainly that the jaunt has the weather and how to take it back.
+  const why = w.basis === 'manual' ? 'set by hand'
+    : w.jaunt && w.basis !== 'record' ? 'the jaunt sets the weather now (choose Set by hand to change it)'
+    : w.basis === 'record' ? 'from the record' : 'likely for the day (climate normals)';
   return `${w.basis === 'manual' ? 'Manual' : 'Auto'} · ${fall} · ${wind} · ${why}`;
 }

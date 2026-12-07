@@ -1,0 +1,8 @@
+{
+  "title": "Weather set by hand now shows during jaunts",
+  "kind": "fix",
+  "items": [
+    "Rain or snow you set by hand falls at once, in a jaunt too.",
+    "On Auto, Settings says plainly when a jaunt is setting the weather."
+  ]
+}
