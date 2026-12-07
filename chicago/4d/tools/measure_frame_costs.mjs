@@ -5,7 +5,7 @@
  *   node tools/measure_frame_costs.mjs [--years 1904,1871,1812] [--only desktop|phone]
  *        [--seconds 5] [--min-ms 0.25] [--toggles a,b] [--headless] [--json f]
  *        [--detail full|balanced|light|auto] [--quality 2|1.5|1|auto] [--pacing fixed|fast|adaptive]
- *        [--desktop-size 1280x800@2]
+ *        [--desktop-size 1280x800@2] [--weather rain|snow]
  *
  * The view-occlusion filter was kept on for months from triangle counts and was about 40 % of
  * every frame (T-3855, 2026-11-29). This asks the same question of everything else the frame
@@ -55,6 +55,8 @@ const DESKTOP_DETAIL = arg('detail', 'full');
 const DESKTOP_QUALITY = arg('quality', '2');
 // `--pacing fast` keeps a weak computer's own Fast pacing (shadows every other frame, lower scale).
 const PACING = arg('pacing', 'fixed');
+// T-4035: `--weather rain` or `--weather snow`: it falls at full strength through every reading.
+const WEATHER = arg('weather', null);
 // `--desktop-size 1920x1080@1`: the desktop window as a weak PC's monitor is.
 const [DW, DH, DS] = (arg('desktop-size', '1280x800@2').match(/^(\d+)x(\d+)@([\d.]+)$/) ?? [0, 1280, 800, 2]).slice(1).map(Number);
 
@@ -118,6 +120,7 @@ function install() {
     todayView: [() => a.todayView, 'update'], gaze: [() => a.target, 'tick'],
     navigator: [() => P().navigatorUi, 'update'], interactKey: [() => P().interactKey, 'refresh'],
     hudAltitude: [() => a.hud, 'setAltitude'],
+    weather: [() => a.weather, 'update'],   // T-4035: the weather's CPU per frame
   };
   const fc = window.__fc = { ms: {}, off: new Set(), frames: [], offscreen: { n: 0, ms: 0 }, gpu: [], names: Object.keys(PASSES) };
   for (const [name, [owner, key]] of Object.entries(PASSES)) {
@@ -236,11 +239,15 @@ async function setSwitch({ name, on }) {
     case 'clouds': if (!a.world?.clouds) return false; a.world.clouds.enabled = on; return true;
     case 'cloudShade': if (!a.world?.clouds) return false; a.world.clouds.shadows = on; return true;
     case 'cloudMarch': if (!a.world?.clouds) return false; a.world.clouds.churn = !on; return true;
+    // T-4035: `--weather rain|snow` makes it fall at full strength for the whole reading;
+    // `precip` off is the same frame with nothing falling: what the falling box costs.
+    case 'precip': if (!a.weather?.precipitation || !window.__fcWeather) return false;
+      a.weather.precipitation.set({ kind: on ? window.__fcWeather : 'none', intensity: 1, windMps: 6, windFromDeg: 225 }); return true;
     default: return false;
   }
 }
 const RENDER_SWITCHES = ['shadowsEveryOther', 'shadowsEveryThird', 'shadowsFrozen', 'shadowsOff', 'viewOcclusion', 'planarCovers',
-  'castersTowardView', 'farMerge', 'sharpnessDown', 'batchCull', 'batchSort', 'groundCull', 'clouds', 'cloudMarch', 'cloudShade'];
+  'castersTowardView', 'farMerge', 'sharpnessDown', 'batchCull', 'batchSort', 'groundCull', 'clouds', 'cloudMarch', 'cloudShade', 'precip'];
 
 const out = { when: new Date().toISOString(), seconds: SECONDS, runs: [] };
 const save = () => { if (JSON_OUT) fs.writeFileSync(JSON_OUT, `${JSON.stringify(out, (k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v), 2)}\n`); };
@@ -296,6 +303,8 @@ for (const year of YEARS) for (const vp of VIEWPORTS) {
   // Let what the stand brings in arrive: people, teams, the fire's smoke, textures.
   await page.waitForTimeout(stand.fire ? 15_000 : 10_000);
   await page.evaluate(install);
+  if (WEATHER) await page.evaluate((kind) => { window.__fcWeather = kind;
+    window.__chicago4d.weather?.precipitation.set({ kind, intensity: 1, windMps: 6, windFromDeg: 225 }); }, WEATHER);
   const run = { year, viewport: vp.id, bootS: Math.round((Date.now() - t0) / 1000), ...boot, readings: {} };
   out.runs.push(run);
   console.log(`\n== ${year} ${vp.id} (${vp.width}x${vp.height} @${vp.scale}) — detail ${boot.detail}, ${boot.gpu}, booted in ${run.bootS} s`);

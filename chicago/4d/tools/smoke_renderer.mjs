@@ -15290,7 +15290,7 @@ for (const [label, viewport, touch] of [
     const pdfUnsupported = Object.values(sheets).every((s) => s.pages === null && /not supported|headless/i.test(s.error ?? ''));
     check(`${label}: Guide › For teachers prints the eleven tour steps and every destination's available Jaunts on one page at Letter and A4 (T-2666)`,
       handoutRead.teachers && handoutRead.print === 'Print the handout' && handoutRead.stepsFromTour
-      && handoutRead.dests.map((d) => d.name).join('|') === '1835 · Chicago|1904 · Prairie Avenue|1812 · Fort Dearborn|1871 · Pre-fire Chicago'
+      && handoutRead.dests.map((d) => d.name).join('|') === '1835 · Chicago|1904 · Prairie Avenue|1812 · Fort Dearborn|1871 · The Great Fire'
       // 1871 has its own Jaunts since The Last Sunday (T-3692): one to three suggested; the
       // three earlier destinations keep three each.
       && handoutRead.dests.every((d) => d.name.startsWith('1871')
@@ -16592,8 +16592,10 @@ for (const [label, viewport, touch] of [
         // the record itself reaches no roof — which is why the seat is the only way out
         locationGo: !!card?.querySelector('.biz-locs .biz-go'),
         go: seatGo?.dataset.structure ?? null, want: pick?.seat?.id ?? null,
-        verb: seatGo?.querySelector('.people-go-verb')?.textContent.trim() ?? '',
-        sub: seatGo?.querySelector('.seat-go-sub')?.textContent.trim() ?? '',
+        // The Expert words carry the rung; the plain visitor line (#2706) says
+        // "a building on that street" / "a stand-in" and is not what this reads.
+        verb: seatGo?.querySelector('.people-go-verb[data-researcher]')?.textContent.trim() ?? '',
+        sub: seatGo?.querySelector('.seat-go-sub[data-researcher]')?.textContent.trim() ?? '',
         rung: card?.querySelector('.biz-seat-slot .people-seat')?.dataset.rung ?? '',
         words: card?.querySelector('.biz-seat-slot .people-seat-words')?.textContent.trim() ?? '',
       };

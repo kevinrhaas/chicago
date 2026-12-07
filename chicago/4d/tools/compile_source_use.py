@@ -76,7 +76,10 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # statement of the Illinois Central's lake front, Andreas's division plates, and the West Side
 # churches' and college's own histories) read about 376 000; 382 000, the compressed first-open
 # limit unchanged, nothing cut.
-INDEX_BUDGET = 382_000
+# T-4024 (2026-12-06): the 1871 picture hunt's records (LOC, Newberry and Andreas pictures of
+# twelve buildings rebuilt to them) read 382 940; 388 000, the compressed first-open limit
+# unchanged, nothing cut.
+INDEX_BUDGET = 388_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}

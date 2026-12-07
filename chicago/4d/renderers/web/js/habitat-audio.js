@@ -4,6 +4,7 @@
 // bird/mammal proxies are distant, offscreen calls with fixed world anchors.
 import { seasonalHabitatScene, seasonalHabitatPlacement, seasonalHabitatEligible, seasonalSourceProfile }
   from './habitat-seasons.js';
+import { wallsHeard } from './sound-walls.js';
 import { TOWN_HABITAT, townHabitatScene, townHabitatPlacement, townHabitatEligible, parkwayElms, nearestElm }
   from './habitat-town.js';
 export const HABITAT_AUDIO_LIMITS = Object.freeze({
@@ -241,7 +242,7 @@ function stillEligible(candidate, catalog, env, year) {
 /** One short phrase at a time, with real gaps. One decoded mono file and one
  * in-flight fetch/decode are retained at most. Decode cannot be aborted, so its
  * promise stays reserved across resets; a late result is discarded before use. */
-export function createHabitatAudio({ ctx, output, catalog, environment,
+export function createHabitatAudio({ ctx, output, catalog, environment, walls = null,
   fetcher = globalThis.fetch?.bind(globalThis), decodeAudio = null, base = new URL('../audio/', import.meta.url),
   now = () => performance.now(), random = Math.random, onError = () => {} } = {}) {
   let disposed = false, active = false, year = '', scope = '', generation = 0;
@@ -263,7 +264,7 @@ export function createHabitatAudio({ ctx, output, catalog, environment,
     const old = voice; voice = null;
     old.source.onended = null;
     try { old.source.stop(); } catch { /* already ended */ }
-    old.source.disconnect(); old.envelope.disconnect(); old.gain.disconnect(); old.pan?.disconnect();
+    old.source.disconnect(); old.filter?.disconnect(); old.envelope.disconnect(); old.gain.disconnect(); old.pan?.disconnect();
   }
   function reset() {
     generation++; active = false; controller?.abort(); controller = null;
@@ -273,7 +274,10 @@ export function createHabitatAudio({ ctx, output, catalog, environment,
   function updateVoice() {
     if (!voice || voice.stopping) return;
     if (!stillEligible(voice.candidate, catalog(), environment(), year)) { stop(true); return; }
-    voice.gain.gain.setTargetAtTime(voice.candidate.gain * duck, ctx.currentTime, 0.2);
+    // T-4037: birds and beasts outside are heard through the walls of a place the listener is in.
+    const heard = voice.filter ? wallsHeard(walls, voice.candidate.anchor ?? null) : null;
+    voice.gain.gain.setTargetAtTime(voice.candidate.gain * duck * (heard?.gain ?? 1), ctx.currentTime, 0.2);
+    if (heard) voice.filter.frequency.setTargetAtTime(heard.hz, ctx.currentTime, 0.3);
   }
   function start(candidate, buffer) {
     if (!active || disposed || voice || !stillEligible(candidate, catalog(), environment(), year)) return;
@@ -284,7 +288,11 @@ export function createHabitatAudio({ ctx, output, catalog, environment,
         && !failed.has(c.asset.id) && nextDue.get(c.asset.id) <= now())) return;
     const source = ctx.createBufferSource(), gain = ctx.createGain(), envelope = ctx.createGain();
     source.buffer = buffer; source.loop = false; gain.gain.value = candidate.gain * duck;
-    envelope.gain.value = 0; source.connect(envelope); envelope.connect(gain);
+    const heard = walls ? wallsHeard(walls, candidate.anchor ?? null) : null, filter = heard ? ctx.createBiquadFilter() : null;
+    if (heard) { gain.gain.value *= heard.gain; filter.type = 'lowpass'; filter.Q.value = Math.SQRT1_2; filter.frequency.value = heard.hz; }
+    envelope.gain.value = 0;
+    if (filter) { source.connect(filter); filter.connect(envelope); } else source.connect(envelope);
+    envelope.connect(gain);
     let pan = null;
     if (candidate.anchor) {
       pan = ctx.createPanner(); pan.panningModel = 'HRTF'; pan.rolloffFactor = 0;
@@ -297,10 +305,10 @@ export function createHabitatAudio({ ctx, output, catalog, environment,
     envelope.gain.linearRampToValueAtTime(1, t + attack);
     envelope.gain.setValueAtTime(1, t + duration - release);
     envelope.gain.linearRampToValueAtTime(0, t + duration);
-    const own = { source, gain, envelope, pan, candidate };
+    const own = { source, gain, envelope, pan, filter, candidate };
     voice = own;
     source.onended = () => {
-      source.disconnect(); envelope.disconnect(); gain.disconnect(); pan?.disconnect();
+      source.disconnect(); filter?.disconnect(); envelope.disconnect(); gain.disconnect(); pan?.disconnect();
       if (voice === own) voice = null;
     };
     // A full recorded phrase, with unaltered pitch and no synthesized sound.
@@ -381,7 +389,7 @@ export function createHabitatAudio({ ctx, output, catalog, environment,
     reset,
     setDuck(value) {
       duck = clamp(value, 0, 1);
-      if (voice && !voice.stopping) voice.gain.gain.setTargetAtTime(voice.candidate.gain * duck, ctx.currentTime, 0.2);
+      if (voice && !voice.stopping) voice.gain.gain.setTargetAtTime(voice.candidate.gain * duck * (voice.filter ? wallsHeard(walls, voice.candidate.anchor ?? null).gain : 1), ctx.currentTime, 0.2);
     },
     get state() { return { active, voices: voice ? [voice.candidate.asset.id] : [],
       anchor: voice?.candidate.anchor ? { ...voice.candidate.anchor } : null,

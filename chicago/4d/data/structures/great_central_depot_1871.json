@@ -19,7 +19,7 @@
   ],
   "note": "Standing in the 1863 stereograph; 1856 is the opening year the secondary accounts give (Wikipedia, read for it but not cited as a source: its rights are unresolved)."
  },
- "research_note": "THE GREAT CENTRAL DEPOT, built by T-3944 for the 1871 scene to the 1863 stereograph of its south front (Library of Congress LC-DIG-stereo-1s01449, Corlies) and Kurz's 1866 view of the depot grounds (LC-USZ62-1394): the pale stone screen across the south end with its three round arches over the tracks, the stepped gable rising to a raised centre bay with three small round-headed windows under a little pitched roof, a round-headed window over each side arch and three over the centre one, and the square pavilion with a low hipped roof at the screen's west end; behind it the long wooden train shed. The shed's width (166 ft) and height (36 ft), its wooden structure under a Howe-truss roof and the three masonry arches fronting it are read from Wikipedia's account; its length is the depot ground's, the arched roof and its smoke lantern are this project's (Kurz draws a long dark roof, not its profile). It replaces T-3888's massing (data/landmarks/research.json great_central_depot_1871), which gives way to it.",
+ "research_note": "THE GREAT CENTRAL DEPOT, built by T-3944 for the 1871 scene to the 1863 stereograph of its south front (Library of Congress LC-DIG-stereo-1s01449, Corlies) and Kurz's 1866 view of the depot grounds (LC-USZ62-1394): the pale stone screen across the south end with its three round arches over the tracks, the stepped gable rising to a raised centre bay with three small round-headed windows under a little pitched roof, a round-headed window over each side arch and three over the centre one, and the square pavilion with a low hipped roof at the screen's west end; behind it the long wooden train shed. The shed's width (166 ft) and height (36 ft), its wooden structure under a Howe-truss roof and the three masonry arches fronting it are read from Wikipedia's account; its length is the depot ground's, the arched roof and its smoke lantern are this project's (Kurz draws a long dark roof, not its profile). It replaces T-3888's massing (data/landmarks/research.json great_central_depot_1871), which gives way to it. Andreas also draws the depot from the lake in 1868 (vol. 2, p. 128; andreas_1885_v2_great_central_depot_1868_plate, found by T-4024).",
  "phases": [
   {
    "id": "depot_1856_1871",
@@ -112,8 +112,8 @@
          1.2
         ],
         "storeys": [
-         10.6,
-         2.6
+         10.4,
+         3.4
         ],
         "wall": "limestone_pale",
         "trim": "stone_trim",
@@ -146,17 +146,17 @@
            },
            {
             "kind": "round",
-            "w": 1.3,
-            "h": 1.6,
-            "sill": 0.4,
+            "w": 1.1,
+            "h": 3.0,
+            "sill": 0.2,
             "hood": "arch",
             "bays": {
              "at": [
-              8.4,
-              23.4,
-              25.3,
-              27.2,
-              42.2
+              10.7,
+              17.6,
+              20.1,
+              22.4,
+              29.9
              ]
             }
            }
@@ -183,18 +183,18 @@
        {
         "name": "a step of the front's stepped gable",
         "box": [
-         4.0,
+         5.0,
          0,
-         46.6,
+         44.5,
          1.2
         ],
-        "z0": 13.2,
+        "z0": 13.8,
         "storeys": [
-         0.9
+         0.47
         ],
         "wall": "limestone_pale",
         "trim": "stone_trim",
-        "confidence": "inferred",
+        "confidence": "attested",
         "cornice": {
          "kind": "light",
          "proj": 0.15
@@ -209,23 +209,26 @@
          "E": "blank",
          "W": "blank"
         },
-        "note": "Read by eye off the 1863 stereograph of the south front (Corlies, LC-DIG-stereo-1s01449), scaled against the shed's 166 ft width."
+        "note": "A step of the front's stepped gable, its ends read off the 1863 stereograph through the solved camera (data/reference_views/great_central_depot_1871/): the gable peaks west of the middle arch, as the photograph shows.",
+        "sources": [
+         "loc_stereo_1s01449_corlies_ic_depot_1863"
+        ]
        },
        {
         "name": "a step of the front's stepped gable",
         "box": [
-         8.0,
+         7.3,
          0,
-         42.6,
+         41.0,
          1.2
         ],
-        "z0": 14.1,
+        "z0": 14.27,
         "storeys": [
-         0.9
+         0.47
         ],
         "wall": "limestone_pale",
         "trim": "stone_trim",
-        "confidence": "inferred",
+        "confidence": "attested",
         "cornice": {
          "kind": "light",
          "proj": 0.15
@@ -240,23 +243,26 @@
          "E": "blank",
          "W": "blank"
         },
-        "note": "Read by eye off the 1863 stereograph of the south front (Corlies, LC-DIG-stereo-1s01449), scaled against the shed's 166 ft width."
+        "note": "A step of the front's stepped gable, its ends read off the 1863 stereograph through the solved camera (data/reference_views/great_central_depot_1871/): the gable peaks west of the middle arch, as the photograph shows.",
+        "sources": [
+         "loc_stereo_1s01449_corlies_ic_depot_1863"
+        ]
        },
        {
         "name": "a step of the front's stepped gable",
         "box": [
-         12.0,
+         9.6,
          0,
-         38.6,
+         37.5,
          1.2
         ],
-        "z0": 15.0,
+        "z0": 14.74,
         "storeys": [
-         0.9
+         0.47
         ],
         "wall": "limestone_pale",
         "trim": "stone_trim",
-        "confidence": "inferred",
+        "confidence": "attested",
         "cornice": {
          "kind": "light",
          "proj": 0.15
@@ -271,23 +277,26 @@
          "E": "blank",
          "W": "blank"
         },
-        "note": "Read by eye off the 1863 stereograph of the south front (Corlies, LC-DIG-stereo-1s01449), scaled against the shed's 166 ft width."
+        "note": "A step of the front's stepped gable, its ends read off the 1863 stereograph through the solved camera (data/reference_views/great_central_depot_1871/): the gable peaks west of the middle arch, as the photograph shows.",
+        "sources": [
+         "loc_stereo_1s01449_corlies_ic_depot_1863"
+        ]
        },
        {
         "name": "a step of the front's stepped gable",
         "box": [
-         16.0,
+         11.9,
          0,
-         34.6,
+         34.0,
          1.2
         ],
-        "z0": 15.9,
+        "z0": 15.21,
         "storeys": [
-         0.9
+         0.47
         ],
         "wall": "limestone_pale",
         "trim": "stone_trim",
-        "confidence": "inferred",
+        "confidence": "attested",
         "cornice": {
          "kind": "light",
          "proj": 0.15
@@ -302,19 +311,90 @@
          "E": "blank",
          "W": "blank"
         },
-        "note": "Read by eye off the 1863 stereograph of the south front (Corlies, LC-DIG-stereo-1s01449), scaled against the shed's 166 ft width."
+        "note": "A step of the front's stepped gable, its ends read off the 1863 stereograph through the solved camera (data/reference_views/great_central_depot_1871/): the gable peaks west of the middle arch, as the photograph shows.",
+        "sources": [
+         "loc_stereo_1s01449_corlies_ic_depot_1863"
+        ]
+       },
+       {
+        "name": "a step of the front's stepped gable",
+        "box": [
+         14.2,
+         0,
+         30.5,
+         1.2
+        ],
+        "z0": 15.68,
+        "storeys": [
+         0.47
+        ],
+        "wall": "limestone_pale",
+        "trim": "stone_trim",
+        "confidence": "attested",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.15
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "stone_trim"
+        },
+        "faces": {
+         "S": "blank",
+         "N": "blank",
+         "E": "blank",
+         "W": "blank"
+        },
+        "note": "A step of the front's stepped gable, its ends read off the 1863 stereograph through the solved camera (data/reference_views/great_central_depot_1871/): the gable peaks west of the middle arch, as the photograph shows.",
+        "sources": [
+         "loc_stereo_1s01449_corlies_ic_depot_1863"
+        ]
+       },
+       {
+        "name": "a step of the front's stepped gable",
+        "box": [
+         16.5,
+         0,
+         27.0,
+         1.2
+        ],
+        "z0": 16.15,
+        "storeys": [
+         0.47
+        ],
+        "wall": "limestone_pale",
+        "trim": "stone_trim",
+        "confidence": "attested",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.15
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "stone_trim"
+        },
+        "faces": {
+         "S": "blank",
+         "N": "blank",
+         "E": "blank",
+         "W": "blank"
+        },
+        "note": "A step of the front's stepped gable, its ends read off the 1863 stereograph through the solved camera (data/reference_views/great_central_depot_1871/): the gable peaks west of the middle arch, as the photograph shows.",
+        "sources": [
+         "loc_stereo_1s01449_corlies_ic_depot_1863"
+        ]
        },
        {
         "name": "the front's raised centre bay with its three small round-headed windows",
         "box": [
-         21.6,
+         17.0,
          -0.2,
-         29.0,
+         23.2,
          1.6
         ],
-        "z0": 16.8,
+        "z0": 16.62,
         "storeys": [
-         2.6
+         2.4
         ],
         "wall": "limestone_pale",
         "trim": "stone_trim",
@@ -326,22 +406,25 @@
         "roof": {
          "kind": "gable",
          "ridge": "y",
-         "h": 1.6,
+         "h": 0.7,
          "eave": 0.25,
          "covering": "slate"
         },
         "faces": {
          "S": {
           "bays": {
-           "n": 3,
-           "margin": 1.6
+           "at": [
+            1.6,
+            3.1,
+            4.6
+           ]
           },
           "storeys": [
            {
             "kind": "round",
             "w": 0.7,
-            "h": 1.5,
-            "sill": 0.5,
+            "h": 1.6,
+            "sill": 0.4,
             "hood": "none"
            }
           ]
@@ -350,7 +433,7 @@
          "E": "blank",
          "W": "blank"
         },
-        "note": "Read by eye off the 1863 stereograph of the south front (Corlies, LC-DIG-stereo-1s01449), scaled against the shed's 166 ft width."
+        "note": "The raised centre bay with its three small round-headed windows and small pitched roof, over the gable's peak, read off the 1863 stereograph through the solved camera."
        },
        {
         "name": "the square pavilion at the front's west end",
@@ -2146,7 +2229,7 @@
      "geometry": "simplified"
     }
    },
-   "build_note": "Built T-3944 (2026-12-01): the depot stands in the 1871 scene on the landmark_1871 archetype, replacing T-3888's primitive massing."
+   "build_note": "Built T-3944 (2026-12-01): the depot stands in the 1871 scene on the landmark_1871 archetype, replacing T-3888's primitive massing. Rebuilt T-4024 (2026-12-06) to the 1863 stereograph through its solved camera (data/reference_views/great_central_depot_1871/): the stepped gable, the raised centre bay and the windows over the arches moved to where the photograph shows them."
   }
  ]
 }

@@ -1,0 +1,23 @@
+{
+ "structure_id": "methodist_church_block_1871",
+ "scene": "1871",
+ "source_id": "andreas_1885_v2_south_division_plates",
+ "photo": "../../sources/assets/landmarks_1871_t4005_south/andreas_v2_p423_methodist_church_block.jpg",
+ "image_px": [
+  985,
+  1100
+ ],
+ "principal_px": [
+  492.5,
+  693.18
+ ],
+ "focal_px": 1569.52,
+ "eye": [
+  -17.34,
+  -19.75,
+  5.92
+ ],
+ "yaw_deg": 20.52,
+ "sky": "overcast",
+ "solve": "Fitted by T-4024 to the engraving 'M. E. Church Block, cor. Clark and Washington Streets' in Andreas vol. 2, p. 423, the crop committed by T-4005 at 985 x 1100 px. The view is from Clark Street south-west of the block, looking north-east along its Clark Street front (the one front drawn), which recedes to the left. A level camera with its principal point on the crop's centre column was solved by least squares on eight points (the feet and cornice of the front's two ends and of two pilasters between them) with the cornice taken at 17.7 m for four storeys: the front's length comes out at 24.4 m (80 ft). Residuals up to 1 px. The engraving's perspective is drawn, not optical. UNCERTAINTY: high on absolute size; the bays, storeys and pilasters are read off the picture."
+}

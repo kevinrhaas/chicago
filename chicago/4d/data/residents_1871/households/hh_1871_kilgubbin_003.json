@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_kilgubbin_003",
  "scene": "1871",
- "name": "The Fitzgerald household by the North Branch near Kinzie Street",
+ "name": "The Sullivan household at 54 N. Wells",
  "head": "hh_1871_kilgubbin_003_1",
  "division": "kilgubbin",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "kilgubbin",
-   "resolves_to": "neighbourhood",
+   "place_or_structure_id": "context1871_core_0149_005_n_r03",
+   "resolves_to": "context_building",
    "tier": "reconstructed",
-   "source_id": "mitchell_1870_chicago_map",
-   "note": "Lives by the North Branch near Kinzie Street; the house is an anonymous building of the context city (L-1871-city-baseline), found at run time on the street nearest the household's place."
+   "source_id": "edwards_chicago_directory_1871",
+   "note": "Edwards' 1871 directory prints Mrs. Elizabeth Sullivan at 54 N. Wells (p. 867); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,20 +36,19 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "the directory's occupations",
-   "claim": "The trades are in the directory's words; no listing is claimed for this household."
+   "locator": "p. 867",
+   "claim": "The head of the household as the alphabetical directory prints them: Sullivan Elizabeth Mrs, no calling printed, r. 54 N. Wells. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_kilgubbin_003_1",
-   "name": "Elizabeth Fitzgerald",
+   "name": "Mrs. Elizabeth Sullivan",
    "relationship": "head",
-   "grade": "reconstructed",
+   "grade": "attested",
    "sources": [
-    "census_1870_us_vol1",
     "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
+    "census_1870_us_vol1"
    ],
    "sex": "female",
    "age_band": {
@@ -57,35 +56,46 @@
     "low": 44,
     "high": 44,
     "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "seamstress",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+    "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "present_on_scene_date": {
     "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
+    "confidence": "inferred",
+    "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
    "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
+    "stage": "directory_resident",
+    "ticket": "T-4023",
+    "liberty": "L-1871-people-at-work-4023",
+    "name": "attested",
     "history": "reconstructed"
    },
    "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+    "value": "attested",
+    "grade": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "Edwards' 1871 alphabetical directory, p. 867: printed 'Sullivan Elizabeth Mrs', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "Reconstructed (no source names them)",
+     "value": "As Edwards' 1871 directory prints it (p. 867)",
+     "grade": "attested"
+    },
+    {
+     "label": "Lives at",
+     "value": "54 N. Wells",
+     "grade": "attested"
+    },
+    {
+     "label": "Which house",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Keeping house",
      "grade": "reconstructed"
     },
     {
@@ -100,29 +110,30 @@
     },
     {
      "label": "Community",
-     "value": "Irish",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Seamstress",
+     "value": "Irish (read from the printed name)",
      "grade": "reconstructed"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    {
+     "source_id": "edwards_chicago_directory_1871",
+     "locator": "p. 867",
+     "claim": "Sullivan Elizabeth Mrs, no calling printed, r. 54 N. Wells"
+    }
+   ],
    "history": {
-    "title": "A reconstructed history",
+    "title": "From the directory, and a reconstructed history",
     "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
+    "liberty": "L-1871-people-at-work-4023",
+    "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "She was born about 1827 in County Roscommon, Ireland and came to Chicago about 1863. She works as a seamstress, and the household lives by the North Branch near Kinzie Street. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Mrs. Elizabeth Sullivan living at 54 N. Wells (p. 867). She was born about 1827 in County Roscommon, Ireland and came to Chicago about 1863. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_kilgubbin_003_3",
-   "name": "Mary Fitzgerald",
+   "name": "Mary Sullivan",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -191,7 +202,7 @@
   },
   {
    "id": "hh_1871_kilgubbin_003_4",
-   "name": "Hugh Fitzgerald",
+   "name": "Hugh Sullivan",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -265,159 +276,6 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "He was born about 1856 in County Roscommon, Ireland and came to Chicago about 1863. He lives at home and works as an apprentice."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_kilgubbin_003_5",
-   "name": "Ellen Fitzgerald",
-   "relationship": "daughter",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "female",
-   "age_band": {
-    "value": "14-14",
-    "low": 14,
-    "high": 14,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names her: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 14",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "County Roscommon, Ireland",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Irish",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "She was born about 1857 in County Roscommon, Ireland and came to Chicago about 1863."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_kilgubbin_003_10",
-   "name": "Matthew Devine",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "25-25",
-    "low": 25,
-    "high": 25,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "hod carrier",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the Irish people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 25",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "County Clare, Ireland",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Irish",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Hod carrier",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A commission house on Lake Street",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1846 in County Clare, Ireland. He boards with the Fitzgerald household and works as a hod carrier. On a working day he goes down town to a commission house on Lake Street."
     ]
    }
   }

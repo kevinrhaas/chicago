@@ -1,0 +1,23 @@
+{
+ "structure_id": "briggs_house_1871",
+ "scene": "1871",
+ "source_id": "newberry_kurz_1866_briggs_house_plate",
+ "photo": "../../sources/assets/landmarks_1871_t4024/newberry_kurz_1866_briggs_house.jpg",
+ "image_px": [
+  1600,
+  1138
+ ],
+ "principal_px": [
+  388.75,
+  942.09
+ ],
+ "focal_px": 988.1,
+ "eye": [
+  -42.08,
+  -39.24,
+  1.7
+ ],
+ "yaw_deg": 22.06,
+ "sky": "overcast",
+ "solve": "Fitted by T-4024 to Louis Kurz's lithograph 'Briggs House' (Chicago Illustrated, part 7, July 1866; the Newberry Library, CARLI nby_chicago 1718), the picture area cropped from the Library's 3600-px IIIF copy and committed at 1600 x 1138 px. The view is from across the corner of Randolph Street and Fifth Avenue (Wells Street), south-west of the hotel, looking north-east: the Randolph Street front at right, the long Fifth Avenue front receding at left. A level camera with its eye fixed at 1.7 m was solved by least squares on six points (the corner's foot and its cornice, the cornice's end at the Randolph front's east end, the Fifth Avenue front's far end at its foot and cornice, and the Randolph front's east foot, weighted low because an awning hides it) on the earlier build's reconstructed 80-ft Randolph front, with the cornice height free; the Fifth Avenue front's length was set at 56.9 m from its bays, and the principal point's column left free, as a drawn perspective needs (it comes out left of centre). It returns the cornice at 28.5 m over the corner, and the Randolph front's wall end at 26.0 m, which the build takes. Residuals up to 17 px on the five fixed points, 38 px on the hidden foot. The plate's perspective is drawn, not optical: its Fifth Avenue bays come out about 2.3 m apart near the corner and 3.0 m at the far end, and the build follows them. UNCERTAINTY: high on absolute size; the storeys, bays and openings are read off the picture."
+}

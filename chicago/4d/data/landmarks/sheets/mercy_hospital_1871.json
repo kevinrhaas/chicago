@@ -1,0 +1,15 @@
+{
+ "_doc": "T-4024. Mercy Hospital's name on two of its walls: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/mercy_hospital_1871.jpg (and its layout .json), which the landmark generator maps onto the quads the record places by each board's id.",
+ "structure_id": "mercy_hospital_1871",
+ "px_per_m": 48,
+ "sheet_px": [1024, 256],
+ "grade": "attested",
+ "liberty": "L-1871-picture-hunt-T-4024",
+ "note": "The hospital's name lettered on the wall of the north wing's front and of the wing along Twenty-sixth Street, as Andreas's engraving (vol. 2, p. 537) letters it. The words and their places are read from the engraving; the letters' face and colours are reconstructed, the ground matched to the wall's red brick.",
+ "boards": {
+  "mercy_north": {"w_m": 8.0, "h_m": 0.9, "ground": "#7e4636", "letter": "#efe4cc", "seams_m": 0, "margin_m": 0.02,
+   "lines": [{"text": "MERCY  HOSPITAL", "face": "roman", "size": 1.0}], "border": false},
+  "mercy_side": {"w_m": 14.0, "h_m": 1.1, "ground": "#7e4636", "letter": "#efe4cc", "seams_m": 0, "margin_m": 0.02,
+   "lines": [{"text": "M  E  R  C  Y     H  O  S  P  I  T  A  L", "face": "roman", "size": 1.0}], "border": false}
+ }
+}
