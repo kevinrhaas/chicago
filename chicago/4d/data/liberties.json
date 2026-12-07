@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1413,
+  "count": 1415,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -93503,6 +93503,82 @@
       ],
       "work_refs": [
         "T-4028"
+      ]
+    },
+    {
+      "id": "L-1893-fair-neighborhood-routes",
+      "title": "Streets and approaches around Jackson Park and the Midway",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-06",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Give the fairgrounds a neighborhood street layer and give visitors a legible route along the Midway. Period street names appear on the map and in the location readout."
+        },
+        {
+          "label": "What is inferred",
+          "text": "The street and rail centerlines follow the Raymond & Whitcomb fair-and-vicinity map corrected in April 1893. The period street grid supplies the 56th–67th Street neighborhood between Cottage Grove and Stony Island. The Midway's common spine approximates the passage through the mapped exhibits. The Union News and Raymond plans place the station approach on open ground beside the Transportation Building."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The visible road band is 10.5 m, the Midway's walking band is 7 m, and the Illinois Central and elevated approach marks are 12 m and 4 m wide. These are visual markings. The railway bands lie on the terrain surface to show the alignment with colors distinct from the streets. A small dry margin clips ribbons at the terrain boundary and the banks. The station arrival stands at ground level near the mapped stairs."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Register larger-scale right-of-way plans, block surveys, crossing profiles and station drawings for widths, grades, material and alignments at the crossings."
+        },
+        {
+          "label": "Review",
+          "text": "Walk the Midway east from Woodlawn Avenue and follow the historic street names. Visit the Jackson Park elevated station approach on foot."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-06 (T-4041)."
+        }
+      ],
+      "work_refs": [
+        "T-4041"
+      ]
+    },
+    {
+      "id": "L-1893-stony-island-store-massing",
+      "title": "Storefront background near the 57th Street fair entrance",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-06",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Represent the scale of the fair-era shop row at the 57th Street gate with low background volumes."
+        },
+        {
+          "label": "What is attested",
+          "text": "Sanborn volume 16 sheet 10 draws one-storey frame bays on the south side of 57th Street and the Stony Island return in 1895. The HABS survey associates the shop ranges with the 1893 fair. Local history documents the earlier construction of the shop rows."
+        },
+        {
+          "label": "What is inferred",
+          "text": "The fair-season shop bodies follow the registered 1895 outlines of the main ranges. The registration uses the printed scale and the fair map's street axis."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The volumes use a 3.65 m height, a plain roof and subdued color. Storefront bays are simplified into rectangles, with the westernmost wedge trimmed inside the footprint."
+        },
+        {
+          "label": "Review",
+          "text": "Look for the low shop row outside the 57th Street gate and compare its size with the plan. A nearer view would need an opening-season elevation or photograph."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-06 (T-4041)."
+        }
+      ],
+      "work_refs": [
+        "T-4041"
       ]
     },
     {

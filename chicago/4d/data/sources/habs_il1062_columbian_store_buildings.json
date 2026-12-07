@@ -1,0 +1,22 @@
+{
+  "id": "habs_il1062_columbian_store_buildings",
+  "type": "photograph",
+  "citation": "Historic American Buildings Survey, Columbian Exposition Store Buildings, East Fifty-seventh Boulevard and Stony Island Avenue, Chicago, Cook County, Illinois. HABS IL-1062. Library of Congress.",
+  "author": "Historic American Buildings Survey",
+  "date": "Photograph date undetermined in the catalog",
+  "repository": "Library of Congress, Prints and Photographs Division",
+  "url": "https://www.loc.gov/item/il0095/",
+  "archived_url": "https://www.loc.gov/resource/hhh.il0095.photos/",
+  "locator": "HABS IL-1062 catalog and exterior photograph.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "HABS records no known restrictions for photographs made by the US government.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "what_it_supplies": [
+    "Identification of the surviving one-storey shop ranges as structures associated with the 1893 exposition."
+  ],
+  "what_it_does_not_supply": [
+    "A July 1893 facade view, individual shop tenants, signage or exact heights."
+  ]
+}

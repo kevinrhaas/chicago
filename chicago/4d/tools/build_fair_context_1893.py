@@ -1,0 +1,193 @@
+"""Compile 1893 map readings to dry, bounded surface ribbons for context.js."""
+from __future__ import annotations
+
+import argparse
+import json
+from math import atan2, degrees, hypot
+from pathlib import Path
+
+from shapely.geometry import LineString, Point, Polygon, box, shape
+from shapely.ops import unary_union
+
+ROOT = Path(__file__).resolve().parents[1]
+READINGS = ROOT / "docs/RESEARCH/worlds-fairs/1893/terrain/period_context.geojson"
+MASSING = ROOT / "docs/RESEARCH/worlds-fairs/1893/terrain/stony-island-massing.json"
+EPOCH = ROOT / "data/terrain/epochs/e1893_jackson_park"
+OUTPUT = ROOT / "data/context/1893.json"
+
+# Widths are choices for visible ground markings. The period sheet gives the
+# routes and street grid. Future cross-sections can supply measured widths.
+PROFILES = {
+    "streets": {"width_m": 10.5, "lift_m": 0.050, "color": "#8e8574", "map_street": True,
+                "width_note": "Common reconstructed carriageway band for the side streets."},
+    "midway": {"width_m": 7.0, "lift_m": 0.060, "color": "#b39b73", "map_street": True,
+               "width_note": "Reconstructed walking band along the Midway's common spine."},
+    "illinois_central": {"width_m": 12.0, "lift_m": 0.075, "color": "#62584e", "map_street": False,
+                         "map_color": "#96c5c7",
+                         "width_note": "Reconstructed marking for the Illinois Central approach corridor."},
+    "south_side_elevated": {"width_m": 4.0, "lift_m": 0.085, "color": "#8b6f53", "map_street": False,
+                            "map_color": "#e2b964", "map_dash": [4, 3],
+                            "width_note": "Reconstructed ground marking for the elevated approach alignment."},
+}
+
+
+def read(path):
+    return json.loads(path.read_text())
+
+
+def compile_context(readings, water, geometry):
+    if readings["coordinate_frame"] != water["coordinate_frame"]:
+        raise ValueError("terrain and period routes must use the same coordinate frame")
+    if geometry["epoch"] != "e1893_jackson_park":
+        raise ValueError("terrain is not the Jackson Park epoch")
+    e0, e1 = geometry["box_local_enu_m"]["e"]
+    n0, n1 = geometry["box_local_enu_m"]["n"]
+    domain = box(e0, n0, e1, n1)
+    wet = unary_union([shape(feature["geometry"]) for feature in water["features"]])
+    dry = domain.difference(wet)
+    clearance = geometry["cell_m"]
+    # Each clipped centerline leaves room for the full ribbon width. The extra
+    # grid cell at the waterline keeps surfaces outside the sampled bank edge.
+    by_profile = {}
+    for name, profile in PROFILES.items():
+        half = profile["width_m"] / 2
+        by_profile[name] = domain.buffer(-half - 0.01).difference(wet.buffer(half + clearance))
+
+    batches = {name: {"id": name, **profile, "width_confidence": "reconstructed", "rows": []}
+               for name, profile in PROFILES.items()}
+    clipped_m = 0.0
+    routes = set()
+    for feature in readings["features"]:
+        props = feature["properties"]
+        role = props["role"]
+        if role == "open_ground":
+            continue
+        if role == "street":
+            name = "streets"
+        elif role == "fair_walk":
+            name = "midway"
+        elif role == "rail" and props["id"] in ("illinois_central", "south_side_elevated"):
+            name = props["id"]
+        else:
+            raise ValueError(f"unknown route in the 1893 source: {props['id']}")
+        center = shape(feature["geometry"])
+        clipped = center.intersection(by_profile[name])
+        clipped_m += center.length - clipped.length
+        if clipped.is_empty:
+            raise ValueError(f"route is outside dry ground: {props['id']}")
+        batch = batches[name]
+        if clipped.geom_type == "LineString":
+            parts = [clipped]
+        elif hasattr(clipped, "geoms"):
+            parts = [part for part in clipped.geoms if part.geom_type == "LineString"]
+        else:
+            raise ValueError(f"route touches the field without entering it: {props['id']}")
+        parts.sort(key=lambda part: min(center.project(Point(part.coords[0])),
+                                        center.project(Point(part.coords[-1]))))
+        for part in parts:
+            points = [tuple(round(axis, 3) for axis in point) for point in part.coords]
+            if center.project(Point(points[0])) > center.project(Point(points[-1])):
+                points.reverse()
+            for a, b in zip(points, points[1:]):
+                if a == b:
+                    continue
+                strip = LineString([a, b]).buffer(batch["width_m"] / 2, cap_style="flat")
+                if not dry.covers(strip):
+                    raise ValueError(f"ribbon touches water or crosses the epoch boundary: {props['id']}")
+                batch["rows"].append([*a, *b, props["id"], props["name"]])
+                routes.add(props["id"])
+    expected = sum(feature["geometry"]["type"] == "LineString" for feature in readings["features"])
+    if len(routes) != expected:
+        raise ValueError("the clipped network lost a dated route")
+    return {
+        "id": "jackson_park_neighborhood_1893",
+        "kind": "fair_neighborhood",
+        "date": "1893-07-01",
+        "terrain_epoch": geometry["epoch"],
+        "liberty": "L-1893-fair-neighborhood-routes",
+        "source_ids": ["raymond_whitcomb_jackson_park_1893"],
+        "alignment_confidence": "inferred",
+        "note": "Dated centerlines from the Raymond sheet. Colors and widths depict reconstructed outlines. "
+                "Ground markings indicate the rail alignments from the period map.",
+        "fields": ["e0", "n0", "e1", "n1", "route_id", "name"],
+        "batches": list(batches.values()),
+        "counts": {
+            "routes": len(routes),
+            "segments": sum(len(batch["rows"]) for batch in batches.values()),
+            "clipped_m": round(clipped_m, 1),
+        },
+    }
+
+
+def compile_storefront_massing(source, context, water, geometry):
+    sheet, tie = source["sheet"], source["tie"]
+    sx, sy = sheet["street_57th_stony_px"]
+    ex, ey = sheet["stony_south_reference_px"]
+    south_e, south_n = tie["south_local_m"]
+    north_e, north_n = tie["north_local_m"]
+    d_map = hypot(ex - sx, ey - sy)
+    d_world = hypot(south_e - north_e, south_n - north_n)
+    vx, vy = (ex - sx) / d_map, (ey - sy) / d_map
+    ue, un = (south_e - north_e) / d_world, (south_n - north_n) / d_world
+    left, right = sheet["scale_bar_px"]
+    scale = sheet["scale_bar_feet"] * 0.3048 / (right - left)
+
+    def projected(x, y):
+        along = ((x - sx) * vx + (y - sy) * vy) * scale
+        across = ((x - sx) * vy - (y - sy) * vx) * scale
+        return north_e + ue * along - un * across, north_n + un * along + ue * across
+
+    check_e, check_n = projected(*sheet["street_59th_stony_check_px"])
+    residual = hypot(check_e - south_e, check_n - south_n)
+    if residual > 15:
+        raise ValueError("57th Street shop registration missed the scale check at the Midway")
+
+    wet = unary_union([shape(feature["geometry"]) for feature in water["features"]])
+    streets = unary_union([
+        LineString((row[:2], row[2:4])).buffer(batch["width_m"] / 2, cap_style="flat")
+        for batch in context["batches"] for row in batch["rows"]
+    ])
+    e0, e1 = geometry["box_local_enu_m"]["e"]
+    n0, n1 = geometry["box_local_enu_m"]["n"]
+    dry = box(e0, n0, e1, n1).difference(wet.buffer(geometry["cell_m"]))
+    a, b = projected(sx, sy + 1)
+    bearing = round(degrees(atan2(a - north_e, b - north_n)), 4)
+    masses = []
+    for number, x0, y0, x1, y1 in source["boxes_px"]:
+        shell = Polygon([projected(x0, y0), projected(x1, y0), projected(x1, y1), projected(x0, y1)])
+        if not dry.covers(shell) or not shell.disjoint(streets):
+            raise ValueError(f"57th Street context bay at {number} crosses a route or the dry epoch")
+        e, n = projected((x0 + x1) * .5, (y0 + y1) * .5)
+        masses.append({"e": round(e, 3), "n": round(n, 3), "w": round((x1 - x0) * scale, 3),
+                       "d": round((y1 - y0) * scale, 3), "bearing_deg": bearing, "height_m": source["height_m"]})
+    return {"id": source["id"], "label": source["label"], "source_ids": source["source_ids"],
+            "liberty": source["liberty"], "confidence": "reconstructed", "note": source["display_note"],
+            "color": source["finish"], "registration_check_m": round(residual, 2), "masses": masses}
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--readings", type=Path, default=READINGS)
+    cli.add_argument("--epoch", type=Path, default=EPOCH)
+    cli.add_argument("--output", type=Path, default=OUTPUT)
+    cli.add_argument("--massing", type=Path, default=MASSING)
+    cli.add_argument("--no-massing", action="store_true", help="reproduce the original street layer")
+    cli.add_argument("--check", action="store_true")
+    args = cli.parse_args()
+    water = read(args.epoch / "water_mask.geojson")
+    geometry = read(args.epoch / "heightfield.json")
+    doc = compile_context(read(args.readings), water, geometry)
+    if not args.no_massing:
+        doc["background_massing"] = compile_storefront_massing(read(args.massing), doc, water, geometry)
+    text = json.dumps(doc, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+    if args.check:
+        if args.output.read_text() != text:
+            cli.error(f"{args.output} is stale")
+    else:
+        args.output.write_text(text)
+    print(f"1893 fair context: {doc['counts']['routes']} dated routes in "
+          f"{doc['counts']['segments']} dry segments across {len(doc['batches'])} batches")
+
+
+if __name__ == "__main__":
+    main()

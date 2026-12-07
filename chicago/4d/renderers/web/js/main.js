@@ -4711,12 +4711,13 @@ async function boot() {
     junctions: contextCity?.junctions?.() ?? [], fronts: contextCity?.directoryFaces?.() ?? [] });
   const navigation = createNavigation({
     root: hudRoot, terrain, registry: loaded.registry, streets, year: loaded.scene.id ?? YEAR, where: eraWhere,
-    // T-3896: 1871's streets are its context city's, so the maps draw them and its houses.
-    context: String(loaded.scene.id ?? YEAR) === '1871' && typeof contextCity?.streetRows === 'function'
+    // A year may carry its mapped streets and footprints in its context layer.
+    context: typeof contextCity?.streetRows === 'function'
       ? { streets: contextCity.streetRows(), footprints: contextCity.mapFootprints?.() ?? [] } : null,
     // T-2626: the round instrument opens the Map app (its stub opens the whole field).
     onOpen: () => (navigatorUi ? navigatorUi.select('map', { focus: true }) : navigation.setFullVisible(true)),
   });
+  if (contextCity?.transitMap) navigation.setTransit(contextCity.transitMap());
   // T-2626: the year chip opens the Jump app.
   // T-3893: the chip opens the time navigator (api.timeNav, below); its Other years opens Jump.
   document.getElementById('year-badge')?.addEventListener('click', () => { api.timeNav?.toggle(); });
