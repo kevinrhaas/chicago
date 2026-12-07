@@ -1,8 +1,0 @@
-{
-  "title": "Arrival recovers when part of the town fails to load",
-  "kind": "fix",
-  "items": [
-    "If a piece of the town doesn't arrive, the page tries again on its own a few times.",
-    "If it still can't load, you get Try again and Back to the Observatory instead of waiting forever."
-  ]
-}

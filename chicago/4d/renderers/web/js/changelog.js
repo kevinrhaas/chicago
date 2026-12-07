@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3629, ts: '2026-12-07T21:14:03.150Z', date: 'Dec 7, 2026, 3:14 PM CT', title: 'Arrival recovers when part of the town fails to load', kind: 'fix',
+    items: [
+      'If a piece of the town doesn\'t arrive, the page tries again on its own a few times.',
+      'If it still can\'t load, you get Try again and Back to the Observatory instead of waiting forever.',
+    ] },
   { v: 3628, ts: '2026-12-07T20:02:09.608Z', date: 'Dec 7, 2026, 2:02 PM CT', title: 'Jaunts open in their full Adult telling by default', kind: 'change',
     items: [
       'Adult is now the default reading age: each jaunt is told in full, in words for ages 11-13, the 1812 fighting and blood staged.',
