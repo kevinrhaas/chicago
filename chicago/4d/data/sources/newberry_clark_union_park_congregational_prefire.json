@@ -1,0 +1,26 @@
+{
+  "id": "newberry_clark_union_park_congregational_prefire",
+  "type": "photograph",
+  "citation": "C. R. Clark, photograph, catalogued 'Chicago pre-fire: Mn. Park Congregational Church' (1860s). The Newberry Library, Midwest Manuscript Collection; CARLI nby_chicago 1661.",
+  "author": "Charles R. Clark, photographer",
+  "date": "1860/1869?",
+  "describes_date": "1860/1869?",
+  "repository": "The Newberry Library, Chicago, through the CARLI Digital Collections (collection nby_chicago).",
+  "url": "https://collections.carli.illinois.edu/digital/singleitem/collection/nby_chicago/id/1661",
+  "locator": "The whole photograph: a stone church with a tall spired tower and a gabled front facing across a park with people in it, a lower Gothic building beside it. The Newberry's title reads 'Mn. Park'; read here as Union Park, which the church faced.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "The Newberry Library: it 'makes its collections available for any lawful purpose, commercial or non-commercial, without licensing or permission fees to the library'; a picture of 1871 or earlier, public domain by age.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-06 (T-4024) from the Library's IIIF copy; the print's picture cropped and committed as data/sources/assets/landmarks_1871_t4024/newberry_clark_union_park_congregational_prefire.jpg. A camera is solved on it in data/reference_views/union_park_congregational_church_1871/ (T-4024).",
+  "note": "A photograph from Union Park, east across Ashland Avenue. That it is this church is read from the title, the park and its match with the National Register nomination's description.",
+  "what_it_supplies": [
+    "the front's gable, its small spire and the tower with its spire, lucarnes and pinnacles",
+    "the cross-gables' ends standing out past the front"
+  ],
+  "what_it_does_not_supply": [
+    "dimensions",
+    "colour"
+  ]
+}

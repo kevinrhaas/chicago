@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_126",
  "scene": "1871",
- "name": "The Côté household in the blocks about State and Madison streets",
+ "name": "The Leonard household at 75 Randolph",
  "head": "hh_1871_state_madison_126_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "state_madison",
-   "resolves_to": "neighbourhood",
+   "place_or_structure_id": "context1871_core_0165_009_n_r04",
+   "resolves_to": "context_building",
    "tier": "reconstructed",
-   "source_id": "mitchell_1870_chicago_map",
-   "note": "Lives in the blocks about State and Madison streets; the house is an anonymous building of the context city (L-1871-city-baseline), found at run time on the street nearest the household's place."
+   "source_id": "edwards_chicago_directory_1871",
+   "note": "Edwards' 1871 directory prints Thomas Leonard at 75 Randolph (p. 546); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,20 +36,19 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "the directory's occupations",
-   "claim": "The trades are in the directory's words; no listing is claimed for this household."
+   "locator": "p. 546",
+   "claim": "The head of the household as the alphabetical directory prints them: Leonard Thomas, t-hocm^kr, r. 75 Randolph. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_126_1",
-   "name": "Pierre Côté",
+   "name": "Thomas Leonard",
    "relationship": "head",
-   "grade": "reconstructed",
+   "grade": "attested",
    "sources": [
-    "census_1870_us_vol1",
     "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
+    "census_1870_us_vol1"
    ],
    "sex": "male",
    "age_band": {
@@ -57,35 +56,41 @@
     "low": 47,
     "high": 47,
     "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "porter",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+    "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "present_on_scene_date": {
     "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
+    "confidence": "inferred",
+    "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
    "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
+    "stage": "directory_resident",
+    "ticket": "T-4023",
+    "liberty": "L-1871-people-at-work-4023",
+    "name": "attested",
     "history": "reconstructed"
    },
    "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the French Canadian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+    "value": "attested",
+    "grade": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "Edwards' 1871 alphabetical directory, p. 546: printed 'Leonard Thomas', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "Reconstructed (no source names them)",
+     "value": "As Edwards' 1871 directory prints it (p. 546)",
+     "grade": "attested"
+    },
+    {
+     "label": "Lives at",
+     "value": "75 Randolph",
+     "grade": "attested"
+    },
+    {
+     "label": "Which house",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -100,34 +105,30 @@
     },
     {
      "label": "Community",
-     "value": "French Canadian",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Porter",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A wholesale grocer's on Fifth Avenue",
+     "value": "French Canadian (read from the printed name)",
      "grade": "reconstructed"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    {
+     "source_id": "edwards_chicago_directory_1871",
+     "locator": "p. 546",
+     "claim": "Leonard Thomas, t-hocm^kr, r. 75 Randolph"
+    }
+   ],
    "history": {
-    "title": "A reconstructed history",
+    "title": "From the directory, and a reconstructed history",
     "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
+    "liberty": "L-1871-people-at-work-4023",
+    "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "He was born about 1824 in Quebec and came to Chicago about 1864. He works as a porter, and the household lives in the blocks about State and Madison streets. On a working day he goes down town to a wholesale grocer's on Fifth Avenue. The family's church is Notre Dame."
+     "Edwards' 1871 directory prints Thomas Leonard living at 75 Randolph (p. 546). He was born about 1824 in Quebec and came to Chicago about 1864. The family's church is Notre Dame."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_126_2",
-   "name": "Marie Côté",
+   "name": "Marie Leonard",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -195,91 +196,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1829 in Quebec and came to Chicago about 1864. She keeps house for her husband Pierre and their family in the blocks about State and Madison streets. The family's church is Notre Dame."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_state_madison_126_10",
-   "name": "Antoine Gauthier",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "20-20",
-    "low": 20,
-    "high": 20,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "freight handler",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the French Canadian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 20",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Quebec",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "French Canadian",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Freight handler",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A produce house on Lake Street",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1851 in Quebec. He boards with the Côté household and works as a freight handler. On a working day he goes down town to a produce house on Lake Street."
+     "She was born about 1829 in Quebec and came to Chicago about 1864. She keeps house for her husband Thomas and their family in the blocks about State and Madison streets. The family's church is Notre Dame."
     ]
    }
   }

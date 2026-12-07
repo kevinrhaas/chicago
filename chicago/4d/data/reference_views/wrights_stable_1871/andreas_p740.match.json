@@ -1,0 +1,45 @@
+{
+  "structure_id": "wrights_stable_1871",
+  "view": "andreas_p740",
+  "glb": "assets/gltf/wrights_stable_1871__stable_1871.glb",
+  "glb_sha256": "f89f522b9bff899827cedc747dd90de29512d3d4f13debe801b0c46b633d70ea",
+  "camera_sha256": "120e22b66b5a35af832034317bfe0d4f94a397b8d703b5e08dfda7f4709e8dd7",
+  "photo_sha256": "775ed5fc6f564baeba45136d7c3182bdc776dba6c52bc15bfb70b126b82feb25",
+  "side_by_side": "docs/RESEARCH/photo-match/wrights_stable_1871/andreas_p740-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The three-storey block on the corner, its front to Kinzie Street of narrow round-headed windows in groups either side of the centre pavilion, the three arched carriage doorways on the ground storey, the bracketed cornice and the side running back along State Street, stands where the engraving draws it through the solved camera.",
+      "status": "fixed"
+    },
+    {
+      "what": "The arched sign-board 'LIVERY STABLE' over the pavilion and the name 'WRIGHT BROTHERS' on the band along the side stand where the engraving letters them.",
+      "status": "fixed"
+    },
+    {
+      "what": "The cornice's arcaded frieze, the pilasters between the window groups, the outside stair on the side and the doorways' carving are left out, and the side's windows are spaced evenly where the engraving's are hard to read.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The engraving is drawn, not measured: the heights are reconstructed (three storeys of the period, 14.5 m to the cornice) and the widths scaled on them.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The band on the side runs out of the picture after 'WRIGHT BROTHERS'; the rest of it is not read.",
+      "status": "not shown"
+    },
+    {
+      "what": "The engraving is black and white; the walls are built in red brick (reconstructed).",
+      "status": "not shown"
+    },
+    {
+      "what": "The front's far end and the back are past the picture's edge (reconstructed).",
+      "status": "not shown"
+    },
+    {
+      "what": "The carriages, horses and people belong to the street, not to this record.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

@@ -1,0 +1,37 @@
+{
+  "structure_id": "methodist_church_block_1871",
+  "view": "andreas_p423",
+  "glb": "assets/gltf/methodist_church_block_1871__block_1859_1871.glb",
+  "glb_sha256": "b70e4b12591ffc8e783eb7192c65ae1112664a7b84770b77a1d8cbb59b9cfcd4",
+  "camera_sha256": "33dd2c19f6c003b1dafbc5d047b166bf48e4846aa8bae5d88024cc48c57dd372",
+  "photo_sha256": "34cceb75f9f7ee8686f78c3a874fe4eb4dc250541d7a7ff7a14e8af7c2ec349e",
+  "side_by_side": "docs/RESEARCH/photo-match/methodist_church_block_1871/andreas_p423-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The Clark Street front of four marble storeys, seven bays wide, with its pilasters, belts, three rows of round-headed windows over the shops, the arched church door and the bracketed cornice, stands where the engraving draws it through the solved camera.",
+      "status": "fixed"
+    },
+    {
+      "what": "The shop fronts' awnings stand over the ground storey as drawn.",
+      "status": "fixed"
+    },
+    {
+      "what": "The church's sign 'FIRST Methodist Episcopal CHURCH' across the three bays nearest Washington Street, under the top storey's windows, is lettered where the engraving draws it.",
+      "status": "fixed"
+    },
+    {
+      "what": "The small 'DENTIST' board over the ground storey's arched door is not lettered.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The Washington Street side is not in the engraving and is reconstructed.",
+      "status": "not shown"
+    },
+    {
+      "what": "Bryant & Stratton's building, the telegraph poles and the street clock belong to the neighbours and the street.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

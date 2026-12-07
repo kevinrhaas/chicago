@@ -487,6 +487,11 @@
      "label": "Work",
      "value": "Porter",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A commission house at 1 Michigan av.",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -496,7 +501,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1849 in Indiana. He boards with the Green household and works as a porter."
+     "He was born about 1849 in Indiana. He boards with the Green household and works as a porter. On a working day he leaves home in the morning for work at a commission house at 1 Michigan av.."
     ]
    }
   }

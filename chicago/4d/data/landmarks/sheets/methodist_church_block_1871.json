@@ -1,0 +1,30 @@
+{
+ "_doc": "T-4024. Painted boards for methodist_church_block_1871: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/methodist_church_block_1871.jpg (and its layout .json), which the landmark generator maps onto the quads the record places by each board's id.",
+ "structure_id": "methodist_church_block_1871",
+ "px_per_m": 120,
+ "sheet_px": [
+  1024,
+  128
+ ],
+ "grade": "attested",
+ "liberty": "L-1871-picture-hunt-T-4024",
+ "note": "The church's sign across the Clark Street front under the top storey's windows, lettered 'FIRST Methodist Episcopal CHURCH' as Andreas's engraving draws it (vol. 2, p. 423). The words and the board's place are read from the engraving; its face and colours are reconstructed.",
+ "boards": {
+  "methodist_church": {
+   "w_m": 8.0,
+   "h_m": 0.8,
+   "ground": "#1a1816",
+   "letter": "#efe7d2",
+   "shade": "#1a1816",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "FIRST Methodist Episcopal CHURCH",
+     "face": "condensed",
+     "size": 0.9
+    }
+   ],
+   "margin_m": 0.04
+  }
+ }
+}

@@ -1,0 +1,41 @@
+{
+  "structure_id": "first_presbyterian_church_1871",
+  "view": "andreas_p416",
+  "glb": "assets/gltf/first_presbyterian_church_1871__church_1868_1871.glb",
+  "glb_sha256": "1b60a4abaea50e8730c51c1fea32818d47a0060f105d6bac5410c1485fe8d2e0",
+  "camera_sha256": "1b37bb892d0fc319c7380eac3616d9573f69febbbfe307ba489cd65b06fc3fa8",
+  "photo_sha256": "131989364ccc73379f22c4450796889783427d46ad0d6376d84f47e544d35be6",
+  "side_by_side": "docs/RESEARCH/photo-match/first_presbyterian_church_1871/andreas_p416-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The tall south-east tower, standing proud of the side wall, with its door, its tall round-headed window, the belfry stage and the pinnacled top stage, stands where the engraving draws it through the solved camera; its corner pinnacles stand at the belfry and at the crown.",
+      "status": "fixed"
+    },
+    {
+      "what": "The top stage is built as the octagonal lantern the engraving draws under its crown of pinnacles (T-4024, from the photograph No. 95).",
+      "status": "fixed"
+    },
+    {
+      "what": "The second, lower tower behind it shows its pinnacles where the engraving draws them.",
+      "status": "fixed"
+    },
+    {
+      "what": "The nave's long roof and eave stand at the engraving's height behind the frame house.",
+      "status": "fixed"
+    },
+    {
+      "what": "The tower's carving (the belfry's rose and gable and the crown's open tracery) is simplified into plain stages with round-headed openings.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The nave's side windows are hidden in the engraving by the frame house and the trees.",
+      "status": "not shown"
+    },
+    {
+      "what": "The frame house, the trees and the fence in front belong to the street, not to this building.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

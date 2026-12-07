@@ -18649,8 +18649,13 @@ for (const [label, viewport, touch] of [
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('chicago4d.tour') || 'null'));
     // Reload at 4: what a reload reads, resumed.
     const resumed = await page.evaluate(() => window.__chicago4d.tour.resume() && window.__chicago4d.tour.step);
-    // 04: select a building. 05: release it, as a visitor does — Esc, or the card's Close.
+    // 04: select a building. Teen playtest, 2026-12-05: the card it opens is held to be read
+    // (no ring, no dimming, Next), not swept away by the next bubble. 05: release it, as a
+    // visitor does — Esc, or the card's Close.
     await page.evaluate(() => window.__chicago4d.pick('sauganash_hotel'));
+    await page.waitForFunction(() => window.__chicago4d.tour.held, null, { timeout: 60_000, polling: 100 }).catch(() => {});
+    const heldCard = { ...(await tourView()), held: await page.evaluate(() => window.__chicago4d.tour.held), card: await page.evaluate(() => window.__chicago4d.popup.openId) };
+    await clickChrome('#tour-next');
     await tourWait(4);
     const inspected = await tourView();
     const releaseRing = await page.evaluate(() => { const h = document.querySelector('#tour .tour-hole'); const c = document.querySelector('#popup .pop-close');
@@ -18674,13 +18679,16 @@ for (const [label, viewport, touch] of [
     await page.evaluate(() => { const w = window.__chicago4d.walker; w.teleport({ local_e: w.state.e - 6, local_n: w.state.n, yaw_deg: 200 }); });
     await tourWait(3);
     await page.evaluate(() => window.__chicago4d.pick('sauganash_hotel'));
-    await tourWait(4);
+    await page.waitForFunction(() => window.__chicago4d.tour.held, null, { timeout: 60_000, polling: 100 }).catch(() => {});
+    // Closed by hand while held: the card is released, so Release it is passed (teen playtest).
     await page.evaluate(() => window.__chicago4d.popup.close());
     await tourWait(5);
     const interactStep = await tourView();
-    // A person, gate or horse in reach is not certain where the smoke stands, so the key's
-    // own hook is fired as a press of it would (tools/test_fort_gates.mjs holds the key).
-    await page.evaluate(() => window.__chicago4d.tourInteracted());
+    // Teen playtest, 2026-12-05: Meet someone passes on a person met (a card, or a talk), never
+    // on a key pressed with nobody in reach. Nobody is certain to be out where the smoke stands,
+    // so main.js's own hook for a person met is fired, as a person's card opening would.
+    const pressedAlone = await page.evaluate(() => { window.__chicago4d.tourInteracted(); return new Promise((r) => setTimeout(() => r(window.__chicago4d.tour.step), 700)); });
+    await page.evaluate(() => window.__chicago4d.tourMet());
     await tourWait(6);
     const jauntsStep = await tourView();
     await page.evaluate(async () => { await window.__chicago4d.navigator.select('jaunts'); });
@@ -18713,20 +18721,21 @@ for (const [label, viewport, touch] of [
       await api.navigator.select('home');
       api.navigator.dock();
     });
-    check(`${label}: the Field Check moves on only on each step's own action — select, release, Interact, Jaunts, Go to, Settings, then Report a bug on its key — resumes at 4, skips cleanly at 6, replays and finishes (T-2663, T-2954, T-3445, T-3642, T-3742, T-3743, T-3897)`,
+    check(`${label}: the Field Check moves on only on each step's own action — select (its card held to be read), release, meet someone (not a key pressed alone), Jaunts, Go to, Settings, then Report a bug on its key — resumes at 4, skips cleanly at 6, replays and finishes (T-2663, T-2954, T-3445, T-3642, T-3742, T-3743, T-3897, teen playtest)`,
       t1.shown && t1.count === 'Field check · 1 / 11' && t1.pips === 11 && t1.ring && !t1.waiting && /^This is your Navigator/.test(t1.bubble ?? '')
       && t2.step === 1 && t2.waiting && turned.step === 2 && walked.step === 3
-      && new RegExp(`^${touch ? 'Tap' : 'Click'} the `).test(walked.bubble ?? '')
+      && new RegExp(`^${touch ? 'Tap' : 'Click'} .+\\. Its card opens`).test(walked.bubble ?? '')
+      && heldCard.step === 3 && heldCard.held && heldCard.card === 'sauganash_hotel' && !heldCard.ring && !heldCard.waiting && /Next/.test(heldCard.bubble ?? '')
       && stored?.active === true && stored?.step === 3 && resumed === 3
       && inspected.step === 4 && (touch ? /Tap Close/ : /Press Esc/).test(inspected.bubble ?? '') && releaseRing
-      && released.step === 5 && releasedCard === null && /^Walk up to someone\. (Press R|Tap Interact): .*story.*question\.$/.test(released.bubble ?? '')
+      && released.step === 5 && releasedCard === null && /^(Walk up to .+, .+ away\. (Click them, or press R|Tap them, or tap Interact)|No one is out nearby\. (Press|Tap) Next to go on)\.$/.test(released.bubble ?? '')
       && !skipped.running && !skipped.shown && !skipped.dim && skipped.stored?.active === false
-      && interactStep.step === 5 && jauntsStep.step === 6 && /Jaunts/.test(jauntsStep.bubble ?? '')
+      && interactStep.step === 5 && pressedAlone === 5 && jauntsStep.step === 6 && /Jaunts/.test(jauntsStep.bubble ?? '')
       && moveStep.step === 7 && /^Open (the Navigator, then )?Go to on Home/.test(moveStep.bubble ?? '')
       && settingsStep.step === 8 && /Settings[^:]*: language/.test(settingsStep.bubble ?? '')
       && bugStep.step === 9 && /bug key/.test(bugStep.bubble ?? '') && bugRing
       && last.step === 10 && /^Ready\. Pick a Jaunt/.test(last.bubble ?? '') && last.lit === 11 && !done.running && done.finished && !done.shown,
-      JSON.stringify({ t1, t2, turned, walked, stored, resumed, inspected, releaseRing, released, releasedCard, skipped, interactStep, jauntsStep, moveStep, settingsStep, bugStep, bugRing, last, done }));
+      JSON.stringify({ t1, t2, turned, walked, stored, resumed, heldCard, inspected, releaseRing, released, releasedCard, skipped, interactStep, pressedAlone, jauntsStep, moveStep, settingsStep, bugStep, bugRing, last, done }));
     // ---- end T-2663
     // >>> T-3743: the Report a bug key at the upper right opens its sheet with a picture of the
     // town taken before the sheet covers it; here (not the live site) Send copies and nothing is
@@ -18816,8 +18825,8 @@ for (const [label, viewport, touch] of [
       api.navigator.dock();
       return { reoffered, row: row?.id ?? null, first, second, stored: localStorage.getItem('chicago4d.tourOffer') };
     }, offerSeen);
-    check(`${label}: Home offers the 60-second tour once per device, taking it starts the Field Check, and a Reconstructed building hints once (T-2664)`,
-      offerSeen.shown && offerSeen.text === 'First time? Take the 60-second tour' && offerSeen.wide && offerSeen.tall >= 44 && !offerClick
+    check(`${label}: Home offers the 3-minute tour once per device, taking it starts the Field Check, and a Reconstructed building hints once (T-2664)`,
+      offerSeen.shown && offerSeen.text === 'First time? Take the 3-minute tour' && offerSeen.wide && offerSeen.tall >= 44 && !offerClick
       && offerTaken.gateHidden && offerTaken.state === 'world' && offerTaken.running && offerTaken.step === 0 && offerTaken.stored === 'taken'
       && !offerTaken.roamTip && !offerTaken.held && offerTaken.owed
       && !offerAfter.reoffered && offerAfter.stored === 'taken' && !!offerAfter.row
@@ -18909,7 +18918,7 @@ for (const [label, viewport, touch] of [
       && licenseAwarded.seen?.text === 'Navigator License earned. It is kept with your keepsakes in Jaunts.'
       && licenseAwarded.seen.inView && licenseAwarded.seen.pointer === 'none' && licenseAwarded.held && !!licenseAwarded.stored
       && licenseAgain.seen === 0 && licenseAgain.stored === licenseAwarded.stored
-      && /· \d+ kept$/.test(licenseChip ?? '') && licenseShelf.card && licenseShelf.onShelf && licenseShelf.keepsake
+      && /· \d+ keepsakes?$/.test(licenseChip ?? '') && licenseShelf.card && licenseShelf.onShelf && licenseShelf.keepsake
       && /Navigator License/.test(licenseShelf.text) && /Issued /.test(licenseShelf.text) && licenseShelf.visible && licenseShelf.wide,
       JSON.stringify({ licenseFirst: { ...licenseFirst, tourWas: undefined }, licenseClick, licenseAwarded, licenseAgainClick, licenseAgain, licenseChip, licenseChipClick, licenseShelf }));
     // <<< T-2665

@@ -1,0 +1,22 @@
+{
+ "_doc": "Written by tools/paint_landmark_sheets.py from data/landmarks/sheets/wrights_stable_1871.json: each board's UV rectangle [u0, v0, u1, v1] in the sheet (glTF's, v down from the top).",
+ "sheet": "wrights_stable_1871.jpg",
+ "px": [
+  1024,
+  128
+ ],
+ "boards": {
+  "livery_stable": [
+   0.715332,
+   0.035156,
+   0.85498,
+   0.246094
+  ],
+  "wright_brothers": [
+   0.004395,
+   0.035156,
+   0.706543,
+   0.308594
+  ]
+ }
+}

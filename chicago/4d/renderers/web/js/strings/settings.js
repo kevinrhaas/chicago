@@ -21,6 +21,9 @@ export default register('settings', {
   'graphics.aa.on': 'on',
   'graphics.aa.off': 'off',
   'graphics.aa.next': 'Antialiasing turns {aa} when the page next loads.',
+  // T-4038: the sharpen pass on a frame drawn below the sharpness chosen (sharpen.js).
+  'graphics.sharpen': 'Sharpen when softer',
+  'graphics.sharpen.note': 'When frame pacing draws fewer pixels to keep moving smooth, sharpen the picture to win back its edges.',
   'graphics.now.adaptive': 'Drawing now: {detail} detail at {sharp} sharpness, eased off only if moving gets slow, antialiasing {aa}.',
   'graphics.now.easing': 'Drawing now: {detail} detail at {cut} of {sharp} sharpness while you move{paced}, antialiasing {aa}.',
   'graphics.now.paced': ', a steady 30 frames a second',

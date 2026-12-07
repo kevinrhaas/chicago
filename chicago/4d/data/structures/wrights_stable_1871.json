@@ -18,7 +18,7 @@
   ],
   "note": "When it was built is not recorded."
  },
- "research_note": "WRIGHT'S LIVERY STABLE, built by T-3831 for the 1871 scene: 'At 2:30, Wright's stable on the southeast corner of State and Kinzie streets, at the northern end of the viaduct, took fire' (Andreas vol. 2, p. 719); a North Side witness saw 'the railroad depot and Wright's livery stable, near the north end of State-street bridge' burning (p. 743). Its size and form are not recorded and no picture of it is known.",
+ "research_note": "WRIGHT'S LIVERY STABLE, built by T-3831 for the 1871 scene: 'At 2:30, Wright's stable on the southeast corner of State and Kinzie streets, at the northern end of the viaduct, took fire' (Andreas vol. 2, p. 719); a North Side witness saw 'the railroad depot and Wright's livery stable, near the north end of State-street bridge' burning (p. 743). Its size is not recorded. Andreas draws the stables (vol. 2, p. 740; andreas_1885_v2_wrights_livery_stables_plate, found by T-4024) from the corner: a three-storey brick block with a bracketed cornice, a centre pavilion carrying a sign 'LIVERY STABLE', arched carriage doorways, and 'WRIGHT BROTHERS' lettered along the side. T-4024 solved a camera on it and rebuilt the stable to it (data/reference_views/wrights_stable_1871/); its heights are reconstructed and its widths scaled on them.",
  "phases": [
   {
    "id": "stable_1871",
@@ -61,27 +61,37 @@
       30.0
      ],
      [
+      14.33,
+      30.0
+     ],
+     [
+      14.33,
+      30.4
+     ],
+     [
+      10.35,
+      30.4
+     ],
+     [
+      10.35,
+      30.0
+     ],
+     [
       0,
       30.0
      ]
     ],
     "confidence": "reconstructed",
     "sources": [
-     "andreas_1885_v2"
+     "andreas_1885_v2",
+     "andreas_1885_v2_wrights_livery_stables_plate"
     ],
-    "note": "Reconstructed: a livery stable and its yard on the corner lot."
+    "note": "The corner lot (reconstructed), filled by the stable as Andreas's engraving draws it: its front to Kinzie Street runs to the picture's edge at 27 m and its side to State Street to the picture's edge, about 30 m; the rest is the lot's (reconstructed)."
    },
    "form": {
     "composition": {
      "value": {
-      "confidence": "reconstructed",
-      "tint": {
-       "clapboard": [
-        0.62,
-        0.3,
-        0.22
-       ]
-      },
+      "confidence": "inferred",
       "fire": {
        "fate": "burned",
        "left": "nothing",
@@ -95,261 +105,309 @@
        {
         "name": "the livery stable",
         "box": [
-         13.0,
+         0.0,
          0.0,
          29.0,
          30.0
         ],
         "storeys": [
-         4.4,
-         3.6
+         5.2,
+         4.3,
+         4.0
         ],
-        "wall": "clapboard",
-        "trim": "wood_white",
+        "wall": "brick_red",
+        "trim": "stone_trim",
+        "water_table": 0.4,
+        "belts": [
+         1,
+         2
+        ],
         "cornice": {
          "kind": "bracketed",
-         "proj": 0.5,
-         "brackets": 0.9,
-         "material": "wood_white"
+         "proj": 0.8,
+         "brackets": 0.7
         },
         "roof": {
-         "kind": "gable",
-         "h": 4.4,
-         "eave": 0.35,
-         "covering": "shingle",
-         "ridge": "y"
+         "kind": "flat"
         },
         "faces": {
          "N": {
           "bays": {
            "at": [
-            3.0,
-            8.0,
-            13.0
+            1.5,
+            3.1,
+            4.7,
+            6.3,
+            7.9,
+            9.5,
+            11.1,
+            12.7,
+            20.69,
+            22.25,
+            23.8,
+            25.62,
+            27.43
            ]
           },
           "storeys": [
            {
-            "kind": "flat",
-            "w": 1.0,
-            "h": 1.0,
-            "sill": 2.6,
-            "hood": "none"
+            "bays": {
+             "at": [
+              1.5,
+              3.6,
+              6.3,
+              7.9,
+              9.5,
+              11.1,
+              12.3,
+              21.4,
+              23.8,
+              25.62,
+              27.43
+             ]
+            },
+            "kind": "round",
+            "w": 0.8,
+            "h": 3.0,
+            "sill": 1.9,
+            "hood": "arch"
            },
            {
-            "kind": "flat",
-            "w": 1.0,
-            "h": 1.8,
-            "sill": 0.9,
-            "hood": "cornice"
+            "kind": "round",
+            "w": 0.8,
+            "h": 3.0,
+            "sill": 0.7,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 0.8,
+            "h": 3.1,
+            "sill": 0.2,
+            "hood": "arch"
            }
           ],
           "override": [
            {
             "bays": [
+             7,
+             6,
              1
             ],
             "storeys": [
              0
             ],
             "kind": "door_round",
-            "w": 4.0,
-            "h": 4.1,
+            "w": 2.4,
+            "h": 4.2,
             "sill": 0.0,
-            "hood": "none"
-           },
-           {
-            "bays": [
-             1
-            ],
-            "storeys": [
-             1
-            ],
-            "kind": "door_flat",
-            "w": 1.8,
-            "h": 2.5,
-            "sill": 0.4,
-            "hood": "none"
+            "hood": "arch"
            }
           ]
          },
          "W": {
           "bays": {
-           "n": 7,
-           "margin": 2.4
+           "n": 11,
+           "margin": 1.6
           },
           "storeys": [
            {
-            "kind": "flat",
-            "w": 1.0,
-            "h": 1.0,
-            "sill": 2.6,
-            "hood": "none"
+            "kind": "round",
+            "w": 0.8,
+            "h": 3.0,
+            "sill": 1.9,
+            "hood": "arch"
            },
            {
-            "kind": "flat",
-            "w": 1.0,
-            "h": 1.8,
-            "sill": 0.9,
-            "hood": "cornice"
-           }
-          ],
-          "override": [
-           {
-            "bays": [
-             1,
-             3,
-             5
-            ],
-            "storeys": [
-             0
-            ],
-            "kind": "door_round",
-            "w": 3.6,
-            "h": 4.0,
-            "sill": 0.0
+            "kind": "round",
+            "w": 0.8,
+            "h": 3.0,
+            "sill": 0.7,
+            "hood": "arch"
            },
            {
-            "bays": [
-             1,
-             3,
-             5
-            ],
-            "storeys": [
-             1
-            ],
-            "kind": "door_flat",
-            "w": 1.6,
-            "h": 2.3,
-            "sill": 0.4
+            "kind": "round",
+            "w": 0.8,
+            "h": 3.1,
+            "sill": 0.2,
+            "hood": "arch"
            }
           ]
          },
          "S": {
           "bays": {
+           "n": 11,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 0.8,
+            "h": 3.0,
+            "sill": 1.9,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 0.8,
+            "h": 3.0,
+            "sill": 0.7,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 0.8,
+            "h": 3.1,
+            "sill": 0.2,
+            "hood": "arch"
+           }
+          ],
+          "confidence": "reconstructed"
+         },
+         "E": "blank"
+        },
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_wrights_livery_stables_plate"
+        ],
+        "note": "The stable as Andreas's engraving draws it through its solved camera: a three-storey brick block on the corner, its front to Kinzie Street of narrow round-headed windows in groups either side of a centre pavilion, arched carriage doorways on the ground storey, a bracketed cornice, and its side to State Street lettered with the owners' name. Its heights are reconstructed (13.5 m to the cornice, the period's for three storeys) and its widths scaled on them; the front is drawn to the picture's edge and the rest is the lot's."
+       },
+       {
+        "name": "the centre pavilion with the stable's sign",
+        "box": [
+         10.35,
+         30.0,
+         14.33,
+         30.4
+        ],
+        "storeys": [
+         5.2,
+         4.3,
+         4.0
+        ],
+        "wall": "brick_red",
+        "trim": "stone_trim",
+        "water_table": 0.4,
+        "belts": [
+         1,
+         2
+        ],
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.8,
+         "brackets": 0.7
+        },
+        "roof": {
+         "kind": "flat"
+        },
+        "faces": {
+         "N": {
+          "bays": {
            "at": [
-            3.0,
-            8.0,
-            13.0
+            0.9,
+            2.0,
+            3.1
            ]
           },
           "storeys": [
            {
-            "kind": "flat",
-            "w": 1.0,
-            "h": 1.0,
-            "sill": 2.6,
-            "hood": "none"
+            "kind": "round",
+            "w": 0.8,
+            "h": 3.0,
+            "sill": 1.9,
+            "hood": "arch"
            },
            {
-            "kind": "flat",
-            "w": 1.0,
-            "h": 1.8,
-            "sill": 0.9,
-            "hood": "none"
-           }
-          ],
-          "override": [
+            "kind": "round",
+            "w": 0.8,
+            "h": 3.4,
+            "sill": 0.4,
+            "hood": "arch"
+           },
            {
-            "bays": [
-             1
-            ],
-            "storeys": [
-             0
-            ],
-            "kind": "door_round",
-            "w": 3.6,
-            "h": 4.0,
-            "sill": 0.0
+            "kind": "round",
+            "w": 0.8,
+            "h": 3.4,
+            "sill": 0.2,
+            "hood": "arch"
            }
           ]
          },
-         "E": "blank"
+         "E": "blank",
+         "W": "blank",
+         "S": "none"
         },
-        "confidence": "reconstructed",
+        "confidence": "attested",
         "sources": [
-         "andreas_1885_v2"
+         "andreas_1885_v2_wrights_livery_stables_plate"
         ],
-        "note": "A livery stable at the corner (Andreas vol. 2, pp. 719, 743: 'Wright's livery stable, near the north end of State-street bridge'). Its size, two floors and loft, painted clapboard, carriage doors and hay doors are reconstructed as a North Side livery stable of 1871; no picture of it is known."
+        "note": "The pavilion on the front's middle with its taller windows, and over its cornice the arched sign of the livery stable, as the engraving draws them."
        }
       ],
-      "towers": [
+      "note": "WRIGHT'S LIVERY STABLE, built by T-3831 on the south-east corner of State and Kinzie Streets at the north end of the viaduct, which took fire at half past two (Andreas vol. 2, p. 719); rebuilt by T-4024 to Andreas's engraving 'WRIGHT'S LIVERY STABLES.' (andreas_1885_v2_wrights_livery_stables_plate) through its solved camera.",
+      "pediments": [
        {
-        "name": "a roof ventilator",
-        "at": [
-         21.0,
-         9.0
-        ],
-        "z0": 11.6,
-        "plan": "square",
-        "wall": "clapboard",
-        "stages": [
-         {
-          "w": 1.8,
-          "h": 1.5,
-          "openings": {
-           "kind": "flat",
-           "w": 1.0,
-           "h": 0.8,
-           "sill": 0.35
-          },
-          "cornice_proj": 0.15
-         }
-        ],
-        "cap": {
-         "kind": "pyramid",
-         "h": 1.0,
-         "covering": "shingle"
-        },
-        "finial": 0.6,
-        "confidence": "reconstructed",
+        "block": 1,
+        "face": "N",
+        "s": 2.0,
+        "w": 4.6,
+        "h": 2.0,
+        "z": 14.5,
+        "depth": 0.3,
+        "kind": "segment",
+        "material": "stone_trim",
+        "covering": "stone_trim",
+        "confidence": "attested",
         "sources": [
-         "andreas_1885_v2"
+         "andreas_1885_v2_wrights_livery_stables_plate"
         ],
-        "note": "A louvred ventilator on the ridge, reconstructed."
+        "note": "The arched sign-board over the pavilion's cornice, as the engraving draws it."
+       }
+      ],
+      "sheet": "wrights_stable_1871",
+      "lettered": [
+       {
+        "board": "livery_stable",
+        "block": 1,
+        "face": "N",
+        "s0": 0.2,
+        "s1": 3.8,
+        "z": [
+         14.6,
+         15.3
+        ],
+        "d": 0.05,
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_wrights_livery_stables_plate"
+        ],
+        "note": "'LIVERY STABLE' on the sign-board over the pavilion, as the engraving letters it; the letters' face and colours are reconstructed (L-1871-picture-hunt-T-4024)."
        },
        {
-        "name": "a roof ventilator",
-        "at": [
-         21.0,
-         21.0
+        "board": "wright_brothers",
+        "block": 0,
+        "face": "W",
+        "s0": 1.0,
+        "s1": 19.0,
+        "z": [
+         9.45,
+         10.35
         ],
-        "z0": 11.6,
-        "plan": "square",
-        "wall": "clapboard",
-        "stages": [
-         {
-          "w": 1.8,
-          "h": 1.5,
-          "openings": {
-           "kind": "flat",
-           "w": 1.0,
-           "h": 0.8,
-           "sill": 0.35
-          },
-          "cornice_proj": 0.15
-         }
-        ],
-        "cap": {
-         "kind": "pyramid",
-         "h": 1.0,
-         "covering": "shingle"
-        },
-        "finial": 0.6,
-        "confidence": "reconstructed",
+        "d": 0.04,
+        "confidence": "attested",
         "sources": [
-         "andreas_1885_v2"
+         "andreas_1885_v2_wrights_livery_stables_plate"
         ],
-        "note": "A louvred ventilator on the ridge, reconstructed."
+        "note": "'WRIGHT BROTHERS' on the band across the side to State Street between the second and third storeys, as the engraving letters it; the rest of the band runs out of the picture unread, and the letters' face and colours are reconstructed (L-1871-picture-hunt-T-4024)."
        }
-      ],
-      "note": "WRIGHT'S LIVERY STABLE, built by T-3831: the stable on the south-east corner of State and Kinzie Streets at the north end of the viaduct, which took fire at half past two (Andreas vol. 2, p. 719), reconstructed."
+      ]
      },
-     "confidence": "reconstructed",
+     "confidence": "inferred",
      "sources": [
-      "andreas_1885_v2"
+      "andreas_1885_v2",
+      "andreas_1885_v2_wrights_livery_stables_plate"
      ],
-     "note": "WRIGHT'S LIVERY STABLE, built by T-3831: the stable on the south-east corner of State and Kinzie Streets at the north end of the viaduct, which took fire at half past two (Andreas vol. 2, p. 719), reconstructed."
+     "note": "WRIGHT'S LIVERY STABLE, built by T-3831 on the south-east corner of State and Kinzie Streets at the north end of the viaduct, which took fire at half past two (Andreas vol. 2, p. 719); rebuilt by T-4024 to Andreas's engraving 'WRIGHT'S LIVERY STABLES.' (andreas_1885_v2_wrights_livery_stables_plate) through its solved camera."
     },
     "wall_material": {
      "value": "Painted clapboard on a frame, a shingle roof",
@@ -362,7 +420,7 @@
     }
    },
    "history": "Wright's livery stable at the north end of the State Street viaduct. It caught fire at half past two in the morning of 9 October 1871, as the fire crossed to the North Side.",
-   "build_note": "Built T-3831 (2026-11-28): drawn in the 1871 scene on the landmark_1871 archetype, in place of the generic context fill that stood on its lot."
+   "build_note": "Built T-3831 (2026-11-28): drawn in the 1871 scene on the landmark_1871 archetype, in place of the generic context fill that stood on its lot. Rebuilt T-4024 (2026-12-06) to Andreas's engraving (andreas_1885_v2_wrights_livery_stables_plate) through its solved camera (data/reference_views/wrights_stable_1871/)."
   }
  ]
 }

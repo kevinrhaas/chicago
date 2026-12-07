@@ -33,7 +33,9 @@ def validate(record):
             assert math.isfinite(row['bearing_deg'])
             stand_in = year == '1871' and row['id'] in HACK_STAND
             depot = year == '1871' and row['id'] in DEPOT_STAND
-            assert row['liberty'] == ('L-1871-streetscape' if stand_in else 'L-union-depot-dress-3879' if depot else 'L-brougham-parked-2794' if row['model'] == 'studebaker_brougham_1893' else 'L-covered-wagons-2980' if row['model'] in COVERED_MODELS
+            # T-4023: the drays standing at the commission and store doors (town_people_1871.py writes them)
+            dray = year == '1871' and row['id'].startswith('dray_stand_1871_')
+            assert row['liberty'] == ('L-1871-streetscape' if stand_in else 'L-union-depot-dress-3879' if depot else 'L-1871-people-at-work-4023' if dray else 'L-brougham-parked-2794' if row['model'] == 'studebaker_brougham_1893' else 'L-covered-wagons-2980' if row['model'] in COVERED_MODELS
                                       else 'L-1835-parked-farm-box' if row['model'] == FARM_BOX else 'L-parked-vehicles-2979')
             assert row['note'] and row['location']
             for source in row['source_ids']:
@@ -45,6 +47,10 @@ def validate(record):
                 assert 'stand-in' in row['note'] and 'reconstructed' in row['note'], 'The stand-in says so on its card'
                 e, n = row['at_local_enu_m']
                 assert -146 < e < -140 and -610 < n < -570, 'Canal Street, at the kerb before the Union Depot'
+            elif dray:
+                assert row['model'] == FARM_BOX, 'A dray stand is the photographic farm-box type'
+                assert row.get('belongs_to') is None and not row.get('replaces'), 'A dray at a door has no owner claim'
+                assert 'stand-in' in row['name'] and 'reconstructed' in row['note'], 'The stand-in says so on its card'
             elif row['model'] in ('wagon_w01', FARM_BOX) or row['model'] in COVERED_MODELS:
                 assert year == '1835' and row['replaces'] not in replaced, 'Wrong era or duplicate replacement'
                 replaced.add(row['replaces'])

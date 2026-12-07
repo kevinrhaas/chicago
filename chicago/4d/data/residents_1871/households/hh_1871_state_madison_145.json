@@ -1,0 +1,146 @@
+{
+ "id": "hh_1871_state_madison_145",
+ "scene": "1871",
+ "name": "Charles Becker's lodging at Benton",
+ "head": "hh_1871_state_madison_145_1",
+ "division": "state_madison",
+ "present_on_scene_date": {
+  "value": "present",
+  "confidence": "reconstructed",
+  "sources": [
+   "census_1870_us_vol1"
+  ],
+  "note": "A reconstructed household of the 1870 census's city."
+ },
+ "associated_with": [
+  {
+   "kind": "home",
+   "place_or_structure_id": "context1871_core_0042_000_n_r06",
+   "resolves_to": "context_building",
+   "tier": "reconstructed",
+   "source_id": "edwards_chicago_directory_1871",
+   "note": "Edwards' 1871 directory prints Charles Becker at Benton (p. 109); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+  }
+ ],
+ "arrival": {
+  "value": "1848",
+  "precision": "year",
+  "tier": "reconstructed"
+ },
+ "card_evidence": [
+  {
+   "source_id": "census_1870_us_vol1",
+   "locator": "Population of Chicago, 1870",
+   "quote": "the 1870 Census counted 298,977 people living in Chicago, Illinois",
+   "claim": "The city's count; this card is one of the reconstructed households drawn at about one person in eighty-five."
+  },
+  {
+   "source_id": "edwards_chicago_directory_1871",
+   "locator": "p. 109",
+   "claim": "The head of the household as the alphabetical directory prints them: Becker Charles, laborer, r. Benton. The rest of the household is reconstructed."
+  }
+ ],
+ "persons": [
+  {
+   "id": "hh_1871_state_madison_145_1",
+   "name": "Charles Becker",
+   "relationship": "head",
+   "grade": "attested",
+   "sources": [
+    "edwards_chicago_directory_1871",
+    "census_1870_us_vol1"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "20-20",
+    "low": 20,
+    "high": 20,
+    "tier": "reconstructed",
+    "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "laborer",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 109."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "inferred",
+    "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
+   },
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
+   "reconstruction": {
+    "stage": "directory_resident",
+    "ticket": "T-4023",
+    "liberty": "L-1871-people-at-work-4023",
+    "name": "attested",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "attested",
+    "grade": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "Edwards' 1871 alphabetical directory, p. 109: printed 'Becker Charles', read from the OCR text of the book."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "As Edwards' 1871 directory prints it (p. 109)",
+     "grade": "attested"
+    },
+    {
+     "label": "Lives at",
+     "value": "Benton",
+     "grade": "attested"
+    },
+    {
+     "label": "Which house",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Laborer",
+     "grade": "attested"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 20",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Mecklenburg",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "German (read from the printed name)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "Chapin & Foss's lumber yard",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [
+    {
+     "source_id": "edwards_chicago_directory_1871",
+     "locator": "p. 109",
+     "claim": "Becker Charles, laborer, r. Benton"
+    }
+   ],
+   "history": {
+    "title": "From the directory, and a reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-1871-people-at-work-4023",
+    "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
+    "paragraphs": [
+     "Edwards' 1871 directory prints Charles Becker, laborer, living at Benton (p. 109). He was born about 1851 in Mecklenburg and came to Chicago about 1848. He works as a laborer, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at Chapin & Foss's lumber yard. The family's church is St. Michael's."
+    ]
+   }
+  }
+ ]
+}

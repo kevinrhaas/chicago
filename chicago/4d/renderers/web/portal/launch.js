@@ -4,8 +4,8 @@
  *   years     the page opens on Chicago 4D with no year chosen. The year tiles are the one
  *             picker (T-3849): choosing a tile sets the hero (its still, date, marker and words)
  *             and opens that year's way in on the tile itself, Play here or the cloud (Play from
- *             the cloud, or the waitlist); a resting mouse opens it too. A second click on the
- *             tile, or Enter, plays here. The links are plain hrefs, so the page works without
+ *             the cloud, or the waitlist). A second click on the tile, Play here, or Enter plays
+ *             here, the same on every computer (teen playtest, 2026-12-05). The links are plain hrefs, so the page works without
  *             this script.
  *   check     the System check runs by itself on arrival: the town's own device profile
  *             (graphics, cores, memory, the short draw test), a download timing, then one
@@ -52,7 +52,8 @@ const state = { year: '', reading: null, device: null, verdict: null, failed: fa
 //   - a click on the chosen year, a double click, or its Play here goes there; Escape goes back
 //     to none.
 // T-3849 (owner, 2026-11-28: the cloud button above the years was "awkward"): each tile carries
-// its own two ways in, shown on the chosen tile, under a resting mouse, and to the keyboard.
+// its own two ways in, shown on the chosen tile and to the keyboard (no longer under a resting
+// mouse: teen playtest, 2026-12-05, below).
 const tiles = $$('.year-tile');
 const faceOf = (tile) => tile.querySelector('.tile-face');
 const stills = $$('.backdrop-still');
@@ -76,7 +77,7 @@ function writeHero(year) {
   const st = $('#hero-state');
   if (tile) {
     $('#hero-coord').textContent = `DESTINATION ${tile.dataset.index} · ${tile.dataset.date}`;
-    st.textContent = tile.dataset.state; st.classList.toggle('nominal', tile.dataset.state === 'LOCK NOMINAL');
+    st.textContent = tile.dataset.state; st.classList.toggle('nominal', tile.dataset.state === 'READY');
     $('#hero-year').replaceChildren(year);
     $('#hero-name').textContent = tile.querySelector('.tile-name').textContent;
     $('#hero-lede').textContent = tile.dataset.lede;
@@ -119,7 +120,10 @@ if (tiles.length && !reduced.matches) {
     showStill(tiles[drift].dataset.year);
   }, 9000);
 }
-backdrop = tiles[0]?.dataset.year || '';
+// The page opens on 1835's still (index.html), which is no longer the first tile now the years
+// run in order: read the year off the still itself, or hovering that year would not show it.
+backdrop = document.querySelector('.backdrop-still.is-on')?.getAttribute('src')?.match(/(\d{4})\.webp$/)?.[1] || tiles[0]?.dataset.year || '';
+drift = Math.max(0, tiles.findIndex((t) => t.dataset.year === backdrop));
 // T-3889 (owner, 2026-11-29: "some nice animation tile swirl spin"): the chosen tile spins away
 // and the time portal opens from where it was (walk/css/time-portal.css), the page behind it falls
 // back, and the year opens on the same portal, so the trip reads as one shot. The transfer stamp is
@@ -155,13 +159,24 @@ function launch(href, year) {
 }
 // A tap focuses the tile too, so a focus only chooses when it came from the keyboard
 // (:focus-visible), or the first tap would launch.
+// Teen playtest, 2026-12-05: on one computer the first click launched, on another it only chose
+// the year. Two things made a first click land on a chosen tile: a focus some browsers count as
+// :focus-visible choosing the year between the press and the click, and a resting mouse raising
+// Play here under the pointer (.is-peek). Now one rule holds everywhere: a press on a tile that
+// was not already chosen when the press BEGAN only chooses it; Play here, a second click, a
+// double click or Enter plays. A resting mouse fades the backdrop only.
 const plain = (e) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.button);
 for (const tile of tiles) {
   const face = faceOf(tile), year = tile.dataset.year;
+  let chosenAtPress = null;
+  face.addEventListener('pointerdown', () => { chosenAtPress = chosen; });
   face.addEventListener('click', (e) => {
     if (!plain(e)) return;
     e.preventDefault();
-    if (year === chosen) launch(face.getAttribute('href'), year);
+    // A click with no press before it (detail 0: Enter, or a script) reads the year as it is now.
+    const was = e.detail === 0 || chosenAtPress === null ? chosen : chosenAtPress;
+    chosenAtPress = null;
+    if (year === was) launch(face.getAttribute('href'), year);
     else choose(year);
   });
   face.addEventListener('dblclick', (e) => { e.preventDefault(); launch(face.getAttribute('href'), year); });
@@ -169,8 +184,7 @@ for (const tile of tiles) {
   const here = tile.querySelector('.depart-here');
   here.addEventListener('click', (e) => { if (!plain(e)) return; e.preventDefault(); if (year !== chosen) choose(year); launch(here.getAttribute('href'), year); });
   tile.querySelector('.depart-cloud').addEventListener('click', () => { if (year !== chosen) choose(year); void cloudClick(tile); });
-  tile.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovering = true; preview(year); tile.classList.add('is-peek'); } });
-  tile.addEventListener('pointerleave', () => tile.classList.remove('is-peek'));
+  tile.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovering = true; preview(year); } });
 }
 // T-3934: the public site's "Request teacher access" comes here as /4d/#teach: once the page knows
 // who is signed in, the Account sheet opens (on sign-in if needed) and stays open on Ask to teach.
@@ -477,7 +491,7 @@ async function cloudClick(tile) {
     return;
   }
   closePortal();
-  line.textContent = 'LOCK CONFIRMED · LOADING THE TOWN';
+  line.textContent = 'ON OUR WAY · LOADING THE TOWN';
   tileSay(tile, r?.title || 'Cloud play did not start · try again');
 }
 paintCloud();

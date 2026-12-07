@@ -169,7 +169,7 @@ assert.equal(pace.closingFlightSeconds(null), null);
   const { state, travel, poses } = rig();
   const stand = { e: 0, n: 0, altitude: 1.68, yaw: 0, pitch: 0 }, start = { e: 300, n: -200, altitude: 1.68, yaw: 1, pitch: 0 };
   const via = pace.openingOverlook(stand, 48);
-  assert(via.altitude > 60 && via.pitch < 0, 'the overlook is high and looks down');
+  assert(via.altitude > 25 && via.altitude <= pace.OPENING_VIEW.up_max_m && via.pitch < 0, 'the overlook looks down over the town, low enough to keep the world\'s edge out of sight');
   let landed = 0;
   assert(travel.glide(start, stand, { token: {}, onArrive: () => { landed++; } }, { seconds: 48, via }));
   const run = travel.simulate(120, 1 / 10);
@@ -276,4 +276,50 @@ console.log('PASS openings and closings: flown while read, a closing scene, then
   assert.doesNotMatch(fs.readFileSync(new URL('../renderers/web/js/narration.js', import.meta.url), 'utf8'), /^\s*import\s/m, 'narration.js imports nothing');
 }
 console.log('PASS meter: scene in real time, the jaunt as a row of stops');
+// ---- the teen playtest, 2026-12-05: never left stuck after a jaunt; starts that face their stop -----
+{
+  // Finish sets the visitor down at the last stop: settle is asked once, with that stop, on the
+  // way to Outing complete, closing scene or not.
+  const settled = [];
+  let arrive = null;
+  const travel = { mode: 'walk', setMode(m) { this.mode = m; }, go: (t, cb) => { arrive = cb; return true; }, stop() {} };
+  const c = createJaunts({ load: async () => doc, resolve: x => x, place: () => true, enter: () => true, travel,
+    render() {}, showMenu() {}, closeDetail() {}, onError: e => { throw e; }, storage: null,
+    closing: { begin: () => true }, settle: (x) => settled.push(x) });
+  await c.start(doc.id);
+  c.next(); arrive.onArrive(arrive.token); c.next();
+  assert.equal(c.state.phase, 'closing'); assert.equal(settled.length, 0, 'not while the closing scene shows');
+  c.finish();
+  assert.equal(settled.length, 1, 'set down once, on Outing complete');
+  assert.equal(settled[0].stop.id, doc.stops.at(-1).id, 'at the last stop');
+  c.menu(); assert.equal(settled.length, 1, 'and not again');
+}
+{
+  const start = await import('../renderers/web/js/jaunt-start.js');
+  const subject = { e: 0, n: 0, r: 6, front_deg: 90 };
+  // A stand far off, in the reeds or behind another building is not one to start at.
+  assert(start.standOk({ e: 20, n: 0 }, subject), 'near, dry and clear');
+  assert(!start.standOk({ e: 79, n: 0 }, subject), 'too far off');
+  assert(!start.standOk({ e: 20, n: 0 }, subject, { wet: () => true }), 'in the reeds');
+  assert(!start.standOk({ e: 20, n: 0 }, subject, { clear: () => false }), 'behind another building');
+  // The ring round it: the front first, then round, skipping blocked, wet and hidden ground.
+  const front = start.pickStand(subject);
+  assert(front.e > 0 && Math.abs(front.n) < 1e-6, 'straight out from its front');
+  assert(Math.abs(front.bearing_deg - 270) < 1e-6, 'facing it');
+  const wetEast = start.pickStand(subject, { wet: (e) => e > 3 });
+  assert(wetEast && wetEast.e <= 3, 'off the wet side');
+  const hidden = start.pickStand(subject, { clear: (a) => a.n > 5 });
+  assert(hidden && hidden.n > 5, 'where nothing stands between');
+  assert.equal(start.pickStand(subject, { blocked: () => true }), null, 'none when nothing is free');
+}
+{
+  // A jaunt's hop to another year rolls the odometer from one year to the other.
+  const hop = await import('../renderers/web/js/year-hop.js');
+  const years = hop.hopYears(1812, 1804, 8);
+  assert.equal(years.at(-1), 1804); assert(years.every((y, i) => !i || y <= years[i - 1]), 'down, without going back');
+  assert.deepEqual(hop.hopYears('x', 1804), []);
+  assert(hop.HOP_MS < 1500, 'the flash is under a second and a half');
+  assert.equal(hop.showYearHop(1812, 1812, { doc: { body: {} } }), null, 'no flash without a change of year');
+}
+console.log('PASS teen playtest: set down after Finish; jaunt stands near, dry and in view; year hops roll the odometer');
 console.log('JAUNT START/FINISH PASS — glide clock, path and landings, welcome phase, final stop, readable road notes, openings and closings, meter');

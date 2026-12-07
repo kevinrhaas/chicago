@@ -6,7 +6,8 @@
 import { register } from './index.js';
 
 export default register('tour', {
-  offer: 'First time? Take the 60-second tour',
+  // Teen playtest, 2026-12-05: eleven steps took a first-time visitor about three minutes.
+  offer: 'First time? Take the 3-minute tour',
   'hint.jaunt': 'Listen to each stop, or read it, then press Next stop.',
   'hint.jump': 'Another year, the same city. Jump takes you back any time.',
   'hint.reconstructed': 'Reconstructed means no record shows this building. We placed it, and say so.',

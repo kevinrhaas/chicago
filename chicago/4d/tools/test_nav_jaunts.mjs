@@ -98,6 +98,14 @@ assert.equal(api.jauntsApp.lent, 0);
 api.jauntsApp.segment('jaunts');
 shown(panel, ctx);
 assert.equal(list.parentNode, pJaunts);
+// The teen playtest (2026-12-05): the rail's Jaunts key always opens the jaunt list, even when
+// Go to was the segment last used; opened by code (Home's Go to), the segment stays.
+api.jauntsApp.segment('goto', { by: 'hand' });
+shown(panel, ctx);
+assert.equal(api.jauntsApp.current, 'goto', 'reopened by code: the segment last used');
+shown(panel, ctx, { by: 'hand', key: true });
+assert.equal(api.jauntsApp.current, 'jaunts', 'the rail key: the jaunt list');
+assert.equal(list.parentNode, pJaunts);
 unmount(panel);
 assert.equal(list.parentNode, region, 'unmounting hands everything back too');
 

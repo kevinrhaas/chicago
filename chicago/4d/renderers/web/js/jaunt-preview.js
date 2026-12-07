@@ -13,7 +13,9 @@ import { loadReaderText, readerCopy } from './reader-text.js';
 import { localCatalog, localJaunt } from './jaunt-language.js';
 import { currentStop, routeCount } from './jaunts.js';
 
-export function createJauntPreview({ root, scene = '1835', dataBase, destinations, api, fetcher = fetch, onStart, onResume, onDismiss = () => {}, getSession = () => null, estimate = () => null, storage, plateFor = () => null, preferredMode = () => null, modeNote = () => '', license = null, narration = null, choice = readingChoice() }) {
+export function createJauntPreview({ root, scene = '1835', dataBase, destinations, api, fetcher = fetch, onStart, onResume, onDismiss = () => {}, getSession = () => null, estimate = () => null, storage, plateFor = () => null, preferredMode = () => null, modeNote = () => '', license = null, narration = null, choice = readingChoice(),
+  // The teen playtest (2026-12-05): Outing complete offers three plain ways on (main.js).
+  afterOuting = null }) {
   const base = new URL(`sidecars/${encodeURIComponent(scene)}/jaunts/`, dataBase);
   let catalogPromise, daybookPromise, journal = null, serial = 0, outcomeSeen = null;
   const contents = new Map();
@@ -156,8 +158,11 @@ export function createJauntPreview({ root, scene = '1835', dataBase, destination
   function list(rows, returnId, focusStart = false) {
     const prefix = [];
     if (journal) {
-      const entry = button(`${journal.level().title} · ${journal.keepsakes.length + (license?.held ? 1 : 0)} kept`, () => showDaybook(returnId));
-      entry.title = 'Daybook'; entry.setAttribute('aria-label', `Daybook · ${entry.textContent}`);
+      // The teen playtest (2026-12-05): "New Arrival · 2 kept" said nothing to a first-time
+      // visitor. The chip says what it opens and counts in plain words; its rank waits inside.
+      const held = journal.keepsakes.length + (license?.held ? 1 : 0);
+      const entry = button(held === 1 ? 'Daybook · 1 keepsake' : `Daybook · ${held} keepsakes`, () => showDaybook(returnId));
+      entry.title = 'Your daybook: a keepsake for each jaunt you finish'; entry.setAttribute('aria-label', `Open your daybook · ${entry.textContent}`);
       entry.dataset.action = 'daybook'; entry.classList.add('jaunt-daybook-chip'); entry.prepend(icon('News & Knowledge', 15)); prefix.push(entry);
     }
     const session = getSession();
@@ -187,6 +192,14 @@ export function createJauntPreview({ root, scene = '1835', dataBase, destination
         const clear = button('', () => { onDismiss(); list(api.catalog, session.jaunt.id); });
         clear.classList.add('jaunt-outcome-close'); clear.append(icon('close', 16)); clear.setAttribute('aria-label', 'Close the finished outing');
         clear.title = 'Close'; clear.dataset.action = 'outcome-close'; head.append(clear);
+        // The teen playtest (2026-12-05: "stuck 144 ft in the air" after Finish): three plain ways
+        // on, in sight without opening anything: another jaunt, the town where you stand, another year.
+        const ways = node('div', '', 'jaunt-outcome-next');
+        const another = button('Play another jaunt', () => { onDismiss(); list(api.catalog, null, true); });
+        another.dataset.action = 'outcome-another'; another.prepend(icon('jaunts', 14));
+        ways.append(another);
+        if (afterOuting?.explore) { const here = button('Explore here', () => { onDismiss(); afterOuting.explore(); }); here.dataset.action = 'outcome-explore'; here.prepend(icon('explore', 14)); ways.append(here); }
+        if (afterOuting?.years) { const years = button('Another year', () => { onDismiss(); afterOuting.years(); }); years.dataset.action = 'outcome-years'; years.prepend(icon('clock', 14)); ways.append(years); }
         const more = node('details', '', 'jaunt-outcome-more');
         const summary = node('summary', ''); summary.append(node('span', fallback ? 'What happened' : 'The ending and keepsake'), icon('more', 16));
         // T-3355: a long ending is told in paragraphs, split at blank lines.
@@ -210,7 +223,7 @@ export function createJauntPreview({ root, scene = '1835', dataBase, destination
         const awarded = !fallback && awardNote(session);
         if (awarded) more.append(awarded);
         else if (!fallback) more.append(node('h4', session.jaunt.keepsake.title), node('p', session.jaunt.keepsake.text));
-        note.append(head, more);
+        note.append(head, ways, more);
         const check = checkDraft && renderUnderstandingCheck(doc, understandingQuestions(session, { placeOf: stop => destinations?.byId?.(stop.destination?.kind, stop.destination?.id)?.label }), checkDraft,
           { title: session.jaunt.title, year: session.jaunt.year ?? session.year });
         if (check) note.append(check);
