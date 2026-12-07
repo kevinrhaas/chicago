@@ -10673,14 +10673,16 @@ for (const [label, viewport, touch] of [
     });
     // T-2942: by default the tag is docked under the address, in the card's own case with an
     // AHEAD label; under the crosshair (Settings › Show) it is T-2627's mono caps.
-    check(`${label}: resting the reticle on a building shows its name and distance, with an Inspect key (T-2627; docked under the address by default, T-2942)`,
+    check(`${label}: resting the reticle on a building shows its name and distance (T-2627; docked under the address by default, T-2942; no Inspect key since 2026-12-07)`,
       tagShown.shown && tagShown.current === 'sauganash_hotel' && /^[^_]+ · \d+ (ft|yd|m)$/.test(tagShown.text)
       && (tagShown.place === 'right'
         ? tagShown.docked === 'instrument-below' && tagShown.upper === 'none' && /Ahead/.test(tagShown.label)
         : tagShown.upper === 'uppercase')
       // Visible keys only: the column also holds keys that stay hidden until needed, like
       // T-3404's Stop following.
-      && tagShown.visible.length <= 2 && tagShown.visible.includes('btn-inspect') && tagShown.fly,
+      // Kevin 2026-12-07: no on-screen Inspect key any more (E, the A button, a tap on the tag
+      // and Examine in the Interact menu all inspect), so the column never shows one.
+      && tagShown.visible.length <= 2 && !tagShown.visible.includes('btn-inspect') && tagShown.fly,
       JSON.stringify(tagShown));
     if (tagShown.shown) {
       // T-2736: the tag holds 3 s, then fades and stays gone for that building. On a runner
@@ -10806,14 +10808,15 @@ for (const [label, viewport, touch] of [
           api.targetTag.setEnabled(false); api.targetTag.setEnabled(true); api.target.invalidate();
           await wait(1500);
           out[place] = { drawn: drawn(), current: api.targetTag.current?.id ?? null,
-            inspect: !document.getElementById('btn-inspect').hidden };
+            // Kevin 2026-12-07: the Inspect key is gone; E and Examine inspect, nothing to keep.
+            inspect: !document.getElementById('btn-inspect') };
         }
         box.checked = true; box.dispatchEvent(new Event('change', { bubbles: true }));
         pick('s-look-tag-place', 'right');
         return out;
       });
       const offEverywhere = ['right', 'centre', 'bottom'].every((p) => hidesTag[p] && !hidesTag[p].drawn && (!hidesTag[p].current || hidesTag[p].inspect));
-      check(`${label}: the docked look-at tag is gone once it fades, and Settings › Show › Name of what you look at, off, hides it in every place with the Inspect key kept (T-2975)`,
+      check(`${label}: the docked look-at tag is gone once it fades, and Settings › Show › Name of what you look at, off, hides it in every place (T-2975)`,
         hidesTag.shownDrawn && !hidesTag.fadedDrawn && hidesTag.saved === false && offEverywhere
         && ['right', 'centre', 'bottom'].some((p) => hidesTag[p].current), JSON.stringify(hidesTag));
       // <<< T-2975
