@@ -11,7 +11,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  createTimeStream, eligibleYears, pickCaption, FAST_LIMIT, SLOW_LIMIT, HOLD_MS, SLOW_AFTER_MS,
+  createTimeStream, eligibleYears, pickCaption, drawDeck, FAST_LIMIT, SLOW_LIMIT, POOL_SLOW_LIMIT, DRAW_COUNT,
+  HOLD_MS, SLOW_AFTER_MS,
 } from '../renderers/web/js/time-stream.js';
 import { createArrival, easeInOut, reducedProgress, yearForProgress } from '../renderers/web/js/arrival.js';
 
@@ -20,6 +21,17 @@ const deckDir = path.join(here, '../data/timestream');
 const decks = Object.fromEntries(readdirSync(deckDir).filter(f => f.endsWith('.json'))
   .map(f => [f.replace('.json', ''), JSON.parse(readFileSync(path.join(deckDir, f), 'utf8'))]));
 assert.deepEqual(Object.keys(decks).sort(), ['1812', '1835', '1871', '1904'], 'one deck per destination');
+
+/** A seeded random in [0, 1) (mulberry32), so a draw is the same on every run of the test. */
+function seeded(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 /** A fake clock and timer queue, so a 60-second trip runs in a millisecond. */
 function clock() {
@@ -56,14 +68,14 @@ function device() {
 
 /** Roll the ticker the way arrival.js does — the eased year at each frame, never back up —
  * over `seconds`, and record each caption with the ticker year it showed on. */
-function trip(deck, { seconds, reduced = false, forecastLeft = null, scene }) {
+function trip(deck, { seconds, reduced = false, forecastLeft = null, scene, seed = 1 }) {
   const c = clock();
   const d = device();
   const handlers = {};
   const boot = { on: (type, fn) => { (handlers[type] ||= []).push(fn); } };
   const forecast = forecastLeft == null ? null : { remaining: at => Math.max(0.25, forecastLeft - at / 1000) };
   const ts = createTimeStream({ el: d.el, sayEl: d.sayEl, boot, forecast, currentYear: 2026,
-    now: c.now, wait: c.wait, cancel: c.cancel, fetcher: null });
+    now: c.now, wait: c.wait, cancel: c.cancel, fetcher: null, random: seeded(seed) });
   ts.setDeck(deck);
   const target = Number(scene);
   const shows = [];
@@ -120,17 +132,62 @@ function trip(deck, { seconds, reduced = false, forecastLeft = null, scene }) {
   assert.equal(late.state.count, 0, 'a caption started 0.3 s before landing');
 }
 
+// Kevin, 2026-12-07: every deck carries a pool, 1904's in the hundreds, and each load draws
+// its own set from captions and pool together.
 for (const [scene, deck] of Object.entries(decks)) {
-  const years = new Set(deck.captions.map(c => c.year));
-  for (const [label, opts, cap] of [
+  assert.ok(Array.isArray(deck.pool) && deck.pool.length >= 20, `${scene}: a pool to draw from`);
+}
+assert.ok(decks['1904'].pool.length >= 200, `1904 holds hundreds of events (${decks['1904'].pool.length})`);
+for (const [scene, deck] of Object.entries(decks)) {
+  const target = Number(scene);
+  const known = new Map([...deck.captions, ...deck.pool].map(c => [`${c.year}|${c.text}`, c]));
+  const draws = [1, 2, 3, 4, 5].map(seed => drawDeck({ captions: deck.captions, pool: deck.pool, target, present: 2026,
+    random: seeded(seed) }));
+  for (const [k, drawn] of draws.entries()) {
+    const where = `${scene} draw ${k + 1}`;
+    assert.ok(drawn.length >= 8 && drawn.length <= DRAW_COUNT, `${where}: ${drawn.length} drawn`);
+    assert.equal(new Set(drawn.map(c => c.year)).size, drawn.length, `${where}: two events on one year`);
+    assert.deepEqual(drawn.map(c => c.importance).sort((a, b) => a - b), drawn.map((_, i) => i + 1), `${where}: ranks are 1..n`);
+    for (const c of drawn) {
+      assert.ok(c.year > target && c.year < 2026, `${where}: ${c.year} is outside the trip (the ticker starts on 2026)`);
+      assert.ok(known.has(`${c.year}|${c.text}`), `${where}: ${c.year} ${c.text} is not in the deck`);
+    }
+  }
+  // It varies: five loads do not draw the same set.
+  assert.ok(new Set(draws.map(d => d.map(c => c.text).join('|'))).size >= 4, `${scene}: the draws do not vary`);
+  // Same seed, same draw: the randomness is the only thing that changes it.
+  assert.deepEqual(drawDeck({ captions: deck.captions, pool: deck.pool, target, present: 2026, random: seeded(7) }),
+    drawDeck({ captions: deck.captions, pool: deck.pool, target, present: 2026, random: seeded(7) }));
+}
+{
+  // 1904's stream starts at once: the first stretch of the trip always has an event drawn
+  // within a few years of the present, where the eased ticker lingers.
+  const span = 5;
+  for (let seed = 1; seed <= 30; seed++) {
+    const drawn = drawDeck({ captions: decks['1904'].captions, pool: decks['1904'].pool, target: 1904, present: 2026,
+      random: seeded(seed) });
+    assert.equal(drawn.length, DRAW_COUNT, `1904 seed ${seed}: a full draw`);
+    assert.ok(drawn[0].year > 2026 - span, `1904 seed ${seed}: the newest pick is ${drawn[0].year}`);
+  }
+  // No pool: the deck is exactly its captions, as before.
+  const k = clock();
+  const plain = createTimeStream({ currentYear: 2026, now: k.now, wait: k.wait, cancel: k.cancel, fetcher: null });
+  assert.equal(plain.setDeck({ ...decks['1904'], pool: [] }), decks['1904'].captions.length);
+  assert.equal(plain.state.slowCap, SLOW_LIMIT);
+}
+
+for (const [scene, deck] of Object.entries(decks)) {
+  for (const [label, opts, fixedCap] of [
     ['fast', { seconds: 4 }, FAST_LIMIT],
     ['fast, slow forecast', { seconds: 6, forecastLeft: 30 }, FAST_LIMIT],
-    ['slow', { seconds: 75, forecastLeft: 80 }, SLOW_LIMIT],
-    ['slow, no forecast', { seconds: 75 }, SLOW_LIMIT],
+    ['slow', { seconds: 75, forecastLeft: 80 }, null],
+    ['slow, no forecast', { seconds: 75, seed: 3 }, null],
     ['reduced motion, fast', { seconds: 4, reduced: true }, FAST_LIMIT],
-    ['reduced motion, slow', { seconds: 75, reduced: true }, SLOW_LIMIT],
+    ['reduced motion, slow', { seconds: 75, reduced: true, seed: 5 }, null],
   ]) {
     const { ts, shows, durations, spoken, d } = trip(deck, { ...opts, scene });
+    const cap = fixedCap ?? POOL_SLOW_LIMIT;
+    const years = new Set(ts.state.drawn);
     const where = `${scene} ${label}`;
     assert.ok(shows.length <= cap, `${where}: ${shows.length} captions shown, the cap is ${cap}`);
     assert.equal(new Set(shows.map(s => s.year)).size, shows.length, `${where}: a caption showed twice`);
@@ -149,6 +206,7 @@ for (const [scene, deck] of Object.entries(decks)) {
     assert.equal(ts.state.stopped, true, `${where}: ready did not stop the stream`);
     if (label === 'slow' || label === 'slow, no forecast') {
       assert.ok(shows.length > FAST_LIMIT, `${where}: a slow trip showed only ${shows.length}`);
+      if (scene === '1904') assert.ok(shows.length > SLOW_LIMIT, `${where}: a slow 1904 trip showed only ${shows.length}`);
     }
     if (label === 'fast') assert.ok(shows.length >= 1, `${where}: a 4 s trip showed nothing`);
   }
@@ -160,7 +218,7 @@ for (const [scene, deck] of Object.entries(decks)) {
   const d = device();
   const ts = createTimeStream({ el: d.el, sayEl: d.sayEl, currentYear: 2026, now: c.now, wait: c.wait,
     cancel: c.cancel, forecast: { remaining: () => 100 }, fetcher: null });
-  ts.setDeck(decks['1904']);
+  ts.setDeck({ ...decks['1904'], pool: [] });
   for (const y of [1977, 1975, 1965, 1962, 1945, 1936, 1932, 1923, 1918, 1910, 1908]) {
     c.advance(HOLD_MS + 1);
     ts.passYear(y);
@@ -216,4 +274,4 @@ for (const [scene, deck] of Object.entries(decks)) {
 }
 
 assert.equal(easeInOut(0.5), 0.5);
-console.log('TIME-STREAM PASS — shown only as passed, ~5 s, once each; fast ≤ 3, slow ≤ 8, reduced motion and ready hold');
+console.log(`TIME-STREAM PASS — shown only as passed, ~5 s, once each; fast ≤ 3, slow ≤ ${POOL_SLOW_LIMIT} from a fresh draw each load; reduced motion and ready hold`);

@@ -538,6 +538,15 @@ export function* growHairSteps({ hair, skin = null, root, style, lod, seed = 'pe
       if (!piece) continue;
       const wasExact=piece.exact;
       const balanced = name==='photo_facial'||/^(moustache|beard|side_whiskers)/.test(name);
+      // The visitor's own whiskers (`fine_facial`, humans.js; Kevin 2026-12-07 "i have mustache
+      // selected in the character builder and i dont see a mustache"): a broad-card piece of the
+      // town's grown as the photographed beards are (beard_full_1904's recipe), in the same place,
+      // as fine hairs, more of them, each turned its own way and some standing further off the
+      // skin, thinning at the edges, so it reads as hair up close on the creator's stage.
+      if (style.fine_facial && name !== 'photo_facial' && balanced && piece.width_mm > 1.2) piece = { ...piece,
+        width_mm: .8, density_width_mm: .8, cover: piece.cover * 2.2, spread: .4, curl: .35, jitter_deg: 22, loft: .8,
+        lift_mm: { root: piece.lift_mm.root, tip: piece.lift_mm.tip * 1.25 },
+        feather_cm: piece.feather_cm ?? { top: .35, bottom: .45, out: .5 } };
       // A common grooming envelope, including older styles that previously
       // selected whole triangles. Fine strands vary; the two halves' volume
       // and density should not be independent random accidents.
@@ -1230,7 +1239,7 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
     const coverage = dressScalpCoverage(hair, { root, cut: HAIR_CUTS[style.cut], colour, baseline: !style.no_scalp });
     return coverage ? { mesh: null, face: null, grown: { scalp: 0, facial: {} }, style, runtime: null, dispose: coverage.dispose } : null;
   }
-  const key = `${person ?? 'anon'}|${lod}|${style.cut}|${(style.facial ?? []).join('+')}|${style.tail_cm ?? 0}${style.no_scalp ? '|grown' : ''}${style.photo_facial?'|photo:'+photo.id:''}`;
+  const key = `${person ?? 'anon'}|${lod}|${style.cut}|${(style.facial ?? []).join('+')}|${style.tail_cm ?? 0}${style.no_scalp ? '|grown' : ''}${style.photo_facial?'|photo:'+photo.id:''}${style.fine_facial?'|fine':''}`;
   let cache = built.get(hair.geometry);
   if (!cache) {
     cache = new Map();
@@ -1354,6 +1363,9 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
   if (budgeted) runtime?.enable(false);
   let disposed = false;
   return { mesh: mesh ?? face, face, grown: entry.grown, style, runtime,
+    // A hat just taken off or put on (person-portrait.js: the creator's Hair bare-headed) is
+    // looked for at the next frame drawn, not up to 30 frames on: a portrait draws one frame.
+    rehat() { frame = 0; },
     dispose() {
       if (disposed) return; disposed = true;
       runtime?.dispose(); material.dispose(); faceMaterial?.dispose();

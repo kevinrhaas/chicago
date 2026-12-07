@@ -71,7 +71,7 @@ import { toggleByGrade, restoreLooks, applyPreset } from './confidence-presets.j
 import { createConfidenceLegend } from './confidence-legend.js';
 import { createIntent, createBackendSwitch } from './controls/intent.js';
 import { createPointerLockBackend, isTyping } from './controls/pointerlock.js';
-import { createDesktopKeyCapture } from './controls/keyboard.js';
+import { createDesktopKeyCapture, createWalkRelease } from './controls/keyboard.js';
 import { createTouchBackend, prefersTouch } from './controls/touch.js';
 import { createGamepadBackend } from './controls/gamepad.js';
 import { controller } from './controls/controller-profile.js';
@@ -140,6 +140,7 @@ import { suitWords, bodyOf } from './human-menswear.js'; // T-3553: a man's card
 import { createHouseBarriers, BARRIER_STAND_M } from './house-barriers.js';
 import { createInteractions, createInteractKey, actionStyle, isDoorAction } from './interact.js';
 import { createUseOutline } from './use-outline.js';
+import { createFrameFaults } from './frame-faults.js'; // T-4052
 import { createMetFoundWatch, placeIndex, sceneTitle, metFound } from './met-found.js';
 import { createFollow } from './follow.js';
 import { createPeopleLook } from './people-look.js';
@@ -158,6 +159,7 @@ import { setCanvasRelease, canvasReleaseState } from './canvas-release.js'; // T
 import { t, applyStrings, LANG } from './strings/index.js';
 import './strings/arrival.js';
 import './strings/navigator.js'; // T-3571: the mute keys' titles
+import './strings/frame-faults.js'; // T-4052
 import { createFlags } from './flags.js';
 import { createWeatherView, isWeatherSetting } from './weather-view.js';
 import { createFortGates, gatesOnRoute } from './fort-gates.js';
@@ -2120,7 +2122,8 @@ api.arrival = arrival;
 // Start alongside scene loading; optional presentation never joins the ready barrier.
 if (YEAR === '1835') void arrival.content?.load(new URL('loading/statuses.json', resolveBases().dataBase));
 // T-2611: the time-stream captions — this destination's deck of landmark years, shown as
-// the ticker passes each (3 at most on a fast load, up to 8 on a slow one). Optional:
+// the ticker passes each (3 at most on a fast load, up to 8 on a slow one; a deck with a
+// pool draws a fresh set each load and may show more on a slow one). Optional:
 // the fetch never joins the ready barrier, and no deck simply shows no caption.
 // T-2612: YEARS TO GO, the four named lamps and the log, over the same boot.
 api.telemetry = createTelemetry({ boot: bootController, targetYear: Number(YEAR) || 1835,
@@ -2129,7 +2132,7 @@ api.telemetry = createTelemetry({ boot: bootController, targetYear: Number(YEAR)
 api.timeStream = createTimeStream({ boot: bootController, forecast: bootForecast,
   el: document.getElementById('arrival-timestream'), sayEl: document.getElementById('arrival-timestream-say'),
   tapeEl: document.getElementById('arrival-tape'), onShow: caption => api.portal?.caption(caption),
-  onDeck: deck => api.telemetry?.setDeck(deck) });
+  onDeck: deck => api.telemetry?.setDeck(deck), target: Number(YEAR) || null });
 void api.timeStream.load(new URL(`timestream/${YEAR}.json`, resolveBases().dataBase));
 bootController.on('ready', () => { try { sessionStorage.setItem(`c4d.loading.build.${YEAR}`, VERSION); } catch { /* optional */ } });
 bootController.on('ready', () => crashGuard.live());
@@ -5301,7 +5304,10 @@ async function boot() {
     const person = await loadVisitorPerson({ dataBase: bases.dataBase, assetBase: bases.assetBase, storage: safeStorage(),
       account: api.signIn?.account ?? null, tier: () => api.humans?.tier ?? detailLevel });
     api.person = person;
-    const portrait = createPersonPortrait({ renderer, humans: () => api.humans ?? null, person, lod: 1 });
+    const portrait = createPersonPortrait({ renderer, humans: () => api.humans ?? null, person,
+      // The near level (Kevin, 2026-12-07: whiskers and cuts as photographed, up close on the
+      // creator's stage): its full head of strands and whiskers. The Light tier keeps the lighter one.
+      lod: () => ((api.humans?.tier ?? detailLevel) === 'light' ? 1 : 0) });
     api.personPortrait = portrait;   // its stats() for the QA run: builds and renders, and their time
     api.personSettings = wirePersonSettings({ doc: document, person, year: YEAR, portrait, tints: COMPLEXION_TINT, eyes: EYE_COLOUR,
       photoTown: { humans: () => api.humans, position: () => walker.state, year: YEAR, storage: safeStorage() } });
@@ -6256,6 +6262,17 @@ async function boot() {
     if (e.pointerType === 'touch') backends.activate(touch);
     else if (e.pointerType === 'mouse') backends.activate(pointerlock);
   }, { capture: true });
+  // The owner, 2026-12-07 ("no control and could not get it back"): a walking key lets go of
+  // a held card, as Esc or a click on the town does (T-2954), and is the first step. Ahead of
+  // the capture below, which then sees the town's key (controls/keyboard.js createWalkRelease).
+  window.addEventListener('keydown', createWalkRelease({
+    enabled: () => !gateOpen && !xrMode?.presenting && !windowMode?.on,
+    held: () => { try { return !!popup.openId || inspectingByHand(); } catch { return false; } }, // still booting
+    release: () => {
+      if (popup.openId) { popup.close(); return true; }
+      return dismissWalkUpCard(); // back to where the Navigator was, without taking focus
+    },
+  }), { capture: true });
   // T-3658: rail arrows and native button keys belong to the focused UI, before
   // its own bubbling handler runs. An open Navigator does not stop world keys.
   window.addEventListener('keydown', createDesktopKeyCapture({
@@ -11091,6 +11108,13 @@ async function boot() {
     residentWalk.step();
     blackbox.tick();
   }
+  // T-4052: a frame that throws is dropped, never the loop (frame-faults.js).
+  const frameFaults = createFrameFaults({
+    log: (entry) => blackbox.log('frame-fault', entry),
+    rethrow: (err) => setTimeout(() => { throw err; }, 0),
+    stuck: () => hud.say(t('frame-faults.stuck')),
+  });
+  api.frameFaults = frameFaults;
   frameLoop = (t) => {
     if (contextPaused) return;
     try {
@@ -11105,10 +11129,15 @@ async function boot() {
       applyGovernor();
       tick();
       governor.frameDrawn(t, cameraMoved() || weakOverlook(), { carried: visitorCarried });
+      frameFaults.ok();
     } catch (err) {
-      renderer.setAnimationLoop(null);
-      if (bootController.readyAt === null) rejectFirstFrame(err);
-      else throw err;
+      if (bootController.readyAt === null) { renderer.setAnimationLoop(null); rejectFirstFrame(err); return; }
+      // The owner, 2026-12-07 (1904 Go to the Grey house; an 1871 jaunt walk): "it totally
+      // froze", the menus still working. One throw in a frame used to stop the loop for good:
+      // the town stood still behind live buttons and no crash card came. Now a faulty frame is
+      // dropped and the next one is drawn; each new fault is still thrown (a page error, for the
+      // black box and the smoke) once, and a run of them says so (frame-faults.js).
+      frameFaults.fail(err);
     }
   };
   if (!contextPaused) renderer.setAnimationLoop(frameLoop);

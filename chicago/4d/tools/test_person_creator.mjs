@@ -36,8 +36,18 @@ ok(/gl\.bindBuffer\(gl\.PIXEL_PACK_BUFFER, null\);\s*const fence/.test(pp), 'the
 ok(/targets\.get\(size\)/.test(pp) && (pp.match(/new THREE\.WebGLRenderTarget/g) ?? []).length === 1, 'one render target a size, made once');
 ok(/PREVIEW_PERSON_ID = `\$\{VISITOR_PERSON_ID\}:preview`/.test(pp) && /personId: PREVIEW_PERSON_ID/.test(pp),
   'a preview is built under a row of its own, never the visitor\'s');
-ok(/function forget\(\) \{\s*gen\+\+;/.test(pp) && /if \(g !== gen \|\| held \|\| closed \|\| tier !== detail\(\)\) \{ await retire\(actor\);/.test(pp),
+ok(/function forget\(\) \{\s*gen\+\+;/.test(pp) && /if \(g !== gen \|\| held \|\| closed \|\| tier !== detail\(\)( \|\| level !== levelOf\(\))?\) \{ await retire\(actor\);/.test(pp),
   'a figure built for a choice changed while it built is let go, not kept as the person (Randomize pressed twice)');
+// Kevin 2026-12-07 ("i have mustache selected in the character builder and i dont see a mustache in
+// preview"): the stage's figure leaves the town's hair budget before its body (and so its strand hair:
+// the cut's strands and the whiskers) is built, or its hair is grown switched off and never admitted.
+ok(/actor\.hairBudget\?\.unregister\(actor\);\s*actor\.hairBudget = null;[\s\S]{0,200}await actor\.setLod\(level\)/.test(pp),
+  'the portrait\'s figure is out of the town\'s hair budget before it is built: its strands and whiskers are drawn');
+ok(/function bareHead\(actor, bare\)/.test(pp) && (pp.match(/bareHead\(actor, /g) ?? []).length >= 3 && /rehat\?\.\(\)/.test(pp),
+  'the portrait can draw the head bare, the strands under the hat looked for again');
+const pcs = read('renderers/web/js/person-creator.js');
+ok(/const bare = \(\) => tab === 'hair';/.test(pcs) && /`cut:\$\{c\.id\}`[^\n]*bare: true/.test(pcs) && /`facial:\$\{f\.id\}`[^\n]*bare: true/.test(pcs),
+  'on Hair the person, the cuts and the whiskers are drawn with the hat off');
 ok(/function turnTo/.test(pp) && /while \(wanted\)/.test(pp), 'a drag draws only the newest turn');
 ok(!/<link[^>]+person-creator\.css/.test(read('renderers/web/index.html')), 'the creator\'s styles load with it, not with the page');
 const pc = read('renderers/web/js/person-creator.js');

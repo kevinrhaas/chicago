@@ -30,6 +30,9 @@ on:
       - 'chicago/4d/data/sidecars/*/jaunts/**'
       - 'chicago/4d/renderers/web/js/narration.js'
       - 'chicago/4d/data/tales/**'
+      - '.github/workflows/chicago-4d-narration.yml'
+      - 'chicago/4d/tools/narrate_jaunts.mjs'
+      - 'chicago/4d/tools/speak_numbers.mjs'
   workflow_dispatch:
     inputs:
       mode:
@@ -91,6 +94,7 @@ jobs:
             /chicago/4d/renderers/web/js/street-talk.js
             /chicago/4d/renderers/web/js/tales.js
             /chicago/4d/renderers/web/js/asks.js
+            /chicago/4d/renderers/web/js/sound-walls.js
             /chicago/4d/data/tales/
             /chicago/4d/renderers/web/js/hoof-contact-events.js
       - uses: actions/setup-node@v4

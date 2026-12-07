@@ -1,4 +1,15 @@
 export const CHANGELOG = [ // newest first
+  { v: 3625, ts: '2026-12-07T19:07:42.026Z', date: 'Dec 7, 2026, 1:07 PM CT', title: 'Whiskers and haircuts show in the character creator', kind: 'fix',
+    items: [
+      'Moustache, side whiskers and short beard now show in the creator, its pictures and in the saddle in town, as fine hair.',
+      'On Hair your person takes their hat off, so each cut can be seen.',
+      'Auto no longer gives a clean-shaven person a face photographed with a moustache.',
+    ] },
+  { v: 3624, ts: '2026-12-07T19:07:42.026Z', date: 'Dec 7, 2026, 1:07 PM CT', title: 'The 1904 time-stream fills with Chicago history, new each trip', kind: 'feature',
+    items: [
+      'On the way to 1904 the stream draws from over 200 real Chicago events, 1905 to today, so no two trips read alike.',
+      '1812, 1835 and 1871 each draw from their own century\'s events too.',
+    ] },
   { v: 3623, ts: '2026-12-07T18:22:22.594Z', date: 'Dec 7, 2026, 12:22 PM CT', title: 'Jaunts fly in over the town; guides wait for you', kind: 'fix',
     items: [
       'A jaunt always rises and circles in to its first stop while the opening is read, however close you start.',
