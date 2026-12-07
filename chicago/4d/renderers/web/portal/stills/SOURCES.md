@@ -16,4 +16,10 @@ The 1893 preview uses Raymond & Whitcomb’s April 1893 map of the fairgrounds a
 held by the University of Chicago Library. The two WebP images show a portion of the
 public-domain sheet. [Map of the World’s Columbian Exposition grounds and vicinity](https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-2W95-1893-R2.html)
 
+The 1933 preview uses an April 1933 Sanborn Map Company plan, *A Century of Progress
+International Exposition, Burnham Park, Chicago, Ill.*, view 2 of 5 (`01790_1933-0002.jp2`).
+`1933.webp` and `1933-800.webp` show the fair lagoon and Hall of Science from the same crop.
+Credit Library of Congress, Geography and Map Division, Sanborn Maps Collection.
+[Exact scan view](https://www.loc.gov/resource/g4104cm.g017901933/?sp=2) · [Public-domain collection rights](https://www.loc.gov/collections/sanborn-maps/about-this-collection/rights-and-access/)
+
 `tools/test_launch_page.mjs` holds each still under 90 KB and fails on a still no tile uses.

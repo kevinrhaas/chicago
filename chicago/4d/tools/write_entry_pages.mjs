@@ -81,7 +81,10 @@ export function sharedDoor(html, baseHref) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>4D Chicago</title>
 ${icon}
-<style>body{background:#16150f;color:#eee;font:16px system-ui;margin:2rem}a{color:#e8b45a}</style>
+<style>body{background:#16150f;color:#eee;font:16px system-ui;margin:2rem}a{color:#e8b45a}
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+</style>
 </head><body>
 <p id="entry-status" role="status">Opening the city…</p>
 <a id="entry-fallback" hidden>Open the city</a>
@@ -119,6 +122,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       + '<link rel="stylesheet" href="./css/walk.css">\n</head><body></body></html>';
     const d = door(html, '../walk/');
     if (!/<head>\n<base href="\.\.\/walk\/">\n<meta charset/.test(d)) fail('the <base> is not the first child of <head>');
+    const initialHead = sharedDoor(html, '../walk/').split('</head>', 1)[0];
+    if (!initialHead.includes('@view-transition { navigation: auto; }')) fail('the initial year door must opt in to navigation transitions');
+    if (!initialHead.includes('@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }')) {
+      fail('the initial year door must disable navigation transitions for reduced motion');
+    }
     let threw = false;
     try { door(d, 'walk/'); } catch { threw = true; }
     if (!threw) fail('a page that already carries a <base> was given a second one');

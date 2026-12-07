@@ -26,6 +26,7 @@ import { iconSvg } from './menu-icons.js';
 const MANIFEST = '__pack__.json';
 const PARALLEL = 6;
 const RETRY_MS = 8000;
+export const FAIR_PACK_BASE = '1904';
 
 /** What an update has to fetch and what it can delete; `have` (the rels the cache holds) refetches
  *  an entry the browser evicted. tools/write_year_packs.mjs --self-test tests this function. */
@@ -36,6 +37,24 @@ export function planUpdate(old, next, have = null) {
     fetch: next.files.filter(([rel, hash]) => had.get(rel) !== hash || (have && !have.has(rel))),
     drop: [...had.keys()].filter((rel) => !want.has(rel)),
   };
+}
+
+/** The fair manifests share their unchanged files with this build's full 1904 list.
+ * Keep the installed cache manifest in the existing full-list format. */
+export function expandYearPack(pack, base) {
+  if (!pack.delta) return pack;
+  const { delta, ...header } = pack;
+  if (!['1893', '1933'].includes(pack.year) || base?.year !== FAIR_PACK_BASE
+      || base.id !== delta.baseId || !Array.isArray(base.files))
+    throw new Error('The offline lists are from different builds. Try again in a few minutes.');
+  const files = new Map(base.files.map(row => [row[0], row]));
+  for (const index of delta.drop)
+    if (!files.delete(base.files[index]?.[0])) throw new Error('The offline file list has an invalid base entry.');
+  for (const row of delta.add) files.set(row[0], row);
+  const list = [...files.keys()].sort().map(rel => files.get(rel));
+  if (list.length !== header.count || list.reduce((bytes, row) => bytes + row[2], 0) !== header.bytes)
+    throw new Error('The offline file list is incomplete.');
+  return { ...header, files: list, ...(base.assetAliases ? { assetAliases: base.assetAliases } : {}) };
 }
 
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -153,9 +172,19 @@ export function createYearPack({ year, mount, base = document.baseURI, dev = fal
 
   /** The published list. Cache-busted, so a CDN copy older than the files it lists cannot answer. */
   async function publishedPack() {
-    const res = await fetch(url(`packs/${year}.json?t=${Date.now()}`), { cache: 'no-store' });
-    if (!res.ok) throw new Error(`no pack for ${year} (${res.status})`);
-    return res.json();
+    const load = async (which, stamp) => {
+      const res = await fetch(url(`packs/${which}.json?t=${stamp}`), { cache: 'no-store' });
+      if (!res.ok) throw new Error(`no pack for ${which} (${res.status})`);
+      return res.json();
+    };
+    // A deploy between the two reads may pair lists from different builds.
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      const stamp = Date.now();
+      const pack = await load(year, stamp);
+      if (!pack.delta) return pack;
+      const base = await load(FAIR_PACK_BASE, stamp);
+      if (base.id === pack.delta.baseId || attempt === 3) return expandYearPack(pack, base);
+    }
   }
 
   /** Fetch what `next` adds over the installed pack and over `put`, the files this download

@@ -12436,6 +12436,14 @@
       "kind": "generated",
       "terrain_epoch": "e1893_jackson_park"
     },
+    "terrain__e1933_burnham_park.glb": {
+      "baked_ao": false,
+      "bytes": 7505292,
+      "generator": "generators/fair_terrain_emit.py",
+      "inputs_sha256": "bd1f903fd785d7c094c6f3ee9fba32c59cdaa3b3ec01a7a33113f50d86cad7bf",
+      "kind": "generated",
+      "terrain_epoch": "e1933_burnham_park"
+    },
     "third_avenue_primary_1871__school_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
@@ -12805,6 +12813,14 @@
       "inputs_sha256": "db70b6789d3aa7443ee149c3099600a010d8d82adb106116f1fad576da1d44ab",
       "kind": "generated",
       "terrain_epoch": "e1893_jackson_park"
+    },
+    "water__e1933_burnham_park.glb": {
+      "baked_ao": false,
+      "bytes": 1484,
+      "generator": "generators/fair_terrain_emit.py",
+      "inputs_sha256": "bd1f903fd785d7c094c6f3ee9fba32c59cdaa3b3ec01a7a33113f50d86cad7bf",
+      "kind": "generated",
+      "terrain_epoch": "e1933_burnham_park"
     },
     "water_tower_grounds_1871__grounds_1867_1871.glb": {
       "archetype": "landmark_1871",
