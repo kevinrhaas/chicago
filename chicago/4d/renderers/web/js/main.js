@@ -212,7 +212,8 @@ import { isoOf as fireMapIsoOf, minutesOf as fireMapMinutesOf } from './fire-map
 import { loadModernStreets } from './modern-streets.js';
 import { resolveSharpness } from './sharpness.js';
 import { createFrameGovernor, GOVERNOR } from './frame-governor.js';
-import { isWeakDesktop, resolveAntialias, resolvePacing, describeDrawing } from './graphics-settings.js'; // T-3736
+import { createSharpen, sharpenWanted } from './sharpen.js';
+import { isWeakDesktop, resolveAntialias, resolvePacing, describeDrawing, resolveSharpen } from './graphics-settings.js'; // T-3736
 import { mountPacingRead } from './pacing-read.js';
 import { decide as deviceChoice, profileDevice, readCached as cachedDeviceProfile } from './device-profile.js';
 import { advanceGust, syncGustUniform } from './wind-gust.js';
@@ -2410,6 +2411,10 @@ async function boot() {
   };
   const governor = createFrameGovernor({ tier: detailLevel, weak: bootPacing === 'fast',
     enabled: bootPacing !== 'fixed', onChange: (state) => paintDrawing(state) });
+  // T-4038: a contrast-adaptive sharpen (sharpen.js) on a frame the governor draws below
+  // the Sharpness above, so the stretch to the window costs less of the town's detail.
+  const sharpen = createSharpen(renderer);
+  let sharpenOn = resolveSharpen(readStoredSettings().sharpen, params.get('sharpen'));
   function applySharpness(value) {
     if (value !== undefined) {
       graphicsQuality = value;
@@ -5498,6 +5503,8 @@ async function boot() {
         applyPacing(resolvePacing(hud.settings, weakDesktop));
       } else if (key === 'antialias') {
         paintDrawing();
+      } else if (key === 'sharpen') {
+        sharpenOn = resolveSharpen(value, params.get('sharpen'));
       } else if (key === 'detail') {
         crashGuard.chosen('detail');
         applyDetail(value);
@@ -10662,6 +10669,8 @@ async function boot() {
       // ghosted with the Confidence view on — that grade drawn see-through, last,
       // in a pass of its own (confidence.js § render).
       confidence.render(renderer, scene3d, camera);
+      if (sharpenWanted({ enabled: sharpenOn, scale: governor.scale, xr: renderer.xr.isPresenting })) sharpen.apply();
+      else sharpen.release();
       bootController.frameRendered();
       resolveFirstFrame();
     }
@@ -11017,6 +11026,10 @@ async function boot() {
     /** T-2555, HARNESS ONLY: force the governor's scale and pace, as a slow
      *  moving window would, so a GPU-less runner can ask what a rest does. */
     forceGovernor(state) { return governor.force(state); },
+    /** T-4038: the sharpen pass (sharpen.js) — `apply()` sharpens the canvas as drawn now,
+     *  `stats` its copy's size; `setSharpen(on)` is Settings' switch, for this page only. */
+    sharpen,
+    setSharpen(on) { sharpenOn = !!on; return sharpenOn; },
     /** T-2106. Let `step()` spread the flora rebuild as the animation loop
      *  does — for `tools/measure_walk_frames.mjs`, which times that loop. */
     setFloraSpread(on) { stepFloraSpread = !!on; return stepFloraSpread; },
@@ -11073,6 +11086,8 @@ async function boot() {
      *  cadence and whether the camera is moving. */
     governor: { get: () => ({ ...governor.state, ceiling: sharpnessCap, ratio: renderer.getPixelRatio() }),
       enumerable: true },
+    /** T-4038: whether the sharpen pass is switched on, and whether it ran on the last frame. */
+    sharpenState: { get: () => ({ on: sharpenOn, ...sharpen.stats }), enumerable: true },
     /** The ride in progress — phase, destination, distance left — live. */
     travelState: { get: () => travel?.state ?? { phase: 'idle' }, enumerable: true },
     /**

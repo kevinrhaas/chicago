@@ -20,7 +20,7 @@ import { GROUND_MODES, groundPace as groundOf, nextPace, moveView, travelModeFor
 import { jauntsFollowFrom } from './getting-there.js';
 import { versionBadge } from './structure-versions.js';
 import { wireSettingsApp, wireSettingsTabs, SOUND_DEFAULTS, soundLevelsFrom } from './settings-app.js';
-import { storedPacing, storedAntialias, resolvePacing, autoAntialias } from './graphics-settings.js';
+import { storedPacing, storedAntialias, resolvePacing, autoAntialias, resolveSharpen } from './graphics-settings.js';
 import { t as str } from './strings/index.js';
 import './strings/hud.js';
 import './strings/bugs.js';
@@ -54,6 +54,9 @@ const DEFAULT_SETTINGS = {
   // T-3736: Antialiasing — '' = Auto (off on a weak computer), 'on' or 'off'. Read when
   // the page is made, so a change shows on the next load.
   antialias: '',
+  // T-4038: Sharpen when softer — '' = never chosen (graphics-settings.js SHARPEN_DEFAULT),
+  // true or false the visitor's choice. Only acts on a frame drawn below the Sharpness above.
+  sharpen: '',
   // R-A1. The road-legibility aid is OFF by default and off is the frame that
   // shipped before it existed. It is a viewing accommodation, not an
   // alternative reconstruction — see streets.js § R-A1 and ROADMAP R-A1.
@@ -701,6 +704,28 @@ export function createHud({
       onSetting?.('pacing', settings.pacing);
       store(SET_KEY, JSON.stringify(settings));
     });
+  }
+  // T-4038: Sharpen when softer, a row under Antialiasing (built here for the 64 KiB door floor).
+  {
+    const aaRow = $('s-antialias')?.closest?.('.field');
+    if (aaRow && !$('s-sharpen')) {
+      const row = document.createElement('label');
+      row.className = 'field row check-field';
+      row.id = 'row-sharpen';
+      row.title = str('settings.graphics.sharpen.note');
+      const span = document.createElement('span');
+      span.textContent = str('settings.graphics.sharpen');
+      const box = document.createElement('input');
+      box.type = 'checkbox'; box.id = 's-sharpen';
+      box.checked = resolveSharpen(settings.sharpen);
+      box.addEventListener('change', () => {
+        settings.sharpen = box.checked;
+        onSetting?.('sharpen', settings.sharpen);
+        store(SET_KEY, JSON.stringify(settings));
+      });
+      row.append(span, box);
+      aaRow.after(row);
+    }
   }
   const aaSel = $('s-antialias');
   if (aaSel) {
