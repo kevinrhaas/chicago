@@ -290,7 +290,9 @@ export function wireSettingsSearch({ doc = globalThis.document, tabs = null, exp
     }
     for (const row of shown) {
       row.group.classList.add('set-hit-group');
-      row.group.setAttribute('data-set-tab-name', str(`settings.tab.${row.pane}`));
+      // The tab's name over the group, unless the group's heading already says it ("Sound").
+      const tab = str(`settings.tab.${row.pane}`);
+      if (fold(tab) !== fold(row.head?.textContent)) row.group.setAttribute('data-set-tab-name', tab);
       for (const el of row.els) el.classList.add('set-hit');
     }
     for (const row of rows) {
