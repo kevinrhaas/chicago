@@ -49656,3 +49656,23 @@ What is the book's, and what is ours:
 **Ticket:** T-4027.
 **Review:** Compare the banks with the registered plans and check dry footing at the Grand Basin, Stony Island entrance, Midway and Wooded Island viewpoints.
 **Recorded:** 2026-12-06 (T-4027).
+
+### L-1893-fair-neighborhood-routes — Streets and approaches around Jackson Park and the Midway
+
+**Decision:** Give the fairgrounds a neighborhood street layer and give visitors a legible route along the Midway. Period street names appear on the map and in the location readout.
+**What is inferred:** The street and rail centerlines follow the Raymond & Whitcomb fair-and-vicinity map corrected in April 1893. The period street grid supplies the 56th–67th Street neighborhood between Cottage Grove and Stony Island. The Midway's common spine approximates the passage through the mapped exhibits. The Union News and Raymond plans place the station approach on open ground beside the Transportation Building.
+**What is reconstructed:** The visible road band is 10.5 m, the Midway's walking band is 7 m, and the Illinois Central and elevated approach marks are 12 m and 4 m wide. These are visual markings. The railway bands lie on the terrain surface to show the alignment with colors distinct from the streets. A small dry margin clips ribbons at the terrain boundary and the banks. The station arrival stands at ground level near the mapped stairs.
+**How to resolve:** Register larger-scale right-of-way plans, block surveys, crossing profiles and station drawings for widths, grades, material and alignments at the crossings.
+**Ticket:** T-4041.
+**Review:** Walk the Midway east from Woodlawn Avenue and follow the historic street names. Visit the Jackson Park elevated station approach on foot.
+**Recorded:** 2026-12-06 (T-4041).
+
+### L-1893-stony-island-store-massing — Storefront background near the 57th Street fair entrance
+
+**Decision:** Represent the scale of the fair-era shop row at the 57th Street gate with low background volumes.
+**What is attested:** Sanborn volume 16 sheet 10 draws one-storey frame bays on the south side of 57th Street and the Stony Island return in 1895. The HABS survey associates the shop ranges with the 1893 fair. Local history documents the earlier construction of the shop rows.
+**What is inferred:** The fair-season shop bodies follow the registered 1895 outlines of the main ranges. The registration uses the printed scale and the fair map's street axis.
+**What is reconstructed:** The volumes use a 3.65 m height, a plain roof and subdued color. Storefront bays are simplified into rectangles, with the westernmost wedge trimmed inside the footprint.
+**Ticket:** T-4041.
+**Review:** Look for the low shop row outside the 57th Street gate and compare its size with the plan. A nearer view would need an opening-season elevation or photograph.
+**Recorded:** 2026-12-06 (T-4041).
