@@ -682,12 +682,14 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
             [[u1, va], [u1, vb], [u1 - .02, vb], [u1 - .02, va]], OUT);
         }
         if (tooth > 0) {
-          // The scallops: a rounded tab every 0.3 m below the valance.
-          const m = Math.max(2, Math.round((a1 - a0) / .3)), sw = (a1 - a0) / m, yb = yLow - vd;
+          // The scallops: a tab every 0.4 m below the valance, its foot narrower than its head (two
+          // triangles a face, which at the walk's distance reads as the photograph's rounded tabs and
+          // keeps within the 1871 Chromebook memory ceiling).
+          const m = Math.max(2, Math.round((a1 - a0) / .4)), sw = (a1 - a0) / m, yb = yLow - vd;
           for (let k = 0; k < m; k++) {
-            const x0 = a0 + k * sw, xm = x0 + sw / 2, x1 = x0 + sw, v = vAt(xm);
-            both([P(x0, yb, oFar), P(x1, yb, oFar), P(x1 - sw * .15, yb - tooth * .7, oFar), P(xm, yb - tooth, oFar), P(x0 + sw * .15, yb - tooth * .7, oFar)],
-              [[u1, v], [u1, v], [u1, v], [u1, v], [u1, v]], OUT);
+            const x0 = a0 + k * sw, x1 = x0 + sw, v = vAt(x0 + sw / 2);
+            both([P(x0, yb, oFar), P(x1, yb, oFar), P(x1 - sw * .25, yb - tooth, oFar), P(x0 + sw * .25, yb - tooth, oFar)],
+              [[u1, v], [u1, v], [u1, v], [u1, v]], OUT);
           }
         }
         // The cheeks: a triangle of canvas under each end of the slope, from the wall's head to the valance's foot.
@@ -855,7 +857,7 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
               const sill = y0 + sh * .2, head = sill + Math.max(.8, wh);
               const crown = head + (kStyle === 'round' ? ww / 2 : kStyle === 'segmental' ? ww * .2 : kStyle === 'hood' ? .34 : 0);
               const low = head - (head - sill) * .38;
-              for (const cx of centres) shade(cx - ww / 2 - .1, cx + ww / 2 + .1, crown + .12, low, O + .14, O + .9, .16, lite ? 0 : .06, 8);
+              for (const cx of centres) shade(cx - ww / 2 - .1, cx + ww / 2 + .1, crown + .12, low, O + .14, O + .9, .16, 0, 8);
             }
           }
         }
