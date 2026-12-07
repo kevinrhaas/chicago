@@ -49561,3 +49561,14 @@ What is the book's, and what is ours:
 **Ticket:** T-4025.
 **Review:** `renderers/web/js/city-weather-1871.js`, `renderers/web/js/city-context.js` (`retoneNeighbours`, the weathering wiring), `renderers/web/js/city-signs-1871.js` (`FAR_DISTRICTS`, `AWNINGS`, `buildFasciae`), `renderers/web/js/city-fronts.js` (`farShopFrames` awning, `farWallAds`), `renderers/web/js/river-front-1871.js` (`goodsPile`, `lumberPile`, `patchGoods`), `renderers/web/js/landmarks.js` (`groundMaterial` muddy fray), `renderers/web/js/photo-surfaces-1871.js` (the fill layer).
 **Recorded:** 2026-12-06 (T-4025).
+
+### L-1893-jackson-park-ground — Jackson Park and the Midway at fair season
+
+**Decision:** Give the first terrain preview a walkable surface from the Midway to the Jackson Park lake edge and through the main fairground precincts.
+**What is attested:** The Union News and Raymond & Whitcomb plans depict the fairgrounds and vicinity. The Park District drawing shows the relationships among the basins, islands and water crossings. Gottlieb describes the fair's open-ground and terrace grades.
+**What is reconstructed:** The registered plans supply the outline within the modeled window. A common grade represents open fairground, including the dry Midway. The signed terrain field derives its banks and submerged ground from the trace with a uniform short transition. The July Milwaukee gage provides a regional lake-stage proxy under the project's working vertical datum.
+**Covers:** `terrain.e1893_jackson_park.graded_ground`, `terrain.e1893_jackson_park.bank`, `terrain.e1893_jackson_park.lake_surface`, `terrain.e1893_jackson_park.lake_shelf`.
+**How to resolve:** Register dated finished-grade sheets and period soundings. Revisit the apron and canal joins when plans with finer survey control become available.
+**Ticket:** T-4027.
+**Review:** Compare the banks with the registered plans and check dry footing at the Grand Basin, Stony Island entrance, Midway and Wooded Island viewpoints.
+**Recorded:** 2026-12-06 (T-4027).

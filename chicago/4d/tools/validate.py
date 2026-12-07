@@ -6613,15 +6613,20 @@ def main() -> int:
 
     validate_schemas(sources, structures, scenes, rep)
 
-    # epoch intervals must not overlap
+    # Each geographic area has its own non-overlapping chronology.
     spans = []
     for e in epochs.values():
+        area = e.get("area", "chicago")
+        if not isinstance(area, str) or not SLUG.fullmatch(area):
+            rep.error("epochs", f"'{e['id']}' has an invalid area slug")
+            continue
         frm, to = parse_date(e.get("from", "")), parse_date(e.get("to", ""))
         if frm and to:
-            spans.append((frm, to, e["id"]))
-    for i, (f1, t1, id1) in enumerate(sorted(spans)):
-        for f2, t2, id2 in sorted(spans)[i + 1:]:
-            if f2 <= t1 and f1 <= t2:
+            spans.append((frm, to, e["id"], area))
+    ordered = sorted(spans)
+    for i, (f1, t1, id1, area1) in enumerate(ordered):
+        for f2, t2, id2, area2 in ordered[i + 1:]:
+            if area1 == area2 and f2 <= t1 and f1 <= t2:
                 rep.error("epochs", f"'{id1}' ({f1}..{t1}) overlaps '{id2}' ({f2}..{t2})")
 
     active = [e["id"] for e in epochs.values() if e.get("status") == "active"]

@@ -7246,6 +7246,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_packed_heightfields.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_palisade_side_gates.py": {
       "wrote": [],
       "wrote_ignored": []

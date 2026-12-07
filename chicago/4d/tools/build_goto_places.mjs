@@ -27,7 +27,7 @@
  *   node tools/build_goto_places.mjs --check    re-derive and compare; refuse a bad stand
  *   … --scene 1871                              one scene
  */
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,7 +36,6 @@ import { loadHeightfield, sceneOutlines, inPolygon } from './measure_anchors.mjs
 import { createTunnelWalk, frameOf } from '../renderers/web/js/tunnels-1871-walk.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SCENES = ['1812', '1835', '1871', '1904'];
 /** Metres a stand keeps from any wall. */
 export const CLEAR_M = 1.2;
 /** How far from a place a sidewalk stand may be before the ring search is tried too. */
@@ -503,7 +502,8 @@ export async function derive(scene) {
   const ids = new Set();
   for (const p of places) { if (ids.has(p.id)) bad.push([p.id, 'listed twice']); ids.add(p.id); }
   const inputs = {};
-  for (const rel of [...INPUTS[scene], 'tools/build_goto_places.mjs']) {
+  const sceneInputs = INPUTS[scene] ?? [`data/scenes/${scene}.json`];
+  for (const rel of [...sceneInputs, 'tools/build_goto_places.mjs']) {
     inputs[rel] = createHash('sha256').update(await readFile(path.join(ROOT, rel))).digest('hex').slice(0, 16);
   }
   const doc = {
@@ -517,7 +517,9 @@ const stable = (doc) => JSON.stringify(doc);
 async function main() {
   const args = process.argv.slice(2);
   const check = args.includes('--check');
-  const only = args.includes('--scene') ? [args[args.indexOf('--scene') + 1]] : SCENES;
+  const only = args.includes('--scene') ? [args[args.indexOf('--scene') + 1]]
+    : (await readdir(path.join(ROOT, 'data/scenes'))).filter(name => name.endsWith('.json'))
+      .sort().map(name => name.slice(0, -5));
   let failed = false;
   for (const scene of only) {
     const { doc, bad } = await derive(scene);
