@@ -9670,5 +9670,11 @@ step "The naked-eye star list holds its shape and its anchor stars (T-4032)" \
 step "1933 Sanborn registration and shore traces rederive from the dated readings (T-4039)" \
   python3 tools/register_century_progress_1933.py --check
 
+# T-4055, T-4057: an interior plan is checked against its own geometry and against the
+# outside the town already draws (storey bands and bay kinds, ported and cross-checked
+# with the Python generator); the anachronism gate keeps undated things out of a room.
+step "Interior plans hold their contract, answer the outside and pass the anachronism gate (T-4055, T-4057)" \
+  node --test tools/test_interiors_plan.mjs
+
 check_summary
 exit $CHECK_FAILED

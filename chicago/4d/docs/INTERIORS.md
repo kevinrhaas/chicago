@@ -1,0 +1,81 @@
+# Interiors — the plan contract
+
+**Owner, 2026-12-07:** walkable, interactive, photographic interiors for every building,
+1871 first and every scene year after it, kept fast in the browser. The programme is band
+7D of the queue (T-4055 to T-4100). This page is the contract an interior is written to
+(T-4055). Read it before writing a generator, a room recipe or a renderer that draws a room.
+
+## Three tiers
+
+| tier | what a visitor gets | grade |
+|---|---|---|
+| fake rooms | a lit room seen through every window of every building, drawn by a shader from a cubemap atlas of the room kinds (T-4076, T-4077) | `reconstructed` |
+| generated interiors | every building can be entered and walked: its plan is generated from its kit, footprint and storeys by the room library and the generator, seeded by its id (T-4062 to T-4084) | `reconstructed`, or `inferred` where an 1868-9 Sanborn sheet gives use, storeys and construction (T-4085) |
+| authored interiors | the landmarks' rooms built to their engravings and descriptions (T-4086 onward), under the image gate | `attested` where pictured |
+
+A building is ONE walkable space. Rooms are cells for drawing and lighting: a visitor sees
+from one room into the next through open portals, and the street only through windows and
+open doors.
+
+## The plan
+
+One JSON document per building, `schema: "interior-plan/1"`, generated at publish (rule 4:
+mesh from data by command) and shipped in the same 500 m tile packs as the town.
+`interiors/lib/plan.mjs` is the check; `interiors/samples/commercial_3_attached.plan.json`
+is a plan laid out by hand at the `commercial_3` template size that passes it.
+
+**Frame.** The same as the context kit's (`data/context/1871/kit.json`, `coordinates`):
+metres; `x` across the width, +X; `z` from the front wall at `-depth/2` to the back wall at
+`+depth/2` (the front faces −Z); `y` up from the base of the walls. Points are `[x, z]`.
+The renderer places the plan with the building's own sidecar transform, as it places the
+building (GLB-CONTRACT.md: placement comes from the sidecar).
+
+| field | meaning |
+|---|---|
+| `building`, `kit`, `year`, `library` | the building's id, its kit template, the scene year, and the room library the plan draws on (`rooms-1871`, `rooms-1835`, …) |
+| `attached` | the building stands in an attached row: its flank bays are party wall |
+| `footprint` | `width_m`, `depth_m`, `eave_m`, as the building record gives them |
+| `levels[]` | ground first: `index`, `floor_m` (above the base), `height_m` (floor to floor). Storey heights follow the exterior's own `storey_bands` |
+| `rooms[]` | `id`, `level`, `kind` (a room-library kind), `polygon` (simple, either winding, inside the footprint; L-shapes, bays and alcoves are polygons, not boxes), `ceiling` {`form`: flat, coved, sloped, mansard, vaulted, open_joists or void; `height_m`}, `spans_levels` for a double-height room |
+| `portals[]` | `id`, `kind`, `rooms` (two ids, or one and `"outside"`), `edge` (two points along a wall of each room), `sill_m`, `head_m`, `state` (open, closed, ajar, fixed), and `exterior` {`side`, `floor`, `bay`} when it answers an opening drawn outside |
+| `stairs[]` | `id`, `from` and `to` {`level`, `room`}, `polygon` (the flight's outline, inside the room at its foot and the room at its head, where the well is cut), `width_m`, `risers`, `tread_m` |
+| `slots[]`, `lamps[]`, `fittings[]` | what stands in a room: `id`, `room`, `at`, and `tags`, which the anachronism gate reads |
+| `grade`, `sources` | on the plan and on every room, portal and stair: `attested`, `inferred` or `reconstructed`; anything above `reconstructed` names sources that resolve in `data/sources/` |
+
+**Portal kinds.** `doorway`, `archway`, `sliding_doors` and `open` join rooms on one level
+and can be walked through; `street_door` is walked in from outside; `window` and
+`hoist_door` are seen through; `stair_well` and `void` join levels by sight; `blind` is a
+party-wall bay.
+
+**What the check refuses** (each a sentence naming the element): rooms that overlap on a
+level or leave the footprint; a room under 1.2 m²; a room that cannot be reached from a
+street door; a portal that is not along a wall of each room it joins, or narrower than its
+kind allows; a walked portal with a sill over 0.25 m or a head under 1.9 m; a stair that
+does not climb exactly one level, whose risers fall outside 0.14-0.22 m or treads outside
+0.22-0.34 m, whose run does not fit its outline, or whose foot or head is not inside its
+rooms; a flight standing over the flight below (headroom); a grade above `reconstructed`
+with no source; and, given the building's exterior, an opening drawn outside with no
+portal inside, or a portal that is not where the opening is drawn.
+
+## The outside, answered
+
+`interiors/lib/exterior.mjs` reads the same rules that draw the outside: `storeyBands` and
+`bayKind` are ports of `storey_bands` and `bay_kind` in `generators/city_context_emit.py`,
+and `tools/test_interiors_plan.mjs` holds them to the generator's answers for every kit
+template. `exteriorOpenings(template, building)` lists every bay of every storey with its
+kind and its edge, so every window seen from the street has its window inside, every shop
+front its glass and every door its doorway.
+
+## The anachronism gate (T-4057)
+
+`interiors/anachronisms/<year>.json` lists what may not stand in a room on that scene
+date, each entry with tags, the year it first existed, a grade, a reason and its sources.
+`interiors/lib/anachronism.mjs` refuses any slot, lamp or fitting carrying a listed tag.
+1871 starts with Eastlake furniture (1872), the telephone (1876) and the incandescent
+lamp (1879); the list grows with the room library, and only with a source that dates the
+thing. Lists for 1812, 1835 and 1904 come with their room sets (T-4099, T-4100).
+
+## Liberty
+
+Generated interiors are recorded as `L-interiors-generated-4055` in LIBERTIES.md: every
+room of a generated interior is `reconstructed` unless a source lifts it.
