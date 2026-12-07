@@ -1327,6 +1327,23 @@ export default {
   "jaunt.key": "Guíame a {place}",
   "jaunt.note": "Tú caminas; el camino se dibuja en el mapa. Siguiente parada retoma la historia allí."
  },
+ "readables": {
+  "kind.newspaper": "Periódico",
+  "kind.notice": "Aviso",
+  "kind.statute": "Ley impresa",
+  "kind.advert": "Anuncio",
+  "dated": "Fechado el {date}",
+  "close": "Cerrar el documento",
+  "read": "Leer",
+  "held": "El texto, tal como lo tenemos",
+  "source": "Fuente",
+  "picture": "Imagen",
+  "reading.transcription_mediated": "Leído en una transcripción de una página dañada. Su transcriptor completó las palabras entre [corchetes]; […] marca palabras perdidas.",
+  "reading.read_from_record": "Copiado palabra por palabra de nuestro registro de la fuente.",
+  "retold": "A una edad de lectura más joven, el texto se cuenta con palabras más sencillas: ese relato es nuestro, no del documento.",
+  "placed": "Dónde está aquí es una de nuestras libertades: nada lo registra en este lugar.",
+  "pictureNone": "No tenemos ninguna imagen de esto."
+ },
  "weather": {
   "title": "Tiempo",
   "mode": "Tiempo",

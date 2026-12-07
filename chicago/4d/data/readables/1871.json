@@ -1,0 +1,148 @@
+{
+ "_doc": "T-4033: the readable documents in this scene. Every word a reader card shows as the document's own is held, character for character, where its `from` points (a newspaper claim's reading, an issue's transcription lines, or a quotation inside a data/sources/ record); tools/readables.py --check refuses any that is not. `about`, `cite`, `levels` (plainer words for a younger reader) and the placement are ours: where each lies is liberty L-readables-4033. `at`, `normal`, `at_enu` and `facing_deg` are derived by tools/readables.py from the building's footprint and, for a wall, its archetype's doors and windows; do not hand-edit them.",
+ "scene": "1871",
+ "scene_date": "1871-10-08",
+ "liberty": "L-readables-4033",
+ "readables": [
+  {
+   "id": "tribune_1871_01_28_white_stockings",
+   "kind": "newspaper",
+   "title": "Grounds for the White Stockings, Chicago Tribune, 28 January 1871",
+   "source_id": "chicago_tribune_1871_01_28_base_ball_grounds",
+   "date": "1871-01-28",
+   "cite": "\"Grounds For The White Stockings.\" Chicago Tribune, 28 January 1871; read in Chicagology’s transcription (prefire237), the original page not seen.",
+   "reading": "transcription_mediated",
+   "about": "The winter news that the city’s ball club would play here, on the lake shore park. Only the two sentences the project holds are shown.",
+   "print": {
+    "style": "newspaper",
+    "head": [
+     "Grounds For The White Stockings."
+    ],
+    "from": {
+     "source": "chicago_tribune_1871_01_28_base_ball_grounds",
+     "field": "citation"
+    }
+   },
+   "excerpt": [
+    {
+     "text": "the lake shore park, lying between Randolph and Madison streets, for the purpose of base ball grounds for the White Stockings",
+     "where": "From the item",
+     "from": {
+      "source": "chicago_tribune_1871_01_28_base_ball_grounds",
+      "field": "locator"
+     },
+     "fragment": true,
+     "levels": {
+      "8-10": "the park by the lake, between two streets, as a ball field for the White Stockings"
+     }
+    },
+    {
+     "text": "The ground is 355 feet in width, and can be enclosed to double that length, if desired.",
+     "where": "From the item",
+     "from": {
+      "source": "chicago_tribune_1871_01_28_base_ball_grounds",
+      "field": "locator"
+     },
+     "levels": {
+      "8-10": "The field is 355 feet wide. A fence can go round it twice as long as that."
+     }
+    }
+   ],
+   "place": {
+    "structure": "white_stockings_ball_grounds_1871",
+    "mount": "board",
+    "face": "u0",
+    "s": 126,
+    "out": 1.0,
+    "size": [
+     0.45,
+     0.6
+    ]
+   },
+   "at": [
+    -1.0,
+    0.0,
+    -126.0
+   ],
+   "normal": [
+    -1,
+    0,
+    0
+   ],
+   "at_enu": [
+    1131.978,
+    -288.063
+   ],
+   "facing_deg": 268.58
+  },
+  {
+   "id": "merchants_insurance_advert_1871",
+   "kind": "advert",
+   "title": "The Merchants’ Insurance Company’s advertisement, 1871",
+   "source_id": "edwards_1871_merchants_insurance_advertisement",
+   "date": "1871",
+   "cite": "Advertisement of the Merchants’ Insurance Company of Chicago, opposite the title page of Edwards’ Annual Directory of the City of Chicago, 1871; Internet Archive leaf n11.",
+   "reading": "read_from_record",
+   "about": "The company’s own advertisement from this year’s city directory, with its engraving of this building, put up at its LaSalle Street door.",
+   "print": {
+    "style": "advert",
+    "head": [
+     "Merchants Insurance Company Building"
+    ],
+    "from": {
+     "source": "edwards_1871_merchants_insurance_advertisement",
+     "field": "citation"
+    }
+   },
+   "excerpt": [
+    {
+     "text": "Merchants Insurance Company Building",
+     "where": "The engraving’s title",
+     "from": {
+      "source": "edwards_1871_merchants_insurance_advertisement",
+      "field": "citation"
+     }
+    },
+    {
+     "text": "Office in Company's Building, N. W. Cor. of La Salle & Washington Sts.",
+     "where": "Under the engraving",
+     "from": {
+      "source": "edwards_1871_merchants_insurance_advertisement",
+      "field": "locator"
+     }
+    }
+   ],
+   "picture": {
+    "file": "images/edwards_1871_merchants_insurance_building.jpg",
+    "caption": "The engraving printed in the advertisement",
+    "credit": "Edwards’ Annual Directory of the City of Chicago, 1871 (Internet Archive, University of Illinois copy). Public domain."
+   },
+   "place": {
+    "structure": "merchants_insurance_building_1871",
+    "mount": "board",
+    "face": "u1",
+    "s": 6.0,
+    "out": 1.2,
+    "size": [
+     0.34,
+     0.46
+    ]
+   },
+   "at": [
+    31.7,
+    0.0,
+    -6.0
+   ],
+   "normal": [
+    1,
+    0,
+    0
+   ],
+   "at_enu": [
+    448.033,
+    -377.267
+   ],
+   "facing_deg": 88.46
+  }
+ ]
+}
