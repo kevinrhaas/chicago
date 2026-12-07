@@ -5966,6 +5966,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_canvas_release.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_capture_restore_state.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6158,6 +6162,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_figure_light.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_figure_pick.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6331,6 +6339,10 @@
       "wrote_ignored": []
     },
     "tools/test_guide_glossary.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_guide_me.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7851,6 +7863,10 @@
       "wrote_ignored": []
     },
     "tools/test_upload_sliced.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_use_outline.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
