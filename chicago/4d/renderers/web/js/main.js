@@ -11017,6 +11017,8 @@ async function boot() {
   if (YEAR === '1871' && api.programWarm.active) {
     setTimeout(() => {
       const fireLights = [0, 1].map(() => { const l = new THREE.PointLight(0xff8a3a, 0, 420, 2); l.castShadow = false; return l; });
+      // T-3869 added the fire's glow: one directional light, no shadow (city-fire.js). It counts too.
+      const glow = new THREE.DirectionalLight(0xff7e3a, 0); glow.castShadow = false; fireLights.push(glow);
       void api.programWarm.prewarmLights?.(fireLights);
     }, 8000);
   }

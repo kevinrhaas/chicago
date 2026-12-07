@@ -57,6 +57,13 @@ const TOW_M = 32;
 const OBSTACLE_CELL = 100;
 /** East of this (local e, m) the off-grid flat is the lake, not the prairie. */
 const LAKE_E = 1400;
+/** A sailing hull's heel comes and goes at this rate (rad/s): she leans over as she goes about, never
+ * at a stroke (Kevin, 2026-12-06: at a stroke, everyone aboard jumped with her). */
+const HEEL_RATE = 1.5 * DEG;
+export function easeHeel(v, to, dt) {
+  const d = to - (v.heel ?? 0), most = HEEL_RATE * dt;
+  v.heel = Math.abs(d) <= most ? to : (v.heel ?? 0) + Math.sign(d) * most;
+}
 
 /** The eye at her helm, in her frame (x ahead, y up from the water, z to starboard). */
 export function helmOf(kind) {
@@ -274,16 +281,33 @@ export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city =
     v.hands = null;
     people()?.decks?.setAway?.(v.id, false);
   }
-  const camAt = new THREE.Vector3();
+  const camAt = new THREE.Vector3(), foot = new THREE.Vector3();
+  /**
+   * Each carried hand where his spot on her deck is this frame. Kevin, 2026-12-06, at a schooner's
+   * helm: "the people looked like they were jumping up and down". They were stood at her pose and
+   * last frame's heave, level, while her hull is drawn heeled (3 degrees under sail, to the other
+   * side at a stroke as the wind crossed her stern) and heaving: a hand by the rail sank into her
+   * deck or stood off it by a hand's breadth, and jumped the two together each time she flipped.
+   * Now through the very matrix she is drawn with (fleet.js, after it is made), so he stands on
+   * her deck however she lies.
+   */
   function placeHands(v, dt, camera) {
     if (!v.hands?.length) return;
     camAt.copy(camera.position);
+    const m = v.drawn && v.matrix ? v.matrix : null;
     for (const h of v.hands) {
       if (!h.actor || h.actor.disposed) continue;
-      const [e, n] = poseWorld(v.pose, h.x, h.z);
+      let e, n, y;
+      if (m) {
+        foot.set(h.x, h.y, h.z).applyMatrix4(m);
+        e = foot.x; n = -foot.z; y = foot.y;
+      } else {
+        [e, n] = poseWorld(v.pose, h.x, h.z);
+        y = h.y + (v.heave ?? 0);
+      }
       h.actor.e = e; h.actor.n = n;
       h.actor.heading = (v.pose.bearing + h.heading) % 360;
-      h.actor.standY = h.y + (v.heave ?? 0);
+      h.actor.standY = y;
       try { h.actor.update(dt, camAt); h.actor.place?.(); } catch (err) { problems.push(`fleet helm: ${h.person} — ${err.message}`); h.actor = null; }
     }
   }
@@ -308,7 +332,7 @@ export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city =
         if (!v.hands) carryHands(v);
       },
       move(p, { speed = 0 } = {}) { v.pose.e = p.e; v.pose.n = p.n; v.pose.bearing = p.bearing; v.speed = speed; },
-      end() { if (held === v) held = null; v.helm = false; v.speed = 0; },
+      end() { if (held === v) held = null; v.helm = false; v.speed = 0; v.pose.y = 0; },
     };
     return v.craft;
   }
@@ -349,14 +373,14 @@ export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city =
    * The held hull's pose is the pilot's; a tow follows her tug; a hull left behind goes home once
    * the visitor is well away. Returns true for a vessel this has posed (fleet.js skips its route).
    */
-  function steers(v, { windFrom }) {
+  function steers(v, { windFrom, dt = 0 }) {
     if (v.helm) {
       // Canvas: set to the wind once she has way on, furled otherwise.
       if ((v.kind === 'schooner' || v.kind === 'schooner3') && Math.abs(v.speed ?? 0) > 0.6) {
         const rel = (((windFrom - v.pose.bearing) % 360) + 360) % 360;
         v.key = `${v.kind}:${rel > 180 ? 'set_s' : 'set_p'}`;
-        v.heel = (rel > 180 ? 1 : -1) * 3 * DEG;
-      } else { v.key = null; v.heel = 0; }
+        easeHeel(v, (rel > 180 ? 1 : -1) * 3 * DEG, dt);
+      } else { v.key = null; easeHeel(v, 0, dt); }
       return true;
     }
     const tug = v.rec.tow_of ? byId.get(v.rec.tow_of) : null;
@@ -371,7 +395,7 @@ export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city =
       away.add(v); v.key = null; v.heel = 0;
       return true;
     }
-    if (away.has(v)) { v.key = null; v.heel = 0; return true; }
+    if (away.has(v)) { v.key = null; easeHeel(v, 0, dt); return true; }
     return false;
   }
 
@@ -398,7 +422,6 @@ export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city =
     settleStart();
     bridges.ask(held ? craftOf(held) : null);
     bridges.update(dt);
-    for (const v of away) placeHands(v, dt, camera);
     // The Interact thing stands at the nearest hull the visitor could take.
     let best = null, bd = Infinity;
     for (const v of vessels) {
@@ -415,13 +438,18 @@ export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city =
     thing.state = held ? 'aboard' : 'here';
   }
 
+  /** fleet.js, once every hull's matrix is made this frame: the carried hands onto their decks. */
+  function placeAll(dt, camera) {
+    for (const v of away) placeHands(v, dt, camera);
+  }
+
   function dispose() {
     for (const v of away) landHands(v);
     bridges.dispose();
   }
 
   return {
-    group, bridges, census, thing, craftOf, hulls, bed, update, steers, dispose,
+    group, bridges, census, thing, craftOf, hulls, bed, update, steers, placeAll, dispose,
     get nav() { return navNow(); },
     get held() { return held; },
     setPilot(fn) { pilot = fn; },
