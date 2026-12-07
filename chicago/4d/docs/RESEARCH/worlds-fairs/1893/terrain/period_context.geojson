@@ -1,0 +1,1172 @@
+{
+  "type": "FeatureCollection",
+  "coordinate_frame": {
+    "crs": "EPSG:26916",
+    "origin_projected_m": [
+      447072.7,
+      4637395.8
+    ],
+    "axes": [
+      "east_m",
+      "north_m"
+    ],
+    "rfc7946": false
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "dry_midway_plaisance",
+      "properties": {
+        "id": "dry_midway_plaisance",
+        "name": "Dry Midway Plaisance",
+        "role": "open_ground",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893",
+          "cpl_cpd_drawing_489_1893"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              2568.89,
+              -11012.1
+            ],
+            [
+              2568.04,
+              -11202.71
+            ],
+            [
+              2960.93,
+              -11201.45
+            ],
+            [
+              3381.28,
+              -11199.48
+            ],
+            [
+              3769.95,
+              -11197.1
+            ],
+            [
+              4186.1,
+              -11191.92
+            ],
+            [
+              4181.68,
+              -10997.02
+            ],
+            [
+              3772.91,
+              -11007.57
+            ],
+            [
+              3381.08,
+              -11007.79
+            ],
+            [
+              2962.81,
+              -11016.11
+            ],
+            [
+              2568.89,
+              -11012.1
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "midway_spine",
+      "properties": {
+        "id": "midway_spine",
+        "name": "Midway Plaisance spine",
+        "role": "fair_walk",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2570.59,
+            -11104.8
+          ],
+          [
+            2836.74,
+            -11104.01
+          ],
+          [
+            3127.17,
+            -11105.64
+          ],
+          [
+            3379.6,
+            -11102.56
+          ],
+          [
+            3641.51,
+            -11104.88
+          ],
+          [
+            3882.32,
+            -11104.81
+          ],
+          [
+            4018.57,
+            -11102.35
+          ],
+          [
+            4183.33,
+            -11101.31
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cottage_grove",
+      "properties": {
+        "id": "cottage_grove",
+        "name": "Cottage Grove Avenue",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2562.08,
+            -10406.42
+          ],
+          [
+            2563.29,
+            -10608.65
+          ],
+          [
+            2564.5,
+            -10810.88
+          ],
+          [
+            2565.71,
+            -11014.16
+          ],
+          [
+            2566.99,
+            -11201.65
+          ],
+          [
+            2570.21,
+            -11426.02
+          ],
+          [
+            2572.51,
+            -11620.89
+          ],
+          [
+            2573.73,
+            -11822.07
+          ],
+          [
+            2575.99,
+            -12025.37
+          ],
+          [
+            2579.32,
+            -12224.47
+          ],
+          [
+            2581.6,
+            -12424.61
+          ],
+          [
+            2581.76,
+            -12625.77
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "stony_island",
+      "properties": {
+        "id": "stony_island",
+        "name": "Stony Island Avenue",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            4185.44,
+            -10392.53
+          ],
+          [
+            4184.52,
+            -10598.95
+          ],
+          [
+            4184.85,
+            -10998.12
+          ],
+          [
+            4188.21,
+            -11190.9
+          ],
+          [
+            4190.24,
+            -11446.85
+          ],
+          [
+            4192.83,
+            -11577.48
+          ],
+          [
+            4193.93,
+            -11802.88
+          ],
+          [
+            4195.16,
+            -12001.95
+          ],
+          [
+            4197.39,
+            -12211.57
+          ],
+          [
+            4199.6,
+            -12427.5
+          ],
+          [
+            4200.83,
+            -12624.47
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "56th_st",
+      "properties": {
+        "id": "56th_st",
+        "name": "56th Street",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2562.08,
+            -10406.42
+          ],
+          [
+            2967.65,
+            -10404.26
+          ],
+          [
+            3366.88,
+            -10402.02
+          ],
+          [
+            3775.62,
+            -10399.9
+          ],
+          [
+            4186.49,
+            -10392.55
+          ],
+          [
+            4674.42,
+            -10395.66
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "57th_st",
+      "properties": {
+        "id": "57th_st",
+        "name": "57th Street",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2563.29,
+            -10608.65
+          ],
+          [
+            2958.31,
+            -10604.25
+          ],
+          [
+            3372.33,
+            -10602.2
+          ],
+          [
+            3782.12,
+            -10599.04
+          ],
+          [
+            4054.61,
+            -10599.38
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "58th_st_west",
+      "properties": {
+        "id": "58th_st_west",
+        "name": "58th Street west of the university grounds",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2564.5,
+            -10810.88
+          ],
+          [
+            2762.0,
+            -10811.31
+          ],
+          [
+            2963.73,
+            -10810.74
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "58th_st_east",
+      "properties": {
+        "id": "58th_st_east",
+        "name": "58th Street east of the university grounds",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            3234.11,
+            -10807.9
+          ],
+          [
+            3371.42,
+            -10806.51
+          ],
+          [
+            3783.32,
+            -10805.48
+          ],
+          [
+            3948.07,
+            -10806.55
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "59th_st",
+      "properties": {
+        "id": "59th_st",
+        "name": "59th Street",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2565.71,
+            -11014.16
+          ],
+          [
+            2962.82,
+            -11015.05
+          ],
+          [
+            3377.9,
+            -11009.86
+          ],
+          [
+            3780.31,
+            -11006.61
+          ],
+          [
+            4185.9,
+            -10998.13
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "60th_st",
+      "properties": {
+        "id": "60th_st",
+        "name": "60th Street",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2565.93,
+            -11201.63
+          ],
+          [
+            2965.14,
+            -11203.61
+          ],
+          [
+            3380.22,
+            -11200.52
+          ],
+          [
+            3778.41,
+            -11196.16
+          ],
+          [
+            4188.21,
+            -11190.9
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "61st_st_west",
+      "properties": {
+        "id": "61st_st_west",
+        "name": "61st Street west of the Illinois Central",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2569.16,
+            -11426.01
+          ],
+          [
+            2965.22,
+            -11423.73
+          ],
+          [
+            3381.36,
+            -11419.6
+          ],
+          [
+            3781.64,
+            -11417.37
+          ],
+          [
+            3890.43,
+            -11416.67
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "61st_st_east",
+      "properties": {
+        "id": "61st_st_east",
+        "name": "61st Street east of the Illinois Central",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            4008.62,
+            -11438.2
+          ],
+          [
+            4082.55,
+            -11438.09
+          ],
+          [
+            4188.17,
+            -11438.4
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "62nd_st_west",
+      "properties": {
+        "id": "62nd_st_west",
+        "name": "62nd Street west of the Illinois Central",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2572.51,
+            -11620.89
+          ],
+          [
+            2970.68,
+            -11619.69
+          ],
+          [
+            3385.76,
+            -11616.61
+          ],
+          [
+            3786.04,
+            -11615.43
+          ],
+          [
+            3870.53,
+            -11615.47
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "62nd_st_east",
+      "properties": {
+        "id": "62nd_st_east",
+        "name": "62nd Street east of the Illinois Central",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            3946.8,
+            -11565.89
+          ],
+          [
+            4062.97,
+            -11566.33
+          ],
+          [
+            4191.83,
+            -11563.78
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "63rd_st",
+      "properties": {
+        "id": "63rd_st",
+        "name": "63rd Street",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2573.73,
+            -11822.07
+          ],
+          [
+            3027.88,
+            -11819.48
+          ],
+          [
+            3385.92,
+            -11817.77
+          ],
+          [
+            3786.22,
+            -11811.33
+          ],
+          [
+            4193.93,
+            -11802.88
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "64th_st_east",
+      "properties": {
+        "id": "64th_st_east",
+        "name": "64th Street fair entrance approach",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            3957.52,
+            -12004.16
+          ],
+          [
+            4063.14,
+            -12002.36
+          ],
+          [
+            4195.16,
+            -12001.95
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "jackson_park_terrace",
+      "properties": {
+        "id": "jackson_park_terrace",
+        "name": "Jackson Park Terrace",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            3825.6,
+            -12218.37
+          ],
+          [
+            3966.09,
+            -12213.86
+          ],
+          [
+            4089.67,
+            -12211.24
+          ],
+          [
+            4195.28,
+            -12211.54
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "woodlawn_terrace",
+      "properties": {
+        "id": "woodlawn_terrace",
+        "name": "Woodlawn Terrace",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            3807.17,
+            -12324.51
+          ],
+          [
+            3964.56,
+            -12320.21
+          ],
+          [
+            4079.69,
+            -12316.43
+          ],
+          [
+            4194.82,
+            -12314.75
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "65th_st_west",
+      "properties": {
+        "id": "65th_st_west",
+        "name": "65th Street west of the Illinois Central",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2579.32,
+            -12224.47
+          ],
+          [
+            3027.12,
+            -12226.01
+          ],
+          [
+            3392.54,
+            -12226.5
+          ],
+          [
+            3696.72,
+            -12225.14
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "66th_st_west",
+      "properties": {
+        "id": "66th_st_west",
+        "name": "66th Street west of the Illinois Central",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2580.54,
+            -12424.59
+          ],
+          [
+            3026.25,
+            -12421.9
+          ],
+          [
+            3395.9,
+            -12421.38
+          ],
+          [
+            3670.5,
+            -12420.7
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "67th_st_west",
+      "properties": {
+        "id": "67th_st_west",
+        "name": "67th Street west of the Illinois Central",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2581.76,
+            -12624.72
+          ],
+          [
+            2976.75,
+            -12627.69
+          ],
+          [
+            3399.2,
+            -12628.91
+          ],
+          [
+            3664.29,
+            -12630.21
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ellis_north",
+      "properties": {
+        "id": "ellis_north",
+        "name": "Ellis Avenue north of the Midway",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2963.43,
+            -10404.2
+          ],
+          [
+            2962.53,
+            -10605.35
+          ],
+          [
+            2965.83,
+            -10812.88
+          ],
+          [
+            2965.99,
+            -11014.04
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ellis_south",
+      "properties": {
+        "id": "ellis_south",
+        "name": "Ellis Avenue south of the Midway",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2967.26,
+            -11203.63
+          ],
+          [
+            2967.33,
+            -11424.81
+          ],
+          [
+            2968.57,
+            -11618.61
+          ],
+          [
+            2970.85,
+            -11819.8
+          ],
+          [
+            3033.15,
+            -11821.66
+          ],
+          [
+            3032.23,
+            -12028.08
+          ],
+          [
+            3033.46,
+            -12226.09
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "woodlawn_north",
+      "properties": {
+        "id": "woodlawn_north",
+        "name": "Woodlawn Avenue north of the Midway",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            3366.88,
+            -10402.02
+          ],
+          [
+            3375.49,
+            -10603.29
+          ],
+          [
+            3372.47,
+            -10806.52
+          ],
+          [
+            3376.86,
+            -11006.69
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "woodlawn_south",
+      "properties": {
+        "id": "woodlawn_south",
+        "name": "Woodlawn Avenue south of the Midway",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            3380.22,
+            -11200.52
+          ],
+          [
+            3382.41,
+            -11419.61
+          ],
+          [
+            3385.76,
+            -11616.61
+          ],
+          [
+            3385.92,
+            -11817.77
+          ],
+          [
+            3390.32,
+            -12015.83
+          ],
+          [
+            3392.54,
+            -12226.5
+          ],
+          [
+            3395.9,
+            -12421.38
+          ],
+          [
+            3399.2,
+            -12628.91
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "kimbark_north",
+      "properties": {
+        "id": "kimbark_north",
+        "name": "Kimbark Avenue north of the Midway",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            3497.85,
+            -10400.54
+          ],
+          [
+            3498.01,
+            -10601.71
+          ],
+          [
+            3500.26,
+            -10807.11
+          ],
+          [
+            3501.48,
+            -11008.29
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illinois_central",
+      "properties": {
+        "id": "illinois_central",
+        "name": "Illinois Central Railroad approach",
+        "role": "rail",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            4131.67,
+            -10369.72
+          ],
+          [
+            4102.15,
+            -10595.78
+          ],
+          [
+            4057.87,
+            -10815.33
+          ],
+          [
+            4016.86,
+            -11012.81
+          ],
+          [
+            3980.09,
+            -11205.07
+          ],
+          [
+            3939.03,
+            -11412.02
+          ],
+          [
+            3893.68,
+            -11635.77
+          ],
+          [
+            3852.74,
+            -11816.4
+          ],
+          [
+            3806.45,
+            -12012.75
+          ],
+          [
+            3757.99,
+            -12221.72
+          ],
+          [
+            3712.7,
+            -12431.78
+          ],
+          [
+            3661.03,
+            -12650.18
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_elevated",
+      "properties": {
+        "id": "south_side_elevated",
+        "name": "South Side Rapid Transit elevated approach",
+        "role": "rail",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2573.72,
+            -11823.12
+          ],
+          [
+            2969.78,
+            -11820.84
+          ],
+          [
+            3384.85,
+            -11820.91
+          ],
+          [
+            3786.22,
+            -11813.44
+          ],
+          [
+            4190.75,
+            -11806.0
+          ],
+          [
+            4228.76,
+            -11808.6
+          ],
+          [
+            4279.37,
+            -11827.15
+          ],
+          [
+            4306.7,
+            -11856.99
+          ],
+          [
+            4357.11,
+            -11920.83
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -67,14 +67,27 @@
       "deck_m": null,
       "margin_m": 55,
       "inside_a_roof": null
+    },
+    {
+      "id": "south_side_elevated_fair_approach",
+      "local_e": 4372.64,
+      "local_n": -11990.8,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 1.718,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 260,
+      "inside_a_roof": null
     }
   ],
   "totals": {
-    "anchors": 4,
+    "anchors": 5,
     "outside_the_box": 0,
     "wet": 0,
     "in_a_roof": 0,
     "on_a_deck": 0,
-    "southernmost_n": -11901.89
+    "southernmost_n": -11990.8
   }
 }

@@ -49669,6 +49669,26 @@ What is the book's, and what is ours:
 **Review:** Compare the lagoon with the April Sanborn views and the southern shore with the July Lake Survey chart. Check dry footing on the mainland, Northerly Island and at the Oakwood lakeside approach.
 **Recorded:** 2026-12-06 (T-4028).
 
+### L-1893-fair-neighborhood-routes — Streets and approaches around Jackson Park and the Midway
+
+**Decision:** Give the fairgrounds a neighborhood street layer and give visitors a legible route along the Midway. Period street names appear on the map and in the location readout.
+**What is inferred:** The street and rail centerlines follow the Raymond & Whitcomb fair-and-vicinity map corrected in April 1893. The period street grid supplies the 56th–67th Street neighborhood between Cottage Grove and Stony Island. The Midway's common spine approximates the passage through the mapped exhibits. The Union News and Raymond plans place the station approach on open ground beside the Transportation Building.
+**What is reconstructed:** The visible road band is 10.5 m, the Midway's walking band is 7 m, and the Illinois Central and elevated approach marks are 12 m and 4 m wide. These are visual markings. The railway bands lie on the terrain surface to show the alignment with colors distinct from the streets. A small dry margin clips ribbons at the terrain boundary and the banks. The station arrival stands at ground level near the mapped stairs.
+**How to resolve:** Register larger-scale right-of-way plans, block surveys, crossing profiles and station drawings for widths, grades, material and alignments at the crossings.
+**Ticket:** T-4041.
+**Review:** Walk the Midway east from Woodlawn Avenue and follow the historic street names. Visit the Jackson Park elevated station approach on foot.
+**Recorded:** 2026-12-06 (T-4041).
+
+### L-1893-stony-island-store-massing — Storefront background near the 57th Street fair entrance
+
+**Decision:** Represent the scale of the fair-era shop row at the 57th Street gate with low background volumes.
+**What is attested:** Sanborn volume 16 sheet 10 draws one-storey frame bays on the south side of 57th Street and the Stony Island return in 1895. The HABS survey associates the shop ranges with the 1893 fair. Local history documents the earlier construction of the shop rows.
+**What is inferred:** The fair-season shop bodies follow the registered 1895 outlines of the main ranges. The registration uses the printed scale and the fair map's street axis.
+**What is reconstructed:** The volumes use a 3.65 m height, a plain roof and subdued color. Storefront bays are simplified into rectangles, with the westernmost wedge trimmed inside the footprint.
+**Ticket:** T-4041.
+**Review:** Look for the low shop row outside the 57th Street gate and compare its size with the plan. A nearer view would need an opening-season elevation or photograph.
+**Recorded:** 2026-12-06 (T-4041).
+
 ### L-gardening-at-beds-3553 — A garden's work is done at a bed; the Glessners walk their court
 
 **Decision:** the owner, 2026-12-07, of Frances Glessner in her court, weeding on all fours in the middle of the lawn: *"this does not look natural she is apparently gardening but is just all over the grass. if you have people gardening they should garden. she can walk around and inspect the house, that also would be a natural looking thing"*. Added to L-human-tasks-3553 and L-t3533-household-routines, which stand as written. Weeding and hoeing that a day's words put in a garden, a bed or among plants are done at the nearest drawn bed within 14 m of the place the day writes (the gardens layer's beds, and the 1904 front and back yards' beds and kitchen gardens): the worker kneels, or stands with the hoe, just off the bed's edge nearest them, turned into it, and moves along that edge between its places; someone whose day writes them on a plot's own ground works about that place inside it. Where no bed is near, the span's other work is done where its words name one ("milking, the hens and the garden": the milking), and otherwise the worker walks about the grounds between three places 3 to 7 m apart, stopping at each to look at the nearest house wall. Weeding is drawn on one knee, the other foot set flat, a garden hand trowel in the right hand worked into the soil and levered up, the left hand pulling.

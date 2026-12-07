@@ -1,4 +1,15 @@
 export const CHANGELOG = [ // newest first
+  { v: 3617, ts: '2026-12-07T16:45:43.990Z', date: 'Dec 7, 2026, 10:45 AM CT', title: 'Carried boxes move with the people carrying them', kind: 'fix',
+    items: [
+      'A box, sack, keg or armful held in both hands now rises, sways and turns with each step.',
+      'Deck hands on a moving boat keep their boxes in hand as the hull heaves.',
+    ] },
+  { v: 3616, ts: '2026-12-07T16:01:55.423Z', date: 'Dec 7, 2026, 10:01 AM CT', title: 'Explore the Midway and Jackson Park’s fair neighborhood', kind: 'feature',
+    items: [
+      'Walk the Midway and period streets around the fair.',
+      'Find both rail approaches on the map and visit the elevated station approach.',
+      'See the low storefront row at 57th Street and Stony Island Avenue.',
+    ] },
   { v: 3615, ts: '2026-12-07T15:06:35.914Z', date: 'Dec 7, 2026, 9:06 AM CT', title: 'Walk the 1933 Century of Progress terrain', kind: 'feature',
     items: [
       'Open the Century of Progress card to explore the 1933 lagoon, Northerly Island and the Burnham Park shoreline through Oakwood Boulevard. The terrain preview is in development.',

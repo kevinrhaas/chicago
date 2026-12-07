@@ -77,6 +77,32 @@ def round_coordinates(value):
     return value
 
 
+def coordinate_frame(datum):
+    return {
+        "crs": datum["crs"],
+        "origin_projected_m": [datum["origin_utm_e"], datum["origin_utm_n"]],
+        "axes": ["east_m", "north_m"],
+        "rfc7946": False,
+    }
+
+
+def period_context(routes, midway, frame, raymond_local):
+    return {
+        "type": "FeatureCollection",
+        "coordinate_frame": frame,
+        "features": [
+            feature("dry_midway_plaisance", midway, name="Dry Midway Plaisance",
+                    role="open_ground", confidence="inferred", source_ids=[RAYMOND_ID, OFFICIAL_ID]),
+            *[
+                feature(route["id"], LineString(raymond_local(route["coordinates"])),
+                        name=route["name"], role=route["class"],
+                        confidence="inferred", source_ids=[RAYMOND_ID])
+                for route in routes
+            ],
+        ],
+    }
+
+
 def join_southern_shores(union, raymond):
     """Blend the two eastings at the same northings within their mapped overlap."""
     start_north = -12330.0
@@ -152,12 +178,7 @@ def build(baseline, supplement, controls, datum, routes):
     require(wet.is_valid and domain.covers(wet), "water mask falls outside domain")
     midway = Polygon(raymond_local(nearby["midway"]))
     require(wet.disjoint(midway), "the 1893 Midway must remain dry")
-    frame = {
-        "crs": datum["crs"],
-        "origin_projected_m": [datum["origin_utm_e"], datum["origin_utm_n"]],
-        "axes": ["east_m", "north_m"],
-        "rfc7946": False,
-    }
+    frame = coordinate_frame(datum)
     water = {
         "type": "FeatureCollection",
         "coordinate_frame": frame,
@@ -202,20 +223,7 @@ def build(baseline, supplement, controls, datum, routes):
     }
     output = {"water_mask.geojson": water, "field-notes.json": metadata}
     if routes:
-        output["period_context.geojson"] = {
-            "type": "FeatureCollection",
-            "coordinate_frame": frame,
-            "features": [
-                feature("dry_midway_plaisance", midway, name="Dry Midway Plaisance",
-                        role="open_ground", confidence="inferred", source_ids=[RAYMOND_ID, OFFICIAL_ID]),
-                *[
-                    feature(route["id"], LineString(raymond_local(route["coordinates"])),
-                            name=route["name"], role=route["class"],
-                            confidence="inferred", source_ids=[RAYMOND_ID])
-                    for route in routes
-                ],
-            ],
-        }
+        output["period_context.geojson"] = period_context(routes, midway, frame, raymond_local)
     return output
 
 
@@ -224,15 +232,23 @@ def main():
     cli.add_argument("--baseline", type=Path, default=HERE.parent / "source-pixels.json")
     cli.add_argument("--datum", type=Path, default=HERE / "../../../../../data/datum.json")
     cli.add_argument("--water-output", type=Path, default=HERE / "water_mask.geojson")
-    cli.add_argument("--context", action="store_true", help="also compile the period routes")
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument("--context", action="store_true", help="also compile the period routes")
+    mode.add_argument("--context-only", action="store_true", help="compile period routes from the Raymond sheet")
     cli.add_argument("--check", action="store_true")
     args = cli.parse_args()
-    baseline = json.loads(args.baseline.read_text())
     supplement = json.loads((HERE / "terrain-pixels.json").read_text())
     controls = json.loads((HERE / "registration-controls.json").read_text())
     datum = json.loads(args.datum.read_text())
-    routes = json.loads((HERE / "route-pixels.json").read_text()) if args.context else []
-    output = build(baseline, supplement, controls, datum, routes)
+    routes = json.loads((HERE / "route-pixels.json").read_text()) if args.context or args.context_only else []
+    if args.context_only:
+        require(datum["crs"] == "EPSG:26916", "the working grid is in NAD83 / UTM zone 16N")
+        raymond_local, _ = registration(controls, "raymond", datum)
+        midway = Polygon(raymond_local(supplement["raymond"]["midway"]))
+        output = {"period_context.geojson": period_context(routes, midway, coordinate_frame(datum), raymond_local)}
+    else:
+        baseline = json.loads(args.baseline.read_text())
+        output = build(baseline, supplement, controls, datum, routes)
     for name, content in output.items():
         path = args.water_output if name == "water_mask.geojson" else HERE / name
         if name.endswith(".geojson"):
@@ -242,7 +258,10 @@ def main():
             require(path.read_text() == text, f"{name}: generated file is stale")
         else:
             path.write_text(text)
-    print("1893 Jackson Park: water connectivity, island, dry Midway and fixed sample checks passed")
+    if args.context_only:
+        print(f"1893 Jackson Park: registered the Midway outline and {len(routes)} period routes")
+    else:
+        print("1893 Jackson Park: water connectivity, island, dry Midway and fixed sample checks passed")
 
 
 if __name__ == "__main__":
