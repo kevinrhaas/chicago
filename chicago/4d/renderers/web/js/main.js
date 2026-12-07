@@ -200,6 +200,7 @@ import { createLicense } from './license.js';
 import { isReconstructed } from './place-kinds.js';
 import { plateFor as jauntPlate } from './pictures.js';
 import { jauntModeFor, jauntChoice, styleWords } from './getting-there.js';
+import { createGuide, mountGuideChip } from './guide-me.js'; // T-4031: Guide me
 import { APPS as NAVIGATOR_APPS } from './apps/index.js';
 import { install as installDrawerHost, goToPick } from './apps/drawer-host.js';
 import { createTarget } from './target.js';
@@ -6049,8 +6050,35 @@ async function boot() {
     boatway: (from, to, opts) => boatway(from, to, opts),
     // Arriving is what opens the card: the menu closes, the building's card opens.
     onArrive: (id) => { hud.setPanel(false); openBuilding(id); lastArrival = { id, e: walker.state.e, n: walker.state.n }; },
+    // T-4031: Guide me draws the way to the place's walking stand; the visitor walks it.
+    guideTo: (target, to, callbacks) => guideMe.start({ ...to, label: guideLabel(target) }, callbacks),
   });
   api.travel = travel;
+  // T-4031 — Guide me (js/guide-me.js): the way planned by the router a walking ride uses, drawn
+  // on the round map and the Navigator's Map, a chip over the hint with the turn and the distance
+  // left, planned again when the visitor strays, cleared on arrival, by its key or by Esc.
+  const guideLabel = (target) => target?.label
+    ?? (target?.kind === 'structure' ? sceneTitle(loaded.registry, target.id) : null) ?? target?.name ?? null;
+  const guideChip = mountGuideChip({ parent: document.getElementById('hud-bottom'), onCancel: () => guideMe.cancel('button') });
+  const guideMe = createGuide({
+    plan: (from, to) => { router.prepare?.(from, to); return router.plan(from, to, { mode: 'walk' }); },
+    where: () => ({ e: walker.state.e, n: walker.state.n, bearingDeg: walker.bearingDeg }),
+    say: (text) => hud.say(text),
+    units: () => hud.settings.units,
+    flying: () => !!walker.state.flying,
+    onChange: (view) => { guideChip.paint(view); navigation.setGuide(view ? guideMe.routeAhead() : null); },
+  });
+  api.guide = guideMe;
+  // Esc (B on a controller) clears it when nothing else is open to take the key: taken in the
+  // capture phase, before a card or the drawer closes on the same press and leaves it free.
+  window.addEventListener('keydown', (e) => {
+    if (!guideMe.active || e.defaultPrevented || e.key !== 'Escape' || isTyping(e.target)) return;
+    if (gateOpen || document.querySelector('dialog[open], .pic-viewer:not([hidden])')
+      || popup.openId || hud.panelOpen() || navigation.fullOpen || (navigatorUi?.level ?? 0) > 0
+      || nearbyMenu?.active || e.target?.closest?.('#jaunt-panel, .nearby-menu, .tale-card, #navigator')) return;
+    e.preventDefault();
+    guideMe.cancel('escape');
+  }, { capture: true });
   // The stored pace and travel mode, through the one function that writes WALK
   // (the slider values used to be copied into WALK by hand a few lines up).
   travel.setMode(hud.settings.travelMode);
@@ -8227,6 +8255,24 @@ async function boot() {
       const jauntCards = cards.createJauntCards({ registry: loaded.registry, popup, hud, api,
         sources: () => { openSources(); return sourcesPromise; }, onReturn: () => jauntRuntime.returnFromDetail() });
       actions.closeOverlay = jauntCards.close;
+      // T-4031: Guide me to the next stop on this outing's route, from the stop the visitor is at.
+      const guideStop = (outing) => {
+        const ahead = outing?.jaunt ? runtime.routeStops(outing).stops[outing.stopIndex + 1] : null;
+        const stop = ahead ? outing.jaunt.stops.find((x) => x.id === ahead.id) : null;
+        if (!stop?.destination) return null;
+        const name = outing.jaunt.places?.[stop.destination.id] || destinations.byId(stop.destination.kind, stop.destination.id)?.label;
+        return name ? { stop, name } : null;
+      };
+      actions.guideAhead = (outing) => guideStop(outing);
+      actions.guideNext = () => {
+        const next = guideStop(jauntRuntime?.state);
+        const target = next && resolveJaunt(next.stop.destination);
+        if (!target) return false;
+        const at = target.kind === 'structure' ? structurePosition(target.id) : null;
+        if (at) router.prepare?.({ e: walker.state.e, n: walker.state.n }, at);
+        const to = travel.destinationOf(target, { card: false, mode: 'walk' });
+        return !!to && guideMe.start({ e: to.e, n: to.n, label: next.name });
+      };
       jauntPanel = panel.createJauntPanel({ destinations, actions, narration,
         tellings: (jaunt) => jauntPreview.tellingsOf?.(jaunt?.id) ?? [], // T-3735: an age tab's own voice
         catalogRow: (id) => api.jaunts.catalog?.find((row) => row.id === id) ?? null }); // T-3432: the welcome's kind and premise
@@ -9770,6 +9816,16 @@ async function boot() {
         goToBusiness: id => goToTarget({ kind: 'business', id }, { keepJaunt: true }),
         jauntRoute: () => mapJauntRoute(),
         travelRoute: () => travel.routeAhead(),
+        // T-4031: the Map's Guide me, and the way ahead it draws.
+        guideTo: (id) => {
+          const target = { kind: 'structure', id, label: sceneTitle(loaded.registry, id) ?? undefined };
+          const at = structurePosition(id);
+          if (at) router.prepare?.({ e: walker.state.e, n: walker.state.n }, at);
+          travel.stop('replaced');
+          const to = travel.destinationOf(target, { card: false, mode: 'walk' });
+          return !!to && guideMe.start({ e: to.e, n: to.n, label: target.label ?? null });
+        },
+        guideRoute: () => (guideMe.active ? guideMe.routeAhead() : null),
         // T-2735: Recall asks first; the journey moves only as the page leaves.
         recall: (href) => recallHome?.ask(href),
         // T-3390: a Jump to another year asks the same way before its ring runs.
@@ -10495,6 +10551,11 @@ async function boot() {
       walker.update(walkDt, intent);
       follow.afterWalk(intent);
       travel.afterWalk(intent, walkDt);
+    }
+    // T-4031: Guide me follows the visitor's own steps; a ride taken meanwhile replaces it.
+    if (guideMe.active && !gateOpen) {
+      if (travel.state.phase !== 'idle') guideMe.cancel('replaced');
+      else guideMe.update(frameDt);
     }
     if (heldStick) Object.assign(intent, heldStick);
     // T-3510: while a crossing runs, the visitor sits in the boat whatever the walk did.

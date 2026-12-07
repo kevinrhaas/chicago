@@ -97,6 +97,7 @@ export default {
  "Teleport": "Teletransportarse",
  "Ride there": "Ir a caballo",
  "Fly over": "Sobrevolar",
+ "Guide me": "Guíame",
  "Comfort": "Comodidad",
  "Head bob on horseback": "Vaivén de la cabeza a caballo",
  "Eye height": "Altura de los ojos",

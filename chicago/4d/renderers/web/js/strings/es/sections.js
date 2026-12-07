@@ -1305,5 +1305,25 @@ export default {
   "placeCourt": "la plaza del Palacio de Justicia",
   "placeHere": "donde estás",
   "loading": "Cargando el incendio…"
+ },
+ "guideme": {
+  "chip": "Guía",
+  "place": "el lugar",
+  "start": "Te guío a {place}. Sigue la línea del mapa.",
+  "straight": "No hay calle hasta {place}. Te guío en línea recta.",
+  "here": "Estás en {place}.",
+  "arrived": "Llegaste · {place}",
+  "replanned": "Te saliste del camino. Nueva ruta desde aquí.",
+  "stopped": "Guíame detenido",
+  "read": "{distance} · {dir}",
+  "read.straight": "{distance} · {dir} · directo",
+  "aria": "Guíame a {place}: faltan {distance}, hacia el {dir}.",
+  "clear": "Quitar",
+  "clear.label": "Detener Guíame",
+  "clear.title": "Dejar de guiar (Esc)",
+  "map.key": "Guíame",
+  "map.label": "Guíame a {place}: tú caminas y el camino se dibuja",
+  "jaunt.key": "Guíame a {place}",
+  "jaunt.note": "Tú caminas; el camino se dibuja en el mapa. Siguiente parada retoma la historia allí."
  }
 };

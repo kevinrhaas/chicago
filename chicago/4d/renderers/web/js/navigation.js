@@ -85,6 +85,9 @@ const NARROW_MAX_PX = 560;
  */
 const SUPER = 2;
 
+/** T-4031: Guide me's line on both maps: the HUD's amber, apart from the grey streets. */
+const GUIDE_LINE = '#f4b54f';
+
 /** Seen only where a window runs past the field — the letterbox case. */
 const OUTSIDE = '#3b3a30';
 
@@ -199,6 +202,8 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
   // T-3898 (the owner, 2026-11-29: "where all the horse car lines are and what they were called and
   // colors"): the 1871 transit network, handed in when the horse railways have loaded (setTransit).
   let transit = null;
+  // T-4031: Guide me's way ahead, [[e, n], …] from the visitor to the place, or null.
+  let guide = null;
 
   const bounds = floorPlan ? {
     eMin: floorPlan.east,
@@ -769,6 +774,46 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
     dest.restore();
   }
 
+  /**
+   * T-4031: Guide me's way ahead, stroked over a map: a dark halo under the accent line, a
+   * ringed dot at its end. `toPx(e, n)` -> [x, y] in the context being painted; `k` is its
+   * pixels per metre, which only thickens the line a little when the map is close up.
+   */
+  function strokeGuide(dest, toPx, k = 0) {
+    if (!guide || guide.length < 2) return;
+    const w = Math.min(3.2, Math.max(1.8, 1.6 + k));
+    dest.save();
+    dest.lineJoin = 'round';
+    dest.lineCap = 'round';
+    dest.beginPath();
+    guide.forEach(([e, n], i) => { const [x, y] = toPx(e, n); if (i === 0) dest.moveTo(x, y); else dest.lineTo(x, y); });
+    dest.strokeStyle = 'rgba(23, 20, 12, .85)';
+    dest.lineWidth = w + 2.2;
+    dest.stroke();
+    dest.strokeStyle = GUIDE_LINE;
+    dest.lineWidth = w;
+    dest.stroke();
+    const [ex, ey] = toPx(...guide[guide.length - 1]);
+    dest.beginPath();
+    dest.arc(ex, ey, 4, 0, Math.PI * 2);
+    dest.fillStyle = GUIDE_LINE;
+    dest.fill();
+    dest.lineWidth = 1.4;
+    dest.strokeStyle = '#17140c';
+    dest.stroke();
+    dest.restore();
+  }
+
+  /** T-4031: Guide me's way ahead for both maps; null clears it. Repaints at once. */
+  function setGuide(points) {
+    const next = Array.isArray(points) && points.length >= 2 ? points.map(([e, n]) => [e, n]) : null;
+    if (!next && !guide) return;
+    guide = next;
+    lastPaint = { e: Infinity, n: Infinity, bearingDeg: Infinity };
+    paintMap();
+    if (fullOpen) paintFull();
+  }
+
   function paintMap() {
     if (!ctx || !canvas || !mapVisible || overview?.hasAttribute('hidden')) return;
     const dpr = canvas.width / insetW;
@@ -778,6 +823,7 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
     const view = viewport();
     blit(ctx, view, 0, 0, insetW, insetH);
     blitModern(ctx, view, 0, 0, insetW, insetH);
+    strokeGuide(ctx, (e, n) => [(e - view.eMin) / metresPerPixel, (view.nMax - n) / metresPerPixel]);
     marker(ctx,
       (player.e - view.eMin) / metresPerPixel,
       (view.nMax - player.n) / metresPerPixel);
@@ -827,6 +873,7 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
       Math.max(2, (Math.min(view.nMax, bounds.nMax) - Math.max(view.nMin, bounds.nMin)) * ky));
     fullCtx.restore();
 
+    strokeGuide(fullCtx, (e, n) => [(e - bounds.eMin) * kx, (bounds.nMax - n) * ky]);
     marker(fullCtx, (player.e - bounds.eMin) * kx, (bounds.nMax - player.n) * ky);
     if (fullFoot) {
       fullFoot.textContent = `${formatDistance(fieldE, units)} east to west, `
@@ -1054,6 +1101,10 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
       if (streetVisible) drawTransitKey(dest, w, h);
     },
     drawMarker(dest, x, y) { marker(dest, x, y); },
+    setGuide,
+    /** T-4031: stroke Guide me's way over a map the caller paints (the Map app). */
+    drawGuide(dest, toPx, k = 0) { strokeGuide(dest, toPx, k); },
+    get guide() { return guide ? guide.map(([e, n]) => [e, n]) : null; },
     setCompassVisible,
     setMapVisible,
     setStreetVisible,

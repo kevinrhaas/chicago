@@ -183,6 +183,10 @@ export function createTravel({
   // T-3734: how high a flight must be to clear what stands under it (flight-clearance.js
   // createSkyline: refresh(), needAt(e, n)); null and flights know only the ground, as before.
   clearance = null,
+  // T-4031: Guide me. With the getting-there choice on 'guide', go() moves nothing: it hands
+  // the place's walking stand to `guideTo(target, to, callbacks)` (main.js, guide-me.js), which
+  // draws the way on the maps for the visitor to walk. Null, and Guide me goes instantly.
+  guideTo = null,
 } = {}) {
   let mode = 'instantly';
   let headBob = settings.headBob !== false;
@@ -284,6 +288,17 @@ export function createTravel({
       return off && Number.isFinite(off.e) && Number.isFinite(off.n) ? off : centre;
     }
     return ownPoint(target);
+  }
+
+  /** T-4031: Guide me — the walking stand of the place, handed to the guide; nothing moves. */
+  function guide(target, callbacks) {
+    if (typeof guideTo !== 'function') return goInstantly(target, callbacks);
+    const s = walker.state;
+    const at = target.kind === 'structure' ? structurePosition?.(target.id) : ownPoint(target);
+    if (at && Number.isFinite(at.e) && Number.isFinite(at.n)) router?.prepare?.({ e: s.e, n: s.n }, at);
+    const to = destinationOf(target, { card: false, mode: 'walk' });
+    if (!to || !Number.isFinite(to.e) || !Number.isFinite(to.n)) return false;
+    return guideTo(target, { e: to.e, n: to.n }, callbacks) !== false;
   }
 
   /** Today's behaviour, and the fallback for every ride that cannot happen. */
@@ -659,6 +674,7 @@ export function createTravel({
       return goInstantly(target, callbacks);
     }
     if (mode === 'instantly') return goInstantly(target, callbacks);
+    if (mode === 'guide') return guide(target, callbacks);
     // One window for the ride (route.js prepare): the walk's, holding the visitor and the
     // place, before the stand is looked for in it.
     if (mode !== 'fly' && !walker.state.flying && !intent.flying) {
