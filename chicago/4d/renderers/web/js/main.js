@@ -9320,7 +9320,7 @@ async function boot() {
   const nearbyNdc = new THREE.Vector2(), nearbyUp = new THREE.Vector3(0, 1, 0), nearbyTurn = new THREE.Quaternion();
   const distanceWords = (m) => formatDistance(m, hud.settings.units);
   /** One action of a thing as a row; `live` re-reads what it says while the page is up. */
-  function actionRow(thing, action, { id = action.id, door = false } = {}) {
+  function actionRow(thing, action, { id = action.id, door = false, named = door } = {}) {
     const style = actionStyle(action);
     const now = () => {
       if (!inReach(thing)) return null;
@@ -9336,7 +9336,7 @@ async function boot() {
       return r.waiting ? { title: step?.prompt ?? action.label, busy: false } : { title: `${step?.label ?? action.label}…`, busy: true };
     };
     return {
-      id, title: action.label, detail: door ? thing.name : null, icon: door ? (thing.kind === 'gate' ? 'gate' : 'door') : style.icon, tone: style.tone,
+      id, title: action.label, detail: named ? thing.name : null, icon: door ? (thing.kind === 'gate' ? 'gate' : 'door') : style.icon, tone: style.tone,
       live: now,
       run() {
         if (!inReach(thing)) { hud.say('Out of reach'); return false; }
@@ -9360,7 +9360,8 @@ async function boot() {
     let door = false;
     for (const action of actions) {
       if (isDoorAction(thing, action)) {
-        if (!door) rows.push(actionRow(thing, action, { id: `${thing.id}/door`, door: true }));
+        // On the thing's own page its name is the page's title: the row need not say it again.
+        if (!door) rows.push(actionRow(thing, action, { id: `${thing.id}/door`, door: true, named: false }));
         door = true;
       } else rows.push(actionRow(thing, action, { id: `${thing.id}/${action.id}` }));
     }
@@ -9512,10 +9513,23 @@ async function boot() {
   /** Anyone drawn this near is listed by Nearby, ahead or not (metres). */
   const NEARBY_PERSON_M = 6;
   /**
+   * An action and the thing it is done to, as one row title: "Mount" + "Saddle horse" reads
+   * "Mount saddle horse". A label that already names the thing ("Open gate") stays as it is;
+   * a name with a capital past its first letter ("Lady Elgin") or a possessive keeps its case.
+   */
+  function actionOn(label, name) {
+    if (!label || !name) return label || name || '';
+    const last = name.trim().split(/\s+/).pop().toLowerCase();
+    if (label.toLowerCase().split(/\s+/).includes(last)) return label;
+    const proper = /[A-Z]/.test(name.slice(1)) || /^\S+'s\b/.test(name);
+    return `${label} ${proper ? name : name[0].toLowerCase() + name.slice(1)}`;
+  }
+  /**
    * Kevin 2026-12-07 (Saddle horse › Mount): "if there is one option at the end then that should
    * be the option on the leaf menu, you should not have to go down twice for one item". A row
-   * whose own page would hold one choice IS that choice: an action reads as the action with the
-   * thing beside it ("Mount" · Saddle horse), Examine alone opens the card from the row.
+   * whose own page would hold one choice IS that choice, and (Kevin, the same day: "its 'mount
+   * horse' because that is the only thing you could do to a horse") reads as the action done to
+   * the thing, "Mount saddle horse"; Examine alone opens the card from the row.
    */
   function oneChoice(row) {
     if (!row?.rows) return row;
@@ -9524,8 +9538,10 @@ async function boot() {
     const { rows: _, ...plain } = row;
     const kid = kids[0];
     if (kid.read && !kid.run) return { ...plain, read: kid.read };
-    return { ...plain, title: kid.title, detail: [row.title, row.detail].filter(Boolean).join(' · '),
-      icon: kid.icon ?? row.icon, tone: kid.tone, live: kid.live, run: kid.run };
+    // The row's live words (a step under way, "Lift the latch") name the thing too.
+    const live = kid.live && (() => { const now = kid.live(); return now && { ...now, title: actionOn(now.title, row.title) }; });
+    return { ...plain, title: actionOn(kid.title, row.title), detail: row.detail,
+      icon: kid.icon ?? row.icon, tone: kid.tone, live, run: kid.run };
   }
   /** The page of a person picked by a click or a tap, as the Nearby menu's row for them. */
   function pickedRow(thing) {
@@ -9616,11 +9632,14 @@ async function boot() {
     const order = (a, b) => (b.ahead - a.ahead) || (a.d - b.d);
     const where = (x) => (x.ahead ? 'In front of you' : Number.isFinite(x.d) ? distanceWords(x.d) : '');
     const rows = [];
-    // The key's own promise first: the nearest door, a press away as before.
+    // The nearest door first, a press away, unless its thing has its own row below (Kevin
+    // 2026-12-07, "Open carriage door" above "Glessner brougham" whose page held it too: "these
+    // seem duplicative"): each thing is listed once, and its door is on its page.
     const nearest = interactions.nearest(e, n, walker.bearingDeg);
     const offer = nearest && interactions.offer(nearest);
     const doorAction = offer && [offer.action, ...(offer.more ?? [])].find((a) => isDoorAction(nearest, a));
-    if (doorAction) {
+    const listed = nearest && (others.some((o) => o.thing === nearest) || [...places.values()].some((place) => place.things?.includes(nearest)));
+    if (doorAction && !listed) {
       const row = actionRow(nearest, doorAction, { id: `${nearest.id}/door`, door: true });
       const place = nearest.structureId && sceneTitle(loaded.registry, nearest.structureId);
       rows.push({ ...row, detail: [nearest.name, place && splitTitle(place)[0]].filter(Boolean).join(' · ') });
