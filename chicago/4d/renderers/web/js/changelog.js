@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3613, ts: '2026-12-07T11:11:10.361Z', date: 'Dec 7, 2026, 5:11 AM CT', title: 'Switching to Light uses fewer city meshes on touch', kind: 'fix',
+    items: [
+      'The 1871 city now groups buildings the same way whenever Light detail is selected.',
+    ] },
   { v: 3612, ts: '2026-12-07T10:20:31.768Z', date: 'Dec 7, 2026, 4:20 AM CT', title: '1933 fairgrounds shoreline mapped from Sanborn', kind: 'chore',
     items: [
       'Five period scans trace Burnham Park, Northerly Island and the lagoon.',
