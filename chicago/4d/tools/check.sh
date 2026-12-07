@@ -9655,5 +9655,8 @@ step "The moon's rise, set and phase agree with the Naval Observatory and Espena
 step "The naked-eye star list holds its shape and its anchor stars (T-4032)" \
   python3 tools/build_bright_stars.py --check
 
+step "1933 Sanborn registration and shore traces rederive from the dated readings (T-4039)" \
+  python3 tools/register_century_progress_1933.py --check
+
 check_summary
 exit $CHECK_FAILED

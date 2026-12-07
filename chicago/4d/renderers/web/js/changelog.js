@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3612, ts: '2026-12-07T10:20:31.768Z', date: 'Dec 7, 2026, 4:20 AM CT', title: '1933 fairgrounds shoreline mapped from Sanborn', kind: 'chore',
+    items: [
+      'Five period scans trace Burnham Park, Northerly Island and the lagoon.',
+      'The map keeps water open beneath the wooden bridges.',
+    ] },
   { v: 3611, ts: '2026-12-07T07:09:05.501Z', date: 'Dec 7, 2026, 1:09 AM CT', title: 'Phones free painted pictures\' memory once they are drawn', kind: 'improvement',
     items: [
       'Nothing you can see changes. On a phone, painted signs, flags, bark and ground tiles let go of their page copy once drawn.',
