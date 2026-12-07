@@ -236,7 +236,12 @@ function footprints(scene) {
     const columns = Object.fromEntries((context.fields?.buildings ?? []).map((key, i) => [key, i]));
     const value = (row, key, fallback) => Array.isArray(row)
       ? (columns[key] == null ? fallback : row[columns[key]]) : (row[key] ?? fallback);
-    for (const row of context.buildings ?? []) {
+    const massing = context.background_massing;
+    const shopBoxes = (massing?.masses ?? []).map((row, i) => ({
+      id: `${massing.id} bay ${i + 1}`,
+      e: row.e, n: row.n, width_m: row.w, depth_m: row.d, bearing_deg: row.bearing_deg,
+    }));
+    for (const row of [...(context.buildings ?? []), ...shopBoxes]) {
       const e = +value(row, 'e'); const n = +value(row, 'n');
       const w = +value(row, 'width_m'); const d = +value(row, 'depth_m');
       const th = -value(row, 'bearing_deg', 0) * Math.PI / 180;
