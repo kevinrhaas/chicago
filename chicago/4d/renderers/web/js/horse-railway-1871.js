@@ -47,6 +47,7 @@
  *   warped one (arches, bends and twists, seeded by the piece) stands in it.
  */
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -59,6 +60,7 @@ import { footprintOfPose } from './team-drive.js';
 import { overlaps } from './transport-crossings.js';
 import { createFireMap, minutesOf } from './fire-map.js';
 import { weather, spokedWheelGeometry } from './weathering.js';
+import { lightMaterial } from './figure-light.js';
 
 export const CELL_M = 256;
 const TRACK_ORDER = STREET_DECAL_ORDER.crossings + 0.05;
@@ -794,7 +796,7 @@ function letteringTexture(company, service, px, doc = globalThis.document) {
   c.strokeRect(px * .01, h * .04, px * .98, h * .42);
   c.font = `bold ${Math.round(h * .27)}px Georgia, 'Times New Roman', serif`;
   c.fillText(service.board, px / 2, h * .76, px * .9);
-  const t = new THREE.CanvasTexture(canvas);
+  const t = paintedOnce(new THREE.CanvasTexture(canvas));
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
 }
@@ -943,7 +945,7 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     if (!bodyMats.has(companyId)) {
       const m = new THREE.MeshStandardMaterial({ name: `horse-car:${companyId}`, vertexColors: true, roughness: .62 });
       weather(m, 'street');                // street dust and mud, faded and chipped paint, rust (weathering.js)
-      confidence?.patch?.(m); bodyMats.set(companyId, m);
+      confidence?.patch?.(m); lightMaterial(m); bodyMats.set(companyId, m);  // T-4030: the night's light on the car
     }
     return bodyMats.get(companyId);
   };
@@ -963,7 +965,7 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     if (!letterMats.has(service.id)) {
       const tex = letteringTexture(companyOf(service), service, detail() === 'light' || coarse ? 256 : 512);
       const m = new THREE.MeshStandardMaterial({ name: `horse-car-lettering:${service.id}`, map: tex, roughness: .6 });
-      confidence?.patch?.(m); letterMats.set(service.id, m);
+      confidence?.patch?.(m); lightMaterial(m); letterMats.set(service.id, m);
     }
     return letterMats.get(service.id);
   };
@@ -971,12 +973,12 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
   const strapGeom = new THREE.BoxGeometry(1, 1, 1);
   strapGeom.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(strapGeom.getAttribute('position').count).fill(1), 1));
   const strapMat = new THREE.MeshStandardMaterial({ name: 'horse-car-harness', color: '#2a1d14', roughness: .7 });
-  confidence?.patch?.(strapMat);
+  confidence?.patch?.(strapMat); lightMaterial(strapMat);
   const collarGeom = new THREE.TorusGeometry(.3, .065, 8, 18);
   collarGeom.scale(.78, 1.12, 1);
   collarGeom.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(collarGeom.getAttribute('position').count).fill(1), 1));
   const collarMat = new THREE.MeshStandardMaterial({ name: 'horse-car-collar', color: '#3a2618', roughness: .55 });
-  confidence?.patch?.(collarMat);
+  confidence?.patch?.(collarMat); lightMaterial(collarMat);
 
   const lines = (doc.services ?? []).map(service => {
     const path = pathOf(service.loop, true);

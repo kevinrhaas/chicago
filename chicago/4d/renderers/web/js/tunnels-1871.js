@@ -34,6 +34,7 @@
  * Tunnel) are L-1871-tunnels-crib-3887.
  */
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { createTunnelWalk, profileAt, frameOf, tunnelCrowd, fireMinute, cribPentagon,
   MOUTH_H_M, NEWEL_R, STAIR_STEPS, TOP_LANDING_RAD } from './tunnels-1871-walk.js';
 import { paintSurface } from './street-surfaces-1871.js';
@@ -666,7 +667,7 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
   // ---------------------------------------------------------------- materials and meshes
   const textures = [];
   const tex = (c, rx, ry, srgb = true) => {
-    const t = new THREE.CanvasTexture(c);
+    const t = paintedOnce(new THREE.CanvasTexture(c));
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4;
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     textures.push(t);
@@ -919,6 +920,27 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
     const { s, x } = walk.lake.frame.local(e, n);
     return s > -5 && s < walk.lake.length + 5 && Math.abs(x) < 3;
   }
+  /** T-4037: the covered way, the foot passage or the Lake Tunnel the listener ({ e, n, y }) is in,
+   * as a place the town is heard in through its portals (sound-walls.js), else null. The river
+   * tunnels open at both ends of the arch, out along their line; the Lake Tunnel only up its shafts. */
+  out.soundPlace = ({ e, n, y } = {}) => {
+    if (![e, n, y].every(Number.isFinite)) return null;
+    const at = y < street - 0.2 ? walk.riverAt(e, n) : null;
+    if (at && !walk.isOpen(at.r, at.s)) {
+      const f = at.r.f;
+      return { kind: 'tunnel', id: at.r.t.id ?? 'river_tunnel', openings: [[at.r.p0, -1], [at.r.p1, 1]].map(([s0, k]) => {
+        const [pe, pn] = f.world(s0, 0);
+        return { e: pe, n: pn, ne: f.ue * k, nn: f.un * k, open: 1 };
+      }) };
+    }
+    if (y < street - 1.5 && walk.passageAt(e, n)) return { kind: 'tunnel', id: 'foot_passage', openings: [] };
+    if (y > 0.35) return null;
+    const { s, x } = walk.lake.frame.local(e, n);
+    if (s > -5 && s < walk.lake.length + 5 && Math.abs(x) < 3) {
+      return { kind: 'tunnel', id: 'lake_tunnel', openings: walk.shafts.map((sh) => ({ e: sh.at[0], n: sh.at[1], open: 1 })) };
+    }
+    return null;
+  };
   /** Cut the street surfaces under `root` (the context city's group) out over the approaches. */
   out.cutStreets = (root) => {
     if (!root || !quads.length) return 0;

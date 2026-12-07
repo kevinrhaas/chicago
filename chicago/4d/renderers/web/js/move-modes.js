@@ -23,12 +23,14 @@ export const nextPace = (pace) => GROUND_MODES[(GROUND_MODES.indexOf(groundPace(
 
 /** Go to's stored travel mode as one of the three choices under the picker. */
 export function arriveOf(travelMode) {
+  if (travelMode === 'guide') return 'guide'; // T-4031: Guide me
   if (!(travelMode in PACES) || travelMode === 'instantly') return 'instantly';
   return travelMode === 'fly' ? 'fly' : 'ride';
 }
 
 /** The travel mode a choice stores: Ride there rides at the ground pace. */
-export const travelModeFor = (arrive, pace) => (arrive === 'ride' ? groundPace(pace) : arrive === 'fly' ? 'fly' : 'instantly');
+export const travelModeFor = (arrive, pace) => (arrive === 'ride' ? groundPace(pace) : arrive === 'fly' ? 'fly'
+  : arrive === 'guide' ? 'guide' : 'instantly');
 
 /** A ground pace's slider value: its stored setting, clamped to its range. */
 export function speedOf(pace, settings = {}) {

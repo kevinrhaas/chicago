@@ -1,0 +1,153 @@
+{
+ "_doc": "T-4033: the readable documents in this scene. Every word a reader card shows as the document's own is held, character for character, where its `from` points (a newspaper claim's reading, an issue's transcription lines, or a quotation inside a data/sources/ record); tools/readables.py --check refuses any that is not. `about`, `cite`, `levels` (plainer words for a younger reader) and the placement are ours: where each lies is liberty L-readables-4033. `at`, `normal`, `at_enu` and `facing_deg` are derived by tools/readables.py from the building's footprint and, for a wall, its archetype's doors and windows; do not hand-edit them.",
+ "scene": "1904",
+ "scene_date": "1904-07-01",
+ "liberty": "L-readables-4033",
+ "readables": [
+  {
+   "id": "tribune_1904_04_16_1811_prairie",
+   "kind": "newspaper",
+   "title": "To Rent, 1811 Prairie, Chicago Tribune, 16 April 1904",
+   "source_id": "chicago_tribune_1904_04_16_1811_prairie_to_rent",
+   "date": "1904-04-16",
+   "cite": "Classified advertisement, ‘To Rent—Houses’, Chicago Daily Tribune, 16 April 1904, page index 9.",
+   "reading": "read_from_record",
+   "about": "A spring Tribune folded open at the house this advertisement offered, lying on its front walk.",
+   "print": {
+    "style": "newspaper",
+    "head": [
+     "To Rent—Houses"
+    ],
+    "from": {
+     "source": "chicago_tribune_1904_04_16_1811_prairie_to_rent",
+     "field": "citation"
+    }
+   },
+   "excerpt": [
+    {
+     "text": "To Rent—1811 Prairie-av., 16 room house; light on all sides; beautifully finished; 3 bathrooms, billiard and ball rooms; will decorate to suit tenant; 2 story stable. Holton, Seelye & Co., 204 Dearborn-st.",
+     "where": "The To Rent—Houses column",
+     "from": {
+      "source": "chicago_tribune_1904_04_16_1811_prairie_to_rent",
+      "field": "citation"
+     },
+     "levels": {
+      "8-10": "For rent: the house at 1811 Prairie. It has 16 rooms and sun on all sides. It has 3 bathrooms, a pool room and a ball room. It has a stable two floors high. Ask Holton, Seelye and Company on Dearborn Street."
+     }
+    }
+   ],
+   "picture": {
+    "structure": "coleman_ames_house_1811_prairie",
+    "caption": "The house the advertisement offers"
+   },
+   "place": {
+    "structure": "coleman_ames_house_1811_prairie",
+    "mount": "flat",
+    "face": "u1",
+    "s": 7.9,
+    "out": 4.5,
+    "size": [
+     0.42,
+     0.56
+    ]
+   },
+   "at": [
+    12.07,
+    0.0,
+    -7.9
+   ],
+   "normal": [
+    1,
+    0,
+    0
+   ],
+   "at_enu": [
+    1415.324,
+    -3250.8
+   ],
+   "facing_deg": 269.44
+  },
+  {
+   "id": "tribune_1903_08_09_sherman_will",
+   "kind": "newspaper",
+   "title": "Widow Must Trim the Trees, Chicago Sunday Tribune, 9 August 1903",
+   "source_id": "chicago_tribune_1903_08_09_sherman_will_dooryard",
+   "date": "1903-08-09",
+   "cite": "Chicago Sunday Tribune, 9 August 1903 (vol. LXII, no. 32), p. 1, sixth column; read off the page image.",
+   "reading": "read_from_record",
+   "about": "Last summer’s front-page item about the late John B. Sherman’s will. It names no address: that his Chicago home was this house rests on other sources.",
+   "print": {
+    "style": "newspaper",
+    "head": [
+     "Widow Must Trim the Trees."
+    ],
+    "from": {
+     "source": "chicago_tribune_1903_08_09_sherman_will_dooryard",
+     "field": "citation"
+    }
+   },
+   "excerpt": [
+    {
+     "text": "Widow Must Trim the Trees. Will of the Late John B. Sherman Contains No Provision for Keeping Up His Three Homes.",
+     "where": "Headline",
+     "from": {
+      "source": "chicago_tribune_1903_08_09_sherman_will_dooryard",
+      "field": "citation"
+     }
+    },
+    {
+     "text": "When asked to construe certain parts of the will of the late John B. Sherman, Judge Holdom yesterday held that the widow, Mrs. Catherine Sherman, will have to take care of the trees in her dooryard, saw off the dead limbs herself, and keep her own lawn in trim, as the estate will not have to pay for it.",
+     "where": "The item",
+     "from": {
+      "source": "chicago_tribune_1903_08_09_sherman_will_dooryard",
+      "field": "note"
+     },
+     "levels": {
+      "8-10": "A judge read the will of John B. Sherman, who had died. He said that Mrs. Sherman, his wife, must take care of the trees in her yard. She must cut off the dead limbs and keep her own lawn neat. The money he left will not pay for it."
+     }
+    },
+    {
+     "text": "By the will Mrs. Sherman was given an annual income and the use of the three homes of her late husband at Mount Clemens, Newport, and Chicago. No direct provision, it was averred, was made for the keeping up and repairing of the places.",
+     "where": "The item",
+     "from": {
+      "source": "chicago_tribune_1903_08_09_sherman_will_dooryard",
+      "field": "note"
+     },
+     "levels": {
+      "8-10": "The will gave her money each year. It let her live in his three homes, in Mount Clemens, Newport and Chicago. It did not say who would pay to fix them up."
+     }
+    }
+   ],
+   "picture": {
+    "structure": "sherman_house_2100_prairie",
+    "caption": "The Sherman house"
+   },
+   "place": {
+    "structure": "sherman_house_2100_prairie",
+    "mount": "flat",
+    "face": "u1",
+    "s": 7.5,
+    "out": 4.5,
+    "size": [
+     0.42,
+     0.56
+    ]
+   },
+   "at": [
+    30.75,
+    0.0,
+    -7.5
+   ],
+   "normal": [
+    1,
+    0,
+    0
+   ],
+   "at_enu": [
+    1392.999,
+    -3625.091
+   ],
+   "facing_deg": 89.39
+  }
+ ]
+}

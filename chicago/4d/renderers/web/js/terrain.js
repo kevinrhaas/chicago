@@ -49,6 +49,7 @@
 import { fetchPublishedAssetBytes, registerPublishedTextureBuffers } from './published-assets.js';
 import { unpackHeightfield } from './heightfield-storage.js';
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { registerGhostGround } from './ghost-ground.js';
 import { definitelyCutByRedMask } from './pedestrian-ground.js';
 import { spatialBatch, spatialBatchAsync, batchPieces } from './spatial-batch.js';
@@ -2888,7 +2889,7 @@ export function prairieTexture() {
   const img = new ImageData(prairieTilePixels(), S, S);
   ctx.putImageData(img, 0, 0);
 
-  const tex = new THREE.CanvasTexture(c);
+  const tex = paintedOnce(new THREE.CanvasTexture(c));
   // The divisor that makes a substrate zone average exactly the triple its flora
   // record states — see zoneGlsl. Measured from the pixels, not a constant.
   tex.userData.meanLinearLuma = prairieTileMeanLuma(img.data);
@@ -2926,7 +2927,7 @@ export function swardTexture() {
   const c = document.createElement('canvas');
   c.width = c.height = GRASS_GRAIN_PX;
   c.getContext('2d').putImageData(new ImageData(data, GRASS_GRAIN_PX, GRASS_GRAIN_PX), 0, 0);
-  const tex = new THREE.CanvasTexture(c);
+  const tex = paintedOnce(new THREE.CanvasTexture(c));
   tex.name = 'sward-grain';
   tex.colorSpace = THREE.NoColorSpace;
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
@@ -3015,7 +3016,7 @@ function rippleTexture() {
     }
   }
   ctx.putImageData(img, 0, 0);
-  const tex = new THREE.CanvasTexture(c);
+  const tex = paintedOnce(new THREE.CanvasTexture(c));
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   return tex;
 }

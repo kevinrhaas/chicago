@@ -12,6 +12,8 @@ export function mayStartEarly({ nav = globalThis.navigator, transfer = false } =
 export function createSound({ audio = () => null, unlock = null, early = false,
   settings = () => null, scene = () => '', environment = () => ({}), workEnvironment = () => ({}), journey = null,
   jaunt = () => null, closingLeft = () => null, roam = () => null,
+  // T-4037: the walls between the listener and the town's sounds (sound-walls.js), a getter.
+  walls = null,
   storage = (() => { try { return globalThis.localStorage; } catch { return null; } })(),
   doc = globalThis.document ?? null, recordings = createRecordedAudio,
   every = (fn, ms) => setInterval(fn, ms), cancelEvery = clearInterval } = {}) {
@@ -36,7 +38,7 @@ export function createSound({ audio = () => null, unlock = null, early = false,
       master = ctx.createGain(); effects = ctx.createGain(); bed = ctx.createGain(); music = ctx.createGain(); speech = ctx.createGain();
       master.gain.value = 0; music.gain.value = 0;
       master.connect(ctx.destination); effects.connect(master); bed.connect(master); music.connect(master); speech.connect(master);
-      recorded = recordings({ ctx, ambience: bed, effects, music, environment, workEnvironment });
+      recorded = recordings({ ctx, ambience: bed, effects, music, environment, workEnvironment, ...(walls ? { walls } : {}) });
       ctx.addEventListener?.('statechange', sync);
     }
     // T-3922: a tap's resume settles after the tap, so inside it the context counts as running:
@@ -100,6 +102,8 @@ export function createSound({ audio = () => null, unlock = null, early = false,
       return state();
     },
     get state() { return state(); },
+    /** T-4037: the walls, for a layer that plays on these buses itself (battle shots, street talk). */
+    get walls() { try { return typeof walls === 'function' ? walls() : walls; } catch { return null; } },
     get nodes() { return ctx ? { master, effects, ambience: bed, music, narration: speech } : null; },
     /** T-3578: the context and bus narration plays into, and whether it would be heard now. */
     // Audible is the visitor's levels and a visible page, not the context's state, which can lag a tap's resume.

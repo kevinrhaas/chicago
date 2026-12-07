@@ -25,6 +25,7 @@
  * very placement its model is drawn with, so the figures sit on the door the model draws.
  */
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { onDaylight } from './time-of-day.js';
 
 /** Figures farther than this from the eye are not drawn (metres). Readable to about 30 m. */
@@ -206,7 +207,7 @@ export async function createHouseNumbers({ dataBase = null, sceneId = '', buildi
   geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geometry.computeBoundingSphere();
-  const texture = new THREE.CanvasTexture(atlas.canvas);
+  const texture = paintedOnce(new THREE.CanvasTexture(atlas.canvas));
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
   const material = withReach(new THREE.MeshStandardMaterial({

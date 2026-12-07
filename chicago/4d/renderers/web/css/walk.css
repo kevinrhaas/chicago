@@ -483,17 +483,10 @@ html[data-theme="light"] .arrival-lamps i { background: color-mix(in srgb, var(-
   background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .28) 0 1px, transparent 1px 3px);
 }
 .arrival-crt-gone[hidden] { display: none; }
+/* Kevin 2026-12-07: the spec lines step a whole line at a time (js/arrival-device.js), so
+   no line is ever seen half-cut under the meter; no fade at the window's edges. */
 .arrival-crt-window { position: relative; height: var(--crt-h); overflow: hidden; }
-.arrival-crt-window::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(color-mix(in srgb, var(--screen, #07130F) 85%, #000), transparent 30%, transparent 70%, color-mix(in srgb, var(--screen, #07130F) 85%, #000));
-  opacity: .7;
-}
-.arrival-crt-roll { display: grid; gap: 2px; animation: arrival-crawl 14s ease-in-out infinite alternate; }
-@keyframes arrival-crawl {
-  0%, 15% { transform: translateY(0); }
-  85%, 100% { transform: translateY(min(0px, calc(-100% + var(--crt-h)))); }
-}
+.arrival-crt-roll { display: grid; gap: 0; transition: transform .45s var(--ease-machine, ease-out); }
 .arrival-crt :is(dt, dd, p, li, em, b, span) { color: inherit; }
 .arrival-log { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-rows: 13px; overflow: hidden; }
 .arrival-log li {
@@ -515,16 +508,30 @@ html[data-theme="light"] .arrival-lamps i { background: color-mix(in srgb, var(-
 .arrival-card[data-loading-kind="error"] { color: var(--alert, #E0457B); }
 
 .arrival-readout {
-  /* T-2612: four readings, YEARS TO GO last; on the green screen, two to a line. */
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 14px; margin: 0;
+  /* T-2612: four readings, YEARS TO GO last. Kevin 2026-12-07: one label column and one value
+     column, so every value starts on the same line and nothing floats mid-row; Download and
+     Speed share the first row where there is room (four columns), and the device meter's
+     label, bar, score and grade sit in the same four columns under them. */
+  display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content max-content; gap: 0 10px; margin: 0;
 }
-.arrival-readout > div { display: flex; justify-content: space-between; gap: 8px; min-width: 0; }
+.arrival-readout > div { display: contents; }
 .arrival-readout dt { margin: 0; opacity: .8; white-space: nowrap; }
-.arrival-readout dd { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: clip; font-variant-numeric: tabular-nums; }
+.arrival-readout dd { margin: 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.arrival-readout dd[data-read="rate"] { text-align: right; }
 .arrival-readout dd[data-read="eta"], .arrival-readout dd[data-telemetry="years"] { color: var(--lamp, inherit); }
-/* Teen playtest, 2026-12-05: the time left is said in words ("About 7 minutes on this connection"),
-   so it takes the whole line. */
-.arrival-readout > .arrival-readout-eta { grid-column: 1 / -1; }
+/* Time left is said in words ("About 7 min at this speed"); it and Years to go take
+   the value column to the end of the row. */
+.arrival-readout dd:is([data-read="eta"], [data-telemetry="years"]) { grid-column: 2 / -1; }
+@supports (grid-template-columns: subgrid) {
+  .arrival-crt { grid-template-columns: max-content minmax(0, 1fr) max-content max-content; column-gap: 10px; }
+  .arrival-crt > * { grid-column: 1 / -1; }
+  .arrival-crt .arrival-readout, .arrival-crt .arrival-device { grid-template-columns: subgrid; gap: 0 10px; }
+  .arrival-crt .arrival-device { row-gap: 2px; }
+  .arrival-crt .arrival-device-head { display: contents; }
+  .arrival-crt .arrival-device-head > * { align-self: center; }
+  .arrival-crt .arrival-device-head > b { justify-self: end; }
+  .arrival-crt .arrival-crt-window { grid-column: 1 / -1; }
+}
 /* T-3539: the device meter — the Observatory's twenty segments, its score, why it reads so and
    what this device draws. */
 .arrival-device { display: grid; gap: 2px; }
@@ -540,10 +547,7 @@ html[data-theme="light"] .arrival-lamps i { background: color-mix(in srgb, var(-
 .arrival-device-head b { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
 .arrival-device-head em { flex: none; min-width: 4.2em; font-style: normal; }
 .arrival-device[data-state="reading"] .arrival-device-head em { animation: arrival-blink 1.1s steps(2) infinite; }
-.arrival-device-line {
-  margin: 0; min-height: 13px; text-transform: none; letter-spacing: .02em; opacity: .8;
-  overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
-}
+.arrival-device-line { margin: 0; min-height: 13px; text-transform: none; letter-spacing: .02em; opacity: .8; overflow-wrap: anywhere; }
 .arrival-device-setup { opacity: 1; }
 /* T-2612: the log's line for a phase still running ends in an ellipsis, not OK. */
 .arrival-log li.run::after { content: "…"; }
@@ -560,7 +564,8 @@ html[data-theme="light"] .arrival-lamps i { background: color-mix(in srgb, var(-
   .arrival-lamps li[data-state="active"] i::after, .arrival-log li.fresh,
   .arrival-device[data-state="reading"] .arrival-device-head em { animation: none; }
   .arrival-device-bar i { transition: none; }
-  .arrival-tape li, .arrival-timestream[data-state="on"], .arrival-crt-roll { animation: none; }
+  .arrival-tape li, .arrival-timestream[data-state="on"] { animation: none; }
+  .arrival-crt-roll { transition: none; }
 }
 @media (max-width: 520px) {
   .gate:not([data-state="welcome"]) .gate-card { padding: 16px 14px 12px; }
@@ -573,7 +578,11 @@ html[data-theme="light"] .arrival-lamps i { background: color-mix(in srgb, var(-
   .arrival-screen { height: 170px; padding: 10px 12px 9px; font-size: 10.5px; }
   .arrival-headline { font-size: 12px; }
   .arrival-now-year { font-size: 14px; }
-  .arrival-readout { gap: 0 10px; }
+  /* A phone has no room for Download and Speed side by side: Speed takes its own row. */
+  .arrival-readout dd[data-read="bytes"] { grid-column: 2 / -1; }
+  .arrival-readout dd[data-read="rate"] { grid-column: 2 / -1; text-align: left; }
+  /* The time left wraps on the narrowest phones rather than lose its end. */
+  .arrival-readout dd[data-read="eta"] { white-space: normal; }
 }
 
 /* ----------------------------------------------------------------- hud --- */
@@ -2587,6 +2596,10 @@ html[data-skin="brass"] .arrival-year.is-arrived .arrival-digit, html[data-skin=
 .gate[data-state="welcome"] .gate-keys { display: none; }
 .gate[data-state="welcome"] h1 { font-size: clamp(22px, 5vw, 30px); line-height: 1.12; }
 #welcome { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+/* Kevin 2026-12-07 (phone, 1871 Home): at the top level Home is never squeezed below its own
+   height, or its choices spill out over "All destinations" and the offline copy under them;
+   the card scrolls instead. Inside a choice the region keeps scrolling within the card. */
+.gate[data-state="welcome"]:not([data-region]) #welcome { flex-shrink: 0; }
 #welcome[hidden], .welcome-region[hidden], #welcome-close[hidden] { display: none; }
 .welcome-intro { font-size: 14px; line-height: 1.5; color: var(--ink-dim); margin: 8px 0 16px; }
 .welcome-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; flex-shrink: 0; }
@@ -2640,6 +2653,36 @@ html[data-skin="brass"] .arrival-year.is-arrived .arrival-digit, html[data-skin=
   .welcome-actions[data-roams] .welcome-roams { gap: 5px; padding: 5px; }
   .welcome-actions[data-roams] .welcome-action strong { font-size: 14px; }
 }
+/* T-4046: each roam's starting place, one quiet row under the roams; gone inside a choice.
+   A pick is a face (the place in a word or two; the Great Fire's hour under it) with the native
+   select laid over it, invisible, so a tap opens the phone's own picker of full lines. Other
+   years: the words, then one pick. 1871 (data-roams): the words over a pick under each card. */
+.welcome-roam-start { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0 2px; }
+.welcome-roam-start-words { flex: none; font: 400 9.5px/1.3 var(--font-mono, ui-monospace, monospace);
+  letter-spacing: .12em; text-transform: uppercase; color: var(--ink-dim); }
+.roam-start-pick { position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: center;
+  min-height: 40px; padding: 5px 26px 5px 10px; border: 1px solid var(--edge); border-radius: 10px; cursor: pointer;
+  background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23999' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 9px center; }
+.roam-start-pick:hover, .roam-start-pick:focus-within { border-color: var(--accent); }
+.roam-start-pick:focus-within { outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 1px; }
+.roam-start-face { display: flex; flex-direction: column; min-width: 0; gap: 1px; pointer-events: none; }
+.roam-start-face b { font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--ink);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.roam-start-face small { font: 400 10px/1.25 var(--font-mono, ui-monospace, monospace); color: var(--ink-dim);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.roam-start-face small[hidden] { display: none; }
+.roam-start-pick select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer;
+  font-size: 16px; appearance: none; -webkit-appearance: none; border: 0; }
+.welcome-actions[data-roams] .welcome-roam-start { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 6px; margin: 2px 0 0; }
+.welcome-actions[data-roams] .welcome-roam-start-words { grid-column: 1 / -1; order: 0; margin: 0 2px; }
+.welcome-actions[data-roams] .roam-start-pick { min-height: 46px; padding: 5px 22px 5px 9px; background-position: right 7px center; }
+@media (max-width: 520px) {
+  .welcome-actions[data-roams] .welcome-roam-start { gap: 5px; }
+  .welcome-actions[data-roams] .roam-start-pick { padding: 4px 18px 4px 7px; background-position: right 5px center; }
+  .welcome-actions[data-roams] .roam-start-face b { font-size: 12.5px; }
+  .welcome-actions[data-roams] .roam-start-face small { font-size: 9px; }
+}
+.gate[data-region] .welcome-roam-start { display: none; }
 .welcome-link { padding: 9px 12px; background: none; }
 /* T-2664: the tour offer — one quiet line under the three choices, gone in a sub-view. */
 .welcome-tour-offer { align-self: center; margin-top: 8px; border-color: transparent; color: var(--accent);
@@ -3195,11 +3238,7 @@ html[data-text-scale] .gate[data-state="welcome"] .gate-code { flex-wrap: wrap; 
   html[data-text-scale] :is(.arrival-instrument, .arrival-deck) { grid-template-columns: minmax(0, 1fr); }
   html[data-text-scale] .arrival-window .arrival-year { width: min(156px, 100%); }
   html[data-text-scale] .arrival-destination { white-space: normal; overflow-wrap: anywhere; }
-  html[data-text-scale] .arrival-readout { grid-template-columns: minmax(0, 1fr); }
-  html[data-text-scale] .arrival-readout > div { border-left: 0; }
-  html[data-text-scale] .arrival-device-head { flex-wrap: wrap; }
-  html[data-text-scale] .arrival-device-bar { flex-basis: 100%; order: 1; }
-  html[data-text-scale] .arrival-readout > div + div { border-top: 1px solid var(--edge); }
+  html[data-text-scale] .arrival-readout dd { white-space: normal; overflow-wrap: anywhere; }
 }
 
 /* T-3671 (WCAG 2.2.2, 2.3.3): Settings › Look › Motion, Reduce — or System on a device that

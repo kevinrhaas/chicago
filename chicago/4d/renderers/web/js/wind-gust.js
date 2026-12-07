@@ -26,12 +26,37 @@ export const GUST = Object.freeze({
 /** The same compass vector in the renderer's east/up/minus-north coordinates. */
 export const WIND_SCENE = Object.freeze([GUST.dir[0], 0, -GUST.dir[1]]);
 
+// T-4035: Settings › Weather's wind (weather.js). The direction the gust fronts travel and
+// every plant bends, and how hard: `uTownWind` is (x, z) the scene direction the wind blows
+// toward, then the sway's multiple (1 is the sway every plant had before, at the breeze
+// TOWN_WIND.baseMps), then the wind sound's multiple. Until the weather sets it, it is the
+// south-westerly breeze above, exactly as before.
+// GUST.dir is a wind from about 235 degrees (west-south-west of south-west).
+export const TOWN_WIND = Object.freeze({ baseMps: 5, minSway: 0.15, maxSway: 2.2,
+  fromDeg: (Math.atan2(GUST.dir[0], GUST.dir[1]) * 180 / Math.PI + 180) % 360 });
+export const uTownWind = { value: { x: WIND_SCENE[0], y: WIND_SCENE[2], z: 1, w: 1, isVector4: true } };
+/** The scene direction (x, z) the wind blows toward, shared with flora's uChiWind. */
+export const townWindScene = { x: WIND_SCENE[0], y: WIND_SCENE[2], isVector2: true };
+const town = { dir: [...GUST.dir], sway: 1, sound: 1 };
+/** A wind FROM `fromDeg` (clockwise from north) at `mps` metres a second at the ground. */
+export function setTownWind({ mps = TOWN_WIND.baseMps, fromDeg = TOWN_WIND.fromDeg } = {}) {
+  const to = ((Number(fromDeg) || 0) + 180) * Math.PI / 180;
+  town.dir = [Math.sin(to), Math.cos(to)];
+  town.sway = Math.min(TOWN_WIND.maxSway, Math.max(TOWN_WIND.minSway, (Number(mps) || 0) / TOWN_WIND.baseMps));
+  town.sound = Math.min(1.6, Math.max(0.4, 0.4 + 0.6 * town.sway));
+  const v = uTownWind.value;
+  v.x = town.dir[0]; v.y = -town.dir[1]; v.z = town.sway; v.w = town.sound;
+  townWindScene.x = v.x; townWindScene.y = v.y;
+  return { ...town };
+}
+export const townWind = () => ({ ...town });
+
 /** Convert a world displacement to an orthogonal, possibly scaled plant frame.
  *  Batched and instanced planting matrices contain translation, yaw and scale,
  *  never shear. Dividing by each column's squared length preserves metres and
  *  compass direction even when a crown is widened independently of its height. */
 export const WIND_FRAME_GLSL = `
-const vec2 chiWindDirection = vec2(${WIND_SCENE[0].toFixed(6)}, ${WIND_SCENE[2].toFixed(6)});
+#define chiWindDirection (uTownWind.xy)
 vec3 chiWindToLocal(vec3 delta, mat3 frame) {
   return vec3(dot(delta, frame[0]), dot(delta, frame[1]), dot(delta, frame[2]))
     / max(vec3(dot(frame[0], frame[0]), dot(frame[1], frame[1]), dot(frame[2], frame[2])), vec3(1e-8));
@@ -52,7 +77,7 @@ export function setGustClock(t) { clock = ((Number(t) || 0) % GUST.period + GUST
 
 /** Gust strength in [GUST.min, 1] at world east `e`, north `n`, at clock `t`. */
 export function gustAt(e = 0, n = 0, t = clock) {
-  const s = t - (e * GUST.dir[0] + n * GUST.dir[1]) / GUST.speed;
+  const s = t - (e * town.dir[0] + n * town.dir[1]) / GUST.speed;
   let v = 0;
   for (const [p, a, ph] of GUST.swells) v += a * Math.sin(TAU * s / p + ph);
   const k = 0.5 + 0.5 * v; // 0..1
@@ -68,12 +93,15 @@ export function syncGustUniform() { uGustClock.value = clock; return uGustClock;
 
 /** GLSL twin of gustAt, for a vertex shader with `uniform float uGustClock;`.
  *  `w` is the world position (three.js: x east, z = -north). */
+// T-4035: the front travels along uTownWind.xy (scene x, z) and the sway is scaled by its
+// z; with the default uniform this is the south-westerly rhythm, number for number.
 export const GUST_GLSL = `
+uniform vec4 uTownWind;
 float chiTownGust(vec3 w) {
-  float s = uGustClock - (w.x * ${GUST.dir[0].toFixed(4)} - w.z * ${GUST.dir[1].toFixed(4)}) / ${GUST.speed.toFixed(4)};
+  float s = uGustClock - dot(w.xz, uTownWind.xy) / ${GUST.speed.toFixed(4)};
   float v = ${GUST.swells.map(([p, a, ph]) => `${a.toFixed(4)} * sin(${(TAU / p).toFixed(6)} * s + ${ph.toFixed(4)})`).join('\n    + ')};
   float k = 0.5 + 0.5 * v;
-  return ${GUST.min.toFixed(4)} + ${(1 - GUST.min).toFixed(4)} * k * k;
+  return (${GUST.min.toFixed(4)} + ${(1 - GUST.min).toFixed(4)} * k * k) * uTownWind.z;
 }
 `;
 
@@ -82,5 +110,5 @@ float chiTownGust(vec3 w) {
  *  the average stays at or under the quiet town mix the owner set on 2026-11-11
  *  (0.012 in 1904 peaks at 0.019, against the 0.13 he found too strong). */
 export const WIND_SOUND = Object.freeze({ lull: 0.3, peak: 1.6 });
-export const windGustGain = g => WIND_SOUND.lull + (WIND_SOUND.peak - WIND_SOUND.lull)
-  * Math.min(1, Math.max(0, (g - GUST.min) / (1 - GUST.min)));
+export const windGustGain = g => (WIND_SOUND.lull + (WIND_SOUND.peak - WIND_SOUND.lull)
+  * Math.min(1, Math.max(0, (g - GUST.min) / (1 - GUST.min)))) * town.sound;

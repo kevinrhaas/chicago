@@ -107,7 +107,7 @@
             var p = (location.pathname.match(/\/(\d{4})\/?(?:index\.html)?$/) || [])[1], to = '1835', t = document.getElementById('arrival-destination'), b = document.createElement('b');
             try { to = String(new URLSearchParams(location.search).get('year') || p || '1835').replace(/[^0-9a-z_-]/gi, ''); } catch (e) { to = p || '1835'; }
             if (!/^\d{4}$/.test(to)) to = '1835'; b.textContent = to;
-            t.textContent = 'Destination '; t.appendChild(b); t.appendChild(document.createTextNode(' \u00b7 ' + ({ 1812: 'Fort Dearborn', 1835: 'River settlement', 1904: 'Prairie Ave', 1871: 'Pre-fire Chicago' }[to] || 'Chicago')));
+            t.textContent = 'Destination '; t.appendChild(b); t.appendChild(document.createTextNode(' \u00b7 ' + ({ 1812: 'Fort Dearborn', 1835: 'River settlement', 1904: 'Prairie Ave', 1871: 'The Great Fire' }[to] || 'Chicago')));
             h.textContent = ''; for (var i = 0; i < 4; i++) { var d = document.createElement('span'); d.className = 'arrival-digit'; d.dataset.value = y[i];
             d.innerHTML = '<span class="arrival-digit-half arrival-digit-top"><span>' + y[i] + '</span></span><span class="arrival-digit-half arrival-digit-bottom"><span>' + y[i] + '</span></span><span class="arrival-digit-half arrival-digit-flap"><span>' + y[i] + '</span></span>';
             h.appendChild(d); } h.dataset.year = y;
@@ -438,12 +438,14 @@
         <input type="range" id="s-speed" min="0.5" max="13.41" step="0.01"></label>
       <p class="legend-note" id="travel-note"></p>
       <!-- How you are taken to a place you picked, from Go to, the map or a Jaunt
-           (T-2652). Ride there goes along the streets at the mode above. -->
+           (T-2652). Ride there goes along the streets at the mode above. Guide me (T-4031)
+           moves nothing: the way is drawn on the maps and you walk it. -->
       <div class="field"><span>When you pick a place</span>
         <div class="seg" role="radiogroup" id="s-arrive" aria-label="When you pick a place">
           <button type="button" class="seg-btn" data-arrive="instantly" role="radio" aria-checked="true">Teleport</button>
           <button type="button" class="seg-btn" data-arrive="ride" role="radio" aria-checked="false">Ride there</button>
           <button type="button" class="seg-btn" data-arrive="fly" role="radio" aria-checked="false">Fly over</button>
+          <button type="button" class="seg-btn" data-arrive="guide" role="radio" aria-checked="false">Guide me</button>
         </div></div>
       <!-- T-2652: one choice for every way of picking a place. The map's own Go (T-2654) goes
            by goToTarget like Go to, so it takes this choice too. T-3629: the note sits under
@@ -781,6 +783,9 @@
           <input type="checkbox" id="s-today-view"></label>
         <label class="field row check-field"><span>Name of what you look at</span>
           <input type="checkbox" id="s-look-tag"></label>
+        <!-- T-4034: a fine outline on the door, gate or person Interact would use now. -->
+        <label class="field row check-field"><span>Outline what you can use</span>
+          <input type="checkbox" id="s-use-outline"></label>
         <!-- T-2942: where that name shows, and whether it fades. -->
         <label class="field row" id="row-look-tag-place"><span>Where the name shows</span>
           <select id="s-look-tag-place">

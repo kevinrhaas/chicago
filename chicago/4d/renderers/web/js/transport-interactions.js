@@ -624,6 +624,7 @@ export function registerTransportInteraction(interactions, actor, { reach = 6, g
     // T-3557: the team's short name for the ride bar (its row's `ride_name`), else its own name.
     rideName: typeof rideName === 'string' && rideName.trim() ? rideName.trim() : actor.name,
     states: ['moving', 'stopped'], state: state(), reach,
+    outline: () => live?.assembly?.root ?? null, // T-4034: the use-outline draws the team
     get at() {
       // T-3830: a team a stage has dressed as a fire engine is not the town's wagon while it is.
       if (!live?.visible || live.dressedAs) return null;

@@ -78,8 +78,10 @@ assert.equal(fly.slider.shown, false, 'Fly has no slider');
 assert.match(fly.note, /The higher you are, the faster you go/);
 
 // ---- Go to's choice under the picker ------------------------------------------------
-assert.deepEqual(['instantly', 'walk', 'run', 'wagon', 'horse', 'fly', 'nonsense', undefined].map(arriveOf),
-  ['instantly', 'ride', 'ride', 'ride', 'ride', 'fly', 'instantly', 'instantly']);
+assert.deepEqual(['instantly', 'walk', 'run', 'wagon', 'horse', 'fly', 'guide', 'nonsense', undefined].map(arriveOf),
+  ['instantly', 'ride', 'ride', 'ride', 'ride', 'fly', 'guide', 'instantly', 'instantly']);
+assert.equal(travelModeFor('guide', 'horse'), 'guide', 'T-4031: Guide me is stored as itself');
+assert.equal(moveView({ ...base, travelMode: 'guide' }).arrive, 'guide');
 assert.equal(travelModeFor('ride', 'horse'), 'horse', 'Ride there rides at your mode');
 assert.equal(travelModeFor('ride', 'run'), 'run');
 assert.equal(travelModeFor('fly', 'horse'), 'fly');
@@ -96,7 +98,7 @@ for (const gone of ['s-travel', 's-pace', 's-wagon-speed', 's-horse-speed', 'v-w
 }
 assert.deepEqual([...panel.matchAll(/data-mode="([a-z]+)"/g)].map((m) => m[1]), MOVE_MODES, 'one picker, in order');
 assert.equal((panel.match(/role="radiogroup"/g) ?? []).length, 2, 'the picker, and Go to\'s choice');
-assert.deepEqual([...panel.matchAll(/data-arrive="([a-z]+)"[^>]*>([^<]+)</g)].map((m) => m[2]), ['Teleport', 'Ride there', 'Fly over']);
+assert.deepEqual([...panel.matchAll(/data-arrive="([a-z]+)"[^>]*>([^<]+)</g)].map((m) => m[2]), ['Teleport', 'Ride there', 'Fly over', 'Guide me']);
 // One speed slider; Comfort below it holds the eye height's own (T-2653).
 const speedPart = panel.includes('id="move-comfort"') ? panel.slice(0, panel.indexOf('id="move-comfort"')) : panel;
 assert.equal((speedPart.match(/type="range"/g) ?? []).length, 1, 'one slider');

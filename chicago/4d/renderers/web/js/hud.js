@@ -25,6 +25,8 @@ import { t as str } from './strings/index.js';
 import './strings/hud.js';
 import './strings/bugs.js';
 import { languageRow } from './language.js';
+import { weatherGroup } from './weather-settings.js';
+import { WEATHER_DEFAULTS } from './weather.js';
 import { ringList, ringValue, ringSettings } from './instrument-ring.js';
 // T-2649: the colouring and the hidden set are kept in the Confidence view's one record,
 // beside its looks, so all three carry to the next page and year together.
@@ -77,6 +79,10 @@ const DEFAULT_SETTINGS = {
   // 'centre' under the crosshair (T-2627's place), 'bottom' — and whether it 'fade's after a
   // few seconds (default, T-2736) or is 'always' shown while the building is in the reticle.
   lookTagPlace: 'right', lookTagHold: 'fade',
+  // T-4034 (owner, 2026-12-06, after The Dark Mod's frob outline: "lets make that an option we
+  // can turn on or off"): a fine light line round the door, gate, person or team Interact would
+  // work now (use-outline.js); on by default, Settings › Show › On screen turns it off.
+  useOutline: true,
   // T-2481: the 1904 Season — 'summer' (1 July, the scene's own date and the
   // default), 'spring', 'fall' or 'winter': ground, trees and sun. A viewing choice.
   season: 'summer',
@@ -125,6 +131,8 @@ const DEFAULT_SETTINGS = {
   // T-2656: Settings › Sound, master, effects and ambience (0..1), for T-2659's sounds.
   // T-2941: off by default (Master 0); `soundChosen` is set once the visitor moves a slider.
   ...SOUND_DEFAULTS, soundChosen: false,
+  // T-4035: Settings › Show › Weather — Auto, rain and snow on (weather.js).
+  ...WEATHER_DEFAULTS,
 };
 
 function readSettings() {
@@ -581,6 +589,7 @@ export function createHud({
       goTo?.refreshDistances?.();
       setAltitude(lastAltitudeM);
       onSetting?.('units', settings.units);
+      weatherRows?.paint();
       store(SET_KEY, JSON.stringify(settings));
     });
   }
@@ -777,6 +786,7 @@ export function createHud({
   wireToggle('s-street-names', 'streetNames');
   wireToggle('s-today-view', 'todayView');
   wireToggle('s-look-tag', 'lookTag');
+  wireToggle('s-use-outline', 'useOutline');
   wireToggle('s-name-cards', 'nameCards');
   // T-3939: Display › Map ring, the ring of keys round the map (js/instrument-ring.js): which keys,
   // in what order, and whether a key that only shows in some places dims there. Under Appearance,
@@ -796,6 +806,9 @@ export function createHud({
   wireToggle('s-bug-key', 'bugKey');
   cloudsRow();
   wireToggle('s-clouds', 'clouds');
+  // T-4035: Settings › Show › Weather, after The town (weather-settings.js).
+  const weatherRows = weatherGroup({ doc, after: $('s-town'), settings, onSetting,
+    save: () => store(SET_KEY, JSON.stringify(settings)) });
   // The owner, 2026-11-17: which name cards, by grade, any mix of the three. Built here, not in
   // index.html: the page is copied to every year's door, and at 64 KiB a copy is a merge refusal
   // (validate.py SITE_DUPE_FLOOR, T-0722), which index.html had 40 bytes left before.
@@ -1044,6 +1057,8 @@ export function createHud({
     say,
     announceStructureVersion,
     settings,
+    /** T-4035: bind Settings › Weather's status line to the live weather (weather-view.js). */
+    weatherStatus(view) { weatherRows?.paint(view); },
     /** T-2656: the Settings app's rows (light or dark, Auto) for a test to read. */
     settingsApp,
     /** T-3563: the Settings card's tabs — `select('sound')`, `pane`, `paint()`. */

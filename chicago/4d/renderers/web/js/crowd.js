@@ -54,6 +54,7 @@ import { COMPLEXION_TINT, dressInSeason } from './human-looks.js';
 import { wornDress } from './human-wear.js';
 import { HAIR_COLOURS } from './human-hair-styles.js';
 import { createHumanGait } from './human-gait.js';
+import { figureLightShader } from './figure-light-shader.js';
 import { createCrowdWalkers, BACK_M as WALKER_BACK_M, END_KEEP_M as WALKER_END_M, SWAP_M as WALKER_SWAP_M } from './crowd-walkers.js';
 
 /** Middle tier, metres from the eye: [near edge, far edge], by scene detail. */
@@ -675,6 +676,9 @@ function glowFragment(shader) {
 { float chiWrap = 1.0;
   if (dot(uCrowdGlowDir, uCrowdGlowDir) > 0.25) chiWrap = 0.35 + 1.05 * max(dot(normal, normalize((viewMatrix * vec4(uCrowdGlowDir, 0.0)).xyz)), 0.0);
   totalEmissiveRadiance += diffuseColor.rgb * uCrowdGlow * chiWrap; }`);
+  // T-4030: and the lamps', the lit windows' and the burning buildings' own light where each
+  // person stands, from the side it comes from (figure-light.js; nothing by day).
+  figureLightShader(shader);
 }
 
 function crowdFragment(shader, mode) {
@@ -720,7 +724,7 @@ function midMaterial(body, dress) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
   m.name = 'crowd_mid';
   m.onBeforeCompile = (shader) => { shader.uniforms.uDress = { value: dress }; vatVertex(shader, body); crowdFragment(shader, 'mid'); glowFragment(shader); };
-  m.customProgramCacheKey = () => 'crowd-mid-v4';
+  m.customProgramCacheKey = () => 'crowd-mid-v4|figure-light-v1';
   return m;
 }
 
@@ -793,7 +797,7 @@ if (crowdDither(gl_FragCoord.xy) < 1.0 - vCrowdFade) discard;
 diffuseColor.rgb *= vCrowdShade;`);
     glowFragment(shader);
   };
-  m.customProgramCacheKey = () => `crowd-card-v2-${yaws}${mask ? '-dress' : ''}`;
+  m.customProgramCacheKey = () => `crowd-card-v2-${yaws}${mask ? '-dress' : ''}|figure-light-v1`;
   return m;
 }
 
@@ -1471,7 +1475,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     const material = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: kind === 'trunk' });
     material.name = `crowd_load_${kind}`;
     material.onBeforeCompile = glowFragment;
-    material.customProgramCacheKey = () => 'crowd-load-v1';
+    material.customProgramCacheKey = () => 'crowd-load-v1|figure-light-v1';
     const mesh = new THREE.InstancedMesh(geometry, material, cap);
     mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
     mesh.count = 0; mesh.name = `crowd_load_${kind}`; mesh.frustumCulled = false;

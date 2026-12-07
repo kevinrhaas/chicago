@@ -30,6 +30,7 @@
  * `light` each wall run as one textured face. The openings and the lines are the same on all.
  */
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { weather } from './weathering.js';
 import { resolveBases } from './scene-loader.js';
 import { barrelGeometry, crateGeometry, packingCaseGeometry, poleGeometry } from './street-furniture.js';
@@ -107,7 +108,7 @@ async function loadSheet(id, assetBase, max = 0) {
     const k = max / Math.max(w, h), c = document.createElement('canvas');
     c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    t.image = c; t.needsUpdate = true;
+    t.image = c; t.needsUpdate = true; paintedOnce(t);
   }
   map.colorSpace = THREE.SRGBColorSpace;
   const tile = Array.isArray(doc.tile_m) ? Number(doc.tile_m[0]) : Number(doc.tile_m ?? 1.2);

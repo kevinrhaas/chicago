@@ -79,7 +79,10 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # T-4024 (2026-12-06): the 1871 picture hunt's records (LOC, Newberry and Andreas pictures of
 # twelve buildings rebuilt to them) read 382 940; 388 000, the compressed first-open limit
 # unchanged, nothing cut.
-INDEX_BUDGET = 388_000
+# T-4027 (2026-12-07): the Jackson Park source index reads 388 344 bytes. The fair terrain,
+# street, and downtown source sets together project 395 231 bytes. Allow 396 000 raw bytes
+# while retaining the existing compressed first-open limit.
+INDEX_BUDGET = 396_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}

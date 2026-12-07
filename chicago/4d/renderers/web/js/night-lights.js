@@ -20,10 +20,30 @@
  * docs/LIBERTIES.md (L-night-lights-3332).
  */
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { captureHooks, registerPatch } from './batch-material.js';
 import { onDaylight, minutesOf } from './time-of-day.js';
 
-export const WINDOW_PATCH = 'night-windows-v2';
+export const WINDOW_PATCH = 'night-windows-v3';
+/** T-4030: keeps the hashed cell index positive for any place within 262 km of the origin. */
+const WIN_HASH_OFFSET = 1 << 20;
+
+/**
+ * T-4030: the lit-or-dark draw of the house whose frame stands at world (x, z), 0..1, exactly
+ * as the window shader draws it (WINDOW_VERT): a house is lit while this is under the hour's
+ * share. Its frame reaches the GPU as 32-bit floats, so it is read here as one.
+ */
+export function winHash(x, z) {
+  const cx = (Math.floor(Math.fround(x) * 4) + WIN_HASH_OFFSET) >>> 0;
+  const cz = (Math.floor(Math.fround(z) * 4) + WIN_HASH_OFFSET) >>> 0;
+  let h = (Math.imul(cx, 0x8da6b343) ^ Math.imul(cz, 0xd8163841)) >>> 0;
+  h = (h ^ (h >>> 15)) >>> 0; h = Math.imul(h, 0x2c1b3c6d) >>> 0;
+  h = (h ^ (h >>> 12)) >>> 0; h = Math.imul(h, 0x297a2d39) >>> 0;
+  h = (h ^ (h >>> 15)) >>> 0;
+  return (h >>> 8) / 16777216;
+}
+/** T-4030: a lit house's own warmth, as the window shader draws it (chiWarm). */
+export const winWarmth = (h) => 0.8 + 0.4 * (h * 7.31 - Math.floor(h * 7.31));
 
 /** Shared by every patched pane, so one write relights the town. */
 const WIN = {
@@ -73,6 +93,12 @@ onDaylight(({ grade, sunTime }) => {
 
 const WINDOW_VERT_DECL = /* glsl */`
 flat varying float vChiWinId;
+float chiWinHashOf( vec2 p ) {
+  ivec2 c = ivec2( floor( p * 4.0 ) ) + ${WIN_HASH_OFFSET};
+  uint h = ( uint( c.x ) * 0x8da6b343u ) ^ ( uint( c.y ) * 0xd8163841u );
+  h ^= h >> 15u; h *= 0x2c1b3c6du; h ^= h >> 12u; h *= 0x297a2d39u; h ^= h >> 15u;
+  return float( h >> 8u ) * ( 1.0 / 16777216.0 );
+}
 `;
 // The building's id for its lit-or-dark draw is WHERE IT STANDS (its instance's
 // translation), not its instance index: the same building is drawn by different
@@ -80,12 +106,14 @@ flat varying float vChiWinId;
 // a detail replacement), and an index-keyed hash lit one and darkened the other, so
 // windows went out and came back on along a walk (T-3358, Glessner at 18th Street).
 // Every piece and twin of one record shares its frame's matrix (buildings.js), as
-// brick-bond.js's seat does.
+// brick-bond.js's seat does. T-4030: the hash is integer arithmetic on the quarter-metre
+// cell it stands in, exact on every GPU and in winHash below, so the light a lit house
+// throws on the people outside (figure-light.js) comes from the houses that are lit.
 const WINDOW_VERT = /* glsl */`
 #ifdef USE_BATCHING
-  vChiWinId = dot( batchingMatrix[3].xz, vec2( 0.173, 0.291 ) );
+  vChiWinId = chiWinHashOf( batchingMatrix[3].xz );
 #else
-  vChiWinId = dot( modelMatrix[3].xz, vec2( 0.173, 0.291 ) );
+  vChiWinId = chiWinHashOf( modelMatrix[3].xz );
 #endif
 `;
 const WINDOW_FRAG_DECL = /* glsl */`
@@ -95,16 +123,15 @@ uniform float uWinShare;
 uniform vec3 uWinColor;
 uniform float uWinIntensity;
 uniform float uWinTime;
-float chiWinHash( float n ) { return fract( sin( n * 12.9898 + 4.1414 ) * 43758.5453 ); }
 `;
 const WINDOW_FRAG = /* glsl */`
   if ( uWinGlow > 0.0 ) {
-    float chiH = chiWinHash( vChiWinId );
+    float chiH = vChiWinId;
     if ( chiH < uWinShare ) {
       // A candle's slow breathing, phased per building; one building is one light.
       float chiF = 0.86 + 0.08 * sin( uWinTime * 2.3 + chiH * 40.0 )
         + 0.06 * sin( uWinTime * 5.1 + chiH * 91.0 );
-      float chiWarm = 0.8 + 0.4 * fract( chiH * 7.31 );
+      float chiWarm = 0.8 + 0.4 * fract( chiH * 7.31 ); // winWarmth
       totalEmissiveRadiance += uWinColor * ( uWinIntensity * uWinGlow * chiF * chiWarm );
     }
   }
@@ -148,7 +175,7 @@ export function glowTexture(size = 64, inner = 0.0) {
   grad.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = grad;
   g.fillRect(0, 0, size, size);
-  const t = new THREE.CanvasTexture(c);
+  const t = paintedOnce(new THREE.CanvasTexture(c));
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
@@ -239,7 +266,8 @@ export async function createNightLights({ dataBase, sceneId, terrain, anchor = (
       group.add(pool);
     }
     lamps.push({ L, kind, flameMat, poolMat, base: colour, phase: (lamps.length * 2.399) % 6.283 });
-    placed.push({ id: L.id, kind: L.kind, e, n });
+    // T-4030: its colour and pool reach, for the light it throws on the people (figure-light.js).
+    placed.push({ id: L.id, kind: L.kind, e, n, colour: [colour.r, colour.g, colour.b], poolM: kind.pool > 0 ? kind.poolM : 0 });
   }
 
   let lampK = 0;

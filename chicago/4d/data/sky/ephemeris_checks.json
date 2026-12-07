@@ -1,0 +1,266 @@
+{
+ "_doc": "T-4032: published values the walkthrough's moon (renderers/web/js/sky-ephemeris.js) is checked against by tools/test_sky_ephemeris.mjs. Read, not computed here.",
+ "not_a_reading": "a check fixture for the sky ephemeris, not evidence about any structure or person",
+ "place": {
+  "lat": 41.886721,
+  "lon": -87.637951,
+  "note": "data/datum.json origin (Wolf Point)"
+ },
+ "usno_oneday": {
+  "source_id": "usno_sun_moon_one_day",
+  "retrieved": "2026-12-06",
+  "request": "https://aa.usno.navy.mil/api/rstt/oneday?date=<date>&coords=41.886721,-87.637951&tz=-6",
+  "note": "Times are Central Standard Time (UT-6), to the minute. fracillum is the percentage of the disc lit, rounded, which matches the Moon at 12:00 of the zone's day.",
+  "days": [
+   {
+    "date": "1812-08-14",
+    "tz": -6,
+    "moon": {
+     "Rise": "11:59",
+     "Upper Transit": "17:26",
+     "Set": "22:48"
+    },
+    "fracillum_pct": 45,
+    "curphase": "Waxing Crescent",
+    "closestphase": {
+     "day": 15,
+     "month": 8,
+     "phase": "First Quarter",
+     "time": "01:31",
+     "year": 1812
+    }
+   },
+   {
+    "date": "1812-08-15",
+    "tz": -6,
+    "moon": {
+     "Rise": "12:57",
+     "Upper Transit": "18:12",
+     "Set": "23:23"
+    },
+    "fracillum_pct": 54,
+    "curphase": "Waxing Gibbous",
+    "closestphase": {
+     "day": 15,
+     "month": 8,
+     "phase": "First Quarter",
+     "time": "01:31",
+     "year": 1812
+    }
+   },
+   {
+    "date": "1835-07-01",
+    "tz": -6,
+    "moon": {
+     "Rise": "09:44",
+     "Upper Transit": "16:37",
+     "Set": "23:18"
+    },
+    "fracillum_pct": 30,
+    "curphase": "Waxing Crescent",
+    "closestphase": {
+     "day": 3,
+     "month": 7,
+     "phase": "First Quarter",
+     "time": "08:42",
+     "year": 1835
+    }
+   },
+   {
+    "date": "1835-07-02",
+    "tz": -6,
+    "moon": {
+     "Rise": "10:54",
+     "Upper Transit": "17:25",
+     "Set": "23:43"
+    },
+    "fracillum_pct": 41,
+    "curphase": "Waxing Crescent",
+    "closestphase": {
+     "day": 3,
+     "month": 7,
+     "phase": "First Quarter",
+     "time": "08:42",
+     "year": 1835
+    }
+   },
+   {
+    "date": "1871-10-08",
+    "tz": -6,
+    "moon": {
+     "Upper Transit": "07:16",
+     "Set": "14:53"
+    },
+    "fracillum_pct": 31,
+    "curphase": "Waning Crescent",
+    "closestphase": {
+     "day": 6,
+     "month": 10,
+     "phase": "Last Quarter",
+     "time": "11:32",
+     "year": 1871
+    }
+   },
+   {
+    "date": "1871-10-09",
+    "tz": -6,
+    "moon": {
+     "Rise": "00:33",
+     "Upper Transit": "08:05",
+     "Set": "15:28"
+    },
+    "fracillum_pct": 22,
+    "curphase": "Waning Crescent",
+    "closestphase": {
+     "day": 6,
+     "month": 10,
+     "phase": "Last Quarter",
+     "time": "11:32",
+     "year": 1871
+    }
+   },
+   {
+    "date": "1904-07-01",
+    "tz": -6,
+    "moon": {
+     "Upper Transit": "02:37",
+     "Set": "08:02",
+     "Rise": "21:49"
+    },
+    "fracillum_pct": 86,
+    "curphase": "Waning Gibbous",
+    "closestphase": {
+     "day": 27,
+     "month": 6,
+     "phase": "Full Moon",
+     "time": "14:23",
+     "year": 1904
+    }
+   },
+   {
+    "date": "1904-07-02",
+    "tz": -6,
+    "moon": {
+     "Upper Transit": "03:21",
+     "Set": "08:59",
+     "Rise": "22:19"
+    },
+    "fracillum_pct": 79,
+    "curphase": "Waning Gibbous",
+    "closestphase": {
+     "day": 5,
+     "month": 7,
+     "phase": "Last Quarter",
+     "time": "16:54",
+     "year": 1904
+    }
+   },
+   {
+    "date": "2026-12-06",
+    "tz": -6,
+    "moon": {
+     "Rise": "04:59",
+     "Upper Transit": "09:45",
+     "Set": "14:26"
+    },
+    "fracillum_pct": 5,
+    "curphase": "Waning Crescent",
+    "closestphase": {
+     "day": 8,
+     "month": 12,
+     "phase": "New Moon",
+     "time": "18:52",
+     "year": 2026
+    }
+   }
+  ]
+ },
+ "espenak_phases": {
+  "source_id": "espenak_moon_phases_1801_2000",
+  "retrieved": "2026-12-06",
+  "note": "Universal Time, to the minute, from the 1801-1900 and 1901-2000 pages.",
+  "phases": [
+   {
+    "ut": "1812-08-07T05:00",
+    "phase": "new"
+   },
+   {
+    "ut": "1812-08-15T07:31",
+    "phase": "first quarter"
+   },
+   {
+    "ut": "1812-08-22T15:01",
+    "phase": "full"
+   },
+   {
+    "ut": "1812-08-29T06:02",
+    "phase": "last quarter"
+   },
+   {
+    "ut": "1835-06-26T04:21",
+    "phase": "new"
+   },
+   {
+    "ut": "1835-07-03T14:42",
+    "phase": "first quarter"
+   },
+   {
+    "ut": "1835-07-10T06:37",
+    "phase": "full"
+   },
+   {
+    "ut": "1835-07-17T15:44",
+    "phase": "last quarter"
+   },
+   {
+    "ut": "1871-09-28T17:45",
+    "phase": "full"
+   },
+   {
+    "ut": "1871-10-06T17:32",
+    "phase": "last quarter"
+   },
+   {
+    "ut": "1871-10-14T06:19",
+    "phase": "new"
+   },
+   {
+    "ut": "1871-10-20T23:54",
+    "phase": "first quarter"
+   },
+   {
+    "ut": "1904-06-20T15:10",
+    "phase": "first quarter"
+   },
+   {
+    "ut": "1904-06-27T20:23",
+    "phase": "full"
+   },
+   {
+    "ut": "1904-07-05T22:54",
+    "phase": "last quarter"
+   },
+   {
+    "ut": "1904-07-13T05:27",
+    "phase": "new"
+   }
+  ]
+ },
+ "meeus_examples": {
+  "source_id": "meeus_astronomical_algorithms_1998",
+  "note": "Worked examples 12.a and 21.b of the second edition, which the sidereal-time and precession code reproduces to 0.01 arc second. Not re-read from the book in T-4032 (see the source record's access_notes): a reader with the book should confirm these values.",
+  "gmst": {
+   "jd": 2446895.5,
+   "deg": 197.693195
+  },
+  "theta_persei": {
+   "ra0": "02h44m11.986s",
+   "dec0": "+49d13m42.48s",
+   "pm_ra_s_per_yr": 0.03425,
+   "pm_dec_arcsec_per_yr": -0.0895,
+   "jde": 2462088.69,
+   "ra": "02h46m11.331s",
+   "dec": "+49d20m54.54s"
+  }
+ }
+}

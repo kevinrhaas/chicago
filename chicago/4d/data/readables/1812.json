@@ -1,0 +1,126 @@
+{
+ "_doc": "T-4033: the readable documents in this scene. Every word a reader card shows as the document's own is held, character for character, where its `from` points (a newspaper claim's reading, an issue's transcription lines, or a quotation inside a data/sources/ record); tools/readables.py --check refuses any that is not. `about`, `cite`, `levels` (plainer words for a younger reader) and the placement are ours: where each lies is liberty L-readables-4033. `at`, `normal`, `at_enu` and `facing_deg` are derived by tools/readables.py from the building's footprint and, for a wall, its archetype's doors and windows; do not hand-edit them.",
+ "scene": "1812",
+ "scene_date": "1812-08-14",
+ "liberty": "L-readables-4033",
+ "readables": [
+  {
+   "id": "ration_1802",
+   "kind": "statute",
+   "title": "The soldier's ration, from the Act of 1802",
+   "source_id": "us_statutes_1802_military_peace_establishment",
+   "date": "1802-03-16",
+   "cite": "An Act fixing the military peace establishment of the United States, 16 March 1802, sec. 6; United States Statutes at Large, vol. 2, p. 134.",
+   "reading": "read_from_record",
+   "about": "The law this garrison lived under: what each man drew to eat every day, and the soap and candles that came with it.",
+   "print": {
+    "style": "statute",
+    "head": [
+     "An Act fixing the military peace establishment of the United States"
+    ],
+    "from": {
+     "source": "us_statutes_1802_military_peace_establishment",
+     "field": "citation"
+    }
+   },
+   "excerpt": [
+    {
+     "text": "That each ration shall consist of one pound and a quarter of beef, or three quarters of a pound of pork, eighteen ounces of bread or flour, one gill of rum, whiskey or brandy, and at the rate of two quarts of salt, four quarts of vinegar, four pounds of soap, and one pound and a half of candles to every hundred rations.",
+     "where": "Section 6",
+     "from": {
+      "source": "us_statutes_1802_military_peace_establishment",
+      "field": "what_it_supplies"
+     },
+     "levels": {
+      "8-10": "Each man gets food for one day. That is some beef or pork, and bread or flour. He also gets a small cup of rum, whiskey or brandy. For each hundred days of food, the men also get salt, vinegar, soap and candles."
+     }
+    }
+   ],
+   "place": {
+    "structure": "first_fort_dearborn_soldiers_barracks_se",
+    "mount": "wall",
+    "face": "v1",
+    "s": 3.6,
+    "z": 1.4,
+    "size": [
+     0.3,
+     0.42
+    ]
+   },
+   "at": [
+    3.6,
+    1.4,
+    -4.09
+   ],
+   "normal": [
+    0,
+    0,
+    -1
+   ],
+   "at_enu": [
+    1154.11,
+    211.19
+   ],
+   "facing_deg": 0.0
+  },
+  {
+   "id": "clothing_1802",
+   "kind": "statute",
+   "title": "A private's clothing for the year, from the Act of 1802",
+   "source_id": "us_1812_rules_and_articles_albany",
+   "date": "1802-03-16",
+   "cite": "An Act fixing the Military Peace Establishment of the United States, 16 March 1802, sec. 8, as printed at p. 53 of An Act Establishing Rules and Articles for the Government of the Armies of the United States (Albany: Websters & Skinners, 1812).",
+   "reading": "read_from_record",
+   "about": "What the same law gave every private of the infantry each year to wear. The garrison here was the First Infantry.",
+   "print": {
+    "style": "statute",
+    "head": [
+     "An Act Establishing Rules and Articles for the Government of the Armies of the United States"
+    ],
+    "from": {
+     "source": "us_1812_rules_and_articles_albany",
+     "field": "citation"
+    }
+   },
+   "excerpt": [
+    {
+     "text": "one hat, one coat, one vest, two pair of woollen and two pair linen overalls, one coarse linen frock and trowsers for fatigue clothing, four pair of shoes, four shirts, two pair of socks, two pair of short stockings, one blanket, one stock and clasp, and one pair of half gaiters",
+     "where": "Section 8: what every non-commissioned officer, musician and private of the artillery and infantry receives each year",
+     "from": {
+      "source": "us_1812_rules_and_articles_albany",
+      "field": "access_notes"
+     },
+     "levels": {
+      "8-10": "He gets one hat, one coat and one vest. He gets four pairs of pants, and a work shirt and pants. He gets four pairs of shoes and four shirts. He gets socks, a blanket, a neck cloth and short leg covers."
+     }
+    }
+   ],
+   "place": {
+    "structure": "first_fort_dearborn_soldiers_barracks_sw",
+    "mount": "wall",
+    "face": "v1",
+    "s": 3.45,
+    "z": 1.4,
+    "size": [
+     0.3,
+     0.42
+    ]
+   },
+   "at": [
+    3.45,
+    1.4,
+    -4.09
+   ],
+   "normal": [
+    0,
+    0,
+    -1
+   ],
+   "at_enu": [
+    1145.33,
+    211.19
+   ],
+   "facing_deg": 0.0
+  }
+ ]
+}
