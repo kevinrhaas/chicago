@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3597, ts: '2026-12-07T01:26:28.844Z', date: 'Dec 6, 2026, 7:26 PM CT', title: 'Sharper picture while slow computers and phones move', kind: 'improvement',
+    items: [
+      'When the town is drawn at fewer pixels to keep moving smooth, a sharpening pass restores its edges.',
+      'Settings › Graphics › Sharpen when softer turns it off.',
+    ] },
   { v: 3596, ts: '2026-12-07T01:16:59.338Z', date: 'Dec 6, 2026, 7:16 PM CT', title: '1871: the boxy tobacconist\'s figures are gone', kind: 'fix',
     items: [
       'The crude carved Highlander at Dearborn and Madison, and the one at State and Randolph, are withdrawn.',
