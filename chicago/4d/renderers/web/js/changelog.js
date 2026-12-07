@@ -1,4 +1,13 @@
 export const CHANGELOG = [ // newest first
+  { v: 3627, ts: '2026-12-07T19:53:57.568Z', date: 'Dec 7, 2026, 1:53 PM CT', title: 'The town keeps moving: no more frozen walks', kind: 'fix',
+    items: [
+      'After Go to, the place\'s card no longer keeps your keys: W, A, S or D puts it away and you walk.',
+      'A glitch in one frame no longer stops the town drawing for good; it carries on, and asks for a reload if it keeps happening.',
+    ] },
+  { v: 3626, ts: '2026-12-07T19:53:57.568Z', date: 'Dec 7, 2026, 1:53 PM CT', title: 'Walk the streets around the 1933 fair', kind: 'feature',
+    items: [
+      'Follow 40 dated routes along Prairie Avenue, Leif Eriksen Drive and the Oakwood approaches around the Century of Progress.',
+    ] },
   { v: 3625, ts: '2026-12-07T19:07:42.026Z', date: 'Dec 7, 2026, 1:07 PM CT', title: 'Whiskers and haircuts show in the character creator', kind: 'fix',
     items: [
       'Moustache, side whiskers and short beard now show in the creator, its pictures and in the saddle in town, as fine hair.',

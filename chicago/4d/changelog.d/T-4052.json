@@ -1,8 +1,0 @@
-{
-  "title": "The town keeps moving: no more frozen walks",
-  "kind": "fix",
-  "items": [
-    "After Go to, the place's card no longer keeps your keys: W, A, S or D puts it away and you walk.",
-    "A glitch in one frame no longer stops the town drawing for good; it carries on, and asks for a reload if it keeps happening."
-  ]
-}
