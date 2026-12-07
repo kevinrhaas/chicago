@@ -35,6 +35,7 @@
  * would burn for an hour or more goes from the first flame to its heap in about two minutes.
  */
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 
 const DEG = Math.PI / 180;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -215,7 +216,7 @@ function smokeSheet() {
     }
   }
   g.putImageData(img, 0, 0);
-  puffSheet = new THREE.CanvasTexture(c);
+  puffSheet = paintedOnce(new THREE.CanvasTexture(c));
   puffSheet.colorSpace = THREE.SRGBColorSpace;
   return puffSheet;
 }
@@ -228,7 +229,7 @@ function glowMap() {
   const g = c.getContext('2d'), grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   grad.addColorStop(0, 'rgba(255,255,255,1)'); grad.addColorStop(0.45, 'rgba(255,255,255,0.45)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
-  glowTexture = new THREE.CanvasTexture(c);
+  glowTexture = paintedOnce(new THREE.CanvasTexture(c));
   return glowTexture;
 }
 

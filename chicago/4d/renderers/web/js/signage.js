@@ -78,6 +78,7 @@
  */
 
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { createCheckpoint } from './boot-phases.js';
 
 /** attested · inferred · reconstructed, as the confidence view reads them. */
@@ -1744,14 +1745,14 @@ async function buildAtlas(signs, wood = null, lowSpec = false) {
   // What was painted, before a phone halves it (the uvs are fractions of it).
   out.size = [canvas.width, canvas.height];
   const upload = lowSpec ? shrinkForPhone(canvas) : canvas;
-  const texture = new THREE.CanvasTexture(upload);
+  const texture = paintedOnce(new THREE.CanvasTexture(upload));
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
   texture.needsUpdate = true;
   out.texture = texture;
   out.uploaded = [upload.width, upload.height];
   const dataTexture = (c) => {
-    const t = new THREE.CanvasTexture(c);
+    const t = paintedOnce(new THREE.CanvasTexture(c));
     t.colorSpace = THREE.NoColorSpace;
     t.anisotropy = 4;
     t.needsUpdate = true;

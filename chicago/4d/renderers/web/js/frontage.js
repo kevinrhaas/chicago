@@ -75,6 +75,7 @@
 
 import { fetchPublishedAssetBytes } from './published-assets.js';
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { resolveBases } from './scene-loader.js';
 import { gateBoxes } from './gates.js';
 import { packGrain } from './relief-pack.js';
@@ -1390,7 +1391,7 @@ function makeLettering(boards) {
   }
   ctx.fillText(first.text, W / 2, H / 2 + size * 0.03);
 
-  const texture = new THREE.CanvasTexture(canvas);
+  const texture = paintedOnce(new THREE.CanvasTexture(canvas));
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
   texture.needsUpdate = true;

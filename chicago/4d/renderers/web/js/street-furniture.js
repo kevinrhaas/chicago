@@ -53,6 +53,7 @@
  */
 
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { inertStreetFurniture } from './inert-layers.js';
 import { onDaylight } from './time-of-day.js';
 import { glowTexture, windowGlowFor } from './night-lights.js';
@@ -880,7 +881,7 @@ export async function createStreetFurniture({
     const band = signBandGeometry(model, doc.signs.sign?.model_m ?? {});
     band.setAttribute('aCells', new THREE.InstancedBufferAttribute(new Float32Array(signed.length * 2), 2));
     band.setAttribute('_confidence', new THREE.InstancedBufferAttribute(new Float32Array(signed.length), 1));
-    signTex = new THREE.CanvasTexture(atlas.canvas);
+    signTex = paintedOnce(new THREE.CanvasTexture(atlas.canvas));
     signTex.colorSpace = THREE.SRGBColorSpace;
     signTex.anisotropy = 4;
     signMat = new THREE.MeshStandardMaterial({

@@ -151,6 +151,7 @@ import { createTransitMusic, transitLevel } from './transit-music.js';
 import { createTelemetry } from './arrival-telemetry.js';
 import { paintArrivalDevice } from './arrival-device.js';
 import { setDraftHorseTextureCap } from './draft-horse-assets.js';
+import { setCanvasRelease, canvasReleaseState } from './canvas-release.js'; // T-4036
 import { t, applyStrings, LANG } from './strings/index.js';
 import './strings/arrival.js';
 import './strings/navigator.js'; // T-3571: the mute keys' titles
@@ -2224,6 +2225,8 @@ async function boot() {
   // about 22 MB): on a memory-saving device each is redrawn at 512 px (1024 on a computer)
   // before the template is shared — blurrier up close, never gone (draft-horse-assets.js).
   if (lowMem) setDraftHorseTextureCap(coarse || headset ? 512 : 1024);
+  // T-4036: a painted texture's canvas goes once the GPU holds it (canvas-release.js).
+  setCanvasRelease(lowMem);
   // Resolve BEFORE the GLB fetch: a weak-machine boot must never download the
   // full inspection model simply to turn it down once Settings has mounted.
   // T-2547's step-down outranks everything; then the stored choice; then the
@@ -11255,6 +11258,7 @@ async function boot() {
     exposure: { get: () => renderer.toneMappingExposure, enumerable: true },
     facadeWeathering: { get: () => buildings.weathering, enumerable: true },
     uploadRelease: { get: () => uploadReleaseState(), enumerable: true },
+    canvasRelease: { get: () => canvasReleaseState(), enumerable: true },
     /** T-2548: GLBs banked for a detail switch — none on a phone. */
     bankedAssets: { get: () => loaded.bankedAssets, enumerable: true },
     /** T-2597: the boot pool, and the most GLB bytes it held unparsed at once. */

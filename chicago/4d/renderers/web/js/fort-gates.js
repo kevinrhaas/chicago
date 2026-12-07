@@ -37,6 +37,7 @@
  * swing are ours: docs/LIBERTIES.md L-t3407-officers-garden.
  */
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { footprintToWorld } from './walker.js';
 
 /** The stockades whose gates a visitor works, and what each gate is called. Only these:
@@ -434,7 +435,7 @@ function wicketMaterialOf() {
       ctx.strokeStyle = 'rgba(40,32,26,0.55)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (r() - 0.5) * 2, y + 12 + r() * 30); ctx.stroke();
     }
-    map = new THREE.CanvasTexture(cv);
+    map = paintedOnce(new THREE.CanvasTexture(cv));
     map.colorSpace = THREE.SRGBColorSpace;
     map.wrapS = map.wrapT = THREE.RepeatWrapping;
     map.name = 'garden-wicket-grain';

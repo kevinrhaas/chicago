@@ -12,6 +12,7 @@
  * archetype. A tile has transparent gutters to prevent adjacent-family bleed.
  */
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 
 const TILE = 256;
 const FAMILIES = 8;
@@ -158,7 +159,7 @@ export function foliageAtlas() {
     shoot(ctx, row, rng);
     ctx.restore();
   }
-  const texture = new THREE.CanvasTexture(canvas);
+  const texture = paintedOnce(new THREE.CanvasTexture(canvas));
   texture.name = 'procedural-understory-leaves';
   texture.colorSpace = THREE.NoColorSpace; // relative albedo; species owns hue
   texture.minFilter = THREE.LinearMipmapLinearFilter;

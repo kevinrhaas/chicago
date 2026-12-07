@@ -36,6 +36,14 @@
  *   total ......... the sum of the four: the RESIDENT ESTIMATE the gate holds. On
  *                   iOS the GPU's share counts against the same tab's limit, so
  *                   it is one number on purpose.
+ *   canvas 2d ..... (T-4036) READ BESIDE THE TOTAL, NOT IN IT: width x height x 4 of
+ *                   every live canvas the page took a 2-D context of, by who made it.
+ *                   None of the four above sees a canvas's backing store (it is not
+ *                   V8's, not an ArrayBuffer and not a GL allocation), yet WebKit keeps
+ *                   one IOSurface per canvas inside the tab iOS kills. It stays out of
+ *                   `total` so every ceiling keeps meaning what it was set on.
+ *                   `--canvas-release-off` boots with `?canvas-release=0`, the before
+ *                   to canvas-release.js's after, in the same build.
  *
  * And, to say WHOSE the bytes are:
  *
@@ -110,6 +118,8 @@ const jsonOut = argAt('--json');
 const ONLY = argAt('--only') || 'both';
 const WALK = argAt('--walk');
 const RESIDENCY_OFF = has('--residency-off');
+// T-4036: `?canvas-release=0`, every painted canvas kept after its upload (the before).
+const CANVAS_RELEASE_OFF = has('--canvas-release-off');
 const CAPTURES = has('--captures');
 // T-2828: `--picks N` aims the gaze probe (target.js, every 500 ms on a walk) N times at
 // each station and reads what the picks left behind: GL textures, framebuffers (render
@@ -217,6 +227,17 @@ function printReading(reading) {
     console.log(`  total ${MB(t.total)} MB = js heap ${MB(t.jsHeap)} + arraybuffers ${MB(t.arrayBuffers)}`
       + ` + gpu buffers ${MB(t.gpuBuffers)} + gpu textures ${MB(t.gpuTextures)} MB`
       + ` (renderbuffers ${MB(t.gpuRenderbuffers)} of it; shadow maps ${MB(row.shadowMapBytes)})`);
+    if (row.canvas2d) {
+      const c = row.canvas2d;
+      console.log(`  canvas 2d ${MB(c.bytes)} MB in ${c.count} live canvases, beside the total (${MB(t.total + c.bytes)} MB with it)`
+        + `${row.canvasReleaseOff ? ' · ?canvas-release=0' : ''}`);
+      const r = row.canvasRelease;
+      if (r) console.log(`  canvas release: ${r.enabled ? 'on' : 'off'} · ${r.released} of ${r.marked} marked let go after upload`
+        + ` (${MB(r.releasedBytes)} MB) · ${r.capped} capped · ${r.shared} kept for a clone · ${r.reuploaded ?? 0} uploaded again`);
+      for (const g of c.top || []) {
+        console.log(`  ${MB(g.bytes).padStart(8)} MB  ×${g.count}  ${g.who} (largest ${g.largest})`);
+      }
+    }
     if (row.ktx2) {
       const k = row.ktx2;
       console.log(`  library sheets: ${k.sheets.ktx2} KTX2 + ${k.sheets.fallback} image = ${MB(k.sheets.gpuBytes)} MB on the GPU`
@@ -422,6 +443,53 @@ function installGlMeter() {
   };
 }
 
+/**
+ * T-4036: THE CANVAS METER, installed before any script runs. Every canvas (element or
+ * OffscreenCanvas) the page takes a 2-D context of is held by a WeakRef with the first
+ * renderer frame of the stack that asked, so a reading says whose the backing stores are.
+ * Bytes are read at the moment of the reading (width x height x 4), so a canvas shrunk
+ * after its upload (canvas-release.js) reads as what it holds now.
+ */
+function installCanvasMeter() {
+  const live = [];
+  const who = () => {
+    const lines = String(new Error().stack || '').split('\n').slice(2);
+    for (const l of lines) {
+      const m = l.match(/\/js\/([\w.-]+\.js):(\d+)/);
+      if (m) return `${m[1]}:${m[2]}`;
+    }
+    return '(page)';
+  };
+  for (const C of [window.HTMLCanvasElement, window.OffscreenCanvas]) {
+    if (!C) continue;
+    const orig = C.prototype.getContext;
+    const seen = new WeakSet();
+    C.prototype.getContext = function getContext(type, ...rest) {
+      const out = orig.call(this, type, ...rest);
+      try {
+        if (out && (type === '2d' || type === 'bitmaprenderer') && !seen.has(this)) {
+          seen.add(this); live.push({ ref: new WeakRef(this), who: who() });
+        }
+      } catch { /* the meter never breaks the page */ }
+      return out;
+    };
+  }
+  window.__canvasMeter = (top = 12) => {
+    let bytes = 0; let count = 0; const by = new Map();
+    for (let i = live.length - 1; i >= 0; i -= 1) {
+      const c = live[i].ref.deref();
+      if (!c) { live.splice(i, 1); continue; }
+      const b = (c.width || 0) * (c.height || 0) * 4;
+      bytes += b; count += 1;
+      const g = by.get(live[i].who) || { who: live[i].who, bytes: 0, count: 0, largest: '' };
+      g.bytes += b; g.count += 1;
+      if (!g.largestBytes || b > g.largestBytes) { g.largestBytes = b; g.largest = `${c.width}x${c.height}`; }
+      by.set(live[i].who, g);
+    }
+    return { bytes, count, top: [...by.values()].sort((x, y) => y.bytes - x.bytes).slice(0, top) };
+  };
+}
+
 /** The page side of a reading: the scene walked layer by layer. */
 function readLayers() {
   const a = window.__chicago4d;
@@ -451,6 +519,8 @@ function readLayers() {
       // T-2828: a phone's GLB KTX2 lets go of its levels once uploaded; residency records them.
       return t.mipmaps.reduce((sum, m) => sum + (m.data?.byteLength ?? 0), 0) || t.userData?.releasedBytes || 0;
     }
+    // T-4036: a painted canvas let go after its upload is one pixel now; the GPU still holds what it recorded.
+    if (t.userData?.canvasReleasedBytes) return t.userData.canvasReleasedBytes;
     const img = t.image || t.source?.data;
     const w = img?.width || img?.videoWidth || 0; const h = img?.height || img?.videoHeight || 0;
     const mips = t.generateMipmaps && t.minFilter !== 1006 && t.minFilter !== 1003;
@@ -680,11 +750,12 @@ for (const year of YEARS) {
     });
     if (vp.emulate) await ctx.addInitScript(spoofDevice, vp.emulate);
     await ctx.addInitScript(installGlMeter);
+    await ctx.addInitScript(installCanvasMeter);
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     const qs = [vp.query, KEEP_GEOMETRY && 'keep-geometry=1', KTX2_OFF && 'ktx2=0',
-      RESIDENCY_OFF && 'residency=0', argAt('--budget-mib') && `residency-budget=${argAt('--budget-mib')}`]
+      RESIDENCY_OFF && 'residency=0', CANVAS_RELEASE_OFF && 'canvas-release=0', argAt('--budget-mib') && `residency-budget=${argAt('--budget-mib')}`]
       .filter(Boolean);
     const q = qs.length ? `?${qs.join('&')}` : '';
     await page.goto(`http://127.0.0.1:${PORT}/${year}/${q}`, { waitUntil: 'load' });
@@ -819,6 +890,8 @@ for (const year of YEARS) {
         const heap = await walkCdp.send('Runtime.getHeapUsage');
         step.jsHeap = heap.usedSize; step.arrayBuffers = heap.backingStorageSize ?? 0;
         step.total = step.jsHeap + step.arrayBuffers + step.gpuBuffers + step.gpuTextures;
+        // T-4036: canvas backing stores, beside the total (not in it: the ceilings predate it).
+        step.canvas2d = await page.evaluate(() => window.__canvasMeter?.(0)?.bytes ?? 0);
         if (PICKS) step.picks = await pickProbe(page, walkCdp, PICKS);
         steps.push(step);
         console.log(`  N ${step.local_n}: total ${MB(step.total)} MB (heap ${MB(step.jsHeap)}`
@@ -826,7 +899,8 @@ for (const year of YEARS) {
           + (step.residency ? ` · resident ${step.residency.resident}/${step.residency.sources}`
             + ` = ${MB(step.residency.residentBytes)} of ${MB(step.residency.budgetBytes)} MB`
             + ` (reach asks ${MB(step.residency.wantedBytes)}, ${step.residency.overBudget} turned away)`
-            + ` (pending ${step.residency.pending})` : ' · residency off'));
+            + ` (pending ${step.residency.pending})` : ' · residency off')
+          + ` · canvas 2d ${MB(step.canvas2d)} MB`);
         if (step.picks) {
           const p = step.picks;
           console.log(`    ${p.n} picks: ${p.msPerPick} ms each, hit ${p.hit ?? 'nothing'}${p.distance != null ? ` at ${p.distance.toFixed(1)} m` : ''}`
@@ -842,9 +916,13 @@ for (const year of YEARS) {
         steps, residency, errors, over: over.length,
         maxGpuTextures: Math.max(...steps.map((st) => st.gpuTextures)),
         maxTotal: Math.max(...steps.map((st) => st.total)),
+        canvasReleaseOff: CANVAS_RELEASE_OFF,
+        maxCanvas2d: Math.max(...steps.map((st) => st.canvas2d ?? 0)),
+        maxTotalWithCanvas: Math.max(...steps.map((st) => st.total + (st.canvas2d ?? 0))),
         maxResidentBytes: Math.max(...steps.map((st) => st.residency?.residentBytes ?? 0)),
         seconds: { walk: Math.round((Date.now() - t0) / 1000) } });
-      console.log(`walk ${WALK} ${vp.id}: max total ${MB(rows.at(-1).maxTotal)} MB, max gpu textures ${MB(rows.at(-1).maxGpuTextures)} MB, `
+      console.log(`walk ${WALK} ${vp.id}: max total ${MB(rows.at(-1).maxTotal)} MB (with canvas 2d ${MB(rows.at(-1).maxTotalWithCanvas)}),`
+        + ` max gpu textures ${MB(rows.at(-1).maxGpuTextures)} MB, `
         + `${over.length} station(s) over budget, ${errors.length} page error(s)`);
       await ctx.close();
       continue;
@@ -875,6 +953,7 @@ for (const year of YEARS) {
     await cdp.send('HeapProfiler.collectGarbage');
     const heap = await cdp.send('Runtime.getHeapUsage');
     const gl = await page.evaluate(() => window.__memoryMeter());
+    const canvas2d = await page.evaluate(() => window.__canvasMeter?.() ?? null);
     const scene = await page.evaluate(readLayers);
     // T-3675: who the boot chose to be and what it still draws at spawn, so a diet row is
     // read beside the people, horses, carriages and wagons it must keep (owner, 2026-11-10).
@@ -894,7 +973,7 @@ for (const year of YEARS) {
     };
     totals.total = totals.jsHeap + totals.arrayBuffers + totals.gpuBuffers + totals.gpuTextures;
     const row = { year, viewport: vp.id, label: vp.label, tier: scene.tier, pixelRatio: scene.pixelRatio,
-      keepGeometry: KEEP_GEOMETRY, device, totals, gl, heapTotal: heap.totalSize,
+      keepGeometry: KEEP_GEOMETRY, canvasReleaseOff: CANVAS_RELEASE_OFF, device, totals, gl, canvas2d, heapTotal: heap.totalSize,
       shadowMapBytes: scene.shadowMapBytes, textures: scene.textures, layers: scene.layers,
       layerSum: {
         cpuKept: scene.layers.reduce((s, l) => s + l.cpuKept, 0),
@@ -902,7 +981,8 @@ for (const year of YEARS) {
         textureBytes: scene.layers.reduce((s, l) => s + l.textureBytes, 0),
         cpuNeverUploaded: scene.layers.reduce((s, l) => s + l.cpuNeverUploaded, 0),
       },
-      uploadRelease: scene.uploadRelease, residency: spawnResidency, ktx2: await page.evaluate(() => window.__chicago4d.ktx2 ?? null), errors, seconds: { boot: Math.round((Date.now() - t0) / 1000) } };
+      uploadRelease: scene.uploadRelease, canvasRelease: await page.evaluate(() => window.__chicago4d.canvasRelease ?? null),
+      residency: spawnResidency, ktx2: await page.evaluate(() => window.__chicago4d.ktx2 ?? null), errors, seconds: { boot: Math.round((Date.now() - t0) / 1000) } };
     if (heap.backingStorageSize === undefined) row.note = 'this Chromium reports no backingStorageSize; arraybuffers read 0';
     if (SNAPSHOT) {
       const ts = Date.now();

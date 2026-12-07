@@ -31,6 +31,7 @@
  * fall, and their blood is human-blood.js's.
  */
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { musketGroup } from './human-garrison.js';
 
 export const WEAPON_KINDS = Object.freeze(['none', 'tomahawk', 'club', 'knife', 'pistol', 'musket', 'rifle', 'torch']);
@@ -349,7 +350,7 @@ function radialTexture(stops) {
   const g = c.getContext('2d'), grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   for (const [o, col] of stops) grad.addColorStop(o, col);
   g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const t = paintedOnce(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
 

@@ -41,7 +41,7 @@ hf.sample=(e,n)=>{let x=(e-hf.originE)/hf.cellM,y=(n-hf.originN)/hf.cellM;
  return (h(c,r)*(1-u)+h(c+1,r)*u)*(1-v)+(h(c,r+1)*(1-u)+h(c+1,r+1)*u)*v;};
 const dataBase=pathToFileURL(path.join(sourceRoot,'data/'));
 const frontageSource=await readFile(path.join(sourceRoot,'renderers/web/js/frontage.js'),'utf8');
-const frontage=await import(modURL(frontageSource.replace("from 'three'",`from '${threeURL}'`)
+const frontage=await import(modURL(frontageSource.replace("import { paintedOnce } from './canvas-release.js';", 'const paintedOnce = (t) => t; //').replace("from 'three'",`from '${threeURL}'`)
  .replace("from './published-assets.js'",`from '${pathToFileURL(path.join(sourceRoot,'renderers/web/js/published-assets.js')).href}'`)
  .replace("import { resolveBases } from './scene-loader.js';","const resolveBases=()=>({assetBase:new URL('file:///tmp/t2037-no-assets/')});")
  .replace("from './gates.js'",`from '${pathToFileURL(path.join(sourceRoot,'renderers/web/js/gates.js')).href}'`)

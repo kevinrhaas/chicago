@@ -5,6 +5,7 @@
  * All sixteen tiles are generated here; no external image/license is needed.
  */
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { patchLeafLight } from './leaf-light.js';
 import { GUST_GLSL, WIND_FRAME_GLSL, uGustClock, uTownWind } from './wind-gust.js';
 
@@ -222,7 +223,7 @@ function* paintTreeAtlas(bare = false) {
   }
   ctx.restore();
   ctx.fillStyle = '#fff'; ctx.fillRect(3 * TILE, 3 * TILE, TILE, TILE);
-  const texture = new THREE.CanvasTexture(canvas);
+  const texture = paintedOnce(new THREE.CanvasTexture(canvas));
   texture.name = bare ? 'procedural-species-bare-twig-and-bark-atlas' : 'procedural-species-leaf-and-bark-atlas';
   texture.mipmaps = yield* foliageMipmaps(canvas);
   texture.generateMipmaps = false;
