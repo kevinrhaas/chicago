@@ -9536,7 +9536,7 @@ async function boot() {
       people.set(a, { thing: personThing(a), actor: a, name: m.name, d, close: true, found });
     }
     for (const c of coachmenNear(e, n)) {
-      const was = [...people.values()].find((p) => (p.actor?.personId ?? p.thing?.personId) === c.personId);
+      const was = [...people.values()].find((row) => (row.actor?.personId ?? row.thing?.personId) === c.personId);
       if (was) { was.close = true; was.d = Math.min(was.d, c.d); continue; }
       people.set(c.actor ?? `driver:${c.driver.id}`, { ...c, thing: (c.actor && personThing(c.actor)) ?? talkThing(c), close: true, found: null });
     }
