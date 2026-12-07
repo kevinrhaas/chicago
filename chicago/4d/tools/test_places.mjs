@@ -160,7 +160,13 @@ try {
   assert.match(catalog, /Scan &amp; room/);
   for (const markup of [catalog, read('4d', 'places', 'index.html')]) {
     assert.doesNotMatch(markup, /id="(?:preview|early-cloud|preview-mac|preview-pc)"/);
+    // Owner, 2026-12-07: the launcher hides its Places link; the Places page still shows Years.
+    assert.match(markup, /<a class="tool" href="\.\/"><span>Years<\/span><\/a>/);
+    assert.doesNotMatch(markup, /href="places\/"/);
   }
+  assert.match(readFileSync(new URL('../renderers/web/portal/index.html', import.meta.url), 'utf8'),
+    /<a class="tool" href="places\/" hidden><span>Places<\/span><\/a>/,
+    'the launcher keeps its Places link, hidden (owner, 2026-12-07)');
   const page = read('places', slug, 'index.html');
   assert.match(page, /<base href="\.\.\/\.\.\/4d\/walk\/">/);
   assert.match(page, /\.\/js\/places-viewer\.js/);
