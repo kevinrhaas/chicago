@@ -9,7 +9,8 @@
   },
   "layers": [
     "terrain",
-    "water"
+    "water",
+    "context"
   ],
   "structure_ids": [],
   "spawn": {

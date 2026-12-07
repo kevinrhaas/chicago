@@ -267,8 +267,14 @@ for (const scene of scenes) {
   const fps = footprints(scene);
   const sceneDoc = JSON.parse(readFileSync(join(ROOT, 'data/scenes', `${scene}.json`), 'utf8'));
   const layers = sceneDoc.layers ?? [];
-  const terrainOnly = layers.includes('terrain') && layers.every((layer) => layer === 'terrain' || layer === 'water');
-  const field = terrainOnly ? await loadHeightfield(sceneDoc.terrain_epoch, sceneDoc.terrain_apron) : null;
+  const contextPath = join(ROOT, 'data/context', `${scene}.json`);
+  const context = layers.includes('context') && fps.length === 0 && existsSync(contextPath)
+    ? JSON.parse(readFileSync(contextPath, 'utf8')) : null;
+  const emptyContext = Array.isArray(sceneDoc.structure_ids) && sceneDoc.structure_ids.length === 0
+    && Array.isArray(context?.buildings) && context.buildings.length === 0;
+  const groundOnly = layers.includes('terrain') && !sceneDoc.structure_ids?.length && fps.length === 0
+    && layers.every((layer) => layer === 'terrain' || layer === 'water' || (layer === 'context' && emptyContext));
+  const field = groundOnly ? await loadHeightfield(sceneDoc.terrain_epoch, sceneDoc.terrain_apron) : null;
   if (field) assert.ok(Number.isFinite(field.meta.water_surface_m), `scene ${scene} records the water level`);
   else assert.ok(fps.length > 0, `scene ${scene} has footprints to walk against`);
   const clear = (e, n, what) => {
@@ -359,4 +365,4 @@ for (const scene of scenes) {
 }
 
 console.log('pacing-read: visibility, driveLive arithmetic, verdict and copied text hold (T-2732);'
-  + ` the readout names scene, Sharpness and ratio, and ${scenes.length} scenes' poses keep out of every footprint (T-2733)`);
+  + ` the readout names scene, Sharpness and ratio, and ${scenes.length} scenes' poses clear their terrain or footprints (T-2733)`);

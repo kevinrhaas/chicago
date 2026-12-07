@@ -5152,6 +5152,9 @@ step "1871 street furniture and street trees re-lay from the city (T-3686)" \
 step "Jackson Park streets and storefronts rederive from the dated readings (T-4041)" \
   sh -c 'python3 docs/RESEARCH/worlds-fairs/1893/terrain/build-terrain-inputs.py --context-only --check && python3 tools/build_fair_context_1893.py --check'
 
+step "1933 fair streets rederive from the dated exhibit and neighborhood maps (T-4042)" \
+  python3 tools/build_fair_context_1933.py --check
+
 # T-3895. The 1871 house lots (owner, 2026-11-29: "alleys and front yards and fences and gardens
 # and furniture all over the city is missing"): every house's fences, yards, outbuildings,
 # gardens, rigs and alley are laid from the city above and its households; the committed file

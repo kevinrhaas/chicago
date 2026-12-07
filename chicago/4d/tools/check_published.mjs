@@ -173,8 +173,14 @@ for (const scene of existsSync(path.join(REPO, 'data/sidecars')) ? readdirSync(p
 // The narrow mirror fixtures used by other gates carry only the inputs they check.
 const packedHeightfields = existsSync(path.join(HERE, 'pack_heightfields.mjs'))
   ? await import('./pack_heightfields.mjs') : null;
+const compactGeometry = existsSync(path.join(HERE, 'compact_published_geometry.mjs'))
+  ? await import('./compact_published_geometry.mjs') : null;
 let photoFaceSheetProof;
 const TRANSFORMED = [
+  ...(compactGeometry ? [{ re: compactGeometry.COMPACT_GEOMETRY_FILES,
+    what: 'publish.sh removes JSON whitespace inside the declared machine geometry values',
+    gate: 'check_published compares all parsed values and checks the byte-exact compaction of only the declared value spans',
+    verify: rel => compactGeometry.verifyCompactedGeometry(REPO, SITE, rel) }] : []),
   ...(packedHeightfields ? [{ re: packedHeightfields.PACKED_HEIGHTFIELD_FILES,
     what: 'tools/pack_heightfields.mjs stores the two bounded fair heightfields as signed int16 runs',
     gate: 'verifyPackedHeightfields requires each published pair, compares its metadata and checks every decoded sample byte against the canonical field' }] : []),
@@ -525,6 +531,12 @@ for (const rel of ['data/transport/driven/loops.json', 'data/transport/driven/hi
   'data/transport/horse_railways_1871.json', 'data/transport/trains_1871.json']) {
   if (existsSync(path.join(REPO, rel)) && !existsSync(path.join(SITE, rel))) {
     problems.push(`${rel} is missing from the published mirror; publish.sh must copy the driven runtime data.`);
+  }
+}
+
+for (const rel of compactGeometry?.COMPACT_GEOMETRY_PATHS ?? []) {
+  if (existsSync(path.join(REPO, rel)) && !existsSync(path.join(SITE, rel))) {
+    problems.push(`${rel} is missing from the published mirror`);
   }
 }
 

@@ -49708,3 +49708,13 @@ What is the book's, and what is ours:
 **How to resolve:** a photograph of the Glessner court before 1904 showing beds, which would bring them back as a bed in the back yards' record and the weeding with it; a diary entry placing Frances Glessner at work in the Chicago court.
 **Ticket:** T-3553.
 **Recorded:** 2026-12-07.
+
+### L-1933-fair-neighborhood-routes — Burnham Park streets and fair approaches
+
+**Decision:** Display the period western street approaches, Illinois Central corridor, Leif Eriksen Drive and the Oakwood approaches as surface markings over the 1933 ground.
+**What is inferred:** The 1926 USGS survey locates the pre-fair streets and railroad. April 1933 Sanborn readings place Leif Eriksen Drive. Chicago street sections reused from the dated Prairie Avenue registration have continuity evidence. The July Lake Survey chart places the Oakwood approaches. The June visitor guide, panorama and Rand McNally corroborate the fair approaches.
+**What is reconstructed:** The 10.5 m street, 12 m fair drive and 14 m rail bands depict the alignments at the preview grade. The traces use a five-metre clearance at mapped water. The Cermak and Oakwood viaducts stay in the archive pending crossing profiles.
+**How to resolve:** Register period cross-sections and plans for street widths, grades, stations, tracks and the grade-separated approaches.
+**Ticket:** T-4042.
+**Review:** Start on the mainland lagoon bank and follow the fair drive. Check the compass name and compare the road and rail bands with their alignments on the dated maps.
+**Recorded:** 2026-12-06.
