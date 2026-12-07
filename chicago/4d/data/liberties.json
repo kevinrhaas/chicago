@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1405,
+  "count": 1406,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -93161,6 +93161,48 @@
       "work_refs": [
         "T-4025",
         "T-3803"
+      ]
+    },
+    {
+      "id": "L-1871-block-names",
+      "title": "The 1871 business blocks' names lettered across their fronts, and the shops' awnings to the photograph of Dearborn Street",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-07",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Kevin, 2026-12-07, shared the photograph of Dearborn Street north from Madison before the fire ('Dearborn street looking north from Madison - before fire - storefronts and…) and asked that the awnings match it (\"the awnings pictured look taller than the ones you depict\") and that its period signs be how 1871 looks. the 1871 block names generator reads Edwards' 1871 directory (Edwards’ Annual Directory of the City of Chicago, 1871, the same Internet Archive text as `“The 1871 shop signs round the jaunt stops: real firms by their listed numbers, set on generated fronts, in reconstructed sign forms”`) for the business blocks it prints among its people with where they stand, and writes the block names data; the walkthrough's city signs 1871 code (`matchBlocks`) puts each on a front, and the walkthrough's city fronts code letters it. The shops' awnings everywhere (`awningForm`, the far fronts' too) take the photograph's form."
+        },
+        {
+          "label": "What is attested",
+          "text": "each block's name, as its directory entry prints it (page and line kept), and where the entry says it stands (a corner, a number, or between two streets); Speed's Block's name and its place on the east side of Dearborn north of Madison, from the photograph. A name the scanned text has misread is left out, not mended."
+        },
+        {
+          "label": "What is inferred",
+          "text": "which generated front carries the name: the corner front the entry names, the front at its number's share of the face (the numbering of `“The 1871 shop signs round the jaunt stops: real firms by their listed numbers, set on generated fronts, in reconstructed sign forms”`), any front about the middle of a face it is \"between\" the ends of, and for Speed's Block the second front north of the corner. A block drawn as a landmark of its own is left to its own front."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the lettering's form, face and colour (Roman capitals painted across the wall between the first and second upper storeys, as SPEED'S BLOCK is; along the frieze on a front of two storeys), on one front of the block. The awnings' measures: hung 0.82 m under the storefront's head, let down 2.75 to 3 m over the walk (never nearer the kerb than 0.6 m) to a front edge 2.65 to 2.95 m up (lower only on a low storefront), a 0.3 m valance with a scalloped edge, a canvas cheek at either end; one awning to a shop over its own one or two bays, the piers bare between them and one in eight rolled up (Kevin: \"the awning do not often appear as wide as what you have\"); on about one front in three, short awnings over the first floor's windows; plain duck on three fronts in four, ticking on the rest. The photograph is monochrome: the canvas colours are those of `“The 1871 generic city weathered building by building: walls, roofs, blinds, neighbours' paint, the far shops' boards and awnings, the docks' goods and the made land”`."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph or survey of a given block's front settles where and how its name was lettered; a dated photograph of a given shop settles its awning."
+        },
+        {
+          "label": "Review",
+          "text": "the 1871 block names generator, the block names data, 'Dearborn street looking north from Madison - before fire - storefronts and…, the walkthrough's city signs 1871 code (`matchBlocks`, `buildFasciae`), the walkthrough's city fronts code (`awningForm`, `kerbFinder`, the window awnings, the block lettering), the walkthrough's city context code."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-07 (Kevin's photograph)."
+        }
+      ],
+      "work_refs": [
+        "T-4025"
       ]
     },
     {

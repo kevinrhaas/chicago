@@ -780,15 +780,40 @@ def building_parts(f):
     for (dx, dz, ww, dd, hh) in f["blocks"]:
         parts.append(["box", dx, dz, 0, ww, hh, dd, f.get("mat", "brick")])
         parts.append(["gable", dx, dz, hh, ww, min(f.get("rise", 4.0), ww * 0.22), dd, f.get("roof_mat", "roof_dark")])
-        windows(parts, ww, dd, 1.4, 1.2, max(3, round(dd / 5)))
+        # Each block's windows on its own walls (Kevin, 2026-12-06, the Adams Mills: "a building with
+        # hovering windows"): laid about the origin, a rear block's and a front block's both fell
+        # on the middle of the mill, the top row over the lower roof.
+        wp = []
+        windows(wp, ww, dd, 1.4, 1.2, max(3, round(dd / 5)))
         for k in range(1, int(hh // 3.6)):
-            windows(parts, ww, dd, 1.4, 1.2 + k * 3.6, max(3, round(dd / 5)))
+            windows(wp, ww, dd, 1.4, 1.2 + k * 3.6, max(3, round(dd / 5)))
+        parts += [[q[0], q[1] + dx, q[2] + dz] + q[3:] for q in wp]
     for (dx, dz, h, r) in f.get("stacks", []):
         parts.append(["cylinder", dx, dz, 0, r, h, r, "brick_dark"])
     if f.get("dome"):
         dm = f["dome"]
         parts.append(["pyramid", dm.get("at", [0, 0])[0], dm.get("at", [0, 0])[1], dm["y0"], dm["w"], dm["h"], dm["d"], dm.get("mat", "glass_dark")])
     return finish(parts)
+
+
+WALLED_KINDS = ("building", "tower_building", "church")
+
+
+def hovering_windows(kind, parts):
+    """The dark openings of a walled landmark that lie on no wall: past every box's top or ends
+    (Kevin, 2026-12-06, the Adams Mills' "hovering windows"). A pier's lantern, a lamp, a glass
+    house, a tomb's door are glass of their own, so only the walled kinds are held to it."""
+    if kind not in WALLED_KINDS:
+        return []
+    walls = [w for w in parts if w[0] == "box" and w[7] != "glass_dark"]
+    out = []
+    for g in parts:
+        if g[0] != "box" or g[7] != "glass_dark":
+            continue
+        if not any(abs(g[1] - w[1]) <= w[4] / 2 + 0.3 and abs(g[2] - w[2]) <= w[6] / 2 + 0.3
+                   and w[3] <= g[3] + 0.01 and w[3] + w[5] >= g[3] + g[5] - 0.01 for w in walls):
+            out.append(g)
+    return out
 
 
 def parts_for(L):
@@ -1692,6 +1717,8 @@ def build(check=False):
             p = place_1871(L, plan, problems)
             if p is None:
                 continue
+            for g in hovering_windows(L["kind"], p["parts"]):
+                problems.append(f"{L['id']} ({year}): a window at x {g[1]}, z {g[2]}, y {g[3]} is on no wall")
             if year == "1871":
                 if "river" not in L["at"] and "local" not in L["at"]:
                     settle(p, plan.on_carriageway)

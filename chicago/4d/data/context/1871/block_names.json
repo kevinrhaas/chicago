@@ -1,0 +1,179 @@
+{
+ "_doc": "Kevin 2026-12-07. The named business blocks of 1871 on the shop faces round the jaunt stops (directory_fronts.json), for their names lettered across their fronts between the first and second upper storeys, as SPEED'S BLOCK is in the photograph of Dearborn Street north from Madison before the fire (Chicago History Museum ICHi-050225). Written by tools/build_1871_block_names.py from Edwards' 1871 directory, which prints each block among its people with where it stands. Name attested; place on the face inferred (the corner its entry names, its number's share of the face, or the middle of a face it is between the ends of); the lettering's form reconstructed (docs/LIBERTIES.md L-1871-block-names). city-signs-1871.js letters each on the front of its face nearest its place.",
+ "schema": "chicago-1871-block-names-v1",
+ "scene": "1871",
+ "liberty": "L-1871-block-names",
+ "text": "archive.org edwardsannualdir141871chic, edwardsannualdir141871chic_djvu.txt",
+ "ocr_sha256": "411b10581b7a34d28d2fcee5c4b526ac724debbc4088f232bcd72804d9cb0aed",
+ "grades": {
+  "name": "attested",
+  "place": "inferred",
+  "lettering": "reconstructed"
+ },
+ "blocks": [
+  {
+   "id": "morrison_block",
+   "name": "Morrison Block",
+   "lettering": "MORRISON BLOCK",
+   "face": "clark_e_madison_monroe",
+   "along": 0.04,
+   "placed_by": "corner",
+   "source_id": "edwards_chicago_directory_1871",
+   "listing": {
+    "page": 643,
+    "line": 168866,
+    "text": "Morrison Block, Clark se. cor. Madison"
+   }
+  },
+  {
+   "id": "morrison_building",
+   "name": "Morrison Building",
+   "lettering": "MORRISON BUILDING",
+   "face": "clark_e_washington_madison",
+   "along": 0.733,
+   "placed_by": "number",
+   "source_id": "edwards_chicago_directory_1871",
+   "listing": {
+    "page": 643,
+    "line": 168867,
+    "text": "Morrison Building, 121, 123 and 125 Clark, M. Crow,"
+   }
+  },
+  {
+   "id": "washington_block",
+   "name": "Washington Block",
+   "lettering": "WASHINGTON BLOCK",
+   "face": "clark_w_washington_madison",
+   "along": 0.767,
+   "placed_by": "number",
+   "source_id": "edwards_chicago_directory_1871",
+   "listing": {
+    "page": 926,
+    "line": 245874,
+    "text": "Washington Block, 122 Clark"
+   }
+  },
+  {
+   "id": "mccormick_s_building",
+   "name": "McCormick's Building",
+   "lettering": "MCCORMICK'S BUILDING",
+   "face": "dearborn_e_randolph_washington",
+   "along": 0.04,
+   "placed_by": "corner",
+   "source_id": "edwards_chicago_directory_1871",
+   "listing": {
+    "page": 577,
+    "line": 150464,
+    "text": "McCormick's Building. Dearborn se. cor. Randolph"
+   }
+  },
+  {
+   "id": "mccarthy_s_building",
+   "name": "McCarthy's Building",
+   "lettering": "MCCARTHY'S BUILDING",
+   "face": "dearborn_e_randolph_washington",
+   "along": 0.96,
+   "placed_by": "corner",
+   "source_id": "edwards_chicago_directory_1871",
+   "listing": {
+    "page": 574,
+    "line": 149735,
+    "text": "McCarthy's Building, Dearborn, ne. cor. Washing-"
+   }
+  },
+  {
+   "id": "speed_s_block",
+   "name": "Speed's Block",
+   "lettering": "SPEED'S BLOCK",
+   "face": "dearborn_e_washington_madison",
+   "along": 0.8,
+   "placed_by": "photograph",
+   "source_id": "chm_ichi_050225_dearborn_north_from_madison_1871",
+   "locator": "the photograph's SPEED'S BLOCK, lettered across the arcaded front on the east side of Dearborn, the second building north of the Madison corner"
+  },
+  {
+   "id": "open_board_building",
+   "name": "Open Board Building",
+   "lettering": "OPEN BOARD BUILDING",
+   "face": "madison_n_clark_lasalle",
+   "along": 0.5,
+   "placed_by": "between",
+   "source_id": "edwards_chicago_directory_1871",
+   "listing": {
+    "page": 691,
+    "line": 181869,
+    "text": "Open Board Building, ns. Madison, bet. LaSalle"
+   }
+  },
+  {
+   "id": "pope_s_block",
+   "name": "Pope's Block",
+   "lettering": "POPE'S BLOCK",
+   "face": "madison_n_clark_lasalle",
+   "along": 0.5,
+   "placed_by": "between",
+   "source_id": "edwards_chicago_directory_1871",
+   "listing": {
+    "page": 723,
+    "line": 190393,
+    "text": "Pope's Block, ns. Madison, bet. Clark and LaSalle,"
+   }
+  },
+  {
+   "id": "seeley_s_building",
+   "name": "Seeley's Building",
+   "lettering": "SEELEY'S BUILDING",
+   "face": "madison_n_lasalle_fifth",
+   "along": 0.04,
+   "placed_by": "corner",
+   "source_id": "edwards_chicago_directory_1871",
+   "listing": {
+    "page": 808,
+    "line": 213654,
+    "text": "Seeley's Building, Madison, nw. cor. LaSalle"
+   }
+  },
+  {
+   "id": "major_block",
+   "name": "Major Block",
+   "lettering": "MAJOR BLOCK",
+   "face": "madison_s_clark_lasalle",
+   "along": 0.96,
+   "placed_by": "corner",
+   "source_id": "edwards_chicago_directory_1871",
+   "listing": {
+    "page": 601,
+    "line": 157118,
+    "text": "Major Block, Madison, se. cor. LaSalle"
+   }
+  },
+  {
+   "id": "otis_block",
+   "name": "Otis Block",
+   "lettering": "OTIS BLOCK",
+   "face": "madison_s_lasalle_fifth",
+   "along": 0.04,
+   "placed_by": "corner",
+   "source_id": "edwards_chicago_directory_1871",
+   "listing": {
+    "page": 693,
+    "line": 182510,
+    "text": "Otis Block, Jackson Sandwidge, janitor, Madi-"
+   }
+  },
+  {
+   "id": "portland_block",
+   "name": "Portland Block",
+   "lettering": "PORTLAND BLOCK",
+   "face": "washington_s_state_dearborn",
+   "along": 0.96,
+   "placed_by": "corner",
+   "source_id": "edwards_chicago_directory_1871",
+   "listing": {
+    "page": 724,
+    "line": 190721,
+    "text": "Portland Block. Washington, se. cor. Dearborn"
+   }
+  }
+ ]
+}
