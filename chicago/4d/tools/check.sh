@@ -322,6 +322,8 @@ step "The drawn cells of one structure mesh join into one draw, drawing the same
   node tools/test_batch_coalesce.mjs
 step "A structure batch's cull reads its bounds once and asks a ground cell at a time, making three's own multi-draw entry for entry in both passes (T-3731)" \
   node tools/test_batch_cull_index.mjs
+step "A phone lets go of a painted texture's canvas once three has uploaded it, keeps it for a clone, and counts it for a lost context (T-4036)" \
+  node tools/test_canvas_release.mjs
 step "A weak computer's boot upload, worked in slices, finds three's own bounds and uploads every object the one pass does, each once, putting everything back between pieces (T-3728)" \
   node tools/test_upload_sliced.mjs
 step "A phone lays a structure bucket over 65,535 vertices as 16-bit-indexed batches, every piece with its twins and every structure whole where it fits (T-3408)" \
@@ -514,8 +516,11 @@ step "Guide › For teachers prints the Field Check's seven steps from the tour 
 step "Guide › About this destination folds every research topic into one of four cards, How we grade, Sources, Liberties and What lived and grew here, in every destination, with the order book behind Researcher mode and every id kept (T-2667)" \
   node tools/test_guide_about.mjs
 # T-2652: getting there — one choice for Go to, the Map and Jaunts.
-step "Getting there is one choice, Teleport, Ride there or Fly over, and a Jaunt rides between its stops at it where it may (T-2652)" \
+step "Getting there is one choice, Teleport, Ride there, Fly over or Guide me, and a Jaunt rides between its stops at it where it may (T-2652)" \
   node tools/test_getting_there.mjs
+# T-4031: Guide me — walking directions the visitor follows on foot.
+step "Guide me draws the planner's walking way, points the chip along it, plans again when the visitor strays, clears on arrival, by its key or Esc, and only on the maps (T-4031)" \
+  node tools/test_guide_me.mjs
 # T-2653: Move's comfort settings.
 step "Move's Comfort holds the head bob, the eye height at its researched default with its Why, and snap-turn on touch (T-2653)" \
   node tools/test_move_comfort.mjs
@@ -578,6 +583,8 @@ step "A Season chosen in town re-grows the woods, parkway trees and front yards 
   node tools/test_season_regrow_budget.mjs
 step "a visitor walks into Fort Dearborn through a gate Interact opens, 1835 and 1812 (T-3319)" \
   node tools/test_fort_gates.mjs
+step "the use-outline draws the one thing Interact would work, in one draw a mesh, and nothing untargeted (T-4034)" \
+  node tools/test_use_outline.mjs
 step "a goal nobody can walk to is refused at once, and only such a goal (T-3695)" \
   node tools/test_route_unreachable.mjs
 step "an 1871 jaunt plans in a window round the visitor, round the city's buildings and along its plank walks (T-3691)" \
@@ -874,6 +881,8 @@ step "1812 people keep their day: off their dates nowhere (Lalime gone by 14 Aug
   node tools/test_human_days.mjs
 step "The town at a distance: every person has one tier at every distance, middle bodies and far cards handed over without a gap or a double, a templated day read one span at a time is its whole day's, only people out and not built are read, a shared body folds inner layers under outer ones and walks, and every team has a card to bake (T-3555)" \
   node tools/test_crowd.mjs
+step "People, horses and driven vehicles catch the lamps', the lit windows' and the burning city's light at night from one small map round the eye: the houses lit are the ones the window shader lights, a light falls off to nothing at its reach, the shader is added once to lit materials behind a strength that is 0 by day, and by day nothing is baked (T-4030)" \
+  node tools/test_figure_light.mjs
 step "The fire night's crowd: at every Great Fire stop the streets in reach carry the night's people, fleeing the way the fire comes later (laden, running near it), sightseers the other way on the other walk and short of the heat, nobody in the burnt district or the roadway's middle, fewer at the lighter details and never none (T-3816)" \
   node tools/test_fire_crowd.mjs
 step "The Great Fire in free roam: a clock from before the barn catches to the fire's end, real time up to a quarter hour a second, the jaunt's twelve moments at their hours and places, the fire's edge a street the front reaches minutes on and facing it, where the visitor stands in words (T-3816)" \
@@ -1567,6 +1576,16 @@ step "the 1871 house numbers are each building's own record's reading, on its fr
   python3 tools/place_1871_house_numbers.py --check
 selftest "the 1871 house-number check refuses an unread number, a context front's, a sourceless one, an attested unpictured form, a duplicate, a letter and foot-tall figures (T-3738)" \
   python3 tools/place_1871_house_numbers.py --self-test
+
+# T-4033. ...and the documents a visitor can read where they lie: every word a reader card shows as a
+# document's own is held word for word where its record points, no document is dated after its scene,
+# no sheet covers a door or window, and its spot is the one the tool derives from the footprint.
+step "the readable documents are held word for word, dated by their scene, and placed clear of doors (T-4033)" \
+  python3 tools/readables.py --check
+selftest "the readables check refuses an invented word, an unresolved source, a later date, a paper over a door, an unread wall, drift and a hard retelling (T-4033)" \
+  python3 tools/readables.py --self-test
+step "the readables draw in two draws, sit on their walls, boards and walks, read as Interact things and open word for word (T-4033)" \
+  node tools/test_readables.mjs
 
 # T-3906. ...and the street names on the corner lamps of both years: the city put them on the lamps
 # (the 1865 ordinance, the 1871 Board of Public Works report, the 1881 and 1905 codes), so every corner
@@ -9625,6 +9644,14 @@ step "Imported head geometry, textures and asynchronous actor leases retire with
   node tools/test_photo_appearance.mjs
 step "Local face previews preserve historical identities and restore exact unnamed instances or period extras (T-3933)" \
   node tools/test_photo_town_preview.mjs
+
+# T-4032: the Moon and the stars are computed, so they are checked against the almanacs
+# they would be read off: the Naval Observatory's rise, set and lit fraction for Wolf Point
+# on each scene's night, Espenak's phase instants, Meeus's worked examples.
+step "The moon's rise, set and phase agree with the Naval Observatory and Espenak on every scene's night (T-4032)" \
+  node tools/test_sky_ephemeris.mjs
+step "The naked-eye star list holds its shape and its anchor stars (T-4032)" \
+  python3 tools/build_bright_stars.py --check
 
 check_summary
 exit $CHECK_FAILED

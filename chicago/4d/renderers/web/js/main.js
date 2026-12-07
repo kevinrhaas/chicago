@@ -139,6 +139,7 @@ import { createHumanSpacing, BODY_R_M } from './human-spacing.js';
 import { suitWords, bodyOf } from './human-menswear.js'; // T-3553: a man's card names his suit
 import { createHouseBarriers, BARRIER_STAND_M } from './house-barriers.js';
 import { createInteractions, createInteractKey, actionStyle, isDoorAction } from './interact.js';
+import { createUseOutline } from './use-outline.js';
 import { createMetFoundWatch, placeIndex, sceneTitle, metFound } from './met-found.js';
 import { createFollow } from './follow.js';
 import { createPeopleLook } from './people-look.js';
@@ -153,6 +154,7 @@ import { createTransitMusic, transitLevel } from './transit-music.js';
 import { createTelemetry } from './arrival-telemetry.js';
 import { paintArrivalDevice } from './arrival-device.js';
 import { setDraftHorseTextureCap } from './draft-horse-assets.js';
+import { setCanvasRelease, canvasReleaseState } from './canvas-release.js'; // T-4036
 import { t, applyStrings, LANG } from './strings/index.js';
 import './strings/arrival.js';
 import './strings/navigator.js'; // T-3571: the mute keys' titles
@@ -164,6 +166,7 @@ import { floorDecks, stairSurface } from './house-floors.js';
 import { createHouseErrands } from './house-errands.js';
 import { blockLoop, footprintCentre, walkDoing, BLOCK_WAYS } from './block-walk.js';
 import { createNightLights } from './night-lights.js';
+import { createFigureLight } from './figure-light.js';
 import { initKTX2, ktx2State } from './ktx2.js';
 import { jobsState } from './jobs/pool.js';
 import { createGardens } from './gardens.js';
@@ -203,6 +206,7 @@ import { createLicense } from './license.js';
 import { isReconstructed } from './place-kinds.js';
 import { plateFor as jauntPlate } from './pictures.js';
 import { jauntModeFor, jauntChoice, styleWords } from './getting-there.js';
+import { createGuide, mountGuideChip } from './guide-me.js'; // T-4031: Guide me
 import { APPS as NAVIGATOR_APPS } from './apps/index.js';
 import { install as installDrawerHost, goToPick } from './apps/drawer-host.js';
 import { createTarget } from './target.js';
@@ -2226,6 +2230,8 @@ async function boot() {
   // about 22 MB): on a memory-saving device each is redrawn at 512 px (1024 on a computer)
   // before the template is shared — blurrier up close, never gone (draft-horse-assets.js).
   if (lowMem) setDraftHorseTextureCap(coarse || headset ? 512 : 1024);
+  // T-4036: a painted texture's canvas goes once the GPU holds it (canvas-release.js).
+  setCanvasRelease(lowMem);
   // Resolve BEFORE the GLB fetch: a weak-machine boot must never download the
   // full inspection model simply to turn it down once Settings has mounted.
   // T-2547's step-down outranks everything; then the stored choice; then the
@@ -2611,6 +2617,7 @@ async function boot() {
 
   const world = createWorld({
     renderer, scene: scene3d, sceneJson: loaded.scene, datum: loaded.datum, lowSpec: lowMem,
+    dataBase: bases.dataBase, // T-4032: the stars (data/sky/bright_stars.json)
   });
 
   const roughSurfaceLighting = createRoughSurfaceLighting();
@@ -3696,6 +3703,11 @@ async function boot() {
   });
   scene3d.add(nightLights.group);
   api.nightLights = nightLights;
+  // T-4030 — the people, horses and driven vehicles catch the lamps', the lit windows' and the
+  // burning city's light at night: one small light map round the eye, read in their shaders.
+  // No three.js light, +0 draws; by day nothing is baked and the frame is unchanged.
+  api.figureLight = createFigureLight({ buildings: () => buildings, nightLights: () => api.nightLights,
+    streetLamps: () => api.streetFurniture, tier: detailLevel });
   // T-3737 — each house's street number on its front door's transom (data/house_numbers/<scene>.json),
   // gilt figures from one canvas atlas, one draw for the district, through the buildings' own placements.
   // Imported only where the scene lists the layer (T-3732: a year that does not draw it never fetches it).
@@ -4364,6 +4376,7 @@ async function boot() {
       const streetsRebuilt = streets.setDetail?.(level);
       void streetTrees.setDetail(level);
       streetFurniture.setDetail(level);
+      api.figureLight?.setDetail(level);
       lots1871?.setDetail(level);
       frontYards.setDetail(level);
       backYards.setDetail(level);
@@ -4452,6 +4465,7 @@ async function boot() {
     // T-2473: the parkway elms rebuild their dozen crowns at the new spray count.
     void streetTrees.setDetail(level);
     streetFurniture.setDetail(level);
+    api.figureLight?.setDetail(level);
     lots1871?.setDetail(level);
     frontYards.setDetail(level);
     backYards.setDetail(level);
@@ -6116,8 +6130,35 @@ async function boot() {
     boatway: (from, to, opts) => boatway(from, to, opts),
     // Arriving is what opens the card: the menu closes, the building's card opens.
     onArrive: (id) => { hud.setPanel(false); openBuilding(id); lastArrival = { id, e: walker.state.e, n: walker.state.n }; },
+    // T-4031: Guide me draws the way to the place's walking stand; the visitor walks it.
+    guideTo: (target, to, callbacks) => guideMe.start({ ...to, label: guideLabel(target) }, callbacks),
   });
   api.travel = travel;
+  // T-4031 — Guide me (js/guide-me.js): the way planned by the router a walking ride uses, drawn
+  // on the round map and the Navigator's Map, a chip over the hint with the turn and the distance
+  // left, planned again when the visitor strays, cleared on arrival, by its key or by Esc.
+  const guideLabel = (target) => target?.label
+    ?? (target?.kind === 'structure' ? sceneTitle(loaded.registry, target.id) : null) ?? target?.name ?? null;
+  const guideChip = mountGuideChip({ parent: document.getElementById('hud-bottom'), onCancel: () => guideMe.cancel('button') });
+  const guideMe = createGuide({
+    plan: (from, to) => { router.prepare?.(from, to); return router.plan(from, to, { mode: 'walk' }); },
+    where: () => ({ e: walker.state.e, n: walker.state.n, bearingDeg: walker.bearingDeg }),
+    say: (text) => hud.say(text),
+    units: () => hud.settings.units,
+    flying: () => !!walker.state.flying,
+    onChange: (view) => { guideChip.paint(view); navigation.setGuide(view ? guideMe.routeAhead() : null); },
+  });
+  api.guide = guideMe;
+  // Esc (B on a controller) clears it when nothing else is open to take the key: taken in the
+  // capture phase, before a card or the drawer closes on the same press and leaves it free.
+  window.addEventListener('keydown', (e) => {
+    if (!guideMe.active || e.defaultPrevented || e.key !== 'Escape' || isTyping(e.target)) return;
+    if (gateOpen || document.querySelector('dialog[open], .pic-viewer:not([hidden])')
+      || popup.openId || hud.panelOpen() || navigation.fullOpen || (navigatorUi?.level ?? 0) > 0
+      || nearbyMenu?.active || e.target?.closest?.('#jaunt-panel, .nearby-menu, .tale-card, #navigator')) return;
+    e.preventDefault();
+    guideMe.cancel('escape');
+  }, { capture: true });
   // The stored pace and travel mode, through the one function that writes WALK
   // (the slider values used to be copied into WALK by hand a few lines up).
   travel.setMode(hud.settings.travelMode);
@@ -6559,6 +6600,10 @@ async function boot() {
     if (staged && (!figure || staged.distance < figure.distance) && (!hit || staged.distance < hit.distance)) {
       return { kind: 'staged', hit: staged };
     }
+    // T-4033: a document in the town (a paper on its office wall, a notice on its board) opens its
+    // reader card, where it is nearer than whatever stands behind it.
+    const readHit = api.readables?.pickAt(ndc, camera);
+    if (readHit && (!hit || readHit.distance < hit.distance) && (!figure || readHit.distance < figure.distance)) return { kind: 'readable', hit: readHit };
     if (figure && (!hit || figure.distance < hit.distance)) return { kind: 'figure', hit: figure };
     // The teen playtest (2026-12-05): a click or tap NEAR a person, a moving one above all,
     // picks them before the building behind (figure-pick.js; on a click only, never a frame).
@@ -6662,6 +6707,9 @@ async function boot() {
     // A walker of the crowd no record names (crowd-walkers.js): said so, plainly.
     if (found?.kind === 'extra') {
       popup.close(); hud.say("Someone in the crowd. We don't have a name for them."); return hit;
+    }
+    if (found?.kind === 'readable') {
+      popup.close(); void api.readables?.open(hit.readable); return hit;
     }
     if (!hit) {
       popup.close();
@@ -8334,6 +8382,24 @@ async function boot() {
       const jauntCards = cards.createJauntCards({ registry: loaded.registry, popup, hud, api,
         sources: () => { openSources(); return sourcesPromise; }, onReturn: () => jauntRuntime.returnFromDetail() });
       actions.closeOverlay = jauntCards.close;
+      // T-4031: Guide me to the next stop on this outing's route, from the stop the visitor is at.
+      const guideStop = (outing) => {
+        const ahead = outing?.jaunt ? runtime.routeStops(outing).stops[outing.stopIndex + 1] : null;
+        const stop = ahead ? outing.jaunt.stops.find((x) => x.id === ahead.id) : null;
+        if (!stop?.destination) return null;
+        const name = outing.jaunt.places?.[stop.destination.id] || destinations.byId(stop.destination.kind, stop.destination.id)?.label;
+        return name ? { stop, name } : null;
+      };
+      actions.guideAhead = (outing) => guideStop(outing);
+      actions.guideNext = () => {
+        const next = guideStop(jauntRuntime?.state);
+        const target = next && resolveJaunt(next.stop.destination);
+        if (!target) return false;
+        const at = target.kind === 'structure' ? structurePosition(target.id) : null;
+        if (at) router.prepare?.({ e: walker.state.e, n: walker.state.n }, at);
+        const to = travel.destinationOf(target, { card: false, mode: 'walk' });
+        return !!to && guideMe.start({ e: to.e, n: to.n, label: next.name });
+      };
       jauntPanel = panel.createJauntPanel({ destinations, actions, narration,
         tellings: (jaunt) => jauntPreview.tellingsOf?.(jaunt?.id) ?? [], // T-3735: an age tab's own voice
         catalogRow: (id) => api.jaunts.catalog?.find((row) => row.id === id) ?? null }); // T-3432: the welcome's kind and premise
@@ -9337,6 +9403,7 @@ async function boot() {
       people.set(a, { thing: personThing(a), actor: a, name: m.name, d, close: true, found });
     }
     for (const found of lookSeen) {
+      if (found.kind === 'readable') continue; // T-4033: a document is listed as its Interact thing
       const hit = found.hit, d = hit.distance ?? hit.depth ?? Infinity;
       if (found.kind === 'record' && found.layer === 'building') {
         if (d > 45) continue;
@@ -9387,6 +9454,8 @@ async function boot() {
       rows.push({ id: `b:${place.id}`, title, detail: where(place), icon: 'Architecture', rows: () => placeRows(place) });
     }
     for (const o of others.sort(order)) {
+      // T-4033: a document reads at once, as Examine does: Back puts its card away.
+      if (o.thing.kind === 'readable') { rows.push({ id: `t:${o.thing.id}`, title: o.thing.name, detail: where(o), icon: 'story', read: () => api.readables?.open(o.thing.readable) }); continue; }
       rows.push({ id: `t:${o.thing.id}`, title: o.thing.name, detail: where(o), icon: o.thing.kind === 'gate' ? 'gate' : 'more',
         rows: () => nearbyActions(o.thing) });
     }
@@ -9411,16 +9480,21 @@ async function boot() {
   }
   // The card Examine opened: where the Navigator was, so Back puts it there again.
   let reader = null, pendingReader = null, nearbyOpenedAt = null;
+  /** T-4033: the document reader card, once one has been opened (readable-card.js). */
+  let readableNow = null;
+  /** How far off a document may be and still be read by Interact (metres). */
+  const READ_AIM_M = 6;
   const screenNow = () => ({ app: navigatorUi?.app ?? null, level: navigatorUi?.level ?? 0, panel: hud.panelOpen(), seen: false, at: performance.now() });
   function openReader() { reader = screenNow(); }
   function readerAway(r = reader) {
     if (!r) return false;
-    return !!popup.openId || !!document.querySelector('dialog[open]') || hud.panelOpen() !== r.panel
+    return !!popup.openId || !!readableNow?.open || !!document.querySelector('dialog[open]') || hud.panelOpen() !== r.panel
       || (navigatorUi?.level ?? 0) !== r.level || (r.level > 0 && navigatorUi?.app !== r.app);
   }
   function closeReader() {
     const from = reader; reader = null;
     if (popup.openId) popup.close();
+    if (readableNow?.open) readableNow.close();
     const role = document.getElementById('human-role-card');
     if (role?.open) role.close();
     if (handInspect) { handInspect = null; inspectHold = null; }
@@ -9510,6 +9584,10 @@ async function boot() {
     // T-3978: R, the key and the controller's Nearby button open the menu on the right, and close it.
     onChoose: () => {
       if (gateOpen) return false;
+      // T-4033: with a document open the key puts it away; looking at one within reach, it reads it.
+      if (readableNow?.open && !nearbyMenu.active) { readableNow.close(); return true; }
+      const aimed = !nearbyMenu.active && !walker.state.flying ? api.readables?.pickAt(null, camera) : null;
+      if (aimed && aimed.distance <= READ_AIM_M) { tourInteracted(); void api.readables.open(aimed.readable); return true; }
       if (nearbyMenu.active) { nearbyMenu.close(); return true; }
       tourInteracted(); return nearbyMenu.open();
     },
@@ -9523,6 +9601,42 @@ async function boot() {
     menuUp: () => !!nearbyMenu?.active,
   });
   api.interactKey = interactKey;
+  // T-4034: a fine outline on what the key would work, on foot, while Settings › Show has it on;
+  // never in a photograph (pendingPhoto, read in the frame, so declared by then).
+  const outlineSize = new THREE.Vector2();
+  api.useOutline = createUseOutline({ scene: scene3d, current: () => interactKey.current,
+    enabled: () => hud.settings.useOutline !== false && !gateOpen && !walker.state.flying && !pendingPhoto
+      && !api.townTransport?.ride?.aboard && !api.townTransport?.ride?.actor && !api.trainRide?.active && !api.riding?.active && !api.pilot?.active,
+    height: () => renderer.getDrawingBufferSize(outlineSize).y });
+  // T-4033: documents a visitor can read where they lie (data/readables/<scene>.json, tools/readables.py):
+  // a paper on its office wall, a notice on its board, a paper on a front walk. Fetched after the town
+  // is up and off the boot path; each is an Interact thing (the Nearby menu lists it), and Interact
+  // while looking at one, a tap on it or the controller's A opens its reader card.
+  let readableCard = null;
+  const readCard = () => (readableCard ??= import('./readable-card.js').then((m) => {
+    readableNow = m.createReadableCard({
+      imageBase: new URL('readables/', bases.dataBase),
+      pictureOf: async (r) => { const doc = r.picture?.structure ? await ensurePictures() : null; return doc ? jauntPlate(doc, [r.picture.structure]) : null; },
+    });
+    return readableNow;
+  }));
+  const openReadable = (r) => readCard().then((card) => {
+    if (document.pointerLockElement) { cardTookPointer = true; document.exitPointerLock?.(); }
+    card.show(r);
+    return card;
+  });
+  void import('./readables.js').then((m) => m.createReadables({
+    dataBase: bases.dataBase, sceneId: String(loaded.scene.id ?? YEAR), buildings,
+    groundAt: (e, n) => terrain.surfaceHeight(e, n), lowSpec: lowMem,
+    read: (r) => { void openReadable(r); }, problems,
+  })).then((layer) => {
+    if (!layer.list.length) return;
+    scene3d.add(layer.group);
+    for (const thing of layer.things) interactions.add(thing);
+    api.readables = { census: layer.census, list: layer.list, things: layer.things, group: layer.group,
+      pickAt: layer.pickAt, open: openReadable, close: () => readableNow?.close(), get card() { return readableNow; } };
+    void readCard().then((card) => card.addLevels(layer.list));
+  }).catch((err) => { problems.push(`readables: ${err.message}`); });
   // T-3673: people met and places found, by the two rules in met-found.js: a talk that ends
   // with you on foot within 8 m of them, and standing at or inside a place, about once a second.
   const metFoundPose = { e: 0, n: 0, flying: false, aboard: false, riding: false, piloting: false, inspecting: false, gate: false };
@@ -9889,6 +10003,16 @@ async function boot() {
         goToBusiness: id => goToTarget({ kind: 'business', id }, { keepJaunt: true }),
         jauntRoute: () => mapJauntRoute(),
         travelRoute: () => travel.routeAhead(),
+        // T-4031: the Map's Guide me, and the way ahead it draws.
+        guideTo: (id) => {
+          const target = { kind: 'structure', id, label: sceneTitle(loaded.registry, id) ?? undefined };
+          const at = structurePosition(id);
+          if (at) router.prepare?.({ e: walker.state.e, n: walker.state.n }, at);
+          travel.stop('replaced');
+          const to = travel.destinationOf(target, { card: false, mode: 'walk' });
+          return !!to && guideMe.start({ e: to.e, n: to.n, label: target.label ?? null });
+        },
+        guideRoute: () => (guideMe.active ? guideMe.routeAhead() : null),
         // T-2735: Recall asks first; the journey moves only as the page leaves.
         recall: (href) => recallHome?.ask(href),
         // T-3390: a Jump to another year asks the same way before its ring runs.
@@ -10615,6 +10739,11 @@ async function boot() {
       follow.afterWalk(intent);
       travel.afterWalk(intent, walkDt);
     }
+    // T-4031: Guide me follows the visitor's own steps; a ride taken meanwhile replaces it.
+    if (guideMe.active && !gateOpen) {
+      if (travel.state.phase !== 'idle') guideMe.cancel('replaced');
+      else guideMe.update(frameDt);
+    }
     if (heldStick) Object.assign(intent, heldStick);
     // T-3510: while a crossing runs, the visitor sits in the boat whatever the walk did.
     visitorCarried = !!crossings.holdVisitor(walker, WALK);
@@ -10730,6 +10859,9 @@ async function boot() {
     // The 2026-12-05 playtest: people flat in the firelight. The way to the fire gives them a lit side.
     { const sf = fireState.engine?.skyFire ?? null;
       api.crowd?.setGlow?.(fireState.engine?.glow ?? 0, sf ? { x: sf.x - walker.state.e, z: sf.z + walker.state.n } : null); }
+    // T-4030: the lamps', windows' and fire's light map under the figures (nothing by day).
+    api.figureLight?.setFire(fireState.engine ?? null);
+    api.figureLight?.update(frameDt, camera);
     api.crowd?.update(frameDt, camera, walker.state);
     api.duties?.update(frameDt);
     // T-3527: the 1812 gathering's camps, their worn ground and paths come and go with
@@ -10781,6 +10913,7 @@ async function boot() {
       scene: YEAR, date: world.sunDate, hour: sunHour() });
     api.sound?.workFrame({ active: !visualHeld && frameDt > 0 && !transportReducedMotion.matches });
 
+    api.useOutline?.update(elapsed);
     // T-2113. Under the gate, draw only a frame that differs from the last one
     // drawn: the first, one a capture or a test asked for, or one in which
     // something the renderer reads has moved. Out in the town, every frame.
@@ -11303,6 +11436,7 @@ async function boot() {
     exposure: { get: () => renderer.toneMappingExposure, enumerable: true },
     facadeWeathering: { get: () => buildings.weathering, enumerable: true },
     uploadRelease: { get: () => uploadReleaseState(), enumerable: true },
+    canvasRelease: { get: () => canvasReleaseState(), enumerable: true },
     /** T-2548: GLBs banked for a detail switch — none on a phone. */
     bankedAssets: { get: () => loaded.bankedAssets, enumerable: true },
     /** T-2597: the boot pool, and the most GLB bytes it held unparsed at once. */

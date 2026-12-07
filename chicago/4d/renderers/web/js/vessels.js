@@ -314,6 +314,7 @@ export async function createVessels({
       id: `vessel:${rec.id}`,
       name: rec.name ?? rec.title ?? rec.rig_words,
       kind: 'boat',
+      outline: () => v.model?.group ?? null, // T-4034
       states: ['here', 'aboard'],
       state: 'here',
       at: [v.pose.e, v.pose.n],

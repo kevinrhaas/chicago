@@ -163,11 +163,15 @@ function smoothstep(a, b, x) {
  *  - glow   the twilight glow on the horizon toward the sun.
  *  - night  the night sky's own colour added under the sky model.
  *
- * THE NIGHT IS A LIBERTY (L-night-grade-3331). No moon, starlight or airglow is
- * measured for any of the three dates. The night key and the exposure the eye adds
- * are chosen so a visitor can walk the town by night and see its shapes, which is
- * roughly what a dark-adapted eye does under a clear sky; they are not a claim
- * that the night was that bright. Twilight's colours are the shape of a clear
+ * THE NIGHT IS A LIBERTY (L-night-grade-3331). Since T-4032 the Moon's place, phase
+ * and brightness and the stars' places are computed for each date and hour
+ * (sky-ephemeris.js, night-sky.js) and the Moon sets the night key's direction and,
+ * within limits, its strength (moonlitGrade below). What stays chosen: the night key's
+ * floor on a moonless night and its ceiling under a full Moon, its fixed direction
+ * while the Moon is down, and the exposure the eye adds; they are set so a visitor can
+ * walk the town by night and see its shapes, which is roughly what a dark-adapted eye
+ * does under a clear sky, not a claim that the night was that bright. Airglow and the
+ * weather of the night are not known. Twilight's colours are the shape of a clear
  * evening, not a record of one.
  *
  * @param {number} el sun elevation in degrees
@@ -218,6 +222,41 @@ export const NIGHT_KEY = 0.42;
 export const NIGHT_KEY_COLOR = 0xa9bcff;
 export const NIGHT_KEY_AZIMUTH = 150;
 export const NIGHT_KEY_ELEVATION = 52;
+/**
+ * T-4032 — THE MOON SETS THE NIGHT, within limits that keep the town walkable.
+ * `share` is the Moon's share of the night (sky-ephemeris.js moonShare): 0 with it down
+ * or new, 1 for a full Moon high up, a log scale between (a quarter Moon reads as half).
+ * The night key runs from MOONLESS to FULL of NIGHT_KEY and comes from the Moon itself
+ * while it is up (world.js); the sky fill and the night sky's own glow rise with it.
+ * The real range is about a hundredfold (starlight to a full Moon); this is about two
+ * and a half, because a visitor still has to see the streets on a moonless night
+ * (L-night-grade-3331, L-moon-stars-4032).
+ */
+export const NIGHT_KEY_MOONLESS = 0.7;
+export const NIGHT_KEY_FULL = 1.7;
+export const NIGHT_FILL_MOONLESS = 0.9;
+export const NIGHT_FILL_FULL = 1.35;
+/** How much a full Moon brightens the night sky's own colour (moonlight scattered). */
+export const NIGHT_SKY_MOON = 1.8;
+
+/**
+ * The grade at an hour with the Moon in it. By day (`grade.night` 0) every number is
+ * exactly gradeAt's, so the scenes' own hours draw the shipped frame to the bit.
+ * Adds `moonKey` (the night key's factor), `moonSky` (the night sky's factor) and
+ * `moonShare`.
+ */
+export function moonlitGrade(grade, share = 0) {
+  const s = Math.min(1, Math.max(0, Number(share) || 0));
+  const fill = NIGHT_FILL_MOONLESS + (NIGHT_FILL_FULL - NIGHT_FILL_MOONLESS) * s;
+  const fillMul = grade.night > 0 ? 1 + grade.night * (fill - 1) : 1;
+  return {
+    ...grade,
+    fillK: grade.fillK * fillMul,
+    moonKey: NIGHT_KEY_MOONLESS + (NIGHT_KEY_FULL - NIGHT_KEY_MOONLESS) * s,
+    moonSky: 1 + NIGHT_SKY_MOON * s,
+    moonShare: s,
+  };
+}
 /** The low sun's colour, which the noon colour moves toward under 14°. */
 export const LOW_SUN_COLOR = 0xffa463;
 /** The night sky in linear radiance before tone mapping, zenith and horizon. */

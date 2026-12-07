@@ -27,6 +27,7 @@
  * box is taken up off a pile and set down on one, never out of nothing (humans.js).
  */
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 
 const RGB = {
   ash: 0x9a7b55, handle: 0x7a5a3a, oak: 0x6b5338, dark: 0x3b2a1c, iron: 0x3a3a3c, edge: 0x8c8f93,
@@ -54,7 +55,7 @@ function parts() {
     if (typeof document === 'undefined') return null;
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     draw(c.getContext('2d'), w, h);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    const t = paintedOnce(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
     return t;
   };
   let seed = 7;

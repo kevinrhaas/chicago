@@ -36,6 +36,7 @@
  */
 
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { patchSeason } from './season.js';
 import { patchLeafLight } from './leaf-light.js';
@@ -479,7 +480,7 @@ export function cropAtlas(lowSpec = false) {
   paintCanopy(ctx, ...o(LEAF.canopy), 20);
   const mips = coverageMips(canvas);
   const levels = lowSpec ? mips.slice(1) : mips;
-  const tex = new THREE.CanvasTexture(levels[0]);
+  const tex = paintedOnce(new THREE.CanvasTexture(levels[0]));
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.mipmaps = levels;
   tex.generateMipmaps = false;
@@ -560,7 +561,7 @@ function soilCanvas(kind, seed, lowSpec = false) {
       : Object.assign(document.createElement('canvas'), { width: S / 2, height: S / 2 });
     image.getContext('2d').drawImage(canvas, 0, 0, S / 2, S / 2);
   }
-  const tex = new THREE.CanvasTexture(image);
+  const tex = paintedOnce(new THREE.CanvasTexture(image));
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.generateMipmaps = true;

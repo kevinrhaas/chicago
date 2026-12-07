@@ -15,6 +15,7 @@ import { acquireDraftHorse, draftHorseTextureCap } from './draft-horse-assets.js
 import { createHorseGait, attachHorseLods, loadGaitClip } from './horse-rig.js';
 import { applyHorseAppearance } from './horse-appearance.js';
 import { applyCoachwork } from './coachwork.js';
+import { lightFigure } from './figure-light.js';
 import { createCabDoor } from './cab-door.js';
 import { seatInCab, passengerRoot } from './cab-passenger.js';
 import { plainTransmissiveGlass } from './glass.js';
@@ -343,6 +344,8 @@ export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], hum
         return updateHitch(pose);
       };
       vehicle.scene.add(hitch.root);
+      // T-4030: the wagon, its harness and team catch the night's lamp and window light.
+      lightFigure(vehicle.scene); lightFigure(team.root);
       for (const part of [vehicle.scene, team.root]) part.traverse(node => {
         if (!node.isMesh || node.material?.visible === false) return;
         const geometry = node.geometry;
@@ -561,6 +564,8 @@ export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], hum
       // assembly's own parse of the vehicle, before the hitch joins it.
       coachwork = row.vehicle_finish ? applyCoachwork(vehicle.scene, row.vehicle_finish, { wheelRadius_m: row.wheel_radii_m[0] }) : null;
       vehicle.scene.add(hitch.root);
+      // T-4030: the vehicle, its harness and team catch the night's lamp, window and fire light.
+      lightFigure(vehicle.scene); lightFigure(team.root);
       vehicle.scene.traverse(node => {
         if (!node.isMesh || node.material?.visible === false) return;
         const geometry = node.geometry;

@@ -1,0 +1,25 @@
+{
+ "id": "yale_bright_star_catalogue_bsc5",
+ "type": "dataset",
+ "citation": "Hoffleit, D. and Warren, W. H., Jr. The Bright Star Catalogue, 5th Revised Edition (Preliminary Version), 1991. CDS catalogue V/50; read from NASA HEASARC's table bsc5p.",
+ "author": "Dorrit Hoffleit and Wayne H. Warren, Jr. (Yale University Observatory; NASA Astronomical Data Center)",
+ "date": "1991",
+ "repository": "NASA HEASARC (High Energy Astrophysics Science Archive Research Center), table bsc5p",
+ "url": "https://heasarc.gsfc.nasa.gov/W3Browse/star-catalog/bsc5p.html",
+ "archived_url": "http://web.archive.org/web/20261114170335/https://heasarc.gsfc.nasa.gov/W3Browse/star-catalog/bsc5p.html",
+ "locator": "The whole table (9,110 rows), the HEASARC TDAT export heasarc_bsc5p.tdat.gz (sha256 122628cde2d8bedf7e16ddf5f888167ac58c04b5592d6155408ce297f3073931, 913,895 bytes); fields hr, ra, dec (J2000), vmag, bv_color, pmra, pmdec.",
+ "tier": 4,
+ "rights_status": "no_known_restrictions",
+ "rights_note": "HEASARC's own note (read 2026-12-06): it distributes the catalogue for research, does not own its copyright, and says Yale University Observatory or the authors may retain rights in the 5th edition. Only measured facts about stars are taken from it — each star's catalogue number, position, magnitude, colour index and proper motion, for every star to V 5.0 — not its text, notes, names, spectral types or arrangement. Recorded here so the owner can see the basis; flagged in the T-4032 pull request.",
+ "asset_use": "inventory",
+ "verified": true,
+ "access_notes": "Downloaded 2026-12-06 from https://heasarc.gsfc.nasa.gov/FTP/heasarc/dbase/tdat_files/heasarc_bsc5p.tdat.gz. The CDS FTP paths for V/50 returned 404 that day.",
+ "note": "The naked-eye stars drawn over every scene's night (T-4032): tools/build_bright_stars.py keeps the 1,630 stars to V 5.0 in data/sky/bright_stars.json; renderers/web/js/sky-ephemeris.js moves each by its proper motion and precesses it to the scene's date.",
+ "what_it_supplies": [
+  "the J2000 positions, V magnitudes, B-V colours and proper motions of the stars a naked eye sees"
+ ],
+ "what_it_does_not_supply": [
+  "how clear any night over Chicago was, or which stars anyone saw on it",
+  "the planets"
+ ]
+}

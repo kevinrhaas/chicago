@@ -2648,6 +2648,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/build_bright_stars.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/build_context_1904.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -5414,6 +5418,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/readables.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/reading_levels.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -5958,6 +5966,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_canvas_release.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_capture_restore_state.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6150,6 +6162,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_figure_light.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_figure_pick.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6323,6 +6339,10 @@
       "wrote_ignored": []
     },
     "tools/test_guide_glossary.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_guide_me.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7442,6 +7462,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_readables.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_reader_text.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7559,6 +7583,10 @@
       "wrote_ignored": []
     },
     "tools/test_sign_in.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_sky_ephemeris.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7839,6 +7867,10 @@
       "wrote_ignored": []
     },
     "tools/test_upload_sliced.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_use_outline.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

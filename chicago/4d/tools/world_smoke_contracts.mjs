@@ -4,7 +4,7 @@
  * Lake House wear (T-3387), every brick wall and stack in the town in one batch.
  */
 export const STRUCTURE_BATCH_KEYS = Object.freeze([
-  'opaque', 'night-windows-v2', 'roof:roof_board', 'roof:roof_shingle',
+  'opaque', 'night-windows-v3', 'roof:roof_board', 'roof:roof_shingle',
   'wall:clapboard', 'wall:hewn_log', 'brick:common_buff_common_6', 'lantern-glass',
   'masonry:brick', 'masonry:clay',
 ].sort());

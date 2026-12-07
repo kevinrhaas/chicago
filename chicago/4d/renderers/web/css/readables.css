@@ -1,0 +1,27 @@
+/* T-4033: the reader card for a document in the town (js/readable-card.js). It wears the story
+   card's frame (.tale-card, walk.css); these are its own parts. Loaded by the card itself. */
+.readable-card { width: min(460px, calc(100vw - 32px)); }
+.readable-card .reading-tabs { margin: 0 14px 6px; }
+.readable-about { margin: 0 14px 8px; color: var(--ink-dim); font: 400 13px/1.4 var(--font-body, system-ui, sans-serif); }
+.readable-text .readable-where {
+  margin: 10px 0 4px; color: var(--ink-faint); font: var(--label-weight, 700) 9px/1.2 var(--font-label, var(--font-mono, monospace));
+  letter-spacing: var(--label-tracking, .12em); text-transform: uppercase;
+}
+.readable-quote {
+  margin: 0 0 8px; padding: 8px 12px; border-left: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--ink) 5%, transparent); border-radius: 0 6px 6px 0;
+}
+.readable-quote p { margin: 0 0 .4em; font: 400 15px/1.5 Georgia, 'Times New Roman', serif; }
+.readable-quote p:last-child { margin-bottom: 0; }
+.readable-quote .readable-line { margin: 0; text-align: center; font-variant: small-caps; }
+.readable-pic { margin: 8px 14px 0; }
+.readable-pic[hidden] { display: none; }
+.readable-pic img { display: block; max-width: 100%; max-height: 200px; margin: 0 auto; border-radius: 4px; background: var(--edge); }
+.readable-pic figcaption { margin-top: 4px; color: var(--ink-faint); font: 400 11px/1.35 var(--font-body, system-ui, sans-serif); }
+.readable-pic-caption { color: var(--ink-dim); }
+.readable-pic-caption:not(:empty)::after { content: ' · '; }
+.readable-cite { margin: 6px 14px 12px; color: var(--ink-dim); font: 400 11px/1.4 var(--font-body, system-ui, sans-serif); }
+@media (max-width: 900px), (pointer: coarse) and (max-width: 1100px) {
+  .readable-card { width: auto; }
+  .readable-pic img { max-height: 140px; }
+}

@@ -678,6 +678,8 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
    *  can be stood on the lowest ground UNDER it rather than under its origin.
    *  Filled in the load loop because placement needs it. */
   const localXZ = new Map();
+  /** T-4030: the structures with window glass, whose lit windows light the street (figure-light.js). */
+  const glazedIds = new Set();
   /** structure id -> where its walls meet the ground (building-feet.js, T-3029):
    *  what groundUnder() samples when the structure has any. */
   const localFeet = new Map();
@@ -803,7 +805,7 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
         material = cheaper;
       }
       // T-3332: a window pane glows by night (night-lights.js); 0 by day, to the bit.
-      if (bodyRole === 'glass') patchNightWindows(material);
+      if (bodyRole === 'glass') { patchNightWindows(material); glazedIds.add(record.id); }
       if (vineLeaves) patchVineLeafLight(material, { lowSpec });
       // Before the key is taken, and only ever by name — T-1488 and
       // docs/GLB-CONTRACT.md § Roof coverings.
@@ -2018,6 +2020,15 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
      *  uniform dequantize scale; a point in the structure's frame goes through
      *  this one, a stored batch position through the instance matrix. */
     matrixOf(id) { return placements.get(id) ?? null; },
+    /** T-4030: every glazed structure standing: { id, matrix, min, max } (its frame and plan box). */
+    glazed() {
+      const out = [];
+      for (const id of glazedIds) {
+        const matrix = placements.get(id), box = localBoxes.get(id);
+        if (matrix && box && !box.isEmpty()) out.push({ id, matrix, min: box.min, max: box.max });
+      }
+      return out;
+    },
     /** T-3492: how a structure carried on an underpinning was stood — `lo`/`hi` the
      *  lowest and highest ground under its feet, `y` its sill — or null. */
     underpinningOf(id) {

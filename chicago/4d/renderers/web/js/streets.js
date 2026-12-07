@@ -24,6 +24,7 @@
 
 import { fetchPublishedAssetBytes } from './published-assets.js';
 import * as THREE from 'three';
+import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { spatialBatchAsync, batchPieces } from './spatial-batch.js';
 import { GRIT_TILE_PX, GRIT_TILE_M, gritTilePixels } from './ground-strip-mask.js';
 import { vergeAt, trackAt } from './street-verge.js';
@@ -1612,7 +1613,7 @@ export function roadGrit() {
   canvas.width = GRIT_TILE_PX;
   canvas.height = GRIT_TILE_PX;
   canvas.getContext('2d').putImageData(new ImageData(data, GRIT_TILE_PX, GRIT_TILE_PX), 0, 0);
-  const texture = new THREE.CanvasTexture(canvas);
+  const texture = paintedOnce(new THREE.CanvasTexture(canvas));
   texture.name = 'street-grit';
   texture.colorSpace = THREE.NoColorSpace;
   texture.wrapS = THREE.RepeatWrapping;

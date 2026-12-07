@@ -29142,6 +29142,46 @@ replace the fixed night key with the moon where it stood, or no key on a moonles
 **Ticket:** T-3331.
 **Review:** `renderers/web/js/time-of-day.js`.
 **Recorded:** 2026-11-03 (T-3331).
+**Revised:** 2026-12-06 (T-4032) — the resolution above is half made. The Moon's place, phase and
+brightness and the naked-eye stars' places are now computed for every date and hour
+(`renderers/web/js/sky-ephemeris.js`; checked against the U.S. Naval Observatory and Espenak's phase
+catalogue, `tools/test_sky_ephemeris.mjs`) and drawn (`night-sky.js`). While the Moon is up the
+night key comes from it, and the Moon's light (its phase, distance and height through the air) sets
+the key, the sky fill and the night sky's glow. What is still chosen: the key's floor on a moonless
+night (0.7 of the old key, not the hundredth starlight would give) and its ceiling under a full
+Moon (1.7), the fixed south-east key while the Moon is down, and the eye's exposure; the night is
+still lit for walking, and airglow and each night's weather are still unknown. L-moon-stars-4032
+records the drawing.
+
+### L-moon-stars-4032 — The Moon and the stars: computed places, drawn with chosen sizes
+**Decision:** by night the sky draws the Moon where it stood at the scene's (or the Season's, or a
+jaunt stop's) date and hour, lit at its computed phase, and the 1,630 stars of the Yale Bright Star
+Catalogue down to magnitude 5.0 at their places for that date (proper motion and precession
+applied). Both fade in through twilight, dim near the horizon through the air, hide behind the
+clouds, and are not drawn by day (`renderers/web/js/night-sky.js`).
+**What it stands on:** the Moon's and Sun's places from Schlyter's published orbital elements and
+perturbation terms, with the Moon's parallax; sidereal time and precession from the IAU expressions
+in Meeus; the phase's brightness from Krisciunas & Schaefer (1991); the stars from
+`yale_bright_star_catalogue_bsc5` (`tools/build_bright_stars.py`, `data/sky/bright_stars.json`).
+The Moon's rise, transit and set at Wolf Point agree with the U.S. Naval Observatory's within a
+minute on every scene's night, and its quarters with Espenak's catalogue within seven minutes
+(`data/sky/ephemeris_checks.json`, `tools/test_sky_ephemeris.mjs`). So, for example, the night of the
+Great Fire (8 October 1871) had no Moon until a waning crescent about a quarter lit rose at 00:33 on the 9th.
+**What is invented:** how they are drawn. The stars' sizes and the faintest one shown at each hour
+(about magnitude 6 at full night, less in twilight and under a bright Moon) are chosen to look like
+a photograph of a clear sky, not measured. The Moon is drawn at its true width wherever the screen
+has the pixels and never under 11 device pixels across, so on a coarse screen it is drawn up to
+about twice its width so its phase can be read. Its maria are soft discs at their gazetteer centres
+and sizes, at their mean places (the Moon's libration, up to 8°, is left out), with Tycho and
+Copernicus as two bright spots; the glow round it and the earthshine on its dark part are shaped,
+not measured. The planets are not drawn. The 1871 and 1904 cities' own glow on the sky, and each
+night's weather and haze, are not known; the clouds are L-sky-clouds-3900's season's sky.
+**How to resolve:** a measured lunar albedo map, with a licence that allows it, would replace the drawn maria;
+the planets' places are computable by the same method; a record of a night's weather would set its
+clouds.
+**Ticket:** T-4032.
+**Review:** `renderers/web/js/night-sky.js`, `renderers/web/js/sky-ephemeris.js`.
+**Recorded:** 2026-12-06 (T-4032).
 
 ### L-night-lights-3334 — 1904 by night: the street lamps lit, gas and electric light in the houses' windows
 
@@ -49502,6 +49542,14 @@ State Street viaduct's walkable underside (`renderers/web/js/viaduct-1871.js`).
 **Review:** `python3 docs/RESEARCH/civic-schools-1871-3955/build.py --probe`, then `python3 generators/landmark_1871_emit.py --only central_high_school_1871,jones_school_1871,scammon_school_1871,kinzie_school_1871,franklin_school_1871,washington_school_1871,sangamon_street_school_1871,moseley_school_1871,brown_school_1871,foster_school_1871,ogden_school_1871,newberry_school_1871,wells_school_1871,skinner_school_1871,haven_school_1871,cottage_grove_school_1871,holden_school_1871,holstein_school_1871,dore_school_1871,carpenter_school_1871,hayes_school_1871,clarke_school_1871,douglas_school_1871,lincoln_school_1871,pearson_street_primary_1871,elizabeth_street_primary_1871,rolling_mill_primary_1871,walsh_primary_1871,mitchell_street_primary_1871,elm_street_primary_1871,wentworth_avenue_primary_1871,blue_island_avenue_primary_1871,north_branch_primary_1871,lasalle_street_primary_1871,lincoln_street_primary_1871,third_avenue_primary_1871,holy_family_boys_school_1871,holy_family_girls_school_1871,holy_name_school_1871,st_boniface_school_1871,st_francis_school_1871,st_johns_boys_school_1871,st_johns_girls_school_1871,st_josephs_school_1871,st_marys_girls_school_1871,st_mary_of_the_lake_school_1871,st_michaels_school_1871,st_patricks_school_1871,st_peters_school_1871,st_johns_lutheran_school_1871,zion_lutheran_school_1871,st_peters_lutheran_school_1871,st_pauls_second_school_1871,german_english_school_van_buren_1871,magdalen_asylum_1871,newsboys_home_1871,nursery_half_orphan_asylum_1871,erring_womans_refuge_1871,st_vincent_house_of_providence_1871,st_pauls_orphan_asylum_1871,protestant_orphan_asylum_1871,st_mary_st_joseph_orphan_asylum_1871,washingtonian_home_1871,foundlings_home_1871,north_market_hall_1871,schall_trudell_stable_1871,egleston_stable_1871,yott_stable_1871,rinne_stable_1871,lingle_stable_1871,campbell_stable_1871,hanchett_carter_stable_1871,bennett_stable_1871,newton_stable_1871,nau_stable_1871,dutton_stable_1871,howes_stable_1871,us_express_stables_1871,brookman_skinner_stable_1871,schuman_stable_1871,haas_powell_stable_1871,gillett_stable_1871,mortran_stable_1871,healy_stable_1871,doughty_stable_1871,niemann_stable_1871,cregan_stable_1871,sheppard_stable_1871,smith_flagg_stable_1871,millemann_stable_1871`.
 **Recorded:** 2026-12-04 (T-3955).
 
+### L-night-light-people-4030 — By night the people, horses and driven vehicles catch the light of the lamps, the lit windows and the burning city
+
+**Decision:** the owner, 2026-12-06, approved "People, horses and wagons catch lamp, window and fire light at night" (T-4030). Every light the scene draws at night is baked into one small map lying over the ground round the eye (`renderers/web/js/figure-light.js`), and every person at every distance (the whole figure, the middle crowd, the far cards), every horse's coat and the driven vehicles read it where they stand: lit from the side the light comes from and a little from above, falling off with the distance from the light. On the 1871 fire night the burning and glowing buildings light the crowd the same way, orange.
+**What it stands on:** which houses are lit and the colour and strength of their glow are the scene's own (`data/night_lights/<scene>.json`, L-night-lights-3332, L-night-lights-3333), drawn by the same per-house hash the window shader uses, so the houses that light the street are the houses whose windows are lit; the lanterns and street gas lamps are the ones the scene already draws (L-night-lights-3334); which buildings burn and how hot, by the hour, are the fire map's (`data/fire/1871.json`, city-fire.js).
+**What is invented:** how far each light reaches and how strongly it lights a figure. A lit house's light stands at its walls and halves 2.5 m out, gone 14 m out, at 1.4 times the scene's window intensity in its colour; a lantern or gas lamp halves at 3 m and is gone at 16 m (the lamps' own ground pools are 4 to 7 m); a burning building lights 2.4 times its heat over its footprint, a quarter of that for embers, spread 10 m near and 44 m far, in a fire orange of linear (1.0, 0.45, 0.14). A figure takes 0.3 of the light on every side, 0.9 more on the side facing it and 0.25 more from above; the map is 2 m a texel (4 m at the Light detail) over a kilometre round the eye, so a light is placed to the nearest couple of metres and no wall stops it (a figure behind a house is lit by its windows as if through the wall). None of these is measured from a period source: they are chosen to read as candle, lamp and fire light against the scene's night grade.
+**How to resolve:** a measured or described account of how far a candlelit window or an oil or gas street lamp lit a street, or of the light of the 1871 fire on the people in the streets (the accounts say the streets were "as light as day" near the front; no figure); a reading of the brightness at the scene's own night exposure against night photographs of gaslit streets.
+**Ticket:** T-4030.
+**Recorded:** 2026-12-06 (T-4030).
 ### L-weather-auto-4035 — The weather: Auto's rain, snow, wind and cloud, from the record or the climate
 
 **Decision:** the owner, 2026-12-06: *"for snow and rain that should be like clouds, can turn them on and off and be controlled, the whole weather settings including wind speed and have 'auto' so it's all automatically decided based on the day and time of the year and the likely forecasted weather if no actual record exists"* (T-4035). Settings › Show › Weather is Auto by default, or set by hand (rain, snow or nothing, how hard, the wind's speed and direction, and the cloud: clear, fair, mostly cloudy or overcast); a Rain and snow switch, on by default, stops anything being drawn falling. Rain falls as thin streaks and snow as soft flakes in a box round the eye (`renderers/web/js/precipitation.js`), drifting with the wind; the wind also turns and strengthens the gust that sways the trees, vines, crops and grass and the wind you hear (`wind-gust.js`), turns the flags downwind and quickens their folds (`flags.js`), and drifts the clouds. An overcast is a low, flat deck over the sun: the sun's light on the town is taken by the clouds' shadow, as under any thick cloud (`L-sky-low-sun-3921`). Snow lying on the ground is still the Season's (`season.js`), never the weather's.
@@ -49576,6 +49624,17 @@ What is the book's, and what is ours:
 **Ticket:** T-4025.
 **Review:** `renderers/web/js/city-weather-1871.js`, `renderers/web/js/city-context.js` (`retoneNeighbours`, the weathering wiring), `renderers/web/js/city-signs-1871.js` (`FAR_DISTRICTS`, `AWNINGS`, `buildFasciae`), `renderers/web/js/city-fronts.js` (`farShopFrames` awning, `farWallAds`), `renderers/web/js/river-front-1871.js` (`goodsPile`, `lumberPile`, `patchGoods`), `renderers/web/js/landmarks.js` (`groundMaterial` muddy fray), `renderers/web/js/photo-surfaces-1871.js` (the fill layer).
 **Recorded:** 2026-12-06 (T-4025).
+
+### L-readables-4033 — Readable documents set out in each year: a newspaper on its office wall, a notice on a board, a paper on a front walk
+
+**Decision:** T-4033 asks for a first set of readable documents placed where they belong in each year, drawn only from the cited source records we hold, each opening a reader card with its text, its citation and its picture where we have one. No building is drawn with an interior, so every one is set outside: the 1835 papers posted beside their own offices' doors, the 1812 garrison's printed Act on its barracks, a commanding officer's notice and the 1871 items on a post-and-board, and the 1904 Tribune items lying on the front walk of the house each one concerns. `tools/readables.py` derives each placement from the building's footprint and, for a wall, from its archetype's doors and windows (a sheet is refused over an opening), and `renderers/web/js/readables.js` draws them; `data/readables/<scene>.json` holds them.
+**What is attested:** every word a card shows as the document's own: a newspaper claim's reading (`data/research/newspapers/extracted/`), an issue's transcription lines (`data/research/newspapers/text/`), or a quotation held inside the cited `data/sources/` record, each checked character for character by `tools/readables.py --check`, transcribers' brackets kept. Each document's date, which is never after its scene's date. The Merchants' Insurance Company's engraving is the advertisement's own (public domain, a small copy shipped in `data/readables/images/`).
+**What is reconstructed:** where each one is and that it is there at all: that the American and the Democrat posted their own numbers on their walls, that the Fort's notice was put up on a board before the guard house as well as printed, that the Acts of 1802 hung on the barracks, that the Tribune notices lay outside 1811 and 2100 Prairie. Which numbers, which columns and which lines are shown is our choice. The sheet a visitor sees in the world prints only the document's heading; its lines are drawn as grey bars, never written. Each card's opening line and its plainer retelling for a younger reader are ours, and say so.
+**What we do not claim:** that the 1903 Sherman item names 2100 Prairie (it names no address; the house is his by other sources), or that any card's text is complete: a card holds only what our records hold.
+**How to resolve:** a description or picture of the 1835 offices' fronts or of the fort's parade with its notices; a photograph of the 1871 ball grounds' or the Merchants' Insurance Building's street front.
+**Ticket:** T-4033.
+**Review:** `python3 tools/readables.py --check`, `python3 tools/readables.py --self-test`, `node tools/test_readables.mjs`, `data/readables/`.
+**Recorded:** 2026-12-06 (T-4033).
 ### L-landmark-openings-4040 — Every context landmark's windows, doors and shop fronts laid at load in the period's common pattern for its kind, and Metropolitan Hall built to Hesler's 1858 photograph
 
 **Decision:** the owner, 2026-12-06, on 1871's Metropolitan Hall seen from LaSalle Street and Couch Place: *"this does not look right it is a big block prevent those kinds of things from happening"*. The context cities' landmarks (`data/landmarks/<scene>.json`) were drawn as their plain masses, and 357 of 1871's and 30 of 1904's had walls twenty metres and more without a window or a door. Their openings are now laid when the scene loads by `renderers/web/js/landmark-openings.js`: a record's authored `facade` first (the rows, bays and doors read from its picture), then, on every wall face still without them, the period's common pattern for its kind (`wall_class`, from its name: a church's tall windows, a house's storeys and door, a works' arched ground row and freight doors, a shed's freight doors and high lights, a block's shop storey, sash storeys and arched top storey). A wall the record names in `blank_faces` (a party wall, with its reason) is left blank. The openings are drawn within a few hundred metres of the eye, past which a wall's windows are under a pixel.
