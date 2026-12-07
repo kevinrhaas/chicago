@@ -1376,5 +1376,8 @@ export default {
   "cloud.broken": "Mayormente nublado",
   "cloud.overcast": "Cubierto",
   "note": "Automático usa un registro del día si sobrevive; si no, el clima de ese día y hora. Un paseo mantiene su propio tiempo. La nieve en el suelo sigue la Estación."
+ },
+ "frame-faults": {
+  "stuck": "Algo sigue impidiendo que se dibuje la ciudad. Recarga la página para continuar."
  }
 };

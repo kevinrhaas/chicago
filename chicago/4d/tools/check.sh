@@ -479,8 +479,10 @@ step "A lifted thumb always stops the phone's stick, even when the browser loses
   node tools/test_touch_release.mjs
 step "A person card the visitor walks into never covers a screen they opened, and on a phone a pull down or its close key puts it away (T-3553, Kevin 2026-11-30)" \
   node tools/test_walkup_card.mjs
-step "Focused menus own arrows and Space while world controls and card closing remain available (T-3658)" \
+step "Focused menus own arrows and Space while world controls and card closing remain available, and a walking key lets a held card go (T-3658, T-4052)" \
   node tools/test_keyboard_ownership.mjs
+step "A frame that throws is dropped, never the frame loop: the town never stands still behind live menus (T-4052)" \
+  node tools/test_frame_faults.mjs
 step "People met and places found count only talks and footsteps in town, per year, bounded and local (T-3673)" \
   node tools/test_met_found.mjs
 step "The arrival clock forecasts downloads and never sits still on a slow link (T-2164)" \
