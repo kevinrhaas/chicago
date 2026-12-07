@@ -77,7 +77,7 @@ function writeHero(year) {
   const st = $('#hero-state');
   if (tile) {
     $('#hero-coord').textContent = `DESTINATION ${tile.dataset.index} · ${tile.dataset.date}`;
-    st.textContent = tile.dataset.state; st.classList.toggle('nominal', tile.dataset.state === 'READY');
+    st.textContent = tile.dataset.state; st.classList.toggle('nominal', tile.dataset.state === 'OPEN');
     $('#hero-year').replaceChildren(year);
     $('#hero-name').textContent = tile.querySelector('.tile-name').textContent;
     $('#hero-lede').textContent = tile.dataset.lede;
