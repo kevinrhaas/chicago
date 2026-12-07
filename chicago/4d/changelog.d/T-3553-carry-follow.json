@@ -1,0 +1,8 @@
+{
+  "title": "Carried boxes move with the people carrying them",
+  "kind": "fix",
+  "items": [
+    "A box, sack, keg or armful held in both hands now rises, sways and turns with each step.",
+    "Deck hands on a moving boat keep their boxes in hand as the hull heaves."
+  ]
+}
