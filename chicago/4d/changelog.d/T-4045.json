@@ -1,0 +1,10 @@
+{
+  "title": "A tidier loading screen, and 1871 called The Great Fire",
+  "kind": "fix",
+  "items": [
+    "The loading readings line up in one column of names and one of values; the download size is no longer cut short.",
+    "The device lines under the meter turn a whole line at a time.",
+    "1871 is The Great Fire on the loading screen and its Home.",
+    "On a phone, 1871's Home no longer runs over All destinations and the offline copy."
+  ]
+}

@@ -15290,7 +15290,7 @@ for (const [label, viewport, touch] of [
     const pdfUnsupported = Object.values(sheets).every((s) => s.pages === null && /not supported|headless/i.test(s.error ?? ''));
     check(`${label}: Guide › For teachers prints the eleven tour steps and every destination's available Jaunts on one page at Letter and A4 (T-2666)`,
       handoutRead.teachers && handoutRead.print === 'Print the handout' && handoutRead.stepsFromTour
-      && handoutRead.dests.map((d) => d.name).join('|') === '1835 · Chicago|1904 · Prairie Avenue|1812 · Fort Dearborn|1871 · Pre-fire Chicago'
+      && handoutRead.dests.map((d) => d.name).join('|') === '1835 · Chicago|1904 · Prairie Avenue|1812 · Fort Dearborn|1871 · The Great Fire'
       // 1871 has its own Jaunts since The Last Sunday (T-3692): one to three suggested; the
       // three earlier destinations keep three each.
       && handoutRead.dests.every((d) => d.name.startsWith('1871')

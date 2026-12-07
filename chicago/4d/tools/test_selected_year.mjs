@@ -18,7 +18,8 @@ for (const year of [1812, 1835, 1871, 1904, 1920]) {
   assert(scenePresentation(year).welcomeTitle.includes(String(year)));
 }
 const prefire = scenePresentation('1871', '1871-10-08');
-assert.equal(prefire.place, 'Pre-fire Chicago');
+assert.equal(prefire.place, 'The Great Fire');
+assert.equal(prefire.welcomeTitle, 'The Great Fire: Chicago, 1871.');
 assert.equal(prefire.eyebrow, 'Chicago before the fire');
 // Teen playtest (2026-12-06): plain words, still saying most houses are typical, not the real ones.
 assert(prefire.intro.includes('8 October 1871') && prefire.intro.includes('typical buildings of the period, not the real ones'));

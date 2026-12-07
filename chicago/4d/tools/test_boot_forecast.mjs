@@ -167,6 +167,6 @@ assert.equal(formatReadout({ bytes: 0, total: 0, rate: null, eta: NaN }).rate, '
 assert.equal(formatReadout({ eta: NaN }).eta, 'Working it out');
 assert.equal(formatReadout({ eta: 4 }).eta, 'Almost there');
 assert.equal(formatReadout({ eta: 40 }).eta, 'Under a minute');
-assert.equal(formatReadout({ eta: 7 * 60 + 10 }).eta, 'About 7 minutes on this connection');
+assert.equal(formatReadout({ eta: 7 * 60 + 10 }).eta, 'About 7 min at this speed');
 assert.equal(formatReadout({}, true).eta, 'Arrived');
 console.log(`BOOT FORECAST PASS — meter, history, no stall on a slow link (${slow.total.toFixed(0)} s simulated, first ETA ${first.eta.toFixed(0)} s) or a slow machine (pace ${crawl.forecast.pace.toFixed(1)}), learned bytes and pace, fixed readout`);
