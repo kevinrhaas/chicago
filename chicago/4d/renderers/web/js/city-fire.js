@@ -1237,6 +1237,17 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
   const api = {
     /** T-3816: the burning district's light near the eye, 0..1 (strongest by night, near it). */
     get glow() { return minute === null ? 0 : glowNear; },
+    /** T-4030: every building alight or still glowing, for the fire's light on the people
+     *  (figure-light.js): fn(x, z, half, heat, embers), world metres, half its larger side. */
+    eachLight(fn) {
+      if (minute === null) return;
+      for (const rec of recs) {
+        const st = rec.st;
+        if (rec.kind === 'tree' || !st) continue;
+        const heat = st.heat > 0.05 ? st.heat : 0, embers = st.embers > 0.1 ? st.embers : 0;
+        if (heat || embers) fn(rec.x, rec.z, Math.max(rec.w ?? 0, rec.d ?? 0) / 2, heat, embers);
+      }
+    },
     /** T-3921: the burning district under the clouds: its heat's centre (x, z) and its
      *  strength k, 0..1, or null while nothing burns. sky-clouds.js setFire. */
     get skyFire() { return minute === null || !(skyFire.k > 0) ? null : skyFire; },

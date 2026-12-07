@@ -1208,6 +1208,8 @@ export async function createStreetFurniture({
   };
   /* ---- by night (T-3334): the lanterns lit, a halo in each, a pool under it -- */
   const lampsPlaced = placed.filter((p) => isLamp(p.it));
+  /** T-4030: every gas lamp's place and light, for the light on the people (figure-light.js). */
+  out.lamps = lampsPlaced.map((p) => ({ x: p.x, z: p.z, colour: [1.0, 0.8, 0.5] }));
   const lanternMid = ((model.lantern_m?.foot ?? 2.45) + (model.lantern_m?.top ?? 2.77)) / 2;
   const GAS = new THREE.Color().setRGB(1.0, 0.8, 0.5, THREE.LinearSRGBColorSpace);
   const DAY_OPACITY = mats.glass.opacity;
