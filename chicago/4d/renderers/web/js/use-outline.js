@@ -1,0 +1,344 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+/**
+ * use-outline.js — a thin rim on the one thing Interact would work now (T-4034).
+ *
+ * The owner, 2026-12-06, taking The Dark Mod's "frob" outline: the door, gate, person, team
+ * or boat the use key (R, a tap on the Nearby key, the controller's Nearby button) would act
+ * on is drawn with a fine light line round its edge, so a visitor sees which of three doors
+ * the key means before pressing it; and "lets make that an option we can turn on or off":
+ * Settings › Show › On screen, `useOutline`, on by default (hud.js).
+ *
+ * WHAT IT OUTLINES. Exactly `interactKey.current` (interact.js): the thing the key names, the
+ * same for keyboard, touch and controller, and nothing while the key names nothing. A thing
+ * says what to draw by `outline` (a function returning an Object3D or a list of them: a
+ * door's leaf pivots, a gate's leaves, a team's assembly) or, for a person, its actor's
+ * `root`. A thing that says neither is not outlined, never guessed at.
+ *
+ * HOW (credit: the technique follows The Dark Mod's frob outline, darkmod_src
+ * renderer/backend/stages/FrobOutlineStage.cpp and glprogs/stages/frob/, GPLv3 like this
+ * file; no code or art of theirs is copied). The Dark Mod draws the frobbed object into a
+ * stencil and a colour mask, blurs the mask and lays it round the object in a full-screen
+ * pass. Ours has no stencil (main.js makes the context with `stencil: false`) and phones
+ * cannot spare full-screen passes, so the line is drawn ON the object, in ONE extra draw of
+ * each of its own meshes and nothing else: the same geometry, skeleton and morph weights,
+ * depth-tested equal (pulled a hair forward), so it shows only where the object itself is
+ * seen, and a fragment lights where it lies within `width` pixels of
+ *   - the object's silhouette: n·v over its screen derivative is the pixels to where the
+ *     surface turns away (smooth bodies: people, horses, hulls); and, for `frame` things,
+ *   - the edge of its part's own box: the distance to the box's faces over their screen
+ *     derivative, on the axes the face runs along (flat leaves: doors and gates, whose
+ *     faces never turn away and so have no silhouette inside them).
+ * A dark keyline just inside the light one keeps it legible on a white door or a pale sky.
+ *
+ * COST. Nothing targeted: nothing drawn, no traversal. Targeted: one draw per mesh of that
+ * one thing (a door leaf 1-3, a gate's two leaves 2, a person's dressed body up to
+ * MAX_PARTS, the largest first), over the pixels that thing already covers; no stencil, no
+ * render target, no full-screen pass. Materials are pooled and never disposed while the
+ * town stands, so a door met later costs no shader compile.
+ */
+import * as THREE from 'three';
+
+/** Most meshes drawn for one thing (a dressed person's largest parts; a team's). */
+export const MAX_PARTS = 12;
+/** The line's light and dark, linear RGB: a warm lamp-white over a soot keyline. */
+export const LINE_COLOUR = Object.freeze([1.0, 0.93, 0.74]);
+export const KEY_COLOUR = Object.freeze([0.05, 0.04, 0.03]);
+/** Seconds the line takes to come up on a new thing. */
+export const FADE_S = 0.18;
+
+/** Line width in drawn pixels for a drawing buffer this tall: ~2 px at 1080, never under 1.25. */
+export function lineWidthFor(height) {
+  const h = Number(height) || 0;
+  return Math.min(3, Math.max(1.25, h / 560));
+}
+
+/** `frame` for flat leaves (doors, gates), `silhouette` for bodies. A thing may say. */
+export function outlineMode(thing) {
+  if (!thing) return null;
+  if (thing.outlineMode === 'frame' || thing.outlineMode === 'silhouette') return thing.outlineMode;
+  return thing.kind === 'door' || thing.kind === 'gate' || thing.kind === 'passage' ? 'frame' : 'silhouette';
+}
+
+/** The Object3D roots a thing asks to be outlined, or [] (never a guess). */
+export function outlineRoots(thing) {
+  if (!thing) return [];
+  let got = null;
+  try { got = typeof thing.outline === 'function' ? thing.outline() : thing.outline ?? thing.actor?.root ?? null; } catch { got = null; }
+  const list = Array.isArray(got) ? got : got ? [got] : [];
+  return list.filter((o) => o && o.isObject3D);
+}
+
+/** Drawn now: itself and every parent visible, up to a scene. */
+export function shownInScene(o) {
+  for (let p = o; p; p = p.parent) {
+    if (!p.visible) return false;
+    if (p.isScene) return true;
+  }
+  return false;
+}
+
+/** Whether a mesh's own material draws it solid (no blend, no cut-out, no hidden write). */
+function solid(mesh) {
+  const m = mesh.material;
+  if (!m || Array.isArray(m)) return !!m && m.every((x) => x && !x.transparent && !(x.alphaTest > 0) && !x.alphaHash && x.colorWrite !== false && x.visible !== false);
+  return !m.transparent && !(m.alphaTest > 0) && !m.alphaHash && m.colorWrite !== false && m.visible !== false;
+}
+
+function sizeOf(mesh) {
+  const g = mesh.geometry;
+  if (!g.boundingSphere) g.computeBoundingSphere();
+  return (g.boundingSphere?.radius ?? 0) * mesh.matrixWorld.getMaxScaleOnAxis();
+}
+
+/**
+ * The meshes of `roots` an outline draws: shown, solid, ordinary or skinned (not instanced,
+ * batched, points or lines), each with the root it belongs to; the `max` largest.
+ */
+export function outlineMeshes(roots, { max = MAX_PARTS } = {}) {
+  const out = [];
+  for (const root of roots) {
+    if (!shownInScene(root)) continue;
+    root.traverseVisible((o) => {
+      if (!o.isMesh || o.isInstancedMesh || o.isBatchedMesh || !o.geometry?.getAttribute?.('position')) return;
+      if (!o.geometry.getAttribute('normal') || !solid(o)) return;
+      out.push({ mesh: o, root, size: sizeOf(o) });
+    });
+  }
+  out.sort((a, b) => b.size - a.size);
+  return out.slice(0, max);
+}
+
+const VERTEX = /* glsl */`
+#include <common>
+#include <morphtarget_pars_vertex>
+#include <skinning_pars_vertex>
+uniform mat4 toRoot;
+varying vec3 vN;
+varying vec3 vV;
+varying vec3 vRoot;
+void main() {
+  #include <morphinstance_vertex>
+  #include <beginnormal_vertex>
+  #include <morphnormal_vertex>
+  #include <skinbase_vertex>
+  #include <skinnormal_vertex>
+  #include <defaultnormal_vertex>
+  #include <begin_vertex>
+  #include <morphtarget_vertex>
+  #include <skinning_vertex>
+  #include <project_vertex>
+  vN = transformedNormal;
+  vV = -mvPosition.xyz;
+  vRoot = ( toRoot * vec4( position, 1.0 ) ).xyz;
+}`;
+
+const FRAGMENT = /* glsl */`
+uniform vec3 lineColour;
+uniform vec3 keyColour;
+uniform float width;
+uniform float strength;
+uniform float frame;
+uniform vec3 boxMin;
+uniform vec3 boxMax;
+varying vec3 vN;
+varying vec3 vV;
+varying vec3 vRoot;
+void main() {
+  vec3 n = normalize( vN );
+  vec3 v = normalize( vV );
+  // Pixels to the silhouette: where n.v reaches 0, at the rate it is falling across the screen.
+  float ndv = abs( dot( n, v ) );
+  float px = ndv / max( fwidth( ndv ), 1e-4 );
+  if ( frame > 0.5 ) {
+    // Pixels to the part's own box edge, on the axes this face runs along (an axis it is flat
+    // in does not change across it, and says nothing).
+    vec3 d = min( vRoot - boxMin, boxMax - vRoot );
+    vec3 fw = fwidth( vRoot );
+    vec3 p = mix( vec3( 1e4 ), max( d, 0.0 ) / max( fw, vec3( 1e-6 ) ), step( vec3( 1e-5 ), fw ) );
+    px = min( px, min( p.x, min( p.y, p.z ) ) );
+  }
+  float line = 1.0 - smoothstep( width - 0.5, width + 0.5, px );
+  float key = ( 1.0 - smoothstep( width + 0.5, width + 1.75, px ) ) - line;
+  float aLine = line * strength;
+  float aKey = max( key, 0.0 ) * 0.45 * strength;
+  float a = aLine + aKey;
+  if ( a < 0.004 ) discard;
+  gl_FragColor = vec4( ( lineColour * aLine + keyColour * aKey ) / a, min( a, 1.0 ) );
+  #include <colorspace_fragment>
+}`;
+
+function makeMaterial() {
+  const m = new THREE.ShaderMaterial({
+    name: 'use-outline',
+    uniforms: {
+      lineColour: { value: new THREE.Color(...LINE_COLOUR) },
+      keyColour: { value: new THREE.Color(...KEY_COLOUR) },
+      width: { value: 2 },
+      strength: { value: 0 },
+      frame: { value: 0 },
+      boxMin: { value: new THREE.Vector3() },
+      boxMax: { value: new THREE.Vector3() },
+      toRoot: { value: new THREE.Matrix4() },
+    },
+    vertexShader: VERTEX,
+    fragmentShader: FRAGMENT,
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+    depthFunc: THREE.LessEqualDepth,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -2,
+    toneMapped: false,
+    fog: false,
+    lights: false,
+  });
+  return m;
+}
+
+const _inv = new THREE.Matrix4();
+const _m = new THREE.Matrix4();
+const _box = new THREE.Box3();
+
+/**
+ * @param {object} o
+ * @param {THREE.Object3D} o.scene                where the outline is drawn (main.js scene3d)
+ * @param {() => object|null} o.current           the thing Interact would work (interactKey.current)
+ * @param {() => boolean} [o.enabled]             the setting, and on foot in the town
+ * @param {() => number} [o.height]               the drawing buffer's height, for the line width
+ * @param {number} [o.recheckS]                   how often a held thing's meshes are re-read (a LOD swap)
+ */
+export function createUseOutline({ scene, current, enabled = () => true, height = () => 1080, recheckS = 0.25 } = {}) {
+  if (!scene || typeof current !== 'function') throw new Error('createUseOutline needs a scene and current()');
+  const group = new THREE.Group();
+  group.name = 'use-outline';
+  group.renderOrder = 10;
+  scene.add(group);
+  const pool = [];                // materials, kept for the next thing (no recompiles)
+  let parts = [];                 // [{ src, proxy, material }]
+  let thing = null, mode = null, strength = 0, since = 0;
+  let on = true;
+
+  function take() { return pool.pop() ?? makeMaterial(); }
+  function clear() {
+    for (const p of parts) { p.proxy.removeFromParent(); pool.push(p.material); }
+    parts = [];
+  }
+
+  function proxyFor(src, root, material) {
+    let proxy;
+    if (src.isSkinnedMesh && src.skeleton) {
+      proxy = new THREE.SkinnedMesh(src.geometry, material);
+      proxy.bind(src.skeleton, src.bindMatrix);
+      proxy.bindMode = src.bindMode;
+    } else proxy = new THREE.Mesh(src.geometry, material);
+    proxy.name = `use-outline:${src.name || src.uuid}`;
+    proxy.matrixAutoUpdate = false;
+    proxy.matrixWorldAutoUpdate = false;
+    proxy.frustumCulled = false;
+    proxy.castShadow = false;
+    proxy.receiveShadow = false;
+    proxy.renderOrder = 10;
+    proxy.layers.mask = src.layers.mask;
+    if (src.morphTargetInfluences) {
+      proxy.morphTargetInfluences = src.morphTargetInfluences;
+      proxy.morphTargetDictionary = src.morphTargetDictionary;
+    }
+    proxy.userData.outlineOf = src;
+    // The source's own place this frame: three calls this before it reads matrixWorld.
+    proxy.onBeforeRender = () => {
+      proxy.matrixWorld.copy(src.matrixWorld);
+      if (src.morphTargetInfluences) proxy.morphTargetInfluences = src.morphTargetInfluences;
+    };
+    const ms = Array.isArray(src.material) ? src.material[0] : src.material;
+    material.side = ms?.side ?? THREE.FrontSide;
+    const u = material.uniforms;
+    // The part's box, in its root's frame, for the frame line (skinned bodies take the silhouette only).
+    const framed = mode === 'frame' && !src.isSkinnedMesh;
+    u.frame.value = framed ? 1 : 0;
+    if (framed) {
+      _inv.copy(root.matrixWorld).invert();
+      _m.multiplyMatrices(_inv, src.matrixWorld);
+      u.toRoot.value.copy(_m);
+    } else u.toRoot.value.identity();
+    return proxy;
+  }
+
+  function build(list) {
+    clear();
+    // One box per root, the union of its meshes', in the root's frame.
+    const boxes = new Map();
+    if (mode === 'frame') {
+      for (const { mesh, root } of list) {
+        if (mesh.isSkinnedMesh) continue;
+        const g = mesh.geometry;
+        if (!g.boundingBox) g.computeBoundingBox();
+        _inv.copy(root.matrixWorld).invert();
+        _m.multiplyMatrices(_inv, mesh.matrixWorld);
+        _box.copy(g.boundingBox).applyMatrix4(_m);
+        const b = boxes.get(root) ?? new THREE.Box3();
+        boxes.set(root, b.union(_box));
+      }
+    }
+    for (const { mesh, root } of list) {
+      const material = take();
+      const proxy = proxyFor(mesh, root, material);
+      const b = boxes.get(root);
+      if (b) { material.uniforms.boxMin.value.copy(b.min); material.uniforms.boxMax.value.copy(b.max); }
+      group.add(proxy);
+      parts.push({ src: mesh, proxy, material });
+    }
+  }
+
+  const sameList = (list) => list.length === parts.length && list.every((x, i) => x.mesh === parts[i].src);
+
+  /** Once a frame, before the draw. `dt` seconds. */
+  function update(dt = 0) {
+    const want = on && enabled() ? current() : null;
+    if (!want) {
+      if (parts.length) clear();
+      thing = null; mode = null; strength = 0;
+      group.visible = false;
+      return null;
+    }
+    since += dt;
+    if (want !== thing) {
+      thing = want; mode = outlineMode(want); strength = 0; since = Infinity;
+    }
+    if (since >= recheckS) {
+      since = 0;
+      const list = outlineMeshes(outlineRoots(thing));
+      if (!sameList(list)) build(list);
+    }
+    strength = Math.min(1, strength + (FADE_S > 0 ? dt / FADE_S : 1));
+    const width = lineWidthFor(height());
+    let drawn = 0;
+    for (const p of parts) {
+      p.proxy.visible = shownInScene(p.src);
+      if (p.proxy.visible) drawn += 1;
+      p.material.uniforms.strength.value = strength;
+      p.material.uniforms.width.value = width;
+    }
+    group.visible = drawn > 0;
+    return thing;
+  }
+
+  return {
+    group,
+    update,
+    /** Settings › Show: on or off; off draws nothing at once. */
+    setEnabled(value) { on = value !== false; if (!on) update(0); },
+    get enabled() { return on; },
+    /** For the console, tests and the smoke: what is outlined, how, and in how many draws. */
+    state() {
+      return { on, thing: thing?.id ?? null, kind: thing?.kind ?? null, mode,
+        parts: parts.length, draws: parts.filter((p) => p.proxy.visible).length, strength: +strength.toFixed(3) };
+    },
+    dispose() {
+      clear();
+      for (const m of pool) m.dispose();
+      pool.length = 0;
+      group.removeFromParent();
+    },
+  };
+}

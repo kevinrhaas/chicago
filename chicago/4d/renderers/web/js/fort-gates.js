@@ -554,6 +554,7 @@ export function createFortGates({ registry, buildings, footprints = [], confiden
         at: toWorld(gate.centre),
         reach: GATE_REACH_M,
         swing: 0,
+        outline: () => leaves, // T-4034: the use-outline draws the leaves
         actions: {
           closed: [{ id: 'open', label: 'Open gate', to: 'open',
             steps: [{ label: 'Opening', seconds: SWING_S, run: (t) => setSwing(t) }] }],

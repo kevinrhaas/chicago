@@ -881,7 +881,7 @@ export function createHouseDoors({ registry, buildings, footprints = [], decks =
       steps: [{ label: 'Closing', run(t) { if (t === 0) passage.release(visitorHold); },
         until: () => passage.swing === 0 || otherHolder() }] }];
     const key = { id: passage.id, kind: 'door', name: passage.name, structureId: passage.structureId,
-      states: ['ready'], state: 'ready', reach: DOOR_REACH_M,
+      states: ['ready'], state: 'ready', reach: DOOR_REACH_M, outline: () => passage.outline?.() ?? [],
       actions: { get ready() { return passage.holders.size ? close : open; } } };
     placePassageKey(key, passage);
     passageKeys.set(passage, interactions.add(key));
@@ -967,6 +967,7 @@ export function createHouseDoors({ registry, buildings, footprints = [], decks =
     const holders = new Set();
     const passage = {
       id: plan.id, structureId: id, name: plan.name, kind: 'passage', plan, swing: 0, holders,
+      outline: () => pivots, // T-4034
       /** Shut, opening, open or shutting, as it swings now. */
       get state() { return this.swing <= 0 ? 'closed' : this.swing >= 1 ? 'open' : holders.size ? 'opening' : 'closing'; },
       /** Open wide enough to walk through. */
@@ -1082,6 +1083,7 @@ export function createHouseDoors({ registry, buildings, footprints = [], decks =
         reach: DOOR_REACH_M,
         swing: 0,
         plan,
+        outline: () => entry.pivots ?? [entry.pivot], // T-4034: the use-outline draws the leaf
         actions: {
           closed: [{ id: 'open', label: 'Open door', to: 'open',
             steps: [{ label: 'Opening', seconds: DOOR_SWING_S, run: (t) => setSwing(t) }] }],

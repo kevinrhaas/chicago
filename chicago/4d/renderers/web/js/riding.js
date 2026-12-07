@@ -930,6 +930,7 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
     h.thing = {
       id: `saddle-horse:${h.row.id}`, name: h.row.name, kind: 'horse', states: ['here', 'riding'], state: 'here',
       at: [h.pose.e, h.pose.n], reach: R.mount_reach_m, rideName: h.row.short_name ?? h.row.name,
+      outline: () => h.built?.root ?? null, // T-4034: the use-outline draws the saddled horse
       actions: {
         here: [{
           id: 'mount', label: 'Mount', said: () => `Riding ${h.row.short_name ?? h.row.name}`,

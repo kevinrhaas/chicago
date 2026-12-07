@@ -135,6 +135,7 @@ import { createHumanSpacing, BODY_R_M } from './human-spacing.js';
 import { suitWords, bodyOf } from './human-menswear.js'; // T-3553: a man's card names his suit
 import { createHouseBarriers, BARRIER_STAND_M } from './house-barriers.js';
 import { createInteractions, createInteractKey, actionStyle, isDoorAction } from './interact.js';
+import { createUseOutline } from './use-outline.js';
 import { createMetFoundWatch, placeIndex, sceneTitle, metFound } from './met-found.js';
 import { createFollow } from './follow.js';
 import { createPeopleLook } from './people-look.js';
@@ -9143,6 +9144,13 @@ async function boot() {
     menuUp: () => !!nearbyMenu?.active,
   });
   api.interactKey = interactKey;
+  // T-4034: a fine outline on what the key would work, on foot, while Settings › Show has it on;
+  // never in a photograph (pendingPhoto, read in the frame, so declared by then).
+  const outlineSize = new THREE.Vector2();
+  api.useOutline = createUseOutline({ scene: scene3d, current: () => interactKey.current,
+    enabled: () => hud.settings.useOutline !== false && !gateOpen && !walker.state.flying && !pendingPhoto
+      && !api.townTransport?.ride?.aboard && !api.townTransport?.ride?.actor && !api.trainRide?.active && !api.riding?.active && !api.pilot?.active,
+    height: () => renderer.getDrawingBufferSize(outlineSize).y });
   // T-3673: people met and places found, by the two rules in met-found.js: a talk that ends
   // with you on foot within 8 m of them, and standing at or inside a place, about once a second.
   const metFoundPose = { e: 0, n: 0, flying: false, aboard: false, riding: false, piloting: false, inspecting: false, gate: false };
@@ -10303,6 +10311,7 @@ async function boot() {
       scene: YEAR, date: world.sunDate, hour: sunHour() });
     api.sound?.workFrame({ active: !visualHeld && frameDt > 0 && !transportReducedMotion.matches });
 
+    api.useOutline?.update(elapsed);
     // T-2113. Under the gate, draw only a frame that differs from the last one
     // drawn: the first, one a capture or a test asked for, or one in which
     // something the renderer reads has moved. Out in the town, every frame.
