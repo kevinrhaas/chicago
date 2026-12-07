@@ -2678,6 +2678,13 @@
       "write_mode": "--fetch",
       "measured": "2026-12-05",
       "finding": "Cannot rebuild in the tree: --fetch asks IPUMS's API for the 1870 full count with the owner's key, which exists only as the IPUMS_API_KEY Actions secret (.github/workflows/chicago-4d-ipums-1870.yml), and IPUMS's terms forbid keeping the records it counts from; --check only holds the committed counts to their own rules (counts only, no cell under ten households) and writes nothing (T-4014)."
+    },
+    "readables.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-07",
+      "finding": "Reproduces: a bare write run on a clean tree rewrites data/readables/{1812,1835,1871,1904}.json (all four mtimes advance) byte for byte and changes no committed byte; a perturbed at_enu in 1835.json is repaired by the next bare run (T-4033).",
+      "placed": "Reads data/structures/ and data/sidecars/ (the footprints and archetypes it places a sheet on, through tools/archetypes/facade_openings.py), data/sources/ and data/research/newspapers/ (the words it holds every passage to), and its own authored fields in data/readables/. Its outputs are read only by the renderer (readables.js, readable-card.js), so its slot is after the structure and sidecar writers; that order is not yet measured into the manifest."
     }
   }
 }

@@ -6491,6 +6491,10 @@ async function boot() {
     if (staged && (!figure || staged.distance < figure.distance) && (!hit || staged.distance < hit.distance)) {
       return { kind: 'staged', hit: staged };
     }
+    // T-4033: a document in the town (a paper on its office wall, a notice on its board) opens its
+    // reader card, where it is nearer than whatever stands behind it.
+    const readHit = api.readables?.pickAt(ndc, camera);
+    if (readHit && (!hit || readHit.distance < hit.distance) && (!figure || readHit.distance < figure.distance)) return { kind: 'readable', hit: readHit };
     if (figure && (!hit || figure.distance < hit.distance)) return { kind: 'figure', hit: figure };
     // The teen playtest (2026-12-05): a click or tap NEAR a person, a moving one above all,
     // picks them before the building behind (figure-pick.js; on a click only, never a frame).
@@ -6594,6 +6598,9 @@ async function boot() {
     // A walker of the crowd no record names (crowd-walkers.js): said so, plainly.
     if (found?.kind === 'extra') {
       popup.close(); hud.say("Someone in the crowd. We don't have a name for them."); return hit;
+    }
+    if (found?.kind === 'readable') {
+      popup.close(); void api.readables?.open(hit.readable); return hit;
     }
     if (!hit) {
       popup.close();
@@ -9218,6 +9225,7 @@ async function boot() {
       people.set(a, { thing: personThing(a), actor: a, name: m.name, d, close: true, found });
     }
     for (const found of lookSeen) {
+      if (found.kind === 'readable') continue; // T-4033: a document is listed as its Interact thing
       const hit = found.hit, d = hit.distance ?? hit.depth ?? Infinity;
       if (found.kind === 'record' && found.layer === 'building') {
         if (d > 45) continue;
@@ -9268,6 +9276,8 @@ async function boot() {
       rows.push({ id: `b:${place.id}`, title, detail: where(place), icon: 'Architecture', rows: () => placeRows(place) });
     }
     for (const o of others.sort(order)) {
+      // T-4033: a document reads at once, as Examine does: Back puts its card away.
+      if (o.thing.kind === 'readable') { rows.push({ id: `t:${o.thing.id}`, title: o.thing.name, detail: where(o), icon: 'story', read: () => api.readables?.open(o.thing.readable) }); continue; }
       rows.push({ id: `t:${o.thing.id}`, title: o.thing.name, detail: where(o), icon: o.thing.kind === 'gate' ? 'gate' : 'more',
         rows: () => nearbyActions(o.thing) });
     }
@@ -9292,16 +9302,21 @@ async function boot() {
   }
   // The card Examine opened: where the Navigator was, so Back puts it there again.
   let reader = null, pendingReader = null, nearbyOpenedAt = null;
+  /** T-4033: the document reader card, once one has been opened (readable-card.js). */
+  let readableNow = null;
+  /** How far off a document may be and still be read by Interact (metres). */
+  const READ_AIM_M = 6;
   const screenNow = () => ({ app: navigatorUi?.app ?? null, level: navigatorUi?.level ?? 0, panel: hud.panelOpen(), seen: false, at: performance.now() });
   function openReader() { reader = screenNow(); }
   function readerAway(r = reader) {
     if (!r) return false;
-    return !!popup.openId || !!document.querySelector('dialog[open]') || hud.panelOpen() !== r.panel
+    return !!popup.openId || !!readableNow?.open || !!document.querySelector('dialog[open]') || hud.panelOpen() !== r.panel
       || (navigatorUi?.level ?? 0) !== r.level || (r.level > 0 && navigatorUi?.app !== r.app);
   }
   function closeReader() {
     const from = reader; reader = null;
     if (popup.openId) popup.close();
+    if (readableNow?.open) readableNow.close();
     const role = document.getElementById('human-role-card');
     if (role?.open) role.close();
     if (handInspect) { handInspect = null; inspectHold = null; }
@@ -9391,6 +9406,10 @@ async function boot() {
     // T-3978: R, the key and the controller's Nearby button open the menu on the right, and close it.
     onChoose: () => {
       if (gateOpen) return false;
+      // T-4033: with a document open the key puts it away; looking at one within reach, it reads it.
+      if (readableNow?.open && !nearbyMenu.active) { readableNow.close(); return true; }
+      const aimed = !nearbyMenu.active && !walker.state.flying ? api.readables?.pickAt(null, camera) : null;
+      if (aimed && aimed.distance <= READ_AIM_M) { tourInteracted(); void api.readables.open(aimed.readable); return true; }
       if (nearbyMenu.active) { nearbyMenu.close(); return true; }
       tourInteracted(); return nearbyMenu.open();
     },
@@ -9404,6 +9423,35 @@ async function boot() {
     menuUp: () => !!nearbyMenu?.active,
   });
   api.interactKey = interactKey;
+  // T-4033: documents a visitor can read where they lie (data/readables/<scene>.json, tools/readables.py):
+  // a paper on its office wall, a notice on its board, a paper on a front walk. Fetched after the town
+  // is up and off the boot path; each is an Interact thing (the Nearby menu lists it), and Interact
+  // while looking at one, a tap on it or the controller's A opens its reader card.
+  let readableCard = null;
+  const readCard = () => (readableCard ??= import('./readable-card.js').then((m) => {
+    readableNow = m.createReadableCard({
+      imageBase: new URL('readables/', bases.dataBase),
+      pictureOf: async (r) => { const doc = r.picture?.structure ? await ensurePictures() : null; return doc ? jauntPlate(doc, [r.picture.structure]) : null; },
+    });
+    return readableNow;
+  }));
+  const openReadable = (r) => readCard().then((card) => {
+    if (document.pointerLockElement) { cardTookPointer = true; document.exitPointerLock?.(); }
+    card.show(r);
+    return card;
+  });
+  void import('./readables.js').then((m) => m.createReadables({
+    dataBase: bases.dataBase, sceneId: String(loaded.scene.id ?? YEAR), buildings,
+    groundAt: (e, n) => terrain.surfaceHeight(e, n), lowSpec: lowMem,
+    read: (r) => { void openReadable(r); }, problems,
+  })).then((layer) => {
+    if (!layer.list.length) return;
+    scene3d.add(layer.group);
+    for (const thing of layer.things) interactions.add(thing);
+    api.readables = { census: layer.census, list: layer.list, things: layer.things, group: layer.group,
+      pickAt: layer.pickAt, open: openReadable, close: () => readableNow?.close(), get card() { return readableNow; } };
+    void readCard().then((card) => card.addLevels(layer.list));
+  }).catch((err) => { problems.push(`readables: ${err.message}`); });
   // T-3673: people met and places found, by the two rules in met-found.js: a talk that ends
   // with you on foot within 8 m of them, and standing at or inside a place, about once a second.
   const metFoundPose = { e: 0, n: 0, flying: false, aboard: false, riding: false, piloting: false, inspecting: false, gate: false };

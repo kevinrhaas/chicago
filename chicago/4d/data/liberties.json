@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1405,
+  "count": 1406,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -93161,6 +93161,48 @@
       "work_refs": [
         "T-4025",
         "T-3803"
+      ]
+    },
+    {
+      "id": "L-readables-4033",
+      "title": "Readable documents set out in each year: a newspaper on its office wall, a notice on a board, a paper on a front walk",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-06",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "This work asks for a first set of readable documents placed where they belong in each year, drawn only from the cited source records we hold, each opening a reader card with its text, its citation and its picture where we have one. No building is drawn with an interior, so every one is set outside: the 1835 papers posted beside their own offices' doors, the 1812 garrison's printed Act on its barracks, a commanding officer's notice and the 1871 items on a post-and-board, and the 1904 Tribune items lying on the front walk of the house each one concerns. the readables tool derives each placement from the building's footprint and, for a wall, from its archetype's doors and windows (a sheet is refused over an opening), and the walkthrough's readables code draws them; the <scene> data holds them."
+        },
+        {
+          "label": "What is attested",
+          "text": "every word a card shows as the document's own: a newspaper claim's reading (the extracted data), an issue's transcription lines (the text data), or a quotation held inside the cited the sources data record, each checked character for character by the readables tool --check, transcribers' brackets kept. Each document's date, which is never after its scene's date. The Merchants' Insurance Company's engraving is the advertisement's own (public domain, a small copy shipped in the images data)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "where each one is and that it is there at all: that the American and the Democrat posted their own numbers on their walls, that the Fort's notice was put up on a board before the guard house as well as printed, that the Acts of 1802 hung on the barracks, that the Tribune notices lay outside 1811 and 2100 Prairie. Which numbers, which columns and which lines are shown is our choice. The sheet a visitor sees in the world prints only the document's heading; its lines are drawn as grey bars, never written. Each card's opening line and its plainer retelling for a younger reader are ours, and say so."
+        },
+        {
+          "label": "What we do not claim",
+          "text": "that the 1903 Sherman item names 2100 Prairie (it names no address; the house is his by other sources), or that any card's text is complete: a card holds only what our records hold."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a description or picture of the 1835 offices' fronts or of the fort's parade with its notices; a photograph of the 1871 ball grounds' or the Merchants' Insurance Building's street front."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the readables tool --check, python3 the readables tool --self-test, node the readables test, the readables data."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-06 (T-4033)."
+        }
+      ],
+      "work_refs": [
+        "T-4033"
       ]
     },
     {

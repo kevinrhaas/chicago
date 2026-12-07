@@ -1560,6 +1560,16 @@ step "the 1871 house numbers are each building's own record's reading, on its fr
 selftest "the 1871 house-number check refuses an unread number, a context front's, a sourceless one, an attested unpictured form, a duplicate, a letter and foot-tall figures (T-3738)" \
   python3 tools/place_1871_house_numbers.py --self-test
 
+# T-4033. ...and the documents a visitor can read where they lie: every word a reader card shows as a
+# document's own is held word for word where its record points, no document is dated after its scene,
+# no sheet covers a door or window, and its spot is the one the tool derives from the footprint.
+step "the readable documents are held word for word, dated by their scene, and placed clear of doors (T-4033)" \
+  python3 tools/readables.py --check
+selftest "the readables check refuses an invented word, an unresolved source, a later date, a paper over a door, an unread wall, drift and a hard retelling (T-4033)" \
+  python3 tools/readables.py --self-test
+step "the readables draw in two draws, sit on their walls, boards and walks, read as Interact things and open word for word (T-4033)" \
+  node tools/test_readables.mjs
+
 # T-3906. ...and the street names on the corner lamps of both years: the city put them on the lamps
 # (the 1865 ordinance, the 1871 Board of Public Works report, the 1881 and 1905 codes), so every corner
 # lamp whose own street the data can tell carries its two names; the file is what the tool writes, and

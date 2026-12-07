@@ -240,6 +240,7 @@ export default {
  "Drag to look around": "Arrastra para mirar alrededor",
  "Quick controls": "Controles rápidos",
  "Inspect": "Examinar",
+ "Read": "Leer",
  "Interact ·": "Interactuar ·",
  "Open gate": "Abrir portón",
  "Stop following": "Dejar de seguir",
