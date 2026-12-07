@@ -1,5 +1,5 @@
 {
-  "title": "Weak computers freeze less when 1871 detail or jaunt dates change",
+  "title": "Shorter freezes when detail or jaunt dates change",
   "kind": "fix",
   "items": [
     "On low-end computers, changing between Light and Balanced detail in 1871 now pauses for seconds less.",
