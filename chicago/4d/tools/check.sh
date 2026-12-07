@@ -9686,5 +9686,10 @@ step "Interior plans hold their contract, answer the outside and pass the anachr
 step "Every 1871 shop block gets a plan that is reachable, stair-safe and answers its outside (T-4064, T-4065)" \
   node --test tools/test_interiors_generate.mjs
 
+# T-4081: every 1871 house and cottage is planned by the house generator, centre-hall or
+# front-parlour, and checked against the contract and its own outside.
+step "Every 1871 house gets a plan that is reachable, stair-safe and answers its outside (T-4081)" \
+  node --test tools/test_interiors_house.mjs
+
 check_summary
 exit $CHECK_FAILED

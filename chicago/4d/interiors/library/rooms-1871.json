@@ -3,7 +3,7 @@
   "id": "rooms-1871",
   "year": 1871,
   "serves": [1871],
-  "note": "Room library v1 (T-4062): the rooms of a business block with a shop below, the kits commercial_2 to commercial_6 and frame_shop. Every kind is a recipe the generator (interiors/lib/generate.mjs) reads: where it may stand, how big it may be, how its ceiling sits, what lights it and what furnishes it. All are graded reconstructed: their sizes come from the building around them, and the source records that would date a finish, a fitting or a lamp (T-4058) are not yet registered, so no kind claims one. Furnishing groups are named here and placed by T-4073.",
+  "note": "Room library v1 (T-4062, T-4081): the rooms of a business block with a shop below (frame_shop and commercial_2 to commercial_6, planned by interiors/lib/generate.mjs) and of a house or cottage (hall, parlor, sitting room, dining room, kitchen and chamber, planned by interiors/lib/house.mjs). Every kind is a recipe the generators read: where it may stand, how big it may be, how its ceiling sits, what lights it and what furnishes it. All are graded reconstructed: their sizes come from the building around them, and the source records that would date a finish, a fitting or a lamp (T-4058) are not yet registered, so no kind claims one. Furnishing groups are named here and placed by T-4073.",
   "grade": "reconstructed",
   "sources": [],
   "kinds": {
@@ -103,6 +103,92 @@
       "grade": "reconstructed",
       "sources": [],
       "note": "Listed for the contract; the generator places no basement until plans carry a level below the street (T-4083)."
+    },
+    "house_hall": {
+      "label": "Hall",
+      "levels": "any",
+      "area_m2": [2, 60],
+      "min_width_m": 1.0,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "wallpaper", "ceiling": "lime_plaster" },
+      "furnishing": ["stair_rail", "hat_stand", "hall_chair"],
+      "lamps": [
+        { "kind": "gas_bracket", "tags": ["gas"], "per_m2": 0.04, "materials": ["brick", "stone"] },
+        { "kind": "oil_lamp", "tags": ["kerosene"], "per_m2": 0.03 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "The entry and stair hall of a house, or a side passage where a cottage has one."
+    },
+    "parlor": {
+      "label": "Parlor",
+      "levels": "ground",
+      "area_m2": [9, 60],
+      "min_width_m": 2.4,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "carpet_on_pine", "walls": "wallpaper", "ceiling": "lime_plaster" },
+      "furnishing": ["parlor_suite", "center_table", "whatnot", "parlor_stove"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.04, "materials": ["brick", "stone"] },
+        { "kind": "oil_lamp", "tags": ["kerosene"], "per_m2": 0.04 }
+      ],
+      "grade": "reconstructed",
+      "sources": []
+    },
+    "sitting_room": {
+      "label": "Sitting room",
+      "levels": "ground",
+      "area_m2": [7, 50],
+      "min_width_m": 2.2,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "wallpaper", "ceiling": "lime_plaster" },
+      "furnishing": ["rocking_chair", "work_table", "settee", "parlor_stove"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.04, "materials": ["brick", "stone"] },
+        { "kind": "oil_lamp", "tags": ["kerosene"], "per_m2": 0.04 }
+      ],
+      "grade": "reconstructed",
+      "sources": []
+    },
+    "dining_room": {
+      "label": "Dining room",
+      "levels": "ground",
+      "area_m2": [7, 50],
+      "min_width_m": 2.4,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "wallpaper", "ceiling": "lime_plaster" },
+      "furnishing": ["dining_table", "chairs", "sideboard"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.04, "materials": ["brick", "stone"] },
+        { "kind": "oil_lamp", "tags": ["kerosene"], "per_m2": 0.04 }
+      ],
+      "grade": "reconstructed",
+      "sources": []
+    },
+    "kitchen": {
+      "label": "Kitchen",
+      "levels": "ground",
+      "area_m2": [6, 50],
+      "min_width_m": 2.2,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_whitewashed", "ceiling": "lime_plaster" },
+      "furnishing": ["cook_stove", "dresser", "kitchen_table", "sink_bench", "wood_box"],
+      "lamps": [{ "kind": "oil_lamp", "tags": ["kerosene"], "per_m2": 0.04 }],
+      "grade": "reconstructed",
+      "sources": []
+    },
+    "chamber": {
+      "label": "Chamber",
+      "levels": "any",
+      "area_m2": [5, 40],
+      "min_width_m": 2.2,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "wallpaper", "ceiling": "lime_plaster" },
+      "furnishing": ["bedstead", "washstand", "bureau", "chair"],
+      "lamps": [{ "kind": "oil_lamp", "tags": ["kerosene"], "per_m2": 0.04 }],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "A bedroom, as the period called one. A cottage often has one on the ground floor."
     }
   }
 }
