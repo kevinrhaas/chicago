@@ -83,6 +83,9 @@ const DEFAULT_SETTINGS = {
   // can turn on or off"): a fine light line round the door, gate, person or team Interact would
   // work now (use-outline.js); on by default, Settings › Show › On screen turns it off.
   useOutline: true,
+  // Kevin 2026-12-07: how the person picked by a click or a tap is shown — 'card' (their name
+  // card marked, the default), 'person' (an outline round them), 'both' or 'none'.
+  pickMark: 'card',
   // T-2481: the 1904 Season — 'summer' (1 July, the scene's own date and the
   // default), 'spring', 'fall' or 'winter': ground, trees and sun. A viewing choice.
   season: 'summer',
@@ -639,6 +642,8 @@ export function createHud({
     const row = document.createElement('div');
     row.className = 'field row name-card-grades';
     row.id = 'row-name-card-grades';
+    // Kevin 2026-12-07: the name-card switch is for everyone; which grades it shows is Expert.
+    row.dataset.expert = '';
     row.setAttribute('role', 'group');
     row.setAttribute('aria-label', 'Which name cards');
     row.innerHTML = '<span>Show cards for</span><span class="name-card-grade-picks">'
@@ -663,11 +668,12 @@ export function createHud({
     row.append(span, box);
     group.append(row);
   }
-  // T-3900: Clouds in the sky, on unless switched off, under Expert research (the owner,
-  // 2026-11-30: "try them on as a default and include an expert option for me to turn them
-  // off"). Built here for the 64 KiB door floor, like the rows above.
+  // T-3900: Clouds in the sky, on unless switched off (the owner, 2026-11-30: "try them on as
+  // a default and include an expert option for me to turn them off"). Kevin 2026-12-07: it
+  // belongs with the weather, so it sits in Settings › Show › Weather (an Expert tab) under
+  // Rain and snow. Built here for the 64 KiB door floor, like the rows above.
   function cloudsRow() {
-    const after = $('s-researcher-note');
+    const after = $('row-weather-falling');
     if (!after || $('s-clouds')) return;
     const row = document.createElement('label');
     row.className = 'field row check-field';
@@ -804,11 +810,11 @@ export function createHud({
     } });
   bugKeyRow();
   wireToggle('s-bug-key', 'bugKey');
-  cloudsRow();
-  wireToggle('s-clouds', 'clouds');
   // T-4035: Settings › Show › Weather, after The town (weather-settings.js).
   const weatherRows = weatherGroup({ doc, after: $('s-town'), settings, onSetting,
     save: () => store(SET_KEY, JSON.stringify(settings)) });
+  cloudsRow();
+  wireToggle('s-clouds', 'clouds');
   // The owner, 2026-11-17: which name cards, by grade, any mix of the three. Built here, not in
   // index.html: the page is copied to every year's door, and at 64 KiB a copy is a merge refusal
   // (validate.py SITE_DUPE_FLOOR, T-0722), which index.html had 40 bytes left before.
@@ -817,6 +823,7 @@ export function createHud({
   wireToggle('s-name-cards-inferred', 'nameCardsInferred');
   wireToggle('s-name-cards-reconstructed', 'nameCardsReconstructed');
   wireSelect('s-look-tag-place', 'lookTagPlace', 'right');
+  wireSelect('s-pick-mark', 'pickMark', 'card');
   wireSelect('s-look-tag-hold', 'lookTagHold', 'fade');
   // T-2741: the toggle names the scene's own year — "1904 / current street names" — not
   // the 1835 it said in every year.

@@ -38,9 +38,11 @@
  * more than one action opens a collapsible Interact list (R), with actions numbered
  * 1, 2, 3 … while open. Escape closes the list. Single actions stay direct.
  *
- * The KEY sits in the quick column under Inspect (index.html `#btn-interact`). It shows
- * while the visitor stands on foot within reach of something, names what Interact will do
- * there ("Open gate"), and R presses it from the keyboard. Nothing here knows THREE or the
+ * The KEY sits in the quick column (index.html `#btn-interact`; the Inspect key above it was
+ * folded into the Nearby menu's Examine rows, Kevin 2026-12-07, E still inspects). With one
+ * thing in reach and one thing to do there it names it ("Open gate") and R does it; with
+ * more it reads Interact and opens the Nearby menu once; a person picked by a click or a tap
+ * it names, and opens their own page, until the visitor walks off or looks away. Nothing here knows THREE or the
  * DOM beyond the elements it is handed: tools/test_fort_gates.mjs drives it with fakes.
  */
 
@@ -48,6 +50,12 @@ import { iconSvg } from './menu-icons.js';
 
 export const INTERACT_KEY = 'KeyR';
 export const PERSON_GRACE_S = 4;
+/** How far past its reach a picked person may be before the pick lets go (metres), never under SELECT_NEAR_M. */
+export const SELECT_SLACK_M = 3.5;
+export const SELECT_NEAR_M = 6;
+/** Looked this far off a picked person (degrees) for this long (seconds), the pick lets go. */
+export const SELECT_AWAY_DEG = 75;
+export const SELECT_AWAY_S = 1;
 
 /** The same physical action can be offered at a door, a gate, or a stopped carriage. */
 export function isDoorAction(thing, action) {
@@ -261,12 +269,30 @@ export function createInteractions({ onChange = () => {} } = {}) {
  */
 export function createInteractKey({ interactions, keyEl = null, where, say = () => {}, enabled = () => true,
   keys = null, isTyping = () => false, moreEl = null, onExpand = () => {}, onPress = () => {}, onChoose = null, menuUp = () => false,
-  now = () => performance.now() / 1000, doc = globalThis.document ?? null } = {}) {
+  others = () => 0, now = () => performance.now() / 1000, doc = globalThis.document ?? null } = {}) {
   let near = null;
-  let selected = null, lastReach = -Infinity, releaseAttention = null;
+  let selected = null, lastReach = -Infinity, releaseAttention = null, lookedAway = null, inReachCount = 0;
   let expanded = false;
   const menu = (o) => !!(moreEl && o?.more?.length && !o.busy && !o.waiting);
   const valid = (t) => !!t && interactions.get(t.id) === t && !!t.at && !!interactions.offer(t);
+  /** Kevin 2026-12-07: one press does it when one thing has one thing to do (or a step waits). */
+  const single = (t) => { const o = t && interactions.offer(t); return !!o && (o.busy || o.waiting || !o.more?.length); };
+  /**
+   * Kevin 2026-12-07: "you can select something and look at it and walk away and its still
+   * selected". A pick lasts while its target stays near and in view: it lets go once they are
+   * more than SELECT_SLACK_M past arm's reach (never under SELECT_NEAR_M), or once the visitor
+   * has looked more than SELECT_AWAY_DEG off them for SELECT_AWAY_S.
+   */
+  function keep(t, here) {
+    if (!valid(t) || !here || here.flying) return false;
+    const de = t.at[0] - here.e, dn = t.at[1] - here.n, d = Math.hypot(de, dn);
+    if (d > Math.max(SELECT_NEAR_M, (t.reach ?? 5) + SELECT_SLACK_M)) return false;
+    if (!Number.isFinite(here.bearing) || d < 0.6) { lookedAway = null; return true; }
+    const off = Math.abs((((Math.atan2(de, dn) * 180) / Math.PI - here.bearing + 540) % 360) - 180);
+    if (off <= SELECT_AWAY_DEG) { lookedAway = null; return true; }
+    lookedAway ??= now();
+    return now() - lookedAway < SELECT_AWAY_S;
+  }
   const actions = (o) => {
     const list = o ? [o.action, ...(o.more ?? [])] : [];
     return near?.kind === 'person' ? list.sort((a, b) => actionStyle(a).order - actionStyle(b).order) : list;
@@ -277,11 +303,33 @@ export function createInteractKey({ interactions, keyEl = null, where, say = () 
     if (value) releaseAttention = onExpand(near) ?? null;
     else { const release = releaseAttention; releaseAttention = null; if (typeof release === 'function') release(); }
   }
-  function dismiss() { expand(false); selected = null; lastReach = -Infinity; paint(); }
+  function dismiss() { expand(false); selected = null; lookedAway = null; lastReach = -Infinity; if (onChoose) near = null; paint(); }
   let shown = [];             // the actions the keys offer now, in order: [first, ...more]
   const words = keyEl?.querySelector?.('.ik-what') ?? null;
   moreEl?.setAttribute?.('role', 'group');
   moreEl?.setAttribute?.('aria-label', 'Available interactions');
+
+  /** Kevin 2026-12-07: a pick shows a small Let go key under the key, as Escape does. */
+  let clearEl = null;
+  function paintClear() {
+    if (!doc || !keyEl?.parentNode?.insertBefore) return;
+    if (!clearEl) {
+      clearEl = doc.createElement('button');
+      clearEl.type = 'button';
+      clearEl.id = 'btn-interact-clear';
+      clearEl.className = 'chip ik-clear';
+      clearEl.hidden = true;
+      clearEl.addEventListener('click', (e) => { e?.preventDefault?.(); dismiss(); });
+      keyEl.parentNode.insertBefore(clearEl, keyEl.nextSibling);
+    }
+    const want = selected && !keyEl.hidden && !menuUp() ? selected.name : '';
+    if (clearEl.dataset.who === want) return;
+    clearEl.dataset.who = want;
+    clearEl.hidden = !want;
+    clearEl.innerHTML = `${iconSvg('close', 14)}<span>Let go</span><kbd class="ik-kbd" aria-hidden="true">Esc</kbd>`;
+    clearEl.setAttribute('aria-label', want ? `Let go of ${want}` : 'Let go');
+    clearEl.title = want ? `Let go of ${want} (Esc)` : '';
+  }
 
   /** T-3536: a collapsed list of all choices, each with its number and optional icon. */
   function paintMore(o) {
@@ -328,20 +376,24 @@ export function createInteractKey({ interactions, keyEl = null, where, say = () 
     shown = o && !o.busy && !o.waiting ? actions(o) : [];
     if (keyEl && onChoose) {
       keyEl.hidden = !enabled();
-      const door = shown.find(action => isDoorAction(near, action));
-      const actionLabel = door?.label ?? (o && !dropdown ? o.label : null);
-      // T-3978: near someone, the key names them; the menu it opens lists them first.
-      const label = actionLabel ?? (near && dropdown ? near.name : 'Nearby');
-      keyEl.toggleAttribute('data-nearby-idle', actionLabel == null && !near);
+      // Kevin 2026-12-07: one thing in reach with one thing to do, the key says it and does it;
+      // a person picked by a click or a tap, the key names them and opens their own short page;
+      // otherwise it is Interact, and opens the Nearby menu once.
+      const direct = near && near !== selected ? o?.label ?? null : null;
+      const label = direct ?? (selected ? selected.name : 'Interact');
+      keyEl.toggleAttribute('data-nearby-idle', !near && !inReachCount);
       keyEl.toggleAttribute('data-near', !!near);
+      keyEl.toggleAttribute('data-selected', !!selected);
       if (words) words.textContent = label;
       else keyEl.textContent = label;
-      keyEl.dataset.menu = 'true';
+      keyEl.dataset.menu = String(!direct);
       if (near) keyEl.dataset.thing = near.id;
       else delete keyEl.dataset.thing;
       keyEl.setAttribute('aria-controls', 'nearby-panel');
-      keyEl.setAttribute('aria-label', near ? `Nearby: ${near.name} — ${label}` : 'Nearby actions');
-      keyEl.title = near ? `Nearby (R) — ${near.name}` : 'Nearby (R)';
+      keyEl.setAttribute('aria-label', direct ? `Interact: ${direct} — ${near.name}` : selected ? `Interact with ${selected.name}` : 'Interact: what is nearby');
+      keyEl.title = direct ? `Interact (R): ${direct.replace(/…$/, '')} — ${near.name}` : selected ? `Interact (R) — ${selected.name}` : 'Interact (R)';
+      keyEl.setAttribute('aria-disabled', o?.busy && direct ? 'true' : 'false');
+      paintClear();
     } else if (keyEl) {
       keyEl.hidden = !o;
       if (o) {
@@ -363,6 +415,20 @@ export function createInteractKey({ interactions, keyEl = null, where, say = () 
   /** Re-read who is in reach. Cheap: a handful of things, a distance each. */
   function refresh() {
     const here = enabled() ? where?.() : null;
+    if (onChoose) {
+      // Kevin 2026-12-07: what the key does is what is in reach now; a pick lasts only while kept.
+      if (selected && !keep(selected, here)) { selected = null; lookedAway = null; }
+      let next = null;
+      inReachCount = 0;
+      if (here && !here.flying) {
+        const list = interactions.nearby(here.e, here.n, here.bearing);
+        inReachCount = list.length + (Number(others(list)) || 0);
+        next = selected ?? (inReachCount === 1 && list.length === 1 && single(list[0]) ? list[0] : null);
+      }
+      if (next !== near) { expand(false); near = next; }
+      paint();
+      return near;
+    }
     if (!valid(selected)) selected = null;
     let next = null;
     if (here && !here.flying) {
@@ -371,6 +437,7 @@ export function createInteractKey({ interactions, keyEl = null, where, say = () 
       if (near === nearest) lastReach = now();
       const retained = near?.kind === 'person' && valid(near)
         && (expanded || (now() - lastReach < PERSON_GRACE_S && distance < (near.reach ?? 5) + 6));
+      if (selected && !keep(selected, here)) selected = null;
       next = selected ?? (retained ? near : nearest);
       if (next === nearest) lastReach = now();
     } else selected = null;
@@ -400,7 +467,11 @@ export function createInteractKey({ interactions, keyEl = null, where, say = () 
   });
   function toggle() {
     refresh();
-    if (onChoose?.()) return;
+    if (onChoose) {
+      // One thing with one thing to do: done at once. A pick: its own page. Else the menu.
+      if (near && !selected && !menuUp()) { press(); return; }
+      if (onChoose(selected)) return;
+    }
     if (menu(near && interactions.offer(near))) { expand(!expanded); paint(); }
     else press();
   }
@@ -437,13 +508,15 @@ export function createInteractKey({ interactions, keyEl = null, where, say = () 
     get choices() { return shown.map((a) => a.id); },
     refresh,
     press,
-    /** A deliberate figure/card pick survives their walking out of proximity. */
+    /** A deliberate figure/card pick holds the key while they stay near and in view (keep()). */
     select(id) {
       const target = interactions.get(id);
       if (target?.kind !== 'person' || !valid(target)) return false;
       if (target !== near) expand(false);
-      selected = target; near = target; paint(); return true;
+      selected = target; near = target; lookedAway = null; paint(); return true;
     },
+    /** The person picked by a click or a tap, while the pick lasts. */
+    get selected() { return selected; },
     dismiss,
     dispose() {
       dismiss();
@@ -451,6 +524,7 @@ export function createInteractKey({ interactions, keyEl = null, where, say = () 
       keyEl?.removeEventListener?.('click', onClick);
       keys?.removeEventListener?.('keydown', onKey);
       moreEl?.replaceChildren?.();
+      clearEl?.remove?.();
     },
   };
 }

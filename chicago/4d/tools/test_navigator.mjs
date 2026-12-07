@@ -1516,20 +1516,20 @@ function delayedTagScene() {
   // T-3319: and the Interact key under it, there only while a gate is in reach — both
   // keep their places while hidden (walk.css), so neither appearing shifts the other.
   // T-3404: and Stop following, there only while the visitor walks alongside a person.
-  assert.equal((quick.match(/<button\b/g) ?? []).length, 3, 'the quick column holds the Inspect, Interact and Stop following keys');
+  // Kevin 2026-12-07: the Inspect key folded into the Nearby menu (Examine rows; E still inspects).
+  assert.equal((quick.match(/<button\b/g) ?? []).length, 2, 'the quick column holds the Interact and Stop following keys');
+  assert(!html.includes('id="btn-inspect"'), 'no Inspect key on screen');
   // T-3443: and after them, the holder for a person's further actions (Go home, 2 …), filled by interact.js.
   assert.match(html.slice(html.indexOf('<div class="quick-column"')), /^<div class="quick-column"[\s\S]*?id="btn-follow"[\s\S]*?<div id="interact-more"[^>]*hidden><\/div>\s*<\/div>/,
     'the further actions\' holder closes the quick column, empty and hidden');
-  assert.match(quick, /id="btn-inspect"[^>]*hidden/);
   assert.match(quick, /id="btn-interact"[^>]*hidden/);
   assert.match(quick, /id="btn-follow"[^>]*hidden/);
-  assert(quick.indexOf('btn-inspect') < quick.indexOf('btn-interact'), 'Interact sits under Inspect');
   const row = html.slice(html.indexOf('<div class="compass-row">'), html.indexOf('<div id="compass"'));
   assert.match(row, /<button type="button" id="btn-fly" class="fly-key" aria-pressed="false"/, 'T-2977: Walk/Fly is the heading row\'s round key');
   assert.match(row, /id="fly-label">Fly</, 'T-2977: the key keeps its Walk/Fly name for a screen reader');
   const walkCss = fs.readFileSync(new URL('../renderers/web/css/walk.css', import.meta.url), 'utf8');
-  assert.match(walkCss, /\.quick-column > \.quick-inspect\[hidden\] \{[^}]*opacity: 0; visibility: hidden;[^}]*visibility 0s linear \.25s/,
-    'T-2977: the Inspect key fades out, and leaves the pointer and the tab order once the fade is done');
+  assert.match(walkCss, /\.quick-column > \.quick-interact\[hidden\] \{[^}]*opacity: 0; visibility: hidden;[^}]*visibility 0s linear \.25s/,
+    'T-2977: the Interact key fades out, and leaves the pointer and the tab order once the fade is done');
   assert.match(walkCss, /@media \(max-height: 500px\) and \(orientation: landscape\) \{\s*\.quick-column \{ top: auto;/,
     'T-2977: a phone on its side puts the Inspect key in the lower corner, clear of the instrument');
   assert.match(html, /<button type="button" class="target-tag" id="target-tag" data-place="centre" data-label="Ahead" hidden><\/button>/);

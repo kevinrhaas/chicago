@@ -25,7 +25,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s, 
 }`)}`, import.meta.url);
 
 const THREE = await import('three');
-const { createUseOutline, outlineMode, outlineRoots, outlineMeshes, lineWidthFor, acrossOf, MAX_PARTS } =
+const { createUseOutline, outlineMode, outlineRoots, outlineMeshes, lineWidthFor, acrossOf, MAX_PARTS, HULL_MIN_SHARE } =
   await import('../renderers/web/js/use-outline.js');
 
 const scene = new THREE.Scene();
@@ -51,6 +51,8 @@ const hairMat = mat(); hairMat.alphaTest = 0.5;
 const hair = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.4), hairMat); actorRoot.add(hair);
 const glassMat = mat(); glassMat.transparent = true;
 actorRoot.add(new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.1), glassMat));
+// Kevin 2026-12-07: an eye, small beside the body: no line round it on a person.
+actorRoot.add(new THREE.Mesh(new THREE.SphereGeometry(0.015, 6, 4), mat()));
 const proxyHidden = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat()); proxyHidden.visible = false; actorRoot.add(proxyHidden);
 const person = { id: 'person:p1', kind: 'person', actor: { root: actorRoot } };
 
@@ -59,14 +61,15 @@ scene.updateMatrixWorld(true);
 // ---- the pure helpers
 assert.equal(outlineMode(door), 'frame');
 assert.equal(outlineMode({ kind: 'gate' }), 'frame');
-assert.equal(outlineMode(person), 'silhouette');
+assert.equal(outlineMode(person), 'hull', 'a person: their outer edge alone (Kevin 2026-12-07)');
 assert.equal(outlineMode({ kind: 'vehicle' }), 'silhouette');
 assert.equal(outlineMode({ kind: 'door', outlineMode: 'silhouette' }), 'silhouette', 'a thing may say');
 assert.deepEqual(outlineRoots({ id: 'call:x', kind: 'vehicle' }), [], 'a thing naming nothing is never guessed at');
 assert.deepEqual(outlineRoots({ outline: () => { throw new Error('gone'); } }), [], 'a failing hook is nothing');
 assert.deepEqual(outlineRoots(person), [actorRoot]);
 const personMeshes = outlineMeshes(outlineRoots(person)).map((x) => x.mesh);
-assert.deepEqual(personMeshes, [body, hat], 'the body first (largest), the hat; no hair card, glass or hidden proxy');
+assert.deepEqual(personMeshes.slice(0, 2), [body, hat], 'the body first (largest), the hat; no hair card, glass or hidden proxy');
+assert.deepEqual(outlineMeshes(outlineRoots(person), { minShare: HULL_MIN_SHARE }).map((x) => x.mesh), [body, hat], 'and on a person, no eye');
 assert.equal(lineWidthFor(1080).toFixed(2), '1.93');
 assert.equal(lineWidthFor(300), 1.25, 'never under 1.25 px');
 assert.equal(lineWidthFor(4000), 3, 'never over 3 px');
@@ -121,13 +124,15 @@ holder.visible = true;
 target = person;
 outline.update(0.016);
 s = outline.state();
-assert.equal(s.mode, 'silhouette');
+assert.equal(s.mode, 'hull');
 assert.equal(s.parts, 2);
 const [bodyProxy, hatProxy] = group.children;
 assert.ok(bodyProxy.isSkinnedMesh, 'a skinned body is drawn skinned');
 assert.equal(bodyProxy.skeleton, body.skeleton, 'on the figure\'s own skeleton, posed as it is');
 assert.ok(hatProxy.isMesh && !hatProxy.isSkinnedMesh);
 assert.equal(bodyProxy.material.uniforms.frame.value, 0);
+assert.equal(bodyProxy.material.uniforms.hull.value, 1, 'a person is drawn as an inverted hull');
+assert.equal(bodyProxy.material.side, THREE.BackSide, 'its back faces, which the body hides but for the rim');
 assert.ok([bodyProxy.material, hatProxy.material].includes(doorMaterial), 'materials are pooled, not remade');
 
 // A LOD swap: the body replaced; the outline follows at the next re-read.
@@ -179,14 +184,22 @@ for (const [file, re] of [
   ['js/transport-interactions.js', /outline: \(\) => live\?\.assembly\?\.root/],
   ['js/vessels.js', /outline: \(\) => v\.model\?\.group/],
   ['js/riding.js', /outline: \(\) => h\.built\?\.root/],
-  ['js/main.js', /createUseOutline\(\{ scene: scene3d, current: \(\) => interactKey\.current/],
+  ['js/main.js', /createUseOutline\(\{ scene: scene3d,\s*current: \(\) => \{ const t = interactKey\.current;/],
+  // Kevin 2026-12-07: a picked person is marked on their name card by default; the outline is a choice.
+  ['js/main.js', /setPicked\?\.\(\['card', 'both'\]\.includes\(hud\.settings\.pickMark \?\? 'card'\)/],
+  ['js/hud.js', /pickMark: 'card',/],
+  // A BackSide material's normal comes flipped: the person's shell must still push OUT.
+  ['js/use-outline.js', /#ifdef FLIP_SIDED\s*outN = - outN;/],
+  ['js/hud.js', /wireSelect\('s-pick-mark', 'pickMark', 'card'\)/],
   ['js/main.js', /api\.useOutline\?\.update\(elapsed\)/],
   ['js/hud.js', /useOutline: true,/],
   ['js/hud.js', /wireToggle\('s-use-outline', 'useOutline'\)/],
 ]) assert.match(read(file), re, `${file}: ${re}`);
 const html = read('index.html');
-const onScreen = html.slice(html.indexOf('<h4>On screen</h4>'), html.indexOf('id="s-town"'));
-assert.match(onScreen, /<input type="checkbox" id="s-use-outline">/, 'Settings › Show › On screen carries the switch');
+// Kevin 2026-12-07: for everyone, not only Expert: Settings › Display › Nearby people.
+const nearbyPeople = html.slice(html.indexOf('<h4>Nearby people</h4>'), html.indexOf('</div>', html.indexOf('<h4>Nearby people</h4>')));
+assert.match(html.slice(html.lastIndexOf('data-set-pane=', html.indexOf('<h4>Nearby people</h4>')), html.indexOf('<h4>Nearby people</h4>')), /"display"/);
+assert.match(nearbyPeople, /<input type="checkbox" id="s-use-outline">/, 'Settings › Display › Nearby people carries the switch');
 assert.equal((html.match(/id="s-use-outline"/g) ?? []).length, 1);
 // The Dark Mod is credited for the technique.
 assert.match(read('js/use-outline.js'), /FrobOutlineStage\.cpp/);

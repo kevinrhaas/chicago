@@ -4827,7 +4827,16 @@ async function boot() {
       api.humans.add(keeper, { profile: await res.json() });
     }
   } catch (error) { problems.push(`tunnels: no keeper at the crib — ${error.message}`); }
-  api.humans.on('select', ({ instanceId }) => api.interactKey?.select(`person:${instanceId}`));
+  // Kevin 2026-12-07: a click picks the person for the Interact key, whichever thing is theirs
+  // (a day engine's, or the talk thing a coachman or household figure gets: talkThing below).
+  api.humans.on('select', (picked) => {
+    const key = api.interactKey;
+    if (!key || key.select(`person:${picked?.instanceId}`)) return;
+    const actor = api.humans.actors?.find?.((a) => a.id === picked?.instanceId)
+      ?? namedFigures().find((m) => m.actor?.id === picked?.instanceId)?.actor ?? null;
+    const thing = actor && (personThing(actor) ?? talkThing({ actor, name: actor.person?.name ?? picked?.person?.name ?? null }));
+    if (thing) key.select(thing.id);
+  });
   // T-3404: a figure turns to a visitor who walks up to them (human-life.js, T-3402, where
   // its rig carries the life layer), and looks a while before going back to the street.
   api.humans.on('approach', ({ instanceId }) => {
@@ -6702,7 +6711,13 @@ async function boot() {
       return staged;
     }
     if (found?.kind === 'figure') {
-      popup.close(); api.humans.select(hit); return hit;
+      popup.close(); api.humans.select(hit);
+      // A coachman's figure is no humans-layer actor: the key is told who was picked here.
+      if (hit.actor && api.interactKey && api.interactKey.selected?.actor !== hit.actor) {
+        const thing = personThing(hit.actor) ?? talkThing({ actor: hit.actor, name: hit.person?.name ?? null, found });
+        if (thing) api.interactKey.select(thing.id);
+      }
+      return hit;
     }
     // A walker of the crowd no record names (crowd-walkers.js): said so, plainly.
     if (found?.kind === 'extra') {
@@ -6711,6 +6726,8 @@ async function boot() {
     if (found?.kind === 'readable') {
       popup.close(); void api.readables?.open(hit.readable); return hit;
     }
+    // Kevin 2026-12-07: a building, a tree, nothing: a person picked before lets go of the key.
+    if (!nearbyMenu?.active) api.interactKey?.dismiss?.();
     if (!hit) {
       popup.close();
       hud.say('Nothing there. Try a person or a building.');
@@ -8159,9 +8176,9 @@ async function boot() {
     gesture.setLook({ inWorld: true, backend: backends.name, locked: pointerlock.isLocked });
     // Teen playtest, 2026-12-05: not under a Field Check starting or picked up again, whose
     // own steps say how to walk and look; one hint at a time.
-    if (!(tourEntering || api.tour?.running || api.tour?.pending)) hud.say(controller.device ? `Inspect with ${controller.label(0)} or E · Nearby with ${controller.label(2)} or R` : backends.name === 'touch'
+    if (!(tourEntering || api.tour?.running || api.tour?.pending)) hud.say(controller.device ? `Inspect with ${controller.label(0)} or E · Interact with ${controller.label(2)} or R` : backends.name === 'touch'
       ? 'Left thumb walks · drag the right side to look · tap a building'
-      : 'W A S D to walk · E to inspect what you are looking at');
+      : 'W A S D to walk · R to interact · E to inspect what you are looking at');
     // T-2634: Free roam (no destination, not a resume) docks the Navigator, above, and
     // the first time on this device says how to inspect.
     if (!resume && !destination && !tourEntering) roamTip.show({ touch: backends.name === 'touch' });
@@ -9084,7 +9101,8 @@ async function boot() {
   targetTag = createTargetTag({
     target: peopleLook,
     tagEl: document.getElementById('target-tag'),
-    keyEl: document.getElementById('btn-inspect'),
+    // Kevin 2026-12-07: no Inspect key on screen; the Nearby menu's Examine rows (R) and E do it.
+    keyEl: null,
     units: () => hud.settings.units,
     tagShown: hud.settings.lookTag !== false,
     // T-2942: right under the address by default, or the centre (its first place) or the
@@ -9224,7 +9242,13 @@ async function boot() {
     ...a, steps: (a.steps ?? []).map((st, i) => (i ? st : { ...st, run(t) { st.run?.(t); if (t === 0) api.streetTalk?.greet(thing.personId ?? thing.actor?.personId); } })) }))));
   function inReach(thing) {
     const { e, n, flying } = walker.state;
-    return !flying && interactions.inReach(thing, e, n);
+    if (flying) return false;
+    // Kevin 2026-12-07 (Christine Nelson's page held only Examine): the menu lists everyone drawn
+    // within NEARBY_PERSON_M, so their Greet, Tell me a story and Ask a question answer that far
+    // too, not only at arm's length (a person thing's own reach, 2.5 m).
+    if (thing?.kind === 'person' && thing.at && interactions.get(thing.id) === thing
+      && Math.hypot(thing.at[0] - e, thing.at[1] - n) <= NEARBY_PERSON_M) return true;
+    return interactions.inReach(thing, e, n);
   }
   // ---- T-3978: the Nearby menu, on the right, for every input ---------------------------- //
   // Kevin, 2026-12-03: people and buildings first, each with at least Examine; trees, streets
@@ -9293,15 +9317,83 @@ async function boot() {
     }
     return rows;
   }
-  const personThing = (actor) => (actor ? interactions.list.find((t) => t.kind === 'person' && t.actor === actor) ?? null : null);
+  // Kevin 2026-12-07 (Charles Nelson's page held only Examine): the figure drawn of someone may be
+  // another actor than the one their day engine registered (a coachman withheld from the layer
+  // and drawn by his team, humans.withhold): their thing is found by who they are as well.
+  const personThing = (actor) => {
+    if (!actor) return null;
+    const list = interactions.list;
+    return list.find((t) => t.kind === 'person' && t.actor === actor)
+      ?? (actor.personId ? list.find((t) => t.kind === 'person' && t.personId === actor.personId && !String(t.id).startsWith('talk:')) : null) ?? null;
+  };
   /** The first row of everyone and everything: Examine, which opens its card. */
   const examineRow = (read) => ({ id: 'examine', title: 'Examine', icon: 'view', read });
+  /**
+   * Kevin 2026-12-07 (Charles Nelson, the Glessners' coachman, in front of him with only Examine):
+   * a named person drawn in town with no Interact thing of their own (a coachman off his box, a
+   * household figure no day engine walks) is still greeted, told a story and asked: one thing
+   * made the first time the menu lists them, with Greet, which Tell me a story and Ask a question
+   * follow (tale-actions.js). Their own movement is left alone: they wave, no more.
+   */
+  const talkThings = new Map(), talkAt = new THREE.Vector3();
+  function talkThing(entry) {
+    const a = entry.actor ?? null, driver = entry.driver ?? null;
+    const personId = a?.personId ?? entry.personId ?? entry.found?.hit?.personId ?? null;
+    // A coachman's figure is drawn from an anonymous driver's body (identity 'anonymous') and
+    // given the person by his row (driven-assembly-loader.js adoptPerson): his personId says who.
+    if ((!a && !driver) || !personId || entry.found?.kind === 'staged') return null;
+    const key = a ?? driver;
+    let thing = talkThings.get(key);
+    if (thing && interactions.get(thing.id) === thing) return thing;
+    thing = {
+      id: `talk:${a?.id ?? `driver:${driver.id}`}`, kind: 'person', personId, actor: a, name: entry.name ?? a?.person?.name ?? personId,
+      states: ['out'], state: 'out', reach: NEARBY_PERSON_M,
+      // A coachman on or by his box rides in the carriage's group, so his own e/n can be stale:
+      // where he is drawn is read from his root (east = x, north = -z), or from his team's row.
+      get at() {
+        if (a && !a.disposed && !a.indoors && a.root && a.root.visible !== false) {
+          a.root.getWorldPosition(talkAt);
+          if (Number.isFinite(talkAt.x)) return [talkAt.x, -talkAt.z];
+        }
+        if (!driver) return null;
+        try { const there = personInTown(personId); return there?.driver ? [there.e, there.n] : null; } catch { return null; }
+      },
+      actions: { out: [{ id: 'greet', label: 'Greet', said: '', steps: [{ seconds: 1.4, label: 'Greeting', run(t) {
+        // A wave where the figure has one; never turned about (he may be on his box).
+        if (t === 0) a?.actions?.greet?.();
+        if (t >= 1 && a) greetCard(a);
+      } }] }] },
+    };
+    interactions.add(thing);
+    talkThings.set(key, thing);
+    return thing;
+  }
+  /** Kevin 2026-12-07 (Charles Nelson, the Glessners' coachman): a coachman drawn on or by his
+   *  carriage, within NEARBY_PERSON_M, as the menu's people are listed. */
+  function coachmenNear(e, n) {
+    const out = [];
+    for (const t of api.townTransport?.actors ?? []) {
+      const personId = t?.personId;
+      if (!personId) continue;
+      let there = null;
+      try { there = personInTown(personId); } catch { there = null; }
+      if (!there?.driver) continue;
+      const d = Math.hypot(there.e - e, there.n - n);
+      if (!(d <= NEARBY_PERSON_M)) continue;
+      const name = there.actor?.person?.name ?? /, (.+) driving$/.exec(t.name ?? '')?.[1] ?? null;
+      out.push({ actor: there.actor ?? null, driver: t, personId, name: name ?? t.name ?? personId, d });
+    }
+    return out;
+  }
   function personRows(entry) {
-    const thing = (entry.thing && interactions.get(entry.thing.id) === entry.thing ? entry.thing : null) ?? personThing(entry.actor);
+    let thing = (entry.thing && interactions.get(entry.thing.id) === entry.thing ? entry.thing : null) ?? personThing(entry.actor);
+    // Their own thing answers nothing here (it follows another drawing of them): talk to this one.
+    if (!thing || !nearbyActions(thing).length) thing = talkThing(entry) ?? thing;
     const rows = [];
     const opens = (thing?.actor ?? entry.actor)?.instance?.interaction?.opens;
-    if (thing && ['role_card', 'resident_card'].includes(opens)) rows.push(examineRow(() => api.humans.select({ actor: thing.actor })));
+    if (thing?.actor && ['role_card', 'resident_card'].includes(opens)) rows.push(examineRow(() => api.humans.select({ actor: thing.actor })));
     else if (entry.found) rows.push(examineRow(() => inspectHit(entry.found, 'hand')));
+    else if (thing?.personId) rows.push(examineRow(() => { void openPersonCard(thing.personId); }));
     if (thing) rows.push(...nearbyActions(thing));
     return rows;
   }
@@ -9370,6 +9462,46 @@ async function boot() {
   }
   /** Anyone drawn this near is listed by Nearby, ahead or not (metres). */
   const NEARBY_PERSON_M = 6;
+  /**
+   * Kevin 2026-12-07 (Saddle horse › Mount): "if there is one option at the end then that should
+   * be the option on the leaf menu, you should not have to go down twice for one item". A row
+   * whose own page would hold one choice IS that choice: an action reads as the action with the
+   * thing beside it ("Mount" · Saddle horse), Examine alone opens the card from the row.
+   */
+  function oneChoice(row) {
+    if (!row?.rows) return row;
+    const kids = row.rows();
+    if (kids.length !== 1 || kids[0].rows) return row;
+    const { rows: _, ...plain } = row;
+    const kid = kids[0];
+    if (kid.read && !kid.run) return { ...plain, read: kid.read };
+    return { ...plain, title: kid.title, detail: [row.title, row.detail].filter(Boolean).join(' · '),
+      icon: kid.icon ?? row.icon, tone: kid.tone, live: kid.live, run: kid.run };
+  }
+  /** The page of a person picked by a click or a tap, as the Nearby menu's row for them. */
+  function pickedRow(thing) {
+    return { id: `p:${thing.id}`, title: thing.name, icon: 'People', actor: thing.actor ?? null,
+      rows: () => personRows({ thing, actor: thing.actor ?? null, name: thing.name }) };
+  }
+  /** How many named people drawn within NEARBY_PERSON_M are not among the key's own things
+   *  (a staged figure, one of a jaunt's cast); looked at four times a second at most. */
+  let peopleNear = { at: -Infinity, n: 0 };
+  function peopleNearCount(list) {
+    const now = performance.now();
+    if (now - peopleNear.at < 250) return peopleNear.n;
+    const { e, n } = walker.state;
+    const own = new Set(list.map((t) => t.actor).filter(Boolean));
+    let count = 0;
+    for (const m of namedFigures()) {
+      const a = m.actor;
+      if (!a || own.has(a) || (!m.personId && !m.staged) || a.disposed || a.indoors || !a.body || a.root?.visible === false || !Number.isFinite(a.e)) continue;
+      if (Math.hypot(a.e - e, a.n - n) <= NEARBY_PERSON_M) count++;
+    }
+    const ownIds = new Set(list.map((t) => t.personId).filter(Boolean));
+    for (const c of coachmenNear(e, n)) if (!ownIds.has(c.personId) && !own.has(c.actor)) count++;
+    peopleNear = { at: now, n: count };
+    return count;
+  }
   function nearbyTargets() {
     const { e, n, flying } = walker.state;
     if (flying) return [];
@@ -9401,6 +9533,11 @@ async function boot() {
       if (was) { was.close = true; was.d = Math.min(was.d, d); continue; }
       const found = m.staged ? { kind: 'staged', hit: { actor: a, personId: m.personId ?? null, person: a.person ?? null, name: m.name, about: null, distance: d } } : null;
       people.set(a, { thing: personThing(a), actor: a, name: m.name, d, close: true, found });
+    }
+    for (const c of coachmenNear(e, n)) {
+      const was = [...people.values()].find((p) => (p.actor?.personId ?? p.thing?.personId) === c.personId);
+      if (was) { was.close = true; was.d = Math.min(was.d, c.d); continue; }
+      people.set(c.actor ?? `driver:${c.driver.id}`, { ...c, thing: (c.actor && personThing(c.actor)) ?? talkThing(c), close: true, found: null });
     }
     for (const found of lookSeen) {
       if (found.kind === 'readable') continue; // T-4033: a document is listed as its Interact thing
@@ -9446,18 +9583,18 @@ async function boot() {
     }
     for (const who of [...people.values()].sort((a, b) => (!!b.close - !!a.close) || order(a, b))) {
       const key = who.thing?.id ?? who.actor?.personId ?? who.actor?.id ?? who.name;
-      rows.push({ id: `p:${key}`, title: who.name, detail: where(who), icon: 'People', actor: who.actor,
-        rows: () => personRows(who) });
+      rows.push(oneChoice({ id: `p:${key}`, title: who.name, detail: where(who), icon: 'People', actor: who.actor,
+        rows: () => personRows(who) }));
     }
     for (const place of [...places.values()].sort(order)) {
       const [title] = splitTitle(place.found ? tagName(place.found.hit) : sceneTitle(loaded.registry, place.id) ?? 'A building');
-      rows.push({ id: `b:${place.id}`, title, detail: where(place), icon: 'Architecture', rows: () => placeRows(place) });
+      rows.push(oneChoice({ id: `b:${place.id}`, title, detail: where(place), icon: 'Architecture', rows: () => placeRows(place) }));
     }
     for (const o of others.sort(order)) {
       // T-4033: a document reads at once, as Examine does: Back puts its card away.
       if (o.thing.kind === 'readable') { rows.push({ id: `t:${o.thing.id}`, title: o.thing.name, detail: where(o), icon: 'story', read: () => api.readables?.open(o.thing.readable) }); continue; }
-      rows.push({ id: `t:${o.thing.id}`, title: o.thing.name, detail: where(o), icon: o.thing.kind === 'gate' ? 'gate' : 'more',
-        rows: () => nearbyActions(o.thing) });
+      rows.push(oneChoice({ id: `t:${o.thing.id}`, title: o.thing.name, detail: where(o), icon: o.thing.kind === 'gate' ? 'gate' : 'more',
+        rows: () => nearbyActions(o.thing) }));
     }
     const kinds = new Map();
     for (const [key, a] of [...around.entries()].sort((x, y) => order(x[1], y[1]))) {
@@ -9582,15 +9719,18 @@ async function boot() {
     // T-3642: the Field Check's Interact step waits on the key used: a press, or its list opened.
     onPress: () => tourInteracted(),
     // T-3978: R, the key and the controller's Nearby button open the menu on the right, and close it.
-    onChoose: () => {
+    onChoose: (picked) => {
       if (gateOpen) return false;
       // T-4033: with a document open the key puts it away; looking at one within reach, it reads it.
       if (readableNow?.open && !nearbyMenu.active) { readableNow.close(); return true; }
       const aimed = !nearbyMenu.active && !walker.state.flying ? api.readables?.pickAt(null, camera) : null;
       if (aimed && aimed.distance <= READ_AIM_M) { tourInteracted(); void api.readables.open(aimed.readable); return true; }
       if (nearbyMenu.active) { nearbyMenu.close(); return true; }
-      tourInteracted(); return nearbyMenu.open();
+      // Kevin 2026-12-07: a person picked by a click or a tap opens straight on their own page.
+      tourInteracted(); return nearbyMenu.open(picked ? pickedRow(picked) : null);
     },
+    // People drawn near who are not Interact things of their own count toward "more than one".
+    others: (list) => peopleNearCount(list),
     onExpand: (thing) => {
       tourInteracted();
       api.navigator?.dock?.();
@@ -9604,8 +9744,12 @@ async function boot() {
   // T-4034: a fine outline on what the key would work, on foot, while Settings › Show has it on;
   // never in a photograph (pendingPhoto, read in the frame, so declared by then).
   const outlineSize = new THREE.Vector2();
-  api.useOutline = createUseOutline({ scene: scene3d, current: () => interactKey.current,
-    enabled: () => hud.settings.useOutline !== false && !gateOpen && !walker.state.flying && !pendingPhoto
+  // Kevin 2026-12-07: a picked person is outlined only where Settings › Display › Show who you
+  // picked says so (or their name cards are off); a door, gate or team where Outline what you can use is on.
+  const outlinePerson = () => ['person', 'both'].includes(hud.settings.pickMark) || (hud.settings.pickMark !== 'none' && hud.settings.nameCards === false);
+  api.useOutline = createUseOutline({ scene: scene3d,
+    current: () => { const t = interactKey.current; return !t ? null : t.kind === 'person' ? (outlinePerson() ? t : null) : hud.settings.useOutline !== false ? t : null; },
+    enabled: () => !gateOpen && !walker.state.flying && !pendingPhoto
       && !api.townTransport?.ride?.aboard && !api.townTransport?.ride?.actor && !api.trainRide?.active && !api.riding?.active && !api.pilot?.active,
     height: () => renderer.getDrawingBufferSize(outlineSize).y });
   // T-4033: documents a visitor can read where they lie (data/readables/<scene>.json, tools/readables.py):
@@ -10846,6 +10990,8 @@ async function boot() {
       interactPaintAt = 0;
       tickNearby();
       if (interactKey.refresh() && !interactHinted) interactHinted = hints.show('interact') || hints.seen('interact');
+      // Kevin 2026-12-07: the picked person's name card is marked, unless the setting says not.
+      api.nameCards?.setPicked?.(['card', 'both'].includes(hud.settings.pickMark ?? 'card') ? interactKey.selected?.actor ?? null : null);
     }
     if (shownLayers.vehicles) standingHorses.update(camera, visualDt, { paused: animationHold || gateOpen, visualFrame: true });
     // T-2598: which house pictures are on the GPU, from where the eye ended up; at

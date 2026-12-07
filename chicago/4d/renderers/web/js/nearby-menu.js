@@ -56,7 +56,13 @@ export function createNearbyMenu({ targets, show, leave, origin, attend = () => 
     /** The page on screen, reading or not (the menu stays up beside the card). */
     get page() { return pages.at(-1) ?? null; },
     get depth() { return pages.length; },
-    open() { start(); push(top()); return true; },
+    /** Kevin 2026-12-07: open on a row's own page (a person picked by a click or a tap) — Back
+     *  goes up to the whole Nearby list. */
+    open(row = null) {
+      start(); push(top());
+      if (row) api.choose(row);
+      return true;
+    },
     /** A role card (an unnamed figure's) is read as a page of the menu. */
     role(card) {
       if (!card) return;

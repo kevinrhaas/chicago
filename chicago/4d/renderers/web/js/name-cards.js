@@ -282,8 +282,12 @@ export function softGrade(grade, theme) {
   return lum(theme.panel) < 0.5 ? mixHex(grade.color, '#ffffff', 0.25) : grade.color;
 }
 
+/** Kevin 2026-12-07: the picked person's card is marked, by default in place of an outline on
+ *  their body: the appearance's accent as a thick edge and a wash under the name. Atlas pixels. */
+export const PICKED_BORDER = 8;
+
 /** Draw one card into `ctx` (a SLOT_W × SLOT_H canvas): its body, edge, light, notch and name. */
-export function drawCard(ctx, fit, theme, grade = null) {
+export function drawCard(ctx, fit, theme, grade = null, picked = false) {
   const w = cardWidth(fit), h = BODY_H, b = BORDER / 2;
   // T-3614 (owner, 2026-11-16: "a light color border on the card if they are attested or
   // reconstructed or inferred based on setting colors ... some other gentle style so you can see
@@ -305,6 +309,12 @@ export function drawCard(ctx, fit, theme, grade = null) {
   if (cue?.dash.length) { ctx.setLineDash?.(cue.dash); ctx.lineCap = cue.edge === 'dotted' ? 'round' : 'butt'; }
   ctx.lineWidth = gradeEdge ? GRADE_BORDER : BORDER; ctx.strokeStyle = gradeEdge ?? theme.edge; ctx.stroke();
   ctx.setLineDash?.([]); ctx.lineCap = 'butt';
+  if (picked) {
+    // Picked: the accent wash and a thick accent edge over the grade's (the grade still shows
+    // in the status light and its shape).
+    ctx.globalAlpha = 0.34; ctx.fillStyle = theme.accent; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.lineWidth = PICKED_BORDER; ctx.strokeStyle = theme.accent; ctx.stroke();
+  }
   // The notch's join with the body is the panel's, not a line across it.
   ctx.fillStyle = theme.panel; ctx.fillRect(mid - NOTCH_H + 3, h - BORDER - 1, NOTCH_H * 2 - 6, BORDER + 2);
   // The status light: the grade's own colour, or the appearance's accent for a card with none.
@@ -351,6 +361,7 @@ export function createNameCards({ THREE, renderer, camera, list, theme, viewHeig
   const scratchTex = scratch ? new THREE.CanvasTexture(scratch) : null;
   if (scratchTex) { scratchTex.flipY = false; scratchTex.premultiplyAlpha = false; }
   const at = new THREE.Vector2();
+  let pickedActor = null;           // Kevin 2026-12-07: whose card is drawn picked (setPicked)
   const entries = new Map();       // key -> { key, actor, name, personId, staged, slot, w, alpha, want, drawn, theme }
   let free = [];
   /** Writes one card's values, noting whether any of them changed (Float32, as the buffer holds them). */
@@ -431,8 +442,9 @@ export function createNameCards({ THREE, renderer, camera, list, theme, viewHeig
     }
     const fit = fitName(e.name, (s, z) => measure(s, z, t));
     const color = e.grade ? colors?.[e.grade] : null;
-    e.w = drawCard(ctx, fit, t, color ? { level: e.grade, color } : null);
+    e.w = drawCard(ctx, fit, t, color ? { level: e.grade, color } : null, e.actor === pickedActor);
     e.fit = fit;
+    e.pickedDrawn = e.actor === pickedActor;
     const [x, y] = slotXY(e.slot);
     scratchTex.needsUpdate = true;
     renderer.copyTextureToTexture(scratchTex, atlas, null, at.set(x, y));
@@ -552,7 +564,7 @@ export function createNameCards({ THREE, renderer, camera, list, theme, viewHeig
       if (e.want) e.alpha = Math.min(1, e.alpha + step / FADE_S);
       else e.alpha = Math.max(0, e.alpha - step / FADE_S);
       if (!e.want && e.alpha <= 0) { entries.delete(e.key); free.push(e.slot); continue; }
-      if (e.drawn !== t) {
+      if (e.drawn !== t || e.pickedDrawn !== (e.actor === pickedActor)) {
         if (draws >= DRAWS_PER_FRAME) continue;
         if (!draw(e, t)) continue;
         draws++;
@@ -623,6 +635,10 @@ export function createNameCards({ THREE, renderer, camera, list, theme, viewHeig
     },
     /** The appearance or the fonts changed: every card is drawn again. */
     refresh,
+    /** Kevin 2026-12-07: the person picked by a click or a tap (an actor, or null): their card is
+     *  drawn marked; the last picked is drawn plain again. One slot redrawn each way. */
+    setPicked(actor) { pickedActor = actor ?? null; return pickedActor; },
+    get picked() { return pickedActor; },
     update,
     /** The card under `ndc` (the crosshair when null): { personId, name, staged, actor, distance }. */
     pickAt(ndc = null) {

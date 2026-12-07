@@ -213,7 +213,9 @@ for (const year of ['1812', '1835', '1904']) {
   ok(/wireToggle\('s-name-cards', 'nameCards'\)/.test(hud) && /id="s-name-cards"/.test(html), 'the switch is a Settings row wired to nameCards');
   const show = html.indexOf('id="row-people"'), row = html.indexOf('id="row-name-cards"');
   const group = html.lastIndexOf('data-set-pane=', row);
-  ok(row > show && html.slice(group, group + 30).includes('"show"'), 'it sits under People in the Show tab');
+  // Kevin 2026-12-07: for everyone, not only Expert: Display › Nearby people.
+  ok(show > 0 && html.slice(group, group + 30).includes('"display"') && html.slice(group, row).includes('<h4>Nearby people</h4>'), 'it sits in Display › Nearby people');
+  ok(/row\.dataset\.expert = ''/.test(hud), 'which grades it shows is an Expert row');
   ok(/key === 'nameCards'[\s\S]{0,120}nameCards\?\.setShown/.test(main), 'a change turns the cards on or off at once');
   ok(/nameCards\?\.pickAt\(ndc\)/.test(main) && /api\.humans\.select\(\{ actor: nameCard\.actor \}\)/.test(main), 'a click or tap on a card opens the person as clicking them does');
   ok(/jauntStage\?\.named/.test(main), "a jaunt stop's castmates are carded too");
