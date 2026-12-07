@@ -617,11 +617,14 @@ button.nav-person:focus-visible { outline: 2px solid var(--accent); outline-offs
    search box leads the Settings card and stays in reach while it scrolls (js/settings-search.js).
    While a search is on, every tab's groups that hold a match show at once under their tab's
    name, only the matching rows in them; the words found are marked by ::highlight. */
-.set-search { position: sticky; top: 0; z-index: 2; margin: -14px -16px 12px; padding: 12px 16px 8px;
+.set-search { position: sticky; top: 0; z-index: 2; margin: -14px -18px 12px; padding: 12px 18px 8px;
   background: var(--panel-solid, var(--panel)); border-bottom: 1px solid var(--edge); }
-/* A control scrolled to (the search's own jump, a key's focus, a script) lands clear of the
-   sticky search box above it, never under it (Kevin 2026-12-07, Look tab shorter). */
-.nav-app:has(.set-search) { scroll-padding-top: 84px; }
+/* On a phone the docked half of the Navigator leaves Settings a strip of about 80 px to scroll
+   in; a sticky search box would take most of it and sit over the very row a visitor (or a
+   jump) scrolls to. There it scrolls away with the card, and is back at the top. */
+@media (max-width: 620px) { .set-search { position: static; } }
+/* Edge to edge in the card's own padding, which is narrower on a phone (drawer.css): never past it. */
+@media (max-width: 560px) { .set-search { margin: -12px -14px 12px; padding: 12px 14px 8px; } }
 .set-search-wrap { position: relative; display: block; color: var(--ink-dim); }
 .set-search-wrap > svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; }
 .set-search input[type="search"] { width: 100%; min-height: 40px; padding: 8px 10px 8px 32px; border: 1px solid var(--edge);
