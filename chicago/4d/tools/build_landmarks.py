@@ -929,6 +929,33 @@ def place_1871(L, plan, problems):
             "top": round(top, 2), "pts": pts, "parts": parts, "placed_by": basis, "_anchor": anchor}
 
 
+# Kevin 2026-12-06 (Metropolitan Hall from Couch Place: "this does not look right it is a big
+# block prevent those kinds of things from happening"): every landmark's walls are opened at load
+# by renderers/web/js/landmark-openings.js, in the period's common pattern for its kind. Which
+# pattern is read here from its kind and the words that name it; reconstructed
+# (L-landmark-openings). `shops` is a block with shop fronts in its ground storey.
+WALL_CLASS_WORDS = [
+    ("icehouse", r"ice house"),
+    ("church", r"church|chapel|cathedral|synagogue|temple|congregation|meeting house|convent|bethel|tabernacle|mission"),
+    ("house", r"parsonage|sexton|house in its grounds|rectory|tomb"),
+    ("elevator", r"grain elevator"),
+    ("shed", r"shed|round house|platform|stand\b|stores|coal stage|water tank|cordwood|fence|railing|back yards|shanty|tool house"),
+    ("shops", r"hotel|public hall|concert hall|society hall|workingmen|museum"),
+    ("block", r"hall|theatre|college|seminary|warehouse"),
+    ("works", r"mill|works|foundry|factory|brewery|tannery|distillery|rectifying|malt|packing|slaughter|shops|cooperage|yard"),
+]
+WALL_CLASS_KIND = {"church": "church", "elevator": "elevator", "works": "works", "gasworks": "works", "shed": "shed",
+                   "pens": "shed", "pier": "shed", "yard": "works", "tower_building": "block", "building": "block"}
+
+
+def wall_class(L):
+    words = (L.get("kind_words") or "").lower()
+    for cls, pat in WALL_CLASS_WORDS:
+        if words and re.search(pat, words):
+            return cls
+    return WALL_CLASS_KIND.get(L["kind"], "block")
+
+
 DRESS_SIDES = {"+x", "-x", "+z", "-z"}
 DRESS_TOKEN = re.compile(r"^(?:-|o|c|d|df|s|w[23]?|f[23]?)$")
 DRESS_YARD = {"barrel", "crate", "packing_case", "pole"}
@@ -1741,7 +1768,9 @@ def build(check=False):
             says = (f"{L.get('kind_words') or KIND_WORDS[L['kind']]} {GRADE_WORDS[L['position_grade']]}: {L['where']}. "
                     + (L.get("form_note", "") + " " if L.get("form_note") else "")
                     + (L["dress"].get("says", "") if L.get("dress")
-                       else "Drawn as a few plain masses at the period's common heights, not a model of it."))
+                       else ("Built to its picture: " + L["form"]["facade"]["says"] if L["form"].get("facade", {}).get("says")
+                             else "Drawn as a few plain masses at the period's common heights, not a model of it; "
+                                  "its windows, doors and trim are the period's common pattern for its kind.")))
             p.pop("_anchor", None)
             row = {"id": L["id"], "name": name, "kind": L["kind"], **p,
                    "grade": L["grade"], "position_grade": L["position_grade"], "form_grade": L["form_grade"],
@@ -1757,6 +1786,12 @@ def build(check=False):
             if L.get("dress"):
                 problems.extend(check_dress(L["id"], L["dress"]))
                 row["dress"] = L["dress"]
+            else:
+                row["wall_class"] = wall_class(L)
+                if L["form"].get("facade"):      # a front read from a picture of it
+                    row["facade"] = L["form"]["facade"]
+                if L["form"].get("blank_faces"):   # a party wall, with its reason
+                    row["blank_faces"] = L["form"]["blank_faces"]
             rows.append(row)
             placed[L["id"]] = (row, L["form"])
         grounds, tracks = build_grounds(R, year, plan, rail04, None if year == "1871" else g04.box, src_ids, problems, placed)

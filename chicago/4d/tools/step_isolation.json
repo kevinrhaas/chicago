@@ -7090,6 +7090,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_landmark_bare_walls.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_landmark_clearance.py": {
       "wrote": [],
       "wrote_ignored": []
