@@ -1010,7 +1010,7 @@ def build() -> dict:
     # The dress: numbered per kind (a fire-alarm box keeps its station's number); a pile of goods
     # shares a short group number. Each item states only what differs from its kind's defaults.
     dress.sort(key=lambda it: it["id"])
-    prefix = {"fire_alarm_box": "firebox", "fire_hydrant": "hydrant", "barber_pole": "barber", "cigar_figure": "tobacco",
+    prefix = {"fire_alarm_box": "firebox", "fire_hydrant": "hydrant", "barber_pole": "barber",
               "coal_hole_plate": "coal", "cellar_door": "cellar", "carriage_block": "block"}
     count_by = defaultdict(int)
     groups = {}
@@ -1146,8 +1146,13 @@ def build() -> dict:
 #   * FIRE HYDRANTS: each of the year's new hydrants the Board of Public Works lists at a named
 #     corner (Tenth Annual Report pp. 79-85) at that corner; round the stops, one more at a
 #     corner of every other junction, for a city of 1,552 hydrants.
-#   * The BARBERS' POLES and TOBACCONISTS' FIGURES of the firms the directory's classified
-#     pages put at a named corner near a stop.
+#   * The BARBERS' POLES of the firms the directory's classified pages put at a named corner
+#     near a stop. The tobacconists' carved figures once laid beside them are WITHDRAWN (the
+#     owner, 2026-12-06: a figure built of boxes "looks really janky, our standard is
+#     photographic"): no picture read shows a figure at any of the directory's cigar stores, or
+#     any pre-fire Chicago figure to carve one to, so none is drawn and the stores are listed in
+#     `unplaced`. One comes back only where a picture shows it, carved on the people rigs as
+#     the Fort Dearborn monument's figures are (generators/archetypes/monument_figures.py).
 #   * On the walks before the shops round the stops: the packing cases, barrels, crates and
 #     sacks the wholesale streets kept on their walks, coal-hole plates and cellar doors let
 #     into the flags; carriage blocks at the kerb before the houses.
@@ -1158,8 +1163,8 @@ def build() -> dict:
 # SUNDAY. The scene is Sunday 8 October 1871 and the stores are shut (the jaunts say so), so
 # nothing a merchant set out only to sell by day is drawn: no show cases, sandwich boards,
 # bolts of cloth or rolled carpets, though the weekday pictures show them. What stood on a
-# walk through a Sunday stands: the wholesale houses' cases, barrels and crates, the barbers'
-# poles (barbers shaved on Sunday mornings) and a tobacconist's figure at an open cigar store.
+# walk through a Sunday stands: the wholesale houses' cases, barrels and crates, and the barbers'
+# poles (barbers shaved on Sunday mornings).
 #
 # THE FURNITURE CHECK (`check_dress`): no item in a shop's doorway, a board crossing, an
 # alley's carriage way at a walk's end, or the walk's through-path; the front zone and the
@@ -1169,6 +1174,10 @@ def build() -> dict:
 DRESS_LIBERTY = "L-1871-street-dress-3805"
 LAST: dict = {}   # the last laying's parts, for --self-test
 DRESS_TICKET = "T-3805"
+# The owner, 2026-12-06, of the boxy tobacconist's figure at Dearborn and Madison: "this looks really
+# janky, our standard is photographic and this is not even close". Withdrawn: see L-1871-street-dress-3805.
+FIGURE_WITHDRAWN = ("withdrawn: no picture read shows a carved figure at this cigar store, or any pre-fire Chicago "
+                    "figure to carve one to (the owner, 2026-12-06)")
 RINGS = ROOT / "data" / "context" / "1871" / "detail-rings.json"
 RECORDS = ROOT / "data" / "research" / "street_furniture_1871.json"
 SIDECARS = ROOT / "data" / "sidecars" / "1871"
@@ -1184,13 +1193,13 @@ END_FRONT_M = 3.0             # a front item this far (an alley's carriage way m
 WHOLESALE_STREETS = ("Lake Street", "South Water Street", "North Water Street", "Market Street")
 # Plan radii, for the clearances; `flush` items lie in the flags and block nothing.
 DRESS_R = {"packing_case": 0.54, "crate": 0.43, "barrel": 0.3, "sack": 0.44, "barber_pole": 0.14,
-           "cigar_figure": 0.3, "carriage_block": 0.5, "fire_alarm_box": 0.2, "fire_hydrant": 0.22,
+           "carriage_block": 0.5, "fire_alarm_box": 0.2, "fire_hydrant": 0.22,
            "coal_hole_plate": 0.2, "cellar_door": 0.8}
 FLUSH = {"coal_hole_plate", "cellar_door"}
 # Half the depth across the walk, for "on its walk" (a case is long along the front, shallow across it).
-HALF_D = {"packing_case": 0.32, "crate": 0.27, "barrel": 0.3, "sack": 0.26, "barber_pole": 0.14, "cigar_figure": 0.26,
+HALF_D = {"packing_case": 0.32, "crate": 0.27, "barrel": 0.3, "sack": 0.26, "barber_pole": 0.14,
           "carriage_block": 0.32, "fire_alarm_box": 0.12, "fire_hydrant": 0.18, "coal_hole_plate": 0.18, "cellar_door": 0.48}
-FRONT_KINDS = {"packing_case", "crate", "barrel", "sack", "cigar_figure", "coal_hole_plate", "cellar_door"}
+FRONT_KINDS = {"packing_case", "crate", "barrel", "sack", "coal_hole_plate", "cellar_door"}
 KERB_KINDS = {"barber_pole", "carriage_block", "fire_alarm_box", "fire_hydrant"}
 GOODS = ("packing_case", "crate", "barrel", "sack")
 DRESS_KINDS = tuple(DRESS_R)
@@ -1658,9 +1667,14 @@ def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None):
                      "where": f"at the corner of {j[2]} and {j[3]}"}, DRESS_R["fire_hydrant"])
                 break
 
-    # 3. The barbers' poles and the tobacconists' figures at the directory's corners.
+    # 3. The barbers' poles at the directory's corners. The tobacconists' carved figures are
+    #    withdrawn (the owner, 2026-12-06): no picture read shows one at these stores, so each store
+    #    is listed in `unplaced` with the reason and nothing is drawn.
     tr = rec["trades"]
     for k, f in enumerate(tr["firms"]):
+        if f["trade"] != "barber":
+            unplaced.append({"kind": f["trade"], "text": f["text"], "why": FIGURE_WITHDRAWN})
+            continue
         J = find_junction(jidx, [f["fronts"], f["at"]], "south")
         if not J or min(ring_distance(r, (J[0], J[1])) for r in rings) > RING_REACH_M:
             unplaced.append({"kind": f["trade"], "text": f["text"], "why": "not at a corner round the stops"})
@@ -1669,28 +1683,19 @@ def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None):
         placed = False
         for _, w, t_end, _n in cands:
             for step in range(10):
-                dt = (3.2 if f["trade"] == "barber" else 4.2) + 0.8 * step
+                dt = 3.2 + 0.8 * step
                 t = dt if t_end == 0.0 else w.L - dt
-                if f["trade"] == "barber":
-                    kind, r, inset = "barber_pole", DRESS_R["barber_pole"], 0.4
-                else:
-                    kind, r = "cigar_figure", DRESS_R["cigar_figure"]
-                    inset = w.w - 0.5 if w.w >= FRONT_ZONE_M + THROUGH_PATH_M + KERB_ZONE_M else 0.45
+                kind, r, inset = "barber_pole", DRESS_R["barber_pole"], 0.4
                 p = w.at(t, inset)
-                front = inset > KERB_ZONE_M
                 if not (END_FRONT_M <= t <= w.L - END_FRONT_M) or not clear(p, r):
                     continue
-                if front and (not door_free(w, t, r) or near_landmark(p)):
-                    continue
-                add({"id": f"{'barber' if kind == 'barber_pole' else 'tobacco'}.{k:02}", "kind": kind, "e": r2(p[0]),
-                     "n": r2(p[1]), "y_m": w.y, "face": w.id, "place": "front" if front else "walk",
-                     # the figure faces the street from the front, the pole is round
-                     "heading_deg": r2((w.heading + (180 if w.side > 0 and kind == "cigar_figure" else 0)) % 360),
-                     "where": f"on {f['fronts']} at the {f['corner']} corner of {f['at']}", "grade": "inferred" if kind == "barber_pole" else "reconstructed",
+                add({"id": f"barber.{k:02}", "kind": kind, "e": r2(p[0]),
+                     "n": r2(p[1]), "y_m": w.y, "face": w.id, "place": "walk",
+                     "heading_deg": r2(w.heading % 360),
+                     "where": f"on {f['fronts']} at the {f['corner']} corner of {f['at']}", "grade": "inferred",
                      "sources": [tr["source_id"]], "liberty": DRESS_LIBERTY,
                      "note": f"Edwards' 1871 directory, classified pages: \"{f['text']}\" (djvu.txt line {f['djvu_line']}). "
-                             + ("The pole stands at his corner; its form is ours." if kind == "barber_pole"
-                                else "The shop is the directory's; whether it kept a carved figure, and which, is ours.")}, r)
+                             "The pole stands at his corner; its form is ours."}, r)
                 placed = True
                 break
             if placed:
@@ -1855,7 +1860,7 @@ def check_dress(items, ctx, walks, fronts, landmarks, posts):
         if not (-0.05 <= k - hd and k + hd <= w.w + 0.05):
             bad.append(f"{it['id']}: off its walk ({k:.2f} m in from the kerb of a {w.w} m walk)")
         front = (w.w - k) <= FRONT_ZONE_M
-        if kind in KERB_KINDS or (kind == "cigar_figure" and not front):
+        if kind in KERB_KINDS:
             if k > KERB_ZONE_M:
                 bad.append(f"{it['id']}: in the walk's through-path ({k:.2f} m in from the kerb)")
             if not (END_KERB_M <= t <= w.L - END_KERB_M):
@@ -1928,14 +1933,6 @@ def dress_kinds() -> dict:
             "model_m": {"height_m": 2.35}, "what": "A barber's pole", "ticket": DRESS_TICKET,
             "rule_note": "The directory's classified pages put this barber at this corner",
         },
-        "cigar_figure": {
-            "name": "tobacconist's figure",
-            "form": "A carved and painted wooden Highlander taking snuff, life-size on a pedestal, on the walk beside the cigar store's front.",
-            "form_grade": "reconstructed", "form_sources": [],
-            "form_note": "The cigar store is the directory's. A carved figure stood before many tobacconists' doors, the commonest in American cities by the 1870s a carved 'Indian', the older one a Highlander with his snuff mull; nothing records whether these shops had one or which, so the Highlander is our choice.",
-            "model_m": {"height_m": 1.95}, "what": "A tobacconist's carved figure", "ticket": DRESS_TICKET,
-            "rule_note": "The directory's classified pages put this cigar store at this corner",
-        },
         "packing_case": {"name": "packing case", "form": "A nailed pine packing case, about 0.9 by 0.6 by 0.6 m.", "form_grade": "reconstructed", "form_sources": [],
                          "form_note": "Goods in cases stand on the walks of the wholesale streets in the period street views; their sizes and stacks are ours.",
                          "model_m": {"height_m": 0.6}, "what": "A packing case of goods", "ticket": DRESS_TICKET,
@@ -1968,7 +1965,6 @@ def dress_placement() -> dict:
         "fire_alarm_box": {"liberty": lib, "note": f"At the kerb of one corner of each junction Edwards' 1871 directory lists as a station, {3.4} m back from the corner; the directory names the junction, the corner is ours. Box 6 stands at the Tremont House's corner and box 139 before the Water Works on Pine Street; the other stations at a building (the engine houses) are not placed."},
         "fire_hydrant": {"liberty": lib, "note": f"The year's new hydrants the Board of Public Works lists at a named corner stand at that corner; round the stops one more stands at a corner of about every other junction, {2.3} m back from it at the kerb. Reconstructed but for the listed ones."},
         "barber_pole": {"liberty": lib, "note": "At the kerb on the directory's street, near its corner."},
-        "cigar_figure": {"liberty": lib, "note": "On the walk against the front near the directory's corner, clear of the doors."},
         "packing_case": {"liberty": lib, "note": f"Before about four fronts in five on the wholesale streets (Lake, South Water, Market) and one in four elsewhere round the stops, a lot of goods packed against the front at the end away from the door, within {FRONT_ZONE_M} m of it, on walks wide enough to leave a clear path of {THROUGH_PATH_M} m. Reconstructed."},
         "coal_hole_plate": {"liberty": lib, "note": "One in the flags before most fronts round the stops, clear of the door. Reconstructed."},
         "cellar_door": {"liberty": lib, "note": "At one end of about one front in three round the stops. Reconstructed."},
