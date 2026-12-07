@@ -66,6 +66,23 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
   const properties = renderer.properties;
   const draw = renderer.renderBufferDirect;
   const heldCopies = [];          // prewarmLights' material copies, holding their programs
+  /** Compile stand-ins a few at a time, the frame let through between; resolves once all are linked. */
+  async function compileSliced(stand, target) {
+    const pending = new Set();
+    let since = performance.now();
+    for (const o of stand) {
+      const one = { traverse(cb) { cb(o); }, traverseVisible(cb) { cb(o); } };
+      try { for (const m of renderer.compile(one, camera, target)) pending.add(m); } catch { /* the draws compile what is missing */ }
+      if (performance.now() - since > SLICE_MS) { await new Promise((r) => setTimeout(r, 30)); since = performance.now(); }
+    }
+    while (pending.size) {
+      for (const m of pending) {
+        const program = properties.get(m).currentProgram;
+        if (!program || program.isReady()) pending.delete(m);
+      }
+      if (pending.size) await new Promise((r) => setTimeout(r, 10));
+    }
+  }
   const waiting = new Map();      // material -> first time it was held back
   const drawAnyway = new WeakSet(); // materials whose compile failed or took too long
   const queued = new Set();       // objects to compile at the next flush
@@ -275,8 +292,17 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       }
       counters.rekeyed = (counters.rekeyed ?? 0) + copies.length;
       if (stand.length && camera) {
-        const root = { traverse(cb) { for (const o of stand) cb(o); }, traverseVisible(cb) { for (const o of stand) cb(o); } };
-        try { await renderer.compileAsync(root, camera, scene); } catch { /* the draws compile what is missing */ }
+        // A few at a time (Bill's PC, 2026-12-07): choosing and starting the programs of a whole
+        // detail switch in one task was 1.5 s of its 7.5 s stand-still. The materials keep drawing
+        // with their old programs meanwhile; each change is made once all are linked, as before.
+        // The scene's lights gathered once: three's compile walks its target for lights each call.
+        const lit = [];
+        scene.traverseVisible((o) => { if (o.isLight) lit.push(o); });
+        const target = Object.create(scene, {
+          traverseVisible: { value(cb) { for (const l of lit) cb(l); } },
+          traverse: { value(cb) { for (const l of lit) cb(l); } },
+        });
+        await compileSliced(stand, target);
       }
       for (const [m, c] of changes) { try { c.change(m); } catch { /* as it would have failed before */ } }
       // The copies hold the built programs until the materials themselves have drawn with them
@@ -348,20 +374,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       // A few stand-ins at a time, the frame let through between (Bill's PC, 2026-12-07): choosing
       // and starting every lit program of 1871 in one task stood the town still 2.6 s just after
       // the welcome. The links still run off the frame; this resolves once every one is ready.
-      const pending = new Set();
-      let since = performance.now();
-      for (const o of stand) {
-        const one = { traverse(cb) { cb(o); }, traverseVisible(cb) { cb(o); } };
-        try { for (const m of renderer.compile(one, camera, target)) pending.add(m); } catch { /* the draws compile what is missing */ }
-        if (performance.now() - since > SLICE_MS) { await new Promise((r) => setTimeout(r, 30)); since = performance.now(); }
-      }
-      while (pending.size) {
-        for (const m of pending) {
-          const program = properties.get(m).currentProgram;
-          if (!program || program.isReady()) pending.delete(m);
-        }
-        if (pending.size) await new Promise((r) => setTimeout(r, 10));
-      }
+      await compileSliced(stand, target);
     },
     dispose() { if (renderer.renderBufferDirect !== draw) renderer.renderBufferDirect = draw; },
   };
