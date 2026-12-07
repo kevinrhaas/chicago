@@ -3,7 +3,7 @@
   "id": "rooms-1871",
   "year": 1871,
   "serves": [1871],
-  "note": "Room library v1 (T-4062, T-4081, T-4084): the rooms of a business block with a shop below (frame_shop and commercial_2 to commercial_6, planned by interiors/lib/generate.mjs), of a house or cottage (hall, parlor, sitting room, dining room, kitchen and chamber, planned by interiors/lib/house.mjs), and of a stable, shed, warehouse or works (stable, harness room, workshop and warehouse floor, planned by interiors/lib/works.mjs). Every kind is a recipe the generators read: where it may stand, how big it may be, how its ceiling sits, what lights it and what furnishes it. All are graded reconstructed: their sizes come from the building around them, and the source records that would date a finish, a fitting or a lamp (T-4058) are not yet registered, so no kind claims one. Furnishing groups are named here and placed by T-4073.",
+  "note": "Room library v1 (T-4062, T-4081, T-4084): the rooms of a business block with a shop below (frame_shop and commercial_2 to commercial_6, planned by interiors/lib/generate.mjs), of a house or cottage (hall, parlor, sitting room, dining room, kitchen and chamber, planned by interiors/lib/house.mjs, with a garret or attic chambers under the roof by interiors/lib/roof.mjs, T-4082), and of a stable, shed, warehouse or works (stable, harness room, workshop and warehouse floor, planned by interiors/lib/works.mjs). Every kind is a recipe the generators read: where it may stand, how big it may be, how its ceiling sits, what lights it and what furnishes it. All are graded reconstructed: their sizes come from the building around them, and the source records that would date a finish, a fitting or a lamp (T-4058) are not yet registered, so no kind claims one. Furnishing groups are named here and placed by T-4073.",
   "grade": "reconstructed",
   "sources": [],
   "kinds": {
@@ -189,6 +189,32 @@
       "grade": "reconstructed",
       "sources": [],
       "note": "A bedroom, as the period called one. A cottage often has one on the ground floor."
+    },
+    "garret": {
+      "label": "Garret",
+      "levels": "roof",
+      "area_m2": [3, 80],
+      "min_width_m": 1.5,
+      "ceiling": { "form": "sloped", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "rough_boards", "ceiling": "rafters" },
+      "furnishing": ["cot", "trunk", "chair"],
+      "lamps": [{ "kind": "oil_lamp", "tags": ["kerosene"], "per_m2": 0.03 }],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "The floored room under a gable or hip roof, its walls the knee walls and the slopes: a sleeping room for children, a lodger or a servant, or a store."
+    },
+    "attic_chamber": {
+      "label": "Attic chamber",
+      "levels": "roof",
+      "area_m2": [4, 60],
+      "min_width_m": 2.0,
+      "ceiling": { "form": "mansard", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "wallpaper", "ceiling": "lime_plaster" },
+      "furnishing": ["bedstead", "washstand", "chair"],
+      "lamps": [{ "kind": "oil_lamp", "tags": ["kerosene"], "per_m2": 0.04 }],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "A chamber under a mansard roof, lit by its dormers: the storey the mansard was built to give."
     },
     "stable_floor": {
       "label": "Stable",

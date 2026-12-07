@@ -14,13 +14,14 @@
 //
 // A side hall entered from the street needs the front door drawn in a flank bay of the
 // front, which the outside does not draw; that plan waits for the outside to offer it.
-// Roof rooms under the gable, hip and mansard are T-4082.
+// The level under the roof is lib/roof.mjs (T-4082).
 //
 // The seed is the building's id, so the same house always gets the same plan; a plan that
 // fails its check is drawn again from the next seed. Frame as in lib/generate.mjs: x across
 // the width (+X), z from the front at -depth/2 to the back at +depth/2.
 
-import { exteriorOpenings, levels as storeyLevels, round } from './exterior.mjs';
+import { exteriorOpenings, levels as storeyLevels, round, dormers } from './exterior.mjs';
+import { layoutRoof } from './roof.mjs';
 import { validatePlan, SCHEMA } from './plan.mjs';
 import { segmentOnEdge, rect, area, interiorPoint } from './geometry.mjs';
 import { hashSeed, rng, flightFor } from './generate.mjs';
@@ -88,7 +89,7 @@ function clearOf(flights, x, z0, z1, need = 0.8) {
   return best;
 }
 
-function layout(building, t, library, year, seed) {
+function layout(building, t, library, year, seed, { garret = true } = {}) {
   const R = rng(seed);
   const w = building.width_m, d = building.depth_m, h = building.eave_m;
   const attached = building.row === 'attached';
@@ -115,7 +116,7 @@ function layout(building, t, library, year, seed) {
     form: kinds[kind].ceiling.form,
     height_m: round(levels[level].height_m - SLAB_M - (kinds[kind].ceiling.drop_m ?? 0)),
   });
-  const room = (id, level, kind, polygon) => { rooms.push({ id, level, kind, polygon, ceiling: ceiling(level, kind), grade: 'reconstructed', sources: [] }); return id; };
+  const room = (id, level, kind, polygon, ceil) => { rooms.push({ id, level, kind, polygon, ceiling: ceil ?? ceiling(level, kind), grade: 'reconstructed', sources: [] }); return id; };
   const portals = [];
   let pn = 0;
   const portal = (kind, a, b, edge, extra = {}) => portals.push({
@@ -276,8 +277,22 @@ function layout(building, t, library, year, seed) {
     }
   }
 
-  // Answer every opening drawn outside from the room whose wall it stands in.
   const ex = exteriorOpenings(t, { width_m: w, depth_m: d, eave_m: h, attached });
+
+  // The level under the roof, where the drawn roof holds one (lib/roof.mjs).
+  const sx = w / t.width_m, sz = d / t.depth_m;
+  const under = layoutRoof({
+    t, w, d, h, levels, rooms, portals, flights, kinds, R, room, portal, zl, garret,
+    openings: ex.openings,
+    links: flights.map((f) => [f.k === 0 ? stairRoom : `f${f.k}_hall`, `f${f.k + 1}_hall`]),
+    roofOpenings: ex.openings.filter((o) => o.floor === n),
+    dormerBoxes: dormers(t).map((b) => ({ x: [b.x[0] * sx, b.x[1] * sx], z: [b.z[0] * sz, b.z[1] * sz] })),
+  });
+  if (under.reason) return under;
+  let roofStair = null;
+  if (under.level) { levels.push(under.level); roofStair = under.stair; }
+
+  // Answer every opening drawn outside from the room whose wall it stands in.
   for (const o of ex.openings) {
     if (o.portal === 'blind') continue;
     const r = rooms.find((rm) => rm.level === o.floor && segmentOnEdge(o.edge, rm.polygon, 0.01));
@@ -296,6 +311,7 @@ function layout(building, t, library, year, seed) {
     polygon: f.poly, width_m: round(f.strip[1] - f.strip[0]), risers: f.risers, tread_m: f.tread_m,
     grade: 'reconstructed', sources: [],
   }));
+  if (roofStair) stairs.push(roofStair);
 
   // Lamps: gas where a brick or stone house would have had it laid on, an oil lamp
   // otherwise; one per so many square metres, at least one a room.
@@ -324,6 +340,7 @@ function layout(building, t, library, year, seed) {
       library: library.id,
       generator: GENERATOR,
       scheme,
+      under_roof: under.none ?? null,   // why no room stands under the roof, when none does
       seed,
       attached,
       footprint: { width_m: w, depth_m: d, eave_m: h },
@@ -341,12 +358,13 @@ function layout(building, t, library, year, seed) {
  * (id:1, id:2, …) when a plan cannot be laid out or fails its check.
  * Returns { ok, plan, attempts, errors }: errors are the last attempt's when none passed.
  */
-export function generateHousePlan(building, t, library, { year = library.year, tries = 8, sourceIds } = {}) {
+export function generateHousePlan(building, t, library, { year = library.year, tries = 16, sourceIds } = {}) {
   if (!plans(t)) return { ok: false, plan: null, attempts: 0, errors: [`${t.id} is not a house`] };
   let errors = [];
   for (let k = 0; k < tries; k++) {
     const seed = hashSeed(k === 0 ? building.id : `${building.id}:${k}`);
-    const out = layout(building, t, library, year, seed);
+    // the last draw leaves the roof unfloored when no draw before it found its flight a room
+    const out = layout(building, t, library, year, seed, { garret: k < tries - 1 || tries === 1 });
     if (!out.plan) { errors = [out.reason]; continue; }
     const v = validatePlan(out.plan, { openings: out.openings, sourceIds });
     if (v.ok) return { ok: true, plan: out.plan, attempts: k + 1, errors: [] };
