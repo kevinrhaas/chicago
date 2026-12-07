@@ -224,6 +224,19 @@ replaced by another age's voiced one.
 **Liberty.** The voices are synthetic and chosen by ear, not the people's voices
 (L-jaunt-voices-3578). A stop's `narrative` and the road notes are not voiced yet.
 
+### Numbers said as they were said — T-4050 (2026-12-07)
+
+The owner, 2026-12-07: John Glessner said "1-800 Prairie Avenue" and "1 December". The voice is
+now sent figures written as an American of the time said them (`tools/speak_numbers.mjs`):
+house numbers and years in pairs (eighteen hundred Prairie, nineteen oh four), day-first dates
+month first with an ordinal (December first, eighteen eighty-seven), decades, ordinals and
+`No.`; counts, money and clock times stay as written. The panel keeps the figures, and a clip is
+still found by the panel's words. Every new recording is said this way. A clip already voiced
+from the figures stays current until `respeak_numbers` in voices.json asks for it again: `true`
+(all), `"misread"` (those with a house number before its street or a day before its month), a
+list of jaunt ids, or `{ "misread": true, "jaunts": [...] }`. That is spending, so it is set
+only on the owner's word.
+
 ### Street talk — T-3812 (2026-11-27)
 
 The owner, 2026-11-27: *"Let's do great fire plus street talk"*. In 1904 the people about the

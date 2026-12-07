@@ -17,6 +17,14 @@ import { clipSeconds } from './narration.js';
 
 /** Seconds a voiced opening may hold the flight (the longest voiced one is about 74 s). */
 export const OPENING_MAX_S = 90;
+/** The owner, 2026-12-07: "the jaunt ... used to fly above so i know you move from where you are
+ *  to the start of the jaunt ... you skip that and jump there, so can you even if you are close
+ *  make sure you fly up and around". A jaunt started in the world always rises to the look over
+ *  the town behind its first stand and comes down onto it, however near the visitor already is:
+ *  for its opening voice's length where that is known at take-off, else at least this long. */
+export const OPENING_PLAIN_S = 10;
+/** A voice still reading the opening keeps the flight in the air until this long before it ends. */
+export const OPENING_LAND_EARLY_S = 1;
 /** The closing flight: at most this long, and about half the ending's voice, so the eye has
  *  settled on the view before the last words. Unvoiced, it is the plain glide's length. */
 export const CLOSING_FLIGHT = Object.freeze({ min_s: 6, max_s: 20, share: 0.5 });
@@ -52,6 +60,26 @@ export { clipSeconds };
  *  jaunt with no voice to wait for, which keeps the plain glide. */
 export function openingFlightSeconds(voiced) {
   return Number.isFinite(voiced) && voiced > 10 ? clamp(voiced - 1, 10, OPENING_MAX_S) : null;
+}
+
+/** How long the flight to the first stop takes when the visitor starts in the world: the voice's
+ *  (openingFlightSeconds), else OPENING_PLAIN_S. Never null: it always flies up and around. */
+export function openingFlightFromWorld(voiced) {
+  return openingFlightSeconds(voiced) ?? OPENING_PLAIN_S;
+}
+
+/**
+ * The owner, 2026-12-07: the opening is read while flying, however late its voice began (the
+ * narration index still loading at take-off, the clip buffering). `glide` = { t, d } (seconds
+ * flown, of the flight's whole); `voice` = { t, d } of the opening voice playing now, or null.
+ * Returns the flight's new whole length when it would land before the voice is nearly done
+ * (OPENING_LAND_EARLY_S before its end), within OPENING_MAX_S of flight; else null (no change).
+ */
+export function openingStretch(glide, voice) {
+  if (!glide || !voice || !Number.isFinite(glide.t) || !Number.isFinite(glide.d) || !Number.isFinite(voice.t) || !Number.isFinite(voice.d)) return null;
+  const left = voice.d - voice.t - OPENING_LAND_EARLY_S;
+  const want = Math.min(glide.t + left, OPENING_MAX_S);
+  return want > glide.d + 0.25 ? want : null;
 }
 
 /** The closing flight's seconds for an ending whose voice lasts `voiced` (null: not heard). */
