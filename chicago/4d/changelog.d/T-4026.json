@@ -1,0 +1,5 @@
+{
+  "title": "Switching to Light uses fewer city meshes on touch",
+  "kind": "fix",
+  "items": ["The 1871 city now groups buildings the same way whenever Light detail is selected."]
+}
