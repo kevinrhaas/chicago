@@ -1,0 +1,43 @@
+{
+  "id": "east_57th_storefront_massing",
+  "date": "1893-07-01",
+  "source_ids": ["sanborn_1895_woodlawn_sheet10", "habs_il1062_columbian_store_buildings", "raymond_whitcomb_jackson_park_1893"],
+  "liberty": "L-1893-stony-island-store-massing",
+  "label": "57th Street storefront massing",
+  "display_note": "Low background volumes for the one-storey shop row south of 57th Street. The 1895 insurance map gives the plan. The height and muted frame finish are reconstructed.",
+  "sheet": {
+    "locator": "Sanborn Chicago volume 16, sheet 10, upper-right yellow shop group",
+    "dimensions_px": [5520, 8325],
+    "primary_scan_sha256": "37e5a65d05b6a3f3886f2f5025057345c63e6e72b4ffee1035b96066141aef94",
+    "street_57th_stony_px": [4749, 202],
+    "stony_south_reference_px": [4699, 8010],
+    "scale_bar_px": [4515, 4810],
+    "scale_bar_feet": 50,
+    "street_59th_stony_check_px": [4698, 8085]
+  },
+  "tie": {
+    "source_id": "raymond_whitcomb_jackson_park_1893",
+    "route_id": "stony_island",
+    "north_local_m": [4184.52, -10598.95],
+    "south_local_m": [4184.85, -10998.12]
+  },
+  "height_m": 3.65,
+  "height_tier": "reconstructed",
+  "storeys": 1,
+  "finish": "#a19a85",
+  "boxes_px": [
+    ["218", 3618, 488, 3728, 850],
+    ["216", 3728, 488, 3830, 850],
+    ["214", 3830, 488, 3933, 850],
+    ["212", 3933, 488, 4034, 850],
+    ["210", 4034, 488, 4135, 850],
+    ["208", 4135, 488, 4235, 850],
+    ["206", 4235, 484, 4341, 698],
+    ["204", 4341, 484, 4444, 698],
+    ["202", 4444, 484, 4550, 698],
+    ["5702", 4235, 698, 4550, 797],
+    ["5704", 4260, 797, 4550, 886],
+    ["5706", 4186, 886, 4550, 987],
+    ["5708", 4186, 987, 4550, 1076]
+  ]
+}

@@ -1407,6 +1407,30 @@
       ]
     },
     {
+      "why": "T-4041: Register the period routes from the retained Raymond sheet readings before compiling the Jackson Park context.",
+      "command": [
+        "python3",
+        "docs/RESEARCH/worlds-fairs/1893/terrain/build-terrain-inputs.py",
+        "--context-only"
+      ],
+      "resolves": [
+        "chicago/4d/docs/RESEARCH/worlds-fairs/1893/terrain/period_context.geojson"
+      ]
+    },
+    {
+      "why": "T-4041: Compile the registered route and storefront context over the committed Jackson Park water mask and field bounds before compile_source_use.py reads its citations.",
+      "command": [
+        "python3",
+        "tools/build_fair_context_1893.py"
+      ],
+      "resolves": [
+        "chicago/4d/data/context/1893.json"
+      ],
+      "reads": [
+        "chicago/4d/docs/RESEARCH/worlds-fairs/1893/terrain/period_context.geojson"
+      ]
+    },
+    {
       "why": "A RECONSTRUCTION STAGE WRITES CARDS, so it belongs where the other card writers are: after the index is rebuilt and before anything counts the town. Listed 2026-09-18 because outside the manifest there is NO hand order that converges — measured on #1452: build the stage, all three `--check`s green, run the 50-step manifest, and two of the three are red again, because the manifest's own card writers move their inputs. Run them after instead and every counter downstream is stale. That is a two-cycle, not a step somebody forgot. T-1169's arrival fill: arrival year, origin and reason on 1,258 households.",
       "command": [
         "python3",
@@ -2761,6 +2785,7 @@
         "chicago/4d/data/sidecars/1835/sources/habs_glessner_photo_16_east_level_1965.json",
         "chicago/4d/data/sidecars/1835/sources/habs_glessner_photo_17_ne_angled_1965.json",
         "chicago/4d/data/sidecars/1835/sources/habs_il1041_chicago_water_tower.json",
+        "chicago/4d/data/sidecars/1835/sources/habs_il1062_columbian_store_buildings.json",
         "chicago/4d/data/sidecars/1835/sources/habs_kimball_house_il_1077.json",
         "chicago/4d/data/sidecars/1835/sources/habs_kimball_photo_01_sw_1965.json",
         "chicago/4d/data/sidecars/1835/sources/habs_kimball_photo_02_nw_1965.json",
@@ -3174,6 +3199,7 @@
         "chicago/4d/data/sidecars/1835/sources/sabr_tiemann_1871_10_30_first_pennant_race.json",
         "chicago/4d/data/sidecars/1835/sources/sabr_wolf_1871_09_29_last_game_before_fire.json",
         "chicago/4d/data/sidecars/1835/sources/samstone_2017_tallgrass_trail.json",
+        "chicago/4d/data/sidecars/1835/sources/sanborn_1895_woodlawn_sheet10.json",
         "chicago/4d/data/sidecars/1835/sources/sanborn_1911_chicago_v3_sheet_20.json",
         "chicago/4d/data/sidecars/1835/sources/sanborn_1911_chicago_v3_sheet_27.json",
         "chicago/4d/data/sidecars/1835/sources/sanborn_1911_chicago_v3_sheet_28.json",
