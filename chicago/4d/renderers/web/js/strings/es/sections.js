@@ -945,6 +945,8 @@ export default {
   "graphics.aa.on": "activado",
   "graphics.aa.off": "desactivado",
   "graphics.aa.next": "El suavizado de bordes quedará {aa} al volver a cargar la página.",
+  "graphics.sharpen": "Enfocar cuando se suaviza",
+  "graphics.sharpen.note": "Cuando el ritmo dibuja menos píxeles para moverse con fluidez, enfoca la imagen para recuperar sus bordes.",
   "graphics.now.adaptive": "Dibujando ahora: detalle {detail} con nitidez {sharp}, rebajada solo si al moverte va lento, suavizado de bordes {aa}.",
   "graphics.now.easing": "Dibujando ahora: detalle {detail} al {cut} de la nitidez {sharp} mientras te mueves{paced}, suavizado de bordes {aa}.",
   "graphics.now.paced": ", a 30 fotogramas por segundo constantes",

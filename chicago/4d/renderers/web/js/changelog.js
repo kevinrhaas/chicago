@@ -1,4 +1,26 @@
 export const CHANGELOG = [ // newest first
+  { v: 3599, ts: '2026-12-07T02:22:47.434Z', date: 'Dec 6, 2026, 8:22 PM CT', title: 'Street sounds muffled through walls; open doors let them in', kind: 'feature',
+    items: [
+      'Indoors, in the fort or a tunnel, or in a closed cab, the street, teams, crowd and fire are quieter and duller.',
+      'An open door, gate or carriage door toward a sound lets it through; walking out brings it back.',
+      'A building between you and a sound dulls it too.',
+    ] },
+  { v: 3598, ts: '2026-12-07T01:52:11.300Z', date: 'Dec 6, 2026, 7:52 PM CT', title: 'Every wheel turns as its vehicle rolls', kind: 'fix',
+    items: [
+      'The 1871 horse cars\' wheels roll forward and back with the car, on every detail level and on phones.',
+      'Every train car\'s truck wheels and the locomotive\'s leading wheels now turn as the train moves.',
+      'The Lake Tunnel\'s earth car rolls on spoked wheels behind its mule.',
+    ] },
+  { v: 3597, ts: '2026-12-07T01:26:28.844Z', date: 'Dec 6, 2026, 7:26 PM CT', title: 'Sharper picture while slow computers and phones move', kind: 'improvement',
+    items: [
+      'When the town is drawn at fewer pixels to keep moving smooth, a sharpening pass restores its edges.',
+      'Settings › Graphics › Sharpen when softer turns it off.',
+    ] },
+  { v: 3596, ts: '2026-12-07T01:16:59.338Z', date: 'Dec 6, 2026, 7:16 PM CT', title: '1871: the boxy tobacconist\'s figures are gone', kind: 'fix',
+    items: [
+      'The crude carved Highlander at Dearborn and Madison, and the one at State and Randolph, are withdrawn.',
+      'No picture shows a figure at either cigar store; one returns only where a photograph shows it.',
+    ] },
   { v: 3595, ts: '2026-12-07T00:29:13.579Z', date: 'Dec 6, 2026, 6:29 PM CT', title: '1871 streets look lived in: weathered walls, signs, goods', kind: 'improvement',
     items: [
       'Walls show mud splash, soot streaks and worn paint; roofs are tar, gravel, tin or shingle, each house its own.',
