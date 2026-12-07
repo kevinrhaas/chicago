@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3620, ts: '2026-12-07T18:11:32.250Z', date: 'Dec 7, 2026, 12:11 PM CT', title: 'Search box in Settings finds any setting', kind: 'feature',
+    items: [
+      'Type a word to see matching settings from every tab at once; Enter goes to the first.',
+      'Settings kept for Expert mode are named under the box instead of shown.',
+    ] },
   { v: 3619, ts: '2026-12-07T17:16:20.041Z', date: 'Dec 7, 2026, 11:16 AM CT', title: '1871: steady schooner decks, deeper awnings, block names', kind: 'fix',
     items: [
       'At a schooner\'s helm her crew stand still on her heeling deck, and her paint stays put.',
