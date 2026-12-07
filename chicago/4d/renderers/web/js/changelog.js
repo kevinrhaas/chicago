@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3605, ts: '2026-12-07T06:20:40.939Z', date: 'Dec 7, 2026, 12:20 AM CT', title: '1871 roams start where you choose', kind: 'feature',
+    items: [
+      'Before the fire now opens on the Court House instead of a plank walk.',
+      'Under each roam on Home, pick where it starts: a hotel or ballpark, a place at its hour of the fire, or a ruin.',
+      'The showpiece places lead Go to\'s quick starts.',
+    ] },
   { v: 3604, ts: '2026-12-07T05:16:53.443Z', date: 'Dec 6, 2026, 11:16 PM CT', title: '1871 on phones holds about 100 MB less memory', kind: 'fix',
     items: [
       'Phones keep less of 1871\'s street trees, house lots and rail yards in memory, with nothing drawn differently.',
