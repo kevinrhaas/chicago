@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3603, ts: '2026-12-07T03:34:01.023Z', date: 'Dec 6, 2026, 9:34 PM CT', title: 'Landmark walls have their windows, doors and shop fronts', kind: 'fix',
+    items: [
+      '1871\'s Metropolitan Hall stands as Hesler\'s 1858 photograph shows it: shop fronts, sash windows, the hall\'s tall arched windows.',
+      'Every church, works, hall and elevator in 1871 and 1904 now has windows and doors on every wall.',
+    ] },
   { v: 3602, ts: '2026-12-07T03:30:30.633Z', date: 'Dec 6, 2026, 9:30 PM CT', title: 'Archived the first 1893 Jackson Park map registration', kind: 'chore',
     items: [
       'The first shoreline and lagoon traces now have a reproducible period-map source and a checked local-coordinate fit.',
