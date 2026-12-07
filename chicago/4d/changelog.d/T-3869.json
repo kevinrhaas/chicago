@@ -1,8 +1,0 @@
-{
-  "title": "The Great Fire jaunt starts without a long freeze",
-  "kind": "fix",
-  "items": [
-    "On low-end computers the fire jaunt opens in seconds instead of standing still.",
-    "Entering 1871 no longer stalls the town just after the welcome."
-  ]
-}
