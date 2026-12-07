@@ -5293,7 +5293,10 @@ async function boot() {
     const person = await loadVisitorPerson({ dataBase: bases.dataBase, assetBase: bases.assetBase, storage: safeStorage(),
       account: api.signIn?.account ?? null, tier: () => api.humans?.tier ?? detailLevel });
     api.person = person;
-    const portrait = createPersonPortrait({ renderer, humans: () => api.humans ?? null, person, lod: 1 });
+    const portrait = createPersonPortrait({ renderer, humans: () => api.humans ?? null, person,
+      // The near level (Kevin, 2026-12-07: whiskers and cuts as photographed, up close on the
+      // creator's stage): its full head of strands and whiskers. The Light tier keeps the lighter one.
+      lod: () => ((api.humans?.tier ?? detailLevel) === 'light' ? 1 : 0) });
     api.personPortrait = portrait;   // its stats() for the QA run: builds and renders, and their time
     api.personSettings = wirePersonSettings({ doc: document, person, year: YEAR, portrait, tints: COMPLEXION_TINT, eyes: EYE_COLOUR,
       photoTown: { humans: () => api.humans, position: () => walker.state, year: YEAR, storage: safeStorage() } });
