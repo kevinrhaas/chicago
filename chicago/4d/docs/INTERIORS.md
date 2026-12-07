@@ -141,3 +141,27 @@ with three storeys in walls of 6.6 to 7.7 m, under 2.5 m floor to floor, and fou
 villa_hips have a front door scaled to under 0.58 m. A street door may be as narrow as a
 narrow house front draws it (0.58 m; 0.59 m is the narrowest a timber_hip is drawn with).
 Every other house plans (2026-12-07).
+
+## Stables, sheds, warehouses and works (T-4084)
+
+`interiors/lib/works.mjs` plans every stable, industrial_shed, warehouse and factory
+(9,970 buildings in 1871; frame_shop, a store with rooms above, is a shop block). These
+are open floors: each storey one room the size of the building, its loading and hoist
+doors where the outside draws them. On the ground a small room stands against one flank
+between the end walls, so it takes no loading door: a harness room in a stable, a
+counting room in a shed, warehouse or works. An open stair climbs against the other
+flank, each flight at the other end from the one below. A frame stable is planned as a
+stable or a workshop, as its kit's name ("Frame stable or workshop") has it.
+
+Every kit is now planned by exactly one generator, and `tools/test_interiors_works.mjs`
+holds that.
+
+**What the contract asks of an opening.** A window or hoist door is only seen through, so
+it answers whatever the outside draws, down to the 0.27 m windows of a narrow shed. A door
+a visitor walks through must be at least 0.58 m wide with a head of at least 1.9 m.
+Where the outside draws a building's doors smaller than that, the building cannot be
+entered and is not planned (2026-12-07): 1,218 low stables (eaves of 2.8 to 3.4 m, door
+heads drawn from 1.58 m), 812 narrow industrial_sheds (an 18 m template scaled to 5 to 6.5 m,
+loading doors drawn from 0.49 m), one warehouse and two factories. With the houses above,
+56,442 of the town's 59,045 buildings plan; the 2,603 that do not are all drawn too small
+to walk into.

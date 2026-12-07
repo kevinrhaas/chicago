@@ -9691,5 +9691,10 @@ step "Every 1871 shop block gets a plan that is reachable, stair-safe and answer
 step "Every 1871 house gets a plan that is reachable, stair-safe and answers its outside (T-4081)" \
   node --test tools/test_interiors_house.mjs
 
+# T-4084: every 1871 stable, shed, warehouse and works is planned as open floors with an
+# open stair, and every kit is planned by exactly one generator.
+step "Every 1871 stable, shed, warehouse and works that can be entered gets a plan (T-4084)" \
+  node --test tools/test_interiors_works.mjs
+
 check_summary
 exit $CHECK_FAILED
