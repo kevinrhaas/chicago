@@ -1,3 +1,10 @@
+## T-4037 — The town heard through walls (6 December 2026)
+
+Inside a building, a fort's stockade, a covered river tunnel or a closed carriage's cab, the street, the teams, the crowd, the birds, the work and 1871's fire are now heard through the walls: quieter and with their top taken off. An open door, gate, portal or carriage door lets them through, most for a sound out beyond it and nearest it; out of doors, a building standing between the listener and a sound dulls it too. Stepping out eases everything back over about a second. `renderers/web/js/sound-walls.js` (after The Dark Mod's areas and portals) finds the listener's place four times a second and tests at most sixteen lines a tick against bucketed outlines; every level is a listening choice (L-sound-walls-4037). Unverified: no one has listened on a phone; windows are taken as shut, since none opens yet.
+## T-4038 — Sharpen when softer (6 December 2026)
+
+When the frame governor draws a frame below the visitor's Sharpness (Adaptive while moving on a slow device, Fast pacing moving and standing on a weak computer), a contrast-adaptive sharpen pass after AMD FidelityFX FSR 1's RCAS (MIT, credited in `renderers/web/js/sharpen.js`) sharpens it in place before the browser stretches it over the window. It never runs at full scale, so still frames, captures, photos, the welcome, Fixed and headsets are drawn exactly as before. Measured in SwiftShader on the weak-PC and phone stand-ins (`docs/measurements/T-4038-sharpen.md`): the pass costs 0.5-1.6 % of the frame and gives a 0.67 frame the edge contrast of an unsharpened 0.92 one, so it ships on, with Settings › Graphics › Sharpen when softer to turn it off. Not read on a real GPU; the owner's PC can read it with `measure_frame_costs.mjs --pacing fast` against `?sharpen=0`. Memory: one RGBA8 copy of the reduced buffer while the governor is below full scale, 0.5 MB on a phone, 2.5 MB on a 1080p weak PC.
+
 ## T-4015 — West Side streets from the 1870 map (5 December 2026)
 
 Between Halsted Street and Western Avenue, from Division Street to Twenty-second Street, the 1871 city now draws each street the 1870 map prints. Each sits on today's line and carries the map's name; nothing there is the reconstructed lattice any more. `tools/read_1870_streets.py` reads the map's scan along every one of today's segments in the area. It keeps 2,101 segments where the map prints a street and leaves out 344 where it prints unbroken blocks, among them Ogden Avenue north of Randolph, Elston south of Division and the Kennedy Expressway. 164 hand readings of the map's lettering name them (`streets_1870_readings.json`). 139 segments are drawn with their lettering unread. Ogden Avenue is now Southwestern Avenue, as the map letters it. Blue Island Avenue north of Twelfth and Sixteenth Street west of the rail yards, gone from today's map, are laid from the 1870 map's lines. Lots, lamps, signs, horse railways, the river front, people and Go to places were laid again on the new streets (L-1871-street-network). Map streets that no line of today follows (Eleventh, Snider, Hope, Kendall, Nixon, Plumb, Spruce and others) are not drawn yet.
@@ -662,7 +669,8 @@ Owner request, 27 November 2026: photo-match the streets round the 1871 jaunt st
 detail rings: the fire-alarm telegraph boxes at the stations Edwards' 1871 directory lists (55
 placed; the rest are buildings or corners outside the drawn grid, listed in the data's `unplaced`),
 the year's new hydrants at the corners the Board of Public Works lists and one at about every other
-junction, five barbers' poles and two tobacconists' figures at the directory's corners, the
+junction, five barbers' poles at the directory's corners (the two tobacconists' figures were
+withdrawn 2026-12-06: no picture shows one), the
 wholesale streets' cases, barrels, crates and sacks on the walks, coal-hole plates, cellar doors and
 carriage blocks; Lake Street's poles at 15 m with eight crossarms (the late-1860s stereoview), and
 the fire-alarm wires from the Court House cupola to the roofs round the square (Andreas). Sunday:

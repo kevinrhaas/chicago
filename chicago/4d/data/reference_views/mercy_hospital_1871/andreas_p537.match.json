@@ -1,0 +1,41 @@
+{
+  "structure_id": "mercy_hospital_1871",
+  "view": "andreas_p537",
+  "glb": "assets/gltf/mercy_hospital_1871__hospital_1871.glb",
+  "glb_sha256": "76134c1897e58676060419ea7f4154fca6f3bba0a5575fbe73058dee40c04867",
+  "camera_sha256": "30ea022dc0e709156bbcf8f8ecb4123206b6b13a2c39364885fce79e90821753",
+  "photo_sha256": "2e1e269d1c7064f68479e406d228c2014fda10cecf0d13cf258c9ffad689fb2e",
+  "side_by_side": "docs/RESEARCH/photo-match/mercy_hospital_1871/andreas_p537-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The corner wing on Calumet Avenue and Twenty-sixth Street, its five bays of round-headed windows over a high basement, the flight of steps to its door, the gabled dormer on its front, its gable to Twenty-sixth Street and the pinnacled piers at its corners, stands where the engraving draws it through the solved camera.",
+      "status": "fixed"
+    },
+    {
+      "what": "The long wing behind it on Twenty-sixth Street with its chimneys, the central building set back under its belfry and spire, and the north wing with its gable and cross, stand where the engraving draws them, and the hospital's name is lettered on the two walls where the engraving letters it.",
+      "status": "fixed"
+    },
+    {
+      "what": "The parapets are plain where the engraving draws a corbelled, crenellated edge, the steps are one straight flight where it draws a double stair, and the window tracery and the roofs' small dormers and ventilators are left out.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The engraving draws its storeys tall, as Andreas's engravings often do; the model keeps the engraving's heights, with its sizes scaled on the windows' bays (reconstructed).",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The engraving is black and white; the walls are built in red brick and the roofs in slate (reconstructed).",
+      "status": "not shown"
+    },
+    {
+      "what": "The north wing past the engraving's edge and the back of the hospital are not in the picture (reconstructed).",
+      "status": "not shown"
+    },
+    {
+      "what": "The trees, the lamp, the people and the carriage belong to the street, not to this record.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

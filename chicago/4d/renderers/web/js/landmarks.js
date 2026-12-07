@@ -773,7 +773,7 @@ function splitCells(mesh, cellM) {
   return out;
 }
 
-function groundMaterial(confidence, ways = false, detail = 'full') {
+function groundMaterial(confidence, ways = false, detail = 'full', muddy = false) {
   // The ways are drawn after the ground, pulled further toward the eye and without writing
   // depth, so each piece lies over the last in the order laid (frontage, lane, ruts, track):
   // millimetre lifts alone are lost to the depth buffer at a bird's-eye distance.
@@ -797,11 +797,20 @@ float chiYardNoise(vec2 p) {
     diffuseColor.rgb *= 0.8 + 0.4 * chiYard;
     // a feathered edge (vertex alpha under 1) frays against blotchy noise; opaque otherwise
     float chiFray = chiYardNoise(vChiYardXZ * 0.09) * 0.7 + chiYardNoise(vChiYardXZ * 0.55) * 0.3;
-    if (diffuseColor.a < 0.999 && diffuseColor.a < chiFray) discard;
+    ${muddy ? `// T-4025 (the owner's survey, 2026-12-06: a green and yellow grass patch on the South Water
+    // wharf planks): in 1871 a dock or a yard frays into the trodden mud of the town round it, not into
+    // the prairie's sward; only its last metre or two frays to the ground under it
+    float chiMud = texture(uPhotoStrip, vec3(vChiYardXZ / 2.6, 7.0), 2.5).r;   // its patches, not its grit
+    if (diffuseColor.a < 0.999 && diffuseColor.a < chiFray) {
+      if (diffuseColor.a < chiFray * 0.3) discard;
+      float chiRut = chiYardNoise(vec2(vChiYardXZ.x * 0.35, vChiYardXZ.y * 2.2));
+      diffuseColor.rgb = vec3(0.165, 0.12, 0.078) * (0.7 + 0.6 * chiYard) * (0.55 + 0.9 * chiMud) * (0.85 + 0.3 * chiRut);
+      photoLayerK = -1.0;
+    }` : 'if (diffuseColor.a < 0.999 && diffuseColor.a < chiFray) discard;'}
     diffuseColor.a = 1.0;
   }`);
   };
-  material.customProgramCacheKey = () => 'chicago4d-context-grounds';
+  material.customProgramCacheKey = () => `chicago4d-context-grounds${muddy ? ':muddy-4025' : ''}`;
   // T-3951: the yard's own photographed dirt or planking, a little larger than on a wall
   patchPhotoSurface(material, { assetBase: photoAssetBase(), scale: 1.6, bump: detail !== 'light', soot: false });
   confidence?.patch(material);
@@ -963,7 +972,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   const groundMeshes = []; const groundGeos = []; let groundMat = null;
   const lightCells = detail === 'light' && doc.scene === '1871'; const viewCells = [];   // T-4001
   if (soup.pos.length) {
-    groundMat = groundMaterial(confidence, false, detail);
+    groundMat = groundMaterial(confidence, false, detail, doc.scene === '1871');
     const tris = soup.pos.length / 9;
     const owner = new Uint16Array(tris);
     soup.ranges.forEach((r, k) => owner.fill(k, r.first, r.first + r.count));

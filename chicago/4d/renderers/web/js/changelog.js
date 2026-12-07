@@ -1,4 +1,44 @@
 export const CHANGELOG = [ // newest first
+  { v: 3599, ts: '2026-12-07T02:22:47.434Z', date: 'Dec 6, 2026, 8:22 PM CT', title: 'Street sounds muffled through walls; open doors let them in', kind: 'feature',
+    items: [
+      'Indoors, in the fort or a tunnel, or in a closed cab, the street, teams, crowd and fire are quieter and duller.',
+      'An open door, gate or carriage door toward a sound lets it through; walking out brings it back.',
+      'A building between you and a sound dulls it too.',
+    ] },
+  { v: 3598, ts: '2026-12-07T01:52:11.300Z', date: 'Dec 6, 2026, 7:52 PM CT', title: 'Every wheel turns as its vehicle rolls', kind: 'fix',
+    items: [
+      'The 1871 horse cars\' wheels roll forward and back with the car, on every detail level and on phones.',
+      'Every train car\'s truck wheels and the locomotive\'s leading wheels now turn as the train moves.',
+      'The Lake Tunnel\'s earth car rolls on spoked wheels behind its mule.',
+    ] },
+  { v: 3597, ts: '2026-12-07T01:26:28.844Z', date: 'Dec 6, 2026, 7:26 PM CT', title: 'Sharper picture while slow computers and phones move', kind: 'improvement',
+    items: [
+      'When the town is drawn at fewer pixels to keep moving smooth, a sharpening pass restores its edges.',
+      'Settings › Graphics › Sharpen when softer turns it off.',
+    ] },
+  { v: 3596, ts: '2026-12-07T01:16:59.338Z', date: 'Dec 6, 2026, 7:16 PM CT', title: '1871: the boxy tobacconist\'s figures are gone', kind: 'fix',
+    items: [
+      'The crude carved Highlander at Dearborn and Madison, and the one at State and Randolph, are withdrawn.',
+      'No picture shows a figure at either cigar store; one returns only where a photograph shows it.',
+    ] },
+  { v: 3595, ts: '2026-12-07T00:29:13.579Z', date: 'Dec 6, 2026, 6:29 PM CT', title: '1871 streets look lived in: weathered walls, signs, goods', kind: 'improvement',
+    items: [
+      'Walls show mud splash, soot streaks and worn paint; roofs are tar, gravel, tin or shingle, each house its own.',
+      'More shops carry name boards and canvas awnings, and no two neighbours repeat the same paint.',
+      'Dock goods are crates, barrels, sacks, bales and lumber; the wharves and made land lose their grass.',
+    ] },
+  { v: 3594, ts: '2026-12-07T00:29:13.579Z', date: 'Dec 6, 2026, 6:29 PM CT', title: 'Twelve 1871 buildings rebuilt to match their old pictures', kind: 'improvement',
+    items: [
+      'Holy Family, the Great Central Depot, the Honoré and Methodist Church blocks and First Presbyterian now match their old pictures.',
+      'So do the Briggs House, Holy Name Cathedral, the New England and Union Park churches, Mercy Hospital, the Haven School and Wright\'s stables.',
+      'Seven more buildings\' cards show newly found pictures.',
+    ] },
+  { v: 3593, ts: '2026-12-07T00:29:13.579Z', date: 'Dec 6, 2026, 6:29 PM CT', title: '1871 Chicagoans go to work on a working day', kind: 'feature',
+    items: [
+      'Most households of 1871 are now headed by people the 1871 city directory names, living at the address it prints.',
+      'On a weekday they go to their work: shops, offices, lumber yards, freight houses, grain elevators, mills, building sites and police beats. Those who live nearby walk there along the streets.',
+      'Drays stand at commission-house doors on South Water, Lake and North Water streets while their men load them. Hod carriers shoulder their hods, and police walk their beats in dark blue coats.',
+    ] },
   { v: 3592, ts: '2026-12-06T22:07:45.488Z', date: 'Dec 6, 2026, 4:07 PM CT', title: 'Walk onto more 1871 riverfront docks', kind: 'fix',
     items: [
       'Fifteen dock approaches lead around grain elevators and works instead of through them.',

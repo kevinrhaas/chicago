@@ -1,0 +1,23 @@
+{
+ "structure_id": "holy_name_cathedral_1871",
+ "scene": "1871",
+ "source_id": "newberry_clark_holy_name_cathedral_prefire",
+ "photo": "../../sources/assets/landmarks_1871_t4024/newberry_clark_holy_name_cathedral_prefire.jpg",
+ "image_px": [
+  1200,
+  1225
+ ],
+ "principal_px": [
+  600.0,
+  1036.66
+ ],
+ "focal_px": 1542.31,
+ "eye": [
+  -67.83,
+  63.16,
+  1.7
+ ],
+ "yaw_deg": 120.92,
+ "sky": "overcast",
+ "solve": "Fitted by T-4024 to C. R. Clark's photograph 'Chicago pre-fire: Cathedral of Holy Name' (1860s; the Newberry Library, CARLI nby_chicago 1696), the print's picture area cropped from the Library's 3547 x 3600 IIIF copy and committed at 1200 x 1225 px. The view is from State Street north-west of the cathedral, looking south-east: the tower on the middle of the front at right, the north aisle's gabled front left of it and the long north side receding left. A level camera with its eye fixed at 1.7 m and its principal point on the crop's centre column was solved by least squares on nine points (the tower top's three visible corners and its north-west foot, the north aisle front's two feet, its corner at the eave and its gable's apex, and the north side's far end at the eave) on Andreas's 84 by 190 feet with the tower centred on the front, the heights, the tower's depth and the aisle front's setback free. It returns the tower's top at 40.2 m, the eave at 21.2 m, the aisle gable's apex at 29.2 m, the tower 9.5 m deep, and the aisles' fronts 7.1 m behind the tower's. Residuals up to 12 px. UNCERTAINTY: moderate; the tower's width (11.4 m) is taken as the camera reads the visible half of it, centred."
+}

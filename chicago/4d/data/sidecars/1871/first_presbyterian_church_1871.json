@@ -8,9 +8,12 @@
   "scene": "1871",
   "target_date": "1871-10-08",
   "grade": {
-    "value": "inferred",
-    "why": "Known from maps or written records; no picture of it has been found.",
-    "pictures": []
+    "value": "attested",
+    "why": "Pictured: 2 of the pictures on the Images tab show it.",
+    "pictures": [
+      "andreas_1885_v2_south_division_plates",
+      "newberry_first_presbyterian_prefire_photo"
+    ]
   },
   "documented_range": {
     "from": "1868-01-01",
@@ -90,8 +93,8 @@
               21.34
             ],
             "storeys": [
-              4.6,
-              9.0
+              4.0,
+              7.0
             ],
             "wall": "limestone_pale",
             "water_table": 0.8,
@@ -103,7 +106,7 @@
             },
             "roof": {
               "kind": "gable",
-              "h": 7.2,
+              "h": 9.8,
               "eave": 0.4,
               "covering": "slate",
               "ridge": "x"
@@ -121,15 +124,15 @@
                   {
                     "kind": "round",
                     "w": 1.3,
-                    "h": 2.4,
-                    "sill": 1.2,
+                    "h": 2.0,
+                    "sill": 1.0,
                     "hood": "none"
                   },
                   {
                     "kind": "round",
                     "w": 2.0,
-                    "h": 6.6,
-                    "sill": 1.2,
+                    "h": 5.4,
+                    "sill": 0.8,
                     "hood": "arch"
                   }
                 ],
@@ -147,15 +150,15 @@
                   {
                     "kind": "round",
                     "w": 1.3,
-                    "h": 2.4,
-                    "sill": 1.2,
+                    "h": 2.0,
+                    "sill": 1.0,
                     "hood": "none"
                   },
                   {
                     "kind": "round",
                     "w": 2.0,
-                    "h": 6.6,
-                    "sill": 1.2,
+                    "h": 5.4,
+                    "sill": 0.8,
                     "hood": "arch"
                   }
                 ],
@@ -171,15 +174,15 @@
                   {
                     "kind": "door_round",
                     "w": 2.6,
-                    "h": 4.2,
+                    "h": 3.8,
                     "sill": 0.0,
                     "hood": "arch"
                   },
                   {
                     "kind": "round",
                     "w": 3.6,
-                    "h": 7.2,
-                    "sill": 1.0,
+                    "h": 5.8,
+                    "sill": 0.6,
                     "hood": "arch"
                   }
                 ]
@@ -191,7 +194,7 @@
               "andreas_1884_v1",
               "andreas_1885_v2_south_division_plates"
             ],
-            "note": "The church of Athens marble, 'of the Norman style of architecture, the front highly ornamented with richly-carved work in stone', its audience room 63 by 97 ft and 50 ft to the vault's crown (Andreas vol. 1, p. 301); the gabled nave running back from the front, as the engraving draws it. Its round-headed (Norman) windows and their number are reconstructed: the engraving shows the side only behind the tower and a tree."
+            "note": "The church of Athens marble, 'of the Norman style of architecture, the front highly ornamented with richly-carved work in stone', its audience room 63 by 97 ft and 50 ft to the vault's crown (Andreas vol. 1, p. 301); the gabled nave running back from the front, as the engraving draws it. Its round-headed (Norman) windows and their number are reconstructed: the engraving shows the side only behind the tower and a tree. T-4024: its walls lowered to 11 m and its roof raised so the slope meets the engraving's ridge and eaves through the solved camera."
           }
         ],
         "towers": [
@@ -199,15 +202,15 @@
             "name": "the main tower",
             "at": [
               31.0,
-              3.1
+              2.45
             ],
             "z0": 0.0,
             "plan": "square",
             "wall": "limestone_pale",
             "stages": [
               {
-                "w": 6.2,
-                "h": 13.4,
+                "w": 6.3,
+                "h": 19.2,
                 "openings": [
                   {
                     "kind": "door_round",
@@ -220,57 +223,67 @@
                   },
                   {
                     "kind": "round",
-                    "w": 1.2,
-                    "h": 5.0,
-                    "sill": 6.8,
+                    "w": 1.3,
+                    "h": 6.6,
+                    "sill": 8.3,
+                    "hood": "arch",
                     "faces": [
-                      2
+                      2,
+                      0,
+                      1
                     ]
                   }
                 ],
-                "cornice_proj": 0.3
-              },
-              {
-                "w": 5.8,
-                "h": 9.4,
-                "openings": {
-                  "kind": "round",
-                  "w": 1.6,
-                  "h": 5.4,
-                  "sill": 1.0,
-                  "faces": [
-                    3,
-                    2,
-                    0
-                  ]
-                },
-                "clock": true,
-                "clock_at": 0.82,
-                "clock_r": 0.9,
                 "cornice_proj": 0.35
               },
               {
-                "w": 5.4,
-                "h": 7.8,
+                "w": 5.3,
+                "h": 10.2,
                 "openings": {
-                  "kind": "pointed",
-                  "w": 0.9,
-                  "h": 5.6,
-                  "sill": 1.0,
-                  "count": 2,
-                  "louvre": true
-                },
-                "cornice_proj": 0.4
-              },
-              {
-                "w": 3.8,
-                "h": 5.0,
-                "openings": {
-                  "kind": "pointed",
-                  "w": 0.7,
-                  "h": 3.4,
+                  "kind": "round",
+                  "w": 2.1,
+                  "h": 8.4,
                   "sill": 0.8,
-                  "count": 2,
+                  "hood": "arch",
+                  "faces": [
+                    3,
+                    2,
+                    0,
+                    1
+                  ]
+                },
+                "cornice_proj": 0.35
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_south_division_plates",
+              "davis_harpers_1871_birds_eye_view",
+              "newberry_first_presbyterian_prefire_photo"
+            ],
+            "note": "The tall square tower at the front's corner by Congress Street, one of the 'two beautiful towers' added in 1859-1868 (Andreas vol. 2, p. 416), as the engraving draws it through its solved camera: a shaft of 19 m with its door and a tall round-headed window, a stage with a great round-headed window under a corbelled band and pinnacled buttresses at its corners, an octagonal louvred belfry and a crown of pinnacles about 43 m up (the belfry and its crown are separate entries). It stands 0.65 m proud of the nave's south wall, as the engraving draws its base whole."
+          },
+          {
+            "name": "the main tower's octagonal belfry",
+            "at": [
+              31.0,
+              2.45
+            ],
+            "z0": 29.4,
+            "plan": "octagon",
+            "wall": "limestone_pale",
+            "stages": [
+              {
+                "w": 3.7,
+                "h": 10.9,
+                "openings": {
+                  "kind": "pointed",
+                  "w": 0.55,
+                  "h": 8.0,
+                  "sill": 1.0,
                   "louvre": true
                 },
                 "cornice_proj": 0.3
@@ -282,56 +295,270 @@
             "confidence": "attested",
             "sources": [
               "andreas_1885_v2_south_division_plates",
-              "davis_harpers_1871_birds_eye_view"
+              "davis_harpers_1871_birds_eye_view",
+              "newberry_first_presbyterian_prefire_photo"
             ],
-            "note": "The tall square tower at the front's corner by Congress Street, one of the 'two beautiful towers' added in 1859-1868 (Andreas vol. 2, p. 416): its door, the round-headed window and the round medallion over it, the tall belfry and the open crown of pinnacles above, as the engraving draws it; Davis draws the same pinnacled tower, without a spire, on the avenue's west side between Terrace Row's latitude and the First Baptist Church. Heights through the engraving's proportions (its tower front about 6 m), the crown's tips about 45 m up."
-          },
-          {
-            "name": "a belfry corner pinnacle",
-            "at": [
-              28.3,
-              0.4
-            ],
-            "z0": 31.5,
-            "plan": "square",
-            "wall": "limestone_pale",
-            "stages": [
-              {
-                "w": 0.9,
-                "h": 6.4,
-                "cornice": false
-              }
-            ],
-            "cap": {
-              "kind": "pyramid",
-              "h": 5.6,
-              "covering": "stone_trim"
-            },
-            "finial": 0.6,
-            "confidence": "attested",
-            "sources": [
-              "andreas_1885_v2_south_division_plates"
-            ]
+            "note": "The tower's top stage, an octagonal belfry with a tall louvred opening on each face under a crown of eight pinnacles, as the photograph of the 1860s shows it (newberry_first_presbyterian_prefire_photo, through its solved camera); the engraving draws the stage too small to tell its plan."
           },
           {
             "name": "a crown pinnacle",
             "at": [
-              29.4,
-              1.5
+              32.62,
+              3.12
             ],
-            "z0": 36.8,
+            "z0": 40.3,
             "plan": "square",
             "wall": "limestone_pale",
             "stages": [
               {
                 "w": 0.6,
-                "h": 2.8,
+                "h": 0.8,
                 "cornice": false
               }
             ],
             "cap": {
               "kind": "pyramid",
-              "h": 3.6,
+              "h": 2.4,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_south_division_plates",
+              "davis_harpers_1871_birds_eye_view",
+              "newberry_first_presbyterian_prefire_photo"
+            ],
+            "note": "One of the eight pinnacles crowning the octagonal belfry, as the photograph shows them."
+          },
+          {
+            "name": "a crown pinnacle",
+            "at": [
+              31.67,
+              4.07
+            ],
+            "z0": 40.3,
+            "plan": "square",
+            "wall": "limestone_pale",
+            "stages": [
+              {
+                "w": 0.6,
+                "h": 0.8,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.4,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_south_division_plates",
+              "davis_harpers_1871_birds_eye_view",
+              "newberry_first_presbyterian_prefire_photo"
+            ],
+            "note": "One of the eight pinnacles crowning the octagonal belfry, as the photograph shows them."
+          },
+          {
+            "name": "a crown pinnacle",
+            "at": [
+              30.33,
+              4.07
+            ],
+            "z0": 40.3,
+            "plan": "square",
+            "wall": "limestone_pale",
+            "stages": [
+              {
+                "w": 0.6,
+                "h": 0.8,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.4,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_south_division_plates",
+              "davis_harpers_1871_birds_eye_view",
+              "newberry_first_presbyterian_prefire_photo"
+            ],
+            "note": "One of the eight pinnacles crowning the octagonal belfry, as the photograph shows them."
+          },
+          {
+            "name": "a crown pinnacle",
+            "at": [
+              29.38,
+              3.12
+            ],
+            "z0": 40.3,
+            "plan": "square",
+            "wall": "limestone_pale",
+            "stages": [
+              {
+                "w": 0.6,
+                "h": 0.8,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.4,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_south_division_plates",
+              "davis_harpers_1871_birds_eye_view",
+              "newberry_first_presbyterian_prefire_photo"
+            ],
+            "note": "One of the eight pinnacles crowning the octagonal belfry, as the photograph shows them."
+          },
+          {
+            "name": "a crown pinnacle",
+            "at": [
+              29.38,
+              1.78
+            ],
+            "z0": 40.3,
+            "plan": "square",
+            "wall": "limestone_pale",
+            "stages": [
+              {
+                "w": 0.6,
+                "h": 0.8,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.4,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_south_division_plates",
+              "davis_harpers_1871_birds_eye_view",
+              "newberry_first_presbyterian_prefire_photo"
+            ],
+            "note": "One of the eight pinnacles crowning the octagonal belfry, as the photograph shows them."
+          },
+          {
+            "name": "a crown pinnacle",
+            "at": [
+              30.33,
+              0.83
+            ],
+            "z0": 40.3,
+            "plan": "square",
+            "wall": "limestone_pale",
+            "stages": [
+              {
+                "w": 0.6,
+                "h": 0.8,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.4,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_south_division_plates",
+              "davis_harpers_1871_birds_eye_view",
+              "newberry_first_presbyterian_prefire_photo"
+            ],
+            "note": "One of the eight pinnacles crowning the octagonal belfry, as the photograph shows them."
+          },
+          {
+            "name": "a crown pinnacle",
+            "at": [
+              31.67,
+              0.83
+            ],
+            "z0": 40.3,
+            "plan": "square",
+            "wall": "limestone_pale",
+            "stages": [
+              {
+                "w": 0.6,
+                "h": 0.8,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.4,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_south_division_plates",
+              "davis_harpers_1871_birds_eye_view",
+              "newberry_first_presbyterian_prefire_photo"
+            ],
+            "note": "One of the eight pinnacles crowning the octagonal belfry, as the photograph shows them."
+          },
+          {
+            "name": "a crown pinnacle",
+            "at": [
+              32.62,
+              1.78
+            ],
+            "z0": 40.3,
+            "plan": "square",
+            "wall": "limestone_pale",
+            "stages": [
+              {
+                "w": 0.6,
+                "h": 0.8,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.4,
+              "covering": "stone_trim"
+            },
+            "finial": 0.6,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_south_division_plates",
+              "davis_harpers_1871_birds_eye_view",
+              "newberry_first_presbyterian_prefire_photo"
+            ],
+            "note": "One of the eight pinnacles crowning the octagonal belfry, as the photograph shows them."
+          },
+          {
+            "name": "a belfry corner pinnacle",
+            "at": [
+              28.55,
+              0.0
+            ],
+            "z0": 29.4,
+            "plan": "square",
+            "wall": "limestone_pale",
+            "stages": [
+              {
+                "w": 0.8,
+                "h": 1.8,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 3.2,
               "covering": "stone_trim"
             },
             "finial": 0.6,
@@ -343,49 +570,22 @@
           {
             "name": "a belfry corner pinnacle",
             "at": [
-              28.3,
-              5.8
+              28.55,
+              4.9
             ],
-            "z0": 31.5,
+            "z0": 29.4,
             "plan": "square",
             "wall": "limestone_pale",
             "stages": [
               {
-                "w": 0.9,
-                "h": 6.4,
+                "w": 0.8,
+                "h": 1.8,
                 "cornice": false
               }
             ],
             "cap": {
               "kind": "pyramid",
-              "h": 5.6,
-              "covering": "stone_trim"
-            },
-            "finial": 0.6,
-            "confidence": "attested",
-            "sources": [
-              "andreas_1885_v2_south_division_plates"
-            ]
-          },
-          {
-            "name": "a crown pinnacle",
-            "at": [
-              29.4,
-              4.7
-            ],
-            "z0": 36.8,
-            "plan": "square",
-            "wall": "limestone_pale",
-            "stages": [
-              {
-                "w": 0.6,
-                "h": 2.8,
-                "cornice": false
-              }
-            ],
-            "cap": {
-              "kind": "pyramid",
-              "h": 3.6,
+              "h": 3.2,
               "covering": "stone_trim"
             },
             "finial": 0.6,
@@ -397,49 +597,22 @@
           {
             "name": "a belfry corner pinnacle",
             "at": [
-              33.7,
-              0.4
+              33.45,
+              0.0
             ],
-            "z0": 31.5,
+            "z0": 29.4,
             "plan": "square",
             "wall": "limestone_pale",
             "stages": [
               {
-                "w": 0.9,
-                "h": 6.4,
+                "w": 0.8,
+                "h": 1.8,
                 "cornice": false
               }
             ],
             "cap": {
               "kind": "pyramid",
-              "h": 5.6,
-              "covering": "stone_trim"
-            },
-            "finial": 0.6,
-            "confidence": "attested",
-            "sources": [
-              "andreas_1885_v2_south_division_plates"
-            ]
-          },
-          {
-            "name": "a crown pinnacle",
-            "at": [
-              32.6,
-              1.5
-            ],
-            "z0": 36.8,
-            "plan": "square",
-            "wall": "limestone_pale",
-            "stages": [
-              {
-                "w": 0.6,
-                "h": 2.8,
-                "cornice": false
-              }
-            ],
-            "cap": {
-              "kind": "pyramid",
-              "h": 3.6,
+              "h": 3.2,
               "covering": "stone_trim"
             },
             "finial": 0.6,
@@ -451,49 +624,22 @@
           {
             "name": "a belfry corner pinnacle",
             "at": [
-              33.7,
-              5.8
+              33.45,
+              4.9
             ],
-            "z0": 31.5,
+            "z0": 29.4,
             "plan": "square",
             "wall": "limestone_pale",
             "stages": [
               {
-                "w": 0.9,
-                "h": 6.4,
+                "w": 0.8,
+                "h": 1.8,
                 "cornice": false
               }
             ],
             "cap": {
               "kind": "pyramid",
-              "h": 5.6,
-              "covering": "stone_trim"
-            },
-            "finial": 0.6,
-            "confidence": "attested",
-            "sources": [
-              "andreas_1885_v2_south_division_plates"
-            ]
-          },
-          {
-            "name": "a crown pinnacle",
-            "at": [
-              32.6,
-              4.7
-            ],
-            "z0": 36.8,
-            "plan": "square",
-            "wall": "limestone_pale",
-            "stages": [
-              {
-                "w": 0.6,
-                "h": 2.8,
-                "cornice": false
-              }
-            ],
-            "cap": {
-              "kind": "pyramid",
-              "h": 3.6,
+              "h": 3.2,
               "covering": "stone_trim"
             },
             "finial": 0.6,
@@ -668,7 +814,7 @@
             "confidence": "reconstructed"
           }
         ],
-        "note": "Built to Andreas's engraving (vol. 2, p. 416) and his account of the church dedicated on 15 October 1857 (vol. 1, p. 301): Athens marble, Norman style, its audience room 63 by 97 ft, with the two towers added in Dr. Humphrey's pastorate (vol. 2, p. 416). The chapel the directory puts 'on Congress, rear of church' is not drawn and not built.",
+        "note": "Built to Andreas's engraving (vol. 2, p. 416) and his account of the church dedicated on 15 October 1857 (vol. 1, p. 301): Athens marble, Norman style, its audience room 63 by 97 ft, with the two towers added in Dr. Humphrey's pastorate (vol. 2, p. 416). The chapel the directory puts 'on Congress, rear of church' is not drawn and not built. Rebuilt T-4024 to the engraving through its solved camera.",
         "sources": [
           "andreas_1884_v1",
           "andreas_1885_v2",
@@ -794,9 +940,25 @@
         "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
         "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
       ]
+    },
+    {
+      "source_id": "newberry_first_presbyterian_prefire_photo",
+      "citation": "Photograph, 'Chicago pre-fire: First Presbyterian Church, Wabash Ave.' (1860s), in the Drama League of Chicago's papers. The Newberry Library, Midwest Manuscript Collection; CARLI nby_chicago 1704.",
+      "url": "https://collections.carli.illinois.edu/digital/singleitem/collection/nby_chicago/id/1704",
+      "archived_url": "",
+      "tier": 2,
+      "tier_label": "near-primary recollection",
+      "what_it_supplies": [
+        "the main tower's octagonal belfry and its crown of eight pinnacles",
+        "a photograph of the front, to check the engraving against"
+      ],
+      "what_it_does_not_supply": [
+        "dimensions",
+        "colour"
+      ]
     }
   ],
-  "research_note": "THE FIRST PRESBYTERIAN CHURCH: the congregation's church of 1857 between Van Buren and Congress Streets, of Athens marble in the Norman style, its audience room 63 by 97 feet, with two towers added in the 1860s. It burned in the fire.",
+  "research_note": "THE FIRST PRESBYTERIAN CHURCH: the congregation's church of 1857 between Van Buren and Congress Streets, of Athens marble in the Norman style, its audience room 63 by 97 feet, with two towers added in the 1860s. It burned in the fire. A photograph of the church before the fire is in the Newberry (newberry_first_presbyterian_prefire_photo, found by T-4024); the build follows Andreas's engraving and is not yet checked against it. A photograph of the 1860s in the Newberry's Drama League papers (card 'No. 95. 1st Pres. Church, Wabash Ave.', newberry_first_presbyterian_prefire_photo, found by T-4024) shows the front from Wabash Avenue: T-4024 solved a camera on it and rebuilt the main tower's belfry octagonal under a crown of eight pinnacles, as it shows.",
   "research_doc": "",
   "review_required": false
 }

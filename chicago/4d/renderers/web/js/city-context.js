@@ -18,10 +18,62 @@ const FAR_HOUSE_M=1500;
 /** The detail ring's radius at Light, metres (see the rings' load below). */
 const LIGHT_RING_M = 60;
 import { dressStreetSurfaces, STREET_DECAL_ORDER, snowKind } from './street-surfaces-1871.js';
-import { buildFronts, shopFrames, farShopFrames, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT, ringedShop } from './city-fronts.js';
-import { planSigns, paintSigns, matchFronts, planFasciae, paintFasciae, buildFasciae, FAR_SHOW_M, FAR_CELL_M } from './city-signs-1871.js';
+import { buildFronts, shopFrames, farShopFrames, farWallAds, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT, ringedShop } from './city-fronts.js';
+import { planSigns, paintSigns, matchFronts, planFasciae, paintFasciae, buildFasciae, FAR_SHOW_M, FAR_CELL_M, FAR_DISTRICTS } from './city-signs-1871.js';
 import { buildViaducts } from './viaduct-1871.js';
 import { buildRiverFront } from './river-front-1871.js';
+import { weatherCity } from './city-weather-1871.js';
+
+/** T-4025: the colour a placement wears for a tone (city-context.js place): its facade's tint, a
+ * frame house's paint, else the plain tone (rounded, as a key). */
+function lookOf(r,value,tone) {
+  const facade=value(r.row,'facade',null);
+  if (facade) { const t=facadeTint(facade,tone,.5,[1,1,1]); return t.map(v=>v.toFixed(2)).join(); }
+  if (r.t.material==='timber') return FRAME_PAINT[tone%FRAME_PAINT.length].join();
+  return `t${tone%15}`;
+}
+/** T-4025: retone a generic row that repeats its side neighbour's form and colour. */
+export function retoneNeighbours(rows,value,columns={}) {
+  const cellM=40, grid=new Map();
+  const key=(i,j)=>`${i},${j}`;
+  for (const r of rows) {
+    const k=key(Math.floor(r.e/cellM),Math.floor(r.n/cellM));
+    if (!grid.has(k)) grid.set(k,[]);
+    grid.get(k).push(r);
+  }
+  const sideOf=r=>{
+    const out=[];
+    const i=Math.floor(r.e/cellM), j=Math.floor(r.n/cellM);
+    for (let di=-1;di<=1;di++) for (let dj=-1;dj<=1;dj++) for (const o of grid.get(key(i+di,j+dj)) ?? []) {
+      if (o===r || Math.abs(((o.bearing-r.bearing)%360+540)%360-180)>3) continue;
+      // along the front (the placement's local x) and across it
+      const de=o.e-r.e, dn=o.n-r.n;
+      const along=Math.abs(r.cos*de+r.sin*dn), across=Math.abs(-r.sin*de+r.cos*dn);
+      if (across<4 && along<(r.w+o.w)/2+1.5) out.push(o);
+    }
+    return out;
+  };
+  const toneOf=r=>Number(value(r.row,'tone',0)) || 0;
+  const setTone=(r,tone)=>{
+    if (Array.isArray(r.row)) { if (columns.tone!=null) r.row[columns.tone]=tone; }
+    else r.row.tone=tone;
+  };
+  let changed=0;
+  const order=[...rows].sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+  for (const r of order) {
+    if (r.isTree || r.wall || !r.t || r.t.vegetation) continue;
+    const sides=sideOf(r).filter(o=>o.t?.id===r.t.id);
+    if (!sides.length) continue;
+    const tone=toneOf(r), mine=lookOf(r,value,tone);
+    const theirs=new Set(sides.map(o=>lookOf(o,value,toneOf(o))));
+    if (!theirs.has(mine)) continue;
+    for (let k=1;k<24;k++) {
+      if (theirs.has(lookOf(r,value,tone+k))) continue;
+      setTone(r,tone+k); changed++; break;
+    }
+  }
+  return changed;
+}
 
 async function json(url) {
   const response = await fetch(url, { cache: 'no-cache' });
@@ -605,6 +657,16 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       for (const value of Object.values(material)) if (value?.isTexture) textures.add(value);
     }
   });
+  // T-4025: the kit's walls and roofs weathered building by building (city-weather-1871.js),
+  // before the confidence patch keys itself over them.
+  const groundY=+(doc.surface_heights_m?.ground ?? 3.2);
+  kit.scene.traverse(object=>{
+    if (!object.isMesh) return;
+    for (const m of [object.material].flat()) {
+      if (m?.name==='city_context_1871_atlas') weatherCity(m,{atlas:true,groundY});
+      else if (/^fronts_(brick|stone|clapboard|painted)$/.test(m?.name ?? '')) weatherCity(m,{atlas:false,family:m.name.slice(7),groundY});
+    }
+  });
   remember(kit.scene);
   let floors=createContextFloorIndex(doc.walk_surfaces ?? []);
   out.floorHeight=(e,n,fromY)=>floors.heightAt(e,n,fromY);
@@ -826,6 +888,11 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     out.census.districtCounts[r.district]=(out.census.districtCounts[r.district] ?? 0)+1;
     lotFootprints.push(r);
   }
+  // T-4025: no two neighbours on a block face the same form in the same paint (the owner's
+  // survey, 2026-12-06: one white frame shop after another up North Clark Street). A generic row
+  // whose side neighbour has its form and its colour takes the next tone of its palette that
+  // differs from both neighbours. Rows a street's own views restyled (street_walls.json) keep theirs.
+  out.census.retoned=retoneNeighbours(lotFootprints,value,columns);
   // T-3870: the yard ground round the stops, cut lot by lot round the buildings (and the landmarks) standing on it.
   if (surfacing.layYardLots) {
     const lotMap=surfacing.layYardLots([...lotFootprints,...placed]);
@@ -927,7 +994,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   const meshes=[];
   const tint=[1,1,1];
   const farMaterial=kit.scene.getObjectByName(definition.templates[0].nodes.far).material.clone();
-  farMaterial.vertexColors=true; confidence?.patch(farMaterial); materials.add(farMaterial);
+  farMaterial.vertexColors=true; weatherCity(farMaterial,{atlas:true,groundY}); confidence?.patch(farMaterial); materials.add(farMaterial);
   const place=(r,t=r.t)=>{
     position.set(r.e,r.base,-r.n); quaternion.setFromAxisAngle(up,-r.bearing*Math.PI/180);
     scale.set(r.w/t.width_m,r.h/t.eave_m,r.d/t.depth_m);
@@ -989,6 +1056,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   #endif`);
     };
     material.customProgramCacheKey=()=>'chicago4d-1871-facade-rows';
+    weatherCity(material,{atlas:true,groundY});
     confidence?.patch(material); materials.add(material); facadeMaterials.set(source,material);
     return material;
   };
@@ -1202,7 +1270,9 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
         const frames=shopFrames({rows,rings,detail,value,blockers:placed});
         const cellOf=new Map(frames.map(f=>[f.r.id,f.cell]));
         // T-3885: the downtown fronts outside the rings, matched with the rings' in one pass.
-        const far=farShopFrames({rows,rings,detail,value,cellM:FAR_CELL_M});
+        const far=farShopFrames({rows,rings,detail,value,cellM:FAR_CELL_M,districts:FAR_DISTRICTS[detail] ?? FAR_DISTRICTS.full});
+        // T-4025: the tall far fronts' bare party walls lettered (not on a phone's Light)
+        if (detail!=='light') out.census.farWallAds=farWallAds(far,rows,placed);
         out.businessDirectory=directory;
         directoryFrames=[...frames,...far];
         matchFronts(directory,directoryFrames);
@@ -1214,7 +1284,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
           if (painted.textures.length) {
             const material=new THREE.MeshStandardMaterial({map:painted.textures[0],alphaTest:.5,roughness:.85,metalness:0,name:'context-1871-far-signs'});
             confidence?.patch(material); materials.add(material); textures.add(painted.textures[0]);
-            farSigns=buildFasciae(far,farPlanned.plans,material);
+            farSigns=buildFasciae(far,farPlanned.plans,material,painted.awnings);
             farSigns.plans=farPlanned.plans;
             for (const mesh of farSigns.meshes) { geometries.add(mesh.geometry); mesh.visible=false; group.add(mesh); }
             out.census.farSigns={...farPlanned.census,cells:farSigns.cells.length,density:painted.density,textureMiB:+(painted.bytes/1048576).toFixed(1)};
