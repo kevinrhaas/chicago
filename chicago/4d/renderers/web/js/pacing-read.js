@@ -201,6 +201,12 @@ export const SCENE_POSES = Object.freeze({
     turn: { at: [1410.12, -3218.01], yaw_deg: 264.94 }, // the spawn, glessner_house
     flight: { from: [1330, -3330], yaw_deg: 0, altitude_m: 120, pitch_deg: -30 },
   },
+  1933: {
+    // Cross dry mainland park ground from the lagoon bank arrival.
+    walk: { from: [2054.85, -2366.1], legs: [[200, 120]] },
+    turn: { at: [2054.85, -2366.1], yaw_deg: 90 },
+    flight: { from: [1900, -2640], yaw_deg: 105, altitude_m: 175, pitch_deg: -33 },
+  },
 });
 
 /** The scene the page is showing, as SCENE_POSES keys it. */

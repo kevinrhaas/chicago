@@ -28744,3 +28744,10 @@ T-4012 tracks the local owner-scoped CPU geometry review and textured derivative
 ## 1933 fairgrounds source registration (T-4039)
 
 Five April 1933 Sanborn scans now align to the project datum, with a continuous traced shoreline around Burnham Park, Northerly Island and the lagoon. Four seam checks disagree by 3.05–4.72 m. The northern landmarks fit at 1.49 m RMS. The independent 23rd and 31st Street checks place the southern approaches at corridor scale. The April traces and the 1933 photograph support open water below the bridges. The terrain preview, period grades and 39th Street connection remain in T-4028. [Registration and source notes](RESEARCH/century_progress_1933_registration.md)
+
+
+## T-4028 — Burnham Park terrain at the Century of Progress
+
+The Century of Progress tile opens the development preview on the mainland lagoon bank. Separate viewpoints reach the Field Museum grounds, Northerly Island, the south fairgrounds and Oakwood Boulevard. April Sanborn plans supply the fair and lagoon shoreline. The July Lake Survey chart extends the terrain to Oakwood, using 1932 observations south of the fair. The 5 m field preserves the mapped inlet and uses reconstructed ground and a July working lake level of −0.589 m in the project datum. [Sanborn registration](RESEARCH/century_progress_1933_registration.md) · [Oakwood registration](RESEARCH/century_progress_1933_oakwood.md)
+
+The isolated published build verified the exact packed heightfield and both web meshes on 390 × 780 touch and 1280 × 800 desktop viewports. All thirteen field controls and two lagoon arrival checks agreed with the ground and water. Both profiles walked on dry ground at the lagoon and Oakwood. The packed field uses 50,380 bytes and the two web meshes total 608,656 bytes.
