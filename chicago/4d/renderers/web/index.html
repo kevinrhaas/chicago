@@ -1197,6 +1197,36 @@
 <!-- T-2735: the way home asks first; loaded ahead of main.js so the arrival card's link asks
      before the town's modules have arrived. -->
 <script type="module" src="./js/recall.js"></script>
-<script type="module" src="./js/main.js"></script>
+<!-- Bill's PC, 2026-12-07: a dev deploy answered 503 for one module (night-lights.js) while the
+     page loaded. One module that does not arrive fails every import of main.js, before
+     arrival.js can say so, and the arrival stood on "Preparing your arrival" for good. The
+     script's own error event is the sign left: load again on our own a few times (a deploy is
+     over in about a minute), then show the failure state arrival.js would have shown. -->
+<script>
+window.__bootImportFailed = function (script) {
+  var KEY = 'chicago4d.importRetry', WAITS = [3000, 10000, 30000], now = Date.now(), r = null;
+  try { r = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { r = null; }
+  if (!r || now - r.at > 300000) r = { n: 0, at: now };
+  var headline = document.getElementById('arrival-headline');
+  if (r.n < WAITS.length) {
+    var wait = WAITS[r.n];
+    r.n += 1; r.at = now;
+    try { sessionStorage.setItem(KEY, JSON.stringify(r)); } catch (e) { /* retry once more anyway */ }
+    if (headline) headline.textContent = 'Part of the town did not arrive. Trying again\u2026';
+    setTimeout(function () { location.reload(); }, wait);
+    return;
+  }
+  try { sessionStorage.removeItem(KEY); } catch (e) { /* nothing kept */ }
+  if (headline) headline.textContent = 'The town could not be loaded';
+  var btn = document.getElementById('gate-btn');
+  if (btn) { btn.disabled = false; btn.textContent = 'Try again'; btn.dataset.arrivalRetry = 'true'; btn.onclick = function () { location.reload(); }; }
+  var home = document.getElementById('gate-observatory');
+  if (home) home.hidden = false;
+  var detail = document.getElementById('gate-detail'), details = document.getElementById('gate-details');
+  if (detail) detail.textContent = 'Part of the program did not load (' + (script && script.src) + '). Check the connection and try again.';
+  if (details) details.hidden = false;
+};
+</script>
+<script type="module" src="./js/main.js" onerror="window.__bootImportFailed(this)"></script>
 </body>
 </html>
