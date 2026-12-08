@@ -133,7 +133,7 @@ A brick or stone house is lit by gas in its parlor, sitting room, dining room an
 frame house, every kitchen and every chamber by an oil lamp.
 
 A side hall entered from the street needs a front door in a flank bay, which the outside
-does not draw; that plan waits for it. Rooms under the roof are T-4082.
+does not draw; that plan waits for it. Rooms under the roof are below (T-4082).
 
 Two kinds of house cannot be planned as the outside draws them, and
 `tools/test_interiors_house.mjs` names them: most brick_rowhouses (566 of 768) are drawn
@@ -171,3 +171,40 @@ heads drawn from 1.58 m), 812 narrow industrial_sheds (an 18 m template scaled t
 loading doors drawn from 0.49 m), one warehouse and two factories. With the houses above,
 56,442 of the town's 59,045 buildings plan; the 2,603 that do not are all drawn too small
 to walk into.
+
+## Rooms under the roof (T-4082)
+
+`interiors/lib/roof.mjs` floors the roof of a house where the roof the outside draws can
+hold a room: garrets under a gable or hip, attic chambers under a mansard. The roof is read
+from the generator itself (`roofHeight()` and `dormers()` in `interiors/lib/exterior.mjs`
+port `roof()` and the mansard dormers of `generators/city_context_emit.py`), and
+`tools/test_interiors_plan.mjs` builds every kit template's mesh and checks the port to
+1 cm, so a garret's slope is the slope seen from the street.
+
+The level under the roof stands on the top storey's ceiling, at the eave, and its height
+is the clear under the ridge (the ridge's outer height less 0.15 m of rafters and boards).
+The contract marks it with `roof` (gable, hip or mansard): it must be the top level, at
+least 2.25 m under the ridge, and a room's ceiling may rise to 0.15 m under the level's
+height rather than the 0.3 m of a floor slab.
+
+- **Rooms.** They fill the part of the floor with at least 1 m of headroom (the knee
+  wall); a long roof is split on a side-bay line into two rooms, each at least 2.4 m long.
+  A room's ceiling is its highest clear. A mansard's front attic chamber reaches out into
+  its two dormers, whose windows the outside draws and the plan answers.
+- **The flight up.** It stands where the roof gives 2 m of clear over the whole of it, 0.75
+  or 0.8 m wide, along the ridge or across it, in any top-storey room but the parlor; in a
+  hall it leaves a 0.9 m passage beside it. A door its foot would block slides along its
+  wall, or is walled up where every room stays reachable without it.
+- **No room.** A flat roof has none. Nor has a roof drawn too low to stand in, under 2.25 m
+  at the ridge or without a strip 0.75 m wide under 2 m of clear (`roofTooLow()`); the plan
+  says why in `under_roof`. Where no room below holds the flight on any draw, the last draw
+  leaves the roof unfloored and says so; `tools/test_interiors_house.mjs` allows that for
+  under 1 % of a kit's roofs.
+
+Of the 38,979 houses that plan (2026-12-07), 21,230 have rooms under the roof: every
+timber_house, brick_mansard and villa_hip but two timber_houses, and about a third of
+the timber_cottages, timber_hips and brick_cottages. Twelve keep their roof unfloored for
+want of a room below to hold the flight (seven timber_hips, three timber_cottages, two
+timber_houses). The other 17,535 cottages and timber_hips are drawn with roofs too low to
+stand in: most under 2 m of clear over any strip 0.75 m wide, the rest under 2.25 m at the
+ridge. Raising them is an exterior change. The flat-roofed brick_rowhouse has none.

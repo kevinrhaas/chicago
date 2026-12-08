@@ -113,7 +113,69 @@ export function exteriorOpenings(t, { width_m, depth_m, eave_m, attached = false
       }
     }
   });
+  out.push(...roofOpenings(t, { width_m, depth_m, eave_m }));
   return { levels: levels(t, eave_m ?? th).map(round), openings: out };
 }
 
 export const round = (v) => Math.round(v * 1000) / 1000;
+
+// --- The roof (T-4082) --------------------------------------------------------------------
+// Ports of the gable, hip and mansard in build_mesh (generators/city_context_emit.py), which
+// tools/test_interiors_plan.mjs holds to the mesh the generator draws. Template frame: the
+// roof starts at the eave and overhangs every wall by OVER_M.
+
+const OVER_M = 0.34;
+
+/**
+ * The roof's outer surface: a function (x, z) giving its height above the eave (m), in the
+ * building's own frame and size; null for a flat roof, which has no room under it.
+ */
+export function roofHeight(t, { width_m, depth_m, eave_m } = {}) {
+  const tw = t.width_m, td = t.depth_m;
+  const sx = (width_m ?? tw) / tw, sz = (depth_m ?? td) / td, sy = (eave_m ?? t.eave_m) / t.eave_m;
+  const hx = tw / 2 + OVER_M, hz = td / 2 + OVER_M, rise = t.rise_m;
+  // distances in from the eave lines, template metres
+  const ins = (x, z) => [hx - Math.abs(x / sx), hz - Math.abs(z / sz)];
+  if (t.roof === 'gable') return (x, z) => sy * rise * Math.max(0, ins(x, z)[0]) / hx;
+  if (t.roof === 'hip') {
+    const r = Math.min(tw / 2, td / 2);
+    return (x, z) => { const [dx, dz] = ins(x, z); return sy * rise * Math.max(0, Math.min(dx / hx, dz / r)); };
+  }
+  if (t.roof === 'mansard') {
+    const inset = Math.min(1.3, tw * 0.2);
+    return (x, z) => { const [dx, dz] = ins(x, z); return sy * rise * Math.max(0, Math.min(1, dx / inset, dz / inset)); };
+  }
+  return null;
+}
+
+/** A mansard's two front dormers as build_mesh draws them: boxes in the template frame. */
+export function dormers(t) {
+  if (t.roof !== 'mansard') return [];
+  const z0 = -t.depth_m / 2 - OVER_M;
+  return [-t.width_m * 0.25, t.width_m * 0.25].map((x) => ({
+    x: [x - 0.55, x + 0.55], y: [t.eave_m + 0.45, t.eave_m + 1.9], z: [z0 + 0.12, z0 + 0.85],
+  }));
+}
+
+// The window cell's glass, as fractions of the face it is drawn on (front_cell, "window").
+const GLASS = { x: [0.29, 0.71], top: 0.20, bottom: 0.78 };
+
+/**
+ * The openings drawn in the roof: a mansard's dormer windows, each answered from the room
+ * under the roof (storey `t.storeys`). The dormer stands 0.22 m proud of the front wall as
+ * drawn; its window is placed in the wall line, where the room under it meets the front.
+ */
+export function roofOpenings(t, { width_m, depth_m, eave_m } = {}) {
+  const sx = (width_m ?? t.width_m) / t.width_m, sy = (eave_m ?? t.eave_m) / t.eave_m;
+  const zf = round(-(depth_m ?? t.depth_m) / 2);
+  return dormers(t).map((dm, bay) => {
+    const fw = dm.x[1] - dm.x[0], fh = dm.y[1] - dm.y[0];
+    const xa = dm.x[0] + fw * GLASS.x[0], xb = dm.x[0] + fw * GLASS.x[1];
+    return {
+      side: 0, floor: t.storeys, bay, kind: 'dormer', portal: 'window',
+      edge: [[round(xa * sx), zf], [round(xb * sx), zf]],
+      sill_m: round((dm.y[1] - fh * GLASS.bottom - t.eave_m) * sy),
+      head_m: round((dm.y[1] - fh * GLASS.top - t.eave_m) * sy),
+    };
+  });
+}

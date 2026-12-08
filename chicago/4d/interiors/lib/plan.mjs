@@ -28,6 +28,8 @@ const SLAB_M = 0.3;           // floor-to-floor minus clear height
 const RISER = [0.14, 0.22];   // m
 const TREAD = [0.22, 0.34];   // m
 const HEADROOM_M = 2.0;
+const ROOF_M = 0.15;          // a roof level: the ridge's outer height minus its clear height
+export const ROOFS = ['gable', 'hip', 'mansard'];
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const isPt = (p) => Array.isArray(p) && p.length === 2 && isNum(p[0]) && isNum(p[1]);
@@ -63,7 +65,13 @@ export function validatePlan(plan, opts = {}) {
   if (!levels.length) E('levels must list at least one storey');
   levels.forEach((lv, i) => {
     if (lv.index !== i) E(`level ${i}: index must be ${i} (levels are listed ground first, contiguous)`);
-    if (!isNum(lv.floor_m) || !isNum(lv.height_m) || lv.height_m < 2.2 + SLAB_M) E(`level ${i}: floor_m and a height_m of at least ${2.2 + SLAB_M} m are required`);
+    // A level under the roof (T-4082) is as high as the roof rises over it, and has no slab
+    // above it, only the roof's own thickness; it is the top level.
+    if (lv.roof !== undefined) {
+      if (!ROOFS.includes(lv.roof)) E(`level ${i}: roof must be one of ${ROOFS.join(', ')}`);
+      if (i !== levels.length - 1) E(`level ${i}: a level under the roof must be the top level`);
+      if (!isNum(lv.floor_m) || !isNum(lv.height_m) || lv.height_m < 2.1 + ROOF_M) E(`level ${i}: floor_m and a height_m of at least ${2.1 + ROOF_M} m under the ridge are required`);
+    } else if (!isNum(lv.floor_m) || !isNum(lv.height_m) || lv.height_m < 2.2 + SLAB_M) E(`level ${i}: floor_m and a height_m of at least ${2.2 + SLAB_M} m are required`);
     if (i > 0 && isNum(lv.floor_m) && Math.abs(lv.floor_m - (levels[i - 1].floor_m + levels[i - 1].height_m)) > 0.02) {
       E(`level ${i}: floor_m ${lv.floor_m} does not sit on level ${i - 1} (${(levels[i - 1].floor_m + levels[i - 1].height_m).toFixed(3)})`);
     }
@@ -86,7 +94,8 @@ export function validatePlan(plan, opts = {}) {
     const c = r.ceiling ?? {};
     if (!CEILINGS.includes(c.form)) E(`${L}: ceiling.form must be one of ${CEILINGS.join(', ')}`);
     const lv = levels[r.level];
-    if (lv && (!isNum(c.height_m) || c.height_m < 2.1 || c.height_m > lv.height_m - (c.form === 'void' ? 0 : SLAB_M) + (r.spans_levels ?? 0) * lv.height_m + 0.01)) {
+    const over = c.form === 'void' ? 0 : lv?.roof !== undefined ? ROOF_M : SLAB_M;
+    if (lv && (!isNum(c.height_m) || c.height_m < 2.1 || c.height_m > lv.height_m - over + (r.spans_levels ?? 0) * lv.height_m + 0.01)) {
       E(`${L}: ceiling.height_m ${c.height_m} must be at least 2.1 m and fit inside its storey`);
     }
     gradeFaults(r, L, errors, opts.sourceIds);
