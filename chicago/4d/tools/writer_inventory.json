@@ -28,6 +28,13 @@
       "finding": "Reproduces: two bare write runs in a clean isolated Git fixture with exact current modules, numeric structure record and original texture inputs/outputs advance all three target mtimes with identical bytes and clean Git status. All deliberately perturbed outputs are repaired. The fixture is not a claim that the active application tree was clean. See docs/RESEARCH/glessner-finish-T-2226/finish-writer-measurement.json.",
       "placed": "The original flat-brick maps read authored surface_finish and existing committed original clay/mortar maps, before the Blender master and reduced derivative. Generated explicitly before those bakes and checked read-only in check.sh. Eventual manifest placement must follow the original-fabric writer and precede asset baking; this ordering is not appended blindly."
     },
+    "interiors_shells_1904.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-08",
+      "finding": "Reproduces: a bare write run on a clean tree rewrote interiors/shells/1904.json byte-identical with git reporting nothing moved, and repaired a deliberately perturbed copy to the committed bytes.",
+      "placed": "Reads the committed 1904 K01 house records and the generator's kits; it must follow whatever stage writes those records, so it is checked read-only in check.sh (T-4100) and not appended to the manifest's order blind."
+    },
     "town_people_1871.py": {
       "placement": "pending",
       "write_mode": "(bare)",
