@@ -42,6 +42,7 @@ building (GLB-CONTRACT.md: placement comes from the sidecar).
 | `stairs[]` | `id`, `from` and `to` {`level`, `room`}, `polygon` (the flight's outline, inside the room at its foot and the room at its head, where the well is cut), `width_m`, `risers`, `tread_m` |
 | `slots[]`, `lamps[]`, `fittings[]` | what stands in a room: `id`, `room`, `at`, and `tags`, which the anachronism gate reads |
 | `grade`, `sources` | on the plan and on every room, portal and stair: `attested`, `inferred` or `reconstructed`; anything above `reconstructed` names sources that resolve in `data/sources/` |
+| `evidence` | on a plan a source lifts: the `source`, the `reading` and `sheet` it was read from, the date the source `describes` beside the `scene` year, and what it read (T-4085) |
 
 **Portal kinds.** `doorway`, `archway`, `sliding_doors` and `open` join rooms on one level
 and can be walked through; `street_door` is walked in from outside; `window` and
@@ -170,6 +171,40 @@ entered and is not planned. Until T-4102 that was 1,218 low stables (door heads 
 1.58 m), 812 narrow industrial_sheds (loading doors drawn from 0.49 m), one warehouse and
 two factories; they are now drawn from size variants of their kits, and all 9,970 plan.
 With the houses above, all 59,045 of the town's buildings plan (2026-12-08).
+
+## The 1868-9 Sanborn sheets (T-4085)
+
+`interiors/lib/sanborn.mjs` lifts a generated 1871 interior from `reconstructed` to
+`inferred` where a registered sheet of D.A. Sanborn's 1868-9 insurance atlas
+(`sanborn_1868_9_chicago_insurance_map`) draws its building. Sheets 9, 10 and 14 are
+registered (T-4060); their footprints are read in `data/traces/sanborn_1868_9/inputs.json`
+and projected by `tools/register_sanborn_1868_9.py` into `readings.json`: 396 footprints,
+each with the storeys, construction (from the key's colours) and use the sheet prints. A
+footprint's outline is the block the sheet's solid walls close around one 1871 building's
+centre, read on the full-resolution scan; where the sheet leaves that point open (a street,
+a yard, the Court House square) there is no reading.
+
+A generated building whose centre falls inside a footprint is planned with the readings'
+index (`sanborn` on `generatePlan`, `generateHousePlan` and `generateWorksPlan`). Its plan
+is lifted only where the sheet agrees with the building the town draws: the same
+construction (brick or stone against the sheet's brick, which includes its stone fronts;
+timber against its frame), the same whole number of storeys, and a use the program draws (a
+stable for the works generator; a bakery or billiard hall for a shop block; none lettered
+for anything). The outside is not changed, so the interior must still fit it: a sheet that
+disagrees lifts nothing and is counted instead. A lifted plan names the atlas and carries
+`evidence` with the survey's date (1868-1869) beside the scene's (1871), so the reading is
+never presented as certain for 1871 and never lifts anything to `attested`. Its rooms,
+portals and stairs stay `reconstructed`, since an insurance map draws no partitions.
+
+The census (`tools/test_interiors_sanborn_lift.mjs`), 2026-12-08: 430 generated buildings
+stand inside a footprint, and 68 moved from reconstructed to inferred (commercial_3 15,
+commercial_4 29, commercial_5 22, brick_mansard 1, villa_hip 1). The rest stay
+reconstructed: 97 where the sheet shows more storeys than the town draws, 88 fewer, 79 frame
+where the town draws masonry (44 of them on sheet 14, south of Monroe), 78 with no storey figure
+legible, 12 with a half storey and 8 with a use the generators do not plan (two hotels,
+a theatre, the Tribune, an engine house, marble works and the Custom House). Whether the 1871 town's downtown exteriors should
+follow the sheets, so those interiors can follow them too, is the owner's to decide; this
+ticket changes no kit, lot or exterior.
 
 ## Rooms under the roof (T-4082)
 
@@ -407,8 +442,10 @@ copy of the plan. The same plan gives the same bytes on either path.
   is one part per level, an entry of its multi-draw, which `showLevels` hides whole; a GL
   without multi-draw issues one draw per entry, so entries are held to the budget too.
 - **A flight's direction.** The contract does not say which end of a flight is its foot, so
-  the assembler climbs toward the end with more floor beyond it in the room above. T-4067
-  (walking) should put the foot in the contract.
+  the assembler climbs toward the end with more floor beyond it in the room above. Since
+  T-4067, where only one way up can be walked (free floor, clear of every other flight,
+  0.3 m beyond or beside both its foot and its head), that way is drawn; the contract still
+  names no foot (see "Walking a plan").
 
 **The budget.** T-4056 has not priced I02 yet; until it does, its starting proposal is the
 budget: at most 60 draw calls inside and 25 MiB for one building.
@@ -422,6 +459,47 @@ about 10 ms to assemble; the largest of any kit, a six-storey commercial_6, is 6
 (30 entries) and 206 KiB. Geometry is a small part of a building's 25 MiB: textures (T-4063)
 and furniture (T-4073) will spend the rest. A tall building's entries grow with its levels, so
 a hotel's floors (T-4089) will want portal culling (T-4069) to draw only the levels in view.
+## Walking a plan (T-4067)
+
+`interiors/lib/walk.mjs` bakes a plan into the walk grid the Places bake writes for a scanned
+interior (`placesRecord` gives a layer in places.js `walkGrid`'s own record), one grid a
+level (and a part), all in one frame, at 0.05 m cells. A cell is walkable where a visitor's
+centre stands 0.2 m clear of every wall, the near plane's reach at 390 x 780 and 1280 x 800
+being 0.16 m, and at least 1.82 m under the ceiling or the roof (the owner, 2026-12-08:
+"nothing too low to stand in should be possible all buildings should be able to be walked
+into"). Walls are every room edge but a walked portal; a drop of more than 0.45 m between
+two cells is a balustrade, held off the same way. Each flight is laid tread by tread as
+`assemble.mjs` draws it, in the room at its foot and in the room its well is cut in, and every
+street door gets a 0.6 m landing outside at its room's floor.
+
+`interiorWalk(bake, frame)` is the walker's provider (`walker.js setSubsurface`, the tunnels'
+pattern): `floorAt` answers the floor of the level the visitor is on, so a floor overhead is
+never stepped onto, and `clamp` keeps every move, however long the frame, on walkable cells and
+across no wall. `contextFrame` places a plan as `city-context.js` places its building. Wiring it
+into the page at the door is T-4068's.
+
+The slice building's grid is 172 x 632 cells over three levels, about 90 ms to bake and 50 ms
+to walk through from its doors. `tools/test_interiors_walk.mjs` walks the real walker in from
+the street through all 12 rooms, up and down both flights and out of both doors at 390 x 780
+and 1280 x 800, failing if the eye's path or the near plane passes through any wall, glass,
+well, flight, floor or ceiling of the assembled interior; batters it at random sprints in
+frames up to 0.1 s; and reads every layer back through `walkGrid`.
+
+**Not yet walkable throughout.** Of 102 plans sampled across every 1871 kit (6 a kit), 3 have
+rooms or flights a visitor cannot reach; of 408 (24 a kit), 28. The test holds the sample's
+count and must only fall. Each is the planners', not the walk's:
+
+- **Dog-leg halls** (`generate.mjs`, commercial_3 to commercial_6, and some brick rowhouses):
+  every flight stands at one end of the hall in two lanes 0.15 m apart, so an upper flight's
+  foot or head ends on a 0.15 m strip beside the next flight's well.
+- **A door onto a well.** A room's door opens over the high end of a flight's well, leaving
+  0.15-0.2 m of floor beside it (brick rowhouses, mansards).
+- **A garret's well across its standing strip** (`roof.mjs`, timber and brick cottages and
+  houses): the well is cut where the ridge gives standing height, cutting off the rest.
+
+Putting the foot in the contract (a `from` end on each flight) would let the planners state
+the way up rather than the assembler guess it.
+
 ## The 1904 Prairie Avenue houses (T-4100)
 
 The houses the 1904 doors lead into are not kit templates: each K01 frontage house is drawn

@@ -25,6 +25,7 @@ import { layoutRoof } from './roof.mjs';
 import { validatePlan, SCHEMA } from './plan.mjs';
 import { segmentOnEdge, rect, area, interiorPoint } from './geometry.mjs';
 import { hashSeed, rng, flightFor } from './generate.mjs';
+import { sanbornLift } from './sanborn.mjs';
 
 export const GENERATOR = 'house/1';
 const SLAB_M = 0.3;
@@ -358,7 +359,7 @@ function layout(building, t, library, year, seed, { garret = true, roomy = false
  * (id:1, id:2, …) when a plan cannot be laid out or fails its check.
  * Returns { ok, plan, attempts, errors }: errors are the last attempt's when none passed.
  */
-export function generateHousePlan(building, t, library, { year = library.year, tries = 16, sourceIds } = {}) {
+export function generateHousePlan(building, t, library, { year = library.year, tries = 16, sourceIds, sanborn } = {}) {
   if (!plans(t)) return { ok: false, plan: null, attempts: 0, errors: [`${t.id} is not a house`] };
   t = formOf(t, building);   // T-4102: the size variant the town draws it with
   let errors = [];
@@ -369,8 +370,10 @@ export function generateHousePlan(building, t, library, { year = library.year, t
     // half its draws it lays its middle rooms two bays long, where a flight up fits
     const out = layout(building, t, library, year, seed, { garret: k < tries - 1 || tries === 1, roomy: !!t.gable_window && k >= tries / 2 });
     if (!out.plan) { errors = [out.reason]; continue; }
-    const v = validatePlan(out.plan, { openings: out.openings, sourceIds });
-    if (v.ok) return { ok: true, plan: out.plan, attempts: k + 1, errors: [] };
+    // T-4085: with the 1868-9 Sanborn readings' index, a sheet that agrees lifts the plan
+    const plan = sanborn ? sanbornLift(out.plan, building, t, sanborn) : out.plan;
+    const v = validatePlan(plan, { openings: out.openings, sourceIds });
+    if (v.ok) return { ok: true, plan, attempts: k + 1, errors: [] };
     errors = v.errors;
   }
   return { ok: false, plan: null, attempts: tries, errors };

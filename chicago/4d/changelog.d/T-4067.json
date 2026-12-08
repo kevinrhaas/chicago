@@ -1,0 +1,8 @@
+{
+  "title": "Nothing to see yet: building interiors can be walked",
+  "kind": "chore",
+  "items": [
+    "Floors, stairs and landings of a planned interior now carry a visitor, room to room and floor to floor.",
+    "Nowhere too low to stand in can be walked, and every building has a door from the street."
+  ]
+}
