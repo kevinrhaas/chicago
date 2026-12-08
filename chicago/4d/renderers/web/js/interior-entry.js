@@ -1,0 +1,383 @@
+/**
+ * interior-entry.js — the door transition from street to room (T-4068).
+ *
+ * The ticket: "Prefetch at about 40 m; Interact swings the door on its hinges (house-doors.js
+ * pattern); the visitor walks through while exposure and grade ease from street to room over
+ * about a second. No fade, no loading screen." Its acceptance: no frame over the frame-governor
+ * limit during the crossing on the phone profile. The owner, 2026-12-08: every building can be
+ * walked into, and nothing lower than a person stands is walkable.
+ *
+ * Behind `?interiors=1` on the 1871 town until the interiors are signed off (T-4075): without it
+ * nothing here is loaded and the page is what it was.
+ *
+ * HOW IT GOES, a frame at a time (update):
+ *   - PREFETCH. Four times a second the context town's buildings round the visitor are read
+ *     (city-context.js footprintsNear); the nearest one with a planner whose front door is
+ *     within PREFETCH_M (40 m) is prepared on a worker (interiors/lib/entry-job.mjs: its plan,
+ *     its walk, its mesh and its stoop, door.mjs prepareEntry). One job at a time; at most two
+ *     entries held (the one the visitor is in or near, and the next); one the visitor is not
+ *     in is let go past RELEASE_M. When a job lands, its rooms are built (batched.mjs, one
+ *     BatchedMesh per material class) and put in the scene inside the shell, the leaves hung,
+ *     its walk given to the walker, its doors given to Interact, and its footprint taken out of
+ *     the walker's push-out, so its own walls (0.2 m clear, walk.mjs) and its shut doors hold
+ *     the visitor instead. All of it 40 m out, none of it at the door: no job is started and
+ *     nothing is built while the visitor is at a prepared door, on its stoop or inside (busy()).
+ *     A four-bay villa's front door is drawn off its stoop (docs/INTERIORS.md); its back door serves.
+ *   - THE STOOP. A raised floor's door (a mansard's at 1.2-1.3 m) is reached up the steps the
+ *     town draws (door.mjs stoopOf, a port of the generator's entrance()), walked as treads.
+ *   - THE DOOR. The town paints its doors on the front. At each street door of a prepared
+ *     building a leaf is hung on one jamb, and the opening is cut through the paint for the eye:
+ *     a mask the door's size, a couple of centimetres proud of the wall, drawn before everything
+ *     else that is opaque and only into the depth buffer, after the rooms and the leaf; so from
+ *     the street the painted door gives way to the leaf, and the open leaf to the room behind
+ *     it. From inside the mask faces away and is not drawn, and the street is seen through the
+ *     doorway as through any opening. Interact (R) offers Open door and Close door within
+ *     REACH_M; the leaf turns inward through 90 degrees in 1.6 s, house-doors.js's swing. A
+ *     door will not close on a visitor standing in its sweep. Shut, its opening is a wall.
+ *   - THE CROSSING. Stepping off the threshold into a room, the ease runs to 1 over EASE_S (a
+ *     second): world.js setIndoor raises the exposure and lowers the sky's fill; stepping out,
+ *     it runs back. Two uniforms a frame. No fade, no loading screen.
+ *
+ * What a frame of the crossing costs here is one walker step against a 0.05 m grid and the ease:
+ * tools/test_interiors_door.mjs drives the crossing frame by frame and holds that work, at the
+ * phone stand-in's 4x CPU throttle, far under the governor's 18.3 ms budget, and holds every
+ * job and every mesh build to before the visitor is within reach of the door.
+ */
+
+/** The page's switch: `?interiors=1`. */
+export function interiorsWanted(search = globalThis.location?.search ?? '') {
+  try { return new URLSearchParams(search).get('interiors') === '1'; } catch { return false; }
+}
+
+/** How often the town round the visitor is read for a door to prepare (seconds), and how far they move between reads. */
+export const SCAN_S = 0.25;
+export const SCAN_M = 2;
+/** At most this many buildings prepared at once: the one being walked and the next. */
+export const HELD = 2;
+
+// The rooms' finishes as flat colours until T-4063's textures are bound (sRGB, inside each
+// material's albedo band in interiors/materials/library.json).
+const FINISH = {
+  pine_boards: 0xb48d5c, lime_plaster: 0xe2dccd, wallpaper_ground: 0xb5a98f, grained_wood: 0x6e4c30,
+  brick: 0x9a5c46, cast_iron: 0xcac6bc,
+};
+const LEAF_COLOUR = 0x4b3626;
+/** The rooms and the leaves are drawn first, then the door masks, then the town (see the header). */
+export const ROOM_ORDER = -20;
+export const MASK_ORDER = -19;
+/** The mask stands this far proud of the wall's face. */
+const MASK_PROUD_M = 0.02;
+
+/**
+ * Load the interiors' code and data (dev tree: chicago/4d/interiors/ beside data/).
+ * @returns {Promise<{door, job, batched, kit, library}>}
+ */
+export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'context/1871/kit.json', year = 1871 }) {
+  const at = (p) => new URL(p, interiorsBase).href;
+  const json = async (url) => { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw Error(`${r.status} ${url}`); return r.json(); };
+  const [door, job, batched, kit, library] = await Promise.all([
+    import(at('lib/door.mjs')), import(at('lib/entry-job.mjs')), import(at('lib/batched.mjs')),
+    json(new URL(kitPath, dataBase).href), json(at(`library/rooms-${year}.json`)),
+  ]);
+  return { door, job, batched, kit, library };
+}
+
+/**
+ * @param {object} o
+ * @param {object} o.THREE        the three.js namespace
+ * @param {object} o.scene        what the rooms are added to
+ * @param {object} o.walker       walker.js: its subsurface and context footprints are set here
+ * @param {object|function} o.contextCity  city-context.js (footprintsNear(e, n)), or a getter for
+ *                                the one in force (a Settings change rebuilds it)
+ * @param {object} [o.interactions] interact.js: each street door is added to it
+ * @param {object} [o.world]      world.js: setIndoor(mix)
+ * @param {object} [o.prior]      the subsurface already there (the tunnels'), asked after the rooms
+ * @param {object} o.libs         loadInteriorLibs()'s answer (the tests hand theirs in)
+ * @param {(e,n,refY)=>number|null} [o.ground]  the town's own floor (a raised plank walk)
+ * @param {string[]} [o.problems]
+ * @param {(payload)=>Promise} [o.prepare]  the job runner (default: entry-job.mjs prepareOffThread)
+ */
+export function createInteriorEntry({ THREE, scene, walker, contextCity, interactions = null, world = null, prior = null,
+  libs, ground = null, problems = [], prepare = null }) {
+  const { door: D, batched: B, kit, library } = libs;
+  const city = typeof contextCity === 'function' ? contextCity : () => contextCity;
+  const run = prepare ?? libs.job.prepareOffThread;
+  const templates = new Map(kit.templates.map((t) => [t.id, t]));
+  const entries = new Map();           // building id -> entry
+  const failed = new Set();            // building ids whose plan would not prepare
+  let pending = null;                  // { id, promise }
+  let ready = null;                    // a job landed while the visitor was at a door: { r, res }
+  let sinceScan = Infinity, scanAt = null;
+  const crossing = D.createCrossing();
+  let lastMix = 0;
+  const census = { jobs: 0, installed: 0, released: 0, failed: 0, jobMs: [], installMs: [], scans: 0,
+    jobsInReach: 0, installsInReach: 0 };
+  const up = new THREE.Vector3(0, 1, 0);
+  const materials = new Map();
+  const materialFor = (id) => {
+    if (!materials.has(id)) {
+      const m = id === 'glass'
+        ? new THREE.MeshStandardMaterial({ color: 0xcfe2dc, roughness: 0.1, transparent: true, opacity: 0.22, depthWrite: false })
+        : new THREE.MeshStandardMaterial({ color: FINISH[id] ?? 0xb0aaa0, roughness: 0.85 });
+      m.name = `interior_${id}`;
+      materials.set(id, m);
+    }
+    return materials.get(id);
+  };
+  const leafMaterial = new THREE.MeshStandardMaterial({ color: LEAF_COLOUR, roughness: 0.6, name: 'interior_door_leaf' });
+  const maskMaterial = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true, name: 'interior_door_mask' });
+
+  const visitor = () => walker.state;
+  const recordOf = (r) => ({ id: r.id, kit: r.t?.id, e: r.e, n: r.n, width_m: r.w, depth_m: r.d, eave_m: r.h,
+    bearing_deg: r.bearing, base_m: r.base, row: r.row && !Array.isArray(r.row) ? r.row.row : undefined });
+  /** A context row's front door, roughly: the middle of its front wall, half a metre out. */
+  const frontOf = (r) => D.toWorld(D.contextFrame(recordOf(r)), 0, -r.d / 2 - 0.5);
+
+  // --- the walker's view: the rooms first, then whatever was there (the tunnels) -------------
+  const live = () => [...entries.values()];
+  const subsurface = {
+    floorAt(e, n, refY) {
+      for (const x of live()) {
+        if (!x.walk.near(e, n)) continue;
+        const y = x.walk.floorAt(e, n, refY);
+        if (Number.isFinite(y)) return y;
+      }
+      return prior?.floorAt ? prior.floorAt(e, n, refY) : null;
+    },
+    clamp(e, n, refY, radius, e0, n0) {
+      for (const x of live()) {
+        if (!x.walk.near(e, n, 1) && !x.walk.near(e0, n0, 1)) continue;
+        const held = x.walk.clamp(e, n, refY, radius, e0, n0);
+        if (held) return held;
+      }
+      return prior?.clamp ? prior.clamp(e, n, refY, radius, e0, n0) : null;
+    },
+    arrive(e, n) { return prior?.arrive ? prior.arrive(e, n) : null; },
+    eyeCap(e, n, refY) { return prior?.eyeCap ? prior.eyeCap(e, n, refY) : null; },
+  };
+  walker.setSubsurface(subsurface);
+  /** The walker's push-out round the town less the buildings prepared here, whose walls hold instead. */
+  const footprints = (list) => {
+    if (!entries.size || !list?.length) return list;
+    return list.filter((r) => !entries.has(r.id));
+  };
+  const near = (e, n) => city()?.footprintsNear?.(e, n) ?? [];
+  walker.setContextFootprints((e, n) => footprints(near(e, n)));
+
+  // --- choosing the next door ----------------------------------------------------------------
+  function candidates(e, n) {
+    const seen = new Set(), out = [];
+    for (const de of [-D.PREFETCH_M, 0, D.PREFETCH_M]) for (const dn of [-D.PREFETCH_M, 0, D.PREFETCH_M]) {
+      for (const r of near(e + de, n + dn)) {
+        if (seen.has(r) || r.isTree || !r.t || !r.id) continue;
+        seen.add(r);
+        out.push(r);
+      }
+    }
+    return out;
+  }
+  function scan() {
+    census.scans++;
+    const s = visitor();
+    let best = null, bd = D.PREFETCH_M;
+    for (const r of candidates(s.e, s.n)) {
+      if (entries.has(r.id) || failed.has(r.id) || pending?.id === r.id) continue;
+      const t = templates.get(r.t.id);
+      if (!D.enterable(t)) continue;
+      const [fe, fn] = frontOf(r), d = Math.hypot(fe - s.e, fn - s.n);
+      if (d < bd) { bd = d; best = r; }
+    }
+    if (best && !pending && !ready && !busy()) start(best);
+  }
+  function start(r) {
+    const building = recordOf(r), template = templates.get(r.t.id);
+    census.jobs++;
+    if (inReachOf(r)) census.jobsInReach++;
+    const t0 = now();
+    const promise = Promise.resolve().then(() => run({ building, template, library }));
+    pending = { id: r.id, promise };
+    promise.then((res) => {
+      if (pending?.id === r.id) pending = null;
+      census.jobMs.push(now() - t0);
+      if (!res?.ok) { failed.add(r.id); census.failed++; problems.push(`interior ${r.id}: ${(res?.errors ?? []).join('; ')}`); return; }
+      const s = visitor(), [fe, fn] = frontOf(r);
+      if (Math.hypot(fe - s.e, fn - s.n) > D.RELEASE_M) return;
+      // never built while the visitor is crossing a door: it waits for them to step off
+      if (busy()) ready = { r, res };
+      else install(r, res);
+    }, (err) => {
+      if (pending?.id === r.id) pending = null;
+      failed.add(r.id); census.failed++;
+      problems.push(`interior ${r.id}: ${err?.message ?? err}`);
+    });
+  }
+  function inReachOf(r) {
+    const s = visitor(), [fe, fn] = frontOf(r);
+    return Math.hypot(fe - s.e, fn - s.n) <= D.REACH_M + 1;
+  }
+
+  // --- a prepared building, put in the town ---------------------------------------------------
+  function install(r, res) {
+    const t0 = now();
+    if (inReachOf(r)) census.installsInReach++;
+    while (entries.size >= HELD) {
+      const far = farthestFree();
+      if (!far) break;
+      release(far);
+    }
+    const building = recordOf(r);
+    const frame = D.contextFrame(building);
+    const group = new THREE.Group();
+    group.name = `interior:${r.id}`;
+    group.position.set(frame.e, frame.y, -frame.n);
+    group.quaternion.setFromAxisAngle(up, -(building.bearing_deg ?? 0) * Math.PI / 180);
+    const batches = B.toBatchedMeshes(THREE, res.mesh, materialFor);
+    for (const b of batches) { b.renderOrder = ROOM_ORDER; b.castShadow = false; b.receiveShadow = true; group.add(b); }
+    const entry = { id: r.id, r, res, frame, group, batches, doors: new Map(), things: [] };
+    entry.walk = D.entryWalk(res, frame, { isOpen: (id) => entry.doors.get(id)?.isOpen() ?? false, ground });
+    for (const d of res.bake.doors) hang(entry, d);
+    group.updateMatrixWorld(true);
+    scene.add(group);
+    entries.set(r.id, entry);
+    census.installed++;
+    census.installMs.push(now() - t0);
+    return entry;
+  }
+  function hang(entry, d) {
+    const leaf = D.leafOf(entry.res.plan, d);
+    const h = leaf.head - leaf.foot;
+    const geo = new THREE.BoxGeometry(leaf.width, h, D.LEAF_M);
+    geo.translate(leaf.width / 2, h / 2, 0);
+    const mesh = new THREE.Mesh(geo, leafMaterial);
+    mesh.renderOrder = ROOM_ORDER;
+    mesh.name = `interior_leaf:${entry.id}:${d.portal}`;
+    const pivot = new THREE.Object3D();
+    pivot.position.set(leaf.hinge[0], leaf.foot, leaf.hinge[1]);
+    pivot.add(mesh);
+    entry.group.add(pivot);
+    // the opening, cut through the painted door for the eye (see the header)
+    const [a, b] = leaf.edge, n = d.normal, p = MASK_PROUD_M;
+    const v = [[a[0] + n[0] * p, leaf.foot, a[1] + n[1] * p], [b[0] + n[0] * p, leaf.foot, b[1] + n[1] * p],
+      [b[0] + n[0] * p, leaf.head, b[1] + n[1] * p], [a[0] + n[0] * p, leaf.head, a[1] + n[1] * p]];
+    // wound to face out of the building (its front face is the street's side)
+    const L = [b[0] - a[0], b[1] - a[1]], faceOut = (-L[1] * n[0] + L[0] * n[1]) > 0;
+    const order = faceOut ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];
+    const maskGeo = new THREE.BufferGeometry();
+    maskGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(v.flat()), 3));
+    maskGeo.setIndex(order);
+    const mask = new THREE.Mesh(maskGeo, maskMaterial);
+    mask.renderOrder = MASK_ORDER;
+    mask.name = `interior_door_mask:${entry.id}:${d.portal}`;
+    mask.castShadow = false; mask.receiveShadow = false;
+    entry.group.add(mask);
+    const portal = entry.res.plan.portals.find((q) => q.id === d.portal);
+    const side = portal?.exterior?.side;
+    const [me, mn] = D.toWorld(entry.frame, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+    const thing = {
+      id: `interior:${entry.id}:${d.portal}`, kind: 'door', name: side === 0 ? 'Front door' : side === 1 ? 'Back door' : 'Door',
+      states: ['closed', 'open'], state: 'closed', at: [me, mn], reach: D.REACH_M, swing: 0,
+      actions: {
+        closed: [{ id: 'open', label: 'Open door', to: 'open',
+          steps: [{ label: 'Opening', seconds: D.SWING_S, run: (t) => setSwing(t) }] }],
+        open: [{ id: 'close', label: 'Close door', to: 'closed',
+          refuse: () => (inSweep() ? 'Step out of the doorway first' : null),
+          steps: [{ label: 'Closing', seconds: D.SWING_S, run: (t) => setSwing(1 - t) }] }],
+      },
+    };
+    function setSwing(t) {
+      thing.swing = t;
+      const [dx, dz] = leaf.pose(D.eased(t));
+      pivot.rotation.y = Math.atan2(-dz, dx);
+      pivot.updateMatrixWorld(true);
+    }
+    /** The visitor within the leaf's sweep, on the room's side of the door. */
+    function inSweep() {
+      const s = visitor(), [x, z] = D.toPlan(entry.frame, s.e, s.n);
+      const dx = x - leaf.hinge[0], dz = z - leaf.hinge[1];
+      return Math.hypot(dx, dz) < leaf.width + 0.35 && dx * leaf.inward[0] + dz * leaf.inward[1] > -0.35;
+    }
+    setSwing(0);
+    const isOpen = () => thing.state === 'open' && !thing.running;
+    entry.doors.set(d.portal, { thing, isOpen, setSwing, leaf, pivot, mask });
+    if (interactions) { interactions.add(thing); entry.things.push(thing.id); }
+  }
+  /** Whether the visitor is on a prepared building's floors (its rooms, its threshold) or its stoop. */
+  function holds(x) {
+    const s = visitor();
+    return !!x.walk.standAt(s.e, s.n, s.groundY) || x.walk.treadAt(...D.toPlan(x.frame, s.e, s.n)) !== null;
+  }
+  /**
+   * Whether the visitor is at a prepared building's door, on its stoop or inside it: no job is
+   * started and nothing is built then, so the crossing's frames carry nothing but the walk.
+   */
+  function busy() {
+    const s = visitor();
+    for (const x of live()) {
+      if (holds(x)) return true;
+      for (const d of x.doors.values()) if (Math.hypot(d.thing.at[0] - s.e, d.thing.at[1] - s.n) < D.REACH_M + 2) return true;
+    }
+    return false;
+  }
+  function farthestFree() {
+    const s = visitor();
+    let best = null, bd = -1;
+    for (const x of live()) {
+      if (holds(x)) continue;
+      const [fe, fn] = frontOf(x.r), d = Math.hypot(fe - s.e, fn - s.n);
+      if (d > bd) { bd = d; best = x; }
+    }
+    return best;
+  }
+  function release(x) {
+    entries.delete(x.id);
+    scene.remove(x.group);
+    x.group.traverse((o) => { if (o.geometry) o.geometry.dispose?.(); if (o.isBatchedMesh) o.dispose?.(); });
+    for (const id of x.things) interactions?.remove(id);
+    census.released++;
+  }
+
+  const now = () => (globalThis.performance?.now ? performance.now() : Date.now());
+
+  return {
+    census, entries, crossing, subsurface, footprints,
+    get pending() { return pending?.promise ?? null; },
+    /** Read the town round the visitor now (the tests; update() does it on its own clock). */
+    scan,
+    /** One frame: choose and prepare, let go, and ease the crossing. */
+    update(dt) {
+      const s = visitor();
+      sinceScan += Math.max(0, dt);
+      if (sinceScan >= SCAN_S || !scanAt || Math.hypot(s.e - scanAt[0], s.n - scanAt[1]) >= SCAN_M) {
+        sinceScan = 0; scanAt = [s.e, s.n];
+        if (ready && !busy()) {
+          const { r, res } = ready, [fe, fn] = frontOf(r);
+          ready = null;
+          if (Math.hypot(fe - s.e, fn - s.n) <= D.RELEASE_M && !entries.has(r.id)) install(r, res);
+        }
+        scan();
+        for (const x of live()) {
+          if (holds(x)) continue;
+          const [fe, fn] = frontOf(x.r);
+          if (Math.hypot(fe - s.e, fn - s.n) > D.RELEASE_M) release(x);
+        }
+      }
+      let inside = false;
+      if (!s.flying) for (const x of live()) if (D.inRoom(x.res, x.frame, s.e, s.n, s.groundY)) { inside = true; break; }
+      const mix = crossing.update(dt, inside);
+      if (mix !== lastMix) { lastMix = mix; world?.setIndoor?.(mix); }
+      return mix;
+    },
+    /** The street doors of the prepared buildings: { id (interact), building, portal, state, swing }. */
+    doors() {
+      const out = [];
+      for (const x of live()) for (const [portal, d] of x.doors) out.push({ id: d.thing.id, building: x.id, portal, state: d.thing.state, swing: d.thing.swing });
+      return out;
+    },
+    dispose() {
+      for (const x of live()) release(x);
+      walker.setSubsurface(prior);
+      walker.setContextFootprints((e, n) => near(e, n));
+      world?.setIndoor?.(0);
+    },
+  };
+}

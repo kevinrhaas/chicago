@@ -9739,6 +9739,10 @@ step "Indoor critic anchors stand in the slice and every reference picture carri
 # building's rooms and flights at 390 x 780 and 1280 x 800 through no wall, nothing too low walked.
 step "A plan's floors and stairs are walked room to room and floor to floor, through no wall (T-4067)" \
   node --test tools/test_interiors_walk.mjs
+# T-4068: the door transition: a building prepared on a worker 40 m out, its stoop climbed, its
+# leaf swung by Interact, the exposure eased street to room in a second, every crossing frame light.
+step "From the street up the stoop, through the door and into the room, every frame light (T-4068)" \
+  node --test tools/test_interiors_door.mjs
 # T-4100: every 1904 Prairie Avenue K01 house is read from its generator into a shell and
 # planned with its census; the houses that cannot be planned as drawn are named.
 step "Every 1904 Prairie Avenue house walks inside with its census (T-4100)" \

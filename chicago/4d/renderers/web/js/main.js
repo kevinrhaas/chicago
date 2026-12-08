@@ -2957,6 +2957,21 @@ async function boot() {
       }
     } catch (error) { problems.push(`tunnels: ${error.message}`); }
   }
+  // T-4068: the door transition from street to room, behind `?interiors=1` on the 1871 town until
+  // the interiors are signed off (T-4075): a door within 40 m is prepared on a worker, its stoop is
+  // walked, Interact swings its leaf, and the exposure eases from street to room as the visitor
+  // crosses (interior-entry.js). The rooms are walked first, then the tunnels.
+  api.interiorEntry = null;
+  if (String(YEAR) === '1871' && new URLSearchParams(location.search).get('interiors') === '1') {
+    try {
+      const { createInteriorEntry, loadInteriorLibs } = await import('./interior-entry.js');
+      const libs = await loadInteriorLibs({ interiorsBase: new URL('../interiors/', bases.dataBase),
+        dataBase: layerBase('context') ?? bases.dataBase, kitPath: contextCity.doc?.kit_definition ?? 'context/1871/kit.json' });
+      api.interiorEntry = createInteriorEntry({ THREE, scene: scene3d, walker, contextCity: () => contextCity,
+        interactions, world, prior: api.tunnels1871?.walk ?? null, libs, problems,
+        ground: (e, n, refY) => contextCity.floorHeight?.(e, n, refY) ?? null });
+    } catch (error) { problems.push(`interiors: ${error.message}`); }
+  }
   walker.resettle();
   const streetTrees = await createStreetTrees({
     dataBase: layerBase('street_trees'), sceneId: loaded.scene.id ?? YEAR, terrain, confidence,
@@ -10967,6 +10982,8 @@ async function boot() {
     vessels.update(visualDt, camera);
     // T-3887: the tunnels' lamps, the shafts' cages and the tunnel railway's car.
     api.tunnels1871?.update(visualDt, camera);
+    // T-4068: the doors round the visitor prepared, and the crossing's ease (behind ?interiors=1).
+    api.interiorEntry?.update(visualDt);
     if (api.pilot?.hold(walker, WALK)) visitorCarried = true;
     // T-3560: every saddle horse near the visitor; the one ridden carries the eye.
     api.riding?.update(visualDt, camera.position, { paused: animationHold || gateOpen || document.hidden });
