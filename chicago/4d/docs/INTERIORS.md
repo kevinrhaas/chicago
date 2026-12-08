@@ -476,7 +476,7 @@ street door gets a 0.6 m landing outside at its room's floor.
 pattern): `floorAt` answers the floor of the level the visitor is on, so a floor overhead is
 never stepped onto, and `clamp` keeps every move, however long the frame, on walkable cells and
 across no wall. `contextFrame` places a plan as `city-context.js` places its building. Wiring it
-into the page at the door is T-4068's.
+into the page at the door is T-4068's (below).
 
 The slice building's grid is 172 x 632 cells over three levels, about 90 ms to bake and 50 ms
 to walk through from its doors. `tools/test_interiors_walk.mjs` walks the real walker in from
@@ -555,6 +555,50 @@ as before, checked with a bake of its own.
 **Open.** The 1833 ordinance has wooden buildings heated by stoves, while the 1835 library
 names fireplaces for some rooms; the kit keeps the library's rooms and gives 1835 stove groups
 the ordinance as their basis.
+## The door transition (T-4068)
+
+The ticket: "Prefetch at about 40 m; Interact swings the door on its hinges (house-doors.js
+pattern); the visitor walks through while exposure and grade ease from street to room over
+about a second. No fade, no loading screen." On the 1871 town behind `?interiors=1` until the
+interiors are signed off (T-4075); without it nothing loads and the page is what it was.
+
+- **Prefetch.** `renderers/web/js/interior-entry.js` reads the context town round the visitor
+  four times a second; the nearest building with a planner whose front door is within 40 m is
+  prepared on a worker (`interiors/lib/entry-job.mjs`, `entry-worker.mjs`, falling back to the
+  main thread as `assemble-job.mjs` does): its plan, walk, mesh and stoop in one job
+  (`door.mjs prepareEntry`). At most two are held; one the visitor is not in is let go past 60 m.
+  No job starts and nothing is built while the visitor is at a prepared door, on its stoop or
+  inside, so the crossing's frames carry only the walk.
+- **The stoop.** `door.mjs stoopOf` ports `entrance()` in `generators/city_context_emit.py`,
+  front and back, scaled as the town scales the building, so the walker climbs the treads it
+  sees to a raised floor (a mansard's at 1.2-1.3 m).
+- **The door.** A leaf hangs on one jamb of each street door (ours: nothing records which) and
+  Interact swings it inward through 90 degrees in 1.6 s; it will not close on a visitor in its
+  sweep, and shut it is a wall held 0.2 m off from either side. The town paints its doors on the
+  front, so a mask the door's size, 2 cm proud of the wall, is drawn into the depth buffer only,
+  after the rooms and the leaf and before the town: from the street the painted door gives way to
+  the leaf and the open leaf to the room. From inside it faces away and is not drawn. The
+  building's own footprint leaves the walker's push-out while it is prepared; its walls hold.
+- **The ease.** Stepping off the threshold into a room, `world.js setIndoor` runs from 0 to 1 over
+  a second (and back on the way out): the exposure rises 0.75 stops and the sky's fill falls to
+  0.6, so a room keeps about its light while the street seen back through the door reads
+  brighter. Ours, not a record; 0 is the calibrated frame exactly.
+
+`tools/test_interiors_door.mjs` holds the stoop to the generator's boxes, walks the real walker
+from the street to every street door of two buildings of every 1871 kit, held at the shut leaf,
+in through the open one and back down, and drives the crossing through the page's own module at
+a walking pace: prepared 40 m out, nothing prepared or built near the door, the leaf open in
+1.6 s, the ease a second long. At 2026-12-08 the crossing's own work in a frame (the walker's
+step, the module and Interact) is under 0.2 ms at the phone stand-in's 4x CPU throttle against
+the frame governor's 18.3 ms budget; the build 40 m out is about 4 ms at 4x warm and up to about 20 ms the
+first time (three's first BatchedMesh), outside the crossing, and the job, 25-90 ms
+here, is the worker's. The GPU's share of those frames is not measured here (no browser).
+
+**A door off its stoop.** A four-bay villa (`villa_hip` at 8 m wide and over, 223 of the town's
+257) has its front door drawn in its third bay and its stoop under the middle of the front, so
+the door stands over no landing and cannot be climbed to; its back door takes the visitor in.
+The test names it and lets no other kind through; centring the stoop under the door is the
+generator's to do.
 
 ## The 1904 Prairie Avenue houses (T-4100)
 
@@ -646,3 +690,41 @@ district draft draws no door on its walls. The 1904 anachronism list
 (`interiors/anachronisms/1904.json`) keeps out fluorescent tubes, television, radio sets,
 electric vacuum cleaners and Bakelite, each dated by a patent read on Google Patents; no
 style after 1904 is listed yet, for want of a source read that dates one.
+
+## Judging a room (T-4061)
+
+Interiors are judged as the street is (RENDERING.md § 0 and G0): an independent critic scores
+fixed camera anchors 1-10 on the same eight axes against a reference set, with a written
+justification for every score and a specific fix for every axis under 8; a pass is a mean of
+at least 8.0 with no axis under 7, in at most four iterations. `interiors/lib/critic.mjs` holds
+the axes, each with what it asks of a room (atmosphere indoors is the depth of a deep shop and
+the street bright through its glass, not fog).
+
+- **Anchors.** `interiors/critic/anchors-1871.json` stands six cameras in the slice building
+  (`context1871_core_0108_006_n_r03`) in its plan's frame (`at` = [x, z]; `yaw_deg` 0 looks at
+  the front wall, 90 toward +X; eye 1.6 m): the sales room from the street door and toward its
+  glass, the back store, the first-floor stair hall and front office, and the second-floor rooms
+  through their sliding doors. Each is checked against the generated plan: inside its room,
+  0.4 m clear of every wall, off every flight and well, 0.2 m of headroom over the eye, and a
+  view at least 2 m deep, followed through open portals until a wall, a closed door or glass
+  stops it. Together they stand on every storey and in daylight. `anchorPose` carries an anchor
+  into the town's frame by the building's placement, as `city-context.js` places the building.
+- **References.** `interiors/critic/references-1871.json` names each picture by its source
+  record (T-4058), which carries its rights status: Leslie's 1866 engraving of Crosby's Opera
+  House under gas, and the interior plates of Cummings and Miller (1865), Woodward (1869),
+  Bicknell (1872), Vaux (1857) and Beecher and Stowe (1869). A picture is looked at, never
+  sampled, and none is committed: each is viewed where its record says. Only a picture whose
+  rights allow it is put before the critic; the Clarke House booklet's photographs of restored
+  rooms (rights unread) are kept out with their question for the owner. No present-day
+  photograph of a surviving room is in the set yet.
+- **The sheet.** `node tools/critic_interiors.mjs --out DIR` prints each anchor's pose and what
+  the plan says it sees, and writes a blank sheet: every anchor, all eight axes, its readings
+  and its references. `--score FILE` refuses a sheet that misses an axis, a justification, a
+  fix under 8 or the frame scored, whose critic wrote code under review, or that judged another
+  plan, and prints the verdict. `tools/test_interiors_critic.mjs` holds all of it, on the slice
+  as it stands: empty, no furnishing yet (T-4073).
+
+No frame has been captured or scored yet: the interiors are not drawn in the town until they
+can be walked (T-4067), and the scored pass is T-4075's. A pose gives `local_e`, `local_n` and a
+compass yaw as `tools/critic_shots.mjs` stands its sweep stations, and the eye's height above the
+building's base, for a walker that stands on interior floors.
