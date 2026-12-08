@@ -21,11 +21,13 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { generatePlan } from '../interiors/lib/generate.mjs';
+import { formOf } from '../interiors/lib/exterior.mjs';
+import { finishesOf } from '../interiors/lib/assemble.mjs';
 import { validatePlan } from '../interiors/lib/plan.mjs';
 import { strictlyInside } from '../interiors/lib/geometry.mjs';
 import {
   AXES, AXIS_IDS, PROTOCOL, checkAnchors, checkReferences, anchorPose, sightline, blankScoresheet,
-  checkScoresheet, verdict,
+  checkScoresheet, verdict, windowViews,
 } from '../interiors/lib/critic.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -109,6 +111,28 @@ test('every indoor anchor stands in the empty slice interior and looks into it',
   // Seeing from one room into the next (T-4069's acceptance) is among the views judged.
   assert.ok(c.anchors.some((a) => a.readings.sight.rooms.length > 1), 'no anchor looks through a portal into another room');
   assert.ok(c.anchors.some((a) => a.readings.sight.ends === 'window'), 'no anchor looks at a window');
+});
+
+test('every window of the slice is seen from an anchor and reads alike from the street and the room (T-4071)', () => {
+  const template = formOf(kit.templates.find((t) => t.id === building.kit), building);
+  const views = windowViews(plan, template, finishesOf(library));
+  assert.equal(views.length, plan.portals.filter((p) => p.kind === 'window' && p.rooms.includes('outside')).length);
+  const c = checkAnchors(plan, anchorsDoc, references, { views });
+  assert.deepEqual(c.errors, []);
+  console.log('\nwindow  room          street cell      head       lights  inside: panes  dressing   seen from');
+  for (const v of views) {
+    assert.ok(v.agree, `${v.portal}: ${v.differs.join('; ')}`);
+    const from = c.anchors.filter((a) => a.readings.seen_windows.some((w) => w.portal === v.portal)).map((a) => a.id);
+    console.log(`${v.portal.padEnd(7)} ${v.room.padEnd(13)} ${v.street.cell.padEnd(16)} ${v.street.head.padEnd(10)} ${v.street.lights.join('x').padEnd(7)} `
+      + `${String(v.inside.panes).padStart(13)}  ${(v.inside.dressed.join(',') || '-').padEnd(10)} ${from.join(', ')}`);
+  }
+  // a window no anchor sees, or one that reads otherwise inside than out, is refused
+  const fewer = clone(anchorsDoc);
+  fewer.anchors = fewer.anchors.filter((a) => a.id !== 'loft_second');
+  assert.match(checkAnchors(plan, fewer, references, { views }).errors.join('\n'), /window p28 \(f2_back\) is seen from no anchor/);
+  const off = clone(views);
+  off[0].inside.lights = [1, 1]; off[0].agree = false; off[0].differs = ['its lights are 2,1 outside, 1,1 inside'];
+  assert.match(checkAnchors(plan, anchorsDoc, references, { views: off }).errors.join('\n'), /window p13 \(g_sales\) reads differently/);
 });
 
 test('an anchor that cannot stand or sees nothing is refused, with a sentence naming it', () => {

@@ -14,10 +14,18 @@
 // with all eight axes at every anchor, and checks a filled sheet against the protocol. The
 // scores are an independent critic's, written into the sheet.
 //
-// Pure: no file access, no dependencies but the plan geometry.
+// T-4071: each window is read from both sides. windowViews() sets the window the street sees
+// (the opening the town paints, exterior.mjs) beside the window assembled inside (assemble.mjs),
+// and checkAnchors, handed them, lists at each anchor the windows of the rooms it stands in and
+// looks into, and refuses a set of anchors that leaves a window of the plan unseen, or a window
+// whose two sides do not agree.
+//
+// Pure: no file access, no dependencies but the plan geometry, the outside and the assembler.
 
 import { strictlyInside, onSegment, area } from './geometry.mjs';
 import { PORTALS } from './plan.mjs';
+import { exteriorOpenings } from './exterior.mjs';
+import { assembleInterior } from './assemble.mjs';
 
 export const ANCHORS_SCHEMA = 'interior-critic-anchors/1';
 export const REFERENCES_SCHEMA = 'interior-critic-references/1';
@@ -128,11 +136,57 @@ function windowsOf(plan, roomId) {
   return { count: w.length, glass_m2: round(glass) };
 }
 
+/** How near the two sides of a window must agree (m): the plan's millimetre rounding, twice. */
+export const WINDOW_AGREE_M = 0.002;
+
+/**
+ * T-4071: every window of a plan to the street, from both sides. `template` is the building's
+ * kit form (exterior.mjs formOf), `finishes` the room library's (assemble.mjs finishesOf); a
+ * plan already furnished dresses its windows round its furniture. Answers one entry a window:
+ * { portal, room, street, inside, agree, differs }: `street` the opening the town paints (its
+ * cell, edge, sill, crown, head, lights and meeting rail), `inside` the window assembled in the
+ * room (the same, with the panes its bars make and its dressing).
+ */
+export function windowViews(plan, template, finishes = {}) {
+  const ex = exteriorOpenings(template, { ...plan.footprint, attached: !!plan.attached }).openings;
+  const mesh = assembleInterior({ plan, template, finishes });
+  const out = [];
+  for (const p of plan.portals) {
+    if (p.kind !== 'window' || !p.rooms.includes('outside')) continue;
+    const o = p.exterior && ex.find((q) => q.side === p.exterior.side && q.floor === p.exterior.floor && q.bay === p.exterior.bay);
+    const g = o?.glazing;
+    const street = o ? {
+      side: o.side, floor: o.floor, bay: o.bay, cell: `${template.material}_${o.kind}`, edge: o.edge, sill_m: o.sill_m,
+      crown_m: o.head_m, head: g?.head ?? null, lights: g?.lights ?? null, meeting: g?.meeting ?? null,
+    } : null;
+    const w = mesh.windows.find((q) => q.portal === p.id);
+    const inside = w ? { edge: w.edge, sill_m: w.sill_m, crown_m: w.crown_m, head: w.head, lights: w.lights, meeting: w.meeting,
+      panes: w.panes, dressed: w.dressed.map((d) => d.kind) } : null;
+    const differs = [];
+    if (!street) differs.push('no opening is drawn outside');
+    if (!inside) differs.push('no window is drawn inside');
+    if (street && inside) {
+      const near = (a, b) => Math.abs(a - b) <= WINDOW_AGREE_M;
+      const sameEdge = [0, 1].some((f) => [0, 1].every((k) => near(street.edge[k][0], inside.edge[k ^ f][0]) && near(street.edge[k][1], inside.edge[k ^ f][1])));
+      if (!sameEdge) differs.push(`its edge is [${street.edge.join(' ')}] outside, [${inside.edge.join(' ')}] inside`);
+      if (!near(street.sill_m, inside.sill_m)) differs.push(`its sill is ${street.sill_m} m outside, ${inside.sill_m} m inside`);
+      if (!near(street.crown_m, inside.crown_m)) differs.push(`its head is ${street.crown_m} m outside, ${inside.crown_m} m inside`);
+      if (street.head !== inside.head) differs.push(`its head is ${street.head} outside, ${inside.head} inside`);
+      if (JSON.stringify(street.lights) !== JSON.stringify(inside.lights)) differs.push(`its lights are ${street.lights} outside, ${inside.lights} inside`);
+      if (inside.panes !== (inside.lights?.[0] ?? 1) * (inside.lights?.[1] ?? 1)) differs.push(`its bars make ${inside.panes} panes, not ${inside.lights}`);
+      if (street.meeting !== inside.meeting) differs.push(`a meeting rail ${street.meeting ? 'outside' : 'inside'} only`);
+    }
+    out.push({ portal: p.id, room: p.rooms.find((r) => r !== 'outside'), street, inside, agree: !differs.length, differs });
+  }
+  return out;
+}
+
 /**
  * Check one anchor against the plan it stands in. Returns a list of faults, each a sentence
- * naming the anchor, and the anchor's readings when it stands.
+ * naming the anchor, and the anchor's readings when it stands. `views` (windowViews), when
+ * given, adds the windows of the rooms the anchor stands in and looks into, from both sides.
  */
-export function checkAnchor(plan, anchor, eyeM) {
+export function checkAnchor(plan, anchor, eyeM, views = null) {
   const E = []; const id = `anchor ${anchor?.id ?? '?'}`;
   if (!anchor || typeof anchor.id !== 'string' || !anchor.id) return { errors: ['an anchor has no id'] };
   const room = plan.rooms.find((r) => r.id === anchor.room);
@@ -178,6 +232,8 @@ export function checkAnchor(plan, anchor, eyeM) {
     nearest_wall_m: round(near),
     sight: sight && { depth_m: round(sight.depth_m), rooms: sight.rooms, ends: sight.ends },
     windows: windowsOf(plan, room.id),
+    ...(views ? { seen_windows: views.filter((v) => v.room === room.id || sight?.rooms.includes(v.room))
+      .map((v) => ({ portal: v.portal, room: v.room, street: v.street, inside: v.inside, agree: v.agree })) } : {}),
     lamps: lamps.length,
     lamp_kinds: [...new Set(lamps.map((l) => l.kind))].sort(),
     furnished_slots: (plan.slots ?? []).filter((s) => s.room === room.id).length,
@@ -190,7 +246,7 @@ export function checkAnchor(plan, anchor, eyeM) {
  * whole must stand on every level of the plan, give at least one view out through glass (the
  * light an interior is judged in), and name references that the reference set holds.
  */
-export function checkAnchors(plan, doc, references) {
+export function checkAnchors(plan, doc, references, { views = null } = {}) {
   const E = [];
   if (doc?.schema !== ANCHORS_SCHEMA) E.push(`anchors: schema must be "${ANCHORS_SCHEMA}"`);
   if (doc?.building !== plan.building) E.push(`anchors: written for ${doc?.building}, the plan is of ${plan.building}`);
@@ -207,7 +263,7 @@ export function checkAnchors(plan, doc, references) {
     if (typeof a.label !== 'string' || !a.label) E.push(`anchor ${a.id}: needs a label`);
     if (!Array.isArray(a.references) || !a.references.length) E.push(`anchor ${a.id}: names no reference to be judged against`);
     for (const r of a.references ?? []) if (!refIds.has(r)) E.push(`anchor ${a.id}: reference "${r}" is not in the reference set`);
-    const c = checkAnchor(plan, a, doc.eye_m);
+    const c = checkAnchor(plan, a, doc.eye_m, views);
     E.push(...c.errors);
     if (c.readings) out.push({ id: a.id, readings: c.readings });
   }
@@ -216,6 +272,13 @@ export function checkAnchors(plan, doc, references) {
   }
   if (out.length && !out.some((o) => o.readings.sight?.ends === 'window' || o.readings.windows.count > 0)) {
     E.push('anchors: no anchor stands in a room with a window; an interior is judged in its daylight');
+  }
+  // T-4071: every window to the street is seen from an anchor, and reads alike from both sides
+  for (const v of views ?? []) {
+    if (!v.agree) E.push(`window ${v.portal} (${v.room}) reads differently from the street and the room: ${v.differs.join('; ')}`);
+    if (!out.some((o) => o.readings.seen_windows?.some((w) => w.portal === v.portal))) {
+      E.push(`window ${v.portal} (${v.room}) is seen from no anchor: stand one in its room or looking into it`);
+    }
   }
   return { ok: E.length === 0, errors: E, anchors: out };
 }

@@ -111,17 +111,64 @@ export function drawnHead(kind, head, storey) {
 // Opening sizes inside each bay at the template's own size: width (m), sill and head above
 // the storey's floor (m). A building is drawn as its template instanced and scaled to its own
 // width, depth and eave (city-context.js), so its openings are these, scaled the same way.
-// The shop glass and the shop door fill the bay between its pilasters (0.17 m each side), as
-// city_context_emit.py draws the storefront and the door in its recessed entry.
+// A window and a shop's glass (`glass`) are the glass their cell paints (T-4071, glassOf below).
 const SIZE = {
-  window: { w: 1.0, sill: 0.85, head: 2.55, portal: 'window' },
-  window2: { w: 1.0, sill: 0.85, head: 2.55, portal: 'window' },
+  window: { glass: true, portal: 'window' },
+  window2: { glass: true, portal: 'window' },
   door: { w: 1.1, sill: 0, head: 2.45, portal: 'street_door' },
   loading: { w: 1.8, sill: 0, head: 2.6, portal: 'street_door' },
   hoist: { w: 1.4, sill: 0, head: 2.3, portal: 'hoist_door' },
-  shop: { w: null, sill: 0.45, head: null, portal: 'window' },
+  shop: { glass: true, portal: 'window' },
 };
 const PILASTERS_M = 0.34;
+
+// --- T-4071: the glass the town paints ------------------------------------------------------
+// A window is drawn as a picture in its bay's atlas cell (make_atlas, front_cell,
+// italianate_window and italianate_shop in generators/city_context_emit.py), and the face of
+// the bay shows the whole cell less its gutter (Mesh.face: GUTTER of the cell each side). So
+// the opening a visitor sees from the street is the painted glass, in the bay's own width and
+// its storey's own height. These are those pictures' glass, in pixels of the DRAW_TILE (128 px)
+// they are drawn at: `x` the jambs [left, right) as the face runs from the bay's start, `top`
+// the crown (the highest glass), `spring` where an arched head springs (the top of the square
+// part), `sill` the foot of the glass, all from the cell's top; `head` its form; `lights` the
+// panes across and up, as the sash bars are drawn; `meeting` where the bar at mid-height is the
+// thicker meeting rail of a double-hung sash. tools/test_interiors_windows.mjs draws each cell
+// with the generator's own code and holds these to the glass it paints.
+export const DRAW_TILE = 128;
+export const GUTTER = 0.015;
+export const GLASS_PX = {
+  window: {
+    brick: { x: [37, 92], top: 19, spring: 26, sill: 101, head: 'segmental', lights: [2, 2], meeting: true },
+    stone: { x: [37, 92], top: 19, spring: 26, sill: 101, head: 'segmental', lights: [2, 2], meeting: true },
+    timber: { x: [37, 92], top: 26, spring: 26, sill: 101, head: 'flat', lights: [2, 2], meeting: false },
+    weathered: { x: [37, 92], top: 26, spring: 26, sill: 101, head: 'flat', lights: [2, 2], meeting: false },
+  },
+  window2: {
+    brick: { x: [38, 91], top: 33, spring: 33, sill: 103, head: 'flat', lights: [2, 2], meeting: true },
+    stone: { x: [40, 89], top: 14, spring: 38, sill: 103, head: 'round', lights: [2, 2], meeting: true },
+    timber: { x: [44, 85], top: 28, spring: 28, sill: 101, head: 'flat', lights: [3, 4], meeting: true },
+    weathered: { x: [44, 85], top: 41, spring: 41, sill: 83, head: 'flat', lights: [2, 2], meeting: false },
+  },
+  shop: {
+    brick: { x: [9, 119], top: 31, spring: 31, sill: 106, head: 'flat', lights: [2, 1], meeting: false },
+    stone: { x: [9, 119], top: 31, spring: 31, sill: 106, head: 'flat', lights: [2, 1], meeting: false },
+    timber: { x: [15, 114], top: 26, spring: 26, sill: 117, head: 'flat', lights: [2, 2], meeting: false },
+    weathered: { x: [15, 114], top: 26, spring: 26, sill: 117, head: 'flat', lights: [2, 2], meeting: false },
+  },
+};
+/** A pixel row or column of the cell to the fraction of the face it falls at (0 at the cell's left or top). */
+const faceAt = (px) => (px / DRAW_TILE - GUTTER) / (1 - 2 * GUTTER);
+/**
+ * The painted glass of a `window`, `window2` or `shop` cell for a template's family, as
+ * fractions of its face: { x0, x1 } along the face from the bay's start, { sill, spring, head }
+ * up it from the foot; with the head's form, lights and meeting rail. Null for any other cell.
+ */
+export function glassOf(t, kind) {
+  const g = GLASS_PX[kind]?.[t.material];
+  if (!g) return null;
+  return { x0: faceAt(g.x[0]), x1: faceAt(g.x[1]), sill: 1 - faceAt(g.sill), spring: 1 - faceAt(g.spring), head: 1 - faceAt(g.top),
+    form: g.head, lights: g.lights, meeting: g.meeting };
+}
 
 /**
  * Every opening of a building's walls, storey by storey, in the building's own frame.
@@ -147,24 +194,29 @@ export function exteriorOpenings(t, { width_m, depth_m, eave_m, attached = false
         const kind = bayKind(t, side, floor, bay, cols);
         const size = SIZE[kind];
         const bw = Math.hypot(q[0] - p[0], q[1] - p[1]);
-        const storefront = t.shop && side === 0 && floor === 0;
-        const ow = storefront ? Math.max(0.6, bw - PILASTERS_M) : Math.min(size.w, bw - 0.3);
-        const f = (bw - ow) / 2 / bw;
-        const edge = [
-          [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f],
-          [p[0] + (q[0] - p[0]) * (1 - f), p[1] + (q[1] - p[1]) * (1 - f)],
-        ].map(([x, z]) => [round(x * sx), round(z * sz)]);
         const blind = attached && side >= 2;
-        const head = storefront ? storey - 0.4
-          : (floor === 0 && DOOR_CELL[kind] && !t.shop) ? drawnHead(kind, size.head, storey)
-            : (size.head ?? Math.min(storey - 0.45, 3.6));
-        out.push({
+        // T-4071: a window, and a shop's glass, is the glass its cell paints (glassOf)
+        const glass = size.glass ? glassOf(t, kind) : null;
+        // the shop door fills its bay between the pilasters, in its recessed entry under the
+        // storefront's cornice, as city_context_emit.py draws it
+        const storefront = t.shop && side === 0 && floor === 0;
+        const ow = storefront ? Math.max(0.6, bw - PILASTERS_M) : Math.min(size.w ?? 0, bw - 0.3);
+        const [f0, f1] = glass ? [glass.x0, glass.x1] : [(bw - ow) / 2 / bw, 1 - (bw - ow) / 2 / bw];
+        const edge = [
+          [p[0] + (q[0] - p[0]) * f0, p[1] + (q[1] - p[1]) * f0],
+          [p[0] + (q[0] - p[0]) * f1, p[1] + (q[1] - p[1]) * f1],
+        ].map(([x, z]) => [round(x * sx), round(z * sz)]);
+        const head = glass ? glass.head * storey : storefront ? storey - 0.4
+          : (floor === 0 && DOOR_CELL[kind] && !t.shop) ? drawnHead(kind, size.head, storey) : size.head;
+        const o = {
           side, floor, bay, kind: blind ? 'blind' : kind,
           portal: blind ? 'blind' : size.portal,
           edge,
-          sill_m: round(size.sill * sy),
+          sill_m: round((glass ? glass.sill * storey : size.sill) * sy),
           head_m: round(head * sy),
-        });
+        };
+        if (glass && !blind) o.glazing = { head: glass.form, spring_m: round(glass.spring * storey * sy), lights: glass.lights, meeting: glass.meeting };
+        out.push(o);
       }
     }
   });
@@ -225,8 +277,6 @@ export function dormers(t) {
   }));
 }
 
-// The window cell's glass, as fractions of the face it is drawn on (front_cell, "window").
-const GLASS = { x: [0.29, 0.71], top: 0.20, bottom: 0.78 };
 
 /**
  * The openings drawn in the roof: a mansard's dormer windows and a cottage's gable window
@@ -237,14 +287,17 @@ const GLASS = { x: [0.29, 0.71], top: 0.20, bottom: 0.78 };
 export function roofOpenings(t, { width_m, depth_m, eave_m } = {}) {
   const sx = (width_m ?? t.width_m) / t.width_m, sy = (eave_m ?? t.eave_m) / t.eave_m;
   const zf = round(-(depth_m ?? t.depth_m) / 2);
+  // the dormer's face, and the gable window's, show the family's window cell (T-4071: glassOf)
+  const g = glassOf(t, 'window');
   return [...dormers(t), ...gableWindows(t)].map((dm, bay) => {
     const fw = dm.x[1] - dm.x[0], fh = dm.y[1] - dm.y[0];
-    const xa = dm.x[0] + fw * GLASS.x[0], xb = dm.x[0] + fw * GLASS.x[1];
+    const xa = dm.x[0] + fw * g.x0, xb = dm.x[0] + fw * g.x1;
     return {
       side: 0, floor: t.storeys, bay, kind: t.roof === 'mansard' ? 'dormer' : 'gable_window', portal: 'window',
       edge: [[round(xa * sx), zf], [round(xb * sx), zf]],
-      sill_m: round((dm.y[1] - fh * GLASS.bottom - t.eave_m) * sy),
-      head_m: round((dm.y[1] - fh * GLASS.top - t.eave_m) * sy),
+      sill_m: round((dm.y[0] + fh * g.sill - t.eave_m) * sy),
+      head_m: round((dm.y[0] + fh * g.head - t.eave_m) * sy),
+      glazing: { head: g.form, spring_m: round((dm.y[0] + fh * g.spring - t.eave_m) * sy), lights: g.lights, meeting: g.meeting },
     };
   });
 }

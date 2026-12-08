@@ -61,9 +61,13 @@ export const HELD = 2;
 
 // The rooms' finishes as flat colours until T-4063's textures are bound (sRGB, inside each
 // material's albedo band in interiors/materials/library.json).
+// T-4071: `textile` (a window's holland blind and curtains) is not in the material library;
+// it is a flat unbleached linen until a cloth is licensed. Glass stays a flat, faintly green,
+// translucent placeholder: T-4063's glass is pending its licence, and nothing is invented for
+// it, so a window reads from inside by its sash, bars, head and dressing, not by its glass.
 const FINISH = {
   pine_boards: 0xb48d5c, lime_plaster: 0xe2dccd, wallpaper_ground: 0xb5a98f, grained_wood: 0x6e4c30,
-  brick: 0x9a5c46, cast_iron: 0xcac6bc,
+  brick: 0x9a5c46, cast_iron: 0xcac6bc, textile: 0xc8ba9a,
 };
 const LEAF_COLOUR = 0x4b3626;
 /** The rooms and the leaves are drawn first, then the door masks, then the town (see the header). */

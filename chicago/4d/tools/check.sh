@@ -9743,6 +9743,11 @@ step "A plan's floors and stairs are walked room to room and floor to floor, thr
 # walk grid stay clear (every room and flight still reached), every piece graded and sourced.
 step "Every room kind is furnished by rule, routes walked clear, every piece graded (T-4073)" \
   node --test tools/test_interiors_furnish.mjs
+# T-4071: windows from inside: the glass the plan answers is the glass the town paints; every
+# window of the slice is cut, sashed and barred inside where the street sees it; its dressing
+# stands clear of the furniture; the sun through its panes falls in its rooms.
+step "Every window of the slice reads alike from the street and the room, its dressing clear (T-4071)" \
+  node --test tools/test_interiors_windows.mjs
 # T-4074: every room is dressed (textiles, wall pieces, small objects, wear) from the dressing
 # kit: no bare room, the slice's anchor rooms in all four layers, every fitting graded and past
 # the anachronism gate, every route walked as the furnished plan walked it.
