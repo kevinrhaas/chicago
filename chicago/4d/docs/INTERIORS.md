@@ -208,3 +208,47 @@ want of a room below to hold the flight (seven timber_hips, three timber_cottage
 timber_houses). The other 17,535 cottages and timber_hips are drawn with roofs too low to
 stand in: most under 2 m of clear over any strip 0.75 m wide, the rest under 2.25 m at the
 ridge. Raising them is an exterior change. The flat-roofed brick_rowhouse has none.
+
+## The 1835 town and the 1812 fort and settlement (T-4099)
+
+The earlier towns are not built from a kit. Six archetype generators (`frame_dwelling`,
+`frame_storefront`, `frame_tavern`, `log_dwelling`, `outbuilding`, `fort_structure`) draw
+each building from its own record, so the outside is read from them, not ported:
+`tools/interiors_exteriors.py` runs each generator's build without Blender, records every
+door, window, show window and hay door it lays through the openings kit, every gable it
+lays, and the storeys its params state, and writes them in the plan frame to
+`interiors/exteriors/<year>.json` (`--check` says whether the file is current;
+`tools/test_interiors_early.mjs` runs it). A camp, palisade, bridge, pier or haystack is
+named there as no building.
+
+`interiors/lib/early.mjs` plans from that record with the year's room library
+(`interiors/library/rooms-1835.json`, `rooms-1812.json`: candle, whale-oil lamp and
+hearth in 1835; candle and firelight in 1812) and the year's anachronism list (gas, not
+before 1850; kerosene, not before 1854; with 1871's later items). Which rooms a building
+holds comes from its archetype and the record's `function`: a single-pen cabin's one room,
+a hall and parlor, a deep house's front room and kitchen, a centre passage, a store with
+its goods or work room behind and rooms or goods above, a tavern's bar room, dining room
+and kitchen off a passage with chambers above, a fort's row of barrack rooms, officers'
+quarters, guard room, store and blockhouse floors. A partition stands only where it meets
+an outer wall clear of the openings drawn there; a layout that cannot is traded for the
+next simpler one. Every plan is reconstructed, with no sources.
+
+- **Under the roof.** A gable that clears 2.25 m over the top storey gets a garret, as in
+  1871 (T-4082), when a flight fits under 2 m of it; otherwise the roof stays unfloored.
+- **Open to the roof.** A one-storey log house or outbuilding drawn too low to floor a loft
+  over (walls under 2.5 m, or a light or hay door in a gable too low to floor), or whose
+  loft holds no flight, is one level under its gable: its rooms ceiled by the rafters,
+  its gable openings seen from the room below. A frame house with a half storey is not
+  opened this way.
+- **Named, not planned.** A door drawn under 1.9 m (every outbuilding door, 1.88 m; the
+  powder magazines, 1.85 m; the Kinzie stable, 1.77 m); a storey under 2.5 m floor to
+  floor (26 half-storey frame houses, the 1835 officers' quarters, three two-storey
+  log houses of 1812); a wing drawn outside the record's footprint (the h3 boarding
+  houses, the Sauganash, the Green Tree); an L-shaped footprint; the flagstaffs, parades,
+  root cellars, lighthouse and the Lake House frame.
+
+Of 750 buildings read in 1835 (2026-12-08), 566 plan: every storefront, 245 of 272 frame
+houses, 63 of 67 log houses, 104 of 234 outbuildings, 12 of 27 taverns and 7 of 15 fort
+structures; 344 have a garret and 102 are open to the roof. Of 35 in 1812, 18 plan,
+among them the fort's barracks, officers' and commanding officer's quarters and both
+blockhouses, and the Kinzie house.
