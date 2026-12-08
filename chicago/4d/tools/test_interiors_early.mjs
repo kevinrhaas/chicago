@@ -9,9 +9,10 @@
 // anachronism list (interiors/anachronisms/1835.json, 1812.json).
 //
 // Every building of the two scenes is planned or named here with the reason the outside, as
-// drawn, leaves no plan possible (a wing drawn outside the record's footprint, an L-shaped
-// footprint, a pole or a parade ground, …). A building the generator calls plannable and
-// then fails to plan fails the test. Counts are printed per archetype, with the 1835 town
+// drawn, leaves no plan possible (a pole or a parade ground, …). A building the generator
+// calls plannable and then fails to plan fails the test. A building drawn as a main body with
+// wings or as an L of rooms is planned part by part (T-4108, lib/compound.mjs), and what is
+// checked here of a building's rooms under its roof is checked of each part under its own. Counts are printed per archetype, with the 1835 town
 // census's roofs and the households seated in planned buildings.
 //
 // NOTHING TOO LOW TO STAND IN (owner, 2026-12-08: "nothing too low to stand in should be
@@ -23,9 +24,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generateEarlyPlan, prepare, roofAt, ARCHETYPES } from '../interiors/lib/early.mjs';
+import { compoundViews } from '../interiors/lib/compound.mjs';
+import { generatePlan, plans as shopPlans } from '../interiors/lib/generate.mjs';
+import { generateHousePlan, plans as housePlans } from '../interiors/lib/house.mjs';
+import { generateWorksPlan, plans as worksPlans } from '../interiors/lib/works.mjs';
 import { validatePlan } from '../interiors/lib/plan.mjs';
 import { anachronisms, checkList } from '../interiors/lib/anachronism.mjs';
 import { area } from '../interiors/lib/geometry.mjs';
@@ -41,6 +47,8 @@ const ROOF_M = 0.15, STAND_M = 2.1, WALK_HEAD_M = 1.9, MIN_STOREY_M = 2.5, STAIR
 
 // one pass over both scenes, shared by the tests below
 const results = Object.fromEntries(YEARS.map((y) => [y, ex[y].buildings.map((b) => ({ b, r: generateEarlyPlan(b, lib[y], { year: y, sourceIds }) }))]));
+// a planned building, or each part of one of several parts, as a building of one rectangle
+const views = (y) => results[y].filter((x) => x.r.ok).flatMap(({ b, r }) => (r.plan.parts ? compoundViews(b, r) : [{ b, r }]));
 
 test('every scene structure is read, or named as no building', () => {
   for (const y of YEARS) {
@@ -102,7 +110,7 @@ test('every 1835 and 1812 building is planned and answers its outside, or is nam
       // every opening drawn on the building is answered from inside
       assert.equal(p.portals.filter((x) => x.exterior).length, b.openings.length, `${y} ${b.id}: openings answered`);
       for (const x of p.rooms) assert.ok(lib[y].kinds[x.kind] && area(x.polygon) >= 1.2, `${y} ${b.id}: ${x.kind}`);
-      assert.equal(p.stairs.length, p.levels.length - 1, `${y} ${b.id}: a flight a level`);
+      for (const v of p.parts ? compoundViews(b, r) : [{ r }]) assert.equal(v.r.plan.stairs.length, v.r.plan.levels.length - 1, `${y} ${v.b?.id ?? b.id}: a flight a level`);
     }
     for (const [arch, c] of Object.entries(per)) {
       report.push(`${y} ${arch}: ${c.ok} of ${c.n} planned (${c.garret} with a garret, ${c.open} open to the roof)`
@@ -146,7 +154,7 @@ test('a fort is planned as a fort, a store as a store, a tavern as a tavern', ()
 test('a room under the roof stands under the roof as drawn, and its flight under 2 m of it', () => {
   let garrets = 0, open = 0;
   for (const y of YEARS) {
-    for (const { b, r } of results[y].filter((x) => x.r.ok)) {
+    for (const { b, r } of views(y)) {
       const lv = r.plan.levels.at(-1);
       if (!lv.roof) continue;
       assert.equal(b.roof.form, 'gable');
@@ -178,7 +186,7 @@ test('a room under the roof stands under the roof as drawn, and its flight under
 test('nothing too low to stand in: every room, landing and doorway of 1835 and 1812 stands at standing height', () => {
   let rooms = 0, doors = 0, low = [];
   for (const y of YEARS) {
-    for (const { b, r } of results[y].filter((x) => x.r.ok)) {
+    for (const { b, r } of views(y)) {
       const p = r.plan;
       const byId = new Map(p.rooms.map((x) => [x.id, x]));
       // the clear over a plan point of a level: under the roof as drawn, or under a floor
@@ -235,8 +243,95 @@ test('an outside the contract cannot answer is named, not planned', () => {
   const shed = ex[1835].buildings.find((x) => x.archetype === 'outbuilding' && x.openings.some((o) => o.portal === 'street_door'));
   const lowered = { ...shed, openings: shed.openings.map((o) => (o.portal === 'street_door' ? { ...o, head_m: 1.88 } : o)) };
   assert.match(prepare(lowered).reason, /door drawn 1\.88 m high/);
-  const wing = ex[1835].buildings.find((x) => x.id === 'sauganash_hotel');
-  assert.match(prepare(wing).reason, /wing outside the record's footprint/);
+  // an opening drawn on no wall of a rectangle is named (the reader gives a wing's openings
+  // to the wing's own part, T-4108, so none is drawn so in 1835 or 1812)
+  const win = shed.openings.find((o) => o.portal === 'window') ?? shed.openings[0];
+  assert.match(prepare({ ...shed, openings: [...shed.openings, { ...win, side: null }] }).reason, /wing outside the record's footprint/);
   const flag = ex[1812].buildings.find((x) => x.fort_kind === 'flagstaff');
   assert.match(prepare(flag).reason, /not a building/);
+});
+
+// ------------------------------------------------------------------ buildings of several parts (T-4108)
+
+// planned since T-4108: drawn as wings or an L, or answered as no plan of one rectangle could
+const T4108 = ['peck_store', 'western_hotel', 'chicago_lighthouse_1832', 'fort_dearborn_root_house', 'fort_dearborn_root_house_b'];
+
+test('a building of wings or an L is planned part by part, each part a rectangle joined to the next', () => {
+  let n = 0;
+  for (const y of YEARS) {
+    for (const { b, r } of results[y].filter((x) => x.b.parts)) {
+      n++;
+      assert.ok(r.ok, `${y} ${b.id}: ${r.drawn ?? r.errors.slice(0, 3).join('; ')}`);
+      const p = r.plan;
+      assert.deepEqual(p.parts.map((q) => q.id), b.parts.map((q) => q.id), `${b.id}: its parts`);
+      assert.deepEqual(p.levels, p.parts[0].levels, `${b.id}: the main body's levels`);
+      for (const q of p.parts) assert.ok(p.rooms.some((x) => x.part === q.id), `${b.id}: ${q.id} has no room`);
+      // every part is entered by its own door or through a doorway from the next part
+      const joins = p.portals.filter((x) => x.rooms.every((id) => id !== 'outside') && new Set(x.rooms.map((id) => p.rooms.find((rm) => rm.id === id).part)).size === 2);
+      for (const q of p.parts) {
+        const own = p.portals.some((x) => x.kind === 'street_door' && x.exterior?.part === q.id);
+        const joined = joins.some((x) => x.kind === 'doorway' && x.rooms.some((id) => p.rooms.find((rm) => rm.id === id).part === q.id));
+        assert.ok(own || joined, `${b.id}: ${q.id} is entered by no door`);
+      }
+    }
+  }
+  assert.equal(n, 18, 'the 17 buildings of 1835 and the one of 1812 drawn as wings or an L');
+  for (const id of ['sauganash_hotel', 'green_tree_tavern', 'cobweb_castle', 'jb_beaubien_homestead', 'wabansia_doctors_house',
+    'wolf_point_tavern', 'mansion_house', ...T4108]) assert.ok(results[1835].find((x) => x.b.id === id)?.r.ok, `${id} is not planned`);
+  assert.ok(results[1812].find((x) => x.b.id === 'lees_place_cabin_1812')?.r.ok, 'lees_place_cabin_1812 is not planned');
+});
+
+test('the contract refuses parts that overlap, a join between floors not level, and a part no door reaches', () => {
+  const { b, r } = results[1835].find((x) => x.b.id === 'wolf_point_tavern');
+  const p = r.plan;
+  const ok = (plan) => validatePlan(plan, { openings: r.openings, sourceIds }).errors;
+  assert.deepEqual(ok(p), []);
+  const join = p.portals.find((x) => x.id.startsWith('j'));
+  // the arm moved half a metre into the main body
+  const arm = p.parts[1];
+  const moved = { ...p, parts: [p.parts[0], { ...arm, polygon: arm.polygon.map(([x, z]) => [x - 0.5, z]) }] };
+  assert.ok(ok(moved).some((m) => /parts main and room1 overlap/.test(m)), 'overlap');
+  // the arm's floor raised a step over the main body's
+  const raised = { ...p, parts: [p.parts[0], { ...arm, levels: arm.levels.map((l) => ({ ...l, floor_m: l.floor_m + 0.4 })) }] };
+  assert.ok(ok(raised).some((m) => new RegExp(`portal ${join.id}: joins floors`).test(m)), 'floors');
+  // no door into the arm: neither its own nor the join
+  const shut = { ...p, portals: p.portals.filter((x) => x !== join && !(x.kind === 'street_door' && x.exterior?.part === 'room1')) };
+  assert.ok(ok(shut).some((m) => /room room1\.g1 cannot be reached from the street through the building's parts/.test(m)), 'reached');
+  assert.ok(ok({ ...p, levels: arm.levels.concat(arm.levels) }).some((m) => /levels must be the main part's/.test(m)), 'levels');
+  assert.ok(b.parts.length === 2);
+});
+
+test('every plan of one rectangle is drawn as it was before buildings of several parts were planned', () => {
+  // T-4108 added parts to the contract and the planner; a building of one rectangle is
+  // planned byte for byte as before. The digests are of each scene's plans in order: the
+  // 725 of 1835 and the 32 of 1812 planned before T-4108, and the 1871 shops, works and
+  // every eighth house (the 1871 generators share only plan.mjs and the geometry with these).
+  const sha = (plans) => {
+    const h = crypto.createHash('sha256');
+    for (const p of plans) { h.update(JSON.stringify(p)); h.update('\n'); }
+    return h.digest('hex');
+  };
+  const before = (y) => results[y].filter((x) => x.r.ok && !x.b.parts && !T4108.includes(x.b.id)).map((x) => x.r.plan);
+  const got = { 1835: [before(1835).length, sha(before(1835))], 1812: [before(1812).length, sha(before(1812))] };
+  const kit = read('data/context/1871/kit.json'), lib1871 = read('interiors/library/rooms-1871.json');
+  const ctx = read('data/context/1871.json');
+  const T = new Map(kit.templates.map((t) => [t.id, t]));
+  const plans1871 = { shops: [], houses: [], works: [] };
+  let house = 0;
+  for (const b of ctx.buildings ?? ctx) {
+    const t = T.get(b.kit ?? b.template);
+    if (!t) continue;
+    const one = (r) => r.plan ?? r.errors ?? null;   // a plan, or why none was drawn
+    if (shopPlans(t)) plans1871.shops.push(one(generatePlan(b, t, lib1871)));
+    else if (housePlans(t)) { if (house++ % 8 === 0) plans1871.houses.push(one(generateHousePlan(b, t, lib1871))); }
+    else if (worksPlans(t)) plans1871.works.push(one(generateWorksPlan(b, t, lib1871)));
+  }
+  for (const [k, ps] of Object.entries(plans1871)) got[`1871 ${k}`] = [ps.length, sha(ps)];
+  assert.deepEqual(got, {
+    1835: [725, '23ea764fb20821943086d70a1e033070d3487174d854b39555cba521bc510a6e'],
+    1812: [32, '8d4a83569f3f3379be8c5a077f1bf02c43f9bbd2a442b4e9f58ba710271dbb8a'],
+    '1871 shops': [9526, '5b814e3591dc4f09f77b3553944bbd115d748f3dc9eb6a08d4b2a81c2c73e8af'],
+    '1871 houses': [4944, 'bf5b5262e00dc92e738a6c83f3dcd757698b8b1aa18d17193657a63d2b051532'],
+    '1871 works': [9970, 'a3adfc3f017a86821cb7eb7d435b727e881bc5de12dd842682aa6f89f50bbab3'],
+  });
 });

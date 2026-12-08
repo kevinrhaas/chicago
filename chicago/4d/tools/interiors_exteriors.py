@@ -203,6 +203,44 @@ def _fort_gable(b, p, x0, y0, x1, y1, eave_z, t, conf, c_wall, grid0):
 
 _fort._gable_roof = _fort_gable
 
+# A tavern whose gable ends are clad as walls lays its roof plane by plane
+# (frame_tavern._wall_clad_gable_roof), not by add_gable_roof. Recorded apart, and read
+# only for a building of several parts (T-4108), so no building read before moves.
+_CLAD: list = []
+_tav = _ARCH["frame_tavern"][1]
+_tav_clad = _tav._wall_clad_gable_roof
+
+
+def _tav_clad_gable(b, params, w, d, wall_z, conf, ridge_along_x):
+    ridge = _tav_clad(b, params, w, d, wall_z, conf, ridge_along_x)
+    _CLAD.append((0.0, 0.0, w, d, wall_z, float(params.roof_pitch_deg), 0.25,
+                  ridge_along_x, ridge))
+    return ridge
+
+
+_tav._wall_clad_gable_roof = _tav_clad_gable
+
+# The Sauganash's pictured entrance (frame_tavern._pictured_front_entrance) draws its leaf
+# as a dark field between two side lights, not through the kit's door: its case, from the
+# threshold to the transom's top, is recorded as the door it is (T-4108).
+_tav_entrance = _tav._pictured_front_entrance
+
+
+def _tav_front_entrance(b, params, cx, d):
+    g = params.front_opening_details
+    inner = g["jamb_outer_width_m"] / 2 - .14
+    if _depth[0] == 0:
+        _REC.append({"kind": "door", "axis": "y", "plane": float(d), "u0": float(cx - inner),
+                     "u1": float(cx + inner), "z0": 0.04, "z1": float(g["transom_top_m"])})
+    _depth[0] += 1
+    try:
+        return _tav_entrance(b, params, cx, d)
+    finally:
+        _depth[0] -= 1
+
+
+_tav._pictured_front_entrance = _tav_front_entrance
+
 r3 = lambda v: round(float(v), 3)  # noqa: E731
 
 
@@ -326,6 +364,256 @@ def roof_at(roof, x, z):
     return roof["eave_m"] + (roof["half_span_m"] - off) * t
 
 
+# ------------------------------------------------------------------ several parts (T-4108)
+#
+# Most buildings are one rectangle, and are read as above. A building drawn as a main body
+# with wings (a rear ell, a cross wing, a frame addition, a lean-to, an annex) or as an L of
+# rooms is read part by part: each part is the rectangle its own walls are drawn on, with
+# its own storeys and its own roof, from the same params the archetype draws it from. Its
+# openings are the ones drawn on its walls. Only a building that cannot be read as one
+# rectangle (an L-shaped footprint, or an opening on no wall of the record's footprint) is
+# read this way, so no building read as one rectangle moves.
+
+
+def _bbox(poly):
+    xs, ys = [q[0] for q in poly], [q[1] for q in poly]
+    return (min(xs), min(ys), max(xs), max(ys))
+
+
+def _is_box(poly):
+    if len(poly) != 4:
+        return False
+    x0, y0, x1, y1 = _bbox(poly)
+    return all((abs(x - x0) < 1e-6 or abs(x - x1) < 1e-6) and (abs(y - y0) < 1e-6 or abs(y - y1) < 1e-6)
+               for x, y in poly)
+
+
+def _part(pid, kind, box, floors, top, half=None, roof=None, turn=None):
+    return {"id": pid, "kind": kind, "box": tuple(float(v) for v in box),
+            "floors": [float(f) for f in floors], "top": float(top), "half": half,
+            "roof": roof, "turn": turn}
+
+
+def _parts(arch, p, M):
+    """The rectangles a building is drawn as, in the archetype's own frame, main first.
+    `roof` is None where the part's gable is read from the roofs the build lays."""
+    floors, top, half = _levels(arch, p)
+    if arch == "frame_tavern":
+        w, d, wz = p.width_m, p.depth_m, float(p.wall_height_m)
+        out = [_part("main", "main", (0, 0, w, d), floors, top, half)]
+        if p.log_wing:
+            ww, wd, wh = p.log_wing_width_m, p.log_wing_depth_m, p.log_wing_height_m
+            out.append(_part("log_wing", "log_wing", (0, d, ww, d + wd), [0], wh,
+                             roof={"form": "shed", "eave_m": r3(wh), "top_m": r3(wh + 0.5)}))
+        if p.rear_ell:
+            ew, ed, eh = p.rear_ell_width_m, p.rear_ell_depth_m, p.rear_ell_wall_m
+            out.append(_part("rear_ell", f"rear_ell_{p.rear_ell_door}", ((w - ew) / 2, -ed, (w + ew) / 2, 0), [0], eh))
+        if p.cross_wing:
+            x0 = w - d if p.cross_wing_end == "x_max" else 0.0
+            out.append(_part("cross_wing", "cross_wing", (x0, -p.cross_wing_depth_m, x0 + d, 0), floors, wz))
+        if p.enclosed_left_annex is not None:
+            g = p.enclosed_left_annex
+            for q in p.left_annex_parts:
+                if not q["occupied"]:
+                    continue
+                v = g[q["id"]]
+                roof = None
+                if q["id"] != "boarding_range":
+                    lo, hi = sorted((v["roof_low_m"], v["roof_high_m"]))
+                    roof = {"form": "shed", "eave_m": r3(lo), "top_m": r3(hi)}
+                turn = (q["x0"], q["back"], q["cos"], q["sin"]) if q["rotated"] else None
+                out.append(_part(q["id"], f"annex_{q['id']}", (q["x0"], q["back"], q["x1"], q["front"]),
+                                 [0], v["wall_m"], roof=roof, turn=turn))
+            _clip_under_turned(out)
+        return out
+    if arch == "log_dwelling":
+        LP = _ARCH["log_dwelling"][0]
+        if p.compound_parts:
+            t = math.tan(math.radians(p.roof_pitch_deg))
+            out = []
+            for i, (r, roof_r, axis, _o) in enumerate(p.compound_parts):
+                h = LP.compound_wall_height(p, i)
+                roof = None
+                if p.compound_joint == "elbow":
+                    # the elbow's roof is laid face by face (log_dwelling._elbow_roof): the
+                    # core's ridge runs along y over its middle, the arm's along x over its own
+                    cw, o = LP.core_extent(p)[2], p.compound_roof_overhang_m
+                    roof = ((0.0, 0.0, cw, p.depth_m, h, float(p.roof_pitch_deg), o, False, h + cw / 2 * t) if i == 0
+                            else (cw / 2, 0.0, p.width_m, cw, h, float(p.roof_pitch_deg), o, True, h + cw / 2 * t))
+                out.append(_part("main" if i == 0 else f"room{i}", "elbow_arm" if p.compound_joint == "elbow" and i else "compound_room" if i else "main",
+                                 r, [0], h, roof=roof))
+            return out
+        out = [_part("main", "main", LP.core_extent(p), floors, top, half)]
+        if p.frame_addition:
+            n, az = p.frame_addition_stories, p.addition_height_m
+            out.append(_part("addition", "frame_addition", LP.addition_extent(p), [i * az / n for i in range(n)], az))
+        if p.lean_to:
+            out.append(_part("lean_to", "lean_to", LP.lean_to_extent(p), [0], p.lean_to_wall_m))
+        return out
+    if arch == "frame_dwelling" and p.ell:
+        w, d = p.width_m, p.depth_m
+        y0 = d - p.main_depth_m
+        ex0, ex1 = M._ell_extent(p, w)
+        return [_part("main", "main", (0, y0, w, d), floors, top, half),
+                _part("ell", "ell", (ex0, 0, ex1, y0), [0], p.ell_height_m)]
+    return [_part("main", "main", (0, 0, 0, 0), floors, top, half)]
+
+
+def _clip_under_turned(out):
+    """A part drawn turned across a neighbour's end (the Green Tree's boarding range over
+    its connector) leaves the neighbour planned to where the turned walls begin, so no two
+    parts claim one floor; the wedge between them is wall and roof, not a room."""
+    for t in [q for q in out if q["turn"] is not None]:
+        x0, y0, x1, y1 = t["box"]
+        poly = [_turned(t["turn"], x, y) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+        for i, q in enumerate(out):
+            if q is t or q["turn"] is not None:
+                continue
+            a0, b0, a1, b1 = q["box"]
+            xs = [x for x, y in poly if b0 - 1e-9 <= y <= b1 + 1e-9]
+            for (ax, ay), (bx, by) in zip(poly, poly[1:] + poly[:1]):
+                for yy in (b0, b1):
+                    if (ay - yy) * (by - yy) < 0:
+                        xs.append(ax + (bx - ax) * (yy - ay) / (by - ay))
+            cut = min(xs, default=a1)
+            if a0 + 0.9 < cut < a1 - 1e-6:
+                out[i] = {**q, "box": (a0, b0, math.floor(cut * 1000) / 1000, b1)}
+
+
+def _turned(turn, x, y):
+    if turn is None:
+        return x, y
+    px, py, cs, sn = turn
+    dx, dy = x - px, y - py
+    return px + dx * cs - dy * sn, py + dx * sn + dy * cs
+
+
+def _part_roof(q, roofs):
+    """The part's roof in its own frame: centred on the part, `x` along its width and `z`
+    from its front wall back, as a building's roof is in the plan frame."""
+    x0, y0, x1, y1 = q["box"]
+    pcx, pcy = (x0 + x1) / 2, (y0 + y1) / 2
+    r = q["roof"]
+    if isinstance(r, dict):
+        return dict(r)
+    if r is None:
+        best, score = None, 0.0
+        for g in roofs:
+            a0, b0, a1, b1 = g[:4]
+            if not (a0 - 1e-6 <= pcx <= a1 + 1e-6 and b0 - 1e-6 <= pcy <= b1 + 1e-6):
+                continue
+            ix = max(0.0, min(x1, a1) - max(x0, a0)) * max(0.0, min(y1, b1) - max(y0, b0))
+            union = (x1 - x0) * (y1 - y0) + (a1 - a0) * (b1 - b0) - ix
+            if ix / union > score:
+                best, score = g, ix / union
+        if best is None:
+            return {"form": "gable", "under": "no gable over the part's middle was read"}
+        r = best
+    a0, b0, a1, b1, eave, pitch, oh, along_x, ridge = r
+    if along_x:
+        return {"form": "gable", "ridge": "x", "centre": r3(pcy - (b0 + b1) / 2),
+                "half_span_m": r3((b1 - b0) / 2 + oh), "eave_m": r3(eave),
+                "pitch_deg": r3(pitch), "ridge_m": r3(ridge)}
+    return {"form": "gable", "ridge": "z", "centre": r3((a0 + a1) / 2 - pcx),
+            "half_span_m": r3((a1 - a0) / 2 + oh), "eave_m": r3(eave),
+            "pitch_deg": r3(pitch), "ridge_m": r3(ridge)}
+
+
+def _read_parts(arch, p, parts, out, cx, cy):
+    """The building read part by part: `parts[]` with each part's rectangle (in the plan
+    frame), storeys and roof (in the part's own frame), and every opening on the part
+    whose wall it is drawn on, its `side`, `floor` and `bay` the part's own."""
+    roofs = list(_ROOFS) + list(_CLAD)
+    G = lambda q, x, y: (lambda t: [r3(t[0] - cx), r3(cy - t[1])])(_turned(q["turn"], x, y))  # noqa: E731
+    walls = []
+    for k, q in enumerate(parts):
+        x0, y0, x1, y1 = q["box"]
+        walls += [(k, "y", y1, x0, x1, "front"), (k, "y", y0, x0, x1, "back"),
+                  (k, "x", x0, y0, y1, "left"), (k, "x", x1, y0, y1, "right")]
+    reads = []
+    for q in parts:
+        roof = _part_roof(q, roofs)
+        floors, top, half = q["floors"], q["top"], q["half"]
+        levels = []
+        for i, f in enumerate(floors):
+            nxt = floors[i + 1] if i + 1 < len(floors) else (half if half is not None else top)
+            levels.append({"floor_m": r3(f), "height_m": r3(nxt - f)})
+        under = None
+        if "ridge_m" in roof:
+            floor = half if half is not None else top
+            clear = roof["ridge_m"] - floor
+            if clear >= STAND_M:
+                under = {"floor_m": r3(floor), "height_m": r3(clear), "roof": "gable"}
+            roof["under"] = (f"{clear - ROOF_M:.2f} m clear under the ridge, room to stand"
+                             if under else
+                             f"{clear - ROOF_M:.2f} m clear under the ridge, too low to stand in")
+        reads.append({"roof": roof, "levels": levels, "under": under, "opened": []})
+    off = []
+    for m in _merge(_rects(arch, p)):
+        hit = min((w for w in walls if w[1] == m["axis"] and abs(w[2] - m["plane"]) <= SNAP_M
+                   and w[3] - 0.05 <= m["u0"] and m["u1"] <= w[4] + 0.05),
+                  key=lambda w: (round(abs(w[2] - m["plane"]), 3), w[0]), default=None)
+        if hit is None:
+            kind, portal = _kind(m, parts[0]["floors"][0])
+            off.append({"kind": kind, "portal": portal, "sill_m": r3(m["z0"]), "head_m": r3(m["z1"]),
+                        "part": None, "side": None, "floor": None,
+                        "note": f"stands on no wall of any part ({m['axis']} = {m['plane']:.2f}, from {m['u0']:.2f} to {m['u1']:.2f})"})
+            continue
+        k, axis, plane, a, b, side = hit
+        q, R = parts[k], reads[k]
+        kind, portal = _kind(m, q["floors"][0])
+        o = {"kind": kind, "portal": portal, "sill_m": r3(m["z0"]), "head_m": r3(m["z1"]),
+             "part": q["id"], "side": side}
+        u0, u1 = max(m["u0"], a), min(m["u1"], b)
+        o["edge"] = [G(q, u0, plane), G(q, u1, plane)] if axis == "y" else [G(q, plane, u0), G(q, plane, u1)]
+        o["edge"] = sorted(o["edge"])
+        lv = None
+        for i, L in enumerate(R["levels"]):
+            if L["floor_m"] - 0.05 <= m["z0"] < L["floor_m"] + L["height_m"] - 0.05:
+                lv = i
+        if R["under"] is not None and m["z0"] >= R["under"]["floor_m"] - 0.05:
+            lv = len(R["levels"])
+        if lv is None:
+            o.update(floor=None, note=f"in the gable above the walls ({m['z0']:.2f} m up) "
+                     "under a roof too low to stand in")
+        else:
+            o["floor"] = lv
+        R["opened"].append(o)
+    out_parts = []
+    for q, R in zip(parts, reads):
+        levels, opened = R["levels"], R["opened"]
+        if R["under"] is not None and (q["half"] is not None or any(o.get("floor") == len(levels) for o in opened)):
+            levels.append(R["under"])
+        else:
+            for o in opened:
+                if o.get("floor") == len(levels):
+                    o.update(floor=None, note="above the walls, where no level is floored")
+        groups = {}
+        for o in opened:
+            if o.get("floor") is not None:
+                groups.setdefault((o["side"], o["floor"]), []).append(o)
+        for os_ in groups.values():
+            os_.sort(key=lambda o: (o["edge"][0][0] + o["edge"][1][0], o["edge"][0][1] + o["edge"][1][1]))
+            for i, o in enumerate(os_):
+                o["bay"] = i
+        x0, y0, x1, y1 = q["box"]
+        part = {"id": q["id"], "kind": q["kind"],
+                "polygon": [G(q, x0, y1), G(q, x1, y1), G(q, x1, y0), G(q, x0, y0)],
+                "width_m": r3(x1 - x0), "depth_m": r3(y1 - y0), "wall_height_m": r3(q["top"]),
+                "levels": [{"index": i, **L} for i, L in enumerate(levels)], "roof": R["roof"]}
+        if q["turn"] is not None:
+            part["turned_deg"] = r3(math.degrees(math.atan2(q["turn"][3], q["turn"][2])))
+        out_parts.append(part)
+    opened = off + [o for R in reads for o in R["opened"]]
+    order = {q["id"]: i for i, q in enumerate(parts)}
+    out = dict(out)
+    out["levels"] = out_parts[0]["levels"]
+    out["roof"] = out_parts[0]["roof"]
+    out["openings"] = sorted(opened, key=lambda o: (order.get(o["part"], -1), str(o.get("side")), o.get("floor") if o.get("floor") is not None else 99, o.get("bay", 0), o["sill_m"]))
+    out["parts"] = out_parts
+    return out
+
+
 def read_building(sc, rec):
     arch = sc["archetype"]
     PM, M = _ARCH[arch]
@@ -333,11 +621,29 @@ def read_building(sc, rec):
     p = PM.from_phase(ph, rec)
     _REC.clear()
     _ROOFS.clear()
+    _CLAD.clear()
     try:
         M.build(p, sc["id"])
     except _Laid:
         pass
     poly = [(float(a), float(b)) for a, b in ph["footprint"]["polygon"]]
+    parts = _parts(arch, p, M)
+    drawn = None
+    if len(parts) == 1 and not _is_box(poly) and parts[0]["box"] == _bbox(poly):
+        # the archetype draws the record's L as its bounding box (T-4108): the walls a
+        # visitor sees are the box's, so the box is the footprint an interior answers
+        x0, y0, x1, y1 = parts[0]["box"]
+        poly = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+        drawn = "the archetype draws the record's footprint as its bounding box"
+    walk = _ARCH["fort_structure"][0].walked_entrance(p) if arch == "fort_structure" else None
+    if walk is not None:
+        # T-4108: a root house's room is inside its bank's slopes, the lighthouse's inside
+        # its wall, and each is entered by the door drawn in the room's front face
+        (x0, y0, x1, y1), (u0, u1, z0, z1) = walk
+        poly = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+        drawn = "the room inside the tower's wall" if p.kind == "tower" else "the room inside the bank's slopes"
+        _REC.append({"kind": "door", "axis": "y", "plane": float(y1), "u0": float(u0), "u1": float(u1),
+                     "z0": float(z0), "z1": float(z1)})
     xs, ys = [q[0] for q in poly], [q[1] for q in poly]
     box = (min(xs), min(ys), max(xs), max(ys))
     cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
@@ -434,10 +740,15 @@ def read_building(sc, rec):
         "roof": roof,
         "openings": sorted(opened, key=lambda o: (str(o.get("side")), o.get("floor") if o.get("floor") is not None else 99, o.get("bay", 0), o["sill_m"])),
     }
+    if drawn:
+        out["footprint"]["drawn"] = drawn
     if arch == "outbuilding" and p.open_sides:
         out["open_sides"] = list(p.open_sides)
     if arch == "fort_structure":
         out["fort_kind"] = p.kind
+    if len(parts) > 1 and (not _is_box(poly) or any(o.get("side") is None and o.get("note", "").startswith("stands on no wall") for o in opened)):
+        # a building of several parts (T-4108): read part by part
+        out = _read_parts(arch, p, parts, out, cx, cy)
     return out
 
 

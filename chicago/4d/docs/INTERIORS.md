@@ -256,17 +256,73 @@ next simpler one. Every plan is reconstructed, with no sources.
   is the same, its rooms ceiled at the eave's clear. A frame house with a half storey is
   not opened this way. A raised entrance (the Tremont's 0.6 m platforms) sets the ground
   floor at its threshold.
-- **Named, not planned.** A wing drawn outside the record's footprint (the ten h3
-  boarding houses, the Sauganash, the Green Tree, the Mansion House, Lee's Place); an
-  L-shaped footprint (Cobweb Castle, the Beaubien homestead, Wabansia, the Western Hotel,
-  Wolf Point): the plan contract holds one rectangle a building. Peck's store, whose
-  gable light is over a floor that clears 2.1 m on a strip 1.19 m wide. The flagstaffs,
-  parades, root cellars (an earth mound with a 1.37 m hatch), the lighthouse (drawn with
-  no door) and the Lake House frame.
+- **Named, not planned.** The flagstaffs, the parades and the Lake House frame (no walls
+  yet). Every other building of the two scenes is planned (T-4108, below).
 
-Of 750 buildings read in 1835 (2026-12-08), 725 plan: every outbuilding, 134 of 135
-storefronts, 271 of 272 frame houses, 63 of 67 log houses, 14 of 27 taverns and 9 of 15
-fort structures; 294 have a garret and 230 are open to the roof. Of 35 in 1812, 32 plan:
-every outbuilding, 14 of 15 log houses and the fort's eight buildings, among them the
-barracks, the officers' and commanding officer's quarters, both blockhouses and the
-magazine, and the Kinzie house.
+Of 750 buildings read in 1835 (2026-12-08), 747 plan: every outbuilding, storefront, frame
+house, log house and tavern, and 12 of 15 fort structures; 307 have a garret, two a top
+storey open to its gable, and 232 are open to the roof. Of 35 in 1812, 33 plan: every
+outbuilding and log house and the fort's eight buildings, among them the barracks, the
+officers' and commanding officer's quarters, both blockhouses and the magazine, and the
+Kinzie house.
+
+## Buildings of several parts (T-4108)
+
+A building drawn as a main body with wings (a tavern's rear ell or cross wing, a log
+house's frame addition or lean-to, the Green Tree's annex of shoulder, connector and turned
+boarding range) or as an L of rooms (the Cobweb Castle's five log rooms, the Wolf Point's
+elbow) is not one rectangle. `tools/interiors_exteriors.py` reads such a building part by
+part into `parts`, from the same params the archetype draws it from: each part the
+rectangle its own walls stand on (`polygon`, corners front-left, front-right, back-right,
+back-left in the building's frame), with its own storeys and roof (in its own frame), and
+every opening tagged with the part whose wall it is drawn on, numbered along that part's
+sides. Only a building that cannot be read as one rectangle is read so (17 in 1835, Lee's
+Place in 1812), so no building read as one rectangle moves. The Western Hotel, whose record
+is an L but whose archetype draws the L's bounding box, is read as that box. The Green
+Tree's connector stops where its turned boarding range begins.
+
+The contract (`interiors/lib/parts.mjs`, which `validatePlan` hands any plan with `parts`):
+
+- `plan.parts[i]` is `{ id, kind, polygon, levels, footprint, scheme, layouts,
+  open_to_roof, seed }`; `parts[0]` is the main body and `plan.levels` are its levels.
+- `room.part` names the part a room stands in, and `room.level` indexes that part's
+  levels; a flight carries its part; `portal.exterior` is `{ part, side, floor, bay }`.
+- A **join** is a doorway between rooms of two parts, in the wall they share, their floors
+  level within 0.02 m. A window drawn in a shared wall joins the rooms either side of it
+  where both stand at one floor.
+- Each part is checked as a plan of one rectangle in its own frame (where a join is its
+  door to the rest of the building), and the whole across its parts: no two parts overlap,
+  every join stands in both rooms' walls, and every room is reached from the street.
+
+`interiors/lib/compound.mjs` plans each part with the planner above, in its own frame, as a
+building of one rectangle whose joins are doors at its ground: a door in each wall two parts
+share, nearest the wall's middle and clear of the openings drawn in it, under a head the
+roofs either side clear. A part is entered by its own door, or by the first join where it
+has none, so its rooms make one tree reached from the street. A wing keeps its own use:
+a rear ell's or an ell's kitchen, a carriage ell's or a lean-to's shed, a cross wing's
+dining room with a chamber over it, the Green Tree's kitchen, entry and boarding chamber,
+the Cobweb Castle's side chambers and two store closets (1.5 by 1.0 m, the library's
+`store_closet`); a frame addition is a hall, or a tavern's dining room.
+
+Three more answers close the two scenes:
+
+- **The top storey open to its gable.** Where no plan above answers a building of two
+  storeys or more (the Sauganash's gable light over its upper storey; Peck's store, whose
+  gable strip clears 2.1 m only 1.19 m across), its top storey is open to the gable over
+  it, ceiled by the rafters, and the gable's light opens from it (`top_open_to_roof`). It is
+  tried only after every other plan fails, so no building planned before moves.
+- **The root houses.** A cellar banked over with earth, entered by a plank door in its end:
+  the end is drawn as a stood-up face holding a door 1.90 m clear, the bank 2.5 m over a
+  room inside its slopes (`fort_structure_params.walked_entrance`; the 1.9 m bank and the
+  door's height are reconstructions; Kinzie names the root houses and no more). The room
+  is a root cellar.
+- **The 1832 lighthouse.** Drawn with a keeper's door at its foot, 0.62 m by 1.92 m clear,
+  in the facet nearest the record's front, and planned as the room inside its stone wall
+  (0.45 m thick, reconstructed), open to the stair that climbs to the lantern.
+
+The generators draw the parts to the same rule: the Cobweb Castle's 2.0 m wing walls are
+drawn at 2.075 m, standing height inside their wall line under their own gables, and
+Lee's lean-to door is 1.90 m to its head (was 1.80). A building of one rectangle is
+planned byte for byte as before: `tools/test_interiors_early.mjs` holds the digests of the
+725 plans of 1835 and the 32 of 1812 from before T-4108, and of the 1871 shops, works and
+every eighth house.

@@ -39,6 +39,7 @@
 import { validatePlan, SCHEMA, PORTALS } from './plan.mjs';
 import { rect, area, interiorPoint, segmentOnEdge, contains } from './geometry.mjs';
 import { hashSeed, rng, flightFor } from './generate.mjs';
+import { generateCompoundPlan } from './compound.mjs';
 
 export const GENERATOR = 'early-town/1';
 export const ARCHETYPES = ['frame_dwelling', 'frame_storefront', 'frame_tavern', 'log_dwelling', 'outbuilding', 'fort_structure'];
@@ -73,8 +74,9 @@ export const NOT_WALKED = {
  * (sills and heads from the floor of the level an opening opens from), or { reason } when
  * the building cannot be planned as it is drawn.
  */
-export function prepare(ex, { open: forceOpen = false, garret = false } = {}) {
-  if (ex.fort_kind && NOT_WALKED[ex.fort_kind]) return { reason: NOT_WALKED[ex.fort_kind] };
+export function prepare(ex, { open: forceOpen = false, garret = false, openTop = false } = {}) {
+  // a root house or the lighthouse drawn with its door is walked into (T-4108)
+  if (ex.fort_kind && NOT_WALKED[ex.fort_kind] && !ex.openings.some((o) => o.portal === 'street_door')) return { reason: NOT_WALKED[ex.fort_kind] };
   if (ex.function === 'hotel_under_construction') return { reason: 'a hotel frame still building, drawn with no walls or openings' };
   if (ex.footprint.polygon.length !== 4) return { reason: 'an L-shaped or compound footprint, which this generator does not divide' };
   const off = ex.openings.filter((o) => !o.side);
@@ -101,7 +103,18 @@ export function prepare(ex, { open: forceOpen = false, garret = false } = {}) {
   const opens = storeys.length === 1 && (forceOpen ? !!under
     : (!under || OPEN_LOFT.includes(ex.archetype)) && (low(storeys[0]) || unfloored.length > 0));
   let ceiling = null;
-  if (opens && ex.roof.form !== 'gable') {
+  if (openTop) {
+    // T-4108: the top storey open to the gable over it, ceiled by the rafters, where the
+    // gable holds a light no floor under it can reach (the Sauganash's) or a strip too
+    // narrow to stand a garret room in (Peck's store): the light opens from the storey
+    const t = storeys.length - 1;
+    if (t < 1 || ex.roof.form !== 'gable' || !ex.roof.ridge_m) return { reason: 'no gable over an upper storey to open it to' };
+    const short = storeys.find(low);
+    if (short) return { reason: `storey ${short.index} drawn ${short.height_m.toFixed(2)} m floor to floor, under ${MIN_STOREY_M} m` };
+    levels = storeys.map((l, i) => (i < t ? { index: i, floor_m: l.floor_m, height_m: round(Math.max(l.height_m, MIN_STOREY_M)) }
+      : { index: i, floor_m: l.floor_m, height_m: round(ex.roof.ridge_m - l.floor_m), roof: 'gable' }));
+    if (ex.roof.eave_m - levels[t].floor_m - ROOF_M < STAND_M - 1e-9) return { reason: 'a top storey under eaves too low to stand in, opened to its gable' };
+  } else if (opens && ex.roof.form !== 'gable') {
     // a shed's single slope or a pyramid's cap rises from every wall head: the storey is
     // open to it, as high as its top, ceiled by the rafters at the least clear, the eave's
     const h = storeys[0].height_m.toFixed(2);
@@ -138,7 +151,7 @@ export function prepare(ex, { open: forceOpen = false, garret = false } = {}) {
   const top = levels[levels.length - 1];
   // (a one-storey log house or outbuilding is opened to its roof instead, by its caller)
   const opensInstead = !forceOpen && storeys.length === 1 && OPEN_LOFT.includes(ex.archetype);
-  if (top.roof && !open && !opensInstead) {
+  if (top.roof && !open && !opensInstead && !openTop) {
     const across = 2 * (ex.roof.ridge_m - top.floor_m - ROOF_M - STAND_M) / Math.tan((ex.roof.pitch_deg * Math.PI) / 180);
     if (across < 1.2) {
       const lit = ex.openings.filter((o) => o.floor === top.index).length;
@@ -148,7 +161,7 @@ export function prepare(ex, { open: forceOpen = false, garret = false } = {}) {
     }
   }
   const openings = ex.openings.map((o) => {
-    const floor = open ? 0 : o.floor ?? 0;
+    const floor = open ? 0 : openTop ? Math.min(o.floor ?? levels.length - 1, levels.length - 1) : o.floor ?? 0;
     const f = levels[floor].floor_m;
     return { kind: o.kind, portal: o.portal, side: o.side, floor, edge: o.edge, sill_m: round(o.sill_m - f), head_m: round(o.head_m - f) };
   });
@@ -162,7 +175,7 @@ export function prepare(ex, { open: forceOpen = false, garret = false } = {}) {
     os.sort((a, b) => (a.edge[0][0] + a.edge[1][0]) - (b.edge[0][0] + b.edge[1][0]) || (a.edge[0][1] + a.edge[1][1]) - (b.edge[0][1] + b.edge[1][1]));
     os.forEach((o, i) => { o.bay = i; });
   }
-  return { levels, open, openings, ceiling };
+  return { levels, open, openings, ceiling, ...(openTop ? { openTop } : {}) };
 }
 
 /** The roof's outer height above the base of the walls over a plan point. */
@@ -194,7 +207,14 @@ function program(ex, P, lib) {
     { t: 'rowX', kinds: many(K('chamber'), W, 3.6) },
     { t: 'rowZ', kinds: many(K('chamber'), D, 3.6) },
   ];
-  if (a === 'outbuilding' || (a === 'log_dwelling' && /stable|blacksmith|tannery|bakery/.test(f))) {
+  if (ex.program) {
+    // a wing or ell of a building of several parts (T-4108): its own one room a storey
+    const g = K(...ex.program.ground), u = K(...(ex.program.upper ?? ex.program.ground));
+    scheme = `part:${g}`;
+    ground = [{ t: 'single', kind: g }];
+    upper = [{ t: 'single', kind: u }];
+    roofKind = K('garret', 'loft_chamber');
+  } else if (a === 'outbuilding' || (a === 'log_dwelling' && /stable|blacksmith|tannery|bakery/.test(f))) {
     const kind = /stable|barn/.test(f) ? K('stable_floor')
       : /warehouse|freight|lumber/.test(f) ? K('warehouse_floor', 'store_floor', 'shed_floor')
         : /dwelling|shanty/.test(f) ? K('shanty_room', 'cabin_room')
@@ -226,7 +246,8 @@ function program(ex, P, lib) {
       ground = [{ t: 'rowX', kinds: [K('store_room', 'store_floor'), K('goods_room', 'store_floor')] }];
       upper = [{ t: 'single', kind: K('goods_room', 'store_floor') }];
     } else {
-      const kind = k === 'blockhouse' ? K('blockhouse_floor') : k === 'artillery' ? K('gun_shed') : K('store_floor');
+      const kind = k === 'blockhouse' ? K('blockhouse_floor') : k === 'artillery' ? K('gun_shed')
+        : k === 'tower' ? K('tower_foot', 'store_floor') : k === 'root_house' ? K('root_cellar', 'store_floor') : K('store_floor');
       scheme = `fort:${k}`;
       ground = [{ t: 'single', kind }];
       upper = ground;
@@ -307,7 +328,7 @@ function program(ex, P, lib) {
   return {
     scheme,
     perLevel: P.levels.map((lv, i) => {
-      if (lv.roof && !P.open) return [{ t: 'garret', kind: roofKind }];
+      if (lv.roof && !P.open && !P.openTop) return [{ t: 'garret', kind: roofKind }];
       return withSingle(i === 0 ? ground : upper);
     }),
   };
@@ -348,7 +369,7 @@ function layout(ex, P, lib, year, seed) {
   const flights = [];
   for (let L = 0; L + 1 < n; L++) {
     const rise = levels[L + 1].floor_m - levels[L].floor_m;
-    const toRoof = !!levels[L + 1].roof;
+    const toRoof = !!levels[L + 1].roof && !P.openTop;
     const cands = [];
     if (toRoof) {
       // along the ridge, under STAIR_CLEAR_M of roof over the whole flight
@@ -548,7 +569,7 @@ function layout(ex, P, lib, year, seed) {
     }
     if (!got) return { reason: `no room layout of level ${L} stands clear of its openings and flights` };
     used.push(which);
-    const pre = L === 0 ? 'g' : levels[L].roof && !P.open ? 'r' : `f${L}`;
+    const pre = L === 0 ? 'g' : levels[L].roof && !P.open && !P.openTop ? 'r' : `f${L}`;
     got.forEach((r, i) => {
       const poly = boxPoly(r.b);
       rooms.push({ id: `${pre}${i + 1}`, level: L, kind: r.kind, polygon: poly, ceiling: ceilingOf(L, r.kind, r.b), grade: 'reconstructed', sources: [], _b: r.b });
@@ -571,6 +592,7 @@ function layout(ex, P, lib, year, seed) {
   }
 
   // the outside answered, from the room whose wall each opening stands in
+  const entries = [];
   for (const o of P.openings) {
     const r = at(o.floor).find((rm) => segmentOnEdge(o.edge, rm.polygon, 0.01));
     if (!r) return { reason: `no room's wall holds the ${o.kind} on the ${o.side}, level ${o.floor}` };
@@ -578,13 +600,18 @@ function layout(ex, P, lib, year, seed) {
       sill_m: o.sill_m, head_m: o.head_m, state: o.portal === 'window' ? 'fixed' : 'closed',
       exterior: { side: o.side, floor: o.floor, bay: o.bay },
     });
+    if (o.portal === 'street_door') entries.push({ room: r.id, join: o.kind === 'join' });
   }
+  // a part of a building of several (T-4108) is entered by its own doors, or else by its
+  // first door from the next part, so its rooms are one tree reached from the street
+  const own = entries.filter((e) => !e.join);
+  const seeds = entries.some((e) => e.join) ? (own.length ? own : entries.slice(0, 1)) : entries;
 
   // doors between rooms: a tree from the street doors (ground) or the stair head (above)
   for (let L = 0; L < n; L++) {
     const rs = at(L);
     const reached = new Set(L === 0
-      ? portals.filter((p) => p.kind === 'street_door').map((p) => p.rooms[0])
+      ? seeds.map((e) => e.room)
       : stairs.filter((s) => s.to.level === L).map((s) => s.to.room));
     if (!reached.size) return { reason: `nothing on level ${L} is reached from the street or a stair` };
     const keepOut = flightsAt(L).map((f) => f.b);
@@ -665,6 +692,7 @@ function layout(ex, P, lib, year, seed) {
       scheme: prog.scheme,
       layouts: used,
       open_to_roof: P.open,
+      ...(P.openTop ? { top_open_to_roof: true } : {}),
       seed,
       attached: false,
       footprint: { width_m: W, depth_m: D, eave_m: ex.wall_height_m },
@@ -685,8 +713,10 @@ function layout(ex, P, lib, year, seed) {
  */
 export function generateEarlyPlan(ex, library, { year = library.year, tries = 12, sourceIds } = {}) {
   if (!ARCHETYPES.includes(ex.archetype)) return { ok: false, plan: null, attempts: 0, errors: [], drawn: `${ex.archetype} is not an archetype this generator plans` };
+  // a building of several rectangles, each planned as its own part and joined (T-4108)
+  if (Array.isArray(ex.parts)) return generateCompoundPlan(ex, library, { year, tries, sourceIds });
   const P = prepare(ex);
-  if (P.reason) return { ok: false, plan: null, attempts: 0, errors: [], drawn: P.reason };
+  if (P.reason) return openTopOr(ex, library, year, tries, sourceIds, { ok: false, plan: null, attempts: 0, errors: [], drawn: P.reason });
   // a garret where the roof is high enough to stand in, as the 1871 houses have (T-4082);
   // where no flight up fits under 2 m of it, the roof stays unfloored
   const G = !P.open && !P.levels.some((l) => l.roof) ? prepare(ex, { garret: true }) : { reason: 'a level under the roof already' };
@@ -702,7 +732,17 @@ export function generateEarlyPlan(ex, library, { year = library.year, tries = 12
     const again = tryPlans(ex, open, library, year, tries, sourceIds);
     if (again.ok) return { ...again, attempts: got.attempts + again.attempts };
   }
-  return got;
+  return got.ok ? got : openTopOr(ex, library, year, tries, sourceIds, got);
+}
+
+// The last resort of a building of two storeys or more that no plan above answers: its top
+// storey open to the gable (T-4108). Tried only where every other plan failed, so a building
+// planned before is planned as it was.
+function openTopOr(ex, library, year, tries, sourceIds, failed) {
+  const T = prepare(ex, { openTop: true });
+  if (T.reason) return failed;
+  const got = tryPlans(ex, T, library, year, tries, sourceIds);
+  return got.ok ? { ...got, attempts: (failed.attempts ?? 0) + got.attempts } : failed;
 }
 
 function tryPlans(ex, P, library, year, tries, sourceIds) {
